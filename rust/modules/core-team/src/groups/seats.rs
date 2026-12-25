@@ -18,6 +18,7 @@ use sea_orm::sea_query::{Expr, Func, OnConflict};
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use weldsuite_core_domain::plan_extras::load_extra_room;
 use weldsuite_core_domain::plan_terms::PlanTerms;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::generate_id;
@@ -198,10 +199,13 @@ fn plan_seat_limit(
     None
 }
 
-/// How many people a flat price lets in: the plan's `max_users`, however many
+/// How many people a flat price lets in: the plan's `max_users` and the
+/// `extra` places bought on top (`plan_extras`), however many
 /// seats are billed (one). `None` is unlimited.
-pub(crate) fn flat_seat_limit(max_users: Option<i32>) -> Option<i64> {
-    max_users.filter(|max| *max > 0).map(i64::from)
+pub(crate) fn flat_seat_limit(max_users: Option<i32>, extra: i64) -> Option<i64> {
+    max_users
+        .filter(|max| *max > 0)
+        .map(|max| i64::from(max) + extra)
 }
 
 /// `Number.parseFloat` for a `numeric` column's text: the leading number, or
@@ -310,7 +314,10 @@ pub(crate) async fn workspace_seat_limit(
             // without Mollie) no plan could be bought, so its limit doesn't
             // apply: the workspace is unlimited.
             if state.plan_seat_limits && PlanTerms::from_features(features.as_ref()).flat_price {
-                limit = flat_seat_limit(max_users);
+                let extra =
+                    load_extra_room(&caller.master(state), &workspace_id, features.as_ref())
+                        .await?;
+                limit = flat_seat_limit(max_users, extra.members);
             } else if state.plan_seat_limits {
                 limit = plan_seat_limit(
                     max_users,

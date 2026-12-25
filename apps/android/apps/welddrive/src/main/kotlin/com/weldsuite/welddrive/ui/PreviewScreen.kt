@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -62,6 +61,8 @@ import com.weldsuite.welddrive.DriveLogic
 import com.weldsuite.welddrive.DriveRepository
 import com.weldsuite.welddrive.FileCache
 import com.weldsuite.welddrive.R
+import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,13 +76,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.weldsuite.ui.Button
 import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
-import java.io.File
-import kotlin.math.roundToInt
 
 /** How the app shows a file itself; the rest opens in another app. */
 enum class Viewer {

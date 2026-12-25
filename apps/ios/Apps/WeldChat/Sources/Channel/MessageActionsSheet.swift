@@ -28,7 +28,7 @@ struct MessageActionsSheet: View {
                             Text(emoji)
                                 .font(.system(size: 26))
                                 .frame(width: 42, height: 42)
-                                .background(Color(.tertiarySystemBackground), in: Circle())
+                                .background(Color(dark: Tokens.Palette.accent, light: .tertiarySystemBackground), in: Circle())
                         }
                         .buttonStyle(.plain)
                         .frame(maxWidth: .infinity)
@@ -37,9 +37,9 @@ struct MessageActionsSheet: View {
                     Button(action: onMoreReactions) {
                         Image(systemName: "face.smiling")
                             .font(.system(size: 20))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.quiet)
                             .frame(width: 42, height: 42)
-                            .background(Color(.tertiarySystemBackground), in: Circle())
+                            .background(Color(dark: Tokens.Palette.accent, light: .tertiarySystemBackground), in: Circle())
                     }
                     .buttonStyle(.plain)
                     .frame(maxWidth: .infinity)
@@ -177,10 +177,10 @@ struct PinMessageSheet: View {
     private func option(title: String, hint: String, symbol: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: Tokens.Spacing.m) {
-                Image(systemName: symbol).frame(width: 24).foregroundStyle(Tokens.Palette.primary)
+                Image(systemName: symbol).frame(width: 24).foregroundStyle(Tokens.Palette.ink)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(Color.primary)
-                    Text(hint).font(.inter(.caption)).foregroundStyle(.secondary)
+                    Text(hint).font(.inter(.caption)).foregroundStyle(.quiet)
                 }
             }
         }

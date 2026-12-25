@@ -16,18 +16,11 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Unsubscribe
-import org.weldsuite.ui.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -54,13 +47,20 @@ import com.weldsuite.weldmail.MailLogic
 import com.weldsuite.weldmail.MailStore
 import com.weldsuite.weldmail.MailSubscription
 import com.weldsuite.weldmail.R
+import java.time.Instant
 import kotlinx.coroutines.launch
 import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.FilterChip
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.SegmentedButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
-import java.time.Instant
 
 /** The newsletters and mailing lists a mailbox receives, with one-tap unsubscribe. */
 @OptIn(ExperimentalMaterial3Api::class)

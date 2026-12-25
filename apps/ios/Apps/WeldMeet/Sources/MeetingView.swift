@@ -624,7 +624,7 @@ private struct RecordingStage: View {
             if wasPlaying { player.play() }
         }
         .onDisappear { player.pause() }
-        .sensoryFeedback(.selection, trigger: listening)
+        .haptic(.selection, trigger: listening)
     }
 
     /// Watch or listen: an icon tile, the words, a tick on the one playing.

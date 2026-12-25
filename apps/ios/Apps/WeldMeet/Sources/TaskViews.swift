@@ -449,7 +449,7 @@ private struct TaskOptionSheet: View {
                             if selected.contains(option.value) {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(Tokens.Palette.primary)
+                                    .foregroundStyle(Tokens.Palette.ink)
                             }
                         }
                         .contentShape(Rectangle())

@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Äre Server bitt dat an der App net un. Freet säin Administrateur, Äre Konto ze läschen.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Sprooch</string>
     <string name="core_settings_light">Hell</string>
     <string name="core_settings_lock">Mat %1$s spären</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Är Aarbechtsraim ginn gelueden…</string>
     <string name="core_workspace_none_description">Äre Konto ass an engem keen WeldSuite-Aarbechtsraum. Erstellt een um Web, oder freet no enger Aladung, a kontrolléiert dann nach eng Kéier.</string>
     <string name="core_workspace_none_title">Nach keen Aarbechtsraum</string>
+    <string name="core_workspace_signed_in_as">Ageloggt als %1$s</string>
 </resources>

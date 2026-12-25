@@ -160,6 +160,10 @@ pub enum ConsumerMailKind {
     Stopped,
     /// Their yearly plan renews in a month.
     Renewal,
+    /// They ordered an extra on their plan, and it runs.
+    ExtraOrdered,
+    /// Their withdrawal from an extra was received; the plan goes on.
+    ExtraWithdrawn,
 }
 
 impl ConsumerMailKind {
@@ -170,6 +174,8 @@ impl ConsumerMailKind {
             Self::Withdrawn => "billing.order.withdrawn",
             Self::Stopped => "billing.order.stopped",
             Self::Renewal => "billing.order.renewal",
+            Self::ExtraOrdered => "billing.order.extra-ordered",
+            Self::ExtraWithdrawn => "billing.order.extra-withdrawn",
         }
     }
 }
@@ -184,12 +190,16 @@ pub struct ConsumerMail {
     pub workspace_name: String,
     pub recipients: Vec<String>,
     pub language: Language,
+    /// The plan, or the extra an email about one names.
     pub plan_name: String,
     /// Billed yearly; otherwise monthly.
     pub yearly: bool,
     /// The price of a period, VAT included; for a withdrawal or a stopped
     /// plan, what goes back (`None`: nothing was paid). Formatted.
     pub amount: Option<String>,
+    /// An extra ordered: what was paid for the rest of the month, formatted.
+    #[serde(default)]
+    pub paid: Option<String>,
     /// When the plan was ordered, formatted.
     pub ordered_on: String,
     /// The first payment, the renewal, or the day the plan ended, formatted.

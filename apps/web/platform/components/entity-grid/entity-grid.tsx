@@ -1,5 +1,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { DesktopStatusBar } from '@/components/desktop/desktop-status-bar';
+import { desktopChrome } from '@/lib/desktop-chrome';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { GridProvider, useGridContext } from './context';
 import {
@@ -172,8 +174,26 @@ export function EntityGrid<TEntity>({
         {!onLoadMore && pagination && pagination.totalPages > 1 && (
           <GridPagination onPageChange={handlePageChange} />
         )}
+
+        {desktopChrome() && <GridStatusBar hasMore={hasMore} />}
       </div>
     </GridProvider>
+  );
+}
+
+/** The desktop app's status line: how many rows, and how many are selected. */
+function GridStatusBar({ hasMore = false }: Readonly<{ hasMore?: boolean }>) {
+  const { config, entities, filteredEntities, pagination, state } = useGridContext();
+  // The toolbar's own filters only see the rows loaded so far.
+  const filtered = filteredEntities.length < entities.length;
+  const total = filtered ? undefined : (pagination?.totalCount ?? pagination?.total);
+  return (
+    <DesktopStatusBar
+      count={total ?? filteredEntities.length}
+      more={total === undefined && hasMore}
+      selected={state.selectedRows.size}
+      noun={config.statusNoun}
+    />
   );
 }
 

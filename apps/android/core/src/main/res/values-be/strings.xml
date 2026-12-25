@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Ваш сервер не прапануе гэтага ў праграме. Папытайце яго адміністратара выдаліць ваш уліковы запіс.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Мова</string>
     <string name="core_settings_light">Светлая</string>
     <string name="core_settings_lock">Блакіроўка праз %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Загрузка вашых працоўных прастор…</string>
     <string name="core_workspace_none_description">Ваш уліковы запіс не ўваходзіць ні ў адну працоўную прастору WeldSuite. Стварыце яе ў вэб-версіі або папрасіце запрашэнне, а потым праверце зноў.</string>
     <string name="core_workspace_none_title">Працоўнай прасторы пакуль няма</string>
+    <string name="core_workspace_signed_in_as">Вы ўвайшлі як %1$s</string>
 </resources>

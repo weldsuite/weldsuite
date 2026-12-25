@@ -1,3 +1,4 @@
+import type { StatusNoun } from '@/components/desktop/desktop-status-bar';
 import { LucideIcon } from 'lucide-react';
 import type { ObjectPanelListNavigation } from '@/components/object-panel/use-object-panel-navigation';
 
@@ -108,6 +109,8 @@ export interface EntityGridConfig<TEntity> {
   entityName: string; // e.g., 'Customer'
   gridViewName?: string; // Override for grid view persistence key (defaults to entityName.toLowerCase())
   entityNamePlural: string; // e.g., 'Customers'
+  /** What the desktop app's status bar counts ("10 people"); "items" when left out. */
+  statusNoun?: StatusNoun;
   /**
    * Empty-state title and hint, for a grid that only ever lists some of its
    * entities (e.g. people with a phone number), where "No people yet" would be

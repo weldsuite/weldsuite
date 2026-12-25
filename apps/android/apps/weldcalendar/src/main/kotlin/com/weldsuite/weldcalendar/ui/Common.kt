@@ -5,7 +5,6 @@ import android.text.format.DateUtils
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,8 +60,6 @@ import com.weldsuite.weldcalendar.ScheduleGroup
 import com.weldsuite.weldcalendar.TODAY_HEX
 import com.weldsuite.weldcalendar.parseHex
 import com.weldsuite.weldcalendar.relativeDay
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -71,6 +68,9 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** The workspace hub's topics for calendars and their events: what every screen reloads on. */
 val CALENDAR_TOPICS = listOf("calendar_event", "calendar", "calendar_share")

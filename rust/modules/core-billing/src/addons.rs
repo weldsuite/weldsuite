@@ -301,6 +301,8 @@ pub async fn charge_inbox_added(
         domain: None,
         hold: None,
         numbers: Vec::new(),
+        extra: None,
+        extra_refunds: Vec::new(),
     };
     // One row per inbox: a retry of the same create reuses its payment.
     let row = ChargeRow::create(
@@ -319,7 +321,8 @@ pub async fn charge_inbox_added(
 
 /// Charges `row`, an add-on's, on the mandate. The add-on is granted once
 /// Mollie accepts the payment; a refusal, or a payment failed at once,
-/// refuses it with `refused`.
+/// refuses it with `refused`. Whether this call granted it: Mollie's webhook
+/// may have come first.
 pub(crate) async fn collect(
     state: &BillingState,
     http: &weldsuite_ports::OutboundHttp,
@@ -328,7 +331,7 @@ pub(crate) async fn collect(
     charge: &Charge,
     now: OffsetDateTime,
     refused: fn() -> BillingError,
-) -> BillingResult<()> {
+) -> BillingResult<bool> {
     let payment = match recurring_payment(state, &state.master, http, account, row, charge).await {
         Ok(payment) => payment,
         Err(error) if error.is_refusal() => {
@@ -347,9 +350,19 @@ pub(crate) async fn collect(
         return Err(refused());
     }
     // Granted now: a later failure (SEPA) makes the account past due.
+    let mut granted = false;
     let mut tx = state.master.begin().await?;
     {
         let conn = OrmConn::new(&mut tx);
+        let meta = ChargeRow::lock(&conn, &row.id)
+            .await?
+            .and_then(|row| row.meta());
+        if let Some(meta) = meta.filter(|meta| meta.applied != Some(true)) {
+            granted = true;
+            if let Some(order) = &meta.extra {
+                crate::extras::grant(&conn, &row.workspace_id, order).await?;
+            }
+        }
         mark_applied(&conn, &row.id).await?;
         if payment.status != PaymentStatus::Paid {
             ChargeRow::record(
@@ -368,7 +381,7 @@ pub(crate) async fn collect(
     if payment.status == PaymentStatus::Paid {
         crate::settle::settle_payment(state, &payment, now).await?;
     }
-    Ok(())
+    Ok(granted)
 }
 
 /// WeldReach's app code (`workspace_app_access.app_code`).

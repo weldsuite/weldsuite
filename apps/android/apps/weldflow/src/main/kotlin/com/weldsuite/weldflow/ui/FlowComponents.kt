@@ -1,10 +1,10 @@
 package com.weldsuite.weldflow.ui
 
+import org.weldsuite.ui.ink
 import android.content.res.Resources
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,11 +27,9 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -60,19 +58,22 @@ import androidx.compose.ui.unit.dp
 import com.weldsuite.weldflow.FlowLogic
 import com.weldsuite.weldflow.FlowRepository
 import com.weldsuite.weldflow.R
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.drop
-import org.weldsuite.core.api.ApiException
-import org.weldsuite.core.apiErrorMessage
-import org.weldsuite.ui.DayNight
-import org.weldsuite.ui.OutlinedButton
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
+import org.weldsuite.core.api.ApiException
+import org.weldsuite.core.apiErrorMessage
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 // WeldFlow's pieces of the web platform's look: its status and priority
 // colours, the list row, the filter chips, the search field, the empty and
@@ -515,7 +516,7 @@ fun SheetOption(selected: Boolean, tag: String?, onClick: () -> Unit, content: @
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m), content = content)
-        if (selected) Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        if (selected) Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.ink, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -525,7 +526,7 @@ fun SheetHeader(title: String, action: String? = null, actionTag: String? = null
     Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         if (action != null) {
-            androidx.compose.material3.TextButton(onClick = onAction, modifier = Modifier.tagged(actionTag)) { Text(action) }
+            org.weldsuite.ui.TextButton(onClick = onAction, modifier = Modifier.tagged(actionTag)) { Text(action) }
         }
     }
 }

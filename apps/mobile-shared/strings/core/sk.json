@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Vyberte pracovný priestor",
+    "signedInAs": "Prihlásený ako {email}",
     "loading": "Načítavajú sa vaše pracovné priestory…",
     "noneTitle": "Zatiaľ žiadny pracovný priestor",
     "noneDescription": "Váš účet nie je v žiadnom pracovnom priestore WeldSuite. Vytvorte si ho na webe alebo požiadajte o pozvánku a potom to skontrolujte znova.",
@@ -70,6 +71,7 @@
     "system": "Systémový",
     "light": "Svetlá",
     "dark": "Tmavá",
+    "haptics": "Vibrate on tap",
     "language": "Jazyk",
     "notifications": "Upozornenia",
     "notificationsOn": "Zapnuté",

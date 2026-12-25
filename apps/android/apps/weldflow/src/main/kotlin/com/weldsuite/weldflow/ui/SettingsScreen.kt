@@ -1,6 +1,5 @@
 package com.weldsuite.weldflow.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,6 +24,7 @@ import org.weldsuite.core.SessionState
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.DeleteAccountDialog
 import org.weldsuite.ui.SettingsHeader
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR

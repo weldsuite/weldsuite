@@ -1,6 +1,7 @@
 # The offsite copy of the object storage (../offsite-copy, opt-in): when its
 # CronJob last succeeded, from kube-state-metrics. A run succeeds only when
-# every bucket was copied. Nothing matches on a cluster without the layer.
+# every bucket was copied. OffsiteVerifyStale is the same for the weekly
+# read-back (../offsite-copy/storage-box). Nothing matches on a cluster without the layer.
 # The source still holds everything, so this waits for the morning
 # (warning). What to do: ALERTS.md.
 apiVersion: monitoring.coreos.com/v1
@@ -17,16 +18,16 @@ spec:
         - alert: OffsiteCopyStale
           expr: |
             (
-              time() - max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{namespace="offsite-copy"})
+              time() - max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{namespace="offsite-copy", cronjob="offsite-copy"})
               > 26 * 3600
             )
             or
             (
               (
-                time() - max by (namespace, cronjob) (kube_cronjob_created{namespace="offsite-copy"})
+                time() - max by (namespace, cronjob) (kube_cronjob_created{namespace="offsite-copy", cronjob="offsite-copy"})
                 > 26 * 3600
               )
-              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="offsite-copy"}
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="offsite-copy", cronjob="offsite-copy"}
             )
           for: 30m
           labels:
@@ -39,3 +40,29 @@ spec:
               provider for more than 26 hours, so the copy lags the cluster's
               own object storage.
             runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#offsitecopystale
+        # The weekly read-back of the storage-box component. The same shape.
+        - alert: OffsiteVerifyStale
+          expr: |
+            (
+              time() - max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{namespace="offsite-copy", cronjob="offsite-verify"})
+              > 8 * 86400
+            )
+            or
+            (
+              (
+                time() - max by (namespace, cronjob) (kube_cronjob_created{namespace="offsite-copy", cronjob="offsite-verify"})
+                > 8 * 86400
+              )
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="offsite-copy", cronjob="offsite-verify"}
+            )
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Offsite copy: not read back for {{ $value | humanizeDuration }}"
+            description: >-
+              The CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} hasn't
+              read the offsite copy back and found it equal to the cluster's
+              own object storage for more than 8 days, so the copy may not
+              restore.
+            runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#offsiteverifystale

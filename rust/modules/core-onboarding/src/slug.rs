@@ -32,6 +32,7 @@ const RESERVED_SLUGS: &[&str] = &[
     "documents",
     "invite",
     "new-chat",
+    "new-tab",
     "objects",
     "onboarding",
     "preview",

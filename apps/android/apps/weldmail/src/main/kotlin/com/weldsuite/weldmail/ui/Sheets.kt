@@ -1,8 +1,8 @@
 package com.weldsuite.weldmail.ui
 
+import org.weldsuite.ui.ink
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,20 +24,13 @@ import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -59,17 +52,25 @@ import androidx.compose.ui.unit.dp
 import com.weldsuite.weldmail.CustomLabel
 import com.weldsuite.weldmail.MailLogic
 import com.weldsuite.weldmail.R
-import kotlinx.coroutines.launch
-import org.weldsuite.core.R as CoreR
-import org.weldsuite.core.api.ApiException
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import kotlinx.coroutines.launch
+import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.Checkbox
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DatePicker
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.Switch
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 /** One choice in a "when" sheet. */
 private data class TimeChoice(val label: String, val detail: String, val icon: ImageVector, val at: ZonedDateTime)
@@ -129,11 +130,11 @@ fun SendLaterSheet(title: String, onDismiss: () -> Unit, onChoose: (ZonedDateTim
         }
         TimeChoice(stringResource(label), momentText(at.toInstant()), icon, at)
     }
-    TimeSheet(title, choices, MaterialTheme.colorScheme.primary, onDismiss, onChoose) {
+    TimeSheet(title, choices, MaterialTheme.colorScheme.ink, onDismiss, onChoose) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.weldmail_send_later_pick)) },
             supportingContent = { Text(stringResource(R.string.weldmail_send_later_pick_hint)) },
-            leadingContent = { Icon(Icons.Outlined.EditCalendar, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            leadingContent = { Icon(Icons.Outlined.EditCalendar, contentDescription = null, tint = MaterialTheme.colorScheme.ink) },
             modifier = Modifier.clickable(onClick = onPick).tagged("send-later-pick"),
         )
     }

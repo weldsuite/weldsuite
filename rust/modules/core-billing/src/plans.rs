@@ -14,6 +14,7 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Value, json};
 use weldsuite_core_domain::plan_catalogue::PlanLimits;
+use weldsuite_core_domain::plan_extras::ExtraOffers;
 use weldsuite_core_domain::plan_limits::{FREE_SLUGS, PERSONAL_FREE_SLUG};
 use weldsuite_core_domain::plan_terms::{Audience, PlanTerms};
 use weldsuite_core_domain::storefront_fee::storefront_fee_mode;
@@ -139,6 +140,11 @@ impl Plan {
     /// The most people the plan lets in; `None`: no limit of its own.
     pub(crate) fn member_cap(&self) -> Option<i64> {
         self.max_users.filter(|max| *max > 0).map(i64::from)
+    }
+
+    /// The monthly extras it offers.
+    pub(crate) fn extras(&self) -> ExtraOffers {
+        ExtraOffers::from_features(self.features.as_ref())
     }
 
     /// Whether the plan pages list this plan to a workspace of `audience` on

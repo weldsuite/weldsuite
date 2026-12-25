@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Vállje bargosaji",
+    "signedInAs": "Sisačálihuvvon {email}:in",
     "loading": "Du bargosajit viežžojuvvojit…",
     "noneTitle": "Ii vel bargosadji",
     "noneDescription": "Du konto ii leat WeldSuite-bargosajis. Ráhkat okta neahtas, dahje bivdde bovdehusa, ja dárkkis fas.",
@@ -70,6 +71,7 @@
     "system": "Vuogádat",
     "light": "Čuovgga",
     "dark": "Sevnnjes",
+    "haptics": "Vibrate on tap",
     "language": "Giella",
     "notifications": "Dieđáhusat",
     "notificationsOn": "Alde",

@@ -6,6 +6,7 @@
  * setting). In the browser, falls back to the Web Notification API.
  */
 
+import { webHrefForAction } from '@/lib/weldagent/action-links';
 import { getDesktop, isDesktop } from '@/lib/desktop';
 import { playMessageReceivedSound } from '@/lib/utils/notification-sound';
 import {
@@ -114,7 +115,8 @@ export async function showOsNotification(
       title: opts.title,
       body: opts.body,
       silent: opts.silent ?? false,
-      actionUrl: opts.actionUrl,
+      // The shell may open the link in another tab, so it gets the page's own path.
+      actionUrl: opts.actionUrl && webHrefForAction(opts.actionUrl),
     });
     if (shown) {
       void desktop.flashFrame(true);

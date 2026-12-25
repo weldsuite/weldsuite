@@ -56,7 +56,6 @@ struct WeldChatApp: App {
             }
             .environment(calls)
             .environment(navigator)
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)
         }

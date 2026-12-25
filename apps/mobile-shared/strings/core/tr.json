@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Bir çalışma alanı seçin",
+    "signedInAs": "{email} olarak oturum açıldı",
     "loading": "Çalışma alanlarınız yükleniyor…",
     "noneTitle": "Henüz çalışma alanı yok",
     "noneDescription": "Hesabınız bir WeldSuite çalışma alanında değil. Webde bir tane oluşturun veya davet isteyin, sonra tekrar kontrol edin.",
@@ -70,6 +71,7 @@
     "system": "Sistem",
     "light": "Açık",
     "dark": "Koyu",
+    "haptics": "Vibrate on tap",
     "language": "Dil",
     "notifications": "Bildirimler",
     "notificationsOn": "Açık",

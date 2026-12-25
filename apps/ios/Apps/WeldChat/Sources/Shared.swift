@@ -216,7 +216,7 @@ enum MessageTextStyle {
                     emphasize(&part, piece.formats)
                     part.link = url
                     part.underlineStyle = .single
-                    part.foregroundColor = Tokens.Palette.primary
+                    part.foregroundColor = Tokens.Palette.inkLink
                 case let .mention(value):
                     part = AttributedString(value)
                     part.font = .inter(.subheadline, weight: .medium)
@@ -301,7 +301,7 @@ struct MessageBody: View {
             .font(.inter(size: MessageMetrics.textSize))
             .lineSpacing(MessageMetrics.lineSpacing)
             .foregroundStyle(Tokens.Palette.foreground)
-            .tint(Tokens.Palette.primary)
+            .tint(Tokens.Palette.inkLink)
         if selectable {
             line.textSelection(.enabled)
         } else {

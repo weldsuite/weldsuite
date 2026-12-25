@@ -1255,7 +1255,7 @@ function SidebarMenuGroup({ group, pathname, allMenuItems }: Readonly<SidebarMen
   const { t, format } = useI18n();
   return (
     // The same panel tone as the sidebar's inner surface, so the pinned group shows no band of its own.
-    <SidebarGroup className={group.sticky ? 'sticky top-0 z-10 bg-[var(--shell-panel)]' : undefined}>
+    <SidebarGroup className={group.sticky ? 'sticky top-0 z-10 bg-[var(--shell-sidebar)]' : undefined}>
       <SidebarGroupHeader group={group} />
       <SidebarGroupContent>
         {group.customContent ? (
@@ -1491,7 +1491,7 @@ export function AppSidebarLayout({
         // left border is the divider on the other side, so the container's
         // own right border is dropped.
         !isMobile &&
-          "group-data-[side=left]:!border-r-0 [&_[data-slot=sidebar-inner]]:!bg-[var(--shell-panel)] [&_[data-slot=sidebar-inner]]:border-l [&_[data-slot=sidebar-inner]]:border-border",
+          "group-data-[side=left]:!border-r-0 [&_[data-slot=sidebar-inner]]:!bg-[var(--shell-sidebar)] [&_[data-slot=sidebar-inner]]:border-l [&_[data-slot=sidebar-inner]]:border-border",
       )}
       {...props}
     >

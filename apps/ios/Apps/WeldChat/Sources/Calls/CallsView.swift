@@ -218,9 +218,8 @@ struct CallsView: View {
                         .bold()
                 }
             }
-            .buttonStyle(.borderedProminent)
             // The platform's Join on a running call: `bg-green-600`.
-            .tint(ChatColors.joinGreen)
+            .buttonStyle(.prominent(ChatColors.joinGreen))
             .disabled(joiningID == call.callID)
         }
         .accessibilityElement(children: .contain)
@@ -297,7 +296,7 @@ struct CallsView: View {
         // The same lines as the chat list on Home.
         .chatListRow(first: isFirst)
         .contentShape(Rectangle())
-        .onTapGesture { open(entry, title: title) }
+        .onTapGesture { Haptics.tap(); open(entry, title: title) }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("calls-row-\(entry.id)")

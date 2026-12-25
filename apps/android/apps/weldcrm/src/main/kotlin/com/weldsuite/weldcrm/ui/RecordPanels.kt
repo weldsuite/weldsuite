@@ -1,11 +1,11 @@
 package com.weldsuite.weldcrm.ui
 
+import org.weldsuite.ui.ink
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,10 +29,8 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,14 +63,17 @@ import com.weldsuite.weldcrm.ReadResult
 import com.weldsuite.weldcrm.RecordKind
 import com.weldsuite.weldcrm.RecordRef
 import com.weldsuite.weldcrm.TaskInput
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.StatusBadge
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
-import java.util.Locale
 
 // The tabs under a company or person (the Expo app's `record-panels.tsx`):
 // Activity, People / Companies, Deals, Notes, Tasks, Emails, Calls, Meetings,
@@ -745,7 +746,7 @@ private fun ChatPanel(repository: CrmRepository, record: RecordRef, refreshTick:
                     Icon(
                         Icons.AutoMirrored.Outlined.Send,
                         contentDescription = stringResource(R.string.weldcrm_records_send),
-                        tint = if (draft.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (draft.isNotBlank()) MaterialTheme.colorScheme.ink else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

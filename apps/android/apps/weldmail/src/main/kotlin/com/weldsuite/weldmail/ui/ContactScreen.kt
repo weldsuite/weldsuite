@@ -1,6 +1,9 @@
 package com.weldsuite.weldmail.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material3.TabRowDefaults
+import org.weldsuite.ui.ink
+import org.weldsuite.ui.linkInk
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,17 +27,12 @@ import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,10 +55,16 @@ import com.weldsuite.weldmail.MailStore
 import com.weldsuite.weldmail.Person
 import com.weldsuite.weldmail.R
 import kotlinx.coroutines.launch
-import org.weldsuite.core.R as CoreR
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.Tab
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 /** A contact card field: what it shows, and whether it can be changed here. */
 private data class ContactField(val key: ContactLogic.Field, val label: Int, val icon: ImageVector, val editable: Boolean, val keyboard: KeyboardType)
@@ -177,7 +181,14 @@ fun ContactScreen(store: MailStore, key: String, onBack: () -> Unit) {
                             contact.email?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
-                    PrimaryTabRow(selectedTabIndex = tab) {
+                    val tabInk = MaterialTheme.colorScheme.ink
+                    PrimaryTabRow(
+                        selectedTabIndex = tab,
+                        contentColor = tabInk,
+                        indicator = {
+                            TabRowDefaults.PrimaryIndicator(Modifier.tabIndicatorOffset(tab, matchContentSize = true), width = Dp.Unspecified, color = tabInk)
+                        },
+                    ) {
                         Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.weldmail_contact_details)) }, modifier = Modifier.tagged("contact-details"))
                         Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.weldmail_contact_comments)) }, modifier = Modifier.tagged("contact-comments"))
                     }
@@ -223,7 +234,7 @@ fun ContactScreen(store: MailStore, key: String, onBack: () -> Unit) {
                                                 shown ?: stringResource(R.string.weldmail_contact_set_field, fieldLabel),
                                                 color = when {
                                                     shown == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                                                    field.key == ContactLogic.Field.EMAIL || field.key == ContactLogic.Field.PHONE -> MaterialTheme.colorScheme.primary
+                                                    field.key == ContactLogic.Field.EMAIL || field.key == ContactLogic.Field.PHONE -> MaterialTheme.colorScheme.linkInk
                                                     else -> MaterialTheme.colorScheme.onSurface
                                                 },
                                                 maxLines = if (field.key == ContactLogic.Field.DESCRIPTION) 3 else 1,

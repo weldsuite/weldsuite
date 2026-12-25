@@ -554,7 +554,7 @@ struct DeskLoadErrorView: View {
             iconBackground: Tokens.Status.danger.opacity(0.12)
         ) {
             Button(CoreStrings.commonTryAgain) { Task { await retry() } }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .accessibilityIdentifier("retry")
         }
     }

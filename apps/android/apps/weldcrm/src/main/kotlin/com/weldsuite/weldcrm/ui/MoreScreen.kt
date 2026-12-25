@@ -1,7 +1,6 @@
 package com.weldsuite.weldcrm.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +31,7 @@ import org.weldsuite.core.SessionState
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.SettingsHeader
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 

@@ -3,7 +3,6 @@ package com.weldsuite.weldcalendar.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,20 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -63,14 +57,20 @@ import com.weldsuite.weldcalendar.R
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.apiErrorMessage
-import org.weldsuite.core.R as CoreR
 import org.weldsuite.ui.Button
 import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
+import org.weldsuite.ui.ModalBottomSheet
 import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.OutlinedTextField
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
+import org.weldsuite.ui.toggleable
+import org.weldsuite.core.R as CoreR
 
 /**
  * The person's calendars and the ones shared with them, as the platform's

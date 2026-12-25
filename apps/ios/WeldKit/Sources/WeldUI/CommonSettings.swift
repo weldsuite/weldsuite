@@ -32,7 +32,7 @@ public enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
 /// `Form`, below its own: the workspace (and switching it), the app lock,
 /// notifications, appearance, language, and the account with sign-out,
 /// account deletion and the version. Accessibility identifiers:
-/// `switch-workspace`, `app-lock`, `appearance`, `language`, `notifications`,
+/// `switch-workspace`, `app-lock`, `appearance`, `haptics`, `language`, `notifications`,
 /// `sign-out`, `delete-account`.
 public struct CommonSettingsSections: View {
     let env: AppEnvironment
@@ -42,6 +42,7 @@ public struct CommonSettingsSections: View {
     let workspaces: [WorkspaceRef]
     @Binding var appearance: AppAppearance
 
+    @AppStorage(Haptics.storageKey) private var haptics = true
     @State private var confirmSignOut = false
     @State private var deletingAccount = false
     @State private var notificationsAllowed: Bool?
@@ -67,7 +68,7 @@ public struct CommonSettingsSections: View {
             LabeledContent(CoreStrings.settingsWorkspace, value: workspace.name)
             if workspaces.count > 1 {
                 NavigationLink {
-                    WorkspaceSwitchView(env: env, workspaces: workspaces)
+                    WorkspaceSwitchView(env: env, current: workspace.id, workspaces: workspaces)
                 } label: {
                     Text(CoreStrings.settingsSwitchWorkspace)
                 }
@@ -107,6 +108,8 @@ public struct CommonSettingsSections: View {
                 }
             }
             .accessibilityIdentifier("appearance")
+            Toggle(CoreStrings.settingsHaptics, isOn: $haptics)
+                .accessibilityIdentifier("haptics")
             // The app's language is iOS's per-app setting, on the app's page in Settings.
             Button(action: openSystemSettings) {
                 LabeledContent(
@@ -126,11 +129,12 @@ public struct CommonSettingsSections: View {
             VStack(alignment: .leading) {
                 Text(person.name ?? person.email ?? "")
                 if person.name != nil, let email = person.email {
-                    Text(email).font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Text(email).font(.inter(.footnote)).foregroundStyle(.quiet)
                 }
             }
             LabeledContent(CoreStrings.settingsServer, value: env.serverName)
             Button(CoreStrings.settingsSignOut, role: .destructive) { confirmSignOut = true }
+                .darkText(Tokens.Status.danger)
                 .accessibilityIdentifier("sign-out")
                 // On the button rather than the section, so the popover iOS
                 // shows it in points at Sign out.
@@ -142,6 +146,7 @@ public struct CommonSettingsSections: View {
                 }
             // Account deletion in the app (App Store guideline 5.1.1(v)).
             Button(CoreStrings.settingsDeleteAccount, role: .destructive) { deletingAccount = true }
+                .darkText(Tokens.Status.danger)
                 .accessibilityIdentifier("delete-account")
                 .sheet(isPresented: $deletingAccount) { DeleteAccountView(env: env) }
         } header: {
@@ -159,11 +164,12 @@ public struct CommonSettingsSections: View {
 /// The workspace list from settings; closes once one is chosen.
 private struct WorkspaceSwitchView: View {
     let env: AppEnvironment
+    let current: String
     let workspaces: [WorkspaceRef]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        WorkspacePicker(workspaces: workspaces) { id in
+        WorkspacePicker(workspaces: workspaces, current: current) { id in
             env.chooseWorkspace(id)
             dismiss()
         }

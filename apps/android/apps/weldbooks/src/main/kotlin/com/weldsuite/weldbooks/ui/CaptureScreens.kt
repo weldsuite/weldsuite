@@ -9,7 +9,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,15 +18,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Inventory2
@@ -36,16 +38,10 @@ import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Work
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.Description
-import org.weldsuite.ui.Button
-import org.weldsuite.ui.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -79,7 +75,6 @@ import com.weldsuite.weldbooks.QueuedExpense
 import com.weldsuite.weldbooks.QueuedLine
 import com.weldsuite.weldbooks.QuickExpenseNotBooked
 import com.weldsuite.weldbooks.R
-import com.weldsuite.weldbooks.values
 import com.weldsuite.weldbooks.logic.Amounts
 import com.weldsuite.weldbooks.logic.BillPrefill
 import com.weldsuite.weldbooks.logic.Days
@@ -90,17 +85,22 @@ import com.weldsuite.weldbooks.logic.Payments
 import com.weldsuite.weldbooks.logic.PrefillLine
 import com.weldsuite.weldbooks.logic.QuickExpense
 import com.weldsuite.weldbooks.logic.UsRules
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.weldsuite.core.api.ApiException
-import androidx.compose.foundation.layout.size
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
+import com.weldsuite.weldbooks.values
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.math.BigDecimal
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.Card
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** A receipt on this phone: a photo (made smaller for upload) or a PDF, in the cache. */
 data class CapturedReceipt(val path: String, val mimeType: String)

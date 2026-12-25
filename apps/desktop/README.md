@@ -1,8 +1,8 @@
 # desktop
 
 Electron shell around the platform SPA. One codebase: the desktop app loads the
-live platform web app and layers native integrations on top (screen share, tray,
-OS notifications, deep links, auto-update, badge count).
+live platform web app and layers native integrations on top (tabs and windows,
+screen share, tray, OS notifications, deep links, auto-update, badge count).
 
 ## Stack
 
@@ -38,7 +38,50 @@ When the server doesn't answer (offline, DNS, TLS), the view shows
 `src/renderer/offline` instead of an empty window: **Try again**, **Change
 server…**, and a retry as soon as the machine is back online. Both pages are
 in English and Dutch, by the system language (`src/renderer/shared/strings.ts`;
-the tray's words are in `src/main/strings.ts`).
+the words of the tray, the menus and the title bar are in
+`src/main/strings.ts`).
+
+## Tabs and windows
+
+Every tab is a `WebContentsView` with its own copy of the platform; a window
+(`src/main/shell-window.ts`) shows one of them below its title bar
+(`src/renderer/titlebar`), which is the window's own web contents and only
+draws the state main sends it. `src/main/index.ts` holds the windows.
+
+- A tab loads when it's first shown. The open windows and tabs are kept in
+  `tabs.json` in the user data folder (`src/main/tab-session.ts`), for the
+  server they were opened on; changing the server starts with one fresh tab.
+- A pinned tab is an icon at the start of the strip, and can't be closed until
+  it's unpinned. A new install starts with Mail and Chat pinned, as far as the
+  workspace has them; a page offers them once (`tabs.pinDefaults`).
+- A link the page opens in a new window (`target=_blank`, middle click) becomes
+  a tab when it's a page of the server, and otherwise opens in the browser
+  (`src/main/links.ts`). Signing in stays in the system browser.
+- A tab asks before it closes when its page has unsaved work (`beforeunload`).
+- Dragging a tab reorders it, and dropping it outside the window gives it a
+  window of its own.
+
+| | Windows, Linux | macOS |
+|---|---|---|
+| New tab, new window | Ctrl+T, Ctrl+N | ⌘T, ⌘N |
+| Close tab, reopen it | Ctrl+W, Ctrl+Shift+T | ⌘W, ⇧⌘T |
+| Next, previous tab | Ctrl+Tab, Ctrl+Shift+Tab | ⌃Tab, ⌃⇧Tab |
+| First to eighth tab, last tab | Ctrl+1 to 8, Ctrl+9 | ⌘1 to 8, ⌘9 |
+
+The shell takes these before the page sees them, as a browser does. Reload,
+zoom, back and forward go to the page first, so WeldSheets keeps its own
+Ctrl+R (`src/shared/shortcuts.ts`). macOS has them in its menu bar
+(`src/main/menus.ts`).
+
+The title bar's colours come from the page (`--shell-chrome`,
+`src/main/theme.ts`), so it follows the theme picked in WeldSuite. The page
+tells the shell about its tab through `tabs.update` on the bridge: the app and
+its icon, what's unread and where the app rail ends. Until a page has, and on
+one that doesn't (sign-in, the can't-reach page), the title bar shows back,
+forward and reload itself. The platform's side is `lib/desktop-chrome.ts` and
+`components/desktop/desktop-tab-bridge.tsx`: it puts
+`data-desktop="windows|mac"` on `<html>`, which carries the system font, the
+lower rows and header, and the `desktop:` variants.
 
 ## Dev
 

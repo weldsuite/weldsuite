@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { InstalledApp } from '@/lib/api/apps';
 import { PreviewInstalledAppsProvider } from '@/contexts/preview-installed-apps-context';
@@ -10,6 +10,9 @@ const state = vi.hoisted(() => ({
   isFromServer: true,
   agentOffered: true,
   setOrder: vi.fn(),
+  push: vi.fn(),
+  openTab: vi.fn(),
+  pinnedTab: false,
 }));
 
 vi.mock('@/lib/i18n/provider', async () => {
@@ -24,7 +27,7 @@ vi.mock('@/lib/router', () => ({
     </a>
   ),
   usePathname: () => '/weldcrm',
-  useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: state.push, prefetch: vi.fn() }),
 }));
 
 vi.mock('@/hooks/queries/use-ui-preference', () => ({
@@ -53,7 +56,12 @@ vi.mock('@/hooks/use-sidebar-badges', () => ({
 
 vi.mock('@/lib/workspace-url-rewrite', () => ({
   useWorkspaceHref: () => (path: string) => path,
+  publicLink: (path: string) => `https://app.test/w/acme${path}`,
 }));
+
+vi.mock('@/lib/desktop', () => ({ getDesktop: () => ({ tabs: { open: state.openTab } }) }));
+
+vi.mock('@/lib/desktop-chrome', () => ({ usePinnedTab: () => state.pinnedTab }));
 
 vi.mock('@/hooks/use-scroll-edge-fade', () => ({
   useScrollEdgeFade: () => () => {},
@@ -94,6 +102,9 @@ describe('AppSidebarClient', () => {
     state.isFromServer = true;
     state.agentOffered = true;
     state.setOrder.mockReset();
+    state.push.mockReset();
+    state.openTab.mockReset();
+    state.pinnedTab = false;
   });
 
   it('lists apps installed after WeldAgent below it', () => {
@@ -149,6 +160,28 @@ describe('AppSidebarClient', () => {
 
     expect(railCodes()).toEqual(['weldcrm', 'weldmail']);
     expect(state.setOrder).not.toHaveBeenCalled();
+  });
+
+  it('opens an app in the tab it is clicked in', () => {
+    render(<AppSidebarClient installedApps={[crm, mail]} appsLoaded />);
+    fireEvent.click(screen.getByTestId('app-nav-weldmail'));
+
+    expect(state.push).toHaveBeenCalledWith('/weldmail');
+    expect(state.openTab).not.toHaveBeenCalled();
+  });
+
+  it('opens another app in a tab of its own from a pinned tab of the desktop app', () => {
+    state.pinnedTab = true;
+    render(<AppSidebarClient installedApps={[crm, mail]} appsLoaded />);
+
+    fireEvent.click(screen.getByTestId('app-nav-weldmail'));
+    expect(state.openTab).toHaveBeenCalledWith('https://app.test/w/acme/weldmail');
+    expect(state.push).not.toHaveBeenCalled();
+
+    // Its own app stays in it.
+    fireEvent.click(screen.getByTestId('app-nav-weldcrm'));
+    expect(state.push).toHaveBeenCalledWith('/weldcrm');
+    expect(state.openTab).toHaveBeenCalledTimes(1);
   });
 
   it('saves nothing in the help-docs preview shells', () => {

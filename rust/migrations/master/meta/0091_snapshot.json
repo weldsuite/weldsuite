@@ -1,5 +1,5 @@
 {
-  "id": "bff27f72-8ad8-4e22-b280-cb903ce398f9",
+  "id": "f2c6e147-0d0d-4a06-9b1d-a7b281cdf028",
   "prevId": "8f9e3a9b-5e10-4874-9fa4-c1aa64b6aa61",
   "version": "7",
   "dialect": "postgresql",
@@ -1595,6 +1595,18 @@
         "dunning_reminded_at": {
           "name": "dunning_reminded_at",
           "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "extras": {
+          "name": "extras",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scheduled_extras": {
+          "name": "scheduled_extras",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -4480,46 +4492,6 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.free_phone_numbers": {
-      "name": "free_phone_numbers",
-      "schema": "",
-      "columns": {
-        "number_hash": {
-          "name": "number_hash",
-          "type": "varchar(64)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "free_phone_numbers_user_id_unique": {
-          "name": "free_phone_numbers_user_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
-        }
-      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

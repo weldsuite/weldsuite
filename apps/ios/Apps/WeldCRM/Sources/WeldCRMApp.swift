@@ -49,7 +49,6 @@ struct WeldCRMApp: App {
                     // Another workspace (or person) starts over: nothing cached carries over.
                     .id("\(person.id):\(workspace.id)")
             }
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)
             // The Expo app's links: weldcrm://company/<id>, weldcrm://deal/<id>, weldcrm://tasks?new=1, …

@@ -19,6 +19,10 @@ private func appSettings(base: SettingsDictionary) -> Settings {
     )
 }
 
+/// The page's own colour from the first frame on (`Shared/Resources`): white,
+/// or the platform's dark grey, where iOS would show black.
+private let launchScreen: Plist.Value = ["UIColorName": "LaunchBackground"]
+
 /// WeldPass's version, the same in the app and its extension: above the
 /// React Native app's 1.x, which this replaces in the App Store. The "Mobile
 /// native release" workflow passes a higher build number on the command line
@@ -53,7 +57,7 @@ let weldPass: Target = .target(
     deploymentTargets: .iOS("17.0"),
     infoPlist: .extendingDefault(with: weldPassVersion.merging([
         "CFBundleDisplayName": "WeldPass",
-        "UILaunchScreen": ["UIColorName": ""],
+        "UILaunchScreen": launchScreen,
         "NSFaceIDUsageDescription": "WeldPass uses Face ID to unlock your vaults and before it shows or copies a password.",
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
@@ -71,8 +75,8 @@ let weldPass: Target = .target(
             "UIInterfaceOrientationLandscapeRight",
         ],
     ]) { _, new in new }),
-    sources: ["Apps/WeldPass/Sources/**"],
-    resources: ["Apps/WeldPass/Resources/**"],
+    sources: ["Apps/WeldPass/Sources/**", "Shared/Sources/**"],
+    resources: ["Apps/WeldPass/Resources/**", "Shared/Resources/**"],
     entitlements: .dictionary(weldPassEntitlements),
     dependencies: [
         .package(product: "WeldCore"),
@@ -167,7 +171,7 @@ func targets(_ app: NativeApp) -> [Target] {
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
         "CFBundleDisplayName": .string(app.name),
-        "UILaunchScreen": ["UIColorName": ""],
+        "UILaunchScreen": launchScreen,
         "NSFaceIDUsageDescription": .string("\(app.name) uses Face ID to unlock the app when you turn on the app lock."),
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
@@ -204,8 +208,8 @@ func targets(_ app: NativeApp) -> [Target] {
             bundleId: "com.weldsuite.\(app.code)",
             deploymentTargets: .iOS("17.0"),
             infoPlist: .extendingDefault(with: plist),
-            sources: ["Apps/\(app.name)/Sources/**"],
-            resources: ["Apps/\(app.name)/Resources/**"],
+            sources: ["Apps/\(app.name)/Sources/**", "Shared/Sources/**"],
+            resources: ["Apps/\(app.name)/Resources/**", "Shared/Resources/**"],
             entitlements: .dictionary(entitlements),
             dependencies: [
                 .package(product: "WeldCore"),

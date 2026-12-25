@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Jūsų serveris šios parinkties programoje nesiūlo. Paprašykite jo administratoriaus ištrinti jūsų paskyrą.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Kalba</string>
     <string name="core_settings_light">Šviesi</string>
     <string name="core_settings_lock">Užrakinti naudojant: %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Įkeliamos jūsų darbo erdvės…</string>
     <string name="core_workspace_none_description">Jūsų paskyra nėra jokioje WeldSuite darbo erdvėje. Sukurkite ją internete arba paprašykite kvietimo, tada patikrinkite dar kartą.</string>
     <string name="core_workspace_none_title">Darbo erdvės dar nėra</string>
+    <string name="core_workspace_signed_in_as">Prisijungta kaip %1$s</string>
 </resources>

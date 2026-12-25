@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Tscherner in spazi da lavur",
+    "signedInAs": "Annunzià sco {email}",
     "loading": "Chargiar Voss spazis da lavur…",
     "noneTitle": "Anc nagin spazi da lavur",
     "noneDescription": "Voss conto n'è en nagin spazi da lavur WeldSuite. Creai in sin il web u dumandai in invit e controllai silsuenter danovamain.",
@@ -70,6 +71,7 @@
     "system": "Sistem",
     "light": "Cler",
     "dark": "Stgir",
+    "haptics": "Vibrate on tap",
     "language": "Lingua",
     "notifications": "Notificaziuns",
     "notificationsOn": "Activà",

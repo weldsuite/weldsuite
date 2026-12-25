@@ -53,7 +53,6 @@ struct WeldDriveApp: App {
                 // Another workspace (or person) starts over: its own folders, and none of the last one's files.
                 .id("\(person.id):\(workspace.id)")
             }
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)
             // welddrive://file/<id>, welddrive://folder/<id>.

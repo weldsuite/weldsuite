@@ -667,6 +667,7 @@ private struct CustomFieldBlock: View {
                 .popover(isPresented: $pickingDate) {
                     DatePicker(PassStrings.customFieldsKindsDate, selection: day, displayedComponents: .date)
                         .datePickerStyle(.graphical)
+                    .tint(Tokens.Palette.primary)
                         .labelsHidden()
                         .padding(Tokens.Spacing.m)
                         .frame(minWidth: 320)

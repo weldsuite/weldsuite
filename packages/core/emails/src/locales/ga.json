@@ -446,14 +446,17 @@
     "kicker": "Your order",
     "workspace": "Spás oibre",
     "plan": "Plean",
+    "extra": "Extra",
     "seller": "Sold by",
     "orderedOn": "Ordered on",
     "pricePerMonth": "Price per month, incl. VAT",
     "pricePerYear": "Price per year, incl. VAT",
     "cancelMonthly": "You can cancel at any time in Settings › Billing. The plan then ends at the end of the month you paid.",
     "cancelYearly": "You can cancel at any time in Settings › Billing. In the first year the plan then ends at the end of the year you paid. After the first year you can also stop on any day, and you get the unused days back.",
+    "cancelExtra": "It runs along with your plan. You can end it at any time in Settings › Billing. It then ends at the end of the month you paid.",
     "withdrawTitle": "Your right of withdrawal",
     "withdrawBody": "You can withdraw from this contract without giving a reason until the end of {until}. Go to Settings › Billing and choose \"Withdraw from the contract here\", or send the form below to {contact}. Within 14 days you get back everything you paid for it, with the payment method you used.",
+    "withdrawExtraBody": "You can withdraw from this order without giving a reason until the end of {until}. Go to Settings › Billing and lower the number under \"Extras\", or send the form below to {contact}. Within 14 days you get back everything you paid for it, with the payment method you used.",
     "formLabel": "Withdrawal form, for {seller} ({contact})",
     "form": "I withdraw from my contract for this service: {plan} on WeldSuite\nOrdered on: {ordered}\nName:\nAddress:\nDate:",
     "terms": "Read the terms you ordered under",
@@ -495,6 +498,20 @@
       "heading": "Your plan renews on {date}",
       "body": "The yearly {plan} plan of {workspace} renews on {date}. We then charge {amount} to your payment method for the next year. If you don't want that, cancel before {date} and nothing is charged.",
       "dateLabel": "Athnuaitear ar"
+    },
+    "extraOrdered": {
+      "subject": "Your order: {plan} on WeldSuite",
+      "preview": "{plan} is ready to use. You paid {paid} for the rest of this month.",
+      "heading": "You added {plan}",
+      "body": "You ordered {plan} for {workspace} and paid {paid} for the rest of this month. From {date} it costs {amount} a month, billed with your plan, until you end it.",
+      "dateLabel": "Next payment"
+    },
+    "extraWithdrawn": {
+      "subject": "We received your withdrawal",
+      "preview": "{plan} has ended. Your plan continues.",
+      "heading": "You withdrew from {plan}",
+      "body": "We received your withdrawal on {date}. {plan} of {workspace} has ended. Your plan continues, and your files and members are still there.",
+      "dateLabel": "Faighte ar"
     }
   },
   "billingWallet": {

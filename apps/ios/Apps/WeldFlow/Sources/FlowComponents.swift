@@ -228,7 +228,7 @@ struct FlowLoadError: View {
             iconBackground: Tokens.Status.danger.opacity(0.12)
         ) {
             Button(FlowStrings.commonTryAgain) { Task { await retry() } }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .accessibilityIdentifier("retry")
         }
         .accessibilityIdentifier("load-error")
@@ -446,7 +446,7 @@ struct SheetOption<Content: View>: View {
                 if selected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Tokens.Palette.primary)
+                        .foregroundStyle(Tokens.Palette.ink)
                 }
             }
             .contentShape(Rectangle())

@@ -1,0 +1,26 @@
+# How the daily copy runs against this destination.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: offsite-copy
+  namespace: offsite-copy
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: rclone
+              env:
+                - name: OFFSITE_MODE
+                  value: sync
+                # "days", because a bare number loses its quotes on the way
+                # through Flux and is then no longer a valid env value.
+                - name: OFFSITE_KEEP_DAYS
+                  value: "${OFFSITE_KEEP_DAYS:=21} days"
+                # An encrypted copy has no checksum to compare, so by size
+                # and time: the time each object was stored, from the
+                # listing (no request per object). 4 + 4 connections, of the
+                # 10 a Storage Box allows.
+                - name: OFFSITE_RCLONE_FLAGS
+                  value: "${OFFSITE_RCLONE_FLAGS:=--use-server-modtime --transfers 4 --checkers 4}"

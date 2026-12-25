@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Sinu server ei paku seda rakenduses. Palu oma konto kustutamiseks administraatorit.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Keel</string>
     <string name="core_settings_light">Hele</string>
     <string name="core_settings_lock">Lukusta: %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Tööruumide laadimine…</string>
     <string name="core_workspace_none_description">Sinu konto ei kuulu ühtegi WeldSuite\'i tööruumi. Loo see veebis või palu kutset ning kontrolli seejärel uuesti.</string>
     <string name="core_workspace_none_title">Tööruumi veel pole</string>
+    <string name="core_workspace_signed_in_as">Sisse logitud kui %1$s</string>
 </resources>

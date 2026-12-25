@@ -1,5 +1,7 @@
 package com.weldsuite.weldchat.ui.channel
 
+import org.weldsuite.ui.rememberHaptics
+import org.weldsuite.ui.linkInk
 import android.net.Uri
 import android.text.format.Formatter
 import android.util.Log
@@ -10,7 +12,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -40,11 +41,9 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,7 +73,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -119,15 +117,18 @@ import com.weldsuite.weldchat.text
 import com.weldsuite.weldchat.ui.AvatarShape
 import com.weldsuite.weldchat.ui.ChatAvatar
 import com.weldsuite.weldchat.ui.ChatColors
-import kotlinx.coroutines.launch
-import org.weldsuite.core.WeldDate
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.Surface
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** What a message row can do, handed down from the screen. */
 data class MessageRowActions(
@@ -257,7 +258,7 @@ fun MessageRow(
     showsAuthor: Boolean = true,
     endsRun: Boolean = true,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     val density = LocalDensity.current
     val threshold = with(density) { ReplyThreshold.toPx() }
     val drag = remember(message.id) { Animatable(0f) }
@@ -610,7 +611,7 @@ fun MessageBody(
     val byId = remember(message.attachments) { message.attachments.associateBy { it.id } }
     val blocks = remember(message.content, byId) { MentionText.blocks(message.content, byId.keys) }
     val colors = MessageTextColors(
-        link = MaterialTheme.colorScheme.primary,
+        link = MaterialTheme.colorScheme.linkInk,
         mentionText = ChatColors.mentionText.current(),
         mentionFill = ChatColors.mentionFill.current(),
         codeFill = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
@@ -791,7 +792,7 @@ private fun ThreadSummary(message: ChatMessage, onOpen: () -> Unit) {
             fontSize = 13.sp,
             lineHeight = 18.sp,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.linkInk,
         )
         if (!last.isNullOrEmpty()) {
             Text("· $last", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -893,7 +894,6 @@ private fun FileAttachment(attachment: ChatAttachment) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReactionsBar(reactions: List<Pair<String, List<String>>>, selfId: String, modifier: Modifier = Modifier, onToggle: (String) -> Unit) {
-    val haptics = LocalHapticFeedback.current
     val mineColor = ChatColors.reactionMine
     val page = MaterialTheme.colorScheme.background
     val border = ChatColors.bubbleBorder.current()
@@ -904,10 +904,7 @@ fun ReactionsBar(reactions: List<Pair<String, List<String>>>, selfId: String, mo
             Row(
                 Modifier
                     .clip(CircleShape)
-                    .clickable {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onToggle(emoji)
-                    }
+                    .clickable { onToggle(emoji) }
                     .semantics { selected = mine }
                     .background(page, CircleShape)
                     .padding(ReactionRing)
@@ -1058,7 +1055,7 @@ fun CallNoticeRow(
                     stringResource(R.string.weldchat_channel_join_call_link),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.linkInk,
                     modifier = Modifier
                         .padding(start = CallNoticeStyle.namePadding)
                         .clip(RoundedCornerShape(Tokens.Radius.small))

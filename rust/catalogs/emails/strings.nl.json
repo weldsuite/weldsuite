@@ -158,8 +158,24 @@
   },
   "billingOrder": {
     "button": "Facturering openen",
+    "cancelExtra": "De extra loopt mee met je abonnement. Je kunt hem op elk moment stoppen in Instellingen › Facturering. Hij stopt dan aan het einde van de betaalde maand.",
     "cancelMonthly": "Je kunt op elk moment opzeggen in Instellingen › Facturering. Het abonnement stopt dan aan het einde van de betaalde maand.",
     "cancelYearly": "Je kunt op elk moment opzeggen in Instellingen › Facturering. In het eerste jaar stopt het abonnement dan aan het einde van het betaalde jaar. Na het eerste jaar kun je ook op elke dag stoppen, en krijg je de ongebruikte dagen terug.",
+    "extra": "Extra",
+    "extraOrdered": {
+      "body": "Je hebt {plan} besteld voor {workspace} en {paid} betaald voor de rest van deze maand. Vanaf {date} kost dit {amount} per maand, samen met je abonnement, tot je het stopt.",
+      "dateLabel": "Volgende betaling",
+      "heading": "Je hebt {plan} toegevoegd",
+      "preview": "{plan} staat voor je klaar. Je hebt {paid} betaald voor de rest van deze maand.",
+      "subject": "Je bestelling: {plan} op WeldSuite"
+    },
+    "extraWithdrawn": {
+      "body": "We hebben je herroeping ontvangen op {date}. {plan} van {workspace} is gestopt. Je abonnement loopt door, en je bestanden en leden staan er nog.",
+      "dateLabel": "Ontvangen op",
+      "heading": "Je hebt {plan} herroepen",
+      "preview": "{plan} is gestopt. Je abonnement loopt door.",
+      "subject": "We hebben je herroeping ontvangen"
+    },
     "footer": "Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.",
     "form": "Ik herroep mijn overeenkomst voor deze dienst: {plan} op WeldSuite\nBesteld op: {ordered}\nNaam:\nAdres:\nDatum:",
     "formLabel": "Herroepingsformulier, voor {seller} ({contact})",
@@ -201,6 +217,7 @@
       "subject": "Je bestelling: {plan} op WeldSuite"
     },
     "withdrawBody": "Je kunt deze overeenkomst zonder opgave van redenen herroepen tot het einde van {until}. Ga naar Instellingen › Facturering en kies \"Overeenkomst hier herroepen\", of stuur het formulier hieronder naar {contact}. Binnen 14 dagen krijg je alles terug wat je ervoor hebt betaald, via de betaalmethode die je hebt gebruikt.",
+    "withdrawExtraBody": "Je kunt deze bestelling zonder opgave van redenen herroepen tot het einde van {until}. Ga naar Instellingen › Facturering en verlaag het aantal onder \"Extra's\", of stuur het formulier hieronder naar {contact}. Binnen 14 dagen krijg je alles terug wat je ervoor hebt betaald, via de betaalmethode die je hebt gebruikt.",
     "withdrawTitle": "Je herroepingsrecht",
     "withdrawn": {
       "body": "We hebben je herroeping ontvangen op {date}. Je overeenkomst voor {plan} is beëindigd en {workspace} gebruikt nu Free. Je bestanden en leden zijn er nog.",

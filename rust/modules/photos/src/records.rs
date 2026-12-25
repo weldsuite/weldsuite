@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_events::iso_timestamp;
+use weldsuite_record_access::photos::{album_visible, photo_visible};
 use weldsuite_schema::tenant::{
     files, photo_album_items as items, photo_album_shares as shares, photo_albums as albums, photos,
 };
@@ -149,43 +150,6 @@ pub(crate) fn owned_by(user_id: &str) -> Condition {
     Condition::all().add(photos::Column::OwnerId.eq(user_id))
 }
 
-/// The albums `user_id` sees: their own, those open to the workspace, and
-/// those shared with them.
-pub(crate) fn album_visible(user_id: &str) -> Condition {
-    let shared: SelectStatement = Query::select()
-        .column(shares::Column::AlbumId)
-        .from(shares::Entity)
-        .and_where(shares::Column::UserId.eq(user_id))
-        .to_owned();
-    Condition::any()
-        .add(albums::Column::OwnerId.eq(user_id))
-        .add(albums::Column::Access.eq(WORKSPACE))
-        .add(
-            Condition::all()
-                .add(albums::Column::Access.eq(PEOPLE))
-                .add(albums::Column::Id.in_subquery(shared)),
-        )
-}
-
-/// A live photo `user_id` sees: their own, or in an album they see.
-fn photo_visible(user_id: &str) -> Condition {
-    let visible_albums: SelectStatement = Query::select()
-        .column(albums::Column::Id)
-        .from(albums::Entity)
-        .cond_where(album_visible(user_id))
-        .to_owned();
-    let in_albums: SelectStatement = Query::select()
-        .column(items::Column::FileId)
-        .from(items::Entity)
-        .and_where(items::Column::AlbumId.in_subquery(visible_albums))
-        .to_owned();
-    live().add(
-        Condition::any()
-            .add(photos::Column::OwnerId.eq(user_id))
-            .add(photos::Column::FileId.in_subquery(in_albums)),
-    )
-}
-
 /// The photos in an album.
 pub(crate) fn in_album(album_id: &str) -> Condition {
     let ids: SelectStatement = Query::select()
@@ -204,11 +168,7 @@ pub(crate) async fn visible_photo(
 ) -> Result<Option<Photo>, DbErr> {
     photo_rows()
         .filter(photos::Column::FileId.eq(id))
-        .filter(
-            Condition::any()
-                .add(photos::Column::OwnerId.eq(user_id))
-                .add(photo_visible(user_id)),
-        )
+        .filter(photo_visible(user_id))
         .into_model()
         .one(&orm(db))
         .await
@@ -235,11 +195,6 @@ pub(crate) async fn own_photos(
         .all(&orm(db))
         .await
 }
-
-/// `photo_albums.access`.
-pub(crate) const PRIVATE: &str = "private";
-pub(crate) const PEOPLE: &str = "people";
-pub(crate) const WORKSPACE: &str = "workspace";
 
 /// An album the caller sees; `None` when there is none or they may not.
 pub(crate) async fn visible_album(

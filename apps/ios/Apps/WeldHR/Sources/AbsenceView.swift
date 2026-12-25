@@ -136,7 +136,7 @@ private struct MyAbsence: View {
         let reportSick = today.hasPrefix(prefix) && current == nil
         Group {
             if !canRequest {
-                Section { Text(HRStrings.timeOffTurnedOff).font(.inter(.subheadline)).foregroundStyle(.secondary) }
+                Section { Text(HRStrings.timeOffTurnedOff).font(.inter(.subheadline)).foregroundStyle(.quiet) }
             }
             if inYear.isEmpty && reports.isEmpty && !reportSick {
                 HREmpty(HRStrings.absenceNoAbsence(year: prefix), symbol: "calendar")
@@ -152,7 +152,7 @@ private struct MyAbsence: View {
                         if reportSick {
                             Button { nav.present(.sick) } label: {
                                 HRRow(title: HRStrings.absenceReportSick) {
-                                    Image(systemName: "heart.text.square").foregroundStyle(.secondary)
+                                    Image(systemName: "heart.text.square").foregroundStyle(.quiet)
                                 }
                             }
                             .accessibilityIdentifier("absence-report-sick")
@@ -297,10 +297,10 @@ struct ApprovalRow: View {
                 }
                 HStack(spacing: 6) {
                     if let subtitleDot { ColorDot(color: subtitleDot.color) }
-                    if let subtitleSymbol { Image(systemName: subtitleSymbol).font(.system(size: 11)).foregroundStyle(.secondary) }
-                    Text(subtitle).font(.inter(.footnote)).foregroundStyle(.secondary).lineLimit(2)
+                    if let subtitleSymbol { Image(systemName: subtitleSymbol).font(.system(size: 11)).foregroundStyle(.quiet) }
+                    Text(subtitle).font(.inter(.footnote)).foregroundStyle(.quiet).lineLimit(2)
                 }
-                if let note, !note.isEmpty { Text(note).font(.inter(.footnote)).foregroundStyle(.secondary).lineLimit(2) }
+                if let note, !note.isEmpty { Text(note).font(.inter(.footnote)).foregroundStyle(.quiet).lineLimit(2) }
                 HStack(spacing: 6) {
                     Button { run(approve: true, note: nil) } label: {
                         Label(HRStrings.teamApprove, systemImage: "checkmark").font(.inter(.caption, weight: .medium))
@@ -312,7 +312,7 @@ struct ApprovalRow: View {
                     .accessibilityIdentifier("reject-\(id)")
                     if busy { ProgressView().controlSize(.small) }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .tint(Tokens.Palette.foreground)
                 .controlSize(.small)
                 .disabled(busy)

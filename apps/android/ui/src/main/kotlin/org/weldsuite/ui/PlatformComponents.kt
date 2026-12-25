@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 // cards on the card colour, a black (or, dark, blue) primary FAB, and a bottom
 // bar on the sidebar's chrome with a top border. Same names and parameters as
 // Material's, so a screen switches by importing `org.weldsuite.ui.Button`
-// instead of `androidx.compose.material3.Button`.
+// instead of `androidx.compose.material3.Button`. A tap vibrates (`Haptics`).
 
 /** The platform's default button: primary fill, `rounded-md`. */
 @Composable
@@ -51,7 +51,7 @@ fun Button(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.Button(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = androidx.compose.material3.Button(withHaptic(HapticKind.ACTION, onClick), modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
 
 /** The platform's `outline` button: a bordered button with foreground text. */
 @Composable
@@ -66,7 +66,7 @@ fun OutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.OutlinedButton(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = androidx.compose.material3.OutlinedButton(withHaptic(onClick = onClick), modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
 
 /** The platform's `secondary` button: a neutral fill. */
 @Composable
@@ -81,7 +81,7 @@ fun FilledTonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.FilledTonalButton(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = androidx.compose.material3.FilledTonalButton(withHaptic(onClick = onClick), modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
 
 /** The border every card and list group has on the platform. */
 @Composable
@@ -110,7 +110,7 @@ fun Card(
     border: BorderStroke? = cardBorder(),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable ColumnScope.() -> Unit,
-) = androidx.compose.material3.Card(onClick, modifier, enabled, shape, colors, elevation, border, interactionSource, content)
+) = androidx.compose.material3.Card(withHaptic(onClick = onClick), modifier, enabled, shape, colors, elevation, border, interactionSource, content)
 
 /** On the platform every card is outlined; this is the same as [Card]. */
 @Composable
@@ -134,7 +134,7 @@ fun FloatingActionButton(
     elevation: FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation(),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
-) = androidx.compose.material3.FloatingActionButton(onClick, modifier, shape, containerColor, contentColor, elevation, interactionSource, content)
+) = androidx.compose.material3.FloatingActionButton(withHaptic(HapticKind.ACTION, onClick), modifier, shape, containerColor, contentColor, elevation, interactionSource, content)
 
 /** [FloatingActionButton] with a label. */
 @Composable
@@ -150,7 +150,7 @@ fun ExtendedFloatingActionButton(
     elevation: FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation(),
     interactionSource: MutableInteractionSource? = null,
 ) = androidx.compose.material3.ExtendedFloatingActionButton(
-    text, icon, onClick, modifier, expanded, shape, containerColor, contentColor, elevation, interactionSource,
+    text, icon, withHaptic(HapticKind.ACTION, onClick), modifier, expanded, shape, containerColor, contentColor, elevation, interactionSource,
 )
 
 /** The bottom tab bar: the platform sidebar's chrome colour, with its border on top. */

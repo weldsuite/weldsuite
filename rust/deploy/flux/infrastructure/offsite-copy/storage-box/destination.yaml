@@ -1,0 +1,70 @@
+# Both CronJobs: the remote `destination:` is a crypt remote over
+# `storagebox:`, the SFTP server.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: any
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: rclone
+              env:
+                - name: RCLONE_CONFIG_DESTINATION_TYPE
+                  value: crypt
+                - name: RCLONE_CONFIG_DESTINATION_REMOTE
+                  value: "storagebox:"
+                # "off" with no suffix: names as they are, so any name of an
+                # object fits (kustomization.yaml).
+                - name: RCLONE_CONFIG_DESTINATION_FILENAME_ENCRYPTION
+                  value: "off"
+                - name: RCLONE_CONFIG_DESTINATION_SUFFIX
+                  value: none
+                - name: OFFSITE_CRYPT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-copy-sftp
+                      key: crypt-password
+                - name: OFFSITE_CRYPT_SALT
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-copy-sftp
+                      key: crypt-salt
+                - name: RCLONE_CONFIG_STORAGEBOX_TYPE
+                  value: sftp
+                - name: RCLONE_CONFIG_STORAGEBOX_HOST
+                  value: "${OFFSITE_SFTP_HOST}"
+                - name: RCLONE_CONFIG_STORAGEBOX_USER
+                  value: "${OFFSITE_SFTP_USER}"
+                - name: RCLONE_CONFIG_STORAGEBOX_PORT
+                  value: "23"
+                - name: RCLONE_CONFIG_STORAGEBOX_KEY_FILE
+                  value: /etc/offsite-copy/ssh-key
+                # Without it rclone accepts any server.
+                - name: RCLONE_CONFIG_STORAGEBOX_KNOWN_HOSTS_FILE
+                  value: /etc/offsite-copy/known_hosts
+                # The one kind of host key known_hosts holds: without this the
+                # server may answer with another kind, which rclone takes
+                # for a wrong server.
+                - name: RCLONE_CONFIG_STORAGEBOX_HOST_KEY_ALGORITHMS
+                  value: ssh-ed25519
+                # Files only: run no commands on the server.
+                - name: RCLONE_CONFIG_STORAGEBOX_SHELL_TYPE
+                  value: none
+                - name: RCLONE_CONFIG_STORAGEBOX_DISABLE_HASHCHECK
+                  value: "true"
+              volumeMounts:
+                - name: sftp
+                  mountPath: /etc/offsite-copy
+                  readOnly: true
+          volumes:
+            - name: sftp
+              secret:
+                secretName: offsite-copy-sftp
+                items:
+                  - key: ssh-key
+                    path: ssh-key
+                  - key: known_hosts
+                    path: known_hosts

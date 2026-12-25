@@ -209,7 +209,7 @@ export function FileDetailPanel({
         "fixed bg-background z-50 flex flex-col border-l border-border overflow-x-hidden",
         // Phones: the full width, under the app's own header (it covers the first 56px).
         "inset-x-0 bottom-0 top-14 w-full",
-        "md:left-auto md:right-0 md:top-[60px] md:w-(--panel-width)",
+        "md:left-auto md:right-0 md:top-[var(--app-header-height,60px)] md:w-(--panel-width)",
         "transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
         isOpen ? "translate-x-0" : "translate-x-full",
         !isOpen && "pointer-events-none",

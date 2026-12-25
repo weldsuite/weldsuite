@@ -84,6 +84,42 @@ export interface BillingConsumer {
   endNow: BillingConsumerRefund | null;
 }
 
+export type BillingExtraKind = 'member' | 'storage100' | 'storage500';
+
+/** One extra the plan offers. Prices in cents, VAT as in `priceIncludesVat`. */
+export interface BillingExtraItem {
+  kind: BillingExtraKind;
+  /** Per month, for one. */
+  price: number;
+  max: number;
+  quantity: number;
+  /** How many there will be from `nextChargeAt` on, when that is fewer; else null. */
+  scheduledQuantity: number | null;
+  /** What one more costs today, for the rest of the month. */
+  chargeNow: number;
+  /** What each smaller quantity does: how many are left at once, and what goes back. */
+  lower: { quantity: number; left: number; refund: number }[];
+}
+
+/** Extra members and storage on the plan (`rust/modules/core-billing/src/extras.rs`). */
+export interface BillingExtras {
+  currency: string;
+  /** When they are billed next, and when fewer applies. */
+  nextChargeAt: string;
+  /** Why nothing can be added now. */
+  unavailable: 'trial' | 'ending' | 'past_due' | null;
+  items: BillingExtraItem[];
+}
+
+/** The answer of `POST /billing/extras`. */
+export interface BillingExtraResult {
+  quantity: number;
+  scheduledQuantity: number | null;
+  effectiveAt: string | null;
+  charged: number;
+  refund: number;
+}
+
 export interface BillingSubscriptionResponse extends BillingMollieFields {
   id: string;
   planId: string | null;
@@ -125,6 +161,8 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   audience?: string | null;
   /** Null for work. Absent from an older server. */
   consumer?: BillingConsumer | null;
+  /** Null where the plan offers none. Absent from an older server. */
+  extras?: BillingExtras | null;
   /** Length of the trial in days (14). Absent from an older server. */
   trialDays?: number;
   /** When the trial ends and the first charge happens while `status === 'trialing'`, else null. */

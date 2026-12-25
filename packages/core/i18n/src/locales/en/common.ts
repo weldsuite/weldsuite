@@ -233,6 +233,8 @@ export const common = {
       planAllowsUpTo: 'Your {plan} plan allows up to {limit}.',
       currentlyHave: 'You currently have {current}.',
       upgradeToAddMore: 'Upgrade your plan to add more team members.',
+      addExtraMember: 'Add an extra member to your plan to invite more people.',
+      addExtraMemberButton: 'Add an extra member',
       membersUsed: '{current} of {limit} members used on your {plan} plan.',
       memberCount: {
         one: '{count} member',

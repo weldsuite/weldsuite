@@ -7,6 +7,8 @@ import type {
   BillingCheckoutResult,
   BillingCheckoutStatusResponse,
   BillingFreeCodeRequest,
+  BillingExtraKind,
+  BillingExtraResult,
   BillingFreeResult,
   BillingTrialRequest,
   BillingTrialResult,
@@ -369,6 +371,21 @@ export function useUpdateSeats() {
       void qc.invalidateQueries({ queryKey: billingKeys.subscription() });
       void qc.invalidateQueries({ queryKey: billingKeys.limits() });
     },
+  });
+}
+
+/** Sets how many of an extra the workspace wants: more is charged at once, fewer ends later or is paid back. */
+export function useUpdateExtras() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { kind: BillingExtraKind; quantity: number }) => {
+      const client = await getClient();
+      const res = await client.post<{ data: BillingExtraResult }>('/billing/extras', data);
+      return res.data;
+    },
+    // After a refusal too: the quantity or the price may have changed meanwhile.
+    onSettled: () => qc.invalidateQueries({ queryKey: billingKeys.all }),
   });
 }
 

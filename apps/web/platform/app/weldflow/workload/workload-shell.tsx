@@ -33,5 +33,5 @@ export function WorkloadViewSwitch() {
 export function WorkloadShell({ children }: Readonly<{ children: ReactNode }>) {
   const t = useI18n().t.projects.workload;
   useBreadcrumbs([{ label: t.projects, href: '/weldflow' }, { label: t.title }]);
-  return <div className="-mx-3 md:-mx-4 -mt-3 md:-mt-4 flex h-[calc(100vh-60px)] flex-col">{children}</div>;
+  return <div className="-mx-3 md:-mx-4 -mt-3 md:-mt-4 flex h-[calc(100vh-var(--app-header-height,60px))] flex-col">{children}</div>;
 }

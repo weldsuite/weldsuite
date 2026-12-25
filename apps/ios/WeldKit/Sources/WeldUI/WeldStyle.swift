@@ -90,7 +90,7 @@ struct WeldStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .font(.inter(.body))
-            .tint(Tokens.Palette.primary)
+            .modifier(PlatformInk())
             .buttonBorderShape(.roundedRectangle(radius: Tokens.Radius.medium))
     }
 

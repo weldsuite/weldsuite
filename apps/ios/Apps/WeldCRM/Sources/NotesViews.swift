@@ -217,7 +217,7 @@ struct NoteView: View {
                             .foregroundStyle(Tokens.Palette.foreground)
                             .multilineTextAlignment(.center)
                         Button(CRMStrings.commonTryAgain) { loader.retry() }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.soft)
                             .tagged("note-retry")
                     }
                     .padding(Tokens.Spacing.xl)

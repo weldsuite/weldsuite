@@ -28,7 +28,7 @@ export function DeckSkeleton({ withAppHeader = false }: Readonly<{ withAppHeader
     <ScreenSkeleton>
       <div className="flex min-h-0 flex-1 flex-col bg-background" data-slot="deck-pending">
         {withAppHeader && (
-          <div className="hidden h-[60px] shrink-0 items-center gap-2 border-b border-border px-4 md:flex">
+          <div className="hidden h-[var(--app-header-height,60px)] shrink-0 items-center gap-2 border-b border-border px-4 md:flex">
             <Skeleton className="h-4 w-20" />
             <Skeleton className="h-4 w-32" />
           </div>

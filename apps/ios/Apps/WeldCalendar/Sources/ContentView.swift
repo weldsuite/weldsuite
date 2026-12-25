@@ -170,7 +170,7 @@ struct ContentView: View {
     }
 
     var body: some View {
-        TabView(selection: $nav.tab) {
+        TabView(selection: $nav.tab.ticking()) {
             NavigationStack(path: $nav.listPath) {
                 ListScreen(store: store, nav: nav)
                     .panelScreen("list")
@@ -245,17 +245,21 @@ struct ContentView: View {
         switch route {
         case .month:
             MonthView(store: store, nav: nav)
+                .pageSurface()
                 .panelScreen("month")
         case .day:
             DayView(store: store, nav: nav)
+                .pageSurface()
                 .panelScreen("day")
         case let .event(eventID):
             EventView(env: env, store: store, nav: nav, eventID: eventID)
+                .pageSurface()
                 .panelScreen(route: route)
         case .settings:
             SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                 .navigationTitle(CoreStrings.settingsTitle)
                 .calendarLook()
+                .pageSurface()
                 .panelScreen("settings")
         }
     }

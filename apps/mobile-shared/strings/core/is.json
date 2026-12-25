@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Veldu vinnusvæði",
+    "signedInAs": "Skráð(ur) inn sem {email}",
     "loading": "Hleð vinnusvæðum þínum…",
     "noneTitle": "Ekkert vinnusvæði enn",
     "noneDescription": "Reikningurinn þinn er ekki á neinu WeldSuite-vinnusvæði. Stofnaðu vinnusvæði á vefnum eða biddu um boð og athugaðu svo aftur.",
@@ -70,6 +71,7 @@
     "system": "Kerfi",
     "light": "Ljóst",
     "dark": "Dökkt",
+    "haptics": "Vibrate on tap",
     "language": "Tungumál",
     "notifications": "Tilkynningar",
     "notificationsOn": "Kveikt",

@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import { pageCommand } from '../shared/shortcuts';
 
 export interface DesktopSource {
   id: string;
@@ -53,6 +54,48 @@ export interface OidcSignInApi {
   cancel(id: string): Promise<boolean>;
 }
 
+/** What a page tells the shell about itself, for its tab and the title bar. */
+export interface DesktopTabInfo {
+  /** The app the page belongs to (`weldcrm`); null on a page of no app. */
+  app: string | null;
+  /** The app's icon as a PNG data URL, about 32 px. Left out while it isn't known yet. */
+  icon?: string | null;
+  /** Width of the app rail at the left in CSS pixels; 0 when the page has none. */
+  railWidth: number;
+  /** Apps with something unread: their tabs get a dot. */
+  unreadApps: string[];
+  /** The page a new tab opens. */
+  newTabUrl: string;
+}
+
+export interface DesktopClosedTab {
+  title: string;
+  icon: string | null;
+  url: string;
+}
+
+/**
+ * The tabs in the title bar (0.6.0 and later). Each tab is a document of its
+ * own; a page calls `update` once it's up and whenever any of it changes.
+ * Until it does, the title bar shows back, forward and reload itself.
+ */
+export interface DesktopTabsApi {
+  update(info: DesktopTabInfo): void;
+  /** Open one of the platform's own pages in a new tab. */
+  open(url: string, opts?: { background?: boolean }): Promise<boolean>;
+  /** This page's own tab. */
+  getState(): Promise<{ pinned: boolean }>;
+  onState(listener: (state: { pinned: boolean }) => void): () => void;
+  /** Most recent first. */
+  recentlyClosed(): Promise<DesktopClosedTab[]>;
+  /** Reopen one of `recentlyClosed()` by its place in the list, in place of this tab. */
+  reopenClosed(index: number): Promise<boolean>;
+  /** The pinned tabs a new install starts with; the shell takes them once. */
+  pinDefaults(tabs: Array<{ url: string; title: string; icon: string | null; app: string }>): Promise<boolean>;
+  /** The shell asks the page to go to a path in the app ("Home"). */
+  onNavigate(listener: (path: string) => void): () => void;
+}
+
 export interface WeldsuiteDesktopApi {
   readonly isDesktop: true;
   readonly platform: NodeJS.Platform;
@@ -78,6 +121,8 @@ export interface WeldsuiteDesktopApi {
   openServerSettings(): Promise<boolean>;
   relaunch(): Promise<boolean>;
   settings: SettingsApi;
+  /** Since 0.6.0. */
+  tabs: DesktopTabsApi;
   onDeepLink(listener: (url: string) => void): () => void;
   onNotificationClick(listener: (payload: { actionUrl?: string }) => void): () => void;
   /**
@@ -119,6 +164,13 @@ ipcRenderer.on('weldsuite:select-desktop-source', async (
   ipcRenderer.send('weldsuite:source-picker-result', { requestId: payload.requestId, sourceId });
 });
 
+/** Listen to a message from the shell; returns how to stop. */
+function on<T>(channel: string, listener: (payload: T) => void): () => void {
+  const handler = (_event: Electron.IpcRendererEvent, payload: T) => listener(payload);
+  ipcRenderer.on(channel, handler);
+  return () => ipcRenderer.removeListener(channel, handler);
+}
+
 const api: WeldsuiteDesktopApi = {
   isDesktop: true,
   platform: process.platform,
@@ -140,6 +192,16 @@ const api: WeldsuiteDesktopApi = {
     get: () => ipcRenderer.invoke('weldsuite:settings:get'),
     set: (partial) => ipcRenderer.invoke('weldsuite:settings:set', partial),
     defaults: () => ipcRenderer.invoke('weldsuite:settings:defaults'),
+  },
+  tabs: {
+    update: (info) => ipcRenderer.send('weldsuite:tabs:update', info),
+    open: (url, opts) => ipcRenderer.invoke('weldsuite:tabs:open', url, opts),
+    getState: () => ipcRenderer.invoke('weldsuite:tabs:state'),
+    onState: (listener) => on('weldsuite:tabs:state', listener),
+    recentlyClosed: () => ipcRenderer.invoke('weldsuite:tabs:recently-closed'),
+    reopenClosed: (index) => ipcRenderer.invoke('weldsuite:tabs:reopen', index),
+    pinDefaults: (tabs) => ipcRenderer.invoke('weldsuite:tabs:pin-defaults', tabs),
+    onNavigate: (listener) => on('weldsuite:tabs:navigate', listener),
   },
   onDeepLink: (listener) => {
     const handler = (_event: Electron.IpcRendererEvent, url: string) => listener(url);
@@ -171,16 +233,35 @@ const api: WeldsuiteDesktopApi = {
 
 contextBridge.exposeInMainWorld('weldsuiteDesktop', api);
 
-// Report the page background to the shell so the titlebar strip above the app
-// matches it in light and dark mode, with a line under it in the page's
-// divider colour (`--border`, the sidebar's and the headers' lines). The
-// platform switches theme by toggling `light` / `dark` on <html>, so watch
-// that and re-read the computed colours. A canvas pixel resolves any CSS
-// colour (oklch included) to sRGB.
+// Report the page's colours to the shell so the title bar matches it in light
+// and dark mode: the active tab in the page's background, the strip in the
+// rail's colour (`--shell-chrome`), with a line in the page's divider colour
+// (`--border`, the sidebar's and the headers' lines). The platform switches
+// theme by toggling `light` / `dark` on <html>, so watch that and re-read the
+// computed colours. A canvas pixel resolves any CSS colour (oklch and
+// color-mix included) to sRGB.
+interface PageTheme {
+  background: string;
+  dark: boolean;
+  border: string | null;
+  chrome: string | null;
+}
+
 let lastReportedTheme = '';
 let themeReadQueued = false;
 
-function readPageTheme(): { background: string; dark: boolean; border: string | null } | null {
+/** A custom property's colour with its `var()`s resolved, by letting an element use it. */
+function resolvedColor(property: string): string {
+  if (!getComputedStyle(document.documentElement).getPropertyValue(property).trim()) return '';
+  const probe = document.createElement('span');
+  probe.style.cssText = `display:none;color:var(${property})`;
+  document.body.append(probe);
+  const { color } = getComputedStyle(probe);
+  probe.remove();
+  return color;
+}
+
+function readPageTheme(): PageTheme | null {
   if (!document.body) return null;
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
@@ -194,19 +275,23 @@ function readPageTheme(): { background: string; dark: boolean; border: string | 
   };
   const hex = (...channels: number[]) =>
     `#${channels.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
-  const borderCss = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
   for (const el of [document.body, document.documentElement]) {
     const { r, g, b, a } = rgba(getComputedStyle(el).backgroundColor);
     if (a === 0) continue;
     const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    // A translucent divider shows the background through it.
-    let border: string | null = null;
-    if (borderCss) {
-      const line = rgba(borderCss);
-      const mix = (fg: number, bg: number) => fg * (line.a / 255) + bg * (1 - line.a / 255);
-      if (line.a > 0) border = hex(mix(line.r, r), mix(line.g, g), mix(line.b, b));
-    }
-    return { background: hex(r, g, b), dark: luminance < 0.5, border };
+    // A translucent colour shows the background through it.
+    const over = (css: string) => {
+      if (!css) return null;
+      const top = rgba(css);
+      const mix = (fg: number, bg: number) => fg * (top.a / 255) + bg * (1 - top.a / 255);
+      return top.a > 0 ? hex(mix(top.r, r), mix(top.g, g), mix(top.b, b)) : null;
+    };
+    return {
+      background: hex(r, g, b),
+      dark: luminance < 0.5,
+      border: over(resolvedColor('--border')),
+      chrome: over(resolvedColor('--shell-chrome')),
+    };
   }
   return null;
 }
@@ -218,7 +303,7 @@ function reportPageTheme() {
     themeReadQueued = false;
     const theme = readPageTheme();
     if (!theme) return;
-    const key = `${theme.background}:${theme.dark}:${theme.border}`;
+    const key = JSON.stringify(theme);
     if (key === lastReportedTheme) return;
     lastReportedTheme = key;
     ipcRenderer.send('weldsuite:page-theme', theme);
@@ -234,10 +319,22 @@ window.addEventListener('DOMContentLoaded', () => {
   reportPageTheme();
 });
 window.addEventListener('load', reportPageTheme);
+// Shown again: the title bar follows the tab someone looks at.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  lastReportedTheme = '';
+  reportPageTheme();
+});
 
-// Alt+Left / Alt+Right browser-style shortcuts — route to the shell.
+// Reload, zoom, back and forward (shared/shortcuts.ts), once the page had its
+// chance: WeldSheets, say, keeps a key it uses itself.
 window.addEventListener('keydown', (e) => {
-  if (!e.altKey) return;
-  if (e.key === 'ArrowLeft') { e.preventDefault(); ipcRenderer.invoke('weldsuite:nav-back'); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); ipcRenderer.invoke('weldsuite:nav-forward'); }
+  if (e.defaultPrevented) return;
+  const command = pageCommand(
+    { key: e.key, ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey, meta: e.metaKey },
+    process.platform === 'darwin',
+  );
+  if (!command) return;
+  e.preventDefault();
+  ipcRenderer.send('weldsuite:page-command', command);
 });

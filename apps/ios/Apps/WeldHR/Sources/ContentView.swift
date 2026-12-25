@@ -101,7 +101,7 @@ struct ContentView: View {
         let access = store.access.data ?? .noAccess
         let tabs = HRTabs.of(access, loading: store.access.data == nil && store.access.error == nil)
         let ready = SelfState.of(me: store.me, access: store.access).features != nil
-        TabView(selection: $nav.tab) {
+        TabView(selection: $nav.tab.ticking()) {
             stack(.home) { HomeView(workspace: workspace) }
                 .tabItem { Label(HRStrings.tabsHome, systemImage: "house") }
                 .tag(HRTab.home)
@@ -171,7 +171,7 @@ struct ContentView: View {
             root()
                 .addMenu(tab)
                 .panelScreen(route: tab)
-                .navigationDestination(for: HRRoute.self) { route in destination(route).panelScreen(route: route) }
+                .navigationDestination(for: HRRoute.self) { route in destination(route).pageSurface().panelScreen(route: route) }
         }
     }
 

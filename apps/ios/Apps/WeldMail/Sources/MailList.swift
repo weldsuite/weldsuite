@@ -22,6 +22,12 @@ enum MailColors {
     static let neutral = Color(mailRGB: 0x6B7280)
     /// The lines between emails and under a date header: the border colour, lighter.
     static let rowLine = Tokens.Palette.border.opacity(0.55)
+    /// An email address or phone number to tap.
+    static let link = Color(dark: Tokens.Palette.link, light: .systemBlue)
+    /// The check at the choice that is on, and an icon beside a choice.
+    static let mark = Color(dark: Tokens.Palette.foreground, light: .systemBlue)
+    /// Something went wrong.
+    static let problem = Color(dark: Tokens.Status.danger, light: .systemRed)
 }
 
 /// A label's colour: its own, else the platform's colour for its name.
@@ -142,7 +148,7 @@ struct FilterChip: View {
             Text(title)
                 .font(.inter(.subheadline))
                 .lineLimit(1)
-                .foregroundStyle(selected ? Tokens.Palette.primary : Tokens.Palette.mutedForeground)
+                .foregroundStyle(selected ? Tokens.Palette.ink : Tokens.Palette.mutedForeground)
                 .padding(.horizontal, Tokens.Spacing.m)
                 .frame(height: 32)
                 .background(selected ? Tokens.Palette.primary.opacity(0.1) : Color.clear, in: shape)

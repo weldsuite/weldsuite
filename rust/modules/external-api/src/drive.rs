@@ -41,6 +41,7 @@ use weldsuite_kit::id::generate_id;
 use weldsuite_ports::{DynFileStore, OpenedObject, StorageBuckets};
 use weldsuite_record_access::Can;
 use weldsuite_record_access::files::{FileReader, ReadableRecordFiles, is_record_file};
+use weldsuite_record_access::stored::StoredObjects;
 use weldsuite_schema::tenant::{files, folders};
 
 use crate::ExternalApiState;
@@ -468,6 +469,16 @@ async fn create_file(
         return Err(bad_request("storagePath / fileKey is not a file of this workspace").into());
     }
     let index = access(&caller).await?;
+    // Nor may they be another file's the caller can't open: a new row of
+    // their own would open it.
+    let mut objects = StoredObjects::new(&caller.db, index.caller.user_id.as_deref());
+    for key in keys.iter().flatten().filter_map(|key| key.as_str()) {
+        if !objects.may_open(key).await? {
+            return Err(
+                bad_request("storagePath / fileKey is not a file of this workspace").into(),
+            );
+        }
+    }
     check_destination(&index, body.get("folderId").and_then(Value::as_str))?;
     // A record's file opens to who may see the record, so only a record the
     // person behind the key may see takes one (ADR EVT-021).

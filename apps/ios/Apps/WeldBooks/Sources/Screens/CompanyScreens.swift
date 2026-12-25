@@ -324,7 +324,7 @@ struct CreateEntitySheet: View {
                     Button(action: create) {
                         Text(BooksStrings.entitySetupCreateCompany).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(submitting)
                     .tagged("create-company-submit")
                 }
@@ -565,7 +565,7 @@ struct EntityEmptyStateView: View {
             } label: {
                 Text(BooksStrings.entitySetupCreateCompany).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.prominent)
             .controlSize(.large)
             .tagged("create-company-open")
             .padding(.top, Tokens.Spacing.l)
@@ -781,7 +781,7 @@ private struct EditCompanyForm: View {
                     Button(action: save) {
                         Text(BooksStrings.companySave).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(saving)
                     .tagged("save-company")
                 }

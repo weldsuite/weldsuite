@@ -202,7 +202,7 @@ pub async fn start(
     seats::write_cap(
         state.identity.as_ref(),
         workspace.organization(),
-        seats::seat_cap(&plan, 0),
+        seats::seat_cap(&plan, 0, 0),
     )
     .await;
     tracing::info!(workspace = %workspace.id, "billing: started on the free plan of private people");

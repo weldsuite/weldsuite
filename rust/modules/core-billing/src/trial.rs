@@ -46,6 +46,7 @@ use weldsuite_schema::master::{billing_accounts, workspaces};
 use crate::account::{self, Account};
 use crate::buyer::BillingDetails;
 use crate::engine::{self, Actor, BRAND, CheckoutAnswer, CheckoutInput};
+use crate::extras;
 use crate::lines::Charge;
 use crate::notify::{self, TrialMail, TrialMailKind};
 use crate::period::{Cycle, add_months_on_anchor, anchor_day, anchor_on_or_before};
@@ -172,6 +173,8 @@ pub async fn checkout(
         domain: None,
         hold: None,
         numbers: Vec::new(),
+        extra: None,
+        extra_refunds: Vec::new(),
     };
     let row = ChargeRow::create(
         master,
@@ -310,7 +313,7 @@ pub(crate) async fn start(
         settle::tokio_spawn_cap(
             state.identity.clone(),
             workspace.organization().to_owned(),
-            seats::seat_cap(plan, seat_count),
+            seats::seat_cap(plan, seat_count, 0),
         );
     }
     tracing::info!(workspace = %workspace_id, plan = %plan_id, seats = seat_count, "billing: trial started");
@@ -359,7 +362,7 @@ pub(crate) async fn change_during_trial(
     seats::write_cap(
         state.identity.as_ref(),
         workspace.organization(),
-        seats::seat_cap(plan, seat_count),
+        seats::seat_cap(plan, seat_count, 0),
     )
     .await;
     Ok(CheckoutAnswer::Changed {
@@ -494,7 +497,7 @@ pub(crate) struct FirstCharge {
 
 /// The next plan charge of `workspace` (the first, of a trial) as the renewal job will make it
 /// (`renewals::renew_next`): the plan, seats and cycle it has (after
-/// a change scheduled for its end, if any), the monthly add-ons and phone
+/// a change scheduled for its end, if any), the monthly add-ons, extras and phone
 /// numbers, and VAT for `details`. `None` without a period or a plan.
 pub(crate) async fn first_charge(
     state: &BillingState,
@@ -560,6 +563,12 @@ pub(crate) async fn first_charge(
             }
         }
     }
+    lines.append(&mut extras::renewal_lines(
+        &plan,
+        &extras::on_anchor(account, &plan.extras()),
+        (due, next_anchor),
+        language,
+    ));
     let owed = numbers::owed(&orm(&state.master), workspace, (due, next_anchor), due).await?;
     lines.append(&mut numbers::lines(&owed, next_anchor, language));
     let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller, details).await;

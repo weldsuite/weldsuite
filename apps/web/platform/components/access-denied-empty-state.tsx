@@ -62,7 +62,7 @@ export function AccessDeniedEmptyState({
   const disabled = isPending || alreadyRequested;
 
   return (
-    <div className="-mt-4 md:-mt-[72px] -mb-8 -mx-4 md:-mx-6 px-6 min-h-[calc(100vh-60px)] flex flex-col items-center justify-center text-center bg-white dark:bg-background/30">
+    <div className="-mt-4 md:-mt-[72px] -mb-8 -mx-4 md:-mx-6 px-6 min-h-[calc(100vh-var(--app-header-height,60px))] flex flex-col items-center justify-center text-center bg-white dark:bg-background/30">
       <EmptyStateIllustration>
         <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           {/* Shackle */}

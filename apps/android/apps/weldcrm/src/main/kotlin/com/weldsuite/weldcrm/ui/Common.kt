@@ -1,10 +1,11 @@
 package com.weldsuite.weldcrm.ui
 
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.material3.TabRowDefaults
+import org.weldsuite.ui.ink
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -43,19 +44,12 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -80,11 +74,20 @@ import androidx.compose.ui.unit.dp
 import com.weldsuite.weldcrm.R
 import org.weldsuite.core.LoadState
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.FilterChip
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.InputChip
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.ModalBottomSheet
 import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.Switch
+import org.weldsuite.ui.Tab
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.initialsOf
 import org.weldsuite.ui.tagged
 
@@ -196,7 +199,7 @@ fun RecordHeaderActions(editing: Boolean, saving: Boolean, onCancel: () -> Unit,
             if (saving) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             } else {
-                Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.weldcrm_common_save), tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.weldcrm_common_save), tint = MaterialTheme.colorScheme.ink)
             }
         }
     } else {
@@ -525,7 +528,14 @@ fun <K> FilterChips(options: List<Pair<K, String>>, selected: K, onSelect: (K) -
 @Composable
 fun <K> ScrollTabs(tabs: List<Pair<K, String>>, active: K, onChange: (K) -> Unit) {
     val index = tabs.indexOfFirst { it.first == active }.coerceAtLeast(0)
-    ScrollableTabRow(selectedTabIndex = index, edgePadding = Tokens.Spacing.l, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
+    val tabInk = MaterialTheme.colorScheme.ink
+    ScrollableTabRow(
+        selectedTabIndex = index,
+        edgePadding = Tokens.Spacing.l,
+        contentColor = tabInk,
+        indicator = { positions -> TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(positions[index]), color = tabInk) },
+        divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) },
+    ) {
         tabs.forEachIndexed { position, (key, label) ->
             Tab(
                 selected = position == index,

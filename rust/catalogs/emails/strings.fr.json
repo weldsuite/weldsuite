@@ -158,8 +158,24 @@
   },
   "billingOrder": {
     "button": "Ouvrir la facturation",
+    "cancelExtra": "L’option accompagne votre offre. Vous pouvez l’arrêter à tout moment dans Paramètres › Facturation. Elle prend alors fin au terme du mois payé.",
     "cancelMonthly": "Vous pouvez résilier à tout moment dans Paramètres › Facturation. L’offre prend alors fin au terme du mois payé.",
     "cancelYearly": "Vous pouvez résilier à tout moment dans Paramètres › Facturation. La première année, l’offre prend alors fin au terme de l’année payée. Après la première année, vous pouvez aussi arrêter n’importe quel jour, et les jours non utilisés vous sont remboursés.",
+    "extra": "Option",
+    "extraOrdered": {
+      "body": "Vous avez commandé {plan} pour {workspace} et payé {paid} pour le reste de ce mois. À partir du {date}, cela coûte {amount} par mois, avec votre offre, jusqu’à ce que vous l’arrêtiez.",
+      "dateLabel": "Prochain paiement",
+      "heading": "Vous avez ajouté {plan}",
+      "preview": "{plan} est disponible. Vous avez payé {paid} pour le reste de ce mois.",
+      "subject": "Votre commande : {plan} sur WeldSuite"
+    },
+    "extraWithdrawn": {
+      "body": "Nous avons reçu votre rétractation le {date}. {plan} de {workspace} a pris fin. Votre offre continue, et vos fichiers et membres sont toujours là.",
+      "dateLabel": "Reçue le",
+      "heading": "Vous vous êtes rétracté : {plan}",
+      "preview": "{plan} a pris fin. Votre offre continue.",
+      "subject": "Nous avons reçu votre rétractation"
+    },
     "footer": "Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.",
     "form": "Je me rétracte de mon contrat portant sur ce service : {plan} sur WeldSuite\nCommandé le : {ordered}\nNom :\nAdresse :\nDate :",
     "formLabel": "Formulaire de rétractation, pour {seller} ({contact})",
@@ -201,6 +217,7 @@
       "subject": "Votre commande : {plan} sur WeldSuite"
     },
     "withdrawBody": "Vous pouvez vous rétracter de ce contrat sans donner de motif jusqu’à la fin du {until}. Allez dans Paramètres › Facturation et choisissez « Se rétracter du contrat ici », ou envoyez le formulaire ci-dessous à {contact}. Sous 14 jours, nous vous remboursons tout ce que vous avez payé, avec le moyen de paiement que vous avez utilisé.",
+    "withdrawExtraBody": "Vous pouvez vous rétracter de cette commande sans donner de motif jusqu’à la fin du {until}. Allez dans Paramètres › Facturation et réduisez la quantité sous « Options », ou envoyez le formulaire ci-dessous à {contact}. Sous 14 jours, nous vous remboursons tout ce que vous avez payé, avec le moyen de paiement que vous avez utilisé.",
     "withdrawTitle": "Votre droit de rétractation",
     "withdrawn": {
       "body": "Nous avons reçu votre rétractation le {date}. Votre contrat pour {plan} a pris fin et {workspace} est maintenant sur Free. Vos fichiers et vos membres sont toujours là.",

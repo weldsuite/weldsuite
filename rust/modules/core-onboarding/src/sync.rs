@@ -63,6 +63,7 @@ use serde::Serialize;
 use serde_json::Value;
 use time::OffsetDateTime;
 use weldsuite_core_domain::free_phones;
+use weldsuite_core_domain::plan_extras::load_extra_room;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_ports::{
     DatabaseProvisioner, FeedEvent, Identity, IdentityChange, IdentityError, ListPage, Membership,
@@ -277,15 +278,15 @@ impl IdentitySync {
     }
 
     /// Whether the workspace has as many members as its plan allows
-    /// (`plans.max_users`).
+    /// (`plans.max_users`, and the places bought on top on a flat price).
     async fn is_full(&self, workspace_id: &str) -> Result<bool, DbErr> {
         if !self.member_limits {
             return Ok(false);
         }
         let master = orm(&self.master);
-        let max: Option<Option<i32>> = plans::Entity::find()
+        let plan: Option<(Option<i32>, Option<Value>)> = plans::Entity::find()
             .select_only()
-            .column(plans::Column::MaxUsers)
+            .columns([plans::Column::MaxUsers, plans::Column::Features])
             .join(
                 JoinType::InnerJoin,
                 plans::Entity::belongs_to(workspaces::Entity)
@@ -298,15 +299,18 @@ impl IdentitySync {
             .into_tuple()
             .one(&master)
             .await?;
-        let Some(max) = max.flatten().filter(|max| *max > 0) else {
+        let Some((Some(max), features)) = plan.filter(|(max, _)| max.is_some_and(|max| max > 0))
+        else {
             return Ok(false);
         };
+        let extra = load_extra_room(&self.master, workspace_id, features.as_ref()).await?;
+        let max = i64::from(max) + extra.members;
         let members = user_workspaces::Entity::find()
             .filter(user_workspaces::Column::WorkspaceId.eq(workspace_id))
             .filter(user_workspaces::Column::Status.eq(MembershipStatus::ACTIVE))
             .count(&master)
             .await?;
-        Ok(members >= u64::from(max.unsigned_abs()))
+        Ok(i64::try_from(members).unwrap_or(i64::MAX) >= max)
     }
 
     async fn watermark(&self, key: &str) -> Result<Option<String>, DbErr> {

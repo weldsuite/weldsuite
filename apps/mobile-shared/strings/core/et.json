@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Vali tööruum",
+    "signedInAs": "Sisse logitud kui {email}",
     "loading": "Tööruumide laadimine…",
     "noneTitle": "Tööruumi veel pole",
     "noneDescription": "Sinu konto ei kuulu ühtegi WeldSuite'i tööruumi. Loo see veebis või palu kutset ning kontrolli seejärel uuesti.",
@@ -70,6 +71,7 @@
     "system": "Süsteem",
     "light": "Hele",
     "dark": "Tume",
+    "haptics": "Vibrate on tap",
     "language": "Keel",
     "notifications": "Teavitused",
     "notificationsOn": "Sees",

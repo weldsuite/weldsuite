@@ -517,7 +517,7 @@ private struct TaskPropertiesView: View {
                     )
                     Text(name)
                         .font(.inter(size: 14))
-                        .foregroundStyle(Tokens.Palette.primary)
+                        .foregroundStyle(Tokens.Palette.ink)
                         .lineLimit(1)
                 }
             }

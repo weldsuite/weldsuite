@@ -2,7 +2,6 @@ package com.weldsuite.welddrive.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,11 +55,13 @@ import kotlinx.coroutines.CancellationException
 import org.weldsuite.ui.Avatar
 import org.weldsuite.ui.AvatarShape
 import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.DropdownMenuItem
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.FloatingActionButton
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /** The hub topics that change what a list shows. */

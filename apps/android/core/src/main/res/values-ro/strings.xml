@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Serverul dumneavoastră nu oferă aceasta în aplicație. Solicitați administratorului să vă șteargă contul.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Limbă</string>
     <string name="core_settings_light">Luminos</string>
     <string name="core_settings_lock">Blocați cu %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Se încarcă spațiile dumneavoastră de lucru…</string>
     <string name="core_workspace_none_description">Contul dumneavoastră nu face parte dintr-un spațiu de lucru WeldSuite. Creați unul pe web sau solicitați o invitație, apoi verificați din nou.</string>
     <string name="core_workspace_none_title">Niciun spațiu de lucru încă</string>
+    <string name="core_workspace_signed_in_as">Conectat ca %1$s</string>
 </resources>

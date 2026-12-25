@@ -15,7 +15,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section(MailStrings.settingsMail) {
+            Section {
                 if env.isAvailable("mail-free-addresses") || env.isAvailable("mail-domains") {
                     Button {
                         nav.open(.addAccount)
@@ -47,7 +47,7 @@ struct SettingsView: View {
                                 .font(.inter(.footnote))
                             Text(MailStrings.settingsOutboxDescription)
                                 .font(.inter(.footnote))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.quiet)
                         }
                     } icon: {
                         Image(systemName: "arrow.triangle.2.circlepath")
@@ -62,6 +62,8 @@ struct SettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("settings-outbox")
+            } header: {
+                Text(MailStrings.settingsMail)
             }
             CommonSettingsSections(
                 env: env,
@@ -72,6 +74,7 @@ struct SettingsView: View {
                 appearance: $appearance
             )
         }
+        .pageSurface()
         .accessibilityIdentifier("settings-list")
         .navigationTitle(CoreStrings.settingsTitle)
     }

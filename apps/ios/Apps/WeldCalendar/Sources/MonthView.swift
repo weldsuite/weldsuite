@@ -218,7 +218,7 @@ private struct MonthWeekRow: View {
                     ForEach(week.indices, id: \.self) { index in
                         Color.clear
                             .contentShape(Rectangle())
-                            .onTapGesture { if inMonth.contains(index) { nav.open(day: week[index]) } }
+                            .onTapGesture { if inMonth.contains(index) { Haptics.tap(); nav.open(day: week[index]) } }
                     }
                 }
             }
@@ -496,7 +496,7 @@ private struct SmallMonth: View {
                             }
                             .frame(maxWidth: .infinity)
                             .contentShape(Rectangle())
-                            .onTapGesture { onTap(day) }
+                            .onTapGesture { Haptics.tap(); onTap(day) }
                         } else {
                             Color.clear.frame(maxWidth: .infinity)
                         }

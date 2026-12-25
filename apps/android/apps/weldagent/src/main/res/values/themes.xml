@@ -2,6 +2,6 @@
 <resources>
     <!-- The window behind Compose: no action bar, edge to edge. Colours come from WeldTheme. -->
     <style name="Theme.WeldAgent" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/weld_window_background</item>
     </style>
 </resources>

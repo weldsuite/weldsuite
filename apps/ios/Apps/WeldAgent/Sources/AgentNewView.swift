@@ -96,7 +96,7 @@ struct ChatNewView: View {
                 if data.agents.isEmpty {
                     EmptyRow(title: AgentStrings.agentsEmptyTitle, description: AgentStrings.agentsEmptySub, identifier: "empty")
                     Button(AgentStrings.homeNewAgent) { navigator.open(.newAgent) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.soft)
                         .frame(maxWidth: .infinity)
                         .listRowSeparator(.hidden)
                         .accessibilityIdentifier("chat-new-create-agent")

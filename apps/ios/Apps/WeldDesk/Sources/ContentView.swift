@@ -43,14 +43,17 @@ struct ContentView: View {
                     switch screen {
                     case let .conversation(route):
                         ConversationView(env: env, store: store, toaster: toaster, route: route, userID: person.id)
+                            .pageSurface()
                             .panelScreen("conversation")
                     case .search:
                         DeskSearchView(store: store, userID: person.id)
+                            .pageSurface()
                             .panelScreen("search")
                     case .settings:
                         SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
                             .navigationTitle(CoreStrings.settingsTitle)
                             .navigationBarTitleDisplayMode(.inline)
+                            .pageSurface()
                             .panelScreen("settings")
                     }
                 }

@@ -11698,6 +11698,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-pipeline",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
 ]
 
@@ -12596,6 +12597,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
 ]
 

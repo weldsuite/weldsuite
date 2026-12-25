@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Izvēlieties darbvietu",
+    "signedInAs": "Pieteicies kā {email}",
     "loading": "Notiek jūsu darbvietu ielāde…",
     "noneTitle": "Vēl nav darbvietas",
     "noneDescription": "Jūsu konts nav nevienā WeldSuite darbvietā. Izveidojiet to tīmeklī vai lūdziet uzaicinājumu, pēc tam pārbaudiet vēlreiz.",
@@ -70,6 +71,7 @@
     "system": "Sistēma",
     "light": "Gaišs",
     "dark": "Tumšs",
+    "haptics": "Vibrate on tap",
     "language": "Valoda",
     "notifications": "Paziņojumi",
     "notificationsOn": "Ieslēgts",

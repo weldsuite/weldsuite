@@ -591,7 +591,7 @@ struct BooksEmptyState: View {
                 Button(action: onAction) {
                     Label(action, systemImage: "plus").font(.inter(.subheadline, weight: .medium))
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .padding(.top, Tokens.Spacing.m)
                 .tagged(actionTag)
             }

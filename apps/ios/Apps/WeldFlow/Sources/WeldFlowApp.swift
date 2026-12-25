@@ -43,7 +43,6 @@ struct WeldFlowApp: App {
                     // Another workspace (or person) starts over: its own projects, tasks, labels and timer.
                     .id("\(person.id):\(workspace.id)")
             }
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)
             // The Expo app's links: weldflow://project/<id>, weldflow://task/<project>/<task>, weldflow://time, …

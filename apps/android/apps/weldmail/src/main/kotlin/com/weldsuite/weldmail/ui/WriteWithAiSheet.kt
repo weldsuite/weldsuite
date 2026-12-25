@@ -14,13 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,11 +38,15 @@ import com.weldsuite.weldmail.MailAiTone
 import com.weldsuite.weldmail.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import org.weldsuite.core.R as CoreR
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.FilterChip
 import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 /**
  * "Write with AI", from the composer's sparkle: a reply (or a new email) from

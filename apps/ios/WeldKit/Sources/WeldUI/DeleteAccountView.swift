@@ -53,7 +53,7 @@ public struct DeleteAccountView: View {
             Section {
                 HStack(spacing: Tokens.Spacing.m) {
                     ProgressView()
-                    Text(CoreStrings.settingsDeleteAccountChecking).foregroundStyle(.secondary)
+                    Text(CoreStrings.settingsDeleteAccountChecking).foregroundStyle(.quiet)
                 }
             }
         case .unavailable:
@@ -92,7 +92,7 @@ public struct DeleteAccountView: View {
     @ViewBuilder private func confirmation(_ status: AccountDeletionStatus) -> some View {
         Section {
             Text(CoreStrings.settingsDeleteAccountWarning)
-            Text(CoreStrings.settingsDeleteAccountKept).foregroundStyle(.secondary)
+            Text(CoreStrings.settingsDeleteAccountKept).foregroundStyle(.quiet)
         }
         if !status.workspacesToDelete.isEmpty {
             Section {

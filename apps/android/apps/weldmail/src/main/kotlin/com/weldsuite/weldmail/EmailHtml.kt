@@ -28,7 +28,7 @@ object EmailHtml {
 
     const val CANVAS_BACKGROUND = "#ffffff"
     const val CANVAS_TEXT = "#1a1a1a"
-    const val DARK_CANVAS_TEXT = "#f5f5f5"
+    const val DARK_CANVAS_TEXT = "#ffffff"
 
     /** Background values that paint nothing a dark screen can't stand in for. */
     private val BLANK_BACKGROUNDS = setOf(
@@ -179,7 +179,7 @@ object EmailHtml {
             "td,th{word-wrap:break-word !important;overflow-wrap:anywhere !important;}" +
             "img,video{max-width:100% !important;height:auto !important;}" +
             "pre,code{white-space:pre-wrap !important;word-wrap:break-word !important;}" +
-            "a{color:${if (darkCanvas) "#60A5FA" else "#3B82F6"};}" +
+            "a{color:${if (darkCanvas) "#709FF5" else "#3B82F6"};}" +
             "img[width=\"1\"],img[height=\"1\"]{display:none !important;}" +
             quotes
     }

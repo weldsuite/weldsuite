@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,19 +22,11 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,11 +49,20 @@ import com.weldsuite.weldhr.PickedFile
 import com.weldsuite.weldhr.R
 import com.weldsuite.weldhr.Receipts
 import com.weldsuite.weldhr.parseAmount
-import org.weldsuite.core.WeldDate
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.LocalDateTime
 import java.time.ZoneId
+import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.FilterChip
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.RadioButton
+import org.weldsuite.ui.Switch
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
 
 /** A form in its own page: close on the left, the action (Submit, Post) on the right. */

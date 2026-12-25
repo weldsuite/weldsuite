@@ -26,7 +26,7 @@ struct InvitePeopleView: View {
                     ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
                 } else if people.isEmpty {
                     Text(search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? ChatStrings.invitePeopleEveryoneIn : ChatStrings.invitePeopleNoMatch)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .frame(maxWidth: .infinity)
                         .listRowSeparator(.hidden)
                 } else {
@@ -41,7 +41,7 @@ struct InvitePeopleView: View {
                                 Spacer()
                                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                                     .font(.inter(.title3))
-                                    .foregroundStyle(isSelected ? Tokens.Palette.primary : Color.secondary)
+                                    .foregroundStyle(isSelected ? Tokens.Palette.primary : Color.quiet)
                             }
                             .contentShape(Rectangle())
                         }

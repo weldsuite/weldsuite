@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Välj en arbetsyta",
+    "signedInAs": "Inloggad som {email}",
     "loading": "Läser in dina arbetsytor…",
     "noneTitle": "Ingen arbetsyta än",
     "noneDescription": "Ditt konto finns inte i en WeldSuite-arbetsyta. Skapa en på webben eller be om en inbjudan och kontrollera sedan igen.",
@@ -70,6 +71,7 @@
     "system": "System",
     "light": "Ljust",
     "dark": "Mörkt",
+    "haptics": "Vibrate on tap",
     "language": "Språk",
     "notifications": "Aviseringar",
     "notificationsOn": "På",

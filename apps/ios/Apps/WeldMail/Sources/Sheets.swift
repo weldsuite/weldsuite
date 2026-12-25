@@ -55,7 +55,7 @@ struct TimeChoiceSheet: View {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(choice.label).foregroundStyle(.primary)
-                                Text(momentText(choice.date)).font(.inter(.caption)).foregroundStyle(.secondary)
+                                Text(momentText(choice.date)).font(.inter(.caption)).foregroundStyle(.quiet)
                             }
                         } icon: {
                             Image(systemName: choice.systemImage).foregroundStyle(tint)
@@ -70,7 +70,7 @@ struct TimeChoiceSheet: View {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(MailStrings.sendLaterPick).foregroundStyle(.primary)
-                                Text(MailStrings.sendLaterPickHint).font(.inter(.caption)).foregroundStyle(.secondary)
+                                Text(MailStrings.sendLaterPickHint).font(.inter(.caption)).foregroundStyle(.quiet)
                             }
                         } icon: {
                             Image(systemName: "calendar.badge.clock").foregroundStyle(tint)
@@ -79,6 +79,7 @@ struct TimeChoiceSheet: View {
                     .accessibilityIdentifier("send-later-pick")
                 }
             }
+            .pageSurface()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -118,16 +119,18 @@ struct DateTimeSheet: View {
                     displayedComponents: [.date, .hourAndMinute]
                 )
                 .datePickerStyle(.graphical)
+                .tint(Tokens.Palette.primary)
                 .accessibilityIdentifier("date-time-picker")
                 Section {
                     Text(momentText(moment))
                     if !valid {
                         Text(moment > now ? MailStrings.sendLaterTooFar : MailStrings.sendLaterInPast)
                             .font(.inter(.footnote))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(MailColors.problem)
                     }
                 }
             }
+            .pageSurface()
             .navigationTitle(MailStrings.sendLaterPickTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -158,7 +161,7 @@ struct LabelPickerSheet: View {
         NavigationStack {
             List {
                 if labels.isEmpty {
-                    Text(MailStrings.labelPickerEmpty).foregroundStyle(.secondary)
+                    Text(MailStrings.labelPickerEmpty).foregroundStyle(.quiet)
                 }
                 ForEach(labels) { label in
                     let checked = selected.contains(label.name)
@@ -169,13 +172,14 @@ struct LabelPickerSheet: View {
                             Circle().fill(labelTint(label.name, own: label.color)).frame(width: 10, height: 10)
                             Text(label.name).foregroundStyle(.primary)
                             Spacer()
-                            if checked { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
+                            if checked { Image(systemName: "checkmark").foregroundStyle(MailColors.mark) }
                         }
                     }
                     .accessibilityIdentifier("label-\(label.name)")
                     .accessibilityAddTraits(checked ? .isSelected : [])
                 }
             }
+            .pageSurface()
             .navigationTitle(MailStrings.labelPickerTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -238,7 +242,7 @@ struct CreateLabelSheet: View {
                 TextField(MailStrings.createLabelNamePlaceholder, text: $name)
                     .accessibilityIdentifier("label-name")
                     .onChange(of: name) { _, value in if value.count > 100 { name = String(value.prefix(100)) } }
-                Section(MailStrings.createLabelColor) {
+                Section {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: Tokens.Spacing.m) {
                         ForEach(MailLogic.labelChoices, id: \.key) { choice in
                             let hex = String(format: "#%06lX", choice.value)
@@ -260,10 +264,13 @@ struct CreateLabelSheet: View {
                         }
                     }
                     .padding(.vertical, Tokens.Spacing.s)
+                } header: {
+                    Text(MailStrings.createLabelColor)
                 }
                 if aiAvailable {
                     Section {
                         Toggle(MailStrings.createLabelAiSort, isOn: $sortWithAI)
+                            .tint(Tokens.Palette.primary)
                             .accessibilityIdentifier("label-ai-sort")
                         if sortWithAI {
                             VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
@@ -278,9 +285,10 @@ struct CreateLabelSheet: View {
                     }
                 }
                 if let error {
-                    Text(error).font(.inter(.footnote)).foregroundStyle(.red)
+                    Text(error).font(.inter(.footnote)).foregroundStyle(MailColors.problem)
                 }
             }
+            .pageSurface()
             .navigationTitle(MailStrings.createLabelTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

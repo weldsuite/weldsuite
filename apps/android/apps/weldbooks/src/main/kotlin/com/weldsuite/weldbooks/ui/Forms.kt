@@ -1,6 +1,5 @@
 package com.weldsuite.weldbooks.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,15 +13,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import org.weldsuite.ui.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,9 +46,14 @@ import com.weldsuite.weldbooks.logic.TaxMode
 import com.weldsuite.weldbooks.logic.TaxRow
 import com.weldsuite.weldbooks.logic.UsAddressProblems
 import com.weldsuite.weldbooks.logic.UsRules
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.math.BigDecimal
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** US address fields: street lines, city, a state picker and ZIP. */
 @Composable

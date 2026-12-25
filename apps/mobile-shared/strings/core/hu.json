@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Válasszon munkaterületet",
+    "signedInAs": "Bejelentkezve: {email}",
     "loading": "A munkaterületei betöltése…",
     "noneTitle": "Még nincs munkaterület",
     "noneDescription": "A fiókja nem tartozik egyetlen WeldSuite-munkaterülethez sem. Hozzon létre egyet a weben, vagy kérjen meghívást, majd ellenőrizze újra.",
@@ -70,6 +71,7 @@
     "system": "Rendszer",
     "light": "Világos",
     "dark": "Sötét",
+    "haptics": "Vibrate on tap",
     "language": "Nyelv",
     "notifications": "Értesítések",
     "notificationsOn": "Be",
