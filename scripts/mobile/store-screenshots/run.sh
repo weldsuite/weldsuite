@@ -35,12 +35,14 @@ python3 "$here/server.py" "$app" > "$out/server.log" 2>&1 &
 server=$!
 trap 'kill $server' EXIT
 
-runtime=$(xcrun simctl list runtimes --json | jq -r '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | last | .identifier')
+# The newest iOS here, and only device types it supports.
+runtime=$(xcrun simctl list runtimes --json | jq '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | last')
 status=0
 for device in "iphone:iPhone.*Pro Max" "ipad:iPad Pro 13"; do
   folder=${device%%:*}
-  type=$(xcrun simctl list devicetypes --json | jq -r --arg name "${device#*:}" '[.devicetypes[] | select(.name | test($name))] | last | .identifier')
-  udid=$(xcrun simctl create "store-$folder" "$type" "$runtime")
+  type=$(jq -r --arg name "${device#*:}" '[.supportedDeviceTypes[] | select(.name | test($name))] | sort_by(.name | [scan("[0-9]+") | tonumber]) | last | .identifier' <<<"$runtime")
+  echo "$folder: $type"
+  udid=$(xcrun simctl create "store-$folder" "$type" "$(jq -r .identifier <<<"$runtime")")
   xcrun simctl bootstatus "$udid" -b
   xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
   xcrun simctl install "$udid" "$bundle"
