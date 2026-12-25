@@ -1247,6 +1247,8 @@ sends and engages itself), `identity-sync` every minute (the identity provider's
 changes into the databases),
 `workspace-deletion` daily (with `UNUSED_FREE_DELETION`, the unused Free
 workspaces of private people too), `workspace-teardown` hourly,
+`storage-upload-sweep` daily (the pieces of large uploads nobody finished within the
+seven days they can be resumed; the file buckets only),
 `domain-auto-renew` daily (off: WeldHost's renewals charge through Stripe,
 which stays with Global), `workflow-schedules` every minute (WeldConnect's
 scheduled runs, started on Restate; skipped without `RESTATE_INGRESS_URL`) and

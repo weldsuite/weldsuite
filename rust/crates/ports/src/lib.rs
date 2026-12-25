@@ -52,6 +52,7 @@ pub mod in_process_jobs;
 pub mod jobs;
 pub mod ledger_store;
 pub mod mail;
+pub mod multipart;
 pub mod outbound;
 pub mod presence;
 pub mod private_files;
@@ -73,9 +74,9 @@ pub use database::{
 pub use embeddings::{Embeddings, FakeEmbeddings};
 pub use events::{BusMessage, DynEventBus, EventBus, RecordingEventBus};
 pub use files::{
-    ByteRange, DynFileStore, FileStore, FileStores, ListedObject, MemoryFileStore, ObjectInfo,
-    PutOptions, RangedObject, StorageBuckets, Stored, StoredObject, get_stored, is_safe_key,
-    unsafe_key,
+    ByteRange, ByteStream, DynFileStore, FileStore, FileStores, ListedObject, MemoryFileStore,
+    ObjectInfo, OpenedObject, PutOptions, RangedObject, StorageBuckets, Stored, StoredObject,
+    byte_stream, get_stored, is_safe_key, open_requested, open_stored, unsafe_key,
 };
 pub use flags::{DefaultFlags, DynFlagSource, FlagContext, FlagSource, FlagSourceExt, StaticFlags};
 pub use geo::{CountryLookup, StaticCountries};
@@ -100,6 +101,7 @@ pub use ledger_store::{LedgerChanges, LedgerSnapshot, LedgerStore, MemoryLedgerS
 pub use mail::{
     DynSystemMail, MailAttachment, Mailbox, OutgoingMail, RecordingSystemMail, SentMail, SystemMail,
 };
+pub use multipart::{MultipartStore, PartUpload, UnfinishedUpload, UploadedPart, put_streamed};
 pub use outbound::{
     DynOutboundHttp, HttpBodyStream, HttpRequest, HttpResponse, HttpStreamResponse, OutboundHttp,
     body_from_bytes, is_public_ip,

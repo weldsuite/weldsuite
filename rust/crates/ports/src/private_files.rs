@@ -18,9 +18,10 @@ use std::sync::Arc;
 
 use crate::PortError;
 use crate::files::{
-    ByteRange, DynFileStore, FileStore, ListedObject, ObjectInfo, PutOptions, RangedObject, Stored,
-    StoredObject, is_safe_key,
+    ByteRange, DynFileStore, FileStore, ListedObject, ObjectInfo, OpenedObject, PutOptions,
+    RangedObject, Stored, StoredObject, is_safe_key,
 };
+use crate::multipart::MultipartStore;
 
 /// Who may read an object by its key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,6 +125,25 @@ impl FileStore for SplitStore {
             return Ok(Some(object));
         }
         self.public.get_range_boxed(key, range).await
+    }
+
+    async fn open(
+        &self,
+        key: &str,
+        range: Option<ByteRange>,
+    ) -> Result<Option<OpenedObject>, PortError> {
+        if let Some(private) = self.private_for(key)
+            && let Some(object) = private.open_boxed(key, range).await?
+        {
+            return Ok(Some(object));
+        }
+        self.public.open_boxed(key, range).await
+    }
+
+    fn multipart(&self, key: &str) -> Option<&dyn MultipartStore> {
+        self.private_for(key)
+            .unwrap_or(&*self.public)
+            .multipart_dyn(key)
     }
 
     async fn head(&self, key: &str) -> Result<Option<ObjectInfo>, PortError> {

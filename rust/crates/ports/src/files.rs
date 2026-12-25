@@ -15,8 +15,15 @@
 //! `Content-Disposition` and `x-amz-meta-*`).
 
 use std::collections::{BTreeMap, HashSet};
+use std::pin::Pin;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::{SystemTime, UNIX_EPOCH};
 
+use bytes::Bytes;
+use futures_util::{Stream, StreamExt, stream};
+
+use crate::multipart::{MultipartStore, PartUpload, UnfinishedUpload, UploadedPart};
 use crate::{BoxFuture, PortError};
 
 /// What a stored object says about itself.
@@ -37,6 +44,63 @@ pub struct ObjectInfo {
 pub struct StoredObject {
     pub info: ObjectInfo,
     pub bytes: Vec<u8>,
+}
+
+/// An object's bytes on their way, chunk by chunk: a large file never sits in
+/// memory whole. An error ends it.
+pub type ByteStream = Pin<Box<dyn Stream<Item = Result<Bytes, PortError>> + Send>>;
+
+/// `bytes` as a [`ByteStream`] of one chunk.
+pub fn byte_stream(bytes: impl Into<Bytes>) -> ByteStream {
+    let bytes = bytes.into();
+    Box::pin(stream::once(std::future::ready(Ok(bytes))))
+}
+
+/// An object opened for reading, its bytes not read yet ([`FileStore::open`]).
+pub struct OpenedObject {
+    /// The whole object's metadata (`size` is the whole object's).
+    pub info: ObjectInfo,
+    /// `(offset, length)` when a sub-range is served; `None` for the whole
+    /// object (a range the object can't satisfy is served whole).
+    pub range: Option<(u64, u64)>,
+    pub bytes: ByteStream,
+}
+
+impl OpenedObject {
+    /// How many bytes the stream carries.
+    pub fn length(&self) -> u64 {
+        self.range.map_or(self.info.size, |(_, length)| length)
+    }
+
+    /// The `Content-Range` of a partial answer (a `206`); `None` when the
+    /// whole object is served.
+    pub fn content_range(&self) -> Option<String> {
+        let (offset, length) = self.range.filter(|(_, length)| *length > 0)?;
+        Some(format!(
+            "bytes {offset}-{}/{}",
+            offset + length - 1,
+            self.info.size
+        ))
+    }
+}
+
+impl std::fmt::Debug for OpenedObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OpenedObject")
+            .field("info", &self.info)
+            .field("range", &self.range)
+            .finish_non_exhaustive()
+    }
+}
+
+impl From<RangedObject> for OpenedObject {
+    fn from(object: RangedObject) -> Self {
+        Self {
+            info: object.info,
+            range: object.range,
+            bytes: byte_stream(object.bytes),
+        }
+    }
 }
 
 /// One object a listing names.
@@ -220,6 +284,29 @@ pub fn unsafe_key(key: &str) -> PortError {
     PortError::backend(format!("refusing unsafe object key {key:?}"))
 }
 
+/// The bytes a `Range` header asks for, and whether an `If-Range` header still
+/// allows a part: a download that resumes after the object changed gets the
+/// new object whole, not the end of another file.
+pub async fn open_requested(
+    store: &dyn DynFileStore,
+    key: &str,
+    range: Option<&str>,
+    if_range: Option<&str>,
+) -> Result<Option<OpenedObject>, PortError> {
+    let range = range.and_then(ByteRange::parse);
+    let opened = store.open_boxed(key, range).await?;
+    let changed = opened.as_ref().is_some_and(|object| {
+        object.range.is_some()
+            && if_range.is_some_and(|tag| {
+                object.info.etag.as_deref() != Some(tag.trim().trim_matches('"'))
+            })
+    });
+    if changed {
+        return store.open_boxed(key, None).await;
+    }
+    Ok(opened)
+}
+
 /// One bucket. A missing object is `None`, not an error; deleting one is fine.
 pub trait FileStore: Send + Sync {
     /// Store `bytes` under `key`. `None` only for a
@@ -249,6 +336,33 @@ pub trait FileStore: Send + Sync {
                 .await?
                 .map(|object| RangedObject::slice(object, range)))
         }
+    }
+
+    /// An object, or part of it, as a stream: how a file of any size is
+    /// served. By default the bytes are read first; a store that can pass
+    /// them on as they arrive does.
+    fn open(
+        &self,
+        key: &str,
+        range: Option<ByteRange>,
+    ) -> impl Future<Output = Result<Option<OpenedObject>, PortError>> + Send {
+        async move {
+            let object = match range {
+                Some(range) => self.get_range(key, range).await?,
+                None => self.get(key).await?.map(|object| RangedObject {
+                    info: object.info,
+                    bytes: object.bytes,
+                    range: None,
+                }),
+            };
+            Ok(object.map(Into::into))
+        }
+    }
+
+    /// Where `key` is uploaded in parts; `None` for a store that takes
+    /// objects only whole.
+    fn multipart(&self, _key: &str) -> Option<&dyn MultipartStore> {
+        None
     }
 
     fn head(&self, key: &str)
@@ -290,6 +404,12 @@ pub trait DynFileStore: Send + Sync {
         key: &'a str,
         range: ByteRange,
     ) -> BoxFuture<'a, Result<Option<RangedObject>, PortError>>;
+    fn open_boxed<'a>(
+        &'a self,
+        key: &'a str,
+        range: Option<ByteRange>,
+    ) -> BoxFuture<'a, Result<Option<OpenedObject>, PortError>>;
+    fn multipart_dyn(&self, key: &str) -> Option<&dyn MultipartStore>;
     fn head_boxed<'a>(
         &'a self,
         key: &'a str,
@@ -325,6 +445,18 @@ impl<F: FileStore> DynFileStore for F {
         range: ByteRange,
     ) -> BoxFuture<'a, Result<Option<RangedObject>, PortError>> {
         Box::pin(self.get_range(key, range))
+    }
+
+    fn open_boxed<'a>(
+        &'a self,
+        key: &'a str,
+        range: Option<ByteRange>,
+    ) -> BoxFuture<'a, Result<Option<OpenedObject>, PortError>> {
+        Box::pin(self.open(key, range))
+    }
+
+    fn multipart_dyn(&self, key: &str) -> Option<&dyn MultipartStore> {
+        self.multipart(key)
     }
 
     fn head_boxed<'a>(
@@ -372,6 +504,18 @@ impl FileStore for dyn DynFileStore {
         self.get_range_boxed(key, range).await
     }
 
+    async fn open(
+        &self,
+        key: &str,
+        range: Option<ByteRange>,
+    ) -> Result<Option<OpenedObject>, PortError> {
+        self.open_boxed(key, range).await
+    }
+
+    fn multipart(&self, key: &str) -> Option<&dyn MultipartStore> {
+        self.multipart_dyn(key)
+    }
+
     async fn head(&self, key: &str) -> Result<Option<ObjectInfo>, PortError> {
         self.head_boxed(key).await
     }
@@ -414,6 +558,18 @@ impl<F: FileStore + ?Sized> FileStore for Arc<F> {
         (**self).get_range(key, range)
     }
 
+    fn open(
+        &self,
+        key: &str,
+        range: Option<ByteRange>,
+    ) -> impl Future<Output = Result<Option<OpenedObject>, PortError>> + Send {
+        (**self).open(key, range)
+    }
+
+    fn multipart(&self, key: &str) -> Option<&dyn MultipartStore> {
+        (**self).multipart(key)
+    }
+
     fn head(
         &self,
         key: &str,
@@ -453,6 +609,24 @@ pub async fn get_stored(
     }
 }
 
+/// [`get_stored`] as a stream, for a file of any size: the private store
+/// first, then the public one, each through [`open_requested`].
+pub async fn open_stored(
+    private: &dyn DynFileStore,
+    public: Option<&dyn DynFileStore>,
+    key: &str,
+    range: Option<&str>,
+    if_range: Option<&str>,
+) -> Result<Option<OpenedObject>, PortError> {
+    if let Some(object) = open_requested(private, key, range, if_range).await? {
+        return Ok(Some(object));
+    }
+    match public {
+        Some(public) => open_requested(public, key, range, if_range).await,
+        None => Ok(None),
+    }
+}
+
 /// FNV-1a over `bytes`: the memory store's entity tags.
 fn fnv1a(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
@@ -460,15 +634,38 @@ fn fnv1a(bytes: &[u8]) -> u64 {
     })
 }
 
+/// A multipart upload of the memory store.
+#[derive(Debug, Default)]
+struct MemoryUpload {
+    key: String,
+    options: PutOptions,
+    initiated_ms: i64,
+    parts: BTreeMap<u16, Vec<u8>>,
+}
+
 /// An in-memory bucket, for tests and conformance builds.
 #[derive(Debug, Default)]
 pub struct MemoryFileStore {
     objects: Mutex<BTreeMap<String, StoredObject>>,
+    /// Unfinished multipart uploads by id.
+    uploads: Mutex<BTreeMap<String, MemoryUpload>>,
 }
 
 impl MemoryFileStore {
     fn objects(&self) -> MutexGuard<'_, BTreeMap<String, StoredObject>> {
         self.objects.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn uploads(&self) -> MutexGuard<'_, BTreeMap<String, MemoryUpload>> {
+        self.uploads.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Dates every unfinished multipart upload back by `ms`, for tests of
+    /// what cleans them up.
+    pub fn age_uploads(&self, ms: i64) {
+        for upload in self.uploads().values_mut() {
+            upload.initiated_ms -= ms;
+        }
     }
 
     /// Every key, sorted.
@@ -481,7 +678,124 @@ impl MemoryFileStore {
     }
 }
 
+impl MultipartStore for MemoryFileStore {
+    fn create<'a>(
+        &'a self,
+        key: &'a str,
+        options: &'a PutOptions,
+    ) -> BoxFuture<'a, Result<String, PortError>> {
+        let result = if is_safe_key(key) {
+            static STARTED: AtomicU64 = AtomicU64::new(1);
+            let mut uploads = self.uploads();
+            let id = format!("memory-upload-{}", STARTED.fetch_add(1, Ordering::Relaxed));
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX));
+            uploads.insert(
+                id.clone(),
+                MemoryUpload {
+                    key: key.to_owned(),
+                    options: options.clone(),
+                    initiated_ms: now,
+                    parts: BTreeMap::new(),
+                },
+            );
+            Ok(id)
+        } else {
+            Err(unsafe_key(key))
+        };
+        Box::pin(std::future::ready(result))
+    }
+
+    fn put_part<'a>(
+        &'a self,
+        part: PartUpload<'a>,
+        mut bytes: ByteStream,
+    ) -> BoxFuture<'a, Result<bool, PortError>> {
+        Box::pin(async move {
+            let mut read = Vec::new();
+            while let Some(chunk) = bytes.next().await {
+                read.extend_from_slice(&chunk?);
+            }
+            if u64::try_from(read.len()).ok() != Some(part.length) {
+                return Err(PortError::backend("the part is not of its declared length"));
+            }
+            let mut uploads = self.uploads();
+            let Some(upload) = uploads.get_mut(part.upload_id) else {
+                return Ok(false);
+            };
+            upload.parts.insert(part.number, read);
+            Ok(true)
+        })
+    }
+
+    fn parts<'a>(
+        &'a self,
+        _key: &'a str,
+        upload_id: &'a str,
+    ) -> BoxFuture<'a, Result<Option<Vec<UploadedPart>>, PortError>> {
+        let parts = self.uploads().get(upload_id).map(|upload| {
+            upload
+                .parts
+                .iter()
+                .map(|(number, bytes)| UploadedPart {
+                    number: *number,
+                    size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
+                    etag: format!("{:016x}", fnv1a(bytes)),
+                })
+                .collect()
+        });
+        Box::pin(std::future::ready(Ok(parts)))
+    }
+
+    fn complete<'a>(
+        &'a self,
+        key: &'a str,
+        upload_id: &'a str,
+        _parts: &'a [UploadedPart],
+    ) -> BoxFuture<'a, Result<bool, PortError>> {
+        Box::pin(async move {
+            let Some(upload) = self.uploads().remove(upload_id) else {
+                return Ok(false);
+            };
+            let bytes = upload.parts.into_values().flatten().collect();
+            self.put(key, bytes, &upload.options).await?;
+            Ok(true)
+        })
+    }
+
+    fn abort<'a>(
+        &'a self,
+        _key: &'a str,
+        upload_id: &'a str,
+    ) -> BoxFuture<'a, Result<(), PortError>> {
+        self.uploads().remove(upload_id);
+        Box::pin(std::future::ready(Ok(())))
+    }
+
+    fn unfinished<'a>(
+        &'a self,
+        prefix: &'a str,
+    ) -> BoxFuture<'a, Result<Vec<UnfinishedUpload>, PortError>> {
+        let found = self
+            .uploads()
+            .iter()
+            .filter(|(_, upload)| upload.key.starts_with(prefix))
+            .map(|(id, upload)| UnfinishedUpload {
+                key: upload.key.clone(),
+                upload_id: id.clone(),
+                initiated_ms: Some(upload.initiated_ms),
+            })
+            .collect();
+        Box::pin(std::future::ready(Ok(found)))
+    }
+}
+
 impl FileStore for MemoryFileStore {
+    fn multipart(&self, _key: &str) -> Option<&dyn MultipartStore> {
+        Some(self)
+    }
+
     fn put(
         &self,
         key: &str,
@@ -783,6 +1097,77 @@ mod tests {
                 .expect("call")
                 .is_none()
         );
+    }
+
+    #[tokio::test]
+    async fn a_changed_object_is_not_resumed() {
+        let store = MemoryFileStore::default();
+        let key = "workspaces/org_1/clip.mp4";
+        store
+            .put(key, b"0123456789".to_vec(), &PutOptions::default())
+            .await
+            .expect("call");
+        let etag = store.head(key).await.expect("call").expect("stored").etag;
+        let current = format!("\"{}\"", etag.expect("a tag"));
+        let open = |if_range: Option<String>| {
+            let store = &store;
+            async move {
+                open_requested(store, key, Some("bytes=4-"), if_range.as_deref())
+                    .await
+                    .expect("call")
+                    .expect("stored")
+            }
+        };
+        for tag in [None, Some(current)] {
+            let part = open(tag).await;
+            assert_eq!(part.content_range().as_deref(), Some("bytes 4-9/10"));
+            assert_eq!(part.length(), 6);
+        }
+        let whole = open(Some("\"another\"".to_owned())).await;
+        assert_eq!((whole.content_range(), whole.length()), (None, 10));
+    }
+
+    #[tokio::test]
+    async fn parts_become_one_object() {
+        let memory = MemoryFileStore::default();
+        let store: &dyn DynFileStore = &memory;
+        let key = "workspaces/org_1/drive/film.mp4";
+        let multipart = store.multipart_dyn(key).expect("takes parts");
+        let options = PutOptions::content_type("video/mp4");
+        let id = multipart.create(key, &options).await.expect("call");
+        // Out of order, and one of them twice.
+        for (number, bytes) in [(2, "-end"), (1, "wrong"), (1, "start")] {
+            let part = PartUpload {
+                key,
+                upload_id: &id,
+                number,
+                length: u64::try_from(bytes.len()).expect("short"),
+            };
+            assert!(
+                multipart
+                    .put_part(part, byte_stream(bytes))
+                    .await
+                    .expect("call")
+            );
+        }
+        assert_eq!(memory.keys(), Vec::<String>::new());
+        let parts = multipart.parts(key, &id).await.expect("call");
+        let parts = parts.expect("the upload");
+        assert_eq!(parts.iter().map(|p| p.size).collect::<Vec<_>>(), [5, 4]);
+        assert_eq!(
+            multipart
+                .unfinished("workspaces/")
+                .await
+                .expect("call")
+                .len(),
+            1
+        );
+        assert!(multipart.complete(key, &id, &parts).await.expect("call"));
+        assert!(!multipart.complete(key, &id, &parts).await.expect("call"));
+        assert_eq!(multipart.parts(key, &id).await.expect("call"), None);
+        let object = memory.get(key).await.expect("call").expect("stored");
+        assert_eq!(object.bytes, b"start-end");
+        assert_eq!(object.info.content_type.as_deref(), Some("video/mp4"));
     }
 
     #[tokio::test]

@@ -2356,6 +2356,13 @@ cron:
       enabled: true
       schedule: "35 * * * *"
       activeDeadlineSeconds: 840
+    # WeldDrive: deletes the pieces of large uploads nobody finished within the
+    # seven days they can be resumed. Reads and deletes in the file buckets
+    # only (s3:ListBucketMultipartUploads, s3:AbortMultipartUpload).
+    storage-upload-sweep:
+      enabled: true
+      schedule: "15 2 * * *"
+      activeDeadlineSeconds: 3000
     # WeldAgent: the due cron routines of the workspaces the weldagent_routine
     # due index lists. Does nothing without AI (config.ai) or while the agent
     # module is not served.

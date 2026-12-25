@@ -123,6 +123,10 @@
 //!   and WeldPanel's recordings, past the same 48-hour margin
 //!   (`weldsuite_core_onboarding::sweep_deleted_workspace_objects`, the
 //!   master's due index only; `panel-maintenance` drops their table rows).
+//! - `storage-upload-sweep` (daily, 02:15 UTC): the pieces of large uploads
+//!   nobody finished within the seven days they can be resumed
+//!   (`weldsuite_core_files::sweep_unfinished_uploads`). Lists the file
+//!   buckets' unfinished multipart uploads; opens no database.
 //! - `panel-usage` (every 5 minutes): settles what WeldPanel's collector
 //!   counted in Valkey into `panel_usage_monthly`, with the overage charged
 //!   where plans are billed, the quota state the collector reads and the
@@ -296,6 +300,7 @@ const JOBS: &[&str] = &[
     "forms-domains",
     "mail-attachment-scan",
     "mail-threat-feeds",
+    "storage-upload-sweep",
 ];
 
 /// `weldsuite cron <job>`.
@@ -372,6 +377,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
             "sign-lifecycle" => sign_lifecycle(config).await,
+            "storage-upload-sweep" => storage_upload_sweep(config).await,
             // JOBS names a job no arm runs; the tests catch it first.
             other => Err(format!("cron job {other} has no handler").into()),
         }
@@ -1054,6 +1060,31 @@ async fn weldagent_routines(config: Config) -> Result<(), Box<dyn std::error::Er
             "result": { "due": result.due, "processed": result.processed, "failed": result.failed },
         })
     );
+    Ok(())
+}
+
+/// `weldsuite cron storage-upload-sweep`: deletes the pieces of `WeldDrive`
+/// uploads nobody finished. Asks only the file buckets.
+async fn storage_upload_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let (Some(private), public) = crate::infra::file_stores(&config.infra).await? else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "storage-upload-sweep", "result": { "skipped": "no file storage" } })
+        );
+        return Ok(());
+    };
+    let files = weldsuite_ports::FileStores { private, public };
+    let sweep = weldsuite_core_files::sweep_unfinished_uploads(&files).await?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "storage-upload-sweep",
+            "result": { "dropped": sweep.dropped, "kept": sweep.kept, "failed": sweep.failed },
+        })
+    );
+    if sweep.failed > 0 {
+        return Err(format!("{} unfinished uploads could not be deleted", sweep.failed).into());
+    }
     Ok(())
 }
 

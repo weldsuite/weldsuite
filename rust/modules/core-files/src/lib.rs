@@ -38,7 +38,8 @@ mod understanding;
 
 pub use links::{LinkWorkspace, LinkWorkspaces, PublicLinksState, public_links_router};
 pub use storage::{
-    FileLinkSigner, StorageState, sign_file_links, storage_public_router, storage_router,
+    FileLinkSigner, StorageState, UploadSweep, sign_file_links, storage_public_router,
+    storage_router, sweep_unfinished_uploads,
 };
 pub use trash_purge::{
     TRASH_PURGE_JOB, TRASH_RETENTION, TenantDatabases, TrashPurge, TrashPurgeJob,
