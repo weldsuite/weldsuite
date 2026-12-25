@@ -44,6 +44,7 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_core_domain::plan_limits::utc_month_range;
+use weldsuite_core_domain::plan_terms::Audience;
 use weldsuite_core_domain::{meters, plan_catalogue};
 use weldsuite_db::{OrmConn, PgPool, apps_on_plan, includes_app, is_first_party, orm};
 use weldsuite_kit::validation::Presence;
@@ -98,6 +99,7 @@ where
         .route("/validate-downgrade", post(validate_downgrade))
         .route("/checkout", post(checkout).route_layer(manage()))
         .route("/trial", post(trial).route_layer(manage()))
+        .route("/free", post(start_free).route_layer(manage()))
         .route("/checkout/{id}", get(checkout_status).route_layer(read()))
         .route("/seats", post(update_seats).route_layer(manage()))
         .route("/cancel", post(cancel).route_layer(manage()))
@@ -176,8 +178,9 @@ async fn subscription_value(state: &BillingState, caller: &Caller) -> BillingRes
     body["outstanding"] = Value::Null;
     body["paymentMethodRequired"] = Value::Null;
     if let Some(account) = Account::load(&master, &workspace.id).await? {
-        // What the running period costs, before VAT: the seat price it was
-        // bought at times the seats. Global's subscription has no such field,
+        // What the running period costs, before VAT unless the plan's price
+        // includes it (`priceIncludesVat`): the seat price it was bought at
+        // times the seats. Global's subscription has no such field,
         // so the platform reads it only where it is there. A comp pays
         // nothing and gets none.
         let current = now();
@@ -205,13 +208,14 @@ async fn subscription_value(state: &BillingState, caller: &Caller) -> BillingRes
             body["currency"] = json!(account.currency);
         }
         if let Some(change) = account.scheduled() {
-            let plan_name = match &change.plan_id {
-                Some(id) => Plan::load(&master, id).await?.map(|p| p.name),
-                None => plan.as_ref().map(|p| p.name.clone()),
+            let next = match &change.plan_id {
+                Some(id) => Plan::load(&master, id).await?,
+                None => plan.clone(),
             };
             body["scheduledChange"] = json!({
                 "planId": change.plan_id.clone().or_else(|| workspace.plan_id.clone()),
-                "planName": plan_name,
+                "planName": next.as_ref().map(|p| p.name.as_str()),
+                "flatPrice": next.as_ref().is_some_and(|p| p.terms().flat_price),
                 "seats": change.seats.unwrap_or_else(|| i64::from(workspace.purchased_seats)),
                 "cycle": change.cycle.map_or_else(|| workspace.cycle().as_str(), Cycle::as_str),
                 "effectiveAt": workspace.period_end,
@@ -239,13 +243,29 @@ async fn subscription(State(state): State<BillingState>, caller: Caller) -> Resp
     answer(subscription_value(&state, &caller).await.map(data))
 }
 
+/// Whose plans the caller's workspace is offered.
+async fn audience_of(
+    state: &BillingState,
+    caller: &Caller,
+    master: &PgPool,
+) -> BillingResult<Audience> {
+    let workspace = workspace_of(state, caller).await?;
+    let plan = match &workspace.plan_id {
+        Some(id) => Plan::load(master, id).await?,
+        None => None,
+    };
+    Ok(workspace.audience(plan.as_ref()))
+}
+
 async fn plans(State(state): State<BillingState>, caller: Caller) -> Response {
     answer(
         async {
-            let all = Plan::active(&caller.master(&state)).await?;
+            let master = caller.master(&state);
+            let all = Plan::active(&master).await?;
+            let audience = audience_of(&state, &caller, &master).await?;
             Ok(data(Value::Array(
                 all.iter()
-                    .filter(|plan| !plan.is_free())
+                    .filter(|plan| plan.offered_to(audience, None))
                     .map(Plan::list_json)
                     .collect(),
             )))
@@ -257,15 +277,28 @@ async fn plans(State(state): State<BillingState>, caller: Caller) -> Response {
 async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Response {
     answer(
         async {
-            let all = Plan::active(&caller.master(&state)).await?;
+            let master = caller.master(&state);
+            let all = Plan::active(&master).await?;
             let subscription = subscription_value(&state, &caller).await.ok();
             let current = subscription
                 .as_ref()
                 .and_then(|subscription| subscription["planId"].as_str());
+            // A new workspace that hasn't started a plan yet.
+            let waiting = subscription
+                .as_ref()
+                .is_some_and(|subscription| subscription["trialAvailable"] == true);
+            // Not the subscription's `audience`: that is only what the
+            // workspace states itself, and its plan can say it too.
+            let audience = audience_of(&state, &caller, &master)
+                .await
+                .unwrap_or_default();
             Ok(data(json!({
                 "plans": all
                     .iter()
-                    .filter(|plan| plan.offered_to(current))
+                    .filter(|plan| {
+                        plan.offered_to(audience, current)
+                            || (waiting && plan.starts_free(audience))
+                    })
                     .map(Plan::page_json)
                     .collect::<Vec<_>>(),
                 "subscription": subscription,
@@ -396,7 +429,8 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
             );
             let at = now();
             let usage = meters::usage_this_month(&master, &workspace.id, at).await?;
-            let meter_rows = meter_usage_json(&allowances, seats, &usage);
+            let meter_rows =
+                meter_usage_json(catalogue_plan.slug.as_deref(), &allowances, seats, &usage);
             let (period_start, period_end) = utc_month_range(at);
             let db = orm(&master);
             let usage: Option<(i32, i32)> = workspace_usage::Entity::find()
@@ -427,6 +461,7 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
                 "removeBranding": plan.as_ref().is_some_and(|p| p.remove_branding)
                     || features.get("removeBranding").and_then(Value::as_bool).unwrap_or(false),
                 "maxMembers": plan.as_ref().and_then(|p| p.max_users),
+                "flatPrice": plan.as_ref().is_some_and(|p| p.terms().flat_price),
                 "purchasedSeats": workspace.purchased_seats,
                 "emailsPerMonth": number("emailsPerMonth"),
                 "aiCreditsPerMonth": number("aiCreditsPerMonth"),
@@ -452,6 +487,7 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
 /// allowance (`null`: unlimited), the blocks and tokens paid past it, and how
 /// this install runs the meter (`shadow`, `stop` or `enforce`).
 fn meter_usage_json(
+    slug: Option<&str>,
     allowances: &plan_catalogue::PlanAllowances,
     seats: i64,
     usage: &[meters::MeterUsage],
@@ -463,7 +499,7 @@ fn meter_usage_json(
         .filter(|meter| meter.counted())
         .map(|meter| {
             let row = usage.iter().find(|row| row.meter == meter.key());
-            let mode = enforce.mode(meter).for_plan(spends).as_str();
+            let mode = enforce.mode(meter).on_plan(slug).for_plan(spends).as_str();
             json!({
                 "meter": meter.key(),
                 "used": row.map_or(0, |row| row.used),
@@ -1014,6 +1050,20 @@ async fn trial(
             )
             .await?;
             Ok(data(json!({ "url": url })))
+        }
+        .await,
+    )
+}
+
+/// `POST /free`: starts a private person's new workspace on their free plan,
+/// without a payment method; `{ planId }`. 409 `FREE_UNAVAILABLE` for any
+/// other workspace, 409 `FREE_ALREADY_USED` when they have one.
+async fn start_free(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let master = caller.master(&state);
+            let plan_id = crate::free::start(&state, &master, &actor(&caller), now()).await?;
+            Ok(data(json!({ "planId": plan_id })))
         }
         .await,
     )

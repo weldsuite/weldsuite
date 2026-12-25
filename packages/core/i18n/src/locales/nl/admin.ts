@@ -2061,6 +2061,8 @@ export const admin = {
       seats: 'Gebruikers',
       seatsHint: 'Minstens {min}, één per lid.',
       seatsHintMax: 'Van {min}, één per lid, tot {max}, het maximum van dit plan.',
+      flatPrice: 'Eén prijs voor de hele werkruimte: er wordt maar één plek gefactureerd.',
+      priceIncludesVat: 'De prijs is inclusief btw.',
       price: 'Prijs per gebruiker per {interval} (EUR, excl. btw)',
       onRequest: 'Dit plan heeft geen lijstprijs.',
       listPrice: 'Lijstprijs: {amount}.',

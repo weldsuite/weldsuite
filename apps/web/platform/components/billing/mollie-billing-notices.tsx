@@ -33,7 +33,7 @@ export function MollieBillingNotices({
   canPay: boolean;
 }>) {
   const { t, language, format } = useI18n();
-  const ts = t.settings.billing.mollie;
+  const { mollie: ts, planPrice } = t.settings.billing;
   const methodNeeded = canPay ? paymentMethodRequired : null;
   // A renewal refused for want of a payment method: its notice offers paying
   // the open amount too, so the past-due one would only repeat it.
@@ -69,7 +69,7 @@ export function MollieBillingNotices({
       )}
       {scheduledChange && (
         <InfoBanner variant="info">
-          {format(ts.scheduledChange, {
+          {format(scheduledChange.flatPrice ? planPrice.scheduledChange : ts.scheduledChange, {
             date: formatDate(scheduledChange.effectiveAt),
             plan: scheduledChange.planName,
             seats: String(scheduledChange.seats),

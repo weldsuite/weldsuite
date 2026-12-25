@@ -19,6 +19,8 @@ export interface BillingScheduledChange {
   planName: string;
   seats: number;
   cycle: 'monthly' | 'yearly';
+  /** The new plan has one price, so `seats` says nothing. */
+  flatPrice?: boolean;
   effectiveAt: string;
 }
 
@@ -61,6 +63,10 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   planSlug: string;
   status: string;
   cycle: 'monthly' | 'yearly';
+  /** One price for the whole workspace: a single seat is billed and none can be bought. Absent from an older server. */
+  flatPrice?: boolean;
+  /** Whether `pricePerCycle` includes VAT. Absent from an older server. */
+  priceIncludesVat?: boolean;
   purchasedSeats: number;
   usedSeats: number;
   currentPeriodStart: string | null;
@@ -215,6 +221,11 @@ export interface BillingTrialRequest {
   /** Where Mollie returns to, with `?checkout=<id>`; the billing page when absent. */
   successUrl?: string;
   cancelUrl?: string;
+}
+
+/** What `POST /billing/free` answers: the plan the workspace is on now. */
+export interface BillingFreeResult {
+  planId: string;
 }
 
 /** What `POST /billing/trial` answers: Mollie's hosted card checkout to redirect the browser to. */

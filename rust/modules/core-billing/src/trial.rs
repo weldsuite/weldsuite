@@ -2,7 +2,7 @@
 //! workspace has no plan and `paid_plan_required` set (onboarding), and the
 //! platform shows nothing but its trial screen until a billing manager
 //! starts a [`TRIAL_DAYS`]-day trial of a paid plan with a payment method.
-//! There is no Free plan to start on.
+//! There is no Free plan to start on, except for private people (`free`).
 //!
 //! - **Starting it** (`POST /api/billing/trial`, [`checkout`]): a first
 //!   payment of [`VERIFICATION_CENTS`] by card, iDEAL or Bancontact
@@ -123,8 +123,10 @@ pub async fn checkout(
     else {
         return Err(ApiError::not_found("Plan", None).into());
     };
+    engine::refuse_other_audience(master, &workspace, &plan).await?;
     let unit = engine::unit_for(&plan, input.cycle)?;
-    engine::refuse_too_few_seats(state, master, &workspace, &plan, input.seats).await?;
+    let seats = plan.terms().billed_seats(input.seats);
+    engine::refuse_too_few_seats(state, master, &workspace, &plan, seats).await?;
     crate::numbers::refuse_stranded_numbers(master, &workspace, &plan).await?;
     let Some(tenant) = &actor.tenant else {
         return Err(BillingError::internal(
@@ -145,7 +147,7 @@ pub async fn checkout(
         purpose: Purpose::Trial,
         charge: charge.clone(),
         plan_id: Some(plan.id.clone()),
-        seats: Some(input.seats),
+        seats: Some(seats),
         cycle: Some(input.cycle.as_str().to_owned()),
         unit_amount: Some(unit),
         period_start: None,
@@ -186,7 +188,7 @@ pub async fn checkout(
             .collect(),
     )
     .await?;
-    tracing::info!(workspace = %workspace.id, row = %row.id, plan = %plan.id, seats = input.seats, "billing: trial checkout started");
+    tracing::info!(workspace = %workspace.id, row = %row.id, plan = %plan.id, seats, "billing: trial checkout started");
     Ok(url)
 }
 
@@ -476,6 +478,7 @@ async fn ending_unreminded(
 /// What the renewal job will charge when a trial ends.
 struct FirstCharge {
     plan_name: String,
+    /// The seats billed; on a flat price, how many people the plan is for.
     seats: i64,
     cycle: Cycle,
     charge: Charge,
@@ -554,7 +557,10 @@ async fn first_charge(
     let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller_country, details).await;
     Ok(Some(FirstCharge {
         plan_name: plan.name.clone(),
-        seats,
+        seats: plan
+            .member_cap()
+            .filter(|_| plan.terms().flat_price)
+            .unwrap_or(seats),
         cycle,
         charge: Charge::new(CURRENCY, lines, vat),
     }))

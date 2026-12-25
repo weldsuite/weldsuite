@@ -1052,6 +1052,9 @@ async fn generate_on(
             tax_code: item["taxCode"].as_str().map(str::to_owned),
             tax_use: item["taxUse"].as_str().map(str::to_owned),
             tax_included: Some(item["taxIncluded"].as_bool().unwrap_or(false)),
+            // Only WeldSuite's own plan billing writes it: `read_template`
+            // drops it from a customer's schedule.
+            charged_tax: item["chargedTax"].as_str().map(str::to_owned),
             ncm: item["ncm"].as_str().map(str::to_owned),
             cfop: item["cfop"].as_str().map(str::to_owned),
             fiscal_data: item.get("fiscalData").filter(|f| !f.is_null()).cloned(),

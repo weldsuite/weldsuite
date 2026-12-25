@@ -10,6 +10,7 @@ use sea_orm::{
 };
 use serde_json::json;
 use time::OffsetDateTime;
+use weldsuite_core_domain::plan_terms::Audience;
 use weldsuite_core_domain::wallet::{WalletRules, wallet_rules};
 use weldsuite_db::{OrmConn, PgPool, orm, utc_timestamp};
 use weldsuite_kit::{ApiError, generate_id};
@@ -25,7 +26,7 @@ use crate::lines::{Charge, Line, LineKind, plan_description};
 use crate::period::{Cycle, iso, prorate};
 use crate::plans::{CURRENCY, Plan};
 use crate::store::{ChargeMeta, ChargeRow, Purpose, status_of};
-use crate::vat::{Treatment, VatDecision};
+use crate::vat::{Treatment, VatDecision, net_of, vat_of};
 use crate::workspace::{self, Workspace};
 use crate::{BillingError, BillingResult, BillingState, Language, credits, seats};
 
@@ -235,7 +236,8 @@ pub(crate) async fn recurring_payment_with(
     Ok(created)
 }
 
-/// The plan line for `seats` on `plan` at `unit` cents a seat.
+/// The plan line for `seats` on `plan` at `unit` cents a seat; including VAT
+/// when the plan's price does.
 pub(crate) fn plan_line(
     plan: &Plan,
     seats: i64,
@@ -244,17 +246,71 @@ pub(crate) fn plan_line(
     period: Option<(OffsetDateTime, OffsetDateTime)>,
     language: Language,
 ) -> Line {
-    Line {
+    let terms = plan.terms();
+    let line = Line {
         kind: LineKind::Plan,
-        description: plan_description(&plan.name, seats, cycle.as_str(), language.locale()),
+        description: plan_description(
+            &plan.name,
+            (!terms.flat_price).then_some(seats),
+            cycle.as_str(),
+            language.locale(),
+        ),
         quantity: seats,
         unit_amount: unit,
         amount: unit * seats,
+        gross: None,
         period_start: period.map(|p| iso(p.0)),
         period_end: period.map(|p| iso(p.1)),
         plan_id: Some(plan.id.clone()),
         addon: None,
+    };
+    if terms.price_includes_vat {
+        line.including_vat()
+    } else {
+        line
     }
+}
+
+/// The plan `workspace` is on.
+async fn current_plan(master: &PgPool, workspace: &Workspace) -> Result<Option<Plan>, DbErr> {
+    match &workspace.plan_id {
+        Some(id) => Plan::load(master, id).await,
+        None => Ok(None),
+    }
+}
+
+/// Refuses a plan sold to others than `workspace`: a company can't take a
+/// personal plan, nor a private person a business one, whatever the page
+/// that asked for it listed.
+pub(crate) async fn refuse_other_audience(
+    master: &PgPool,
+    workspace: &Workspace,
+    plan: &Plan,
+) -> BillingResult<()> {
+    let current = current_plan(master, workspace).await?;
+    let audience = workspace.audience(current.as_ref());
+    if plan.terms().audience == audience {
+        return Ok(());
+    }
+    let refused = match audience {
+        Audience::Business => ApiError::new(
+            StatusCode::BAD_REQUEST,
+            "PLAN_AUDIENCE",
+            format!(
+                "The {} plan is for private use. Choose a business plan for this workspace.",
+                plan.name
+            ),
+        ),
+        Audience::Personal => ApiError::new(
+            StatusCode::BAD_REQUEST,
+            "PLAN_AUDIENCE",
+            format!(
+                "The {} plan is for businesses. Choose a personal plan for this workspace.",
+                plan.name
+            ),
+        ),
+    };
+    Err(refused.into())
 }
 
 /// Members plus open invitations: what seats may not drop below.
@@ -298,7 +354,8 @@ pub(crate) fn unit_for(plan: &Plan, cycle: Cycle) -> BillingResult<i64> {
 }
 
 /// Refuses `seats` on `plan` above the plan's cap or below the members and
-/// open invitations the workspace has.
+/// open invitations the workspace has. On a flat price the plan's cap is what
+/// those must fit in.
 pub(crate) async fn refuse_too_few_seats(
     state: &BillingState,
     master: &PgPool,
@@ -306,6 +363,20 @@ pub(crate) async fn refuse_too_few_seats(
     plan: &Plan,
     seats: i64,
 ) -> BillingResult<()> {
+    if plan.terms().flat_price {
+        let Some(max) = plan.member_cap() else {
+            return Ok(());
+        };
+        let in_use = seats_in_use(state, master, workspace).await?;
+        if in_use > max {
+            return Err(ApiError::bad_request(format!(
+                "The {} plan is for up to {max} people — you have {in_use} active members. Remove members first.",
+                plan.name
+            ))
+            .into());
+        }
+        return Ok(());
+    }
     if let Some(refusal) = plan_cap_violation(plan, seats) {
         return Err(refusal.into());
     }
@@ -348,8 +419,10 @@ pub async fn checkout(
     let Some(plan) = Plan::load(master, &input.plan_id).await? else {
         return Err(ApiError::not_found("Plan", None).into());
     };
+    refuse_other_audience(master, &workspace, &plan).await?;
     let unit = unit_for(&plan, input.cycle)?;
-    refuse_too_few_seats(state, master, &workspace, &plan, input.seats).await?;
+    let seats = plan.terms().billed_seats(input.seats);
+    refuse_too_few_seats(state, master, &workspace, &plan, seats).await?;
     crate::numbers::refuse_stranded_numbers(master, &workspace, &plan).await?;
     let Some(tenant) = &actor.tenant else {
         return Err(BillingError::internal(
@@ -374,7 +447,7 @@ pub async fn checkout(
             &workspace,
             &account,
             &plan,
-            input.seats,
+            seats,
             input.cycle,
             &details,
             now,
@@ -386,14 +459,7 @@ pub async fn checkout(
     let language = details.language();
     let charge = Charge::new(
         CURRENCY,
-        vec![plan_line(
-            &plan,
-            input.seats,
-            input.cycle,
-            unit,
-            None,
-            language,
-        )],
+        vec![plan_line(&plan, seats, input.cycle, unit, None, language)],
         vat,
     );
     let (_, customer) = ensure_customer(state, master, &http, &workspace, Some(&details)).await?;
@@ -401,7 +467,7 @@ pub async fn checkout(
         purpose: Purpose::Checkout,
         charge: charge.clone(),
         plan_id: Some(plan.id.clone()),
-        seats: Some(input.seats),
+        seats: Some(seats),
         cycle: Some(input.cycle.as_str().to_owned()),
         unit_amount: Some(unit),
         period_start: None,
@@ -439,7 +505,7 @@ pub async fn checkout(
         Vec::new(),
     )
     .await?;
-    tracing::info!(workspace = %workspace.id, row = %row.id, plan = %plan.id, seats = input.seats, "billing: checkout started");
+    tracing::info!(workspace = %workspace.id, row = %row.id, plan = %plan.id, seats, "billing: checkout started");
     Ok(CheckoutAnswer::Redirect(url))
 }
 
@@ -487,10 +553,7 @@ pub(crate) async fn change(
             "no period",
         ));
     };
-    let current_plan = match &workspace.plan_id {
-        Some(id) => Plan::load(master, id).await?,
-        None => None,
-    };
+    let current_plan = current_plan(master, workspace).await?;
     let current_cycle = workspace.cycle();
     let current_unit = account
         .unit_amount
@@ -530,7 +593,20 @@ pub(crate) async fn change(
     } else {
         plan.unit_amount(cycle).unwrap_or(0)
     };
-    let old_total = current_unit * current_seats;
+    // Two totals compare only when both include VAT or neither does.
+    let includes_vat = plan.terms().price_includes_vat;
+    let vat_was_in_price = current_plan
+        .as_ref()
+        .is_some_and(|p| p.terms().price_includes_vat);
+    let mut old_total = current_unit * current_seats;
+    if vat_was_in_price != includes_vat {
+        let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
+        old_total = if includes_vat {
+            old_total + vat_of(old_total, vat.rate_bps)
+        } else {
+            net_of(old_total, vat.rate_bps)
+        };
+    }
     let new_total = unit * seats;
     if new_total < old_total {
         let mut tx = master.begin().await?;
@@ -592,7 +668,13 @@ pub(crate) async fn change(
     }
 
     let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
-    let description = if same_plan {
+    let description = if plan.terms().flat_price {
+        weldsuite_i18n::tf(
+            language.locale(),
+            "billing.proration.flatUpgrade",
+            &[("plan", &plan.name)],
+        )
+    } else if same_plan {
         weldsuite_i18n::tf(
             language.locale(),
             "billing.proration.seatChange",
@@ -615,6 +697,7 @@ pub(crate) async fn change(
         quantity: 1,
         unit_amount: prorated,
         amount: prorated,
+        gross: includes_vat.then_some(prorated),
         period_start: Some(iso(now)),
         period_end: Some(iso(end)),
         plan_id: Some(plan.id.clone()),
@@ -749,6 +832,16 @@ pub async fn set_seats(
     ) else {
         return Err(ApiError::bad_request("No active subscription").into());
     };
+    let Some(plan) = Plan::load(master, &plan_id).await? else {
+        return Err(ApiError::not_found("Plan", None).into());
+    };
+    if plan.terms().flat_price {
+        return Err(ApiError::bad_request(format!(
+            "The {} plan has one price for everyone in the workspace. There are no seats to change.",
+            plan.name
+        ))
+        .into());
+    }
     let in_use = seats_in_use(state, master, &workspace).await?;
     if seat_count < in_use {
         return Err(ApiError::bad_request(format!(
@@ -756,9 +849,6 @@ pub async fn set_seats(
         ))
         .into());
     }
-    let Some(plan) = Plan::load(master, &plan_id).await? else {
-        return Err(ApiError::not_found("Plan", None).into());
-    };
     if let Some(max) = plan
         .max_users
         .filter(|max| *max > 0 && seat_count > i64::from(*max))
@@ -1221,7 +1311,7 @@ async fn start_deletion_window(
 
 /// A private person's workspace no longer needs a paid plan: it has Free to
 /// go to. Clears the trial paywall with it; a deletion someone asked for stays.
-async fn release_from_paid_plan(
+pub(crate) async fn release_from_paid_plan(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
 ) -> Result<(), DbErr> {
@@ -1321,6 +1411,10 @@ pub async fn end_subscription(
     )
     .await?;
     tx.commit().await?;
+    if workspace.is_personal() {
+        // Its time without use starts now: unused for a year, it is cleaned up.
+        weldsuite_db::unused_free::track(master, workspace_id, now).await;
+    }
     if let Some(free) = &free {
         seats::write_cap(
             state.identity.as_ref(),

@@ -140,6 +140,17 @@ pub fn vat_of(net: i64, rate_bps: u32) -> i64 {
     (net * i64::from(rate_bps) + 5_000) / 10_000
 }
 
+/// What is left of `gross` cents once the VAT in it at `rate_bps` is taken
+/// out, rounded half up to the cent. The VAT is the rest, so the two always
+/// add up to `gross`; [`vat_of`] the net can be a cent off it.
+pub fn net_of(gross: i64, rate_bps: u32) -> i64 {
+    if gross <= 0 || rate_bps == 0 {
+        return gross;
+    }
+    let divisor = 10_000 + i64::from(rate_bps);
+    (gross * 10_000 + divisor / 2) / divisor
+}
+
 /// `21`, `25.5`: a rate for an invoice line or a description.
 pub fn rate_text(rate_bps: u32) -> String {
     let whole = rate_bps / 100;
@@ -257,6 +268,20 @@ mod tests {
         assert_eq!(vat_of(10_000, 2550), 2550);
         assert_eq!(vat_of(0, 2100), 0);
         assert_eq!(vat_of(-100, 2100), 0);
+    }
+
+    #[test]
+    fn vat_comes_out_of_a_price_that_includes_it() {
+        // €24.00 at 21%: €19.83 and €4.17, where 21% of €19.83 is €4.16.
+        assert_eq!(net_of(2400, 2100), 1983);
+        assert_eq!(vat_of(1983, 2100), 416);
+        assert_eq!(net_of(900, 2100), 744);
+        assert_eq!(net_of(1400, 2100), 1157);
+        assert_eq!(net_of(2400, 1900), 2017);
+        // No VAT in it: reverse charge, outside the EU.
+        assert_eq!(net_of(2400, 0), 2400);
+        assert_eq!(net_of(0, 2100), 0);
+        assert_eq!(net_of(-100, 2100), -100);
     }
 
     #[test]

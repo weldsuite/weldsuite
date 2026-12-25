@@ -55,6 +55,7 @@ use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrde
 use serde_json::Value;
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::audit_privacy::{hidden_entries, nameless_description};
 use weldsuite_db::{Keyring, PgPool, decrypt_field, orm};
 use weldsuite_ports::{BoxFuture, HttpRequest, OutboundHttp, PortError};
 use weldsuite_schema::tenant::{audit_log_streams, audit_logs};
@@ -928,9 +929,16 @@ async fn read_batch(
         .into_tuple()
         .all(&orm(db))
         .await?;
+    // A collector reads as nobody in particular: in a workspace of private
+    // people it gets no name of a file that is not open to all of them.
+    let hidden = hidden_entries(db, None, rows.iter().map(|row| row.0.clone())).await?;
     Ok(rows
         .into_iter()
-        .map(|row| {
+        .map(|mut row| {
+            if hidden.contains(&row.0) {
+                row.5 = nameless_description(&row.2, &row.4, row.8.as_deref());
+                row.6 = None;
+            }
             let metadata = row.10.as_ref();
             let row_at = AuditStreamRow {
                 id: row.0,

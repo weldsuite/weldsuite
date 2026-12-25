@@ -436,6 +436,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: METERS_ENFORCE
   value: {{ . | toString | quote }}
 {{- end }}
+{{- if not (kindIs "bool" (.unusedFreeDeletion | default false)) }}
+{{- fail "config.billing.unusedFreeDeletion must be true or false" }}
+{{- end }}
+{{- if .unusedFreeDeletion }}
+- name: UNUSED_FREE_DELETION
+  value: "true"
+{{- end }}
 {{- with .storefrontFee }}
 {{- if not (has . (list "off" "shadow" "live")) }}
 {{- fail "config.billing.storefrontFee must be off, shadow or live" }}

@@ -1,5 +1,6 @@
 //! `/api/prepaid-seats` (`app-api/src/routes/prepaid-seats`): the seats the
-//! workspace has paid for (the plan's included users plus purchased seats,
+//! workspace has paid for (the plan's included users plus purchased seats, the
+//! people a flat price lets in,
 //! or a partner licence's cap), the seats in use (members from the identity
 //! provider plus pending seat invitations), what is left, and whether
 //! another member fits. Every member with `general:read` may read it, as
@@ -13,12 +14,15 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
+use weldsuite_core_domain::plan_terms::PlanTerms;
 use weldsuite_db::orm;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::master::{plans, workspace_licences as licences, workspaces};
 
-use crate::groups::seats::{accurate_member_count, identity, pending_seat_invitations};
+use crate::groups::seats::{
+    accurate_member_count, flat_seat_limit, identity, pending_seat_invitations,
+};
 use crate::{Caller, CoreTeamState};
 
 pub(crate) fn router<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<CoreTeamState>
@@ -116,13 +120,22 @@ async fn prepaid_seats(
 
     let mut included_users = 1;
     if let Some(plan_id) = plan_id.filter(|id| !id.is_empty()) {
-        let plan: Option<Option<i32>> = plans::Entity::find_by_id(plan_id)
-            .select_only()
-            .column(plans::Column::IncludedUsers)
-            .into_tuple()
-            .one(&master)
-            .await?;
-        if let Some(included) = plan {
+        let plan: Option<(Option<i32>, Option<i32>, Option<Value>)> =
+            plans::Entity::find_by_id(plan_id)
+                .select_only()
+                .columns([
+                    plans::Column::IncludedUsers,
+                    plans::Column::MaxUsers,
+                    plans::Column::Features,
+                ])
+                .into_tuple()
+                .one(&master)
+                .await?;
+        if let Some((included, max_users, features)) = plan {
+            if PlanTerms::from_features(features.as_ref()).flat_price {
+                let used = used_seats(caller, state, org_id, &workspace_id).await?;
+                return Ok(Some(flat_seats(flat_seat_limit(max_users), used)));
+            }
             included_users = i64::from(included.unwrap_or(1));
         }
     }
@@ -137,6 +150,19 @@ async fn prepaid_seats(
     })))
 }
 
+/// The seats of a flat price: `limit` people fit (`None`: any number), and
+/// none can be bought.
+fn flat_seats(limit: Option<i64>, used: i64) -> Value {
+    let prepaid = limit.unwrap_or(used);
+    let available = (prepaid - used).max(0);
+    json!({
+        "prepaidSeats": prepaid,
+        "usedSeats": used,
+        "availableSeats": available,
+        "canAddMore": limit.is_none() || available > 0,
+    })
+}
+
 /// Members plus pending invitations: the identity provider counts both
 /// against its cap.
 async fn used_seats(
@@ -149,4 +175,26 @@ async fn used_seats(
     let members = accurate_member_count(caller, state, &*idp, org_id, workspace_id).await?;
     let pending = pending_seat_invitations(&*idp, org_id).await;
     Ok(members + pending.unwrap_or(0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_flat_price_fits_its_people_and_sells_no_seats() {
+        assert_eq!(
+            flat_seats(flat_seat_limit(Some(6)), 2),
+            json!({ "prepaidSeats": 6, "usedSeats": 2, "availableSeats": 4, "canAddMore": true })
+        );
+        assert_eq!(
+            flat_seats(flat_seat_limit(Some(6)), 6),
+            json!({ "prepaidSeats": 6, "usedSeats": 6, "availableSeats": 0, "canAddMore": false })
+        );
+        // Without a maximum anyone fits.
+        assert_eq!(
+            flat_seats(flat_seat_limit(None), 9)["canAddMore"],
+            json!(true)
+        );
+    }
 }

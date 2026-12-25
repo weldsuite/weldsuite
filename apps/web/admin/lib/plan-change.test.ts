@@ -155,6 +155,15 @@ describe('paidFormState', () => {
   const state = (planId: string, seats: string, price: string, inUse = 2) =>
     paidFormState({ planId, seats, price, inUse }, context);
 
+  it('totals a flat price once, whatever the number of people', () => {
+    const family = plan('pln_family', 'family', '24.00', { maxUsers: 6, flatPrice: true, priceIncludesVat: true });
+    const state = paidFormState(
+      { planId: 'pln_family', seats: '6', price: '24', inUse: 4 },
+      { plans: [...plans, family], billing, account },
+    );
+    expect(state).toMatchObject({ problem: null, seats: 6, cents: 2400, total: 2400, maxSeats: 6 });
+  });
+
   it('reads a new plan, seats and price with the total and list price', () => {
     expect(state('pln_business', '5', '19.50')).toMatchObject({
       problem: null,

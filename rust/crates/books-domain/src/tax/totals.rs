@@ -21,6 +21,8 @@ pub struct TaxTotalsItem {
     pub tax_rate_name: Option<String>,
     pub tax_category_code: Option<String>,
     pub jurisdiction_metadata: Option<Value>,
+    /// The line's tax when it was charged already ([`super::DocumentTaxItem`]).
+    pub charged_tax: Option<String>,
     /// Brazil: NCM, CFOP and the line's rate overrides.
     pub fiscal_data: Option<Value>,
 }
@@ -197,7 +199,10 @@ pub fn calculate_line_tax_totals(items: &[TaxTotalsItem], place: Option<&PlaceOf
         let line_gross = qty * price;
         let line_discount = line_gross * (discount / 100.0);
         let line_total = round_money(line_gross - line_discount);
-        let target_tax = round_money(line_total * (rate / 100.0));
+        let target_tax = round_money(match item.charged_tax.as_deref() {
+            Some(charged) => parse_amount(Some(charged)),
+            None => line_total * (rate / 100.0),
+        });
         let rate_id = item.tax_rate_id.clone().unwrap_or_default();
         let rate_name = item
             .tax_rate_name
@@ -514,6 +519,19 @@ mod tests {
         assert_eq!(totals.tax_breakdown[0]["taxAmount"], json!(26.66));
         assert_eq!(totals.tax_breakdown[1]["taxRateName"], "0%");
         assert_eq!(totals.processed_items[1].line_total_with_tax, "32.63");
+    }
+
+    #[test]
+    fn tax_charged_already_is_kept_as_charged() {
+        // €24.00 including 21%: €19.83 and €4.17, not 21% of €19.83 (€4.16).
+        let mut paid = line("1", "19.83", "0", "21");
+        paid.charged_tax = Some("4.17".into());
+        let totals = calculate_line_tax_totals(&[paid], None);
+        assert_eq!(totals.subtotal, "19.83");
+        assert_eq!(totals.tax_total, "4.17");
+        assert_eq!(totals.total, "24.00");
+        assert_eq!(totals.tax_breakdown[0]["taxAmount"], json!(4.17));
+        assert_eq!(totals.processed_items[0].line_total_with_tax, "24.00");
     }
 
     #[test]

@@ -18,6 +18,9 @@
  * first when they changed, so a new workspace needs no second step. Narrow
  * screens stack the two sides.
  *
+ * A private person can start on Free instead, under the trial's button: no
+ * payment method and no billing details (`POST /billing/free`).
+ *
  * The same component shows the other screens of that flow: waiting for the
  * webhook after Mollie sends the browser back, and a retry when the payment
  * step failed. What it shows is decided in `trial-gate.ts`.
@@ -47,11 +50,19 @@ import { formatDate, formatDayMonth } from '@/lib/utils';
 import { apiErrorCode, apiErrorDetails } from '@/lib/partner/api-errors';
 import { isBillingDetailsRequired } from '@/hooks/use-billing-details-gate';
 import { checkVatNumber } from '@weldsuite/app-api-client/schemas/vat-number';
-import { useBillingPlans, useBillingVat, useStartTrial } from '@/hooks/queries/use-billing-queries';
+import { useBillingPlans, useBillingVat, useStartFreePlan, useStartTrial } from '@/hooks/queries/use-billing-queries';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useUpdateWorkspaceSettings, useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { annualSavingSummary } from '@/components/settings/plan-features';
-import { formatPlanAmount, formatPlanPrice, vatHint, vatOfCents, vatRateText } from '@/components/settings/plan-pricing';
+import {
+  formatPlanAmount,
+  formatPlanPrice,
+  markInclVat,
+  planCharge,
+  planPeopleText,
+  planVatLabel,
+  vatHint,
+} from '@/components/settings/plan-pricing';
 import { BillingDetailsFields, getBillingDetailsSchema } from '@/app/settings/billing/billing-details-fields';
 import {
   billingDetailsFromSettings,
@@ -63,6 +74,7 @@ import type { BillingSubscriptionResponse, BillingVatPreview, BillingVatQuestion
 import type { Billing } from '@/lib/api/types/apps/billing.types';
 import {
   DEFAULT_TRIAL_DAYS,
+  canStartFree,
   defaultTrialPlan,
   defaultTrialSeats,
   trialChargeDate,
@@ -98,16 +110,35 @@ function useTypedVat(country: string, vatNumber: string): { vat: BillingVatPrevi
   return { vat, loading: typedQuestion !== null && vat === null && (!settled || vatQuery.isFetching) };
 }
 
-/** The first payment, formatted: with VAT once it is known, else "{amount} + VAT"; `null` while the plans load. */
+/**
+ * The first payment, formatted: with VAT once it is known or when the price
+ * includes it, else "{amount} + VAT"; `null` while the plans load.
+ */
 function firstPaymentText(
   plan: Billing.BillingPlan | null,
   charge: number | null,
-  tax: number | null,
+  rateBps: number | undefined,
   plusVat: (amount: string) => string,
 ): string | null {
   if (!plan || charge === null) return null;
   const currency = planCurrency(plan);
-  return tax === null ? plusVat(formatPlanPrice(charge, currency)) : formatPlanPrice(charge + tax, currency);
+  const { tax, total } = planCharge(plan, charge, rateBps);
+  const amount = formatPlanPrice(total, currency);
+  return tax === null && !plan.priceIncludesVat ? plusVat(amount) : amount;
+}
+
+/** A plan's price in words: "€29 per seat / month", or "€10 / month incl. VAT" for one price with VAT in it. */
+function planPriceText(
+  plan: Billing.BillingPlan,
+  cycle: TrialCycle,
+  { t, format }: Pick<ReturnType<typeof useI18n>, 't' | 'format'>,
+): string {
+  const { trialGate, planPrice } = t.settings.billing;
+  const [perMonth, perYear] = plan.flatPrice
+    ? [planPrice.flatPerMonth, planPrice.flatPerYear]
+    : [trialGate.perSeatMonth, trialGate.perSeatYear];
+  const price = formatPlanPrice(trialSeatPrice(plan, cycle), planCurrency(plan));
+  return markInclVat(plan, format(cycle === 'yearly' ? perYear : perMonth, { price }), planPrice);
 }
 
 /** How long the billing details rest before their VAT is asked for. */
@@ -247,15 +278,55 @@ function GateDescription({ trialDays }: Readonly<{ trialDays: number }>) {
 }
 
 /** The quiet line saying when the workspace is deleted if no trial is started. */
-function DeletionNote({ subscription }: Readonly<{ subscription: BillingSubscriptionResponse }>) {
+function DeletionNote({
+  subscription,
+  freeOffered = false,
+}: Readonly<{ subscription: BillingSubscriptionResponse; freeOffered?: boolean }>) {
   const { t, format } = useI18n();
+  const ts = t.settings.billing.trialGate;
   if (!subscription.scheduledDeletionAt) return null;
   const date = new Date(subscription.scheduledDeletionAt);
   if (Number.isNaN(date.getTime())) return null;
   return (
     <p className="text-center text-xs text-muted-foreground">
-      {format(t.settings.billing.trialGate.deletionNote, { date: formatDate(date) })}
+      {format(freeOffered ? ts.deletionNoteFree : ts.deletionNote, { date: formatDate(date) })}
     </p>
+  );
+}
+
+/** Under the trial's button: starting on Free instead, which asks for nothing else on this screen. */
+function StartFree({
+  disabled,
+  starting,
+  error,
+  onStart,
+}: Readonly<{ disabled: boolean; starting: boolean; error: string | null; onStart: () => void }>) {
+  const { t } = useI18n();
+  const ts = t.settings.billing.trialGate;
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        {ts.freeOr}
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+      </div>
+      {error && <InfoBanner variant="warning">{error}</InfoBanner>}
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="w-full"
+        disabled={disabled}
+        aria-describedby="start-free-hint"
+        onClick={onStart}
+      >
+        {starting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+        {starting ? ts.startingFree : ts.startFree}
+      </Button>
+      <p id="start-free-hint" className="text-center text-xs text-muted-foreground text-pretty">
+        {ts.startFreeHint}
+      </p>
+    </div>
   );
 }
 
@@ -272,6 +343,7 @@ function ChooseTrialScreen({
   const ts = t.settings.billing.trialGate;
   const { data: plansData, isLoading: plansLoading, isError: plansError } = useBillingPlans(true);
   const startTrial = useStartTrial();
+  const startFree = useStartFreePlan();
   const saveDetails = useUpdateWorkspaceSettings();
   const workspaceName = useOrganization().organization?.name ?? '';
   const { user } = useUser();
@@ -307,6 +379,8 @@ function ChooseTrialScreen({
   const { vat, loading: vatLoading } = useTypedVat(country, vatNumber);
 
   const options = useMemo(() => trialPlanOptions(plansData?.plans), [plansData]);
+  const freeOffered = canStartFree(subscription, plansData?.plans);
+  const [freeError, setFreeError] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
   const [cycle, setCycle] = useState<TrialCycle>('monthly');
   // Until the person edits the seats they follow the plan: the members so far, within its maximum.
@@ -317,15 +391,16 @@ function ChooseTrialScreen({
 
   const plan = options.find((option) => option.id === planId) ?? defaultTrialPlan(options);
   const maxSeats = plan?.maxMembers || undefined;
-  const seats = seatsEdit ? seatsEdit.value : defaultTrialSeats(subscription.usedSeats, plan);
+  const flat = plan?.flatPrice === true;
+  // A flat price has no seats to choose: one is billed, whoever is in the workspace.
+  const chosenSeats = seatsEdit ? seatsEdit.value : defaultTrialSeats(subscription.usedSeats, plan);
+  const seats = flat ? 1 : chosenSeats;
   const seatsValid = typeof seats === 'number' && seats >= 1 && (!maxSeats || seats <= maxSeats);
   const saving = annualSavingSummary(options);
   const chargeDate = trialChargeDate(new Date(), trialDays);
   const charge = plan ? trialFirstCharge(plan, seats ?? 0, cycle) : null;
-  const vatRate = vat?.vat?.rateBps;
-  const tax = charge !== null && vatRate !== undefined ? vatOfCents(charge, vatRate) : null;
   // What the first payment is, said the same in both columns: with VAT once it is known.
-  const chargeAmount = firstPaymentText(plan, charge, tax, (amount) => format(ts.amountPlusVat, { amount }));
+  const chargeAmount = firstPaymentText(plan, charge, vat?.vat?.rateBps, (amount) => format(ts.amountPlusVat, { amount }));
 
   // The seats asked for past the plan's maximum, and the plan with room for them.
   const wantedSeats = maxSeats && seats !== undefined && seats > maxSeats ? seats : (maxSeats ?? 0) + 1;
@@ -408,6 +483,17 @@ function ChooseTrialScreen({
     }
   });
 
+  const handleStartFree = async () => {
+    setFreeError(null);
+    try {
+      await startFree.mutateAsync();
+    } catch (err) {
+      setFreeError(err instanceof Error && err.message ? err.message : ts.startFreeFailed);
+    }
+  };
+
+  // Stays true once it worked, until the subscription read again takes this screen away.
+  const startingFree = startFree.isPending || startFree.isSuccess;
   const redirecting = saveDetails.isPending || startTrial.isPending || startTrial.isSuccess;
 
   return (
@@ -461,30 +547,36 @@ function ChooseTrialScreen({
                         ]}
                       />
                     </div>
-                    <SeatLimitPopover
-                      open={seatLimitOpen}
-                      onOpenChange={setSeatLimitOpen}
-                      plan={plan}
-                      maxSeats={maxSeats}
-                      roomierPlan={roomierPlan}
-                      cycle={cycle}
-                      onSwitch={switchToRoomierPlan}
-                    >
-                      <div className="space-y-1.5">
-                        <Label htmlFor="trial-seats">{ts.seats}</Label>
-                        <NumberInput
-                          id="trial-seats"
-                          name="seats"
-                          stepper
-                          min={1}
-                          max={maxSeats}
-                          value={seats}
-                          onValueChange={handleSeatsChange}
-                          onLimit={(limit) => setSeatLimitOpen(limit === 'max')}
-                          aria-invalid={!seatsValid}
-                        />
-                      </div>
-                    </SeatLimitPopover>
+                    {flat ? (
+                      <p className="pb-2 text-sm text-muted-foreground">
+                        {planPeopleText(plan, t.settings.billing.planPrice)}
+                      </p>
+                    ) : (
+                      <SeatLimitPopover
+                        open={seatLimitOpen}
+                        onOpenChange={setSeatLimitOpen}
+                        plan={plan}
+                        maxSeats={maxSeats}
+                        roomierPlan={roomierPlan}
+                        cycle={cycle}
+                        onSwitch={switchToRoomierPlan}
+                      >
+                        <div className="space-y-1.5">
+                          <Label htmlFor="trial-seats">{ts.seats}</Label>
+                          <NumberInput
+                            id="trial-seats"
+                            name="seats"
+                            stepper
+                            min={1}
+                            max={maxSeats}
+                            value={seats}
+                            onValueChange={handleSeatsChange}
+                            onLimit={(limit) => setSeatLimitOpen(limit === 'max')}
+                            aria-invalid={!seatsValid}
+                          />
+                        </div>
+                      </SeatLimitPopover>
+                    )}
                   </div>
 
                   <fieldset>
@@ -515,7 +607,7 @@ function ChooseTrialScreen({
                   {unavailable && <InfoBanner variant="warning">{ts.unavailable}</InfoBanner>}
 
                   <div className="space-y-3">
-                    <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting}>
+                    <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting || startingFree}>
                       {redirecting ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
@@ -525,7 +617,15 @@ function ChooseTrialScreen({
                         format(ts.startTrial, { days: trialDays })
                       )}
                     </Button>
-                    <DeletionNote subscription={subscription} />
+                    {freeOffered && (
+                      <StartFree
+                        disabled={redirecting || startingFree}
+                        starting={startingFree}
+                        error={freeError}
+                        onStart={() => void handleStartFree()}
+                      />
+                    )}
+                    <DeletionNote subscription={subscription} freeOffered={freeOffered} />
                   </div>
                 </form>
               </Form>
@@ -543,7 +643,6 @@ function PlanOption({
   checked,
 }: Readonly<{ option: Billing.BillingPlan; cycle: TrialCycle; checked: boolean }>) {
   const { t, format } = useI18n();
-  const ts = t.settings.billing.trialGate;
   // A tile: the name over the price, the radio on the right of both.
   return (
     <Label
@@ -557,9 +656,7 @@ function PlanOption({
       <span className="text-sm leading-5 font-medium">{option.name}</span>
       <RadioGroupItem id={`trial-plan-${option.id}`} value={option.id} className="row-span-2" />
       <span className="text-[13px] leading-5 text-muted-foreground tabular-nums">
-        {format(cycle === 'yearly' ? ts.perSeatYear : ts.perSeatMonth, {
-          price: formatPlanPrice(trialSeatPrice(option, cycle), planCurrency(option)),
-        })}
+        {planPriceText(option, cycle, { t, format })}
       </span>
       {option.description && (
         <span className="mt-0.5 text-xs leading-4 text-muted-foreground text-pretty">{option.description}</span>
@@ -608,9 +705,7 @@ function SeatLimitPopover({
     body = format(roomierPlan.maxMembers ? ts.seatLimitRoomUpTo : ts.seatLimitRoomUnlimited, {
       plan: roomierPlan.name,
       count: roomierPlan.maxMembers ?? 0,
-      price: format(cycle === 'yearly' ? ts.perSeatYear : ts.perSeatMonth, {
-        price: formatPlanPrice(trialSeatPrice(roomierPlan, cycle), planCurrency(roomierPlan)),
-      }),
+      price: planPriceText(roomierPlan, cycle, { t, format }),
     });
   }
 
@@ -661,6 +756,18 @@ function SeatLimitPopover({
   );
 }
 
+/** What the receipt's price is for: "3 seats × €29.00", or the people a flat price covers. */
+function receiptQuantityText(
+  plan: Billing.BillingPlan,
+  seats: number,
+  price: string,
+  { t, format }: Pick<ReturnType<typeof useI18n>, 't' | 'format'>,
+): string {
+  const { trialGate, planPrice } = t.settings.billing;
+  if (plan.flatPrice) return planPeopleText(plan, planPrice);
+  return format(seats === 1 ? trialGate.receiptSeatsOne : trialGate.receiptSeats, { seats, price });
+}
+
 /**
  * The receipt: what is paid every cycle once the trial ends (the seats, the
  * VAT the billing details lead to and the total), then what is due today.
@@ -679,7 +786,7 @@ function TrialSummary({
   plan: Billing.BillingPlan;
   seats: number;
   cycle: TrialCycle;
-  /** Before VAT, in cents. */
+  /** In cents: before VAT, unless the plan's price includes it. */
   charge: number;
   trialDays: number;
   /** `GET /billing/vat` for the details in the form; null when it failed, has not answered or is out of date. */
@@ -692,7 +799,7 @@ function TrialSummary({
   const currency = planCurrency(plan);
   const money = (cents: number) => formatPlanAmount(cents, currency);
   const rate = vat?.vat?.rateBps;
-  const tax = rate === undefined ? null : vatOfCents(charge, rate);
+  const { tax, total } = planCharge(plan, charge, rate);
   // Home-country VAT needs no explaining; reverse charge, another country's VAT or none does.
   const hint = vat && vat.vat?.treatment !== 'domestic' ? vatHint(vat, language, m, format) : null;
   const yearly = cycle === 'yearly';
@@ -704,7 +811,7 @@ function TrialSummary({
   else vatValue = ts.vatFromDetails;
 
   let totalLabel = yearly ? ts.totalPerYearExclVat : ts.totalPerMonthExclVat;
-  if (tax !== null) totalLabel = yearly ? ts.totalPerYear : ts.totalPerMonth;
+  if (tax !== null || plan.priceIncludesVat) totalLabel = yearly ? ts.totalPerYear : ts.totalPerMonth;
 
   return (
     // One bordered card: the bill on white, what is due today in a grey band that closes it.
@@ -716,23 +823,20 @@ function TrialSummary({
               {plan.name}
               <span className="text-muted-foreground">
                 {' · '}
-                {format(seats === 1 ? ts.receiptSeatsOne : ts.receiptSeats, {
-                  seats,
-                  price: money(trialSeatPrice(plan, cycle)),
-                })}
+                {receiptQuantityText(plan, seats, money(trialSeatPrice(plan, cycle)), { t, format })}
               </span>
             </dt>
             <dd className="shrink-0 tabular-nums">{money(charge)}</dd>
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-4 leading-5 text-muted-foreground">
-            <dt>{rate === undefined ? m.vat : format(m.vatRate, { rate: vatRateText(rate, language) })}</dt>
+            <dt>{planVatLabel(plan, rate, language, t.settings.billing, format)}</dt>
             <dd className="shrink-0 text-right tabular-nums">{vatValue}</dd>
           </div>
         </dl>
         {hint ? <p className="mt-1 text-xs leading-4 text-muted-foreground text-pretty">{hint}</p> : null}
         <dl className="mt-2 flex items-baseline justify-between gap-4 border-t pt-2 leading-5 font-medium">
           <dt>{totalLabel}</dt>
-          <dd className="tabular-nums">{money(charge + (tax ?? 0))}</dd>
+          <dd className="tabular-nums">{money(total)}</dd>
         </dl>
       </div>
       <dl className="flex items-center justify-between gap-4 border-t bg-muted/50 px-4 py-2.5">

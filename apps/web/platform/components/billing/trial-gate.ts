@@ -4,6 +4,7 @@
  * the gate shows. Pure, so it is tested without rendering.
  */
 import { isFreeSlug, yearlyPriceOf } from '@/components/settings/plan-features';
+import { billedSeats } from '@/components/settings/plan-pricing';
 import type { BillingCheckoutStatusResponse, BillingSubscriptionResponse } from '@/lib/api/domains/billing';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
 
@@ -11,6 +12,9 @@ export type TrialCycle = 'monthly' | 'yearly';
 
 /** Plan preselected in the gate. */
 export const DEFAULT_TRIAL_PLAN_SLUG = 'business';
+
+/** The free plan of private people. */
+const PERSONAL_FREE_SLUG = 'personal-free';
 
 /** The trial lasts this long when the server does not say. */
 export const DEFAULT_TRIAL_DAYS = 14;
@@ -36,6 +40,21 @@ export function trialPlanOptions(plans: readonly Billing.BillingPlan[] | undefin
     .sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
+/**
+ * Whether the gate offers to start on Free instead of a trial: only a private
+ * person's, and only while the server lists their free plan (it does so for a
+ * workspace that can start on it).
+ */
+export function canStartFree(
+  subscription: Pick<BillingSubscriptionResponse, 'audience'>,
+  plans: readonly Billing.BillingPlan[] | undefined,
+): boolean {
+  return (
+    subscription.audience === 'personal' &&
+    (plans ?? []).some((plan) => plan.slug === PERSONAL_FREE_SLUG && plan.isActive !== false)
+  );
+}
+
 /** Business when offered, else the first option. */
 export function defaultTrialPlan(options: readonly Billing.BillingPlan[]): Billing.BillingPlan | null {
   return options.find((plan) => plan.slug === DEFAULT_TRIAL_PLAN_SLUG) ?? options[0] ?? null;
@@ -53,24 +72,40 @@ export function trialPlanWithRoom(
   return options.find((plan) => plan.id !== current?.id && (!plan.maxMembers || plan.maxMembers >= seats)) ?? null;
 }
 
+/**
+ * The plan a locked workspace pays for: Business when offered, else the plan
+ * it was on (a personal workspace is never offered Business), else the first
+ * with room for its members.
+ */
+export function lockoutPlan(
+  plans: readonly Billing.BillingPlan[] | undefined,
+  currentPlanId: string | null | undefined,
+  usedSeats: number,
+): Billing.BillingPlan | null {
+  const business = plans?.find((plan) => plan.slug === DEFAULT_TRIAL_PLAN_SLUG);
+  if (business) return business;
+  const options = trialPlanOptions(plans);
+  return options.find((plan) => plan.id === currentPlanId) ?? trialPlanWithRoom(options, null, usedSeats);
+}
+
 /** Seats the gate starts with: the members already in the workspace, at least 1, within the plan's maximum. */
 export function defaultTrialSeats(usedSeats: number | undefined, plan: Pick<Billing.BillingPlan, 'maxMembers'> | null): number {
   const wanted = Math.max(usedSeats ?? 1, 1);
   return plan?.maxMembers ? Math.min(wanted, plan.maxMembers) : wanted;
 }
 
-/** Price per seat per cycle, in cents. */
+/** Price per seat per cycle, or of the whole workspace on a flat price, in cents. */
 export function trialSeatPrice(plan: Pick<Billing.BillingPlan, 'monthlyPrice' | 'yearlyPrice'>, cycle: TrialCycle): number {
   return cycle === 'yearly' ? yearlyPriceOf(plan) : plan.monthlyPrice;
 }
 
-/** What the payment method is charged when the trial ends, in cents and before VAT. */
+/** What the payment method is charged when the trial ends, in cents: before VAT, unless the plan's price includes it. */
 export function trialFirstCharge(
-  plan: Pick<Billing.BillingPlan, 'monthlyPrice' | 'yearlyPrice'>,
+  plan: Pick<Billing.BillingPlan, 'monthlyPrice' | 'yearlyPrice' | 'flatPrice'>,
   seats: number,
   cycle: TrialCycle,
 ): number {
-  return trialSeatPrice(plan, cycle) * Math.max(seats, 0);
+  return trialSeatPrice(plan, cycle) * billedSeats(plan, Math.max(seats, 0));
 }
 
 /** The day the trial ends and the payment method is charged. */

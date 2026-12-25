@@ -238,6 +238,7 @@ async fn write_charge(
             quantity: 1,
             unit_amount: line.net,
             amount: line.net,
+            gross: None,
             period_start: None,
             period_end: None,
             plan_id: None,

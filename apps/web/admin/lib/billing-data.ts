@@ -97,6 +97,9 @@ export async function getMollieBillingAccount(workspaceId: string): Promise<Moll
 }
 
 function toPlanOption(p: typeof plans.$inferSelect): PlanOption {
+  // Next to `limits` or in it, as the billing reads them (`PlanTerms`, rust/crates/core-domain).
+  const features = (p.features ?? {}) as Record<string, unknown>;
+  const terms = { ...(features.limits as Record<string, unknown> | undefined), ...features };
   return {
     id: p.id,
     name: p.name,
@@ -106,6 +109,8 @@ function toPlanOption(p: typeof plans.$inferSelect): PlanOption {
     currency: p.currency,
     maxUsers: p.maxUsers,
     isActive: p.isActive,
+    flatPrice: terms.flatPrice === true,
+    priceIncludesVat: terms.priceIncludesVat === true,
   };
 }
 
