@@ -139,6 +139,13 @@ for dir in \
   echo "-- $dir"
   kubectl kustomize "$dir" | substitute "$settings" | kc -
 done
+# The offsite copy with its storage-box component, which a cluster adds with
+# `components` on its own layer.
+echo "-- flux/infrastructure/offsite-copy with storage-box"
+mkdir -p "$work/storage-box"
+cp -r flux/infrastructure/offsite-copy "$work/storage-box/"
+printf '%s\n' 'resources: [offsite-copy]' 'components: [offsite-copy/storage-box]' >"$work/storage-box/kustomization.yaml"
+kubectl kustomize "$work/storage-box" | substitute "$settings" | kc -
 # The example cluster's opt-in layers, which its kustomization.yaml leaves
 # out (so step 3 doesn't build them).
 echo "-- opt-in layers (flux/clusters/example)"
@@ -354,7 +361,7 @@ echo "== Images (the layers' own manifests)"
 # this version; chart values (values/ folders) are pinned with their charts
 # above.
 images=(
-  "docker.io/rclone/rclone:1.75.2 flux/infrastructure/offsite-copy/cronjob.yaml"
+  "docker.io/rclone/rclone:1.75.2 flux/infrastructure/offsite-copy/cronjob.yaml flux/infrastructure/offsite-copy/storage-box/verify.yaml"
   "docker.io/cloudnativelabs/kube-router:v2.11.2 flux/infrastructure/network-policy/kube-router.yaml flux/infrastructure/network-policy/metadata-guard.yaml"
   "docker.io/library/busybox:1.37.0 flux/infrastructure/telephony/livekit-sip.yaml"
   "docker.io/livekit/egress:v1.15.0 flux/infrastructure/telephony/livekit-egress.yaml"

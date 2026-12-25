@@ -2378,7 +2378,35 @@ that misses objects for good, so keep a weekly full run too (a second
 CronJob without those flags, in the layer's patches). `--fast-list` makes
 fewer list requests for more memory; `--bwlimit 50M` spares the uplink.
 
-**Restoring from the copy.** Postgres: an ObjectStore on the copy, with the
+**A Storage Box instead of a bucket.** The `storage-box` component sends the
+copy to an SFTP server such as a Hetzner Storage Box, encrypted with rclone's
+`crypt` before it leaves the cluster (contents; file and folder names stay
+readable). A box in another location than the buckets survives the loss of
+theirs, not of the Hetzner account. The component always runs in sync mode
+and deletes the `_replaced/<day>/` folders older than `OFFSITE_KEEP_DAYS` (21)
+itself, as SFTP has no lifecycle rules. It also adds the CronJob
+`offsite-verify`, which reads the whole copy back every Sunday, decrypts it and
+compares it with the originals (`OffsiteVerifyStale`).
+
+1. Order the box in another location than the buckets, with SSH support on
+   (port 23) and automatic snapshots: the cluster's key can delete the copy,
+   but not the box's snapshots. What a customer deletes stays in the copy for
+   `OFFSITE_KEEP_DAYS` plus as many days as the snapshots go back.
+2. Settings: `OFFSITE_SOURCE_*` as above, `OFFSITE_BUCKET` (a folder on the
+   box), `OFFSITE_SFTP_HOST` and `OFFSITE_SFTP_USER`; not `OFFSITE_S3_*`.
+3. Two Secrets in the namespace `offsite-copy`: `offsite-copy-s3` with only the
+   two `source-*` keys, and `offsite-copy-sftp` with `ssh-key` (a private
+   key without a passphrase, let into the box), `known_hosts` (the box's
+   ED25519 key, `[<host>]:23 ssh-ed25519 …`), `crypt-password` and `crypt-salt`.
+   The secrets layer's `offsite-copy` component doesn't write these. **Keep
+   the password and salt outside the cluster too: without them nothing reads
+   the copy.**
+4. The layer as in `flux/clusters/example/offsite-copy.yaml`, with
+   `components: [./storage-box]` under its `path`.
+
+**Restoring from the copy.** From a Storage Box: rclone with a `crypt` remote
+over the `sftp` one, set up as in the component's `destination.yaml`, then
+`rclone copy`. From a bucket: Postgres: an ObjectStore on the copy, with the
 destination's endpoint and a key that can read it, then `bootstrap.recovery`
 from it as above. For `master`, a Secret with the key (`kubectl -n postgres
 create secret generic offsite-s3 --from-literal=ACCESS_KEY_ID=…

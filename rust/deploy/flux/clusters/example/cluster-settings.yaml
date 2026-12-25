@@ -169,3 +169,9 @@ data:
   # OFFSITE_SCHEDULE: "0 5 * * *"
   # OFFSITE_MODE: copy
   # OFFSITE_RCLONE_FLAGS: --checksum --transfers 8 --checkers 16
+  # With the storage-box component instead of a bucket (README, "A Storage
+  # Box instead of a bucket"): the box, and how many days it keeps what was
+  # deleted or replaced.
+  # OFFSITE_SFTP_HOST: u123456.your-storagebox.de
+  # OFFSITE_SFTP_USER: u123456
+  # OFFSITE_KEEP_DAYS: "21"

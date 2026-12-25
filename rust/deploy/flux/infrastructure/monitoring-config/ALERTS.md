@@ -445,6 +445,22 @@ everything. A warning.
   `kubectl -n offsite-copy create job --from=cronjob/offsite-copy
   offsite-copy-manual`.
 
+### OffsiteVerifyStale
+
+Only with the offsite copy's `storage-box` component. No run of the CronJob
+`offsite-copy/offsite-verify` has succeeded for 8 days (it runs weekly). A
+run succeeds only when every object older than two days was read back from
+the copy, decrypted, and equal to the original. A warning, but the copy may
+not restore: look the same day.
+
+- `kubectl -n offsite-copy logs job/<name>` (or Loki). `not in destination`:
+  the daily copy missed it; see OffsiteCopyStale. `contents differ`: the
+  copy is damaged, or the object changed at the source without a newer
+  date. Delete that file at the destination and run the copy again.
+- `failed to authenticate decrypted block - bad password?` on every file:
+  the encryption password in `offsite-copy-sftp` isn't the one the copy was
+  made with. Put the old one back; without it the copy can't be read.
+
 ## Network policy
 
 Only on a cluster that runs the network-policy layer (`../network-policy`,
