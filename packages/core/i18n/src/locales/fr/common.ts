@@ -664,6 +664,7 @@ export const common = {
     },
     audienceStep: {
       title: 'À quoi vous servira WeldSuite ?',
+      newWorkspaceTitle: 'À quoi servira cet espace de travail ?',
       work: 'Pour le travail',
       workDescription: 'Pour votre entreprise, votre équipe ou votre activité.',
       personal: 'Pour moi',

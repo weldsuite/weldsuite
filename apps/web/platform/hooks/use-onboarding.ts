@@ -189,7 +189,14 @@ export function useCompleteOnboarding() {
 export function useCreateWorkspace() {
   const { getClient } = useAppApiClient();
   return useMutation({
-    mutationFn: async (input: { name: string; region?: string; selectedApps?: string[]; country?: string }) => {
+    mutationFn: async (input: {
+      name: string;
+      region?: string;
+      selectedApps?: string[];
+      country?: string;
+      /** Left out where only work is offered. */
+      audience?: 'work' | 'personal';
+    }) => {
       const client = await getClient();
       const result = await client.post<{
         data: {

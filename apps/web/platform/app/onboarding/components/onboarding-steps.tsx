@@ -37,7 +37,7 @@ import { isFeatureAvailable } from "@/lib/edition";
 import { cn } from "@/lib/utils";
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from "@/lib/constants/legal";
 import { COUNTRIES, localizedCountries } from "@/lib/constants/countries";
-import { isHiddenFromOnboarding, resolveAppCode } from "@/lib/apps/app-registry";
+import { isHiddenFromOnboarding } from "@/lib/apps/app-registry";
 import {
   NEON_REGIONS,
   ORGANIZATION_SIZES,
@@ -53,9 +53,7 @@ import {
 } from "./onboarding-setup";
 import { shrinkPicture } from "../profile-picture";
 import { AppLogo, AppPicker } from "./onboarding-app-picker";
-
-/** Who the workspace is for. */
-export type OnboardingAudience = "work" | "personal";
+import { AudienceChoice, personalApps, personalStartingApps, type OnboardingAudience } from "./audience-choice";
 
 /** What the steps collect, on top of the workspace itself. */
 export interface OnboardingStepsData extends WorkspaceSetupData {
@@ -161,16 +159,10 @@ export function OnboardingSteps({
   // Apps: `null` until the user touches the picker, because the catalog
   // arrives from a query and a default frozen in state would select nothing.
   // A private person picks from the apps their plans include.
-  const inPersonalPlans = (code: string) => personalOffer?.apps?.includes(resolveAppCode(code)) ?? true;
-  const visibleApps = availableApps.filter(
-    (app) => !isHiddenFromOnboarding(app.code) && (!isPersonal || inPersonalPlans(app.code)),
-  );
+  const pickableApps = availableApps.filter((app) => !isHiddenFromOnboarding(app.code));
+  const visibleApps = isPersonal ? personalApps(pickableApps, personalOffer) : pickableApps;
   const [appSelection, setAppSelection] = useState<string[] | null>(initialAnswers?.selectedApps ?? null);
-  const startingApps = isPersonal
-    ? visibleApps
-        .filter((app) => personalOffer.defaultApps?.includes(resolveAppCode(app.code)) ?? true)
-        .map((app) => app.code)
-    : pickDefaultApps(visibleApps);
+  const startingApps = isPersonal ? personalStartingApps(visibleApps, personalOffer) : pickDefaultApps(visibleApps);
   const selectedApps = appSelection ?? startingApps;
 
   // A Kubernetes edition (EU, self-hosted) has one location: only the country is asked.
@@ -440,10 +432,6 @@ function AudienceStep({
   onNext: () => void;
 }>) {
   const copy = getTranslations("common").onboarding.audienceStep;
-  const choices = [
-    { id: "work", name: copy.work, description: copy.workDescription },
-    { id: "personal", name: copy.personal, description: copy.personalDescription },
-  ] as const;
 
   return (
     <StepColumn title={copy.title}>
@@ -454,39 +442,7 @@ function AudienceStep({
         }}
         className="flex h-full flex-col justify-between gap-8 py-4"
       >
-        <fieldset className="space-y-3" aria-labelledby={STEP_TITLE_ID}>
-          {choices.map((choice) => (
-            <label
-              key={choice.id}
-              data-testid={`onboarding-audience-${choice.id}`}
-              className={cn(
-                "flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                audience === choice.id ? "border-primary bg-primary/5" : "hover:bg-muted/50",
-              )}
-            >
-              <input
-                type="radio"
-                name="audience"
-                value={choice.id}
-                checked={audience === choice.id}
-                onChange={() => onAudience(choice.id)}
-                aria-describedby={`audience-${choice.id}`}
-                aria-label={choice.name}
-                className="sr-only"
-              />
-              <span>
-                <span className="block text-sm font-medium">{choice.name}</span>
-                <span id={`audience-${choice.id}`} className="mt-1 block text-sm text-muted-foreground">
-                  {choice.description}
-                </span>
-              </span>
-              <Check
-                aria-hidden="true"
-                className={cn("size-4 shrink-0", audience === choice.id ? "opacity-100" : "opacity-0")}
-              />
-            </label>
-          ))}
-        </fieldset>
+        <AudienceChoice audience={audience} onAudience={onAudience} labelledBy={STEP_TITLE_ID} />
         <Button type="submit" disabled={!audience} className="w-full" data-testid="onboarding-continue-btn">
           {copy.continue}
         </Button>
