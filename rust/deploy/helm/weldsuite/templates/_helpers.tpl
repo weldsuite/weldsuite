@@ -177,6 +177,14 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: DIDWW_AUTH_URL
   value: {{ . | toString | quote }}
 {{- end }}
+{{- with (.sms | default dict).sender }}
+- name: DIDWW_SMS_SENDER
+  value: {{ . | toString | quote }}
+{{- end }}
+{{- with (.sms | default dict).freeCodesPerDay }}
+- name: FREE_PHONE_CODES_PER_DAY
+  value: {{ int . | quote }}
+{{- end }}
 {{- end }}
 {{- with .Values.config.auth }}
 {{- if and .provider (ne .provider "oidc") }}

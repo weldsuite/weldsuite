@@ -25,6 +25,7 @@ pub mod drive_sharing;
 pub mod drive_trash;
 pub mod files;
 pub mod folders;
+pub mod free_phones;
 pub mod js;
 pub mod meters;
 pub mod personal_addresses;

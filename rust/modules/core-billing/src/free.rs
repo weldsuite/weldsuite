@@ -3,9 +3,11 @@
 //!
 //! - Only a new workspace that waits for its trial, of a private person,
 //!   and only while the plan is on sale (`plans.is_active`).
-//! - Not for somebody who signed up with one of our own addresses
-//!   (`personal_addresses`): those are for the paid plans. A paid plan that
-//!   ends still moves here, and the address stays theirs.
+//! - Somebody who signed up with one of our own addresses
+//!   (`personal_addresses`) first proves a mobile number that nobody else
+//!   used for this, with a texted code ([`crate::phone_check`]). Without a
+//!   way to text, those addresses are for the paid plans. A paid plan that
+//!   ends moves here either way.
 //! - One per person: someone who is an admin of a workspace on that plan
 //!   can't start another. A paid plan that ends still moves to it
 //!   (`engine::end_subscription`), so nobody loses a workspace to this rule.
@@ -18,9 +20,9 @@ use sea_orm::{
     ColumnTrait, ConnectionTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect,
 };
 use time::OffsetDateTime;
-use weldsuite_core_domain::personal_addresses;
 use weldsuite_core_domain::plan_limits::PERSONAL_FREE_SLUG;
-use weldsuite_db::{OrmConn, PgPool, unused_free, utc_timestamp};
+use weldsuite_core_domain::{free_phones, personal_addresses};
+use weldsuite_db::{OrmConn, PgPool, orm, unused_free, utc_timestamp};
 use weldsuite_kit::ApiError;
 use weldsuite_schema::master::enums::MembershipStatus;
 use weldsuite_schema::master::{plans, user_workspaces, users, workspaces};
@@ -38,21 +40,83 @@ fn unavailable() -> ApiError {
     )
 }
 
+/// What somebody has to prove before they start on Free.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Proof {
+    /// Nothing: they have an email address, or proved a number before.
+    None,
+    /// A mobile number, with a texted code.
+    Phone,
+    /// They can't: codes can't be sent.
+    Impossible,
+}
+
+/// What `user_id` has to prove before they start on Free.
+///
+/// # Errors
+///
+/// When the database can't be read.
+pub async fn proof(state: &BillingState, master: &PgPool, user_id: &str) -> Result<Proof, DbErr> {
+    if personal_addresses::of_user(master, user_id)
+        .await?
+        .is_none()
+        || free_phones::has_one(&orm(master), user_id).await?
+    {
+        return Ok(Proof::None);
+    }
+    Ok(if state.phone_check.is_some() {
+        Proof::Phone
+    } else {
+        Proof::Impossible
+    })
+}
+
+/// `POST /api/billing/free/code`: texts the person the code
+/// [`start`] asks for, to the number as typed.
+///
+/// # Errors
+///
+/// When they don't need one, or it can't be sent.
+pub async fn send_code(
+    state: &BillingState,
+    master: &PgPool,
+    actor: &Actor,
+    number: (&str, &str),
+    locale: weldsuite_i18n::Locale,
+    now: OffsetDateTime,
+) -> BillingResult<()> {
+    let Some(user_id) = actor.user_id.as_deref() else {
+        return Err(ApiError::unauthorized().into());
+    };
+    let waiting = Workspace::load(master, &actor.workspace_id)
+        .await?
+        .is_some_and(|workspace| workspace.is_personal() && workspace.trial_available());
+    let (true, Proof::Phone, Some(check)) = (
+        waiting,
+        proof(state, master, user_id).await?,
+        state.phone_check.as_deref(),
+    ) else {
+        return Err(unavailable().into());
+    };
+    let (country, typed) = number;
+    Ok(check.send(user_id, country, typed, locale, now).await?)
+}
+
 /// `POST /api/billing/free`: puts the caller's new workspace on the free plan
-/// of private people. The plan's id.
+/// of private people. `code` is the texted one, for somebody who has to
+/// prove a number. The plan's id.
 pub async fn start(
     state: &BillingState,
     master: &PgPool,
     actor: &Actor,
+    code: Option<&str>,
     now: OffsetDateTime,
 ) -> BillingResult<String> {
     let Some(user_id) = actor.user_id.as_deref() else {
         return Err(ApiError::unauthorized().into());
     };
-    if personal_addresses::of_user(master, user_id)
-        .await?
-        .is_some()
-    {
+    let proof = proof(state, master, user_id).await?;
+    if proof == Proof::Impossible {
         return Err(unavailable().into());
     }
     let Some(plan) = Plan::personal_free(master)
@@ -78,6 +142,24 @@ pub async fn start(
         .into());
     }
 
+    // Last, so that a workspace that can't start doesn't use up a try.
+    let check = state
+        .phone_check
+        .as_deref()
+        .filter(|_| proof == Proof::Phone);
+    let number = match (check, code) {
+        (None, _) => None,
+        (Some(check), Some(code)) => Some(check.confirm(user_id, code).await?),
+        (Some(_), None) => {
+            return Err(ApiError::new(
+                StatusCode::CONFLICT,
+                "FREE_PHONE_REQUIRED",
+                "Confirm your mobile number to start on the Free plan.",
+            )
+            .into());
+        }
+    };
+
     let mut tx = master.begin().await?;
     // The person's row first: two workspaces of theirs started at once are
     // decided one after the other.
@@ -94,6 +176,16 @@ pub async fn start(
         )
         .into());
     }
+    if let Some(number) = &number
+        && !free_phones::claim(&OrmConn::new(&mut tx), number, user_id).await?
+    {
+        return Err(ApiError::new(
+            StatusCode::CONFLICT,
+            "FREE_PHONE_USED",
+            "This number was already used for a Free workspace. Use another number or choose a paid plan.",
+        )
+        .into());
+    }
     put_on(&OrmConn::new(&mut tx), &workspace.id, &plan.id, now).await?;
     credits::reset_allocation(
         &OrmConn::new(&mut tx),
@@ -102,6 +194,9 @@ pub async fn start(
     )
     .await?;
     tx.commit().await?;
+    if let Some(check) = check {
+        check.done(user_id).await;
+    }
 
     unused_free::track(master, &workspace.id, now).await;
     seats::write_cap(

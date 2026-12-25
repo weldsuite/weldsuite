@@ -24,6 +24,7 @@ use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect, RelationDef};
 use serde_json::{Value, json};
+use weldsuite_core_domain::free_phones;
 use weldsuite_core_domain::workspace_deletion::mark_workspace_deleted;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::Data;
@@ -248,6 +249,9 @@ async fn run_delete(
         .col_expr(users::Column::UpdatedAt, Expr::value(utc_now()))
         .filter(users::Column::Id.eq(&caller.user_id))
         .exec(&db)
+        .await
+        .map_err(|e| failed(&e))?;
+    free_phones::release(&db, &caller.user_id)
         .await
         .map_err(|e| failed(&e))?;
     user_workspaces::Entity::delete_many()

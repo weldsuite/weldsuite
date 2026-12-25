@@ -163,6 +163,20 @@ config:
       # account; empty is the production API.
       apiBaseUrl: ""
       authUrl: ""
+      # Text messages over a DIDWW HTTP OUT trunk (its location Amsterdam).
+      # Used for one thing: somebody who signed up with an address of ours
+      # (config.mail.personalAddressDomain) proves a mobile number to start on
+      # the free plan of private people. Without a sender they choose a paid
+      # plan.
+      sms:
+        # The sender name DIDWW verified (DIDWW_SMS_SENDER), at most 11
+        # letters and digits. With it the Secret needs DIDWW_SMS_USERNAME,
+        # DIDWW_SMS_PASSWORD and FREE_PHONE_HASH_KEY.
+        sender: ""
+        # At most this many codes a day for the whole install
+        # (FREE_PHONE_CODES_PER_DAY): what texting can cost. 0 is the
+        # server's own limit, 300.
+        freeCodesPerDay: 0
   # Who signs people in (ADR SEC-012): an OIDC provider (WeldID, Zitadel, or
   # the customer's own); oidc.issuer and oidc.audience are required. OIDC is
   # the only provider since Clerk sign-in was removed with the Global edition.
@@ -814,6 +828,12 @@ config:
 #                                account's API key, and DIDWW_CALLBACK_SECRET the enabled callback
 #                                secret DIDWW signs its callbacks with (both or neither; optional:
 #                                unset, phone numbers can't be bought)
+#   DIDWW_SMS_USERNAME          text messages (config.telephony.didww.sms.sender): the HTTP OUT
+#                                trunk's login, with DIDWW_SMS_PASSWORD (required with a sender)
+#   FREE_PHONE_HASH_KEY         hashes the mobile numbers proved for the free plan: any random
+#                                value of 32 characters or more, never changed afterwards (with
+#                                another key every number can be used once more) (required with
+#                                config.telephony.didww.sms.sender)
 #   CALL_RING_SECRET            WeldChat: signs the ring token an incoming-call push carries, with
 #                                which the lock-screen or CallKit Decline ends the ring at
 #                                /public/chat-calls/decline without a session; any random value

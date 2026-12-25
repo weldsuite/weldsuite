@@ -5,6 +5,8 @@ export const serverStrings = {
   inboxRestOfMonth: 'WeldReach-inbox, rest van de maand',
   phoneNumber: 'Telefoonnummer {number}',
   phoneNumberRestOfMonth: 'Telefoonnummer {number}, rest van de maand',
+  /** The text message with the code that proves a phone. Only letters of the GSM alphabet: any other makes it cost more. It starts with the code. */
+  freeCode: '{code} is uw WeldSuite-code. De code werkt 10 minuten.',
   phoneNumberSetup: 'Telefoonnummer {number}, eenmalige activering',
   domain: {
     registration: 'Domeinregistratie: {domain} (1 jaar)',

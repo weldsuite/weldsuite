@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   plans: vi.fn(),
   startTrial: vi.fn(),
   startFree: vi.fn(),
+  sendFreeCode: vi.fn(),
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   saveSettings: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBillingPlans: () => mocks.plans(),
   useBillingVat: (enabled: boolean, question: unknown) => mocks.vat(enabled, question),
   useStartFreePlan: () => ({ mutateAsync: mocks.startFree, isPending: false, isSuccess: false }),
+  useSendFreeCode: () => ({ mutateAsync: mocks.sendFreeCode, isPending: false }),
   useStartTrial: () => ({ mutateAsync: mocks.startTrial, isPending: false, isSuccess: false }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
@@ -471,6 +473,41 @@ describe('StartTrialGate', () => {
       renderGate('choose', 'personal');
       await userEvent.click(screen.getByRole('button', { name: 'Continue with Free' }));
       expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    });
+
+    it('asks somebody with an address of ours for a texted code first', async () => {
+      mocks.plans.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: { plans: [plan('personal-free', 'Free', 0, 0), plan('personal-plus', 'Plus', 500, 1)], freePhone: { countries: ['NL', 'BE'] } },
+      });
+      mocks.sendFreeCode.mockResolvedValue(undefined);
+      mocks.startFree
+        .mockRejectedValueOnce(new ApiError("That code isn't right. Check the message and try again.", 400, 'FREE_PHONE_CODE_WRONG'))
+        .mockResolvedValue({ planId: 'plan_personal-free' });
+      renderGate('choose', 'personal');
+      await userEvent.click(screen.getByRole('button', { name: 'Continue with Free' }));
+      expect(mocks.startFree).not.toHaveBeenCalled();
+
+      const dialog = await screen.findByRole('dialog', { name: 'Confirm your mobile number' });
+      await userEvent.selectOptions(within(dialog).getByLabelText('Country'), 'BE');
+      await userEvent.type(within(dialog).getByLabelText('Mobile number'), '0470 12 34 56');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Text me a code' }));
+      expect(mocks.sendFreeCode).toHaveBeenCalledWith({ number: '0470 12 34 56', country: 'BE' });
+
+      const code = await within(dialog).findByLabelText('Code');
+      expect(code).toHaveAttribute('autocomplete', 'one-time-code');
+      await userEvent.type(code, '111111{Enter}');
+      expect(await within(dialog).findByText(/That code isn't right/)).toBeInTheDocument();
+      expect(code).toBeInvalid();
+      await userEvent.clear(code);
+      await userEvent.type(code, '123456{Enter}');
+      expect(mocks.startFree).toHaveBeenLastCalledWith('123456');
+
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Send a new code' }));
+      expect(mocks.sendFreeCode).toHaveBeenCalledTimes(2);
+      expect(await within(dialog).findByText(/The one before no longer works/)).toBeInTheDocument();
+      expect(mocks.startTrial).not.toHaveBeenCalled();
     });
 
     it('is not offered to a company, nor while the plan is not listed', () => {

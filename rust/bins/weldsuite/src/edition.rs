@@ -566,6 +566,9 @@ impl EditionConfig {
                 false
             }
         };
+        if let Err(problem) = crate::billing::PhoneCheckSettings::from_lookup(lookup) {
+            problems.push(problem.to_owned());
+        }
         let digipoort = digipoort_offered(lookup, problems);
         let mobile_min_versions = lookup("MOBILE_MIN_VERSIONS")
             .filter(|raw| !raw.trim().is_empty())

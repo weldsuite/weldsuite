@@ -31,6 +31,7 @@ pub mod form_abuse_reports;
 pub mod form_invitation_registry;
 pub mod form_link_registry;
 pub mod forms_custom_domains;
+pub mod free_phone_numbers;
 pub mod helpcenter_domain_registry;
 pub mod iceberg_namespace_properties;
 pub mod iceberg_tables;
@@ -138,6 +139,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<form_invitation_registry::Entity>(&form_invitation_registry::DDL),
         crate::snapshot::table::<form_link_registry::Entity>(&form_link_registry::DDL),
         crate::snapshot::table::<forms_custom_domains::Entity>(&forms_custom_domains::DDL),
+        crate::snapshot::table::<free_phone_numbers::Entity>(&free_phone_numbers::DDL),
         crate::snapshot::table::<helpcenter_domain_registry::Entity>(
             &helpcenter_domain_registry::DDL,
         ),
@@ -298,6 +300,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "forms_custom_domains" => {
             json(Box::pin(forms_custom_domains::Entity::find().all(db)).await?)
         }
+        "free_phone_numbers" => json(Box::pin(free_phone_numbers::Entity::find().all(db)).await?),
         "helpcenter_domain_registry" => {
             json(Box::pin(helpcenter_domain_registry::Entity::find().all(db)).await?)
         }

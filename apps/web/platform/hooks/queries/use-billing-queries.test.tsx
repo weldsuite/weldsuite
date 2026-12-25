@@ -100,7 +100,7 @@ describe('useStartFreePlan', () => {
     const { result } = renderHook(() => useStartFreePlan(), { wrapper: wrapper(client) });
 
     await act(async () => {
-      await result.current.mutateAsync();
+      await result.current.mutateAsync(undefined);
     });
 
     expect(mocks.post).toHaveBeenCalledWith('/billing/free', {});

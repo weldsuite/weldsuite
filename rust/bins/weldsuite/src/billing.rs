@@ -24,11 +24,13 @@ use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, ConsumerMail, ConsumerMailKind, InvoiceIssuer, InvoiceMail, IssueRequest,
-    IssuedInvoice, Language, Line, LineKind, NumberAdded, NumberCharge, NumberPayer, TopUpRequest,
-    Treatment, TrialMail, TrialMailKind, UsageMail, WEBHOOK_PATH, WalletMail, WalletMailKind,
+    IssuedInvoice, Language, Line, LineKind, NumberAdded, NumberCharge, NumberPayer, PhoneCheck,
+    TextMessages, TopUpRequest, Treatment, TrialMail, TrialMailKind, UsageMail, WEBHOOK_PATH,
+    WalletMail, WalletMailKind, phone_check,
 };
 use weldsuite_core_platform::{TopUpBilling, TopUpPrice, TopUpQuote};
 use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error, utc_timestamp};
+use weldsuite_didww::sms::{SmsSettings, SmsTrunk};
 use weldsuite_emails::billing::{
     Dunning, DunningKind, Invoice, InvoiceVat, Order as OrderMail, OrderKind, Trial, TrialKind,
     Usage, Wallet, WalletKind, dunning, invoice, order, trial, usage, usage_meter_name, wallet,
@@ -57,16 +59,84 @@ pub(crate) fn billing_state(state: &AppState) -> Option<BillingState> {
                     return None;
                 }
             };
-            Some(build(
+            let public_url = settings.public_url.clone();
+            let billing = build(
                 state.workspaces.master().clone(),
                 Arc::clone(&state.workspaces),
                 settings,
                 state.infra.identity.clone(),
                 state.infra.files.clone(),
                 state.infra.mail.clone(),
-            ))
+            );
+            Some(billing.with_phone_check(phone_check(state, &public_url)))
         })
         .clone()
+}
+
+/// What proves the phone of somebody who starts on Free with an address of
+/// ours.
+pub(crate) struct PhoneCheckSettings {
+    trunk: SmsSettings,
+    /// `FREE_PHONE_HASH_KEY`.
+    key: String,
+    codes_per_day: i64,
+}
+
+impl PhoneCheckSettings {
+    /// `None` without `DIDWW_SMS_SENDER`.
+    ///
+    /// # Errors
+    ///
+    /// What is missing or wrong once text messages are on.
+    pub(crate) fn from_lookup(
+        lookup: &impl Fn(&str) -> Option<String>,
+    ) -> Result<Option<Self>, &'static str> {
+        let Some(trunk) = SmsSettings::from_lookup(lookup)? else {
+            return Ok(None);
+        };
+        let key =
+            lookup("FREE_PHONE_HASH_KEY").ok_or("DIDWW_SMS_SENDER needs FREE_PHONE_HASH_KEY")?;
+        phone_check::check_key(&key)?;
+        Ok(Some(Self {
+            trunk,
+            key,
+            codes_per_day: phone_check::codes_per_day(
+                lookup("FREE_PHONE_CODES_PER_DAY").as_deref(),
+            )?,
+        }))
+    }
+}
+
+/// The texted codes; `None` when they are off, or without the cache that
+/// counts them.
+fn phone_check(state: &AppState, public_url: &str) -> Option<PhoneCheck> {
+    // `serve` refuses to start on a wrong setting (`crate::edition`).
+    let settings = PhoneCheckSettings::from_lookup(&|name| std::env::var(name).ok()).ok()??;
+    let Some(cache) = state.infra.cache.clone() else {
+        tracing::error!("billing: phone codes are off: they need VALKEY_URL");
+        return None;
+    };
+    let http = crate::routes::shared_outbound()?;
+    Some(PhoneCheck::new(
+        Arc::new(DidwwMessages(SmsTrunk::new(settings.trunk, http))),
+        cache,
+        &settings.key,
+        public_url,
+        settings.codes_per_day,
+    ))
+}
+
+struct DidwwMessages(SmsTrunk);
+
+impl TextMessages for DidwwMessages {
+    fn send<'a>(&'a self, number: &'a str, text: &'a str) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(async move {
+            self.0
+                .send(number, text)
+                .await
+                .map_err(|error| error.to_string())
+        })
+    }
 }
 
 /// The state from its parts (`serve` and `weldsuite cron billing-renewals`).

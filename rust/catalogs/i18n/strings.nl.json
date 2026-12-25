@@ -19,6 +19,7 @@
   "billing.domain.renewalNeeded.noPaymentMethod": "Automatisch verlengen kon {domain} niet afschrijven: er is geen betaalmethode opgeslagen. Verleng het domein nu in WeldHost, zodat het niet verloopt op {date}.",
   "billing.domain.renewalNeeded.refused": "De afschrijving voor het verlengen van {domain} is niet gelukt. Controleer de betaalmethode bij Facturering en verleng het domein vóór {date} in WeldHost.",
   "billing.domain.renewalNeeded.title": "Verleng {domain} vóór {date}",
+  "billing.freeCode": "{code} is uw WeldSuite-code. De code werkt 10 minuten.",
   "billing.inboxRestOfMonth": "WeldReach-inbox, rest van de maand",
   "billing.inboxes": "WeldReach-inboxen",
   "billing.invoiceNote": "Betaald via Mollie ({payment}). Werkruimte: {workspace}.",

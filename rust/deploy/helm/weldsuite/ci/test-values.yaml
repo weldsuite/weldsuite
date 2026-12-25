@@ -54,6 +54,9 @@ config:
     didww:
       callbackBaseUrl: https://api.example.org
       inboundTrunkId: ib_example
+      sms:
+        sender: Example
+        freeCodesPerDay: 100
   sign:
     portalUrl: https://sign.example.org
   identity:

@@ -72,6 +72,7 @@ import {
 } from '@/app/settings/billing/billing-details';
 import type { BillingSubscriptionResponse, BillingVatPreview, BillingVatQuestion } from '@/lib/api/domains/billing';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
+import { FreePhoneDialog } from './free-phone-dialog';
 import { ConsumerOrderTerms, useOrderButtonText } from './consumer-order';
 import {
   DEFAULT_TRIAL_DAYS,
@@ -331,22 +332,41 @@ function StartFree({
   );
 }
 
-/** Starts the free plan of private people, from its button below the trial. */
-function useStartFree() {
+/**
+ * Starts the free plan of private people, from its button below the trial.
+ * Somebody who has to prove a mobile number first gets `phone`, a dialog that
+ * asks for it.
+ */
+function useStartFree(countries: readonly string[] | undefined) {
   const { t } = useI18n();
   const failed = t.settings.billing.trialGate.startFreeFailed;
   const startFree = useStartFreePlan();
   const [error, setError] = useState<string | null>(null);
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const start = async () => {
     setError(null);
+    if (countries) {
+      setPhoneOpen(true);
+      return;
+    }
     try {
-      await startFree.mutateAsync();
+      await startFree.mutateAsync(undefined);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : failed);
     }
   };
   // Stays true once it worked, until the subscription read again takes this screen away.
-  return { start, starting: startFree.isPending || startFree.isSuccess, error };
+  const starting = startFree.isPending || startFree.isSuccess;
+  const phone = countries ? (
+    <FreePhoneDialog
+      open={phoneOpen}
+      onOpenChange={setPhoneOpen}
+      countries={countries}
+      starting={starting}
+      onConfirm={(code) => startFree.mutateAsync(code)}
+    />
+  ) : null;
+  return { start, starting, error, phone };
 }
 
 /** Whom the invoice is for, until someone fills it in: a private person themselves, else the workspace. */
@@ -440,7 +460,7 @@ function ChooseTrialScreen({
   const ts = t.settings.billing.trialGate;
   const { data: plansData, isLoading: plansLoading, isError: plansError } = useBillingPlans(true);
   const startTrial = useStartTrial();
-  const free = useStartFree();
+  const free = useStartFree(plansData?.freePhone?.countries);
   const saveDetails = useUpdateWorkspaceSettings();
   const isPersonal = subscription.audience === 'personal';
   const { detailsForm, savedDetails, markMissingDetails } = useDetailsForm(isPersonal);
@@ -677,6 +697,8 @@ function ChooseTrialScreen({
           </div>
         </div>
       </div>
+      {/* Outside the trial's form: it has a form of its own. */}
+      {free.phone}
     </GateMain>
   );
 }
