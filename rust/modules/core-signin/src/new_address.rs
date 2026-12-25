@@ -7,8 +7,8 @@
 //! What an emailed code does against bots is done here by a proof of work
 //! (`weldsuite_core_domain::altcha`) and a daily limit per caller.
 //!
-//! The addresses are for the paid plans for private people: with none on
-//! sale, none are handed out.
+//! None are handed out while no paid plan for private people is on sale, or
+//! once the day's number is reached (`personal_addresses::is_open`).
 
 use std::sync::Arc;
 
@@ -48,16 +48,28 @@ pub struct NewAddresses {
     domain: Arc<str>,
     /// Signs the proofs of work.
     key: Arc<str>,
+    /// At most this many in 24 hours.
+    per_day: u64,
 }
 
 impl NewAddresses {
-    /// `domain` as [`personal_addresses::domain`] reads it.
-    pub fn new(master: PgPool, domain: &str, key: &str) -> Self {
+    /// `domain` and `per_day` as [`personal_addresses::domain`] and
+    /// [`personal_addresses::per_day`] read them.
+    pub fn new(master: PgPool, domain: &str, key: &str, per_day: u64) -> Self {
         Self {
             master,
             domain: domain.into(),
             key: key.into(),
+            per_day,
         }
+    }
+
+    /// Whether they are handed out now.
+    async fn is_open(&self) -> Result<bool, ApiError> {
+        let now = OffsetDateTime::now_utc();
+        personal_addresses::is_open(&self.master, &self.domain, self.per_day, now)
+            .await
+            .map_err(database)
     }
 
     /// Whether `email` is on the domain.
@@ -72,6 +84,7 @@ impl std::fmt::Debug for NewAddresses {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("NewAddresses")
             .field("domain", &self.domain)
+            .field("per_day", &self.per_day)
             .finish_non_exhaustive()
     }
 }
@@ -161,10 +174,7 @@ pub(crate) async fn offer(State(state): State<SignInState>, headers: HeaderMap) 
                 Change::Keep,
             ));
         };
-        let available = settings(&state, None).await?.allow_register
-            && personal_addresses::on_sale(&addresses.master)
-                .await
-                .map_err(database)?;
+        let available = settings(&state, None).await?.allow_register && addresses.is_open().await?;
         let challenge = available.then(|| altcha::create(&addresses.key, MAX_NUMBER, now_ms()));
         Ok((
             json!({
@@ -255,10 +265,7 @@ pub(crate) async fn sign_up(
         if !policy.allow_register {
             return Err(sign_up_disabled());
         }
-        if !personal_addresses::on_sale(&addresses.master)
-            .await
-            .map_err(database)?
-        {
+        if !addresses.is_open().await? {
             return Err(closed());
         }
         let solved = state.limits.solved(&addresses.key, token, now_ms()).await?;

@@ -514,6 +514,7 @@ fn new_addresses(
         master.clone(),
         &domain,
         &key,
+        personal_per_day()?,
     )))
 }
 
@@ -533,6 +534,7 @@ fn address_book(
     Ok(Some(weldsuite_core_signin::AddressBook::new(
         master.clone(),
         &domain,
+        personal_per_day()?,
         &config.auth.settings,
     )?))
 }
@@ -552,6 +554,13 @@ fn personal_domain() -> Result<Option<String>, &'static str> {
                 .ok_or("WELDMAIL_PERSONAL_DOMAIN: not a domain name")
         })
         .transpose()
+}
+
+/// `WELDMAIL_PERSONAL_PER_DAY`: how many of those are handed out in 24 hours.
+fn personal_per_day() -> Result<u64, &'static str> {
+    weldsuite_core_domain::personal_addresses::per_day(
+        setting("WELDMAIL_PERSONAL_PER_DAY").as_deref(),
+    )
 }
 
 /// With Restate configured: serve the jobs service on `JOBS_PORT` until

@@ -1827,7 +1827,12 @@ mobile number with a texted code (`config.telephony.didww.sms`). At DIDWW,
 have the sender name verified, make an HTTP OUT trunk that may use it, and
 allow only the cluster's egress addresses on it. Put the trunk's login and a
 new `FREE_PHONE_HASH_KEY` in the Secret, then set `sender`. Without it they
-choose a paid plan.
+choose a paid plan, or start with nothing proved while
+`config.telephony.didww.freeWithoutPhone` is on.
+
+At most 50 of these addresses are handed out in 24 hours
+(`config.mail.personalAddressesPerDay`); after that, sign-up asks for an
+email address the person has.
 
 Check with a message to a Gmail and an Outlook address ("Show original":
 SPF, DKIM and DMARC `pass`, the PTR name in the first `Received`) and with

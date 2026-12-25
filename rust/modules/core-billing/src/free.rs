@@ -6,7 +6,8 @@
 //! - Somebody who signed up with one of our own addresses
 //!   (`personal_addresses`) first proves a mobile number that nobody else
 //!   used for this, with a texted code ([`crate::phone_check`]). Without a
-//!   way to text, those addresses are for the paid plans. A paid plan that
+//!   way to text, those addresses are for the paid plans, unless the install
+//!   lets them start with nothing proved (`BillingState::free_without_phone`). A paid plan that
 //!   ends moves here either way.
 //! - One per person: someone who is an admin of a workspace on that plan
 //!   can't start another. A paid plan that ends still moves to it
@@ -43,7 +44,8 @@ fn unavailable() -> ApiError {
 /// What somebody has to prove before they start on Free.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Proof {
-    /// Nothing: they have an email address, or proved a number before.
+    /// Nothing: they have an email address or proved a number before, or the
+    /// install doesn't ask for one.
     None,
     /// A mobile number, with a texted code.
     Phone,
@@ -66,6 +68,8 @@ pub async fn proof(state: &BillingState, master: &PgPool, user_id: &str) -> Resu
     }
     Ok(if state.phone_check.is_some() {
         Proof::Phone
+    } else if state.free_without_phone {
+        Proof::None
     } else {
         Proof::Impossible
     })

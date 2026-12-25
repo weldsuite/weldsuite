@@ -68,7 +68,11 @@ pub(crate) fn billing_state(state: &AppState) -> Option<BillingState> {
                 state.infra.files.clone(),
                 state.infra.mail.clone(),
             );
-            Some(billing.with_phone_check(phone_check(state, &public_url)))
+            Some(
+                billing
+                    .with_phone_check(phone_check(state, &public_url))
+                    .with_free_without_phone(free_without_phone(&|name| std::env::var(name).ok())),
+            )
         })
         .clone()
 }
@@ -105,6 +109,12 @@ impl PhoneCheckSettings {
             )?,
         }))
     }
+}
+
+/// `FREE_WITHOUT_PHONE=true`: people with an address of ours start on Free
+/// with nothing proved, until codes can be texted.
+fn free_without_phone(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    lookup("FREE_WITHOUT_PHONE").is_some_and(|value| value.trim() == "true")
 }
 
 /// The texted codes; `None` when they are off, or without the cache that
@@ -1574,6 +1584,16 @@ mod tests {
             plan_id: None,
             addon: None,
         }
+    }
+
+    #[test]
+    fn free_without_a_phone_is_only_on_when_it_says_so() {
+        let with = |value: &'static str| {
+            free_without_phone(&|name| (name == "FREE_WITHOUT_PHONE").then(|| value.to_owned()))
+        };
+        assert!(with("true"));
+        assert!(!with("false"));
+        assert!(!free_without_phone(&|_| None));
     }
 
     #[test]

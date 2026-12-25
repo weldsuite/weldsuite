@@ -2772,7 +2772,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     .await;
 
     // Nor somebody who signed up with one of our own addresses, while no
-    // codes can be texted.
+    // codes can be texted and the install doesn't let them start without.
     exec(
         &master,
         "insert into personal_addresses (email, same_as, user_id)
@@ -2914,6 +2914,13 @@ async fn somebody_with_an_address_of_ours_proves_a_number_for_free_once() {
         &["user_billingdbf1"],
     )
     .await;
+    // Being let in without a number is only for while no codes can be texted.
+    let lenient = state.clone().with_free_without_phone(true);
+    let refused = free::start(&lenient, &master, &actor(WS), None, now).await;
+    assert_eq!(api_error(refused).0, "FREE_PHONE_REQUIRED");
+    let without = lenient.with_phone_check(None);
+    let proof = free::proof(&without, &master, "user_billingdbf1").await;
+    assert_eq!(proof.expect("read"), free::Proof::None);
     let refused = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(refused).0, "FREE_PHONE_REQUIRED");
 

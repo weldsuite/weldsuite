@@ -167,7 +167,7 @@ config:
       # Used for one thing: somebody who signed up with an address of ours
       # (config.mail.personalAddressDomain) proves a mobile number to start on
       # the free plan of private people. Without a sender they choose a paid
-      # plan.
+      # plan, unless freeWithoutPhone lets them in.
       sms:
         # The sender name DIDWW verified (DIDWW_SMS_SENDER), at most 11
         # letters and digits. With it the Secret needs DIDWW_SMS_USERNAME,
@@ -177,6 +177,11 @@ config:
         # (FREE_PHONE_CODES_PER_DAY): what texting can cost. 0 is the
         # server's own limit, 300.
         freeCodesPerDay: 0
+      # Until there is a sender: those people start on the free plan with
+      # nothing proved (FREE_WITHOUT_PHONE). Nothing then stops one person
+      # from having several, except mail.personalAddressesPerDay. With a
+      # sender it does nothing.
+      freeWithoutPhone: false
   # Who signs people in (ADR SEC-012): an OIDC provider (WeldID, Zitadel, or
   # the customer's own); oidc.issuer and oidc.audience are required. OIDC is
   # the only provider since Clerk sign-in was removed with the Global edition.
@@ -482,6 +487,10 @@ config:
     # ALTCHA_HMAC_KEY in the Secret; with WeldID, its chart's `newAddresses`
     # names this domain and <publicUrl>/api/weldid/new-addresses.
     personalAddressDomain: ""
+    # At most this many of those addresses in 24 hours, for the whole install
+    # (WELDMAIL_PERSONAL_PER_DAY). After that, sign-up says that none can be
+    # chosen right now. 0 is the server's own limit, 50.
+    personalAddressesPerDay: 0
     # DMARC aggregate reports for customers' mail domains (ADR MAIL-015): the
     # one address every suggested DMARC record names (dmarc@reports.<domain>
     # on the EU edition). Its domain's MX points at Haraka, and the operator

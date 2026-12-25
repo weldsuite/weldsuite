@@ -226,6 +226,8 @@ pub struct BillingState {
     pub addons: Option<Arc<dyn AddonSource>>,
     /// Texts the codes of people who start on Free with an address of ours.
     pub phone_check: Option<Arc<PhoneCheck>>,
+    /// Without `phone_check`, those people start on Free with nothing proved.
+    pub free_without_phone: bool,
 }
 
 impl std::fmt::Debug for BillingState {
@@ -264,6 +266,7 @@ impl BillingState {
             mailer,
             addons: None,
             phone_check: None,
+            free_without_phone: false,
         }
     }
 
@@ -278,6 +281,13 @@ impl BillingState {
     #[must_use]
     pub fn with_phone_check(mut self, check: Option<PhoneCheck>) -> Self {
         self.phone_check = check.map(Arc::new);
+        self
+    }
+
+    /// Lets them start with nothing proved while no codes can be texted.
+    #[must_use]
+    pub fn with_free_without_phone(mut self, allowed: bool) -> Self {
+        self.free_without_phone = allowed;
         self
     }
 }

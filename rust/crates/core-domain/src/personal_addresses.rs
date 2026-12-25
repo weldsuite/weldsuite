@@ -14,7 +14,8 @@
 use aws_lc_rs::{constant_time, digest};
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter,
+    QuerySelect,
 };
 use serde_json::Value;
 use time::{Duration, OffsetDateTime};
@@ -31,6 +32,10 @@ const MAX_NAME: usize = 40;
 
 /// How long a sign-up holds an address before its account exists.
 const HOLD: Duration = Duration::minutes(15);
+
+/// How many are handed out in 24 hours, unless `WELDMAIL_PERSONAL_PER_DAY`
+/// says otherwise.
+pub const PER_DAY: u64 = 50;
 
 /// Letters and digits that aren't mistaken for one another (Crockford's).
 const CODE_ALPHABET: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -202,6 +207,23 @@ pub fn domain(setting: &str) -> Option<String> {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'));
     named.then_some(domain)
+}
+
+/// How many addresses are handed out in 24 hours, from its setting: a whole
+/// number above 0, [`PER_DAY`] without one.
+///
+/// # Errors
+///
+/// When it is anything else.
+pub fn per_day(setting: Option<&str>) -> Result<u64, &'static str> {
+    match setting.map(str::trim).filter(|value| !value.is_empty()) {
+        None => Ok(PER_DAY),
+        Some(value) => value
+            .parse()
+            .ok()
+            .filter(|count| *count > 0)
+            .ok_or("WELDMAIL_PERSONAL_PER_DAY: not a whole number above 0"),
+    }
 }
 
 /// `name` without its dots, dashes and underscores.
@@ -490,13 +512,45 @@ fn code_hash(code: &str) -> String {
     hex::encode(digest::digest(&digest::SHA256, typed.as_bytes()).as_ref())
 }
 
-/// Whether a paid plan for private people is on sale: these addresses are
-/// for them.
+/// Whether an address on `domain` can be chosen at `now`: a paid plan for
+/// private people is on sale, and fewer than `per_day` were handed out in the
+/// 24 hours before. Sign-ups at the same moment can pass that by a few.
 ///
 /// # Errors
 ///
 /// When the database can't be read.
-pub async fn on_sale(master: &PgPool) -> Result<bool, DbErr> {
+pub async fn is_open(
+    master: &PgPool,
+    domain: &str,
+    per_day: u64,
+    now: OffsetDateTime,
+) -> Result<bool, DbErr> {
+    if !on_sale(master).await? {
+        return Ok(false);
+    }
+    let handed_out = personal_addresses::Entity::find()
+        .filter(Column::Email.ends_with(format!("@{domain}")))
+        .filter(Column::CreatedAt.gt(now - Duration::DAY))
+        .filter(
+            Condition::any()
+                .add(Column::UserId.is_not_null())
+                .add(Column::HeldUntil.gte(now)),
+        )
+        .count(&orm(master))
+        .await?;
+    if handed_out >= per_day {
+        tracing::warn!(
+            per_day,
+            "new addresses: no more for now (WELDMAIL_PERSONAL_PER_DAY)"
+        );
+        return Ok(false);
+    }
+    Ok(true)
+}
+
+/// Whether a paid plan for private people is on sale: without one, no new
+/// addresses.
+async fn on_sale(master: &PgPool) -> Result<bool, DbErr> {
     let features: Vec<Option<Value>> = plans::Entity::find()
         .select_only()
         .column(plans::Column::Features)
@@ -515,6 +569,15 @@ pub async fn on_sale(master: &PgPool) -> Result<bool, DbErr> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_daily_limit_is_a_number_above_zero() {
+        assert_eq!(per_day(None), Ok(PER_DAY));
+        assert_eq!(per_day(Some(" ")), Ok(PER_DAY));
+        assert_eq!(per_day(Some("20")), Ok(20));
+        assert!(per_day(Some("0")).is_err());
+        assert!(per_day(Some("many")).is_err());
+    }
 
     #[test]
     fn names_are_letters_and_digits_with_single_separators() {
