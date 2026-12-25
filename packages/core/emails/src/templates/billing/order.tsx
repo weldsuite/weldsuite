@@ -49,6 +49,13 @@ export type BillingOrderKind =
   | 'extraOrdered'
   | 'extraWithdrawn';
 
+/** About an extra on the plan, not the plan itself. */
+const EXTRA: ReadonlySet<BillingOrderKind> = new Set(['extraOrdered', 'extraWithdrawn']);
+/** An order, with the right of withdrawal. */
+const ORDERED: ReadonlySet<BillingOrderKind> = new Set(['trialStarted', 'subscribed', 'extraOrdered']);
+/** The end of one, with what goes back. */
+const LEFT: ReadonlySet<BillingOrderKind> = new Set(['withdrawn', 'stopped', 'extraWithdrawn']);
+
 export interface BillingOrderEmailProps {
   kind: BillingOrderKind;
   workspaceName: string;
@@ -104,10 +111,13 @@ export default defineTemplate<BillingOrderEmailProps>({
       contact: props.contact,
       seller: SELLER,
     };
-    const extra = kind === 'extraOrdered' || kind === 'extraWithdrawn';
-    const ordered = kind === 'trialStarted' || kind === 'subscribed' || kind === 'extraOrdered';
-    const left = kind === 'withdrawn' || kind === 'stopped' || kind === 'extraWithdrawn';
+    const extra = EXTRA.has(kind);
+    const ordered = ORDERED.has(kind);
+    const left = LEFT.has(kind);
     const planCancel = props.yearly ? t.cancelYearly : t.cancelMonthly;
+    const about = extra
+      ? { label: t.extra, cancel: t.cancelExtra, withdraw: t.withdrawExtraBody }
+      : { label: t.plan, cancel: planCancel, withdraw: t.withdrawBody };
     return (
       <EmailLayout brand={brand} locale={locale} preview={fill(copy.preview, values)} footer={t.footer}>
         <Kicker>{t.kicker}</Kicker>
@@ -118,20 +128,20 @@ export default defineTemplate<BillingOrderEmailProps>({
           labelWidth={150}
           rows={[
             { label: t.workspace, value: props.workspaceName },
-            { label: extra ? t.extra : t.plan, value: props.planName },
+            { label: about.label, value: props.planName },
             { label: t.seller, value: ordered ? SELLER : null },
             { label: t.orderedOn, value: ordered ? props.orderedOn : null },
             { label: props.yearly ? t.pricePerYear : t.pricePerMonth, value: left ? null : props.amount },
             { label: 'dateLabel' in copy ? copy.dateLabel : '', value: 'dateLabel' in copy ? props.date : null },
           ]}
         />
-        {left ? null : <Paragraph>{extra ? t.cancelExtra : planCancel}</Paragraph>}
+        {left ? null : <Paragraph>{about.cancel}</Paragraph>}
         {ordered ? (
           <>
             <Paragraph>
               <Strong>{t.withdrawTitle}</Strong>
             </Paragraph>
-            <Paragraph>{fill(extra ? t.withdrawExtraBody : t.withdrawBody, values)}</Paragraph>
+            <Paragraph>{fill(about.withdraw, values)}</Paragraph>
             <Quote label={fill(t.formLabel, values)}>
               <MultilineText text={fill(t.form, values)} />
             </Quote>
