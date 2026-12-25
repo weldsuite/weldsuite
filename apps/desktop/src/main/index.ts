@@ -25,6 +25,7 @@ import {
   type FetchLike,
   type ServerChoice,
 } from './server';
+import { iconFile, type IconUse } from './icons';
 import { menuBar } from './menus';
 import { ShellWindow, TITLEBAR_HEIGHT, type ClosedTab, type ShellHost, type Tab } from './shell-window';
 import { shellText, type ShellString } from './strings';
@@ -71,6 +72,9 @@ try {
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/** Where resources/ is: next to the asar once packaged, in the project in dev. */
+const RESOURCES = app.isPackaged ? process.resourcesPath : path.join(__dirname, '../../resources');
 
 // The server the app view loads (server.ts): WeldSuite EU unless "Change
 // server…" picked another, or DESKTOP_APP_URL names one. Read once the app is
@@ -334,7 +338,7 @@ const host: ShellHost = {
   shellPageUrl,
   isOfflinePage,
   shouldOpenExternally,
-  icon: getTrayIcon,
+  icon: () => shellIcon('window'),
   theme: currentTheme,
   closedTabs,
   run: runCommand,
@@ -520,7 +524,7 @@ function openServerWindow() {
     modal: !!parent,
     show: false,
     title: 'WeldSuite',
-    icon: getTrayIcon(),
+    icon: shellIcon('window'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, '../preload/server.cjs'),
@@ -547,9 +551,8 @@ function closeServerWindow() {
   serverWindow?.close();
 }
 
-function getTrayIcon() {
-  const iconPath = path.join(process.resourcesPath ?? path.join(__dirname, '../../resources'), 'trayTemplate.png');
-  return nativeImage.createFromPath(iconPath);
+function shellIcon(use: IconUse) {
+  return nativeImage.createFromPath(path.join(RESOURCES, iconFile(use, process.platform)));
 }
 
 function trayMenu(): Menu {
@@ -614,7 +617,7 @@ function refreshMenus() {
 }
 
 function createTray() {
-  tray = new Tray(getTrayIcon());
+  tray = new Tray(shellIcon('tray'));
   tray.setToolTip('WeldSuite');
   tray.setContextMenu(trayMenu());
   tray.on('click', () => focusMainWindow());

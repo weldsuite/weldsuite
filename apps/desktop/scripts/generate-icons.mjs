@@ -53,6 +53,8 @@ console.log('wrote build/icon.png (1024x1024)');
 // --- Linux: 512 + 256 variants, electron-builder picks best
 const linux512 = await sharp(composed1024).resize(512, 512).png().toBuffer();
 await writeFile(path.join(BUILD, 'icon-512.png'), linux512);
+// The running app's own copy, for its windows and the Linux tray.
+await writeFile(path.join(RESOURCES, 'icon.png'), await sharp(composed1024).resize(256, 256).png().toBuffer());
 
 // --- Windows .ico: pack 16, 24, 32, 48, 64, 128, 256
 const icoSizes = [16, 24, 32, 48, 64, 128, 256];
@@ -61,6 +63,8 @@ const icoBuffers = await Promise.all(
 );
 const icoBuffer = await pngToIco(icoBuffers);
 await writeFile(path.join(BUILD, 'icon.ico'), icoBuffer);
+// The running app's own copy, for its taskbar and tray icons.
+await writeFile(path.join(RESOURCES, 'icon.ico'), icoBuffer);
 console.log(`wrote build/icon.ico (sizes: ${icoSizes.join(', ')})`);
 
 // --- macOS .icns
