@@ -65,6 +65,16 @@ pub struct Model {
     /// (`weldsuite-core-billing`). Going past due clears it.
     #[serde(rename = "dunningRemindedAt", with = "crate::js::timestamp::option")]
     pub dunning_reminded_at: Option<TimeDateTime>,
+    /// The monthly extras the plan is billed with now, by kind and quantity:
+    /// `{"member": 1, "storage100": 2}` (`weldsuite-core-domain`,
+    /// `plan_extras`). Null: none.
+    #[sea_orm(column_type = "JsonBinary")]
+    #[serde(rename = "extras")]
+    pub extras: Option<Json>,
+    /// The kinds whose quantity goes down on the next anchor, and to what.
+    #[sea_orm(column_type = "JsonBinary")]
+    #[serde(rename = "scheduledExtras")]
+    pub scheduled_extras: Option<Json>,
     #[serde(rename = "createdAt", with = "crate::js::timestamp")]
     pub created_at: TimeDateTime,
     #[serde(rename = "updatedAt", with = "crate::js::timestamp")]

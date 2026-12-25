@@ -81,6 +81,7 @@ pub(crate) fn payment_method_needed(
 #[cfg(test)]
 mod tests {
     use time::macros::datetime;
+    use weldsuite_core_domain::plan_extras::Extras;
 
     use super::*;
     use crate::period::iso;
@@ -146,6 +147,8 @@ mod tests {
             scheduled_cycle: None,
             past_due_since: None,
             past_due_payment_id: None,
+            extras: Extras::default(),
+            scheduled_extras: Extras::default(),
         };
         (workspace, account)
     }

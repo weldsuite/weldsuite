@@ -126,9 +126,11 @@ interface MemberLimitNoticesProps {
   seatBound: boolean;
   /** The plan's own user cap, when it has one. */
   planMaxMembers: number | null;
+  /** The plan is full, but sells extra places by the month. */
+  canAddExtra: boolean;
 }
 
-function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan, seatBound, planMaxMembers }: Readonly<MemberLimitNoticesProps>) {
+function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan, seatBound, planMaxMembers, canAddExtra }: Readonly<MemberLimitNoticesProps>) {
   const { t, plural, format } = useI18n();
   const ti = t.common.inviteMember;
   const memberCount = (n: number) => plural(n, ti.memberCount);
@@ -158,7 +160,7 @@ function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan, seatBound,
           <AlertDescription>
             {format(ti.planAllowsUpTo, { plan: memberLimits.planName, limit: memberCount(memberLimits.limit ?? 0) })}{' '}
             {format(ti.currentlyHave, { current: memberCount(memberLimits.current) })}
-            {billingAvailable && <> {ti.upgradeToAddMore}</>}
+            {billingAvailable && <> {canAddExtra ? ti.addExtraMember : ti.upgradeToAddMore}</>}
           </AlertDescription>
         </Alert>
       )}
@@ -490,17 +492,28 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     onOpenChange(newOpen);
   };
 
+  const handleAddExtra = () => {
+    onOpenChange(false);
+    router.push('/settings/billing?action=extra-member');
+  };
+
   const handleUpgrade = () => {
     onOpenChange(false);
     router.push('/settings/plans');
   };
 
   const seatBound = isSeatBound(memberLimits, { loaded: planLimitsLoaded, maxMembers: planMaxMembers });
+  const canAddExtra = (planLimitsData?.data?.extraMembersLeft ?? 0) > 0;
 
   // Check if user can invite (has available seats for paid plan)
   const noSeatsAvailable = isPaidPlan && prepaidSeats && !prepaidSeats.canAddMore;
   // Edition flags (4.F3): plans and seats are bought through billing.
   const billingAvailable = isFeatureAvailable('billing');
+
+  // What makes room in a full workspace.
+  let fullAction = { label: ti.upgradePlan, onClick: handleUpgrade };
+  if (seatBound) fullAction = { label: ti.addSeats, onClick: handleBuyMoreSeats };
+  else if (canAddExtra) fullAction = { label: ti.addExtraMemberButton, onClick: handleAddExtra };
 
   // Render the invite form body: upgrade / buy-seats prompt or the form itself
   const renderInviteBody = () => {
@@ -515,9 +528,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
             {tCancel}
           </Button>
           {billingAvailable && (
-            <Button onClick={seatBound ? handleBuyMoreSeats : handleUpgrade}>
-              {seatBound ? ti.addSeats : ti.upgradePlan}
-            </Button>
+            <Button onClick={fullAction.onClick}>{fullAction.label}</Button>
           )}
         </DialogFooter>
       );
@@ -613,6 +624,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
         isPaidPlan={isPaidPlan}
         seatBound={seatBound}
         planMaxMembers={planMaxMembers}
+        canAddExtra={canAddExtra}
       />
 
       {renderInviteBody()}

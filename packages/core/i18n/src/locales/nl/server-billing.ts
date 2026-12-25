@@ -28,6 +28,13 @@ export const serverStrings = {
     upgrade: 'Overstap naar {plan} ({seats} gebruikers), rest van de periode',
     flatUpgrade: 'Overstap naar {plan}, rest van de periode',
   },
+  extras: {
+    member: 'Extra lid',
+    storage100: '100 GB extra opslag',
+    storage500: '500 GB extra opslag',
+    several: '{count} × {extra}',
+    restOfMonth: '{extra}, rest van de maand',
+  },
   invoiceNote: 'Betaald via Mollie ({payment}). Werkruimte: {workspace}.',
   storefrontFees: {
     line: 'Transactiekosten webwinkel',

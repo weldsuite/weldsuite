@@ -238,11 +238,15 @@ function dunningKind(flags: Set<string>): 'failed' | 'reminder' | 'ended' | 'upc
 }
 
 /** `billing.order`'s kind from its flags: none is a trial that started. */
-function orderKind(flags: Set<string>): 'trialStarted' | 'subscribed' | 'withdrawn' | 'stopped' | 'renewal' {
+function orderKind(
+  flags: Set<string>,
+): 'trialStarted' | 'subscribed' | 'withdrawn' | 'stopped' | 'renewal' | 'extraOrdered' | 'extraWithdrawn' {
   if (flags.has('subscribed')) return 'subscribed';
   if (flags.has('withdrawn')) return 'withdrawn';
   if (flags.has('stopped')) return 'stopped';
   if (flags.has('renewal')) return 'renewal';
+  if (flags.has('extra_ordered')) return 'extraOrdered';
+  if (flags.has('extra_withdrawn')) return 'extraWithdrawn';
   return 'trialStarted';
 }
 
@@ -658,11 +662,22 @@ const SPECS: Spec[] = [
   // started); `refund`: money goes back; `terms`: the terms have a page.
   {
     id: 'billing.order',
-    flags: ['subscribed', 'withdrawn', 'stopped', 'renewal', 'yearly', 'refund', 'terms'],
+    flags: [
+      'subscribed',
+      'withdrawn',
+      'stopped',
+      'renewal',
+      'extra_ordered',
+      'extra_withdrawn',
+      'yearly',
+      'refund',
+      'terms',
+    ],
     fields: [
       'workspace_name',
       'plan_name',
       'amount',
+      'paid',
       'ordered_on',
       'date',
       'withdraw_until',
@@ -672,10 +687,11 @@ const SPECS: Spec[] = [
     ],
     // `yearly` words what still runs, `refund` what ended, `terms` a new order.
     exclude: (f) => {
-      const left = f.has('withdrawn') || f.has('stopped');
+      const left = f.has('withdrawn') || f.has('stopped') || f.has('extra_withdrawn');
+      const kinds = ['subscribed', 'withdrawn', 'stopped', 'renewal', 'extra_ordered', 'extra_withdrawn'];
       return (
-        ['subscribed', 'withdrawn', 'stopped', 'renewal'].filter((k) => f.has(k)).length > 1 ||
-        (f.has('yearly') && left) ||
+        kinds.filter((k) => f.has(k)).length > 1 ||
+        (f.has('yearly') && (left || f.has('extra_ordered'))) ||
         (f.has('refund') && !left) ||
         (f.has('terms') && (left || f.has('renewal')))
       );
@@ -686,6 +702,7 @@ const SPECS: Spec[] = [
       planName: S('plan_name'),
       yearly: f.has('yearly'),
       amount: S('amount'),
+      paid: S('paid'),
       refund: f.has('refund'),
       orderedOn: S('ordered_on'),
       date: S('date'),

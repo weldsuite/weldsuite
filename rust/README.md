@@ -1899,6 +1899,20 @@ install leaves it off: its seats and modules come from its licence.
   `BILLING_CONSUMER_CONTACT` is where a withdrawal can be emailed to
   (`support@weldsuite.eu`), `BILLING_CONSUMER_TERMS_URL` the page of the terms
   the emails link to (none by default).
+- **Extras** (`modules/core-billing/src/extras.rs`): members and storage by
+  the month on top of a plan, for the plans whose `features.extras` states them
+  (`{ "member": { "price": 200, "max": 4 }, "storage100": …, "storage500": … }`,
+  cents, VAT as the plan's price). `POST /api/billing/extras` takes the
+  quantity wanted. More is charged at once for the rest of the month and is
+  there when Mollie accepts the payment; not during a trial. Fewer applies on
+  the next monthly anchor, which bills the extras of a yearly plan too; a
+  private person who ordered one less than 14 days ago withdraws from it by
+  lowering the quantity, and gets it paid back at once
+  (`billing_payments.metadata.extraRefunds`, retried by the hourly run). What
+  a workspace has is `billing_accounts.extras`, what it will have
+  `scheduled_extras`; the member and storage limits add them
+  (`crates/core-domain/src/plan_extras.rs`). A `max` of 0 stops the sale; an
+  extra the plan no longer states ends at the next anchor.
 - **Staff**: `weldsuite admin billing show|comp|uncomp|refund|retry-now`
   (see "Staff work").
 

@@ -68,6 +68,7 @@ pub mod consumer;
 mod credits;
 pub mod domains;
 pub mod engine;
+pub mod extras;
 pub mod free;
 pub mod lines;
 pub mod moved;

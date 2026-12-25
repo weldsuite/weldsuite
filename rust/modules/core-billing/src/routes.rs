@@ -43,6 +43,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::plan_extras::ExtraKind;
 use weldsuite_core_domain::plan_limits::utc_month_range;
 use weldsuite_core_domain::plan_terms::Audience;
 use weldsuite_core_domain::{meters, plan_catalogue};
@@ -102,6 +103,7 @@ where
         .route("/free", post(start_free).route_layer(manage()))
         .route("/checkout/{id}", get(checkout_status).route_layer(read()))
         .route("/seats", post(update_seats).route_layer(manage()))
+        .route("/extras", post(update_extras).route_layer(manage()))
         .route("/cancel", post(cancel).route_layer(manage()))
         .route("/withdraw", post(withdraw).route_layer(manage()))
         .route("/end-now", post(end_now).route_layer(manage()))
@@ -180,6 +182,7 @@ async fn subscription_value(state: &BillingState, caller: &Caller) -> BillingRes
     body["scheduledChange"] = Value::Null;
     body["outstanding"] = Value::Null;
     body["paymentMethodRequired"] = Value::Null;
+    body["extras"] = Value::Null;
     if let Some(account) = Account::load(&master, &workspace.id).await? {
         // What the running period costs, before VAT unless the plan's price
         // includes it (`priceIncludesVat`): the seat price it was bought at
@@ -210,6 +213,9 @@ async fn subscription_value(state: &BillingState, caller: &Caller) -> BillingRes
             body["pricePerCycle"] = json!(i64::from(unit) * i64::from(workspace.purchased_seats));
             body["currency"] = json!(account.currency);
         }
+        body["extras"] =
+            crate::extras::subscription_json(&master, &workspace, &account, plan.as_ref(), current)
+                .await?;
         if let Some(change) = account.scheduled() {
             let next = match &change.plan_id {
                 Some(id) => Plan::load(&master, id).await?,
@@ -462,13 +468,22 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
                 .into_tuple()
                 .one(&db)
                 .await?;
+            let extra = extra_places(&master, &workspace.id, plan.as_ref()).await?;
             let number = |key: &str| features.get(key).and_then(Value::as_i64).unwrap_or(0);
             Ok(data(json!({
                 "planId": plan.as_ref().map(|p| p.id.clone()),
                 "planName": plan.as_ref().map_or("Free", |p| p.name.as_str()),
                 "removeBranding": plan.as_ref().is_some_and(|p| p.remove_branding)
                     || features.get("removeBranding").and_then(Value::as_bool).unwrap_or(false),
-                "maxMembers": plan.as_ref().and_then(|p| p.max_users),
+                "maxMembers": plan
+                    .as_ref()
+                    .and_then(|p| p.max_users)
+                    .map(|max| i64::from(max) + extra),
+                // More places can be bought on top of them (`POST /extras`).
+                "extraMembersLeft": plan
+                    .as_ref()
+                    .and_then(|p| p.extras().get(ExtraKind::Member))
+                    .map_or(0, |offer| (offer.max - extra).max(0)),
                 "flatPrice": plan.as_ref().is_some_and(|p| p.terms().flat_price),
                 "purchasedSeats": workspace.purchased_seats,
                 "emailsPerMonth": number("emailsPerMonth"),
@@ -906,6 +921,20 @@ async fn payment_methods(State(state): State<BillingState>, caller: Caller) -> R
     )
 }
 
+/// The people `workspace_id` may have on `plan` on top of the plan's own.
+async fn extra_places(
+    master: &PgPool,
+    workspace_id: &str,
+    plan: Option<&Plan>,
+) -> Result<i64, DbErr> {
+    let Some(plan) = plan.filter(|plan| plan.terms().flat_price) else {
+        return Ok(0);
+    };
+    Ok(Account::load(master, workspace_id)
+        .await?
+        .map_or(0, |account| account.extra_members(plan)))
+}
+
 /// The installed apps the workspace can't open on `plan`: its list leaves
 /// them out and staff granted no exception. Their data stays.
 async fn locked_apps(master: &PgPool, caller: &Caller, plan: &Plan) -> Result<Vec<String>, DbErr> {
@@ -951,8 +980,13 @@ async fn validate_downgrade(
             };
             let members = workspace::active_members(&master, &caller.workspace_id).await?;
             let mut blockers = Vec::new();
-            if let Some(max) = plan.max_users.filter(|max| *max > 0 && members > i64::from(*max)) {
-                let over = members - i64::from(max);
+            let extra = extra_places(&master, &caller.workspace_id, Some(&plan)).await?;
+            if let Some(max) = plan
+                .member_cap()
+                .map(|max| max + extra)
+                .filter(|max| members > *max)
+            {
+                let over = members - max;
                 blockers.push(format!(
                     "You have {members} member{} but the {} plan only allows {max}. Please remove {over} member{} first.",
                     if members == 1 { "" } else { "s" },
@@ -1202,6 +1236,49 @@ async fn update_seats(
                 }),
             };
             Ok(data(body))
+        }
+        .await,
+    )
+}
+
+/// `POST /extras`: the quantity of one extra ([`crate::extras`]).
+async fn update_extras(
+    State(state): State<BillingState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    answer(
+        async {
+            let kinds = ExtraKind::ALL.map(ExtraKind::as_str);
+            let input = validate(&headers, &body, |issues, body| {
+                let kind = issues.choice(body, "kind", Presence::Required, &kinds);
+                let quantity = issues.integer(body, "quantity", Presence::Required, Some(0));
+                Some((
+                    ExtraKind::parse(&kind.into_option()?)?,
+                    quantity.into_option()?,
+                ))
+            })?;
+            let Some((kind, quantity)) = input else {
+                return Err(ApiError::bad_request("Invalid extra").into());
+            };
+            let done = crate::extras::set(
+                &state,
+                &caller.master(&state),
+                caller.http(&state),
+                &actor(&caller),
+                kind,
+                quantity,
+                now(),
+            )
+            .await?;
+            Ok(data(json!({
+                "quantity": done.quantity,
+                "scheduledQuantity": done.scheduled.as_ref().map(|(quantity, _)| *quantity),
+                "effectiveAt": done.scheduled.as_ref().map(|(_, at)| at.as_str()),
+                "charged": done.charged,
+                "refund": done.refund,
+            })))
         }
         .await,
     )

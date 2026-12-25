@@ -138,8 +138,15 @@ pub async fn settle_payment(
         }
         _ => {}
     }
-    if payment.status == PaymentStatus::Paid && crate::consumer::gives_back(&row) {
-        crate::consumer::send_refund(state, &row.id).await;
+    if payment.status == PaymentStatus::Paid {
+        if crate::consumer::gives_back(&row) {
+            crate::consumer::send_refund(state, &row.id).await;
+        }
+        crate::extras::send_refunds(state, &row.id).await;
+    }
+    // Granted by this payment rather than when it was ordered.
+    if settled == Settled::AddonPaid && meta.extra.is_some() && meta.applied != Some(true) {
+        crate::extras::after_grant(state, &row, now).await;
     }
     if matches!(settled, Settled::TrialStarted | Settled::Activated) {
         crate::consumer::mail_order(state, &row, now).await;
@@ -456,7 +463,7 @@ async fn paid(
             if let Some(plan) = &plan {
                 let organization = workspace.organization().to_owned();
                 let identity = state.identity.clone();
-                let cap = seats::seat_cap(plan, seats);
+                let cap = seats::seat_cap(plan, seats, 0);
                 // After the commit would be cleaner; a cap is advisory here.
                 tokio_spawn_cap(identity, organization, cap);
             }
@@ -476,10 +483,13 @@ async fn paid(
                     Plan::load(&state.master, &plan_id).await?,
                     Workspace::lock(tx, workspace_id).await?,
                 ) {
+                    let extra = Account::lock(tx, workspace_id)
+                        .await?
+                        .map_or(0, |account| account.extra_members(&plan));
                     tokio_spawn_cap(
                         state.identity.clone(),
                         workspace.organization().to_owned(),
-                        seats::seat_cap(&plan, seats),
+                        seats::seat_cap(&plan, seats, extra),
                     );
                 }
             }
@@ -524,8 +534,18 @@ async fn paid(
         Purpose::Trial => crate::trial::start(state, tx, row, meta, payment, paid_at, now).await,
         // A one-off payment: no mandate, no plan, no past due to clear.
         Purpose::Credits => Ok(Settled::CreditsBought),
-        // The inbox was granted when the charge was accepted.
+        // The add-on was granted when the charge was accepted. An extra whose
+        // order stopped halfway (Mollie's answer was lost) is granted now.
         Purpose::Addon => {
+            if let Some(order) = &meta.extra
+                && meta.applied != Some(true)
+            {
+                if !crate::extras::grant(tx, workspace_id, order).await? {
+                    tracing::error!(workspace = %workspace_id, row = %row.id, "billing: an extra was paid after its plan ended; refund it with weldsuite admin billing refund");
+                    return Ok(Settled::Recorded("an extra of a plan that ended"));
+                }
+                engine::mark_applied(tx, &row.id).await?;
+            }
             clear_past_due_on(tx, workspace_id, &row.id).await?;
             Ok(Settled::AddonPaid)
         }

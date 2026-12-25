@@ -354,8 +354,8 @@ pub(crate) fn unit_for(plan: &Plan, cycle: Cycle) -> BillingResult<i64> {
 }
 
 /// Refuses `seats` on `plan` above the plan's cap or below the members and
-/// open invitations the workspace has. On a flat price the plan's cap is what
-/// those must fit in.
+/// open invitations the workspace has. On a flat price the plan's cap, with the
+/// extra places bought on top, is what those must fit in.
 pub(crate) async fn refuse_too_few_seats(
     state: &BillingState,
     master: &PgPool,
@@ -367,6 +367,10 @@ pub(crate) async fn refuse_too_few_seats(
         let Some(max) = plan.member_cap() else {
             return Ok(());
         };
+        let extra = Account::load(master, &workspace.id)
+            .await?
+            .map_or(0, |account| account.extra_members(plan));
+        let max = max + extra;
         let in_use = seats_in_use(state, master, workspace).await?;
         if in_use > max {
             return Err(ApiError::bad_request(format!(
@@ -484,6 +488,8 @@ pub async fn checkout(
         domain: None,
         hold: None,
         numbers: Vec::new(),
+        extra: None,
+        extra_refunds: Vec::new(),
     };
     let row = ChargeRow::create(
         master,
@@ -648,6 +654,8 @@ pub(crate) async fn change(
         domain: None,
         hold: None,
         numbers: Vec::new(),
+        extra: None,
+        extra_refunds: Vec::new(),
     };
     if prorated <= 0 {
         let mut tx = master.begin().await?;
@@ -657,7 +665,7 @@ pub(crate) async fn change(
         seats::write_cap(
             state.identity.as_ref(),
             workspace.organization(),
-            seats::seat_cap(plan, seats),
+            seats::seat_cap(plan, seats, account.extra_members(plan)),
         )
         .await;
         return Ok(CheckoutAnswer::Changed {
@@ -769,7 +777,7 @@ pub(crate) async fn change(
         seats::write_cap(
             state.identity.as_ref(),
             workspace.organization(),
-            seats::seat_cap(plan, seats),
+            seats::seat_cap(plan, seats, account.extra_members(plan)),
         )
         .await;
         tracing::info!(workspace = %workspace.id, row = %row.id, prorated, "billing: change charged and applied");
@@ -1116,6 +1124,8 @@ pub async fn mandate_checkout(
         domain: None,
         hold: None,
         numbers: Vec::new(),
+        extra: None,
+        extra_refunds: Vec::new(),
     };
     let row = ChargeRow::create(
         master,
@@ -1468,7 +1478,7 @@ pub(crate) async fn after_end(
         seats::write_cap(
             state.identity.as_ref(),
             workspace.organization(),
-            seats::seat_cap(free, 0),
+            seats::seat_cap(free, 0, 0),
         )
         .await;
     }

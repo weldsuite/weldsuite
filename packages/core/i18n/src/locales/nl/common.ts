@@ -233,6 +233,8 @@ export const common = {
       planAllowsUpTo: 'Je {plan}-abonnement staat maximaal {limit} toe.',
       currentlyHave: 'Je hebt momenteel {current}.',
       upgradeToAddMore: 'Upgrade je abonnement om meer teamleden toe te voegen.',
+      addExtraMember: 'Voeg een extra lid toe aan je abonnement om meer mensen uit te nodigen.',
+      addExtraMemberButton: 'Extra lid toevoegen',
       membersUsed: '{current} van {limit} leden gebruikt in je {plan}-abonnement.',
       memberCount: {
         one: '{count} lid',

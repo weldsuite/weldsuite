@@ -14,6 +14,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
+use weldsuite_core_domain::plan_extras::load_extra_room;
 use weldsuite_core_domain::plan_terms::PlanTerms;
 use weldsuite_db::orm;
 use weldsuite_kit::{ApiError, Data};
@@ -134,7 +135,13 @@ async fn prepaid_seats(
         if let Some((included, max_users, features)) = plan {
             if PlanTerms::from_features(features.as_ref()).flat_price {
                 let used = used_seats(caller, state, org_id, &workspace_id).await?;
-                return Ok(Some(flat_seats(flat_seat_limit(max_users), used)));
+                let extra =
+                    load_extra_room(&caller.master(state), &workspace_id, features.as_ref())
+                        .await?;
+                return Ok(Some(flat_seats(
+                    flat_seat_limit(max_users, extra.members),
+                    used,
+                )));
             }
             included_users = i64::from(included.unwrap_or(1));
         }
@@ -184,16 +191,16 @@ mod tests {
     #[test]
     fn a_flat_price_fits_its_people_and_sells_no_seats() {
         assert_eq!(
-            flat_seats(flat_seat_limit(Some(6)), 2),
+            flat_seats(flat_seat_limit(Some(6), 0), 2),
             json!({ "prepaidSeats": 6, "usedSeats": 2, "availableSeats": 4, "canAddMore": true })
         );
         assert_eq!(
-            flat_seats(flat_seat_limit(Some(6)), 6),
+            flat_seats(flat_seat_limit(Some(6), 0), 6),
             json!({ "prepaidSeats": 6, "usedSeats": 6, "availableSeats": 0, "canAddMore": false })
         );
         // Without a maximum anyone fits.
         assert_eq!(
-            flat_seats(flat_seat_limit(None), 9)["canAddMore"],
+            flat_seats(flat_seat_limit(None, 2), 9)["canAddMore"],
             json!(true)
         );
     }

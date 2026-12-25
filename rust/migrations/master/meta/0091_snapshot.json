@@ -1,6 +1,6 @@
 {
-  "id": "b40c1957-12a9-4f65-8282-c7a95303ab4f",
-  "prevId": "2d1884f4-c874-4eae-861d-0b1c6b68c957",
+  "id": "f2c6e147-0d0d-4a06-9b1d-a7b281cdf028",
+  "prevId": "8f9e3a9b-5e10-4874-9fa4-c1aa64b6aa61",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1595,6 +1595,18 @@
         "dunning_reminded_at": {
           "name": "dunning_reminded_at",
           "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "extras": {
+          "name": "extras",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scheduled_extras": {
+          "name": "scheduled_extras",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -8170,6 +8182,71 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.personal_addresses": {
+      "name": "personal_addresses",
+      "schema": "",
+      "columns": {
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "same_as": {
+          "name": "same_as",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recovery_code_hash": {
+          "name": "recovery_code_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "held_until": {
+          "name": "held_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "personal_addresses_same_as_unique": {
+          "name": "personal_addresses_same_as_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "same_as"
+          ]
+        },
+        "personal_addresses_user_id_unique": {
+          "name": "personal_addresses_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.phone_number_registry": {
       "name": "phone_number_registry",
       "schema": "",
@@ -10754,6 +10831,12 @@
           "notNull": false,
           "default": "'[]'::jsonb"
         },
+        "acting_user_id": {
+          "name": "acting_user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "expires_at": {
           "name": "expires_at",
           "type": "timestamp with time zone",
@@ -10941,6 +11024,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "git_commit": {
+          "name": "git_commit",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -11208,6 +11297,42 @@
         },
         "deleted_at": {
           "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_repository": {
+          "name": "git_repository",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_branch": {
+          "name": "git_branch",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_workflow": {
+          "name": "git_workflow",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_repository_id": {
+          "name": "git_repository_id",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_connected_by": {
+          "name": "git_connected_by",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_connected_at": {
+          "name": "git_connected_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
@@ -13681,6 +13806,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'direct'"
+        },
+        "audience": {
+          "name": "audience",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
         },
         "is_active": {
           "name": "is_active",

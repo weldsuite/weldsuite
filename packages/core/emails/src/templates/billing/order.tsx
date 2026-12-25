@@ -10,6 +10,10 @@
  * - `withdrawn`: we received their withdrawal; what goes back, if anything.
  * - `stopped`: they stopped a yearly plan after its first year.
  * - `renewal`: a yearly plan renews in a month.
+ * - `extraOrdered`: they added an extra (storage, a member) to their plan;
+ *   the order's confirmation, with its own right of withdrawal.
+ * - `extraWithdrawn`: we received their withdrawal from an extra; the plan
+ *   goes on.
  *
  * The texts follow a draft under legal review: they live in `emails.ts`, under
  * `billingOrder`.
@@ -36,26 +40,36 @@ import { emailStrings, fill } from '../../i18n';
 /** The company that sells the plans to private people, with its postal address. */
 const SELLER = 'WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL';
 
-export type BillingOrderKind = 'trialStarted' | 'subscribed' | 'withdrawn' | 'stopped' | 'renewal';
+export type BillingOrderKind =
+  | 'trialStarted'
+  | 'subscribed'
+  | 'withdrawn'
+  | 'stopped'
+  | 'renewal'
+  | 'extraOrdered'
+  | 'extraWithdrawn';
 
 export interface BillingOrderEmailProps {
   kind: BillingOrderKind;
   workspaceName: string;
+  /** The plan; for `extraOrdered` and `extraWithdrawn`, the extra. */
   planName: string;
   /** Billed yearly; otherwise monthly. */
   yearly?: boolean;
   /**
-   * The price of a period, VAT included; for `withdrawn` and `stopped`, what
-   * goes back. Formatted by the sender (`€ 90,75`).
+   * The price of a period, VAT included; for `withdrawn`, `stopped` and
+   * `extraWithdrawn`, what goes back. Formatted by the sender (`€ 90,75`).
    */
   amount: string;
-  /** `withdrawn` and `stopped`: `amount` goes back; otherwise nothing was paid. */
+  /** `extraOrdered`: what was paid for the rest of the month, formatted. */
+  paid?: string;
+  /** `withdrawn`, `stopped` and `extraWithdrawn`: `amount` goes back; otherwise nothing was paid. */
   refund?: boolean;
   /** When the plan was ordered, formatted (`24 december 2026`). */
   orderedOn: string;
   /** The first payment, the renewal, or the day the plan ended, formatted. */
   date: string;
-  /** `trialStarted` and `subscribed`: the last day to withdraw, formatted. */
+  /** `trialStarted`, `subscribed` and `extraOrdered`: the last day to withdraw, formatted. */
   withdrawUntil: string;
   /** Settings › Billing. */
   url: string;
@@ -83,14 +97,17 @@ export default defineTemplate<BillingOrderEmailProps>({
       workspace: props.workspaceName,
       plan: props.planName,
       amount: props.amount,
+      paid: props.paid ?? '',
       ordered: props.orderedOn,
       date: props.date,
       until: props.withdrawUntil,
       contact: props.contact,
       seller: SELLER,
     };
-    const ordered = kind === 'trialStarted' || kind === 'subscribed';
-    const left = kind === 'withdrawn' || kind === 'stopped';
+    const extra = kind === 'extraOrdered' || kind === 'extraWithdrawn';
+    const ordered = kind === 'trialStarted' || kind === 'subscribed' || kind === 'extraOrdered';
+    const left = kind === 'withdrawn' || kind === 'stopped' || kind === 'extraWithdrawn';
+    const planCancel = props.yearly ? t.cancelYearly : t.cancelMonthly;
     return (
       <EmailLayout brand={brand} locale={locale} preview={fill(copy.preview, values)} footer={t.footer}>
         <Kicker>{t.kicker}</Kicker>
@@ -101,20 +118,20 @@ export default defineTemplate<BillingOrderEmailProps>({
           labelWidth={150}
           rows={[
             { label: t.workspace, value: props.workspaceName },
-            { label: t.plan, value: props.planName },
+            { label: extra ? t.extra : t.plan, value: props.planName },
             { label: t.seller, value: ordered ? SELLER : null },
             { label: t.orderedOn, value: ordered ? props.orderedOn : null },
             { label: props.yearly ? t.pricePerYear : t.pricePerMonth, value: left ? null : props.amount },
             { label: 'dateLabel' in copy ? copy.dateLabel : '', value: 'dateLabel' in copy ? props.date : null },
           ]}
         />
-        {left ? null : <Paragraph>{props.yearly ? t.cancelYearly : t.cancelMonthly}</Paragraph>}
+        {left ? null : <Paragraph>{extra ? t.cancelExtra : planCancel}</Paragraph>}
         {ordered ? (
           <>
             <Paragraph>
               <Strong>{t.withdrawTitle}</Strong>
             </Paragraph>
-            <Paragraph>{fill(t.withdrawBody, values)}</Paragraph>
+            <Paragraph>{fill(extra ? t.withdrawExtraBody : t.withdrawBody, values)}</Paragraph>
             <Quote label={fill(t.formLabel, values)}>
               <MultilineText text={fill(t.form, values)} />
             </Quote>
@@ -145,6 +162,19 @@ export default defineTemplate<BillingOrderEmailProps>({
     },
     stopped: {
       props: { ...sample(), kind: 'stopped', yearly: true, date: '2 maart 2028', withdrawUntil: '', refund: true },
+    },
+    extraOrdered: {
+      props: { ...sample(), kind: 'extraOrdered', planName: '100 GB extra opslag', amount: '€ 2,00', paid: '€ 1,35' },
+    },
+    extraWithdrawn: {
+      props: {
+        ...sample(),
+        kind: 'extraWithdrawn',
+        planName: '100 GB extra opslag',
+        amount: '€ 1,35',
+        withdrawUntil: '',
+        refund: true,
+      },
     },
     renewal: { props: { ...sample(), kind: 'renewal', yearly: true, date: '8 januari 2028', withdrawUntil: '' } },
   },

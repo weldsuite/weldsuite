@@ -5,11 +5,13 @@ use sea_orm::{
     ActiveValue::Set, ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect,
 };
 use time::OffsetDateTime;
+use weldsuite_core_domain::plan_extras::{ExtraRoom, Extras};
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::billing_accounts::{self, Column};
 
 use crate::period::{Cycle, parse_iso};
+use crate::plans::Plan;
 use crate::workspace::iso_text;
 
 /// One row, timestamps as ISO text.
@@ -27,6 +29,10 @@ pub(crate) struct Account {
     pub(crate) scheduled_cycle: Option<String>,
     pub(crate) past_due_since: Option<String>,
     pub(crate) past_due_payment_id: Option<String>,
+    /// The monthly extras it has now ([`crate::extras`]).
+    pub(crate) extras: Extras,
+    /// Those that go down on the next anchor.
+    pub(crate) scheduled_extras: Extras,
 }
 
 impl From<billing_accounts::Model> for Account {
@@ -46,6 +52,8 @@ impl From<billing_accounts::Model> for Account {
             scheduled_cycle: row.scheduled_cycle,
             past_due_since: row.past_due_since.map(iso_text),
             past_due_payment_id: row.past_due_payment_id,
+            extras: Extras::from_json(row.extras.as_ref()),
+            scheduled_extras: Extras::from_json(row.scheduled_extras.as_ref()),
         }
     }
 }
@@ -149,6 +157,14 @@ impl Account {
             .then_some(scheduled)
     }
 
+    /// The people it may have on `plan` on top of the plan's own.
+    pub(crate) fn extra_members(&self, plan: &Plan) -> i64 {
+        if self.next_charge_at.is_none() {
+            return 0;
+        }
+        ExtraRoom::of(&plan.extras(), &self.extras, &self.scheduled_extras).members
+    }
+
     /// Whether renewals can be charged without the customer.
     pub(crate) fn can_charge(&self) -> bool {
         self.customer_id.is_some() && self.mandate_id.is_some()
@@ -200,6 +216,8 @@ pub(crate) async fn start(
         .col_expr(Column::PastDueSince, Expr::null())
         .col_expr(Column::PastDuePaymentId, Expr::null())
         .col_expr(Column::DunningRemindedAt, Expr::null())
+        .col_expr(Column::Extras, Expr::null())
+        .col_expr(Column::ScheduledExtras, Expr::null())
         .exec(tx)
         .await?;
     Ok(())
@@ -248,6 +266,21 @@ pub(crate) async fn schedule(
                     .map(|cycle| cycle.as_str().to_owned()),
             ),
         )
+        .exec(tx)
+        .await?;
+    Ok(())
+}
+
+/// The extras it has now, and those that go down on the next anchor.
+pub(crate) async fn set_extras(
+    tx: &impl ConnectionTrait,
+    workspace_id: &str,
+    extras: &Extras,
+    scheduled: &Extras,
+) -> Result<(), DbErr> {
+    update(workspace_id)
+        .col_expr(Column::Extras, Expr::value(extras.to_json()))
+        .col_expr(Column::ScheduledExtras, Expr::value(scheduled.to_json()))
         .exec(tx)
         .await?;
     Ok(())
@@ -322,7 +355,8 @@ pub(crate) async fn clear_past_due(
     Ok(())
 }
 
-/// The subscription ended: no more charges, nothing scheduled or past due.
+/// The subscription ended: no more charges, no extras, nothing scheduled or
+/// past due.
 /// The customer and mandate stay for a later checkout.
 pub(crate) async fn end(tx: &impl ConnectionTrait, workspace_id: &str) -> Result<(), DbErr> {
     update(workspace_id)
@@ -334,6 +368,8 @@ pub(crate) async fn end(tx: &impl ConnectionTrait, workspace_id: &str) -> Result
         .col_expr(Column::PastDueSince, Expr::null())
         .col_expr(Column::PastDuePaymentId, Expr::null())
         .col_expr(Column::DunningRemindedAt, Expr::null())
+        .col_expr(Column::Extras, Expr::null())
+        .col_expr(Column::ScheduledExtras, Expr::null())
         .exec(tx)
         .await?;
     Ok(())

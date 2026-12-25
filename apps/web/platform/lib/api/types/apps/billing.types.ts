@@ -154,6 +154,8 @@ export namespace Billing {
     planId: string;
     planName: string;
     maxMembers?: number; // null = unlimited
+    /** Members that can still be bought on top of `maxMembers`, by the month. Absent from an older server. */
+    extraMembersLeft?: number;
     /** One price for the whole workspace: there are no seats to buy. */
     flatPrice?: boolean;
     purchasedSeats: number;

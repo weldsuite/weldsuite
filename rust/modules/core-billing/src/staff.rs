@@ -192,7 +192,14 @@ fn refusal(
         return Some(Refusal::Price);
     }
     let min = in_use.max(1);
-    let max = plan.member_cap();
+    let max = plan.member_cap().map(|max| {
+        let extra = if plan.terms().flat_price {
+            account.extra_members(plan)
+        } else {
+            0
+        };
+        max + extra
+    });
     // On a flat price the members must fit the plan, not the seats billed.
     let seats = if plan.terms().flat_price {
         min
@@ -287,6 +294,8 @@ pub async fn change_plan(
 
 #[cfg(test)]
 mod tests {
+    use weldsuite_core_domain::plan_extras::Extras;
+
     use super::*;
 
     const NOW: &str = "2026-12-21T12:00:00.000Z";
@@ -332,6 +341,8 @@ mod tests {
             scheduled_cycle: None,
             past_due_since: None,
             past_due_payment_id: None,
+            extras: Extras::default(),
+            scheduled_extras: Extras::default(),
         }
     }
 

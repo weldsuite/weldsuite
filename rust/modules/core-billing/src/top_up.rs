@@ -167,6 +167,8 @@ pub(crate) async fn write_charge(
         domain: None,
         hold: None,
         numbers: Vec::new(),
+        extra: None,
+        extra_refunds: Vec::new(),
     };
     Ok(ChargeRow::create(&state.master, workspace_id, top_up.key, &meta).await?)
 }
