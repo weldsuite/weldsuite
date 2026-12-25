@@ -11,9 +11,6 @@ on:
         type: choice
         default: all
         options: [all, WeldDrive, WeldFlow, WeldAgent, WeldCRM, WeldMeet]
-  push:
-    branches: [claude/project-thread-g9vt6m]
-    paths: [scripts/mobile/store-screenshots/**, .github/workflows/store-screenshots.yml]
 
 permissions:
   contents: read
@@ -26,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: ${{ fromJSON((inputs.app || 'all') == 'all' && '["WeldDrive","WeldFlow","WeldAgent","WeldCRM","WeldMeet"]' || format('["{0}"]', inputs.app)) }}
+        scheme: ${{ fromJSON(inputs.app == 'all' && '["WeldDrive","WeldFlow","WeldAgent","WeldCRM","WeldMeet"]' || format('["{0}"]', inputs.app)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
