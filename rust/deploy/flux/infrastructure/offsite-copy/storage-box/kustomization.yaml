@@ -1,0 +1,50 @@
+# The offsite copy, encrypted, on an SFTP server such as a Hetzner Storage
+# Box instead of a bucket at another provider: a component a cluster adds to
+# its offsite-copy layer (rust/deploy/hetzner/README.md, "A Storage Box
+# instead of a bucket"):
+#
+#   path: ./rust/deploy/flux/infrastructure/offsite-copy
+#   components: [./storage-box]
+#
+# It changes the CronJob offsite-copy to:
+#   - write through rclone's crypt remote, so the files' contents are
+#     encrypted before they leave the cluster. File and folder names stay
+#     readable: encrypted names get longer, and a long one would no longer
+#     fit the server's 255 bytes, which would stop the whole copy;
+#   - run in sync mode and keep what a run replaces or deletes for
+#     OFFSITE_KEEP_DAYS days (21) in _replaced/<day>/, so that deleted
+#     customer data leaves the copy in time;
+#   - stay under a Storage Box's 10 connections.
+# And it adds offsite-verify, which reads the whole copy back every week and
+# compares it with the originals.
+#
+# Settings: OFFSITE_SOURCE_S3_ENDPOINT, OFFSITE_SOURCE_S3_REGION and
+# OFFSITE_SOURCE_BUCKETS as in ../kustomization.yaml, OFFSITE_BUCKET (here a
+# folder on the server), OFFSITE_SFTP_HOST and OFFSITE_SFTP_USER (port 23); optional
+# OFFSITE_KEEP_DAYS, OFFSITE_SCHEDULE and
+# OFFSITE_VERIFY_SCHEDULE. Secrets in the namespace: offsite-copy-s3 with
+# only the source-* keys, and offsite-copy-sftp: ssh-key (a private key
+# without a passphrase), known_hosts, crypt-password and crypt-salt.
+#
+# The crypt password and salt are the only way to read the copy. Keep them
+# somewhere that survives the cluster.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - verify.yaml
+patches:
+  - path: destination.yaml
+    target:
+      kind: CronJob
+      name: offsite-(copy|verify)
+  - path: no-bucket.yaml
+  - path: copy.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: offsite-verify-script
+    namespace: offsite-copy
+    files: [verify.sh]
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled

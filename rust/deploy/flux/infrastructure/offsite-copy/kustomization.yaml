@@ -11,6 +11,9 @@
 # OFFSITE_SOURCE_S3_REGION, OFFSITE_SOURCE_BUCKETS, OFFSITE_S3_ENDPOINT,
 # OFFSITE_S3_REGION and OFFSITE_BUCKET; OFFSITE_SCHEDULE, OFFSITE_MODE and
 # OFFSITE_RCLONE_FLAGS have defaults (cronjob.yaml).
+#
+# The component storage-box/ sends the copy, encrypted, to an SFTP server
+# (a Hetzner Storage Box) instead of a bucket.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -21,7 +24,7 @@ configMapGenerator:
   # A shell script with its own variables: Flux must leave it alone.
   - name: offsite-copy-script
     namespace: offsite-copy
-    files: [copy.sh]
+    files: [copy.sh, remotes.sh]
     options:
       annotations:
         kustomize.toolkit.fluxcd.io/substitute: disabled

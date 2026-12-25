@@ -1,0 +1,27 @@
+# The settings of the bucket the base copies to, which this component's
+# destination doesn't have.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: offsite-copy
+  namespace: offsite-copy
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: rclone
+              env:
+                - name: RCLONE_CONFIG_DESTINATION_PROVIDER
+                  $patch: delete
+                - name: RCLONE_CONFIG_DESTINATION_ENDPOINT
+                  $patch: delete
+                - name: RCLONE_CONFIG_DESTINATION_REGION
+                  $patch: delete
+                - name: RCLONE_CONFIG_DESTINATION_NO_CHECK_BUCKET
+                  $patch: delete
+                - name: RCLONE_CONFIG_DESTINATION_ACCESS_KEY_ID
+                  $patch: delete
+                - name: RCLONE_CONFIG_DESTINATION_SECRET_ACCESS_KEY
+                  $patch: delete
