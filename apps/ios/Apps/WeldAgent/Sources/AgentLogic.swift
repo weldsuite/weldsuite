@@ -15,9 +15,6 @@ enum AgentLogic {
     /// The server feature that runs agents and chats (`unavailableFeatures` in `/config.json`).
     static let aiFeature = "agent-ai"
 
-    /// The server feature that sells credits.
-    static let topUpFeature = "credit-top-up"
-
     /// How often a chat looks for the reply being generated, and for how long.
     static let pollInterval: Duration = .milliseconds(1200)
     static let pollTimeout: TimeInterval = 90
@@ -216,11 +213,6 @@ enum AgentLogic {
 
     /// What JavaScript's `encodeURIComponent` leaves as it is.
     private static let uriComponent = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()")
-
-    /// Where credits are bought: the platform's billing page (in-app purchase is not available).
-    static func topUpURL(serverOrigin: String) -> String {
-        "\(trimmedOrigin(serverOrigin))/settings/billing"
-    }
 
     /// The server origin without a trailing slash, to put a path after.
     static func trimmedOrigin(_ origin: String) -> String {

@@ -3,16 +3,13 @@ import WeldCore
 import WeldUI
 
 /// The workspace's AI credits: the balance, the monthly allocation and how
-/// much of it is used, when it resets, and the way to the web to buy more.
-/// Loaded again when the app comes back from the browser.
+/// much of it is used and when it resets. It says nothing about buying more:
+/// App Store guideline 3.1.1 doesn't allow pointing to a purchase on the web.
 struct CreditsView: View {
-    let env: AppEnvironment
     let store: AgentStore
     @State private var loader: Loader<Credits>
-    @Environment(\.openURL) private var openURL
 
-    init(env: AppEnvironment, store: AgentStore) {
-        self.env = env
+    init(store: AgentStore) {
         self.store = store
         _loader = State(initialValue: Loader { try await store.credits() })
     }
@@ -24,9 +21,11 @@ struct CreditsView: View {
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: Tokens.Spacing.s, leading: Tokens.Spacing.l, bottom: Tokens.Spacing.s, trailing: Tokens.Spacing.l))
                 Section(AgentStrings.creditsTitle) {
-                    HStack(alignment: .top, spacing: Tokens.Spacing.m) {
-                        IconTile("banknote")
-                        Hint(credits.isExhausted ? AgentStrings.creditsExhausted : credits.isLow ? AgentStrings.creditsLow : AgentStrings.creditsTopUpHint)
+                    if credits.isExhausted || credits.isLow {
+                        HStack(alignment: .top, spacing: Tokens.Spacing.m) {
+                            IconTile("banknote")
+                            Hint(credits.isExhausted ? AgentStrings.creditsExhausted : AgentStrings.creditsLow)
+                        }
                     }
                     DetailRow(label: AgentStrings.creditsBalance, value: String(credits.currentBalance), strong: true)
                         .accessibilityIdentifier("credits-balance")
@@ -36,11 +35,6 @@ struct CreditsView: View {
                         label: AgentStrings.creditsResets,
                         value: credits.daysRemaining.map { AgentStrings.creditsDaysRemaining($0) } ?? AgentStrings.commonDash
                     )
-                    if env.isAvailable(AgentLogic.topUpFeature), let url = URL(string: AgentLogic.topUpURL(serverOrigin: env.serverURL.absoluteString)) {
-                        Button(AgentStrings.creditsTopUpWeb) { openURL(url) }
-                            .frame(maxWidth: .infinity)
-                            .accessibilityIdentifier("credits-top-up")
-                    }
                 }
             }
         }
