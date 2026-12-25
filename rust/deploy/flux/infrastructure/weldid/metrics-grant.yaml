@@ -1,0 +1,75 @@
+# Lets weldid-db's metrics exporter run the signing-key query (database.yaml).
+# CloudNativePG's exporter logs in as cnpg_metrics_exporter, which has
+# pg_monitor and nothing on an application's tables (since 1.29.1, for
+# CVE-2026-44477), so without this the query fails with "permission denied
+# for table signing_keys" and WeldIDKeyMetricsMissing fires.
+#
+# The three columns the query reads and no others: the table also holds the
+# sealed private keys. Run as the table's owner, once; a grant stays through
+# restarts, failovers and restores. On a new cluster it waits for WeldID's
+# migrations to make the table. Flux replaces the Job when it changes.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: weldid-db-metrics-grant
+  namespace: weldid
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 1500
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: weldid-db-metrics-grant
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 26
+        runAsGroup: 26
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: grant
+          image: ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie
+          command:
+            - /bin/sh
+            - -c
+            - |
+              until psql -v ON_ERROR_STOP=1 -c \
+                'GRANT SELECT (issuer, alg, retires_at) ON signing_keys TO cnpg_metrics_exporter'
+              do
+                sleep 10
+              done
+          env:
+            - name: PGHOST
+              value: weldid-db-rw
+            - name: PGDATABASE
+              value: weldid
+            - name: PGSSLMODE
+              value: require
+            - name: PGCONNECT_TIMEOUT
+              value: "10"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: weldid-db-owner
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: weldid-db-owner
+                  key: password
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi

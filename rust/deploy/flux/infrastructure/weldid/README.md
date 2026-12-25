@@ -185,4 +185,5 @@ cover it), and the alerts `WeldIDDown`, `WeldIDNotReady`,
 `WeldIDKeyMetricsMissing` and `PostgresInstanceDown` for `weldid-db`
 (`../monitoring-config/ALERTS.md`, "WeldID"). The server's own `/metrics`
 is the chart's ServiceMonitor. Key rotation is watched from the database: a
-CloudNativePG custom query on `signing_keys` (`database.yaml`).
+CloudNativePG custom query on `signing_keys` (`database.yaml`), which the
+exporter's role may read since `metrics-grant.yaml`, those columns only.
