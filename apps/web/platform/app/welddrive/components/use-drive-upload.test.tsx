@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Toaster } from '@weldsuite/ui/components/sonner';
 import { DRIVE_MAX_FILE_BYTES } from '@weldsuite/core-api-client/schemas/storage';
 import type { UploadCallOptions } from '@/hooks/use-file-upload';
@@ -39,6 +39,10 @@ describe('useDriveUpload', () => {
     upload.createFile.mockResolvedValue({});
     upload.canResume.mockReturnValue(false);
   });
+
+  // Sonner takes a dismissed toast away 200 ms later, also when the test is
+  // over: that has to happen before the file's DOM is gone.
+  afterAll(() => new Promise((resolve) => { setTimeout(resolve, 300); }));
 
   it('puts the uploaded file in the open folder', async () => {
     const uploadFiles = setup();
@@ -84,6 +88,18 @@ describe('useDriveUpload', () => {
     const uploadFiles = setup();
     await act(() => uploadFiles([film()]));
     expect(await screen.findByText(/Upload the same file again within 7 days/)).toBeInTheDocument();
+  });
+
+  it('says once that the storage is full, whatever number of files', async () => {
+    upload.uploadFile.mockImplementation(async (_file: File, call: UploadCallOptions) => {
+      call.onStorageFull?.('The storage is full');
+      return null;
+    });
+    const uploadFiles = setup();
+    await act(() => uploadFiles([film(), film()]));
+    expect(await screen.findAllByText('The storage is full')).toHaveLength(1);
+    expect(screen.queryByText(/Failed to upload/)).not.toBeInTheDocument();
+    expect(upload.createFile).not.toHaveBeenCalled();
   });
 
   it('refuses a file over the limit before sending it', async () => {

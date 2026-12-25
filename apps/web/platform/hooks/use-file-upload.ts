@@ -16,6 +16,7 @@ import {
   type SendOptions,
   type StartedUpload,
 } from '@/lib/storage/resumable-upload';
+import { storageFullMessage } from '@/lib/storage/storage-full';
 
 interface UploadedFile {
   id: string;
@@ -51,6 +52,8 @@ export interface UseFileUploadOptions {
 export type UploadCallOptions = Pick<SendOptions, 'signal' | 'onWaiting'> & {
   /** The share of the file that arrived, 0 to 1. */
   onSent?: (share: number) => void;
+  /** The workspace's storage is full; `message` says so in the user's language. */
+  onStorageFull?: (message: string) => void;
 };
 
 export interface UseFileUploadReturn {
@@ -179,6 +182,8 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
         return uploadedFile;
       } catch (err: unknown) {
         const errorMsg = (err as Error)?.message || 'Upload failed';
+        const storageFull = storageFullMessage(err);
+        if (storageFull) call.onStorageFull?.(storageFull);
         setError(errorMsg);
         onError?.(errorMsg, file.name);
         return null;

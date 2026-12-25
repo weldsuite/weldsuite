@@ -478,7 +478,7 @@ impl MeterPlan {
 
 /// The seats a workspace's per-seat allowances pool over, as
 /// `GET /api/billing/limits` counts them.
-async fn workspace_seats(
+pub(crate) async fn workspace_seats(
     master: &PgPool,
     workspace_id: &str,
     plan: &WorkspacePlan,

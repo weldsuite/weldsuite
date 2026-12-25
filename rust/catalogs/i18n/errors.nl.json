@@ -2442,6 +2442,7 @@
   "This workspace scans as many repositories as it may": "Deze werkruimte scant al zoveel repository's als toegestaan",
   "This workspace's member limit prevents adding this guest. Upgrade your plan or remove a member or pending invitation, then try again.": "Door de ledenlimiet van deze werkruimte kan deze gast niet worden toegevoegd. Upgrade je plan of verwijder een lid of openstaande uitnodiging en probeer het opnieuw.",
   "This workspace's plan does not include {0}.": "Het abonnement van deze werkruimte bevat {0} niet.",
+  "This workspace's storage is full. Delete files or mail for good, or choose a plan with more storage, to upload again.": "De opslag van deze werkruimte is vol. Verwijder bestanden of mail definitief, of kies een abonnement met meer opslag, om weer te kunnen uploaden.",
   "This zone is not managed by {0}.": "Deze zone wordt niet beheerd door {0}.",
   "Thread": "Thread",
   "Thread for message": "Thread voor bericht",

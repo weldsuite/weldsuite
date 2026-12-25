@@ -6,7 +6,7 @@
 //!
 //! - [`storage_router`], behind the session and tenant database like every
 //!   `/api` route: `POST /generate-upload-url`, `POST /confirm-upload`,
-//!   `POST|DELETE /access`, `POST /sign`, `POST /migrate-private`.
+//!   `GET /usage`, `POST|DELETE /access`, `POST /sign`, `POST /migrate-private`.
 //! - [`storage_public_router`], before any authentication, at its full
 //!   paths: `PUT /api/storage/upload/:token` (the token is the credential),
 //!   the pieces, status and cancelling of a resumable upload ([`resumable`]),
@@ -42,6 +42,8 @@ use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use serde_json::{Map, Value, json};
 use weldsuite_auth::SessionVerifier;
 use weldsuite_catalogs::entity_events::FILE_UPDATED;
+use weldsuite_catalogs::permission_keys::FILES_READ;
+use weldsuite_core_domain::storage_quota::{self, NewUpload};
 use weldsuite_kit::validation::{Number, Presence, Text};
 use weldsuite_kit::{ApiError, RequestEnv, generate_id, object_response, requested_range};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -64,8 +66,8 @@ use signing::{
     sign_private_object_url, verify_files_cookie, verify_private_object_signature,
 };
 use upload::{
-    MAX_UPLOAD_BYTES, PendingUpload, UPLOAD_TOKEN_PREFIX, UPLOAD_TOKEN_TTL, build_upload_key,
-    generate_upload_token, is_always_public, now_millis, read_upload_request,
+    MAX_UPLOAD_BYTES, PendingUpload, UPLOAD_RESERVED_FOR, UPLOAD_TOKEN_PREFIX, UPLOAD_TOKEN_TTL,
+    build_upload_key, generate_upload_token, is_always_public, now_millis, read_upload_request,
 };
 
 /// `PRIVATE_OBJECT_PATH`: where private objects are served.
@@ -119,6 +121,10 @@ where
     Router::new()
         .route("/generate-upload-url", post(generate_upload_url))
         .route("/confirm-upload", post(confirm_upload))
+        .route(
+            "/usage",
+            get(usage).route_layer(gate.require([FILES_READ.to_owned()])),
+        )
         .route("/access", post(grant_access).delete(revoke_access))
         .route("/sign", post(sign))
         .route(
@@ -333,6 +339,24 @@ async fn generate_upload_url(
     };
     let token = generate_upload_token();
     let (file_key, create_only) = build_upload_key(&org_id, &input);
+    // The size is declared here and can't change, so this is where a full
+    // workspace is told, before a byte is sent.
+    let upload = NewUpload {
+        key: &file_key,
+        file_name: &input.file_name,
+        content_type: &input.content_type,
+        user_id: &user_id,
+        bytes: input.file_size,
+        valid_for: if input.resumable {
+            resumable::RESUMABLE_TTL
+        } else {
+            UPLOAD_RESERVED_FOR
+        },
+    };
+    let reservation = match caller.reserve_storage(&state, upload).await {
+        Ok(reservation) => reservation,
+        Err(full) => return full.error().into_response(),
+    };
     let pending = PendingUpload {
         file_key: file_key.clone(),
         content_type: input.content_type.clone(),
@@ -346,6 +370,7 @@ async fn generate_upload_url(
         uploaded: Some(false),
         uploaded_at: None,
         multipart: None,
+        reservation: reservation.clone(),
     };
     let mut answer = json!({
         "success": true,
@@ -355,12 +380,12 @@ async fn generate_upload_url(
         "bucket": bucket,
     });
     let begun = if input.resumable {
-        let Some(store) = overrides.bucket(&state, bucket) else {
-            return ApiError::internal()
-                .with_message("Storage is not configured")
-                .into_response();
-        };
-        resumable::begin(&*store, &cache, &token, pending).await
+        match overrides.bucket(&state, bucket) {
+            Some(store) => resumable::begin(&*store, &cache, &token, pending).await,
+            None => Err(weldsuite_ports::PortError::backend(
+                "storage is not configured",
+            )),
+        }
     } else {
         write_pending(&cache, &token, &pending, UPLOAD_TOKEN_TTL)
             .await
@@ -374,6 +399,9 @@ async fn generate_upload_url(
         Ok(None) => {}
         Err(error) => {
             tracing::error!(%error, "storage: generate-upload-url failed");
+            if let Some(reservation) = &reservation {
+                storage_quota::release(Some(&cache), reservation).await;
+            }
             return ApiError::internal()
                 .with_message("Failed to generate upload URL")
                 .into_response();
@@ -402,6 +430,25 @@ fn choose_upload_bucket(
     }
     tracing::warn!("storage: no private bucket; a private upload goes to the public bucket");
     Some("public")
+}
+
+// ── GET /usage ─────────────────────────────────────────────────────────────
+
+/// What the workspace uses of its storage, mail and files together, and what
+/// its plan gives it (`limitBytes` null: no limit).
+async fn usage(State(state): State<CoreFilesState>, caller: Caller) -> Response {
+    let Some(master) = caller.master(&state) else {
+        tracing::error!("storage: no master database to read the plan from");
+        return ApiError::internal().into_response();
+    };
+    let cache = caller.cache(&state);
+    match storage_quota::storage_usage(caller.storage_context(&master, cache.as_ref())).await {
+        Ok(usage) => weldsuite_kit::Data(usage.json()).into_response(),
+        Err(error) => {
+            tracing::error!(%error, "storage: adding up the used storage failed");
+            ApiError::internal().into_response()
+        }
+    }
 }
 
 // ── PUT /api/storage/upload/:token ─────────────────────────────────────────
@@ -632,16 +679,9 @@ async fn confirm_upload(
         tracing::error!(%error, "storage: deleting an upload token failed");
         return ApiError::internal().into_response();
     }
-    let head = match bucket.head_boxed(&file_key).await {
-        Ok(Some(head)) => head,
-        Ok(None) => return unsuccessful(StatusCode::BAD_REQUEST, "File not found in storage"),
-        Err(error) => {
-            tracing::error!(%error, "storage: confirm-upload failed");
-            return unsuccessful(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Failed to confirm upload",
-            );
-        }
+    let file_size = match arrived(&*bucket, &caller, &pending).await {
+        Ok(size) => size,
+        Err(response) => return *response,
     };
     let url = if bucket_name == "private" {
         private_object_url(&caller.origin, &file_key)
@@ -661,7 +701,7 @@ async fn confirm_upload(
                 "id": generate_id("file"),
                 "fileName": pending.file_name,
                 "fileKey": file_key,
-                "fileSize": head.size,
+                "fileSize": file_size,
                 "mimeType": mime_type,
                 "url": url,
                 "isPublic": bucket_name == "public",
@@ -669,6 +709,35 @@ async fn confirm_upload(
             },
         }),
     )
+}
+
+/// The size of the object an upload left in the store. Its room in the
+/// workspace's storage then stays only until the file has its row.
+async fn arrived(
+    bucket: &dyn DynFileStore,
+    caller: &Caller,
+    pending: &PendingUpload,
+) -> Result<u64, Box<Response>> {
+    let head = match bucket.head_boxed(&pending.file_key).await {
+        Ok(Some(head)) => head,
+        Ok(None) => {
+            return Err(Box::new(unsuccessful(
+                StatusCode::BAD_REQUEST,
+                "File not found in storage",
+            )));
+        }
+        Err(error) => {
+            tracing::error!(%error, "storage: confirm-upload failed");
+            return Err(Box::new(unsuccessful(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Failed to confirm upload",
+            )));
+        }
+    };
+    if let Some(reservation) = &pending.reservation {
+        storage_quota::settle(&caller.db, reservation).await;
+    }
+    Ok(head.size)
 }
 
 /// `^https?://(localhost|127\.0\.0\.1)(:\d+)?$`, case-insensitive.
