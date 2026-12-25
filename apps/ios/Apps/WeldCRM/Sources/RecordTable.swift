@@ -137,7 +137,9 @@ struct RecordTable<Row: Identifiable>: View {
 
     private func dataCell(_ column: RecordTableColumn<Row>, _ row: Row) -> some View {
         rowButton(row) {
-            value(column, column.value(row))
+            // Without a value there is no view to give a size, and the cell would
+            // take no space; the stack keeps the column's width and the row's height.
+            HStack(spacing: 0) { value(column, column.value(row)) }
                 .padding(.horizontal, RecordTableMetrics.cellPadding)
                 .modifier(Cell(width: column.width))
         }
