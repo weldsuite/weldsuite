@@ -51,7 +51,7 @@ export default function DomainDetailPage() {
   const recordsZoneMeta = recordsData?.data?.zone ?? null;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-60px)]">
+    <div className="flex flex-col h-[calc(100vh-var(--app-header-height,60px))]">
       <DomainDetailContent
         domain={domain}
         dnsZone={zone}

@@ -323,6 +323,7 @@ export const personColumns: GridColumnDef<Person>[] = [
 export const personGridConfig: EntityGridConfig<Person> = {
   entityName: 'Person',
   entityNamePlural: 'People',
+  statusNoun: 'people',
   columns: personColumns,
   getEntityId: (p) => p.id,
   getEntityName: (p) => p.displayName,

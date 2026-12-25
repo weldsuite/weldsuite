@@ -72,6 +72,8 @@ import {
 type Listener = () => void;
 
 let paletteOpen = false;
+/** What was typed to open it (the new tab page); the palette starts with it. */
+let initialQuery = '';
 const paletteListeners = new Set<Listener>();
 
 function emitPalette() {
@@ -95,7 +97,8 @@ export function setCommandPaletteOpen(next: boolean) {
   emitPalette();
 }
 
-export function openCommandPalette() {
+export function openCommandPalette(query = '') {
+  initialQuery = query;
   setCommandPaletteOpen(true);
 }
 
@@ -167,6 +170,8 @@ export function CommandPalette() {
       setQuery('');
       return;
     }
+    if (initialQuery) setQuery(initialQuery);
+    initialQuery = '';
     setRecents(getRecentCommands(workspaceId));
   }, [open, workspaceId]);
 

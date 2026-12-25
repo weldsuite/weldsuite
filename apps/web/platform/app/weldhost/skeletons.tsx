@@ -28,7 +28,7 @@ export function HostDomainsSkeleton() {
 /** A domain (`/weldhost/domains/$id`): the record bar (icon, name, status, actions), the tabs, then the DNS records in a `960px` column. */
 export function HostDomainSkeleton() {
   return (
-    <ScreenSkeleton className="h-[calc(100vh-60px)]">
+    <ScreenSkeleton className="h-[calc(100vh-var(--app-header-height,60px))]">
       <div className="flex shrink-0 items-center justify-between px-3 py-[12.5px] md:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <Skeleton className="size-7 shrink-0 rounded-lg" />

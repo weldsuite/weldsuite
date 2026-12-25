@@ -13,7 +13,7 @@ export function EditionUnavailablePage() {
   const te = t.common.edition;
 
   return (
-    <div className="flex h-full min-h-[calc(100vh-60px)] flex-col items-center justify-center px-6 text-center">
+    <div className="flex h-full min-h-[calc(100vh-var(--app-header-height,60px))] flex-col items-center justify-center px-6 text-center">
       <EmptyStateIllustration>
         <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="26" y="30" width="68" height="60" rx="8" className="fill-white dark:fill-white/[0.03]" />

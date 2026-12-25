@@ -1,5 +1,6 @@
 
 import React, { useMemo } from 'react';
+import { gridRowHeight } from '../utils/row-height';
 import { useGridRowContext } from '../context';
 import { useCellSelectionActions, useCellSelectionState } from '../cell-selection-context';
 import { GridCell } from './grid-cell';
@@ -43,7 +44,7 @@ export const GridRow = React.memo(function GridRow<TEntity>({
     () => (optimisticUpdate ? { ...entity, ...optimisticUpdate } : entity),
     [entity, optimisticUpdate],
   );
-  const rowH = config.fillViewport ? 21 : 40;
+  const rowH = config.fillViewport ? 21 : gridRowHeight();
   // GridRow receives a 1-based rowIndex (used for the row-number column);
   // for the cell-selection math we want the entity's 0-based slot in
   // filteredEntities so it lines up with `entities[row]` in the provider.

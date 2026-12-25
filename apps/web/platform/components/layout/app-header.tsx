@@ -12,6 +12,7 @@
 import { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { DesktopHistoryButtons } from '@/components/desktop/desktop-history-buttons';
 import { SidebarTrigger } from '@weldsuite/ui/components/sidebar';
 import { Button } from '@weldsuite/ui/components/button';
 import { useCalendarDrawerOpen } from '@/hooks/use-calendar-drawer-open';
@@ -87,10 +88,11 @@ export function AppHeader({
         data-slot="app-header"
         // `@container`: the layout follows the header's own width (it shares the
         // row with a sidebar and detail panels), not the viewport's.
-        className="@container sticky top-0 z-40 hidden md:flex h-[60px] shrink-0 items-center bg-[var(--shell-panel)] border-b border-border relative"
+        className="@container sticky top-0 z-40 hidden md:flex h-[var(--app-header-height,60px)] shrink-0 items-center bg-[var(--shell-panel)] border-b border-border relative"
       >
         <div className="flex items-center gap-2 px-4 w-full relative z-10">
           <SidebarTrigger className="-ml-1 hidden md:flex" />
+          <DesktopHistoryButtons />
           <div className="ml-px mr-[8px] h-[19px] w-px bg-gray-200/70 dark:bg-secondary/70 hidden md:block shrink-0" />
 
           {/* Breadcrumb trail. Wide header: capped so it doesn't run into the

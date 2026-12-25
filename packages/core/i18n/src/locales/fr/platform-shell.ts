@@ -1,5 +1,28 @@
 export const platformShell = {
   agentButton: 'Agent',
+  desktop: {
+    back: 'Précédent',
+    forward: 'Suivant',
+    newTab: 'Nouvel onglet',
+    openApp: 'Ouvrir une app',
+    recentlyClosed: 'Récemment fermés',
+    reopen: 'Rouvrir {title}',
+    status: {
+      items: {
+        one: '{count} élément',
+        other: '{count} éléments',
+      },
+      people: {
+        one: '{count} personne',
+        other: '{count} personnes',
+      },
+      companies: {
+        one: '{count} entreprise',
+        other: '{count} entreprises',
+      },
+      withSelection: '{total}, {selected} dans la sélection',
+    },
+  },
   installLicence: {
     noticesLabel: 'Avis',
     expiresTodayTitle: 'Cette licence WeldSuite expire aujourd’hui',

@@ -147,7 +147,7 @@ export function SkeletonText({ lines = 3, className }: Readonly<{ lines?: number
  */
 export function AppHeaderSkeleton({ className }: Readonly<{ className?: string }>) {
   return (
-    <div className={cn('relative hidden h-[60px] shrink-0 items-center gap-2 border-b border-border px-4 md:flex', className)}>
+    <div className={cn('relative hidden h-[var(--app-header-height,60px)] shrink-0 items-center gap-2 border-b border-border px-4 md:flex', className)}>
       <Skeleton className="size-7 shrink-0" />
       <div className="mx-1 h-[19px] w-px shrink-0 bg-border" />
       <Skeleton className="h-4 w-20" />

@@ -1971,7 +1971,7 @@ export default function ConversationDetailClient({
     {/* Expanded Contact Detail Overlay */}
     {isContactExpanded && conversation.contactId && (
       <div
-        className="fixed inset-0 md:inset-auto md:right-0 md:top-[60px] md:bottom-0 z-40 bg-background"
+        className="fixed inset-0 md:inset-auto md:right-0 md:top-[var(--app-header-height,60px)] md:bottom-0 z-40 bg-background"
         style={{ width: 'calc(100% - 64px - 16rem)' }}
       >
         <ContactDetailView

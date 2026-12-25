@@ -17,6 +17,7 @@ import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as CallRoomRouteImport } from './routes/call-room'
 import { Route as CliAuthRouteImport } from './routes/cli-auth'
 import { Route as NewChatRouteImport } from './routes/new-chat'
+import { Route as NewTabRouteImport } from './routes/new-tab'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as SocialRouteRouteImport } from './routes/social/route'
 import { Route as WeldadsRouteRouteImport } from './routes/weldads/route'
@@ -845,6 +846,11 @@ const CliAuthRoute = CliAuthRouteImport.update({
 const NewChatRoute = NewChatRouteImport.update({
   id: '/new-chat',
   path: '/new-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewTabRoute = NewTabRouteImport.update({
+  id: '/new-tab',
+  path: '/new-tab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
@@ -5236,6 +5242,7 @@ export interface FileRoutesByFullPath {
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
+  '/new-tab': typeof NewTabRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
   '/preview/appstore': typeof PreviewAppstoreRouteRouteWithChildren
@@ -6000,6 +6007,7 @@ export interface FileRoutesByTo {
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
+  '/new-tab': typeof NewTabRoute
   '/preview/objects': typeof PreviewObjectsRouteRouteWithChildren
   '/preview/weldbooks': typeof PreviewWeldbooksRouteRouteWithChildren
   '/preview/weldchat': typeof PreviewWeldchatRouteRouteWithChildren
@@ -6751,6 +6759,7 @@ export interface FileRoutesById {
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
+  '/new-tab': typeof NewTabRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
   '/preview/appstore': typeof PreviewAppstoreRouteRouteWithChildren
@@ -7552,6 +7561,7 @@ export interface FileRouteTypes {
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
+    | '/new-tab'
     | '/apps/$appCode'
     | '/preview/agents'
     | '/preview/appstore'
@@ -8316,6 +8326,7 @@ export interface FileRouteTypes {
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
+    | '/new-tab'
     | '/preview/objects'
     | '/preview/weldbooks'
     | '/preview/weldchat'
@@ -9066,6 +9077,7 @@ export interface FileRouteTypes {
     | '/call-room'
     | '/cli-auth'
     | '/new-chat'
+    | '/new-tab'
     | '/apps/$appCode'
     | '/preview/agents'
     | '/preview/appstore'
@@ -9866,6 +9878,7 @@ export interface RootRouteChildren {
   CallRoomRoute: typeof CallRoomRoute
   CliAuthRoute: typeof CliAuthRoute
   NewChatRoute: typeof NewChatRoute
+  NewTabRoute: typeof NewTabRoute
   AppsAppCodeRouteRoute: typeof AppsAppCodeRouteRouteWithChildren
   PreviewAgentsRouteRoute: typeof PreviewAgentsRouteRouteWithChildren
   PreviewAppstoreRouteRoute: typeof PreviewAppstoreRouteRouteWithChildren
@@ -9978,6 +9991,13 @@ declare module '@tanstack/react-router' {
       path: '/new-chat'
       fullPath: '/new-chat'
       preLoaderRoute: typeof NewChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-tab': {
+      id: '/new-tab'
+      path: '/new-tab'
+      fullPath: '/new-tab'
+      preLoaderRoute: typeof NewTabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -18109,6 +18129,7 @@ const rootRouteChildren: RootRouteChildren = {
   CallRoomRoute: CallRoomRoute,
   CliAuthRoute: CliAuthRoute,
   NewChatRoute: NewChatRoute,
+  NewTabRoute: NewTabRoute,
   AppsAppCodeRouteRoute: AppsAppCodeRouteRouteWithChildren,
   PreviewAgentsRouteRoute: PreviewAgentsRouteRouteWithChildren,
   PreviewAppstoreRouteRoute: PreviewAppstoreRouteRouteWithChildren,

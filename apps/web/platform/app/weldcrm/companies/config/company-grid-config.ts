@@ -782,6 +782,7 @@ export const COMPUTED_COMPANY_COLUMN_IDS = new Set([
 export const companyGridConfig: EntityGridConfig<Company> = {
   entityName: 'Company',
   entityNamePlural: 'Companies',
+  statusNoun: 'companies',
   columns: companyColumns,
   getEntityId: (c) => c.id,
   // No branching — every Company has a displayName.

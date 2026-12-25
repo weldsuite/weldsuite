@@ -56,8 +56,8 @@ function setup({ moduleLoading, screenLoading, screenSkeleton = true, layoutGate
   return render(<RouterProvider router={router} />);
 }
 
-/** `AppHeaderSkeleton`: the 60px module header bar. */
-const moduleHeader = (container: HTMLElement) => container.querySelector('.h-\\[60px\\]');
+/** `AppHeaderSkeleton`: the module header bar. */
+const moduleHeader = (container: HTMLElement) => container.querySelector('[class*="--app-header-height"]');
 
 describe('RoutePendingSkeleton', () => {
   it('shows the opened screen’s skeleton under the module header while the module loads', async () => {

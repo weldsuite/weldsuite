@@ -32,7 +32,9 @@ import { CSS } from '@dnd-kit/utilities';
 import { getAppLogo, getAppLucideIcon, getAppSidebarIconClass } from '@/lib/apps/app-registry';
 import { applyVisibleOrder, sortByAppOrder } from '@/lib/apps/app-rail-order';
 import { CalendarLogoIcon } from '@/components/calendar-logo-icon';
-import { useWorkspaceHref } from '@/lib/workspace-url-rewrite';
+import { publicLink, useWorkspaceHref } from '@/lib/workspace-url-rewrite';
+import { getDesktop } from '@/lib/desktop';
+import { usePinnedTab } from '@/lib/desktop-chrome';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { isModuleOffered } from '@/lib/edition';
@@ -47,7 +49,8 @@ const appNavTestId = (appCode: string) => `app-nav-${appCode}`;
 
 const ObjectIconFallback = () => <Box className="h-6 w-6" />;
 
-function SidebarAppIcon({
+/** An app's icon as the rail shows it. */
+export function SidebarAppIcon({
   appCode,
   name,
   imgSize = 48,
@@ -181,6 +184,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
   const { data: canManageApps } = useCanManageApps();
   const { data: betaAppCodes } = useBetaAppCodes();
   const badgeCountFor = useAppRailBadges();
+  const pinnedTab = usePinnedTab();
 
   // Track if component is mounted (client-side only)
   const [mounted, setMounted] = useState(false);
@@ -277,7 +281,17 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
     if (e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    router.push(path);
+    openFromRail(path);
+  };
+
+  /**
+   * A pinned tab of the desktop app stays with its app: another one opens in a
+   * tab of its own.
+   */
+  const openFromRail = (path: string) => {
+    const tabs = getDesktop()?.tabs;
+    if (tabs && pinnedTab && !isActive(path)) void tabs.open(publicLink(path));
+    else router.push(path);
   };
 
   const isActive = (path: string) => {
@@ -309,7 +323,10 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
             <Link
               href="/"
               data-testid="app-nav-home"
+              onClick={handleAppClick('/')}
               className={cn(
+                // The logo in the desktop app's title bar is Home there.
+                'desktop-windows:hidden',
                 'group relative h-11.5 w-11.5 shrink-0 flex items-center justify-center rounded-lg transition-colors',
                 isHomePage
                   ? 'text-white/70 hover:text-white hover:bg-white/10'
@@ -446,6 +463,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
             <Link
               href="/appstore"
               data-testid="app-nav-appstore"
+              onClick={handleAppClick('/appstore')}
               aria-label={t.navigation.appStore}
               className={cn(
                 'h-11.5 w-11.5 shrink-0 flex items-center justify-center rounded-md transition-colors border border-dashed',

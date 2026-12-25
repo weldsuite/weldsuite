@@ -163,6 +163,11 @@ describe('AppAccessGuard · apps that are not installed', () => {
     expect(toastInfo).not.toHaveBeenCalled();
   });
 
+  it('leaves the desktop app\'s new tab page open', () => {
+    renderAt('/new-tab');
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it('says nothing for an installed app', () => {
     renderAt('/weldcrm/companies');
     expect(replace).not.toHaveBeenCalled();

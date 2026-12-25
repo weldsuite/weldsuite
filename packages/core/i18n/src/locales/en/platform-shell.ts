@@ -3,6 +3,30 @@
  */
 export const platformShell = {
   agentButton: 'Agent',
+  /** The desktop app: its page header, the page a new tab opens, and the status bar under lists. */
+  desktop: {
+    back: 'Back',
+    forward: 'Forward',
+    newTab: 'New tab',
+    openApp: 'Open an app',
+    recentlyClosed: 'Recently closed',
+    reopen: 'Reopen {title}',
+    status: {
+      items: {
+        one: '{count} item',
+        other: '{count} items',
+      },
+      people: {
+        one: '{count} person',
+        other: '{count} people',
+      },
+      companies: {
+        one: '{count} company',
+        other: '{count} companies',
+      },
+      withSelection: '{total}, {selected} selected',
+    },
+  },
   /** The install's licence (ADR OPS-028): the app-wide notices and the read-only error toast. */
   installLicence: {
     noticesLabel: 'Notices',
