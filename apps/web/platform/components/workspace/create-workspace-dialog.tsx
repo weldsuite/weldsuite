@@ -75,6 +75,15 @@ function ProvisioningStepRow({ step }: Readonly<{ step: ProvisioningStep }>) {
   );
 }
 
+/** What the server or the auth provider says went wrong, if it says anything. */
+function createErrorMessage(error: unknown): string | undefined {
+  const { errors, message } = (error ?? {}) as {
+    errors?: Array<{ longMessage?: string; message?: string }>;
+    message?: string;
+  };
+  return errors?.[0]?.longMessage || errors?.[0]?.message || message || undefined;
+}
+
 interface CreateWorkspaceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -103,6 +112,8 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
   const personalOffer = signUpOptions?.personal ?? null;
   const [audience, setAudience] = React.useState<OnboardingAudience | null>(null);
   const isPersonal = personalOffer !== null && audience === 'personal';
+  // Left out of the request where only work is offered.
+  const audienceInput = personalOffer && audience ? { audience } : {};
   const { user } = useUser();
   // A private person needn't name anything: the workspace gets their own name.
   const ownName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
@@ -259,7 +270,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
         name,
         selectedApps,
         ...(country ? { country } : {}),
-        ...(personalOffer && audience ? { audience } : {}),
+        ...audienceInput,
       });
 
       // The id the auth provider lists the workspace by: in membership mode
@@ -334,8 +345,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
         setIsCreating(false);
         return;
       }
-      const clerkError = error as { errors?: Array<{ longMessage?: string; message?: string }>; message?: string };
-      const errorMessage = clerkError?.errors?.[0]?.longMessage || clerkError?.errors?.[0]?.message || clerkError?.message || t('sweep.shared.failedToCreateWorkspace');
+      const errorMessage = createErrorMessage(error) ?? t('sweep.shared.failedToCreateWorkspace');
       console.error('Failed to create workspace:', error);
       toast.error(errorMessage);
       setIsCreating(false);
