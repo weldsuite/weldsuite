@@ -63,7 +63,9 @@ export function NewAddressField({ domain, name, status, disabled, className, onN
     reserved: t.reserved,
     taken: t.taken,
   }[status.kind];
-  const tone = refused ? 'text-red-600' : status.kind === 'available' ? 'text-green-700' : 'text-gray-500';
+  let tone = 'text-gray-500';
+  if (refused) tone = 'text-red-600';
+  else if (status.kind === 'available') tone = 'text-green-700';
 
   return (
     <div>
