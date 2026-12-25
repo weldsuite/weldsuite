@@ -297,6 +297,12 @@ export interface BillingFreeResult {
   planId: string;
 }
 
+/** What `POST /billing/free/code` needs: a mobile number, and the country of one without its calling code. */
+export interface BillingFreeCodeRequest {
+  number: string;
+  country: string;
+}
+
 /** What `POST /billing/trial` answers: Mollie's hosted card checkout to redirect the browser to. */
 export interface BillingTrialResult {
   url: string;

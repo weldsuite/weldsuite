@@ -21,4 +21,18 @@ export const apiErrors: Record<string, string> = {
     'Seul son parent ou tuteur peut inviter une personne de moins de 16 ans.',
   "Invite people from Settings › Team Members.":
     'Invitez des personnes depuis Paramètres › Membres de l’équipe.',
+  "Enter a mobile number from the Netherlands, Belgium, Germany, France or Spain.":
+    "Saisissez un numéro de mobile des Pays-Bas, de Belgique, d’Allemagne, de France ou d’Espagne.",
+  "Too many codes were sent. Try again tomorrow.":
+    "Trop de codes ont été envoyés. Réessayez demain.",
+  "We can't send a code right now. Try again later.":
+    "Nous ne pouvons pas envoyer de code pour le moment. Réessayez plus tard.",
+  "That code isn't right. Check the message and try again.":
+    "Ce code n’est pas correct. Vérifiez le message et réessayez.",
+  "That code no longer works. Ask for a new one.":
+    "Ce code ne fonctionne plus. Demandez-en un nouveau.",
+  "Confirm your mobile number to start on the Free plan.":
+    "Confirmez votre numéro de mobile pour commencer avec l’offre Free.",
+  "This number was already used for a Free workspace. Use another number or choose a paid plan.":
+    "Ce numéro a déjà servi pour un espace de travail Free. Utilisez un autre numéro ou choisissez une offre payante.",
 };

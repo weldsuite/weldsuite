@@ -15,7 +15,7 @@ import {
   useBillingCheckoutStatus,
   useBillingVat,
   useRefreshBillingVat,
-  useStartFreePlan,
+  useSendFreeCode, useStartFreePlan,
   useStartTrial,
   useSubscription,
 } from './use-billing-queries';
@@ -93,6 +93,15 @@ describe('useStartTrial', () => {
 });
 
 describe('useStartFreePlan', () => {
+  it('asks for the code of a number', async () => {
+    mocks.post.mockResolvedValue({ data: { sent: true } });
+    const { result } = renderHook(() => useSendFreeCode(), { wrapper: wrapper(new QueryClient()) });
+    await act(async () => {
+      await result.current.mutateAsync({ number: '06 12345678', country: 'NL' });
+    });
+    expect(mocks.post).toHaveBeenCalledWith('/billing/free/code', { number: '06 12345678', country: 'NL' });
+  });
+
   it('posts to POST /billing/free and reads the billing state again', async () => {
     mocks.post.mockResolvedValue({ data: { planId: 'plan_free' } });
     const client = new QueryClient();
@@ -100,7 +109,7 @@ describe('useStartFreePlan', () => {
     const { result } = renderHook(() => useStartFreePlan(), { wrapper: wrapper(client) });
 
     await act(async () => {
-      await result.current.mutateAsync();
+      await result.current.mutateAsync(undefined);
     });
 
     expect(mocks.post).toHaveBeenCalledWith('/billing/free', {});

@@ -21,4 +21,18 @@ export const apiErrors: Record<string, string> = {
     'Alleen de ouder of voogd kan iemand jonger dan 16 uitnodigen.',
   "Invite people from Settings › Team Members.":
     'Nodig mensen uit via Instellingen › Teamleden.',
+  "Enter a mobile number from the Netherlands, Belgium, Germany, France or Spain.":
+    "Vul een mobiel nummer uit Nederland, België, Duitsland, Frankrijk of Spanje in.",
+  "Too many codes were sent. Try again tomorrow.":
+    "Er zijn te veel codes verstuurd. Probeer het morgen opnieuw.",
+  "We can't send a code right now. Try again later.":
+    "We kunnen nu geen code versturen. Probeer het later opnieuw.",
+  "That code isn't right. Check the message and try again.":
+    "Die code klopt niet. Controleer het bericht en probeer het opnieuw.",
+  "That code no longer works. Ask for a new one.":
+    "Die code werkt niet meer. Vraag een nieuwe aan.",
+  "Confirm your mobile number to start on the Free plan.":
+    "Bevestig uw mobiele nummer om met het Free-abonnement te beginnen.",
+  "This number was already used for a Free workspace. Use another number or choose a paid plan.":
+    "Dit nummer is al gebruikt voor een Free-werkruimte. Gebruik een ander nummer of kies een betaald abonnement.",
 };

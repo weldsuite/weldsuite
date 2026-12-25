@@ -11004,6 +11004,7 @@ dependencies = [
  "aws-lc-rs",
  "axum",
  "base64 0.22.1",
+ "hex",
  "http",
  "jiff 0.2.38",
  "sea-orm",

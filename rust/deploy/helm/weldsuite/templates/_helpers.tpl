@@ -177,6 +177,18 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: DIDWW_AUTH_URL
   value: {{ . | toString | quote }}
 {{- end }}
+{{- with (.sms | default dict).sender }}
+- name: DIDWW_SMS_SENDER
+  value: {{ . | toString | quote }}
+{{- end }}
+{{- with (.sms | default dict).freeCodesPerDay }}
+- name: FREE_PHONE_CODES_PER_DAY
+  value: {{ int . | quote }}
+{{- end }}
+{{- if .freeWithoutPhone }}
+- name: FREE_WITHOUT_PHONE
+  value: "true"
+{{- end }}
 {{- end }}
 {{- with .Values.config.auth }}
 {{- if and .provider (ne .provider "oidc") }}
@@ -374,6 +386,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- with .Values.config.mail.personalAddressDomain }}
 - name: WELDMAIL_PERSONAL_DOMAIN
   value: {{ . | quote }}
+{{- end }}
+{{- with .Values.config.mail.personalAddressesPerDay }}
+- name: WELDMAIL_PERSONAL_PER_DAY
+  value: {{ int . | quote }}
 {{- end }}
 {{- with .Values.config.mail.dmarcReportsAddress }}
 - name: MAIL_DMARC_REPORTS_ADDRESS

@@ -50,28 +50,43 @@ const MAX_BODY_BYTES: usize = 8 * 1024;
 pub struct AddressBook {
     master: PgPool,
     domain: Arc<str>,
+    /// At most this many in 24 hours.
+    per_day: u64,
     verifier: Arc<SessionVerifier>,
 }
 
 impl AddressBook {
-    /// `domain` as [`personal_addresses::domain`] reads it. `settings` are
-    /// the install's own for WeldID's platform issuer.
+    /// `domain` and `per_day` as [`personal_addresses::domain`] and
+    /// [`personal_addresses::per_day`] read them. `settings` are the
+    /// install's own for WeldID's platform issuer.
     ///
     /// # Errors
     ///
     /// When the settings name no issuer.
-    pub fn new(master: PgPool, domain: &str, settings: &OidcSettings) -> Result<Self, KeyError> {
+    pub fn new(
+        master: PgPool,
+        domain: &str,
+        per_day: u64,
+        settings: &OidcSettings,
+    ) -> Result<Self, KeyError> {
         Ok(Self::with_verifier(
             master,
             domain,
+            per_day,
             SessionVerifier::oidc(for_this_api(settings))?,
         ))
     }
 
-    fn with_verifier(master: PgPool, domain: &str, verifier: SessionVerifier) -> Self {
+    fn with_verifier(
+        master: PgPool,
+        domain: &str,
+        per_day: u64,
+        verifier: SessionVerifier,
+    ) -> Self {
         Self {
             master,
             domain: domain.into(),
+            per_day,
             verifier: Arc::new(verifier),
         }
     }
@@ -104,6 +119,7 @@ impl std::fmt::Debug for AddressBook {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("AddressBook")
             .field("domain", &self.domain)
+            .field("per_day", &self.per_day)
             .finish_non_exhaustive()
     }
 }
@@ -137,15 +153,16 @@ where
 
 type Answer = Result<Data<Value>, ApiError>;
 
-async fn on_sale(book: &AddressBook) -> Result<bool, ApiError> {
-    personal_addresses::on_sale(&book.master)
+async fn is_open(book: &AddressBook) -> Result<bool, ApiError> {
+    let now = OffsetDateTime::now_utc();
+    personal_addresses::is_open(&book.master, &book.domain, book.per_day, now)
         .await
         .map_err(database)
 }
 
 async fn offer(State(book): State<AddressBook>, headers: HeaderMap) -> Answer {
     book.only_weldid(&headers).await?;
-    Ok(Data(json!({ "available": on_sale(&book).await? })))
+    Ok(Data(json!({ "available": is_open(&book).await? })))
 }
 
 fn named(name: Result<String, Refusal>) -> Data<Value> {
@@ -178,7 +195,7 @@ async fn check(State(book): State<AddressBook>, headers: HeaderMap, body: Bytes)
 async fn claim(State(book): State<AddressBook>, headers: HeaderMap, body: Bytes) -> Answer {
     book.only_weldid(&headers).await?;
     let fields = Fields::parse(&headers, &body)?;
-    if !on_sale(&book).await? {
+    if !is_open(&book).await? {
         return Err(refused(
             StatusCode::FORBIDDEN,
             "NEW_ADDRESS_UNAVAILABLE",

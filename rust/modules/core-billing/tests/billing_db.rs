@@ -2751,7 +2751,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
 
     // Not while the plan isn't on sale.
     on_sale(false).await;
-    let refused = free::start(&state, &master, &actor(WS), now).await;
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
     on_sale(true).await;
 
@@ -2762,7 +2762,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
         &[WS],
     )
     .await;
-    let refused = free::start(&state, &master, &actor(WS), now).await;
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
     exec(
         &master,
@@ -2771,7 +2771,8 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     )
     .await;
 
-    // Nor somebody who signed up with one of our own addresses.
+    // Nor somebody who signed up with one of our own addresses, while no
+    // codes can be texted and the install doesn't let them start without.
     exec(
         &master,
         "insert into personal_addresses (email, same_as, user_id)
@@ -2779,7 +2780,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
         &["user_billingdbf1"],
     )
     .await;
-    let refused = free::start(&state, &master, &actor(WS), now).await;
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
     exec(
         &master,
@@ -2788,7 +2789,7 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     )
     .await;
 
-    let plan = free::start(&state, &master, &actor(WS), now)
+    let plan = free::start(&state, &master, &actor(WS), None, now)
         .await
         .expect("on Free");
     let ws = workspace(&master).await;
@@ -2802,10 +2803,10 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     );
 
     // Already started, and a second workspace of the same person.
-    let again = free::start(&state, &master, &actor(WS), now).await;
+    let again = free::start(&state, &master, &actor(WS), None, now).await;
     assert_eq!(api_error(again).0, "FREE_UNAVAILABLE");
     seed_new_personal(&master, MOVED, "billing-db-second").await;
-    let second = free::start(&state, &master, &actor(MOVED), now).await;
+    let second = free::start(&state, &master, &actor(MOVED), None, now).await;
     assert_eq!(api_error(second).0, "FREE_ALREADY_USED");
     assert_eq!(first_unused_look(&master, MOVED).await, None);
 
@@ -2816,11 +2817,161 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
         &[WS],
     )
     .await;
-    free::start(&state, &master, &actor(MOVED), now)
+    free::start(&state, &master, &actor(MOVED), None, now)
         .await
         .expect("the only one");
 
     on_sale(false).await;
+    reset(&master, &tenant).await;
+}
+
+/// Keeps the texts instead of sending them.
+#[derive(Default)]
+struct Texts(Mutex<Vec<String>>);
+
+impl weldsuite_core_billing::TextMessages for Texts {
+    fn send<'a>(&'a self, _: &'a str, text: &'a str) -> BoxFuture<'a, Result<(), String>> {
+        self.0.lock().expect("lock").push(text.to_owned());
+        Box::pin(std::future::ready(Ok(())))
+    }
+}
+
+impl Texts {
+    fn last_code(&self) -> String {
+        let texts = self.0.lock().expect("lock");
+        let text = texts.last().expect("a text");
+        text.rsplit('#').next().expect("a code").to_owned()
+    }
+}
+
+/// The state with codes that go to [`Texts`].
+fn texting_state(master: &PgPool, tenant: &PgPool) -> (BillingState, Arc<Texts>) {
+    let texts = Arc::new(Texts::default());
+    let check = weldsuite_core_billing::PhoneCheck::new(
+        Arc::clone(&texts) as Arc<dyn weldsuite_core_billing::TextMessages>,
+        Arc::new(weldsuite_ports::MemoryCache::new()),
+        &weldsuite_kit::random_string(32, "0123456789abcdef"),
+        "https://app.weldsuite.test",
+        10,
+    );
+    let state = state(
+        master,
+        tenant,
+        &Arc::default(),
+        &Arc::default(),
+        &Arc::default(),
+        &Arc::default(),
+    )
+    .with_phone_check(Some(check));
+    (state, texts)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn somebody_with_an_address_of_ours_proves_a_number_for_free_once() {
+    const NUMBER: (&str, &str) = ("NL", "06 12345678");
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let (state, texts) = texting_state(&master, &tenant);
+    let clean = async || {
+        for statement in [
+            "delete from personal_addresses where user_id like 'user_billingdbf%'",
+            "delete from free_phone_numbers where user_id like 'user_billingdbf%'",
+        ] {
+            exec(&master, statement, &[]).await;
+        }
+    };
+    reset(&master, &tenant).await;
+    clean().await;
+    seed_plans(&master).await;
+    seed_personal_plans(&master).await;
+    seed_new_personal(&master, WS, "billing-db-test").await;
+    exec(
+        &master,
+        r#"update plans set is_active = true, features = '{"audience": "personal"}'
+            where slug = 'personal-free'"#,
+        &[],
+    )
+    .await;
+    let now = datetime!(2026-12-25 09:30:00 UTC);
+    let actor = |workspace_id: &str| Actor {
+        workspace_id: workspace_id.to_owned(),
+        user_id: Some("user_billingdbf1".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let locale = weldsuite_i18n::Locale::EN;
+
+    // With an email address there is nothing to prove, and no code to pay for.
+    let refused = free::send_code(&state, &master, &actor(WS), NUMBER, locale, now).await;
+    assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
+
+    exec(
+        &master,
+        "insert into personal_addresses (email, same_as, user_id)
+         values ('billing.dbtest@own.test', 'billingdbtest@own.test', $1)",
+        &["user_billingdbf1"],
+    )
+    .await;
+    // Being let in without a number is only for while no codes can be texted.
+    let lenient = state.clone().with_free_without_phone(true);
+    let refused = free::start(&lenient, &master, &actor(WS), None, now).await;
+    assert_eq!(api_error(refused).0, "FREE_PHONE_REQUIRED");
+    let without = lenient.with_phone_check(None);
+    let proof = free::proof(&without, &master, "user_billingdbf1").await;
+    assert_eq!(proof.expect("read"), free::Proof::None);
+    let refused = free::start(&state, &master, &actor(WS), None, now).await;
+    assert_eq!(api_error(refused).0, "FREE_PHONE_REQUIRED");
+
+    // Somebody else has the number: it is only said once the code is right.
+    free::send_code(&state, &master, &actor(WS), NUMBER, locale, now)
+        .await
+        .expect("sent");
+    let code = texts.last_code();
+    let hash = state
+        .phone_check
+        .as_ref()
+        .expect("on")
+        .number_hash("31612345678");
+    exec(
+        &master,
+        "insert into free_phone_numbers (number_hash, user_id) values ($1, 'user_billingdbf2')",
+        &[&hash],
+    )
+    .await;
+    let refused = free::start(&state, &master, &actor(WS), Some(&code), now).await;
+    assert_eq!(api_error(refused).0, "FREE_PHONE_USED");
+    assert!(workspace(&master).await["plan"].is_null());
+
+    // Their account is deleted: the number is free again.
+    weldsuite_core_domain::free_phones::release(&weldsuite_db::orm(&master), "user_billingdbf2")
+        .await
+        .expect("released");
+    let plan = free::start(&state, &master, &actor(WS), Some(&code), now)
+        .await
+        .expect("on Free");
+    assert_eq!(workspace(&master).await["plan"], json!(plan));
+
+    // Proved once is enough for their next workspace.
+    exec(
+        &master,
+        "update workspaces set deleted_at = now() where id = $1",
+        &[WS],
+    )
+    .await;
+    seed_new_personal(&master, MOVED, "billing-db-second").await;
+    free::start(&state, &master, &actor(MOVED), None, now)
+        .await
+        .expect("no code needed");
+
+    exec(
+        &master,
+        "update plans set is_active = false where slug = 'personal-free'",
+        &[],
+    )
+    .await;
+    clean().await;
     reset(&master, &tenant).await;
 }
 

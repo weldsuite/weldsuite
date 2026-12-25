@@ -24,6 +24,7 @@
   "billing.extras.several": "{count} × {extra}",
   "billing.extras.storage100": "100 GB de almacenamiento adicional",
   "billing.extras.storage500": "500 GB de almacenamiento adicional",
+  "billing.freeCode": "{code} es tu clave de WeldSuite. Vale durante 10 minutos.",
   "billing.inboxRestOfMonth": "Bandeja de WeldReach, resto del mes",
   "billing.inboxes": "Bandejas de WeldReach",
   "billing.invoiceNote": "Pagado con Mollie ({payment}). Espacio de trabajo: {workspace}.",

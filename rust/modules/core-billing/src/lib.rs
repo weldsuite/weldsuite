@@ -78,6 +78,7 @@ mod orm_bridge;
 pub mod paylink;
 mod payment_method;
 pub mod period;
+pub mod phone_check;
 mod plans;
 pub mod renewals;
 mod routes;
@@ -121,6 +122,7 @@ pub use numbers::{
     NumberAdded, NumberBilling, NumberCharge, NumberPayer, charge_number_added, number_billing,
     number_delivered, plan_pays_numbers, refund_number,
 };
+pub use phone_check::{PhoneCheck, TextMessages};
 pub use settings::{BillingSettings, WEBHOOK_PATH};
 pub use settle::{Settled, settle_payment};
 pub use top_up::{QuotedTopUp, TopUpRequest, quote_top_up};
@@ -222,6 +224,10 @@ pub struct BillingState {
     pub mailer: Option<Arc<dyn BillingMailer>>,
     /// Monthly add-ons billed on each anchor (WeldReach inboxes).
     pub addons: Option<Arc<dyn AddonSource>>,
+    /// Texts the codes of people who start on Free with an address of ours.
+    pub phone_check: Option<Arc<PhoneCheck>>,
+    /// Without `phone_check`, those people start on Free with nothing proved.
+    pub free_without_phone: bool,
 }
 
 impl std::fmt::Debug for BillingState {
@@ -259,6 +265,8 @@ impl BillingState {
             issuer,
             mailer,
             addons: None,
+            phone_check: None,
+            free_without_phone: false,
         }
     }
 
@@ -266,6 +274,20 @@ impl BillingState {
     #[must_use]
     pub fn with_addons(mut self, addons: Arc<dyn AddonSource>) -> Self {
         self.addons = Some(addons);
+        self
+    }
+
+    /// Lets people with an address of ours start on Free by proving a phone.
+    #[must_use]
+    pub fn with_phone_check(mut self, check: Option<PhoneCheck>) -> Self {
+        self.phone_check = check.map(Arc::new);
+        self
+    }
+
+    /// Lets them start with nothing proved while no codes can be texted.
+    #[must_use]
+    pub fn with_free_without_phone(mut self, allowed: bool) -> Self {
+        self.free_without_phone = allowed;
         self
     }
 }

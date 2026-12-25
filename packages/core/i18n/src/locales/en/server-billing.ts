@@ -9,6 +9,8 @@ export const serverStrings = {
   inboxRestOfMonth: 'WeldReach inbox, rest of the month',
   phoneNumber: 'Phone number {number}',
   phoneNumberRestOfMonth: 'Phone number {number}, rest of the month',
+  /** The text message with the code that proves a phone. Only letters of the GSM alphabet: any other makes it cost more. It starts with the code. */
+  freeCode: '{code} is your WeldSuite code. It works for 10 minutes.',
   phoneNumberSetup: 'Phone number {number}, one-time setup',
   /** A WeldHost domain on its invoice (ADR HOST-009). */
   domain: {

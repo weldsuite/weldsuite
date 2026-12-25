@@ -24,6 +24,7 @@
   "billing.extras.several": "{count} × {extra}",
   "billing.extras.storage100": "100 GB extra opslag",
   "billing.extras.storage500": "500 GB extra opslag",
+  "billing.freeCode": "{code} is uw WeldSuite-code. De code werkt 10 minuten.",
   "billing.inboxRestOfMonth": "WeldReach-inbox, rest van de maand",
   "billing.inboxes": "WeldReach-inboxen",
   "billing.invoiceNote": "Betaald via Mollie ({payment}). Werkruimte: {workspace}.",

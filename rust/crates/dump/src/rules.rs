@@ -149,6 +149,10 @@ pub(crate) const MASTER: &[MasterTable] = &[
     rows("form_invitation_registry", WorkspaceOrOrg),
     rows("form_link_registry", WorkspaceOrOrg),
     rows("forms_custom_domains", Workspace),
+    skip(
+        "free_phone_numbers",
+        "accounts at the install's own identity provider, hashed with its own key",
+    ),
     rows("helpcenter_domain_registry", Workspace),
     skip("iceberg_namespace_properties", LAKEHOUSE),
     skip("iceberg_tables", LAKEHOUSE),

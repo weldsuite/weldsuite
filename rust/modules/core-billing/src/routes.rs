@@ -34,7 +34,7 @@ use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{delete, get, post};
-use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
+use http::header::{ACCEPT_LANGUAGE, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
 use http::{HeaderMap, HeaderValue, StatusCode};
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
@@ -61,6 +61,7 @@ use crate::access::{answer, validate};
 use crate::account::Account;
 use crate::buyer;
 use crate::engine::{self, Actor, CheckoutAnswer, CheckoutInput, http_of};
+use crate::free::Proof;
 use crate::numbers;
 use crate::payment_method::payment_method_needed;
 use crate::period::{Cycle, iso};
@@ -101,6 +102,7 @@ where
         .route("/checkout", post(checkout).route_layer(manage()))
         .route("/trial", post(trial).route_layer(manage()))
         .route("/free", post(start_free).route_layer(manage()))
+        .route("/free/code", post(send_free_code).route_layer(manage()))
         .route("/checkout/{id}", get(checkout_status).route_layer(read()))
         .route("/seats", post(update_seats).route_layer(manage()))
         .route("/extras", post(update_extras).route_layer(manage()))
@@ -297,10 +299,12 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
                 .as_ref()
                 .is_some_and(|subscription| subscription["trialAvailable"] == true);
             // As `free::start` decides it.
-            let free_open = waiting
-                && weldsuite_core_domain::personal_addresses::of_user(&master, &caller.user_id)
-                    .await?
-                    .is_none();
+            let proof = if waiting {
+                crate::free::proof(&state, &master, &caller.user_id).await?
+            } else {
+                Proof::Impossible
+            };
+            let free_open = proof != Proof::Impossible;
             // Not the subscription's `audience`: that is only what the
             // workspace states itself, and its plan can say it too.
             let audience = audience_of(&state, &caller, &master)
@@ -318,6 +322,11 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
                 "subscription": subscription,
                 "pricing": { "country": Value::Null, "currency": crate::plans::CURRENCY, "taxIncluded": false },
                 "partnerManaged": Value::Null,
+                // Free asks this person for a mobile number, of one of
+                // these countries.
+                "freePhone": (proof == Proof::Phone).then(|| json!({
+                    "countries": weldsuite_core_domain::free_phones::countries(),
+                })),
             })))
         }
         .await,
@@ -1103,13 +1112,65 @@ async fn trial(
 
 /// `POST /free`: starts a private person's new workspace on their free plan,
 /// without a payment method; `{ planId }`. 409 `FREE_UNAVAILABLE` for any
-/// other workspace, 409 `FREE_ALREADY_USED` when they have one.
-async fn start_free(State(state): State<BillingState>, caller: Caller) -> Response {
+/// other workspace, 409 `FREE_ALREADY_USED` when they have one. Somebody with
+/// an address of ours sends the `code` of [`send_free_code`]: 409
+/// `FREE_PHONE_REQUIRED` without it, 409 `FREE_PHONE_USED` when the number is
+/// somebody else's.
+async fn start_free(
+    State(state): State<BillingState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
     answer(
         async {
+            let code = validate(&headers, &body, |issues, body| {
+                issues
+                    .text(body, "code", Presence::Optional, None, Some(20))
+                    .into_option()
+            })?;
             let master = caller.master(&state);
-            let plan_id = crate::free::start(&state, &master, &actor(&caller), now()).await?;
+            let plan_id =
+                crate::free::start(&state, &master, &actor(&caller), code.as_deref(), now())
+                    .await?;
             Ok(data(json!({ "planId": plan_id })))
+        }
+        .await,
+    )
+}
+
+/// `POST /free/code { number, country }`: texts the code that proves the
+/// number; `{ sent: true }`. The country is that of a number without its
+/// calling code.
+async fn send_free_code(
+    State(state): State<BillingState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    answer(
+        async {
+            let input = validate(&headers, &body, |issues, body| {
+                let number = issues.text(body, "number", Presence::Required, Some(1), Some(40));
+                let country = issues.text(body, "country", Presence::Required, Some(2), Some(2));
+                Some((number.into_option()?, country.into_option()?))
+            })?;
+            let (number, country) = input.unwrap_or_default();
+            let locale = headers
+                .get(ACCEPT_LANGUAGE)
+                .and_then(|value| value.to_str().ok())
+                .and_then(weldsuite_i18n::Locale::from_accept_language)
+                .unwrap_or_default();
+            crate::free::send_code(
+                &state,
+                &caller.master(&state),
+                &actor(&caller),
+                (&country, &number),
+                locale,
+                now(),
+            )
+            .await?;
+            Ok(data(json!({ "sent": true })))
         }
         .await,
     )
