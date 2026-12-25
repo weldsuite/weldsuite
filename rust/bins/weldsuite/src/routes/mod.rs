@@ -2313,11 +2313,29 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
                     state.workspaces.master().clone(),
                     state.mail_inbound_secret.as_deref().map(str::to_owned),
                     extra_recipients(state),
+                    Some(mailbox_full(state)),
                 ),
             )
     } else {
         router
     }
+}
+
+/// Whether new mail for a workspace waits because its storage has been full
+/// for too long (`weldsuite_core_files::StorageNotices` decides).
+fn mailbox_full(state: &AppState) -> weldsuite_mail_inbound::rcpt::MailboxFull {
+    let master = state.workspaces.master().clone();
+    let cache = state.infra.cache.clone();
+    let tenants = tenant_databases(state);
+    Arc::new(move |workspace_id: String| {
+        let (master, cache, tenants) = (master.clone(), cache.clone(), Arc::clone(&tenants));
+        Box::pin(async move {
+            weldsuite_core_files::mail_deferred(&master, cache.as_ref(), &workspace_id, || {
+                tenants(workspace_id.clone())
+            })
+            .await
+        })
+    })
 }
 
 /// The addresses the RCPT check takes beyond the registry: the DMARC report

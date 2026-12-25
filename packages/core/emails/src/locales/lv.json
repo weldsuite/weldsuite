@@ -136,6 +136,30 @@
     "button": "Sign in and keep it",
     "footer": "You get this email because you are a member of {workspace}."
   },
+  "workspaceStorage": {
+    "kicker": "Krātuve",
+    "preview": "{used} of {limit} used.",
+    "filling": {
+      "subject": "Your storage is filling up: {used} of {limit} used",
+      "heading": "Your storage is filling up",
+      "body": "{workspace} uses {used} of its {limit} of storage. Nothing changes until it is full."
+    },
+    "almostFull": {
+      "subject": "Your storage is almost full: {used} of {limit} used",
+      "heading": "Your storage is almost full",
+      "body": "{workspace} uses {used} of its {limit} of storage. Once it is full, you can't upload new files. You can still open, download and delete everything you have, and nothing is deleted for you. This is what takes up the most space:"
+    },
+    "makeSpace": "To make space, delete mail or files you no longer need, and empty the trash too.",
+    "mail": "New mail keeps arriving when your storage is full. Only if it stays full for 30 days, or gets 10% over, is new mail turned away for a while. Senders' mail servers then keep trying, and mail arrives again as soon as there is space.",
+    "kinds": {
+      "mail": "Mail and attachments",
+      "photos": "Foto",
+      "videos": "Video",
+      "other": "Other files"
+    },
+    "button": "Open WeldDrive",
+    "footer": "You get this email because you are a member of {workspace}."
+  },
   "workspaceExport": {
     "readySubject": "Your export of {workspace} is ready",
     "failedSubject": "Your export of {workspace} could not be made",

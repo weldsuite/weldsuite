@@ -41,6 +41,7 @@ base64 = { workspace = true }
 flate2 = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "time"] }
 tokio-util = { workspace = true, features = ["rt"] }
+tower = { workspace = true, features = ["util"] }
 
 [lints]
 workspace = true

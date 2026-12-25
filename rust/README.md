@@ -1249,6 +1249,9 @@ changes into the databases),
 workspaces of private people too), `workspace-teardown` hourly,
 `storage-upload-sweep` daily (the pieces of large uploads nobody finished within the
 seven days they can be resumed; the file buckets only),
+`storage-notices` hourly (the workspaces of private people whose storage fills up:
+their members are told at 80% and 95%, and new mail is deferred while one is over
+110%, or full for 30 days, until there is space again),
 `domain-auto-renew` daily (off: WeldHost's renewals charge through Stripe,
 which stays with Global), `workflow-schedules` every minute (WeldConnect's
 scheduled runs, started on Restate; skipped without `RESTATE_INGRESS_URL`) and

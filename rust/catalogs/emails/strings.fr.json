@@ -1012,6 +1012,30 @@
     "preview": "Rejoignez {workspace} sur WeldSuite.",
     "subject": "{inviter} vous a invité à rejoindre {workspace} sur WeldSuite"
   },
+  "workspaceStorage": {
+    "almostFull": {
+      "body": "{workspace} utilise {used} de ses {limit} de stockage. Une fois plein, vous ne pourrez plus importer de fichiers. Vous pourrez toujours ouvrir, télécharger et supprimer tout ce que vous avez, et nous ne supprimons rien. Voici ce qui prend le plus de place :",
+      "heading": "Votre stockage est presque plein",
+      "subject": "Votre stockage est presque plein : {used} sur {limit} utilisés"
+    },
+    "button": "Ouvrir WeldDrive",
+    "filling": {
+      "body": "{workspace} utilise {used} de ses {limit} de stockage. Rien ne change tant qu’il n’est pas plein.",
+      "heading": "Votre stockage se remplit",
+      "subject": "Votre stockage se remplit : {used} sur {limit} utilisés"
+    },
+    "footer": "Vous recevez cet e-mail parce que vous êtes membre de {workspace}.",
+    "kicker": "Stockage",
+    "kinds": {
+      "mail": "E-mails et pièces jointes",
+      "other": "Autres fichiers",
+      "photos": "Photos",
+      "videos": "Vidéos"
+    },
+    "mail": "Les nouveaux e-mails continuent d’arriver quand votre stockage est plein. Ils ne sont refusés pour un temps que s’il reste plein pendant 30 jours ou dépasse la limite de 10 %. Les serveurs des expéditeurs réessaient alors, et les e-mails arrivent de nouveau dès qu’il y a de la place.",
+    "makeSpace": "Pour libérer de la place, supprimez les e-mails ou les fichiers dont vous n’avez plus besoin, et videz aussi la corbeille.",
+    "preview": "{used} sur {limit} utilisés."
+  },
   "workspaceUnused": {
     "body": "Personne n'a utilisé {workspace} depuis des mois. Un espace de travail Free resté inutilisé pendant un an est supprimé, avec tous les e-mails, fichiers et autres données qu'il contient. Cette suppression est définitive.",
     "button": "Se connecter et le conserver",

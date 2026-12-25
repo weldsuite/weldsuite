@@ -59,6 +59,7 @@ import workspaceExport from './workspace/export';
 import workspaceGuardianConsent from './workspace/guardian-consent';
 import workspaceInvitation from './workspace/invitation';
 import workspaceUnused from './workspace/unused';
+import workspaceStorage from './workspace/storage';
 
 export const templates = {
   'calendar.event': calendarEvent,
@@ -68,6 +69,7 @@ export const templates = {
   'workspace.export': workspaceExport,
   'workspace.guardian-consent': workspaceGuardianConsent,
   'workspace.unused': workspaceUnused,
+  'workspace.storage': workspaceStorage,
   'auth.verify-email': authVerifyEmail,
   'auth.sign-in-code': authSignInCode,
   'auth.password-reset': authPasswordReset,
@@ -180,3 +182,4 @@ export type { WorkspaceExportEmailProps } from './workspace/export';
 export type { WorkspaceGuardianConsentEmailProps } from './workspace/guardian-consent';
 export type { WorkspaceUnusedEmailProps } from './workspace/unused';
 export type { WorkspaceInvitationEmailProps } from './workspace/invitation';
+export type { WorkspaceStorageEmailProps } from './workspace/storage';
