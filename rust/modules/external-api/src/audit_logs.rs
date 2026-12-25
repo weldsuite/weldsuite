@@ -34,6 +34,7 @@ use sea_orm::{
 use serde::Serialize;
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
+use weldsuite_core_domain::audit_privacy::{hidden_entries, nameless_description};
 use weldsuite_db::{orm, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence, query_values};
 use weldsuite_schema::tenant::audit_logs;
@@ -243,6 +244,22 @@ fn read_query(raw: Option<&str>) -> Result<Query, Response> {
     })
 }
 
+/// Takes the names of Drive items the key's person cannot open out of
+/// `rows`, in a workspace of private people.
+async fn hide_private_names(caller: &Caller, rows: &mut [PublicRow]) -> Result<(), DbErr> {
+    let ids = rows.iter().map(|row| row.id.clone());
+    let hidden = hidden_entries(&caller.db, caller.session.user_id.as_deref(), ids).await?;
+    for row in rows.iter_mut().filter(|row| hidden.contains(&row.id)) {
+        row.description = nameless_description(
+            &row.entity_type,
+            &row.action,
+            row.performed_by_name.as_deref(),
+        );
+        row.changes = None;
+    }
+    Ok(())
+}
+
 /// `GET /`: a page in `order`, cursor-paged, with the count of everything
 /// the filters match.
 async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
@@ -270,7 +287,8 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
         after = Some((utc_timestamp(created_at.assume_utc()), cursor));
     }
 
-    let rows: Vec<PublicRow> = page(&query, after).into_model().all(&db).await?;
+    let mut rows: Vec<PublicRow> = page(&query, after).into_model().all(&db).await?;
+    hide_private_names(&caller, &mut rows).await?;
     let total = audit_logs::Entity::find()
         .filter(filters(&query))
         .count(&db)
@@ -287,7 +305,11 @@ async fn detail(caller: Caller, Path(id): Path<String>) -> Answer {
         .one(&orm(&caller.db))
         .await?;
     match row {
-        Some(row) => ok(rows_json(vec![row])?.pop().unwrap_or(Value::Null)),
+        Some(row) => {
+            let mut rows = vec![row];
+            hide_private_names(&caller, &mut rows).await?;
+            ok(rows_json(rows)?.pop().unwrap_or(Value::Null))
+        }
         None => Err(not_found("Audit log", &id).into()),
     }
 }
@@ -441,3 +463,6 @@ mod tests {
         assert!(ascending.contains(r#"AS "source""#), "{ascending}");
     }
 }
+
+#[cfg(test)]
+mod privacy_db;

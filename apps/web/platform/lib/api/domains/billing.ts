@@ -223,6 +223,11 @@ export interface BillingTrialRequest {
   cancelUrl?: string;
 }
 
+/** What `POST /billing/free` answers: the plan the workspace is on now. */
+export interface BillingFreeResult {
+  planId: string;
+}
+
 /** What `POST /billing/trial` answers: Mollie's hosted card checkout to redirect the browser to. */
 export interface BillingTrialResult {
   url: string;

@@ -36,6 +36,7 @@ use sqlx::PgPool;
 use time::OffsetDateTime;
 use time::macros::datetime;
 use weldsuite_core_billing::engine::{self, Actor, CheckoutAnswer, CheckoutInput};
+use weldsuite_core_billing::free;
 use weldsuite_core_billing::moved::open_account;
 use weldsuite_core_billing::numbers::stranded_numbers;
 use weldsuite_core_billing::period::Cycle;
@@ -377,6 +378,7 @@ async fn clear(master: &PgPool, workspace_id: &str) {
         "delete from commerce_platform_fees where workspace_id = $1",
         "delete from user_workspaces where workspace_id = $1",
         "delete from workspace_app_access where workspace_id = $1",
+        "delete from workspace_due_index where workspace_id = $1",
         "delete from workspaces where id = $1",
     ] {
         exec(master, sql, &[workspace_id]).await;
@@ -2631,6 +2633,12 @@ async fn a_private_plan_that_ends_moves_to_free_and_loses_nothing() {
             "{status}: every member stays"
         );
         assert!(trial_mails(&mailer).is_empty(), "no deletion notice");
+        // Its year without use counts from the plan's end.
+        assert_eq!(
+            first_unused_look(&master, WS).await.as_deref(),
+            Some("2027-10-25T09:30:00"),
+            "{status}"
+        );
     }
 
     // A deletion the owner asked for isn't called off by the plan's end.
@@ -2649,6 +2657,136 @@ async fn a_private_plan_that_ends_moves_to_free_and_loses_nothing() {
         scheduled_deletion(&master).await.as_deref(),
         Some("2027-01-20T09:00:00")
     );
+    reset(&master, &tenant).await;
+}
+
+/// When the clean-up of unused free workspaces first looks at one.
+async fn first_unused_look(master: &PgPool, workspace_id: &str) -> Option<String> {
+    sqlx::query_scalar(
+        "select to_char(next_due_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS')
+           from workspace_due_index where kind = 'free_unused' and workspace_id = $1",
+    )
+    .bind(workspace_id)
+    .fetch_optional(master)
+    .await
+    .expect("due index")
+}
+
+/// A private person's new workspace, as onboarding makes it: no plan, a paid
+/// one required, deleted in 30 days. They are its admin.
+async fn seed_new_personal(master: &PgPool, workspace_id: &str, slug: &str) {
+    exec(
+        master,
+        "insert into workspaces (id, clerk_org_id, name, slug, plan_id, is_active,
+             paid_plan_required, scheduled_deletion_at, audience)
+         values ($1, 'org_' || $1, 'Sanne', $2, null, true, true, '2027-01-23 09:00:00', 'personal')",
+        &[workspace_id, slug],
+    )
+    .await;
+    exec(
+        master,
+        "insert into users (id, email) values ('user_billingdbf1', 'user_billingdbf1@home.test')
+         on conflict do nothing",
+        &[],
+    )
+    .await;
+    exec(
+        master,
+        "insert into user_workspaces (id, user_id, workspace_id, role, status)
+         values ('uw_' || $1, 'user_billingdbf1', $1, 'org:admin', 'ACTIVE')",
+        &[workspace_id],
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_private_person_starts_on_free_without_a_payment_method_once() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let mollie = Arc::new(FakeMollie::default());
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    reset(&master, &tenant).await;
+    seed_plans(&master).await;
+    seed_personal_plans(&master).await;
+    seed_new_personal(&master, WS, "billing-db-test").await;
+    let now = datetime!(2026-12-24 09:30:00 UTC);
+    let actor = |workspace_id: &str| Actor {
+        workspace_id: workspace_id.to_owned(),
+        user_id: Some("user_billingdbf1".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let on_sale = async |yes: bool| {
+        sqlx::query(
+            r#"update plans set is_active = $1, features = '{"audience": "personal"}'
+                where slug = 'personal-free'"#,
+        )
+        .bind(yes)
+        .execute(&master)
+        .await
+        .expect("on sale");
+    };
+
+    // Not while the plan isn't on sale.
+    on_sale(false).await;
+    let refused = free::start(&state, &master, &actor(WS), now).await;
+    assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
+    on_sale(true).await;
+
+    // Never a company.
+    exec(
+        &master,
+        "update workspaces set audience = null where id = $1",
+        &[WS],
+    )
+    .await;
+    let refused = free::start(&state, &master, &actor(WS), now).await;
+    assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
+    exec(
+        &master,
+        "update workspaces set audience = 'personal' where id = $1",
+        &[WS],
+    )
+    .await;
+
+    let plan = free::start(&state, &master, &actor(WS), now)
+        .await
+        .expect("on Free");
+    let ws = workspace(&master).await;
+    assert_eq!(ws["plan"], json!(plan));
+    assert!(ws["status"].is_null(), "no subscription");
+    assert_eq!(scheduled_deletion(&master).await, None);
+    assert_eq!(members_and_requirement(&master).await, (1, false));
+    assert_eq!(
+        first_unused_look(&master, WS).await.as_deref(),
+        Some("2027-10-25T09:30:00")
+    );
+
+    // Already started, and a second workspace of the same person.
+    let again = free::start(&state, &master, &actor(WS), now).await;
+    assert_eq!(api_error(again).0, "FREE_UNAVAILABLE");
+    seed_new_personal(&master, MOVED, "billing-db-second").await;
+    let second = free::start(&state, &master, &actor(MOVED), now).await;
+    assert_eq!(api_error(second).0, "FREE_ALREADY_USED");
+    assert_eq!(first_unused_look(&master, MOVED).await, None);
+
+    // With the first one deleted, the second can.
+    exec(
+        &master,
+        "update workspaces set deleted_at = now() where id = $1",
+        &[WS],
+    )
+    .await;
+    free::start(&state, &master, &actor(MOVED), now)
+        .await
+        .expect("the only one");
+
+    on_sale(false).await;
     reset(&master, &tenant).await;
 }
 

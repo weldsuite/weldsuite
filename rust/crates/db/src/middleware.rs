@@ -57,6 +57,8 @@ pub async fn workspace_db(
         .into_response();
     }
 
+    workspaces.note_use(&tenant.workspace_id);
+
     let extensions = request.extensions_mut();
     extensions.insert(tenant);
     // The master database for routes that read it off the request (account

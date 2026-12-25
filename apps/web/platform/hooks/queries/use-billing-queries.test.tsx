@@ -15,6 +15,7 @@ import {
   useBillingCheckoutStatus,
   useBillingVat,
   useRefreshBillingVat,
+  useStartFreePlan,
   useStartTrial,
   useSubscription,
 } from './use-billing-queries';
@@ -88,6 +89,22 @@ describe('useStartTrial', () => {
 
     expect(mocks.post).toHaveBeenCalledWith('/billing/trial', { planId: 'plan_business', seats: 3, cycle: 'monthly' });
     expect(answer).toEqual({ url: 'https://www.mollie.com/checkout/tr_1' });
+  });
+});
+
+describe('useStartFreePlan', () => {
+  it('posts to POST /billing/free and reads the billing state again', async () => {
+    mocks.post.mockResolvedValue({ data: { planId: 'plan_free' } });
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => useStartFreePlan(), { wrapper: wrapper(client) });
+
+    await act(async () => {
+      await result.current.mutateAsync();
+    });
+
+    expect(mocks.post).toHaveBeenCalledWith('/billing/free', {});
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['billing'] });
   });
 });
 

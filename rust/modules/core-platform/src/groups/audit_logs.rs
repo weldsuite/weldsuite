@@ -1,6 +1,10 @@
 //! `/api/audit-logs` (`app-api/src/routes/audit-logs`): the workspace's
 //! audit log (Settings › Activity Log) and one entity's history.
 //!
+//! In a workspace of private people an entry about a file the caller cannot
+//! open is shown without its name (`weldsuite_core_domain::audit_privacy`),
+//! `search` does not find it by that name, and `PATCH` answers 403.
+//!
 //! - `GET /`: newest first, filtered (equality filters take one value or a
 //!   comma list, `<param>Not` excludes, free-text `search`, `startDate` and
 //!   `endDate`), with WeldMeet's internal rows hidden unless `entityType`
@@ -28,6 +32,7 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::permission_keys::{GENERAL_READ, GENERAL_UPDATE};
+use weldsuite_core_domain::audit_privacy::{hidden_entries, hide_names, names_match};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence, js_trim, query_values};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
@@ -95,11 +100,26 @@ fn row_json(row: audit_logs::Model) -> Value {
     serde_json::to_value(row).unwrap_or(Value::Null)
 }
 
-async fn row_by_id(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
+/// `rows` as `reader` may see them: without the names of the private files
+/// they cannot open.
+async fn rows_json(
+    db: &PgPool,
+    reader: &str,
+    mut rows: Vec<audit_logs::Model>,
+) -> Result<Vec<Value>, DbErr> {
+    let hidden = hidden_entries(db, Some(reader), rows.iter().map(|row| row.id.clone())).await?;
+    for row in rows.iter_mut().filter(|row| hidden.contains(&row.id)) {
+        hide_names(row);
+    }
+    Ok(rows.into_iter().map(row_json).collect())
+}
+
+async fn row_by_id(db: &PgPool, reader: &str, id: &str) -> Result<Option<Value>, DbErr> {
     let row = audit_logs::Entity::find_by_id(id.to_owned())
         .one(&orm(db))
         .await?;
-    Ok(row.map(row_json))
+    let rows = rows_json(db, reader, row.into_iter().collect()).await?;
+    Ok(rows.into_iter().next())
 }
 
 /// A query param counts as supplied only when present and non-empty.
@@ -181,6 +201,7 @@ struct Filters {
     entity_id: Equality,
     performed_by: Equality,
     hide_internal: bool,
+    /// The `LIKE` pattern of the search text ([`search_matches`]).
     search: Option<String>,
     start: Option<String>,
     end: Option<String>,
@@ -248,11 +269,11 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
             Err(error) => return PlatformError::Database(error).respond(),
         }
     }
-    answer(list_page(&caller.db, &paging, &filters, after).await)
+    answer(list_page(&caller, &paging, &filters, after).await)
 }
 
 async fn list_page(
-    db: &PgPool,
+    caller: &Caller,
     paging: &Paging,
     filters: &Filters,
     after: Option<(PrimitiveDateTime, String)>,
@@ -281,14 +302,18 @@ async fn list_page(
         return Err(PlatformError::internal(FAILED, "offset out of range"));
     };
     let limit = sql_limit(fetch).map(|n| u64::try_from(n).unwrap_or(0));
-    let db = orm(db);
-    let rows = fetch_rows(&db, filters, after, limit, sql_offset)
+    let search = search_matches(caller, filters).await.map_err(failed)?;
+    let filtered = filtered(filters, search);
+    let db = orm(&caller.db);
+    let rows = fetch_rows(&db, filtered.clone(), after, limit, sql_offset)
         .await
         .map_err(failed)?;
     // The count reflects the filters only, never the cursor window.
-    let total = filtered(filters).count(&db).await.map_err(failed)?;
+    let total = filtered.count(&db).await.map_err(failed)?;
 
-    let mut rows: Vec<Value> = rows.into_iter().map(row_json).collect();
+    let mut rows = rows_json(&caller.db, &caller.user_id, rows)
+        .await
+        .map_err(failed)?;
     let total_count = total;
     let last_id = |rows: &[Value]| {
         rows.last()
@@ -341,8 +366,23 @@ fn equal(condition: Condition, column: audit_logs::Column, filter: &Equality) ->
     condition
 }
 
-/// `buildListFilters` as conditions: the rows the filters keep.
-fn filtered(filters: &Filters) -> Select<audit_logs::Entity> {
+/// The entries whose description holds the search text, as far as the caller
+/// may read it, or whose entity id does.
+async fn search_matches(caller: &Caller, filters: &Filters) -> Result<Option<Condition>, DbErr> {
+    let Some(pattern) = &filters.search else {
+        return Ok(None);
+    };
+    let matches = Condition::any()
+        .add(audit_logs::Column::Description.ilike(pattern.as_str()))
+        .add(audit_logs::Column::EntityId.ilike(pattern.as_str()));
+    names_match(&caller.db, Some(&caller.user_id), matches)
+        .await
+        .map(Some)
+}
+
+/// `buildListFilters` as conditions: the rows the filters keep, `search`
+/// being [`search_matches`].
+fn filtered(filters: &Filters, search: Option<Condition>) -> Select<audit_logs::Entity> {
     use audit_logs::Column as A;
     let mut condition = Condition::all();
     condition = equal(condition, A::Action, &filters.action);
@@ -352,12 +392,8 @@ fn filtered(filters: &Filters) -> Select<audit_logs::Entity> {
     if filters.hide_internal {
         condition = condition.add(A::EntityType.is_not_in(HIDDEN_ACTIVITY_ENTITY_TYPES));
     }
-    if let Some(search) = &filters.search {
-        condition = condition.add(
-            Condition::any()
-                .add(A::Description.ilike(search.as_str()))
-                .add(A::EntityId.ilike(search.as_str())),
-        );
+    if let Some(search) = search {
+        condition = condition.add(search);
     }
     // `$n::timestamp`: Postgres reads the ISO text as before.
     let at = |text: &String| sea_orm::ExprTrait::cast_as(Expr::value(text.clone()), "timestamp");
@@ -374,13 +410,12 @@ fn filtered(filters: &Filters) -> Select<audit_logs::Entity> {
 /// breaking ties.
 async fn fetch_rows(
     db: &sea_orm::DatabaseConnection,
-    filters: &Filters,
+    mut select: Select<audit_logs::Entity>,
     after: Option<(PrimitiveDateTime, String)>,
     limit: Option<u64>,
     offset: Option<u64>,
 ) -> Result<Vec<audit_logs::Model>, DbErr> {
     use audit_logs::Column as A;
-    let mut select = filtered(filters);
     if let Some((at, id)) = after {
         select = select.filter(
             Condition::any()
@@ -429,8 +464,12 @@ async fn history(
         .limit(sql_limit(limit).map(|n| u64::try_from(n).unwrap_or(0)))
         .all(&orm(&caller.db))
         .await;
+    let rows = match rows {
+        Ok(rows) => rows_json(&caller.db, &caller.user_id, rows).await,
+        Err(error) => Err(error),
+    };
     match rows {
-        Ok(rows) => Data(rows.into_iter().map(row_json).collect::<Vec<_>>()).into_response(),
+        Ok(rows) => Data(rows).into_response(),
         Err(error) => PlatformError::internal("Failed to fetch entity history", error).respond(),
     }
 }
@@ -438,7 +477,7 @@ async fn history(
 // ── GET /:id ────────────────────────────────────────────────────────────────
 
 async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
-    match row_by_id(&caller.db, &id).await {
+    match row_by_id(&caller.db, &caller.user_id, &id).await {
         Ok(Some(row)) => Data(row).into_response(),
         Ok(None) => ApiError::not_found("Audit log", Some(&id)).into_response(),
         Err(error) => PlatformError::internal("Failed to fetch audit log", error).respond(),
@@ -506,11 +545,19 @@ async fn update(
     answer(
         async {
             let input = validate(&headers, &body, read_audit_log)?;
-            let existing = row_by_id(&caller.db, &id)
+            let existing = row_by_id(&caller.db, &caller.user_id, &id)
                 .await
                 .map_err(|error| PlatformError::internal(FAILED, error))?;
             if existing.is_none() {
                 return Err(ApiError::not_found("Audit log", Some(&id)).into());
+            }
+            // Rewriting who did it, or what it is about, would show the name.
+            let hidden = hidden_entries(&caller.db, Some(&caller.user_id), [id.clone()]).await;
+            if !hidden
+                .map_err(|error| PlatformError::internal(FAILED, error))?
+                .is_empty()
+            {
+                return Err(ApiError::forbidden().into());
             }
             let values = column_values(&COLUMNS, &input)
                 .map_err(|error| PlatformError::internal(FAILED, error))?;

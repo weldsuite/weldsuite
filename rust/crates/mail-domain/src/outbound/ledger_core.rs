@@ -91,6 +91,10 @@ pub struct LedgerPolicy {
     pub state_set_at: Option<i64>,
     pub allow_replies_when_suspended: bool,
     pub limits: OutboundLimits,
+    /// The recipients a day the workspace's plan allows (`emailsPerDay` of
+    /// the plan row). Part of the plan, so it is refused past in shadow mode
+    /// too, as the plan's monthly allowance is.
+    pub plan_per_day: Option<i64>,
 }
 
 /// `ReserveRequest.template`.
@@ -682,6 +686,15 @@ impl LedgerCore {
             };
         }
         self.prune_reservations();
+        if let Some(denial) = self.plan_volume(policy, &request) {
+            return ReserveDecision {
+                allow: false,
+                mode: policy.mode,
+                reservation_id: None,
+                denial: Some(denial),
+                shadow_denial: None,
+            };
+        }
         let denial = self.decide(policy, platform_tripped, &request);
         if let Some(denial) = denial.clone().filter(|_| policy.mode == GuardMode::Enforce) {
             return ReserveDecision {
@@ -718,6 +731,24 @@ impl LedgerCore {
             denial: None,
             shadow_denial: denial,
         }
+    }
+
+    /// The plan's recipients a day. WeldSuite's own address (no sender)
+    /// isn't held to it, as it isn't to the monthly allowance.
+    fn plan_volume(&self, policy: &LedgerPolicy, req: &ReserveRequest) -> Option<DenialDetails> {
+        let limit = policy.plan_per_day?;
+        if req.sender.is_empty() {
+            return None;
+        }
+        let used = self.sum(24, |b| b.ws.r) + self.pending(|r| len(r.recipients.len()));
+        (used + len(req.recipients.len()) > limit).then(|| {
+            DenialDetails::new(DenialCode::SendingLimited)
+                .window("day")
+                .limit(limit)
+                .used(used)
+                .retry_after(self.day_window_retry(|b| b.ws.r))
+                .reason("plan_day")
+        })
     }
 
     /// The first limit this send would break.

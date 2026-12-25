@@ -33,6 +33,7 @@
 //!   charge when it ends. Seven days before, the billing owners are told
 //!   what the card will be charged; a plan that ends where a paid plan is
 //!   required tells them the date the workspace will be deleted.
+//!   A private person can start on their free plan instead ([`free`]).
 //! - **No payment method yet** (`payment_method`): a paid plan without a
 //!   mandate (every workspace that moved from Global) is warned before its
 //!   renewal (`BILLING_RENEWAL_NOTICE_DAYS`, 14): one email to the billing
@@ -62,6 +63,7 @@ mod buyer;
 mod credits;
 pub mod domains;
 pub mod engine;
+pub mod free;
 pub mod lines;
 pub mod moved;
 mod notify;

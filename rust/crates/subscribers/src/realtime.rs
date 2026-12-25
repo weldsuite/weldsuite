@@ -8,10 +8,17 @@
 //! When the event names `accessUserIds`, they ride along as
 //! `data._access.userIds`, so only those users get it. Delivery is
 //! at-least-once; a duplicate frame is acceptable (EVT-002).
+//!
+//! The whole workspace gets a frame, so in a workspace of private people one
+//! about a Drive item carries ids only: a private file's name is its maker's
+//! alone (`weldsuite_core_domain::audit_privacy`). The apps refetch on such
+//! a frame and read nothing else from it.
 
 use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
+use weldsuite_core_domain::audit_privacy::is_drive_entity;
+use weldsuite_db::is_personal_workspace;
 use weldsuite_ports::{
     BatchHandler, BoxFuture, Delivery, Disposition, DynRealtimePublisher, RealtimeMessage,
 };
@@ -22,7 +29,11 @@ use crate::tenants::Tenants;
 /// The realtime publish for `event` on the hub named `hub_key`, or `None`
 /// for an event without a workspace.
 pub fn realtime_message(event: &HubEvent, hub_key: &str) -> RealtimeMessage {
-    let data = event.data_value();
+    message_with(event, hub_key, event.data_value())
+}
+
+/// [`realtime_message`] with `data` in place of the event's.
+fn message_with(event: &HubEvent, hub_key: &str, data: Value) -> RealtimeMessage {
     let data = match &event.access_user_ids {
         Some(ids) if !ids.is_empty() => {
             let mut spread = js_spread(data);
@@ -82,6 +93,21 @@ impl RealtimeSubscriber {
         Self { tenants, realtime }
     }
 
+    /// Is this about a Drive item of private people? Also when the workspace
+    /// cannot be looked up: the frame goes out all the same, with less in it.
+    async fn names_may_be_private(&self, event: &HubEvent) -> bool {
+        if !is_drive_entity(&event.entity_type) {
+            return false;
+        }
+        match self.tenants.tenant(&event.metadata.workspace_id).await {
+            Ok(tenant) => is_personal_workspace(&tenant.db),
+            Err(error) => {
+                tracing::warn!(%error, event_id = event.id, "realtime: workspace not resolved; sending ids only");
+                true
+            }
+        }
+    }
+
     /// `handleEntityRealtimeMessage`: publish, or say why not.
     pub async fn handle_one(&self, delivery: &Delivery) -> Disposition {
         let event = match HubEvent::parse(&delivery.payload) {
@@ -104,7 +130,11 @@ impl RealtimeSubscriber {
                 return Disposition::retry(format!("cannot find the workspace hub: {error}"));
             }
         };
-        let message = realtime_message(&event, &hub_key);
+        let message = if self.names_may_be_private(&event).await {
+            message_with(&event, &hub_key, event.data_ids())
+        } else {
+            realtime_message(&event, &hub_key)
+        };
         match self.realtime.publish_boxed(&message).await {
             Ok(()) => Disposition::Ack,
             Err(error) => Disposition::retry(format!(
@@ -129,7 +159,12 @@ impl BatchHandler for RealtimeSubscriber {
 
 #[cfg(test)]
 mod tests {
+    use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
+    use weldsuite_db::PERSONAL_APPLICATION_NAME;
+    use weldsuite_ports::RecordingRealtime;
+
     use super::*;
+    use crate::tenants::{ResolvedTenant, TenantError};
 
     #[test]
     fn access_lists_ride_in_data() {
@@ -149,6 +184,66 @@ mod tests {
                 "userId": "system",
             })
         );
+    }
+
+    /// A workspace whose database pool says whether it is private people's;
+    /// `None` cannot be looked up.
+    struct Plan(Option<&'static str>);
+
+    impl Tenants for Plan {
+        fn tenant<'a>(
+            &'a self,
+            reference: &'a str,
+        ) -> BoxFuture<'a, Result<ResolvedTenant, TenantError>> {
+            let found = self.0.map(|name| ResolvedTenant {
+                workspace_id: reference.to_owned(),
+                clerk_org_id: None,
+                db: PgPoolOptions::new()
+                    .connect_lazy_with(PgConnectOptions::new().application_name(name)),
+            });
+            Box::pin(std::future::ready(found.ok_or(TenantError::NotFound)))
+        }
+
+        fn hub_key<'a>(&'a self, reference: &'a str) -> BoxFuture<'a, Result<String, TenantError>> {
+            Box::pin(std::future::ready(Ok(reference.to_owned())))
+        }
+    }
+
+    /// The `data` published for an event about `entity_type`.
+    async fn published(plan: Option<&'static str>, entity_type: &str) -> Value {
+        let hub = Arc::new(RecordingRealtime::new());
+        let event = json!({
+            "id": "evt_1", "entityType": entity_type, "action": "updated",
+            "data": { "id": "x1", "folderId": null, "projectId": "p1", "name": "diary.txt", "fileSize": 3 },
+            "metadata": { "workspaceId": "org_1", "userId": "u1" },
+        });
+        let delivery = Delivery {
+            subject: format!("entity-events.{entity_type}.updated"),
+            payload: event.to_string().into(),
+            attempt: 1,
+            deferrals: 0,
+        };
+        let done = RealtimeSubscriber::new(Arc::new(Plan(plan)), hub.clone())
+            .handle_one(&delivery)
+            .await;
+        assert_eq!(done, Disposition::Ack);
+        let messages = hub.messages();
+        assert_eq!(messages.len(), 1);
+        messages[0].payload["data"].clone()
+    }
+
+    #[tokio::test]
+    async fn private_peoples_file_names_stay_out() {
+        let ids = json!({ "id": "x1", "folderId": null, "projectId": "p1" });
+        let family = Some(PERSONAL_APPLICATION_NAME);
+        for entity_type in ["file", "folder", "sheet", "doc_version"] {
+            assert_eq!(published(family, entity_type).await, ids, "{entity_type}");
+            assert_eq!(published(None, entity_type).await, ids, "{entity_type}");
+            let business = published(Some("weldsuite"), entity_type).await;
+            assert_eq!(business["name"], "diary.txt", "{entity_type}");
+            assert_eq!(business["fileSize"], 3, "{entity_type}");
+        }
+        assert_eq!(published(family, "company").await["name"], "diary.txt");
     }
 
     #[test]
