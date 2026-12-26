@@ -328,12 +328,22 @@ private fun TimeCard(model: TaskViewModel, task: TaskItem, notify: (String) -> U
                 modifier = Modifier.padding(top = 6.dp).tagged("timer-elsewhere"),
             )
         }
-        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
+        // On its own line: next to the two others its text doesn't fit on a phone.
+        if (runningHere) {
+            Button(
+                onClick = { model.stop(onStopped) { notify(errorText(it, stopFailed)) } },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp).tagged("timer-stop"),
+            ) {
+                Icon(Icons.Outlined.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.weldflow_time_stop), modifier = Modifier.padding(start = 6.dp))
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = if (runningHere) Tokens.Spacing.s else 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+        ) {
             if (runningHere) {
-                Button(onClick = { model.stop(onStopped) { notify(errorText(it, stopFailed)) } }, enabled = !busy, modifier = Modifier.weight(1f).tagged("timer-stop")) {
-                    Icon(Icons.Outlined.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.weldflow_time_stop), modifier = Modifier.padding(start = 6.dp))
-                }
                 OutlinedButton(onClick = { confirmDiscard = true }, enabled = !busy, modifier = Modifier.tagged("timer-discard")) {
                     Icon(Icons.Outlined.Delete, contentDescription = null, tint = Tokens.Status.danger.current(), modifier = Modifier.size(16.dp))
                     Text(stringResource(R.string.weldflow_time_discard), modifier = Modifier.padding(start = 6.dp))
