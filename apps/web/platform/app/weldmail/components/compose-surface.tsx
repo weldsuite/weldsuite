@@ -66,6 +66,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
 import { cn } from '@/lib/utils';
 import { MAIL_EDITOR_PARAGRAPH_CLASSES } from '../lib/editor-styles';
+import { DarkImageOverlay } from './dark-image-overlay';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { toast } from 'sonner';
@@ -786,36 +787,38 @@ export function ComposeSurface({
               </div>
             )}
             {/* Content Editable Area */}
-            <div
-              ref={editorRef}
-              contentEditable={!isAiGenerating}
-              role="textbox"
-              tabIndex={isAiGenerating ? -1 : 0}
-              aria-multiline="true"
-              suppressContentEditableWarning
-              aria-label={t.mail.floatingCompose.writePlaceholder}
-              data-testid={`${testIdPrefix}-body`}
-              data-placeholder={t.mail.floatingCompose.writePlaceholder}
-              className={cn(
-                "w-full min-h-[150px] px-4 text-sm outline-none bg-transparent text-foreground [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1",
-                MAIL_EDITOR_PARAGRAPH_CLASSES,
-                isAiGenerating && "opacity-0"
-              )}
-              onSelect={checkFormatting}
-              onKeyUp={checkFormatting}
-              onClick={checkFormatting}
-              style={{
-                fontSize: `${fontSize}px`,
-                textAlign: 'left',
-              }}
-              onInput={(e) => {
-                clearIfBlank(e.currentTarget);
-                onBodyInput(e.currentTarget.innerHTML, e.currentTarget.textContent ?? '');
-              }}
-              onBlur={(e) => {
-                onBodyBlur(e.currentTarget.innerHTML);
-              }}
-            />
+            <div className={cn('relative', isAiGenerating && 'opacity-0')}>
+              <div
+                ref={editorRef}
+                contentEditable={!isAiGenerating}
+                role="textbox"
+                tabIndex={isAiGenerating ? -1 : 0}
+                aria-multiline="true"
+                suppressContentEditableWarning
+                aria-label={t.mail.floatingCompose.writePlaceholder}
+                data-testid={`${testIdPrefix}-body`}
+                data-placeholder={t.mail.floatingCompose.writePlaceholder}
+                className={cn(
+                  "w-full min-h-[150px] px-4 text-sm outline-none bg-transparent text-foreground [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1",
+                  MAIL_EDITOR_PARAGRAPH_CLASSES,
+                )}
+                onSelect={checkFormatting}
+                onKeyUp={checkFormatting}
+                onClick={checkFormatting}
+                style={{
+                  fontSize: `${fontSize}px`,
+                  textAlign: 'left',
+                }}
+                onInput={(e) => {
+                  clearIfBlank(e.currentTarget);
+                  onBodyInput(e.currentTarget.innerHTML, e.currentTarget.textContent ?? '');
+                }}
+                onBlur={(e) => {
+                  onBodyBlur(e.currentTarget.innerHTML);
+                }}
+              />
+              <DarkImageOverlay containerRef={editorRef} />
+            </div>
 
             {/* Attached Files */}
             {attachedFiles.length > 0 && (

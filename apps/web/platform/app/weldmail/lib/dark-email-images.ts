@@ -86,44 +86,48 @@ export function lightenDarkPixels(pixels: Uint8ClampedArray, surface: SurfaceRgb
   }
 }
 
-function plate(img: HTMLImageElement) {
-  img.style.setProperty('background-color', '#ffffff', 'important');
-}
+/** How to show a loaded image on a dark surface: its source, and whether it goes on white. */
+export interface DarkImageVersion { src: string; onWhite: boolean }
 
-function adaptLoadedImage(img: HTMLImageElement, surface: SurfaceRgb) {
+/** The version of a loaded image that is readable on `surface`; null when the image already is. */
+export function darkImageVersion(img: HTMLImageElement, surface: SurfaceRgb): DarkImageVersion | null {
   const { naturalWidth: width, naturalHeight: height } = img;
-  if (width <= SPACER_SIZE || height <= SPACER_SIZE) return;
-  if (width * height > MAX_PIXELS) {
-    plate(img);
-    return;
-  }
+  if (width <= SPACER_SIZE || height <= SPACER_SIZE) return null;
+  const onWhite = { src: img.currentSrc || img.src, onWhite: true };
+  if (width * height > MAX_PIXELS) return onWhite;
   try {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) return;
+    if (!context) return null;
     context.drawImage(img, 0, 0, width, height);
     // Throws for an image from another host.
     const image = context.getImageData(0, 0, width, height);
     const treatment = classifyImagePixels(image.data, surface);
-    if (treatment === 'keep') return;
-    if (treatment === 'plate') {
-      plate(img);
-      return;
-    }
+    if (treatment === 'keep') return null;
+    if (treatment === 'plate') return onWhite;
     lightenDarkPixels(image.data, surface);
     context.putImageData(image, 0, 0);
-    const adapted = canvas.toDataURL('image/png');
-    // Either would win over the new `src`.
-    img.removeAttribute('srcset');
-    if (img.parentElement?.tagName === 'PICTURE') {
-      img.parentElement.querySelectorAll('source').forEach((source) => source.remove());
-    }
-    img.src = adapted;
+    return { src: canvas.toDataURL('image/png'), onWhite: false };
   } catch {
-    plate(img);
+    return onWhite;
   }
+}
+
+function adaptLoadedImage(img: HTMLImageElement, surface: SurfaceRgb) {
+  const version = darkImageVersion(img, surface);
+  if (!version) return;
+  if (version.onWhite) {
+    img.style.setProperty('background-color', '#ffffff', 'important');
+    return;
+  }
+  // Either would win over the new `src`.
+  img.removeAttribute('srcset');
+  if (img.parentElement?.tagName === 'PICTURE') {
+    img.parentElement.querySelectorAll('source').forEach((source) => source.remove());
+  }
+  img.src = version.src;
 }
 
 /** Makes `images`, which sit on the dark `surface`, readable there, each once it has loaded. */
