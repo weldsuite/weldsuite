@@ -120,7 +120,12 @@
     "empty": "Send en melding for å starte",
     "creditsEmpty": "Arbeidsområdet ditt er tomt for KI-kreditter. Fyll på på nettet for å fortsette å chatte.",
     "aiUnavailable": "KI er ikke tilgjengelig på denne serveren akkurat nå.",
-    "topUp": "Vis kreditter"
+    "topUp": "Vis kreditter",
+    "report": "Rapporter dette svaret",
+    "reportMessage": "WeldSuite får dette svaret og det du skriver nedenfor. Resten av chatten sendes ikke.",
+    "reportPlaceholder": "Hva er galt med det? (valgfritt)",
+    "reportSend": "Send rapport",
+    "reportSent": "Takk. Vi ser på dette svaret."
   },
   "visuals": {
     "kinds": {

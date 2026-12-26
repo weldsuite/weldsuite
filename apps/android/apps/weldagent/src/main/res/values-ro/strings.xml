@@ -61,6 +61,11 @@
     <string name="weldagent_chat_needs_credits">Chaturile necesită credite, iar spațiul dumneavoastră de lucru nu mai are. Reîncărcați pentru a începe un chat.</string>
     <string name="weldagent_chat_new_title">Chat nou</string>
     <string name="weldagent_chat_pick_agent">Cine ar trebui să răspundă?</string>
+    <string name="weldagent_chat_report">Raportează acest răspuns</string>
+    <string name="weldagent_chat_report_message">WeldSuite primește acest răspuns și ce scrii mai jos. Restul conversației nu este trimis.</string>
+    <string name="weldagent_chat_report_placeholder">Ce este în neregulă cu el? (opțional)</string>
+    <string name="weldagent_chat_report_send">Trimiteți raportul</string>
+    <string name="weldagent_chat_report_sent">Mulțumim. Vom analiza acest răspuns.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Vizualizați creditele</string>
     <string name="weldagent_chat_your_agents">Agenții dumneavoastră</string>

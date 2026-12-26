@@ -969,6 +969,7 @@ mod edition_tests {
             realtime: None,
             push_http: None,
             cache: None,
+            report_mail: None,
         }
     }
 

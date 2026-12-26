@@ -12,6 +12,11 @@ vi.mock('@/lib/router', () => ({
 }));
 
 const installed = vi.hoisted(() => ({ codes: [] as string[], loading: false }));
+const store = vi.hoisted(() => ({ isListed: undefined as boolean | undefined }));
+vi.mock('@/hooks/queries/use-settings-queries', () => ({
+  isListedInStore: (app: { isListed?: boolean }) => app.isListed !== false,
+  useAvailableApps: () => ({ data: [{ code: 'weldinsights', isListed: store.isListed }] }),
+}));
 vi.mock('@/hooks/use-installed-apps', () => ({
   useInstalledApps: () => ({
     isLoading: installed.loading,
@@ -35,6 +40,7 @@ afterEach(() => {
   cleanup();
   installed.codes = [];
   installed.loading = false;
+  store.isListed = undefined;
 });
 
 describe('WeldInsightsLink', () => {
@@ -42,6 +48,12 @@ describe('WeldInsightsLink', () => {
     renderLink([]);
     const link = screen.getByRole('link', { name: "See every app's numbers in WeldInsights" });
     expect(link.getAttribute('href')).toBe('/appstore/weldinsights');
+  });
+
+  it('says nothing to private people, whose App Store does not have it', () => {
+    store.isListed = false;
+    const { container } = renderLink([]);
+    expect(container.textContent).toBe('');
   });
 
   it('opens the dashboard once it is installed', () => {

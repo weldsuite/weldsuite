@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Chats benötigen Credits, und dein Arbeitsbereich hat keine mehr. Lade Guthaben auf, um einen Chat zu starten.</string>
     <string name="weldagent_chat_new_title">Neuer Chat</string>
     <string name="weldagent_chat_pick_agent">Wer soll antworten?</string>
+    <string name="weldagent_chat_report">Diese Antwort melden</string>
+    <string name="weldagent_chat_report_message">WeldSuite erhält diese Antwort und das, was du unten schreibst. Der Rest des Chats wird nicht gesendet.</string>
+    <string name="weldagent_chat_report_placeholder">Was stimmt damit nicht? (optional)</string>
+    <string name="weldagent_chat_report_send">Meldung senden</string>
+    <string name="weldagent_chat_report_sent">Danke. Wir sehen uns diese Antwort an.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Credits anzeigen</string>
     <string name="weldagent_chat_your_agents">Deine Agenten</string>

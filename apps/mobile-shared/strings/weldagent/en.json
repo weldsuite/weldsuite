@@ -120,7 +120,12 @@
     "empty": "Send a message to start",
     "creditsEmpty": "Your workspace is out of AI credits. Top up on the web to keep chatting.",
     "aiUnavailable": "AI isn't available on this server right now.",
-    "topUp": "View credits"
+    "topUp": "View credits",
+    "report": "Report this reply",
+    "reportMessage": "WeldSuite gets this reply and what you write below. The rest of the chat is not sent.",
+    "reportPlaceholder": "What is wrong with it? (optional)",
+    "reportSend": "Send report",
+    "reportSent": "Thanks. We'll look at this reply."
   },
   "visuals": {
     "kinds": {

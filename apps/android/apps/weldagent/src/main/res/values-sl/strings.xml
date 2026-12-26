@@ -62,6 +62,11 @@
     <string name="weldagent_chat_needs_credits">Klepeti potrebujejo kredite, vaš delovni prostor pa jih nima več. Dopolnite kredite, da začnete klepet.</string>
     <string name="weldagent_chat_new_title">Nov klepet</string>
     <string name="weldagent_chat_pick_agent">Kdo naj odgovori?</string>
+    <string name="weldagent_chat_report">Prijavi ta odgovor</string>
+    <string name="weldagent_chat_report_message">WeldSuite prejme ta odgovor in to, kar napišeš spodaj. Preostanek klepeta se ne pošlje.</string>
+    <string name="weldagent_chat_report_placeholder">Kaj je z njim narobe? (neobvezno)</string>
+    <string name="weldagent_chat_report_send">Pošlji prijavo</string>
+    <string name="weldagent_chat_report_sent">Hvala. Ta odgovor bomo pregledali.</string>
     <string name="weldagent_chat_title">Klepet</string>
     <string name="weldagent_chat_top_up">Ogled kreditov</string>
     <string name="weldagent_chat_your_agents">Vaši agenti</string>

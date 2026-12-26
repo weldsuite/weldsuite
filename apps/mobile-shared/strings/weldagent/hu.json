@@ -120,7 +120,12 @@
     "empty": "Küldjön üzenetet a kezdéshez",
     "creditsEmpty": "A munkaterületén elfogytak az MI-kreditek. A csevegés folytatásához töltsön fel kreditet a weben.",
     "aiUnavailable": "Az MI jelenleg nem érhető el ezen a kiszolgálón.",
-    "topUp": "Kreditek megtekintése"
+    "topUp": "Kreditek megtekintése",
+    "report": "Válasz bejelentése",
+    "reportMessage": "A WeldSuite megkapja ezt a választ és azt, amit lent írsz. A csevegés többi részét nem küldjük el.",
+    "reportPlaceholder": "Mi a baj vele? (nem kötelező)",
+    "reportSend": "Bejelentés küldése",
+    "reportSent": "Köszönjük. Megnézzük ezt a választ."
   },
   "visuals": {
     "kinds": {

@@ -122,7 +122,12 @@
     "empty": "Pošaljite poruku za početak",
     "creditsEmpty": "Vašem radnom prostoru ponestalo je AI kredita. Dopunite ih na webu za nastavak razgovora.",
     "aiUnavailable": "AI trenutačno nije dostupan na ovom poslužitelju.",
-    "topUp": "Prikaži kredite"
+    "topUp": "Prikaži kredite",
+    "report": "Prijavi ovaj odgovor",
+    "reportMessage": "WeldSuite dobiva ovaj odgovor i ono što napišeš u nastavku. Ostatak razgovora se ne šalje.",
+    "reportPlaceholder": "Što nije u redu s njim? (neobavezno)",
+    "reportSend": "Pošalji prijavu",
+    "reportSent": "Hvala. Pogledat ćemo ovaj odgovor."
   },
   "visuals": {
     "kinds": {

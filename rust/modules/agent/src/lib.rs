@@ -47,6 +47,7 @@ pub mod launch;
 #[cfg(test)]
 mod loop_tests;
 mod parity;
+mod reports;
 pub mod rooms;
 pub mod routines;
 pub mod run;
@@ -111,6 +112,9 @@ pub struct AgentState {
     /// Where a connected agent's bridge waits for work ([`connected`]).
     /// Without it there are no connected agents.
     pub cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
+    /// Where a reply someone reports is mailed from, to WeldSuite's support.
+    /// `None` outside WeldSuite's own install: reporting answers 503.
+    pub report_mail: Option<Arc<dyn weldsuite_ports::DynSystemMail>>,
 }
 
 impl std::fmt::Debug for AgentState {
@@ -179,6 +183,10 @@ where
             get(conversations::messages)
                 .post(conversations::append_message)
                 .route_layer(session()),
+        )
+        .route(
+            "/weldagent/conversations/{conversation_id}/messages/{message_id}/report",
+            post(reports::report).route_layer(session()),
         )
         .route(
             "/weldagent/conversations/{conversation_id}/complete-turn",

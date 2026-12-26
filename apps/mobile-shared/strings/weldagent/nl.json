@@ -120,7 +120,12 @@
     "empty": "Stuur een bericht om te beginnen",
     "creditsEmpty": "Deze workspace heeft geen AI-credits meer. Laad bij op het web om verder te chatten.",
     "aiUnavailable": "AI is op deze server nu niet beschikbaar.",
-    "topUp": "Credits bekijken"
+    "topUp": "Credits bekijken",
+    "report": "Dit antwoord melden",
+    "reportMessage": "WeldSuite krijgt dit antwoord en wat je hieronder schrijft. De rest van de chat wordt niet verstuurd.",
+    "reportPlaceholder": "Wat is er mis mee? (optioneel)",
+    "reportSend": "Melding versturen",
+    "reportSent": "Bedankt. We kijken naar dit antwoord."
   },
   "visuals": {
     "kinds": {

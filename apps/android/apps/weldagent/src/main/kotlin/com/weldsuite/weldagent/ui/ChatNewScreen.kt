@@ -1,14 +1,12 @@
 package com.weldsuite.weldagent.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import com.weldsuite.weldagent.AgentItem
 import com.weldsuite.weldagent.AgentLogic
@@ -30,7 +27,6 @@ import com.weldsuite.weldagent.R
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.apiErrorMessage
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.Tokens
@@ -42,12 +38,10 @@ data class NewChatData(val agents: List<AgentItem>, val credits: Credits?)
 /**
  * Who should reply: the workspace's agents that aren't drafts. A chat
  * without an agent isn't offered: the server can't answer one yet (see the
- * report of the native port). Without credits nothing can be started, and
- * the way to buy them is shown instead.
+ * report of the native port). Without credits nothing can be started.
  */
 @Composable
 fun ChatNewScreen(
-    env: AppEnvironment,
     repository: AgentRepository,
     onBack: () -> Unit,
     onNewAgent: () -> Unit,
@@ -62,10 +56,8 @@ fun ChatNewScreen(
         }
     }
     val context = LocalContext.current
-    val uri = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     var starting by remember { mutableStateOf(false) }
-    val canTopUp = env.isAvailable(CREDIT_TOP_UP)
 
     fun start(agentId: String) {
         if (starting) return
@@ -92,14 +84,8 @@ fun ChatNewScreen(
                     Panel(null, tag = "chat-new-credits") {
                         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m), verticalAlignment = Alignment.Top) {
                             IconTile(Icons.Outlined.Savings)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-                                Text(stringResource(R.string.weldagent_chat_needs_credits), style = MaterialTheme.typography.bodyMedium)
-                                if (canTopUp) {
-                                    OutlinedButton(onClick = { uri.openUri(AgentLogic.topUpUrl(env.serverOrigin)) }, modifier = Modifier.tagged("chat-new-top-up")) {
-                                        Text(stringResource(R.string.weldagent_credits_top_up_web))
-                                    }
-                                }
-                            }
+                            // Not where to buy more: Google Play's payments policy.
+                            Hint(stringResource(R.string.weldagent_credits_exhausted), Modifier.weight(1f))
                         }
                     }
                 }
