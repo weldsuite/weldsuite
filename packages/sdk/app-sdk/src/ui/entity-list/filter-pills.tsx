@@ -366,7 +366,7 @@ export function FilterPills({
   }
 
   return (
-    <div className="wui-elist-filters">
+    <div className={cn('wui-elist-filters', filters.length > 0 && 'wui-elist-filters--active')}>
       {filters.map((filter, index) => {
         const config = getFilterConfig(filter.field);
         const operators = getOperatorsForType(config?.filterType, labels);

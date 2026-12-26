@@ -67,6 +67,8 @@ function grid(overrides: Partial<EntityGridProps<Person>> = {}): string {
   return renderToStaticMarkup(h(EntityGrid<Person>, props));
 }
 
+const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+
 describe('EntityGrid, as the platform lists records', () => {
   it('puts Sort and Filter on the left and New last on the right', () => {
     const html = grid({
@@ -82,6 +84,27 @@ describe('EntityGrid, as the platform lists records', () => {
     expect(left).toContain('Filteren');
     expect(right.indexOf('aria-label="Search"')).toBeLessThan(right.indexOf('Export CSV'));
     expect(right.indexOf('Export CSV')).toBeLessThan(right.indexOf('Add client'));
+  });
+
+  it('keeps the name of Export when a narrow toolbar shows only its icon', () => {
+    const html = grid({ labels: { export: 'CSV exporteren' } });
+    expect(html).toMatch(
+      /<button[^>]*class="[^"]*wui-egrid-export[^"]*" title="CSV exporteren">.*?<span class="wui-egrid-export__label">CSV exporteren<\/span><\/button>/,
+    );
+    const label = /\.wui-egrid-export__label \{([^}]*)\}/.exec(css)?.[1];
+    expect(label).toContain('clip-path');
+    expect(label).not.toContain('display');
+  });
+
+  it('marks the filters as active only when there are some, for their own line', () => {
+    const filters = {
+      filterConfigs: [{ field: 'status', label: 'Status', options: [] }],
+      onFiltersChange: () => undefined,
+    };
+    expect(grid({ ...filters, activeFilters: [] })).not.toContain('wui-elist-filters--active');
+    expect(
+      grid({ ...filters, activeFilters: [{ id: 'f1', field: 'status', operator: 'is', value: 'Unpaid' }] }),
+    ).toContain('class="wui-elist-filters wui-elist-filters--active"');
   });
 
   it('shows the name with an avatar and a checkbox in the first column', () => {
@@ -225,13 +248,30 @@ describe('EmptyState', () => {
         icon: h(EmptyStateIllustration, null, h('svg')),
       }),
     );
-    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
     const classes = new Set(
       [...html.matchAll(/class="([^"]+)"/g)].flatMap((match) => match[1].split(/\s+/)).filter((name) => name.startsWith('wui-')),
     );
     expect(classes.size).toBeGreaterThan(4);
     for (const name of classes) {
       expect(css, name).toContain(`.${name}`);
+    }
+  });
+});
+
+describe('Touch screens', () => {
+  it('gives every kind of field 16px text, which iPhones do not zoom in on', () => {
+    const touch = css.slice(css.indexOf('@media (pointer: coarse)'));
+    const fields = /([^{}]*)\{\s*font-size: max\(1rem, 16px\);/.exec(touch.slice(touch.indexOf('{') + 1))?.[1] ?? '';
+    for (const name of [
+      'wui-input',
+      'wui-select',
+      'wui-textarea',
+      'wui-egrid-editor-input',
+      'wui-egrid-editor-select',
+      'wui-egrid-search__input',
+      'wui-elist-filter-search-input',
+    ]) {
+      expect(fields, name).toMatch(new RegExp(`\\.${name}\\b`));
     }
   });
 });
