@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { AvailableApp } from '@/hooks/queries/use-settings-queries';
 
-const store = vi.hoisted(() => ({ apps: [] as unknown[] }));
+const store = vi.hoisted(() => ({ apps: [] as unknown[] | undefined }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: vi.fn() }) }));
 vi.mock('@/hooks/queries/use-settings-queries', async (importOriginal) => ({
   isListedInStore: (await importOriginal<typeof import('@/hooks/queries/use-settings-queries')>()).isListedInStore,
@@ -44,5 +44,11 @@ describe('AppStorePage', () => {
     store.apps = [{ code: 'weldmail' }, { code: 'weldhr', includedInPlan: false }];
     render(<AppStorePage />);
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('stands empty when the catalog could not be read', () => {
+    store.apps = undefined;
+    render(<AppStorePage />);
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 });
