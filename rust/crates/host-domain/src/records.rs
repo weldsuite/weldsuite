@@ -99,7 +99,12 @@ pub async fn create(
     let (refused, written) = match dns.create_record(external_zone_id, input).await {
         Ok(written) => (None, Some(written)),
         Err(error) => {
-            tracing::error!(%error, "[dns-records.service] createDnsRecordInZone failed");
+            tracing::error!(
+                %error,
+                kind = input.kind,
+                name = input.name,
+                "[dns-records.service] createDnsRecordInZone failed"
+            );
             (Some(error.message), None)
         }
     };
@@ -169,7 +174,12 @@ pub async fn update(
     let (refused, moved_to) = match dns.update_record(external_zone_id, external, input).await {
         Ok(id) => (None, id),
         Err(error) => {
-            tracing::error!(%error, "[dns-records.service] updateDnsRecordInZone failed");
+            tracing::error!(
+                %error,
+                kind = input.kind,
+                name = input.name,
+                "[dns-records.service] updateDnsRecordInZone failed"
+            );
             (Some(error.message), None)
         }
     };

@@ -63,6 +63,7 @@ import type { DnsZone } from '@weldsuite/core-api-client/schemas/dns-zones';
 import { copyText } from '@/lib/clipboard';
 import { UsedByWeldReachBadge } from '@/app/weldhost/components/used-by-weldreach-badge';
 import { DomainVerificationCard } from '@/components/objects/domain/domain-verification-card';
+import { dnsRecordProblems } from '@/app/weldhost/lib/dns-record-check';
 import { hostErrorMessage, isManagedByWeldReach } from '@/app/weldhost/lib/weldreach';
 import { isManagedDnsZone } from '@/app/weldhost/lib/dns-zone';
 import { asText } from '@weldsuite/text';
@@ -138,7 +139,8 @@ function parseRecordForm(form: FormData, td: ReturnType<typeof useI18n>['t']['ho
     }
     data.priority = priority;
   }
-  return data;
+  const [problem] = dnsRecordProblems({ type, name, value, hasPriority: priorityRaw !== '' }, td);
+  return problem ? { error: problem.message } : data;
 }
 
 export function DomainDetailContent({
@@ -332,11 +334,11 @@ export function DomainDetailContent({
             </div>
             <div className="space-y-2">
               <Label>{td.name}</Label>
-              <Input name="name" defaultValue={record.name} required />
+              <Input name="name" defaultValue={record.name} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
             </div>
             <div className="space-y-2">
               <Label>{td.value}</Label>
-              <Input name="value" defaultValue={record.value} required />
+              <Input name="value" defaultValue={record.value} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
             </div>
             <div className="space-y-2">
               <Label>{td.ttl}</Label>
@@ -623,11 +625,11 @@ export function DomainDetailContent({
                         </div>
                         <div className="space-y-2">
                           <Label>{td.name}</Label>
-                          <Input name="name" placeholder={domain.fullDomain || '@'} required />
+                          <Input name="name" placeholder={domain.fullDomain || '@'} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
                         </div>
                         <div className="space-y-2">
                           <Label>{td.value}</Label>
-                          <Input name="value" placeholder={td.ipOrHostname} required />
+                          <Input name="value" placeholder={td.ipOrHostname} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
                         </div>
                         <div className="space-y-2">
                           <Label>{td.ttl}</Label>

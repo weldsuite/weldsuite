@@ -32,7 +32,7 @@ You see the records with their type, name, value and TTL, a search box and type 
 2. Choose a **Type**.
 3. Enter the **Name**: `@` for the domain itself (for example `example.com`), or a prefix such as `www` or `mail`.
 4. Enter the **Value**: an IP address, a hostname or text, depending on the type.
-5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400.
+5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400. Records with the same type and name share one TTL, so a record you add next to an existing one takes the TTL that is already there.
 6. For **MX** and **SRV** records, set the **Priority** (0 to 65535).
 7. Save the record.
 

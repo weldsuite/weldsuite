@@ -7081,7 +7081,7 @@
         },
         {
           "id": "add-a-record",
-          "text": "1. Click **Add Record**.\n2. Choose a **Type**.\n3. Enter the **Name**: `@` for the domain itself (for example `example.com`), or a prefix such as `www` or `mail`.\n4. Enter the **Value**: an IP address, a hostname or text, depending on the type.\n5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400.\n6. For **MX** and **SRV** records, set the **Priority** (0 to 65535).\n7. Save the record.\n\n**Tip**\nIf you're not sure what to enter, check the instructions from your website host, email provider or verification service. They usually tell you the exact type, name and value to use.",
+          "text": "1. Click **Add Record**.\n2. Choose a **Type**.\n3. Enter the **Name**: `@` for the domain itself (for example `example.com`), or a prefix such as `www` or `mail`.\n4. Enter the **Value**: an IP address, a hostname or text, depending on the type.\n5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400. Records with the same type and name share one TTL, so a record you add next to an existing one takes the TTL that is already there.\n6. For **MX** and **SRV** records, set the **Priority** (0 to 65535).\n7. Save the record.\n\n**Tip**\nIf you're not sure what to enter, check the instructions from your website host, email provider or verification service. They usually tell you the exact type, name and value to use.",
           "title": "Add a record"
         },
         {
