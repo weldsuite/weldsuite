@@ -937,6 +937,33 @@ pub struct SessionsSpec {
     pub cursor: Option<Option<String>>,
 }
 
+fn fifty() -> i64 {
+    50
+}
+
+/// `events`: the project's raw events, newest first.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EventsSpec {
+    #[serde(flatten)]
+    pub base: SpecBase,
+    /// Only these events (names or custom events); absent or empty is every event.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub events: Option<Vec<String>>,
+    /// One person: their user id or anonymous id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distinct_id: Option<String>,
+    #[serde(default = "fifty")]
+    pub limit: i64,
+    /// `.nullish()`: absent, `null` or the previous page's `nextCursor`.
+    #[serde(
+        default,
+        deserialize_with = "super::nullish::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub cursor: Option<Option<String>>,
+}
+
 string_enum!(
     /// `PANEL_HEATMAP_TYPES`.
     HeatmapType { Click = "click", Area = "area", Scroll = "scroll" }
@@ -977,6 +1004,7 @@ pub enum PanelQuerySpec {
     Vitals(VitalsSpec),
     Impact(ImpactSpec),
     Signal(SignalSpec),
+    Events(EventsSpec),
 }
 
 string_enum!(
@@ -995,6 +1023,7 @@ string_enum!(
         Vitals = "vitals",
         Impact = "impact",
         Signal = "signal",
+        Events = "events",
     }
 );
 
@@ -1015,6 +1044,7 @@ impl PanelQuerySpec {
             Self::Vitals(_) => PanelQueryKind::Vitals,
             Self::Impact(_) => PanelQueryKind::Impact,
             Self::Signal(_) => PanelQueryKind::Signal,
+            Self::Events(_) => PanelQueryKind::Events,
         }
     }
 
@@ -1034,6 +1064,7 @@ impl PanelQuerySpec {
             Self::Vitals(s) => &s.base.project_id,
             Self::Impact(s) => &s.base.project_id,
             Self::Signal(s) => &s.base.project_id,
+            Self::Events(s) => &s.base.project_id,
         }
     }
 }

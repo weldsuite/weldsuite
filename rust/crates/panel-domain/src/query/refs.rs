@@ -232,6 +232,13 @@ pub fn spec_references(spec: &PanelQuerySpec) -> SpecReferences {
             }
             false
         }
+        PanelQuerySpec::Events(s) => {
+            c.filters(&s.base.filters);
+            for reference in s.events.iter().flatten() {
+                c.event(Some(reference));
+            }
+            false
+        }
     };
     if let Some(group) = aggregate_group_type(aggregate) {
         add(&mut c.groups, group);

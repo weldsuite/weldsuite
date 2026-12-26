@@ -60,6 +60,7 @@ import type {
 import type {
   PanelDeviceClass,
   PanelFlowsSpec,
+  PanelEventsSpec,
   PanelFunnelSpec,
   PanelHeatmapSpec,
   PanelQueryKind,
@@ -109,6 +110,9 @@ export const weldpanelKeys = {
   sessions: () => [...weldpanelKeys.all, 'sessions'] as const,
   session: (projectId: string, sessionId: string) => [...weldpanelKeys.sessions(), 'detail', projectId, sessionId] as const,
   sessionSummary: (projectId: string, sessionId: string) => [...weldpanelKeys.session(projectId, sessionId), 'summary'] as const,
+  /** The event explorer, paged. Not `query(spec)`: the live tail holds one page under that. */
+  events: (spec: PanelEventsSpec) => [...weldpanelKeys.queriesOfKind('events'), 'paged', spec] as const,
+
   /** The recordings list, paged. */
   recordings: (spec: PanelSessionsSpec) => [...weldpanelKeys.sessions(), 'list', spec] as const,
 
@@ -375,6 +379,33 @@ export function useWeldPanelRecordings(spec: PanelSessionsSpec, options: WeldPan
     refetchInterval: options.refetchInterval ?? false,
     meta: { persist: false },
   });
+}
+
+/**
+ * The event explorer, paged like the recordings list: pass the spec without
+ * `cursor`, `fetchNextPage()` loads older events. Needs `panel_people:read`
+ * besides `panel_reports:read`.
+ */
+export function useWeldPanelEvents(spec: PanelEventsSpec, options: WeldPanelQueryOptions = {}) {
+  const { weldpanel } = useAppApi();
+  return useInfiniteQuery({
+    queryKey: weldpanelKeys.events(spec),
+    queryFn: ({ pageParam }) => weldpanel.query.run({ ...spec, cursor: pageParam }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => expectPanelResult(last.data, 'events').nextCursor,
+    select: (data) => ({ events: data.pages.flatMap((page) => expectPanelResult(page.data, 'events').events) }),
+    enabled: (options.enabled ?? true) && spec.projectId !== '' && analyticsServed(),
+    staleTime: QUERY_STALE_MS,
+    meta: { persist: false },
+  });
+}
+
+/** How often the event explorer's live tail asks for the newest events. */
+const EVENTS_TAIL_MS = 30_000;
+
+/** The newest events only, asked again every 30 seconds: the event explorer's live tail. */
+export function useWeldPanelEventsTail(spec: PanelEventsSpec, options: WeldPanelQueryOptions = {}) {
+  return useKindQuery('events', spec, { ...options, refetchInterval: (options.enabled ?? true) ? EVENTS_TAIL_MS : false });
 }
 
 /** Refreshes every query result of these kinds (after a favourite, an erasure, a settings change). */
@@ -689,7 +720,7 @@ export function useEraseWeldPanelPerson(projectId: string) {
       queryClient.removeQueries({ queryKey: weldpanelKeys.person(projectId, distinctId) });
       void queryClient.invalidateQueries({ queryKey: weldpanelKeys.people() });
       void queryClient.invalidateQueries({ queryKey: weldpanelKeys.sessions() });
-      refreshQueries(queryClient, 'web', 'trends', 'funnel', 'retention', 'flows', 'sessions');
+      refreshQueries(queryClient, 'web', 'trends', 'funnel', 'retention', 'flows', 'sessions', 'events');
     },
   });
 }

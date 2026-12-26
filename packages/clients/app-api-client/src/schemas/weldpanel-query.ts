@@ -703,6 +703,23 @@ export const sessionsSpecSchema = z.object({
   cursor: z.string().max(40).nullish(),
 });
 
+/**
+ * The event explorer: one project's raw events, newest first. It names people
+ * and shows everything their events carry, so the route also asks for
+ * `panel_people:read`. Not saveable as a report.
+ */
+export const eventsSpecSchema = z.object({
+  ...base,
+  kind: z.literal('events'),
+  /** Only these events (names or custom events); omitted or empty is every event. */
+  events: z.array(panelEventRefSchema).max(20).optional(),
+  /** One person: their user id or anonymous id. */
+  distinctId: z.string().min(1).max(255).optional(),
+  limit: z.number().int().min(1).max(100).default(50),
+  /** Opaque, from the previous page's `nextCursor`. */
+  cursor: z.string().max(120).nullish(),
+});
+
 export const PANEL_HEATMAP_TYPES = ['click', 'area', 'scroll'] as const;
 export type PanelHeatmapType = (typeof PANEL_HEATMAP_TYPES)[number];
 export const PANEL_DEVICE_CLASSES = ['desktop', 'tablet', 'mobile'] as const;
@@ -743,6 +760,7 @@ export const panelQuerySpecSchema = z.union([
   vitalsSpecSchema,
   impactSpecSchema,
   signalSpecSchema,
+  eventsSpecSchema,
 ]);
 
 export type PanelWebSpec = z.input<typeof webSpecSchema>;
@@ -758,6 +776,7 @@ export type PanelLifecycleSpec = z.input<typeof lifecycleSpecSchema>;
 export type PanelVitalsSpec = z.input<typeof vitalsSpecSchema>;
 export type PanelImpactSpec = z.input<typeof impactSpecSchema>;
 export type PanelSignalSpec = z.input<typeof signalSpecSchema>;
+export type PanelEventsSpec = z.input<typeof eventsSpecSchema>;
 /** What a client builds; defaults are filled in by the server. */
 export type PanelQuerySpec = z.input<typeof panelQuerySpecSchema>;
 /** After parsing: every default filled in. */
@@ -775,6 +794,7 @@ export type ParsedLifecycleSpec = z.output<typeof lifecycleSpecSchema>;
 export type ParsedVitalsSpec = z.output<typeof vitalsSpecSchema>;
 export type ParsedImpactSpec = z.output<typeof impactSpecSchema>;
 export type ParsedSignalSpec = z.output<typeof signalSpecSchema>;
+export type ParsedEventsSpec = z.output<typeof eventsSpecSchema>;
 
 export type PanelQueryKind = PanelQuerySpec['kind'];
 export const PANEL_QUERY_KINDS = [
@@ -791,12 +811,13 @@ export const PANEL_QUERY_KINDS = [
   'vitals',
   'impact',
   'signal',
+  'events',
 ] as const;
 
 /**
  * The kinds a saved report can hold (`panel_reports.kind`, kept in step with
  * `PANEL_REPORT_KINDS` in the DB schema). `funnel_correlation` is a drill-down
- * of a funnel, `sessions` and `heatmap` have pages of their own.
+ * of a funnel, `sessions`, `heatmap` and `events` have pages of their own.
  */
 export const PANEL_REPORT_SPEC_KINDS = ['web', 'trends', 'funnel', 'retention', 'flows', 'stickiness', 'lifecycle', 'vitals', 'impact', 'signal'] as const;
 export type PanelReportSpecKind = (typeof PANEL_REPORT_SPEC_KINDS)[number];
@@ -1300,6 +1321,44 @@ export interface PanelSessionsResult {
   nextCursor: string | null;
 }
 
+/** One raw event of the event explorer. */
+export interface PanelEventRow {
+  eventId: string;
+  name: string;
+  ts: string;
+  /** The person: user id when known, else the anonymous id. */
+  distinctId: string;
+  /** The person's user id; null while they are anonymous. */
+  userId: string | null;
+  sessionId: string | null;
+  url: string | null;
+  path: string | null;
+  title: string | null;
+  referrer: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  deviceType: string | null;
+  browser: string | null;
+  os: string | null;
+  /** The error message, else the text of the element clicked. */
+  detail: string | null;
+  /** The SDK that sent it. */
+  lib: string | null;
+  properties: Record<string, string | number | boolean | null>;
+}
+
+export interface PanelEventsResult {
+  range: PanelResolvedRange;
+  /** Newest first. */
+  events: PanelEventRow[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
 export interface PanelHeatmapElement {
   selector: string;
   /** Visible text of a recent click on it (masked per the project's masking level). */
@@ -1349,7 +1408,8 @@ export type PanelQueryResult =
   | { kind: 'lifecycle'; result: PanelLifecycleResult }
   | { kind: 'vitals'; result: PanelVitalsResult }
   | { kind: 'impact'; result: PanelImpactResult }
-  | { kind: 'signal'; result: PanelSignalResult };
+  | { kind: 'signal'; result: PanelSignalResult }
+  | { kind: 'events'; result: PanelEventsResult };
 
 /** `POST /api/panel/query` answers `{ data: PanelQueryResponse }`. */
 export type PanelQueryResponse = PanelQueryResult & {
