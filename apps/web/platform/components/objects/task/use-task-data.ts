@@ -24,6 +24,12 @@ import type { CreateTaskInput, UpdateTaskInput } from '@weldsuite/app-api-client
 import type { TaskRow } from '@weldsuite/app-api-client/domains/tasks';
 
 /**
+ * Fired on `window` after the panel changed a task. Pages that keep their task
+ * list in local state (Gantt, pipeline) listen and load it again.
+ */
+export const TASKS_CHANGED_EVENT = 'weldflow:tasks-changed';
+
+/**
  * Broad invalidation predicate — bumps every React-Query cache entry whose
  * key looks task-shaped. Callers of the panel (my-tasks, pipeline, tasks,
  * gantt) each maintain their own list cache under their own key prefix; the
@@ -31,6 +37,7 @@ import type { TaskRow } from '@weldsuite/app-api-client/domains/tasks';
  * thing is to invalidate them all.
  */
 function invalidateAllTaskLists(qc: QueryClient): void {
+  window.dispatchEvent(new CustomEvent(TASKS_CHANGED_EVENT));
   qc.invalidateQueries({
     predicate: (q) => {
       const k = q.queryKey;

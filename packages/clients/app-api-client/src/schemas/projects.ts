@@ -31,8 +31,9 @@ export const createProjectSchema = z.object({
   name: z.string().min(1).max(255),
   description: z.string().optional(),
   status: z.string().max(30).transform(normalizeProjectStatus).optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  /** `null` clears a date. */
+  startDate: z.string().nullish(),
+  endDate: z.string().nullish(),
   ownerId: z.string().nullish(),
   color: z.string().max(50).optional(),
   icon: z.string().max(100).optional(),

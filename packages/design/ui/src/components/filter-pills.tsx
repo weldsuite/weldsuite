@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
+import { formatDateOnly } from '@weldsuite/ui/lib/date-only';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { useUiLabels, type UiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
@@ -173,11 +174,7 @@ export function FilterPills({
     if (config?.getDisplayValue) return config.getDisplayValue(filter.value);
     if (config?.filterType === 'boolean') return filter.value === 'true' ? labels.yes : labels.no;
     if (config?.filterType === 'date') {
-      try {
-        return new Date(filter.value).toLocaleDateString(locale);
-      } catch {
-        return filter.value;
-      }
+      return formatDateOnly(filter.value, locale);
     }
     const option = config?.options.find((o) => o.value === filter.value);
     return option?.label || filter.value;

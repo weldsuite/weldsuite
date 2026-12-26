@@ -70,6 +70,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { LabelOverflowList } from '../lib/label-overflow-list';
+import { dueDateBounds } from '../lib/due-date';
 import { withOtherGroup } from '../lib/with-other-group';
 import type { Projects } from '@/lib/api/types/apps/projects.types';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter, type SortState } from '@/components/entity-list';
@@ -1092,12 +1093,7 @@ export function MyTasksClient({
     }
 
     if (groupBy === 'dueDate') {
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const startOfTomorrow = new Date(startOfToday);
-      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-      const startOfNextWeek = new Date(startOfToday);
-      startOfNextWeek.setDate(startOfNextWeek.getDate() + 7);
+      const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds();
       return [
         { id: 'overdue', label: t.projects.myTasks.groupLabels.overdue, sortOrder: 1, filter: (task) => !!task.dueDate && task.dueDate < startOfToday },
         { id: 'today', label: t.projects.myTasks.groupLabels.today, sortOrder: 2, filter: (task) => !!task.dueDate && task.dueDate >= startOfToday && task.dueDate < startOfTomorrow },
