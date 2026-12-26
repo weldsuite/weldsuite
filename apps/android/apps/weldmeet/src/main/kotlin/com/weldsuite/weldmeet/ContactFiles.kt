@@ -54,7 +54,8 @@ class ContactFiles(private val context: Context, private val env: AppEnvironment
         val type = mimeType ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(copy.extension.lowercase()) ?: "*/*"
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         return try {
-            context.startActivity(Intent.createChooser(view, copy.name))
+            // From the application's context, which has no task of its own.
+            context.startActivity(Intent.createChooser(view, copy.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (_: ActivityNotFoundException) {
             false
