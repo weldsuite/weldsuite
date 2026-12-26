@@ -2073,6 +2073,13 @@
       "when": 1798305073263,
       "tag": "0295_social_posts_approved_onward",
       "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1798320585498,
+      "tag": "0296_mail_follow_ups",
+      "breakpoints": true
     }
   ]
 }
