@@ -1002,9 +1002,14 @@ dialog.wui-popover-content {
   gap: 0.5rem;
 }
 
-/* An active filter, as the platform's FilterPill: label | operator | value | ×. */
+/*
+ * An active filter, as the platform's FilterPill: label | operator | value | ×.
+ * One wider than its line shortens the value, then the label, so × stays in
+ * view; never the operator, where "is not" could read as "is".
+ */
 .wui-elist-filter-pill {
   display: flex;
+  max-width: 100%;
   height: 2rem;
   flex-shrink: 0;
   align-items: center;
@@ -1016,12 +1021,15 @@ dialog.wui-popover-content {
 
 .wui-elist-filter-pill__field {
   display: flex;
+  min-width: 0;
   height: 100%;
   align-items: center;
   padding: 0 0.5rem;
 }
 
 .wui-elist-filter-pill__field-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--wui-muted-foreground);
   white-space: nowrap;
   text-transform: capitalize;
@@ -1029,21 +1037,29 @@ dialog.wui-popover-content {
 
 .wui-elist-filter-pill__divider {
   width: 1px;
+  flex-shrink: 0;
   height: 100%;
   background: var(--wui-border);
 }
 
 .wui-elist-filter-pill__segment {
-  display: flex;
+  display: block;
   height: 100%;
-  align-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
   border: 0;
   padding: 0 0.5rem;
   background: transparent;
   color: var(--wui-foreground);
   font: inherit;
+  text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.wui-elist-filter-pill__segment ~ .wui-elist-filter-pill__segment {
+  min-width: 3rem;
+  flex-shrink: 4;
 }
 
 .wui-elist-filter-pill__segment--placeholder {
@@ -1053,6 +1069,7 @@ dialog.wui-popover-content {
 .wui-elist-filter-pill__remove {
   display: inline-flex;
   height: 100%;
+  flex-shrink: 0;
   align-items: center;
   border: 0;
   border-radius: 0 calc(var(--wui-radius) - 4px) calc(var(--wui-radius) - 4px) 0;
@@ -1214,12 +1231,14 @@ dialog.wui-popover-content {
 }
 
 .wui-egrid-toolbar {
+  /* As wide as the grid, so the controls below adapt to the grid, not the screen. */
+  container: wui-egrid-toolbar / inline-size;
   position: sticky;
   top: 0;
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
   padding: 10px 1rem;
   border-bottom: 1px solid var(--wui-border);
@@ -1238,11 +1257,21 @@ dialog.wui-popover-content {
 
 .wui-egrid-toolbar__left {
   min-width: 0;
+  max-width: 100%;
   flex-shrink: 1;
+  flex-wrap: wrap;
 }
 
 .wui-egrid-toolbar__right {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   margin-left: auto;
+}
+
+.wui-egrid-toolbar .wui-elist-filters {
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 /* Outline toolbar buttons are muted, flat and 32px high. */
@@ -1312,6 +1341,49 @@ dialog.wui-popover-content {
 .wui-egrid-search__input:focus-visible {
   outline: 2px solid var(--wui-ring);
   outline-offset: -1px;
+}
+
+/*
+ * A narrow grid, on a phone or beside an open panel: the buttons share the
+ * first lines, and an open search field and the active filters each take a
+ * line of their own below them.
+ */
+@container wui-egrid-toolbar (max-width: 30rem) {
+  .wui-egrid-toolbar__left,
+  .wui-egrid-toolbar__right:has(> .wui-egrid-search) {
+    display: contents;
+  }
+
+  .wui-egrid-search {
+    order: 1;
+    width: auto;
+    flex: 1 0 100%;
+  }
+
+  .wui-egrid-search + * {
+    margin-left: auto;
+  }
+
+  .wui-elist-filters--active {
+    order: 2;
+    flex: 1 0 100%;
+  }
+
+  /* Export shows its icon only; the text stays its accessible name. */
+  .wui-egrid-export.wui-btn--outline {
+    position: relative;
+    width: 2rem;
+    padding: 0;
+  }
+
+  .wui-egrid-export__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .wui-egrid-scroll {
@@ -1597,7 +1669,12 @@ button.wui-egrid-primary__name {
   left: 50%;
   z-index: 20;
   display: flex;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   padding: 7px;
   transform: translateX(-50%);
@@ -1908,7 +1985,7 @@ button.wui-egrid-primary__name {
 
 .wui-props__row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: min(10rem, 45%) minmax(0, 1fr);
   gap: 0.5rem;
   align-items: center;
   min-height: 32px;
@@ -1924,9 +2001,8 @@ button.wui-egrid-primary__name {
 }
 
 .wui-props__label span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .wui-props__icon {
@@ -1962,4 +2038,66 @@ button.wui-egrid-primary__name {
   color: var(--wui-muted-foreground);
   font-size: 13px;
   font-weight: 500;
+}
+
+/* —— Touch screens —— */
+@media (pointer: coarse) {
+  /* iPhones zoom in on a focused field whose text is smaller than 16px. */
+  .wui-input,
+  .wui-select,
+  .wui-textarea,
+  .wui-egrid-editor-input,
+  .wui-egrid-editor-select,
+  .wui-egrid-search__input,
+  .wui-elist-filter-search-input {
+    font-size: max(1rem, 16px);
+  }
+
+  /* Toolbar controls are 44px high. */
+  .wui-egrid-toolbar .wui-btn,
+  .wui-egrid-selection .wui-btn,
+  .wui-egrid-toolbar .wui-elist-filter-pill,
+  .wui-egrid-toolbar .wui-elist-filter-add-icon,
+  .wui-egrid-search__input {
+    height: 2.75rem;
+  }
+
+  .wui-egrid-toolbar .wui-btn--icon,
+  .wui-egrid-toolbar .wui-elist-filter-add-icon {
+    width: 2.75rem;
+  }
+
+  .wui-elist-filter-pill__remove {
+    padding: 0 15px;
+  }
+
+  @container wui-egrid-toolbar (max-width: 30rem) {
+    .wui-egrid-export.wui-btn--outline {
+      width: 2.75rem;
+    }
+  }
+
+  /* So are the rows, which the header buttons and the checkboxes fill. */
+  .wui-egrid-th,
+  .wui-egrid-td,
+  .wui-egrid-th__inner,
+  .wui-egrid-cell {
+    height: 2.75rem;
+  }
+
+  button.wui-egrid-th__label {
+    flex: 1;
+    align-self: stretch;
+  }
+
+  /* The box keeps its size; the area around it takes the tap, up to what is next to it. */
+  .wui-egrid-checkbox {
+    position: relative;
+  }
+
+  .wui-egrid-checkbox::after {
+    content: '';
+    position: absolute;
+    inset: -15px -0.625rem -15px -1.25rem;
+  }
 }
