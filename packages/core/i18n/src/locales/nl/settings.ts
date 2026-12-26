@@ -3099,6 +3099,29 @@ export const settings = {
             readyDescription:
               'De rapporten laten zien dat dit domein klaar is voor {policy}. Vervang uw DMARC-record door dit record. Voeg het nooit toe als tweede record.',
             notReadyTitle: 'Nog niet klaar om het beleid aan te scherpen',
+            stepName: 'Stap {number}: {name}',
+            steps: {
+              none: {
+                name: 'Meekijken',
+                badge: 'Alleen meekijken',
+                description: 'Mail die niet slaagt, wordt gewoon bezorgd. U krijgt alleen de rapporten.',
+              },
+              quarantine: {
+                name: 'Naar spam',
+                badge: 'Vervalsing naar spam',
+                description: 'Ontvangers zetten mail die niet slaagt in de spammap.',
+              },
+              reject: {
+                name: 'Geweigerd',
+                badge: 'Vervalsing geweigerd',
+                description: 'Ontvangers weigeren mail die niet slaagt, dus vervalste mail van uw domein komt niet aan.',
+              },
+            },
+            doneTitle: 'Het strengste beleid is actief',
+            doneDescription:
+              'Ontvangers weigeren mail die alleen doet alsof die van u komt. Gaat u een nieuwe dienst gebruiken die namens dit domein verstuurt, stel dan eerst de DKIM daarvan in.',
+            where:
+              'Wijzig het TXT-record {name} bij uw DNS-provider en klik daarna hier op {check}.',
             suggestedRecord: 'Voorgesteld record',
             states: {
               missing: 'afwezig',

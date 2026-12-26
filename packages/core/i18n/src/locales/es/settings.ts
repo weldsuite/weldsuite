@@ -2990,6 +2990,29 @@ export const settings = {
           readyTitle: 'Listo para pasar a {policy}',
           readyDescription: 'Los informes muestran que este dominio está listo para pasar a {policy}. Sustituye tu registro DMARC por este. No lo añadas nunca como segundo registro.',
           notReadyTitle: 'Aún no está listo para endurecer la política',
+          stepName: 'Paso {number}: {name}',
+          steps: {
+            none: {
+              name: 'Observación',
+              badge: 'Solo observación',
+              description: 'El correo que no pasa se entrega con normalidad. Solo recibes los informes.',
+            },
+            quarantine: {
+              name: 'A spam',
+              badge: 'Falsificaciones a spam',
+              description: 'Los receptores ponen en spam el correo que no pasa.',
+            },
+            reject: {
+              name: 'Rechazado',
+              badge: 'Falsificaciones rechazadas',
+              description: 'Los receptores rechazan el correo que no pasa, así que las falsificaciones de tu dominio no llegan.',
+            },
+          },
+          doneTitle: 'La política más estricta está activa',
+          doneDescription:
+            'Los receptores rechazan el correo que solo finge venir de ti. Antes de usar un servicio nuevo que envíe en nombre de este dominio, configura primero su DKIM.',
+          where:
+            'Cambia el registro TXT {name} en tu proveedor de DNS y luego haz clic aquí en {check}.',
           suggestedRecord: 'Registro sugerido',
           states: {
             missing: 'ausente',
