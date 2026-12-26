@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { MailTemplateRow } from '@weldsuite/app-api-client/domains/mail-templates';
@@ -158,6 +158,24 @@ describe('TemplatePicker', () => {
     await user.click(screen.getByTestId('template-values-submit'));
     await waitFor(() => expect(state.toast.error).toHaveBeenCalledWith(strings.insertFailed));
     expect(screen.getByLabelText('Answer before')).toHaveValue('Friday');
+    expect(onInsert).not.toHaveBeenCalled();
+  });
+
+  it('drops a template that is still being filled in when the dialog is cancelled', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    state.render.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const user = await openPicker();
+    await user.click(await screen.findByText('Quote'));
+    await user.click(await screen.findByTestId('template-values-submit'));
+    await user.click(screen.getByRole('button', { name: en.common.actions.cancel }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await act(async () => finish({ subject: 'Old', htmlContent: '<p>Old</p>', textContent: null }));
+
+    // Nor does it turn up when the next dialog closes.
+    await user.click(screen.getByRole('button', { name: strings.insert }));
+    await user.click(await screen.findByText('Quote'));
+    await user.click(await screen.findByRole('button', { name: en.common.actions.cancel }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(onInsert).not.toHaveBeenCalled();
   });
 

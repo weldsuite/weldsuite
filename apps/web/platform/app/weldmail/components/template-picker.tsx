@@ -72,12 +72,16 @@ export function TemplatePicker({
   const render = useRenderMailTemplate();
   // Waits for the values dialog to let go of the focus: until then the editor can't take it.
   const pendingRef = useRef<InsertedTemplate | null>(null);
+  // Goes up when the values dialog is cancelled: a render still running for it is dropped.
+  const cancelledRef = useRef(0);
 
   if (permissions && !permissions.can('weldmail:templates:read')) return null;
 
   const insert = async (template: MailTemplateRow, values: Record<string, string>) => {
+    const cancelled = cancelledRef.current;
     try {
       const rendered = await render.mutateAsync({ id: template.id, variables: renderValues(template, values) });
+      if (cancelledRef.current !== cancelled) return;
       const html = sanitizeTemplateHtml(rendered.htmlContent);
       const inserted = { subject: rendered.subject, html, text: htmlToPlainText(html) };
       if (filling) {
@@ -87,8 +91,13 @@ export function TemplatePicker({
         onInsert(inserted);
       }
     } catch {
-      toast.error(strings.insertFailed);
+      if (cancelledRef.current === cancelled) toast.error(strings.insertFailed);
     }
+  };
+
+  const cancelFilling = () => {
+    cancelledRef.current += 1;
+    setFilling(null);
   };
 
   const choose = (template: MailTemplateRow) => {
@@ -164,7 +173,7 @@ export function TemplatePicker({
           key={filling.id}
           template={filling}
           isPending={render.isPending}
-          onCancel={() => setFilling(null)}
+          onCancel={cancelFilling}
           onSubmit={(values) => void insert(filling, values)}
           onCloseAutoFocus={(e) => {
             const inserted = pendingRef.current;
