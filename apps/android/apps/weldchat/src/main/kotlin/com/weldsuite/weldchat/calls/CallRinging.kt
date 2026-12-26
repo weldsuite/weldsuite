@@ -168,7 +168,7 @@ object CallRinging {
             .putExtra(EXTRA_PAYLOAD, payloadBundle(call))
 
     /** The joined call's notification, for its foreground service: hang up, or back to the call. */
-    internal fun ongoingNotification(context: Context, title: String?, video: Boolean): Notification {
+    internal fun ongoingNotification(context: Context, title: String?, video: Boolean, since: Long): Notification {
         val name = title ?: context.getString(if (video) R.string.weldchat_in_call_video_call else R.string.weldchat_in_call_voice_call)
         val person = Person.Builder().setName(name).setImportant(true).build()
         val hangUp = receiverIntent(context, CallActionReceiver.ACTION_HANG_UP, null)
@@ -181,6 +181,7 @@ object CallRinging {
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setOngoing(true)
             .setUsesChronometer(true)
+            .setWhen(since)
             .setContentIntent(open)
             .setStyle(NotificationCompat.CallStyle.forOngoingCall(person, hangUp).setIsVideo(video))
             .build()

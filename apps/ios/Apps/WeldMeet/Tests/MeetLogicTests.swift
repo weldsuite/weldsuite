@@ -1,3 +1,4 @@
+import WeldCall
 import XCTest
 @testable import WeldMeet
 
@@ -11,6 +12,17 @@ final class WeldMeetTests: XCTestCase {
 final class MeetLogicTests: XCTestCase {
     private let utc = TimeZone(identifier: "UTC") ?? .gmt
     private let now = date("2026-12-03T10:10:00Z")
+
+    /// After a lost connection the room is joined again until the server refuses.
+    func testOnlyARefusalStopsTheRejoin() {
+        XCTAssertTrue(CallRecovery.isFinal(status: 400))
+        XCTAssertTrue(CallRecovery.isFinal(status: 403))
+        XCTAssertTrue(CallRecovery.isFinal(status: 404))
+        XCTAssertFalse(CallRecovery.isFinal(status: nil))
+        XCTAssertFalse(CallRecovery.isFinal(status: 429))
+        XCTAssertFalse(CallRecovery.isFinal(status: 503))
+        XCTAssertEqual(CallRecovery.rejoinDelays.first, .zero)
+    }
 
     private func meeting(
         _ id: String,

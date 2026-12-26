@@ -13,7 +13,7 @@
  */
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { useLeaveCallGuard } from '@weldsuite/weldmeet-ui';
+import { useLeaveCallGuard, useScreenWakeLock } from '@weldsuite/weldmeet-ui';
 import type RealtimeKitClient from '@cloudflare/realtimekit';
 import type { NoiseSuppressor } from '@weldsuite/df3-noise-suppression';
 import {
@@ -560,10 +560,12 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
     }).catch(() => {});
   }, []);
 
+  useScreenWakeLock(inCall);
+
   // Confirm before a reload / tab close drops an active call, and notify the
   // backend once the page really goes away so the call doesn't stay open.
   useLeaveCallGuard({
-    warn: status === 'ringing-outgoing' || status === 'connecting' || status === 'connected',
+    warn: inCall,
     onLeave: () => {
       const cId = callIdRef.current;
       if (cId) fireLeaveRequest(cId, meetingRef.current);

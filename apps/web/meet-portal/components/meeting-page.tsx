@@ -1,5 +1,5 @@
 import { PageLoader } from '@weldsuite/ui/components/page-loader'
-import { enableMicrophone, isMicrophonePermissionDenied, useLeaveCallGuard, useMicrophoneRecovery } from '@weldsuite/weldmeet-ui'
+import { enableMicrophone, isMicrophonePermissionDenied, useLeaveCallGuard, useMicrophoneRecovery, useScreenWakeLock } from '@weldsuite/weldmeet-ui'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { EndScreen, UnavailableScreen } from '@/components/end-screens'
 import { GuestRoom } from '@/components/guest-room'
@@ -289,9 +289,12 @@ export function MeetingPage({ workspaceId, joinCode }: Readonly<{ workspaceId: s
     dispatch({ type: 'rejoin', info: result.ok ? result.data : null })
   }, [workspaceId, joinCode])
 
+  const inMeeting = state.phase === 'inMeeting' || state.phase === 'waitingRoom'
+  useScreenWakeLock(inMeeting)
+
   // Reloading or closing the tab in a meeting asks first; once the page goes, the backend hears the guest left.
   useLeaveCallGuard({
-    warn: state.phase === 'inMeeting' || state.phase === 'waitingRoom',
+    warn: inMeeting,
     onLeave: () => {
       if (session) void leaveMeeting(session.guestToken, { keepalive: true })
     },

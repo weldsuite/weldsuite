@@ -81,6 +81,7 @@ vi.mock('@weldsuite/weldmeet-ui', () => ({
   isMicrophonePermissionDenied: vi.fn(async () => false),
   useLeaveCallGuard: () => undefined,
   useMicrophoneRecovery: () => undefined,
+  useScreenWakeLock: () => undefined,
 }));
 vi.mock('@weldsuite/app-api-client/domains/weldmeet-recordings', () => ({
   createWeldmeetRecordingsApi: () => ({ setAiOptions: vi.fn() }),

@@ -75,6 +75,8 @@ class CallAudio(context: Context) : AudioHandler {
     private var previousMode = AudioManager.MODE_NORMAL
     private var focus: AudioFocusRequest? = null
     private var started = false
+
+    /** Kept when the audio stops: a call that rejoins after a lost connection keeps its route. */
     private var chosen: AudioRoute? = null
 
     private val routesFlow = MutableStateFlow<List<AudioRoute>>(emptyList())
@@ -108,6 +110,23 @@ class CallAudio(context: Context) : AudioHandler {
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = route()
     }
 
+    /**
+     * A phone call takes the audio focus while it rings and runs, and the
+     * phone app sets the audio mode, the route and the microphone for itself.
+     * When it is over the focus comes back, and with it what this call needs.
+     */
+    private val focusChanges = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_GAIN || change == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) restore()
+    }
+
+    private fun restore() {
+        if (!started) return
+        audio.mode = AudioManager.MODE_IN_COMMUNICATION
+        // The phone app's own mute, left on: this call mutes its track instead.
+        if (audio.isMicrophoneMute) audio.isMicrophoneMute = false
+        route()
+    }
+
     override fun start() {
         if (started) return
         started = true
@@ -119,6 +138,7 @@ class CallAudio(context: Context) : AudioHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                 .setAudioAttributes(attributes)
+                .setOnAudioFocusChangeListener(focusChanges, main)
                 .build()
             focus = request
             audio.requestAudioFocus(request)
@@ -133,7 +153,6 @@ class CallAudio(context: Context) : AudioHandler {
     override fun stop() {
         if (!started) return
         started = false
-        chosen = null
         audio.unregisterAudioDeviceCallback(devices)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             audio.clearCommunicationDevice()
@@ -200,11 +219,11 @@ class CallAudio(context: Context) : AudioHandler {
 
     @Suppress("DEPRECATION")
     private fun requestLegacyFocus() {
-        audio.requestAudioFocus(null, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+        audio.requestAudioFocus(focusChanges, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
     }
 
     @Suppress("DEPRECATION")
     private fun abandonLegacyFocus() {
-        audio.abandonAudioFocus(null)
+        audio.abandonAudioFocus(focusChanges)
     }
 }
