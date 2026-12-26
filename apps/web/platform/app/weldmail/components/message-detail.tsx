@@ -133,6 +133,8 @@ import { isAttachmentForwardable } from '../lib/attachment-scan';
 import { AttachmentChip, type AttachmentChipData } from './attachment-chip';
 import { MailThreatBanner } from './mail-threat-banner';
 import { ThreadSummary } from './thread-summary';
+import { FollowUpNotice } from './follow-up-notice';
+import { useFollowUpAfterSend } from '../lib/use-follow-up-after-send';
 import { useSaveMailAttachment } from './use-save-mail-attachment';
 import type { Mail as MailTypes } from '@/lib/api/types/apps/mail.types';
 import { CustomerDetailPanel } from './customer-detail-panel';
@@ -1580,6 +1582,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // The reply box's To row shows the addresses as chips (like compose); what
   // is still typed is kept apart and added when forwarding.
   const [replyToInput, setReplyToInput] = useState('');
+  const [followUpDays, setFollowUpDays] = useState<number | null>(null);
+  const followUpAfterSend = useFollowUpAfterSend();
   const splitRecipients = (value: string) => value.split(/[,;]/).map((e) => e.trim()).filter((e) => e.length > 0);
   const replyToList = useMemo(() => splitRecipients(composeData.to), [composeData.to]);
   const setReplyToList: React.Dispatch<React.SetStateAction<string[]>> = (action) =>
@@ -1590,6 +1594,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
 
   const resetCompose = () => {
     setReplyToInput('');
+    setFollowUpDays(null);
     setIsReplying(false);
     setIsReplyingAll(false);
     setIsForwarding(false);
@@ -1660,6 +1665,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       });
       if (result.success) {
         toast.success(t.mail.messageDetail.replySent);
+        void followUpAfterSend(result.data?.messageId, followUpDays);
         addOptimisticMessage(textContent, composeData.to, htmlContent);
         resetCompose();
       } else {
@@ -1700,6 +1706,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       });
       if (result.success) {
         toast.success(t.mail.messageDetail.emailForwarded);
+        void followUpAfterSend(result.data?.messageId, followUpDays);
         addOptimisticMessage(textContent || `Forwarded: ${message.subject}`, composeData.to, htmlContent || undefined);
         resetCompose();
       } else {
@@ -2120,6 +2127,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       accountId,
       fromAddress: sendAsAddress ?? null,
       attachedFiles,
+      followUpDays,
     }, currentMailHref());
     cancelCompose();
   };
@@ -2137,6 +2145,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         inReplyTo: rfcMessageId,
         fromAddress: sendAsAddress ?? null,
         attachedFiles,
+        followUpDays,
       });
     }
     cancelCompose();
@@ -2257,6 +2266,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           onAttachedFilesChange={setAttachedFiles}
           scheduledTime={null}
           onScheduledTimeChange={() => undefined}
+          followUpDays={followUpDays}
+          onFollowUpDaysChange={setFollowUpDays}
           isReply={!isForwarding}
           onAiGenerate={handleReplyAiGenerate}
           onSend={() => void onSend()}
@@ -2547,6 +2558,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           folder={folder}
         />
       )}
+
+      <FollowUpNotice accountId={accountId} threadId={threadId ?? message.id} />
 
       {/* Above the scroll area: the conversation opens on the clicked message, not on its top. */}
       <ThreadSummary messages={storedMessages} account={sendingAccount} />

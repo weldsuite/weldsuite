@@ -1808,6 +1808,7 @@
   "Refresh failed": "Ođasmahttin ii lihkostuvvan",
   "Relationship": "Gaskavuohta",
   "Release": "Ráhkadus",
+  "Reminder": "Muittuhus",
   "Remove the connection to switch between OpenID Connect and SAML.": "Váldde eret oktavuođa vai sáhtát molsut OpenID Connect:a ja SAML:a gaskkas.",
   "Remove the identity provider connection before changing the domain.": "Váldde eret identitehtafálli oktavuođa ovdal go rievdadat domeana.",
   "Remove the identity provider connection before removing the domain.": "Váldde eret identitehtafálli oktavuođa ovdal go váldát eret domeana.",

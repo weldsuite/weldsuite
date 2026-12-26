@@ -1806,6 +1806,7 @@
   "Refresh failed": "Obnovení selhalo",
   "Relationship": "Vztah",
   "Release": "Vydání",
+  "Reminder": "Připomenutí",
   "Remove the connection to switch between OpenID Connect and SAML.": "Pro přepnutí mezi OpenID Connect a SAML odeberte připojení.",
   "Remove the identity provider connection before changing the domain.": "Před změnou domény odeberte připojení poskytovatele identity.",
   "Remove the identity provider connection before removing the domain.": "Před odebráním domény odeberte připojení poskytovatele identity.",

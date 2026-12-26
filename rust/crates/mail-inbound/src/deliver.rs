@@ -5,9 +5,11 @@
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
+use weldsuite_catalogs::entity_events::EMAIL_FOLLOW_UP_CANCELLED;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::{EntityEvent, EventContext, EventSource, EventType};
 use weldsuite_mail_domain::contacts::{ContactAddress, upsert_mail_contacts};
+use weldsuite_mail_domain::follow_ups::{cancel_for_reply, event_data};
 use weldsuite_mail_domain::labels::{labels_of, mute_new_message};
 use weldsuite_notifications::{NewNotification, Notifier, channel_preferences, create_and_deliver};
 use weldsuite_ports::RealtimeMessage;
@@ -425,6 +427,67 @@ async fn mute_if_thread_muted(
     Ok(muted)
 }
 
+/// Whether `email` answers the thread as a person: not spam, not an automatic
+/// reply (an out-of-office says nothing yet) or a bounce, and not the
+/// mailbox's own copy.
+fn is_reply_from_someone(account: &RecipientAccount, email: &ParsedEmail, is_spam: bool) -> bool {
+    let from = crate::mime::js_trim(&email.from.email);
+    let local = from.split('@').next().unwrap_or_default();
+    !is_spam
+        && !from.eq_ignore_ascii_case(&account.account_email)
+        && !local.eq_ignore_ascii_case("mailer-daemon")
+        && !crate::fanout::is_automated_desk_email(email)
+}
+
+/// A reply cancels the thread's "remind me if nobody replies" reminders.
+/// Never fails the delivery: a reminder left open only comes due.
+async fn cancel_follow_ups(
+    ctx: &InboundContext,
+    account: &RecipientAccount,
+    email: &ParsedEmail,
+    stored: &Stored,
+) {
+    if !is_reply_from_someone(account, email, stored.is_spam) {
+        return;
+    }
+    let cancelled = async {
+        let db = ctx
+            .tenants
+            .tenant_db(&account.workspace_id)
+            .await
+            .map_err(|error| error.to_string())?;
+        cancel_for_reply(
+            &db,
+            &account.account_id,
+            &stored.thread_id,
+            time::OffsetDateTime::now_utc(),
+        )
+        .await
+        .map_err(|error| error.to_string())
+    }
+    .await;
+    let cancelled = match cancelled {
+        Ok(cancelled) => cancelled,
+        Err(error) => {
+            tracing::error!(%error, message_id = %stored.message_id, "[Mail] Could not cancel the thread's follow-up reminders");
+            return;
+        }
+    };
+    let context = EventContext::new(&account.clerk_org_id, "system", EventSource::System);
+    for reminder in cancelled {
+        ctx.events
+            .publish_and_wait(
+                &context,
+                EntityEvent::new(
+                    EMAIL_FOLLOW_UP_CANCELLED,
+                    &reminder.id,
+                    event_data(&reminder),
+                ),
+            )
+            .await;
+    }
+}
+
 /// `finishWorkspaceDelivery`: how many members were told in-app.
 pub async fn finish_workspace_delivery(
     ctx: &InboundContext,
@@ -469,6 +532,7 @@ pub async fn finish_workspace_delivery(
     )
     .await;
     crate::crm::auto_add_sender(ctx, account, email, &stored).await;
+    cancel_follow_ups(ctx, account, email, &stored).await;
 
     let preview = preview(email);
     let mut payload = inbound_payload(account, email, &stored, &preview);

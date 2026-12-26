@@ -106,6 +106,7 @@
   "mail_signature",
   "mail_subscription",
   "email",
+  "email_follow_up",
   "email_rule",
   "email_template",
   "order",

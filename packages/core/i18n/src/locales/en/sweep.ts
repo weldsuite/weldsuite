@@ -128,7 +128,6 @@ export const sweep = {
       "scheduleSendAction": "Schedule send",
       "searchRelated": "Search related",
       "sendAndArchive": "Send and archive",
-      "setReminder": "Set reminder",
       "subject": "Subject",
       "to": "To",
       "typeYourReply": "Type your reply..."

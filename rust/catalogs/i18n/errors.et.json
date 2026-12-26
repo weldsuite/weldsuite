@@ -1808,6 +1808,7 @@
   "Refresh failed": "Värskendamine ebaõnnestus",
   "Relationship": "Seos",
   "Release": "Väljalase",
+  "Reminder": "Meeldetuletus",
   "Remove the connection to switch between OpenID Connect and SAML.": "Eemalda ühendus, et OpenID Connecti ja SAML-i vahel vahetada.",
   "Remove the identity provider connection before changing the domain.": "Eemalda identiteedipakkuja ühendus enne domeeni muutmist.",
   "Remove the identity provider connection before removing the domain.": "Eemalda identiteedipakkuja ühendus enne domeeni eemaldamist.",

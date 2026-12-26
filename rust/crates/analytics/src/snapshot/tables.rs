@@ -555,6 +555,10 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     ),
     // weldmail
     (
+        "email_follow_up",
+        Skip::Private("mail_follow_ups, a person's own reminders"),
+    ),
+    (
         "mail_dmarc_source",
         Skip::OtherId("mail_dmarc_sources, by mail domain id and source key"),
     ),

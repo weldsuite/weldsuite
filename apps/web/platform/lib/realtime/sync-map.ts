@@ -557,6 +557,7 @@ export const platformSyncMap: EntitySyncMap = {
   mail_group: inv(['mail', 'groups']),
   mail_label: inv(['mail', 'labels']),
   mail_signature: inv(['mail', 'signatures']),
+  email_follow_up: inv(['mail']),
   email_rule: inv(['mail', 'rules']),
   email_template: inv(['mail', 'templates']),
 

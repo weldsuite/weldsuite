@@ -60,7 +60,6 @@ import {
   Smile,
   HardDrive,
   Image,
-  Bell,
   ShieldAlert,
   Calendar,
   type LucideIcon
@@ -85,7 +84,9 @@ import { mailApi } from '../lib/api-client';
 import { useNotifySendError } from '../lib/use-notify-send-error';
 import { IsolatedHtmlContent } from '../components/isolated-html-content';
 import { ComposeAttachButton } from '../components/compose-attach-button';
+import { FollowUpPicker } from '../components/follow-up-picker';
 import { TemplatePicker, type InsertedTemplate } from '../components/template-picker';
+import { useFollowUpAfterSend } from '../lib/use-follow-up-after-send';
 import {
   useMarkMailRead,
   useToggleMailStar,
@@ -2110,6 +2111,9 @@ export function InboxClient({
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [showTagsPopup, setShowTagsPopup] = useState(false);
   const [scheduledTime, setScheduledTime] = useState<Date | null>(null);
+  const [followUpDays, setFollowUpDays] = useState<number | null>(null);
+  const [popupFollowUpDays, setPopupFollowUpDays] = useState<number | null>(null);
+  const followUpAfterSend = useFollowUpAfterSend();
   const [showSchedulePopup, setShowSchedulePopup] = useState(false);
   const [showCcBcc, setShowCcBcc] = useState(false);
   const [ccRecipients, setCcRecipients] = useState('');
@@ -2527,6 +2531,8 @@ export function InboxClient({
 
       if (result.success) {
         toast.success(t.mail.inboxPage.emailSentSuccessfully);
+        void followUpAfterSend(result.data?.messageId, followUpDays);
+        setFollowUpDays(null);
         // Reset form
         setIsComposing(false);
         setComposeData({ to: '', subject: '', body: '' });
@@ -3427,13 +3433,12 @@ export function InboxClient({
                     >
                       <Image className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
                     </Button>
-                    <Button variant="ghost"
+                    <FollowUpPicker
                       className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded-lg transition-colors"
-                      title={st('sweep.weldmail.compose.setReminder')}
-                      onClick={() => toast.success(t.mail.inboxPage.reminderSet)}
-                    >
-                      <Bell className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
-                    </Button>
+                      iconClassName="text-gray-500 dark:text-muted-foreground"
+                      days={followUpDays}
+                      onDaysChange={setFollowUpDays}
+                    />
                     <TemplatePicker
                       className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded-lg transition-colors"
                       iconClassName="text-gray-500 dark:text-muted-foreground"
@@ -3993,13 +3998,12 @@ export function InboxClient({
                   >
                     <Image className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
                   </Button>
-                  <Button variant="ghost"
+                  <FollowUpPicker
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded transition-colors"
-                    title={st('sweep.weldmail.compose.setReminder')}
-                    onClick={() => toast.success(t.mail.inboxPage.reminderSet)}
-                  >
-                    <Bell className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
-                  </Button>
+                    iconClassName="text-gray-500 dark:text-muted-foreground"
+                    days={popupFollowUpDays}
+                    onDaysChange={setPopupFollowUpDays}
+                  />
                   <TemplatePicker
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded transition-colors"
                     iconClassName="text-gray-500 dark:text-muted-foreground"
@@ -4022,6 +4026,8 @@ export function InboxClient({
                       });
                       if (result.success) {
                         toast.success(t.mail.inboxPage.emailSent);
+                        void followUpAfterSend(result.data?.messageId, popupFollowUpDays);
+                        setPopupFollowUpDays(null);
                         setShowPopupReply(false);
                         setPopupComposeData({ to: '', subject: '', body: '' });
                       } else {

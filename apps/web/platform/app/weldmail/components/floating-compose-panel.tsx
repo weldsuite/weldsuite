@@ -34,6 +34,7 @@ import type { DraftFields } from '@/app/weldmail/lib/draft-autosave';
 import { useDraftAutosave } from '@/app/weldmail/lib/use-draft-autosave';
 import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
 import { fromAddressFor } from '@/app/weldmail/lib/send-as';
+import { useFollowUpAfterSend } from '@/app/weldmail/lib/use-follow-up-after-send';
 import { useNotifySendError } from '@/app/weldmail/lib/use-notify-send-error';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 
@@ -180,6 +181,7 @@ function FloatingComposeOpen({
 }>) {
   const { t } = useI18n();
   const notifySendError = useNotifySendError();
+  const followUpAfterSend = useFollowUpAfterSend();
   const handleAiCreditsError = useAiCreditsToast();
   const router = useRouter();
   const params = useParams();
@@ -506,6 +508,7 @@ function FloatingComposeOpen({
       });
       if (result.success) {
         toast.success(t.mail.floatingCompose.emailScheduledFor.replace('{date}', formatLocalized(sendAt, 'PPp')));
+        await followUpAfterSend(result.data?.messageId, composeData.followUpDays ?? null, sendAt);
         await finishSent();
       } else {
         notifySendError(result, t.mail.floatingCompose.failedToScheduleEmail);
@@ -547,6 +550,7 @@ function FloatingComposeOpen({
 
       if (result.success) {
         toast.success(t.mail.floatingCompose.emailSentSuccessfully);
+        await followUpAfterSend(result.data?.messageId, composeData.followUpDays ?? null);
         await finishSent();
       } else {
         notifySendError(result, t.mail.floatingCompose.failedToSendEmail);
@@ -666,6 +670,8 @@ function FloatingComposeOpen({
         onAttachedFilesChange={setAttachedFiles}
         scheduledTime={scheduledTime}
         onScheduledTimeChange={setScheduledTime}
+        followUpDays={composeData.followUpDays ?? null}
+        onFollowUpDaysChange={(followUpDays) => updateComposeData({ followUpDays })}
         onAiGenerate={handleAiGenerate}
         onSend={() => void handleSend()}
         isSending={isSending}

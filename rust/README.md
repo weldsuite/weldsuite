@@ -1274,7 +1274,8 @@ and `flow-benefit-measure` daily at 03:30 UTC, as on Global,
 `drive-trash-purge` daily at 03:40 UTC and `mail-trash-purge` daily at 03:50 UTC
 (WeldDrive's trash, and WeldMail's Trash, Spam and deleted mail, after 30 days,
 over the `drive_trash_purge` and `mail_purge` due index; the mail one is skipped
-without `S3_BUCKET_MAIL`),
+without `S3_BUCKET_MAIL`), `mail-follow-ups` every minute (WeldMail's "remind me if
+nobody replies" reminders, over the `mail_follow_up` due index),
 `flow-digest-sweep` hourly (WeldFlow's daily task digest at each workspace's
 send hour, from the master `digest_schedules` and the `flow_digest` due index;
 skipped without `SMTP_URL`),

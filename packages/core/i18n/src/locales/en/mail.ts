@@ -539,6 +539,19 @@ export const mail = {
     },
 
     // Shared compose toolbar tooltips
+    // "Remind me if nobody replies", in compose and on the thread
+    followUp: {
+      set: 'Remind me if nobody replies',
+      none: 'No reminder',
+      afterOneDay: 'After 1 day',
+      afterDays: 'After {n} days',
+      activeOneDay: 'Reminder after 1 day without a reply',
+      activeDays: 'Reminder after {n} days without a reply',
+      notice: 'You get a reminder on {date} if nobody replies.',
+      remove: 'Remove reminder',
+      setFailed: 'The email was sent, but the reminder could not be set',
+      removeFailed: 'Could not remove the reminder',
+    },
     // Email templates in compose
     templates: {
       insert: 'Insert template',
@@ -1345,7 +1358,6 @@ export const mail = {
       linkInserted: 'Link inserted',
       emojiPickerComingSoon: 'Emoji picker coming soon',
       driveIntegrationComingSoon: 'Drive integration coming soon',
-      reminderSet: 'Reminder set',
       moreOptionsComingSoon: 'More options coming soon',
       draftDiscarded: 'Draft discarded',
       replySentSuccessfully: 'Reply sent successfully',
