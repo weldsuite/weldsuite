@@ -172,6 +172,14 @@ function toHsla({ r, g, b, a }: Rgba): Hsla {
   return { h: h * 60, s, l, a };
 }
 
+function toRgb({ h, s, l }: Hsla): { r: number; g: number; b: number } {
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return { r: channel(0), g: channel(8), b: channel(4) };
+}
+
 function hslaString({ h, s, l, a }: Hsla): string {
   const clamp = (n: number) => Math.min(1, Math.max(0, n));
   return `hsl(${h.toFixed(1)} ${(clamp(s) * 100).toFixed(1)}% ${(clamp(l) * 100).toFixed(1)}% / ${a})`;
@@ -302,8 +310,7 @@ function adaptEmailToDarkMode(doc: Document, surface: Hsla) {
     target.style.setProperty(property, value, 'important');
   }
 
-  const surfaceRgb = parseColor(hslaString(surface));
-  if (surfaceRgb) adaptImagesToDarkMode(images, surfaceRgb);
+  adaptImagesToDarkMode(images, toRgb(surface));
 }
 
 /** The first opaque background behind `el` in the app, i.e. the surface the email sits on. */

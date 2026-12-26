@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { classifyImagePixels, lightenDarkPixels } from './dark-email-images';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { adaptImagesToDarkMode, classifyImagePixels, lightenDarkPixels } from './dark-email-images';
 
 const SURFACE = { r: 23, g: 23, b: 23 };
 type Pixel = [number, number, number, number];
@@ -45,5 +45,90 @@ describe('lightenDarkPixels', () => {
     expect(b).toBeGreaterThan(r);
     expect(r).toBeGreaterThan(130);
     expect(a).toBe(128);
+  });
+});
+
+describe('adaptImagesToDarkMode', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** An image as it is once loaded, `complete` or still on its way. */
+  function loadedImage({ width = 10, height = 10, complete = true } = {}) {
+    const img = document.createElement('img');
+    img.src = 'https://app.example/logo.png';
+    Object.defineProperties(img, {
+      naturalWidth: { value: width },
+      naturalHeight: { value: height },
+      complete: { value: complete },
+    });
+    return img;
+  }
+
+  /** The canvas an image is read through; null pixels stand for another host's image. */
+  function mockCanvas(pixels: Uint8ClampedArray | null) {
+    const context = {
+      drawImage: vi.fn(),
+      getImageData: vi.fn(() => {
+        if (!pixels) throw new DOMException('tainted', 'SecurityError');
+        return { data: pixels };
+      }),
+      putImageData: vi.fn(),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as unknown as null);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,AAAA');
+    return context;
+  }
+
+  const DARK_LOGO = () => image([CLEAR, 60], [BLACK, 40]);
+
+  it('replaces a dark logo, and the sources that would win over it', () => {
+    mockCanvas(DARK_LOGO());
+    const img = loadedImage();
+    img.setAttribute('srcset', 'logo@2x.png 2x');
+    const picture = document.createElement('picture');
+    picture.append(document.createElement('source'), img);
+    adaptImagesToDarkMode([img], SURFACE);
+    expect(img.src).toBe('data:image/png;base64,AAAA');
+    expect(img.hasAttribute('srcset')).toBe(false);
+    expect(picture.querySelector('source')).toBeNull();
+  });
+
+  it('waits for an image that is still loading, and adapts it once', () => {
+    const context = mockCanvas(DARK_LOGO());
+    const img = loadedImage({ complete: false });
+    adaptImagesToDarkMode([img], SURFACE);
+    expect(context.drawImage).not.toHaveBeenCalled();
+    img.dispatchEvent(new Event('load'));
+    img.dispatchEvent(new Event('load'));
+    expect(context.drawImage).toHaveBeenCalledTimes(1);
+    expect(img.src).toBe('data:image/png;base64,AAAA');
+  });
+
+  it('puts an image it cannot read, or not cheaply, on white', () => {
+    mockCanvas(null);
+    const foreign = loadedImage();
+    const huge = loadedImage({ width: 4000, height: 3000 });
+    adaptImagesToDarkMode([foreign, huge], SURFACE);
+    for (const img of [foreign, huge]) {
+      expect(img.style.backgroundColor).toBe('rgb(255, 255, 255)');
+      expect(img.src).toBe('https://app.example/logo.png');
+    }
+  });
+
+  it('puts mixed dark and light artwork on white', () => {
+    mockCanvas(image([CLEAR, 50], [BLACK, 30], [WHITE, 20]));
+    const img = loadedImage();
+    adaptImagesToDarkMode([img], SURFACE);
+    expect(img.style.backgroundColor).toBe('rgb(255, 255, 255)');
+  });
+
+  it('leaves spacers and readable images alone', () => {
+    mockCanvas(image([CLEAR, 60], [BLUE, 40]));
+    const spacer = loadedImage({ width: 1, height: 1 });
+    const readable = loadedImage();
+    adaptImagesToDarkMode([spacer, readable], SURFACE);
+    for (const img of [spacer, readable]) {
+      expect(img.style.backgroundColor).toBe('');
+      expect(img.src).toBe('https://app.example/logo.png');
+    }
   });
 });
