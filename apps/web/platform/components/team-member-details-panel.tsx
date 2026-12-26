@@ -202,7 +202,7 @@ const getBaseTabItems = (t: Translate): PageTab[] => [
 const getActivityTabItem = (t: Translate): PageTab => ({ id: 'activity', label: t('projects.memberDetails.tabs.activity'), icon: SquareActivity });
 
 /** Private people set a member's role; roles per app and working hours are for companies. */
-const BUSINESS_TABS: readonly string[] = ['permissions', 'working-hours'];
+const BUSINESS_TABS: ReadonlySet<string> = new Set(['permissions', 'working-hours']);
 
 const getExpandedTabItems = (t: Translate): PageTab[] => [
   { id: 'overview', label: t('projects.memberDetails.tabs.details'), icon: LayoutDashboard },
@@ -1138,7 +1138,7 @@ function ExpandedMemberContent({
       {/* Tabs (full width, above content + chat) */}
       <div className="relative z-10">
         <PageTabs
-          tabs={getExpandedTabItems(t).filter((tab) => !isPersonal || !BUSINESS_TABS.includes(tab.id))}
+          tabs={getExpandedTabItems(t).filter((tab) => !isPersonal || !BUSINESS_TABS.has(tab.id))}
           activeTab={activeTab}
           onTabChange={onTabChange}
           innerClassName="px-4 pt-1"
