@@ -9,6 +9,7 @@ import { isEditorCommandActive, runEditorCommand } from '@weldsuite/ui/lib/edito
 import { useRovingToolbar } from '@weldsuite/ui/hooks/use-roving-toolbar';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
+import { DarkImageOverlay } from '@/app/weldmail/components/dark-image-overlay';
 import { sanitizeSignatureHtml } from '@/app/weldmail/lib/signature';
 import { escapeHtml } from '@/app/weldmail/lib/link-url';
 import { SIGNATURE_IMAGE_ACCEPT, SignatureImageError } from './use-signature-image-upload';
@@ -196,43 +197,46 @@ export function SignatureContentEditor({
           if (files.length > 0) void uploadAndInsert(files);
         }}
       />
-      <div
-        id={editorId}
-        ref={editorRef}
-        contentEditable
-        role="textbox"
-        aria-multiline="true"
-        aria-labelledby={labelId}
-        aria-describedby={hintId}
-        tabIndex={0}
-        suppressContentEditableWarning
-        data-placeholder={ts.contentPlaceholder}
-        data-testid="signature-content-editor"
-        className="min-h-[140px] max-h-[320px] overflow-y-auto px-3 py-2 text-sm outline-none [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_img]:max-w-full [&_a]:text-primary [&_a]:underline"
-        onBlur={rememberSelection}
-        onPaste={(e) => {
-          // An image copied on its own (a screenshot, a logo file) is uploaded.
-          const files = imageFiles(e.clipboardData.files);
-          const html = e.clipboardData.getData('text/html');
-          if (files.length > 0 && !html) {
+      <div className="relative">
+        <div
+          id={editorId}
+          ref={editorRef}
+          contentEditable
+          role="textbox"
+          aria-multiline="true"
+          aria-labelledby={labelId}
+          aria-describedby={hintId}
+          tabIndex={0}
+          suppressContentEditableWarning
+          data-placeholder={ts.contentPlaceholder}
+          data-testid="signature-content-editor"
+          className="min-h-[140px] max-h-[320px] overflow-y-auto px-3 py-2 text-sm outline-none [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_img]:max-w-full [&_a]:text-primary [&_a]:underline"
+          onBlur={rememberSelection}
+          onPaste={(e) => {
+            // An image copied on its own (a screenshot, a logo file) is uploaded.
+            const files = imageFiles(e.clipboardData.files);
+            const html = e.clipboardData.getData('text/html');
+            if (files.length > 0 && !html) {
+              e.preventDefault();
+              rememberSelection();
+              void uploadAndInsert(files);
+              return;
+            }
+            // Keep pasted signatures (from a generator or another client), minus anything unsafe.
+            if (!html) return;
+            e.preventDefault();
+            runEditorCommand('insertHTML', sanitizeSignatureHtml(html));
+          }}
+          onDrop={(e) => {
+            const files = imageFiles(e.dataTransfer.files);
+            if (files.length === 0) return;
             e.preventDefault();
             rememberSelection();
             void uploadAndInsert(files);
-            return;
-          }
-          // Keep pasted signatures (from a generator or another client), minus anything unsafe.
-          if (!html) return;
-          e.preventDefault();
-          runEditorCommand('insertHTML', sanitizeSignatureHtml(html));
-        }}
-        onDrop={(e) => {
-          const files = imageFiles(e.dataTransfer.files);
-          if (files.length === 0) return;
-          e.preventDefault();
-          rememberSelection();
-          void uploadAndInsert(files);
-        }}
-      />
+          }}
+        />
+        <DarkImageOverlay containerRef={editorRef} />
+      </div>
     </div>
   );
 }

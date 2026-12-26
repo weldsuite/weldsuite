@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -14,6 +14,7 @@ import {
   useUpdateMailSignature,
 } from '@/hooks/queries/use-mail-queries';
 import { getTranslations } from '@/lib/i18n';
+import { DarkImageOverlay } from '@/app/weldmail/components/dark-image-overlay';
 import { sanitizeSignatureHtml } from '@/app/weldmail/lib/signature';
 import { SignatureEditorDialog, type SignatureAccountOption } from './signature-editor-dialog';
 import { SettingsTabListSkeleton } from '../../skeletons';
@@ -199,12 +200,17 @@ export default function MailSignaturesSettingsPage() {
 }
 
 function SignaturePreview({ html }: Readonly<{ html: string }>) {
+  const previewRef = useRef<HTMLDivElement>(null);
   const preview = useMemo(() => sanitizeSignatureHtml(html), [html]);
   return (
-    /* Sanitized above: the same allowlist compose applies before inserting it. */
-    <div
-      className="max-h-16 overflow-hidden text-sm [&_img]:max-w-full [&_img]:h-auto [&_a]:text-primary [&_a]:underline"
-      dangerouslySetInnerHTML={{ __html: preview }}
-    />
+    <div className="relative">
+      {/* Sanitized above: the same allowlist compose applies before inserting it. */}
+      <div
+        ref={previewRef}
+        className="max-h-16 overflow-hidden text-sm [&_img]:max-w-full [&_img]:h-auto [&_a]:text-primary [&_a]:underline"
+        dangerouslySetInnerHTML={{ __html: preview }}
+      />
+      <DarkImageOverlay containerRef={previewRef} />
+    </div>
   );
 }

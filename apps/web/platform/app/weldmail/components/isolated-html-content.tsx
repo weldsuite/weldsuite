@@ -142,7 +142,7 @@ export function parseRgbFunction(value: string): Rgba | null {
  * anything else (e.g. the app's own `oklch()` theme tokens) is resolved by
  * painting one pixel on a canvas.
  */
-function parseColor(value: string): Rgba | null {
+export function parseColor(value: string): Rgba | null {
   const rgb = parseRgbFunction(value);
   if (rgb) return rgb;
   try {
@@ -172,7 +172,7 @@ function toHsla({ r, g, b, a }: Rgba): Hsla {
   return { h: h * 60, s, l, a };
 }
 
-function toRgb({ h, s, l }: Hsla): { r: number; g: number; b: number } {
+export function toRgb({ h, s, l }: Hsla): { r: number; g: number; b: number } {
   const channel = (n: number) => {
     const k = (n + h / 30) % 12;
     return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
@@ -314,7 +314,7 @@ function adaptEmailToDarkMode(doc: Document, surface: Hsla) {
 }
 
 /** The first opaque background behind `el` in the app, i.e. the surface the email sits on. */
-function readSurfaceColor(el: Element | null): Hsla {
+export function readSurfaceColor(el: Element | null): Hsla {
   const fallback: Hsla = { h: 0, s: 0, l: 0.09, a: 1 };
   for (let node = el; node; node = node.parentElement) {
     const bg = parseColor(getComputedStyle(node).backgroundColor);
@@ -327,7 +327,7 @@ function readSurfaceColor(el: Element | null): Hsla {
 }
 
 /** Tracks the app theme (the `dark` class on <html>), including live switches. */
-function useAppDarkMode(): boolean {
+export function useAppDarkMode(): boolean {
   const [isDark, setIsDark] = useState(
     () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
   );
