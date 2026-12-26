@@ -7,6 +7,7 @@ import type { Helpdesk } from '@/lib/api/types/apps/helpdesk.types';
 import type { AuditLogEntry } from '@weldsuite/ui/components/audit-timeline';
 import { asText } from '@weldsuite/text';
 import { isFeatureAvailable } from '@/lib/edition';
+import { fetchAllPages, type CursorPage } from '@/lib/api/cursor-paging';
 
 interface HelpcenterSettingsData {
   id?: string;
@@ -276,26 +277,16 @@ export function useTicket(id: string, enabled = true) {
 // Queries — Articles
 // =============================================================================
 
-export function useArticles(filters?: {
-  search?: string;
-  folderId?: string;
-  status?: string;
-  visibility?: string;
-  /** `'1'`: originals only, not their language versions. */
-  originals?: string;
-  limit?: number;
-  cursor?: string;
-}) {
+/** Every article that passes the filters, page after page: for the article tree, which nests and counts them itself. */
+export function useAllArticles(filters: { search?: string; status?: string; originals?: string } = {}) {
   const { getClient } = useAppApiClient();
   return useQuery({
-    queryKey: helpdeskKeys.articleList(filters),
+    queryKey: [...helpdeskKeys.articleList(filters), 'all'],
     queryFn: async () => {
       const client = await getClient();
-      const query = buildQueryString(filters || {});
-      return client.get<{
-        data: Helpdesk.Article[];
-        pagination: { totalCount: number; hasMore: boolean; cursor: string | null };
-      }>(`/articles${query}`);
+      return fetchAllPages<Helpdesk.Article>((cursor) =>
+        client.get<CursorPage<Helpdesk.Article>>(`/articles${buildQueryString({ ...filters, limit: 100, cursor })}`),
+      );
     },
   });
 }
@@ -2033,7 +2024,7 @@ export function useNewsArticle(id: string, enabled = true) {
 // through the unified client, and api-worker deleted both (commit 44a93606e),
 // so they 404 today. They are now pointed at the live `/articles` +
 // `/article-folders` routes — the same ones this file already wraps as
-// `useArticles` / `useArticle` / `useCreateArticle` / `useHelpdeskFolders`.
+// `useAllArticles` / `useArticle` / `useCreateArticle` / `useHelpdeskFolders`.
 //
 // This block is retained rather than deleted because `app/welddesk/help/*`
 // still imports every hook below; collapsing the duplication means repointing
