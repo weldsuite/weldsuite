@@ -105,7 +105,7 @@ function buildRecordSchema(td: DomainDetailTranslations) {
     })
     .superRefine((values, ctx) => {
       if (values.ttl.trim() && !numeric(values.ttl.trim(), 1, 86400)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ttl'], message: td.ttlRange });
+        ctx.addIssue({ code: 'custom', path: ['ttl'], message: td.ttlRange });
       }
       // Priority is only sent for MX/SRV, so only validate it there — a stale
       // value left in the field after switching type away from MX must not
@@ -116,7 +116,7 @@ function buildRecordSchema(td: DomainDetailTranslations) {
         !numeric(values.priority.trim(), 0, 65535)
       ) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['priority'],
           message: td.priorityRange,
         });
@@ -131,7 +131,7 @@ function buildRecordSchema(td: DomainDetailTranslations) {
         td,
       );
       for (const { field, message } of problems) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message });
+        ctx.addIssue({ code: 'custom', path: [field], message });
       }
     });
 }

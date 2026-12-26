@@ -57,13 +57,13 @@ function isRecordName(name: string): boolean {
 /** `mail.example.com`, with or without its priority in front. */
 function isMailServer(parts: string[]): boolean {
   if (parts.length === 2 && !isWholeNumber(parts[0], 65535)) return false;
-  return parts.length <= 2 && isTarget(parts[parts.length - 1]);
+  return parts.length <= 2 && isTarget(parts.at(-1) ?? '');
 }
 
 /** `priority weight port target`; the priority may be left out when it has its own field. */
 function isService(parts: string[], hasPriority: boolean): boolean {
   if (parts.length !== 4 && !(parts.length === 3 && hasPriority)) return false;
-  return parts.slice(0, -1).every((part) => isWholeNumber(part, 65535)) && isTarget(parts[parts.length - 1]);
+  return parts.slice(0, -1).every((part) => isWholeNumber(part, 65535)) && isTarget(parts.at(-1) ?? '');
 }
 
 /** `flags tag value`. */
