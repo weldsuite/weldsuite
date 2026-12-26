@@ -55,6 +55,7 @@ export const platformShell = {
     files: 'Fichiers',
     forms: 'Formulaires',
     finance: 'Finances',
+    invoices: 'Factures',
     audit: 'Journal d’audit',
     buyers: 'Acheteurs',
     usage: 'Utilisation du produit',

@@ -20,11 +20,14 @@ export interface EntityInvoiceDetails {
 /**
  * The company details the selected entity still lacks for an invoice to be
  * issued (books-api's `ENTITY_INVOICE_FIELDS_MISSING` check, asked up front).
+ * `ofEntityId` names another entity than the selected one (an invoice made
+ * from a CRM deal).
  */
-export function useEntityInvoiceDetails(): EntityInvoiceDetails {
+export function useEntityInvoiceDetails(ofEntityId?: string | null): EntityInvoiceDetails {
   const { t } = useI18n();
   const te = t.accounting.entityEdit;
-  const { entityId } = useCurrentAccountingEntity();
+  const { entityId: selectedId } = useCurrentAccountingEntity();
+  const entityId = ofEntityId ?? selectedId;
   const entityQuery = useAccountingEntity(entityId);
   const { data: jurisdictions } = useAccountingJurisdictions();
   const entity = entityQuery.data;

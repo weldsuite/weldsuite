@@ -433,6 +433,9 @@ pub(crate) async fn create_in_entity_with(
         "creditNoteForInvoiceId".into(),
         or_null(data.credit_note_for_invoice_id.as_ref()),
     );
+    if let Some(deal) = &data.opportunity_id {
+        invoice.insert("opportunityId".into(), json!(deal));
+    }
     invoice.insert("createdBy".into(), json!(caller.user_id));
     invoice.insert("createdAt".into(), json!(at));
     invoice.insert("updatedAt".into(), json!(at));

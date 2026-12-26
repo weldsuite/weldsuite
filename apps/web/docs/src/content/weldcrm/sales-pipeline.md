@@ -96,14 +96,30 @@ Click a card to open the deal in a side panel.
 | **Activity** | Everything that happened on the deal |
 | **Company** | The company the deal belongs to |
 | **Contacts** | The people involved |
+| **Invoices** | The deal's [WeldBooks](/weldbooks) invoices, with their status and total. You see it when WeldBooks is installed and you may view invoices. |
 
-The more actions menu has **Send for signature** (WeldSign), **Mark as won**, **Mark as lost** and **Delete**.
+The more actions menu has **Create invoice** (WeldBooks), **Send for signature** (WeldSign), **Mark as won**, **Mark as lost** and **Delete**.
 
 ---
 
 ## Win or lose a deal
 
 Choose **Mark as won** or **Mark as lost** in the deal's more actions menu, or drag the card to your Won or Lost stage. Note why in **Win/loss reason** on the **Details** tab, so you can learn from it later.
+
+---
+
+## Invoice a deal
+
+You need WeldBooks for this, and permission to create invoices.
+
+1. Open the deal and choose **Create invoice** in the more actions menu, or on the **Invoices** tab.
+2. Choose **What to invoice**: the accepted quote, the products on the deal, or the deal amount as one line. You only see what the deal has.
+3. If you have more than one entity, choose **Invoice from**.
+4. Click **Create draft** to check the invoice first, or **Create and send** to go straight to the e-mail.
+
+The invoice is made out to the deal's company or person. If they are not in WeldBooks yet, they are added as a customer. Lines without a VAT rate get your default rate, so check them before you send.
+
+When the deal already has an invoice, you see a warning: another invoice bills the customer again.
 
 ---
 

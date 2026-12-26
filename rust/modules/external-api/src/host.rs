@@ -24,6 +24,7 @@ use weldsuite_catalogs::entity_events::{
 };
 use weldsuite_db::orm;
 use weldsuite_host_domain::dns_host::{Dns, RecordInput};
+use weldsuite_host_domain::record_check::invalid_record;
 use weldsuite_host_domain::records::{self, Refusal};
 use weldsuite_host_domain::{DNS_PROVIDER, DnsSettings, ZoneDns, errors, rows, sync, weldreach};
 use weldsuite_kit::id::generate_id;
@@ -509,6 +510,9 @@ async fn create_record(
 ) -> Answer {
     let parsed = zod::json(&CREATE_DNS_RECORD, &headers, &body)?;
     let input = record_input(&parsed.body);
+    if let Some(invalid) = invalid_record(&input) {
+        return Err(invalid.into());
+    }
     let zone = path_zone(&caller, &domain_id, &zone_id).await?;
     let (dns, external) = zone_host(&dns_settings(&state, &caller), &zone)?;
     if let Some(refusal) = records::refusal(&caller.db, &zone_id, None, Some(&input)).await? {
@@ -559,6 +563,9 @@ async fn update_record(
 ) -> Answer {
     let parsed = zod::json(&UPDATE_DNS_RECORD, &headers, &body)?;
     let input = record_input(&parsed.body);
+    if let Some(invalid) = invalid_record(&input) {
+        return Err(invalid.into());
+    }
     let zone = path_zone(&caller, &domain_id, &zone_id).await?;
     let record = zone_record(&caller, &zone_id, &id).await?;
     let (dns, external) = zone_host(&dns_settings(&state, &caller), &zone)?;

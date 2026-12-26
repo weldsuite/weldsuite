@@ -28,6 +28,8 @@ interface SendInvoiceDialogProps {
   invoiceNumber?: string | null;
   /** The contact's e-mail address, put in "To". */
   contactEmail?: string | null;
+  /** The legal entity that invoices; left out, the selected one. */
+  entityId?: string | null;
   /** A credit note goes out with the credit note template. */
   creditNote?: boolean;
   /** A draft is finalized (posted) by the server before it is sent. */
@@ -51,6 +53,7 @@ function EmailInvoiceDialog({
   invoiceId,
   invoiceNumber,
   contactEmail,
+  entityId,
   creditNote = false,
   isDraft = false,
   open,
@@ -59,7 +62,7 @@ function EmailInvoiceDialog({
 }: Readonly<SendInvoiceDialogProps>) {
   const email = useEmailInvoice();
   const { t } = useI18n();
-  const invoiceDetails = useEntityInvoiceDetails();
+  const invoiceDetails = useEntityInvoiceDetails(entityId);
   // Sending a draft finalizes it, which needs the company details every invoice shows.
   const detailsMissing = isDraft && invoiceDetails.missing.length > 0;
   const copy = t.weldbooksSales.send;
@@ -105,6 +108,7 @@ function EmailInvoiceDialog({
 /** "Mark as sent": the dialog of an edition that does not e-mail. */
 function MarkAsSentDialog({
   invoiceId,
+  entityId,
   isDraft = false,
   open,
   onOpenChange,
@@ -115,7 +119,7 @@ function MarkAsSentDialog({
   const ts = t.accounting.sendInvoice;
   const describeError = useDescribeError();
   // Sending a draft finalizes it, which needs the company details every invoice shows.
-  const invoiceDetails = useEntityInvoiceDetails();
+  const invoiceDetails = useEntityInvoiceDetails(entityId);
   const detailsMissing = isDraft && invoiceDetails.missing.length > 0;
 
   const handleSend = () => {

@@ -15,6 +15,10 @@
 //!   record's id here is `{name}/{type}/{hash of its value}`, which the
 //!   update and delete resolve against the live set. The apex NS set and the
 //!   SOA are the platform's and are not listed.
+//! - **A set has one TTL.** A record added to a set that is already there
+//!   takes the set's TTL ([`ttl_for`]): Hetzner refuses any other ("has
+//!   differing record TTLs"), and changing it would change the records next to
+//!   it.
 //! - **Values as the routes give them.** Names arrive and leave as full
 //!   domain names, contents in the forms the routes use (TXT unquoted, MX
 //!   without its priority, SRV and CAA in zone-file form); Hetzner wants zone-file values, so host
@@ -234,30 +238,38 @@ fn hetzner_value(record: &RecordInput, zone: &str) -> String {
     match record.kind.as_str() {
         "CNAME" | "NS" | "PTR" => absolute(content, zone),
         "MX" => {
-            // The priority comes apart (`priority`); a
-            // value typed as `10 mail.example.com` keeps its own.
-            let (priority, host) = match parts.as_slice() {
-                [first, host] if record.priority.is_none() && number_of(first).is_some() => {
-                    (number_of(first).unwrap_or(0.0), *host)
-                }
-                _ => (record.priority.unwrap_or(0.0), content),
+            // The priority comes apart (`priority`). A value typed as
+            // `10 mail.example.com` gives its own when there is none; with
+            // both, `priority` counts and the number is left out.
+            let (typed, host) = match parts.as_slice() {
+                [first, host] => match number_of(first) {
+                    Some(number) => (Some(number), *host),
+                    None => (None, content),
+                },
+                _ => (None, content),
             };
+            let priority = record.priority.or(typed).unwrap_or(0.0);
             format!("{} {}", integer(priority), absolute(host, zone))
         }
         "SRV" => {
             // `createDnsRecordInZone`'s reading: priority (or `priority`),
-            // weight, port, target.
+            // weight, port, target. With `priority` the value may leave its
+            // own out.
+            let rest = match (record.priority, parts.as_slice()) {
+                (Some(_), [_, _, _]) => 0,
+                _ => 1,
+            };
             let number = |i: usize| parts.get(i).and_then(|p| number_of(p)).unwrap_or(0.0);
             let priority = record.priority.unwrap_or_else(|| number(0));
             let target = parts
-                .get(3..)
+                .get(rest + 2..)
                 .map(|rest| rest.join(" "))
                 .unwrap_or_default();
             format!(
                 "{} {} {} {}",
                 integer(priority),
-                integer(number(1)),
-                integer(number(2)),
+                integer(number(rest)),
+                integer(number(rest + 1)),
                 absolute(&target, zone)
             )
         }
@@ -285,6 +297,15 @@ fn hetzner_ttl(ttl: Option<f64>) -> Value {
         Some(ttl) if ttl <= 1.0 => Value::Null,
         Some(ttl) => number_json(ttl.max(60.0)),
     }
+}
+
+/// The TTL of a record added to a set: the set's own when it is there
+/// (`null`, the zone's default, included), else the record's.
+fn ttl_for(existing: Option<&Value>, ttl: Option<f64>) -> Value {
+    existing
+        .and_then(|rrset| rrset.get("ttl"))
+        .cloned()
+        .unwrap_or_else(|| hetzner_ttl(ttl))
 }
 
 /// A value compared for duplicates: TXT by its text, the rest without case,
@@ -934,7 +955,7 @@ impl DnsHost for HetznerDns {
             }
             let comment = record.comment.clone().map_or(Value::Null, Value::String);
             let body = json!({
-                "ttl": hetzner_ttl(record.ttl),
+                "ttl": ttl_for(existing.as_ref(), record.ttl),
                 "records": [record_body(&value, &comment)],
             });
             self.write(
@@ -972,10 +993,10 @@ impl DnsHost for HetznerDns {
             let old_kind = rrset.get("type").map(as_text).unwrap_or_default();
             let name = relative_name(&record.name, &zone);
             let value = hetzner_value(record, &zone);
-            let ttl = hetzner_ttl(record.ttl);
             let comment = record.comment.clone().map_or(Value::Null, Value::String);
             let wanted = comparable(&record.kind, &value);
             if name == old_name && record.kind == old_kind {
+                let ttl = hetzner_ttl(record.ttl);
                 // The same set: its records with this one replaced.
                 let mut records = vec![record_body(&value, &comment)];
                 for (v, c) in records_of(&rrset) {
@@ -1005,6 +1026,11 @@ impl DnsHost for HetznerDns {
                 return Ok(self.written_id(&zone, &name, &old_kind, &wanted).await);
             }
             // Another set: add the new record first, so a refusal keeps the old.
+            let joined = self
+                .rrset(&zone, &name, &record.kind)
+                .await
+                .map_err(|e| to_zone_error(&e))?;
+            let ttl = ttl_for(joined.as_ref(), record.ttl);
             self.write(
                 "POST",
                 &format!(
@@ -1238,8 +1264,14 @@ mod tests {
             hetzner_value(&input("MX", "@", "20 mx2.example.com"), zone),
             "20 mx2.example.com."
         );
+        // The priority typed twice counts once.
+        let mut twice = input("MX", "@", "1 SMTP.GOOGLE.COM");
+        twice.priority = Some(1.0);
+        assert_eq!(hetzner_value(&twice, zone), "1 smtp.google.com.");
         let mut srv = input("SRV", "_sip._tcp", "0 5 5060 sip.example.com.");
         srv.priority = Some(10.0);
+        assert_eq!(hetzner_value(&srv, zone), "10 5 5060 sip.example.com.");
+        srv.content = "5 5060 sip.example.com".to_owned();
         assert_eq!(hetzner_value(&srv, zone), "10 5 5060 sip.example.com.");
         assert_eq!(
             hetzner_value(
@@ -1719,6 +1751,34 @@ mod tests {
         );
     }
 
+    /// Hetzner refuses a record whose TTL isn't its set's: "(@, TXT) has
+    /// differing record TTLs".
+    #[tokio::test]
+    async fn a_record_takes_the_ttl_of_the_set_it_joins() {
+        for ttl in [json!(300), Value::Null] {
+            let set = json!({ "rrset": { "name": "@", "type": "TXT", "ttl": ttl, "records": [{ "value": "\"v=spf1 -all\"" }] } });
+            let add = "/zones/example.com/rrsets/@/TXT/actions/add_records";
+            let (dns, stub) = dns(
+                vec![
+                    own_zone(),
+                    ("POST", add, 201, done()),
+                    ("GET", "/zones/example.com/rrsets/@/TXT", 200, set),
+                ],
+                &[],
+            );
+            let mut record = input("TXT", "@", "google-site-verification=abc");
+            record.ttl = Some(3600.0);
+            dns.create_record("example.com", &record)
+                .await
+                .expect("created");
+            let sent_ttl = sent(&stub)
+                .into_iter()
+                .find(|(method, path, _)| method == "POST" && path == add)
+                .map(|(_, _, body)| body["ttl"].clone());
+            assert_eq!(sent_ttl, Some(ttl));
+        }
+    }
+
     #[tokio::test]
     async fn waits_for_a_running_action() {
         let (dns, stub) = dns(
@@ -1826,13 +1886,59 @@ mod tests {
         dns.update_record("example.com", &id, &input("A", "web", "192.0.2.1"))
             .await
             .expect("moved");
-        let paths: Vec<String> = sent(&stub).into_iter().map(|c| c.1).collect();
+        let writes: Vec<String> = sent(&stub)
+            .into_iter()
+            .filter(|c| c.0 == "POST")
+            .map(|c| c.1)
+            .collect();
         assert_eq!(
-            paths[2..4],
+            writes,
             [
                 "/zones/example.com/rrsets/web/A/actions/add_records".to_owned(),
                 "/zones/example.com/rrsets/www/A/actions/remove_records".to_owned(),
             ]
+        );
+    }
+
+    #[tokio::test]
+    async fn a_moved_record_takes_the_ttl_of_the_set_it_joins() {
+        let id = record_id("www", "A", "192.0.2.1");
+        let add = "/zones/example.com/rrsets/web/A/actions/add_records";
+        let (dns, stub) = dns(
+            vec![
+                own_zone(),
+                ("POST", add, 201, done()),
+                (
+                    "POST",
+                    "/zones/example.com/rrsets/www/A/actions/remove_records",
+                    201,
+                    done(),
+                ),
+                (
+                    "GET",
+                    "/zones/example.com/rrsets/www/A",
+                    200,
+                    json!({ "rrset": { "name": "www", "type": "A", "ttl": 3600, "records": [{ "value": "192.0.2.1" }] } }),
+                ),
+                (
+                    "GET",
+                    "/zones/example.com/rrsets/web/A",
+                    200,
+                    json!({ "rrset": { "name": "web", "type": "A", "ttl": 300, "records": [{ "value": "192.0.2.9" }] } }),
+                ),
+            ],
+            &[],
+        );
+        dns.update_record("example.com", &id, &input("A", "web", "192.0.2.1"))
+            .await
+            .expect("moved");
+        let body = sent(&stub)
+            .into_iter()
+            .find(|(method, path, _)| method == "POST" && path == add)
+            .map(|(_, _, body)| body);
+        assert_eq!(
+            body,
+            Some(json!({ "ttl": 300, "records": [{ "value": "192.0.2.1" }] }))
         );
     }
 

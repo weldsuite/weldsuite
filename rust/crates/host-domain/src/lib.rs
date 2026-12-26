@@ -6,6 +6,7 @@
 //!
 //! - the DNS host port ([`dns_host::DnsHost`]) and Hetzner's Cloud DNS behind
 //!   it ([`hetzner`], ADR HOST-008), configured by [`DnsSettings`];
+//! - whether a record's name and value fit its type ([`record_check`]);
 //! - writing a zone's records ([`records`]): the DNS host first, then the
 //!   zone's re-sync ([`sync`]). The DNS host is the source of truth and
 //!   `dns_records` its mirror (ADR HOST-003), so no surface writes a record
@@ -23,6 +24,7 @@ pub mod errors;
 pub mod hetzner;
 pub mod js;
 pub mod mail_records;
+pub mod record_check;
 pub mod records;
 pub mod rows;
 pub mod sync;

@@ -193,6 +193,10 @@ pub struct Model {
     #[sea_orm(column_type = "String(StringLen::N(30))")]
     #[serde(rename = "quoteId", skip_serializing_if = "Option::is_none")]
     pub quote_id: Option<String>,
+    /// The WeldCRM deal (`crm_opportunities.id`) this invoice was made for.
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "opportunityId", skip_serializing_if = "Option::is_none")]
+    pub opportunity_id: Option<String>,
     /// How many payment reminders have gone out (0 = none).
     #[serde(rename = "reminderLevel", skip_serializing_if = "is_zero")]
     pub reminder_level: i32,
@@ -459,6 +463,17 @@ pub const DDL: Table = Table {
             name: "acct_invoices_quote_idx",
             columns: &[IndexColumn {
                 expression: "quote_id",
+                is_expression: false,
+                asc: true,
+            }],
+            unique: false,
+            method: "btree",
+            filter: None,
+        },
+        Index {
+            name: "acct_invoices_opportunity_idx",
+            columns: &[IndexColumn {
+                expression: "opportunity_id",
                 is_expression: false,
                 asc: true,
             }],
