@@ -72,6 +72,10 @@ function mediaKindFromMime(mimeType: string, fileName: string): 'image' | 'video
 
 const sameIds = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
 
+/** The same ids, in any order. */
+const sameIdSet = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
+
 /** The accounts of a post; their order means nothing. */
 function targetIds(post: SocialPost): string[] {
   return post.targetAccountIds?.length ? post.targetAccountIds : (post.accountIds ?? []);
@@ -90,7 +94,7 @@ function approvalStands(
   return (
     now.content === (post.content ?? '') &&
     sameIds(now.mediaIds, post.mediaIds ?? []) &&
-    sameIds(now.accountIds.toSorted(), targetIds(post).toSorted())
+    sameIdSet(now.accountIds, targetIds(post))
   );
 }
 
