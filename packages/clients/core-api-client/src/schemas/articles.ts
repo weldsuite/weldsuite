@@ -57,6 +57,17 @@ export const updateArticleSchema = createArticleSchema.partial();
 export type CreateArticleInput = z.infer<typeof createArticleSchema>;
 export type UpdateArticleInput = z.infer<typeof updateArticleSchema>;
 
+/** `POST /api/articles/:id/feedback`: a teammate's "Was this article helpful?" answer. */
+export const articleFeedbackSchema = z.object({ helpful: z.boolean() });
+export type ArticleFeedbackInput = z.infer<typeof articleFeedbackSchema>;
+
+/** Its answer: the article's counts with that vote in them. */
+export const articleFeedbackCountsSchema = z.object({
+  helpfulCount: z.number(),
+  notHelpfulCount: z.number(),
+});
+export type ArticleFeedbackCounts = z.infer<typeof articleFeedbackCountsSchema>;
+
 /**
  * `POST /api/articles/:id/translations`: a language version of the article
  * (`:id` may be the original or one of its versions). Title and content

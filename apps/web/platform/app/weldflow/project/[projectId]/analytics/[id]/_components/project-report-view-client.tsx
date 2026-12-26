@@ -28,6 +28,7 @@ import {
   CommandItem,
   CommandList,
 } from '@weldsuite/ui/components/command';
+import { ChartArrangementButtons, useChartArrangement } from '@/components/analytics/chart-arrangement';
 import { cn } from '@/lib/utils';
 import { analyticsApi } from '@/app/weldflow/lib/api-client';
 import { useProjectAnalyticsChartsData } from '@/hooks/queries/use-projects-queries';
@@ -102,12 +103,12 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
   const [isEditMode, setIsEditMode] = useState(false);
   const [widgetPeriods, setWidgetPeriods] = useState<Record<string, string>>({});
   const [openPopovers, setOpenPopovers] = useState<Record<string, boolean>>({});
-  const [layouts, setLayouts] = useState<Layout[]>([]);
+  const chartArrangement = useChartArrangement();
+  const { layouts, setLayouts, resetLayouts, changeLayouts } = chartArrangement;
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(1500);
-  const [selectedArrangement, setSelectedArrangement] = useState<'custom' | 1 | 2 | 3 | 4>('custom');
   const [pageTitle, setPageTitle] = useState(report.title);
   const [pageDescription, setPageDescription] = useState(report.description || '');
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -160,9 +161,9 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
         minW: 4,
         minH: 4,
       }));
-      setLayouts(chartLayouts);
+      resetLayouts(chartLayouts);
     }
-  }, [charts]);
+  }, [charts, resetLayouts]);
 
   // Track container width for responsive grid
   useEffect(() => {
@@ -193,8 +194,7 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
   // Handle layout changes
   const handleLayoutChange = (newLayout: Layout[]) => {
     if (!isEditMode) return;
-    setLayouts(newLayout);
-    setSelectedArrangement(detectArrangement(newLayout));
+    changeLayouts(newLayout);
     setHasUnsavedChanges(true);
   };
 
@@ -236,52 +236,11 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
       minW: 4,
       minH: 4,
     }));
-    setLayouts(originalLayouts);
+    resetLayouts(originalLayouts);
     setPageTitle(report.title);
     setPageDescription(report.description || '');
     setHasUnsavedChanges(false);
     setIsEditMode(false);
-  };
-
-  // Arrange charts in a grid with specified number per row
-  const arrangeCharts = (chartsPerRow: 1 | 2 | 3 | 4) => {
-    const colWidth = Math.floor(12 / chartsPerRow);
-    const heightMap: Record<number, number> = { 1: 12, 2: 10, 3: 7, 4: 6 };
-    const chartHeight = heightMap[chartsPerRow] || STANDARD_CHART_HEIGHT;
-
-    const arrangedLayouts = charts.map((chart, index) => ({
-      i: chart.id,
-      x: (index % chartsPerRow) * colWidth,
-      y: Math.floor(index / chartsPerRow) * chartHeight,
-      w: colWidth,
-      h: chartHeight,
-      minW: 3,
-      minH: 4,
-    }));
-    setLayouts(arrangedLayouts);
-    setSelectedArrangement(chartsPerRow);
-    setHasUnsavedChanges(true);
-  };
-
-  // Check if current layout matches a preset arrangement
-  const detectArrangement = (currentLayouts: Layout[]): 'custom' | 1 | 2 | 3 | 4 => {
-    if (currentLayouts.length === 0) return 'custom';
-
-    for (const chartsPerRow of [1, 2, 3, 4] as const) {
-      const colWidth = Math.floor(12 / chartsPerRow);
-      const heightMap: Record<number, number> = { 1: 12, 2: 10, 3: 7, 4: 6 };
-      const expectedHeight = heightMap[chartsPerRow];
-
-      const matchesPreset = currentLayouts.every((layout, index) => {
-        const expectedX = (index % chartsPerRow) * colWidth;
-        const expectedY = Math.floor(index / chartsPerRow) * expectedHeight;
-        return layout.w === colWidth && layout.h === expectedHeight && layout.x === expectedX && layout.y === expectedY;
-      });
-
-      if (matchesPreset) return chartsPerRow;
-    }
-
-    return 'custom';
   };
 
   // Remove a widget
@@ -475,35 +434,11 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
               {t.projects.analyticsReports.editModeActive}
             </span>
           </div>
-          <div className="flex border rounded-md overflow-hidden bg-white dark:bg-background">
-            <Button
-              variant="ghost"
-              className={cn(
-                "px-3 py-1.5 text-sm font-medium border-r transition-colors",
-                selectedArrangement === 'custom'
-                  ? "bg-primary text-primary-foreground"
-                  : "text-gray-600 dark:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary"
-              )}
-            >
-              {t.projects.analyticsReports.custom}
-            </Button>
-            {[1, 2, 3, 4].map((num) => (
-              <Button
-                variant="ghost"
-                key={num}
-                onClick={() => arrangeCharts(num as 1 | 2 | 3 | 4)}
-                className={cn(
-                  "px-3 py-1.5 text-sm font-medium transition-colors",
-                  num < 4 && "border-r",
-                  selectedArrangement === num
-                    ? "bg-primary text-primary-foreground"
-                    : "text-gray-600 dark:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary"
-                )}
-              >
-                {num}
-              </Button>
-            ))}
-          </div>
+          <ChartArrangementButtons
+            chartArrangement={chartArrangement}
+            customLabel={t.projects.analyticsReports.custom}
+            onChange={() => setHasUnsavedChanges(true)}
+          />
         </div>
       )}
 
