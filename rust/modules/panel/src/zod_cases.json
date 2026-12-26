@@ -326,6 +326,20 @@
                     }
                   ],
                   "name": "ZodError"
+                },
+                {
+                  "issues": [
+                    {
+                      "code": "invalid_literal",
+                      "expected": "bots",
+                      "message": "Invalid literal value, expected \"bots\"",
+                      "path": [
+                        "kind"
+                      ],
+                      "received": "nope"
+                    }
+                  ],
+                  "name": "ZodError"
                 }
               ],
               "path": [],
@@ -1112,6 +1126,31 @@
                     }
                   ],
                   "name": "ZodError"
+                },
+                {
+                  "issues": [
+                    {
+                      "code": "invalid_literal",
+                      "expected": "bots",
+                      "message": "Invalid literal value, expected \"bots\"",
+                      "path": [
+                        "kind"
+                      ],
+                      "received": "sessions"
+                    },
+                    {
+                      "code": "too_small",
+                      "exact": false,
+                      "inclusive": true,
+                      "message": "Number must be greater than or equal to 1",
+                      "minimum": 1,
+                      "path": [
+                        "limit"
+                      ],
+                      "type": "number"
+                    }
+                  ],
+                  "name": "ZodError"
                 }
               ],
               "path": [],
@@ -1150,6 +1189,29 @@
             "@pnce_x"
           ],
           "distinctId": "usr_1",
+          "limit": 50
+        }
+      }
+    },
+    {
+      "name": "a bots spec",
+      "schema": "PANEL_QUERY_SPEC",
+      "input": {
+        "kind": "bots",
+        "projectId": "pnp_a",
+        "reason": "crawler",
+        "filters": []
+      },
+      "output": {
+        "success": true,
+        "data": {
+          "projectId": "pnp_a",
+          "dateRange": {
+            "preset": "30d"
+          },
+          "timezone": "UTC",
+          "kind": "bots",
+          "reason": "crawler",
           "limit": 50
         }
       }

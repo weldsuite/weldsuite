@@ -416,6 +416,7 @@ export const apiErrors: Record<string, string> = {
   "WeldDesk schema is not applied. Run tenant migration 0185_welddesk_webchat.": "El esquema de WeldDesk no está aplicado. Ejecuta la migración de inquilino 0185_welddesk_webchat.",
   "WeldMail address not found": "No se ha encontrado la dirección de WeldMail",
   "WeldMail is not available on your current plan. Upgrade to enable shared email addresses.": "WeldMail no está disponible en tu plan actual. Mejora tu plan para activar las direcciones de correo compartidas.",
+  "This project has the most marks it can hold. Take one back first.": "Este proyecto tiene el máximo de marcas. Retira antes una.",
   "WeldPanel is not available on this server": "WeldPanel no está disponible en este servidor",
   "WeldSuite in {0} is provided by {1}.": "{1} ofrece WeldSuite en {0}.",
   "WeldSuite's own sending addresses can't be marked": "Las direcciones de envío propias de WeldSuite no se pueden marcar",

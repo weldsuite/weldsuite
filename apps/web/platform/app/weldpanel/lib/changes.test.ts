@@ -41,6 +41,10 @@ describe('settingsChanges', () => {
     expect(settingsChanges(values, settings)).toEqual({ settings: { ipFilters: ['203.0.113.0/24'], aiEnabled: !settings.aiEnabled } });
   });
 
+  it('sends the bot filter when it is switched', () => {
+    expect(settingsChanges({ ...privacyFormValues(settings), botFilter: false }, settings)).toEqual({ settings: { botFilter: false } });
+  });
+
   it('wraps the changed settings only', () => {
     const values = { ...privacyFormValues(settings), autocapture: false, maskingLevel: 'strict' as const };
     expect(settingsChanges(values, settings)).toEqual({ settings: { autocapture: false, maskingLevel: 'strict' } });

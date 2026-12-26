@@ -396,6 +396,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Insights, funnels, retention and flows', href: '/weldpanel/analyse' },
           { title: 'Reports, dashboards and cohorts', href: '/weldpanel/reports-and-dashboards' },
           { title: 'Events', href: '/weldpanel/events' },
+          { title: 'Bots', href: '/weldpanel/bots' },
           { title: 'Users and profiles', href: '/weldpanel/users' },
           { title: 'Session recordings', href: '/weldpanel/recordings' },
           { title: 'Heatmaps', href: '/weldpanel/heatmaps' },

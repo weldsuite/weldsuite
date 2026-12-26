@@ -597,6 +597,53 @@ pub struct PanelEventsResult {
     pub next_cursor: Option<String>,
 }
 
+/// One visit of a bot.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelBotVisit {
+    /// The session id, else the visitor's.
+    pub id: String,
+    pub session_id: Option<String>,
+    pub visitor_id: String,
+    pub user_id: Option<String>,
+    /// Whether the visitor keeps this id past today (it was given with
+    /// consent), so a mark on it lasts.
+    pub lasting: bool,
+    /// Why it counts as a bot's (`BotReason`).
+    pub reason: String,
+    /// What the bot calls itself (`Googlebot`).
+    pub bot_name: Option<String>,
+    pub host: Option<String>,
+    pub entry_path: Option<String>,
+    pub country: Option<String>,
+    pub device_type: Option<String>,
+    pub browser: Option<String>,
+    pub os: Option<String>,
+    pub events: f64,
+    pub pageviews: f64,
+    pub started_at: String,
+    pub last_seen_at: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelBotReasonCount {
+    pub reason: String,
+    pub visits: f64,
+    pub events: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelBotsResult {
+    pub range: PanelResolvedRange,
+    /// Every reason in the range, whatever the page is narrowed to.
+    pub reasons: Vec<PanelBotReasonCount>,
+    pub visits: Vec<PanelBotVisit>,
+    pub has_more: bool,
+    pub next_cursor: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PanelHeatmapElement {
@@ -669,6 +716,7 @@ pub enum PanelQueryResult {
     Impact(PanelImpactResult),
     Signal(PanelSignalResult),
     Events(PanelEventsResult),
+    Bots(PanelBotsResult),
 }
 
 impl PanelQueryResult {

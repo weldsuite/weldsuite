@@ -162,8 +162,11 @@ spec:
             {{- with .Values.config.panel.geoip }}
             {{- if not .enabled }}
             # WeldPanel looks no visitor up: events without a proxy's geo
-            # headers have no country, region or city.
+            # headers have no country, region or city, and the bot filter
+            # doesn't know which network a visitor comes from.
             - name: PANEL_GEOIP_FILE
+              value: "off"
+            - name: PANEL_ASN_FILE
               value: "off"
             {{- else if .file }}
             # WeldPanel's geo database, in place of the image's DB-IP City Lite.

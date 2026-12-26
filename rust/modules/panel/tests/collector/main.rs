@@ -27,6 +27,7 @@
 #[path = "../common/mod.rs"]
 mod common;
 
+mod bots;
 mod config;
 mod cors;
 mod events;

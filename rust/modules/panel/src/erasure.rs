@@ -10,8 +10,8 @@
 //! 3. the favourites and AI summaries of those sessions are removed, and the
 //!    set summaries that mention them;
 //! 4. the erasure is queued for the table rewrite ([`ErasureQueue`]), which
-//!    removes the rows from `events_v1`, `identities_v1`, `people_v1` and
-//!    `replay_chunks_v1`.
+//!    removes the rows from `events_v1`, `bot_events_v1`, `identities_v1`,
+//!    `people_v1` and `replay_chunks_v1`.
 //!
 //! Step 1 comes first because it is what the law asks for "at once", and it
 //! is idempotent, so when step 2 fails the caller is told to repeat the
@@ -41,13 +41,13 @@ use weldsuite_ports::{BoxFuture, DynFileStore, PortError};
 use weldsuite_schema::master::panel_erasure_ledger as ledger;
 use weldsuite_schema::tenant::{panel_ai_summaries as summaries, panel_session_favorites};
 
-use crate::Caller;
 use crate::engine::Engine;
 use crate::project_state::{EraseInput, PanelProjectState, ProjectRef};
 use crate::query::QueryDeps;
 use crate::recordings::{
     Failure, chunk_key_belongs, full_date_range, keep_copy_key, session_context, text_of,
 };
+use crate::{Caller, PanelState};
 
 const MAX_SESSIONS: usize = 5000;
 const MAX_CHUNK_ROWS: usize = 20_000;
@@ -182,6 +182,7 @@ pub(crate) enum EraseFailure {
 /// What [`erase_person`] works with.
 pub(crate) struct EraseDeps<'a> {
     pub(crate) caller: &'a Caller,
+    pub(crate) panel: &'a PanelState,
     pub(crate) deps: &'a QueryDeps,
     pub(crate) state: Option<Arc<dyn PanelProjectState>>,
     pub(crate) replays: Option<Arc<dyn DynFileStore>>,
@@ -206,6 +207,7 @@ async fn sessions_of(
     // columns named here are on the event itself.
     let ctx = PanelQueryContext {
         erased_ids: Vec::new(),
+        bot_ids: Vec::new(),
         has_identified_users: false,
         ..base.clone()
     };
@@ -451,6 +453,14 @@ pub(crate) async fn erase_person(
     {
         tracing::error!(%error, "[panel-api] erasure: the CRM link was not deleted");
         failure = Some(error.to_string());
+    }
+
+    // 1c. A mark as a bot or not one names them (ADR PANEL-018).
+    if let Err(error) =
+        crate::bot_marks::forget_erased(erase.caller, erase.panel, project_id, &ids).await
+    {
+        tracing::error!(%error, "[panel-api] erasure: the bot marks were not deleted");
+        failure = Some(error);
     }
 
     // 2-3. Recordings. Without the bucket there are none; without the

@@ -146,6 +146,8 @@ export interface EventBatch {
   lib_version: string;
   /** Whether the visitor has given consent (or the project needs none). */
   consent: boolean;
+  /** A program drives the browser (`navigator.webdriver`): the bot filter keeps its events apart. */
+  automated?: boolean;
   /** 1 to {@link MAX_EVENTS_PER_BATCH} events. */
   events: WireEvent[];
   /** At most {@link MAX_PEOPLE_OPS_PER_BATCH}, only with consent. */

@@ -31,7 +31,7 @@ async fn each_route_checks_its_permission() {
     let everything_but = |missing: &str| -> Vec<&'static str> {
         ALL.iter().copied().filter(|p| *p != missing).collect()
     };
-    let cases: [(&str, &str, Option<Value>, &str); 10] = [
+    let cases: [(&str, &str, Option<Value>, &str); 12] = [
         ("GET", "/panel/projects", None, keys::PANEL_PROJECTS_READ),
         (
             "POST",
@@ -67,6 +67,18 @@ async fn each_route_checks_its_permission() {
             "POST",
             "/panel/projects/pnp_1/rotate-token",
             None,
+            keys::PANEL_PROJECTS_MANAGE,
+        ),
+        (
+            "GET",
+            "/panel/projects/pnp_1/bot-marks",
+            None,
+            keys::PANEL_PROJECTS_MANAGE,
+        ),
+        (
+            "PUT",
+            "/panel/projects/pnp_1/bot-marks",
+            Some(json!({ "visitorId": "a-1", "mark": "bot" })),
             keys::PANEL_PROJECTS_MANAGE,
         ),
         (
@@ -231,7 +243,7 @@ async fn a_project_is_created_registered_listed_and_read() {
         project["settings"],
         json!({
             "autocapture": true, "maskingLevel": "balanced", "consentMode": "required",
-            "recordingSampleRate": 1, "excludedUrls": [], "ipFilters": [], "aiEnabled": true
+            "recordingSampleRate": 1, "excludedUrls": [], "ipFilters": [], "botFilter": true, "aiEnabled": true
         })
     );
 
@@ -500,4 +512,61 @@ async fn without_the_registry_nothing_is_written() {
         "INTERNAL_ERROR",
     );
     assert!(app.events().await.is_empty());
+}
+
+#[tokio::test]
+async fn visitors_are_marked_as_bots_and_back() {
+    let Some((db, master)) = databases() else {
+        return;
+    };
+    let app = panel(db).master(master).build();
+    let (id, token) = app.website(&fresh("Site ")).await;
+    let path = format!("/panel/projects/{id}/bot-marks");
+    assert_eq!(read(&app, &path).await, json!([]));
+
+    let mark = |visitor: &str, mark: Value| json!({ "visitorId": visitor, "mark": mark });
+    let (status, body) = app.put(&path, &mark("a-1", json!("bot"))).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, body) = app.put(&path, &mark("a-2", json!("not_bot"))).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"][0]["id"], "a-2");
+    assert_eq!(body["data"][0]["bot"], false);
+    assert_eq!(body["data"][1]["id"], "a-1");
+
+    // The collector knows; who reads the project doesn't see visitors.
+    let cached = record(app.cached(&format!("panel:project:{token}")).await);
+    assert_eq!(cached["settings"]["botMarks"][0]["id"], "a-1");
+    let project = read(&app, &format!("/panel/projects/{id}")).await;
+    assert!(project["settings"].get("botMarks").is_none(), "{project}");
+    let published = app.events_of("panel_project:updated", &id).await;
+    assert_eq!(published.len(), 2);
+    assert!(!json!(published).to_string().contains("a-1"));
+
+    // Changing another setting keeps the marks; a change of mind replaces one.
+    let (status, body) = app
+        .patch(
+            &format!("/panel/projects/{id}/settings"),
+            &json!({ "settings": { "botFilter": false, "botMarks": [] } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["settings"]["botFilter"], false);
+    let (_, body) = app.put(&path, &mark("a-1", json!("not_bot"))).await;
+    assert_eq!(body["data"].as_array().map(Vec::len), Some(2), "{body}");
+    let (_, body) = app.put(&path, &mark("a-1", Value::Null)).await;
+    assert_eq!(body["data"].as_array().map(Vec::len), Some(1), "{body}");
+    // Taking back what isn't there changes nothing.
+    let (status, _) = app.put(&path, &mark("a-9", Value::Null)).await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, body) = app.put(&path, &mark("", json!("robot"))).await;
+    assert_invalid(status, &body, &["visitorId"]);
+    assert_invalid(status, &body, &["mark"]);
+    let (status, body) = app
+        .put(
+            "/panel/projects/pnp_does_not_exist/bot-marks",
+            &mark("a-1", json!("bot")),
+        )
+        .await;
+    assert_error(status, &body, StatusCode::NOT_FOUND, "NOT_FOUND");
 }

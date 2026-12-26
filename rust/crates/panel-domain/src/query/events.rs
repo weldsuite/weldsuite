@@ -2,10 +2,6 @@
 //! cursor names the last event of a page (its time and id), not an offset:
 //! events keep arriving on top, and an offset would show some of them twice.
 
-use std::sync::LazyLock;
-
-use regex::Regex;
-
 use super::activity::scalar_properties;
 use super::context::PanelQueryContext;
 use super::result_range::to_resolved_range;
@@ -13,7 +9,7 @@ use super::rows::{
     PanelError, PanelSqlExecutor, PanelSqlQuery, Row, Runner, to_iso, to_nullable_text, to_text,
 };
 use super::scope::{ScopeOptions, ScopeUse, event_match, events_scope, scope_needs};
-use super::sql::{PanelQueryError, QueryResult, int, lit};
+use super::sql::{QueryResult, int, lit, parse_time_cursor, ts_millis};
 use super::time::{ResolvedRange, resolve_range};
 use crate::js;
 use crate::schemas::{EventsSpec, PanelEventRow, PanelEventsResult};
@@ -46,31 +42,6 @@ const COLUMNS: [&str; 23] = [
     "lib",
     "properties",
 ];
-
-static CURSOR: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?s)^t([0-9]{1,14})_(.{1,100})$").expect("a valid pattern"));
-
-/// The event a page ended at: its time (epoch milliseconds) and id.
-fn parse_cursor(cursor: Option<&str>) -> QueryResult<Option<(i64, String)>> {
-    let Some(cursor) = cursor.filter(|c| !c.is_empty()) else {
-        return Ok(None);
-    };
-    CURSOR
-        .captures(cursor)
-        .and_then(|caps| Some((caps[1].parse().ok()?, caps[2].to_owned())))
-        .map(Some)
-        .ok_or_else(|| PanelQueryError::new("Invalid cursor"))
-}
-
-/// An instant as a `TIMESTAMP` literal to the millisecond, as events are
-/// stored (a cursor to the second would skip or repeat events).
-fn ts_millis(millis: i64) -> String {
-    let iso = js::iso_string(millis);
-    format!(
-        "TIMESTAMP '{}'",
-        iso.trim_end_matches('Z').replacen('T', " ", 1)
-    )
-}
 
 /// The statement of one page.
 pub fn events_query(
@@ -106,7 +77,7 @@ pub fn events_query(
         extra.push(format!("{} = {}", scope.person, lit(distinct_id)?));
     }
     let cursor = spec.cursor.as_ref().and_then(|c| c.as_deref());
-    if let Some((millis, event_id)) = parse_cursor(cursor)? {
+    if let Some((millis, event_id)) = parse_time_cursor(cursor)? {
         let at = ts_millis(millis);
         extra.push(format!(
             "(e.ts < {at} OR (e.ts = {at} AND e.event_id < {}))",

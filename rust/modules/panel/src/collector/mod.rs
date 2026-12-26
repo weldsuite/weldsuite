@@ -20,6 +20,7 @@
 //! The server serves these under `/public/panel` and, so that the script
 //! tag's own origin is a collector, at the root of every host.
 
+mod bots;
 mod bundles;
 mod geoip;
 mod ip_filter;
@@ -63,7 +64,7 @@ use weldsuite_ports::{
 use weldsuite_schema::master::{panel_project_registry as registry, plans, workspaces};
 
 pub use bundles::{Bundles, ScriptBundle};
-pub use geoip::GeoDatabase;
+pub use geoip::{AsnDatabase, GeoDatabase};
 pub use limits::{CacheRateLimiter, Limit, RateLimiter};
 pub use replays_store::PanelBucketReplays;
 pub use visitor::{CacheSalt, CacheUsage};
@@ -74,7 +75,7 @@ use crate::domain::{
 };
 use crate::js::{Js, number_value};
 use crate::project_state::{PanelProjectState, ProjectRef};
-use geoip::GeoLookup;
+use geoip::{AsnLookup, GeoLookup};
 use limits::rate_limited;
 use project::ProjectCaches;
 use proxy::{Addresses, Edge, request_addresses};
@@ -186,6 +187,8 @@ pub struct RequestCollector {
     pub usage: Option<Arc<dyn UsageCounter>>,
     /// `PANEL_EVENTS`.
     pub sink: Option<Arc<dyn EventSink>>,
+    /// The `bot_events_v1` rows of bots' events (ADR PANEL-018).
+    pub bots: Option<Arc<dyn EventSink>>,
     /// `PANEL_REPLAY_CHUNKS`: the `replay_chunks_v1` rows of `POST /r`.
     pub chunks: Option<Arc<dyn EventSink>>,
     /// `PANEL_REPLAYS`: the bucket recording chunks and heatmap snapshots
@@ -222,6 +225,9 @@ pub struct CollectorState {
     /// headers (`proxy::request_geo`); without it such events have no
     /// country, region or city.
     geoip: Option<Arc<dyn GeoLookup>>,
+    /// Which network an address is in, for the bot filter's data centre
+    /// check; without it that check is off.
+    networks: Option<Arc<dyn AsnLookup>>,
     seen: Arc<SeenThrottle>,
     /// The group types and live view touches this process keeps.
     project_caches: Arc<ProjectCaches>,
@@ -246,6 +252,7 @@ impl CollectorState {
             bundles,
             trusted_proxies,
             geoip: None,
+            networks: None,
             seen: Arc::new(SeenThrottle::default()),
             project_caches: Arc::new(ProjectCaches::default()),
         }
@@ -258,6 +265,13 @@ impl CollectorState {
         self.geoip = geoip.map(|database| database as Arc<dyn GeoLookup>);
         self
     }
+
+    /// With a network database for the bot filter.
+    #[must_use]
+    pub fn with_networks(mut self, networks: Option<Arc<AsnDatabase>>) -> Self {
+        self.networks = networks.map(|database| database as Arc<dyn AsnLookup>);
+        self
+    }
 }
 
 impl std::fmt::Debug for CollectorState {
@@ -266,11 +280,13 @@ impl std::fmt::Debug for CollectorState {
             .field("cache", &self.cache.is_some())
             .field("master", &self.master.is_some())
             .field("sink", &self.ports.sink.is_some())
+            .field("bots", &self.ports.bots.is_some())
             .field("chunks", &self.ports.chunks.is_some())
             .field("replays", &self.ports.replays.is_some())
             .field("limits", &self.ports.limits.is_some())
             .field("project_state", &self.ports.project_state.is_some())
             .field("geoip", &self.geoip.is_some())
+            .field("networks", &self.networks.is_some())
             .field("bundles", &self.bundles)
             .finish_non_exhaustive()
     }
@@ -727,8 +743,9 @@ const DRAIN_CAP: usize = 1024 * 1024;
 
 /// `POST /e`: a batch of events. Everything that can be decided from the
 /// request is decided before the answer; what we choose not to count
-/// (paused project, bot, filtered IP) is accepted with 204 and dropped. The
-/// rows are written in the background, after the 204.
+/// (paused project, filtered IP) is accepted with 204 and dropped. The rows
+/// are written in the background, after the 204, a bot's to a table of their
+/// own ([`bots`]).
 async fn events(
     State(state): State<CollectorState>,
     ctx: Ctx,
@@ -808,7 +825,6 @@ async fn events(
         .unwrap_or_default()
         .to_owned();
     let dropped = project.status == "paused"
-        || user_agent::is_bot_user_agent(&user_agent)
         || ip_filter::matches_ip_filter(&ip, &project.setting_strings("ipFilters"));
     if dropped {
         return StatusCode::NO_CONTENT.into_response();
@@ -831,10 +847,11 @@ async fn events(
         geo,
     };
     let cache = ctx.cache(&state);
+    let networks = state.networks.clone().filter(|_| !ctx.conformance());
     let seen = Arc::clone(&state.seen);
     let caches = Arc::clone(&state.project_caches);
     state.events.tracker().spawn(async move {
-        collect_in_background(accepted, ports, cache, seen, caches).await;
+        collect_in_background(accepted, ports, cache, networks, seen, caches).await;
     });
     StatusCode::NO_CONTENT.into_response()
 }
@@ -854,7 +871,8 @@ struct Accepted {
     project: ProjectRecord,
     batch: EventBatch,
     received_at: i64,
-    /// Used for the cookieless hash and the IP filter only, never stored.
+    /// Used for the cookieless hash, the IP filter and the bot filter only,
+    /// never stored.
     ip: String,
     user_agent: String,
     geo: Geo,
@@ -873,7 +891,8 @@ fn log_failure_for(what: &str, project_id: &str, error: &dyn std::fmt::Display) 
     );
 }
 
-/// `collectInBackground(env, accepted)`: the group operations first (they
+/// `collectInBackground(env, accepted)`: a bot's batch goes to the bots'
+/// table and nowhere else. Of anyone else, the group operations first (they
 /// may give a type its slot, which decides the events' `$group_`
 /// properties; applied only from a batch sent with consent, ADR PANEL-006),
 /// then the events and the people side by side: a stream that refuses the
@@ -882,9 +901,29 @@ async fn collect_in_background(
     mut accepted: Accepted,
     ports: RequestCollector,
     cache: Option<Arc<dyn DynCache>>,
+    networks: Option<Arc<dyn AsnLookup>>,
     seen: Arc<SeenThrottle>,
     caches: Arc<ProjectCaches>,
 ) {
+    let cookieless_id = cookieless_id(&accepted, &ports).await;
+    let signals = bots::Signals {
+        cache: cache.as_ref(),
+        networks: networks.as_deref(),
+        cookieless_id: cookieless_id.as_deref(),
+    };
+    if let Some(bot) = bots::classify(&accepted, &signals).await {
+        let rows = rows_of(&accepted, cookieless_id);
+        bots::store(
+            &accepted.project,
+            &rows,
+            &bot,
+            &ports,
+            cache.as_ref(),
+            accepted.received_at,
+        )
+        .await;
+        return;
+    }
     let state = ports.project_state.clone();
     let batch = &mut accepted.batch;
     let group_ops = if batch.consent {
@@ -913,7 +952,7 @@ async fn collect_in_background(
         project_id: &accepted.project.project_id,
     };
     futures_util::join!(
-        collect(&accepted, &ports, cache, &seen, &caches),
+        collect(&accepted, cookieless_id, &ports, cache, &seen, &caches),
         project::apply_batch_people(
             state.as_ref(),
             project,
@@ -923,56 +962,62 @@ async fn collect_in_background(
     );
 }
 
+/// The day's cookieless id of the request, where an event of the batch needs
+/// one. Events that need it are left out when the salt is unavailable: an id
+/// built without it would be stable across days.
+async fn cookieless_id(accepted: &Accepted, ports: &RequestCollector) -> Option<String> {
+    let Accepted { project, batch, .. } = accepted;
+    if batch
+        .events
+        .iter()
+        .all(|event| consented_anon_id(batch, event).is_some())
+    {
+        return None;
+    }
+    let Some(salt) = &ports.salt else {
+        log_failure("Salt lookup", project, &"no salt source");
+        return None;
+    };
+    match salt.today(accepted.received_at).await {
+        Ok(salt) => Some(cookieless_visitor_id(
+            &salt,
+            &project.project_id,
+            &accepted.ip,
+            &accepted.user_agent,
+        )),
+        Err(error) => {
+            log_failure("Salt lookup", project, &error);
+            None
+        }
+    }
+}
+
+/// The batch's `events_v1` rows.
+fn rows_of(accepted: &Accepted, cookieless_id: Option<String>) -> Vec<Value> {
+    build_event_rows(&RowSource {
+        record: &accepted.project,
+        batch: &accepted.batch,
+        received_at: accepted.received_at,
+        user_agent: user_agent::parse_user_agent(&accepted.user_agent),
+        geo: accepted.geo.clone(),
+        cookieless_id,
+    })
+}
+
 /// `collectEvents(env, accepted)`: the rows to the stream, then the day's
 /// count, the install-check stamp and the live view, which never fail the
 /// write that already happened.
 async fn collect(
     accepted: &Accepted,
+    cookieless_id: Option<String>,
     ports: &RequestCollector,
     cache: Option<Arc<dyn DynCache>>,
     seen: &SeenThrottle,
     caches: &ProjectCaches,
 ) {
-    let Accepted {
-        project,
-        batch,
-        received_at,
-        ip,
-        user_agent,
-        geo,
-    } = accepted;
-    let received_at = *received_at;
-    // Events that need a cookieless id are left out when the salt is
-    // unavailable: an id built without it would be stable across days.
-    let mut cookieless_id = None;
-    if batch
-        .events
-        .iter()
-        .any(|event| consented_anon_id(batch, event).is_none())
-    {
-        match &ports.salt {
-            Some(salt) => match salt.today(received_at).await {
-                Ok(salt) => {
-                    cookieless_id = Some(cookieless_visitor_id(
-                        &salt,
-                        &project.project_id,
-                        ip,
-                        user_agent,
-                    ));
-                }
-                Err(error) => log_failure("Salt lookup", project, &error),
-            },
-            None => log_failure("Salt lookup", project, &"no salt source"),
-        }
-    }
-    let rows = build_event_rows(&RowSource {
-        record: project,
-        batch,
-        received_at,
-        user_agent: user_agent::parse_user_agent(user_agent),
-        geo: geo.clone(),
-        cookieless_id,
-    });
+    let project = &accepted.project;
+    let received_at = accepted.received_at;
+    let rows = rows_of(accepted, cookieless_id);
     if rows.is_empty() {
         return;
     }

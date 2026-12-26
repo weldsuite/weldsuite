@@ -28,6 +28,9 @@ pub struct PanelQueryContext {
     pub has_identified_users: bool,
     /// Excluded from every query until the Iceberg rows are rewritten.
     pub erased_ids: Vec<String>,
+    /// Ids someone marked as bots, excluded from every query but `bots`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bot_ids: Vec<String>,
     /// Saved cohorts by id, for `cohort` filters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cohorts: Option<BTreeMap<String, CohortFilter>>,

@@ -1,6 +1,6 @@
 //! The web report's statements of the compiler's SQL corpus over the
 //! fixture in memory: planned and run in the engine's own session (its
-//! rules, the JSON functions, read-only SQL), the five tables registered as
+//! rules, the JSON functions, read-only SQL), the six tables registered as
 //! `MemTable`s with the tables' Arrow schemas. No catalog and no Iceberg, so
 //! it needs no Postgres and runs everywhere; `corpus.rs` runs every
 //! statement over the Iceberg tables. `PANEL_SQL_CORPUS_FILTER` picks other

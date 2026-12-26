@@ -216,6 +216,7 @@ export const navigation = {
       frustration: 'Frustration',
       projects: 'Projets',
       lexicon: 'Lexique',
+      bots: 'Bots',
       events: 'Événements',
       live: 'En direct',
       settings: 'Paramètres',

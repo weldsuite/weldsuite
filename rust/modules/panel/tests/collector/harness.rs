@@ -40,6 +40,7 @@ use weldsuite_ports::{
 use crate::common::{Answered, FakeProjectState, fresh, send};
 
 pub(crate) const EVENTS_SUBJECT: &str = "panel.events.v1";
+pub(crate) const BOTS_SUBJECT: &str = "panel.bots.v1";
 pub(crate) const REPLAYS_SUBJECT: &str = "panel.replays.v1";
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -197,6 +198,7 @@ pub(crate) fn collector_with(options: Options) -> Collector {
         sink: options
             .sink
             .then(|| Arc::new(BusSink::new(dyn_bus(), EVENTS_SUBJECT)) as Arc<dyn EventSink>),
+        bots: Some(Arc::new(BusSink::new(dyn_bus(), BOTS_SUBJECT)) as Arc<dyn EventSink>),
         chunks: Some(
             Arc::new(BusSink::replay_chunks(dyn_bus(), REPLAYS_SUBJECT)) as Arc<dyn EventSink>
         ),

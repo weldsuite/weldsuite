@@ -13,7 +13,7 @@
 //! |---|---|
 //! | `S3_BUCKET_PANEL` | the bucket; on `S3_ENDPOINT` with `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and `S3_FORCE_PATH_STYLE`, as the files buckets |
 //! | `NATS_PANEL_EVENTS_STREAM`, `NATS_PANEL_EVENTS_SUBJECT` | the events stream (default `PANEL_EVENTS` on `panel.events.v1.<workspace>`) |
-//! | `NATS_PANEL_STATE_STREAM` | the other rows' stream (default `PANEL_STATE` on `panel.{identities,people,groups,replays}.v1.<workspace>`) |
+//! | `NATS_PANEL_STATE_STREAM` | the other rows' stream (default `PANEL_STATE` on `panel.{identities,people,groups,replays,bots}.v1.<workspace>`) |
 //! | `NATS_PANEL_EVENTS_MAX_AGE_DAYS` | how long both streams keep rows (0: no age limit). The chart sets 7: how long the writer may be down without losing rows |
 //! | `PANEL_QUERY_CONCURRENCY` | reports' statements running at once in a pod (default 4); one report takes at most one fewer |
 //! | `PANEL_QUERY_MEMORY_MB` | the memory one statement may hold (default 256); concurrency times this must fit the pod |
@@ -341,7 +341,8 @@ mod tests {
                 "panel.people.v1.>",
                 "panel.groups.v1.>",
                 "panel.replays.v1.>",
-                "panel.ops.v1.>"
+                "panel.ops.v1.>",
+                "panel.bots.v1.>"
             ]
         );
         assert_eq!(events.max_age, Duration::from_hours(7 * 24));

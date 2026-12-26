@@ -18,6 +18,7 @@ const project = {
     recordingSampleRate: 0.5,
     excludedUrls: [],
     ipFilters: [],
+    botFilter: true,
     aiEnabled: true,
   },
   createdByUserId: 'user_alex',
@@ -272,8 +273,58 @@ const eventsResult = {
   nextCursor: null,
 }
 
-/** What `POST /api/panel/query` answers: the events page and the overview, nothing else. */
+// ---------------------------------------------------------------------------
+// Bots (`POST /api/panel/query`, kind `bots`)
+// ---------------------------------------------------------------------------
+
+const botVisit = (i, minutes, reason, botName, entryPath, country, events) => ({
+  id: `bot_${i}`,
+  sessionId: null,
+  visitorId: `bot_${i}`,
+  userId: null,
+  lasting: false,
+  reason,
+  botName,
+  host: 'acmestudio.example',
+  entryPath,
+  country,
+  deviceType: 'desktop',
+  browser: 'Chrome',
+  os: 'Linux',
+  events,
+  pageviews: Math.min(events, 4),
+  startedAt: minutesAgo(minutes + 1),
+  lastSeenAt: minutesAgo(minutes),
+})
+const botsResult = {
+  range,
+  reasons: [
+    { reason: 'crawler', visits: 214, events: 655 },
+    { reason: 'headless', visits: 31, events: 188 },
+    { reason: 'datacenter', visits: 17, events: 29 },
+    { reason: 'rate', visits: 2, events: 1540 },
+  ],
+  visits: [
+    botVisit(1, 4, 'crawler', 'Googlebot', '/services', 'US', 3),
+    botVisit(2, 12, 'crawler', 'UptimeRobot', '/', 'DE', 1),
+    botVisit(3, 19, 'headless', 'HeadlessChrome', '/contact', 'NL', 9),
+    botVisit(4, 41, 'crawler', 'bingbot', '/blog/designing-for-trust', 'US', 2),
+    botVisit(5, 66, 'datacenter', null, '/work', 'IE', 2),
+    botVisit(6, 83, 'crawler', 'GPTBot', '/blog', 'US', 6),
+    botVisit(7, 125, 'crawler', 'Googlebot', '/work', 'US', 4),
+    botVisit(8, 171, 'rate', null, '/services', 'SG', 770),
+    botVisit(9, 204, 'crawler', 'AhrefsBot', '/blog', 'FR', 5),
+    botVisit(10, 262, 'crawler', 'UptimeRobot', '/', 'DE', 1),
+  ],
+  hasMore: false,
+  nextCursor: null,
+}
+
+/** What `POST /api/panel/query` answers: the events and bots pages and the overview, nothing else. */
 function queryAnswer(query) {
+  if (query?.kind === 'bots') {
+    return { data: { kind: 'bots', result: botsResult, dataAsOf: minutesAgo(3), cached: false } }
+  }
   if (query?.kind === 'events') {
     return { data: { kind: 'events', result: eventsResult, dataAsOf: minutesAgo(3), cached: false } }
   }
@@ -319,5 +370,6 @@ export default [
       await page.waitForTimeout(1000)
     },
   }),
+  moduleShot('weldpanel-bots.png', '/weldpanel/bots', 'text="HeadlessChrome"', { mockRoutes }),
   moduleShot('weldpanel-live.png', '/weldpanel/live', 'text="/blog/designing-for-trust"', { mockRoutes }),
 ]

@@ -1,7 +1,7 @@
 //! The permissions a query kind needs (`permissions.ts`). `sessions` shows
 //! what visitors did and saw, so it also needs `panel_recordings:read`;
-//! `events` names people and shows everything their events carry, so it also
-//! needs `panel_people:read`.
+//! `events` names people and shows everything their events carry, and `bots`
+//! lists visitors, so they also need `panel_people:read`.
 
 use crate::schemas::PanelQueryKind;
 
@@ -9,7 +9,9 @@ use crate::schemas::PanelQueryKind;
 pub fn required_panel_permissions(kind: PanelQueryKind) -> &'static [&'static str] {
     match kind {
         PanelQueryKind::Sessions => &["panel_reports:read", "panel_recordings:read"],
-        PanelQueryKind::Events => &["panel_reports:read", "panel_people:read"],
+        PanelQueryKind::Events | PanelQueryKind::Bots => {
+            &["panel_reports:read", "panel_people:read"]
+        }
         _ => &["panel_reports:read"],
     }
 }

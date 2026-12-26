@@ -5,9 +5,9 @@
 //!
 //! `panel_reports:read` for every kind; the recordings list (`sessions`)
 //! also needs `panel_recordings:read`, raw events (`events`)
-//! `panel_people:read`. The workspace and project come from
+//! and bots (`bots`) `panel_people:read`. The workspace and project come from
 //! the request's auth and the tenant database, never from the spec. Results
-//! are cached for two minutes (raw events 20 seconds) per workspace, project and spec hash, in the
+//! are cached for two minutes (raw events and bots 20 seconds) per workspace, project and spec hash, in the
 //! cache port (Valkey on the Kubernetes editions; the test's KV in
 //! conformance, as `WORKSPACE_CACHE` on Global), under panel-api's key
 //! (`panel:q:<workspace>:<project>:<sha256 of the spec>`) and in its entry
@@ -42,12 +42,12 @@ use crate::{Caller, PanelState, unexpected};
 /// How long a result is cached (`QUERY_CACHE_SECONDS`).
 pub(crate) const QUERY_CACHE_TTL: Duration = Duration::from_secs(120);
 
-/// How long a page of raw events is cached: the Events page's live tail asks
+/// How long a page of raw events or bots is cached: the Events page's live tail asks
 /// again every 30 seconds and must not be answered with what it already has.
 const EVENTS_CACHE_TTL: Duration = Duration::from_secs(20);
 
 fn cache_ttl(kind: PanelQueryKind) -> Duration {
-    if kind == PanelQueryKind::Events {
+    if matches!(kind, PanelQueryKind::Events | PanelQueryKind::Bots) {
         EVENTS_CACHE_TTL
     } else {
         QUERY_CACHE_TTL

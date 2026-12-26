@@ -31,6 +31,7 @@ import { csvFilename } from '../lib/csv';
 import { browserTimezone, todayYmd, useDateRange } from '../lib/date-range';
 import { countryName, formatDateTimeSeconds } from '../lib/format';
 import { visitorLabel } from '../lib/people';
+import { useBotMark } from '../lib/use-bot-mark';
 import { PanelEventsSkeleton } from '../skeletons';
 import { EventFilter } from './event-filter';
 import { EventSheet } from './event-sheet';
@@ -85,6 +86,7 @@ function EventsList({ project }: Readonly<{ project: PanelProjectDto }>) {
   const te = t.weldpanel.observe.events;
   const tc = t.weldpanel.observe.common;
   const canWatch = useCan('panel_recordings:read');
+  const { canMark, mark } = useBotMark(project.id);
   // The person opened from an event is kept in the URL (`?stack=`), as on Users.
   useObjectPanelUrlSync('/weldpanel/events');
   const { open: openPanel } = useObjectPanel();
@@ -239,6 +241,14 @@ function EventsList({ project }: Readonly<{ project: PanelProjectDto }>) {
           setSelected(null);
           setSearch(event.distinctId);
         }}
+        onMarkBot={
+          canMark
+            ? (event) => {
+                setSelected(null);
+                void mark(event.distinctId, 'bot');
+              }
+            : undefined
+        }
       />
     </>
   );

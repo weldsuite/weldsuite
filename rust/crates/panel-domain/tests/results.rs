@@ -11,8 +11,8 @@ use common::{ctx, num, refusal, run, run_with, try_run_with};
 use serde_json::{Value, json};
 use weldsuite_panel_domain::query::activity::lexicon_from_rows;
 use weldsuite_panel_domain::query::{
-    EngineError, PanelSqlExecutor, PanelSqlQuery, PanelSqlResult, RunStats, normalize_rows,
-    run_panel_query,
+    EngineError, PanelQueryContext, PanelSqlExecutor, PanelSqlQuery, PanelSqlResult, RunStats,
+    normalize_rows, run_panel_query,
 };
 
 #[tokio::test]
@@ -671,4 +671,89 @@ async fn events_refuses_a_cursor_that_is_not_its_own() {
         .await;
         assert_eq!(refused, "Invalid cursor", "{cursor}");
     }
+}
+
+#[tokio::test]
+async fn bots_lists_visits_with_their_reason_and_counts() {
+    let visit = |visit: &str, session: Value, reason: &str, last_seen: &str| {
+        json!({
+            "visit": visit, "session_id": session, "visitor": if session.is_null() { visit } else { "a-1" },
+            "user_id": null, "reason": reason, "bot_name": "Googlebot", "host": "example.com",
+            "entry_path": "/", "country": "US", "device_type": "desktop", "browser": null, "os": null,
+            "events": 3, "pageviews": 2, "started": "2026-11-14 09:00:00", "last_seen": last_seen
+        })
+    };
+    let ran = run(
+        json!({ "kind": "bots", "projectId": "pnp_1", "limit": 1, "reason": "crawler" }),
+        json!({
+            "bots.visits": [
+                visit("ck_1", Value::Null, "crawler", "2026-11-14 10:00:00.250"),
+                visit("s_1", json!("s_1"), "crawler", "2026-11-14 09:30:00")
+            ],
+            "bots.reasons": [{ "reason": "crawler", "visits": 2, "events": 6 }]
+        }),
+    )
+    .await;
+    let sql = ran.sql("bots.visits");
+    assert!(
+        sql.contains("FROM panel.bot_events_v1 b WHERE b.workspace_id = "),
+        "{sql}"
+    );
+    assert!(sql.contains("b.reason = 'crawler'"), "{sql}");
+    assert!(!ran.sql("bots.reasons").contains("b.reason = 'crawler'"));
+    let out = ran.out();
+    assert_eq!(out["visits"].as_array().map(Vec::len), Some(1));
+    assert_eq!(out["visits"][0]["id"], json!("ck_1"));
+    // A visitor without consent has today's id only.
+    assert_eq!(out["visits"][0]["lasting"], json!(false));
+    assert_eq!(out["visits"][0]["events"], json!(3));
+    assert_eq!(
+        out["reasons"],
+        json!([{ "reason": "crawler", "visits": 2, "events": 6 }])
+    );
+    assert_eq!(out["hasMore"], json!(true));
+    let cursor = out["nextCursor"].as_str().expect("a cursor").to_owned();
+    let next = run(
+        json!({ "kind": "bots", "projectId": "pnp_1", "limit": 1, "cursor": cursor }),
+        json!({ "bots.visits": [], "bots.reasons": [] }),
+    )
+    .await;
+    assert!(
+        next.sql("bots.visits")
+            .contains("HAVING (MAX(b.ts) < TIMESTAMP '2026-11-14 10:00:00.250' OR"),
+        "{}",
+        next.sql("bots.visits")
+    );
+}
+
+#[tokio::test]
+async fn visitors_marked_as_bots_are_in_no_report_but_stay_on_the_bots_page() {
+    let marked = PanelQueryContext {
+        bot_ids: vec!["a-bot".to_owned()],
+        erased_ids: vec!["gone".to_owned()],
+        ..ctx()
+    };
+    let ran = run_with(
+        json!({ "kind": "events", "projectId": "pnp_1" }),
+        json!({ "events.list": [] }),
+        &marked,
+    )
+    .await;
+    assert!(
+        ran.sql("events.list")
+            .contains("e.anon_id NOT IN ('gone', 'a-bot')"),
+        "{}",
+        ran.sql("events.list")
+    );
+    let ran = run_with(
+        json!({ "kind": "bots", "projectId": "pnp_1" }),
+        json!({ "bots.visits": [], "bots.reasons": [] }),
+        &marked,
+    )
+    .await;
+    assert!(
+        ran.sql("bots.visits").contains("b.anon_id NOT IN ('gone')"),
+        "{}",
+        ran.sql("bots.visits")
+    );
 }

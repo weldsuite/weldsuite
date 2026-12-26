@@ -2416,6 +2416,7 @@
   "This problem already has an article": "Este problema ya tiene un artículo",
   "This product is not for sale on this account": "Este producto no está a la venta en esta cuenta",
   "This project already has an environment named \"{0}\".": "Este proyecto ya tiene un entorno llamado \"{0}\".",
+  "This project has the most marks it can hold. Take one back first.": "Este proyecto tiene el máximo de marcas. Retira antes una.",
   "This project has the most secret keys it can hold. Revoke one first.": "Este proyecto tiene el máximo de claves secretas que admite. Revoca una primero.",
   "This provider account is already linked to another member": "Esta cuenta del proveedor ya está vinculada a otro miembro",
   "This provider does not support issue sync": "Este proveedor no admite la sincronización de incidencias",

@@ -7,7 +7,7 @@
  * `POST /e` body (sent as `text/plain` JSON so browsers skip the CORS
  * preflight, and with `navigator.sendBeacon` on page hide):
  *
- *   { token, sent_at, lib, lib_version, consent, events: [...], people?: [...], groups?: [...] }
+ *   { token, sent_at, lib, lib_version, consent, automated?, events: [...], people?: [...], groups?: [...] }
  *
  * Without consent the SDK keeps nothing in the browser and sends no
  * `anon_id` / `session_id` / `user_id` / `people`; the collector derives a
@@ -216,6 +216,8 @@ export const eventBatchSchema = z.object({
   lib_version: z.string().max(32),
   /** Whether the visitor has given consent (or the project needs none). */
   consent: z.boolean(),
+  /** A program drives the browser (`navigator.webdriver`): the bot filter keeps its events apart. */
+  automated: z.boolean().optional(),
   events: z.array(wireEventSchema).min(1).max(MAX_EVENTS_PER_BATCH),
   /** Profile operations; only with consent (the collector ignores them without). */
   people: z.array(wirePeopleOpSchema).max(MAX_PEOPLE_OPS_PER_BATCH).optional(),

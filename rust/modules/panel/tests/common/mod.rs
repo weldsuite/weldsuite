@@ -248,6 +248,11 @@ impl FakeProjectState {
             .collect()
     }
 
+    /// How many calls were made so far.
+    pub(crate) fn call_count(&self) -> usize {
+        lock(&self.data).calls.len()
+    }
+
     fn call<T: Send + 'static>(
         &self,
         method: &str,
