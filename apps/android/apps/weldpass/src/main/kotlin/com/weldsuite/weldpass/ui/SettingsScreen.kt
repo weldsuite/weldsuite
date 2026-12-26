@@ -46,13 +46,18 @@ fun SettingsScreen(
     repository: PassRepository,
     session: SessionState.Ready,
     appearance: AppearancePreference,
+    onBack: () -> Unit,
     onHealth: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var confirmSignOut by remember { mutableStateOf(false) }
     var switching by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.weldpass_settings_title)) }) }) { padding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text(stringResource(R.string.weldpass_settings_title)) }, navigationIcon = { BackButton(onBack) })
+        },
+    ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             Section(stringResource(R.string.weldpass_settings_workspace))
             ListItem(

@@ -183,22 +183,22 @@
     "copyPassword": "Kopiraj geslo",
     "copyNumber": "Kopiraj številko kartice",
     "copyCvc": "Kopiraj varnostno kodo",
-    "updatedMeta": "Posodobljeno {time} · v{version}",
-    "auditNote": "Razkritje ali kopiranje skrivnosti se zabeleži v dejavnosti trezorja."
+    "tabDetails": "Podrobnosti",
+    "setField": "Nastavi {label} …",
+    "moreActions": "Več dejanj",
+    "tabHistory": "Zgodovina"
   },
   "form": {
-    "editTitle": "Uredi »{title}«",
     "type": "Vrsta",
     "vault": "Trezor",
     "title": "Naslov",
     "titleRequired": "Vnesite naslov.",
     "url": "Spletna stran",
     "urlPlaceholder": "https://example.com",
-    "username": "Uporabniško ime",
+    "username": "Email or username",
     "password": "Geslo",
-    "generate": "Ustvari",
+    "generate": "Generate password",
     "totp": "Koda 2FA",
-    "totpHelp": "Prilepite ključ za nastavitev (base32) ali povezavo otpauth:// z mesta.",
     "notes": "Opombe",
     "content": "Opomba",
     "cardholder": "Imetnik kartice",
@@ -206,24 +206,25 @@
     "expiry": "Poteče",
     "cvc": "Varnostna koda",
     "apps": "Aplikacije za Android",
-    "appsHelp": "Imena paketov, po eno v vrstici (npr. com.example.app). Vaš telefon Android bo ponudil to prijavo v teh aplikacijah.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "To ni ime paketa Android: {apps}",
     "noWritableVault": "V noben trezor ne morete dodajati elementov.",
     "saved": "Element je shranjen",
     "created": "Element je dodan",
     "fromAutofill": "Shrani pravkar uporabljeno prijavo",
-    "addTitle": "Dodaj postavko",
-    "addDescription": "Izberite, kaj želite shraniti in kje.",
-    "editDescription": "Shranjevanje zamenja element in ohrani prejšnjo različico v zgodovini.",
-    "typeLocked": "Vrste elementa po ustvarjanju ni mogoče spremeniti.",
     "sharedVaultHint": "Vsi v tem trezorju bodo videli ta element.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/LL"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/LL",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Drugo",
+    "required": "Obvezno"
   },
   "customFields": {
     "title": "Polja po meri",
     "add": "Dodaj polje",
-    "label": "Oznaka",
     "labelPlaceholder": "Ime polja",
     "labelRequired": "Vnesite oznako.",
     "value": "Vrednost",
@@ -255,12 +256,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Predloga",
-    "blank": "Brez predloge",
-    "builtIn": "Vgrajeno",
-    "workspace": "Vaš delovni prostor",
-    "switchHint": "Pri preklopu se izpolnjena polja ohranijo."
+  "history": {
+    "loadFailed": "Zgodovine ni bilo mogoče naložiti.",
+    "restoreFailed": "Te različice ni bilo mogoče obnoviti.",
+    "restore": "Obnovi",
+    "restored": "Različica obnovljena",
+    "restoreNote": "Obnovitev shrani staro različico kot novo, zato nič ni prepisano.",
+    "current": "trenutna",
+    "actions": {
+      "created": "Ustvarjeno",
+      "updated": "Posodobljeno",
+      "restored": "Obnovljeno",
+      "deleted": "Izbrisano"
+    }
+  },
+  "newItem": {
+    "card": "Kreditna kartica",
+    "contact": "Kontaktni podatki",
+    "document": "Dokument",
+    "idCard": "Osebna izkaznica",
+    "driversLicense": "Driver’s license",
+    "passport": "Potni list",
+    "otherDocument": "Other document",
+    "address": "Naslov"
   },
   "builtInTemplates": {
     "server": {
@@ -347,11 +365,13 @@
   "generator": {
     "title": "Generator",
     "length": "Dolžina: {count}",
+    "lengthLabel": "Dolžina",
     "uppercase": "Velike črke",
     "digits": "Števke",
     "symbols": "Simboli",
     "regenerate": "Ustvari še eno",
     "copy": "Kopiraj geslo",
+    "copied": "Kopirano",
     "use": "Uporabi to geslo",
     "hint": "Znaki, ki si so podobni (l, 1, I, O, 0), so izpuščeni, tako da je geslo mogoče prebrati na glas ali prepisati z zaslona."
   },

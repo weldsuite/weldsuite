@@ -180,22 +180,22 @@
     "copyPassword": "Kopēt paroli",
     "copyNumber": "Kopēt kartes numuru",
     "copyCvc": "Kopēt drošības kodu",
-    "updatedMeta": "Atjaunināts {time} · v{version}",
-    "auditNote": "Noslēpuma atklāšana vai kopēšana tiek ierakstīta glabātuves aktivitātē."
+    "tabDetails": "Informācija",
+    "setField": "Iestatīt {label}…",
+    "moreActions": "Citas darbības",
+    "tabHistory": "Vēsture"
   },
   "form": {
-    "editTitle": "Rediģēt „{title}”",
     "type": "Veids",
     "vault": "Glabātuve",
     "title": "Nosaukums",
     "titleRequired": "Ievadiet nosaukumu.",
     "url": "Tīmekļa vietne",
     "urlPlaceholder": "https://example.com",
-    "username": "Lietotājvārds",
+    "username": "Email or username",
     "password": "Parole",
-    "generate": "Ģenerēt",
+    "generate": "Generate password",
     "totp": "2FA kods",
-    "totpHelp": "Ielīmējiet iestatīšanas atslēgu (base32) vai otpauth:// saiti no vietnes.",
     "notes": "Piezīmes",
     "content": "Piezīme",
     "cardholder": "Kartes turētājs",
@@ -203,24 +203,25 @@
     "expiry": "Derīgs līdz",
     "cvc": "Drošības kods",
     "apps": "Android lietotnes",
-    "appsHelp": "Pakotņu nosaukumi, viens katrā rindā (piem., com.example.app). Jūsu Android tālrunis piedāvā šo pieteikšanos minētajās lietotnēs.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nav derīgs Android pakotnes nosaukums: {apps}",
     "noWritableVault": "Jūs nevarat pievienot ierakstus nevienai glabātuvei.",
     "saved": "Vienums saglabāts",
     "created": "Vienums pievienots",
     "fromAutofill": "Saglabāt tikko izmantoto pieteikšanos",
-    "addTitle": "Pievienot pozīciju",
-    "addDescription": "Izvēlieties, ko glabāt un kur.",
-    "editDescription": "Saglabājot vienums tiek aizstāts, bet iepriekšējā versija paliek vēsturē.",
-    "typeLocked": "Veidu nevar mainīt pēc ieraksta izveides.",
     "sharedVaultHint": "Visi šīs glabātuves dalībnieki varēs redzēt šo vienumu.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Cits",
+    "required": "Obligāti"
   },
   "customFields": {
     "title": "Pielāgotie lauki",
     "add": "Pievienot lauku",
-    "label": "Etiķete",
     "labelPlaceholder": "Lauka nosaukums",
     "labelRequired": "Ievadiet etiķeti.",
     "value": "Vērtība",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Veidne",
-    "blank": "Bez veidnes",
-    "builtIn": "Iebūvētas",
-    "workspace": "Jūsu darbvieta",
-    "switchHint": "Pārslēdzot jūsu aizpildītie lauki tiek saglabāti."
+  "history": {
+    "loadFailed": "Neizdevās ielādēt vēsturi.",
+    "restoreFailed": "Neizdevās atjaunot šo versiju.",
+    "restore": "Atjaunot",
+    "restored": "Versija atjaunota",
+    "restoreNote": "Atjaunošana saglabā veco versiju kā jaunu, tāpēc nekas netiek pārrakstīts.",
+    "current": "pašreizējā",
+    "actions": {
+      "created": "Izveidots",
+      "updated": "Atjauninātas",
+      "restored": "Atjaunots",
+      "deleted": "Dzēsts"
+    }
+  },
+  "newItem": {
+    "card": "Kredītkarte",
+    "contact": "Kontaktinformācija",
+    "document": "Dokuments",
+    "idCard": "Personas apliecība",
+    "driversLicense": "Driver’s license",
+    "passport": "Pase",
+    "otherDocument": "Other document",
+    "address": "Adrese"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Ģenerators",
     "length": "Garums: {count}",
+    "lengthLabel": "Garums",
     "uppercase": "Lielie burti",
     "digits": "Cipari",
     "symbols": "Simboli",
     "regenerate": "Ģenerēt citu",
     "copy": "Kopēt paroli",
+    "copied": "Nokopēts",
     "use": "Izmantot šo paroli",
     "hint": "Līdzīgi izskatīgas rakstzīmes (l, 1, I, O, 0) ir izlaistas, lai to varētu nolasīt skaļi vai pārrakstīt no ekrāna."
   },

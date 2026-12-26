@@ -19,10 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -248,22 +245,54 @@ private fun WorkspaceScreen(env: AppEnvironment, state: SessionState.ChoosingWor
     }
 }
 
+/**
+ * The app lock: the app's logo and "is locked" in the middle, and the unlock
+ * button at the bottom, in thumb reach, as on iOS.
+ *
+ * A fingerprint or face asks straight away, on top of this screen. With only
+ * a PIN or pattern, Android covers the whole screen with its own page, so
+ * that one waits for the button.
+ */
 @Composable
 private fun LockScreen(env: AppEnvironment, branding: AppBranding) {
     val activity = LocalActivity.current as FragmentActivity
     val scope = rememberCoroutineScope()
     val title = stringResource(R.string.core_lock_title, branding.name)
     val unlock: () -> Unit = { scope.launch { env.lock.unlock(activity, title) } }
-    // Ask straight away; the button is for when the person dismissed the prompt.
-    LaunchedEffect(Unit) { unlock() }
-    MessageScreen(
-        title = title,
-        description = null,
-        primary = MessageAction(stringResource(R.string.core_lock_unlock), "unlock", unlock),
-        header = {
-            Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.ink)
-        },
-    )
+    LaunchedEffect(Unit) { if (env.lock.hasBiometrics()) unlock() }
+    Box(Modifier.fillMaxSize().systemBarsPadding(), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 420.dp)
+                .fillMaxHeight()
+                .padding(start = Tokens.Spacing.xl, end = Tokens.Spacing.xl, bottom = Tokens.Spacing.m),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.l, Alignment.CenterVertically),
+            ) {
+                Image(painterResource(branding.logo), contentDescription = null, modifier = Modifier.size(76.dp))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Button(
+                onClick = unlock,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
+                ),
+                modifier = Modifier.fillMaxWidth().height(56.dp).tagged("unlock"),
+            ) {
+                Text(stringResource(R.string.core_lock_unlock), fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
 }
 
 @Composable

@@ -177,22 +177,22 @@
     "copyPassword": "Kopioi salasana",
     "copyNumber": "Kopioi kortin numero",
     "copyCvc": "Kopioi turvakoodi",
-    "updatedMeta": "Päivitetty {time} · v{version}",
-    "auditNote": "Salaisuuden paljastaminen tai kopioiminen kirjataan holvin toimintaan."
+    "tabDetails": "Tiedot",
+    "setField": "Aseta {label}…",
+    "moreActions": "Lisää toimintoja",
+    "tabHistory": "Historia"
   },
   "form": {
-    "editTitle": "Muokkaa kohdetta ”{title}”",
     "type": "Tyyppi",
     "vault": "Holvi",
     "title": "Otsikko",
     "titleRequired": "Anna otsikko.",
     "url": "Verkkosivusto",
     "urlPlaceholder": "https://example.com",
-    "username": "Käyttäjätunnus",
+    "username": "Email or username",
     "password": "Salasana",
-    "generate": "Luo",
+    "generate": "Generate password",
     "totp": "2FA-koodi",
-    "totpHelp": "Liitä asetusavain (base32) tai sivustolta saatu otpauth://-linkki.",
     "notes": "Muistiinpanot",
     "content": "Muistiinpano",
     "cardholder": "Kortinhaltija",
@@ -200,24 +200,25 @@
     "expiry": "Päättyy",
     "cvc": "Turvakoodi",
     "apps": "Android-sovellukset",
-    "appsHelp": "Pakettinimet, yksi per rivi (esim. com.example.app). Android-puhelimesi tarjoaa tätä kirjautumista näissä sovelluksissa.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Ei ole Android-paketin nimi: {apps}",
     "noWritableVault": "Et voi lisätä kohteita mihinkään holviin.",
     "saved": "Kohde tallennettu",
     "created": "Kohde lisätty",
     "fromAutofill": "Tallenna juuri käyttämäsi kirjautumistiedot",
-    "addTitle": "Lisää rivi",
-    "addDescription": "Valitse, mitä tallennetaan ja missä se säilytetään.",
-    "editDescription": "Tallennus korvaa kohteen ja säilyttää aiemman version historiassa.",
-    "typeLocked": "Tyyppiä ei voi muuttaa kohteen luomisen jälkeen.",
     "sharedVaultHint": "Kaikki tämän holvin jäsenet näkevät tämän kohteen.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Muu",
+    "required": "Pakollinen"
   },
   "customFields": {
     "title": "Mukautetut kentät",
     "add": "Lisää kenttä",
-    "label": "Nimike",
     "labelPlaceholder": "Kentän nimi",
     "labelRequired": "Anna nimike.",
     "value": "Arvo",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Malli",
-    "blank": "Ei mallia",
-    "builtIn": "Sisäänrakennetut",
-    "workspace": "Työtilasi",
-    "switchHint": "Vaihtaminen säilyttää täyttämäsi kentät."
+  "history": {
+    "loadFailed": "Historiaa ei voitu ladata.",
+    "restoreFailed": "Versiota ei voitu palauttaa.",
+    "restore": "Palauta",
+    "restored": "Versio palautettu",
+    "restoreNote": "Palautus tallentaa vanhan version uutena, joten mitään ei ylikirjoiteta.",
+    "current": "nykyinen",
+    "actions": {
+      "created": "Luotu",
+      "updated": "Päivitetty",
+      "restored": "Palautettu",
+      "deleted": "Poistettu"
+    }
+  },
+  "newItem": {
+    "card": "Luottokortti",
+    "contact": "Yhteystiedot",
+    "document": "Asiakirja",
+    "idCard": "Henkilökortti",
+    "driversLicense": "Driver’s license",
+    "passport": "Passi",
+    "otherDocument": "Other document",
+    "address": "Osoite"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generaattori",
     "length": "Pituus: {count}",
+    "lengthLabel": "Pituus",
     "uppercase": "Isot kirjaimet",
     "digits": "Numeroita",
     "symbols": "Symbolit",
     "regenerate": "Luo uusi",
     "copy": "Kopioi salasana",
+    "copied": "Kopioitu",
     "use": "Käytä tätä salasanaa",
     "hint": "Samannäköiset merkit (l, 1, I, O, 0) jätetään pois, jotta salasanan voi lukea ääneen tai kirjoittaa näytöltä."
   },

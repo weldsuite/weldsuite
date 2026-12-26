@@ -186,22 +186,22 @@
     "copyPassword": "Cóipeáil an pasfhocal",
     "copyNumber": "Cóipeáil uimhir an chárta",
     "copyCvc": "Cóipeáil an cód slándála",
-    "updatedMeta": "Nuashonraithe {time} · v{version}",
-    "auditNote": "Taifeadtar nochtadh nó cóipeáil rúin i ngníomhaíocht an taisceáin."
+    "tabDetails": "Sonraí",
+    "setField": "Socraigh {label}…",
+    "moreActions": "Tuilleadh gníomhartha",
+    "tabHistory": "Stair"
   },
   "form": {
-    "editTitle": "Cuir “{title}” in eagar",
     "type": "Cineál",
     "vault": "Taisceadán",
     "title": "Teideal",
     "titleRequired": "Cuir teideal isteach.",
     "url": "Suíomh gréasáin",
     "urlPlaceholder": "https://example.com",
-    "username": "Ainm úsáideora",
+    "username": "Email or username",
     "password": "Pasfhocal",
-    "generate": "Gin",
+    "generate": "Generate password",
     "totp": "Cód 2FA",
-    "totpHelp": "Greamaigh an eochair socraithe (base32) nó an nasc otpauth:// ón suíomh.",
     "notes": "Nótaí",
     "content": "Nóta",
     "cardholder": "Sealbhóir cárta",
@@ -209,24 +209,25 @@
     "expiry": "Éag",
     "cvc": "Cód slándála",
     "apps": "Aipeanna Android",
-    "appsHelp": "Ainmneacha pacáiste, ceann amháin ar gach líne (m.sh. com.example.app). Tairgeann do ghuthán Android an logáil isteach seo sna haipeanna sin.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Ní hainm pacáiste Android é: {apps}",
     "noWritableVault": "Ní féidir leat míreanna a chur le taisceadán ar bith.",
     "saved": "Sábháladh an mhír",
     "created": "Cuireadh an mhír leis",
     "fromAutofill": "Sábháil an logáil isteach a d’úsáid tú díreach anois",
-    "addTitle": "Cuir mír leis",
-    "addDescription": "Roghnaigh cad atá le stóráil agus cá mbeidh sé.",
-    "editDescription": "Cuireann sábháil an mhír in ionad na seanmhíre agus coinníonn sí an leagan níos luaithe ina stair.",
-    "typeLocked": "Ní féidir an cineál a athrú tar éis an mhír a chruthú.",
     "sharedVaultHint": "Beidh gach duine sa taisceadán seo in ann an mhír seo a fheiceáil.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/BB"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/BB",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Eile",
+    "required": "Riachtanach"
   },
   "customFields": {
     "title": "Réimsí saincheaptha",
     "add": "Cuir réimse leis",
-    "label": "Lipéad",
     "labelPlaceholder": "Ainm réimse",
     "labelRequired": "Cuir lipéad isteach.",
     "value": "Luach",
@@ -258,12 +259,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Teimpléad",
-    "blank": "Gan teimpléad",
-    "builtIn": "Ionsuite",
-    "workspace": "Do spás oibre",
-    "switchHint": "Coinníonn athrú na réimsí a líon tú isteach."
+  "history": {
+    "loadFailed": "Níorbh fhéidir an stair a lódáil.",
+    "restoreFailed": "Níorbh fhéidir an leagan sin a athchóiriú.",
+    "restore": "Athchóirigh",
+    "restored": "Athchóiríodh an leagan",
+    "restoreNote": "Sábhálann athchóiriú an seanleagan mar cheann nua, mar sin ní scríobhtar thar aon rud.",
+    "current": "reatha",
+    "actions": {
+      "created": "Cruthaithe",
+      "updated": "Nuashonraithe",
+      "restored": "Athchóirithe",
+      "deleted": "Scriosta"
+    }
+  },
+  "newItem": {
+    "card": "Cárta creidmheasa",
+    "contact": "Sonraí teagmhála",
+    "document": "Doiciméad",
+    "idCard": "Cárta aitheantais",
+    "driversLicense": "Driver’s license",
+    "passport": "Pas",
+    "otherDocument": "Other document",
+    "address": "Seoladh"
   },
   "builtInTemplates": {
     "server": {
@@ -350,11 +368,13 @@
   "generator": {
     "title": "Gineadóir",
     "length": "Fad: {count}",
+    "lengthLabel": "Password length",
     "uppercase": "Cás uachtair",
     "digits": "Digití",
     "symbols": "Siombailí",
     "regenerate": "Gin ceann eile",
     "copy": "Cóipeáil an pasfhocal",
+    "copied": "Cóipeáilte",
     "use": "Úsáid an pasfhocal seo",
     "hint": "fágtar carachtair atá cosúil lena chéile (l, 1, I, O, 0) ar lár, ionas gur féidir é a léamh amach nó a chlóscríobh ó scáileán."
   },

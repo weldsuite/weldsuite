@@ -180,22 +180,22 @@
     "copyPassword": "Copia password",
     "copyNumber": "Copia numero di carta",
     "copyCvc": "Copia codice di sicurezza",
-    "updatedMeta": "Aggiornato {time} · v{version}",
-    "auditNote": "Visualizzare o copiare un segreto viene registrato nell'attività della cassaforte."
+    "tabDetails": "Dettagli",
+    "setField": "Imposta {label}…",
+    "moreActions": "Altre azioni",
+    "tabHistory": "Cronologia"
   },
   "form": {
-    "editTitle": "Modifica “{title}”",
     "type": "Tipo",
     "vault": "Cassaforte",
     "title": "Titolo",
     "titleRequired": "Inserisci un titolo.",
     "url": "Sito web",
     "urlPlaceholder": "https://example.com",
-    "username": "Nome utente",
+    "username": "Email or username",
     "password": "Password",
-    "generate": "Genera",
+    "generate": "Generate password",
     "totp": "Codice 2FA",
-    "totpHelp": "Incolla la chiave di configurazione (base32) o il link otpauth:// dal sito.",
     "notes": "Note",
     "content": "Nota",
     "cardholder": "Titolare della carta",
@@ -203,24 +203,25 @@
     "expiry": "Scadenza",
     "cvc": "Codice di sicurezza",
     "apps": "App Android",
-    "appsHelp": "Nomi dei pacchetti, uno per riga (ad esempio com.example.app). Il tuo telefono Android propone questo accesso in quelle app.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Non è un nome di pacchetto Android: {apps}",
     "noWritableVault": "Non puoi aggiungere elementi a nessuna cassaforte.",
     "saved": "Elemento salvato",
     "created": "Elemento aggiunto",
     "fromAutofill": "Salva l'accesso appena usato",
-    "addTitle": "Aggiungi articolo",
-    "addDescription": "Scegli cosa conservare e dove.",
-    "editDescription": "Il salvataggio sostituisce l'elemento e conserva la versione precedente nella cronologia.",
-    "typeLocked": "Il tipo non può essere modificato dopo la creazione dell'elemento.",
     "sharedVaultHint": "Tutti in questa cassaforte potranno vedere questo elemento.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/AA"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/AA",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Altro",
+    "required": "Obbligatorio"
   },
   "customFields": {
     "title": "Campi personalizzati",
     "add": "Aggiungi campo",
-    "label": "Etichetta",
     "labelPlaceholder": "Nome campo",
     "labelRequired": "Inserisci un’etichetta.",
     "value": "Valore",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Modello",
-    "blank": "Nessun modello",
-    "builtIn": "Integrati",
-    "workspace": "Il tuo spazio di lavoro",
-    "switchHint": "Il cambio mantiene i campi che hai compilato."
+  "history": {
+    "loadFailed": "Impossibile caricare la cronologia.",
+    "restoreFailed": "Impossibile ripristinare quella versione.",
+    "restore": "Ripristina",
+    "restored": "Versione ripristinata",
+    "restoreNote": "Il ripristino salva la vecchia versione come nuova, quindi nulla viene sovrascritto.",
+    "current": "attuale",
+    "actions": {
+      "created": "Creato",
+      "updated": "Aggiornati",
+      "restored": "Ripristinato",
+      "deleted": "Eliminato"
+    }
+  },
+  "newItem": {
+    "card": "Carta di credito",
+    "contact": "Dati di contatto",
+    "document": "Documento",
+    "idCard": "Carta d'identità",
+    "driversLicense": "Driver’s license",
+    "passport": "Passaporto",
+    "otherDocument": "Other document",
+    "address": "Indirizzo"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Generatore",
     "length": "Lunghezza: {count}",
+    "lengthLabel": "Lunghezza",
     "uppercase": "Maiuscolo",
     "digits": "Cifre",
     "symbols": "Simboli",
     "regenerate": "Genera un'altra",
     "copy": "Copia password",
+    "copied": "Copiato",
     "use": "Usa questa password",
     "hint": "I caratteri simili (l, 1, I, O, 0) sono esclusi, così può essere letto ad alta voce o digitato dallo schermo."
   },

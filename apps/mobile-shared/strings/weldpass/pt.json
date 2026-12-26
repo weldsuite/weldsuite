@@ -180,22 +180,22 @@
     "copyPassword": "Copiar senha",
     "copyNumber": "Copiar número do cartão",
     "copyCvc": "Copiar código de segurança",
-    "updatedMeta": "Atualizado {time} · v{version}",
-    "auditNote": "Revelar ou copiar um segredo fica registrado na atividade do cofre."
+    "tabDetails": "Detalhes",
+    "setField": "Definir {label}…",
+    "moreActions": "Mais ações",
+    "tabHistory": "Histórico"
   },
   "form": {
-    "editTitle": "Editar “{title}”",
     "type": "Tipo",
     "vault": "Cofre",
     "title": "Título",
     "titleRequired": "Insira um título.",
     "url": "Site",
     "urlPlaceholder": "https://example.com",
-    "username": "Nome de usuário",
+    "username": "Email or username",
     "password": "Senha",
-    "generate": "Gerar",
+    "generate": "Generate password",
     "totp": "Código 2FA",
-    "totpHelp": "Cole a chave de configuração (base32) ou o link otpauth:// do site.",
     "notes": "Notas",
     "content": "Nota",
     "cardholder": "Titular do cartão",
@@ -203,24 +203,25 @@
     "expiry": "Validade",
     "cvc": "Código de segurança",
     "apps": "Apps Android",
-    "appsHelp": "Nomes de pacote, um por linha (ex.: com.example.app). Seu celular Android oferece este login nesses apps.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Não é um nome de pacote Android: {apps}",
     "noWritableVault": "Você não pode adicionar itens a nenhum cofre.",
     "saved": "Item salvo",
     "created": "Item adicionado",
     "fromAutofill": "Salvar o login que você acabou de usar",
-    "addTitle": "Adicionar item",
-    "addDescription": "Escolha o que armazenar e onde guardar.",
-    "editDescription": "Salvar substitui o item e mantém a versão anterior no histórico.",
-    "typeLocked": "O tipo não pode ser alterado depois que o item é criado.",
     "sharedVaultHint": "Todos neste cofre poderão ver este item.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/AA"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/AA",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Outros",
+    "required": "Obrigatório"
   },
   "customFields": {
     "title": "Campos personalizados",
     "add": "Adicionar campo",
-    "label": "Rótulo",
     "labelPlaceholder": "Nome do campo",
     "labelRequired": "Insira um rótulo.",
     "value": "Valor",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Modelo",
-    "blank": "Sem modelo",
-    "builtIn": "Integrados",
-    "workspace": "Seu espaço de trabalho",
-    "switchHint": "Trocar mantém os campos que você preencheu."
+  "history": {
+    "loadFailed": "Não foi possível carregar o histórico.",
+    "restoreFailed": "Não foi possível restaurar essa versão.",
+    "restore": "Restaurar",
+    "restored": "Versão restaurada",
+    "restoreNote": "Restaurar salva a versão antiga como uma nova, então nada é sobrescrito.",
+    "current": "atual",
+    "actions": {
+      "created": "Criado",
+      "updated": "Atualizados",
+      "restored": "Restaurado",
+      "deleted": "Excluído"
+    }
+  },
+  "newItem": {
+    "card": "Cartão de crédito",
+    "contact": "Informações de contato",
+    "document": "Documento",
+    "idCard": "Cartão de identidade",
+    "driversLicense": "Driver’s license",
+    "passport": "Passaporte",
+    "otherDocument": "Other document",
+    "address": "Endereço"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Gerador",
     "length": "Tamanho: {count}",
+    "lengthLabel": "Tamanho",
     "uppercase": "Maiúsculas",
     "digits": "Dígitos",
     "symbols": "Símbolos",
     "regenerate": "Gerar outra",
     "copy": "Copiar senha",
+    "copied": "Copiado",
     "use": "Usar esta senha",
     "hint": "Caracteres parecidos (l, 1, I, O, 0) são omitidos, para que possa ser lida em voz alta ou digitada a partir de uma tela."
   },

@@ -180,22 +180,22 @@
     "copyPassword": "Kopiraj lozinku",
     "copyNumber": "Kopiraj broj kartice",
     "copyCvc": "Kopiraj sigurnosni kod",
-    "updatedMeta": "Ažurirano {time} · v{version}",
-    "auditNote": "Otkrivanje ili kopiranje tajne bilježi se u aktivnosti trezora."
+    "tabDetails": "Detalji",
+    "setField": "Postavi: {label}…",
+    "moreActions": "Više radnji",
+    "tabHistory": "Historija"
   },
   "form": {
-    "editTitle": "Uredi „{title}“",
     "type": "Vrsta",
     "vault": "Trezor",
     "title": "Naslov",
     "titleRequired": "Unesite naslov.",
     "url": "Web stranica",
     "urlPlaceholder": "https://example.com",
-    "username": "Korisničko ime",
+    "username": "Email or username",
     "password": "Lozinka",
-    "generate": "Generiši",
+    "generate": "Generate password",
     "totp": "2FA kod",
-    "totpHelp": "Zalijepite ključ za postavljanje (base32) ili otpauth:// link sa stranice.",
     "notes": "Bilješke",
     "content": "Bilješka",
     "cardholder": "Vlasnik kartice",
@@ -203,24 +203,25 @@
     "expiry": "Istek",
     "cvc": "Sigurnosni kod",
     "apps": "Android aplikacije",
-    "appsHelp": "Nazivi paketa, jedan po retku (npr. com.example.app). Vaš Android telefon nudi ovu prijavu u tim aplikacijama.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nije naziv Android paketa: {apps}",
     "noWritableVault": "Ne možete dodavati stavke ni u jedan trezor.",
     "saved": "Stavka je sačuvana",
     "created": "Stavka je dodana",
     "fromAutofill": "Sačuvaj upravo korištenu prijavu",
-    "addTitle": "Dodaj stavku",
-    "addDescription": "Odaberite šta pohraniti i gdje to čuvati.",
-    "editDescription": "Čuvanjem se stavka zamjenjuje, a prethodna verzija ostaje u njenoj historiji.",
-    "typeLocked": "Vrsta se ne može promijeniti nakon kreiranja stavke.",
     "sharedVaultHint": "Svi u ovom trezoru moći će vidjeti ovu stavku.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/GG"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/GG",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Ostalo",
+    "required": "Obavezno"
   },
   "customFields": {
     "title": "Prilagođena polja",
     "add": "Dodaj polje",
-    "label": "Oznaka",
     "labelPlaceholder": "Naziv polja",
     "labelRequired": "Unesite oznaku.",
     "value": "Vrijednost",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Predložak",
-    "blank": "Bez predloška",
-    "builtIn": "Ugrađeno",
-    "workspace": "Vaš radni prostor",
-    "switchHint": "Prebacivanjem se zadržavaju polja koja ste popunili."
+  "history": {
+    "loadFailed": "Nije moguće učitati historiju.",
+    "restoreFailed": "Nije moguće vratiti tu verziju.",
+    "restore": "Vrati",
+    "restored": "Verzija je vraćena",
+    "restoreNote": "Vraćanjem se stara verzija čuva kao nova, tako da se ništa ne prepisuje.",
+    "current": "trenutna",
+    "actions": {
+      "created": "Kreirano",
+      "updated": "Ažurirano",
+      "restored": "Vraćeno",
+      "deleted": "Izbrisano"
+    }
+  },
+  "newItem": {
+    "card": "Kreditna kartica",
+    "contact": "Kontakt podaci",
+    "document": "Dokument",
+    "idCard": "Lična karta",
+    "driversLicense": "Driver’s license",
+    "passport": "Pasoš",
+    "otherDocument": "Other document",
+    "address": "Adresa"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Generator",
     "length": "Dužina: {count}",
+    "lengthLabel": "Dužina",
     "uppercase": "Velika slova",
     "digits": "Broj cifara",
     "symbols": "Simboli",
     "regenerate": "Generiši drugu",
     "copy": "Kopiraj lozinku",
+    "copied": "Kopirano",
     "use": "Koristi ovu lozinku",
     "hint": "Znakovi koji se lako miješaju (l, 1, I, O, 0) su izostavljeni, pa se može pročitati naglas ili prepisati s ekrana."
   },

@@ -183,22 +183,22 @@
     "copyPassword": "Kopírovať heslo",
     "copyNumber": "Kopírovať číslo karty",
     "copyCvc": "Kopírovať bezpečnostný kód",
-    "updatedMeta": "Aktualizované {time} · v{version}",
-    "auditNote": "Zobrazenie alebo kopírovanie tajomstva sa zaznamenáva v aktivite trezora."
+    "tabDetails": "Podrobnosti",
+    "setField": "Nastaviť {label}…",
+    "moreActions": "Ďalšie akcie",
+    "tabHistory": "História"
   },
   "form": {
-    "editTitle": "Upraviť „{title}“",
     "type": "Typ",
     "vault": "Trezor",
     "title": "Názov",
     "titleRequired": "Zadajte názov.",
     "url": "Webová stránka",
     "urlPlaceholder": "https://example.com",
-    "username": "Používateľské meno",
+    "username": "Email or username",
     "password": "Heslo",
-    "generate": "Generovať",
+    "generate": "Generate password",
     "totp": "Kód 2FA",
-    "totpHelp": "Vložte inštalačný kľúč (base32) alebo odkaz otpauth:// z webu.",
     "notes": "Poznámky",
     "content": "Poznámka",
     "cardholder": "Držiteľ karty",
@@ -206,24 +206,25 @@
     "expiry": "Platnosť do",
     "cvc": "Bezpečnostný kód",
     "apps": "Aplikácie pre Android",
-    "appsHelp": "Názvy balíkov, jeden na riadok (napr. com.example.app). Váš telefón so systémom Android ponúka toto prihlásenie v týchto aplikáciách.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nie je názov balíka Androidu: {apps}",
     "noWritableVault": "Do žiadneho trezora nemôžete pridávať položky.",
     "saved": "Položka bola uložená",
     "created": "Položka bola pridaná",
     "fromAutofill": "Uložiť práve použité prihlásenie",
-    "addTitle": "Pridať položku",
-    "addDescription": "Vyberte, čo uložiť a kde to uchovávať.",
-    "editDescription": "Uložením sa položka nahradí a predchádzajúca verzia sa ponechá v jej histórii.",
-    "typeLocked": "Typ nie je možné po vytvorení položky zmeniť.",
     "sharedVaultHint": "Túto položku uvidí každý v tomto trezore.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/RR"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/RR",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Iné",
+    "required": "Povinné"
   },
   "customFields": {
     "title": "Vlastné polia",
     "add": "Pridať pole",
-    "label": "Štítok",
     "labelPlaceholder": "Názov poľa",
     "labelRequired": "Zadajte štítok.",
     "value": "Hodnota",
@@ -255,12 +256,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Šablóna",
-    "blank": "Bez šablóny",
-    "builtIn": "Vstavané",
-    "workspace": "Váš pracovný priestor",
-    "switchHint": "Prepnutím sa vyplnené polia zachovajú."
+  "history": {
+    "loadFailed": "Históriu sa nepodarilo načítať.",
+    "restoreFailed": "Túto verziu sa nepodarilo obnoviť.",
+    "restore": "Obnoviť",
+    "restored": "Verzia bola obnovená",
+    "restoreNote": "Obnovením sa stará verzia uloží ako nová, takže sa nič neprepíše.",
+    "current": "aktuálna",
+    "actions": {
+      "created": "Vytvorené",
+      "updated": "Aktualizované",
+      "restored": "Obnovené",
+      "deleted": "Odstránené"
+    }
+  },
+  "newItem": {
+    "card": "Kreditná karta",
+    "contact": "Kontaktné údaje",
+    "document": "Dokument",
+    "idCard": "Preukaz totožnosti",
+    "driversLicense": "Driver’s license",
+    "passport": "Pas",
+    "otherDocument": "Other document",
+    "address": "Adresa"
   },
   "builtInTemplates": {
     "server": {
@@ -347,11 +365,13 @@
   "generator": {
     "title": "Generátor",
     "length": "Dĺžka: {count}",
+    "lengthLabel": "Dĺžka",
     "uppercase": "Veľké písmená",
     "digits": "Počet číslic",
     "symbols": "Symboly",
     "regenerate": "Vygenerovať iné",
     "copy": "Kopírovať heslo",
+    "copied": "Skopírované",
     "use": "Použiť toto heslo",
     "hint": "Podobne vyzerajúce znaky (l, 1, I, O, 0) sú vynechané, aby sa dalo heslo prečítať nahlas alebo prepísať z obrazovky."
   },

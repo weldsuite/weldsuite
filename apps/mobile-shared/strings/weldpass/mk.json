@@ -177,22 +177,22 @@
     "copyPassword": "Копирај лозинка",
     "copyNumber": "Копирај број на картичка",
     "copyCvc": "Копирај безбедносен код",
-    "updatedMeta": "Ажурирано {time} · v{version}",
-    "auditNote": "Откривањето или копирањето на тајна се бележи во активноста на сефот."
+    "tabDetails": "Детали",
+    "setField": "Постави {label}…",
+    "moreActions": "Повеќе дејства",
+    "tabHistory": "Историја"
   },
   "form": {
-    "editTitle": "Уреди „{title}“",
     "type": "Тип",
     "vault": "Сеф",
     "title": "Наслов",
     "titleRequired": "Внесете наслов.",
     "url": "Веб-страница",
     "urlPlaceholder": "https://example.com",
-    "username": "Корисничко име",
+    "username": "Email or username",
     "password": "Лозинка",
-    "generate": "Генерирај",
+    "generate": "Generate password",
     "totp": "2FA код",
-    "totpHelp": "Залепете го клучот за поставување (base32) или otpauth:// врската од страницата.",
     "notes": "Белешки",
     "content": "Белешка",
     "cardholder": "Сопственик на картичката",
@@ -200,24 +200,25 @@
     "expiry": "Истек",
     "cvc": "Безбедносен код",
     "apps": "Android апликации",
-    "appsHelp": "Имиња на пакети, по едно во ред (на пр. com.example.app). Вашиот Android телефон ја нуди оваа најава во тие апликации.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Не е име на Android пакет: {apps}",
     "noWritableVault": "Не можете да додавате ставки во ниту еден сеф.",
     "saved": "Ставката е зачувана",
     "created": "Ставката е додадена",
     "fromAutofill": "Зачувајте ја најавата што ја искористивте",
-    "addTitle": "Додај ставка",
-    "addDescription": "Изберете што да се чува и каде.",
-    "editDescription": "Зачувувањето ја заменува ставката и ја задржува претходната верзија во нејзината историја.",
-    "typeLocked": "Типот не може да се промени по создавањето на ставката.",
     "sharedVaultHint": "Сите во овој сеф ќе можат да ја видат оваа ставка.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Друго",
+    "required": "Задолжително"
   },
   "customFields": {
     "title": "Прилагодени полиња",
     "add": "Додај поле",
-    "label": "Ознака",
     "labelPlaceholder": "Име на поле",
     "labelRequired": "Внесете ознака.",
     "value": "Вредност",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Шаблон",
-    "blank": "Без шаблон",
-    "builtIn": "Вградени",
-    "workspace": "Вашиот работен простор",
-    "switchHint": "Префрлањето ги задржува полињата што сте ги пополниле."
+  "history": {
+    "loadFailed": "Историјата не можеше да се вчита.",
+    "restoreFailed": "Таа верзија не можеше да се врати.",
+    "restore": "Врати",
+    "restored": "Верзијата е вратена",
+    "restoreNote": "Враќањето ја зачувува старата верзија како нова, па ништо не се пребришува.",
+    "current": "тековна",
+    "actions": {
+      "created": "Создадено",
+      "updated": "Ажурирано",
+      "restored": "Вратено",
+      "deleted": "Избришано"
+    }
+  },
+  "newItem": {
+    "card": "Кредитна картичка",
+    "contact": "Контакт-податоци",
+    "document": "Документ",
+    "idCard": "Лична карта",
+    "driversLicense": "Driver’s license",
+    "passport": "Пасош",
+    "otherDocument": "Other document",
+    "address": "Адреса"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Генератор",
     "length": "Должина: {count}",
+    "lengthLabel": "Должина",
     "uppercase": "Големи букви",
     "digits": "Цифри",
     "symbols": "Симболи",
     "regenerate": "Генерирај друга",
     "copy": "Копирај лозинка",
+    "copied": "Копирано",
     "use": "Користи ја оваа лозинка",
     "hint": "Знаците што личат еден на друг (l, 1, I, O, 0) се изоставени за да може да се прочита наглас или да се препише од екран."
   },

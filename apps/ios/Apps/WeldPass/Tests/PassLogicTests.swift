@@ -155,4 +155,38 @@ final class PassLogicTests: XCTestCase {
         }
         XCTAssertNil(PassLogic.parseCustomDate("2026-5-1", timeZone: .current))
     }
+
+    // MARK: - Company logos
+
+    func testALogoIsMatchedOnTheSitesOwnDomain() {
+        XCTAssertEqual(PassBrands.logo(host: "google.com"), "brand-google")
+        XCTAssertEqual(PassBrands.logo(host: "accounts.Google.com"), "brand-google")
+        // A look-alike never gets the real one's logo.
+        XCTAssertNil(PassBrands.logo(host: "google.com.example"))
+        XCTAssertNil(PassBrands.logo(host: "mygoogle.com"))
+        XCTAssertNil(PassBrands.logo(host: ""))
+        XCTAssertNil(PassBrands.logo(host: nil))
+    }
+
+    func testALetterHasTheCompanysColourOnItsOwnDomain() {
+        XCTAssertEqual(PassBrands.color(host: "mijn.ING.nl"), 0xFF6200)
+        XCTAssertEqual(PassBrands.color(host: "bol.com"), 0x0000A4)
+        XCTAssertNil(PassBrands.logo(host: "bol.com"))
+        // A look-alike never gets the real one's colour ("symbol.com" ends in "bol.com").
+        XCTAssertNil(PassBrands.color(host: "symbol.com"))
+        XCTAssertNil(PassBrands.color(host: "ing.nl.example"))
+        XCTAssertNil(PassBrands.color(host: nil))
+    }
+
+    func testACardsLogoIsTheCompanyInItsTitle() {
+        XCTAssertEqual(PassBrands.logo(cardTitle: "Mastercard zakelijk"), "brand-mastercard")
+        XCTAssertNil(PassBrands.logo(cardTitle: "Bankpas"))
+    }
+
+    func testAWebsiteReadsWithoutItsSchemeOnTheItemsPage() {
+        XCTAssertEqual(PassLogic.shortURL("https://www.bol.com/"), "bol.com")
+        XCTAssertEqual(PassLogic.shortURL("HTTP://example.com/login"), "example.com/login")
+        XCTAssertEqual(PassLogic.shortURL("192.168.1.1"), "192.168.1.1")
+        XCTAssertEqual(PassLogic.shortURL(""), "")
+    }
 }

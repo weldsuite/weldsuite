@@ -44,8 +44,8 @@ appId: ${APP_ID || "com.weldsuite.weldpass.dev"}
     id: f-password
 - inputText: ${MAESTRO_TEST_PASSWORD}
 - tapOn: "Sign in"
-# WeldPass is always locked: its lock screen asks for the screen lock as soon
-# as it shows.
+# WeldPass is always locked: its lock screen asks for a fingerprint as soon as
+# it shows, and for the PIN once its Unlock button is tapped.
 - runFlow: unlock.yaml
 - extendedWaitUntil:
     visible:

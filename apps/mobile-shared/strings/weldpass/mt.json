@@ -186,22 +186,22 @@
     "copyPassword": "Ikkopja l-password",
     "copyNumber": "Ikkopja n-numru tal-kard",
     "copyCvc": "Ikkopja l-kodiċi tas-sigurtà",
-    "updatedMeta": "Aġġornat {time} · v{version}",
-    "auditNote": "Il-wiri jew il-kopja ta' sigriet jiġu rreġistrati fl-attività tal-vault."
+    "tabDetails": "Dettalji",
+    "setField": "Issettja {label}…",
+    "moreActions": "Aktar azzjonijiet",
+    "tabHistory": "Storja"
   },
   "form": {
-    "editTitle": "Editja “{title}”",
     "type": "Tip",
     "vault": "Vault",
     "title": "Titlu",
     "titleRequired": "Daħħal titlu.",
     "url": "Websajt",
     "urlPlaceholder": "https://example.com",
-    "username": "Isem tal-utent",
+    "username": "Email or username",
     "password": "Password",
-    "generate": "Iġġenera",
+    "generate": "Generate password",
     "totp": "Kodiċi 2FA",
-    "totpHelp": "Pejstja l-muftieħ tas-setup (base32) jew il-link otpauth:// mis-sit.",
     "notes": "Noti",
     "content": "Nota",
     "cardholder": "Sid il-kard",
@@ -209,24 +209,25 @@
     "expiry": "Skadenza",
     "cvc": "Kodiċi tas-sigurtà",
     "apps": "Apps tal-Android",
-    "appsHelp": "Ismijiet tal-pakkett, wieħed f’kull linja (eż. com.example.app). It-telefon Android tiegħek joffri dan il-login f’dawk l-apps.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Mhuwiex isem ta’ pakkett tal-Android: {apps}",
     "noWritableVault": "Ma tistax iżżid oġġetti f’ebda kaxxaforti.",
     "saved": "L-oġġett ġie ssejvjat",
     "created": "Element miżjud",
     "fromAutofill": "Issejvja l-login li għadek kif użajt",
-    "addTitle": "Żid oġġett",
-    "addDescription": "Agħżel x'tixtieq taħżen u fejn iżżommu.",
-    "editDescription": "Is-sejvjar jissostitwixxi l-oġġett u jżomm il-verżjoni ta' qabel fl-istorja tiegħu.",
-    "typeLocked": "It-tip ma jistax jinbidel wara li jinħoloq l-oġġett.",
     "sharedVaultHint": "Kull min ikun f'dan il-vault ikun jista' jara dan l-oġġett.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "XX/SS"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "XX/SS",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Oħrajn",
+    "required": "Meħtieġ"
   },
   "customFields": {
     "title": "Oqsma personalizzati",
     "add": "Żid qasam",
-    "label": "Tikketta",
     "labelPlaceholder": "Isem il-qasam",
     "labelRequired": "Daħħal tikketta.",
     "value": "Valur",
@@ -258,12 +259,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Mudell",
-    "blank": "L-ebda mudell",
-    "builtIn": "Integrat",
-    "workspace": "L-ispazju tax-xogħol tiegħek",
-    "switchHint": "It-tibdil iżomm l-għelieqi li imlejt."
+  "history": {
+    "loadFailed": "Ma stajniex inraddbu l-istorja.",
+    "restoreFailed": "Ma setgħetx tiġi rrestawrata dik il-verżjoni.",
+    "restore": "Irrestawra",
+    "restored": "Il-verżjoni ġiet irrestawrata",
+    "restoreNote": "Ir-restawr isejvja l-verżjoni l-qadima bħala waħda ġdida, għalhekk xejn ma jinkiteb fuqu.",
+    "current": "preżenti",
+    "actions": {
+      "created": "Maħluq",
+      "updated": "Aġġornati",
+      "restored": "Ripristinat",
+      "deleted": "Imħassar"
+    }
+  },
+  "newItem": {
+    "card": "Karta tal-kreditu",
+    "contact": "Informazzjoni ta' kuntatt",
+    "document": "Dokument",
+    "idCard": "Karta tal-ID",
+    "driversLicense": "Driver’s license",
+    "passport": "Passaport",
+    "otherDocument": "Other document",
+    "address": "Indirizz"
   },
   "builtInTemplates": {
     "server": {
@@ -350,11 +368,13 @@
   "generator": {
     "title": "Ġeneratur",
     "length": "Tul: {count}",
+    "lengthLabel": "Password length",
     "uppercase": "Ittri kbar",
     "digits": "Ċifri",
     "symbols": "Simboli",
     "regenerate": "Iġġenera ieħor",
     "copy": "Ikkopja l-password",
+    "copied": "Ikkupjat",
     "use": "Uża din il-password",
     "hint": "Karattri li jixbhu lil xulxin (l, 1, I, O, 0) jitħallew barra, biex jinqara jew jinkiteb minn skrin."
   },

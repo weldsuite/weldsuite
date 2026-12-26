@@ -227,18 +227,57 @@ private struct SignInView: View {
     }
 }
 
+/// The app lock: the app's logo and "is locked" in the middle, and the unlock
+/// button at the bottom, in thumb reach, like sign-in.
+///
+/// Face ID or Touch ID asks straight away, on top of this screen. With only a
+/// passcode, iOS covers the whole screen with its own passcode page, which an
+/// app can't style, so that one waits for the button.
 private struct LockView: View {
     let lock: AppLock
     let branding: AppBranding
 
     var body: some View {
-        MessageView(
-            title: CoreStrings.lockTitle(app: branding.name),
-            message: nil,
-            primary: (CoreStrings.lockUnlock, unlock)
-        )
-        // Ask straight away; the button is for when the person dismissed the prompt.
-        .task { unlock() }
+        let biometry = lock.biometryName
+        VStack(spacing: 0) {
+            Spacer(minLength: Tokens.Spacing.xl)
+            VStack(spacing: Tokens.Spacing.l) {
+                Image(branding.logo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 76, height: 76)
+                    .accessibilityHidden(true)
+                Text(CoreStrings.lockTitle(app: branding.name))
+                    .font(.inter(.title2, weight: .bold))
+                    .multilineTextAlignment(.center)
+            }
+            Spacer(minLength: Tokens.Spacing.xl)
+            SwiftUI.Button(action: unlock) {
+                HStack(spacing: 10) {
+                    // Apple's own mark for the check that is about to run.
+                    if let symbol = symbol(of: biometry) {
+                        Image(systemName: symbol).font(.system(size: 22)).accessibilityHidden(true)
+                    }
+                    Text(CoreStrings.lockUnlock)
+                }
+                .modifier(FilledPill())
+            }
+            .buttonStyle(PillPress())
+            .accessibilityIdentifier("unlock")
+        }
+        .padding(.horizontal, Tokens.Spacing.xl)
+        .padding(.bottom, Tokens.Spacing.m)
+        .frame(maxWidth: 420)
+        .task { if biometry != nil { unlock() } }
+    }
+
+    private func symbol(of biometry: String?) -> String? {
+        switch biometry {
+        case "Face ID": "faceid"
+        case "Touch ID": "touchid"
+        case "Optic ID": "opticid"
+        default: nil
+        }
     }
 
     private func unlock() {

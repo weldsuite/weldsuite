@@ -77,6 +77,11 @@ class AppLock(
             BiometricManager.from(appContext).canAuthenticate(authenticators()) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
+    /** Whether a fingerprint or face is set up, so the check can run without the PIN page. */
+    fun hasBiometrics(): Boolean =
+        BiometricManager.from(appContext)
+            .canAuthenticate(authenticators() and DEVICE_CREDENTIAL.inv()) == BiometricManager.BIOMETRIC_SUCCESS
+
     suspend fun unlock(activity: FragmentActivity, title: String): Boolean {
         if (!lockedState.value) return true
         val ok = authenticate(activity, title)

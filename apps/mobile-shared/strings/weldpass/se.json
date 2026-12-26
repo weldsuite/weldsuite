@@ -180,22 +180,22 @@
     "copyPassword": "Kopieara beassansáni",
     "copyNumber": "Kopieara korttanummira",
     "copyCvc": "Kopieara sihkarvuođakoda",
-    "updatedMeta": "Ođasmahtton {time} · v{version}",
-    "auditNote": "Čiehkádusa čájeheapmi dahje kopieren čállojuvvo čiehkavuorkká doaimmaide."
+    "tabDetails": "Dieđut",
+    "setField": "Mearrit {label}…",
+    "moreActions": "Eanet doaimmat",
+    "tabHistory": "Historjá"
   },
   "form": {
-    "editTitle": "Rievdat “{title}”",
     "type": "Šládja",
     "vault": "Čiehkavuorká",
     "title": "Namahus",
     "titleRequired": "Čále namahusa.",
     "url": "Neahttabáiki",
     "urlPlaceholder": "https://example.com",
-    "username": "Geavaheaddjinamma",
+    "username": "Email or username",
     "password": "Beassansátni",
-    "generate": "Ráhkat",
+    "generate": "Generate password",
     "totp": "2FA-koda",
-    "totpHelp": "Bija ásahančoavddá (base32) dahje otpauth://-liŋka siiddus.",
     "notes": "Mearkkašumit",
     "content": "Mearkkašupmi",
     "cardholder": "Kortta eaiggát",
@@ -203,24 +203,25 @@
     "expiry": "Nohkan",
     "cvc": "Sihkarvuođakoda",
     "apps": "Android-áppat",
-    "appsHelp": "Páhkkanamat, okta linnjás (omd. com.example.app). Du Android-telefovdna fállá dán sisačállima dain áppain.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Ii leat Android-páhkkanamma: {apps}",
     "noWritableVault": "Don it sáhte lasihit áššiid ii makkárge čiehkavuorkái.",
     "saved": "Ášši lea vurkejuvvon",
     "created": "Ášši lasihuvvon",
     "fromAutofill": "Vurke sisačállima maid dál geavahit",
-    "addTitle": "Lasit linnjá",
-    "addDescription": "Vállje maid vurket ja gosa.",
-    "editDescription": "Vurkema buhtte ášši ja doallá ovddit veršuvnna historjjás.",
-    "typeLocked": "Šládja ii sáhte rievdaduvvot maŋŋil go ášši lea ráhkaduvvon.",
     "sharedVaultHint": "Juohkehaš dán čiehkavuorkkás sáhttá oaidnit dán ášši.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Eará",
+    "required": "Gáibiduvvon"
   },
   "customFields": {
     "title": "Iežat kieldat",
     "add": "Lasit gielddá",
-    "label": "Merkem",
     "labelPlaceholder": "Gieldda namma",
     "labelRequired": "Čále merkema.",
     "value": "Árvu",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Málle",
-    "blank": "Ii málle",
-    "builtIn": "Sisaneaddji",
-    "workspace": "Du bargosadji",
-    "switchHint": "Molsun doallá gieddáid maid leat deavdán."
+  "history": {
+    "loadFailed": "Ii nagodan viežžat historjjá.",
+    "restoreFailed": "Ii sáhttán ruovttoluotta bidjat dan veršuvnna.",
+    "restore": "Máhcat",
+    "restored": "Veršuvdna máhcahuvvon",
+    "restoreNote": "Ruovttoluotta bidjan vurke boares veršuvnna ođđa veršuvdnan, nu maidege ii čállojuvvo badjel.",
+    "current": "dálá",
+    "actions": {
+      "created": "Ráhkaduvvon",
+      "updated": "Ođasmahtton",
+      "restored": "Ruovttoluotta biddjon",
+      "deleted": "Sihkkojuvvon"
+    }
+  },
+  "newItem": {
+    "card": "Gredihttakoarta",
+    "contact": "Oktavuohtadieđut",
+    "document": "Dokumeanta",
+    "idCard": "ID-gárta",
+    "driversLicense": "Driver’s license",
+    "passport": "Pássa",
+    "otherDocument": "Other document",
+    "address": "Čujuhus"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Generáhtor",
     "length": "Guhkkodat: {count}",
+    "lengthLabel": "Guhkkodat",
     "uppercase": "Stuorra bustávat",
     "digits": "Lohkut",
     "symbols": "Symbolat",
     "regenerate": "Ráhkat eará",
     "copy": "Kopieara beassansáni",
+    "copied": "Kopiejuvvon",
     "use": "Geavat dán beassansáni",
     "hint": "Seammalágan merkkat (l, 1, I, O, 0) leat guđđojuvvon eret, nu ahte dan sáhttá lohkat čielgasit dahje čállit skearru mielde."
   },
