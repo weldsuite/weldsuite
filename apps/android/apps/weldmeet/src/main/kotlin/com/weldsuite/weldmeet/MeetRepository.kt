@@ -9,10 +9,13 @@ import org.weldsuite.api.weldmeet.models.Invitee
 import org.weldsuite.api.weldmeet.models.SendMessageInput
 import org.weldsuite.api.weldmeet.models.StartSessionInput
 import org.weldsuite.api.weldmeet.models.UpdateMeetingInput
+import org.weldsuite.api.weldmeet.models.UpdateTaskInput
 import org.weldsuite.core.AppEnvironment
+import org.weldsuite.core.Money
 import org.weldsuite.core.WeldDate
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.api.apiCall
+import org.weldsuite.api.weldmeet.models.Activity as ApiActivity
 import org.weldsuite.api.weldmeet.models.Attendee as ApiAttendee
 import org.weldsuite.api.weldmeet.models.MeetingMessage as ApiMessage
 import org.weldsuite.api.weldmeet.models.Meeting as ApiMeeting
@@ -29,7 +32,7 @@ data class InstantMeeting(val meetingId: String, val sessionId: String, val toke
 class MeetRepository(private val env: AppEnvironment) {
     private val api: DefaultApi get() = env.api.create()
 
-    /** The contacts the People tab loaded, for the contact's page (the contract has no single-contact read). */
+    /** The contacts the People tab loaded, shown on the contact's page while it reads the rest. */
     private val contacts = mutableMapOf<String, Contact>()
 
     fun cachedContact(id: String): Contact? = contacts[id]
@@ -173,6 +176,86 @@ class MeetRepository(private val env: AppEnvironment) {
         return ContactPage(found, page.pagination.hasMore, page.pagination.cursor)
     }
 
+    /** One contact, every field of it. */
+    suspend fun person(id: String): Contact = contact(apiCall { api.getPerson(id) }.data).also { contacts[it.id] = it }
+
+    /** The companies a contact works for. */
+    suspend fun personCompanies(id: String): List<PersonCompany> = apiCall { api.listPersonCompanies(id) }.data.map { link ->
+        PersonCompany(
+            id = link.id,
+            companyId = link.companyId,
+            name = link.company.displayName.orNull() ?: link.company.name.orNull().orEmpty(),
+            industry = link.company.industry.orNull(),
+            role = link.role.orNull(),
+            isPrimary = link.isPrimary,
+            avatar = link.company.avatarUrl,
+        )
+    }
+
+    /** The workspace's own contact statuses. */
+    suspend fun contactStatuses(): List<ContactStatus> =
+        apiCall { api.listCustomerStatuses() }.data.map { ContactStatus(it.slug, it.name, it.color.orNull()) }
+
+    /** The workspace's members, for the names of a contact's owner and manager. */
+    suspend fun members(): List<WorkspaceMember> =
+        apiCall { api.listTeamMembers(limit = 100) }.data.map { WorkspaceMember(it.userId, it.name.orNull().orEmpty(), it.picture) }
+
+    /** A contact's activity, newest first. */
+    suspend fun personActivity(id: String): List<PersonActivity> =
+        apiCall { api.listActivities(personId = id, limit = 50) }.data.map(::activity)
+
+    suspend fun personNotes(id: String): List<PersonActivity> =
+        apiCall { api.listActivities(type = "note", contactId = id, limit = 50) }.data.map(::activity)
+
+    suspend fun personDeals(id: String): List<PersonDeal> = apiCall { api.listOpportunities(personId = id, limit = 100) }.data.map {
+        PersonDeal(it.id, it.name, it.customerName.orNull(), Money.parse(it.amount), it.currency.orNull(), it.stage.orNull(), it.status.orNull())
+    }
+
+    /** A contact's tasks, the soonest due first. */
+    suspend fun personTasks(id: String): List<PersonTask> = apiCall {
+        api.listTasks(personId = id, crmLinked = true, sortField = "dueDate", sortDirection = "asc", limit = 100)
+    }.data.map {
+        PersonTask(it.id, it.title, MeetLogic.taskStatus(it.status), it.priority.orNull(), WeldDate.day(it.dueDate), it.linkedCompany?.name.orNull())
+    }
+
+    suspend fun setTaskStatus(id: String, status: String) {
+        apiCall { api.updateTask(id, UpdateTaskInput(status = status)) }
+    }
+
+    /** The member's mail with [email]. */
+    suspend fun personEmails(email: String): List<PersonEmail> = apiCall { api.listMailMessages(search = email, limit = 50) }.data.map {
+        PersonEmail(
+            id = it.id,
+            from = it.from?.name.orNull() ?: it.from?.email.orNull() ?: email,
+            subject = it.subject.orNull(),
+            preview = it.preview.orNull(),
+            date = WeldDate.parse(it.receivedDate) ?: WeldDate.parse(it.sentDate),
+            unread = it.isRead == false,
+        )
+    }
+
+    suspend fun personCalls(id: String): List<PersonCall> = apiCall { api.listCalls(contactId = id, limit = 50) }.data.map {
+        val inbound = it.direction == "inbound"
+        val number = if (inbound) it.fromNumberFormatted.orNull() ?: it.fromNumber.orNull() else it.toNumberFormatted.orNull() ?: it.toNumber.orNull()
+        PersonCall(it.id, inbound, number, WeldDate.parse(it.initiatedAt), it.duration)
+    }
+
+    suspend fun personFiles(id: String): List<PersonFile> =
+        apiCall { api.listFiles(entityType = "person", entityId = id, pageSize = 100) }.data.map {
+            PersonFile(it.id, it.name.orNull() ?: it.fileName.orNull().orEmpty(), it.fileSize, it.mimeType.orNull(), it.url.orNull(), WeldDate.parse(it.createdAt))
+        }
+
+    /** What changed on a contact, newest first. */
+    suspend fun personHistory(id: String): List<HistoryEntry> =
+        apiCall { api.listRecordHistory(entityType = "person", entityId = id, limit = 100) }.data.map {
+            HistoryEntry(it.id, it.description.orNull() ?: it.action, it.performedByName.orNull(), WeldDate.parse(it.createdAt))
+        }
+
+    private fun activity(a: ApiActivity): PersonActivity =
+        PersonActivity(a.id, a.type, a.subject, a.description.orNull(), WeldDate.parse(a.createdAt))
+
+    private fun String?.orNull(): String? = this?.takeIf { it.isNotBlank() }
+
     private fun meeting(m: ApiMeeting): Meeting = Meeting(
         id = m.id,
         title = m.title,
@@ -217,9 +300,25 @@ class MeetRepository(private val env: AppEnvironment) {
             id = p.id,
             name = name,
             email = p.email?.takeIf { it.isNotBlank() },
-            phone = (p.mobilePhone ?: p.directPhone)?.takeIf { it.isNotBlank() },
+            phone = p.mobilePhone.orNull() ?: p.directPhone.orNull(),
             jobTitle = p.title?.takeIf { it.isNotBlank() },
             avatar = p.avatarUrl,
+            firstName = p.firstName.orNull(),
+            lastName = p.lastName.orNull(),
+            department = p.department.orNull(),
+            notes = p.notes.orNull(),
+            directPhone = p.directPhone.orNull(),
+            mobilePhone = p.mobilePhone.orNull(),
+            linkedinUrl = p.linkedinUrl.orNull(),
+            address = p.primaryAddress?.let {
+                PostalAddress(it.line1, it.line2, it.street, it.houseNumber, it.postalCode, it.city, it.state.orNull() ?: it.province, it.country)
+            },
+            ownerId = p.ownerId.orNull(),
+            accountManagerId = p.accountManagerId.orNull(),
+            status = p.status.orNull(),
+            lifecycleStage = p.lifecycleStage.orNull(),
+            language = p.preferredLanguage.orNull(),
+            tags = p.tags.orEmpty().filter { it.isNotBlank() },
         )
     }
 }

@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 /** The day groups of the Upcoming tab, in the order they show. */
 enum class UpcomingGroup { LIVE, TODAY, TOMORROW, LATER, NO_DATE }
@@ -157,6 +158,60 @@ object MeetLogic {
         (current + incoming).forEach { byId[it.id] = it }
         return byId.values.sortedWith(compareBy<ChatMessage> { it.createdAt ?: Instant.EPOCH }.thenBy { it.id })
     }
+
+    /** An address on one line: street, extra line, postcode and city, state, country. */
+    fun formatAddress(address: PostalAddress?): String? {
+        if (address == null) return null
+        fun joined(vararg parts: String?) = parts.mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) }.joinToString(" ").ifEmpty { null }
+        val lines = listOfNotNull(
+            joined(address.line1) ?: joined(address.street, address.houseNumber),
+            joined(address.line2),
+            joined(address.postalCode, address.city),
+            joined(address.state),
+            joined(address.country),
+        )
+        return lines.joinToString(", ").ifEmpty { null }
+    }
+
+    /** A language code's name in the phone's language (`nl` is "Nederlands"); the code itself for one it doesn't know. */
+    fun languageName(code: String?, locale: Locale = Locale.getDefault()): String? {
+        val tag = code?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val name = Locale.forLanguageTag(tag.replace('_', '-')).getDisplayLanguage(locale).ifEmpty { tag }
+        return name.replaceFirstChar { it.titlecase(locale) }
+    }
+
+    /** A task's status, older values on today's (as WeldCRM maps them). */
+    fun taskStatus(raw: String?): String = when (raw) {
+        "in-progress" -> "in_progress"
+        "in_review" -> "review"
+        "blocked" -> "backlog"
+        "completed" -> "done"
+        "backlog", "todo", "in_progress", "review", "testing", "done", "cancelled" -> raw
+        else -> "todo"
+    }
+
+    /** What a deal's row says under its name. A closed deal's stage often only repeats its status ("Won"), which the badge says. */
+    fun dealLine(deal: PersonDeal, statusLabel: String?): String? {
+        val stage = deal.stage?.takeUnless { it.equals(statusLabel, ignoreCase = true) || it.equals(deal.status, ignoreCase = true) }
+        return listOfNotNull(stage, deal.company).joinToString(" · ").ifEmpty { null }
+    }
+
+    /** A web address someone typed, with `https://` in front when it has no scheme. */
+    fun webAddress(text: String): String = text.trim().let { if (SCHEME.containsMatchIn(it)) it else "https://$it" }
+
+    /** Whether [url] is on this server, so the session's headers go with it (and to nowhere else). */
+    fun isOnServer(url: String, serverOrigin: String): Boolean {
+        val target = runCatching { URI(url) }.getOrNull() ?: return false
+        val server = runCatching { URI(serverOrigin) }.getOrNull() ?: return false
+        return target.host != null &&
+            target.scheme.equals(server.scheme, ignoreCase = true) &&
+            target.host.equals(server.host, ignoreCase = true) &&
+            target.port == server.port
+    }
+
+    /** A name that stays inside its folder: no slashes, no leading dots. */
+    fun safeFileName(name: String): String =
+        name.replace(Regex("[\\u0000-\\u001f\\u007f/\\\\:*?\"<>|]"), "_").replace(Regex("^\\.+"), "").trim().takeLast(120).ifEmpty { "file" }
 
     fun isEmail(text: String): Boolean = EMAIL.matches(text.trim())
 

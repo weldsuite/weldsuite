@@ -6,7 +6,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Locale
 
 class MeetLogicTest {
     private val zone = ZoneOffset.UTC
@@ -178,5 +180,65 @@ class MeetLogicTest {
         assertFalse(MeetLogic.isPassing(400))
         assertFalse(MeetLogic.isPassing(403))
         assertFalse(MeetLogic.isPassing(404))
+    }
+
+    @Test
+    fun `an address is one line, without its empty parts`() {
+        val dutch = PostalAddress(street = "Keizersgracht", houseNumber = "1", postalCode = "1015 AA", city = "Amsterdam", country = "NL")
+        assertEquals("Keizersgracht 1, 1015 AA Amsterdam, NL", MeetLogic.formatAddress(dutch))
+        assertEquals("1 Main St, Springfield, IL", MeetLogic.formatAddress(PostalAddress(line1 = "1 Main St", line2 = " ", city = "Springfield", state = "IL")))
+        assertNull(MeetLogic.formatAddress(PostalAddress(city = "")))
+        assertNull(MeetLogic.formatAddress(null))
+    }
+
+    @Test
+    fun `a language shows by name, an unknown one by its code`() {
+        assertEquals("Dutch", MeetLogic.languageName("nl", Locale.ENGLISH))
+        assertEquals("Nederlands", MeetLogic.languageName("nl", Locale.forLanguageTag("nl")))
+        assertEquals("Klingon?", MeetLogic.languageName("Klingon?", Locale.ENGLISH))
+        assertNull(MeetLogic.languageName(" "))
+    }
+
+    @Test
+    fun `older task statuses map to today's`() {
+        assertEquals("in_progress", MeetLogic.taskStatus("in-progress"))
+        assertEquals("done", MeetLogic.taskStatus("completed"))
+        assertEquals("testing", MeetLogic.taskStatus("testing"))
+        assertEquals("todo", MeetLogic.taskStatus("something"))
+    }
+
+    @Test
+    fun `a task is late only after its day, while it's open`() {
+        val today = LocalDate.parse("2026-12-03")
+        val task = PersonTask("t", "Call", "todo", null, LocalDate.parse("2026-12-02"), null)
+        assertTrue(task.isOverdue(today))
+        assertFalse(task.copy(due = today).isOverdue(today))
+        assertFalse(task.copy(status = "done").isOverdue(today))
+        assertFalse(task.copy(due = null).isOverdue(today))
+    }
+
+    @Test
+    fun `a closed deal doesn't say its status twice`() {
+        val deal = PersonDeal("d", "Rollout", "Acme", null, null, "Won", "won")
+        assertEquals("Acme", MeetLogic.dealLine(deal, "Gewonnen"))
+        assertEquals("Proposal · Acme", MeetLogic.dealLine(deal.copy(stage = "Proposal"), "Won"))
+        assertNull(MeetLogic.dealLine(deal.copy(company = null), "Won"))
+    }
+
+    @Test
+    fun `the session goes only with files on this server`() {
+        val origin = "https://app.weldsuite.eu"
+        assertTrue(MeetLogic.isOnServer("https://app.weldsuite.eu/api/storage/a.pdf", origin))
+        assertFalse(MeetLogic.isOnServer("http://app.weldsuite.eu/api/storage/a.pdf", origin))
+        assertFalse(MeetLogic.isOnServer("https://app.weldsuite.eu.example.com/a.pdf", origin))
+        assertFalse(MeetLogic.isOnServer("https://app.weldsuite.eu@example.com/a.pdf", origin))
+        assertFalse(MeetLogic.isOnServer("not a url", origin))
+    }
+
+    @Test
+    fun `a downloaded file's name stays in its folder`() {
+        assertEquals("_.._offer.pdf", MeetLogic.safeFileName("../../offer.pdf"))
+        assertEquals("file", MeetLogic.safeFileName(".."))
+        assertEquals("https://linkedin.com/in/ann", MeetLogic.webAddress(" linkedin.com/in/ann"))
     }
 }
