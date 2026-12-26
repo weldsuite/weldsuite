@@ -18,11 +18,11 @@ This applies to every workspace, wherever the rest of its data is stored.
 
 ## What WeldPanel leaves out
 
-- **IP addresses.** The IP address is used for two things only: to look up the country, region and city, and to count visitors who did not consent with an id that changes every day. The secret that id is made with is deleted after a day.
+- **IP addresses.** The IP address is used for three things only: to look up the country, region and city, to see whether it belongs to a hosting company (for the [bot filter](/weldpanel/bots)), and to count visitors who did not consent with an id that changes every day. It is not stored. The secret that id is made with is deleted after a day.
 - **What visitors type, in events.** Clicks and form submits never carry the value of an input, text area or select. In recordings, fields are masked with the **Strict** and **Balanced** masking levels. With **Relaxed**, passwords, card fields, sensitive fields (email, phone, IBAN, BSN, one-time codes and the like) and fields you mark are still masked. Passwords and card fields are masked at every level, and the masking happens in the visitor's browser, so their values never reach WeldSuite.
 - **Secrets in page addresses.** Before a page address is stored, WeldPanel removes the part after `#`, any user name and password, and query parameters that look sensitive, such as `token`, `key`, `password`, `code`, `email`, `session`, `phone`, `iban` or `pin`, and values that look like an email address. Recordings keep the address the visit started on with those values replaced by `*`.
 
-Known bots are filtered out and not counted.
+Visits by bots are kept out of the reports and not counted. They are listed under [Bots](/weldpanel/bots) for 30 days.
 
 ---
 

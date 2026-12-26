@@ -720,6 +720,31 @@ export const eventsSpecSchema = z.object({
   cursor: z.string().max(120).nullish(),
 });
 
+/**
+ * Why a visit was taken for a bot's: its user agent names a crawler, or a
+ * browser driven by a program; it came from a data centre and never clicked;
+ * it sent more events than a person can; or someone marked the visitor.
+ */
+export const PANEL_BOT_REASONS = ['crawler', 'headless', 'datacenter', 'rate', 'manual'] as const;
+export type PanelBotReason = (typeof PANEL_BOT_REASONS)[number];
+
+/**
+ * The visits the bot filter kept out of every other report, the latest first,
+ * with a count per reason. Asks for `panel_people:read` too, and is not
+ * saveable as a report.
+ */
+export const botsSpecSchema = z.object({
+  projectId: base.projectId,
+  dateRange: base.dateRange,
+  timezone: base.timezone,
+  kind: z.literal('bots'),
+  /** Only visits taken for a bot's for this reason; the counts stay of all. */
+  reason: z.enum(PANEL_BOT_REASONS).optional(),
+  limit: z.number().int().min(1).max(100).default(50),
+  /** Opaque, from the previous page's `nextCursor`. */
+  cursor: z.string().max(120).nullish(),
+});
+
 export const PANEL_HEATMAP_TYPES = ['click', 'area', 'scroll'] as const;
 export type PanelHeatmapType = (typeof PANEL_HEATMAP_TYPES)[number];
 export const PANEL_DEVICE_CLASSES = ['desktop', 'tablet', 'mobile'] as const;
@@ -761,6 +786,7 @@ export const panelQuerySpecSchema = z.union([
   impactSpecSchema,
   signalSpecSchema,
   eventsSpecSchema,
+  botsSpecSchema,
 ]);
 
 export type PanelWebSpec = z.input<typeof webSpecSchema>;
@@ -777,6 +803,7 @@ export type PanelVitalsSpec = z.input<typeof vitalsSpecSchema>;
 export type PanelImpactSpec = z.input<typeof impactSpecSchema>;
 export type PanelSignalSpec = z.input<typeof signalSpecSchema>;
 export type PanelEventsSpec = z.input<typeof eventsSpecSchema>;
+export type PanelBotsSpec = z.input<typeof botsSpecSchema>;
 /** What a client builds; defaults are filled in by the server. */
 export type PanelQuerySpec = z.input<typeof panelQuerySpecSchema>;
 /** After parsing: every default filled in. */
@@ -795,6 +822,7 @@ export type ParsedVitalsSpec = z.output<typeof vitalsSpecSchema>;
 export type ParsedImpactSpec = z.output<typeof impactSpecSchema>;
 export type ParsedSignalSpec = z.output<typeof signalSpecSchema>;
 export type ParsedEventsSpec = z.output<typeof eventsSpecSchema>;
+export type ParsedBotsSpec = z.output<typeof botsSpecSchema>;
 
 export type PanelQueryKind = PanelQuerySpec['kind'];
 export const PANEL_QUERY_KINDS = [
@@ -812,12 +840,13 @@ export const PANEL_QUERY_KINDS = [
   'impact',
   'signal',
   'events',
+  'bots',
 ] as const;
 
 /**
  * The kinds a saved report can hold (`panel_reports.kind`, kept in step with
  * `PANEL_REPORT_KINDS` in the DB schema). `funnel_correlation` is a drill-down
- * of a funnel, `sessions`, `heatmap` and `events` have pages of their own.
+ * of a funnel, `sessions`, `heatmap`, `events` and `bots` have pages of their own.
  */
 export const PANEL_REPORT_SPEC_KINDS = ['web', 'trends', 'funnel', 'retention', 'flows', 'stickiness', 'lifecycle', 'vitals', 'impact', 'signal'] as const;
 export type PanelReportSpecKind = (typeof PANEL_REPORT_SPEC_KINDS)[number];
@@ -1359,6 +1388,41 @@ export interface PanelEventsResult {
   nextCursor: string | null;
 }
 
+/** One visit the bot filter kept apart. */
+export interface PanelBotVisit {
+  /** The session, else (a visitor without a session) the anonymous id. */
+  id: string;
+  sessionId: string | null;
+  /** What marking the visitor by hand goes by. */
+  visitorId: string;
+  userId: string | null;
+  /** Whether `visitorId` is still theirs tomorrow: a visitor without consent gets another id every day. */
+  lasting: boolean;
+  reason: PanelBotReason;
+  /** The crawler or tool, when its user agent names one (`Googlebot`). */
+  botName: string | null;
+  host: string | null;
+  entryPath: string | null;
+  country: string | null;
+  deviceType: string | null;
+  browser: string | null;
+  os: string | null;
+  events: number;
+  pageviews: number;
+  startedAt: string;
+  lastSeenAt: string;
+}
+
+export interface PanelBotsResult {
+  range: PanelResolvedRange;
+  /** The reasons that occur in the range, the most visits first. */
+  reasons: { reason: PanelBotReason; visits: number; events: number }[];
+  /** The last seen first. */
+  visits: PanelBotVisit[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
 export interface PanelHeatmapElement {
   selector: string;
   /** Visible text of a recent click on it (masked per the project's masking level). */
@@ -1409,7 +1473,8 @@ export type PanelQueryResult =
   | { kind: 'vitals'; result: PanelVitalsResult }
   | { kind: 'impact'; result: PanelImpactResult }
   | { kind: 'signal'; result: PanelSignalResult }
-  | { kind: 'events'; result: PanelEventsResult };
+  | { kind: 'events'; result: PanelEventsResult }
+  | { kind: 'bots'; result: PanelBotsResult };
 
 /** `POST /api/panel/query` answers `{ data: PanelQueryResponse }`. */
 export type PanelQueryResponse = PanelQueryResult & {

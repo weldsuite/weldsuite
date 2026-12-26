@@ -52,8 +52,10 @@ import {
 import {
   createPanelProjectSchema,
   updatePanelProjectSchema,
+  setPanelBotMarkSchema,
   updatePanelProjectSettingsSchema,
   type PanelInstallInfo,
+  type PanelBotMark,
   type PanelProjectDto,
 } from '@weldsuite/app-api-client/schemas/weldpanel';
 import {
@@ -188,7 +190,7 @@ function createProject(body: unknown): unknown {
     status: 'active',
     token: `wpk_${randomToken(12)}`,
     allowedDomains: input.allowedDomains,
-    settings: { autocapture: true, maskingLevel: 'balanced', consentMode: 'required', recordingSampleRate: 1, excludedUrls: [], ipFilters: [], aiEnabled: false },
+    settings: { autocapture: true, maskingLevel: 'balanced', consentMode: 'required', recordingSampleRate: 1, excludedUrls: [], ipFilters: [], botFilter: true, aiEnabled: false },
     createdByUserId: ME,
     createdAt: nowIso(),
     updatedAt: nowIso(),
@@ -226,6 +228,16 @@ function rotateProjectToken(project: PanelProjectDto): unknown {
   return data(project);
 }
 
+/** The visitors marked by hand, per project. */
+const botMarks = new Map<string, PanelBotMark[]>();
+
+function setBotMark(project: PanelProjectDto, body: unknown): unknown {
+  const { visitorId, mark } = parse(setPanelBotMarkSchema, body);
+  const others = (botMarks.get(project.id) ?? []).filter((other) => other.id !== visitorId);
+  botMarks.set(project.id, mark ? [{ id: visitorId, bot: mark === 'bot', at: nowIso() }, ...others] : others);
+  return data(botMarks.get(project.id));
+}
+
 function createKey(project: PanelProjectDto, body: unknown): unknown {
   const input = parse(createPanelKeySchema, body);
   const secret = `wps_${randomToken(40)}`;
@@ -252,6 +264,8 @@ function handleProjectDeeper(req: SampleRequest, project: PanelProjectDto): unkn
   if (s.length !== 3) return UNHANDLED;
   if (s[2] === 'settings' && method === 'PATCH') return updateProjectSettings(project, req.body);
   if (s[2] === 'rotate-token' && method === 'POST') return rotateProjectToken(project);
+  if (s[2] === 'bot-marks' && method === 'GET') return data(botMarks.get(project.id) ?? []);
+  if (s[2] === 'bot-marks' && method === 'PUT') return setBotMark(project, req.body);
   if (s[2] === 'install' && method === 'GET') return data(installInfo(project));
   return UNHANDLED;
 }

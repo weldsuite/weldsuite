@@ -308,7 +308,9 @@ async fn list_people(
         .map(js::trim)
         .filter(|s| !s.is_empty())
         .map(str::to_owned);
-    let page = state
+    // Someone marked as a bot is no person here; the page is that much shorter.
+    let bots = crate::bot_marks::load_bot_ids(&caller.db, project_id).await?;
+    let mut page = state
         .list_people(
             ProjectRef {
                 workspace_id: &caller.workspace_id,
@@ -321,6 +323,11 @@ async fn list_people(
             },
         )
         .await?;
+    let listed = page.people.len();
+    page.people.retain(|person| !bots.contains(&person.user_id));
+    page.total_count = page
+        .total_count
+        .saturating_sub((listed - page.people.len()) as u64);
     Ok(PeoplePage {
         people: page.people.iter().map(person_json).collect(),
         has_more: page.cursor.is_some(),
@@ -614,6 +621,7 @@ pub(crate) async fn erase(
     let deps = QueryDeps::new(&caller, &state);
     let erase = EraseDeps {
         caller: &caller,
+        panel: &state,
         deps: &deps,
         state: caller.project_state(&state),
         replays: bindings.replays(&state),

@@ -5,7 +5,7 @@
  */
 
 import type { ReactNode } from 'react';
-import { ListFilter, MonitorPlay, User } from 'lucide-react';
+import { Bot, ListFilter, MonitorPlay, User } from 'lucide-react';
 import type { PanelEventRow } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
@@ -24,6 +24,8 @@ interface EventSheetProps {
   onOpenPerson: (event: PanelEventRow) => void;
   onOnlyEvent: (event: PanelEventRow) => void;
   onOnlyPerson: (event: PanelEventRow) => void;
+  /** Left out without the permission to manage the project. */
+  onMarkBot?: (event: PanelEventRow) => void;
 }
 
 function Rows({ rows }: Readonly<{ rows: ReadonlyArray<readonly [label: string, value: string]> }>) {
@@ -59,7 +61,7 @@ function propertyRows(properties: PanelEventRow['properties']): [string, string]
     .map(([key, value]) => [key, propertyText(value)]);
 }
 
-export function EventSheet({ event, onClose, projectId, canOpenSession, onOpenPerson, onOnlyEvent, onOnlyPerson }: Readonly<EventSheetProps>) {
+export function EventSheet({ event, onClose, projectId, canOpenSession, onOpenPerson, onOnlyEvent, onOnlyPerson, onMarkBot }: Readonly<EventSheetProps>) {
   const { t, language } = useI18n();
   const te = t.weldpanel.observe.events;
   const tc = t.weldpanel.observe.common;
@@ -123,6 +125,13 @@ export function EventSheet({ event, onClose, projectId, canOpenSession, onOpenPe
                   <ListFilter />
                   {te.onlyPerson}
                 </Button>
+                {/* Events a server sent have no visitor in a browser to filter out. */}
+                {onMarkBot && event.lib !== 'server' && (
+                  <Button type="button" variant="outline" size="sm" onClick={() => onMarkBot(event)}>
+                    <Bot />
+                    {t.weldpanel.observe.bots.markAsBot}
+                  </Button>
+                )}
               </div>
               <Section title={te.properties}>
                 {properties.length > 0 ? <Rows rows={properties} /> : <p className="text-sm text-muted-foreground">{te.noProperties}</p>}

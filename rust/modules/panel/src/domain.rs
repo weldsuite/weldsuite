@@ -183,6 +183,11 @@ pub(crate) fn js_string(value: &Value) -> String {
     }
 }
 
+/// The key of the stored settings that holds the visitors marked by hand
+/// (`crate::bot_marks`). They name visitors, so the settings the API
+/// answers ([`public_settings`]) leave them out.
+pub(crate) const BOT_MARKS: &str = "botMarks";
+
 /// `DEFAULT_PANEL_SETTINGS`, in its key order.
 pub(crate) fn default_settings() -> Vec<(&'static str, Value)> {
     vec![
@@ -192,6 +197,7 @@ pub(crate) fn default_settings() -> Vec<(&'static str, Value)> {
         ("recordingSampleRate", json!(1)),
         ("excludedUrls", json!([])),
         ("ipFilters", json!([])),
+        ("botFilter", json!(true)),
         ("aiEnabled", json!(true)),
     ]
 }
@@ -208,6 +214,15 @@ pub(crate) fn with_setting_defaults(settings: Option<&Value>) -> Value {
         }
     }
     Value::Object(merged)
+}
+
+/// The settings everyone who may see the project reads.
+pub(crate) fn public_settings(settings: Option<&Value>) -> Value {
+    let mut settings = with_setting_defaults(settings);
+    if let Some(settings) = settings.as_object_mut() {
+        settings.remove(BOT_MARKS);
+    }
+    settings
 }
 
 /// `generateProjectToken()`: `wpk_` + 32 lowercase hex characters.

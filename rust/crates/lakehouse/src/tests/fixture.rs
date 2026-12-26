@@ -365,6 +365,51 @@ fn replay_chunks() -> Vec<Value> {
     rows
 }
 
+/// Bots' events: per workspace and day a crawler without a session (two
+/// pages) and a headless browser with one, and an erased visitor's.
+fn bot_events() -> Vec<Value> {
+    let mut rows = Vec::new();
+    for workspace in ["ws_1", "ws_2"] {
+        for (day_index, day) in DAYS.iter().enumerate() {
+            let visits = [
+                ("ck_googlebot", None, "crawler", Some("Googlebot"), "/"),
+                (
+                    "ck_googlebot",
+                    None,
+                    "crawler",
+                    Some("Googlebot"),
+                    "/pricing",
+                ),
+                ("a-headless", Some("s-headless"), "headless", None, "/"),
+                ("a-1", Some("s-1"), "manual", None, "/"),
+            ];
+            for (n, (visitor, session, reason, bot_name, path)) in visits.iter().enumerate() {
+                rows.push(json!({
+                    "event_id": format!("bot-{workspace}-{day_index}-{n}"),
+                    "workspace_id": workspace,
+                    "project_id": workspace.replace("ws_", "pnp_"),
+                    "name": "$pageview",
+                    "ts": format!("{day}T09:0{n}:00.000Z"),
+                    "received_at": format!("{day}T09:0{n}:00.000Z"),
+                    "distinct_id": visitor,
+                    "anon_id": visitor,
+                    "user_id": Value::Null,
+                    "session_id": session.map(|session| format!("{session}-{day_index}")),
+                    "host": "shop.example",
+                    "path": path,
+                    "country": "US",
+                    "device_type": "desktop",
+                    "browser": "Chrome",
+                    "os": "Linux",
+                    "reason": reason,
+                    "bot_name": bot_name,
+                }));
+            }
+        }
+    }
+    rows
+}
+
 /// Every table's fixture rows.
 pub(crate) fn fixture() -> Vec<(PanelTable, Vec<Value>)> {
     vec![
@@ -373,5 +418,6 @@ pub(crate) fn fixture() -> Vec<(PanelTable, Vec<Value>)> {
         (PanelTable::People, people()),
         (PanelTable::Groups, groups()),
         (PanelTable::ReplayChunks, replay_chunks()),
+        (PanelTable::BotEvents, bot_events()),
     ]
 }

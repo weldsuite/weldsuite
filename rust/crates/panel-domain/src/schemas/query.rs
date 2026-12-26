@@ -965,6 +965,40 @@ pub struct EventsSpec {
 }
 
 string_enum!(
+    /// `PANEL_BOT_REASONS`: why a visit counts as a bot's.
+    BotReason {
+        Crawler = "crawler",
+        Headless = "headless",
+        Datacenter = "datacenter",
+        Rate = "rate",
+        Manual = "manual",
+    }
+);
+
+/// `bots`: the visits filtered out as bots', most recent first.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BotsSpec {
+    pub project_id: String,
+    #[serde(default)]
+    pub date_range: DateRange,
+    #[serde(default = "defaults::utc")]
+    pub timezone: String,
+    /// Only the visits flagged for this.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<BotReason>,
+    #[serde(default = "fifty")]
+    pub limit: i64,
+    /// `.nullish()`: absent, `null` or the previous page's `nextCursor`.
+    #[serde(
+        default,
+        deserialize_with = "super::nullish::deserialize",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub cursor: Option<Option<String>>,
+}
+
+string_enum!(
     /// `PANEL_HEATMAP_TYPES`.
     HeatmapType { Click = "click", Area = "area", Scroll = "scroll" }
 );
@@ -1005,6 +1039,7 @@ pub enum PanelQuerySpec {
     Impact(ImpactSpec),
     Signal(SignalSpec),
     Events(EventsSpec),
+    Bots(BotsSpec),
 }
 
 string_enum!(
@@ -1024,6 +1059,7 @@ string_enum!(
         Impact = "impact",
         Signal = "signal",
         Events = "events",
+        Bots = "bots",
     }
 );
 
@@ -1045,6 +1081,7 @@ impl PanelQuerySpec {
             Self::Impact(_) => PanelQueryKind::Impact,
             Self::Signal(_) => PanelQueryKind::Signal,
             Self::Events(_) => PanelQueryKind::Events,
+            Self::Bots(_) => PanelQueryKind::Bots,
         }
     }
 
@@ -1065,6 +1102,7 @@ impl PanelQuerySpec {
             Self::Impact(s) => &s.base.project_id,
             Self::Signal(s) => &s.base.project_id,
             Self::Events(s) => &s.base.project_id,
+            Self::Bots(s) => &s.project_id,
         }
     }
 }

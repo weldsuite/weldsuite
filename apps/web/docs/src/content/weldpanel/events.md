@@ -31,6 +31,7 @@ Click an event to open it. **Properties** lists everything it was sent with: you
 - **Open profile** goes to the person. Anonymous visitors have no profile.
 - **Open visit** goes to the visit the event belongs to, with its recording if there is one. You need permission to watch recordings.
 - **Only this event** and **Only this person** narrow the list.
+- **Mark as bot** takes the visitor out of your reports, see [Bots](/weldpanel/bots). Only for people who can manage the project.
 
 ---
 

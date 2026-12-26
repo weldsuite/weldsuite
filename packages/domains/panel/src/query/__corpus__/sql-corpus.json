@@ -5194,6 +5194,187 @@
       ]
     },
     {
+      "id": "query/bots/all",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": false,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "kind": "bots",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "bots.visits",
+          "sql": "SELECT COALESCE(b.session_id, b.anon_id) AS visit, MAX(b.session_id) AS session_id, MAX(b.anon_id) AS visitor, MAX(b.user_id) AS user_id, LAST_VALUE(b.reason ORDER BY b.ts, b.event_id) AS reason, MAX(b.bot_name) AS bot_name, LAST_VALUE(b.host ORDER BY b.ts, b.event_id) AS host, FIRST_VALUE(b.path ORDER BY b.ts, b.event_id) AS entry_path, MAX(b.country) AS country, MAX(b.device_type) AS device_type, MAX(b.browser) AS browser, MAX(b.os) AS os, COUNT(*) AS events, SUM(CASE WHEN b.name = '$pageview' THEN 1 ELSE 0 END) AS pageviews, MIN(b.ts) AS started, MAX(b.ts) AS last_seen FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' GROUP BY COALESCE(b.session_id, b.anon_id) ORDER BY last_seen DESC, visit DESC LIMIT 51",
+          "columns": [
+            "visit",
+            "session_id",
+            "visitor",
+            "user_id",
+            "reason",
+            "bot_name",
+            "host",
+            "entry_path",
+            "country",
+            "device_type",
+            "browser",
+            "os",
+            "events",
+            "pageviews",
+            "started",
+            "last_seen"
+          ]
+        },
+        {
+          "name": "bots.reasons",
+          "sql": "SELECT b.reason AS reason, COUNT(DISTINCT COALESCE(b.session_id, b.anon_id)) AS visits, COUNT(*) AS events FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' GROUP BY b.reason ORDER BY visits DESC, reason",
+          "columns": [
+            "reason",
+            "visits",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/bots/cursor",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": false,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "cursor": "t1794650400123_s-headless-1",
+          "dateRange": {
+            "preset": "7d"
+          },
+          "kind": "bots",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "reason": "headless",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "bots.visits",
+          "sql": "SELECT COALESCE(b.session_id, b.anon_id) AS visit, MAX(b.session_id) AS session_id, MAX(b.anon_id) AS visitor, MAX(b.user_id) AS user_id, LAST_VALUE(b.reason ORDER BY b.ts, b.event_id) AS reason, MAX(b.bot_name) AS bot_name, LAST_VALUE(b.host ORDER BY b.ts, b.event_id) AS host, FIRST_VALUE(b.path ORDER BY b.ts, b.event_id) AS entry_path, MAX(b.country) AS country, MAX(b.device_type) AS device_type, MAX(b.browser) AS browser, MAX(b.os) AS os, COUNT(*) AS events, SUM(CASE WHEN b.name = '$pageview' THEN 1 ELSE 0 END) AS pageviews, MIN(b.ts) AS started, MAX(b.ts) AS last_seen FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' AND b.reason = 'headless' GROUP BY COALESCE(b.session_id, b.anon_id) HAVING (MAX(b.ts) < TIMESTAMP '2026-11-14 10:00:00.123' OR (MAX(b.ts) = TIMESTAMP '2026-11-14 10:00:00.123' AND COALESCE(b.session_id, b.anon_id) < 's-headless-1')) ORDER BY last_seen DESC, visit DESC LIMIT 51",
+          "columns": [
+            "visit",
+            "session_id",
+            "visitor",
+            "user_id",
+            "reason",
+            "bot_name",
+            "host",
+            "entry_path",
+            "country",
+            "device_type",
+            "browser",
+            "os",
+            "events",
+            "pageviews",
+            "started",
+            "last_seen"
+          ]
+        },
+        {
+          "name": "bots.reasons",
+          "sql": "SELECT b.reason AS reason, COUNT(DISTINCT COALESCE(b.session_id, b.anon_id)) AS visits, COUNT(*) AS events FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' GROUP BY b.reason ORDER BY visits DESC, reason",
+          "columns": [
+            "reason",
+            "visits",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/bots/erased",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "botIds": [
+            "a-headless"
+          ],
+          "erasedIds": [
+            "a-1"
+          ],
+          "hasIdentifiedUsers": false,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "kind": "bots",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "bots.visits",
+          "sql": "SELECT COALESCE(b.session_id, b.anon_id) AS visit, MAX(b.session_id) AS session_id, MAX(b.anon_id) AS visitor, MAX(b.user_id) AS user_id, LAST_VALUE(b.reason ORDER BY b.ts, b.event_id) AS reason, MAX(b.bot_name) AS bot_name, LAST_VALUE(b.host ORDER BY b.ts, b.event_id) AS host, FIRST_VALUE(b.path ORDER BY b.ts, b.event_id) AS entry_path, MAX(b.country) AS country, MAX(b.device_type) AS device_type, MAX(b.browser) AS browser, MAX(b.os) AS os, COUNT(*) AS events, SUM(CASE WHEN b.name = '$pageview' THEN 1 ELSE 0 END) AS pageviews, MIN(b.ts) AS started, MAX(b.ts) AS last_seen FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' AND b.anon_id NOT IN ('a-1') AND b.distinct_id NOT IN ('a-1') AND COALESCE(b.user_id, '') NOT IN ('a-1') GROUP BY COALESCE(b.session_id, b.anon_id) ORDER BY last_seen DESC, visit DESC LIMIT 51",
+          "columns": [
+            "visit",
+            "session_id",
+            "visitor",
+            "user_id",
+            "reason",
+            "bot_name",
+            "host",
+            "entry_path",
+            "country",
+            "device_type",
+            "browser",
+            "os",
+            "events",
+            "pageviews",
+            "started",
+            "last_seen"
+          ]
+        },
+        {
+          "name": "bots.reasons",
+          "sql": "SELECT b.reason AS reason, COUNT(DISTINCT COALESCE(b.session_id, b.anon_id)) AS visits, COUNT(*) AS events FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' AND b.anon_id NOT IN ('a-1') AND b.distinct_id NOT IN ('a-1') AND COALESCE(b.user_id, '') NOT IN ('a-1') GROUP BY b.reason ORDER BY visits DESC, reason",
+          "columns": [
+            "reason",
+            "visits",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
       "id": "query/events/anonymous",
       "source": "compiler",
       "input": {

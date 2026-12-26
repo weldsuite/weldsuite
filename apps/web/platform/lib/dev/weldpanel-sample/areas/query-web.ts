@@ -1,6 +1,10 @@
 /** Sample answers for the web overview, web vitals, recordings list and heatmaps. */
 
 import type {
+  PanelBotReason,
+  PanelBotVisit,
+  PanelBotsResult,
+  PanelBotsSpec,
   PanelBreakdownRow,
   PanelEntryExitRow,
   PanelEventRow,
@@ -498,6 +502,72 @@ export function eventsResult(spec: PanelEventsSpec): PanelEventsResult {
   return {
     range: resolved(range, false, spec.timezone),
     events: pool.slice(offset, offset + limit),
+    hasMore,
+    nextCursor: hasMore ? String(offset + limit) : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Bots
+// ---------------------------------------------------------------------------
+
+/** What visits a site besides people, and roughly how often in a month. */
+const BOTS: { reason: PanelBotReason; name: string | null; visits: number; events: number; country: string; browser: string | null; os: string | null }[] = [
+  { reason: 'crawler', name: 'Googlebot', visits: 34, events: 3, country: 'US', browser: 'Chrome', os: 'Android' },
+  { reason: 'crawler', name: 'bingbot', visits: 17, events: 2, country: 'US', browser: 'Chrome', os: 'Windows' },
+  { reason: 'crawler', name: 'GPTBot', visits: 12, events: 5, country: 'US', browser: null, os: null },
+  { reason: 'crawler', name: 'UptimeRobot', visits: 20, events: 1, country: 'DE', browser: null, os: null },
+  { reason: 'headless', name: 'HeadlessChrome', visits: 9, events: 14, country: 'NL', browser: 'Chrome', os: 'Linux' },
+  { reason: 'datacenter', name: null, visits: 7, events: 2, country: 'IE', browser: 'Chrome', os: 'Linux' },
+  { reason: 'rate', name: null, visits: 2, events: 740, country: 'SG', browser: 'Firefox', os: 'Windows' },
+];
+
+function botVisits(projectId: string): PanelBotVisit[] {
+  const random = rng(`bots|${projectId}`);
+  const paths = pagesFor(projectId).map((page) => page.path);
+  return BOTS.flatMap((bot, kind) =>
+    Array.from({ length: bot.visits }, (_, i): PanelBotVisit => {
+      const lastSeen = Date.now() - Math.floor(random() * 30 * 86_400_000);
+      const id = `bot_${kind}_${i}`;
+      return {
+        id,
+        sessionId: null,
+        visitorId: `v_${id}`,
+        userId: null,
+        lasting: false,
+        reason: bot.reason,
+        botName: bot.name,
+        host: isApp(projectId) ? 'app.weldsuite.org' : 'weldsuite.eu',
+        entryPath: pick(random, paths),
+        country: bot.country,
+        deviceType: 'desktop',
+        browser: bot.browser,
+        os: bot.os,
+        events: bot.events,
+        pageviews: Math.min(bot.events, 3),
+        startedAt: new Date(lastSeen - 60_000).toISOString(),
+        lastSeenAt: new Date(lastSeen).toISOString(),
+      };
+    }),
+  ).sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
+}
+
+export function botsResult(spec: PanelBotsSpec): PanelBotsResult {
+  const range = resolveRange(spec.dateRange);
+  const seen = botVisits(spec.projectId).filter((visit) => ymd(new Date(visit.lastSeenAt)) >= range.from && ymd(new Date(visit.lastSeenAt)) <= range.to);
+  const counts = new Map<PanelBotReason, { visits: number; events: number }>();
+  for (const { reason, events } of seen) {
+    const count = counts.get(reason) ?? { visits: 0, events: 0 };
+    counts.set(reason, { visits: count.visits + 1, events: count.events + events });
+  }
+  const pool = seen.filter((visit) => !spec.reason || visit.reason === spec.reason);
+  const limit = spec.limit ?? 50;
+  const offset = Math.max(0, Number.parseInt(spec.cursor ?? '0', 10) || 0);
+  const hasMore = offset + limit < pool.length;
+  return {
+    range: resolved(range, false, spec.timezone),
+    reasons: [...counts].map(([reason, count]) => ({ reason, ...count })).sort((a, b) => b.visits - a.visits),
+    visits: pool.slice(offset, offset + limit),
     hasMore,
     nextCursor: hasMore ? String(offset + limit) : null,
   };

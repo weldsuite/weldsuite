@@ -400,6 +400,7 @@ import { Route as WeldmergeReleasesIndexRouteImport } from './routes/weldmerge/r
 import { Route as WeldmergeReleasesReleaseIdRouteImport } from './routes/weldmerge/releases/$releaseId'
 import { Route as WeldmergeSecurityIndexRouteImport } from './routes/weldmerge/security/index'
 import { Route as WeldpanelAlertsIndexRouteImport } from './routes/weldpanel/alerts/index'
+import { Route as WeldpanelBotsIndexRouteImport } from './routes/weldpanel/bots/index'
 import { Route as WeldpanelCohortsIndexRouteImport } from './routes/weldpanel/cohorts/index'
 import { Route as WeldpanelDashboardsIndexRouteImport } from './routes/weldpanel/dashboards/index'
 import { Route as WeldpanelDataIndexRouteImport } from './routes/weldpanel/data/index'
@@ -504,6 +505,7 @@ import { Route as PreviewWeldmeetHistoryIndexRouteImport } from './routes/previe
 import { Route as PreviewWeldmeetUpcomingIndexRouteImport } from './routes/preview/weldmeet/upcoming/index'
 import { Route as PreviewWeldmergeIssuesIndexRouteImport } from './routes/preview/weldmerge/issues/index'
 import { Route as PreviewWeldmergePullRequestsIndexRouteImport } from './routes/preview/weldmerge/pull-requests/index'
+import { Route as PreviewWeldpanelBotsIndexRouteImport } from './routes/preview/weldpanel/bots/index'
 import { Route as PreviewWeldpanelEventsIndexRouteImport } from './routes/preview/weldpanel/events/index'
 import { Route as PreviewWeldpanelFunnelsIndexRouteImport } from './routes/preview/weldpanel/funnels/index'
 import { Route as PreviewWeldpanelLiveIndexRouteImport } from './routes/preview/weldpanel/live/index'
@@ -2824,6 +2826,11 @@ const WeldpanelAlertsIndexRoute = WeldpanelAlertsIndexRouteImport.update({
   path: '/alerts/',
   getParentRoute: () => WeldpanelRouteRoute,
 } as any)
+const WeldpanelBotsIndexRoute = WeldpanelBotsIndexRouteImport.update({
+  id: '/bots/',
+  path: '/bots/',
+  getParentRoute: () => WeldpanelRouteRoute,
+} as any)
 const WeldpanelCohortsIndexRoute = WeldpanelCohortsIndexRouteImport.update({
   id: '/cohorts/',
   path: '/cohorts/',
@@ -3405,6 +3412,12 @@ const PreviewWeldmergePullRequestsIndexRoute =
     id: '/pull-requests/',
     path: '/pull-requests/',
     getParentRoute: () => PreviewWeldmergeRouteRoute,
+  } as any)
+const PreviewWeldpanelBotsIndexRoute =
+  PreviewWeldpanelBotsIndexRouteImport.update({
+    id: '/bots/',
+    path: '/bots/',
+    getParentRoute: () => PreviewWeldpanelRouteRoute,
   } as any)
 const PreviewWeldpanelEventsIndexRoute =
   PreviewWeldpanelEventsIndexRouteImport.update({
@@ -5597,6 +5610,7 @@ export interface FileRoutesByFullPath {
   '/weldmerge/releases/': typeof WeldmergeReleasesIndexRoute
   '/weldmerge/security/': typeof WeldmergeSecurityIndexRoute
   '/weldpanel/alerts/': typeof WeldpanelAlertsIndexRoute
+  '/weldpanel/bots/': typeof WeldpanelBotsIndexRoute
   '/weldpanel/cohorts/': typeof WeldpanelCohortsIndexRoute
   '/weldpanel/dashboards/': typeof WeldpanelDashboardsIndexRoute
   '/weldpanel/data/': typeof WeldpanelDataIndexRoute
@@ -5716,6 +5730,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldmeet/upcoming/': typeof PreviewWeldmeetUpcomingIndexRoute
   '/preview/weldmerge/issues/': typeof PreviewWeldmergeIssuesIndexRoute
   '/preview/weldmerge/pull-requests/': typeof PreviewWeldmergePullRequestsIndexRoute
+  '/preview/weldpanel/bots/': typeof PreviewWeldpanelBotsIndexRoute
   '/preview/weldpanel/events/': typeof PreviewWeldpanelEventsIndexRoute
   '/preview/weldpanel/funnels/': typeof PreviewWeldpanelFunnelsIndexRoute
   '/preview/weldpanel/live/': typeof PreviewWeldpanelLiveIndexRoute
@@ -6321,6 +6336,7 @@ export interface FileRoutesByTo {
   '/weldmerge/releases': typeof WeldmergeReleasesIndexRoute
   '/weldmerge/security': typeof WeldmergeSecurityIndexRoute
   '/weldpanel/alerts': typeof WeldpanelAlertsIndexRoute
+  '/weldpanel/bots': typeof WeldpanelBotsIndexRoute
   '/weldpanel/cohorts': typeof WeldpanelCohortsIndexRoute
   '/weldpanel/dashboards': typeof WeldpanelDashboardsIndexRoute
   '/weldpanel/data': typeof WeldpanelDataIndexRoute
@@ -6433,6 +6449,7 @@ export interface FileRoutesByTo {
   '/preview/weldmeet/upcoming': typeof PreviewWeldmeetUpcomingIndexRoute
   '/preview/weldmerge/issues': typeof PreviewWeldmergeIssuesIndexRoute
   '/preview/weldmerge/pull-requests': typeof PreviewWeldmergePullRequestsIndexRoute
+  '/preview/weldpanel/bots': typeof PreviewWeldpanelBotsIndexRoute
   '/preview/weldpanel/events': typeof PreviewWeldpanelEventsIndexRoute
   '/preview/weldpanel/funnels': typeof PreviewWeldpanelFunnelsIndexRoute
   '/preview/weldpanel/live': typeof PreviewWeldpanelLiveIndexRoute
@@ -7114,6 +7131,7 @@ export interface FileRoutesById {
   '/weldmerge/releases/': typeof WeldmergeReleasesIndexRoute
   '/weldmerge/security/': typeof WeldmergeSecurityIndexRoute
   '/weldpanel/alerts/': typeof WeldpanelAlertsIndexRoute
+  '/weldpanel/bots/': typeof WeldpanelBotsIndexRoute
   '/weldpanel/cohorts/': typeof WeldpanelCohortsIndexRoute
   '/weldpanel/dashboards/': typeof WeldpanelDashboardsIndexRoute
   '/weldpanel/data/': typeof WeldpanelDataIndexRoute
@@ -7233,6 +7251,7 @@ export interface FileRoutesById {
   '/preview/weldmeet/upcoming/': typeof PreviewWeldmeetUpcomingIndexRoute
   '/preview/weldmerge/issues/': typeof PreviewWeldmergeIssuesIndexRoute
   '/preview/weldmerge/pull-requests/': typeof PreviewWeldmergePullRequestsIndexRoute
+  '/preview/weldpanel/bots/': typeof PreviewWeldpanelBotsIndexRoute
   '/preview/weldpanel/events/': typeof PreviewWeldpanelEventsIndexRoute
   '/preview/weldpanel/funnels/': typeof PreviewWeldpanelFunnelsIndexRoute
   '/preview/weldpanel/live/': typeof PreviewWeldpanelLiveIndexRoute
@@ -7916,6 +7935,7 @@ export interface FileRouteTypes {
     | '/weldmerge/releases/'
     | '/weldmerge/security/'
     | '/weldpanel/alerts/'
+    | '/weldpanel/bots/'
     | '/weldpanel/cohorts/'
     | '/weldpanel/dashboards/'
     | '/weldpanel/data/'
@@ -8035,6 +8055,7 @@ export interface FileRouteTypes {
     | '/preview/weldmeet/upcoming/'
     | '/preview/weldmerge/issues/'
     | '/preview/weldmerge/pull-requests/'
+    | '/preview/weldpanel/bots/'
     | '/preview/weldpanel/events/'
     | '/preview/weldpanel/funnels/'
     | '/preview/weldpanel/live/'
@@ -8640,6 +8661,7 @@ export interface FileRouteTypes {
     | '/weldmerge/releases'
     | '/weldmerge/security'
     | '/weldpanel/alerts'
+    | '/weldpanel/bots'
     | '/weldpanel/cohorts'
     | '/weldpanel/dashboards'
     | '/weldpanel/data'
@@ -8752,6 +8774,7 @@ export interface FileRouteTypes {
     | '/preview/weldmeet/upcoming'
     | '/preview/weldmerge/issues'
     | '/preview/weldmerge/pull-requests'
+    | '/preview/weldpanel/bots'
     | '/preview/weldpanel/events'
     | '/preview/weldpanel/funnels'
     | '/preview/weldpanel/live'
@@ -9432,6 +9455,7 @@ export interface FileRouteTypes {
     | '/weldmerge/releases/'
     | '/weldmerge/security/'
     | '/weldpanel/alerts/'
+    | '/weldpanel/bots/'
     | '/weldpanel/cohorts/'
     | '/weldpanel/dashboards/'
     | '/weldpanel/data/'
@@ -9551,6 +9575,7 @@ export interface FileRouteTypes {
     | '/preview/weldmeet/upcoming/'
     | '/preview/weldmerge/issues/'
     | '/preview/weldmerge/pull-requests/'
+    | '/preview/weldpanel/bots/'
     | '/preview/weldpanel/events/'
     | '/preview/weldpanel/funnels/'
     | '/preview/weldpanel/live/'
@@ -12674,6 +12699,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldpanelAlertsIndexRouteImport
       parentRoute: typeof WeldpanelRouteRoute
     }
+    '/weldpanel/bots/': {
+      id: '/weldpanel/bots/'
+      path: '/bots'
+      fullPath: '/weldpanel/bots/'
+      preLoaderRoute: typeof WeldpanelBotsIndexRouteImport
+      parentRoute: typeof WeldpanelRouteRoute
+    }
     '/weldpanel/cohorts/': {
       id: '/weldpanel/cohorts/'
       path: '/cohorts'
@@ -13401,6 +13433,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldmerge/pull-requests/'
       preLoaderRoute: typeof PreviewWeldmergePullRequestsIndexRouteImport
       parentRoute: typeof PreviewWeldmergeRouteRoute
+    }
+    '/preview/weldpanel/bots/': {
+      id: '/preview/weldpanel/bots/'
+      path: '/bots'
+      fullPath: '/preview/weldpanel/bots/'
+      preLoaderRoute: typeof PreviewWeldpanelBotsIndexRouteImport
+      parentRoute: typeof PreviewWeldpanelRouteRoute
     }
     '/preview/weldpanel/events/': {
       id: '/preview/weldpanel/events/'
@@ -17108,6 +17147,7 @@ const WeldmergeRouteRouteWithChildren = WeldmergeRouteRoute._addFileChildren(
 interface WeldpanelRouteRouteChildren {
   WeldpanelIndexRoute: typeof WeldpanelIndexRoute
   WeldpanelAlertsIndexRoute: typeof WeldpanelAlertsIndexRoute
+  WeldpanelBotsIndexRoute: typeof WeldpanelBotsIndexRoute
   WeldpanelCohortsIndexRoute: typeof WeldpanelCohortsIndexRoute
   WeldpanelDashboardsIndexRoute: typeof WeldpanelDashboardsIndexRoute
   WeldpanelDataIndexRoute: typeof WeldpanelDataIndexRoute
@@ -17144,6 +17184,7 @@ interface WeldpanelRouteRouteChildren {
 const WeldpanelRouteRouteChildren: WeldpanelRouteRouteChildren = {
   WeldpanelIndexRoute: WeldpanelIndexRoute,
   WeldpanelAlertsIndexRoute: WeldpanelAlertsIndexRoute,
+  WeldpanelBotsIndexRoute: WeldpanelBotsIndexRoute,
   WeldpanelCohortsIndexRoute: WeldpanelCohortsIndexRoute,
   WeldpanelDashboardsIndexRoute: WeldpanelDashboardsIndexRoute,
   WeldpanelDataIndexRoute: WeldpanelDataIndexRoute,
@@ -17968,6 +18009,7 @@ const PreviewWeldmergeRouteRouteWithChildren =
 
 interface PreviewWeldpanelRouteRouteChildren {
   PreviewWeldpanelIndexRoute: typeof PreviewWeldpanelIndexRoute
+  PreviewWeldpanelBotsIndexRoute: typeof PreviewWeldpanelBotsIndexRoute
   PreviewWeldpanelEventsIndexRoute: typeof PreviewWeldpanelEventsIndexRoute
   PreviewWeldpanelFunnelsIndexRoute: typeof PreviewWeldpanelFunnelsIndexRoute
   PreviewWeldpanelLiveIndexRoute: typeof PreviewWeldpanelLiveIndexRoute
@@ -17976,6 +18018,7 @@ interface PreviewWeldpanelRouteRouteChildren {
 
 const PreviewWeldpanelRouteRouteChildren: PreviewWeldpanelRouteRouteChildren = {
   PreviewWeldpanelIndexRoute: PreviewWeldpanelIndexRoute,
+  PreviewWeldpanelBotsIndexRoute: PreviewWeldpanelBotsIndexRoute,
   PreviewWeldpanelEventsIndexRoute: PreviewWeldpanelEventsIndexRoute,
   PreviewWeldpanelFunnelsIndexRoute: PreviewWeldpanelFunnelsIndexRoute,
   PreviewWeldpanelLiveIndexRoute: PreviewWeldpanelLiveIndexRoute,

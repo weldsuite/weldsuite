@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   specs: [] as { spec: unknown; enabled: boolean }[],
   tailSpecs: [] as { spec: unknown; enabled: boolean }[],
   open: vi.fn(),
+  mark: vi.fn(),
 }));
 
 vi.mock('@/lib/i18n/provider', async () => {
@@ -48,6 +49,7 @@ vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
   useWeldPanelProjects: () => ({ data: [makeProject({ id: 'wpp_1' })], isLoading: false, isError: false, refetch: vi.fn() }),
   useWeldPanelCohorts: () => ({ data: [] }),
   useWeldPanelLexicon: () => ({ data: { events: [{ name: 'Purchase', hidden: false, verified: true, count30d: 4 }], properties: [] } }),
+  useSetWeldPanelBotMark: () => ({ mutateAsync: state.mark, isPending: false }),
   useWeldPanelEvents: (spec: PanelEventsSpec, options: { enabled: boolean }) => {
     state.specs.push({ spec, enabled: options.enabled });
     return state.paged;
@@ -176,6 +178,21 @@ describe('Events', () => {
     await waitFor(() => expect(lastSpec().spec.distinctId).toBe('usr_1'));
     await user.click(screen.getByRole('button', { name: te.removeEvent.replace('{event}', 'Purchase') }));
     expect(lastSpec().spec.events).toEqual([]);
+  });
+
+  it('marks the visitor of an event as a bot, only for someone who manages the project', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<EventsPage />);
+    const markAsBot = { name: en.weldpanel.observe.bots.markAsBot };
+    expect(within(await openFirst(user)).queryByRole('button', markAsBot)).toBeNull();
+    unmount();
+
+    state.perms.add('panel_projects:manage');
+    state.mark.mockReset().mockResolvedValue([]);
+    render(<EventsPage />);
+    await user.click(within(await openFirst(user)).getByRole('button', markAsBot));
+    expect(state.mark).toHaveBeenCalledWith({ visitorId: 'usr_1', mark: 'bot' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('adds an event from the picker', async () => {

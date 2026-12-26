@@ -1,6 +1,6 @@
 /**
  * Privacy & collection tab: autocapture, consent mode, masking level, recording
- * sample rate, AI summaries and the pages and IP addresses that are never tracked (`panel_projects:manage`). Without that
+ * sample rate, AI summaries, the bot filter and the pages and IP addresses that are never tracked (`panel_projects:manage`). Without that
  * permission the values are shown, with no controls.
  */
 
@@ -74,6 +74,7 @@ export function PrivacyTab({ project, canManage }: Readonly<PrivacyTabProps>) {
             <ReadOnlyField label={tp.ipFiltersLabel}>
               <ReadOnlyChips values={settings.ipFilters} empty={tp.ipFiltersNone} />
             </ReadOnlyField>
+            <ReadOnlyField label={tp.botFilterLabel}>{settings.botFilter ? tp.on : tp.off}</ReadOnlyField>
             {recordingsServed() && (
               <>
                 <ReadOnlyField label={tp.recordingRateLabel}>
@@ -201,6 +202,22 @@ function PrivacyForm({ project }: Readonly<{ project: PanelProjectDto }>) {
               />
               <FormDescription>{tp.ipFiltersDescription}</FormDescription>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="botFilter"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-start justify-between gap-4 rounded-lg border p-3">
+              <div className="space-y-1">
+                <FormLabel>{tp.botFilterLabel}</FormLabel>
+                <FormDescription>{tp.botFilterDescription}</FormDescription>
+              </div>
+              <FormControl>
+                <Switch checked={field.value} onCheckedChange={field.onChange} disabled={saving} />
+              </FormControl>
             </FormItem>
           )}
         />

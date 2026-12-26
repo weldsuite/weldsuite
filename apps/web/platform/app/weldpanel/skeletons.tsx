@@ -48,6 +48,16 @@ export function PanelEventsSkeleton() {
   );
 }
 
+/** Bots (`/weldpanel/bots`): the period and reason pickers, then the visits. */
+export function PanelBotsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <ToolbarSkeleton filters={2} actions={0} create={false} />
+      <TableSkeleton columns={6} />
+    </ScreenSkeleton>
+  );
+}
+
 /** Data management (`/weldpanel/data`): the four kinds of definition as rows. */
 export function PanelDataSkeleton() {
   return (

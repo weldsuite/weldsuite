@@ -339,7 +339,7 @@ describe('WeldPanel sample data: queries', () => {
 function specOf(kind: (typeof PANEL_QUERY_KINDS)[number], projectId: string): Record<string, unknown> {
   const dateRange = { preset: '30d' };
   const timezone = 'Europe/Amsterdam';
-  if (kind === 'sessions' || kind === 'events') return { kind, projectId, dateRange, timezone };
+  if (kind === 'sessions' || kind === 'events' || kind === 'bots') return { kind, projectId, dateRange, timezone };
   if (kind === 'heatmap') return { kind, projectId, dateRange, timezone, type: 'click', deviceClass: 'desktop', urlPattern: '/' };
   if (kind === 'funnel_correlation') return { ...(defaultSpec('funnel', projectId) as Record<string, unknown>), kind, stepIndex: 1, mode: 'dropoff' };
   return { ...(defaultSpec(kind, projectId) as Record<string, unknown>) };

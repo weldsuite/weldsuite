@@ -72,6 +72,8 @@ export type PanelProjectSettings = {
   excludedUrls: string[];
   /** IPs or CIDR ranges whose traffic is dropped (the team's own office). */
   ipFilters: string[];
+  /** Visits by bots are kept out of every report and listed apart. On when absent. */
+  botFilter?: boolean;
   /** AI summaries may be generated for this project's recordings. */
   aiEnabled: boolean;
 };

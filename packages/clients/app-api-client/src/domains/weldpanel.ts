@@ -14,7 +14,9 @@ import type { ClientApi, DataResponse, ListResponse } from '../types';
 import type {
   CreatePanelProjectInput,
   PanelInstallInfo,
+  PanelBotMark,
   PanelProjectDto,
+  SetPanelBotMarkInput,
   UpdatePanelProjectInput,
   UpdatePanelProjectSettingsInput,
 } from '../schemas/weldpanel';
@@ -105,6 +107,14 @@ export function createWeldPanelApi(api: ClientApi) {
       /** Issues a new token; the old one stops working at once. */
       rotateToken(id: string): Promise<DataResponse<PanelProjectDto>> {
         return api.post(`${projects}/${id}/rotate-token`, {});
+      },
+      /** The visitors marked as bots, or as not bots, by hand, the newest first. */
+      botMarks(id: string): Promise<DataResponse<PanelBotMark[]>> {
+        return api.get(`${projects}/${id}/bot-marks`);
+      },
+      /** Marks a visitor (or takes the mark back); answers the marks there are now. */
+      setBotMark(id: string, input: SetPanelBotMarkInput): Promise<DataResponse<PanelBotMark[]>> {
+        return api.put(`${projects}/${id}/bot-marks`, input);
       },
       install(id: string): Promise<DataResponse<PanelInstallInfo>> {
         return api.get(`${projects}/${id}/install`);

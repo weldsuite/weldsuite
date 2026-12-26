@@ -45,6 +45,10 @@ pub fn people_table() -> String {
 pub fn groups_table() -> String {
     format!("{BASIN_NAMESPACE}.{}", tables::GROUPS)
 }
+/// `panel.bot_events_v1`.
+pub fn bot_events_table() -> String {
+    format!("{BASIN_NAMESPACE}.{}", tables::BOT_EVENTS)
+}
 /// `panel.replay_chunks_v1`.
 pub fn replay_chunks_table() -> String {
     format!("{BASIN_NAMESPACE}.{}", tables::REPLAY_CHUNKS)
@@ -58,7 +62,19 @@ pub fn scope_conds(ctx: &PanelQueryContext, prefix: &str) -> QueryResult<Vec<Str
     ])
 }
 
+/// The ids no query shows: the erased ones and the ones marked as bots.
 fn erased_list(ctx: &PanelQueryContext) -> QueryResult<Vec<String>> {
+    let mut ids = only_erased(ctx)?;
+    // Visitors marked as bots after the erasures: what doesn't fit is a
+    // bot too many in a report, never an erased person.
+    ids.extend(ctx.bot_ids.iter().cloned());
+    let mut ids = js::distinct(ids);
+    ids.truncate(MAX_ERASED_IN_SQL);
+    Ok(ids)
+}
+
+/// The ids waiting for their rows to be erased.
+pub(super) fn only_erased(ctx: &PanelQueryContext) -> QueryResult<Vec<String>> {
     let ids = js::distinct(ctx.erased_ids.iter().cloned());
     if ids.len() > MAX_ERASED_IN_SQL {
         return Err(PanelQueryError::new(

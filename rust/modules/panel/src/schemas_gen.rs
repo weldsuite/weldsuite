@@ -268,6 +268,42 @@ pub(crate) const CREATE_PANEL_SHARE_LINK: Z = Z::Obj(
     Keys::Strip,
 );
 
+/// `botsSpecSchema`.
+pub(crate) const BOTS_SPEC: Z = Z::Obj(
+    &[
+        ("projectId", Z::Str(&[S::Min(1, None), S::Max(30, None)])),
+        (
+            "dateRange",
+            Z::Def(&PANEL_DATE_RANGE, "{\"preset\":\"30d\"}"),
+        ),
+        (
+            "timezone",
+            Z::Def(&Z::Str(&[S::Min(1, None), S::Max(64, None)]), "\"UTC\""),
+        ),
+        ("kind", Z::Lit(Lit::Str("bots"))),
+        (
+            "reason",
+            Z::Opt(&Z::Enum(
+                &["crawler", "headless", "datacenter", "rate", "manual"],
+                None,
+            )),
+        ),
+        (
+            "limit",
+            Z::Def(
+                &Z::Num(&[
+                    N::Int(None),
+                    N::Min(1.0, true, None),
+                    N::Max(100.0, true, None),
+                ]),
+                "50",
+            ),
+        ),
+        ("cursor", Z::Opt(&Z::Nul(&Z::Str(&[S::Max(120, None)])))),
+    ],
+    Keys::Strip,
+);
+
 /// `eventsSpecSchema`.
 pub(crate) const EVENTS_SPEC: Z = Z::Obj(
     &[
@@ -1610,6 +1646,7 @@ pub(crate) const PANEL_QUERY_SPEC: Z = Z::Union(&[
     IMPACT_SPEC,
     SIGNAL_SPEC,
     EVENTS_SPEC,
+    BOTS_SPEC,
 ]);
 
 /// `panelReportSpecSchema`.

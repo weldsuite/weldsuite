@@ -25,10 +25,10 @@ use serde_json::{Value, json};
 use weldsuite_kit::validation::js_number;
 use weldsuite_ports::{Cache, DynCache, DynFileStore, PortError, PutOptions};
 
+use super::bots::{bot_of_user_agent, filters_bots, is_bot_session};
 use super::ip_filter::matches_ip_filter;
 use super::limits::{Limit, rate_limited};
 use super::rows::iso_millis;
-use super::user_agent::is_bot_user_agent;
 use super::visitor::utc_date;
 use super::{
     CollectorState, Ctx, RequestCollector, load_project, log_failure, quota_state,
@@ -157,7 +157,8 @@ async fn accept(
     let header = |name: &str| headers.get(name).and_then(|value| value.to_str().ok());
     let dropped = !is_allowed_origin(header("origin"), &project.allowed_domains)
         || project.status == "paused"
-        || is_bot_user_agent(header("user-agent").unwrap_or_default())
+        || (filters_bots(&project)
+            && bot_of_user_agent(header("user-agent").unwrap_or_default()).is_some())
         || matches_ip_filter(ip, &project.setting_strings("ipFilters"))
         || recordings_off(&project.settings)
         || quota_state(ctx, state, &project.workspace_id).await != "ok";
@@ -244,6 +245,10 @@ pub(super) async fn chunk(
         Ok(accepted) => accepted,
         Err(answer) => return *answer,
     };
+
+    if is_bot_session(ctx.cache(&state).as_ref(), &accepted.project, session_id).await {
+        return no_content();
+    }
 
     let received_at = ctx.now_ms();
     // The client clock decides these only as far as a session's times can:

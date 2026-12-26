@@ -125,6 +125,8 @@ pub(crate) struct EventBatch {
     pub(crate) lib: String,
     pub(crate) lib_version: String,
     pub(crate) consent: bool,
+    /// The browser said a program drives it (`navigator.webdriver`).
+    pub(crate) automated: bool,
     pub(crate) events: Vec<WireEvent>,
     /// The valid profile operations (`people`), each one read on its own;
     /// applied only with consent.
@@ -270,6 +272,8 @@ pub(crate) fn parse_event_batch(body: &Js) -> Result<EventBatch, String> {
         lib,
         lib_version,
         consent,
+        // Read loosely: a batch isn't refused over it.
+        automated: value.get("automated") == Some(&Value::Bool(true)),
         events,
         people: items(body, "people").iter().filter_map(people_op).collect(),
         groups: items(body, "groups").iter().filter_map(group_op).collect(),
@@ -513,6 +517,23 @@ mod tests {
         assert_eq!(
             parse_event_batch(&body(&json!({ "lib": "ios" }))).expect_err("refused"),
             "lib: Invalid enum value. Expected 'web' | 'server' | 'mobile', received 'ios'"
+        );
+    }
+
+    #[test]
+    fn reads_whether_a_program_drives_the_browser_and_refuses_no_batch_over_it() {
+        for (sent, read) in [
+            (json!(true), true),
+            (json!(false), false),
+            (json!("yes"), false),
+        ] {
+            let batch = parse_event_batch(&body(&json!({ "automated": sent }))).expect("a batch");
+            assert_eq!(batch.automated, read);
+        }
+        assert!(
+            !parse_event_batch(&body(&json!({})))
+                .expect("a batch")
+                .automated
         );
     }
 

@@ -199,7 +199,8 @@ pub fn spec_references(spec: &PanelQuerySpec) -> SpecReferences {
             }
             false
         }
-        PanelQuerySpec::Heatmap(_) => false,
+        // Neither takes filters or events, so there are no definitions to load.
+        PanelQuerySpec::Heatmap(_) | PanelQuerySpec::Bots(_) => false,
         PanelQuerySpec::Stickiness(s) => {
             c.filters(&s.base.filters);
             c.event(Some(&s.event));

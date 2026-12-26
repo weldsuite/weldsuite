@@ -1063,6 +1063,12 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
                 state.infra.panel_events_subject.clone(),
             )) as Arc<dyn weldsuite_panel::EventSink>
         }),
+        bots: bus.map(|bus| {
+            Arc::new(weldsuite_panel::BusSink::new(
+                Arc::clone(bus),
+                weldsuite_adapters_oss::PANEL_BOTS_SUBJECT,
+            )) as Arc<dyn weldsuite_panel::EventSink>
+        }),
         chunks: bus.map(|bus| {
             Arc::new(weldsuite_panel::BusSink::replay_chunks(
                 Arc::clone(bus),
@@ -1105,7 +1111,8 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
         bundles,
         state.trusted_proxies,
     )
-    .with_geoip(geoip);
+    .with_geoip(geoip)
+    .with_networks(visitor_networks(state));
     // panel-api's public share routes (`/public/panel/share`) sit beside the
     // collector's, outside `api_cors()`: they answer CORS themselves.
     let prefixed = weldsuite_panel::collector::router(collector.clone())
@@ -1131,6 +1138,38 @@ fn visitor_geoip(state: &AppState) -> Option<Arc<weldsuite_panel::GeoDatabase>> 
         return None;
     }
     GEOIP.get_or_init(|| panel_geoip().map(Arc::new)).clone()
+}
+
+/// The image's copy of DB-IP's IP to ASN Lite (CC BY 4.0), the default of
+/// `PANEL_ASN_FILE`.
+const PANEL_ASN_FILE: &str = "/srv/geoip/dbip-asn-lite.mmdb";
+
+/// The pod's network database, which the bot filter finds data centres in
+/// (ADR PANEL-018): the MaxMind DB file `PANEL_ASN_FILE` names (an ASN
+/// layout), the image's DB-IP file by default, none with `off`. Read once,
+/// where analytics is on.
+fn visitor_networks(state: &AppState) -> Option<Arc<weldsuite_panel::AsnDatabase>> {
+    static NETWORKS: std::sync::OnceLock<Option<Arc<weldsuite_panel::AsnDatabase>>> =
+        std::sync::OnceLock::new();
+    state.infra.panel_files.as_ref()?;
+    NETWORKS
+        .get_or_init(|| {
+            let configured = std::env::var("PANEL_ASN_FILE").unwrap_or_default();
+            let path = match configured.trim() {
+                "off" => return None,
+                "" => PANEL_ASN_FILE,
+                path => path,
+            };
+            weldsuite_panel::AsnDatabase::open(path)
+                .inspect_err(|error| {
+                    tracing::warn!(
+                        "WeldPanel can't tell data centres apart: {path}: {error}. Its bot filter goes without"
+                    );
+                })
+                .ok()
+                .map(Arc::new)
+        })
+        .clone()
 }
 
 /// The collector's geo database: the MaxMind DB file `PANEL_GEOIP_FILE`
