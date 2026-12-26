@@ -135,6 +135,7 @@ export {
   type VirtualBackgroundPreference,
 } from './hooks/use-virtual-background';
 export { useMicrophoneRecovery, type UseMicrophoneRecoveryOptions } from './hooks/use-microphone-recovery';
+export { useScreenWakeLock } from './hooks/use-screen-wake-lock';
 export { releaseLeaveCallGuards, useLeaveCallGuard, type UseLeaveCallGuardOptions } from './hooks/use-leave-call-guard';
 export {
   useSpeakerOutput,

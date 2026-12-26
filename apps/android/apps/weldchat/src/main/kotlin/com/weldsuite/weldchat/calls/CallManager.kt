@@ -30,10 +30,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.weldsuite.api.core.models.PushTokenRegistration
+import org.weldsuite.call.AudioRoute
 import org.weldsuite.call.CallAudio
+import org.weldsuite.call.CallRecovery
 import org.weldsuite.call.CallRoom
 import org.weldsuite.call.LiveKitServer
 import org.weldsuite.core.AppEnvironment
+import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.push.PushPayload
 import org.weldsuite.core.realtime.RealtimeEvent
 
@@ -102,6 +105,9 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     /** The media room of the joined call, for drawing its video. */
     val room: StateFlow<CallRoom?> = roomFlow.asStateFlow()
 
+    /** Where the call's sound goes; null while no call's audio runs. */
+    val audioRoute: StateFlow<AudioRoute?> get() = audio.route
+
     private val messageFlow = MutableSharedFlow<Int>(extraBufferCapacity = 4)
 
     /** Something to tell the person (a string resource), such as a call that failed. */
@@ -118,6 +124,9 @@ class CallManager(context: Context, private val env: AppEnvironment) {
 
     private var subscription: Job? = null
     private var roomJob: Job? = null
+
+    /** Getting back into a call whose connection was lost ([rejoin]). */
+    private var rejoinJob: Job? = null
     private var latchJob: Job? = null
     private var peerGoneJob: Job? = null
     private var timerJob: Job? = null
@@ -555,6 +564,47 @@ class CallManager(context: Context, private val env: AppEnvironment) {
         }
     }
 
+    /**
+     * LiveKit gave up on the connection (a long phone call, no network, the
+     * phone asleep) while the call goes on: back into it with a fresh token,
+     * the microphone and camera as they were. The call screen says
+     * "Reconnecting" meanwhile.
+     */
+    private fun rejoin(session: CallSession) {
+        stateFlow.update { it.copy(reconnecting = true) }
+        peerGoneJob?.cancel()
+        peerGoneJob = null
+        rejoinJob = scope.launch {
+            for (wait in CallRecovery.REJOIN_DELAYS_MS) {
+                delay(wait)
+                try {
+                    val url = liveKit.url() ?: continue
+                    val token = api.join(session.callId).token
+                    val wanted = stateFlow.value
+                    roomJob?.cancel()
+                    roomFlow.value?.release()
+                    val room = CallRoom(app, audio)
+                    roomFlow.value = room
+                    roomJob = scope.launch { room.events.collect { onRoomEvent(session, room, it) } }
+                    room.connect(url, token)
+                    if (wanted.micOn && granted(Manifest.permission.RECORD_AUDIO)) quietly { room.setMicrophone(true) }
+                    if (wanted.cameraOn && granted(Manifest.permission.CAMERA)) quietly { room.setCamera(true) }
+                    if (!wanted.frontCamera) room.switchCamera(front = false)
+                    if (room.isDisconnected) continue
+                    stateFlow.update { it.copy(micOn = room.micEnabled, cameraOn = room.cameraEnabled) }
+                    joined()
+                    evaluatePresence(session, room)
+                    return@launch
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    // The call ended meanwhile.
+                    if (error is ApiException && CallRecovery.isFinal(error.status)) break
+                }
+            }
+            leaveCall()
+        }
+    }
+
     private fun joined() {
         connectingJob?.cancel()
         stateFlow.update {
@@ -575,7 +625,11 @@ class CallManager(context: Context, private val env: AppEnvironment) {
             }
             // A dropped connection the SDK is already restoring: stay in the call.
             is RoomEvent.Reconnecting -> stateFlow.update { it.copy(reconnecting = true) }
-            is RoomEvent.Disconnected -> leaveCall()
+            is RoomEvent.Disconnected -> when {
+                roomFlow.value !== room || rejoinJob?.isActive == true -> Unit
+                stateFlow.value.joined && CallRecovery.isLost(event.reason) -> rejoin(session)
+                else -> leaveCall()
+            }
             is RoomEvent.ParticipantConnected, is RoomEvent.ParticipantDisconnected -> {
                 bumpMedia()
                 evaluatePresence(session, room)
@@ -650,6 +704,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
 
     fun toggleMic() {
         val room = roomFlow.value ?: return
+        if (rejoinJob?.isActive == true) return
         val next = !stateFlow.value.micOn
         if (next && !granted(Manifest.permission.RECORD_AUDIO)) {
             stateFlow.update { it.copy(needsPermissions = listOf(Manifest.permission.RECORD_AUDIO)) }
@@ -663,6 +718,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
 
     fun toggleCamera() {
         val room = roomFlow.value ?: return
+        if (rejoinJob?.isActive == true) return
         val next = !stateFlow.value.cameraOn
         if (next && !granted(Manifest.permission.CAMERA)) {
             stateFlow.update { it.copy(needsPermissions = listOf(Manifest.permission.CAMERA)) }
@@ -671,6 +727,8 @@ class CallManager(context: Context, private val env: AppEnvironment) {
         scope.launch {
             quietly { room.setCamera(next) }
             stateFlow.update { it.copy(cameraOn = room.cameraEnabled, mediaVersion = it.mediaVersion + 1) }
+            // The service keeps the camera going in the background only while it has the camera type.
+            stateFlow.value.session?.let { CallForegroundService.start(app, it.peerName, room.cameraEnabled) }
         }
     }
 
@@ -713,6 +771,8 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     private fun reset() {
         roomJob?.cancel()
         roomJob = null
+        rejoinJob?.cancel()
+        rejoinJob = null
         for (job in listOf(latchJob, peerGoneJob, timerJob, connectingJob)) job?.cancel()
         latchJob = null
         peerGoneJob = null
