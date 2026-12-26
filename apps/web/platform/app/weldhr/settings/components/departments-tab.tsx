@@ -132,7 +132,7 @@ export function DepartmentsTab() {
       // Shown from ~576px of list width, so it fits the narrow settings column.
       width: cn(HR_COL.fixed, 'hidden @xl:block w-[160px]'),
       cell: (dept) => {
-        // "Assigned" only for a head whose employee record is gone.
+        // "Assigned" only for a head whose name the member may not see, or whose record is gone.
         const name = dept.headEmployeeId
           ? (dept.headEmployeeName ?? t('weldhr.settings.departments.headAssigned'))
           : '—';

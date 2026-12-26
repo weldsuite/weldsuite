@@ -21,6 +21,7 @@ use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{hr_departments, hr_employees};
 
 use crate::employees::{display_name, no_row, require_employee, to_json};
+use crate::entity_scope::Scope;
 use crate::fields::{Fields, change, color, id, short_text, text_max};
 use crate::{Caller, HrError, HrResult, HrState, hr_json, js_trim, text};
 
@@ -62,7 +63,7 @@ async fn list(caller: Caller) -> HrResult {
         .iter()
         .filter_map(|row| row.head_employee_id.as_deref())
         .collect();
-    let head_names = employee_names(&caller.db, &heads).await?;
+    let head_names = employee_names(&caller.db, &heads, &caller.workspace_scope().await?).await?;
     let rows: Vec<Value> = rows
         .into_iter()
         .map(|row| {
@@ -85,8 +86,13 @@ async fn list(caller: Caller) -> HrResult {
     Ok(Data(rows).into_response())
 }
 
-/// The display names of these employees, by id; deleted ones are left out.
-async fn employee_names(db: &PgPool, ids: &[&str]) -> Result<HashMap<String, String>, HrError> {
+/// The display names of those of these employees in `scope`, by id; deleted
+/// ones are left out.
+async fn employee_names(
+    db: &PgPool,
+    ids: &[&str],
+    scope: &Scope,
+) -> Result<HashMap<String, String>, HrError> {
     if ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -99,6 +105,7 @@ async fn employee_names(db: &PgPool, ids: &[&str]) -> Result<HashMap<String, Str
             hr_employees::Column::PreferredName,
         ])
         .filter(hr_employees::Column::Id.is_in(ids.iter().copied()))
+        .filter(scope.condition(hr_employees::Column::LegalEntityId))
         .filter(hr_employees::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&orm(db))

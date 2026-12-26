@@ -27,24 +27,32 @@ use weldsuite_permissions::{
 const USER: &str = "user_hr_people_on_lists";
 const WORKSPACE: &str = "ws_hr_people_on_lists";
 
-const FIXTURES: &str = r#"
+const CLEANUP: &str = r"
 delete from hr_announcement_reads where announcement_id like 'hr\_pl\_%';
 delete from hr_announcements where id like 'hr\_pl\_%';
 delete from hr_absences where id like 'hr\_pl\_%';
 delete from hr_employees where id like 'hr\_pl\_%';
 delete from hr_departments where id like 'hr\_pl\_%';
 delete from workspace_members where id like 'hr\_pl\_%';
+delete from entities where id like 'hr\_pl\_%';
+";
 
+const FIXTURES: &str = r#"
+insert into entities (id, name, jurisdiction_code, base_currency, access_restricted) values
+    ('hr_pl_entity', 'Restricted BV', 'NL', 'EUR', true);
 insert into workspace_members (id, user_id, email, name, role, status, member_type) values
     ('hr_pl_wm_1', 'user_hr_pl_free', 'free.hr-pl@example.test', 'Zoe Free', 'MEMBER', 'ACTIVE', 'INTERNAL'),
     ('hr_pl_wm_2', 'user_hr_pl_other', 'other.hr-pl@example.test', 'Abe Other', 'MEMBER', 'ACTIVE', 'INTERNAL');
 insert into hr_departments (id, name, head_employee_id) values
     ('hr_pl_dept', 'People on lists', 'hr_pl_emp_head'),
+    ('hr_pl_dept_restricted', 'People on lists, restricted', 'hr_pl_emp_restricted'),
     ('hr_pl_dept_none', 'People on lists, no head', null);
-insert into hr_employees (id, first_name, last_name, preferred_name, email, avatar_url, department_id, user_id, employment_type, status) values
-    ('hr_pl_emp_head', 'Zacharias', 'Zwart', 'Zach', 'zach.hr-pl@example.test', 'https://example.test/zach.png', 'hr_pl_dept', 'user_hr_pl_head', 'full_time', 'active');
+insert into hr_employees (id, first_name, last_name, preferred_name, email, avatar_url, department_id, user_id, legal_entity_id, employment_type, status) values
+    ('hr_pl_emp_head', 'Zacharias', 'Zwart', 'Zach', 'zach.hr-pl@example.test', 'https://example.test/zach.png', 'hr_pl_dept', 'user_hr_pl_head', null, 'full_time', 'active'),
+    ('hr_pl_emp_restricted', 'Rae', 'Restricted', null, 'rae.hr-pl@example.test', null, 'hr_pl_dept_restricted', 'user_hr_pl_rae', 'hr_pl_entity', 'full_time', 'active');
 insert into hr_announcements (id, title, body, department_ids, published_at) values
-    ('hr_pl_ann', 'Hello', 'Hello all', '["hr_pl_dept"]', now());
+    ('hr_pl_ann', 'Hello', 'Hello all', '["hr_pl_dept"]', now()),
+    ('hr_pl_ann_restricted', 'Hello', 'Hello all', '["hr_pl_dept_restricted"]', now());
 insert into hr_absences (id, employee_id, start_date, end_date, first_day) values
     ('hr_pl_abs_before', 'hr_pl_emp_head', '2025-01-06', '2025-01-10', 'full'),
     ('hr_pl_abs_touches', 'hr_pl_emp_head', '2025-02-24', '2025-03-03', 'full'),
@@ -79,8 +87,10 @@ impl PermissionQueries for NoQueries {
     }
 }
 
-/// `/api/weldhr` for a member with exactly these permissions.
-fn app(db: &PgPool, permissions: &[&str]) -> Router {
+/// `/api/weldhr` for someone with exactly these permissions: the owner, for
+/// whom every legal entity is in reach whatever other tests left in the shared
+/// tenant database, or a member.
+fn app(db: &PgPool, is_owner: bool, permissions: &[&str]) -> Router {
     let state = HrState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         realtime: None,
@@ -93,7 +103,8 @@ fn app(db: &PgPool, permissions: &[&str]) -> Router {
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {
         permissions: permissions.iter().map(|key| (*key).to_owned()).collect(),
-        role: "MEMBER".to_owned(),
+        role: if is_owner { "OWNER" } else { "MEMBER" }.to_owned(),
+        is_owner,
         ..ResolvedPermissions::default()
     };
     let db = db.clone();
@@ -144,6 +155,12 @@ fn ids(rows: &[Value]) -> Vec<&str> {
     rows.iter().filter_map(|row| row["id"].as_str()).collect()
 }
 
+/// The head's name in a department of the list.
+fn head<'a>(departments: &'a [Value], id: &str) -> &'a Value {
+    let row = departments.iter().find(|row| row["id"] == id);
+    &row.expect("the department")["headEmployeeName"]
+}
+
 #[tokio::test]
 async fn lists_name_people_without_the_directory() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
@@ -151,12 +168,14 @@ async fn lists_name_people_without_the_directory() {
         return;
     };
     let db = master_pool(&url, 2).expect("tenant pool");
+    sqlx::raw_sql(CLEANUP).execute(&db).await.expect("cleanup");
     sqlx::raw_sql(FIXTURES)
         .execute(&db)
         .await
         .expect("fixtures");
     let hr = app(
         &db,
+        true,
         &[
             ABSENCES_READ,
             ANNOUNCEMENTS_READ,
@@ -166,15 +185,12 @@ async fn lists_name_people_without_the_directory() {
     );
 
     let departments = data(&hr, "/departments").await;
-    let head = |id: &str| {
-        departments
-            .iter()
-            .find(|row| row["id"] == id)
-            .expect("the department")["headEmployeeName"]
-            .clone()
-    };
-    assert_eq!(head("hr_pl_dept"), "Zach Zwart");
-    assert!(head("hr_pl_dept_none").is_null());
+    assert_eq!(head(&departments, "hr_pl_dept"), "Zach Zwart");
+    assert_eq!(
+        head(&departments, "hr_pl_dept_restricted"),
+        "Rae Restricted"
+    );
+    assert!(head(&departments, "hr_pl_dept_none").is_null());
 
     let reads = data(&hr, "/announcements/hr_pl_ann/reads").await;
     assert_eq!(reads.len(), 1, "{reads:?}");
@@ -183,11 +199,23 @@ async fn lists_name_people_without_the_directory() {
     assert_eq!(reads[0]["userId"], "user_hr_pl_head");
 
     // Without the directory, the names only.
-    let reader = app(&db, &[ANNOUNCEMENTS_READ]);
+    let reader = app(&db, true, &[ANNOUNCEMENTS_READ]);
     let reads = data(&reader, "/announcements/hr_pl_ann/reads").await;
     assert_eq!(reads[0]["employeeName"], "Zach Zwart");
     assert!(reads[0]["departmentName"].is_null(), "{reads:?}");
     assert!(reads[0]["userId"].is_null(), "{reads:?}");
+
+    // A member outside a restricted legal entity learns nothing about its people.
+    let member = app(&db, false, &[ANNOUNCEMENTS_READ, EMPLOYEES_READ]);
+    let departments = data(&member, "/departments").await;
+    assert!(head(&departments, "hr_pl_dept_restricted").is_null());
+    let path = "/announcements/hr_pl_ann_restricted/reads";
+    let reads = data(&member, path).await;
+    assert_eq!(reads.len(), 1, "{reads:?}");
+    assert!(reads[0]["departmentName"].is_null(), "{reads:?}");
+    assert!(reads[0]["userId"].is_null(), "{reads:?}");
+    let reads = data(&hr, path).await;
+    assert_eq!(reads[0]["userId"], "user_hr_pl_rae");
 
     let sick = |query: &'static str| {
         let hr = hr.clone();
@@ -207,4 +235,7 @@ async fn lists_name_people_without_the_directory() {
     .await;
     assert_eq!(one.len(), 1, "{one:?}");
     assert_eq!(one[0]["name"], "Zoe Free");
+
+    // The restricted entity would change what other tests' members may see.
+    sqlx::raw_sql(CLEANUP).execute(&db).await.expect("cleanup");
 }

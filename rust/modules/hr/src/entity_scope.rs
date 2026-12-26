@@ -18,13 +18,15 @@
 //! A record's entity is its employee's `legal_entity_id` (its employer's for
 //! payroll setup); a row without one counts as the default entity's.
 
+use std::sync::Arc;
+
 use sea_orm::sea_query::Query;
 use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
 use weldsuite_db::orm;
 use weldsuite_legal_entities::{
     EntityRecordGuard, EntityRecordGuardLayer, EntityScopeCondition, LegalEntityApp, RecordLookup,
     RequestEntity, can_see_entity, default_entity_id_for, entity_scope_condition,
-    record_in_request_entity, request_entity_scope,
+    load_entity_access, record_in_request_entity, request_entity_scope,
 };
 use weldsuite_schema::tenant::{hr_employees, hr_payroll_employers};
 
@@ -183,6 +185,17 @@ impl Caller {
     /// The request's list scope ([`Scope::of`]).
     pub(crate) async fn scope(&self) -> Result<Scope, HrError> {
         Scope::of(&self.db, self.entity.as_ref()).await
+    }
+
+    /// The employees a workspace-level route may tell the member about: those
+    /// of the entities where they act with their workspace role. Such a route
+    /// skips the entity context, so [`Caller::scope`] never filters there.
+    pub(crate) async fn workspace_scope(&self) -> Result<Scope, HrError> {
+        let access =
+            load_entity_access(&self.db, &self.user_id, self.permissions.resolved().clone())
+                .await?;
+        let request = RequestEntity::unresolved(Arc::new(access), None);
+        Scope::of(&self.db, Some(&request)).await
     }
 
     /// `entityAllowed(c, entityId)`: may this request touch a record of

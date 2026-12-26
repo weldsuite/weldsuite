@@ -174,7 +174,7 @@ export interface HrDepartment {
   description: string | null;
   parentId: string | null;
   headEmployeeId: string | null;
-  /** Null without a head, and when the head's employee record was deleted. */
+  /** Null without a head, when their employee record was deleted, and when they work for a legal entity the caller may not see. */
   headEmployeeName: string | null;
   color: string | null;
   employeeCount: number;
@@ -375,7 +375,7 @@ export interface HrAnnouncementRead {
   employeeName: string;
   /** Null: not read yet. */
   readAt: string | null;
-  /** These three are null for a caller who may not read employees. */
+  /** These three are null for a caller who may not read employees, or not those of this one's legal entity. */
   departmentName: string | null;
   avatarUrl: string | null;
   userId: string | null;

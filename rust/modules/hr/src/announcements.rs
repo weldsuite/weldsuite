@@ -413,7 +413,7 @@ struct ReaderDetail {
     department_name: Option<String>,
 }
 
-/// The [`ReaderDetail`]s of the employees in the caller's entity scope, by id.
+/// The [`ReaderDetail`]s of the employees in `scope`, by id.
 async fn reader_details(
     db: &PgPool,
     scope: &Scope,
@@ -457,7 +457,7 @@ async fn reads(caller: Caller, Path(id): Path<String>) -> HrResult {
         .collect();
     // Department and photo are employee data: only for whoever may read it.
     let details = if caller.can(EMPLOYEES_READ) {
-        reader_details(db, &caller.scope().await?).await?
+        reader_details(db, &caller.workspace_scope().await?).await?
     } else {
         HashMap::new()
     };
