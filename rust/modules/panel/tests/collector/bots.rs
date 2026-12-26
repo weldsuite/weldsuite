@@ -144,34 +144,77 @@ async fn a_bot_s_recording_is_not_kept() {
     let mut body = batch(&project.token, true, &[event("1", &json!({}))]);
     body["automated"] = json!(true);
     send(&collector, &body, None).await;
-    // The session has to be known before its chunk comes.
+    session_known(&collector).await;
+    for session in ["s-session-1", "s-someone"] {
+        send_chunk(&collector, &project, session, None).await;
+    }
+    assert_eq!(recorded(&collector).await, ["s-someone"]);
+}
+
+#[tokio::test]
+async fn a_visitor_marked_as_no_bot_is_recorded() {
+    let collector = collector();
+    let mut project = Project::new();
+    project.settings = json!({ "botMarks": [{ "id": "a-visitor-1", "bot": false }] });
+    collector.put_project(&project).await;
+    let body = batch(&project.token, true, &[event("1", &json!({}))]);
+    send(&collector, &body, Some(GOOGLEBOT)).await;
+    session_known(&collector).await;
+    // The same user agent, of a visitor nobody marked.
+    for session in ["s-session-1", "s-crawler"] {
+        send_chunk(&collector, &project, session, Some(GOOGLEBOT)).await;
+    }
+    assert_eq!(recorded(&collector).await, ["s-session-1"]);
+}
+
+/// Waits for the events' batch: its session has to be known before a chunk
+/// of it comes.
+async fn session_known(collector: &Collector) {
     for _ in 0..100 {
         if !collector.bus.messages().is_empty() {
             break;
         }
         tokio::task::yield_now().await;
     }
+}
+
+/// Sends the first chunk of the session's recording.
+async fn send_chunk(
+    collector: &Collector,
+    project: &Project,
+    session: &str,
+    user_agent: Option<&'static str>,
+) {
     let now = time::OffsetDateTime::now_utc().unix_timestamp() * 1000;
-    let chunk = |session: &str| {
-        browser(
-            "POST",
-            &format!(
-                "/public/panel/r?t={}&s={session}&q=0&a={}&b={now}&f=1",
-                project.token,
-                now - 4_000
-            ),
-            Some("application/octet-stream"),
-            gzip(br#"[{"type":2,"data":{}}]"#),
-            Some("https://example.com"),
-            "203.0.113.7",
-        )
-    };
-    for session in ["s-session-1", "s-someone"] {
-        let answered = collector.send(chunk(session)).await;
-        assert_eq!(answered.status, StatusCode::NO_CONTENT);
+    let mut request = browser(
+        "POST",
+        &format!(
+            "/public/panel/r?t={}&s={session}&q=0&a={}&b={now}&f=1",
+            project.token,
+            now - 4_000
+        ),
+        Some("application/octet-stream"),
+        gzip(br#"[{"type":2,"data":{}}]"#),
+        Some("https://example.com"),
+        "203.0.113.7",
+    );
+    if let Some(user_agent) = user_agent {
+        request
+            .headers_mut()
+            .insert("user-agent", HeaderValue::from_static(user_agent));
     }
-    let chunks = collector.messages(REPLAYS_SUBJECT).await;
-    assert_eq!(chunks.len(), 1);
-    let row: Value = chunks[0].payload_json().expect("a JSON row");
-    assert_eq!(row["session_id"], "s-someone");
+    assert_eq!(collector.send(request).await.status, StatusCode::NO_CONTENT);
+}
+
+/// The sessions with a recording.
+async fn recorded(collector: &Collector) -> Vec<String> {
+    collector
+        .messages(REPLAYS_SUBJECT)
+        .await
+        .iter()
+        .map(|message| {
+            let row: Value = message.payload_json().expect("a JSON row");
+            row["session_id"].as_str().expect("a session").to_owned()
+        })
+        .collect()
 }

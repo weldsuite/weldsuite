@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use weldsuite_kit::validation::js_number;
 use weldsuite_ports::{Cache, DynCache, DynFileStore, PortError, PutOptions};
 
-use super::bots::{bot_of_user_agent, filters_bots, is_bot_session};
+use super::bots::{bot_of_user_agent, filters_bots, is_bot_recording};
 use super::ip_filter::matches_ip_filter;
 use super::limits::{Limit, rate_limited};
 use super::rows::iso_millis;
@@ -104,6 +104,13 @@ fn no_content() -> Response {
     StatusCode::NO_CONTENT.into_response()
 }
 
+fn user_agent(headers: &HeaderMap) -> &str {
+    headers
+        .get("user-agent")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default()
+}
+
 fn gzip() -> PutOptions {
     PutOptions::content_type("application/gzip")
 }
@@ -157,8 +164,6 @@ async fn accept(
     let header = |name: &str| headers.get(name).and_then(|value| value.to_str().ok());
     let dropped = !is_allowed_origin(header("origin"), &project.allowed_domains)
         || project.status == "paused"
-        || (filters_bots(&project)
-            && bot_of_user_agent(header("user-agent").unwrap_or_default()).is_some())
         || matches_ip_filter(ip, &project.setting_strings("ipFilters"))
         || recordings_off(&project.settings)
         || quota_state(ctx, state, &project.workspace_id).await != "ok";
@@ -246,7 +251,15 @@ pub(super) async fn chunk(
         Err(answer) => return *answer,
     };
 
-    if is_bot_session(ctx.cache(&state).as_ref(), &accepted.project, session_id).await {
+    let cache = ctx.cache(&state);
+    if is_bot_recording(
+        cache.as_ref(),
+        &accepted.project,
+        session_id,
+        user_agent(&headers),
+    )
+    .await
+    {
         return no_content();
     }
 
@@ -384,6 +397,9 @@ pub(super) async fn snapshot(
         Ok(accepted) => accepted,
         Err(answer) => return *answer,
     };
+    if filters_bots(&accepted.project) && bot_of_user_agent(user_agent(&headers)).is_some() {
+        return no_content();
+    }
     let cache = ctx.cache(&state);
     let page_group_id = page_group_id.to_owned();
     let device_class = device_class.to_owned();

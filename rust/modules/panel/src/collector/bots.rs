@@ -228,7 +228,16 @@ pub(crate) async fn classify(accepted: &Accepted, signals: &Signals<'_>) -> Opti
                 name: None,
             });
         }
-        Some(false) => return None,
+        Some(false) => {
+            if let Some(cache) = signals.cache {
+                let sessions = batch
+                    .events
+                    .iter()
+                    .filter_map(|event| event.session_id.as_deref());
+                remember_sessions(cache, project, sessions.collect(), NO_BOT).await;
+            }
+            return None;
+        }
         None => {}
     }
     if let Some(bot) = bot_of_user_agent(&accepted.user_agent) {
@@ -324,25 +333,51 @@ async fn server_without_clicks(
     Ok(true)
 }
 
-/// Whether the session was found to be a bot's: its recording is dropped.
-pub(crate) async fn is_bot_session(
+/// What is remembered of a session: a bot's, or marked by hand as no bot's.
+const BOT: &str = "1";
+const NO_BOT: &str = "0";
+
+/// Remembers what `sessions` are, for their recordings.
+async fn remember_sessions(
+    cache: &Arc<dyn DynCache>,
+    project: &ProjectRecord,
+    sessions: BTreeSet<&str>,
+    what: &str,
+) {
+    for session in sessions {
+        let key = session_key(&project.project_id, session);
+        if let Err(error) = cache.put(&key, what, Some(REMEMBERED)).await {
+            log_failure("Bot session marker", project, &error);
+        }
+    }
+}
+
+/// Whether a recording's chunk is a bot's. What the session's events were
+/// found to be decides, as only they name the visitor, and with it a "not a
+/// bot" mark; of a session not known yet, the user agent does.
+pub(crate) async fn is_bot_recording(
     cache: Option<&Arc<dyn DynCache>>,
     project: &ProjectRecord,
     session_id: &str,
+    user_agent: &str,
 ) -> bool {
-    let Some(cache) = cache.filter(|_| filters_bots(project)) else {
+    if !filters_bots(project) {
         return false;
-    };
-    match cache
-        .get(&session_key(&project.project_id, session_id))
-        .await
-    {
-        Ok(found) => found.is_some(),
-        Err(error) => {
-            log_failure("Bot session lookup", project, &error);
-            false
-        }
     }
+    let known = match cache {
+        Some(cache) => cache
+            .get(&session_key(&project.project_id, session_id))
+            .await
+            .unwrap_or_else(|error| {
+                log_failure("Bot session lookup", project, &error);
+                None
+            }),
+        None => None,
+    };
+    known.map_or_else(
+        || bot_of_user_agent(user_agent).is_some(),
+        |known| known != NO_BOT,
+    )
 }
 
 /// A `bot_events_v1` row of an `events_v1` row: who, when, which page and
@@ -389,18 +424,7 @@ pub(crate) async fn store(
             .iter()
             .filter_map(|row| row.get("session_id").and_then(Value::as_str))
             .collect();
-        for session in sessions {
-            if let Err(error) = cache
-                .put(
-                    &session_key(&project.project_id, session),
-                    "1",
-                    Some(REMEMBERED),
-                )
-                .await
-            {
-                log_failure("Bot session marker", project, &error);
-            }
-        }
+        remember_sessions(cache, project, sessions, BOT).await;
         let kept_today = cache
             .increment(
                 &format!("panel:bot-rows:{}:{}", project.project_id, utc_date(now)),
