@@ -192,6 +192,7 @@ pub(crate) fn campaigns<Q: PermissionQueries + 'static>(
         Standard {
             create: true,
             remove: true,
+            update: true,
         },
     )
 }
@@ -260,6 +261,7 @@ pub(crate) fn team_members<Q: PermissionQueries + 'static>(
         Standard {
             create: false,
             remove: true,
+            update: true,
         },
     )
     .route(
@@ -552,6 +554,7 @@ pub(crate) fn media<Q: PermissionQueries + 'static>(
         Standard {
             create: true,
             remove: true,
+            update: true,
         },
     )
 }

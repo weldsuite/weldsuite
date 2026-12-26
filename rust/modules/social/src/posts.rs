@@ -3,10 +3,17 @@
 use std::sync::Arc;
 
 use axum::Router;
+use axum::body::Bytes;
+use axum::extract::{Path, State};
+use axum::response::{IntoResponse, Response};
+use axum::routing::patch;
+use http::HeaderMap;
 use sea_orm::{ColumnTrait, Condition};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events as ev;
+use weldsuite_core_domain::social_approval::{self, Approval};
 use weldsuite_kit::validation::{Issues, Presence};
+use weldsuite_kit::{ApiError, Data};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::social_posts;
 
@@ -82,6 +89,97 @@ fn post_prepare(
     Ok(trusted)
 }
 
+/// What `PATCH /api/social-posts/:id` writes differently from the body: the
+/// legacy `accountIds` as the targets, and the times as `Date`s (an empty one
+/// clears the time).
+fn post_edit(data: &mut Map<String, Value>) -> Result<Vec<&'static str>, ()> {
+    let account_ids = data.remove("accountIds").filter(|v| !v.is_null());
+    if present(data, "targetAccountIds").is_none() {
+        data.remove("targetAccountIds");
+        if let Some(ids) = account_ids {
+            data.insert("targetAccountIds".to_owned(), ids);
+        }
+    }
+    let mut trusted = Vec::new();
+    for key in ["scheduledAt", "publishedAt"] {
+        let Some(Value::String(text)) = data.get(key) else {
+            continue;
+        };
+        let value = if text.is_empty() {
+            Value::Null
+        } else {
+            json!(js_date_iso(text).ok_or(())?)
+        };
+        data.insert(key.to_owned(), value);
+        trusted.push(key);
+    }
+    Ok(trusted)
+}
+
+/// `PATCH /api/social-posts/:id`. With "Require approval" on, changing the
+/// text, media or accounts of an approved post takes its approval away, and
+/// a planned one goes back to pending approval.
+async fn update(
+    State(state): State<SocialState>,
+    caller: Caller,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let crud = &POSTS_CRUD;
+    let mut data = match crud::read_body(crud, &headers, &body, true) {
+        Ok(data) => data,
+        Err(response) => return *response,
+    };
+    let existing = match crud.table.find_live(&caller.db, &id).await {
+        Ok(Some(row)) => row,
+        Ok(None) => return ApiError::not_found(crud.resource, Some(&id)).into_response(),
+        Err(error) => return crate::internal(&error, crud.messages.update),
+    };
+    let Ok(mut trusted) = post_edit(&mut data) else {
+        return crate::internal(&"Invalid time value", crud.messages.update);
+    };
+    let requested = match social_approval::settle(
+        &caller.db,
+        caller.clerk_org_id.as_deref(),
+        &caller.user_id,
+        &mut data,
+        &existing,
+    )
+    .await
+    {
+        Ok(Approval::Keep | Approval::Drop) => None,
+        Ok(Approval::AskAgain { approval_id }) => {
+            trusted.push("approvalRequestedAt");
+            Some(approval_id)
+        }
+        Err(error) => return crate::internal(&error, crud.messages.update),
+    };
+    if let Err(error) = crud::patch_row(&caller, crud.table, &id, &data, &trusted).await {
+        return crud::write_failed(&error, crud.messages.update);
+    }
+    if let Some(approval_id) = &requested {
+        caller.publish(
+            &state,
+            ev::SOCIAL_APPROVAL_CREATED,
+            approval_id,
+            &social_approval::created_event(approval_id, &id, &caller.user_id),
+        );
+    }
+    caller.publish(
+        &state,
+        crud.updated,
+        &id,
+        &post_updated(&id, &data, &existing),
+    );
+    let answer = if requested.is_some() {
+        json!({ "id": id, "status": "pending_approval" })
+    } else {
+        json!({ "id": id })
+    };
+    Data(answer).into_response()
+}
+
 fn post_created(id: &str, data: &Map<String, Value>) -> Value {
     event(&[
         ("id", Some(json!(id))),
@@ -148,6 +246,37 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
         Standard {
             create: true,
             remove: true,
+            update: false,
         },
     )
+    .route(
+        "/{id}",
+        patch(update).route_layer(gate.require([POSTS.update.to_owned()])),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn body(value: Value) -> Map<String, Value> {
+        match value {
+            Value::Object(fields) => fields,
+            _ => Map::new(),
+        }
+    }
+
+    #[test]
+    fn an_edit_stores_its_time_and_accounts() {
+        // The time was refused with a 500 and `accountIds` was dropped.
+        let mut data = body(json!({
+            "accountIds": ["a"],
+            "scheduledAt": "2027-01-04T10:00:00+01:00",
+        }));
+        assert_eq!(post_edit(&mut data), Ok(vec!["scheduledAt"]));
+        assert_eq!(
+            Value::Object(data),
+            json!({ "targetAccountIds": ["a"], "scheduledAt": "2027-01-04T09:00:00.000Z" })
+        );
+    }
 }
