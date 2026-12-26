@@ -740,6 +740,8 @@ export interface AvailableApp {
   includedInPlan?: boolean;
   /** The first plan on sale with the app, sent when `includedInPlan` is false. */
   availableFrom?: { slug: string; name: string } | null;
+  /** False for a business app in a workspace for private people; absent from an older server. */
+  isListed?: boolean;
 }
 
 // The legacy /settings app-store surface is split across two app-api routes:
@@ -812,6 +814,9 @@ export function useAvailableApps() {
     select: offeredModules() ? selectOfferedApps : selectListedApps,
   });
 }
+
+/** Whether the App Store shows the app to this workspace. An older server doesn't say: it does then. */
+export const isListedInStore = (app: Pick<AvailableApp, 'isListed'>): boolean => app.isListed !== false;
 
 export function useAppCategories() {
   const { getClient } = useAppApiClient();

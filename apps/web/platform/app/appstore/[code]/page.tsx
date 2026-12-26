@@ -1,6 +1,6 @@
 
 import { useParams } from '@/lib/router';
-import { useAvailableApps, useCanManageApps, type AvailableApp } from '@/hooks/queries/use-settings-queries';
+import { isListedInStore, useAvailableApps, useCanManageApps, type AvailableApp } from '@/hooks/queries/use-settings-queries';
 import { AppDetailClient } from './app-detail-client';
 import { AppStoreNoAccess } from '../appstore-no-access';
 import { getConsolidatedCategory } from '../app-categories';
@@ -42,7 +42,7 @@ export default function AppDetailPage() {
   }
 
   const group = getConsolidatedCategory(app.category, app.code);
-  const otherApps = (apps || []).filter((other: AvailableApp) => other.code !== app.code && getConsolidatedCategory(other.category, other.code) === group).slice(0, 6);
+  const otherApps = (apps || []).filter((other: AvailableApp) => isListedInStore(other) && other.code !== app.code && getConsolidatedCategory(other.category, other.code) === group).slice(0, 6);
 
   return (
     <div className="w-full h-full bg-background flex flex-col">
