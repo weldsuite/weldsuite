@@ -1091,52 +1091,6 @@ export function useGenerateAIReply() {
   });
 }
 
-interface AiInboxSummaryResponse {
-  success: boolean;
-  /** Which provider answered (Kubernetes editions). */
-  meta?: { ai?: AiMeta };
-  data?: { summary?: string };
-}
-
-interface AiSmartRepliesResponse {
-  success: boolean;
-  /** Which provider answered (Kubernetes editions). */
-  meta?: { ai?: AiMeta };
-  data?: { replies?: string[] };
-}
-
-/**
- * Generate an AI inbox summary for a given account.
- * Calls `POST /api/mail-ai/inbox-summary` → agent-worker → summary text.
- */
-export function useInboxSummary() {
-  const rememberAi = useRememberMailAi();
-  const { mailAi } = useAppApi();
-  return useMutation({
-    mutationFn: async (data: Parameters<typeof mailAi.inboxSummary>[0]): Promise<AiInboxSummaryResponse> => {
-      assertFeature('mail-ai');
-      const res = await mailAi.inboxSummary(data);
-      return rememberAi(await res.json());
-    },
-  });
-}
-
-/**
- * Generate smart reply suggestions for a given message.
- * Calls `POST /api/mail-ai/smart-replies` → agent-worker → reply candidates.
- */
-export function useSmartReplies() {
-  const rememberAi = useRememberMailAi();
-  const { mailAi } = useAppApi();
-  return useMutation({
-    mutationFn: async (data: Parameters<typeof mailAi.smartReplies>[0]): Promise<AiSmartRepliesResponse> => {
-      assertFeature('mail-ai');
-      const res = await mailAi.smartReplies(data);
-      return rememberAi(await res.json());
-    },
-  });
-}
-
 interface AiThreadSummaryResponse {
   success: boolean;
   meta?: { ai?: AiMeta };

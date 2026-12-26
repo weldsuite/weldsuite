@@ -77,9 +77,6 @@ export function MailHeader({ onWeldAgentToggle, onCalendarToggle, onNotification
   const { data: accountsData } = useMailAccounts();
 
   const STATIC_SEGMENTS: Record<string, string> = {
-    ai: t.mail.header.ai,
-    'smart-reply': t.mail.header.smartReply,
-    summary: t.mail.header.summary,
     settings: t.mail.header.settings,
     accounts: t.mail.header.accounts,
     labels: t.mail.header.labels,

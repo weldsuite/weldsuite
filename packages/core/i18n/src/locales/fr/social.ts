@@ -150,16 +150,8 @@ export const social = {
     teamMembers: 'Membres de l’équipe',
     inviteMember: 'Inviter un membre',
     removeMember: 'Retirer le membre',
-    changeRole: 'Changer de rôle',
+    permissionsHint: 'Les rôles de l’espace de travail déterminent qui peut rédiger et approuver les publications.',
     noTeamMembers: 'Aucun membre dans l’équipe',
-    roles: {
-      owner: 'Propriétaire',
-      admin: 'Administrateur',
-      manager: 'Responsable',
-      editor: 'Éditeur',
-      contributor: 'Contributeur',
-      viewer: 'Lecteur',
-    },
   },
   campaigns: {
     title: 'Campagnes',

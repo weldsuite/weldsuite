@@ -222,34 +222,6 @@ export function MailSearchSkeleton() {
   );
 }
 
-/** AI summary (`/weldmail/ai/summary`): title row with its button, then the summary cards. */
-export function MailAiSummarySkeleton() {
-  return (
-    <ScreenSkeleton className="mx-auto max-w-4xl space-y-6 p-6">
-      <PageHeaderSkeleton />
-      <CardGridSkeleton count={3} icon={false} lines={3} className="sm:grid-cols-1 md:grid-cols-1" />
-    </ScreenSkeleton>
-  );
-}
-
-/** Smart reply (`/weldmail/ai/smart-reply`): title, summary tiles, the email list beside the suggested replies. */
-export function MailSmartReplySkeleton() {
-  return (
-    <ScreenSkeleton className="mx-auto max-w-7xl space-y-6 p-6">
-      <PageHeaderSkeleton />
-      <KpiGridSkeleton />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-lg border">
-          <ListSkeleton rows={4} lines={3} />
-        </div>
-        <div className="overflow-hidden rounded-lg border">
-          <ListSkeleton rows={3} avatar={false} lines={3} />
-        </div>
-      </div>
-    </ScreenSkeleton>
-  );
-}
-
 /** Mail setup (`/weldmail/setup`): the centred "connect your email" column with its method buttons. */
 export function MailSetupSkeleton() {
   return (

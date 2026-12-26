@@ -1,15 +1,13 @@
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { Loader2, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CustomerDetailView } from '@/components/customer-detail';
 import { useObjectPanel } from '@/components/object-panel';
-import {
-  usePeopleByEmails,
-  useCreatePerson,
-} from '@/hooks/queries/use-people-queries';
+import { isApiError } from '@weldsuite/api-client';
+import { useEnsurePersonForEmail, usePeopleByEmails } from '@/components/objects/person/use-person-data';
 import { useI18n } from '@/lib/i18n/provider';
 
 interface CustomerDetailPanelProps {
@@ -84,6 +82,43 @@ function usePersonObjectPanelBridge({
   }, [stack, isOpen, personId, onClose]);
 }
 
+/**
+ * The person behind a mail address. An address nobody has met yet gets a
+ * person outside WeldCRM (`inCrm: false`): opening someone's details never
+ * adds them to WeldCRM, the panel's "Add to CRM" button does.
+ */
+function useMailPerson({ email, name, enabled }: { email: string; name?: string; enabled: boolean }) {
+  const lookup = usePeopleByEmails(enabled ? [email] : [], enabled);
+  const found = lookup.data?.data?.[0]?.id ?? null;
+  const ensure = useEnsurePersonForEmail();
+  const { mutate: ensurePerson } = ensure;
+  // One create per email each time the panel opens.
+  const attemptedFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!enabled) {
+      attemptedFor.current = null;
+      return;
+    }
+    // `isFetching`, not `isLoading`: an older empty answer in the cache says
+    // nothing about a person the server stored since.
+    if (!lookup.isSuccess || lookup.isFetching || found || attemptedFor.current === email) return;
+    attemptedFor.current = email;
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    ensurePerson({
+      firstName: parts[0] ?? email.split('@')[0] ?? email,
+      lastName: parts.slice(1).join(' ') || undefined,
+      email,
+      inCrm: false,
+    });
+  }, [enabled, lookup.isSuccess, lookup.isFetching, found, email, name, ensurePerson]);
+
+  // A 409 means the person exists by now; the lookup is read again, so keep waiting for it.
+  const conflict = isApiError(ensure.error) && ensure.error.status === 409;
+  const createFailed = ensure.isError && !conflict && ensure.variables?.email === email;
+  return { personId: found, failed: !found && (lookup.isError || createFailed) };
+}
+
 export function CustomerDetailPanel({
   email,
   name,
@@ -100,68 +135,12 @@ export function CustomerDetailPanel({
   const { t } = useI18n();
   const pathname = usePathname();
   const returnUrl = encodeURIComponent(pathname);
-  const createPersonMutation = useCreatePerson();
 
-  // Resolve the email to a person via app-api when no customerId is provided.
-  const shouldResolve = isOpen && !customerId && !!email;
-  const peopleByEmailsQuery = usePeopleByEmails(shouldResolve ? [email] : [], shouldResolve);
-  const resolvedPerson = peopleByEmailsQuery.data?.data?.[0] ?? null;
-
-  // Auto-create a person when the resolve query finishes with no result.
-  const [createdPersonId, setCreatedPersonId] = useState<string | null>(null);
-  const [personLookupFailed, setPersonLookupFailed] = useState(false);
-  // Track whether we have already triggered a create attempt for the current email.
-  const createAttemptedForRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (
-      !shouldResolve ||
-      peopleByEmailsQuery.isLoading ||
-      resolvedPerson ||
-      createdPersonId ||
-      personLookupFailed ||
-      createPersonMutation.isPending ||
-      createAttemptedForRef.current === email
-    ) {
-      return;
-    }
-
-    // Query settled, no person found — create one.
-    createAttemptedForRef.current = email;
-    const nameParts = (name || '').trim().split(/\s+/);
-    const firstName = nameParts[0] || email.split('@')[0] || '';
-    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : undefined;
-
-    createPersonMutation.mutate(
-      { firstName, lastName, email },
-      {
-        onSuccess: (result) => {
-          const id = result?.data?.id;
-          if (id) setCreatedPersonId(id);
-          else setPersonLookupFailed(true);
-        },
-        onError: () => setPersonLookupFailed(true),
-      },
-    );
-  }, [
-    shouldResolve,
-    peopleByEmailsQuery.isLoading,
-    resolvedPerson,
-    createdPersonId,
-    personLookupFailed,
-    createPersonMutation,
+  const { personId: resolvedPersonId, failed: personLookupFailed } = useMailPerson({
     email,
     name,
-  ]);
-
-  // Reset per-email state when the panel reopens for a different email.
-  useEffect(() => {
-    setCreatedPersonId(null);
-    setPersonLookupFailed(false);
-    createAttemptedForRef.current = null;
-  }, [email, isOpen]);
-
-  const resolvedPersonId = resolvedPerson?.id ?? createdPersonId ?? null;
+    enabled: isOpen && !customerId && !!email,
+  });
   const effectiveId = customerId || resolvedPersonId;
 
   // Detect entity type from ID prefix. Person IDs are minted via

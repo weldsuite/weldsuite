@@ -8,8 +8,6 @@ import { smokeRoute } from '../../helpers/smoke';
 
 const routes = [
   '/weldmail',
-  '/weldmail/ai/smart-reply',
-  '/weldmail/ai/summary',
   '/weldmail/domains',
   '/weldmail/inbox',
   '/weldmail/inbox/compose',

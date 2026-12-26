@@ -56,7 +56,6 @@ export const sweep = {
       selectTimezone: 'Seleccionar zona horaria',
     },
     socialTeam: {
-      role: 'Rol',
       member: 'Miembro',
       searchMembers: 'Buscar miembros...',
       loadingMembers: 'Cargando miembros...',
