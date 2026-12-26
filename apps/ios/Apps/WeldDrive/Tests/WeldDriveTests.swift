@@ -127,6 +127,52 @@ final class DriveLogicTests: XCTestCase {
         XCTAssertNil(path(nil))
     }
 
+    func testAListIsFilteredByTheKindsInIt() {
+        let listing = Listing(folders: [folder("d1")], files: [
+            DriveFile(id: "f1", name: "f1", kind: .richDocument),
+            DriveFile(id: "f2", name: "f2", kind: .document),
+            DriveFile(id: "f3", name: "f3", kind: .image),
+            DriveFile(id: "f4", name: "f4"),
+        ])
+        XCTAssertEqual(DriveLogic.filters(listing, chosen: nil), [.image, .document])
+        XCTAssertEqual(DriveLogic.filters(Listing(), chosen: .pdf), [.pdf])
+        XCTAssertEqual(DriveLogic.filtered(listing, by: nil), listing)
+        XCTAssertEqual(DriveLogic.filtered(listing, by: .document).files.map(\.id), ["f1", "f2"])
+        XCTAssertTrue(DriveLogic.filtered(listing, by: .document).folders.isEmpty)
+    }
+
+    func testAWeldDocumentCarriesItsAppsLogo() {
+        func app(_ to: String?, kind: FileKind = .other, doc: Bool = false) -> EditorApp? {
+            DriveLogic.app(DriveFile(id: "f1", name: "f1", kind: kind, navigateTo: to, isWeldDoc: doc))
+        }
+        XCTAssertEqual(app("/weldsheets/s1"), .weldsheets)
+        XCTAssertEqual(app("/weldflow/project/p/table/f1"), .weldsheets)
+        XCTAssertEqual(app("/weldboard/b1"), .weldboard)
+        XCTAssertEqual(app("/weldflow/project/p/whiteboard/b1"), .weldboard)
+        XCTAssertEqual(app("/weldslides/p1"), .weldslides)
+        XCTAssertEqual(app("/welddocs/d1"), .welddocs)
+        XCTAssertEqual(app("/weldflow/project/p/documents"), .welddocs)
+        XCTAssertEqual(app(nil, doc: true), .welddocs)
+        XCTAssertNil(app(nil, kind: .spreadsheet))
+    }
+
+    func testAnUploadHasTheIconOfItsType() {
+        func icon(_ name: String, _ mime: String? = nil) -> FileIcon? {
+            DriveLogic.icon(DriveFile(id: "f1", name: name, kind: DriveLogic.kind(mimeType: mime, name: name), mimeType: mime))
+        }
+        XCTAssertEqual(icon("a.pdf", "application/pdf"), .pdf)
+        XCTAssertEqual(icon("a.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), .xls)
+        XCTAssertEqual(icon("a.csv", "text/csv"), .csv)
+        XCTAssertEqual(icon("a.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"), .doc)
+        XCTAssertEqual(icon("a.txt", "text/plain"), .text)
+        XCTAssertEqual(icon("a.html", "text/html"), .code)
+        XCTAssertEqual(icon("a.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"), .ppt)
+        XCTAssertEqual(icon("a.zip", "application/zip"), .zip)
+        XCTAssertEqual(icon("a.dwg"), .other)
+        XCTAssertEqual(DriveLogic.icon(DriveFile(id: "f1", name: "Call", kind: .recording, mimeType: "audio/mpeg")), .audio)
+        XCTAssertNil(DriveLogic.icon(DriveFile(id: "f1", name: "Board", kind: .whiteboard)))
+    }
+
     func testALinkOpensTheItemInItsWorkspace() {
         XCTAssertEqual(DriveLogic.itemLink(origin: origin, workspace: "acme", item: .file(file("f1"))), "https://app.weldsuite.eu/w/acme/welddrive?file=f1")
         XCTAssertEqual(DriveLogic.itemLink(origin: origin, workspace: "acme", item: .folder(folder("d1"))), "https://app.weldsuite.eu/w/acme/welddrive?folderId=d1")
@@ -160,6 +206,28 @@ final class DriveLogicTests: XCTestCase {
         XCTAssertEqual(DriveLogic.addable([ann, bob, cor], sharing: sharing, me: "me", query: "").map(\.userID), ["cor"])
         XCTAssertTrue(DriveLogic.addable([ann, bob, cor], sharing: sharing, me: "cor", query: "").isEmpty)
         XCTAssertEqual(DriveLogic.addable([cor], sharing: sharing, me: "me", query: "COR@").map(\.userID), ["cor"])
+    }
+
+    func testEveryoneWithAccessIsShownOnceWithTheOwnerFirst() {
+        func person(_ id: String) -> DrivePerson { DrivePerson(userID: id, name: id, email: nil, picture: nil) }
+        let sharing = SharingInfo(
+            owner: person("ann"), general: .restricted, effectiveGeneral: .restricted, role: .owner,
+            shares: [ShareEntry(person: person("bob"), role: .viewer)],
+            inherited: [
+                ShareEntry(person: person("bob"), role: .editor, folderName: "Clients"),
+                ShareEntry(person: person("cor"), role: .viewer, folderName: "Clients"),
+            ]
+        )
+        XCTAssertEqual(sharing.people.map(\.userID), ["ann", "bob", "cor"])
+    }
+
+    func testASearchFilterAsksForItsFileTypes() {
+        XCTAssertNil(SearchFilter.all.types)
+        XCTAssertEqual(SearchFilter.folders.types, [])
+        XCTAssertEqual(SearchFilter.kind(.pdf).types, ["pdf"])
+        XCTAssertEqual(SearchFilter.kind(.document).types, ["document", "rich-document"])
+        // A button for every kind the lists' filter has.
+        XCTAssertEqual(SearchFilter.choices.count, 2 + FileKind.allCases.filter { $0 != .other && $0.filter == $0 }.count)
     }
 
     func testAPublicLinkLastsUntilTheEndOfTheDay() throws {

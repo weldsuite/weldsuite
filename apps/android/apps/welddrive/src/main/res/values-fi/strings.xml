@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Ei vielä tiedostoja</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Tiedostot</string>
+    <string name="welddrive_browser_filter">Suodata</string>
+    <string name="welddrive_browser_filter_all">Kaikki</string>
     <string name="welddrive_browser_folder_empty">Tämä kansio on tyhjä</string>
     <string name="welddrive_browser_folders">Kansiot</string>
     <string name="welddrive_browser_grid_view">Ruudukkonäkymä</string>

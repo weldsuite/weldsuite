@@ -28,7 +28,7 @@ enum GeneralAccess: String, CaseIterable, Identifiable {
 }
 
 /// The kind of file, which gives it its icon, colour and name.
-enum FileKind: String {
+enum FileKind: String, CaseIterable {
     case image, video, audio, pdf, document
     case richDocument = "rich-document"
     case spreadsheet, presentation, recording, whiteboard, archive, code
@@ -37,6 +37,47 @@ enum FileKind: String {
     init(_ value: String?) {
         self = value.flatMap(FileKind.init(rawValue:)) ?? .other
     }
+
+    /// What the filter calls it: a Weld document is a document like any other.
+    var filter: FileKind { self == .richDocument ? .document : self }
+}
+
+/// The picture a file has in a list (`file-pdf` and so on in the assets).
+enum FileIcon: String, CaseIterable {
+    case pdf, csv, xls, doc, ppt, text, image, video, audio, zip, code, other
+}
+
+/// What a search looks for: everything, folders, or one kind of file.
+enum SearchFilter: Hashable, Identifiable {
+    case all, folders
+    case kind(FileKind)
+
+    /// In the order the buttons stand.
+    static let choices: [SearchFilter] = [.all, .folders] + [
+        FileKind.document, .spreadsheet, .presentation, .pdf, .image, .video, .audio, .whiteboard, .recording, .archive, .code,
+    ].map(SearchFilter.kind)
+
+    var id: String {
+        switch self {
+        case .all: "all"
+        case .folders: "folder"
+        case let .kind(kind): kind.rawValue
+        }
+    }
+
+    /// The server's file types to ask for; nil for every type, none for folders.
+    var types: [String]? {
+        switch self {
+        case .all: nil
+        case .folders: []
+        case let .kind(kind): FileKind.allCases.filter { $0.filter == kind }.map(\.rawValue)
+        }
+    }
+}
+
+/// The WeldSuite app a file is written in, which gives it its logo.
+enum EditorApp: String {
+    case weldsheets, welddocs, weldboard, weldslides
 }
 
 struct DriveFile: Hashable, Identifiable {
@@ -56,6 +97,8 @@ struct DriveFile: Hashable, Identifiable {
     var folderID: String?
     var isStarred = false
     var description: String?
+    /// The person who put it there; nil when a module did.
+    var ownerID: String?
     var access: GeneralAccess?
     var role = AccessRole.owner
     var createdAt: Date?
@@ -71,6 +114,7 @@ struct DriveFolder: Hashable, Identifiable {
     var name: String
     var parentID: String?
     var color: String?
+    var ownerID: String?
     var access: GeneralAccess?
     var role = AccessRole.owner
     var createdAt: Date?
@@ -112,6 +156,7 @@ enum DriveItem: Hashable, Identifiable {
     var name: String { file?.name ?? folder?.name ?? "" }
     /// The folder it is in; nil in My Drive.
     var parentID: String? { file?.folderID ?? folder?.parentID }
+    var ownerID: String? { file?.ownerID ?? folder?.ownerID }
     var access: GeneralAccess? { file?.access ?? folder?.access }
     var createdAt: Date? { file?.createdAt ?? folder?.createdAt }
     var updatedAt: Date? { file?.updatedAt ?? folder?.updatedAt }
@@ -141,7 +186,8 @@ enum DriveSource: Hashable {
     /// A folder's contents; My Drive without an id.
     case folder(String?)
     case recent, starred, shared, trash
-    case search(String)
+    /// Without words, everything the filter lets through.
+    case search(String, SearchFilter)
 }
 
 enum SortBy: String, CaseIterable, Identifiable {
@@ -186,6 +232,12 @@ struct SharingInfo: Equatable {
     let role: AccessRole
     let shares: [ShareEntry]
     let inherited: [ShareEntry]
+
+    /// Everyone in it once, the owner first, then who it was shared with.
+    var people: [DrivePerson] {
+        var known: Set<String> = []
+        return ([owner].compactMap { $0 } + (shares + inherited).map(\.person)).filter { known.insert($0.userID).inserted }
+    }
 
     /// A folder above limits it further than its own setting says.
     var limitedByFolder: Bool { effectiveGeneral == .restricted && general != .restricted }

@@ -132,6 +132,7 @@ struct NewFolderSheet: View {
         ) { name in
             await problem(taken: DriveStrings.renameFolderNameTaken, failed: DriveStrings.addFolderFailed) {
                 try await drive.store.createFolder(name: name, parentID: parentID)
+                if parentID == nil { drive.showMyDrive() }
             }
         }
     }

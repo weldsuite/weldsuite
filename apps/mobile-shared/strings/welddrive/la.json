@@ -44,6 +44,8 @@
     "sortSize": "Magnitudo",
     "listView": "Species indicis",
     "gridView": "Visio cratis",
+    "filter": "Filtra",
+    "filterAll": "Omnes",
     "empty": "Nulli fasciculi adhuc",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Hoc directorium vacuum est",

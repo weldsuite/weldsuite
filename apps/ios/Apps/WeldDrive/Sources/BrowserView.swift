@@ -28,6 +28,7 @@ final class DriveListModel {
         defer { if mine == generation { loading = false } }
         do {
             let result = try await store.load(source)
+            await store.loadOwners(of: result)
             guard mine == generation else { return }
             listing = result
             error = nil
@@ -47,31 +48,53 @@ final class DriveListModel {
     }
 }
 
-/// A tab's list, or a folder's.
-struct BrowserView: View {
+/// A tab's list, or a folder's: adding on the header's left, the filter on its
+/// right, and `actions` after it.
+struct BrowserView<Actions: ToolbarContent>: View {
     let drive: Drive
     let source: DriveSource
+    /// A folder's name; a tab has none, its header is the top as in WeldChat.
     let title: String
     let empty: EmptyText
-    /// Where the add button puts things; hidden when they can't be added.
-    var canAdd = true
+    /// Whether the person may add here: to the folder, or from a tab to My Drive.
+    let canAdd: Bool
+    let actions: Actions
     @State private var model: DriveListModel
+    /// The kind of file shown; nil for everything.
+    @State private var kind: FileKind?
 
-    init(drive: Drive, source: DriveSource, title: String, empty: EmptyText, canAdd: Bool = true) {
+    init(
+        drive: Drive,
+        source: DriveSource,
+        title: String = "",
+        empty: EmptyText,
+        canAdd: Bool = true,
+        @ToolbarContentBuilder actions: () -> Actions
+    ) {
         self.drive = drive
         self.source = source
         self.title = title
         self.empty = empty
         self.canAdd = canAdd
+        self.actions = actions()
         _model = State(initialValue: DriveListModel(store: drive.store))
+    }
+
+    private var folderID: String? {
+        if case let .folder(id) = source { id } else { nil }
     }
 
     var body: some View {
         let sort = source == .recent ? SortBy.modified : drive.view.sort
         Group {
             if let listing = model.listing {
-                ItemList(drive: drive, listing: DriveLogic.sorted(listing, by: sort), grid: drive.view.grid, empty: empty)
-                    .refreshable { await model.load(source) }
+                ItemList(
+                    drive: drive,
+                    listing: DriveLogic.sorted(DriveLogic.filtered(listing, by: kind), by: sort),
+                    grid: drive.view.grid,
+                    empty: kind == nil ? empty : EmptyText(icon: "lucide-search", title: DriveStrings.browserNoResults)
+                )
+                .refreshable { await model.load(source) }
             } else if model.error != nil {
                 LoadErrorView(error: model.error) { await model.load(source) }
             } else {
@@ -80,11 +103,20 @@ struct BrowserView: View {
         }
         .background(Tokens.Palette.background)
         .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { ViewMenu(view: drive.view, sortable: source != .recent) }
-        }
-        .overlay(alignment: .bottomTrailing) {
-            if case let .folder(id) = source, canAdd { AddButton(drive: drive, folderID: id) }
+            if canAdd {
+                ToolbarItem(placement: .topBarLeading) { AddButton(drive: drive, folderID: folderID) }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                FilterMenu(
+                    kinds: DriveLogic.filters(model.listing ?? Listing(), chosen: kind),
+                    kind: $kind,
+                    view: drive.view,
+                    sortable: source != .recent
+                )
+            }
+            actions
         }
         .overlay(alignment: .bottom) {
             if let progress = drive.uploader.progress {
@@ -114,9 +146,7 @@ struct FolderView: View {
                 description: folder?.canChange == false ? DriveStrings.browserViewOnlyFolder : DriveStrings.browserEmptyDescription
             ),
             canAdd: folder?.canChange == true
-        )
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
+        ) {
             ToolbarItem(placement: .topBarTrailing) { SearchButton(drive: drive) }
             if let folder {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -137,19 +167,34 @@ struct FolderView: View {
     }
 }
 
-/// The order, and rows or cards.
-private struct ViewMenu: View {
+/// The list's filter, as the other apps have it: the kind of file, the order,
+/// and rows or cards. The icon is blue while a kind is chosen.
+private struct FilterMenu: View {
+    let kinds: [FileKind]
+    @Binding var kind: FileKind?
     @Bindable var view: ViewOptions
     let sortable: Bool
 
     var body: some View {
         Menu {
+            if !kinds.isEmpty {
+                Picker(selection: $kind) {
+                    Text(DriveStrings.browserFilterAll).tag(FileKind?.none)
+                    ForEach(kinds, id: \.self) { kind in
+                        Text(kind.label ?? "").tag(FileKind?.some(kind))
+                    }
+                } label: {
+                    EmptyView()
+                }
+                .pickerStyle(.inline)
+            }
             if sortable {
                 Picker(DriveStrings.browserSortBy, selection: $view.sort) {
                     Text(DriveStrings.browserSortName).tag(SortBy.name)
                     Text(DriveStrings.browserSortModified).tag(SortBy.modified)
                     Text(DriveStrings.browserSortSize).tag(SortBy.size)
                 }
+                .pickerStyle(.inline)
             }
             Button {
                 view.grid.toggle()
@@ -161,10 +206,13 @@ private struct ViewMenu: View {
             }
             .accessibilityIdentifier("toggle-view")
         } label: {
-            Image("lucide-arrow-up-down")
+            Image("lucide-list-filter")
+                .renderingMode(.template)
+                .foregroundStyle(kind == nil ? Tokens.Palette.foreground : Color(light: 0x2563EB, dark: 0x3B82F6))
         }
-        .accessibilityLabel(DriveStrings.browserSortBy)
-        .accessibilityIdentifier("sort")
+        .accessibilityLabel(DriveStrings.browserFilter)
+        .accessibilityValue(kind?.label ?? DriveStrings.browserFilterAll)
+        .accessibilityIdentifier("list-filter")
     }
 }
 
@@ -186,8 +234,7 @@ struct ItemList: View {
                     section(both ? DriveStrings.browserFiles : nil, listing.files.map(DriveItem.file))
                 }
                 .padding(.horizontal, Tokens.Spacing.l)
-                // Room for the add button over the last row.
-                .padding(.bottom, 88)
+                .padding(.bottom, Tokens.Spacing.xl)
             }
         }
         .scrollDismissesKeyboard(.immediately)
@@ -222,6 +269,9 @@ struct ItemList: View {
 struct SearchView: View {
     let drive: Drive
     @State private var query = ""
+    @State private var filter = SearchFilter.all
+    /// The words last looked for: only new ones wait for the typing to stop.
+    @State private var looked = ""
     @State private var width: CGFloat = 0
     @State private var model: DriveListModel
 
@@ -230,18 +280,29 @@ struct SearchView: View {
         _model = State(initialValue: DriveListModel(store: drive.store))
     }
 
+    private struct Search: Hashable {
+        let text: String
+        let filter: SearchFilter
+    }
+
     private var text: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    /// Nothing to look for until there are words or a filter.
+    private var idle: Bool { text.isEmpty && filter == .all }
 
     var body: some View {
         Group {
             if model.error != nil {
-                LoadErrorView(error: model.error) { await model.load(.search(text)) }
+                LoadErrorView(error: model.error) { await model.load(.search(text, filter)) }
             } else if let listing = model.listing {
                 ItemList(
                     drive: drive,
                     listing: listing,
                     grid: false,
-                    empty: EmptyText(icon: "lucide-search", title: DriveStrings.browserNoResults, description: DriveStrings.browserNoResultsDescription)
+                    empty: EmptyText(
+                        icon: "lucide-search",
+                        title: DriveStrings.browserNoResults,
+                        description: text.isEmpty ? nil : DriveStrings.browserNoResultsDescription
+                    )
                 )
             } else if model.loading {
                 ProgressView()
@@ -260,17 +321,32 @@ struct SearchView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .task(id: query) {
-            guard !text.isEmpty else {
+        .filterBar { filters }
+        .task(id: Search(text: text, filter: filter)) {
+            guard !idle else {
+                looked = ""
                 model.clear()
                 return
             }
-            guard (try? await Task.sleep(for: DriveLogic.searchDebounce)) != nil else { return }
-            await model.load(.search(text))
+            if text != looked {
+                guard (try? await Task.sleep(for: DriveLogic.searchDebounce)) != nil else { return }
+                looked = text
+            }
+            await model.load(.search(text, filter))
         }
         .onChange(of: drive.store.changes) { _, _ in
-            guard !text.isEmpty else { return }
-            Task { await model.load(.search(text)) }
+            guard !idle else { return }
+            Task { await model.load(.search(text, filter)) }
+        }
+    }
+
+    /// Everything, folders, or one kind of file, as the other apps' search has them.
+    private var filters: some View {
+        QuickFilterRow {
+            ForEach(SearchFilter.choices) { choice in
+                QuickFilter(title: choice.label, icon: choice.icon, selected: filter == choice) { filter = choice }
+                    .accessibilityIdentifier("search-filter-\(choice.id)")
+            }
         }
     }
 }

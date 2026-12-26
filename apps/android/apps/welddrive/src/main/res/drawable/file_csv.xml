@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A CSV, in its own colours. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF00AF57"
+        android:fillType="evenOdd"
+        android:pathData="M2 5.334A3.334 3.334 0 0 1 5.334 2L18.666 2A3.334 3.334 0 0 1 22 5.334L22 18.666A3.334 3.334 0 0 1 18.666 22L5.334 22A3.334 3.334 0 0 1 2 18.666Z" />
+    <path
+        android:pathData="M7.906 10.086C7.742 9.753 7.508 9.32 6.399 9.398C5.428 9.487 4.726 10.364 4.799 11.834C4.657 13.553 5.394 14.924 7.044 14.543C7 14.602 7.781 14.32 7.984 13.914"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.789" />
+    <path
+        android:pathData="M13.449 9.979C13.143 9.578 13.094 9.312 11.961 9.312C10.955 9.386 10.551 10.042 10.688 10.501C10.531 11.121 11.277 11.492 12.137 11.941C12.942 12.43 13.568 12.62 13.578 13.255C13.73 14.178 12.952 14.688 11.883 14.688C10.604 14.536 10.75 14.211 10.352 13.792"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.633" />
+    <path
+        android:pathData="M15.691 9.371L17.309 14.62L17.832 14.512L19.429 9.361"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.633" />
+</vector>

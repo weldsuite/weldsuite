@@ -139,6 +139,33 @@ class DriveLogicTest {
     }
 
     @Test
+    fun aListIsFilteredByTheKindsInIt() {
+        val files = listOf(FileKind.RICH_DOCUMENT, FileKind.DOCUMENT, FileKind.IMAGE, FileKind.OTHER).mapIndexed { index, kind ->
+            DriveFile("f$index", "f$index", kind = kind)
+        }
+        val listing = Listing(listOf(folder("d")), files)
+        assertEquals(listOf(FileKind.IMAGE, FileKind.DOCUMENT), DriveLogic.filters(listing, null))
+        assertEquals(listOf(FileKind.PDF), DriveLogic.filters(Listing(), FileKind.PDF))
+        assertEquals(listing, DriveLogic.filtered(listing, null))
+        assertEquals(Listing(files = files.take(2)), DriveLogic.filtered(listing, FileKind.DOCUMENT))
+    }
+
+    @Test
+    fun aWeldDocumentCarriesItsAppsLogo() {
+        fun app(to: String?, kind: FileKind = FileKind.OTHER, doc: Boolean = false) =
+            DriveLogic.app(DriveFile("f1", "f1", kind = kind, navigateTo = to, isWeldDoc = doc))
+        assertEquals(EditorApp.WELDSHEETS, app("/weldsheets/s1"))
+        assertEquals(EditorApp.WELDSHEETS, app("/weldflow/project/p/table/f1"))
+        assertEquals(EditorApp.WELDBOARD, app("/weldboard/b1"))
+        assertEquals(EditorApp.WELDBOARD, app("/weldflow/project/p/whiteboard/b1"))
+        assertEquals(EditorApp.WELDSLIDES, app("/weldslides/p1"))
+        assertEquals(EditorApp.WELDDOCS, app("/welddocs/d1"))
+        assertEquals(EditorApp.WELDDOCS, app("/weldflow/project/p/documents"))
+        assertEquals(EditorApp.WELDDOCS, app(null, doc = true))
+        assertNull(app(null, kind = FileKind.SPREADSHEET))
+    }
+
+    @Test
     fun aLinkOpensTheItemInItsWorkspace() {
         val origin = "https://app.weldsuite.eu/"
         assertEquals("https://app.weldsuite.eu/w/acme/welddrive?file=f1", DriveLogic.itemLink(origin, "acme", DriveFile("f1", "a.pdf")))
@@ -173,6 +200,51 @@ class DriveLogicTest {
         assertEquals(listOf("cor"), DriveLogic.addable(listOf(ann, bob, cor), sharing, "me", "").map { it.userId })
         assertEquals(emptyList<String>(), DriveLogic.addable(listOf(ann, bob, cor), sharing, "cor", "").map { it.userId })
         assertEquals(listOf("cor"), DriveLogic.addable(listOf(cor), sharing, "me", "COR@").map { it.userId })
+    }
+
+    @Test
+    fun everyoneWithAccessIsShownOnceWithTheOwnerFirst() {
+        val ann = DrivePerson("ann", "Ann", "ann@a.test", null)
+        val bob = DrivePerson("bob", "Bob", "bob@a.test", null)
+        val cor = DrivePerson("cor", null, "cor@a.test", null)
+        val sharing = SharingInfo(
+            owner = ann,
+            general = GeneralAccess.RESTRICTED,
+            effectiveGeneral = GeneralAccess.RESTRICTED,
+            role = AccessRole.OWNER,
+            shares = listOf(ShareEntry(bob, AccessRole.VIEWER)),
+            inherited = listOf(ShareEntry(bob, AccessRole.EDITOR, "Clients"), ShareEntry(cor, AccessRole.VIEWER, "Clients")),
+        )
+        assertEquals(listOf("ann", "bob", "cor"), sharing.people.map { it.userId })
+        assertEquals("bob", DriveFile("f1", "Plan", uploadedById = "bob").ownerId)
+        assertEquals("cor", DriveFolder("d1", "Clients", createdById = "cor").ownerId)
+    }
+
+    @Test
+    fun anUploadHasTheIconOfItsType() {
+        fun icon(name: String, mime: String? = null) =
+            DriveLogic.icon(DriveFile("f1", name, mimeType = mime, kind = DriveLogic.kindOf(mime, name)))
+        assertEquals(FileIcon.PDF, icon("a.pdf", "application/pdf"))
+        assertEquals(FileIcon.XLS, icon("a.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+        assertEquals(FileIcon.CSV, icon("a.csv", "text/csv"))
+        assertEquals(FileIcon.DOC, icon("a.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+        assertEquals(FileIcon.TEXT, icon("a.txt", "text/plain"))
+        assertEquals(FileIcon.CODE, icon("a.html", "text/html"))
+        assertEquals(FileIcon.PPT, icon("a.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"))
+        assertEquals(FileIcon.ZIP, icon("a.zip", "application/zip"))
+        assertEquals(FileIcon.OTHER, icon("a.dwg"))
+        assertEquals(FileIcon.AUDIO, DriveLogic.icon(DriveFile("f1", "Call", mimeType = "audio/mpeg", kind = FileKind.RECORDING)))
+        assertEquals(null, DriveLogic.icon(DriveFile("f1", "Board", kind = FileKind.WHITEBOARD)))
+    }
+
+    @Test
+    fun aSearchFilterAsksForItsFileTypes() {
+        assertEquals(null, SearchFilter.All.types)
+        assertEquals(emptyList<String>(), SearchFilter.Folders.types)
+        assertEquals(listOf("pdf"), SearchFilter.Kind(FileKind.PDF).types)
+        assertEquals(listOf("document", "rich-document"), SearchFilter.Kind(FileKind.DOCUMENT).types)
+        // A button for every kind the lists' filter has.
+        assertEquals(2 + FileKind.entries.count { it != FileKind.OTHER && it.filter == it }, SearchFilter.choices.size)
     }
 
     @Test

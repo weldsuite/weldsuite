@@ -12,6 +12,7 @@ retrofit = "3.0.0"
 appauth = "0.11.1"
 biometric = "1.1.0"
 browser = "1.8.0"
+webkit = "1.12.1"
 openapi-generator = "7.13.0"
 junit = "4.13.2"
 desugar = "2.1.5"
@@ -42,6 +43,7 @@ retrofit-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-ko
 appauth = { module = "net.openid:appauth", version.ref = "appauth" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 browser = { module = "androidx.browser:browser", version.ref = "browser" }
+webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 junit = { module = "junit:junit", version.ref = "junit" }
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }

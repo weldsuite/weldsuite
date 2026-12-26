@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sound file, in its own colours. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFC413D"
+        android:fillType="evenOdd"
+        android:pathData="M2 5.334A3.334 3.334 0 0 1 5.334 2L18.666 2A3.334 3.334 0 0 1 22 5.334L22 18.666A3.334 3.334 0 0 1 18.666 22L5.334 22A3.334 3.334 0 0 1 2 18.666Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M5.334 12A6.666 6.666 0 0 1 18.666 12L18.666 17.219A1.445 1.445 0 0 1 17.221 18.664L15.664 18.664A1.445 1.445 0 0 1 14.219 17.219L14.219 15.328A1.109 1.109 0 0 1 15.328 14.219L16.445 14.219L16.445 12A4.445 4.445 0 0 0 7.555 12L7.555 14.219L8.672 14.219A1.109 1.109 0 0 1 9.781 15.328L9.781 17.219A1.445 1.445 0 0 1 8.336 18.664L6.779 18.664A1.445 1.445 0 0 1 5.334 17.219Z" />
+</vector>

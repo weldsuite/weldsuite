@@ -44,6 +44,8 @@
     "sortSize": "Izmērs",
     "listView": "Saraksta skats",
     "gridView": "Režģa skats",
+    "filter": "Filtrēt",
+    "filterAll": "Visi",
     "empty": "Failu vēl nav",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Šī mape ir tukša",

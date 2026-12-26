@@ -3,6 +3,12 @@ import Foundation
 import Observation
 import UIKit
 
+/// An access token for a page of the platform inside an app, and when it runs out.
+public struct WebToken: Equatable, Sendable {
+    public let value: String
+    public let expiresAt: Date
+}
+
 /// How a sign-in ended.
 public enum SignInOutcome: Equatable, Sendable {
     case signedIn
@@ -99,6 +105,18 @@ public final class OidcSession {
         authState?.setNeedsTokenRefresh()
         return await token(renewing: true)
     }
+
+    /// The access token for a page of the platform inside the app
+    /// (`PlatformPage`), good for a while: the page asks for the next one a
+    /// minute before this one ends. Nil when signed out or offline.
+    public func webToken() async -> WebToken? {
+        var value = await token()
+        if value != nil, tokenExpiry.timeIntervalSinceNow < Self.webTokenMinimum { value = await refreshedToken() }
+        guard let value, tokenExpiry > Date() else { return nil }
+        return WebToken(value: value, expiresAt: tokenExpiry)
+    }
+
+    private var tokenExpiry: Date { authState?.lastTokenResponse?.accessTokenExpirationDate ?? .distantPast }
 
     private func token(renewing: Bool) async -> String? {
         guard let state = authState else { return nil }
@@ -336,6 +354,8 @@ public final class OidcSession {
     private static let directoryRetrySeconds: [Int] = [1, 3, 9]
     /// Seconds before its expiry from which a token counts as expired; AppAuth's own margin is 60.
     private static let expiryMargin: TimeInterval = 65
+    /// The least a page gets: more than the minute it renews ahead.
+    private static let webTokenMinimum: TimeInterval = 120
 }
 
 /// Whether WeldID ended the session: it refused the refresh token. AppAuth

@@ -3,39 +3,26 @@ import UIKit
 import WeldCore
 import WeldUI
 
-// The header WeldMail, WeldChat and WeldDesk have: round glass buttons in the
-// toolbar, the signed-in person's avatar among them, and the search field in
-// the header's glass.
+// The header WeldMail, WeldChat and WeldMeet have: adding on the left; the
+// list's filter, search and the signed-in person's avatar on the right, each
+// in a round glass button of its own. The search field is in the header's glass.
 
-extension View {
-    /// A tab's header: search, and the person's avatar with settings and the workspaces.
-    func driveHeader(drive: Drive, workspaces: [WorkspaceRef]) -> some View {
-        modifier(DriveHeader(drive: drive, workspaces: workspaces))
+/// Keeps the buttons in glass circles of their own on iOS 26 and later, rather than one capsule.
+struct HeaderGap: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
     }
 }
 
-private struct DriveHeader: ViewModifier {
+/// The signed-in person's avatar: settings, the trash and the workspaces.
+struct AccountMenu: View {
     let drive: Drive
     let workspaces: [WorkspaceRef]
 
     @Environment(\.displayScale) private var displayScale
     @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItem(placement: .topBarTrailing) { SearchButton(drive: drive) }
-            trailingGap
-            ToolbarItem(placement: .topBarTrailing) { avatarMenu }
-        }
-    }
-
-    /// Keeps search and the avatar in two glass circles on iOS 26 and later,
-    /// rather than one capsule.
-    @ToolbarContentBuilder private var trailingGap: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
-    }
 
     /// The avatar drawn as an image: the toolbar sets an image in a round glass
     /// button, as search's, where it gives a view a wider capsule.
@@ -50,7 +37,7 @@ private struct DriveHeader: ViewModifier {
         return Image(uiImage: image).renderingMode(.original)
     }
 
-    private var avatarMenu: some View {
+    var body: some View {
         Menu {
             Section(drive.person.email ?? drive.person.name ?? "") {
                 Button {
@@ -103,13 +90,114 @@ struct SearchButton: View {
     }
 }
 
+/// WeldMail's quick filter, in Liquid Glass: a glass capsule with a Lucide
+/// icon and semibold text, black glass while on (white in dark mode).
+struct QuickFilter: View {
+    let title: String
+    /// A Lucide icon in the asset catalog, such as `lucide-folder`.
+    let icon: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(icon)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 17, height: 17)
+                Text(title)
+                    .font(.inter(size: 14.5, weight: .semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(selected ? Tokens.Palette.background : Tokens.Palette.foreground.opacity(0.8))
+            .padding(.leading, 14)
+            .padding(.trailing, 15)
+            .frame(height: 34)
+            .contentShape(Capsule())
+            .quickFilterGlass(selected: selected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// A row of quick filters under the header, as WeldMail's.
+struct QuickFilterRow<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Tokens.Spacing.s) { content }
+                .padding(.horizontal, Tokens.Spacing.l)
+                // The top margin is the filter bar's.
+                .padding(.bottom, Tokens.Spacing.s)
+        }
+        // The glass's edge and its press reach past the row.
+        .scrollClipDisabled()
+    }
+}
+
+private extension View {
+    /// Liquid Glass on iOS 26 and later, tinted black while on; a flat capsule before that.
+    @ViewBuilder
+    func quickFilterGlass(selected: Bool) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(selected ? .regular.tint(Tokens.Palette.foreground).interactive() : .regular.interactive(), in: Capsule())
+        } else {
+            background(selected ? Tokens.Palette.foreground : Tokens.Palette.secondary, in: Capsule())
+        }
+    }
+}
+
+extension View {
+    /// A bar under the header that the list scrolls beneath, as WeldChat's.
+    /// On iOS 26 and later the header and the bar stand on the page's
+    /// colour, which fades out under the chips; before that the bar is opaque.
+    @ViewBuilder
+    func filterBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .top, spacing: 0) {
+                barStack(bar)
+                    .padding(.bottom, Tokens.Spacing.s)
+                    .background {
+                        VStack(spacing: 0) {
+                            Tokens.Palette.background
+                            LinearGradient(
+                                colors: [Tokens.Palette.background, Tokens.Palette.background.opacity(0)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                            .frame(height: Tokens.Spacing.l)
+                        }
+                        .ignoresSafeArea(edges: .top)
+                        .allowsHitTesting(false)
+                    }
+            }
+            .scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            safeAreaInset(edge: .top, spacing: 0) { barStack(bar).background(Tokens.Palette.background) }
+        }
+    }
+
+    /// The bar with the chips' top margin as a view of its own above it, so
+    /// the chips' scroll view never touches the header (see WeldChat's `filterBar`).
+    private func barStack<Bar: View>(_ bar: () -> Bar) -> some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: Tokens.Spacing.s)
+            bar()
+        }
+    }
+}
+
 /// The search field in the header's glass, beside the back button.
 struct DriveSearchField: View {
     @Binding var query: String
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .medium)).foregroundStyle(Tokens.Palette.mutedForeground)
+            LucideIcon(name: "lucide-search", size: 18).foregroundStyle(Tokens.Palette.mutedForeground)
             TextField(DriveStrings.browserSearchPlaceholder, text: $query)
                 .font(.inter(.subheadline))
                 .textInputAutocapitalization(.never)
@@ -176,7 +264,7 @@ private struct FocusOnAppear: UIViewRepresentable {
     }
 }
 
-/// The round button over a list that adds to it: a folder, files, photos.
+/// The header's plus, which adds to a list: a folder, files, photos.
 struct AddButton: View {
     let drive: Drive
     /// Nil: My Drive.
@@ -196,16 +284,9 @@ struct AddButton: View {
             }
         } label: {
             Image("lucide-plus")
-                .renderingMode(.template)
-                .resizable()
-                .frame(width: 24, height: 24)
-                .foregroundStyle(Tokens.Palette.primaryForeground)
-                .frame(width: 56, height: 56)
-                .addGlass()
         }
         .accessibilityLabel(DriveStrings.addTitle)
         .accessibilityIdentifier("add")
-        .padding(Tokens.Spacing.l)
     }
 
     private func takePhoto() {
@@ -245,16 +326,6 @@ extension View {
             glassEffect(interactive ? .regular.interactive() : .regular, in: Capsule())
         } else {
             background(Tokens.Palette.muted, in: Capsule())
-        }
-    }
-
-    /// The add button's round glass, in the platform's primary colour.
-    @ViewBuilder
-    fileprivate func addGlass() -> some View {
-        if #available(iOS 26.0, *) {
-            glassEffect(.regular.tint(Tokens.Palette.primary).interactive(), in: Circle())
-        } else {
-            background(Tokens.Palette.primary, in: Circle()).shadow(color: .black.opacity(0.18), radius: 8, y: 3)
         }
     }
 }
