@@ -2,18 +2,18 @@
 
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const api = vi.hoisted(() => ({ get: vi.fn(), listEmployees: vi.fn(), listAbsences: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), listEmployees: vi.fn(), listAbsences: vi.fn(), listAttendance: vi.fn() }));
 
 vi.mock('@/lib/api/use-app-api', () => ({
-  useAppApi: () => ({ weldhr: { listEmployees: api.listEmployees, listAbsences: api.listAbsences } }),
+  useAppApi: () => ({ weldhr: { listEmployees: api.listEmployees, listAbsences: api.listAbsences, listAttendance: api.listAttendance } }),
   useAppApiClient: () => ({ getClient: async () => ({ get: api.get }) }),
 }));
 
 import { useAllArticles } from './use-helpdesk-queries';
-import { useAllHrAbsences, useAllHrEmployees } from './use-weldhr-queries';
+import { useAllHrAbsences, useAllHrEmployees, useInfiniteHrAbsences, useInfiniteHrAttendance } from './use-weldhr-queries';
 import { useAllWeldstashProductStock, useAllWeldstashWarehouses, useWeldstashSuppliersById } from './use-weldstash-queries';
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -29,6 +29,7 @@ beforeEach(() => {
   const list = async ({ cursor }: { cursor?: string }) => (cursor === 'next' ? LAST : FIRST);
   api.listEmployees.mockReset().mockImplementation(list);
   api.listAbsences.mockReset().mockImplementation(list);
+  api.listAttendance.mockReset().mockImplementation(list);
 });
 
 describe('lists read to the end', () => {
@@ -57,6 +58,22 @@ describe('lists read to the end', () => {
     const { result } = renderHook(() => useAllHrAbsences(period), { wrapper });
     await waitFor(() => expect(result.current.data?.data).toHaveLength(2));
     expect(api.listAbsences).toHaveBeenLastCalledWith({ ...period, limit: 200, cursor: 'next' });
+  });
+});
+
+describe('lists that load more', () => {
+  it.each([
+    ['attendance', () => useInfiniteHrAttendance({ status: 'late', limit: 50 }), api.listAttendance, { status: 'late', limit: 50 }],
+    ['absences', () => useInfiniteHrAbsences({ status: 'ongoing', limit: 50 }), api.listAbsences, { status: 'ongoing', limit: 50 }],
+  ])('%s continues from the cursor with the same page size', async (_name, useList, list, params) => {
+    const { result } = renderHook(() => useList(), { wrapper });
+    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+    await act(async () => {
+      await result.current.fetchNextPage();
+    });
+    await waitFor(() => expect(result.current.hasNextPage).toBe(false));
+    expect(result.current.data?.pages.flatMap((page) => page.data.map((row) => row.id))).toEqual(['a', 'b']);
+    expect(list).toHaveBeenLastCalledWith({ ...params, cursor: 'next' });
   });
 });
 

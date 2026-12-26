@@ -13,8 +13,8 @@ import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig }
 import {
   useApproveHrAttendance,
   useDeleteHrAttendance,
-  useHrAttendance,
   useHrAttendanceSummary,
+  useInfiniteHrAttendance,
 } from '@/hooks/queries/use-weldhr-queries';
 import { cn } from '@/lib/utils';
 import { useCompanyFilterOptions, useEmployeeFilterOptions } from '../../components/filter-options';
@@ -59,7 +59,6 @@ export function RecordsTab() {
   const canApprove = can('attendance:approve');
 
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>(defaultFilters);
-  const [limit, setLimit] = useState(PAGE_SIZE);
   const [dialogState, setDialogState] = useState<'create' | HrAttendanceRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HrAttendanceRecord | null>(null);
   const [confirmApproveAll, setConfirmApproveAll] = useState(false);
@@ -88,12 +87,12 @@ export function RecordsTab() {
     unapproved: needsApproval || undefined,
   };
 
-  const { data, isLoading, isFetching, error } = useHrAttendance({ ...filters, limit });
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, error } = useInfiniteHrAttendance({ ...filters, limit: PAGE_SIZE });
   const { data: summary } = useHrAttendanceSummary({ from, to, employeeId, companyId });
   const approve = useApproveHrAttendance();
   const deleteRecord = useDeleteHrAttendance();
 
-  const rows = data?.data ?? [];
+  const rows = data?.pages.flatMap((page) => page.data) ?? [];
   const unapprovedVisible = canApprove ? rows.filter((r) => !r.approvedAt) : [];
 
   /** Approves every unapproved record in the current (filtered) list, after the confirm dialog. */
@@ -277,9 +276,9 @@ export function RecordsTab() {
           searchPlaceholder={t('weldhr.attendance.records.searchPlaceholder')}
           onEdit={canWrite ? (r) => setDialogState(r) : undefined}
           onDelete={canDelete ? (r) => setDeleteTarget(r) : undefined}
-          hasMore={data?.pagination.hasMore}
-          isLoadingMore={isFetching && !isLoading}
-          onLoadMore={() => setLimit((l) => l + PAGE_SIZE)}
+          hasMore={hasNextPage}
+          isLoadingMore={isFetchingNextPage}
+          onLoadMore={() => void fetchNextPage()}
           actionButtons={
             <div className="flex flex-wrap items-center gap-1.5">
               {summary && (
