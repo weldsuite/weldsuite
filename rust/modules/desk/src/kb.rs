@@ -4,7 +4,10 @@
 //! delete are the shared CRUD's; create and update are the route's own
 //! (slug, content aliases, excerpt, folder resolution, publish lifecycle,
 //! audience and locale), and so are the language versions
-//! (`GET|POST /:id/translations`, one version per locale).
+//! (`GET|POST /:id/translations`, one version per locale). `POST
+//! /:id/feedback` counts a teammate's "Was this article helpful?" answer, on
+//! an article in any status; readers of the help center answer through
+//! `/public/helpcenter/articles/:id/feedback`.
 //! `/api/canned-responses` (`routes/canned-responses/index.ts`): the CRUD of
 //! [`crate::library::CANNED_RESPONSES`] plus `/search`, `/categories` and
 //! `POST /:id/use`. `/api/helpdesk-changelog` and `/api/helpdesk-stats` are
@@ -63,6 +66,10 @@ where
         .route(
             "/{id}",
             delete(delete_article).route_layer(need(ARTICLES.delete)),
+        )
+        .route(
+            "/{id}/feedback",
+            post(article_feedback).route_layer(need(ARTICLES.read)),
         )
         .route(
             "/{id}/translations",
@@ -539,6 +546,61 @@ async fn delete_article(
         &json!({ "id": id }),
     );
     NoContent.into_response()
+}
+
+/// `POST /{id}/feedback` `{ helpful }`: one more on the article's helpful or
+/// not-helpful count. Not an edit: `updatedAt` stays. Answers both counts.
+async fn article_feedback(
+    State(state): State<DeskState>,
+    caller: Caller,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    const MESSAGE: &str = "Failed to record feedback";
+    let helpful = match validate(&headers, &body, |issues, fields| {
+        issues
+            .boolean(fields, "helpful", Presence::Required)
+            .into_option()
+            .unwrap_or_default()
+    }) {
+        Ok(helpful) => helpful,
+        Err(refusal) => return refusal.respond(MESSAGE),
+    };
+    let column = if helpful {
+        Article::HelpfulCount
+    } else {
+        Article::NotHelpfulCount
+    };
+    let counted = helpdesk_articles::Entity::update_many()
+        .col_expr(
+            column,
+            sea_orm::ExprTrait::add(Func::coalesce([Expr::col(column), Expr::val(0)]), 1),
+        )
+        .filter(Article::Id.eq(&id))
+        .filter(Article::DeletedAt.is_null())
+        .exec_with_returning(&orm(&caller.db))
+        .await;
+    let article = match counted {
+        Ok(rows) => rows.into_iter().next(),
+        Err(error) => return Refusal::from(error).respond(MESSAGE),
+    };
+    let Some(article) = article else {
+        return Refusal::not_found("Article", &id).respond(MESSAGE);
+    };
+    caller.publish(
+        &state,
+        ev::HELPDESK_ARTICLE_UPDATED,
+        &id,
+        &json!({
+            "id": id, "title": article.title, "slug": article.slug, "status": article.status,
+        }),
+    );
+    Data(json!({
+        "helpfulCount": article.helpful_count.unwrap_or(0),
+        "notHelpfulCount": article.not_helpful_count.unwrap_or(0),
+    }))
+    .into_response()
 }
 
 // ---------------------------------------------------------------------------
