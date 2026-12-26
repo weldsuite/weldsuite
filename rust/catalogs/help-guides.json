@@ -8906,6 +8906,34 @@
     },
     {
       "app": "WeldPanel",
+      "description": "Read every event your site and servers send, with its properties. Filter by event, person, property or date, and follow new events as they come in.",
+      "path": "/weldpanel/events",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Events** lists every event WeldPanel received, newest first. Use it to check that an event arrives with the right properties, or to see step by step what someone did.\n\nSeeing events needs two permissions, **View analytics reports and dashboards** and **View tracked user profiles**, because each event names the person behind it.",
+          "title": null
+        },
+        {
+          "id": "find-events",
+          "text": "Open **Events** under **Behaviour**.\n\n- **Date range** picks the period. Scroll down to load older events.\n- **All events** picks the events to list. Choose more than one to see them together. The cross after an event's name takes it out again.\n- **Filter** narrows the list on a **Visit or page** field (page path, country, device and so on), an **Event property**, a **User property** or a **Cohort**.\n- **Search** takes the id of one person: your user id after `identify()`, or the id of an anonymous visitor. The whole id is needed.\n\nThe list shows each event with the person, the page, the country and the time. The download button saves the events loaded so far as a CSV file.",
+          "title": "Find events"
+        },
+        {
+          "id": "look-at-one-event",
+          "text": "Click an event to open it. **Properties** lists everything it was sent with: your own properties first, then the ones WeldPanel adds, which start with `$`. **Details** shows the person, page, referrer, campaign, location, device and the event id.\n\n- **Open profile** goes to the person. Anonymous visitors have no profile.\n- **Open visit** goes to the visit the event belongs to, with its recording if there is one. You need permission to watch recordings.\n- **Only this event** and **Only this person** narrow the list.",
+          "title": "Look at one event"
+        },
+        {
+          "id": "follow-new-events",
+          "text": "Turn on **Live** to keep the newest 100 events of today and yesterday on screen. The list asks for new events every 30 seconds, and your event picks, filters and search still apply.\n\nAn event can take up to about five minutes to show up. To see who is on your site this moment, use the [Live view](/weldpanel/overview-and-live#live-view).",
+          "title": "Follow new events"
+        }
+      ],
+      "title": "Events"
+    },
+    {
+      "app": "WeldPanel",
       "description": "What rage clicks, dead clicks, quick backs, excessive scrolling and errors mean, and how to find the visits behind them.",
       "path": "/weldpanel/frustration-signals",
       "sections": [
@@ -9015,12 +9043,12 @@
         },
         {
           "id": "what-you-can-do",
-          "text": "- **Count traffic**: visitors, visits, pageviews, bounce rate, sources, countries and devices on the **Overview**.\n- **See who is on your site now** in the **Live** view.\n- **Analyse events** with **Trends**, **Funnels**, **Retention** and **Flows**, and keep the results as reports and dashboards.\n- **Recognise the users** of your app with `identify()`, and see each person's profile, activity and recordings under **Users**.\n- **Watch recordings** of visits, with rage clicks and errors marked on the timeline, and let AI summarise what happened.\n- **See heatmaps** of where people click and how far they scroll.\n- **Find frustration**: rage clicks, dead clicks, quick backs, excessive scrolling and JavaScript errors.\n- **Send events from your server**, or import older ones, with a server key.\n\nCharts lead to the recordings behind them. A funnel step with a big drop-off links to the visits of the people who dropped off there.",
+          "text": "- **Count traffic**: visitors, visits, pageviews, bounce rate, sources, countries and devices on the **Overview**.\n- **See who is on your site now** in the **Live** view.\n- **Read every event** as it came in, with its properties, under **Events**.\n- **Analyse events** with **Trends**, **Funnels**, **Retention** and **Flows**, and keep the results as reports and dashboards.\n- **Recognise the users** of your app with `identify()`, and see each person's profile, activity and recordings under **Users**.\n- **Watch recordings** of visits, with rage clicks and errors marked on the timeline, and let AI summarise what happened.\n- **See heatmaps** of where people click and how far they scroll.\n- **Find frustration**: rage clicks, dead clicks, quick backs, excessive scrolling and JavaScript errors.\n- **Send events from your server**, or import older ones, with a server key.\n\nCharts lead to the recordings behind them. A funnel step with a big drop-off links to the visits of the people who dropped off there.",
           "title": "What you can do"
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar group | Pages |\n| --- | --- |\n| **Analyse** | **Overview**, **Reports**, **Dashboards**, **Metric trees**, **Performance** |\n| **Behaviour** | **Live**, **Users**, **Groups**, **Recordings**, **Heatmaps**, **Frustration** |\n| **Saved** | **Cohorts**, **Alerts**, **Scheduled reports** |\n| **Setup** | **Projects**, **Lexicon**, **Data** |\n\nTrends, funnels, retention, flows, stickiness, lifecycle, impact and signal are types of report: start one from **Reports** with **New report**.\n\nA **project** is one website or app you track. Analytics pages show one project at a time: pick it in the **Project** menu at the top of the WeldPanel sidebar.\n\nYou only see the pages your role allows. Recordings and user profiles have their own permissions, see below.",
+          "text": "| Sidebar group | Pages |\n| --- | --- |\n| **Analyse** | **Overview**, **Reports**, **Dashboards**, **Metric trees**, **Performance** |\n| **Behaviour** | **Live**, **Events**, **Users**, **Groups**, **Recordings**, **Heatmaps**, **Frustration** |\n| **Saved** | **Cohorts**, **Alerts**, **Scheduled reports** |\n| **Setup** | **Projects**, **Lexicon**, **Data** |\n\nTrends, funnels, retention, flows, stickiness, lifecycle, impact and signal are types of report: start one from **Reports** with **New report**.\n\nA **project** is one website or app you track. Analytics pages show one project at a time: pick it in the **Project** menu at the top of the WeldPanel sidebar.\n\nYou only see the pages your role allows. Recordings and user profiles have their own permissions, see below.",
           "title": "Where things are"
         },
         {
@@ -9035,7 +9063,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Set up a project](/weldpanel/get-started) | Create a project, add the snippet or npm package, check that events arrive |\n| [Consent and cookieless counting](/weldpanel/consent) | What is collected before consent, Global Privacy Control, consent mode |\n| [Track events and identify users](/weldpanel/track-events) | `track`, `identify`, `reset`, `people.*` and the lexicon |\n| [Traffic overview and live view](/weldpanel/overview-and-live) | Traffic numbers, filters, data freshness, who is online now |\n| [Trends, funnels, retention and flows](/weldpanel/analyse) | Building analyses from your events |\n| [Reports, dashboards and cohorts](/weldpanel/reports-and-dashboards) | Saving, sharing and grouping |\n| [Users and profiles](/weldpanel/users) | Profiles, the WeldCRM card, erasing a person |\n| [Session recordings](/weldpanel/recordings) | Sampling, masking, the player, favourites, AI summaries |\n| [Heatmaps](/weldpanel/heatmaps) | Clicks, areas and scroll depth on a page |\n| [Frustration signals](/weldpanel/frustration-signals) | What each signal means and where to find them |\n| [Server-side tracking and import](/weldpanel/server-side) | Server keys, the server client, the HTTP API |\n| [Usage and billing](/weldpanel/usage-and-billing) | Plan allowances, the credit wallet, warnings |\n| [Privacy and data storage](/weldpanel/privacy) | Where data is stored, what is never stored, how long it is kept |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Set up a project](/weldpanel/get-started) | Create a project, add the snippet or npm package, check that events arrive |\n| [Consent and cookieless counting](/weldpanel/consent) | What is collected before consent, Global Privacy Control, consent mode |\n| [Track events and identify users](/weldpanel/track-events) | `track`, `identify`, `reset`, `people.*` and the lexicon |\n| [Traffic overview and live view](/weldpanel/overview-and-live) | Traffic numbers, filters, data freshness, who is online now |\n| [Events](/weldpanel/events) | Every event with its properties, filters, following new events |\n| [Trends, funnels, retention and flows](/weldpanel/analyse) | Building analyses from your events |\n| [Reports, dashboards and cohorts](/weldpanel/reports-and-dashboards) | Saving, sharing and grouping |\n| [Users and profiles](/weldpanel/users) | Profiles, the WeldCRM card, erasing a person |\n| [Session recordings](/weldpanel/recordings) | Sampling, masking, the player, favourites, AI summaries |\n| [Heatmaps](/weldpanel/heatmaps) | Clicks, areas and scroll depth on a page |\n| [Frustration signals](/weldpanel/frustration-signals) | What each signal means and where to find them |\n| [Server-side tracking and import](/weldpanel/server-side) | Server keys, the server client, the HTTP API |\n| [Usage and billing](/weldpanel/usage-and-billing) | Plan allowances, the credit wallet, warnings |\n| [Privacy and data storage](/weldpanel/privacy) | Where data is stored, what is never stored, how long it is kept |",
           "title": "Guides"
         }
       ],

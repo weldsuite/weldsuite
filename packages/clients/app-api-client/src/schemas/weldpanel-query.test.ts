@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ZodTypeAny } from 'zod';
 import {
   aggregateGroupType,
+  eventsSpecSchema,
   flowsSpecSchema,
   frustrationRecordingsSearch,
   funnelCorrelationSpecSchema,
@@ -288,6 +289,7 @@ describe('other report kinds', () => {
     expect(vitalsSpecSchema.parse({ kind: 'vitals', projectId })).toMatchObject({ metric: 'lcp', percentile: 'p75', interval: 'day', limit: 10 });
     expect(signalSpecSchema.parse({ kind: 'signal', projectId, goal: { event: 'Upgraded' } })).toMatchObject({ topN: 10, windowDays: 7 });
     expect(sessionsSpecSchema.parse({ kind: 'sessions', projectId })).toMatchObject({ sort: 'started_desc', limit: 25 });
+    expect(eventsSpecSchema.parse({ kind: 'events', projectId })).toMatchObject({ limit: 50, filters: [], dateRange: { preset: '30d' } });
   });
 
   it('needs a property for an impact on a sum or average', () => {
@@ -320,13 +322,14 @@ describe('other report kinds', () => {
     { kind: 'vitals', projectId, metric: 'cls', percentile: 'p95' },
     { kind: 'impact', projectId, launchEvent: 'Used export', launchDate: '2026-10-01', metric: { event: 'Purchase' } },
     { kind: 'signal', projectId, goal: { event: 'Upgraded' }, candidates: ['Invited', '$pageview'] },
+    { kind: 'events', projectId, events: ['Purchase', '@pnce_abc'], distinctId: 'u_1' },
   ];
 
   it.each(SPECS.map((spec) => [spec.kind, spec] as const))('runs a %s spec through the query union', (kind, spec) => {
     expect(panelQuerySpecSchema.parse(spec).kind).toBe(kind);
   });
 
-  it('saves every kind but sessions, heatmaps and funnel correlation as a report', () => {
+  it('saves every kind but sessions, heatmaps, events and funnel correlation as a report', () => {
     const saveable = SPECS.filter((spec) => panelReportSpecSchema.safeParse(spec).success).map((spec) => spec.kind);
     expect(saveable).toEqual(['web', 'trends', 'funnel', 'retention', 'flows', 'stickiness', 'lifecycle', 'vitals', 'impact', 'signal']);
   });

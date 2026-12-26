@@ -126,7 +126,7 @@ pub fn activity_count_query(
 /// A scalar property value (`PanelPropertyScalar`).
 pub type PropertyScalar = Value;
 
-fn scalar_properties(raw: Option<&Value>) -> BTreeMap<String, PropertyScalar> {
+pub(super) fn scalar_properties(raw: Option<&Value>) -> BTreeMap<String, PropertyScalar> {
     let Some(Value::String(text)) = raw else {
         return BTreeMap::new();
     };

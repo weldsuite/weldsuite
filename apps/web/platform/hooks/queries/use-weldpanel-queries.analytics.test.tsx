@@ -49,6 +49,8 @@ import {
   useWeldPanelDashboard,
   useWeldPanelFunnel,
   useWeldPanelHeatmapPages,
+  useWeldPanelEvents,
+  useWeldPanelEventsTail,
   useWeldPanelLive,
   useWeldPanelPeople,
   useWeldPanelPeopleByEmail,
@@ -189,6 +191,25 @@ describe('queries', () => {
     expect(api.weldpanel.sessions.list).toHaveBeenLastCalledWith({ ...spec, cursor: 'o2' });
     await waitFor(() => expect(result.current.data?.sessions.map((s) => s.sessionId)).toEqual(['a', 'b', 'c']));
     expect(result.current.hasNextPage).toBe(false);
+  });
+
+  it('pages the event explorer, and tails the newest events without touching the pages', async () => {
+    const page = (ids: string[], nextCursor: string | null) => response('events', { events: ids.map((eventId) => ({ eventId })), hasMore: nextCursor !== null, nextCursor });
+    api.weldpanel.query.run.mockResolvedValueOnce(page(['c', 'b'], 't1_b')).mockResolvedValueOnce(page(['a'], null)).mockResolvedValueOnce(page(['d', 'c'], 't2_c'));
+    const spec = { kind: 'events', projectId: 'pnp_1' } as const;
+    const { wrapper } = setup();
+    const paged = renderHook(() => useWeldPanelEvents(spec), { wrapper });
+    await waitFor(() => expect(paged.result.current.data?.events).toHaveLength(2));
+    await act(async () => {
+      await paged.result.current.fetchNextPage();
+    });
+    expect(api.weldpanel.query.run).toHaveBeenLastCalledWith({ ...spec, cursor: 't1_b' });
+    await waitFor(() => expect(paged.result.current.data?.events.map((e) => e.eventId)).toEqual(['c', 'b', 'a']));
+    expect(paged.result.current.hasNextPage).toBe(false);
+
+    const tail = renderHook(() => useWeldPanelEventsTail(spec), { wrapper });
+    await waitFor(() => expect(tail.result.current.data?.result.events.map((e) => e.eventId)).toEqual(['d', 'c']));
+    expect(paged.result.current.data?.events).toHaveLength(3);
   });
 
   it('pages the people list with the server cursor', async () => {

@@ -18,7 +18,7 @@ import { UNHANDLED, type SampleAreaHandler, type SampleRequest } from '../reques
 import { explainResult, impactResult, metricTreePreview, metricTreeSaved, signalResult } from './query-insights';
 import { flowsResult, funnelCorrelationResult, funnelResult, lifecycleResult, retentionResult, stickinessResult } from './query-journeys';
 import { trendsResult } from './query-trends';
-import { heatmapResult, sessionsResult, vitalsResult, webResult } from './query-web';
+import { eventsResult, heatmapResult, sessionsResult, vitalsResult, webResult } from './query-web';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -55,6 +55,7 @@ const RESULT_OF: { [K in PanelQuerySpec['kind']]: (spec: Extract<PanelQuerySpec,
   signal: signalResult,
   sessions: sessionsResult,
   heatmap: heatmapResult,
+  events: eventsResult,
 };
 
 function answer(spec: PanelQuerySpec): PanelQueryResponse {

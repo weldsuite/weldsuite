@@ -3,6 +3,9 @@
 import type {
   PanelBreakdownRow,
   PanelEntryExitRow,
+  PanelEventRow,
+  PanelEventsResult,
+  PanelEventsSpec,
   PanelHeatmapElement,
   PanelHeatmapPoint,
   PanelHeatmapResult,
@@ -25,12 +28,15 @@ import type {
 import { PANEL_VITALS_THRESHOLDS, PANEL_WEB_DEFAULT_PANELS } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import {
   COUNTRIES,
+  EVENTS,
   SESSIONS,
   bucketsFor,
   personById,
+  pick,
   resolveRange,
   rng,
   seriesValues,
+  ymd,
   type SampleRange,
 } from '../dataset';
 import {
@@ -433,6 +439,65 @@ export function sessionsResult(spec: PanelSessionsSpec): PanelSessionsResult {
   return {
     range: resolved(range, false, spec.timezone),
     sessions: page.map((p) => p.row),
+    hasMore,
+    nextCursor: hasMore ? String(offset + limit) : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Event explorer
+// ---------------------------------------------------------------------------
+
+const EXPLORER_EVENTS = EVENTS.filter((event) => !event.name.startsWith('$')).map((event) => event.name);
+
+/** The events of a sample session, a minute or so apart: a pageview per page, and now and then a click or a custom event. */
+function explorerEvents(session: (typeof SESSIONS)[number], projectId: string): PanelEventRow[] {
+  const random = rng(`explorer|${projectId}|${session.sessionId}`);
+  const host = isApp(projectId) ? 'app.weldsuite.org' : 'weldsuite.eu';
+  const step = Math.max(2_000, (session.durationSeconds * 1000) / Math.max(1, session.pages.length * 2));
+  const names = session.pages.flatMap((path) => {
+    const extra = random() < 0.4 ? pick(random, EXPLORER_EVENTS) : '$autocapture';
+    return [{ name: '$pageview', path }, { name: extra, path }];
+  });
+  return names.map(({ name, path }, i): PanelEventRow => ({
+    eventId: `${session.sessionId}_${String(i).padStart(3, '0')}`,
+    name,
+    ts: new Date(new Date(session.startedAt).getTime() + i * step).toISOString(),
+    distinctId: session.distinctId ?? session.anonymousId,
+    userId: session.distinctId,
+    sessionId: session.sessionId,
+    url: `https://${host}${path}`,
+    path,
+    title: pagesFor(projectId).find((page) => page.path === path)?.title ?? null,
+    referrer: i === 0 ? `https://${session.referrerHost}/` : null,
+    utmSource: null,
+    utmMedium: null,
+    utmCampaign: null,
+    country: session.country,
+    region: null,
+    city: session.city,
+    deviceType: session.device === 'mobile' || session.device === 'tablet' ? session.device : 'desktop',
+    browser: session.browser,
+    os: session.os,
+    detail: name === '$autocapture' ? pick(random, ['Start free trial', 'Pricing', 'Book a demo']) : null,
+    lib: 'web',
+    properties: name.startsWith('$') ? {} : { plan: pick(random, ['trial', 'starter', 'business']), source: pick(random, ['pricing_page', 'blog', 'app']) },
+  }));
+}
+
+export function eventsResult(spec: PanelEventsSpec): PanelEventsResult {
+  const range = resolveRange(spec.dateRange);
+  const wanted = spec.events ?? [];
+  const pool = SESSIONS.flatMap((session) => explorerEvents(session, spec.projectId))
+    .filter((event) => (wanted.length === 0 || wanted.includes(event.name)) && (!spec.distinctId || event.distinctId === spec.distinctId))
+    .filter((event) => ymd(new Date(event.ts)) >= range.from && ymd(new Date(event.ts)) <= range.to)
+    .sort((a, b) => b.ts.localeCompare(a.ts));
+  const limit = spec.limit ?? 50;
+  const offset = Math.max(0, Number.parseInt(spec.cursor ?? '0', 10) || 0);
+  const hasMore = offset + limit < pool.length;
+  return {
+    range: resolved(range, false, spec.timezone),
+    events: pool.slice(offset, offset + limit),
     hasMore,
     nextCursor: hasMore ? String(offset + limit) : null,
   };

@@ -7,7 +7,7 @@
 
 mod common;
 
-use common::{num, run, run_with, try_run_with};
+use common::{ctx, num, refusal, run, run_with, try_run_with};
 use serde_json::{Value, json};
 use weldsuite_panel_domain::query::activity::lexicon_from_rows;
 use weldsuite_panel_domain::query::{
@@ -599,4 +599,76 @@ fn a_run_is_a_send_future_for_the_server() {
     };
     let run = weldsuite_panel_domain::query::run_panel_query(&parsed, &context, &executor);
     assert_send(&run);
+}
+
+fn event_row(id: &str, ts: &str) -> Value {
+    json!({
+        "event_id": id,
+        "name": "Purchase",
+        "ts": ts,
+        "person": "usr_1",
+        "user_id": "usr_1",
+        "session_id": "s_1",
+        "path": "/checkout",
+        "country": "NL",
+        "el_text": "Buy",
+        "error_message": null,
+        "lib": "web",
+        "properties": "{\"amount\":12,\"$user_id\":\"usr_1\",\"items\":[1,2]}"
+    })
+}
+
+#[tokio::test]
+async fn events_pages_newest_first_and_names_the_last_event_in_the_cursor() {
+    let ran = run(
+        json!({ "kind": "events", "projectId": "pnp_1", "limit": 2 }),
+        json!({
+            "events.list": [
+                event_row("ev_000003", "2026-11-14 11:00:00.250"),
+                event_row("ev_000002", "2026-11-14 11:00:00.125"),
+                event_row("ev_000001", "2026-11-14 10:00:00")
+            ]
+        }),
+    )
+    .await;
+    let out = ran.out();
+    let events = out["events"].as_array().expect("events");
+    assert_eq!(events.len(), 2);
+    assert_eq!(events[0]["eventId"], json!("ev_000003"));
+    assert_eq!(events[0]["ts"], json!("2026-11-14T11:00:00.250Z"));
+    assert_eq!(events[0]["distinctId"], json!("usr_1"));
+    assert_eq!(events[0]["detail"], json!("Buy"));
+    assert_eq!(events[0]["url"], Value::Null);
+    assert_eq!(events[0]["properties"]["amount"], json!(12));
+    assert_eq!(out["hasMore"], json!(true));
+
+    // The next page starts below that event, to the millisecond.
+    let cursor = out["nextCursor"].as_str().expect("a cursor").to_owned();
+    assert!(cursor.ends_with("_ev_000002"), "{cursor}");
+    let next = run(
+        json!({ "kind": "events", "projectId": "pnp_1", "limit": 2, "cursor": cursor }),
+        json!({ "events.list": [event_row("ev_000001", "2026-11-14 10:00:00")] }),
+    )
+    .await;
+    assert!(
+        next.sql("events.list").contains(
+            "(e.ts < TIMESTAMP '2026-11-14 11:00:00.125' OR (e.ts = TIMESTAMP '2026-11-14 11:00:00.125' AND e.event_id < 'ev_000002'))"
+        ),
+        "{}",
+        next.sql("events.list")
+    );
+    assert_eq!(next.out()["hasMore"], json!(false));
+    assert_eq!(next.out()["nextCursor"], Value::Null);
+}
+
+#[tokio::test]
+async fn events_refuses_a_cursor_that_is_not_its_own() {
+    for cursor in ["o2", "t_x", "t12", "t1' OR 1=1"] {
+        let refused = refusal(
+            json!({ "kind": "events", "projectId": "pnp_1", "cursor": cursor }),
+            &ctx(),
+        )
+        .await;
+        assert_eq!(refused, "Invalid cursor", "{cursor}");
+    }
 }
