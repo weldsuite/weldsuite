@@ -54,9 +54,17 @@ class CallRoom(context: Context, val audio: CallAudio) {
     /** Someone else is in the room. */
     val hasOthers: Boolean get() = room.remoteParticipants.isNotEmpty()
 
-    val micEnabled: Boolean get() = room.localParticipant.isMicrophoneEnabled
+    val micEnabled: Boolean get() = isPublished(Track.Source.MICROPHONE)
 
-    val cameraEnabled: Boolean get() = room.localParticipant.isCameraEnabled
+    val cameraEnabled: Boolean get() = isPublished(Track.Source.CAMERA)
+
+    /**
+     * Whether this phone sends [source] now, from the publication itself.
+     * LiveKit's own `isMicrophoneEnabled` and `isCameraEnabled` follow a moment
+     * later: read right after turning one on they still say off.
+     */
+    private fun isPublished(source: Track.Source): Boolean =
+        room.localParticipant.getTrackPublication(source)?.muted == false
 
     /** Turn the microphone on or off; whether it is on afterwards. */
     suspend fun setMicrophone(enabled: Boolean): Boolean {
