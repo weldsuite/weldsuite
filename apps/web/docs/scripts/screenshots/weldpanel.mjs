@@ -272,6 +272,19 @@ const eventsResult = {
   nextCursor: null,
 }
 
+/** What `POST /api/panel/query` answers: the events page and the overview, nothing else. */
+function queryAnswer(query) {
+  if (query?.kind === 'events') {
+    return { data: { kind: 'events', result: eventsResult, dataAsOf: minutesAgo(3), cached: false } }
+  }
+  if (query?.kind === 'web') {
+    const country = countryFilter(query)
+    const result = country ? forCountry(country) : webResult
+    return { data: { kind: 'web', result, dataAsOf: minutesAgo(3), cached: false } }
+  }
+  return { status: 404, body: { error: { code: 'not_mocked', message: 'No fixture for this query' } } }
+}
+
 const mockRoutes = fixtures([
   [/^GET \/api\/panel\/projects$/, () => list([project])],
   [new RegExp(`^GET /api/panel/projects/${PROJECT_ID}$`), () => ({ data: project })],
@@ -280,19 +293,7 @@ const mockRoutes = fixtures([
   [/^GET \/api\/panel\/(annotations|cohorts|lexicon|custom-events|computed-properties|group-types)$/, () => list([])],
   [
     /^POST \/api\/panel\/query$/,
-    ({ json }) =>
-      json?.kind === 'events'
-        ? { data: { kind: 'events', result: eventsResult, dataAsOf: minutesAgo(3), cached: false } }
-        : json?.kind === 'web'
-        ? {
-            data: {
-              kind: 'web',
-              result: countryFilter(json) ? forCountry(countryFilter(json)) : webResult,
-              dataAsOf: minutesAgo(3),
-              cached: false,
-            },
-          }
-        : { status: 404, body: { error: { code: 'not_mocked', message: 'No fixture for this query' } } },
+    ({ json }) => queryAnswer(json),
   ],
 ])
 
