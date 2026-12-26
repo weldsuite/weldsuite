@@ -435,21 +435,17 @@ pub(super) async fn mail_domain(
         .await
 }
 
-/// Sets `key` in the domain's `metadata`, leaving the rest as it is.
-async fn set_metadata(
-    db: &PgPool,
-    row: mail_domains::Model,
-    key: &str,
-    value: Value,
-) -> Result<(), DbErr> {
-    let mut metadata = row
-        .metadata
-        .filter(Value::is_object)
-        .unwrap_or_else(|| json!({}));
-    metadata[key] = value;
+/// Sets `key` in the domain's `metadata` in the database itself, so a key
+/// another writer set since the row was read stays. The first key of a
+/// domain without metadata makes the object.
+async fn set_metadata(db: &PgPool, id: &str, key: &str, value: Value) -> Result<(), DbErr> {
+    let merged = Expr::cust_with_values(
+        "(case when jsonb_typeof(metadata) = 'object' then metadata else '{}'::jsonb end) || $1::jsonb",
+        [json!({ key: value })],
+    );
     mail_domains::Entity::update_many()
-        .col_expr(mail_domains::Column::Metadata, Expr::value(metadata))
-        .filter(mail_domains::Column::Id.eq(row.id))
+        .col_expr(mail_domains::Column::Metadata, merged)
+        .filter(mail_domains::Column::Id.eq(id))
         .exec(&orm(db))
         .await?;
     Ok(())
@@ -474,7 +470,7 @@ pub(super) async fn claim_alert(db: &PgPool, mail_domain_id: &str) -> Result<boo
     if now - last < 24 * 3600 {
         return Ok(false);
     }
-    set_metadata(db, row, "dmarcAlertedAt", json!(now)).await?;
+    set_metadata(db, mail_domain_id, "dmarcAlertedAt", json!(now)).await?;
     Ok(true)
 }
 
@@ -517,7 +513,7 @@ pub(super) async fn claim_ready(
     let Some(next) = advice.next.filter(|_| advice.ready) else {
         return Ok(None);
     };
-    set_metadata(db, row, READY_FOR, json!(next)).await?;
+    set_metadata(db, mail_domain_id, READY_FOR, json!(next)).await?;
     Ok(Some(next))
 }
 
