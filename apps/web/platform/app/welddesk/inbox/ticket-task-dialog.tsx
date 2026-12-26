@@ -2,6 +2,7 @@ import { useMemo, useState, useTransition, type ComponentProps } from 'react';
 import { FolderKanban } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { TaskDialog } from '@/app/weldcrm/task-dialog';
 import { tasksApi } from '@/app/weldflow/lib/api-client';
 import { projectPickerOption } from '@/app/weldflow/my-tasks/created-projects';
@@ -55,6 +56,7 @@ function useTicketTaskBase(conversationId: string) {
 
 function FlowTicketTaskDialog({ open, onOpenChange, conversation, defaultTitle, defaultDescription }: Readonly<SharedProps>) {
   const { t } = useI18n();
+  const taskDates = useTaskDates();
   const base = useTicketTaskBase(conversation.id);
   const [isPending, startTransition] = useTransition();
   const [projectSearch, setProjectSearch] = useState('');
@@ -70,7 +72,7 @@ function FlowTicketTaskDialog({ open, onOpenChange, conversation, defaultTitle, 
         description: data.description,
         status: data.status,
         priority: data.priority,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: taskDates.write(data.dueDate),
         duration: data.duration,
         labels: data.labels,
         assigneeId: data.assigneeId,

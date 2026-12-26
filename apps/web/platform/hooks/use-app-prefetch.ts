@@ -1,5 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { useUser } from '@/lib/auth';
 import { buildQueryString, type DataResponse, type ListResponse } from '@weldsuite/app-api-client';
 import type { MailAccountRow } from '@weldsuite/app-api-client/domains/mail-accounts';
@@ -51,6 +53,7 @@ interface PrefetchContext {
   queryClient: QueryClient;
   appClient: () => Promise<{ get: <T>(url: string) => Promise<T> }>;
   userId: string | undefined;
+  taskDates: TaskDates;
   /** Warms a route's code-split chunk (and its own loaders), e.g. for the page hover is about to land on. */
   routerPrefetch: (href: string) => void;
 }
@@ -58,10 +61,10 @@ interface PrefetchContext {
 type Prefetcher = (ctx: PrefetchContext) => Promise<unknown> | void;
 
 const PREFETCHERS: Record<string, Prefetcher> = {
-  weldcrm: ({ queryClient, appClient, userId }) => {
+  weldcrm: ({ queryClient, appClient, userId, taskDates }) => {
     if (!userId) return;
     return queryClient.prefetchQuery({
-      queryKey: [...crmTasksKeys.list(), userId],
+      queryKey: crmTasksKeys.listFor(userId, taskDates),
       // Must match useCrmTasks' queryFn exactly — it returns a hydrated array,
       // not the raw `{ data }` envelope. Caching the envelope here breaks
       // consumers that iterate the result as an array.
@@ -71,7 +74,7 @@ const PREFETCHERS: Record<string, Prefetcher> = {
         const res = await client.get<{ data: RawTask[] }>(`/tasks?${params.toString()}`);
         return (res.data ?? []).map((task) => ({
           ...task,
-          dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
+          dueDate: taskDates.read(task.dueDate),
           createdAt: new Date(task.createdAt),
           completedAt: task.completedAt ? new Date(task.completedAt) : undefined,
         }));
@@ -223,6 +226,7 @@ export function useAppPrefetch() {
   const queryClient = useQueryClient();
   const { getClient: appClient } = useAppApiClient();
   const { user } = useUser();
+  const taskDates = useTaskDates();
   const userId = user?.id;
   const { prefetch: routerPrefetch } = useRouter();
 
@@ -243,12 +247,12 @@ export function useAppPrefetch() {
       // Running the prefetcher inside `.then` routes both sync throws and
       // rejections to the catch below.
       Promise.resolve()
-        .then(() => fn({ queryClient, appClient, userId, routerPrefetch }))
+        .then(() => fn({ queryClient, appClient, userId, taskDates, routerPrefetch }))
         .catch(() => {
           // Prefetch failures are non-fatal — the real hook will fetch on click.
         });
     }, HOVER_DEBOUNCE_MS);
-  }, [queryClient, appClient, userId, routerPrefetch]);
+  }, [queryClient, appClient, userId, taskDates, routerPrefetch]);
 
   const cancel = useCallback((appCode: string) => {
     const t = timers.current[appCode];

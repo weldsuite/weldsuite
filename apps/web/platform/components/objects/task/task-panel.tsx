@@ -22,6 +22,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 import { useAuth } from '@/lib/auth';
 import { EntityDetailView } from '@weldsuite/ui/components/entity-detail-view';
 import { useEntityChannel } from '@/components/entity-chat/entity-chat';
@@ -114,6 +116,7 @@ function toSubtaskItems(
 export function toCrmTask(
   api: TaskRow,
   memberLookup: Map<string, { name: string; avatar?: string }>,
+  taskDates: TaskDates = viewerTaskDates,
 ): CrmTask {
   const hydrate = (id: string) => {
     const m = memberLookup.get(id);
@@ -136,7 +139,7 @@ export function toCrmTask(
     priority: TASK_PANEL_PRIORITIES.find((p) => p === api.priority),
     assignee: primary,
     assignees: assigneesList,
-    dueDate: api.dueDate ? new Date(api.dueDate) : undefined,
+    dueDate: taskDates.read(api.dueDate),
     createdAt: api.createdAt ? new Date(api.createdAt) : new Date(),
     labels: api.labels ?? undefined,
     repeat: api.repeat ?? undefined,
@@ -300,6 +303,7 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
   const workspaceUrl = useWorkspaceUrl();
   const { id, isOpen, onClose } = props;
   const { userId } = useAuth();
+  const taskDates = useTaskDates();
   const { open: openPanel } = useObjectPanel();
 
   // Coordinate with the legacy WeldAgent and other detail panels — when this
@@ -371,8 +375,8 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const task = useMemo<CrmTask | null>(() => {
     if (!apiTask) return null;
-    return toCrmTask(apiTask, memberByUserId);
-  }, [apiTask, memberByUserId]);
+    return toCrmTask(apiTask, memberByUserId, taskDates);
+  }, [apiTask, memberByUserId, taskDates]);
 
   // The CRM record link belongs to tasks outside a project (CRM My Tasks).
   // It is always shown there, and for a project task that happens to carry one.
@@ -497,11 +501,11 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
   // ─── Mutations ────────────────────────────────────────────────────────
 
   const handleUpdate = useCallback((_taskId: string, data: TaskUpdateData) => {
-    const payload = buildTaskUpdatePayload(data);
+    const payload = buildTaskUpdatePayload(data, taskDates);
     updateMutation.mutate(payload, {
       onError: (err) => toast.error(err?.message || t('sweep.entities.updateTaskFailed')),
     });
-  }, [updateMutation, t]);
+  }, [updateMutation, t, taskDates]);
 
   // The section hands back the full map, so keys without a definition (the
   // legacy `attachments` blob) survive the save.

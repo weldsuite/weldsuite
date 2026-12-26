@@ -9,6 +9,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import type { LinkedObject, RaidItem } from '@weldsuite/app-api-client/domains/project-control';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useObjectPanel } from '@/components/object-panel';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
@@ -28,6 +29,7 @@ interface DetailTasksProps {
 
 function TaskRow({ link }: Readonly<{ link: LinkedObject }>) {
   const { t, language, format } = useI18n();
+  const taskDates = useTaskDates();
   const copy = t.projects.raid;
   const { projectId, abilities, now } = useRaid();
   const { open: openObjectPanel } = useObjectPanel();
@@ -37,7 +39,8 @@ function TaskRow({ link }: Readonly<{ link: LinkedObject }>) {
   const done = task.status === 'done';
   const cancelled = task.status === 'cancelled';
   let dueLabel: string = copy.tasks.done;
-  if (!done) dueLabel = task.dueDate ? formatShortDate(task.dueDate, intlLocaleOf(language), now) : copy.tasks.noDate;
+  const due = taskDates.read(task.dueDate);
+  if (!done) dueLabel = due ? formatShortDate(due.toISOString(), intlLocaleOf(language), now) : copy.tasks.noDate;
 
   const toggle = async () => {
     try {

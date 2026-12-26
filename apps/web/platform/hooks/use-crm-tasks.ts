@@ -1,5 +1,7 @@
 
 import { useCallback } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 import { getTranslations } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTopic } from '@weldsuite/realtime/react';
@@ -64,6 +66,9 @@ export interface Task {
 export const crmTasksKeys = {
   all: ['crm-tasks'] as const,
   list: () => [...crmTasksKeys.all, 'list'] as const,
+  /** The rows hold dates in the workspace's time zone, so the zone is part of the key. */
+  listFor: (assignedToId: string | undefined, dates: TaskDates) =>
+    [...crmTasksKeys.list(), assignedToId, dates.zone] as const,
 };
 
 export type RawTask = Omit<
@@ -90,12 +95,12 @@ function crmStatusToTaskStatus(s?: Task['status'] | 'in-progress' | 'blocked'): 
   return s;
 }
 
-export function hydrate(task: RawTask): Task {
+export function hydrate(task: RawTask, taskDates: TaskDates = viewerTaskDates): Task {
   const { linkedCompany, linkedPerson, duration, durationMinutes, ...rest } = task;
   return {
     ...rest,
     status: normalizeTaskStatus(task.status) as Task['status'],
-    dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
+    dueDate: taskDates.read(task.dueDate),
     createdAt: new Date(task.createdAt),
     completedAt: task.completedAt ? new Date(task.completedAt) : undefined,
     duration: duration ?? durationMinutes ?? undefined,
@@ -120,9 +125,10 @@ function useTaskLiveSync(): void {
 
 export function useCrmTasks(assignedToId?: string) {
   const { getClient } = useAppApiClient();
+  const taskDates = useTaskDates();
   useTaskLiveSync();
   return useQuery({
-    queryKey: [...crmTasksKeys.list(), assignedToId],
+    queryKey: crmTasksKeys.listFor(assignedToId, taskDates),
     queryFn: async () => {
       const client = await getClient();
       const params = new URLSearchParams();
@@ -131,12 +137,13 @@ export function useCrmTasks(assignedToId?: string) {
       params.set('crmLinked', 'true');
       const query = params.toString();
       const res = await client.get<{ data: RawTask[] }>(withQuery('/tasks', query));
-      return (res.data ?? []).map(hydrate);
+      return (res.data ?? []).map((task) => hydrate(task, taskDates));
     },
   });
 }
 
 export function useCreateTask() {
+  const taskDates = useTaskDates();
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
 
@@ -177,7 +184,7 @@ export function useCreateTask() {
           customerId: data.linkedCompanyId,
           personId: data.personId,
           duration: data.duration,
-          dueDate: data.dueDate ? data.dueDate.toISOString() : undefined,
+          dueDate: taskDates.write(data.dueDate),
           startDate: data.startDate ? data.startDate.toISOString() : undefined,
           labels: data.labels,
           repeat: data.repeat,
@@ -246,6 +253,7 @@ export function useToggleTask() {
 }
 
 export function useUpdateTask() {
+  const taskDates = useTaskDates();
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
 
@@ -273,7 +281,7 @@ export function useUpdateTask() {
       const payload: Record<string, unknown> = { ...data };
       if (data.dueDate) {
         payload.dueDate =
-          data.dueDate instanceof Date ? data.dueDate.toISOString() : data.dueDate;
+          data.dueDate instanceof Date ? taskDates.write(data.dueDate) : data.dueDate;
       }
       if (data.assignee !== undefined) {
         payload.assigneeId = data.assignee?.id ?? null;

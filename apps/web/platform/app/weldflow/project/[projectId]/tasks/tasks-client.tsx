@@ -1,5 +1,7 @@
 
 import React, { useState, useMemo, useTransition, useEffect, useCallback, useRef, useContext } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -205,7 +207,7 @@ interface RawApiTask extends Projects.ProjectTask {
 }
 
 // Transform API task to local Task format
-function transformApiTask(apiTask: RawApiTask): Task {
+function transformApiTask(apiTask: RawApiTask, taskDates: TaskDates): Task {
   const rawChildren = apiTask.children;
   const attachmentsFromCustomFields = Array.isArray(apiTask.customFields?.attachments)
     ? (apiTask.customFields.attachments as unknown[]).length
@@ -222,7 +224,7 @@ function transformApiTask(apiTask: RawApiTask): Task {
     assigneeId: apiTask.assigneeId || undefined,
     assigneeIds: apiTask.assigneeIds || (apiTask.assigneeId ? [apiTask.assigneeId] : undefined),
     assignees: apiTask.assignees || (apiTask.assignee ? [apiTask.assignee] : undefined),
-    dueDate: apiTask.dueDate ? new Date(apiTask.dueDate) : undefined,
+    dueDate: taskDates.read(apiTask.dueDate),
     duration: apiTask.duration ?? undefined,
     createdAt: new Date(apiTask.createdAt),
     labels: apiTask.labels || undefined,
@@ -241,7 +243,7 @@ function transformApiTask(apiTask: RawApiTask): Task {
     completedSubtaskCount: apiTask.completedSubtaskCount || 0,
     key: apiTask.key || undefined,
     repeat: apiTask.repeat || undefined,
-    children: Array.isArray(rawChildren) ? rawChildren.map((child) => transformApiTask(child)) : undefined,
+    children: Array.isArray(rawChildren) ? rawChildren.map((child) => transformApiTask(child, taskDates)) : undefined,
   };
 }
 
@@ -456,11 +458,11 @@ type TaskUpdatePayload = Parameters<typeof tasksApi.update>[2];
 // `[]`: `undefined` is dropped by JSON.stringify, so the server never heard that
 // a date or the assignees had been cleared (and the UI only looked cleared until
 // the next reload).
-function buildTaskPatchPayload(data: Partial<Task>): TaskUpdatePayload {
+function buildTaskPatchPayload(data: Partial<Task>, taskDates: TaskDates): TaskUpdatePayload {
   const payload: TaskUpdatePayload = {};
   if (data.title !== undefined) payload.title = data.title;
   if (data.priority !== undefined) payload.priority = data.priority;
-  if ('dueDate' in data) payload.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+  if ('dueDate' in data) payload.dueDate = taskDates.write(data.dueDate ?? null);
   if (data.assignees !== undefined) {
     payload.assigneeIds = data.assignees.map((a) => a.id);
   } else if (data.assigneeId !== undefined) {
@@ -815,6 +817,7 @@ export function TasksClient({
   entityScope,
 }: Readonly<TasksClientProps>) {
   const { t, plural } = useI18n();
+  const taskDates = useTaskDates();
   const st = useTranslations();
   const { formatShort } = useDateLocale();
   const stageLabel = useStageLabel();
@@ -865,7 +868,7 @@ export function TasksClient({
         ],
   );
 
-  const initialFlattened = useMemo(() => flattenTaskTree(initialTasks.map((task) => transformApiTask(task))), [initialTasks]);
+  const initialFlattened = useMemo(() => flattenTaskTree(initialTasks.map((task) => transformApiTask(task, taskDates))), [initialTasks, taskDates]);
   const [tasks, setTasks] = useState<Task[]>(initialFlattened.topLevel);
   const [inlineSubtasks, setInlineSubtasks] = useState<Record<string, Task[]>>(initialFlattened.inlineSubtasks);
   const [expandedTaskIds, setExpandedTaskIds] = useState<Set<string>>(initialFlattened.expandedIds);
@@ -975,14 +978,14 @@ export function TasksClient({
       status: data.status || 'todo',
       priority: data.priority,
       assigneeIds: data.assigneeIds || (data.assigneeId ? [data.assigneeId] : undefined),
-      dueDate: data.dueDate?.toISOString(),
+      dueDate: taskDates.write(data.dueDate),
       labels: data.labels,
       parentTaskId: parentId,
     });
     setIsCreatingTask(false);
     if (result.success && result.data) {
       const subtaskData = result.data as RawApiTask;
-      const newSubtask = transformApiTask(subtaskData);
+      const newSubtask = transformApiTask(subtaskData, taskDates);
       // Seed / append to the list-view inline cache so the tree picks up the
       // new child immediately, regardless of depth.
       setInlineSubtasks(prev => ({
@@ -1023,7 +1026,7 @@ export function TasksClient({
     } else {
       toast.error(t.projects.tasks.failedToCreateSubtask);
     }
-  }, [isEntityMode, selectedTask, projectId, t.projects.tasks.failedToCreateSubtask, t.projects.tasks.subtaskCreated]);
+  }, [isEntityMode, selectedTask, projectId, t.projects.tasks.failedToCreateSubtask, t.projects.tasks.subtaskCreated, taskDates]);
 
   // Mirror inlineSubtasks into a ref so toggleExpandTask can read the latest
   // cache without listing it as a dependency — that kept the callback stable
@@ -1053,12 +1056,12 @@ export function TasksClient({
           setInlineSubtasks((prev) =>
             prev[taskId]
               ? prev
-              : { ...prev, [taskId]: children.map((child) => transformApiTask(child)) },
+              : { ...prev, [taskId]: children.map((child) => transformApiTask(child, taskDates)) },
           );
         }
       });
     }
-  }, [projectId]);
+  }, [projectId, taskDates]);
 
   // Fetch labels. In entity mode we fetch workspace-wide labels only (no projectId)
   // because tasks span multiple projects. In project mode we fetch project + workspace labels.
@@ -1184,7 +1187,7 @@ export function TasksClient({
           status: resolvedStatus,
           priority: data.priority,
           assigneeIds,
-          dueDate: data.dueDate?.toISOString(),
+          dueDate: taskDates.write(data.dueDate),
           // The dialog defaults the duration chip to 30m; dropping it here saved
           // `duration: null` for every task created from a company/person panel.
           duration: data.duration,
@@ -1200,7 +1203,7 @@ export function TasksClient({
           status: resolvedStatus,
           priority: data.priority,
           assigneeIds,
-          dueDate: data.dueDate?.toISOString(),
+          dueDate: taskDates.write(data.dueDate),
           duration: data.duration,
           labels: data.labels,
           repeat,
@@ -1208,7 +1211,7 @@ export function TasksClient({
     setIsCreatingTask(false);
 
     if (result.success && result.data) {
-      const newTask = transformApiTask(result.data as RawApiTask);
+      const newTask = transformApiTask(result.data as RawApiTask, taskDates);
       // A project board is ordered by position and the server puts a new task
       // last, so show it there; the entity panel has no shared order.
       setTasks(prev => (isEntityMode ? [newTask, ...prev] : [...prev, newTask]));
@@ -1223,11 +1226,11 @@ export function TasksClient({
   const prependNextRecurringTask = useCallback(async (nextTaskId: string) => {
     const nextResult = await tasksApi.get(projectId, nextTaskId);
     if (nextResult.success && nextResult.data) {
-      const nextTask = transformApiTask(nextResult.data as RawApiTask);
+      const nextTask = transformApiTask(nextResult.data as RawApiTask, taskDates);
       setTasks(prev => [nextTask, ...prev]);
       toast.success(t.projects.tasks.nextRecurringCreated);
     }
-  }, [projectId, t.projects.tasks.nextRecurringCreated]);
+  }, [projectId, t.projects.tasks.nextRecurringCreated, taskDates]);
 
   // The list groups by stageId first, so a status change has to move the stage
   // too. Mirrors the API: keep the stage when it already maps to the status,
@@ -1430,7 +1433,7 @@ export function TasksClient({
     const { task: previous } = findTaskWithParent(tasks, inlineSubtasks, taskId);
     patchTaskEverywhere(taskId, data);
 
-    const result = await tasksApi.update(projectId, taskId, buildTaskPatchPayload(data));
+    const result = await tasksApi.update(projectId, taskId, buildTaskPatchPayload(data, taskDates));
     if (!result.success) {
       // Put back exactly the fields this edit touched.
       if (previous) {
@@ -1441,7 +1444,7 @@ export function TasksClient({
       }
       toast.error(t.projects.tasks.failedToUpdateTask);
     }
-  }, [tasks, inlineSubtasks, projectId, patchTaskEverywhere, t.projects.tasks.failedToUpdateTask]);
+  }, [tasks, inlineSubtasks, projectId, patchTaskEverywhere, t.projects.tasks.failedToUpdateTask, taskDates]);
 
   // Filter out subtasks from the main list — they'll be shown inline when parent is expanded
   const topLevelTasks = useMemo(() => tasks.filter(t => !t.parentTaskId), [tasks]);
@@ -1548,7 +1551,7 @@ export function TasksClient({
     }
 
     if (groupBy === 'dueDate') {
-      const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds();
+      const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds(taskDates.now());
       return [
         { id: 'overdue', label: t.projects.tasks.groupOverdue, sortOrder: 1, filter: (t) => !!t.dueDate && t.dueDate < startOfToday },
         { id: 'today', label: t.projects.tasks.groupToday, sortOrder: 2, filter: (t) => !!t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow },
@@ -1605,7 +1608,7 @@ export function TasksClient({
         return s?.id === stage.id;
       },
     }));
-  }, [groupBy, projectStages, getTaskStage, projectMembers, statusConfig, t, stageLabel]);
+  }, [groupBy, projectStages, getTaskStage, projectMembers, statusConfig, t, stageLabel, taskDates]);
 
   // A task that matches no group would silently vanish from the list (a status
   // no stage maps to, a priority nobody listed, a former member's tasks), so the
@@ -1677,7 +1680,7 @@ export function TasksClient({
           ? result.filter(t => getTaskAssigneeIds(t).includes(filter.value))
           : result.filter(t => !getTaskAssigneeIds(t).includes(filter.value));
       } else if (filter.field === 'dueDate') {
-        const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds();
+        const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds(taskDates.now());
         const inBucket = (t: Task): boolean => {
           const due = t.dueDate;
           switch (filter.value) {
@@ -1693,7 +1696,7 @@ export function TasksClient({
       }
     });
     return result;
-  }, []);
+  }, [taskDates]);
 
   // Sorting
   const handleSort = useCallback((columnId: string) => {
@@ -2027,14 +2030,14 @@ export function TasksClient({
                       status: task.status,
                       stageId: task.stageId ?? undefined,
                       priority: task.priority,
-                      dueDate: task.dueDate?.toISOString(),
+                      dueDate: taskDates.write(task.dueDate),
                       duration: task.duration,
                       assigneeIds: getTaskAssigneeIds(task),
                       labels: task.labels,
                       repeat: task.repeat ?? undefined,
                     });
                     if (result.success && result.data) {
-                      const duplicatedTask = transformApiTask(result.data as RawApiTask);
+                      const duplicatedTask = transformApiTask(result.data as RawApiTask, taskDates);
                       setTasks(prev => (isEntityMode ? [duplicatedTask, ...prev] : [...prev, duplicatedTask]));
                       toast.success(t.projects.tasks.taskDuplicated);
                     } else {
@@ -2082,7 +2085,7 @@ export function TasksClient({
         </div>
       </div>
     );
-  }, [isPending, canWrite, availableLabels, expandedTaskIds, toggleExpandTask, handleStageChange, getTaskStage, projectStages, updateTaskInline, projectMembers, formatDateShort, startTransition, projectId, completingTaskIds, handleCheckboxToggle, showMoveTask, t, availableCompanies, isEntityMode, priorityConfig, statusConfig, openTaskPanel, stageLabel, showAgile, delivery, itemTypeLabel, changeItemType, plural]);
+  }, [isPending, canWrite, availableLabels, expandedTaskIds, toggleExpandTask, handleStageChange, getTaskStage, projectStages, updateTaskInline, projectMembers, formatDateShort, startTransition, projectId, completingTaskIds, handleCheckboxToggle, showMoveTask, t, availableCompanies, isEntityMode, priorityConfig, statusConfig, openTaskPanel, stageLabel, showAgile, delivery, itemTypeLabel, changeItemType, plural, taskDates]);
 
   // Subtask container — keeps the rows mounted and toggles visibility via
   // `hidden`. Unmounting/remounting dozens of nested rows on every click is
@@ -2350,7 +2353,7 @@ export function TasksClient({
             localPatch.priority = data.priority;
           }
           if (data.dueDate !== undefined) {
-            projectData.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+            projectData.dueDate = taskDates.write(data.dueDate ?? null);
             localPatch.dueDate = data.dueDate ?? undefined;
           }
           // Only a changed duration is sent: the dialog echoes the current value

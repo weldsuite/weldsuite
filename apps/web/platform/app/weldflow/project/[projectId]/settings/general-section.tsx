@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { DatePicker } from '@weldsuite/ui/components/date-picker';
 import { FolderKanban, Trash2 } from 'lucide-react';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { cn } from '@/lib/utils';
 import { coloredSquareColors, coloredSquareIcons, findColoredSquareIconByLabel } from '@/components/app-sidebar-layout';
 import { projectsApi } from '@/app/weldflow/lib/api-client';
@@ -28,6 +29,7 @@ interface GeneralSectionProps {
 export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionProps>) {
   const { t } = useI18n();
   const router = useRouter();
+  const taskDates = useTaskDates();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const STATUS_OPTIONS = [
@@ -62,10 +64,14 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
   const { data: customFieldDefs } = useCustomFields('project');
   // A ref, not state: renaming must not re-run the autosave effect below.
   const originalNameRef = useRef('');
+  // Track when the initial project data has been loaded so the first render
+  // (which just sets the form state from the API) doesn't trigger an auto-save.
+  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    hasLoadedRef.current = false;
     void projectsApi.get(projectId).then((res) => {
       if (cancelled) return;
       if (res.success && res.data) {
@@ -77,7 +83,7 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
         // canonical option so the select is never blank.
         setStatus(p.status ? normalizeProjectStatus(p.status) : 'Planning');
         setPriority(p.priority || 'medium');
-        setDueDate(p.endDate ? new Date(p.endDate) : undefined);
+        setDueDate(taskDates.read(p.endDate));
         setColor(p.color || undefined);
         setIconLabel(p.icon || undefined);
         setCustomFields(p.customFields ?? undefined);
@@ -88,17 +94,14 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
     });
     return () => { cancelled = true; };
     // `t` intentionally excluded — this effect should only re-fetch when the
-    // project changes, not re-run (and re-fetch) on every locale switch.
+    // project (or the time zone of its dates) changes, not re-run (and re-fetch)
+    // on every locale switch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId]);
+  }, [projectId, taskDates]);
 
   const SelectedIcon = useMemo(() => {
     return (iconLabel && findColoredSquareIconByLabel(iconLabel)) || FolderKanban;
   }, [iconLabel]);
-
-  // Track when the initial project data has been loaded so the first render
-  // (which just sets the form state from the API) doesn't trigger an auto-save.
-  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
     if (loading || !isAdmin) return;
@@ -121,7 +124,7 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
           status,
           priority,
           // `null` clears it: JSON drops `undefined`, and the old date would stay.
-          endDate: dueDate ? dueDate.toISOString() : null,
+          endDate: taskDates.write(dueDate ?? null),
           color: color ?? undefined,
           icon: iconLabel ?? undefined,
         };

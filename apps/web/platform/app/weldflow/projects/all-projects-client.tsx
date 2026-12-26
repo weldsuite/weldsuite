@@ -44,6 +44,7 @@ import { useCreateProjectFromTemplate } from '@/hooks/queries/use-project-closin
 import { budgetErrors, EMPTY_BUDGET, newProjectBudget } from '../lib/budget';
 import { localDay } from '../lib/due-date';
 import { useUser } from '@/lib/auth';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import {
   Dialog,
   DialogContent,
@@ -178,6 +179,7 @@ export function AllProjectsClient({
   onSortChange,
 }: Readonly<AllProjectsClientProps>) {
   const { user } = useUser();
+  const taskDates = useTaskDates();
   const t = useI18n().t.projects;
   const { format, plural } = useI18n();
   const squareLabels = useI18n().t.common.coloredSquare;
@@ -242,7 +244,9 @@ export function AllProjectsClient({
   // Transform initial projects
   useEffect(() => {
     if (initialProjects && initialProjects.length > 0) {
-      const transformedProjects: Project[] = initialProjects.map((project) => ({
+      const transformedProjects: Project[] = initialProjects.map((project) => {
+        const endDate = taskDates.read(project.endDate);
+        return {
         id: project.id,
         name: project.name,
         status: (project.derivedStatus as TableStatus | undefined) ?? (project.health ? mapHealthToTableStatus(project.health) : mapApiStatusToTableStatus(project.status)),
@@ -252,12 +256,13 @@ export function AllProjectsClient({
           name: t.allProjects.unassigned,
           initials: "U",
         },
-        dueDate: project.endDate ? localDay(new Date(project.endDate)) : "",
+        dueDate: endDate ? localDay(endDate) : "",
         priority: project.priority || "medium",
         updatedAt: new Date(project.updatedAt),
         color: project.color || undefined,
         icon: project.icon || undefined,
-      }));
+        };
+      });
       setProjects(transformedProjects);
 
       // Fetch members for each project to find the owner
@@ -299,7 +304,7 @@ export function AllProjectsClient({
       // nothing must empty the list, not leave the previous one on screen.
       setProjects([]);
     }
-  }, [initialProjects, t.allProjects.unassigned]);
+  }, [initialProjects, t.allProjects.unassigned, taskDates]);
 
   useEffect(() => {
     if (error) toast.error(error);
@@ -662,7 +667,7 @@ export function AllProjectsClient({
                     project.id,
                     { dueDate: date ? localDay(date) : '' },
                     // `null` clears it: JSON drops `undefined`, and '' is no date.
-                    { endDate: date ? date.toISOString() : null },
+                    { endDate: taskDates.write(date ?? null) },
                   );
                 }}
                 autoFocus
@@ -717,7 +722,7 @@ export function AllProjectsClient({
         </div>
       </div>
     );
-  }, [deleteProject, setSelectedMember, router, updateProjectInline, priorityConfig, statusConfig, t.allProjects.actionDelete, t.allProjects.actionOpen, t.allProjects.clearDate, t.allProjects.rowActions, format, formatDateShort]);
+  }, [deleteProject, setSelectedMember, router, updateProjectInline, priorityConfig, statusConfig, t.allProjects.actionDelete, t.allProjects.actionOpen, t.allProjects.clearDate, t.allProjects.rowActions, format, formatDateShort, taskDates]);
 
   return (
     <div className="-mx-3 md:-mx-4 -mt-3 md:-mt-4">
