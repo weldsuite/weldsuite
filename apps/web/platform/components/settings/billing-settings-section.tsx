@@ -12,7 +12,6 @@ import { AlertCircle, Loader2, FileText, ArrowLeft, Download, Check, Plus, Minus
 import NumberFlow from '@number-flow/react';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { Slider } from '@weldsuite/ui/components/slider';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { cn } from '@/lib/utils';
@@ -98,36 +97,6 @@ function annualSavingLabel(
     ? fillTemplate(upToTemplate, { percent })
     : t('sweep.settings.billing.savePercent', { percent });
 }
-
-// Monthly email credit options
-const EMAIL_CREDIT_OPTIONS = [
-  { value: 0, label: '0' },
-  { value: 10000, label: '10k' },
-  { value: 25000, label: '25k' },
-  { value: 50000, label: '50k' },
-  { value: 100000, label: '100k' },
-  { value: 250000, label: '250k' },
-  { value: 500000, label: '500k' },
-  { value: 1000000, label: '1M' },
-];
-
-// Price per credit: $0.0012 = 0.12 US cents
-const PRICE_PER_CREDIT_CENTS = 0.12;
-
-/** Currency the email credit rate above is set in. */
-const EMAIL_PRICE_CURRENCY = 'USD';
-
-/**
- * Monthly price of `creditCount` extra emails in `currency` cents. The rate
- * only exists in USD, so for a plan priced in another currency (per-country
- * pricing) there is no amount to show: `null`, and the add-on stays out of
- * the subtotal instead of being labelled in a currency it isn't priced in.
- */
-const getEmailPrice = (_planName: string, creditCount: number, currency: string): number | null => {
-  if (creditCount <= 0) return 0;
-  if (currency !== EMAIL_PRICE_CURRENCY) return null;
-  return Math.round(creditCount * PRICE_PER_CREDIT_CENTS);
-};
 
 /**
  * Mollie's checkout summary below the subtotal (ADR BILL-014, decision 6):
@@ -345,8 +314,6 @@ const CheckoutDialog = memo(function CheckoutDialog({
   processing: boolean;
 }>) {
   const [seatCount, setSeatCount] = useState(1);
-  const [emailCredits, setEmailCredits] = useState(0);
-  const [sliderIndex, setSliderIndex] = useState(0);
   // Monthly first: the smaller commitment. Annual is one click away, with its saving.
   const [checkoutBillingCycle, setCheckoutBillingCycle] = useState<'monthly' | 'annually'>('monthly');
   const t = useTranslations();
@@ -362,8 +329,6 @@ const CheckoutDialog = memo(function CheckoutDialog({
   useEffect(() => {
     if (selectedPlan) {
       setSeatCount(Math.min(Math.max(1, minSeats), selectedPlan.maxMembers ?? Infinity));
-      setEmailCredits(0);
-      setSliderIndex(0);
       setCheckoutBillingCycle('monthly');
     }
   }, [selectedPlan, minSeats]);
@@ -381,20 +346,13 @@ const CheckoutDialog = memo(function CheckoutDialog({
   const monthlyPricePerSeat = selectedPlan.monthlyPrice;
   const annualPricePerSeat = yearlyPriceOf(selectedPlan);
   const pricePerSeat = isBillingAnnual ? annualPricePerSeat : monthlyPricePerSeat;
-  const creditsPriceMonthly = getEmailPrice(selectedPlan.name, emailCredits, currency);
-  let creditsPrice = creditsPriceMonthly;
-  if (creditsPriceMonthly !== null && isBillingAnnual) creditsPrice = creditsPriceMonthly * 12;
   const flat = !!selectedPlan.flatPrice;
   const planPrice = i18n.settings.billing.planPrice;
   const seats = billedSeats(selectedPlan, seatCount);
-  const seatsTotal = pricePerSeat * seats;
-  const subtotal = seatsTotal + (creditsPrice ?? 0);
+  const subtotal = pricePerSeat * seats;
   const orderCycle = orderCycleOf(isBillingAnnual);
   const orderAmount = formatPlanPrice(subtotal, currency);
   const checkoutText = checkoutButtonText(order, orderCycle, orderAmount, t('sweep.settings.billing.checkout.continueToCheckout'));
-  let creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.included');
-  if (creditsPriceMonthly === null) creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.pricedSeparately');
-  else if (creditsPriceMonthly > 0) creditsPriceMonthlyLabel = `${formatPlanPrice(creditsPriceMonthly, currency)}/${t('sweep.settings.billing.month')}`;
 
   return (
     <Dialog open={!!selectedPlan} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -448,62 +406,6 @@ const CheckoutDialog = memo(function CheckoutDialog({
               </div>
 
               <CheckoutSeats plan={selectedPlan} seatCount={seatCount} minSeats={minSeats} onSeatCountChange={setSeatCount} />
-
-              {/* Monthly Emails */}
-              <div className="space-y-2">
-                <Label className="text-sm text-muted-foreground">{t('sweep.settings.billing.checkout.monthlyEmails')}</Label>
-                <div className="p-4 border rounded-lg space-y-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium">{t('sweep.settings.billing.checkout.extraMonthlyEmails')}</p>
-                      <span className="text-sm font-medium">
-                        {creditsPriceMonthlyLabel}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      {t('sweep.settings.billing.checkout.emailsIncludedOnPlan', { count: selectedPlan.emailsPerMonth?.toLocaleString(getIntlLocale(getLocale())) || '1,000', name: selectedPlan.name })}
-                      {emailCredits > 0 && <span className="text-blue-600 dark:text-blue-400"> + {(emailCredits / 1000).toFixed(0)}k/{t('sweep.settings.billing.month')}</span>}
-                    </p>
-                  </div>
-
-                  {/* Slider */}
-                  <div className="space-y-2 pt-2">
-                    <Slider
-                      value={[sliderIndex]}
-                      min={0}
-                      max={EMAIL_CREDIT_OPTIONS.length - 1}
-                      step={1}
-                      onValueChange={(values) => {
-                        setSliderIndex(values[0]);
-                        setEmailCredits(EMAIL_CREDIT_OPTIONS[values[0]].value);
-                      }}
-                    />
-                    <div className="relative h-5 mt-1 mx-[10px]">
-                      {EMAIL_CREDIT_OPTIONS.map((option, index) => {
-                        const totalStops = EMAIL_CREDIT_OPTIONS.length - 1;
-                        const position = (index / totalStops) * 100;
-                        return (
-                          <Button
-                            key={option.value}
-                            type="button"
-                            variant="ghost"
-                            onClick={() => { setSliderIndex(index); setEmailCredits(option.value); }}
-                            className={cn(
-                              "absolute text-xs transition-colors whitespace-nowrap -translate-x-1/2 h-auto p-0",
-                              emailCredits === option.value
-                                ? "text-primary font-medium"
-                                : "text-muted-foreground hover:text-foreground"
-                            )}
-                            style={{ left: `${position}%` }}
-                          >
-                            {option.label}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </ScrollArea>
 
@@ -518,25 +420,8 @@ const CheckoutDialog = memo(function CheckoutDialog({
                     ({t('sweep.settings.billing.checkout.atPricePerCycle', { price: formatPlanPrice(pricePerSeat, currency), cycle: isBillingAnnual ? t('sweep.settings.billing.year') : t('sweep.settings.billing.month') })})
                   </p>
                 </div>
-                <span className="font-medium">{formatPlanPrice(seatsTotal, currency)}</span>
+                <span className="font-medium">{formatPlanPrice(subtotal, currency)}</span>
               </div>
-
-              {/* Email credits line item */}
-              {emailCredits > 0 && (
-                <div className="flex justify-between text-sm">
-                  <div>
-                    <p>{t('sweep.settings.billing.checkout.extraEmailsLine', { count: (emailCredits / 1000).toFixed(0) })}</p>
-                    {creditsPrice !== null && (
-                      <p className="text-muted-foreground text-xs">
-                        ({t('sweep.settings.billing.checkout.atPricePerCycle', { price: formatPlanPrice(creditsPrice, currency), cycle: isBillingAnnual ? t('sweep.settings.billing.year') : t('sweep.settings.billing.month') })})
-                      </p>
-                    )}
-                  </div>
-                  <span className="font-medium">
-                    {creditsPrice === null ? t('sweep.settings.billing.checkout.pricedSeparately') : formatPlanPrice(creditsPrice, currency)}
-                  </span>
-                </div>
-              )}
 
               <Separator />
 
