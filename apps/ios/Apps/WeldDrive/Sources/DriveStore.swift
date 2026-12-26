@@ -13,7 +13,7 @@ final class DriveStore {
     /// Counts what this app changed, so every list on screen loads again.
     private(set) var changes = 0
     /// The team, kept for the signed-in person in one workspace: members rarely change.
-    @ObservationIgnored private var roster: (key: String, members: [DrivePerson])?
+    private var roster: (key: String, members: [DrivePerson])?
 
     init(env: AppEnvironment) {
         self.env = env
@@ -74,12 +74,21 @@ final class DriveStore {
             return try await shared()
         case .trash:
             return try await trashed()
-        case let .search(query):
-            let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-            async let folders = self.folders()
-            async let found = page(search: text, sortBy: "updatedAt", number: 1)
-            return try await Listing(folders: folders.filter { DriveLogic.matches($0, query: text) }, files: found.files)
+        case let .search(query, filter):
+            return try await found(query.trimmingCharacters(in: .whitespacesAndNewlines), filter)
         }
+    }
+
+    /// The folders and files with `text` in their name that the filter lets through, the last changed first.
+    private func found(_ text: String, _ filter: SearchFilter) async throws -> Listing {
+        async let folders = filter == .all || filter == .folders ? self.folders().filter { DriveLogic.matches($0, query: text) } : []
+        // The server filters by one type at a time; no type is every file.
+        var files: [DriveFile] = []
+        for type in filter.types?.map(Optional.some) ?? [nil] {
+            files += try await page(search: text, type: type, sortBy: "updatedAt", number: 1).files
+        }
+        let listing = try await Listing(folders: folders, files: files)
+        return filter == .all ? listing : DriveLogic.sorted(listing, by: .modified)
     }
 
     /// Every file, or every file of a folder (empty: outside every folder), page after page.
@@ -94,11 +103,12 @@ final class DriveStore {
         return files
     }
 
-    private func page(folderID: String? = nil, search: String? = nil, sortBy: String, number: Int) async throws -> (files: [DriveFile], hasMore: Bool) {
+    private func page(folderID: String? = nil, search: String? = nil, type: String? = nil, sortBy: String, number: Int) async throws -> (files: [DriveFile], hasMore: Bool) {
         try await call {
             let output = try await client().listFiles(query: .init(
                 folderId: folderID,
                 search: search,
+                _type: type,
                 sortBy: sortBy,
                 sortOrder: "desc",
                 page: number,
@@ -417,6 +427,21 @@ final class DriveStore {
         return members
     }
 
+    /// The teammate an item belongs to; nil for the person's own, and for
+    /// someone who isn't in the team (or before it is loaded).
+    func owner(of item: DriveItem) -> DrivePerson? {
+        guard let id = item.ownerID, id != env.session?.person?.id else { return nil }
+        return roster?.members.first { $0.userID == id }
+    }
+
+    /// The team, for a list with a teammate's items in it. Without it the list just has no avatars.
+    func loadOwners(of listing: Listing) async {
+        let me = env.session?.person?.id
+        let owners = listing.folders.map(\.ownerID) + listing.files.map(\.ownerID)
+        guard owners.contains(where: { $0 != nil && $0 != me }) else { return }
+        _ = try? await members()
+    }
+
     // MARK: The public link
 
     func publicLink(_ fileID: String) async throws -> PublicLinkState {
@@ -527,6 +552,7 @@ final class DriveStore {
             folderID: item.folderId,
             isStarred: item.isStarred,
             description: item.description,
+            ownerID: item.uploadedById,
             access: item.effectiveAccess.map { GeneralAccess($0) },
             role: AccessRole(item.accessRole),
             createdAt: WeldDate.parse(item.createdAt),
@@ -554,6 +580,7 @@ final class DriveStore {
             folderID: item.folderId,
             isStarred: item.isStarred,
             description: metadata?.description,
+            ownerID: item.uploadedById,
             access: item.effectiveAccess.map { GeneralAccess($0) },
             role: AccessRole(item.accessRole),
             createdAt: WeldDate.parse(item.createdAt),
@@ -568,6 +595,7 @@ final class DriveStore {
             name: item.name,
             parentID: item.parentId,
             color: item.color,
+            ownerID: item.createdById,
             access: item.effectiveAccess.map { GeneralAccess($0) },
             role: AccessRole(item.accessRole),
             createdAt: WeldDate.parse(item.createdAt),

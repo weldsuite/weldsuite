@@ -188,7 +188,7 @@ struct TaskView: View {
                 Button(action: toggle) {
                     TaskBarCheckbox(checked: done)
                         .frame(width: 44, height: 44)
-                        .avatarGlass()
+                        .recordAvatarGlass()
                 }
                 .buttonStyle(.plain)
                 .disabled(task == nil)
@@ -398,7 +398,7 @@ private struct TaskPropertiesView: View {
         VStack(alignment: .leading, spacing: 4) {
             description
             if let number = task.number {
-                PropertyRow(icon: "lucide-hash", label: CRMStrings.tasksFieldNumber, tag: "task-detail-number", onTap: {}) {
+                PropertyRow(label: CRMStrings.tasksFieldNumber, tag: "task-detail-number", onTap: {}) {
                     Text(verbatim: "#\(number)")
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
                         .foregroundStyle(Tokens.Palette.mutedForeground)
@@ -407,43 +407,43 @@ private struct TaskPropertiesView: View {
                         .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Tokens.Palette.border, lineWidth: 1))
                 }
             }
-            PropertyRow(icon: "lucide-circle-dot", label: CRMStrings.tasksFieldStatus, tag: "task-detail-status", onTap: { onPick(.status) }) {
+            PropertyRow(label: CRMStrings.tasksFieldStatus, tag: "task-detail-status", onTap: { onPick(.status) }) {
                 Pill(taskStatusLabel(status), color: taskStatusColor(status))
             }
-            PropertyRow(icon: "lucide-flag", label: CRMStrings.tasksFieldPriority, tag: "task-detail-priority", onTap: { onPick(.priority) }) {
+            PropertyRow(label: CRMStrings.tasksFieldPriority, tag: "task-detail-priority", onTap: { onPick(.priority) }) {
                 if let priority = task.priority {
                     HStack(spacing: 6) {
                         LucideIcon("lucide-flag")
                             .font(.system(size: 14))
                             .accessibilityHidden(true)
                         Text(priorityLabel(priority))
-                            .font(.inter(size: 14))
+                            .font(.inter(size: PropertyText.size))
                     }
                     .foregroundStyle(priorityColor(priority))
                 } else {
                     placeholder(CRMStrings.tasksFieldPriority)
                 }
             }
-            PropertyRow(icon: "lucide-calendar", label: CRMStrings.tasksFieldDueDate, tag: "task-detail-due-date", onTap: { onPick(.dueDate) }) {
+            PropertyRow(label: CRMStrings.tasksFieldDueDate, tag: "task-detail-due-date", onTap: { onPick(.dueDate) }) {
                 if let due {
                     Text(dayText(due))
-                        .font(.inter(size: 14))
+                        .font(.inter(size: PropertyText.size))
                         .monospacedDigit()
                         .foregroundStyle(overdue ? Tokens.Status.danger : Tokens.Palette.foreground)
                 } else {
                     placeholder(CRMStrings.tasksFieldDueDate)
                 }
             }
-            PropertyRow(icon: "lucide-users", label: CRMStrings.tasksAssigneesLabel, tag: "task-detail-assignees", onTap: { onPick(.assignees) }) {
+            PropertyRow(label: CRMStrings.tasksAssigneesLabel, tag: "task-detail-assignees", onTap: { onPick(.assignees) }) {
                 if task.assignees.isEmpty {
                     placeholder(CRMStrings.tasksFieldAssignees)
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(task.assignees) { person in
                             HStack(spacing: 6) {
-                                TableAvatar(initials: AvatarView.initials(of: person.name), size: 18)
+                                TableAvatar(initials: AvatarView.initials(of: person.name), size: 22)
                                 Text(person.name)
-                                    .font(.inter(size: 14))
+                                    .font(.inter(size: PropertyText.size))
                                     .foregroundStyle(Tokens.Palette.foreground)
                                     .lineLimit(1)
                             }
@@ -453,17 +453,17 @@ private struct TaskPropertiesView: View {
                 }
             }
             recordRow
-            PropertyRow(icon: "lucide-tag", label: CRMStrings.tasksFieldLabels, tag: "task-detail-labels", onTap: onEdit) {
+            PropertyRow(label: CRMStrings.tasksFieldLabels, tag: "task-detail-labels", onTap: onEdit) {
                 if task.labels.isEmpty {
                     placeholder(CRMStrings.tasksFieldLabels)
                 } else {
                     FlowTags(tags: task.labels)
                 }
             }
-            PropertyRow(icon: "lucide-repeat", label: CRMStrings.tasksFieldRepeat, tag: "task-detail-repeat", onTap: { onPick(.repeatRule) }) {
+            PropertyRow(label: CRMStrings.tasksFieldRepeat, tag: "task-detail-repeat", onTap: { onPick(.repeatRule) }) {
                 if let rule = task.`repeat` {
                     Text(repeatLabel(rule.frequency))
-                        .font(.inter(size: 14))
+                        .font(.inter(size: PropertyText.size))
                         .foregroundStyle(Tokens.Palette.foreground)
                 } else {
                     placeholder(CRMStrings.tasksFieldRepeat)
@@ -484,7 +484,7 @@ private struct TaskPropertiesView: View {
                     placeholder(CRMStrings.tasksFieldDescription)
                 } else {
                     Text(text)
-                        .font(.inter(size: 14))
+                        .font(.inter(size: PropertyText.size))
                         .foregroundStyle(Tokens.Palette.foreground)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -505,7 +505,6 @@ private struct TaskPropertiesView: View {
         if let record = task.record {
             let name = record.name ?? ""
             PropertyRow(
-                icon: record.kind == .company ? "lucide-building" : "lucide-user",
                 label: record.kind == .company ? CRMStrings.companyTitle : CRMStrings.personTitle,
                 tag: "task-detail-record",
                 onTap: { onOpenRecord(record) }
@@ -513,16 +512,16 @@ private struct TaskPropertiesView: View {
                 HStack(spacing: 6) {
                     TableAvatar(
                         initials: record.kind == .company ? String(name.prefix(1)).uppercased() : AvatarView.initials(of: name),
-                        size: 18
+                        size: 22
                     )
                     Text(name)
-                        .font(.inter(size: 14))
+                        .font(.inter(size: PropertyText.size))
                         .foregroundStyle(Tokens.Palette.ink)
                         .lineLimit(1)
                 }
             }
         } else {
-            PropertyRow(icon: "lucide-building", label: CRMStrings.tasksFieldRecord, tag: "task-detail-record", onTap: onEdit) {
+            PropertyRow(label: CRMStrings.tasksFieldRecord, tag: "task-detail-record", onTap: onEdit) {
                 placeholder(CRMStrings.tasksFieldRecord)
             }
         }
@@ -530,7 +529,7 @@ private struct TaskPropertiesView: View {
 
     private func placeholder(_ label: String) -> some View {
         Text(CRMStrings.recordsPanelSetField(label: label))
-            .font(.inter(size: 14))
+            .font(.inter(size: PropertyText.size))
             .foregroundStyle(Tokens.Palette.mutedForeground.opacity(0.7))
             .lineLimit(1)
     }

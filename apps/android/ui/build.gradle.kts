@@ -46,6 +46,8 @@ dependencies {
     api(libs.coil.compose)
     // `TrackScreens` reads the apps' NavController.
     implementation(libs.navigation.compose)
+    // `PlatformPage` signs the web page in before it starts.
+    implementation(libs.webkit)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
 }

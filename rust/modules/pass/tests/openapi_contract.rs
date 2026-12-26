@@ -424,6 +424,23 @@ async fn weldpass_answers_what_the_native_apps_read() {
         )
         .await;
 
+    // Its history, and the first version brought back as a third.
+    let path = [("vaultId", personal), ("itemId", reused_id.as_str())];
+    let versions = contract
+        .success(&app, "listItemVersions", &path, &[], None)
+        .await;
+    assert_eq!(versions["data"].as_array().map(Vec::len), Some(2));
+    let restored = contract
+        .success(
+            &app,
+            "restoreItemVersion",
+            &path,
+            &[],
+            Some(&json!({ "version": 1 })),
+        )
+        .await;
+    assert_eq!(restored["data"]["version"], 3);
+
     // Secrets: a login's and a card's fields, the 2FA code.
     for (vault_id, item_id) in [
         (personal, login_id.as_str()),

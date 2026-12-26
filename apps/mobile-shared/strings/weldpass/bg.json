@@ -177,22 +177,22 @@
     "copyPassword": "Копиране на паролата",
     "copyNumber": "Копиране на номера на картата",
     "copyCvc": "Копиране на кода за сигурност",
-    "updatedMeta": "Обновен {time} · v{version}",
-    "auditNote": "Показването или копирането на тайна се записва в активността на трезора."
+    "tabDetails": "Подробности",
+    "setField": "Задайте {label}…",
+    "moreActions": "Още действия",
+    "tabHistory": "История"
   },
   "form": {
-    "editTitle": "Редактиране на „{title}“",
     "type": "Вид",
     "vault": "Трезор",
     "title": "Заглавие",
     "titleRequired": "Въведете заглавие.",
     "url": "Уебсайт",
     "urlPlaceholder": "https://example.com",
-    "username": "Потребителско име",
+    "username": "Email or username",
     "password": "Парола",
-    "generate": "Генериране",
+    "generate": "Generate password",
     "totp": "Код за 2FA",
-    "totpHelp": "Поставете ключа за настройка (base32) или връзката otpauth:// от сайта.",
     "notes": "Бележки",
     "content": "Бележка",
     "cardholder": "Титуляр на картата",
@@ -200,24 +200,25 @@
     "expiry": "Валиден до",
     "cvc": "Код за сигурност",
     "apps": "Android приложения",
-    "appsHelp": "Имена на пакети, по едно на ред (напр. com.example.app). Android телефонът ви предлага този вход в тези приложения.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Не е име на Android пакет: {apps}",
     "noWritableVault": "Не можете да добавяте елементи в нито един трезор.",
     "saved": "Елементът е запазен",
     "created": "Елементът е добавен",
     "fromAutofill": "Запазете току-що използвания вход",
-    "addTitle": "Добавяне на артикул",
-    "addDescription": "Изберете какво да съхранявате и къде.",
-    "editDescription": "Запазването заменя елемента и запазва предишната версия в историята му.",
-    "typeLocked": "Типът не може да се променя след създаването на елемента.",
     "sharedVaultHint": "Всички в този трезор ще могат да виждат този елемент.",
-    "totpPlaceholder": "Секретен ключ, напр. JBSWY3DPEHPK3PXP, или връзка otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Други",
+    "required": "Задължително"
   },
   "customFields": {
     "title": "Персонализирани полета",
     "add": "Добавяне на поле",
-    "label": "Етикет",
     "labelPlaceholder": "Име на полето",
     "labelRequired": "Въведете етикет.",
     "value": "Стойност",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Шаблон",
-    "blank": "Без шаблон",
-    "builtIn": "Вградени",
-    "workspace": "Вашето работно пространство",
-    "switchHint": "Превключването запазва попълнените от вас полета."
+  "history": {
+    "loadFailed": "Историята не можа да бъде заредена.",
+    "restoreFailed": "Версията не можа да бъде възстановена.",
+    "restore": "Възстановяване",
+    "restored": "Версията е възстановена",
+    "restoreNote": "Възстановяването запазва старата версия като нова, така че нищо не се презаписва.",
+    "current": "текуща",
+    "actions": {
+      "created": "Създадена",
+      "updated": "Обновени",
+      "restored": "Възстановено",
+      "deleted": "Изтрито"
+    }
+  },
+  "newItem": {
+    "card": "Кредитна карта",
+    "contact": "Данни за контакт",
+    "document": "Документ",
+    "idCard": "Лична карта",
+    "driversLicense": "Driver’s license",
+    "passport": "Паспорт",
+    "otherDocument": "Other document",
+    "address": "Адрес"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Генератор",
     "length": "Дължина: {count}",
+    "lengthLabel": "Дължина",
     "uppercase": "Главни букви",
     "digits": "Цифри",
     "symbols": "Символи",
     "regenerate": "Генерирай друга",
     "copy": "Копиране на паролата",
+    "copied": "Копирано",
     "use": "Използвай тази парола",
     "hint": "Сходно изглеждащите знаци (l, 1, I, O, 0) са пропуснати, така че да може да се прочете на глас или да се въведе от екрана."
   },

@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Aún no hay archivos</string>
     <string name="welddrive_browser_empty_description">Toca + para añadir tu primer archivo o carpeta.</string>
     <string name="welddrive_browser_files">Archivos</string>
+    <string name="welddrive_browser_filter">Filtrar</string>
+    <string name="welddrive_browser_filter_all">Todos</string>
     <string name="welddrive_browser_folder_empty">Esta carpeta está vacía</string>
     <string name="welddrive_browser_folders">Carpetas</string>
     <string name="welddrive_browser_grid_view">Vista de cuadrícula</string>

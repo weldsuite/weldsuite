@@ -23,6 +23,9 @@ data class WorkspaceRef(
     val slug: String? = null,
 )
 
+/** An access token for a page of the platform inside an app, and when it runs out (epoch milliseconds). */
+data class WebToken(val value: String, val expiresAt: Long)
+
 /** The claims of a JWT, unverified: only for reading the person after AppAuth checked the token. */
 internal fun jwtClaims(token: String?): JsonObject? {
     val payload = token?.split('.')?.getOrNull(1) ?: return null

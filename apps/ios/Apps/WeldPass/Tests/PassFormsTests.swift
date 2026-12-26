@@ -16,17 +16,6 @@ private struct SplitMix64: RandomNumberGenerator {
 }
 
 final class PassFormsTests: XCTestCase {
-    private let server = PassTemplate(
-        id: "server",
-        name: "Server",
-        kind: .login,
-        fields: [
-            .init(id: "hostname", label: "Hostname", kind: "text"),
-            .init(id: "port", label: "Port", kind: "text"),
-        ],
-        builtIn: true
-    )
-
     private func field(_ id: String, label: String = "Label", kind: String = "text", value: String = "") -> PassCustomField {
         PassCustomField(id: id, label: label, kind: kind, value: value)
     }
@@ -78,6 +67,17 @@ final class PassFormsTests: XCTestCase {
         XCTAssertEqual(PassForms.strength("k7#Pq9!mZ2@wX4^v"), .strong)
     }
 
+    func testAPasswordOfAnyLengthFitsASmallPhoneInGroups() {
+        for length in 8...64 {
+            let layout = PasswordLayout(length: length)
+            let rows = layout.rows(length)
+            XCTAssertEqual(rows.reduce(0) { $0 + $1.count }, length)
+            let width = rows[0].reduce(CGFloat.zero) { $0 + layout.cell + (layout.startsGroup($1) ? layout.gap : 0) }
+            XCTAssertLessThanOrEqual(width, 335, "\(length)")
+        }
+        XCTAssertEqual((0..<20).filter(PasswordLayout(length: 20).startsGroup), [5, 15])
+    }
+
     func testGeneratedPasswordsHaveTheLengthAndEveryClass() {
         for _ in 0..<50 {
             let password = PassForms.generatePassword(length: 12)
@@ -102,47 +102,29 @@ final class PassFormsTests: XCTestCase {
         XCTAssertEqual(PassLogic.defaultCreateVaultID([viewer], selected: nil), nil)
     }
 
-    // MARK: - Templates
+    // MARK: - New items
 
-    func testSwitchingTemplatesKeepsFilledFieldsAndAddsTheMissingOnes() {
-        let current = [field("port", label: "Port", value: "22"), field("blank", value: "  "), field("own", value: "x")]
-        let next = PassForms.switchTemplate(current, to: server)
-        XCTAssertEqual(next.map(\.id), ["port", "own", "hostname"])
-        XCTAssertEqual(next.first?.value, "22")
-        XCTAssertEqual(next.last, field("hostname", label: "Hostname", value: ""))
+    func testContactInfoAndDocumentsAreNotesWithTheirOwnFields() {
+        let contact = NewItem.contact.values(vaultID: "v1")
+        XCTAssertEqual(contact.kind, .note)
+        XCTAssertEqual(contact.customFields.map(\.id), ["full_name", "email", "phone", "address"])
+        XCTAssertEqual(contact.customFields.map(\.kind), ["text", "email", "phone", "multiline"])
+        XCTAssertNil(contact.templateId)
+        // The web's template for the same documents, so it knows them.
+        for document in [NewItem.idCard, .driversLicense, .passport] {
+            let values = document.values(vaultID: "v1")
+            XCTAssertEqual(values.kind, .note)
+            XCTAssertEqual(values.templateId, "identity_document")
+            XCTAssertEqual(values.customFields.map(\.id), PassTemplates.all.first { $0.id == "identity_document" }?.fields.map(\.id))
+        }
+        XCTAssertEqual(NewItem.otherDocument.values(vaultID: "v1").customFields.map(\.id), ["document_number", "issued", "expires"])
+        XCTAssertTrue(NewItem.allCases.allSatisfy { PassForms.customFieldsValid($0.values(vaultID: "v1").customFields) })
     }
 
-    func testNoTemplateKeepsOnlyFilledFields() {
-        let current = [field("port", value: "22"), field("hostname")]
-        XCTAssertEqual(PassForms.switchTemplate(current, to: nil).map(\.id), ["port"])
-    }
-
-    func testSwitchingTemplatesStopsAtFifty() {
-        let filled = (0..<49).map { field("f\($0)", value: "x") }
-        let next = PassForms.switchTemplate(filled, to: server)
-        XCTAssertEqual(next.count, 50)
-        XCTAssertEqual(next.last?.id, "hostname")
-    }
-
-    func testPickingATemplateSetsTheTypeAndTheTemplate() {
-        var values = ItemFormValues(kind: .note, vaultID: "v1")
-        values = PassForms.applyTemplate(server, to: values)
-        XCTAssertEqual(values.kind, .login)
-        XCTAssertEqual(values.templateId, "server")
-        XCTAssertEqual(values.customFields.map(\.id), ["hostname", "port"])
-        values.customFields[1].value = "22"
-        // "No template" keeps the type and the fields that have a value.
-        values = PassForms.applyTemplate(nil, to: values)
-        XCTAssertEqual(values.kind, .login)
-        XCTAssertNil(values.templateId)
-        XCTAssertEqual(values.customFields.map(\.id), ["port"])
-    }
-
-    func testBuiltInTemplatesComeFromTheCatalog() {
-        let builtIn = PassForms.builtInTemplates()
-        XCTAssertEqual(builtIn.map(\.id), PassTemplates.all.map(\.id))
-        XCTAssertTrue(builtIn.allSatisfy(\.builtIn))
-        XCTAssertEqual(builtIn.first { $0.id == "card_pin" }?.kind, .card)
+    func testPasswordsNotesAndCardsStartEmpty() {
+        XCTAssertEqual(NewItem.login.values(vaultID: "v1"), ItemFormValues(kind: .login, vaultID: "v1"))
+        XCTAssertEqual(NewItem.note.values(vaultID: "v1"), ItemFormValues(kind: .note, vaultID: "v1"))
+        XCTAssertEqual(NewItem.card.values(vaultID: "v1"), ItemFormValues(kind: .card, vaultID: "v1"))
     }
 
     // MARK: - Custom fields
@@ -166,12 +148,14 @@ final class PassFormsTests: XCTestCase {
         XCTAssertEqual(added.last?.value, "")
         let full = (0..<50).map { field("f\($0)") }
         XCTAssertEqual(PassForms.addCustomField(to: full), full)
+        XCTAssertEqual(PassForms.addCustomField(to: [], kind: .date).map(\.kind), ["date"])
 
         let fields = [field("a"), field("b"), field("c")]
         XCTAssertEqual(PassForms.moveCustomField(fields, id: "b", by: -1).map(\.id), ["b", "a", "c"])
         XCTAssertEqual(PassForms.moveCustomField(fields, id: "b", by: 1).map(\.id), ["a", "c", "b"])
         XCTAssertEqual(PassForms.moveCustomField(fields, id: "a", by: -1).map(\.id), ["a", "b", "c"])
         XCTAssertEqual(PassForms.moveCustomField(fields, id: "c", by: 1).map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(PassForms.moveCustomField(fields, id: "a", by: 2).map(\.id), ["c", "b", "a"])
     }
 
     func testCustomFieldValidation() {

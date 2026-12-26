@@ -9,6 +9,7 @@ import org.weldsuite.push.FcmOptions
 import org.weldsuite.push.PushChannel
 import org.weldsuite.push.WeldPush
 import org.weldsuite.ui.AppearancePreference
+import org.weldsuite.ui.forgetPlatformPages
 
 class WeldDriveApplication : Application() {
     lateinit var env: AppEnvironment
@@ -58,6 +59,7 @@ class WeldDriveApplication : Application() {
                 if (state == SessionState.SignedOut) {
                     repository.clear()
                     files.clear()
+                    forgetPlatformPages(this@WeldDriveApplication)
                 }
             }
         }

@@ -46,29 +46,29 @@ import org.weldsuite.core.apiErrorMessage
 /**
  * A person's picture, or the first letter of their name when there is none
  * (or it doesn't load): white on the colour the web platform gives that name,
- * or in `tint` on a light wash of it when one is passed. The platform's shape:
+ * in `fill` when one is passed, or in `tint` on a light wash of it. The platform's shape:
  * a rounded square with corners of about a third of the width.
  */
 @Composable
-fun Avatar(name: String?, url: String? = null, size: Dp = 36.dp, tint: Color? = null, modifier: Modifier = Modifier) {
+fun Avatar(name: String?, url: String? = null, size: Dp = 36.dp, tint: Color? = null, modifier: Modifier = Modifier, fill: Color? = null) {
     val box = modifier.size(size).clip(AvatarShape).clearAndSetSemantics { }
     if (url.isNullOrBlank()) {
-        Initials(name, size, tint, box)
+        Initials(name, size, tint, fill, box)
     } else {
         SubcomposeAsyncImage(
             model = url,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = box,
-            loading = { Initials(name, size, tint, Modifier.fillMaxSize()) },
-            error = { Initials(name, size, tint, Modifier.fillMaxSize()) },
+            loading = { Initials(name, size, tint, fill, Modifier.fillMaxSize()) },
+            error = { Initials(name, size, tint, fill, Modifier.fillMaxSize()) },
         )
     }
 }
 
 @Composable
-private fun Initials(name: String?, size: Dp, tint: Color?, modifier: Modifier) {
-    val background = tint?.copy(alpha = 0.15f) ?: avatarColor(name.orEmpty())
+private fun Initials(name: String?, size: Dp, tint: Color?, fill: Color?, modifier: Modifier) {
+    val background = tint?.copy(alpha = 0.15f) ?: fill ?: avatarColor(name.orEmpty())
     Box(modifier.background(background), contentAlignment = Alignment.Center) {
         val letter = (size.value * 0.42f).sp
         Text(

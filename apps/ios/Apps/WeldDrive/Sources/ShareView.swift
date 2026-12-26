@@ -205,7 +205,7 @@ private struct PersonRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.m) {
-            AvatarView(name: person.label, url: person.picture.flatMap(URL.init(string:)), size: 34)
+            PersonAvatar(person: person, size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.inter(.body)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
                 if let detail, !detail.isEmpty {

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Word document, in its own colours. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF3186FF"
+        android:fillType="evenOdd"
+        android:pathData="M2 5.334A3.334 3.334 0 0 1 5.334 2L18.666 2A3.334 3.334 0 0 1 22 5.334L22 18.666A3.334 3.334 0 0 1 18.666 22L5.334 22A3.334 3.334 0 0 1 2 18.666Z" />
+    <path
+        android:pathData="M4.93 9.555L6.18 9.555C7.469 9.555 7.938 10.594 7.938 12.039C7.938 13.484 7.469 14.531 6.18 14.531L4.93 14.531Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.789" />
+    <path
+        android:pathData="M12.195 9.477C13.211 9.477 13.758 10.477 13.758 12C13.758 13.523 13.211 14.523 12.195 14.523C11.18 14.523 10.633 13.523 10.633 12C10.633 10.477 11.18 9.477 12.195 9.477Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.789" />
+    <path
+        android:pathData="M19.352 10.086C19.188 9.753 18.953 9.32 17.845 9.398C16.873 9.487 16.171 10.364 16.245 11.834C16.102 13.553 16.839 14.924 18.489 14.543C18.445 14.602 19.227 14.32 19.43 13.914"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.789" />
+</vector>

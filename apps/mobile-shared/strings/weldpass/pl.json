@@ -183,22 +183,22 @@
     "copyPassword": "Kopiuj hasło",
     "copyNumber": "Kopiuj numer karty",
     "copyCvc": "Kopiuj kod bezpieczeństwa",
-    "updatedMeta": "Zaktualizowano {time} · v{version}",
-    "auditNote": "Odsłonięcie lub skopiowanie sekretu jest zapisywane w aktywności sejfu."
+    "tabDetails": "Szczegóły",
+    "setField": "Ustaw: {label}…",
+    "moreActions": "Więcej działań",
+    "tabHistory": "Historia"
   },
   "form": {
-    "editTitle": "Edytuj „{title}”",
     "type": "Typ",
     "vault": "Sejf",
     "title": "Tytuł",
     "titleRequired": "Wpisz tytuł.",
     "url": "Strona internetowa",
     "urlPlaceholder": "https://example.com",
-    "username": "Nazwa użytkownika",
+    "username": "Email or username",
     "password": "Hasło",
-    "generate": "Generuj",
+    "generate": "Generate password",
     "totp": "Kod 2FA",
-    "totpHelp": "Wklej klucz konfiguracyjny (base32) lub link otpauth:// z witryny.",
     "notes": "Notatki",
     "content": "Notatka",
     "cardholder": "Posiadacz karty",
@@ -206,24 +206,25 @@
     "expiry": "Ważność",
     "cvc": "Kod bezpieczeństwa",
     "apps": "Aplikacje na Androida",
-    "appsHelp": "Nazwy pakietów, po jednej w wierszu (np. com.example.app). Twój telefon z Androidem zaproponuje ten login w tych aplikacjach.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "To nie jest nazwa pakietu Androida: {apps}",
     "noWritableVault": "Nie możesz dodawać elementów do żadnego sejfu.",
     "saved": "Zapisano pozycję",
     "created": "Dodano element",
     "fromAutofill": "Zapisz właśnie użyty login",
-    "addTitle": "Dodaj pozycję",
-    "addDescription": "Wybierz, co zapisać i gdzie to przechowywać.",
-    "editDescription": "Zapisanie zastąpi element, a poprzednia wersja zostanie zachowana w historii.",
-    "typeLocked": "Typu nie można zmienić po utworzeniu elementu.",
     "sharedVaultHint": "Wszyscy w tym sejfie będą widzieć ten element.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/RR"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/RR",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Inne",
+    "required": "Wymagane"
   },
   "customFields": {
     "title": "Pola niestandardowe",
     "add": "Dodaj pole",
-    "label": "Etykieta",
     "labelPlaceholder": "Nazwa pola",
     "labelRequired": "Wpisz etykietę.",
     "value": "Wartość",
@@ -255,12 +256,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Szablon",
-    "blank": "Bez szablonu",
-    "builtIn": "Wbudowane",
-    "workspace": "Twoja przestrzeń robocza",
-    "switchHint": "Przełączenie zachowa wypełnione pola."
+  "history": {
+    "loadFailed": "Nie udało się wczytać historii.",
+    "restoreFailed": "Nie udało się przywrócić tej wersji.",
+    "restore": "Przywróć",
+    "restored": "Wersja przywrócona",
+    "restoreNote": "Przywrócenie zapisze starą wersję jako nową, więc nic nie zostanie nadpisane.",
+    "current": "bieżąca",
+    "actions": {
+      "created": "Utworzono",
+      "updated": "Zaktualizowane",
+      "restored": "Przywrócono",
+      "deleted": "Usunięto"
+    }
+  },
+  "newItem": {
+    "card": "Karta kredytowa",
+    "contact": "Dane kontaktowe",
+    "document": "Dokument",
+    "idCard": "Dowód osobisty",
+    "driversLicense": "Driver’s license",
+    "passport": "Paszport",
+    "otherDocument": "Other document",
+    "address": "Adres"
   },
   "builtInTemplates": {
     "server": {
@@ -347,11 +365,13 @@
   "generator": {
     "title": "Generator",
     "length": "Długość: {count}",
+    "lengthLabel": "Długość",
     "uppercase": "Wielkie litery",
     "digits": "Liczba cyfr",
     "symbols": "Symbole",
     "regenerate": "Wygeneruj kolejne",
     "copy": "Kopiuj hasło",
+    "copied": "Skopiowano",
     "use": "Użyj tego hasła",
     "hint": "Znaki łudząco podobne (l, 1, I, O, 0) są pomijane, aby hasło dało się przeczytać na głos lub przepisać z ekranu."
   },

@@ -177,22 +177,22 @@
     "copyPassword": "Passwuert kopéieren",
     "copyNumber": "Kaartennummer kopéieren",
     "copyCvc": "Sécherheetscode kopéieren",
-    "updatedMeta": "Aktualiséiert {time} · v{version}",
-    "auditNote": "D'Opdecken oder Kopéiere vun engem Geheimnis gëtt an der Aktivitéit vum Tresor opgeholl."
+    "tabDetails": "Detailer",
+    "setField": "{label} festleeën…",
+    "moreActions": "Méi Aktiounen",
+    "tabHistory": "Verlaf"
   },
   "form": {
-    "editTitle": "“{title}” änneren",
     "type": "Typ",
     "vault": "Tresor",
     "title": "Titel",
     "titleRequired": "Gitt en Titel an.",
     "url": "Websäit",
     "urlPlaceholder": "https://example.com",
-    "username": "Benotzernumm",
+    "username": "Email or username",
     "password": "Passwuert",
-    "generate": "Generéieren",
+    "generate": "Generate password",
     "totp": "2FA-Code",
-    "totpHelp": "Pecht de Setup-Schlëssel (base32) oder den otpauth://-Link vun der Websäit an.",
     "notes": "Notizen",
     "content": "Notiz",
     "cardholder": "Kaartebesëtzer",
@@ -200,24 +200,25 @@
     "expiry": "Oflaf",
     "cvc": "Sécherheetscode",
     "apps": "Android-Apps",
-    "appsHelp": "Package-Nimm, ee pro Zeil (z. B. com.example.app). Är Android-Telefon proposéiert dëse Login an dësen Apps.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Kee gülteege Android-Package-Numm: {apps}",
     "noWritableVault": "Dir kënnt keng Elementer an en Tresor derbäisetzen.",
     "saved": "Element gespäichert",
     "created": "Element derbäigesat",
     "fromAutofill": "De Login späicheren, deen Dir elo benotzt hutt",
-    "addTitle": "Artikel derbäisetzen",
-    "addDescription": "Wielt, wat Dir späichere wëllt a wou.",
-    "editDescription": "Beim Späichere gëtt d'Element ersat an déi fréier Versioun bleift am Verlaf.",
-    "typeLocked": "Den Typ kann net geännert ginn, nodeems d’Element erstallt gouf.",
     "sharedVaultHint": "Jiddereen an dësem Tresor kann dëst Element gesinn.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Aner",
+    "required": "Erfuerderlech"
   },
   "customFields": {
     "title": "Eegefelder",
     "add": "Feld derbäisetzen",
-    "label": "Beschreiftung",
     "labelPlaceholder": "Feldnumm",
     "labelRequired": "Gitt eng Beschreiftung an.",
     "value": "Wäert",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Virlag",
-    "blank": "Kee Virlag",
-    "builtIn": "Agebaut",
-    "workspace": "Ären Aarbechtsraum",
-    "switchHint": "Beim Wiesselen bleiwen déi Felder, déi Dir ausgefëllt hutt."
+  "history": {
+    "loadFailed": "De Verlaf konnt net gelueden ginn.",
+    "restoreFailed": "Dës Versioun konnt net zréckgesat ginn.",
+    "restore": "Restauréieren",
+    "restored": "Versioun erëmhiergestallt",
+    "restoreNote": "Beim Zrécksetzen gëtt déi al Versioun als nei gespäichert, sou gëtt näischt iwwerschriwwen.",
+    "current": "aktuell",
+    "actions": {
+      "created": "Erstallt",
+      "updated": "Aktualiséiert",
+      "restored": "Restauréiert",
+      "deleted": "Geläscht"
+    }
+  },
+  "newItem": {
+    "card": "Kreditkaart",
+    "contact": "Kontaktinfo",
+    "document": "Dokument",
+    "idCard": "Ausweis",
+    "driversLicense": "Driver’s license",
+    "passport": "Pass",
+    "otherDocument": "Other document",
+    "address": "Adress"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Längt: {count}",
+    "lengthLabel": "Längt",
     "uppercase": "Grouss Buschtawen",
     "digits": "Zifferen",
     "symbols": "Symboler",
     "regenerate": "Nach een generéieren",
     "copy": "Passwuert kopéieren",
+    "copied": "Kopéiert",
     "use": "Dëst Passwuert benotzen",
     "hint": "Zeechen, déi sech ähnlech gesinn (l, 1, I, O, 0), ginn ewechgelooss, sou dass et virgelies oder vum Écran ofgetippt ka ginn."
   },

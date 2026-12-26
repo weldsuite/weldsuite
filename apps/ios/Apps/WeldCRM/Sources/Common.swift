@@ -776,13 +776,8 @@ struct FilterChips: View {
     }
 }
 
-/// A record's tabs as the platform's object panel draws them (`PageTabs`
-/// with `overflow="dropdown"`): a 16-point Lucide icon and 14-point medium
-/// words, the active tab in the foreground over a 2-point underline, the
-/// others muted, a count chip where the tab has one. As many tabs as fit the
-/// width show; the rest go under "+N more" at the end, which names the open
-/// tab (and "+M" for the others) when that is one of them. Tags `tab-<key>`,
-/// the menu `tab-more`.
+/// A record's tabs, the platform's object panel's (`RecordTabs` in WeldUI),
+/// with WeldCRM's words for the menu the ones that don't fit go under.
 struct ScrollTabs: View {
     let tabs: [Choice]
     let active: String
@@ -795,140 +790,12 @@ struct ScrollTabs: View {
     }
 
     var body: some View {
-        // The widest row that fits: every tab, else one fewer and the menu, and so on.
-        ViewThatFits(in: .horizontal) {
-            ForEach(Array(stride(from: tabs.count, through: 1, by: -1)), id: \.self) { shown in
-                row(shown: shown)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Tokens.Palette.border).frame(height: 1)
-        }
-    }
-
-    private func row(shown: Int) -> some View {
-        HStack(spacing: 20) {
-            ForEach(tabs.prefix(shown)) { tab in
-                Button {
-                    onChange(tab.key)
-                } label: {
-                    TabLabel(tab: tab, on: tab.key == active)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(tab.key == active ? .isSelected : [])
-                .tagged("tab-\(tab.key)")
-            }
-            if shown < tabs.count {
-                more(Array(tabs.dropFirst(shown)))
-            }
-        }
-        .fixedSize(horizontal: true, vertical: false)
-        .padding(.horizontal, Tokens.Spacing.l)
-    }
-
-    /// The tabs that don't fit, as the platform's "+N more" menu; the open tab is ticked.
-    private func more(_ rest: [Choice]) -> some View {
-        let open = rest.first { $0.key == active }
-        return Menu {
-            Picker(selection: Binding(get: { active }, set: { onChange($0) })) {
-                ForEach(rest) { tab in
-                    if let icon = tab.icon {
-                        Label(tab.count.map { "\(tab.label) (\($0))" } ?? tab.label, image: icon).tag(tab.key)
-                    } else {
-                        Text(tab.label).tag(tab.key)
-                    }
-                }
-            } label: {
-                EmptyView()
-            }
-            .pickerStyle(.inline)
-        } label: {
-            Group {
-                if let open {
-                    HStack(spacing: 6) {
-                        if let icon = open.icon {
-                            LucideIcon(icon)
-                                .font(.system(size: 16))
-                                .accessibilityHidden(true)
-                        }
-                        Text(open.label)
-                            .font(.inter(size: 14, weight: .medium))
-                            .lineLimit(1)
-                        if rest.count > 1 {
-                            Text("+\(rest.count - 1)")
-                                .font(.inter(size: 12))
-                                .foregroundStyle(Tokens.Palette.mutedForeground)
-                        }
-                    }
-                    .foregroundStyle(Tokens.Palette.foreground)
-                } else {
-                    Text(CRMStrings.recordsPanelMoreCount(count: rest.count))
-                        .font(.inter(size: 14, weight: .medium))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
-                }
-            }
-            .frame(height: 44)
-            .overlay(alignment: .bottom) {
-                if open != nil {
-                    Rectangle().fill(Tokens.Palette.foreground).frame(height: 2)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .accessibilityLabel(CRMStrings.recordsPanelMoreTabs)
-        .tagged("tab-more")
-    }
-}
-
-/// One tab: icon, words and count, underlined while open.
-private struct TabLabel: View {
-    let tab: Choice
-    let on: Bool
-
-    var body: some View {
-        HStack(spacing: 6) {
-            if let icon = tab.icon {
-                LucideIcon(icon)
-                    .font(.system(size: 16))
-                    .accessibilityHidden(true)
-            }
-            Text(tab.label)
-                .font(.inter(size: 14, weight: .medium))
-                .lineLimit(1)
-            if let count = tab.count {
-                TabCount(count: count)
-            }
-        }
-        .foregroundStyle(on ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-        .frame(height: 44)
-        .overlay(alignment: .bottom) {
-            if on {
-                Rectangle()
-                    .fill(Tokens.Palette.foreground)
-                    .frame(height: 2)
-            }
-        }
-        .contentShape(Rectangle())
-    }
-}
-
-/// A tab's count: 10-point mono figures in a bordered muted chip, 15 points high.
-private struct TabCount: View {
-    let count: Int
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
-        Text("\(count)")
-            .font(.system(size: 10, design: .monospaced))
-            .foregroundStyle(Tokens.Palette.mutedForeground)
-            .padding(.horizontal, 4)
-            .frame(minWidth: 15, minHeight: 15)
-            .background(Tokens.Palette.muted, in: shape)
-            .overlay(shape.strokeBorder(Tokens.Palette.border, lineWidth: 1))
+        RecordTabs(
+            tabs.map { RecordTab($0.key, $0.label, icon: $0.icon, count: $0.count) },
+            active: active,
+            more: .init(label: CRMStrings.recordsPanelMoreTabs) { CRMStrings.recordsPanelMoreCount(count: $0) },
+            onChange: onChange
+        )
     }
 }
 

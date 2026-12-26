@@ -1,5 +1,8 @@
 package com.weldsuite.weldpass
 
+import com.weldsuite.weldpass.generated.PassTemplates
+import com.weldsuite.weldpass.ui.PasswordLayout
+import java.util.Random
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -14,11 +17,7 @@ import org.weldsuite.api.weldpass.models.CustomFieldInput
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.ItemFields
 import org.weldsuite.api.weldpass.models.ItemInput
-import org.weldsuite.api.weldpass.models.Template
-import org.weldsuite.api.weldpass.models.TemplateField
 import org.weldsuite.core.WeldJson
-import java.util.Locale
-import java.util.Random
 
 class PassFormsTest {
     @Test
@@ -73,80 +72,34 @@ class PassFormsTest {
         assertEquals(Strength.STRONG, PassForms.strength("k7#Pq9!mZ2@wX4^v"))
     }
 
-    // ── Templates ───────────────────────────────────────────────────────────
+    // ── New items ───────────────────────────────────────────────────────────
 
     private fun field(id: String, value: String = "", kind: String = "text", label: String = id) =
         CustomField(id = id, label = label, kind = kind, value = value)
 
-    private fun template(id: String, type: Item.Type, vararg fields: Pair<String, String>) = TemplateChoice(
-        id = id,
-        name = id,
-        type = type,
-        fields = fields.map { (fieldId, kind) -> TemplateField(id = fieldId, label = "Label $fieldId", kind = kind) },
-        builtIn = false,
-    )
-
     @Test
-    fun `switching templates keeps filled fields and adds the missing ones empty`() {
-        val current = listOf(field("host", "db.example.com"), field("port"), field("notes", "  "), field("mine", "x"))
-        val next = template("database", Item.Type.LOGIN, "host" to "text", "port" to "text", "secret" to "hidden")
-        val switched = PassForms.switchTemplateFields(current, next)
-        assertEquals(listOf("host", "mine", "port", "secret"), switched.map { it.id })
-        // The value that was typed stays; the template's own field starts empty, with its label and kind.
-        assertEquals("db.example.com", switched[0].value)
-        assertEquals(field("secret", "", "hidden", "Label secret"), switched[3])
+    fun `contact info and documents are notes with their own fields`() {
+        val contact = NewItem.CONTACT.values("v1") { "s$it" }
+        assertEquals(Item.Type.NOTE, contact.type)
+        assertEquals(listOf("full_name", "email", "phone", "address"), contact.customFields.map { it.id })
+        assertEquals(listOf("text", "email", "phone", "multiline"), contact.customFields.map { it.kind })
+        assertTrue(contact.customFields.all { it.label.startsWith("s") && it.value.isEmpty() })
+        assertNull(contact.templateId)
+        // The web's template for the same documents, so it knows them.
+        listOf(NewItem.ID_CARD, NewItem.DRIVERS_LICENSE, NewItem.PASSPORT).forEach { document ->
+            val values = document.values("v1") { "s$it" }
+            assertEquals(Item.Type.NOTE, values.type)
+            assertEquals("identity_document", values.templateId)
+            assertEquals(PassTemplates.all.first { it.id == "identity_document" }.fields.map { it.id }, values.customFields.map { it.id })
+        }
+        assertEquals(listOf("document_number", "issued", "expires"), NewItem.OTHER_DOCUMENT.values("v1") { "s$it" }.customFields.map { it.id })
     }
 
     @Test
-    fun `no template keeps only the filled fields`() {
-        val current = listOf(field("a", "1"), field("b"), field("c", "3"))
-        assertEquals(listOf("a", "c"), PassForms.switchTemplateFields(current, null).map { it.id })
-    }
-
-    @Test
-    fun `switching templates stops at 50 fields`() {
-        val current = (1..48).map { field("f$it", "v") }
-        val next = template("big", Item.Type.NOTE, "x1" to "text", "x2" to "text", "x3" to "text", "x4" to "text")
-        val switched = PassForms.switchTemplateFields(current, next)
-        assertEquals(PassForms.MAX_CUSTOM_FIELDS, switched.size)
-        assertEquals(listOf("x1", "x2"), switched.takeLast(2).map { it.id })
-    }
-
-    @Test
-    fun `a template sets the type and itself, no template keeps the type`() {
-        val start = ItemFormValues(type = Item.Type.LOGIN, vaultId = "v1", customFields = listOf(field("a", "1")))
-        val wifi = PassForms.applyTemplate(start, template("wifi", Item.Type.NOTE, "ssid" to "text"))
-        assertEquals(Item.Type.NOTE, wifi.type)
-        assertEquals("wifi", wifi.templateId)
-        assertEquals(listOf("a", "ssid"), wifi.customFields.map { it.id })
-        val blank = PassForms.applyTemplate(wifi, null)
-        assertEquals(Item.Type.NOTE, blank.type)
-        assertNull(blank.templateId)
-        assertEquals(listOf("a"), blank.customFields.map { it.id })
-    }
-
-    @Test
-    fun `built-in templates are named through the resolver and keep their kinds`() {
-        val choices = PassForms.builtinChoices { "s$it" }
-        val server = choices.first { it.id == "server" }
-        assertEquals(Item.Type.LOGIN, server.type)
-        assertTrue(server.builtIn)
-        assertEquals(listOf("hostname", "port", "admin_url"), server.fields.map { it.id })
-        assertEquals("url", server.fields.last().kind)
-        assertTrue(server.name.startsWith("s"))
-        assertEquals(Item.Type.CARD, choices.first { it.id == "card_pin" }.type)
-    }
-
-    @Test
-    fun `workspace templates are sorted by name`() {
-        fun ws(id: String, name: String) = Template(
-            id = id, name = name, icon = null, type = Template.Type.NOTE, fields = emptyList(), createdBy = null,
-            updatedBy = null, createdAt = "2026-01-01T00:00:00Z", updatedAt = "2026-01-01T00:00:00Z",
-        )
-        val choices = PassForms.workspaceChoices(listOf(ws("wpl_2", "zebra"), ws("wpl_1", "Alpha")), Locale.ENGLISH)
-        assertEquals(listOf("wpl_1", "wpl_2"), choices.map { it.id })
-        assertEquals(Item.Type.NOTE, choices.first().type)
-        assertTrue(choices.none { it.builtIn })
+    fun `passwords, notes and cards start empty`() {
+        assertEquals(ItemFormValues(type = Item.Type.LOGIN, vaultId = "v1"), NewItem.LOGIN.values("v1") { "x" })
+        assertEquals(ItemFormValues(type = Item.Type.NOTE, vaultId = "v1"), NewItem.NOTE.values("v1") { "x" })
+        assertEquals(ItemFormValues(type = Item.Type.CARD, vaultId = "v1"), NewItem.CARD.values("v1") { "x" })
     }
 
     // ── Custom fields ───────────────────────────────────────────────────────
@@ -170,6 +123,7 @@ class PassFormsTest {
         assertNotEquals("a", added[1].id)
         val full = (1..50).map { field("f$it") }
         assertEquals(full, PassForms.addCustomField(full))
+        assertEquals(listOf("date"), PassForms.addCustomField(emptyList(), CustomFieldKinds.DATE).map { it.kind })
     }
 
     @Test
@@ -282,6 +236,17 @@ class PassFormsTest {
         assertEquals("wifi", values.templateId)
         assertEquals(listOf(field("ssid", "home")), values.customFields)
         assertEquals("hi", values.content)
+    }
+
+    @Test
+    fun `a password of any length fits a small phone, in groups`() {
+        for (length in 8..64) {
+            val layout = PasswordLayout.of(length)
+            val width = (0 until minOf(length, layout.row)).fold(0f) { sum, index -> sum + layout.cell + if (layout.startsGroup(index)) layout.gap else 0f }
+            assertTrue("$length is $width wide", width <= 335f)
+        }
+        val twenty = PasswordLayout.of(20)
+        assertEquals(listOf(5, 15), (0 until 20).filter(twenty::startsGroup))
     }
 
     @Test

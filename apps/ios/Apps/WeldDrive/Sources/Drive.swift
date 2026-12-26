@@ -20,6 +20,8 @@ enum DriveTab: String, CaseIterable, Hashable {
 enum DriveScreen: Hashable {
     case folder(String)
     case file(String)
+    /// A page of the web platform: an editor a notification leads to.
+    case page(String)
     case details(ItemRef)
     case share(ItemRef)
     case search
@@ -32,7 +34,7 @@ enum DriveScreen: Hashable {
         case let .folder(id): ItemRef(id: id, isFolder: true)
         case let .file(id): ItemRef(id: id, isFolder: false)
         case let .details(ref), let .share(ref): ref
-        case .search, .trash, .settings: nil
+        case .page, .search, .trash, .settings: nil
         }
     }
 
@@ -41,6 +43,7 @@ enum DriveScreen: Hashable {
         switch self {
         case .folder: "folder"
         case .file: "file"
+        case .page: "page"
         case .details: "details"
         case .share: "share"
         case .search: "search"
@@ -131,6 +134,8 @@ final class Drive {
     /// The picker that is open, and the folder it is for.
     var picker: DrivePicker?
     @ObservationIgnored var pickingFor: String?
+    /// The files opened from a list, as the list had them: their screen starts with what is known.
+    @ObservationIgnored private(set) var opened: [String: DriveFile] = [:]
 
     init(env: AppEnvironment, store: DriveStore, files: FileCache, uploader: Uploader, toaster: Toaster, person: Person, workspace: WorkspaceRef) {
         self.env = env
@@ -154,7 +159,8 @@ final class Drive {
         switch item {
         case let .folder(folder): open(.folder(folder.id))
         case let .file(file):
-            if let path = DriveLogic.webPath(file) { openWeb(path) } else { open(.file(file.id)) }
+            opened[file.id] = file
+            open(.file(file.id))
         }
     }
 
@@ -166,11 +172,17 @@ final class Drive {
         switch route {
         case let .file(id): open(.file(id))
         case let .folder(id): open(.folder(id))
-        case let .web(path): openWeb(path)
+        case let .web(path): open(.page(path))
         case .shared:
             tab = .shared
             paths[.shared] = []
         }
+    }
+
+    /// My Drive itself, from any tab: where something was just added.
+    func showMyDrive() {
+        tab = .files
+        paths[.files] = []
     }
 
     /// An item is gone for the person: leave the screens that show it.
@@ -180,10 +192,9 @@ final class Drive {
         }
     }
 
-    /// A page of the web platform, in the browser.
-    func openWeb(_ path: String) {
-        guard let url = URL(string: DriveLogic.webURL(origin: env.serverURL, workspace: workspaceName, path: path)) else { return }
-        UIApplication.shared.open(url)
+    /// Close the screen on top.
+    func back() {
+        paths[tab]?.removeLast()
     }
 
     // MARK: What they can do

@@ -177,22 +177,22 @@
     "copyPassword": "Αντιγραφή κωδικού πρόσβασης",
     "copyNumber": "Αντιγραφή αριθμού κάρτας",
     "copyCvc": "Αντιγραφή κωδικού ασφαλείας",
-    "updatedMeta": "Ενημερώθηκε {time} · v{version}",
-    "auditNote": "Η εμφάνιση ή η αντιγραφή ενός μυστικού καταγράφεται στη δραστηριότητα του θησαυροφυλακίου."
+    "tabDetails": "Λεπτομέρειες",
+    "setField": "Ορισμός {label}…",
+    "moreActions": "Περισσότερες ενέργειες",
+    "tabHistory": "Ιστορικό"
   },
   "form": {
-    "editTitle": "Επεξεργασία του «{title}»",
     "type": "Τύπος",
     "vault": "Θησαυροφυλάκιο",
     "title": "Τίτλος",
     "titleRequired": "Εισαγάγετε έναν τίτλο.",
     "url": "Ιστότοπος",
     "urlPlaceholder": "https://example.com",
-    "username": "Όνομα χρήστη",
+    "username": "Email or username",
     "password": "Κωδικός πρόσβασης",
-    "generate": "Δημιουργία",
+    "generate": "Generate password",
     "totp": "Κωδικός 2FA",
-    "totpHelp": "Επικολλήστε το κλειδί ρύθμισης (base32) ή τον σύνδεσμο otpauth:// από τον ιστότοπο.",
     "notes": "Σημειώσεις",
     "content": "Σημείωση",
     "cardholder": "Κάτοχος κάρτας",
@@ -200,24 +200,25 @@
     "expiry": "Λήξη",
     "cvc": "Κωδικός ασφαλείας",
     "apps": "Εφαρμογές Android",
-    "appsHelp": "Ονόματα πακέτων, ένα ανά γραμμή (π.χ. com.example.app). Το τηλέφωνό σας Android προσφέρει αυτή τη σύνδεση σε αυτές τις εφαρμογές.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Δεν είναι όνομα πακέτου Android: {apps}",
     "noWritableVault": "Δεν μπορείτε να προσθέσετε στοιχεία σε κανένα θησαυροφυλάκιο.",
     "saved": "Το στοιχείο αποθηκεύτηκε",
     "created": "Το στοιχείο προστέθηκε",
     "fromAutofill": "Αποθήκευση της σύνδεσης που μόλις χρησιμοποιήσατε",
-    "addTitle": "Προσθήκη είδους",
-    "addDescription": "Επιλέξτε τι θα αποθηκεύσετε και πού θα το φυλάξετε.",
-    "editDescription": "Η αποθήκευση αντικαθιστά το στοιχείο και κρατά την προηγούμενη έκδοση στο ιστορικό του.",
-    "typeLocked": "Ο τύπος δεν μπορεί να αλλάξει μετά τη δημιουργία του στοιχείου.",
     "sharedVaultHint": "Όλοι σε αυτό το θησαυροφυλάκιο θα μπορούν να δουν αυτό το στοιχείο.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "ΜΜ/ΕΕ"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "ΜΜ/ΕΕ",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Άλλο",
+    "required": "Υποχρεωτικό"
   },
   "customFields": {
     "title": "Προσαρμοσμένα πεδία",
     "add": "Προσθήκη πεδίου",
-    "label": "Ετικέτα",
     "labelPlaceholder": "Όνομα πεδίου",
     "labelRequired": "Εισαγάγετε μια ετικέτα.",
     "value": "Τιμή",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Πρότυπο",
-    "blank": "Χωρίς πρότυπο",
-    "builtIn": "Ενσωματωμένα",
-    "workspace": "Ο χώρος εργασίας σας",
-    "switchHint": "Η εναλλαγή διατηρεί τα πεδία που έχετε συμπληρώσει."
+  "history": {
+    "loadFailed": "Δεν ήταν δυνατή η φόρτωση του ιστορικού.",
+    "restoreFailed": "Δεν ήταν δυνατή η επαναφορά αυτής της έκδοσης.",
+    "restore": "Επαναφορά",
+    "restored": "Η έκδοση επαναφέρθηκε",
+    "restoreNote": "Η επαναφορά αποθηκεύει την παλιά έκδοση ως νέα, ώστε τίποτα να μην αντικαθίσταται.",
+    "current": "τρέχουσα",
+    "actions": {
+      "created": "Δημιουργήθηκε",
+      "updated": "Ενημερώθηκαν",
+      "restored": "Αποκαταστάθηκε",
+      "deleted": "Διαγράφηκε"
+    }
+  },
+  "newItem": {
+    "card": "Πιστωτική κάρτα",
+    "contact": "Στοιχεία επικοινωνίας",
+    "document": "Έγγραφο",
+    "idCard": "Δελτίο ταυτότητας",
+    "driversLicense": "Driver’s license",
+    "passport": "Διαβατήριο",
+    "otherDocument": "Other document",
+    "address": "Διεύθυνση"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Γεννήτρια",
     "length": "Μήκος: {count}",
+    "lengthLabel": "Μήκος",
     "uppercase": "Κεφαλαία",
     "digits": "Ψηφία",
     "symbols": "Σύμβολα",
     "regenerate": "Δημιουργία άλλου",
     "copy": "Αντιγραφή κωδικού πρόσβασης",
+    "copied": "Αντιγράφηκε",
     "use": "Χρήση αυτού του κωδικού πρόσβασης",
     "hint": "Οι χαρακτήρες που μοιάζουν μεταξύ τους (l, 1, I, O, 0) παραλείπονται, ώστε να μπορεί να διαβαστεί ή να πληκτρολογηθεί από την οθόνη."
   },

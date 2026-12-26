@@ -2,24 +2,24 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// What a form is for: a new item (of the type it starts on, in a vault when
-/// one is chosen already) or an edit of an existing item.
+/// What a form is for: a new item (what was picked in the + menu, in a vault
+/// when one is chosen already) or an edit of an existing item.
 enum ItemFormMode: Hashable, Identifiable {
-    case new(PassItem.Kind, vaultID: String?)
+    case new(NewItem, vaultID: String?)
     case edit(vaultID: String, itemID: String)
 
     var id: String {
         switch self {
-        case let .new(kind, vaultID): "new-\(kind)-\(vaultID ?? "")"
+        case let .new(item, vaultID): "new-\(item.id)-\(vaultID ?? "")"
         case let .edit(vaultID, itemID): "edit-\(vaultID)-\(itemID)"
         }
     }
 }
 
-/// The item form, in a sheet, as the platform's "Add item" and "Edit"
-/// dialogs: a new item's template and type are picked in the form. Editing
-/// starts with a reveal, which asks for Face ID and is audited, to fill in
-/// the secret fields and the custom fields; saving sends the whole item.
+/// The item form, in a sheet: outlined boxes under headings. What a new item is
+/// was picked in the + menu. Editing starts with a reveal, which asks for Face
+/// ID and is audited, to fill in the secret fields and the custom fields;
+/// saving sends the whole item.
 struct ItemFormView: View {
     let env: AppEnvironment
     let store: PassStore
@@ -28,17 +28,16 @@ struct ItemFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(ToastCenter.self) private var toast
     @State private var values: ItemFormValues?
-    /// The workspace's own templates, for a new item. Empty when they couldn't be loaded.
-    @State private var workspaceTemplates: [PassTemplate] = []
     @State private var problem: String?
     @State private var saving = false
-    @State private var showErrors = false
+    /// How often saving was tried: from the first time on, what is wrong is said.
+    @State private var attempts = 0
 
     var body: some View {
         NavigationStack {
             Group {
                 if let problem {
-                    EmptyMessage(systemImage: "exclamationmark.triangle", title: problem)
+                    EmptyMessage(icon: "lucide-triangle-alert", title: problem)
                 } else if values != nil {
                     form
                 } else {
@@ -51,12 +50,13 @@ struct ItemFormView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(PassStrings.commonCancel) { dismiss() }
+                    Button { dismiss() } label: { Image("lucide-x") }
+                        .accessibilityLabel(PassStrings.commonCancel)
+                        .accessibilityIdentifier("form-cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(saving ? PassStrings.commonSaving : PassStrings.commonSave) { save() }
+                    SaveButton(saving: saving, action: save)
                         .disabled(saving || values == nil)
-                        .accessibilityIdentifier("form-save")
                 }
             }
         }
@@ -71,10 +71,8 @@ struct ItemFormView: View {
 
     private var title: String {
         switch mode {
-        case let .edit(_, itemID):
-            PassStrings.formEditTitle(title: store.items.data?.first { $0.id == itemID }?.title ?? "")
-        case .new:
-            PassStrings.formAddTitle
+        case let .new(item, _): item.name
+        case .edit: PassStrings.commonEdit
         }
     }
 
@@ -88,8 +86,7 @@ struct ItemFormView: View {
                 values: binding,
                 editing: editing,
                 vaults: editing ? [] : writableVaults,
-                workspaceTemplates: workspaceTemplates,
-                showErrors: showErrors
+                attempts: attempts
             )
         }
     }
@@ -97,14 +94,12 @@ struct ItemFormView: View {
     private func load() async {
         guard values == nil else { return }
         switch mode {
-        case let .new(kind, vaultID):
+        case let .new(item, vaultID):
             guard let target = PassLogic.defaultCreateVaultID(store.vaults.data ?? [], selected: vaultID) else {
                 problem = PassStrings.formNoWritableVault
                 return
             }
-            values = ItemFormValues(kind: kind, vaultID: target)
-            // Offline, or refused: the built-in templates are still there, and nothing is said.
-            workspaceTemplates = (try? await store.workspaceTemplates()) ?? []
+            values = item.values(vaultID: target)
         case let .edit(vaultID, itemID):
             guard let item = store.items.data?.first(where: { $0.id == itemID }) else { return dismiss() }
             guard await env.lock.confirm(reason: PassStrings.lockEditPrompt) else { return dismiss() }
@@ -120,7 +115,7 @@ struct ItemFormView: View {
         guard var current = values else { return }
         current.apps = current.kind == .login ? PassForms.parseAppList(current.apps.joined(separator: "\n")) : []
         values = current
-        showErrors = true
+        attempts += 1
         guard !current.title.trimmingCharacters(in: .whitespaces).isEmpty,
               PassForms.invalidApps(current.apps).isEmpty,
               PassForms.customFieldsValid(current.customFields)
@@ -146,173 +141,224 @@ struct ItemFormView: View {
     }
 }
 
-/// The fields of the item form, per type, in the platform's order and with
-/// its labels.
+/// "Save": the bar's check in black glass, as the app's other main buttons.
+private struct SaveButton: View {
+    let saving: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                Button(action: action) { mark }
+                    .buttonStyle(.glassProminent)
+                    .tint(PassColors.primaryGlass)
+            } else {
+                Button(action: action) { mark }
+            }
+        }
+        .accessibilityLabel(saving ? PassStrings.commonSaving : PassStrings.commonSave)
+        .accessibilityIdentifier("form-save")
+    }
+
+    @ViewBuilder private var mark: some View {
+        if saving {
+            ProgressView()
+        } else if #available(iOS 26.0, *) {
+            Image("lucide-check").foregroundStyle(Tokens.Palette.primaryForeground)
+        } else {
+            Image("lucide-check")
+        }
+    }
+}
+
+/// The fields of the item form, per type: the name, what the type holds, the
+/// item's own fields, and the notes and vault.
 private struct ItemFormFields: View {
     @Binding var values: ItemFormValues
     let editing: Bool
     let vaults: [PassVault]
-    let workspaceTemplates: [PassTemplate]
-    let showErrors: Bool
+    let attempts: Int
 
     @State private var showPassword = false
     @State private var generating = false
-    @State private var appsText = ""
+    @State private var appsText: String
+    /// The 2FA code and the Android apps have a field once they are added.
+    @State private var hasTotp: Bool
+    @State private var hasApps: Bool
+    @State private var added = false
+    @State private var titleRequests = 0
+
+    init(values: Binding<ItemFormValues>, editing: Bool, vaults: [PassVault], attempts: Int) {
+        _values = values
+        self.editing = editing
+        self.vaults = vaults
+        self.attempts = attempts
+        _appsText = State(initialValue: values.wrappedValue.apps.joined(separator: "\n"))
+        _hasTotp = State(initialValue: !values.wrappedValue.totp.isEmpty)
+        _hasApps = State(initialValue: !values.wrappedValue.apps.isEmpty)
+    }
+
+    private var showErrors: Bool { attempts > 0 }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
-                Text(editing ? PassStrings.formEditDescription : PassStrings.formAddDescription)
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-
-                if !editing {
-                    // A new item only: an existing item keeps the template it was made from.
-                    LabeledField(label: PassStrings.templatesStartFrom, hint: PassStrings.templatesSwitchHint) {
-                        TemplateSelect(
-                            builtIn: PassForms.builtInTemplates(),
-                            workspace: workspaceTemplates,
-                            selection: values.templateId
-                        ) { template in
-                            values = PassForms.applyTemplate(template, to: values)
-                        }
-                    }
-                }
-
-                if editing {
-                    // The type is fixed once the item exists.
-                    HStack(spacing: Tokens.Spacing.s) {
-                        NeutralBadge(typeLabel(values.kind))
-                        Text(PassStrings.formTypeLocked)
-                            .font(.inter(.caption))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
-                    }
-                } else {
-                    LabeledField(label: PassStrings.formType) {
-                        TypePicker(selection: $values.kind)
-                    }
-                }
-
-                if !editing, !vaults.isEmpty {
-                    let selected = vaults.first { $0.id == values.vaultID }
-                    LabeledField(
-                        label: PassStrings.formVault,
-                        hint: selected?.kind == .shared ? PassStrings.formSharedVaultHint : nil
-                    ) {
-                        VaultSelect(vaults: vaults, selection: $values.vaultID)
-                    }
-                }
-
-                LabeledField(label: PassStrings.formTitle, error: titleMissing ? PassStrings.formTitleRequired : nil) {
-                    PlatformTextField(text: $values.title, isError: titleMissing)
-                        .accessibilityIdentifier("form-title")
-                }
-
+                titleField
                 switch values.kind {
                 case .login: loginFields
-                case .note:
-                    LabeledField(label: PassStrings.formContent) {
-                        PlatformTextField(text: $values.content, lines: 8)
-                            .accessibilityIdentifier("form-content")
-                    }
                 case .card: cardFields
+                case .note: if hasOwnFields { ownFields } else { noteField(lines: 6) }
                 }
-
+                FormHeading(PassStrings.customFieldsTitle)
+                if values.kind != .note { ownFieldRows }
                 CustomFieldsEditor(fields: $values.customFields, showErrors: showErrors)
+                otherFields
             }
-            .padding(Tokens.Spacing.l)
+            .padding(.horizontal, Tokens.Spacing.l)
+            .padding(.top, Tokens.Spacing.l)
         }
+        // Above the keyboard too: it leaves room for the whole box being typed in, not only its line of text.
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 40) }
         .scrollDismissesKeyboard(.interactively)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
-        .onAppear { appsText = values.apps.joined(separator: "\n") }
         .onChange(of: appsText) { _, text in values.apps = PassForms.parseAppList(text) }
+        // The form may be scrolled past the missing title: typing in it brings it back.
+        .onChange(of: attempts) { if titleMissing { titleRequests += 1 } }
+        .sheet(isPresented: $generating) {
+            GeneratorSheet { generated in
+                values.password = generated
+                showPassword = true
+            }
+        }
     }
 
     private var titleMissing: Bool {
         showErrors && values.title.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
+    /// The item's name, with the mark it will have before it.
+    private var titleField: some View {
+        FormField(
+            PassStrings.formTitle, required: true, tag: "form-title", text: $values.title,
+            hint: "* \(PassStrings.formRequired)", error: titleMissing ? PassStrings.formTitleRequired : nil,
+            focusRequest: titleRequests,
+            leading: { FormMark(kind: values.kind, title: values.title, url: values.url).padding(.leading, Tokens.Spacing.m) }
+        )
+        .textInputAutocapitalization(.sentences)
+    }
+
     @ViewBuilder private var loginFields: some View {
-        LabeledField(label: PassStrings.formUrl) {
-            PlatformTextField(text: $values.url, placeholder: PassStrings.formUrlPlaceholder)
-                .keyboardType(.URL)
-                .accessibilityIdentifier("form-url")
-        }
-        LabeledField(label: PassStrings.formUsername) {
-            PlatformTextField(text: $values.username)
-                .textContentType(.username)
-                .accessibilityIdentifier("form-username")
-        }
-        LabeledField(label: PassStrings.formPassword) {
-            HStack(spacing: Tokens.Spacing.s) {
-                PlatformTextField(text: $values.password, secure: !showPassword, monospaced: true)
-                    .accessibilityIdentifier("form-password")
-                Button {
-                    showPassword.toggle()
-                } label: {
-                    Image(systemName: showPassword ? "eye.slash" : "eye").font(.system(size: 14))
-                }
-                .buttonStyle(.platformOutline)
-                .accessibilityLabel(showPassword ? PassStrings.itemHide : PassStrings.itemShow)
-                .accessibilityIdentifier("form-password-toggle")
-                Button {
-                    generating.toggle()
-                } label: {
-                    Label(PassStrings.formGenerate, systemImage: "wand.and.stars")
-                }
-                .buttonStyle(.platformOutline)
-                .accessibilityIdentifier("form-generate")
-            }
-            StrengthMeter(password: values.password)
-        }
-        if generating {
-            GeneratorPanel(
-                onUse: { generated in
-                    values.password = generated
-                    showPassword = true
-                    generating = false
-                },
-                onCancel: { generating = false }
+        FormHeading(PassStrings.formLoginDetails)
+        FormField(PassStrings.formUsername, tag: "form-username", text: $values.username)
+            .keyboardType(.emailAddress)
+            .textContentType(.username)
+        FormField(
+            PassStrings.formPassword, tag: "form-password", text: $values.password,
+            style: showPassword ? .line : .secure, monospaced: true,
+            note: { StrengthLabel(password: values.password, size: 13) },
+            trailing: { ShowButton(shown: $showPassword, tag: "form-password-toggle").padding(.trailing, Tokens.Spacing.s) }
+        )
+        Button { generating = true } label: { FormButtonLabel(PassStrings.formGenerate) }
+            .buttonStyle(FormPressStyle())
+            .accessibilityIdentifier("form-generate")
+        if hasTotp {
+            FormField(
+                PassStrings.formTotp, tag: "form-totp", text: $values.totp,
+                placeholder: PassStrings.formTotpPlaceholder, style: .secure, monospaced: true, startsFocused: added
             )
+        } else {
+            addButton(PassStrings.formAddTotp, "form-add-totp") { hasTotp = true }
         }
-        LabeledField(label: PassStrings.formTotp, hint: PassStrings.formTotpHelp) {
-            PlatformTextField(text: $values.totp, placeholder: PassStrings.formTotpPlaceholder, secure: true, monospaced: true)
-                .accessibilityIdentifier("form-totp")
+        FormHeading(PassStrings.formUrl)
+        FormField(PassStrings.formUrl, tag: "form-url", text: $values.url, placeholder: PassStrings.formUrlPlaceholder)
+            .keyboardType(.URL)
+        if hasApps {
+            FormField(
+                PassStrings.formApps, tag: "form-apps", text: $appsText,
+                placeholder: PassStrings.formAppsPlaceholder, style: .lines(1), error: appsError, startsFocused: added
+            )
+        } else {
+            addButton(PassStrings.formAddApp, "form-add-app") { hasApps = true }
         }
-        notesField
-        LabeledField(label: PassStrings.formApps, hint: PassStrings.formAppsHelp, error: appsError) {
-            PlatformTextField(text: $appsText, lines: 2, isError: appsError != nil)
-                .accessibilityIdentifier("form-apps")
+    }
+
+    /// A dashed row that turns into the field it adds.
+    private func addButton(_ title: String, _ tag: String, add: @escaping () -> Void) -> some View {
+        Button {
+            added = true
+            add()
+        } label: {
+            FormAddLabel(title)
         }
+        .buttonStyle(FormPressStyle())
+        .accessibilityIdentifier(tag)
     }
 
     @ViewBuilder private var cardFields: some View {
-        LabeledField(label: PassStrings.formCardholder) {
-            PlatformTextField(text: $values.cardholder)
-                .textContentType(.creditCardName)
-        }
-        LabeledField(label: PassStrings.formNumber) {
-            PlatformTextField(text: $values.number, monospaced: true)
-                .keyboardType(.numberPad)
-                .textContentType(.creditCardNumber)
-        }
+        FormHeading(PassStrings.formCardDetails)
+        FormField(PassStrings.formCardholder, tag: "form-cardholder", text: $values.cardholder)
+            .textContentType(.creditCardName)
+            .textInputAutocapitalization(.words)
+        FormField(PassStrings.formNumber, tag: "form-number", text: $values.number, monospaced: true)
+            .keyboardType(.numberPad)
+            .textContentType(.creditCardNumber)
         HStack(alignment: .top, spacing: Tokens.Spacing.m) {
-            LabeledField(label: PassStrings.formExpiry) {
-                PlatformTextField(text: $values.expiry, placeholder: PassStrings.formExpiryPlaceholder, monospaced: true)
-            }
-            LabeledField(label: PassStrings.formCvc) {
-                PlatformTextField(text: $values.cvc, monospaced: true)
-                    .keyboardType(.numberPad)
-            }
+            FormField(
+                PassStrings.formExpiry, tag: "form-expiry", text: $values.expiry,
+                placeholder: PassStrings.formExpiryPlaceholder, monospaced: true
+            )
+            .keyboardType(.numbersAndPunctuation)
+            FormField(PassStrings.formCvc, tag: "form-cvc", text: $values.cvc, placeholder: "•••", monospaced: true)
+                .keyboardType(.numberPad)
         }
-        notesField
     }
 
-    private var notesField: some View {
-        LabeledField(label: PassStrings.formNotes) {
-            PlatformTextField(text: $values.notes, lines: 3)
-                .accessibilityIdentifier("form-notes")
+    private var hasOwnFields: Bool { values.customFields.contains { NewItem.ownFieldIDs.contains($0.id) } }
+
+    @ViewBuilder private var ownFields: some View {
+        FormHeading(PassStrings.itemTabDetails)
+        ownFieldRows
+    }
+
+    /// The fields that come with the kind of item (a passport's number, an address).
+    private var ownFieldRows: some View {
+        ForEach(Array(values.customFields.enumerated()), id: \.element.id) { index, field in
+            if NewItem.ownFieldIDs.contains(field.id) {
+                CustomFieldRow(field: customFieldBinding($values.customFields, field), tag: "form-field-\(index)", showErrors: showErrors)
+            }
+        }
+    }
+
+    private func noteField(lines: Int) -> some View {
+        FormField(PassStrings.formContent, tag: "form-content", text: $values.content, style: .lines(lines))
+            .textInputAutocapitalization(.sentences)
+    }
+
+    /// The notes, and where a new item goes: an existing one stays in its vault.
+    @ViewBuilder private var otherFields: some View {
+        let plainNote = values.kind == .note && !hasOwnFields
+        if !plainNote || !editing { FormHeading(PassStrings.formOther) }
+        if values.kind != .note {
+            FormField(PassStrings.formNotes, tag: "form-notes", text: $values.notes, style: .lines(3))
+                .textInputAutocapitalization(.sentences)
+        } else if hasOwnFields {
+            noteField(lines: 3)
+        }
+        if !editing { vaultField }
+    }
+
+    private var vaultField: some View {
+        let vault = vaults.first { $0.id == values.vaultID }
+        return FormChoice(
+            label: PassStrings.formVault, value: vault.map(vaultLabel) ?? "", tag: "form-vault",
+            hint: vault?.kind == .shared ? PassStrings.formSharedVaultHint : nil
+        ) {
+            if let vault { VaultMark(vault: vault, size: 20) }
+        } menu: {
+            ForEach(vaults) { option in
+                ChoiceButton(name: vaultLabel(option), chosen: option.id == values.vaultID) { values.vaultID = option.id }
+            }
         }
     }
 
@@ -323,137 +369,113 @@ private struct ItemFormFields: View {
     }
 }
 
-/// Login, secure note or card, as the platform's three bordered choices: the
-/// chosen one outlined in the primary colour on a light wash of it.
-private struct TypePicker: View {
-    @Binding var selection: PassItem.Kind
+/// The mark the item will have, while it is typed: the company's logo or
+/// colour once the site is known, else its first letter. A login without a
+/// name or a known site has a grey globe.
+private struct FormMark: View {
+    let kind: PassItem.Kind
+    let title: String
+    let url: String
+
+    private static let size: CGFloat = 36
 
     var body: some View {
-        HStack(spacing: Tokens.Spacing.s) {
-            ForEach([PassItem.Kind.login, .note, .card], id: \.self) { kind in
-                let chosen = kind == selection
-                Button {
-                    selection = kind
-                } label: {
-                    VStack(spacing: Tokens.Spacing.xs) {
-                        Image(systemName: typeSymbol(kind)).font(.system(size: 15))
-                        Text(typeLabel(kind))
-                            .font(.inter(.subheadline, weight: chosen ? .medium : .regular))
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                    }
-                    .foregroundStyle(chosen ? Tokens.Palette.foreground : Tokens.Palette.mutedForeground)
-                    .padding(.horizontal, Tokens.Spacing.xs)
-                    .padding(.vertical, Tokens.Spacing.s)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(
-                        chosen ? Tokens.Palette.primary.opacity(0.05) : Tokens.Palette.background,
-                        in: RoundedRectangle(cornerRadius: Tokens.Radius.medium)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Tokens.Radius.medium)
-                            .stroke(chosen ? Tokens.Palette.primary : Tokens.Palette.border, lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(chosen ? .isSelected : [])
-                .accessibilityIdentifier("new-\(kind)")
-            }
+        let item = PassItem(
+            id: "", vaultID: "", kind: kind, title: title, subtitle: nil, url: url,
+            host: PassLogic.safeHref(url)?.host, hasTotp: false, updatedAt: ""
+        )
+        if kind == .login, item.logo == nil, title.trimmingCharacters(in: .whitespaces).isEmpty {
+            LucideIcon(name: typeSymbol(.login), size: 20)
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .frame(width: Self.size, height: Self.size)
+                .background(Tokens.Palette.input, in: IconTile.shape(Self.size))
+        } else {
+            ItemMark(item: item, size: Self.size)
         }
     }
 }
 
-/// The vault to add to, as the platform's select: the chosen vault and a chevron, opening a menu.
-private struct VaultSelect: View {
-    let vaults: [PassVault]
-    @Binding var selection: String
+/// A box whose value is picked from a menu, with a chevron.
+private struct FormChoice<Mark: View, Choices: View>: View {
+    let label: String
+    let value: String
+    let tag: String
+    var hint: String?
+    @ViewBuilder let mark: Mark
+    @ViewBuilder let menu: Choices
 
     var body: some View {
         Menu {
-            ForEach(vaults) { vault in
-                Button(vaultLabel(vault)) { selection = vault.id }
-            }
+            menu
         } label: {
-            HStack {
-                Text(vaults.first { $0.id == selection }.map(vaultLabel) ?? "")
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                Spacer()
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-            }
-            .modifier(InputBox())
-        }
-        .accessibilityIdentifier("form-vault")
-    }
-}
-
-// MARK: - Templates
-
-/// "Template", as the platform's "Start from": no template, the built-in
-/// ones, then the workspace's own, in a menu; the chosen one checked.
-private struct TemplateSelect: View {
-    let builtIn: [PassTemplate]
-    let workspace: [PassTemplate]
-    let selection: String?
-    let choose: (PassTemplate?) -> Void
-
-    var body: some View {
-        Menu {
-            Button {
-                choose(nil)
-            } label: {
-                choice(PassStrings.templatesBlank, chosen: selection == nil)
-            }
-            Section(PassStrings.templatesBuiltIn) {
-                ForEach(builtIn) { template in
-                    Button {
-                        choose(template)
-                    } label: {
-                        choice(template.name, chosen: selection == template.id)
-                    }
-                }
-            }
-            if !workspace.isEmpty {
-                Section(PassStrings.templatesWorkspace) {
-                    ForEach(workspace) { template in
-                        Button {
-                            choose(template)
-                        } label: {
-                            choice(template.name, chosen: selection == template.id)
+            FormBox(hint: hint) {
+                HStack(spacing: Tokens.Spacing.s) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        FormLabel(label)
+                        HStack(spacing: Tokens.Spacing.s) {
+                            mark
+                            Text(value)
+                                .font(.inter(size: 17))
+                                .foregroundStyle(Tokens.Palette.foreground)
+                                .lineLimit(1)
                         }
                     }
+                    Spacer(minLength: 0)
+                    LucideIcon(name: "lucide-chevron-down", size: 18)
+                        .foregroundStyle(Tokens.Palette.mutedForeground)
                 }
+                .padding(.horizontal, Tokens.Spacing.l)
+                .padding(.vertical, 9)
             }
-        } label: {
-            HStack {
-                Text(selectedName)
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                Spacer()
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
+            .multilineTextAlignment(.leading)
+        }
+        .menuStyle(.button)
+        .buttonStyle(FormPressStyle())
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
+        .accessibilityIdentifier(tag)
+    }
+}
+
+/// One choice in a menu, checked when it's the chosen one.
+private struct ChoiceButton: View {
+    let name: String
+    let chosen: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            if chosen {
+                Label(name, image: "lucide-check")
+            } else {
+                Text(name)
             }
-            .modifier(InputBox())
         }
-        .accessibilityIdentifier("form-template")
     }
+}
 
-    private var selectedName: String {
-        guard let selection else { return PassStrings.templatesBlank }
-        return (builtIn + workspace).first { $0.id == selection }?.name ?? PassStrings.templatesBlank
+/// An icon at the end of a box.
+private struct FormFieldIcon: View {
+    let icon: String
+
+    var body: some View {
+        LucideIcon(name: icon, size: 22)
+            .foregroundStyle(Tokens.Palette.foreground)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
+}
 
-    @ViewBuilder private func choice(_ name: String, chosen: Bool) -> some View {
-        if chosen {
-            Label(name, systemImage: "checkmark")
-        } else {
-            Text(name)
-        }
+/// Show or hide what is typed.
+private struct ShowButton: View {
+    @Binding var shown: Bool
+    let tag: String
+
+    var body: some View {
+        Button { shown.toggle() } label: { FormFieldIcon(icon: shown ? "lucide-eye-off" : "lucide-eye") }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(shown ? PassStrings.itemHide : PassStrings.itemShow)
+            .accessibilityIdentifier(tag)
     }
 }
 
@@ -472,110 +494,232 @@ private func customFieldKindLabel(_ kind: CustomFieldKind) -> String {
     }
 }
 
-/// The item's own fields, for every type: one block per field in order,
-/// then "Add field" (up to 50).
+/// A field by its id rather than its place, so moving or removing one never
+/// writes into the wrong field (or past the end).
+private func customFieldBinding(_ fields: Binding<[PassCustomField]>, _ field: PassCustomField) -> Binding<PassCustomField> {
+    Binding(
+        get: { fields.wrappedValue.first { $0.id == field.id } ?? field },
+        set: { next in
+            guard let index = fields.wrappedValue.firstIndex(where: { $0.id == field.id }) else { return }
+            fields.wrappedValue[index] = next
+        }
+    )
+}
+
+/// The fields the person added, for every type: then "Add field" (up to 50),
+/// which asks for the kind first.
 private struct CustomFieldsEditor: View {
     @Binding var fields: [PassCustomField]
     let showErrors: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.m) {
-            Text(PassStrings.customFieldsTitle)
-                .font(.inter(.subheadline, weight: .semibold))
-                .foregroundStyle(Tokens.Palette.foreground)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(Array(fields.enumerated()), id: \.element.id) { index, field in
-                CustomFieldBlock(
-                    field: binding(for: field),
-                    index: index,
-                    isLast: index == fields.count - 1,
-                    showErrors: showErrors,
-                    move: { offset in fields = PassForms.moveCustomField(fields, id: field.id, by: offset) },
+        let places = fields.indices.filter { !NewItem.ownFieldIDs.contains(fields[$0].id) }
+        ForEach(Array(places.enumerated()), id: \.element) { position, index in
+            let field = fields[index]
+            CustomFieldRow(
+                field: customFieldBinding($fields, field),
+                tag: "form-field-\(index)",
+                showErrors: showErrors,
+                options: CustomFieldOptions(
+                    // Past the kind's own fields, which are shown elsewhere.
+                    moveUp: position > 0 ? { move(field, by: places[position - 1] - index) } : nil,
+                    moveDown: position < places.count - 1 ? { move(field, by: places[position + 1] - index) } : nil,
                     remove: { fields.removeAll { $0.id == field.id } }
                 )
-            }
-            let full = fields.count >= PassForms.maxCustomFields
-            Button {
-                fields = PassForms.addCustomField(to: fields)
+            )
+            .id(field.id)
+        }
+        if fields.count >= PassForms.maxCustomFields {
+            Text(PassStrings.customFieldsLimit)
+                .font(.inter(size: 13))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+        } else {
+            Menu {
+                ForEach(CustomFieldKind.allCases, id: \.self) { kind in
+                    Button(customFieldKindLabel(kind)) { fields = PassForms.addCustomField(to: fields, kind: kind) }
+                }
             } label: {
-                Label(PassStrings.customFieldsAdd, systemImage: "plus")
+                FormAddLabel(PassStrings.customFieldsAdd)
             }
-            .buttonStyle(.platformOutline)
-            .disabled(full)
+            .menuStyle(.button)
+            .buttonStyle(FormPressStyle())
             .accessibilityIdentifier("form-add-field")
-            if full {
-                Text(PassStrings.customFieldsLimit)
-                    .font(.inter(.footnote))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-            }
         }
     }
 
-    /// A field by its id rather than its place, so moving or removing one
-    /// never writes into the wrong field (or past the end).
-    private func binding(for field: PassCustomField) -> Binding<PassCustomField> {
-        Binding(
-            get: { fields.first { $0.id == field.id } ?? field },
-            set: { next in
-                guard let index = fields.firstIndex(where: { $0.id == field.id }) else { return }
-                fields[index] = next
-            }
-        )
+    private func move(_ field: PassCustomField, by offset: Int) {
+        fields = PassForms.moveCustomField(fields, id: field.id, by: offset)
     }
 }
 
-/// One custom field in the form: its label and kind, its value as the kind
-/// edits it, then move up, move down and remove.
-private struct CustomFieldBlock: View {
-    @Binding var field: PassCustomField
-    let index: Int
-    let isLast: Bool
-    let showErrors: Bool
-    let move: (Int) -> Void
+/// What the menu of a field the person added can do; moving is nil at either end.
+private struct CustomFieldOptions {
+    let moveUp: (() -> Void)?
+    let moveDown: (() -> Void)?
     let remove: () -> Void
+}
+
+/// One custom field, edited as its kind asks. A field the person added has its
+/// name typed over its value, and `options`: a menu with its kind, moving it
+/// up or down, and removing it.
+private struct CustomFieldRow: View {
+    @Binding var field: PassCustomField
+    let tag: String
+    let showErrors: Bool
+    var options: CustomFieldOptions?
 
     @State private var showValue = false
     @State private var generating = false
     @State private var pickingDate = false
+    @FocusState private var nameFocused: Bool
+    @FocusState private var valueFocused: Bool
 
     var body: some View {
-        let problem = showErrors ? PassForms.problem(field) : nil
-        let labelWrong = problem == .labelRequired || problem == .labelTooLong
-        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-            HStack(alignment: .top, spacing: Tokens.Spacing.s) {
-                PlatformTextField(text: label, placeholder: PassStrings.customFieldsLabelPlaceholder, isError: labelWrong)
-                    .accessibilityIdentifier("form-field-\(index)-label")
-                KindSelect(kind: $field.kind)
-                    .fixedSize()
-                    .accessibilityIdentifier("form-field-\(index)-kind")
-            }
-            if labelWrong {
-                message(PassStrings.customFieldsLabelRequired)
-            }
-            valueEditor(isError: problem == .dateInvalid || problem == .valueTooLong)
-            if problem == .dateInvalid {
-                message(PassStrings.customFieldsDateInvalid)
-            }
-            HStack(spacing: 0) {
-                FieldIconButton(systemImage: "arrow.up", label: PassStrings.customFieldsMoveUp) { move(-1) }
-                    .disabled(index == 0)
-                    .opacity(index == 0 ? 0.4 : 1)
-                    .accessibilityIdentifier("form-field-\(index)-up")
-                FieldIconButton(systemImage: "arrow.down", label: PassStrings.customFieldsMoveDown) { move(1) }
-                    .disabled(isLast)
-                    .opacity(isLast ? 0.4 : 1)
-                    .accessibilityIdentifier("form-field-\(index)-down")
-                Spacer()
-                FieldIconButton(systemImage: "trash", label: PassStrings.customFieldsRemove, tint: Tokens.Status.danger, action: remove)
-                    .accessibilityIdentifier("form-field-\(index)-remove")
+        Group {
+            if let options {
+                FormBox(focused: nameFocused || valueFocused, error: error) {
+                    HStack(alignment: .top, spacing: 0) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            nameField
+                            FormInput(
+                                name: field.label.isEmpty ? PassStrings.customFieldsValue : field.label, tag: "\(tag)-value",
+                                text: value, placeholder: datePlaceholder ?? PassStrings.customFieldsValue, style: style,
+                                monospaced: monospaced, focus: $valueFocused
+                            )
+                        }
+                        .padding(.vertical, 9)
+                        .padding(.leading, Tokens.Spacing.l)
+                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { valueFocused = true }
+                        HStack(spacing: 0) {
+                            buttons
+                            menu(options)
+                        }
+                        .frame(height: 60)
+                        .padding(.trailing, Tokens.Spacing.s)
+                    }
+                }
+                // One just added has no name yet: that is typed first.
+                .onAppear { if field.label.isEmpty { nameFocused = true } }
+            } else {
+                FormField(
+                    field.label, tag: "\(tag)-value", text: value, placeholder: datePlaceholder ?? "", style: style,
+                    monospaced: monospaced, error: error, trailing: { buttons.padding(.trailing, Tokens.Spacing.s) }
+                )
             }
         }
-        .padding(Tokens.Spacing.m)
-        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).stroke(Tokens.Palette.border, lineWidth: 1))
+        .keyboardType(keyboard)
+        .textInputAutocapitalization([.text, .multiline].contains(field.knownKind) ? .sentences : .never)
+        .sheet(isPresented: $generating) {
+            GeneratorSheet { generated in
+                field.value = generated
+                showValue = true
+            }
+        }
     }
 
-    private func message(_ text: String) -> some View {
-        Text(text).font(.inter(.footnote)).foregroundStyle(Tokens.Status.danger)
+    private var nameField: some View {
+        TextField(
+            PassStrings.customFieldsLabelPlaceholder, text: label,
+            prompt: Text(PassStrings.customFieldsLabelPlaceholder).foregroundStyle(Tokens.Palette.mutedForeground.opacity(0.7))
+        )
+        .font(.inter(size: 13))
+        .foregroundStyle(Tokens.Palette.mutedForeground)
+        // Words, whatever the value under it asks for.
+        .keyboardType(.default)
+        .textInputAutocapitalization(.sentences)
+        .focused($nameFocused)
+        .accessibilityIdentifier("\(tag)-label")
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if field.knownKind == .hidden {
+            ShowButton(shown: $showValue, tag: "\(tag)-toggle")
+            Button { generating = true } label: { FormFieldIcon(icon: "lucide-rotate-ccw-key") }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(PassStrings.formGenerate)
+                .accessibilityIdentifier("\(tag)-generate")
+        } else if field.knownKind == .date {
+            dateButton
+        }
+    }
+
+    private func menu(_ options: CustomFieldOptions) -> some View {
+        Menu {
+            Menu(PassStrings.customFieldsKind) {
+                let current = CustomFieldKind(rawValue: field.kind) ?? .text
+                ForEach(CustomFieldKind.allCases, id: \.self) { kind in
+                    ChoiceButton(name: customFieldKindLabel(kind), chosen: kind == current) { field.kind = kind.rawValue }
+                }
+            }
+            .accessibilityIdentifier("\(tag)-kind")
+            if let moveUp = options.moveUp {
+                Button(action: moveUp) { Label(PassStrings.customFieldsMoveUp, image: "lucide-arrow-up") }
+                    .accessibilityIdentifier("\(tag)-up")
+            }
+            if let moveDown = options.moveDown {
+                Button(action: moveDown) { Label(PassStrings.customFieldsMoveDown, image: "lucide-arrow-down") }
+                    .accessibilityIdentifier("\(tag)-down")
+            }
+            Divider()
+            Button(role: .destructive, action: options.remove) { Label(PassStrings.customFieldsRemove, image: "lucide-trash-2") }
+                .accessibilityIdentifier("\(tag)-remove")
+        } label: {
+            FormFieldIcon(icon: "lucide-ellipsis-vertical")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.borderless)
+        .accessibilityLabel(PassStrings.itemMoreActions)
+        .accessibilityIdentifier("\(tag)-actions")
+    }
+
+    /// Typed as YYYY-MM-DD, or picked from the calendar here.
+    private var dateButton: some View {
+        Button { pickingDate = true } label: { FormFieldIcon(icon: "lucide-calendar") }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(PassStrings.customFieldsKindsDate)
+            .popover(isPresented: $pickingDate) {
+                DatePicker(PassStrings.customFieldsKindsDate, selection: day, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .tint(Tokens.Palette.primary)
+                    .labelsHidden()
+                    .padding(Tokens.Spacing.m)
+                    .frame(minWidth: 320)
+                    .presentationCompactAdaptation(.popover)
+            }
+    }
+
+    private var error: String? {
+        guard showErrors else { return nil }
+        return switch PassForms.problem(field) {
+        case .labelRequired, .labelTooLong: PassStrings.customFieldsLabelRequired
+        case .dateInvalid: PassStrings.customFieldsDateInvalid
+        case .valueTooLong: PassStrings.errorsGeneric
+        case nil: nil
+        }
+    }
+
+    private var datePlaceholder: String? { field.knownKind == .date ? PassStrings.customFieldsDatePlaceholder : nil }
+    private var monospaced: Bool { field.knownKind == .hidden || field.knownKind == .date }
+
+    private var style: FormInputStyle {
+        switch field.knownKind {
+        // Shown, it's several lines, so a private key keeps its line breaks.
+        case .hidden: showValue ? .lines(1) : .secure
+        case .multiline: .lines(2)
+        default: .line
+        }
+    }
+
+    private var keyboard: UIKeyboardType {
+        switch field.knownKind {
+        case .url: .URL
+        case .email: .emailAddress
+        case .phone: .phonePad
+        case .date: .numbersAndPunctuation
+        default: .default
+        }
     }
 
     /// The label, cut at the server's 100.
@@ -594,92 +738,6 @@ private struct CustomFieldBlock: View {
         )
     }
 
-    @ViewBuilder private func valueEditor(isError: Bool) -> some View {
-        let valueID = "form-field-\(index)-value"
-        switch field.knownKind {
-        case .hidden:
-            // Shown, it's several lines, so a private key keeps its line breaks.
-            HStack(alignment: .top, spacing: Tokens.Spacing.s) {
-                PlatformTextField(
-                    text: value, placeholder: PassStrings.customFieldsValue, secure: !showValue,
-                    monospaced: true, lines: showValue ? 2 : 1, isError: isError
-                )
-                .accessibilityIdentifier(valueID)
-                Button {
-                    showValue.toggle()
-                } label: {
-                    Image(systemName: showValue ? "eye.slash" : "eye").font(.system(size: 14))
-                }
-                .buttonStyle(.platformOutline)
-                .accessibilityLabel(showValue ? PassStrings.itemHide : PassStrings.itemShow)
-                Button {
-                    generating.toggle()
-                } label: {
-                    Label(PassStrings.formGenerate, systemImage: "wand.and.stars")
-                }
-                .buttonStyle(.platformOutline)
-            }
-            if generating {
-                GeneratorPanel(
-                    onUse: { generated in
-                        field.value = generated
-                        showValue = true
-                        generating = false
-                    },
-                    onCancel: { generating = false }
-                )
-            }
-        case .multiline:
-            PlatformTextField(text: value, placeholder: PassStrings.customFieldsValue, lines: 3, isError: isError)
-                .accessibilityIdentifier(valueID)
-        case .url:
-            PlatformTextField(text: value, placeholder: PassStrings.customFieldsValue, isError: isError)
-                .keyboardType(.URL)
-                .textContentType(.URL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier(valueID)
-        case .email:
-            PlatformTextField(text: value, placeholder: PassStrings.customFieldsValue, isError: isError)
-                .keyboardType(.emailAddress)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier(valueID)
-        case .phone:
-            PlatformTextField(text: value, placeholder: PassStrings.customFieldsValue, isError: isError)
-                .keyboardType(.phonePad)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier(valueID)
-        case .date:
-            // Typed as YYYY-MM-DD, or picked from the calendar beside it.
-            HStack(spacing: Tokens.Spacing.s) {
-                PlatformTextField(text: value, placeholder: PassStrings.customFieldsDatePlaceholder, monospaced: true, isError: isError)
-                    .keyboardType(.numbersAndPunctuation)
-                    .accessibilityIdentifier(valueID)
-                Button {
-                    pickingDate = true
-                } label: {
-                    Image(systemName: "calendar").font(.system(size: 14))
-                }
-                .buttonStyle(.platformOutline)
-                .accessibilityLabel(PassStrings.customFieldsKindsDate)
-                .popover(isPresented: $pickingDate) {
-                    DatePicker(PassStrings.customFieldsKindsDate, selection: day, displayedComponents: .date)
-                        .datePickerStyle(.graphical)
-                    .tint(Tokens.Palette.primary)
-                        .labelsHidden()
-                        .padding(Tokens.Spacing.m)
-                        .frame(minWidth: 320)
-                        .presentationCompactAdaptation(.popover)
-                }
-            }
-        case .text:
-            PlatformTextField(text: value, placeholder: PassStrings.customFieldsValue, isError: isError)
-                .accessibilityIdentifier(valueID)
-        }
-    }
-
     /// The date picker's day: the field's date, or today when it has none
     /// yet. Picking one writes it as YYYY-MM-DD, the day as the phone sees it.
     private var day: Binding<Date> {
@@ -687,41 +745,5 @@ private struct CustomFieldBlock: View {
             get: { PassLogic.parseCustomDate(field.value, timeZone: .current) ?? Date() },
             set: { field.value = PassLogic.customDateString($0, timeZone: .current) }
         )
-    }
-}
-
-/// A custom field's kind, as a select. A kind this build doesn't know shows
-/// as text, and stays as it is unless another one is picked.
-private struct KindSelect: View {
-    @Binding var kind: String
-
-    var body: some View {
-        let current = CustomFieldKind(rawValue: kind) ?? .text
-        Menu {
-            ForEach(CustomFieldKind.allCases, id: \.self) { option in
-                Button {
-                    kind = option.rawValue
-                } label: {
-                    if option == current {
-                        Label(customFieldKindLabel(option), systemImage: "checkmark")
-                    } else {
-                        Text(customFieldKindLabel(option))
-                    }
-                }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text(customFieldKindLabel(current))
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
-            }
-            .modifier(InputBox())
-        }
-        .accessibilityLabel(PassStrings.customFieldsKind)
-        .accessibilityValue(customFieldKindLabel(current))
     }
 }

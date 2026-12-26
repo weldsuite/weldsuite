@@ -180,22 +180,22 @@
     "copyPassword": "Копирај лозинку",
     "copyNumber": "Копирај број картице",
     "copyCvc": "Копирај сигурносни код",
-    "updatedMeta": "Ажурирано {time} · в{version}",
-    "auditNote": "Приказивање или копирање тајне бележи се у активности сефа."
+    "tabDetails": "Детаљи",
+    "setField": "Постави: {label}…",
+    "moreActions": "Више радњи",
+    "tabHistory": "Историја"
   },
   "form": {
-    "editTitle": "Измени „{title}“",
     "type": "Тип",
     "vault": "Сеф",
     "title": "Наслов",
     "titleRequired": "Унесите наслов.",
     "url": "Веб-сајт",
     "urlPlaceholder": "https://example.com",
-    "username": "Корисничко име",
+    "username": "Email or username",
     "password": "Лозинка",
-    "generate": "Генериши",
+    "generate": "Generate password",
     "totp": "2FA код",
-    "totpHelp": "Налепите кључ за подешавање (base32) или otpauth:// везу са сајта.",
     "notes": "Напомене",
     "content": "Белешка",
     "cardholder": "Власник картице",
@@ -203,24 +203,25 @@
     "expiry": "Истек",
     "cvc": "Сигурносни код",
     "apps": "Android апликације",
-    "appsHelp": "Називи пакета, по један у реду (нпр. com.example.app). Ваш Android телефон нуди ову пријаву у тим апликацијама.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Није назив Android пакета: {apps}",
     "noWritableVault": "Не можете додавати ставке ни у један сеф.",
     "saved": "Ставка је сачувана",
     "created": "Ставка је додата",
     "fromAutofill": "Сачувај пријаву коју сте управо користили",
-    "addTitle": "Додај ставку",
-    "addDescription": "Изаберите шта да чувате и где.",
-    "editDescription": "Чување замењује ставку и задржава ранију верзију у њеној историји.",
-    "typeLocked": "Тип се не може променити након креирања ставке.",
     "sharedVaultHint": "Сви у овом сефу моћи ће да виде ову ставку.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Остало",
+    "required": "Обавезно"
   },
   "customFields": {
     "title": "Прилагођена поља",
     "add": "Додај поље",
-    "label": "Ознака",
     "labelPlaceholder": "Назив поља",
     "labelRequired": "Унесите ознаку.",
     "value": "Вредност",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Шаблон",
-    "blank": "Без шаблона",
-    "builtIn": "Уграђено",
-    "workspace": "Ваш радни простор",
-    "switchHint": "Пребацивање задржава поља која сте попунили."
+  "history": {
+    "loadFailed": "Није могуће учитати историју.",
+    "restoreFailed": "Та верзија није могла да се врати.",
+    "restore": "Врати",
+    "restored": "Верзија је враћена",
+    "restoreNote": "Враћање чува стару верзију као нову, па се ништа не преписује.",
+    "current": "тренутна",
+    "actions": {
+      "created": "Креирано",
+      "updated": "Ажурирано",
+      "restored": "Враћено",
+      "deleted": "Обрисано"
+    }
+  },
+  "newItem": {
+    "card": "Кредитна картица",
+    "contact": "Контакт подаци",
+    "document": "Документ",
+    "idCard": "Лична карта",
+    "driversLicense": "Driver’s license",
+    "passport": "Пасош",
+    "otherDocument": "Other document",
+    "address": "Адреса"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Генератор",
     "length": "Дужина: {count}",
+    "lengthLabel": "Дужина",
     "uppercase": "Велика слова",
     "digits": "Цифре",
     "symbols": "Симболи",
     "regenerate": "Генериши другу",
     "copy": "Копирај лозинку",
+    "copied": "Копирано",
     "use": "Користи ову лозинку",
     "hint": "Знакови који се лако мешају (l, 1, I, O, 0) су изостављени, па се може прочитати наглас или преписати са екрана."
   },

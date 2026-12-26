@@ -61,7 +61,9 @@ struct WeldDriveApp: App {
             }
             // Signed out: nothing the person opened stays on the phone.
             .onChange(of: env.state) { _, state in
-                if state == .signedOut { files.clear() }
+                guard state == .signedOut else { return }
+                files.clear()
+                PlatformPage.forget()
             }
         }
         .onChange(of: scenePhase) { _, phase in

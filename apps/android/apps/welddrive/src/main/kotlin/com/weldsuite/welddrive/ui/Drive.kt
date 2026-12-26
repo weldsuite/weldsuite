@@ -46,7 +46,11 @@ sealed interface DriveSheet {
 /** Where a screen can go; the navigation fills it in. */
 class DriveNavigator(
     val folder: (String) -> Unit,
+    /** My Drive itself, from any tab: where something was just added. */
+    val myDrive: () -> Unit,
     val file: (String) -> Unit,
+    /** A page of the web platform: an editor a notification leads to. */
+    val page: (String) -> Unit,
     val details: (DriveItem) -> Unit,
     val share: (DriveItem) -> Unit,
     val search: () -> Unit,
@@ -75,6 +79,9 @@ class Drive(
 
     var sheet by mutableStateOf<DriveSheet?>(null)
 
+    /** The files opened from a list, as the list had them: their screen starts with what is known. */
+    val opened = mutableMapOf<String, DriveFile>()
+
     /** A file on its way to where the person saves it, with its bytes here already. */
     var saving by mutableStateOf<Pair<DriveFile, File>?>(null)
 
@@ -96,11 +103,14 @@ class Drive(
     fun open(item: DriveItem) {
         when (item) {
             is DriveFolder -> go.folder(item.id)
-            is DriveFile -> DriveLogic.webPath(item)?.let(::openWeb) ?: go.file(item.id)
+            is DriveFile -> {
+                opened[item.id] = item
+                go.file(item.id)
+            }
         }
     }
 
-    /** A page of the web platform, in a browser tab over the app. */
+    /** A page of the web platform, in a browser tab over the app: for a phone whose WebView is too old for [EditorPage]. */
     fun openWeb(path: String) {
         val url = DriveLogic.webUrl(env.serverOrigin, workspace, path).toUri()
         try {

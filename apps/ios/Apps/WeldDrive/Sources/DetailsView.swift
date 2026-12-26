@@ -27,6 +27,8 @@ struct DetailsView: View {
     @State private var item: DriveItem?
     /// The folders from My Drive down.
     @State private var location: [String] = []
+    /// Who can open it; nil for a module's file, or when it can't be read.
+    @State private var sharing: SharingInfo?
     @State private var error: APIError?
     @State private var editing = false
     @State private var description = ""
@@ -54,6 +56,7 @@ struct DetailsView: View {
             let loaded = try await drive.store.item(ref)
             let folders = loaded.parentID == nil ? [] : try await drive.store.folders()
             location = DriveLogic.path(folders, to: loaded.parentID).map(\.name)
+            sharing = loaded.access == nil ? nil : try? await drive.store.sharing(ref)
             item = loaded
         } catch is CancellationError {
         } catch {
@@ -88,7 +91,10 @@ struct DetailsView: View {
                         drive.open(.share(item.ref))
                     } label: {
                         HStack {
-                            Text(access.label).foregroundStyle(Tokens.Palette.foreground)
+                            VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+                                if let sharing, !sharing.people.isEmpty { AccessAvatars(sharing: sharing) }
+                                Text(access.label).foregroundStyle(Tokens.Palette.foreground)
+                            }
                             Spacer(minLength: 0)
                             LucideIcon(name: "lucide-chevron-right", size: 16).foregroundStyle(Tokens.Palette.mutedForeground)
                         }

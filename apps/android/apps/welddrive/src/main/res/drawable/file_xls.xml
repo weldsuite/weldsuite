@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An Excel sheet, in its own colours. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF00AF57"
+        android:fillType="evenOdd"
+        android:pathData="M2 5.334A3.334 3.334 0 0 1 5.334 2L18.666 2A3.334 3.334 0 0 1 22 5.334L22 18.666A3.334 3.334 0 0 1 18.666 22L5.334 22A3.334 3.334 0 0 1 2 18.666Z" />
+    <path
+        android:pathData="M5.047 9.5L8.445 14.531M8.445 9.5L5.047 14.531"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.789" />
+    <path
+        android:pathData="M11.297 9.5L11.297 14.531L13.484 14.531"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.789" />
+    <path
+        android:pathData="M18.996 9.979C18.69 9.578 18.641 9.312 17.508 9.312C16.502 9.386 16.098 10.042 16.234 10.501C16.078 11.121 16.824 11.492 17.684 11.941C18.489 12.43 19.115 12.62 19.125 13.255C19.277 14.178 18.499 14.688 17.43 14.688C16.151 14.536 16.297 14.211 15.898 13.792"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.633" />
+</vector>

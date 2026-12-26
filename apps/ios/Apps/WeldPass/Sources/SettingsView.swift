@@ -36,7 +36,7 @@ struct SettingsView: View {
 
             Section {
                 Text(PassStrings.settingsLock(method: env.lock.biometryName ?? PassStrings.lockBiometrics))
-                NavigationLink(PassStrings.settingsHealth, value: HealthRoute())
+                NavigationLink(PassStrings.settingsHealth, value: PassScreen.health)
                     .accessibilityIdentifier("password-health")
             } header: {
                 Text(PassStrings.settingsSecurity)

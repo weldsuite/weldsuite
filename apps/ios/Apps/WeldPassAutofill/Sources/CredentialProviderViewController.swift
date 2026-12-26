@@ -134,9 +134,9 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
         let login = logins[indexPath.row]
         var content = cell.defaultContentConfiguration()
-        content.image = UIImage(systemName: "globe")
+        content.image = UIImage(named: "lucide-globe")
         content.imageProperties.tintColor = Palette.mutedForeground
-        content.imageProperties.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 15)
+        content.imageProperties.maximumSize = CGSize(width: 18, height: 18)
         content.text = login.title
         content.textProperties.font = UIFontMetrics(forTextStyle: .subheadline)
             .scaledFont(for: .systemFont(ofSize: 15, weight: .medium))

@@ -177,22 +177,22 @@
     "copyPassword": "Kopiér adgangskode",
     "copyNumber": "Kopiér kortnummer",
     "copyCvc": "Kopiér sikkerhedskode",
-    "updatedMeta": "Opdateret {time} · v{version}",
-    "auditNote": "Visning eller kopiering af en hemmelighed registreres i boksens aktivitet."
+    "tabDetails": "Detaljer",
+    "setField": "Angiv {label}…",
+    "moreActions": "Flere handlinger",
+    "tabHistory": "Historik"
   },
   "form": {
-    "editTitle": "Rediger “{title}”",
     "type": "Type",
     "vault": "Boks",
     "title": "Titel",
     "titleRequired": "Indtast en titel.",
     "url": "Websted",
     "urlPlaceholder": "https://example.com",
-    "username": "Brugernavn",
+    "username": "Email or username",
     "password": "Adgangskode",
-    "generate": "Generer",
+    "generate": "Generate password",
     "totp": "2FA-kode",
-    "totpHelp": "Indsæt opsætningsnøglen (base32) eller otpauth://-linket fra websitet.",
     "notes": "Noter",
     "content": "Note",
     "cardholder": "Kortholder",
@@ -200,24 +200,25 @@
     "expiry": "Udløb",
     "cvc": "Sikkerhedskode",
     "apps": "Android-apps",
-    "appsHelp": "Pakkenavne, ét pr. linje (f.eks. com.example.app). Din Android-telefon tilbyder dette login i disse apps.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Ikke et Android-pakkenavn: {apps}",
     "noWritableVault": "Du kan ikke tilføje poster til nogen boks.",
     "saved": "Element gemt",
     "created": "Element tilføjet",
     "fromAutofill": "Gem det login, du lige brugte",
-    "addTitle": "Tilføj vare",
-    "addDescription": "Vælg hvad der skal gemmes, og hvor det skal opbevares.",
-    "editDescription": "Ved at gemme erstattes elementet, og den tidligere version bevares i historikken.",
-    "typeLocked": "Typen kan ikke ændres, efter posten er oprettet.",
     "sharedVaultHint": "Alle i denne boks vil kunne se dette element.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/ÅÅ"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/ÅÅ",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Andet",
+    "required": "Påkrævet"
   },
   "customFields": {
     "title": "Brugerdefinerede felter",
     "add": "Tilføj felt",
-    "label": "Tekst",
     "labelPlaceholder": "Feltnavn",
     "labelRequired": "Indtast en tekst.",
     "value": "Værdi",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Skabelon",
-    "blank": "Ingen skabelon",
-    "builtIn": "Indbygget",
-    "workspace": "Dit arbejdsområde",
-    "switchHint": "Skift beholder de felter, du har udfyldt."
+  "history": {
+    "loadFailed": "Historikken kunne ikke indlæses.",
+    "restoreFailed": "Versionen kunne ikke gendannes.",
+    "restore": "Gendan",
+    "restored": "Version gendannet",
+    "restoreNote": "Gendannelse gemmer den gamle version som en ny, så intet overskrives.",
+    "current": "aktuel",
+    "actions": {
+      "created": "Oprettet",
+      "updated": "Opdateret",
+      "restored": "Gendannet",
+      "deleted": "Slettet"
+    }
+  },
+  "newItem": {
+    "card": "Kreditkort",
+    "contact": "Kontaktoplysninger",
+    "document": "Dokument",
+    "idCard": "ID-kort",
+    "driversLicense": "Driver’s license",
+    "passport": "Pas",
+    "otherDocument": "Other document",
+    "address": "Adresse"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Længde: {count}",
+    "lengthLabel": "Længde",
     "uppercase": "Versaler",
     "digits": "Cifre",
     "symbols": "Symboler",
     "regenerate": "Generer en anden",
     "copy": "Kopiér adgangskode",
+    "copied": "Kopieret",
     "use": "Brug denne adgangskode",
     "hint": "Tegn, der ligner hinanden (l, 1, I, O, 0), er udeladt, så den kan læses op eller skrives af fra en skærm."
   },

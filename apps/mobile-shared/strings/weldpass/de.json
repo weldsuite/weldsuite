@@ -177,22 +177,22 @@
     "copyPassword": "Passwort kopieren",
     "copyNumber": "Kartennummer kopieren",
     "copyCvc": "Sicherheitscode kopieren",
-    "updatedMeta": "Aktualisiert {time} · v{version}",
-    "auditNote": "Das Anzeigen oder Kopieren eines Secrets wird in der Tresor-Aktivität protokolliert."
+    "tabDetails": "Details",
+    "setField": "{label} festlegen…",
+    "moreActions": "Weitere Aktionen",
+    "tabHistory": "Verlauf"
   },
   "form": {
-    "editTitle": "„{title}“ bearbeiten",
     "type": "Typ",
     "vault": "Tresor",
     "title": "Titel",
     "titleRequired": "Geben Sie einen Titel ein.",
     "url": "Website",
     "urlPlaceholder": "https://example.com",
-    "username": "Benutzername",
+    "username": "Email or username",
     "password": "Passwort",
-    "generate": "Erstellen",
+    "generate": "Generate password",
     "totp": "2FA-Code",
-    "totpHelp": "Fügen Sie den Einrichtungsschlüssel (base32) oder den otpauth://-Link von der Website ein.",
     "notes": "Notizen",
     "content": "Notiz",
     "cardholder": "Karteninhaber",
@@ -200,24 +200,25 @@
     "expiry": "Ablauf",
     "cvc": "Sicherheitscode",
     "apps": "Android-Apps",
-    "appsHelp": "Paketnamen, einer pro Zeile (z. B. com.example.app). Dein Android-Telefon bietet diese Anmeldung in diesen Apps an.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Kein Android-Paketname: {apps}",
     "noWritableVault": "Du kannst keine Elemente zu einem Tresor hinzufügen.",
     "saved": "Artikel gespeichert",
     "created": "Element hinzugefügt",
     "fromAutofill": "Speichere die Anmeldung, die du gerade verwendet hast",
-    "addTitle": "Position hinzufügen",
-    "addDescription": "Wählen Sie, was gespeichert werden soll und wo es aufbewahrt wird.",
-    "editDescription": "Beim Speichern wird das Element ersetzt und die frühere Version im Verlauf aufbewahrt.",
-    "typeLocked": "Der Typ kann nach dem Erstellen des Elements nicht mehr geändert werden.",
     "sharedVaultHint": "Alle in diesem Tresor können dieses Element sehen.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/JJ"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/JJ",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Sonstiges",
+    "required": "Pflichtfeld"
   },
   "customFields": {
     "title": "Benutzerdefinierte Felder",
     "add": "Feld hinzufügen",
-    "label": "Bezeichnung",
     "labelPlaceholder": "Feldname",
     "labelRequired": "Geben Sie eine Bezeichnung ein.",
     "value": "Wert",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Vorlage",
-    "blank": "Keine Vorlage",
-    "builtIn": "Integriert",
-    "workspace": "Ihr Arbeitsbereich",
-    "switchHint": "Beim Wechseln bleiben die ausgefüllten Felder erhalten."
+  "history": {
+    "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+    "restoreFailed": "Diese Version konnte nicht wiederhergestellt werden.",
+    "restore": "Wiederherstellen",
+    "restored": "Version wiederhergestellt",
+    "restoreNote": "Beim Wiederherstellen wird die alte Version als neue gespeichert, sodass nichts überschrieben wird.",
+    "current": "aktuell",
+    "actions": {
+      "created": "Erstellt",
+      "updated": "Aktualisiert",
+      "restored": "Wiederhergestellt",
+      "deleted": "Gelöscht"
+    }
+  },
+  "newItem": {
+    "card": "Kreditkarte",
+    "contact": "Kontaktdaten",
+    "document": "Dokument",
+    "idCard": "Ausweiskarte",
+    "driversLicense": "Driver’s license",
+    "passport": "Reisepass",
+    "otherDocument": "Other document",
+    "address": "Adresse"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Länge: {count}",
+    "lengthLabel": "Länge",
     "uppercase": "Großbuchstaben",
     "digits": "Stellen",
     "symbols": "Symbole",
     "regenerate": "Ein weiteres erzeugen",
     "copy": "Passwort kopieren",
+    "copied": "Kopiert",
     "use": "Dieses Passwort verwenden",
     "hint": "Verwechselbare Zeichen (l, 1, I, O, 0) werden weggelassen, damit er vorgelesen oder vom Bildschirm abgetippt werden kann."
   },

@@ -44,6 +44,8 @@
     "sortSize": "Storlek",
     "listView": "Listvy",
     "gridView": "Rutnätsvy",
+    "filter": "Filtrera",
+    "filterAll": "Alla",
     "empty": "Inga filer ännu",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Den här mappen är tom",

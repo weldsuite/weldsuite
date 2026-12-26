@@ -254,6 +254,44 @@ paths:
                 $ref: '#/components/schemas/TotpCodeResponse'
         default:
           $ref: '#/components/responses/Error'
+  /api/weldpass/vaults/{vaultId}/items/{itemId}/versions:
+    get:
+      operationId: listItemVersions
+      summary: The item's saved versions, newest first, without their contents. At most 50.
+      parameters:
+        - $ref: '#/components/parameters/VaultId'
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200':
+          description: The versions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemVersionList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldpass/vaults/{vaultId}/items/{itemId}/restore:
+    post:
+      operationId: restoreItemVersion
+      summary: Save an earlier version as a new one. Needs the editor or manager role.
+      parameters:
+        - $ref: '#/components/parameters/VaultId'
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreItemVersion'
+      responses:
+        '200':
+          description: The item as it is now, without its secrets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     bearer:
@@ -618,6 +656,40 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/TotpCode'
+    ItemVersion:
+      type: object
+      required: [id, version, action, createdBy, createdAt]
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+        action:
+          type: string
+          description: |
+            created, updated, restored or deleted, as a plain string rather
+            than an enum: an app shows one it doesn't know as it is.
+        createdBy:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+    ItemVersionList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemVersion'
+    RestoreItemVersion:
+      type: object
+      required: [version]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: The earlier version to bring back.
     RegisterDevice:
       type: object
       required: [name, platform]
