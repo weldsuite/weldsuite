@@ -63,6 +63,17 @@
             android:exported="false"
             android:foregroundServiceType="microphone|camera" />
 
+        <!-- A contact's file, downloaded into the cache, for the app that opens it. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- AppAuth's redirect activity claims the whole weldmeet:// scheme; narrowed to
              its own weldmeet://sso-callback so the links above open the app, not a chooser. -->
         <activity
