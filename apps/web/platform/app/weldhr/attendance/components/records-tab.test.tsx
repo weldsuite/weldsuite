@@ -39,9 +39,9 @@ vi.mock('./record-dialog', () => ({
   ),
 }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
-  useHrAttendance: (params: Record<string, unknown>) => {
+  useInfiniteHrAttendance: (params: Record<string, unknown>) => {
     state.queries.push(params);
-    return { data: state.records, isLoading: state.isLoading, isFetching: false, error: state.error };
+    return { data: state.records ? { pages: [state.records] } : undefined, isLoading: state.isLoading, isFetchingNextPage: false, error: state.error };
   },
   useHrAttendanceSummary: (params: unknown) => {
     state.summaries.push(params);

@@ -13,8 +13,8 @@
  */
 
 import { useCallback, useSyncExternalStore } from 'react';
-import { useMutation, useQueries, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
-import { fetchAllPages } from '@/lib/api/cursor-paging';
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
+import { fetchAllPages, type CursorPage } from '@/lib/api/cursor-paging';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { getHrLegalEntityId } from '@/lib/api/legal-entity-scope';
 import type {
@@ -102,6 +102,11 @@ export const weldhrKeys = {
  */
 export function resetHrQueries(qc: QueryClient) {
   return qc.resetQueries({ queryKey: ['weldhr'] });
+}
+
+/** Where a list's next page starts; undefined on the last one. */
+function nextCursor(page: CursorPage<unknown>): string | undefined {
+  return page.pagination?.hasMore ? (page.pagination.cursor ?? undefined) : undefined;
 }
 
 /** Mutation hook that invalidates the whole WeldHR cache on success. */
@@ -345,6 +350,18 @@ export function useHrAttendance(params: HrAttendanceListParams) {
   });
 }
 
+/** The attendance list, page after page by its cursor: one request returns at most 200. */
+export function useInfiniteHrAttendance(params: Omit<HrAttendanceListParams, 'cursor'>) {
+  const { weldhr } = useAppApi();
+  return useInfiniteQuery({
+    queryKey: [...weldhrKeys.attendance(params), 'infinite'],
+    queryFn: ({ pageParam }) => weldhr.listAttendance({ ...params, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useHrAttendanceSummary(params: { from?: string; to?: string; employeeId?: string; companyId?: string }) {
   const { weldhr } = useAppApi();
   return useQuery({
@@ -477,13 +494,15 @@ export function useDeleteHrLeaveRequest() {
 // Sick reports (back office; an employee's own reports are under My HR below)
 // ---------------------------------------------------------------------------
 
-export function useHrAbsences(params: HrAbsenceListParams, opts: { enabled?: boolean } = {}) {
+/** The absences list, page after page by its cursor: one request returns at most 200. */
+export function useInfiniteHrAbsences(params: Omit<HrAbsenceListParams, 'cursor'>) {
   const { weldhr } = useAppApi();
-  return useQuery({
-    queryKey: weldhrKeys.absences(params),
-    queryFn: () => weldhr.listAbsences(params),
+  return useInfiniteQuery({
+    queryKey: [...weldhrKeys.absences(params), 'infinite'],
+    queryFn: ({ pageParam }) => weldhr.listAbsences({ ...params, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
     placeholderData: keepPreviousData,
-    enabled: opts.enabled ?? true,
   });
 }
 
