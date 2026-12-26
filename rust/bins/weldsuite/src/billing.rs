@@ -1618,4 +1618,14 @@ mod tests {
         assert_eq!(item["unitPrice"], 19.83);
         assert_eq!(item["chargedTax"], "4.17");
     }
+
+    #[test]
+    fn what_a_trial_paid_to_start_comes_off_the_invoice_without_vat() {
+        let mut credit = line(1, -2);
+        credit.kind = LineKind::TrialCredit;
+        let item = invoice_item(&credit.including_vat(), 2100, "txr_21");
+        assert_eq!(item["quantity"], 1);
+        assert_eq!(item["unitPrice"], -0.02);
+        assert_eq!(item["chargedTax"], "0.00");
+    }
 }

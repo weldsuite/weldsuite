@@ -25,6 +25,9 @@ pub enum LineKind {
     /// A year of a WeldHost domain, its registration or a renewal (ADR
     /// HOST-009).
     Domain,
+    /// What an iDEAL or Bancontact trial paid to start, taken off its first
+    /// charge (`crate::trial::paid_at_start`): a negative line.
+    TrialCredit,
 }
 
 /// One line, in cents, before VAT (see `gross` for a price including it).

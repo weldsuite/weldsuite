@@ -42,6 +42,7 @@
   "billing.proration.upgrade": "Passage à {plan} ({seats} sièges), reste de la période",
   "billing.storefrontFees.line": "Frais de transaction de la boutique en ligne",
   "billing.storefrontFees.lineLessReturned": "Frais de transaction de la boutique en ligne, moins {returned} rendus sur les remboursements",
+  "billing.trialCredit": "Déjà payé au début de l’essai",
   "books.currency.BRL": "Réal brésilien",
   "books.currency.INR": "Roupie indienne",
   "books.delivery.openInvoices": "Factures ouvertes :",
