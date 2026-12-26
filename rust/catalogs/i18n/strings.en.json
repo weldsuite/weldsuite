@@ -42,6 +42,7 @@
   "billing.proration.upgrade": "Upgrade to {plan} ({seats} seats), rest of the period",
   "billing.storefrontFees.line": "Storefront transaction fees",
   "billing.storefrontFees.lineLessReturned": "Storefront transaction fees, less {returned} given back on refunds",
+  "billing.trialCredit": "Already paid at the start of the trial",
   "books.currency.BRL": "Brazilian Real",
   "books.currency.INR": "Indian Rupee",
   "books.delivery.openInvoices": "Open invoices:",

@@ -149,7 +149,7 @@ describe('StartTrialGate', () => {
 
   it('says nothing is paid today, what is charged when, and when the workspace is deleted', () => {
     renderGate();
-    expect(screen.getByText(/We check it with €0\.02 and refund it right away/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Card/ })).toBeChecked();
     expect(screen.getByText('Then €105.27 per month.')).toBeInTheDocument();
     expect(screen.getByText(/^Cancel anytime before /)).toBeInTheDocument();
     expect(screen.getByText('Due today').nextElementSibling).toHaveTextContent('€0.00');
@@ -303,7 +303,7 @@ describe('StartTrialGate', () => {
 
   it('names the payment methods a trial starts with', () => {
     renderGate();
-    expect(screen.getByText(/^Card, iDEAL or Bancontact\./)).toBeInTheDocument();
+    expect(screen.getByText(/^Card, iDEAL or Bancontact,/)).toBeInTheDocument();
   });
 
   it('starts the trial with the chosen plan, seats and cycle and redirects to Mollie', async () => {
@@ -314,7 +314,17 @@ describe('StartTrialGate', () => {
     await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
 
     await waitFor(() => expect(window.location.href).toBe('https://www.mollie.com/checkout/card'));
-    expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_starter', seats: 3, cycle: 'monthly' });
+    expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_starter', seats: 3, cycle: 'monthly', method: 'card' });
+  });
+
+  it('shows the €0.02 due today for iDEAL or Bancontact, and starts the trial with it', async () => {
+    mocks.startTrial.mockResolvedValue({ url: 'https://www.mollie.com/checkout/ideal' });
+    const user = userEvent.setup();
+    renderGate();
+    await user.click(screen.getByRole('radio', { name: /iDEAL or Bancontact €0\.02 today, taken off your first payment/ }));
+    expect(screen.getByText('Due today').nextElementSibling).toHaveTextContent('€0.02');
+    await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+    await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith(expect.objectContaining({ method: 'bank' })));
   });
 
   it('sits below dialogs, so the step-up and usage dialogs open over it', () => {
@@ -546,7 +556,7 @@ describe('StartTrialGate', () => {
       expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€24.00');
 
       await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
-      await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly' }));
+      await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly', method: 'card' }));
     });
 
     it('has a private person order with a button that mentions paying, from the first payment on', async () => {

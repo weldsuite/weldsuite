@@ -84,10 +84,10 @@ describe('useStartTrial', () => {
 
     let answer: unknown;
     await act(async () => {
-      answer = await result.current.mutateAsync({ planId: 'plan_business', seats: 3, cycle: 'monthly' });
+      answer = await result.current.mutateAsync({ planId: 'plan_business', seats: 3, cycle: 'monthly', method: 'card' });
     });
 
-    expect(mocks.post).toHaveBeenCalledWith('/billing/trial', { planId: 'plan_business', seats: 3, cycle: 'monthly' });
+    expect(mocks.post).toHaveBeenCalledWith('/billing/trial', { planId: 'plan_business', seats: 3, cycle: 'monthly', method: 'card' });
     expect(answer).toEqual({ url: 'https://www.mollie.com/checkout/tr_1' });
   });
 });

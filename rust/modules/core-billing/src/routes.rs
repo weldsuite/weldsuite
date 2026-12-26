@@ -67,6 +67,7 @@ use crate::payment_method::payment_method_needed;
 use crate::period::{Cycle, iso};
 use crate::plans::Plan;
 use crate::store::ChargeRow;
+use crate::trial::TrialMethod;
 use crate::vat::VatCheck;
 use crate::workspace::{self, Workspace};
 use crate::{BillingResult, BillingState, Caller};
@@ -1084,8 +1085,10 @@ fn checkout_input(
     Ok(input)
 }
 
-/// `POST /trial` (ADR BILL-020): `{ url }`, the card checkout that starts
-/// the new workspace's trial; 409 `TRIAL_UNAVAILABLE` once it had one.
+/// `POST /trial` (ADR BILL-020): `{ url }`, the checkout that starts the new
+/// workspace's trial; 409 `TRIAL_UNAVAILABLE` once it had one. `method` is
+/// `card` (charged nothing) or `bank` (iDEAL or Bancontact, which can't be);
+/// a screen from before it was asked gets `bank`.
 async fn trial(
     State(state): State<BillingState>,
     caller: Caller,
@@ -1095,6 +1098,14 @@ async fn trial(
     answer(
         async {
             let input = checkout_input(&state, &headers, &body)?;
+            let method = validate(&headers, &body, |issues, body| {
+                issues
+                    .choice(body, "method", Presence::Optional, &TrialMethod::NAMES)
+                    .into_option()
+            })?;
+            let method = method
+                .and_then(|name| TrialMethod::parse(&name))
+                .unwrap_or(TrialMethod::Bank);
             let master = caller.master(&state);
             let url = crate::trial::checkout(
                 &state,
@@ -1102,6 +1113,7 @@ async fn trial(
                 caller.http(&state),
                 &actor(&caller),
                 &input,
+                method,
             )
             .await?;
             Ok(data(json!({ "url": url })))

@@ -287,6 +287,8 @@ export interface BillingTrialRequest {
   /** At least 1. */
   seats: number;
   cycle: 'monthly' | 'yearly';
+  /** `card` is charged nothing; `bank` (iDEAL or Bancontact) pays EUR 0.02, taken off the first charge. */
+  method: 'card' | 'bank';
   /** Where Mollie returns to, with `?checkout=<id>`; the billing page when absent. */
   successUrl?: string;
   cancelUrl?: string;
@@ -303,7 +305,7 @@ export interface BillingFreeCodeRequest {
   country: string;
 }
 
-/** What `POST /billing/trial` answers: Mollie's hosted card checkout to redirect the browser to. */
+/** What `POST /billing/trial` answers: Mollie's hosted checkout to redirect the browser to. */
 export interface BillingTrialResult {
   url: string;
 }

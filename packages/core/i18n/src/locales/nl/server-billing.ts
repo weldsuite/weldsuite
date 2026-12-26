@@ -25,6 +25,7 @@ export const serverStrings = {
     seats: { one: '{count} gebruiker', other: '{count} gebruikers' },
     cycle: { monthly: 'maandelijks', yearly: 'jaarlijks' },
   },
+  trialCredit: 'Al betaald bij de start van de proefperiode',
   proration: {
     seatChange: '{plan}: van {from} naar {to} gebruikers, rest van de periode',
     upgrade: 'Overstap naar {plan} ({seats} gebruikers), rest van de periode',

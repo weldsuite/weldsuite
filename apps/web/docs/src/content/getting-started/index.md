@@ -52,10 +52,11 @@ A new workspace does not start on a free plan. Before you can use it, an owner o
 
 1. Choose a plan, **Monthly** or **Yearly** billing, and the number of **Seats**.
 2. Fill in your **Billing details** on the same screen: company name, billing email, address and country, and your VAT number if you have one. The billing email and company name start as your own email address and the workspace name. The summary below them shows what you will pay each month or year after the trial. VAT is added based on your billing details.
-3. Select **Start 14-day free trial**. WeldSuite saves your billing details and takes you to the secure checkout page, where you add a payment method: a card (Visa or Mastercard, including the debit card from your bank), iDEAL or Bancontact.
-4. When you return, WeldSuite starts your trial and opens your workspace.
+3. Choose a **Payment method**: **Card** (Visa or Mastercard, including the debit card from your bank) or **iDEAL or Bancontact**.
+4. Select **Start 14-day free trial**. WeldSuite saves your billing details and takes you to the secure checkout page, where you confirm the payment method.
+5. When you return, WeldSuite starts your trial and opens your workspace.
 
-To check your payment method, the checkout charges €0.02, which is refunded right away. Nothing else is charged today. The plan, seats and billing period you chose are charged to that payment method when the trial ends, unless you cancel before then. With iDEAL or Bancontact, later charges are collected by SEPA direct debit.
+With a card you pay nothing today. iDEAL and Bancontact need a payment to confirm your account, so you pay €0.02, which is taken off your first payment. The plan, seats and billing period you chose are charged to that payment method when the trial ends, unless you cancel before then. With iDEAL or Bancontact, later charges are collected by SEPA direct debit.
 
 During the trial you can change the plan, the seats or the billing period in **Settings** under **Billing**. Changes apply at once and cost nothing until the trial ends. Members who are not an owner or admin see a message asking an owner or admin to start the trial.
 

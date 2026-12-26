@@ -346,15 +346,28 @@ async fn unused_year(
     ))
 }
 
-/// What an order's withdrawal gives back: everything paid for it.
+/// What an order's withdrawal gives back: everything paid for it, with what
+/// iDEAL or Bancontact paid to start its trial.
 async fn paid_since_order(
     db: &impl ConnectionTrait,
     workspace: &Workspace,
     ordered: OffsetDateTime,
 ) -> BillingResult<Vec<Owed>> {
-    Ok(plan_charges(db, &workspace.id, Some(ordered))
-        .await?
+    use billing_payments::Column as P;
+    let started = billing_payments::Entity::find()
+        .filter(P::Provider.eq("mollie"))
+        .filter(P::WorkspaceId.eq(&workspace.id))
+        .filter(P::Kind.eq(Purpose::Trial.as_str()))
+        .filter(P::Status.eq("succeeded"))
+        .filter(P::Amount.gt(0))
+        .filter(P::ProviderPaymentId.is_not_null())
+        .filter(P::PaidAt.gte(utc_timestamp(ordered)))
+        .order_by_asc(P::CreatedAt)
+        .all(db)
+        .await?;
+    Ok(started
         .into_iter()
+        .chain(plan_charges(db, &workspace.id, Some(ordered)).await?)
         .filter_map(|row| {
             let cents = open_cents(&row);
             (cents > 0).then_some(Owed { row, cents })

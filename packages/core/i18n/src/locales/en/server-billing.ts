@@ -32,6 +32,8 @@ export const serverStrings = {
     seats: { one: '{count} seat', other: '{count} seats' },
     cycle: { monthly: 'monthly', yearly: 'yearly' },
   },
+  /** Off a trial's first charge: what iDEAL or Bancontact paid to start it. */
+  trialCredit: 'Already paid at the start of the trial',
   proration: {
     seatChange: '{plan}: {from} to {to} seats, rest of the period',
     upgrade: 'Upgrade to {plan} ({seats} seats), rest of the period',
