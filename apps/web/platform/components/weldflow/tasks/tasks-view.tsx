@@ -25,7 +25,7 @@ import {
   Columns,
   CheckCircle2
 } from 'lucide-react';
-import { isToday, isTomorrow, isPast, isThisWeek } from 'date-fns';
+import { addDays, isSameDay, isSameWeek, startOfDay } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { TagLabel } from '@/components/weldflow/tag-label';
 import { TaskNumberBadge } from '@/components/weldflow/task-number-badge';
@@ -86,9 +86,9 @@ interface TasksViewProps {
   initialTasks?: RawApiTask[];
 }
 
-function formatDueLabel(dueDate: Date, st: Translate, formatShort: (date: Date) => string): string {
-  if (isToday(dueDate)) return st('projects.tasks.groupToday');
-  if (isTomorrow(dueDate)) return st('sweep.weldflow.tasksView.tomorrow');
+function formatDueLabel(dueDate: Date, now: Date, st: Translate, formatShort: (date: Date) => string): string {
+  if (isSameDay(dueDate, now)) return st('projects.tasks.groupToday');
+  if (isSameDay(dueDate, addDays(now, 1))) return st('sweep.weldflow.tasksView.tomorrow');
   return formatShort(dueDate);
 }
 
@@ -124,7 +124,8 @@ interface TaskItemActions {
 }
 
 function TaskItem({ task, availableLabels, onOpen, onToggle, onDelete, st }: Readonly<{ task: Task } & TaskItemActions>) {
-  const isOverdue = task.dueDate && isPast(task.dueDate) && !isToday(task.dueDate);
+  const now = useTaskDates().now();
+  const isOverdue = task.dueDate && task.dueDate < startOfDay(now);
 
   const { formatShort } = useDateLocale();
   const statusLabel = getStatusLabel(task.status, st);
@@ -211,7 +212,7 @@ function TaskItem({ task, availableLabels, onOpen, onToggle, onDelete, st }: Rea
             )}>
               <Calendar className="h-3 w-3" />
               <span className={cn('tabular-nums', !isOverdue && 'text-foreground')}>
-                {formatDueLabel(task.dueDate, st, formatShort)}
+                {formatDueLabel(task.dueDate, now, st, formatShort)}
               </span>
             </div>
           )}
@@ -379,9 +380,13 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
     return matchesSearch && matchesCompleted;
   });
 
-  // Group tasks by date
+  // Group tasks by date, on the workspace's calendar
+  const now = taskDates.now();
+  const isToday = (date: Date) => isSameDay(date, now);
+  const isTomorrow = (date: Date) => isSameDay(date, addDays(now, 1));
+  const isThisWeek = (date: Date) => isSameWeek(date, now);
   const overdueTasks = filteredTasks.filter(t => 
-    !t.completed && t.dueDate && isPast(t.dueDate) && !isToday(t.dueDate)
+    !t.completed && t.dueDate && t.dueDate < startOfDay(now)
   );
   const todayTasks = filteredTasks.filter(t => 
     !t.completed && t.dueDate && isToday(t.dueDate)
@@ -451,7 +456,7 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
         description: newTask.description,
         status: newTask.status || 'todo',
         priority: 'medium',
-        dueDate: newTask.dueDate ? taskDates.write(newTask.dueDate) : undefined,
+        dueDate: taskDates.write(newTask.dueDate),
       });
       await refetchTasks();
       toast.success(st('sweep.weldflow.tasksView.createdSuccessfully'));

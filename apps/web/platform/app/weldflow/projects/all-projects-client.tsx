@@ -667,7 +667,7 @@ export function AllProjectsClient({
                     project.id,
                     { dueDate: date ? localDay(date) : '' },
                     // `null` clears it: JSON drops `undefined`, and '' is no date.
-                    { endDate: date ? taskDates.write(date) : null },
+                    { endDate: taskDates.write(date ?? null) },
                   );
                 }}
                 autoFocus

@@ -124,9 +124,9 @@ export function CreateTaskDialog({
         description: description.trim() || undefined,
         status,
         priority,
-        dueDate: dueDate && taskDates.write(dueDate),
+        dueDate: taskDates.write(dueDate),
         duration: durationMinutes,
-        startDate: startDate && taskDates.write(startDate),
+        startDate: taskDates.write(startDate),
         repeat: buildRepeatPayload(repeat, repeatInterval, repeatUnit),
         ...(source ? { sourceType: source.type, sourceId: source.id } : {}),
       });

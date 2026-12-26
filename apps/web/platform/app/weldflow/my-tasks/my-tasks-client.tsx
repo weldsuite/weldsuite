@@ -375,7 +375,7 @@ function buildTaskUpdatePayload(data: Partial<Task>, taskDates: TaskDates): Task
   const payload: TaskUpdatePayload = {};
   if (data.title !== undefined) payload.title = data.title;
   if (data.priority !== undefined) payload.priority = data.priority;
-  if ('dueDate' in data) payload.dueDate = data.dueDate ? taskDates.write(data.dueDate) : null;
+  if ('dueDate' in data) payload.dueDate = taskDates.write(data.dueDate ?? null);
   if ('startDate' in data) payload.startDate = data.startDate ? data.startDate.toISOString() : null;
   applyAssigneePayload(payload, data);
   return payload;
@@ -661,7 +661,7 @@ export function MyTasksClient({
         status: data.status || 'todo',
         priority: data.priority,
         assigneeId: data.assigneeId,
-        dueDate: data.dueDate && taskDates.write(data.dueDate),
+        dueDate: taskDates.write(data.dueDate),
         labels: data.labels,
         parentTaskId: selectedTask.id,
       });
@@ -749,7 +749,7 @@ export function MyTasksClient({
         description: data.description,
         status: data.status,
         priority: data.priority,
-        dueDate: data.dueDate && taskDates.write(data.dueDate),
+        dueDate: taskDates.write(data.dueDate),
         duration: data.duration,
         labels: data.labels,
         assigneeId: data.assigneeId,
@@ -1557,7 +1557,7 @@ export function MyTasksClient({
                     description: task.description,
                     status: task.status,
                     priority: task.priority,
-                    dueDate: task.dueDate && taskDates.write(task.dueDate),
+                    dueDate: taskDates.write(task.dueDate),
                     startDate: task.startDate?.toISOString(),
                     duration: task.duration,
                     assigneeIds: task.assigneeIds ?? (task.assigneeId ? [task.assigneeId] : undefined),
@@ -1850,7 +1850,7 @@ export function MyTasksClient({
             localPatch.priority = data.priority;
           }
           if (data.dueDate !== undefined) {
-            projectData.dueDate = data.dueDate ? taskDates.write(data.dueDate) : null;
+            projectData.dueDate = taskDates.write(data.dueDate ?? null);
             localPatch.dueDate = data.dueDate ?? undefined;
           }
           // Only a changed duration is sent: the dialog echoes the current value

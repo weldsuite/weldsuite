@@ -124,7 +124,7 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
           status,
           priority,
           // `null` clears it: JSON drops `undefined`, and the old date would stay.
-          endDate: dueDate ? taskDates.write(dueDate) : null,
+          endDate: taskDates.write(dueDate ?? null),
           color: color ?? undefined,
           icon: iconLabel ?? undefined,
         };

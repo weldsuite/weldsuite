@@ -1016,7 +1016,7 @@ const GanttPage = () => {
       description: data.description,
       status: statusMap[data.status] || 'todo',
       priority: data.priority,
-      dueDate: data.dueDate && taskDates.write(data.dueDate),
+      dueDate: taskDates.write(data.dueDate),
       parentTaskId: addTaskParentId,
       repeat: data.repeat ? { frequency: data.repeat.frequency } : undefined,
     });
@@ -1635,7 +1635,7 @@ const GanttPage = () => {
             updateData.status = statusMap[data.status] || data.status;
           }
           if (data.priority) updateData.priority = data.priority;
-          if (data.dueDate !== undefined) updateData.dueDate = data.dueDate ? taskDates.write(data.dueDate) : null;
+          if (data.dueDate !== undefined) updateData.dueDate = taskDates.write(data.dueDate ?? null);
           if (data.labels !== undefined) updateData.labels = data.labels;
           if (data.repeat !== undefined) updateData.repeat = data.repeat;
 

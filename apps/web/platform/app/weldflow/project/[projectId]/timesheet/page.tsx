@@ -2188,7 +2188,7 @@ export default function TimesheetPage() {
         status: (data.status as 'todo' | 'in_progress' | 'done') ?? 'todo',
         priority: data.priority ?? 'medium',
         assigneeId: data.assigneeId ?? data.assigneeIds?.[0] ?? undefined,
-        dueDate: data.dueDate && taskDates.write(data.dueDate),
+        dueDate: taskDates.write(data.dueDate),
       });
 
       if (result.success && result.data) {

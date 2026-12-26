@@ -184,7 +184,7 @@ export function useCreateTask() {
           customerId: data.linkedCompanyId,
           personId: data.personId,
           duration: data.duration,
-          dueDate: data.dueDate ? taskDates.write(data.dueDate) : undefined,
+          dueDate: taskDates.write(data.dueDate),
           startDate: data.startDate ? data.startDate.toISOString() : undefined,
           labels: data.labels,
           repeat: data.repeat,

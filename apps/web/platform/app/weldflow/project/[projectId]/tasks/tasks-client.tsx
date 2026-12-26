@@ -462,7 +462,7 @@ function buildTaskPatchPayload(data: Partial<Task>, taskDates: TaskDates): TaskU
   const payload: TaskUpdatePayload = {};
   if (data.title !== undefined) payload.title = data.title;
   if (data.priority !== undefined) payload.priority = data.priority;
-  if ('dueDate' in data) payload.dueDate = data.dueDate ? taskDates.write(data.dueDate) : null;
+  if ('dueDate' in data) payload.dueDate = taskDates.write(data.dueDate ?? null);
   if (data.assignees !== undefined) {
     payload.assigneeIds = data.assignees.map((a) => a.id);
   } else if (data.assigneeId !== undefined) {
@@ -978,7 +978,7 @@ export function TasksClient({
       status: data.status || 'todo',
       priority: data.priority,
       assigneeIds: data.assigneeIds || (data.assigneeId ? [data.assigneeId] : undefined),
-      dueDate: data.dueDate && taskDates.write(data.dueDate),
+      dueDate: taskDates.write(data.dueDate),
       labels: data.labels,
       parentTaskId: parentId,
     });
@@ -1187,7 +1187,7 @@ export function TasksClient({
           status: resolvedStatus,
           priority: data.priority,
           assigneeIds,
-          dueDate: data.dueDate && taskDates.write(data.dueDate),
+          dueDate: taskDates.write(data.dueDate),
           // The dialog defaults the duration chip to 30m; dropping it here saved
           // `duration: null` for every task created from a company/person panel.
           duration: data.duration,
@@ -1203,7 +1203,7 @@ export function TasksClient({
           status: resolvedStatus,
           priority: data.priority,
           assigneeIds,
-          dueDate: data.dueDate && taskDates.write(data.dueDate),
+          dueDate: taskDates.write(data.dueDate),
           duration: data.duration,
           labels: data.labels,
           repeat,
@@ -2030,7 +2030,7 @@ export function TasksClient({
                       status: task.status,
                       stageId: task.stageId ?? undefined,
                       priority: task.priority,
-                      dueDate: task.dueDate && taskDates.write(task.dueDate),
+                      dueDate: taskDates.write(task.dueDate),
                       duration: task.duration,
                       assigneeIds: getTaskAssigneeIds(task),
                       labels: task.labels,
@@ -2353,7 +2353,7 @@ export function TasksClient({
             localPatch.priority = data.priority;
           }
           if (data.dueDate !== undefined) {
-            projectData.dueDate = data.dueDate ? taskDates.write(data.dueDate) : null;
+            projectData.dueDate = taskDates.write(data.dueDate ?? null);
             localPatch.dueDate = data.dueDate ?? undefined;
           }
           // Only a changed duration is sent: the dialog echoes the current value

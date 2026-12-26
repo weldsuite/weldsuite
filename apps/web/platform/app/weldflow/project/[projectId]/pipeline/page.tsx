@@ -1171,7 +1171,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
         status: targetStage?.systemStatus ?? targetStageId,
         priority: data.priority,
         assigneeIds: resolvedIds,
-        dueDate: data.dueDate && taskDates.write(data.dueDate),
+        dueDate: taskDates.write(data.dueDate),
         duration: data.duration,
       });
       if (result.success && result.data) {
@@ -1569,7 +1569,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
             }
           }
           if (data.priority) updateData.priority = data.priority;
-          if (data.dueDate !== undefined) updateData.dueDate = data.dueDate ? taskDates.write(data.dueDate) : null;
+          if (data.dueDate !== undefined) updateData.dueDate = taskDates.write(data.dueDate ?? null);
           if (data.duration !== undefined) updateData.duration = data.duration;
           if (data.labels !== undefined) updateData.labels = data.labels;
           if (data.repeat !== undefined) updateData.repeat = data.repeat;

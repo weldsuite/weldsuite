@@ -21,6 +21,8 @@ export interface TaskDates {
   /** A moment that is certainly not a plain day, such as a calendar slot, as `read` would give it. */
   fromMoment(moment: Date): Date;
   write(date: Date): string;
+  /** No date stays what it was: `undefined` leaves the field out, `null` clears it. */
+  write<T extends null | undefined>(date: Date | T): string | T;
   /** Now, as `read` would give it: to compare with dates from `read`. */
   now(): Date;
 }
@@ -58,7 +60,8 @@ export function createTaskDates(zone?: string | null): TaskDates {
       }
       return shift(moment);
     },
-    write(date) {
+    write<T extends null | undefined>(date: Date | T): string | T {
+      if (!date) return date;
       if (target === viewer) return stamp(date, date);
       const pad = (value: number) => String(value).padStart(2, '0');
       const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
