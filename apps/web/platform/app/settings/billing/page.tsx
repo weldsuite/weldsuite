@@ -507,6 +507,44 @@ function EndPlan({ subscription }: Readonly<{ subscription: BillingSubscriptionR
   );
 }
 
+/** The phone numbers paid for. Private plans have none, so there it only shows for numbers that exist. */
+function PhoneNumbersSection({
+  canManage,
+  ...table
+}: Readonly<React.ComponentProps<typeof PhoneNumbersTable> & { canManage: boolean }>) {
+  const { t } = useI18n();
+  const ts = t.settings.billing;
+  const router = useRouter();
+  const { isPersonal } = usePersonalWorkspace();
+  const { phoneNumbers } = table;
+
+  if (isPersonal && phoneNumbers.length === 0) return null;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-semibold">{ts.phoneNumbersSection}</h2>
+          <span className="text-[11px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[18px] h-[18px] flex items-center justify-center rounded-[5px]">{phoneNumbers.length}</span>
+        </div>
+        {canManage && (
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => router.push('/settings/apps/phone-numbers')}>
+              {t.settings.actions.manage}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => router.push('/settings/apps/phone-numbers/new-number')}>
+              <Plus className="w-3.5 h-3.5 mr-0.5" />
+              {ts.addNumber}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <PhoneNumbersTable {...table} />
+    </div>
+  );
+}
+
 function DirectBillingSettings() {
   const { t, language } = useI18n();
   const st = useTranslations();
@@ -522,7 +560,6 @@ function DirectBillingSettings() {
   const { data: invoicesData, isLoading: invoicesLoading } = useInvoices(10);
   const { data: limitsData, isLoading: limitsLoading } = usePlanLimits();
   const { data: phoneSubData } = usePhoneSubscription();
-  const { isPersonal } = usePersonalWorkspace();
   const { data: settingsData } = useWorkspaceSettings();
   const { data: creditsBalanceData } = useCreditsBalance();
   const buyCreditsMutation = useBuyCredits();
@@ -762,30 +799,12 @@ function DirectBillingSettings() {
         priceNote={billingProvider() === 'mollie' ? ts.mollie.excludingVat : undefined}
       />
 
-      {/* Phone Numbers: not on the plans for private people */}
-      {(!isPersonal || phoneNumbers.length > 0) && (
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold">{ts.phoneNumbersSection}</h2>
-            <span className="text-[11px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[18px] h-[18px] flex items-center justify-center rounded-[5px]">{phoneNumbers.length}</span>
-          </div>
-          {canManageBilling && (
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => router.push('/settings/apps/phone-numbers')}>
-                {t.settings.actions.manage}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => router.push('/settings/apps/phone-numbers/new-number')}>
-                <Plus className="w-3.5 h-3.5 mr-0.5" />
-                {ts.addNumber}
-              </Button>
-            </div>
-          )}
-        </div>
-
-        <PhoneNumbersTable phoneNumbers={phoneNumbers} phoneSubscription={phoneSubscription} formatCurrency={formatCurrency} />
-      </div>
-      )}
+      <PhoneNumbersSection
+        phoneNumbers={phoneNumbers}
+        phoneSubscription={phoneSubscription}
+        formatCurrency={formatCurrency}
+        canManage={canManageBilling}
+      />
 
       {/* Domains */}
       <div>
