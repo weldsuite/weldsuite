@@ -163,17 +163,8 @@ export const social = {
       teamMembers: 'Teamleden',
       inviteMember: 'Lid Uitnodigen',
       removeMember: 'Lid Verwijderen',
-      changeRole: 'Rol Wijzigen',
+      permissionsHint: 'Werkruimterollen bepalen wie berichten mag schrijven en goedkeuren.',
       noTeamMembers: 'Geen teamleden',
-
-      roles: {
-        owner: 'Eigenaar',
-        admin: 'Beheerder',
-        manager: 'Manager',
-        editor: 'Redacteur',
-        contributor: 'Bijdrager',
-        viewer: 'Kijker',
-      },
     },
 
     campaigns: {
