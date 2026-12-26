@@ -611,6 +611,25 @@ const PASS_BRANDS = {
 };
 const PATH_ARGUMENTS = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
 
+/** The numbers at the start of `text` that one `command` takes, and the text after them. */
+function pathNumbers(command, text, id) {
+  const isArc = command.toLowerCase() === 'a';
+  const numbers = [];
+  let rest = text;
+  for (let index = 0; index < PATH_ARGUMENTS[command.toLowerCase()]; index += 1) {
+    // An arc's fourth and fifth are flags, a single 0 or 1.
+    const pattern = isArc && (index === 3 || index === 4) ? /^[01]/ : /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/i;
+    const match = pattern.exec(rest);
+    if (!match) throw new Error(`brands.json: ${id} has path data that ends in ${command}${numbers.join(' ')}`);
+    numbers.push(match[0]);
+    rest = rest.slice(match[0].length).replace(/^[\s,]+/, '');
+  }
+  return { numbers, rest };
+}
+
+/** What follows a move without a letter of its own is a line. */
+const PATH_REPEATS = { m: 'l', M: 'L' };
+
 /**
  * SVG path data with every number apart. Android's parser can't read an arc
  * whose flags are written together (`a1 1 0 01.5.5`), as SVG allows.
@@ -624,20 +643,11 @@ function spacedPath(path, id) {
       command = rest[0];
       rest = rest.slice(1).trimStart();
     }
-    const count = PATH_ARGUMENTS[command.toLowerCase()];
-    if (count === undefined) throw new Error(`brands.json: ${id} has path data that starts with ${rest.slice(0, 12)}`);
-    const numbers = [];
-    for (let index = 0; index < count; index += 1) {
-      const flag = command.toLowerCase() === 'a' && (index === 3 || index === 4);
-      const match = (flag ? /^[01]/ : /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/i).exec(rest);
-      if (!match) throw new Error(`brands.json: ${id} has path data that ends in ${command}${numbers.join(' ')}`);
-      numbers.push(match[0]);
-      rest = rest.slice(match[0].length).replace(/^[\s,]+/, '');
-    }
-    out.push(command + numbers.join(' '));
-    // What follows a move without a letter of its own is a line.
-    if (command === 'm') command = 'l';
-    if (command === 'M') command = 'L';
+    if (!(command.toLowerCase() in PATH_ARGUMENTS)) throw new Error(`brands.json: ${id} has path data that starts with ${rest.slice(0, 12)}`);
+    const read = pathNumbers(command, rest, id);
+    out.push(command + read.numbers.join(' '));
+    rest = read.rest;
+    command = PATH_REPEATS[command] ?? command;
   }
   return out.join('');
 }
@@ -685,107 +695,110 @@ function brandDrawable({ viewBox: [x, y, width, height], parts }) {
   return lines.join('\n');
 }
 
+/** A generated map's lines: one per site of each company. */
+function siteLines(companies, line) {
+  return companies.flatMap((company) => company.sites.map((site) => line(site, company))).join('\n');
+}
+
+/** A generated map's lines: one per company with a name that cards carry. */
+function cardLines(brands, line) {
+  return brands
+    .filter((brand) => brand.card)
+    .map(line)
+    .join('\n');
+}
+
 function passBrandsSwift({ brands, letters }) {
-  const sites = brands.flatMap((brand) => brand.sites.map((site) => `        "${site}": "brand-${brand.id}",`));
-  const cards = brands.filter((brand) => brand.card).map((brand) => `        "${brand.card}": "brand-${brand.id}",`);
-  const colors = letters.flatMap((brand) => brand.sites.map((site) => `        "${site}": 0x${brand.color.slice(1)},`));
-  return [
-    `// ${BANNER}`,
-    '',
-    'import Foundation',
-    '',
-    '/// The company logos in the app, by image name. They ship with the app: no',
-    '/// server is asked for one, so none learns which sites are in a vault.',
-    'enum PassBrands {',
-    '    private static let sites: [String: String] = [',
-    ...sites,
-    '    ]',
-    '',
-    "    /// The companies whose logo isn't ours to use: their letter has their own colour.",
-    '    private static let colors: [String: UInt32] = [',
-    ...colors,
-    '    ]',
-    '',
-    '    /// What a card is called, for the cards that carry the name.',
-    '    private static let cards: [String: String] = [',
-    ...cards,
-    '    ]',
-    '',
-    "    /// A site's logo: its own domain's, or the domain it is part of (`accounts.google.com`).",
-    '    static func logo(host: String?) -> String? { value(for: host, in: sites) }',
-    '',
-    "    /// The colour of a site's letter, matched as a logo is.",
-    '    static func color(host: String?) -> UInt32? { value(for: host, in: colors) }',
-    '',
-    '    private static func value<Value>(for host: String?, in values: [String: Value]) -> Value? {',
-    '        guard var rest = host?.lowercased() else { return nil }',
-    '        while values[rest] == nil {',
-    '            guard let dot = rest.firstIndex(of: ".") else { return nil }',
-    '            rest = String(rest[rest.index(after: dot)...])',
-    '        }',
-    '        return values[rest]',
-    '    }',
-    '',
-    '    /// The logo of the company in a card\'s title ("Visa zakelijk").',
-    '    static func logo(cardTitle title: String) -> String? {',
-    '        let words = " \\(title.lowercased()) "',
-    '        return cards.first { words.contains(" \\($0.key) ") }?.value',
-    '    }',
-    '}',
-    '',
-  ].join('\n');
+  return `// ${BANNER}
+
+import Foundation
+
+/// The company logos in the app, by image name. They ship with the app: no
+/// server is asked for one, so none learns which sites are in a vault.
+enum PassBrands {
+    private static let sites: [String: String] = [
+${siteLines(brands, (site, { id }) => `        "${site}": "brand-${id}",`)}
+    ]
+
+    /// The companies whose logo isn't ours to use: their letter has their own colour.
+    private static let colors: [String: UInt32] = [
+${siteLines(letters, (site, { color }) => `        "${site}": 0x${color.slice(1)},`)}
+    ]
+
+    /// What a card is called, for the cards that carry the name.
+    private static let cards: [String: String] = [
+${cardLines(brands, ({ card, id }) => `        "${card}": "brand-${id}",`)}
+    ]
+
+    /// A site's logo: its own domain's, or the domain it is part of (\`accounts.google.com\`).
+    static func logo(host: String?) -> String? { value(for: host, in: sites) }
+
+    /// The colour of a site's letter, matched as a logo is.
+    static func color(host: String?) -> UInt32? { value(for: host, in: colors) }
+
+    private static func value<Value>(for host: String?, in values: [String: Value]) -> Value? {
+        guard var rest = host?.lowercased() else { return nil }
+        while values[rest] == nil {
+            guard let dot = rest.firstIndex(of: ".") else { return nil }
+            rest = String(rest[rest.index(after: dot)...])
+        }
+        return values[rest]
+    }
+
+    /// The logo of the company in a card's title ("Visa zakelijk").
+    static func logo(cardTitle title: String) -> String? {
+        let words = " \\(title.lowercased()) "
+        return cards.first { words.contains(" \\($0.key) ") }?.value
+    }
+}
+`;
 }
 
 function passBrandsKotlin({ brands, letters }) {
-  const sites = brands.flatMap((brand) => brand.sites.map((site) => `        "${site}" to R.drawable.brand_${brand.id},`));
-  const cards = brands.filter((brand) => brand.card).map((brand) => `        "${brand.card}" to R.drawable.brand_${brand.id},`);
-  const colors = letters.flatMap((brand) => brand.sites.map((site) => `        "${site}" to 0xFF${brand.color.slice(1)},`));
-  return [
-    `// ${BANNER}`,
-    '',
-    'package com.weldsuite.weldpass.generated',
-    '',
-    'import androidx.annotation.DrawableRes',
-    'import com.weldsuite.weldpass.R',
-    '',
-    '/**',
-    ' * The company logos in the app. They ship with the app: no server is asked',
-    ' * for one, so none learns which sites are in a vault.',
-    ' */',
-    'object PassBrands {',
-    '    private val sites: Map<String, Int> = mapOf(',
-    ...sites,
-    '    )',
-    '',
-    "    /** The companies whose logo isn't ours to use: their letter has their own colour. */",
-    '    private val colors: Map<String, Long> = mapOf(',
-    ...colors,
-    '    )',
-    '',
-    '    /** What a card is called, for the cards that carry the name. */',
-    '    private val cards: Map<String, Int> = mapOf(',
-    ...cards,
-    '    )',
-    '',
-    "    /** A site's logo: its own domain's, or the domain it is part of (`accounts.google.com`). */",
-    '    @DrawableRes',
-    '    fun ofHost(host: String?): Int? = domains(host).firstNotNullOfOrNull { sites[it] }',
-    '',
-    "    /** The colour of a site's letter (ARGB), matched as a logo is. */",
-    '    fun colorOfHost(host: String?): Long? = domains(host).firstNotNullOfOrNull { colors[it] }',
-    '',
-    '    private fun domains(host: String?): Sequence<String> =',
-    '        generateSequence(host?.lowercase()) { it.substringAfter(\'.\', "").ifEmpty { null } }',
-    '',
-    '    /** The logo of the company in a card\'s title ("Visa zakelijk"). */',
-    '    @DrawableRes',
-    '    fun ofCard(title: String): Int? {',
-    '        val words = " ${title.lowercase()} "',
-    '        return cards.entries.firstOrNull { " ${it.key} " in words }?.value',
-    '    }',
-    '}',
-    '',
-  ].join('\n');
+  return `// ${BANNER}
+
+package com.weldsuite.weldpass.generated
+
+import androidx.annotation.DrawableRes
+import com.weldsuite.weldpass.R
+
+/**
+ * The company logos in the app. They ship with the app: no server is asked
+ * for one, so none learns which sites are in a vault.
+ */
+object PassBrands {
+    private val sites: Map<String, Int> = mapOf(
+${siteLines(brands, (site, { id }) => `        "${site}" to R.drawable.brand_${id},`)}
+    )
+
+    /** The companies whose logo isn't ours to use: their letter has their own colour. */
+    private val colors: Map<String, Long> = mapOf(
+${siteLines(letters, (site, { color }) => `        "${site}" to 0xFF${color.slice(1)},`)}
+    )
+
+    /** What a card is called, for the cards that carry the name. */
+    private val cards: Map<String, Int> = mapOf(
+${cardLines(brands, ({ card, id }) => `        "${card}" to R.drawable.brand_${id},`)}
+    )
+
+    /** A site's logo: its own domain's, or the domain it is part of (\`accounts.google.com\`). */
+    @DrawableRes
+    fun ofHost(host: String?): Int? = domains(host).firstNotNullOfOrNull { sites[it] }
+
+    /** The colour of a site's letter (ARGB), matched as a logo is. */
+    fun colorOfHost(host: String?): Long? = domains(host).firstNotNullOfOrNull { colors[it] }
+
+    private fun domains(host: String?): Sequence<String> =
+        generateSequence(host?.lowercase()) { it.substringAfter('.', "").ifEmpty { null } }
+
+    /** The logo of the company in a card's title ("Visa zakelijk"). */
+    @DrawableRes
+    fun ofCard(title: String): Int? {
+        val words = " \${title.lowercase()} "
+        return cards.entries.firstOrNull { " \${it.key} " in words }?.value
+    }
+}
+`;
 }
 
 function json(value) {
