@@ -1883,11 +1883,11 @@ mod tests {
         let body = json!({ "startDate": null, "endDate": null });
         assert!(read(&body).is_ok());
 
-        let data = writable(body.as_object().unwrap(), &WRITABLE, &TIMESTAMPS).unwrap();
-        let Value::Object(bound) = bindable(&data) else {
-            panic!("the body is an object");
-        };
-        let row = project_columns(&bound, |_| None);
+        let body = body.as_object().expect("the body is an object");
+        let data = writable(body, &WRITABLE, &TIMESTAMPS).expect("null is a valid date");
+        let bound = bindable(&data);
+        let bound = bound.as_object().expect("the columns are an object");
+        let row = project_columns(bound, |_| None);
         assert_eq!(row.get("start_date"), Some(&Value::Null));
         assert_eq!(row.get("end_date"), Some(&Value::Null));
     }
