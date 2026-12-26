@@ -63,6 +63,11 @@
     <string name="weldagent_chat_needs_credits">Teastaíonn creidmheasanna le haghaidh comhráite, agus níl aon cheann fágtha ag do spás oibre. Cuir creidmheasanna leis chun comhrá a thosú.</string>
     <string name="weldagent_chat_new_title">Comhrá nua</string>
     <string name="weldagent_chat_pick_agent">Cé ba chóir a fhreagairt?</string>
+    <string name="weldagent_chat_report">Tuairiscigh an freagra seo</string>
+    <string name="weldagent_chat_report_message">Faigheann WeldSuite an freagra seo agus an méid a scríobhann tú thíos. Ní sheoltar an chuid eile den chomhrá.</string>
+    <string name="weldagent_chat_report_placeholder">Cad atá cearr leis? (roghnach)</string>
+    <string name="weldagent_chat_report_send">Seol an tuarascáil</string>
+    <string name="weldagent_chat_report_sent">Go raibh maith agat. Féachfaimid ar an bhfreagra seo.</string>
     <string name="weldagent_chat_title">Comhrá</string>
     <string name="weldagent_chat_top_up">Féach ar chreidmheasanna</string>
     <string name="weldagent_chat_your_agents">Do ghníomhairí</string>

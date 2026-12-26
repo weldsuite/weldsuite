@@ -297,6 +297,38 @@ paths:
                 $ref: '#/components/schemas/AgentMessageList'
         default:
           $ref: '#/components/responses/Error'
+  /api/weldagent/conversations/{conversationId}/messages/{messageId}/report:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: reportAgentMessage
+      summary: |
+        Report an agent's reply to WeldSuite, which reads it. Offered unless
+        `/config.json` lists `agent-reply-reports` as unavailable; 503 then.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+      responses:
+        '200':
+          description: The report is on its way.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportResponse'
+        default:
+          $ref: '#/components/responses/Error'
   /api/weldagent/conversations/{conversationId}/complete-turn:
     parameters:
       - name: conversationId
@@ -740,6 +772,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AgentMessage'
+    ReportInput:
+      type: object
+      properties:
+        comment:
+          type: string
+          maxLength: 2000
+          description: What is wrong with the reply, in the person's words.
+    ReportResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Reported'
+    Reported:
+      type: object
+      required: [reported]
+      properties:
+        reported:
+          type: boolean
     TurnInput:
       type: object
       required: [content]

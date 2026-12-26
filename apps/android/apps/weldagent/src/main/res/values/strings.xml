@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Chats need credits, and your workspace has none left. Top up to start a chat.</string>
     <string name="weldagent_chat_new_title">New chat</string>
     <string name="weldagent_chat_pick_agent">Who should reply?</string>
+    <string name="weldagent_chat_report">Report this reply</string>
+    <string name="weldagent_chat_report_message">WeldSuite gets this reply and what you write below. The rest of the chat is not sent.</string>
+    <string name="weldagent_chat_report_placeholder">What is wrong with it? (optional)</string>
+    <string name="weldagent_chat_report_send">Send report</string>
+    <string name="weldagent_chat_report_sent">Thanks. We\'ll look at this reply.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">View credits</string>
     <string name="weldagent_chat_your_agents">Your agents</string>

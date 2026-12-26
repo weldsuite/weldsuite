@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Colloquia crediti requirunt, et spatium operis tuum nullos relictos habet. Crediti adde ut colloquium incipias.</string>
     <string name="weldagent_chat_new_title">Novum colloquium</string>
     <string name="weldagent_chat_pick_agent">Quis respondeat?</string>
+    <string name="weldagent_chat_report">Hoc responsum nuntiare</string>
+    <string name="weldagent_chat_report_message">WeldSuite hoc responsum et ea quae infra scribis accipit. Cetera colloquii non mittuntur.</string>
+    <string name="weldagent_chat_report_placeholder">Quid in eo pravum est? (ad libitum)</string>
+    <string name="weldagent_chat_report_send">Nuntium mittere</string>
+    <string name="weldagent_chat_report_sent">Gratias. Hoc responsum inspiciemus.</string>
     <string name="weldagent_chat_title">Colloquium</string>
     <string name="weldagent_chat_top_up">Spectare creditos</string>
     <string name="weldagent_chat_your_agents">Agentes tui</string>

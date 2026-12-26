@@ -162,7 +162,7 @@ private fun AgentNavigation(
                 }, notify = notify)
             }
             composable(NEW_CHAT_ROUTE) {
-                ChatNewScreen(env, repository, onBack = back, onNewAgent = { open(AgentRoute.NewAgent) }, onCreated = { id ->
+                ChatNewScreen(repository, onBack = back, onNewAgent = { open(AgentRoute.NewAgent) }, onCreated = { id ->
                     nav.navigate("chat/$id") { popUpTo(NEW_CHAT_ROUTE) { inclusive = true } }
                 }, notify = notify)
             }
@@ -172,7 +172,7 @@ private fun AgentNavigation(
                     ChatScreen(env, repository, id, onBack = back, onCredits = { open(AgentRoute.Credits) }, notify = notify)
                 }
             }
-            composable(CREDITS_ROUTE) { CreditsScreen(env, repository, onBack = back) }
+            composable(CREDITS_ROUTE) { CreditsScreen(repository, onBack = back) }
             composable(SETTINGS_ROUTE) { SettingsScreen(env, session, appearance, onBack = back, onSwitchWorkspace = onSwitchWorkspace) }
         }
     }

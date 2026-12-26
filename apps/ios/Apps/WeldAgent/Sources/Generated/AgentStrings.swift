@@ -115,6 +115,16 @@ enum AgentStrings {
     static var chatNewTitle: String { tr("chat.newTitle") }
     /// Who should reply?
     static var chatPickAgent: String { tr("chat.pickAgent") }
+    /// Report this reply
+    static var chatReport: String { tr("chat.report") }
+    /// WeldSuite gets this reply and what you write below. The rest of the chat is not sent.
+    static var chatReportMessage: String { tr("chat.reportMessage") }
+    /// What is wrong with it? (optional)
+    static var chatReportPlaceholder: String { tr("chat.reportPlaceholder") }
+    /// Send report
+    static var chatReportSend: String { tr("chat.reportSend") }
+    /// Thanks. We'll look at this reply.
+    static var chatReportSent: String { tr("chat.reportSent") }
     /// Chat
     static var chatTitle: String { tr("chat.title") }
     /// View credits

@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Chats kræver kreditter, og dit arbejdsområde har ingen tilbage. Påfyld for at starte en chat.</string>
     <string name="weldagent_chat_new_title">Ny chat</string>
     <string name="weldagent_chat_pick_agent">Hvem skal svare?</string>
+    <string name="weldagent_chat_report">Rapportér dette svar</string>
+    <string name="weldagent_chat_report_message">WeldSuite får dette svar og det, du skriver nedenfor. Resten af chatten sendes ikke.</string>
+    <string name="weldagent_chat_report_placeholder">Hvad er der galt med det? (valgfrit)</string>
+    <string name="weldagent_chat_report_send">Send anmeldelse</string>
+    <string name="weldagent_chat_report_sent">Tak. Vi ser på dette svar.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Se kreditter</string>
     <string name="weldagent_chat_your_agents">Dine agenter</string>

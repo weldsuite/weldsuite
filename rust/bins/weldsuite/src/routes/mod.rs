@@ -911,6 +911,11 @@ pub(crate) fn agent_state(state: &AppState) -> weldsuite_agent::AgentState {
         // ticket tools' notices.
         push_http: shared_outbound(),
         cache: state.infra.cache.clone(),
+        // Reported replies go to WeldSuite from its own install only
+        // (`crate::edition::AGENT_REPLY_REPORTS_FEATURE`).
+        report_mail: (state.edition.edition == crate::edition::Edition::Eu)
+            .then(|| state.infra.mail.clone())
+            .flatten(),
     }
 }
 

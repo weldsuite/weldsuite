@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Voor chats zijn credits nodig en je workspace heeft er geen meer. Laad bij om een chat te starten.</string>
     <string name="weldagent_chat_new_title">Nieuwe chat</string>
     <string name="weldagent_chat_pick_agent">Wie moet antwoorden?</string>
+    <string name="weldagent_chat_report">Dit antwoord melden</string>
+    <string name="weldagent_chat_report_message">WeldSuite krijgt dit antwoord en wat je hieronder schrijft. De rest van de chat wordt niet verstuurd.</string>
+    <string name="weldagent_chat_report_placeholder">Wat is er mis mee? (optioneel)</string>
+    <string name="weldagent_chat_report_send">Melding versturen</string>
+    <string name="weldagent_chat_report_sent">Bedankt. We kijken naar dit antwoord.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Credits bekijken</string>
     <string name="weldagent_chat_your_agents">Je agents</string>

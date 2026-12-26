@@ -63,6 +63,22 @@
             android:exported="false"
             android:foregroundServiceType="microphone|camera" />
 
+        <!-- AppAuth's redirect activity claims the whole weldmeet:// scheme; narrowed to
+             its own weldmeet://sso-callback so the links above open the app, not a chooser. -->
+        <activity
+            android:name="net.openid.appauth.RedirectUriReceiverActivity"
+            android:exported="true"
+            tools:node="replace">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="sso-callback"
+                    android:scheme="weldmeet" />
+            </intent-filter>
+        </activity>
+
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notification" />

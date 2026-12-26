@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Οι συνομιλίες χρειάζονται πιστώσεις και ο χώρος εργασίας σας δεν έχει άλλες. Αγοράστε πιστώσεις για να ξεκινήσετε συνομιλία.</string>
     <string name="weldagent_chat_new_title">Νέα συνομιλία</string>
     <string name="weldagent_chat_pick_agent">Ποιος να απαντήσει;</string>
+    <string name="weldagent_chat_report">Αναφορά αυτής της απάντησης</string>
+    <string name="weldagent_chat_report_message">Η WeldSuite λαμβάνει αυτή την απάντηση και ό,τι γράψεις παρακάτω. Η υπόλοιπη συνομιλία δεν αποστέλλεται.</string>
+    <string name="weldagent_chat_report_placeholder">Τι δεν πάει καλά με αυτήν; (προαιρετικό)</string>
+    <string name="weldagent_chat_report_send">Αποστολή αναφοράς</string>
+    <string name="weldagent_chat_report_sent">Ευχαριστούμε. Θα εξετάσουμε αυτή την απάντηση.</string>
     <string name="weldagent_chat_title">Συνομιλία</string>
     <string name="weldagent_chat_top_up">Προβολή πιστώσεων</string>
     <string name="weldagent_chat_your_agents">Οι πράκτορές σας</string>

@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Bisedat kërkojnë kredite, dhe hapësira juaj e punës nuk ka më. Rimbushni për të nisur një bisedë.</string>
     <string name="weldagent_chat_new_title">Bisedë e re</string>
     <string name="weldagent_chat_pick_agent">Kush duhet të përgjigjet?</string>
+    <string name="weldagent_chat_report">Raporto këtë përgjigje</string>
+    <string name="weldagent_chat_report_message">WeldSuite merr këtë përgjigje dhe atë që shkruan më poshtë. Pjesa tjetër e bisedës nuk dërgohet.</string>
+    <string name="weldagent_chat_report_placeholder">Çfarë nuk shkon me të? (opsionale)</string>
+    <string name="weldagent_chat_report_send">Dërgo raportin</string>
+    <string name="weldagent_chat_report_sent">Faleminderit. Do ta shqyrtojmë këtë përgjigje.</string>
     <string name="weldagent_chat_title">Bisedë</string>
     <string name="weldagent_chat_top_up">Shiko kreditet</string>
     <string name="weldagent_chat_your_agents">Agjentët tuaj</string>

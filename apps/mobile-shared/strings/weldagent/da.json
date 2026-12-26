@@ -120,7 +120,12 @@
     "empty": "Send en besked for at starte",
     "creditsEmpty": "Dit arbejdsområde er løbet tør for AI-kreditter. Påfyld på nettet for at blive ved med at chatte.",
     "aiUnavailable": "AI er ikke tilgængelig på denne server lige nu.",
-    "topUp": "Se kreditter"
+    "topUp": "Se kreditter",
+    "report": "Rapportér dette svar",
+    "reportMessage": "WeldSuite får dette svar og det, du skriver nedenfor. Resten af chatten sendes ikke.",
+    "reportPlaceholder": "Hvad er der galt med det? (valgfrit)",
+    "reportSend": "Send anmeldelse",
+    "reportSent": "Tak. Vi ser på dette svar."
   },
   "visuals": {
     "kinds": {

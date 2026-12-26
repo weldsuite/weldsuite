@@ -120,6 +120,7 @@ impl Scene {
             sandboxes: None,
             push_http: None,
             cache: Some(self.cache.clone()),
+            report_mail: None,
         };
         let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
         let resolved = ResolvedPermissions {

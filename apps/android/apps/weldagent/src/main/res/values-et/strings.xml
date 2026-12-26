@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Vestlused vajavad krediite ja sinu tööruumis neid enam pole. Vestluse alustamiseks täienda.</string>
     <string name="weldagent_chat_new_title">Uus vestlus</string>
     <string name="weldagent_chat_pick_agent">Kes peaks vastama?</string>
+    <string name="weldagent_chat_report">Teata sellest vastusest</string>
+    <string name="weldagent_chat_report_message">WeldSuite saab selle vastuse ja selle, mida allpool kirjutad. Ülejäänud vestlust ei saadeta.</string>
+    <string name="weldagent_chat_report_placeholder">Mis sellel viga on? (valikuline)</string>
+    <string name="weldagent_chat_report_send">Saada teade</string>
+    <string name="weldagent_chat_report_sent">Aitäh. Vaatame selle vastuse üle.</string>
     <string name="weldagent_chat_title">Vestlus</string>
     <string name="weldagent_chat_top_up">Vaata krediite</string>
     <string name="weldagent_chat_your_agents">Sinu agendid</string>

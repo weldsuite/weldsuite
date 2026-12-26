@@ -120,7 +120,12 @@
     "empty": "Alustamiseks saada sõnum",
     "creditsEmpty": "Sinu tööruumis on tehisintellekti krediidid otsas. Vestluse jätkamiseks täienda veebis.",
     "aiUnavailable": "Tehisintellekt pole sellel serveril praegu saadaval.",
-    "topUp": "Vaata krediite"
+    "topUp": "Vaata krediite",
+    "report": "Teata sellest vastusest",
+    "reportMessage": "WeldSuite saab selle vastuse ja selle, mida allpool kirjutad. Ülejäänud vestlust ei saadeta.",
+    "reportPlaceholder": "Mis sellel viga on? (valikuline)",
+    "reportSend": "Saada teade",
+    "reportSent": "Aitäh. Vaatame selle vastuse üle."
   },
   "visuals": {
     "kinds": {

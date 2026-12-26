@@ -62,6 +62,11 @@
     <string name="weldagent_chat_needs_credits">Czaty wymagają kredytów, a Twojej przestrzeni roboczej ich zabrakło. Doładuj, aby rozpocząć czat.</string>
     <string name="weldagent_chat_new_title">Nowy czat</string>
     <string name="weldagent_chat_pick_agent">Kto ma odpowiedzieć?</string>
+    <string name="weldagent_chat_report">Zgłoś tę odpowiedź</string>
+    <string name="weldagent_chat_report_message">WeldSuite otrzyma tę odpowiedź i to, co napiszesz poniżej. Reszta czatu nie jest wysyłana.</string>
+    <string name="weldagent_chat_report_placeholder">Co jest z nią nie tak? (opcjonalnie)</string>
+    <string name="weldagent_chat_report_send">Wyślij zgłoszenie</string>
+    <string name="weldagent_chat_report_sent">Dziękujemy. Przyjrzymy się tej odpowiedzi.</string>
     <string name="weldagent_chat_title">Czat</string>
     <string name="weldagent_chat_top_up">Zobacz kredyty</string>
     <string name="weldagent_chat_your_agents">Twoi agenci</string>

@@ -122,7 +122,12 @@
     "empty": "Sádde dieđu álggaheapmái",
     "creditsEmpty": "Du bargosajis eai báhtarán AI-gredihtat. Deavdde neahtas vai sáhtát joatkit ságastallat.",
     "aiUnavailable": "AI ii leat olámuttos dán bálvalusas dál.",
-    "topUp": "Geahča gredihtaid"
+    "topUp": "Geahča gredihtaid",
+    "report": "Dieđit dán vástádusa",
+    "reportMessage": "WeldSuite oažžu dán vástádusa ja dan maid don čálát vuolábealde. Eará oassi ságastallamis ii sáddejuvvo.",
+    "reportPlaceholder": "Mii das lea boastut? (eaktodáhtolaš)",
+    "reportSend": "Sádde ilmmuhusa",
+    "reportSent": "Giitu. Mii geahččat dán vástádusa."
   },
   "visuals": {
     "kinds": {

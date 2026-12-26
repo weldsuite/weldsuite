@@ -61,6 +61,11 @@
     <string name="weldagent_chat_needs_credits">Els xats necessiten crèdits i el teu espai de treball no en té. Recarrega per iniciar un xat.</string>
     <string name="weldagent_chat_new_title">Xat nou</string>
     <string name="weldagent_chat_pick_agent">Qui ha de respondre?</string>
+    <string name="weldagent_chat_report">Denuncia aquesta resposta</string>
+    <string name="weldagent_chat_report_message">WeldSuite rep aquesta resposta i el que escriguis a sota. La resta del xat no s\'envia.</string>
+    <string name="weldagent_chat_report_placeholder">Què hi ha de dolent? (opcional)</string>
+    <string name="weldagent_chat_report_send">Envia la denúncia</string>
+    <string name="weldagent_chat_report_sent">Gràcies. Revisarem aquesta resposta.</string>
     <string name="weldagent_chat_title">Xat</string>
     <string name="weldagent_chat_top_up">Mostra els crèdits</string>
     <string name="weldagent_chat_your_agents">Els teus agents</string>

@@ -124,7 +124,12 @@
     "empty": "Wyślij wiadomość, aby zacząć",
     "creditsEmpty": "W Twojej przestrzeni roboczej skończyły się kredyty AI. Doładuj w przeglądarce, aby dalej czatować.",
     "aiUnavailable": "AI jest teraz niedostępne na tym serwerze.",
-    "topUp": "Zobacz kredyty"
+    "topUp": "Zobacz kredyty",
+    "report": "Zgłoś tę odpowiedź",
+    "reportMessage": "WeldSuite otrzyma tę odpowiedź i to, co napiszesz poniżej. Reszta czatu nie jest wysyłana.",
+    "reportPlaceholder": "Co jest z nią nie tak? (opcjonalnie)",
+    "reportSend": "Wyślij zgłoszenie",
+    "reportSent": "Dziękujemy. Przyjrzymy się tej odpowiedzi."
   },
   "visuals": {
     "kinds": {
