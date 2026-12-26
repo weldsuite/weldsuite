@@ -217,16 +217,16 @@ private fun MemberRow(member: Member, isSelected: Boolean, onClick: () -> Unit) 
 
 /**
  * A due date: quick picks (today, tomorrow, next week) and a field that opens
- * the platform's date picker; "Clear date" while one is set.
+ * the platform's date picker; "Clear date" while one is set. [today] is the
+ * phone's, or the workspace's for a task.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, allowClear: Boolean = true, presets: Boolean = true, tag: String = "date-field") {
+fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, allowClear: Boolean = true, presets: Boolean = true, tag: String = "date-field", today: LocalDate = LocalDate.now()) {
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (presets) {
             FieldLabel(label)
-            val today = LocalDate.now()
             Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
                 listOf(
                     0L to stringResource(R.string.weldcrm_tasks_date_today),
@@ -248,7 +248,7 @@ fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, 
         )
     }
     if (open) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = (value ?: LocalDate.now()).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+        val state = rememberDatePickerState(initialSelectedDateMillis = (value ?: today).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {

@@ -264,7 +264,7 @@ struct TaskView: View {
                 save(TaskInput(priority: value))
             }
         case .dueDate:
-            DayPickerSheet(title: CRMStrings.tasksFieldDueDate, initial: CRMLogic.dueDay(task.dueDate) ?? .today) { day in
+            DayPickerSheet(title: CRMStrings.tasksFieldDueDate, initial: CRMLogic.dueDay(task.dueDate) ?? .workspaceToday) { day in
                 save(TaskInput(dueDate: Change(CRMLogic.dueDateString(day))))
             }
         case .assignees:
@@ -393,7 +393,7 @@ private struct TaskPropertiesView: View {
 
     var body: some View {
         let due = CRMLogic.dueDay(task.dueDate)
-        let overdue = due.map { !task.completed && $0 < Day.today } ?? false
+        let overdue = due.map { !task.completed && $0 < Day.workspaceToday } ?? false
         let status = CRMLogic.normalizeTaskStatus(task.status)
         VStack(alignment: .leading, spacing: 4) {
             description

@@ -242,7 +242,7 @@ struct NewDealView: View {
             stageId: stageId,
             probability: chance,
             // No date chosen means no close date, as on the web.
-            closeDate: closeDate.map { CRMLogic.dueDateString($0) },
+            closeDate: closeDate.map { CRMLogic.closeDateString($0) },
             notes: CRMLogic.optionalText(notes),
             pipelineId: pipelineId,
             primaryContactId: person?.id

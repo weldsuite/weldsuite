@@ -215,7 +215,7 @@ class MeetRepository(private val env: AppEnvironment) {
     suspend fun personTasks(id: String): List<PersonTask> = apiCall {
         api.listTasks(personId = id, crmLinked = true, sortField = "dueDate", sortDirection = "asc", limit = 100)
     }.data.map {
-        PersonTask(it.id, it.title, MeetLogic.taskStatus(it.status), it.priority.orNull(), WeldDate.day(it.dueDate), it.linkedCompany?.name.orNull())
+        PersonTask(it.id, it.title, MeetLogic.taskStatus(it.status), it.priority.orNull(), it.dueDate.orNull(), it.linkedCompany?.name.orNull())
     }
 
     suspend fun setTaskStatus(id: String, status: String) {

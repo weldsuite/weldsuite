@@ -210,11 +210,11 @@ class MeetLogicTest {
     @Test
     fun `a task is late only after its day, while it's open`() {
         val today = LocalDate.parse("2026-12-03")
-        val task = PersonTask("t", "Call", "todo", null, LocalDate.parse("2026-12-02"), null)
+        val task = PersonTask("t", "Call", "todo", null, "2026-12-02", null)
         assertTrue(task.isOverdue(today))
-        assertFalse(task.copy(due = today).isOverdue(today))
+        assertFalse(task.copy(dueDate = "2026-12-03").isOverdue(today))
         assertFalse(task.copy(status = "done").isOverdue(today))
-        assertFalse(task.copy(due = null).isOverdue(today))
+        assertFalse(task.copy(dueDate = null).isOverdue(today))
     }
 
     @Test

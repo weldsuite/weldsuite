@@ -1,5 +1,6 @@
 package com.weldsuite.weldflow.ui
 
+import org.weldsuite.core.WorkspaceClock
 import org.weldsuite.ui.ink
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -726,7 +727,7 @@ private fun SheetMessage(text: String, action: String? = null, onAction: () -> U
 @Composable
 private fun DateDialog(initial: LocalDate?, onPick: (LocalDate?) -> Unit, onDismiss: () -> Unit) {
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = (initial ?: LocalDate.now()).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        initialSelectedDateMillis = (initial ?: WorkspaceClock.today()).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,

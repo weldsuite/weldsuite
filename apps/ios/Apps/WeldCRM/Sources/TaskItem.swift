@@ -29,7 +29,7 @@ struct TaskItem: View {
     var body: some View {
         let due = CRMLogic.dueDay(task.dueDate)
         // Strictly before today: a task due today isn't overdue until the day has passed.
-        let overdue = due.map { !task.completed && $0 < Day.today } ?? false
+        let overdue = due.map { !task.completed && $0 < Day.workspaceToday } ?? false
         let status = CRMLogic.normalizeTaskStatus(task.status)
         let showStatus = !task.completed && status != "todo" && status != "done"
         let who = showRecord

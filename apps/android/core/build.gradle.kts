@@ -44,6 +44,9 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.browser)
     implementation(libs.lifecycle.process)
+    // State the screens follow (WorkspaceClock); no UI.
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.runtime)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -29,7 +29,8 @@ struct WeldMeetApp: App {
             ),
             lockRequired: false,
             optionalLock: true,
-            usesPush: true
+            usesPush: true,
+            usesWorkspaceClock: true
         )
         let store = MeetStore(env: env)
         _env = State(initialValue: env)

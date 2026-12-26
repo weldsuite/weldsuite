@@ -65,6 +65,7 @@ import java.time.format.FormatStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.weldsuite.core.WeldDate
+import org.weldsuite.core.WorkspaceClock
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.ui.Button
 import org.weldsuite.ui.CircularProgressIndicator
@@ -584,6 +585,7 @@ private fun ColumnScope.TaskFormBody(
             value = form.dueDate,
             onChange = { onChange(form.copy(dueDate = it)) },
             tag = "task-due-date",
+            today = WorkspaceClock.today(),
         )
         SelectField(
             label = stringResource(R.string.weldcrm_tasks_field_assignees),

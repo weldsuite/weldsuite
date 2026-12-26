@@ -118,7 +118,7 @@ fun HomeScreen(repository: CrmRepository, userId: String, userName: String?, nav
     val scope = rememberCoroutineScope()
     val loader = rememberLoader(repository, userId) {
         coroutineScope {
-            val tasks = async { homeAttempt { CrmLogic.dueToday(repository.tasks(limit = HOME_TASK_LIMIT, assigneeId = userId).items) } }
+            val tasks = async { homeAttempt { repository.tasks(limit = HOME_TASK_LIMIT, assigneeId = userId).items } }
             val activities = async { homeAttempt { repository.activities(limit = HOME_ACTIVITY_LIMIT).items } }
             val taskResult = tasks.await()
             val activityResult = activities.await()
@@ -144,7 +144,8 @@ fun HomeScreen(repository: CrmRepository, userId: String, userName: String?, nav
     LaunchedEffect(state.error) { if (state.error != null) nav.notify(loadFailed) }
     LaunchedEffect(state.data) { if (state.data?.partlyFailed == true) nav.notify(loadFailed) }
 
-    val loaded = state.data?.tasks.orEmpty()
+    // Here, not in the load: the workspace's time zone can arrive after the tasks.
+    val loaded = CrmLogic.dueToday(state.data?.tasks.orEmpty())
     val tasks = remember(loaded, toggled, pending) {
         val ids = loaded.map { it.id }.toSet()
         val shown = loaded.map { task -> if (task.id in pending) toggled[task.id] ?: task else task }

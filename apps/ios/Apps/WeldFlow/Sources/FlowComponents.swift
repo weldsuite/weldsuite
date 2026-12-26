@@ -547,7 +547,7 @@ struct ProjectRow: View {
     }
 
     private var meta: String {
-        if showEndDate, let end = project.endDate { return FlowStrings.commonDueOn(date: longDate(end)) }
+        if showEndDate, let end = FlowLogic.day(project.endDate) { return FlowStrings.commonDueOn(date: longDate(end)) }
         return FlowStrings.commonTasksDone(done: String(project.completedTasks), total: String(project.totalTasks))
     }
 }
