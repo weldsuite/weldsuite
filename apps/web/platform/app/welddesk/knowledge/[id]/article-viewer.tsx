@@ -308,9 +308,9 @@ export function ArticleViewer({ article }: Readonly<ArticleViewerProps>) {
                 {t.helpdesk.helpArticles.no} {article.notHelpful !== undefined && `(${article.notHelpful})`}
               </Button>
             </div>
-            <p role="status" className="text-sm text-muted-foreground mt-4 empty:hidden">
+            <output className="block text-sm text-muted-foreground mt-4 empty:hidden">
               {isHelpful !== null && t.helpdesk.knowledgeEditor.feedbackSubmitted}
-            </p>
+            </output>
           </div>
         </article>
       </div>

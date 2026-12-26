@@ -73,30 +73,32 @@ export function useChartArrangement() {
 }
 
 interface ChartArrangementButtonsProps {
-  arrangement: ChartArrangement;
+  chartArrangement: ReturnType<typeof useChartArrangement>;
   customLabel: string;
-  /** False when there is no custom layout to go back to. */
-  hasCustom: boolean;
-  onArrange: (perRow: ChartsPerRow) => void;
-  onRestoreCustom: () => void;
+  /** A button changed the layout. */
+  onChange: () => void;
 }
 
 /** "Custom | 1 | 2 | 3 | 4": how many charts go on a row, or the person's own layout. */
-export function ChartArrangementButtons({
-  arrangement,
-  customLabel,
-  hasCustom,
-  onArrange,
-  onRestoreCustom,
-}: Readonly<ChartArrangementButtonsProps>) {
-  const button = (value: ChartArrangement, label: string, onClick: () => void, disabled = false) => (
+export function ChartArrangementButtons({ chartArrangement, customLabel, onChange }: Readonly<ChartArrangementButtonsProps>) {
+  const { arrangement, arrangeCharts, restoreCustom, hasCustom } = chartArrangement;
+  const choose = (value: ChartArrangement) => {
+    if (value === 'custom') {
+      if (arrangement === 'custom') return;
+      restoreCustom();
+    } else {
+      arrangeCharts(value);
+    }
+    onChange();
+  };
+  const button = (value: ChartArrangement, label: string, disabled = false) => (
     <Button
       key={value}
       type="button"
       variant="ghost"
       aria-pressed={arrangement === value}
       disabled={disabled}
-      onClick={onClick}
+      onClick={() => choose(value)}
       className={cn(
         'px-3 py-1.5 text-sm font-medium transition-colors',
         value !== 4 && 'border-r',
@@ -110,13 +112,9 @@ export function ChartArrangementButtons({
   );
   return (
     <div className="flex border rounded-md overflow-hidden bg-white dark:bg-background">
-      {button(
-        'custom',
-        customLabel,
-        () => arrangement !== 'custom' && onRestoreCustom(),
-        !hasCustom && arrangement !== 'custom',
-      )}
-      {CHARTS_PER_ROW.map((perRow) => button(perRow, String(perRow), () => onArrange(perRow)))}
+      {/* Nothing to go back to when the report was saved as a preset and not rearranged since. */}
+      {button('custom', customLabel, !hasCustom && arrangement !== 'custom')}
+      {CHARTS_PER_ROW.map((perRow) => button(perRow, String(perRow)))}
     </div>
   );
 }

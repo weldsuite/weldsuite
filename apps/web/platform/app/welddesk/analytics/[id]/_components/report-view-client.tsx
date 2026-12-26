@@ -126,16 +126,8 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
   const [openPopovers, setOpenPopovers] = useState<Record<string, boolean>>({});
   const [chartData, setChartData] = useState<Record<string, ChartDataPoint[]>>({});
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const {
-    layouts,
-    setLayouts,
-    resetLayouts,
-    changeLayouts,
-    arrangement,
-    arrangeCharts,
-    restoreCustom,
-    hasCustom,
-  } = useChartArrangement();
+  const chartArrangement = useChartArrangement();
+  const { layouts, setLayouts, resetLayouts, changeLayouts } = chartArrangement;
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -791,17 +783,9 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
               </span>
             </div>
             <ChartArrangementButtons
-              arrangement={arrangement}
+              chartArrangement={chartArrangement}
               customLabel={t.helpdesk.analyticsReports.custom}
-              hasCustom={hasCustom}
-              onArrange={(perRow) => {
-                arrangeCharts(perRow);
-                setHasUnsavedChanges(true);
-              }}
-              onRestoreCustom={() => {
-                restoreCustom();
-                setHasUnsavedChanges(true);
-              }}
+              onChange={() => setHasUnsavedChanges(true)}
             />
           </div>
         )}

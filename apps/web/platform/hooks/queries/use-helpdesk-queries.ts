@@ -695,9 +695,7 @@ export function useArticleFeedback(id: string) {
       return client.post<{ data: ArticleFeedbackCounts }>(`/articles/${id}/feedback`, { helpful } satisfies ArticleFeedbackInput);
     },
     // The article's own page too: its key starts with this one.
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: helpdeskKeys.articles() });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: helpdeskKeys.articles() }),
   });
 }
 

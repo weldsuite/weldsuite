@@ -1,7 +1,7 @@
 /** The layout buttons of a custom report (WeldDesk, and a WeldFlow project's reports). */
 
 import { useEffect } from 'react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Layout } from 'react-grid-layout';
@@ -17,6 +17,9 @@ const twoPerRow: Layout[] = [
 ];
 
 let grid: ReturnType<typeof useChartArrangement>;
+const onChange = vi.fn();
+
+beforeEach(() => onChange.mockClear());
 
 function Bar({ stored }: Readonly<{ stored: Layout[] }>) {
   const arrangement = useChartArrangement();
@@ -25,15 +28,7 @@ function Bar({ stored }: Readonly<{ stored: Layout[] }>) {
     grid = arrangement;
   });
   useEffect(() => resetLayouts(stored), [stored, resetLayouts]);
-  return (
-    <ChartArrangementButtons
-      arrangement={arrangement.arrangement}
-      customLabel="Custom"
-      hasCustom={arrangement.hasCustom}
-      onArrange={arrangement.arrangeCharts}
-      onRestoreCustom={arrangement.restoreCustom}
-    />
-  );
+  return <ChartArrangementButtons chartArrangement={arrangement} customLabel="Custom" onChange={onChange} />;
 }
 
 function open(stored: Layout[]) {
@@ -48,8 +43,11 @@ describe('the chart layout buttons', () => {
   it('puts the saved layout back with Custom after a preset', async () => {
     const click = open(own);
     expect(pressed()).toBe('Custom');
+    await click('Custom');
+    expect(onChange).not.toHaveBeenCalled();
     await click('2');
     expect(pressed()).toBe('2');
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(grid.layouts).toMatchObject(twoPerRow);
     await click('Custom');
     expect(pressed()).toBe('Custom');

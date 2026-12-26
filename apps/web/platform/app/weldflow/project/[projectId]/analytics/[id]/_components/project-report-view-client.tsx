@@ -103,16 +103,8 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
   const [isEditMode, setIsEditMode] = useState(false);
   const [widgetPeriods, setWidgetPeriods] = useState<Record<string, string>>({});
   const [openPopovers, setOpenPopovers] = useState<Record<string, boolean>>({});
-  const {
-    layouts,
-    setLayouts,
-    resetLayouts,
-    changeLayouts,
-    arrangement,
-    arrangeCharts,
-    restoreCustom,
-    hasCustom,
-  } = useChartArrangement();
+  const chartArrangement = useChartArrangement();
+  const { layouts, setLayouts, resetLayouts, changeLayouts } = chartArrangement;
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -443,17 +435,9 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
             </span>
           </div>
           <ChartArrangementButtons
-            arrangement={arrangement}
+            chartArrangement={chartArrangement}
             customLabel={t.projects.analyticsReports.custom}
-            hasCustom={hasCustom}
-            onArrange={(perRow) => {
-              arrangeCharts(perRow);
-              setHasUnsavedChanges(true);
-            }}
-            onRestoreCustom={() => {
-              restoreCustom();
-              setHasUnsavedChanges(true);
-            }}
+            onChange={() => setHasUnsavedChanges(true)}
           />
         </div>
       )}
