@@ -1,0 +1,11 @@
+appId: com.weldsuite.weldmeet
+---
+- runFlow:
+    file: ../android/flows/sign-in.yaml
+    env: { APP_ID: com.weldsuite.weldmeet }
+- extendedWaitUntil: { visible: "Design review.*", timeout: 60000 }
+- openLink: weldmeet://meeting/mtg_live
+- extendedWaitUntil: { visible: { id: meeting-join }, timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { id: meeting-join }
+- extendedWaitUntil: { visible: { id: room-mic }, timeout: 60000 }
