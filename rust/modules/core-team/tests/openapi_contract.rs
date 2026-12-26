@@ -5,6 +5,9 @@
 //! - `listWorkspaces`: the membership-mode list a WeldID sign-in reads
 //!   before it picks a workspace, on the real master schema. Runs when
 //!   `WELDSUITE_TEST_MASTER_URL` is set.
+//! - `getWorkspaceSettings`: the workspace's time zone, on the real tenant
+//!   schema, with and without saved settings. Runs when
+//!   `WELDSUITE_TEST_TENANT_URL` is set.
 //! - `registerPushToken` and `unregisterPushToken`: a native app's push and
 //!   call tokens, on the real tenant schema. Runs when
 //!   `WELDSUITE_TEST_TENANT_URL` is set.
@@ -31,7 +34,7 @@ use weldsuite_db::{
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::ApiError;
 use weldsuite_kit::openapi_contract::{Contract, Endpoint};
-use weldsuite_permissions::PermissionGate;
+use weldsuite_permissions::{PermissionGate, Permissions, ResolvedPermissions};
 use weldsuite_ports::{Identity, IdentityCall, MemoryIdentity, Organization};
 use weldsuite_schema::master::user_workspaces;
 
@@ -240,6 +243,87 @@ async fn push_tokens_register_and_unregister_as_the_native_apps_call_them() {
     assert_eq!(devices, ["openapi-contract-iphone"], "{listed:?}");
 
     contract.finish_only(&["registerPushToken", "unregisterPushToken"]);
+}
+
+/// `/api/workspace-settings` behind the session, tenant and permission
+/// layers, for a member who holds only the baseline `general:read`.
+fn workspace_settings_app(tenant: &PgPool) -> Router {
+    // The permissions are in the request, so the gate never asks.
+    let gate = Arc::new(PermissionGate::new(|_| {
+        Err::<TenantPermissionQueries, _>(ApiError::internal())
+    }));
+    let resolved = ResolvedPermissions {
+        permissions: vec!["general:read".to_owned()],
+        ..ResolvedPermissions::default()
+    };
+    let db = tenant.clone();
+    Router::new()
+        .nest(
+            "/api/workspace-settings",
+            weldsuite_core_team::workspace_settings(state(tenant), &gate),
+        )
+        .layer(axum::middleware::from_fn(
+            move |mut request: axum::extract::Request, next: axum::middleware::Next| {
+                request.extensions_mut().insert(AuthContext {
+                    user_id: USER.to_owned(),
+                    org_id: Some("org_openapi_contract".to_owned()),
+                    session_id: "sess_openapi_contract".to_owned(),
+                    factor_verification_age: None,
+                });
+                request.extensions_mut().insert(Tenant {
+                    workspace_id: "ws_openapi_contract".to_owned(),
+                    clerk_org_id: Some("org_openapi_contract".to_owned()),
+                    db: db.clone(),
+                    suspended: false,
+                    restrictions: WorkspaceRestrictions::default(),
+                });
+                request.extensions_mut().insert(Permissions::new(
+                    resolved.clone(),
+                    None,
+                    false,
+                    USER.to_owned(),
+                ));
+                next.run(request)
+            },
+        ))
+}
+
+#[tokio::test]
+async fn the_workspace_settings_give_the_native_apps_its_time_zone() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let tenant = master_pool(&url, 2).expect("tenant pool");
+    let app = workspace_settings_app(&tenant);
+    let contract = Contract::load("core");
+
+    // The settings are one row per workspace. Never saved: no time zone.
+    sqlx::raw_sql("delete from workspace_settings;")
+        .execute(&tenant)
+        .await
+        .expect("clean");
+    let unset = contract
+        .success(&app, "getWorkspaceSettings", &[], &[], None)
+        .await;
+    assert!(unset["data"]["timezone"].is_null(), "{unset}");
+
+    sqlx::raw_sql(
+        "insert into workspace_settings (id, timezone) values ('wset_openapi_contract', 'America/New_York');",
+    )
+    .execute(&tenant)
+    .await
+    .expect("settings");
+    let set = contract
+        .success(&app, "getWorkspaceSettings", &[], &[], None)
+        .await;
+    sqlx::raw_sql("delete from workspace_settings where id = 'wset_openapi_contract';")
+        .execute(&tenant)
+        .await
+        .expect("clean up");
+    assert_eq!(set["data"]["timezone"], "America/New_York", "{set}");
+
+    contract.finish_only(&["getWorkspaceSettings"]);
 }
 
 const DELETING: &str = "user_openapi_contract_delete";

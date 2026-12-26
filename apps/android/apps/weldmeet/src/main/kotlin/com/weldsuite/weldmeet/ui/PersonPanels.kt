@@ -53,12 +53,12 @@ import com.weldsuite.weldmeet.PersonFile
 import com.weldsuite.weldmeet.PersonTask
 import com.weldsuite.weldmeet.R
 import java.time.Instant
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.weldsuite.core.Money
 import org.weldsuite.core.WeldDate
+import org.weldsuite.core.WorkspaceClock
 import org.weldsuite.ui.Avatar
 import org.weldsuite.ui.Checkbox
 import org.weldsuite.ui.CircularProgressIndicator
@@ -408,7 +408,7 @@ private fun TaskRow(task: PersonTask, onToggle: () -> Unit) {
                 StatusBadge(taskStatusLabel(task.status), taskStatusColor(task.status))
                 task.priority?.let { Text(taskPriorityLabel(it), style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1) }
                 task.due?.let { due ->
-                    val today = LocalDate.now()
+                    val today = WorkspaceClock.today()
                     Text(
                         when (due) {
                             today -> stringResource(R.string.weldmeet_crm_tasks_today)

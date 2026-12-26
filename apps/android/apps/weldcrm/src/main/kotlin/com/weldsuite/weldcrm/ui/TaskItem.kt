@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.weldsuite.weldcrm.CrmLogic
 import com.weldsuite.weldcrm.CrmTask
 import com.weldsuite.weldcrm.R
-import java.time.LocalDate
+import org.weldsuite.core.WorkspaceClock
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.clickable
 import org.weldsuite.ui.initialsOf
@@ -55,7 +55,7 @@ import org.weldsuite.ui.toggleable
 fun TaskItem(task: CrmTask, onToggle: () -> Unit, onClick: () -> Unit, showRecord: Boolean = true) {
     val due = CrmLogic.dueDay(task.dueDate)
     // Strictly before today: a task due today isn't overdue until the day has passed.
-    val overdue = due != null && !task.completed && due.isBefore(LocalDate.now())
+    val overdue = due != null && !task.completed && due.isBefore(WorkspaceClock.today())
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val danger = Tokens.Status.danger.current()
     val toggleLabel = stringResource(if (task.completed) R.string.weldcrm_tasks_mark_not_done else R.string.weldcrm_tasks_mark_done)

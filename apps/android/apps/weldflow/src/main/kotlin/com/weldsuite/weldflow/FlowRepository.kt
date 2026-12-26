@@ -267,7 +267,7 @@ class FlowRepository(private val env: AppEnvironment) {
             description = api.description?.takeIf { it.isNotBlank() },
             status = api.status,
             color = api.color,
-            endDate = FlowLogic.day(api.endDate),
+            endDate = api.endDate,
             totalTasks = api.totalTasks,
             completedTasks = api.completedTasks,
             openTasks = api.openTasks,

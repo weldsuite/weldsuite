@@ -155,7 +155,7 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .loads(day, store: store, id: AnyHashable(userId)) { [store, userId] in
             async let taskPart = homeAttempt {
-                try await CRMLogic.dueToday(store.tasks(limit: homeTaskLimit, assigneeId: userId).items)
+                try await store.tasks(limit: homeTaskLimit, assigneeId: userId).items
             }
             async let activityPart = homeAttempt {
                 try await store.activities(limit: homeActivityLimit).items
@@ -214,7 +214,8 @@ struct HomeView: View {
     /// its way, and the ones ticked here that the reload no longer has; the
     /// soonest due first.
     private var shownTasks: [CRMTask] {
-        let loaded = day.state.data?.tasks ?? []
+        // Here, not in the load: the workspace's time zone can arrive after the tasks.
+        let loaded = CRMLogic.dueToday(day.state.data?.tasks ?? [])
         let ids = Set(loaded.map(\.id))
         let shown = loaded.map { task in pending.contains(task.id) ? (toggled[task.id] ?? task) : task }
         let extra = toggled.values.filter { !ids.contains($0.id) }.sorted { $0.id < $1.id }

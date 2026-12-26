@@ -74,6 +74,7 @@ sealed interface SessionState {
  *
  * @param lockRequired the app can't be used without biometrics or the passcode (WeldPass).
  * @param optionalLock the person can turn the app lock on in the app's settings.
+ * @param usesWorkspaceClock the app shows task dates: read the workspace's time zone into [WorkspaceClock].
  * @param usesPush register this device for push once in a workspace (the `:push` module sets [pushProvider]).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -83,6 +84,7 @@ class AppEnvironment(
     lockRequired: Boolean,
     optionalLock: Boolean = false,
     val usesPush: Boolean = false,
+    private val usesWorkspaceClock: Boolean = false,
 ) {
     private val appContext = context.applicationContext
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -246,6 +248,7 @@ class AppEnvironment(
         pushTokens?.unregisterEverywhere()
         realtime?.stop()
         realtimeWorkspace = null
+        WorkspaceClock.use(null)
         // Before the session goes: the sign-in screen is already counted without the person.
         panel?.signedOut()
         sessionFlow.value?.signOut()
@@ -289,10 +292,14 @@ class AppEnvironment(
 
     /**
      * The person is in [workspace] (`SessionGate` calls this): the realtime
-     * socket follows the workspace, and an app with push registers this
-     * device there.
+     * socket follows the workspace, [WorkspaceClock] takes its time zone, and
+     * an app with push registers this device there.
      */
     suspend fun didEnterWorkspace(workspace: String) {
+        if (usesWorkspaceClock) {
+            WorkspaceClock.use(cache.get(timeZoneKey(workspace)))
+            scope.launch { loadTimeZone(workspace) }
+        }
         if (realtimeWorkspace != workspace) {
             realtimeWorkspace = workspace
             realtime?.restart()
@@ -301,6 +308,21 @@ class AppEnvironment(
         val token = pushProvider?.token() ?: return
         tokens.registerFcm(token, workspace)
     }
+
+    /**
+     * The workspace's time zone from the server, kept for the next start. A
+     * failed read leaves the one known before.
+     */
+    private suspend fun loadTimeZone(workspace: String) {
+        val settings = runCatching { apiCall { api.create<CoreApi>().getWorkspaceSettings() } }.getOrNull() ?: return
+        // The request named the workspace active when it was sent.
+        if (sessionFlow.value?.activeWorkspaceId != workspace) return
+        val zone = settings.data?.timezone
+        if (zone.isNullOrBlank()) cache.remove(timeZoneKey(workspace)) else cache.set(timeZoneKey(workspace), zone)
+        WorkspaceClock.use(zone)
+    }
+
+    private fun timeZoneKey(workspace: String) = "weldsuite:workspace-time-zone:$workspace"
 
     /** A new FCM token (the `:push` module's service): register it in the active workspace. */
     fun pushTokenChanged(token: String) {

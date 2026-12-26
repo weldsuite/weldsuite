@@ -283,16 +283,19 @@ struct DateField: View {
     var allowClear = true
     var presets = true
     var tag = "date-field"
+    /// The phone's today, or the workspace's for a task.
+    var today: Day
     let onChange: (Day?) -> Void
 
     @State private var open = false
 
-    init(_ label: String, value: Day?, allowClear: Bool = true, presets: Bool = true, tag: String = "date-field", onChange: @escaping (Day?) -> Void) {
+    init(_ label: String, value: Day?, allowClear: Bool = true, presets: Bool = true, tag: String = "date-field", today: Day = .today, onChange: @escaping (Day?) -> Void) {
         self.label = label
         self.value = value
         self.allowClear = allowClear
         self.presets = presets
         self.tag = tag
+        self.today = today
         self.onChange = onChange
     }
 
@@ -300,7 +303,6 @@ struct DateField: View {
         VStack(alignment: .leading, spacing: 6) {
             if presets {
                 FieldLabel(label)
-                let today = Day.today
                 HStack(spacing: Tokens.Spacing.s) {
                     ForEach(DatePreset.all) { preset in
                         let day = today.adding(days: preset.offset)
@@ -321,7 +323,7 @@ struct DateField: View {
         }
         .padding(.vertical, 6)
         .sheet(isPresented: $open) {
-            DayPickerSheet(title: label, initial: value ?? .today) { day in onChange(day) }
+            DayPickerSheet(title: label, initial: value ?? today) { day in onChange(day) }
         }
     }
 }

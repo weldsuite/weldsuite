@@ -78,7 +78,7 @@ func timestampText(_ value: String?) -> String {
 /// "Today", "Tomorrow" or the short date: a task's due date.
 func dueLabel(_ value: String?) -> String {
     guard let day = CRMLogic.dueDay(value) else { return "" }
-    let today = Day.today
+    let today = Day.workspaceToday
     if day == today { return CRMStrings.commonToday }
     if day == today.adding(days: 1) { return CRMStrings.commonTomorrow }
     return shortDayText(day)

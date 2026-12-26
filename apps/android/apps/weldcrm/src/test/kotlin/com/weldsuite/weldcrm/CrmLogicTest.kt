@@ -154,6 +154,8 @@ class CrmLogicTest {
         assertEquals(today, CrmLogic.dueDay("2026-11-27", utc))
         assertEquals(today, CrmLogic.dueDay("2026-11-27T23:30:00.000Z", utc))
         assertNull(CrmLogic.dueDay(" ", utc))
+        // A day sent without a time stays that day west of UTC.
+        assertEquals(today, CrmLogic.dueDay("2026-11-27T00:00:00.000Z", ZoneId.of("America/New_York")))
         assertEquals(today, CrmLogic.parseDayInput(" 2026-11-27 ").getOrNull())
         assertNull(CrmLogic.parseDayInput("").getOrThrow())
         assertTrue(CrmLogic.parseDayInput("2026-02-30").isFailure)

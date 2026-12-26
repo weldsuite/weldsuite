@@ -343,7 +343,7 @@ private fun DealsPanel(repository: CrmRepository, record: RecordRef, currency: S
                     val amount = CrmLogic.toNumber(deal.value)
                     RecordRow(
                         title = deal.name,
-                        subtitle = joined(dealStatusLabel(deal.status), CrmLogic.dueDay(deal.expectedCloseDate)?.let { dayText(it) }),
+                        subtitle = joined(dealStatusLabel(deal.status), CrmLogic.closeDay(deal.expectedCloseDate)?.let { dayText(it) }),
                         amount = if (amount != 0.0) formatMoney(amount, deal.currency ?: currency, compact = true) else null,
                         tag = "deal-row",
                         onClick = { nav.open(CrmRoute.Deal(deal.id, deal.name)) },

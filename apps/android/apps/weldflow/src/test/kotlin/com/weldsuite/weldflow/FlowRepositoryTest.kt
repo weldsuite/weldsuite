@@ -36,7 +36,7 @@ class FlowRepositoryTest {
         val project = FlowRepository.project(page.data[0])
         assertEquals("LCH", project.code)
         assertNull(project.description)
-        assertEquals(LocalDate.of(2026, 12, 31), project.endDate)
+        assertEquals(LocalDate.of(2026, 12, 31), FlowLogic.day(project.endDate))
         assertEquals(40.0, project.progress, 0.0)
         assertEquals(6, project.openTasks)
         assertFalse(page.pagination.hasMore)

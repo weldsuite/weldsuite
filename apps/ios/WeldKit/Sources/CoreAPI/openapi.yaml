@@ -4,16 +4,17 @@ info:
   version: 1.0.0
   description: |
     The core endpoints every native WeldSuite app uses: the server's
-    `/config.json`, the signed-in person's workspaces, the device's push
-    tokens and deleting the person's account.
+    `/config.json`, the signed-in person's workspaces, the active
+    workspace's time zone, the device's push tokens and deleting the person's
+    account.
 
     Hand-written. The Rust server is the source of truth: change both
     together, and see "Changing the contract" in apps/mobile-shared/README.md
     for what apps already on phones can read.
 
     Checked against the server: `getRuntimeConfig` in
-    rust/bins/weldsuite/src/server.rs, `listWorkspaces`, the push token
-    operations and the account deletion operations in
+    rust/bins/weldsuite/src/server.rs, `listWorkspaces`,
+    `getWorkspaceSettings`, the push token operations and the account deletion operations in
     rust/modules/core-team/tests/openapi_contract.rs. They fail when an
     answer doesn't fit (status, required fields, nulls, types, enums).
 
@@ -47,6 +48,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkspaceList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/workspace-settings:
+    get:
+      operationId: getWorkspaceSettings
+      summary: The active workspace's settings.
+      description: |
+        Every member may read them. The apps use only the time zone: task,
+        project and milestone dates are days in it, as on the web and in the
+        server's "overdue" and "today".
+      responses:
+        '200':
+          description: The settings; `data` is null when the workspace never saved any.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceSettingsResponse'
         default:
           $ref: '#/components/responses/Error'
   /api/push-tokens:
@@ -239,6 +257,18 @@ components:
         slug:
           type: string
           nullable: true
+    WorkspaceSettingsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          nullable: true
+          properties:
+            timezone:
+              type: string
+              nullable: true
+              description: An IANA time zone (`Europe/Amsterdam`). Absent or null when none is set.
     PushTokenRegistration:
       type: object
       required: [token, platform, deviceId, tokenType, appCode]

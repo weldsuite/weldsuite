@@ -110,7 +110,7 @@ fun NewDealScreen(repository: CrmRepository, route: CrmRoute.NewDeal, nav: CrmNa
             stageId = stageId,
             probability = chance,
             // No date chosen means no close date, as on the web.
-            closeDate = closeDate?.let { CrmLogic.dueDateString(it) },
+            closeDate = closeDate?.let { CrmLogic.closeDateString(it) },
             notes = CrmLogic.optionalText(notes),
             pipelineId = pipelineId,
             primaryContactId = person?.id,

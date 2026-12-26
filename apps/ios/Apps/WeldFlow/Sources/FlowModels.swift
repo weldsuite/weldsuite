@@ -9,7 +9,8 @@ struct Project: Identifiable, Equatable {
     /// As stored: `Planning`, `Active`, `On Hold`, `Completed`, `Cancelled`, `Closed`.
     let status: String
     let color: String?
-    let endDate: Day?
+    /// As the server sent it; its day is in the workspace's time zone (`FlowLogic.day`).
+    let endDate: String?
     let totalTasks: Int
     let completedTasks: Int
     let openTasks: Int

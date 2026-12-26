@@ -12,7 +12,7 @@ data class Project(
     /** As stored: `Planning`, `Active`, `On Hold`, `Completed`, `Cancelled`, `Closed`. */
     val status: String,
     val color: String?,
-    val endDate: LocalDate?,
+    val endDate: String?,
     val totalTasks: Int,
     val completedTasks: Int,
     val openTasks: Int,

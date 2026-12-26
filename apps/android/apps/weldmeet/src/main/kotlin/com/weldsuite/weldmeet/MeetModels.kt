@@ -3,6 +3,7 @@ package com.weldsuite.weldmeet
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import org.weldsuite.core.WorkspaceClock
 
 /** Where a meeting is. The server's value set is open: what this app doesn't know is [OTHER]. */
 enum class MeetingStatus {
@@ -138,14 +139,16 @@ data class PersonTask(
     val title: String,
     val status: String,
     val priority: String?,
-    val due: LocalDate?,
+    /** As the server sent it; its day is in the workspace's time zone ([due]). */
+    val dueDate: String?,
     /** The company it's about, when it isn't only about the contact. */
     val company: String?,
 ) {
     val completed: Boolean get() = status == "done"
+    val due: LocalDate? get() = WorkspaceClock.day(dueDate)
 
     /** Its day has passed; a task due today isn't late yet. */
-    fun isOverdue(today: LocalDate): Boolean = !completed && status != "cancelled" && due != null && due < today
+    fun isOverdue(today: LocalDate): Boolean = !completed && status != "cancelled" && due?.isBefore(today) == true
 }
 
 data class PersonEmail(
