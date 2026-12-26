@@ -32,7 +32,7 @@ const NOT_A_MEMBER: Record<string, string> = {
 
   // Workspace, companies, partners and other logos
   'app/invite/invitation-landing.tsx': 'logo of the workspace an invitation is for',
-  'app/settings/general/business-settings-form.tsx': 'business logo',
+  'app/settings/general/logo-upload.tsx': 'business logo',
   'app/weldcalendar/scheduling/[id]/page.tsx': "booking page's initial",
   'components/layout/sidebar-scope-switcher.tsx': 'legal-entity and scope tiles',
   'components/partner/partner-contact.tsx': 'partner logo',

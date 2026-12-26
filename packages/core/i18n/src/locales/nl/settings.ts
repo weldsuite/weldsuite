@@ -21,6 +21,9 @@ export const settings = {
       // Workspace section
       workspace: 'Werkruimte',
       teamMembers: 'Teamleden',
+      // The titles of private people's workspaces.
+      members: 'Leden',
+      workspaceDetails: 'Werkruimtegegevens',
       plans: 'Abonnementen',
       apiKeys: 'API-sleutels',
       webhooks: 'Webhooks',
@@ -179,6 +182,13 @@ export const settings = {
     },
 
     generalSettings: {
+      // Private people's workspaces.
+      personal: {
+        description: 'De naam, afbeelding en het adres van je werkruimte',
+        picture: 'Afbeelding',
+        pictureHint: 'Upload een nieuwe afbeelding (max. 5MB)',
+        nameDescription: 'De naam die je overal in WeldSuite ziet, net als de mensen met wie je deelt.',
+      },
       title: 'Bedrijfsinstellingen',
       description: 'Werkruimte tijdzone, bedrijfsinformatie en factuuradres',
       companyLogo: 'Bedrijfslogo',
@@ -281,6 +291,7 @@ export const settings = {
     },
 
     team: {
+      personalDescription: 'De mensen die deze werkruimte delen',
       accessDenied: 'U heeft geen toestemming om teamleden te bekijken.',
       removeTitle: 'Teamlid verwijderen',
       removeDescription: 'Weet u zeker dat u {name} wilt verwijderen? Ze verliezen onmiddellijk toegang tot deze werkruimte.',
@@ -2607,6 +2618,7 @@ export const settings = {
 
     weldcalendar: {
       title: 'WeldCalendar',
+      personalDescription: 'Agenda’s die je met WeldCalendar synchroniseert.',
       description: 'Hoe je agenda met ingeplande taken omgaat.',
     },
 

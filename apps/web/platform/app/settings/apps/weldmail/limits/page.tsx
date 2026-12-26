@@ -12,6 +12,7 @@ import { Progress } from '@weldsuite/ui/components/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useMailSendingUsage } from '@/hooks/queries/use-mail-sending-queries';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
@@ -140,6 +141,7 @@ function LimitsContent({ usage, format }: Readonly<{ usage: OutboundUsage; forma
   const tl = t.settings.weldmail.limits;
   const labels: Labels = { usedOf: tl.usedOf, usedOnly: tl.usedOnly };
   const { workspace, deliveries7d } = usage;
+  const { isPersonal } = usePersonalWorkspace();
   const reason = usage.stateReason?.trim();
 
   return (
@@ -176,12 +178,15 @@ function LimitsContent({ usage, format }: Readonly<{ usage: OutboundUsage; forma
           <AlertTitle>{tl.coldCappedTitle}</AlertTitle>
           <AlertDescription>
             <p>{tl.coldCappedDescription}</p>
-            <Link
-              href="/appstore/weldreach"
-              className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
-            >
-              {tl.requestWeldReach}
-            </Link>
+            {/* A business app: private plans don't have it. */}
+            {!isPersonal && (
+              <Link
+                href="/appstore/weldreach"
+                className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              >
+                {tl.requestWeldReach}
+              </Link>
+            )}
           </AlertDescription>
         </Alert>
       ) : null}

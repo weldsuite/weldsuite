@@ -27,6 +27,7 @@ import type { Role } from '@/lib/api/types/rbac.types';
 import { useRouter } from '@/lib/router';
 import { InviteeAge, NO_AGE_ANSWER, ageFields, missingAgeAnswer, type InviteeAgeAnswer } from '@/components/invitee-age';
 import { isFeatureAvailable } from '@/lib/edition';
+import { cn } from '@/lib/utils';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { usePlanLimits } from '@/hooks/queries/use-billing-queries';
 
@@ -218,7 +219,7 @@ function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge
   return (
     <div className="space-y-2">
       <div className="flex gap-2 items-start">
-        <div className="flex-1 grid grid-cols-[1fr_1fr_120px] gap-2">
+        <div className={cn('flex-1 grid gap-2', asksAge ? 'grid-cols-2' : 'grid-cols-[1fr_1fr_120px]')}>
           <Input
             type="email"
             placeholder={t.common.labels.email}
@@ -235,33 +236,36 @@ function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge
             disabled={isLoading}
             className="focus-visible:ring-0 focus-visible:ring-offset-0"
           />
-          <Select
-            value={invite.roleId}
-            // Radix reports '' when the value arrives together with its options: not a choice.
-            onValueChange={(value) => {
-              if (value) onUpdate(invite.id, 'roleId', value);
-            }}
-            disabled={isLoading || roles.length === 0}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={ti.rolePlaceholder} />
-            </SelectTrigger>
-            <SelectContent>
-              {roles.map((role) => (
-                <SelectItem key={role.id} value={role.id}>
-                  {getRoleLabel(role.name, ti.roles)}
-                  {!role.isSystemRole && (
-                    <span className="ml-1 text-xs text-muted-foreground">
-                      {ti.customRole}
-                    </span>
-                  )}
-                </SelectItem>
-              ))}
-              {employeeLabel && (
-                <SelectItem value={EMPLOYEE_ROLE_VALUE}>{employeeLabel}</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+          {/* A private workspace: everyone joins as a member; the member list changes that. */}
+          {!asksAge && (
+            <Select
+              value={invite.roleId}
+              // Radix reports '' when the value arrives together with its options: not a choice.
+              onValueChange={(value) => {
+                if (value) onUpdate(invite.id, 'roleId', value);
+              }}
+              disabled={isLoading || roles.length === 0}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={ti.rolePlaceholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.id}>
+                    {getRoleLabel(role.name, ti.roles)}
+                    {!role.isSystemRole && (
+                      <span className="ml-1 text-xs text-muted-foreground">
+                        {ti.customRole}
+                      </span>
+                    )}
+                  </SelectItem>
+                ))}
+                {employeeLabel && (
+                  <SelectItem value={EMPLOYEE_ROLE_VALUE}>{employeeLabel}</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          )}
         </div>
         {canRemove && (
           <Button
@@ -391,7 +395,9 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
 
   const asksAge = memberLimits?.asksAge === true;
 
-  const getValidInvites = () => invites.filter(invite => invite.email.trim() && invite.name.trim() && invite.roleId);
+  // Without a role the server makes them a member, which is what everyone in a private workspace is invited as.
+  const getValidInvites = () =>
+    invites.filter((invite) => invite.email.trim() && invite.name.trim() && (invite.roleId || asksAge));
 
   // Toast one result per invite: a summary for the successes, one error per failure.
   const reportInviteResults = (results: PromiseSettledResult<unknown>[], validInvites: InviteEntry[]) => {
@@ -614,7 +620,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     <>
       <DialogHeader>
         <DialogTitle>
-          {ti.title}
+          {asksAge ? t('sweep.settings.team.inviteMember') : ti.title}
         </DialogTitle>
       </DialogHeader>
 

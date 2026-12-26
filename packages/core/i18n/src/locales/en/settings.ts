@@ -21,6 +21,9 @@ export const settings = {
       // Workspace section
       workspace: 'Workspace',
       teamMembers: 'Team Members',
+      // The titles of private people's workspaces.
+      members: 'Members',
+      workspaceDetails: 'Workspace details',
       plans: 'Plans',
       apiKeys: 'API Keys',
       webhooks: 'Webhooks',
@@ -179,6 +182,13 @@ export const settings = {
     },
 
     generalSettings: {
+      // Private people's workspaces.
+      personal: {
+        description: 'The name, picture and address of your workspace',
+        picture: 'Picture',
+        pictureHint: 'Upload a new picture (max 5MB)',
+        nameDescription: 'The name shown across WeldSuite and to the people you share with.',
+      },
       title: 'Business Settings',
       description: 'Workspace timezone, business information and billing address',
       companyLogo: 'Company Logo',
@@ -281,6 +291,7 @@ export const settings = {
     },
 
     team: {
+      personalDescription: 'The people who share this workspace',
       accessDenied: 'You don\'t have permission to view team members.',
       removeTitle: 'Remove team member',
       removeDescription: 'Are you sure you want to remove {name}? They will lose access to this workspace immediately.',
@@ -2612,6 +2623,7 @@ export const settings = {
 
     weldcalendar: {
       title: 'WeldCalendar',
+      personalDescription: 'Calendars you keep in sync with WeldCalendar.',
       description: 'How your calendar handles scheduled tasks.',
     },
 

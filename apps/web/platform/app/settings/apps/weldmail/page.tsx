@@ -7,6 +7,8 @@ import MailGroupsSettingsPage from './groups/page';
 import MailSendingLimitsSettingsPage from './limits/page';
 import MailLabelsSettingsPage from './labels/page';
 import MailRulesSettingsPage from './rules/page';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
+import { useOwnMailDomainsAllowed } from '@/hooks/queries/use-mail-queries';
 import { useMailSendingUsage } from '@/hooks/queries/use-mail-sending-queries';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { getTranslations } from '@/lib/i18n';
@@ -23,11 +25,15 @@ export default function WeldMailSettingsPage() {
   const sendingUsage = useMailSendingUsage();
   const showLimits = sendingUsage.isLoading || Boolean(sendingUsage.data);
   // Custom domains need `/mail-domains`, which the Kubernetes editions lack.
-  const showDomains = isFeatureAvailable('mail-domains');
+  // Plans for private people have none, and a group address needs members.
+  const { isPersonal, hasMembers } = usePersonalWorkspace();
+  const ownDomainsAllowed = useOwnMailDomainsAllowed();
+  const showDomains = isFeatureAvailable('mail-domains') && (!isPersonal || ownDomainsAllowed);
+  const showGroups = hasMembers;
 
   const tabs: PageTab[] = [
     { id: 'accounts', label: ts.weldmail.tabs.accounts, icon: Users },
-    { id: 'groups', label: ts.weldmail.tabs.groups, icon: UsersRound },
+    ...(showGroups ? [{ id: 'groups', label: ts.weldmail.tabs.groups, icon: UsersRound }] : []),
     { id: 'signatures', label: ts.weldmail.tabs.signatures, icon: Signature },
     { id: 'labels', label: ts.weldmail.tabs.labels, icon: Tags },
     { id: 'rules', label: ts.weldmail.tabs.rules, icon: ListFilter },
@@ -35,9 +41,11 @@ export default function WeldMailSettingsPage() {
     ...(showLimits ? [{ id: 'limits', label: ts.weldmail.tabs.limits, icon: Gauge }] : []),
   ];
   const tabParam = searchParams.get('tab');
-  const activeTab: TabValue = TAB_VALUES.includes(tabParam as TabValue) && (showDomains || tabParam !== 'domains')
-    ? (tabParam as TabValue)
-    : 'accounts';
+  const isOpenTab =
+    TAB_VALUES.includes(tabParam as TabValue) &&
+    (showDomains || tabParam !== 'domains') &&
+    (showGroups || tabParam !== 'groups');
+  const activeTab: TabValue = isOpenTab ? (tabParam as TabValue) : 'accounts';
 
   const handleTabChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString());

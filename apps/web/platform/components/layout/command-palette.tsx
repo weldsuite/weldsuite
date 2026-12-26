@@ -24,6 +24,7 @@ import { usePathname, useRouter } from '@/lib/router';
 import { appFromPathname } from '@/lib/apps/current-app';
 import { stripWorkspacePrefix } from '@/lib/workspace-url';
 import { isHrefOffered } from '@/lib/edition-routes';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useGlobalSearch } from '@/hooks/queries/use-global-search-queries';
 import { useTheme } from '@/hooks/use-theme';
@@ -157,6 +158,7 @@ export function CommandPalette() {
   const permissions = usePermissions();
   const { data: installedApps = [] } = useInstalledApps();
   const { resolvedTheme, setTheme } = useTheme();
+  const personal = usePersonalWorkspace();
   const { open: openEntitySheet } = useEntitySheet();
   const { open: openObjectPanel } = useObjectPanel();
   const newTabRef = useRef(false);
@@ -252,6 +254,7 @@ export function CommandPalette() {
     ...settingsCommands(t, installedCodes, {
       includeDesktop: isDesktop(),
       canManageObjects: canSee('weldobjects:manage'),
+      personal,
     }),
   ];
   const commands = visibleCommands(allCommands, query);
