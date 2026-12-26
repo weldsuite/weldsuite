@@ -1,0 +1,14 @@
+# Second part: back into the meeting from its notification, then leave.
+appId: com.weldsuite.weldmeet
+---
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: "video-notification"
+- tapOn: ".*Design review.*"
+- extendedWaitUntil: { visible: { id: room-leave }, timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: "video-back"
+- waitForAnimationToEnd: { timeout: 4000 }
+- tapOn: { id: room-leave }
+- extendedWaitUntil: { visible: { id: room-leave-confirm }, timeout: 15000 }
+- tapOn: { id: room-leave-confirm }
+- waitForAnimationToEnd: { timeout: 4000 }

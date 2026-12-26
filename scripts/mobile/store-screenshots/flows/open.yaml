@@ -1,0 +1,10 @@
+# Opens LINK in the app and takes the screenshot NAME.
+appId: ${APP_ID}
+---
+- openLink: ${LINK}
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: ${NAME}
