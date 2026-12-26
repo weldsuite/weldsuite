@@ -106,7 +106,7 @@ export function useWorkspaceSettings() {
     staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const client = await getClient();
-      return client.get<{ data: { language?: string; country?: string | null; currency?: string | null } | null }>(
+      return client.get<{ data: { language?: string; country?: string | null; currency?: string | null; timezone?: string | null } | null }>(
         '/workspace-settings',
       );
     },

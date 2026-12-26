@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { createPortal } from 'react-dom';
 import { useNavigate } from '@tanstack/react-router';
@@ -2208,6 +2209,7 @@ export function QuickCreateCard({
   const createEvent = useCreateCalendarEvent();
   const updateEvent = useUpdateCalendarEvent();
   const createTask = useCreateTask();
+  const taskDates = useTaskDates();
   const { saveEventWithWeldMeet } = useAutoCreateWeldMeeting();
 
   // Feed the typed title to the preview block this card leaves on the grid.
@@ -2268,7 +2270,8 @@ export function QuickCreateCard({
     const slot = resolveTaskSlot(taskDueDate, taskDueTime, { start: defaultStart, end: defaultEnd });
     const dueDate = taskDueDate
       ? slot && taskDueTime
-        ? slot.start
+        ? // A slot is a moment on this calendar, not a day: give it as the workspace's clock shows it.
+          taskDates.read(slot.start.toISOString())
         : new Date(taskDueDate.getFullYear(), taskDueDate.getMonth(), taskDueDate.getDate())
       : undefined;
     // Tasks are assigned to users: the members' user ids (flow-api keeps the

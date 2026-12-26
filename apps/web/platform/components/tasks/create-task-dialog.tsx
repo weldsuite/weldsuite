@@ -26,6 +26,7 @@ import {
 } from '@weldsuite/ui/components/popover';
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { CalendarIcon, Repeat2 } from 'lucide-react';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { formatLocalized as format } from '@/lib/i18n/date-locale';
@@ -71,6 +72,7 @@ export function CreateTaskDialog({
   onTaskCreated,
 }: Readonly<CreateTaskDialogProps>) {
   const t = useTranslations();
+  const taskDates = useTaskDates();
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState(defaultTitle);
   const [description, setDescription] = useState(defaultDescription);
@@ -122,9 +124,9 @@ export function CreateTaskDialog({
         description: description.trim() || undefined,
         status,
         priority,
-        dueDate: dueDate?.toISOString(),
+        dueDate: dueDate && taskDates.write(dueDate),
         duration: durationMinutes,
-        startDate: startDate?.toISOString(),
+        startDate: startDate && taskDates.write(startDate),
         repeat: buildRepeatPayload(repeat, repeatInterval, repeatUnit),
         ...(source ? { sourceType: source.type, sourceId: source.id } : {}),
       });

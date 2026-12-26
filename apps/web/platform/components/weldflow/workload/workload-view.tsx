@@ -14,6 +14,8 @@ import {
 import { Check, ChevronDown, ChevronRight, MinusIcon, PlusIcon, AlertCircle, Search, CalendarIcon, SquarePen, Trash2, UserX } from 'lucide-react';
 import { useState, useRef, useEffect, useMemo, useCallback, memo, type ReactNode } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import {
   Popover,
@@ -83,7 +85,7 @@ const TASK_COLORS = [
 const UNASSIGNED_ID = '__unassigned__';
 
 // Transform API data to internal format
-function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: string): { members: TeamMember[], tasks: Task[] } {
+function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: string, taskDates: TaskDates): { members: TeamMember[], tasks: Task[] } {
   if (!data?.teamMembers) {
     return { members: [], tasks: [] };
   }
@@ -103,7 +105,7 @@ function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: s
     if (member.tasks) {
       member.tasks.forEach(task => {
         // Hours are spread over working days, uncapped; undated tasks carry no load.
-        const load = spreadTaskLoad(task);
+        const load = spreadTaskLoad(task, taskDates);
 
         tasks.push({
           id: task.id,
@@ -126,7 +128,7 @@ function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: s
       number: task.number ?? null,
       name: task.title,
       assigneeId: UNASSIGNED_ID,
-      ...spreadTaskLoad(task),
+      ...spreadTaskLoad(task, taskDates),
       color: TASK_COLORS[colorIndex % TASK_COLORS.length],
       projectName: task.projectName,
     });
@@ -706,8 +708,8 @@ const milestoneStatusColors: Record<string, string> = {
   postponed: 'bg-orange-100 text-orange-900',
 };
 
-function mapMilestoneToMarker(milestone: GanttMilestone, untitledLabel: string): GanttMarkerType {
-  const dueDate = milestone.dueDate ? new Date(milestone.dueDate) : new Date();
+function mapMilestoneToMarker(milestone: GanttMilestone, untitledLabel: string, taskDates: TaskDates): GanttMarkerType {
+  const dueDate = taskDates.read(milestone.dueDate) ?? taskDates.now();
   const statusClass = (milestone.status && milestoneStatusColors[milestone.status]) || milestoneStatusColors.planned;
   return {
     id: milestone.id,
@@ -729,13 +731,14 @@ export interface WorkloadViewProps {
 export function WorkloadView({ initialData, error, projectId, leading }: Readonly<WorkloadViewProps>) {
   const st = useTranslations();
   const { dateFnsLocale, formatMedium } = useDateLocale();
+  const taskDates = useTaskDates();
   const { canWrite } = useProjectPermissions();
   // Milestones only exist on the project-scoped page, and viewers can read them but not change them.
   const canEditMilestones = !!projectId && canWrite;
   // Transform API data to internal format
   const { members: teamMembers, tasks } = useMemo(
-    () => transformApiData(initialData, st('sweep.weldflow.workloadView.defaultRole')),
-    [initialData, st]
+    () => transformApiData(initialData, st('sweep.weldflow.workloadView.defaultRole'), taskDates),
+    [initialData, st, taskDates]
   );
   const [viewMode, setViewMode] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly'>('monthly');
   const [zoom, setZoom] = useState(100);
@@ -768,12 +771,12 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
     try {
       const result = await ganttApi.getMilestones(projectId);
       if (result.success && result.data) {
-        setMarkers(result.data.map((m) => mapMilestoneToMarker(m, st('sweep.weldflow.workloadView.untitledMilestone'))));
+        setMarkers(result.data.map((m) => mapMilestoneToMarker(m, st('sweep.weldflow.workloadView.untitledMilestone'), taskDates)));
       }
     } catch (err) {
       console.error('Failed to load milestones:', err);
     }
-  }, [projectId, st]);
+  }, [projectId, st, taskDates]);
 
   useEffect(() => {
     loadMilestones();
@@ -793,17 +796,17 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
 
     const result = await ganttApi.createMilestone(projectId, {
       name: st('sweep.weldflow.workloadView.newMilestone'),
-      dueDate: date.toISOString(),
+      dueDate: taskDates.write(date),
     });
     if (result.success && result.data) {
       const created = result.data;
-      setMarkers((prev) => prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(created, st('sweep.weldflow.workloadView.untitledMilestone')) : m)));
+      setMarkers((prev) => prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(created, st('sweep.weldflow.workloadView.untitledMilestone'), taskDates) : m)));
       toast.success(st('sweep.weldflow.workloadView.milestoneCreated'));
     } else {
       setMarkers((prev) => prev.filter((m) => m.id !== tempId));
       toast.error(st('sweep.weldflow.workloadView.milestoneCreateFailed'));
     }
-  }, [projectId, canWrite, st]);
+  }, [projectId, canWrite, st, taskDates]);
 
   const handleRemoveMarker = useCallback(async (id: string) => {
     if (!projectId || !canWrite) return;
@@ -858,14 +861,14 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
     setMarkers((prev) => prev.map((m) => m.id === markerId ? { ...m, date: newDate } : m));
     setSelectedMarker((prev) => prev?.id === markerId ? { ...prev, date: newDate } : prev);
 
-    const result = await ganttApi.updateMilestone(projectId, markerId, { dueDate: newDate.toISOString() });
+    const result = await ganttApi.updateMilestone(projectId, markerId, { dueDate: taskDates.write(newDate) });
     if (result.success) {
       toast.success(st('sweep.weldflow.workloadView.milestoneDateUpdated'));
     } else {
       toast.error(st('sweep.weldflow.workloadView.milestoneDateUpdateFailed'));
       loadMilestones();
     }
-  }, [projectId, canWrite, loadMilestones, st]);
+  }, [projectId, canWrite, loadMilestones, st, taskDates]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {

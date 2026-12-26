@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { MemberAvatar } from '@/components/member-avatar';
 import { NewTaskModal } from './new-task-modal';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
@@ -292,6 +293,7 @@ function TaskSection({ title, tasks, count, showDivider = true, itemActions }: R
 
 export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewProps>) {
   const st = useTranslations();
+  const taskDates = useTaskDates();
   const { getClient } = useAppApiClient();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -332,7 +334,7 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
         logoUrl: task.company.logoUrl,
         color: task.company.color || '#6B7280',
       } : undefined,
-      dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
+      dueDate: taskDates.read(task.dueDate),
       createdAt: new Date(task.createdAt),
       labels: task.labels ?? [],
     }));
@@ -344,7 +346,8 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
       const transformedTasks = transformApiTasks(initialTasks);
       setTasks(transformedTasks);
     }
-  }, [initialTasks]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `transformApiTasks` is new every render
+  }, [initialTasks, taskDates]);
 
   // Refetch tasks from API.
   // The old `/weldflow/*` paths never existed (api-worker mounts no weldflow routes);
@@ -448,7 +451,7 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
         description: newTask.description,
         status: newTask.status || 'todo',
         priority: 'medium',
-        dueDate: newTask.dueDate ? newTask.dueDate.toISOString() : undefined,
+        dueDate: newTask.dueDate ? taskDates.write(newTask.dueDate) : undefined,
       });
       await refetchTasks();
       toast.success(st('sweep.weldflow.tasksView.createdSuccessfully'));

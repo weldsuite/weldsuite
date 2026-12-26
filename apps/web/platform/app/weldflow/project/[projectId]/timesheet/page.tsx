@@ -1,5 +1,6 @@
 
 import { useState, useEffect, useMemo, useCallback, useId, useRef } from 'react';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useParams } from '@/lib/router';
 import { formatLocalized as format } from '@/lib/i18n/date-locale';
@@ -1703,6 +1704,7 @@ export default function TimesheetPage() {
   const [entryToDelete, setEntryToDelete] = useState<TimeEntry | null>(null);
 
   const { t: i18n } = useI18n();
+  const taskDates = useTaskDates();
   const tt = i18n.projects.projectTimesheets;
   const tInvoiced = i18n.weldbooksContactPage.flow.invoicedTip;
   const st = useTranslations();
@@ -2186,7 +2188,7 @@ export default function TimesheetPage() {
         status: (data.status as 'todo' | 'in_progress' | 'done') ?? 'todo',
         priority: data.priority ?? 'medium',
         assigneeId: data.assigneeId ?? data.assigneeIds?.[0] ?? undefined,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: data.dueDate && taskDates.write(data.dueDate),
       });
 
       if (result.success && result.data) {
