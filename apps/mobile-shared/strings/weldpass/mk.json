@@ -213,8 +213,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Друго",
-    "required": "Задолжително"
+    "other": "Друго"
   },
   "customFields": {
     "title": "Прилагодени полиња",

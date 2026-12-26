@@ -217,8 +217,8 @@ private struct ItemFormFields: View {
             .padding(.horizontal, Tokens.Spacing.l)
             .padding(.top, Tokens.Spacing.l)
         }
-        // Above the keyboard too: it leaves room for the whole box being typed in, not only its line of text.
-        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 40) }
+        // Above the keyboard too: it leaves room for the whole box being typed in, also under its name.
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 76) }
         .scrollDismissesKeyboard(.interactively)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
@@ -237,13 +237,11 @@ private struct ItemFormFields: View {
         showErrors && values.title.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
-    /// The item's name, with the mark it will have before it.
     private var titleField: some View {
         FormField(
             PassStrings.formTitle, required: true, tag: "form-title", text: $values.title,
-            hint: "* \(PassStrings.formRequired)", error: titleMissing ? PassStrings.formTitleRequired : nil,
-            focusRequest: titleRequests,
-            leading: { FormMark(kind: values.kind, title: values.title, url: values.url).padding(.leading, Tokens.Spacing.m) }
+            error: titleMissing ? PassStrings.formTitleRequired : nil,
+            focusRequest: titleRequests
         )
         .textInputAutocapitalization(.sentences)
     }
@@ -270,7 +268,6 @@ private struct ItemFormFields: View {
         } else {
             addButton(PassStrings.formAddTotp, "form-add-totp") { hasTotp = true }
         }
-        FormHeading(PassStrings.formUrl)
         FormField(PassStrings.formUrl, tag: "form-url", text: $values.url, placeholder: PassStrings.formUrlPlaceholder)
             .keyboardType(.URL)
         if hasApps {
@@ -369,32 +366,6 @@ private struct ItemFormFields: View {
     }
 }
 
-/// The mark the item will have, while it is typed: the company's logo or
-/// colour once the site is known, else its first letter. A login without a
-/// name or a known site has a grey globe.
-private struct FormMark: View {
-    let kind: PassItem.Kind
-    let title: String
-    let url: String
-
-    private static let size: CGFloat = 36
-
-    var body: some View {
-        let item = PassItem(
-            id: "", vaultID: "", kind: kind, title: title, subtitle: nil, url: url,
-            host: PassLogic.safeHref(url)?.host, hasTotp: false, updatedAt: ""
-        )
-        if kind == .login, item.logo == nil, title.trimmingCharacters(in: .whitespaces).isEmpty {
-            LucideIcon(name: typeSymbol(.login), size: 20)
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .frame(width: Self.size, height: Self.size)
-                .background(Tokens.Palette.input, in: IconTile.shape(Self.size))
-        } else {
-            ItemMark(item: item, size: Self.size)
-        }
-    }
-}
-
 /// A box whose value is picked from a menu, with a chevron.
 private struct FormChoice<Mark: View, Choices: View>: View {
     let label: String
@@ -405,35 +376,32 @@ private struct FormChoice<Mark: View, Choices: View>: View {
     @ViewBuilder let menu: Choices
 
     var body: some View {
-        Menu {
-            menu
-        } label: {
-            FormBox(hint: hint) {
+        FormBox(hint: hint) {
+            FormLabel(label)
+        } content: {
+            Menu {
+                menu
+            } label: {
                 HStack(spacing: Tokens.Spacing.s) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        FormLabel(label)
-                        HStack(spacing: Tokens.Spacing.s) {
-                            mark
-                            Text(value)
-                                .font(.inter(size: 17))
-                                .foregroundStyle(Tokens.Palette.foreground)
-                                .lineLimit(1)
-                        }
-                    }
+                    mark
+                    Text(value)
+                        .font(.inter(size: 17))
+                        .foregroundStyle(Tokens.Palette.foreground)
+                        .lineLimit(1)
                     Spacer(minLength: 0)
                     LucideIcon(name: "lucide-chevron-down", size: 18)
                         .foregroundStyle(Tokens.Palette.mutedForeground)
                 }
                 .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.vertical, 9)
+                .frame(minHeight: formBoxHeight)
+                .contentShape(Rectangle())
             }
-            .multilineTextAlignment(.leading)
+            .menuStyle(.button)
+            .buttonStyle(FormPressStyle())
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
+            .accessibilityIdentifier(tag)
         }
-        .menuStyle(.button)
-        .buttonStyle(FormPressStyle())
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
-        .accessibilityIdentifier(tag)
     }
 }
 
@@ -560,7 +528,7 @@ private struct CustomFieldOptions {
 }
 
 /// One custom field, edited as its kind asks. A field the person added has its
-/// name typed over its value, and `options`: a menu with its kind, moving it
+/// name typed above its box, and `options`: a menu with its kind, moving it
 /// up or down, and removing it.
 private struct CustomFieldRow: View {
     @Binding var field: PassCustomField
@@ -577,26 +545,20 @@ private struct CustomFieldRow: View {
     var body: some View {
         Group {
             if let options {
-                FormBox(focused: nameFocused || valueFocused, error: error) {
+                FormBox(focused: valueFocused, error: error) {
+                    nameField
+                } content: {
                     HStack(alignment: .top, spacing: 0) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            nameField
-                            FormInput(
-                                name: field.label.isEmpty ? PassStrings.customFieldsValue : field.label, tag: "\(tag)-value",
-                                text: value, placeholder: datePlaceholder ?? PassStrings.customFieldsValue, style: style,
-                                monospaced: monospaced, focus: $valueFocused
-                            )
-                        }
-                        .padding(.vertical, 9)
-                        .padding(.leading, Tokens.Spacing.l)
-                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-                        .contentShape(Rectangle())
-                        .onTapGesture { valueFocused = true }
+                        FormInput(
+                            name: field.label.isEmpty ? PassStrings.customFieldsValue : field.label, tag: "\(tag)-value",
+                            text: value, placeholder: datePlaceholder ?? PassStrings.customFieldsValue, style: style,
+                            monospaced: monospaced, focus: $valueFocused
+                        )
                         HStack(spacing: 0) {
                             buttons
                             menu(options)
                         }
-                        .frame(height: 60)
+                        .frame(height: formBoxHeight)
                         .padding(.trailing, Tokens.Spacing.s)
                     }
                 }
@@ -624,8 +586,9 @@ private struct CustomFieldRow: View {
             PassStrings.customFieldsLabelPlaceholder, text: label,
             prompt: Text(PassStrings.customFieldsLabelPlaceholder).foregroundStyle(Tokens.Palette.mutedForeground.opacity(0.7))
         )
-        .font(.inter(size: 13))
-        .foregroundStyle(Tokens.Palette.mutedForeground)
+        .font(FormLabel.font)
+        .foregroundStyle(Tokens.Palette.foreground)
+        .frame(minHeight: 28)
         // Words, whatever the value under it asks for.
         .keyboardType(.default)
         .textInputAutocapitalization(.sentences)

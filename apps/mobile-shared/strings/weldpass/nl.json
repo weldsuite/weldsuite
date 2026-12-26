@@ -213,8 +213,7 @@
     "cardDetails": "Kaartgegevens",
     "addTotp": "2FA-code toevoegen",
     "addApp": "Android-app toevoegen",
-    "other": "Overig",
-    "required": "Verplicht"
+    "other": "Overig"
   },
   "customFields": {
     "title": "Eigen velden",

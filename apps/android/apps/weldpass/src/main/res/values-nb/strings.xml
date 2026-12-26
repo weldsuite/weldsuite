@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Kortnummer</string>
     <string name="weldpass_form_other">Annet</string>
     <string name="weldpass_form_password">Passord</string>
-    <string name="weldpass_form_required">Påkrevd</string>
     <string name="weldpass_form_saved">Elementet ble lagret</string>
     <string name="weldpass_form_shared_vault_hint">Alle i dette hvelvet vil kunne se dette elementet.</string>
     <string name="weldpass_form_title">Tittel</string>

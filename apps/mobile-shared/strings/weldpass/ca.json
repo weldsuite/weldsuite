@@ -216,8 +216,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Altres",
-    "required": "Obligatori"
+    "other": "Altres"
   },
   "customFields": {
     "title": "Camps personalitzats",

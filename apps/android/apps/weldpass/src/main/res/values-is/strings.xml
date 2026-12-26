@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Kortanúmer</string>
     <string name="weldpass_form_other">Annað</string>
     <string name="weldpass_form_password">Lykilorð</string>
-    <string name="weldpass_form_required">Nauðsynlegt</string>
     <string name="weldpass_form_saved">Atriði vistað</string>
     <string name="weldpass_form_shared_vault_hint">Allir í þessari hvelfingu munu geta séð þetta atriði.</string>
     <string name="weldpass_form_title">Titill</string>

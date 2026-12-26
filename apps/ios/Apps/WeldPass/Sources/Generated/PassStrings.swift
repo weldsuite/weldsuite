@@ -239,8 +239,6 @@ enum PassStrings {
     static var formOther: String { tr("form.other") }
     /// Password
     static var formPassword: String { tr("form.password") }
-    /// Required
-    static var formRequired: String { tr("form.required") }
     /// Item saved
     static var formSaved: String { tr("form.saved") }
     /// Everyone in this vault will be able to see this item.

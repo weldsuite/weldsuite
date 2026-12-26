@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Numéro de carte</string>
     <string name="weldpass_form_other">Autre</string>
     <string name="weldpass_form_password">Mot de passe</string>
-    <string name="weldpass_form_required">Required</string>
     <string name="weldpass_form_saved">Élément enregistré</string>
     <string name="weldpass_form_shared_vault_hint">Tous les membres de ce coffre pourront voir cet élément.</string>
     <string name="weldpass_form_title">Titre</string>

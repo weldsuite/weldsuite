@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Номер на карта</string>
     <string name="weldpass_form_other">Други</string>
     <string name="weldpass_form_password">Парола</string>
-    <string name="weldpass_form_required">Задължително</string>
     <string name="weldpass_form_saved">Елементът е запазен</string>
     <string name="weldpass_form_shared_vault_hint">Всички в този трезор ще могат да виждат този елемент.</string>
     <string name="weldpass_form_title">Заглавие</string>

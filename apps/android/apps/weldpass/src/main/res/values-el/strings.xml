@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Αριθμός κάρτας</string>
     <string name="weldpass_form_other">Άλλο</string>
     <string name="weldpass_form_password">Κωδικός πρόσβασης</string>
-    <string name="weldpass_form_required">Υποχρεωτικό</string>
     <string name="weldpass_form_saved">Το στοιχείο αποθηκεύτηκε</string>
     <string name="weldpass_form_shared_vault_hint">Όλοι σε αυτό το θησαυροφυλάκιο θα μπορούν να δουν αυτό το στοιχείο.</string>
     <string name="weldpass_form_title">Τίτλος</string>

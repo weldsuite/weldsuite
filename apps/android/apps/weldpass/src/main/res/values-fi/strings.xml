@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Kortin numero</string>
     <string name="weldpass_form_other">Muu</string>
     <string name="weldpass_form_password">Salasana</string>
-    <string name="weldpass_form_required">Pakollinen</string>
     <string name="weldpass_form_saved">Kohde tallennettu</string>
     <string name="weldpass_form_shared_vault_hint">Kaikki tämän holvin jäsenet näkevät tämän kohteen.</string>
     <string name="weldpass_form_title">Otsikko</string>

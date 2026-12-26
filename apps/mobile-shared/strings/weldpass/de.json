@@ -213,8 +213,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Sonstiges",
-    "required": "Pflichtfeld"
+    "other": "Sonstiges"
   },
   "customFields": {
     "title": "Benutzerdefinierte Felder",

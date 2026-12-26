@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Номер карты</string>
     <string name="weldpass_form_other">Прочее</string>
     <string name="weldpass_form_password">Пароль</string>
-    <string name="weldpass_form_required">Обязательно</string>
     <string name="weldpass_form_saved">Позиция сохранена</string>
     <string name="weldpass_form_shared_vault_hint">Все в этом хранилище смогут видеть эту запись.</string>
     <string name="weldpass_form_title">Заголовок</string>

@@ -213,8 +213,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Други",
-    "required": "Задължително"
+    "other": "Други"
   },
   "customFields": {
     "title": "Персонализирани полета",

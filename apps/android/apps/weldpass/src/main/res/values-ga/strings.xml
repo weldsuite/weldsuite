@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Uimhir chárta</string>
     <string name="weldpass_form_other">Eile</string>
     <string name="weldpass_form_password">Pasfhocal</string>
-    <string name="weldpass_form_required">Riachtanach</string>
     <string name="weldpass_form_saved">Sábháladh an mhír</string>
     <string name="weldpass_form_shared_vault_hint">Beidh gach duine sa taisceadán seo in ann an mhír seo a fheiceáil.</string>
     <string name="weldpass_form_title">Teideal</string>
