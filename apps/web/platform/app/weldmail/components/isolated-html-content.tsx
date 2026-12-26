@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { isFeatureAvailable } from '@/lib/edition';
 import { parseWorkspacePath } from '@/lib/workspace-url';
+import { adaptImagesToDarkMode } from '../lib/dark-email-images';
 import { protectAnchor, type LinkProtectionContext } from '../lib/link-protection';
 
 /** Link schemes we're willing to open from email content. */
@@ -171,6 +172,14 @@ function toHsla({ r, g, b, a }: Rgba): Hsla {
   return { h: h * 60, s, l, a };
 }
 
+function toRgb({ h, s, l }: Hsla): { r: number; g: number; b: number } {
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return { r: channel(0), g: channel(8), b: channel(4) };
+}
+
 function hslaString({ h, s, l, a }: Hsla): string {
   const clamp = (n: number) => Math.min(1, Math.max(0, n));
   return `hsl(${h.toFixed(1)} ${(clamp(s) * 100).toFixed(1)}% ${(clamp(l) * 100).toFixed(1)}% / ${a})`;
@@ -270,7 +279,8 @@ function collectBorderColorWrites(
  * Anything the sender deliberately colored — a dark or saturated block, a
  * button, a background image — is left exactly as authored, along with the text
  * inside it, because those colors were chosen for that block rather than for
- * the page. Runs from the parent window (the iframe has no scripting), reading
+ * the page. Logos on the dark canvas are made readable too (see
+ * adaptImagesToDarkMode). Runs from the parent window (the iframe has no scripting), reading
  * every computed style before writing so the walk doesn't thrash layout.
  */
 function adaptEmailToDarkMode(doc: Document, surface: Hsla) {
@@ -280,6 +290,7 @@ function adaptEmailToDarkMode(doc: Document, surface: Hsla) {
   const elements: Element[] = [doc.documentElement, doc.body, ...Array.from(doc.body.querySelectorAll('*'))];
   const onDarkCanvas = new Map<Element, boolean>();
   const writes: StyleWrite[] = [];
+  const images: HTMLImageElement[] = [];
 
   for (const el of elements) {
     const cs = view.getComputedStyle(el);
@@ -287,6 +298,7 @@ function adaptEmailToDarkMode(doc: Document, surface: Hsla) {
     const dark = resolveCanvasDarkness(el, cs, inherited, surface, writes);
     onDarkCanvas.set(el, dark);
     if (!dark || !('style' in el)) continue;
+    if (el.tagName === 'IMG') images.push(el as HTMLImageElement);
 
     const target = el as unknown as ElementCSSInlineStyle;
     collectTextColorWrite(target, cs, writes);
@@ -297,6 +309,8 @@ function adaptEmailToDarkMode(doc: Document, surface: Hsla) {
   for (const [target, property, value] of writes) {
     target.style.setProperty(property, value, 'important');
   }
+
+  adaptImagesToDarkMode(images, toRgb(surface));
 }
 
 /** The first opaque background behind `el` in the app, i.e. the surface the email sits on. */
@@ -336,8 +350,7 @@ function useAppDarkMode(): boolean {
  *   - Dark mode: the email is adapted to the dark UI (see adaptEmailToDarkMode),
  *     so plain emails no longer show up as a glaring white slab. Deliberately
  *     colored blocks keep their design. A per-message toggle switches back to
- *     the original colors for the rare email the adaptation doesn't suit
- *     (e.g. a dark logo on a transparent background).
+ *     the original colors for the rare email the adaptation doesn't suit.
  *   - Fixed-width emails (the ubiquitous ~600px table layout) that are wider
  *     than the reading pane SCROLL horizontally inside the frame instead of
  *     being clipped, again matching Outlook's reading pane.
