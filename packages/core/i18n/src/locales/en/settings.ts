@@ -1825,10 +1825,6 @@ export const settings = {
           linkFirst: 'Go to GitHub Integration Settings',
           connected: 'Connected to',
         },
-        taskForm: {
-          alsoCreateOnGithub: 'Also create on GitHub',
-          pickRepo: 'Pick repository...',
-        },
         taskDetail: {
           viewOnGithub: 'View on GitHub',
           lastSynced: 'Last synced',

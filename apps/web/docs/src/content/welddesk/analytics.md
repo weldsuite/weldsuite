@@ -66,7 +66,7 @@ Build your own dashboards from charts.
 4. Choose a chart type, then what it shows: the **Entity** (**Tickets**, **Customers**, **Agents**, **Response Time** or **Satisfaction**), the **Metric**, the **Period** and how to **Group By**.
 5. Give the chart a title, set its colours and other appearance options, and click **Add Chart**.
 
-To arrange the charts, click **Edit**, drag and resize them, and click **Save Layout**.
+To arrange the charts, click **Edit**, drag and resize them, and click **Save Layout**. To put them in even rows, click **1**, **2**, **3** or **4** for the number of charts per row; **Custom** brings your own layout back.
 
 ---
 

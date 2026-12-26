@@ -19,6 +19,7 @@ import {
   FilterPillLabel,
   FilterPillRemove,
 } from '@weldsuite/ui/components/filter-button';
+import { formatDateOnly } from '@weldsuite/ui/lib/date-only';
 import type { ActiveFilter, FilterConfig } from './types';
 import type { MeetLabels } from '../../labels/meet-labels';
 import { formatLabel } from '../../tools/labels';
@@ -172,11 +173,7 @@ export function FilterPills({
     if (config?.getDisplayValue) return config.getDisplayValue(filter.value);
     if (config?.filterType === 'boolean') return filter.value === 'true' ? l.yes : l.no;
     if (config?.filterType === 'date') {
-      try {
-        return new Date(filter.value).toLocaleDateString(locale);
-      } catch {
-        return filter.value;
-      }
+      return formatDateOnly(filter.value, locale);
     }
     const option = config?.options.find((o) => o.value === filter.value);
     return option?.label || filter.value;

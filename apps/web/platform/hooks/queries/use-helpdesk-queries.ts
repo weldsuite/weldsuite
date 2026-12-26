@@ -5,6 +5,7 @@ import { getTranslations } from '@/lib/i18n';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { Helpdesk } from '@/lib/api/types/apps/helpdesk.types';
 import type { AuditLogEntry } from '@weldsuite/ui/components/audit-timeline';
+import type { ArticleFeedbackCounts, ArticleFeedbackInput } from '@weldsuite/core-api-client/schemas/articles';
 import { asText } from '@weldsuite/text';
 import { isFeatureAvailable } from '@/lib/edition';
 
@@ -681,6 +682,20 @@ export function useUpdateArticle() {
       qc.invalidateQueries({ queryKey: helpdeskKeys.articles() });
       qc.invalidateQueries({ queryKey: helpdeskKeys.articleDetail(variables.id) });
     },
+  });
+}
+
+/** A teammate's "Was this article helpful?" answer: counted on the article, whatever its status. */
+export function useArticleFeedback(id: string) {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (helpful: boolean) => {
+      const client = await getClient();
+      return client.post<{ data: ArticleFeedbackCounts }>(`/articles/${id}/feedback`, { helpful } satisfies ArticleFeedbackInput);
+    },
+    // The article's own page too: its key starts with this one.
+    onSuccess: () => qc.invalidateQueries({ queryKey: helpdeskKeys.articles() }),
   });
 }
 
@@ -2196,19 +2211,6 @@ export interface TicketTypeField {
   conditions?: TicketTypeFieldCondition[];
 }
 
-interface TicketTypeState {
-  key: string;
-  label: string;
-  customerLabel: string;
-}
-
-export interface TicketTypeStateGroup {
-  groupKey: 'submitted' | 'in_progress' | 'waiting_on_customer' | 'resolved';
-  groupLabel: string;
-  customerGroupLabel: string;
-  states: TicketTypeState[];
-}
-
 export interface TicketTypeConfig {
   id: string;
   name: string;
@@ -2217,7 +2219,6 @@ export interface TicketTypeConfig {
   color?: string;
   category?: string;
   fields: TicketTypeField[];
-  states?: TicketTypeStateGroup[];
   defaultPriority?: string;
   defaultAssigneeId?: string;
   defaultDepartmentId?: string;

@@ -1738,10 +1738,6 @@ export const settings = {
           linkFirst: 'Ga naar GitHub-integratie-instellingen',
           connected: 'Verbonden met',
         },
-        taskForm: {
-          alsoCreateOnGithub: 'Ook aanmaken op GitHub',
-          pickRepo: 'Kies repository...',
-        },
         taskDetail: {
           viewOnGithub: 'Bekijk op GitHub',
           lastSynced: 'Laatste synchronisatie',

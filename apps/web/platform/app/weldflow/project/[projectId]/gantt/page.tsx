@@ -15,7 +15,7 @@ import { CalendarIcon, Check, ChevronDown, EyeIcon, LinkIcon, Milestone, MinusIc
 import { Separator } from '@weldsuite/ui/components/separator';
 import { Calendar as CalendarPicker } from '@weldsuite/ui/components/calendar';
 import { toast } from 'sonner';
-import { TASK_DELETED_EVENT } from '@/components/objects/task/use-task-data';
+import { TASK_DELETED_EVENT, TASKS_CHANGED_EVENT } from '@/components/objects/task/use-task-data';
 import { addDays, startOfDay } from 'date-fns';
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
@@ -711,6 +711,24 @@ const GanttPage = () => {
     window.addEventListener(TASK_DELETED_EVENT, onDeleted);
     return () => window.removeEventListener(TASK_DELETED_EVENT, onDeleted);
   }, []);
+
+  // A task changed in the task panel: load the bars again, without the loading screen.
+  useEffect(() => {
+    let latest = 0;
+    const onChanged = async () => {
+      const refresh = ++latest;
+      const result = await ganttApi.getTasks(projectId);
+      // A newer change has its own answer coming.
+      if (refresh !== latest || !result.success || !result.data) return;
+      setFeatures(organizeTasksWithSubtasks(result.data));
+    };
+    const listener = () => void onChanged();
+    window.addEventListener(TASKS_CHANGED_EVENT, listener);
+    return () => {
+      latest = -1;
+      window.removeEventListener(TASKS_CHANGED_EVENT, listener);
+    };
+  }, [projectId]);
 
   // Fetch project members for assignee dropdown
   useEffect(() => {

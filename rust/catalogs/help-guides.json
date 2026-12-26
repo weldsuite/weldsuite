@@ -4944,7 +4944,7 @@
         },
         {
           "id": "custom-reports",
-          "text": "Build your own dashboards from charts.\n\n1. Click **Custom reports** in the sidebar.\n2. Click **New Report**, enter a **Title** and optional **Description**, and click **Create Report**.\n3. Click **Add Chart**.\n4. Choose a chart type, then what it shows: the **Entity** (**Tickets**, **Customers**, **Agents**, **Response Time** or **Satisfaction**), the **Metric**, the **Period** and how to **Group By**.\n5. Give the chart a title, set its colours and other appearance options, and click **Add Chart**.\n\nTo arrange the charts, click **Edit**, drag and resize them, and click **Save Layout**.",
+          "text": "Build your own dashboards from charts.\n\n1. Click **Custom reports** in the sidebar.\n2. Click **New Report**, enter a **Title** and optional **Description**, and click **Create Report**.\n3. Click **Add Chart**.\n4. Choose a chart type, then what it shows: the **Entity** (**Tickets**, **Customers**, **Agents**, **Response Time** or **Satisfaction**), the **Metric**, the **Period** and how to **Group By**.\n5. Give the chart a title, set its colours and other appearance options, and click **Add Chart**.\n\nTo arrange the charts, click **Edit**, drag and resize them, and click **Save Layout**. To put them in even rows, click **1**, **2**, **3** or **4** for the number of charts per row; **Custom** brings your own layout back.",
           "title": "Custom reports"
         },
         {

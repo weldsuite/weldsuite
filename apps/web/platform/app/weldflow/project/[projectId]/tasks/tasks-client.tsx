@@ -81,6 +81,7 @@ import { TabEmptyIllustration, TAB_EMPTY_STATE_TABLE_CLASS } from '@/components/
 import { TaskDialog } from '@/app/weldcrm/task-dialog';
 import { SubNavSwitch, type SubNavItem } from '@/app/weldflow/components/sub-nav';
 import { TaskTypeBadge, useItemTypeLabel } from '@/components/weldflow/agile/task-type-badge';
+import { dueDateBounds } from '@/app/weldflow/lib/due-date';
 import { pickableTypes, typeChangeInput } from '@/app/weldflow/lib/backlog';
 import { itemTypeOf } from '@/app/weldflow/lib/item-types';
 import type { ItemType } from '@weldsuite/app-api-client/schemas/flow-agile';
@@ -1547,12 +1548,7 @@ export function TasksClient({
     }
 
     if (groupBy === 'dueDate') {
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const startOfTomorrow = new Date(startOfToday);
-      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-      const startOfNextWeek = new Date(startOfToday);
-      startOfNextWeek.setDate(startOfNextWeek.getDate() + 7);
+      const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds();
       return [
         { id: 'overdue', label: t.projects.tasks.groupOverdue, sortOrder: 1, filter: (t) => !!t.dueDate && t.dueDate < startOfToday },
         { id: 'today', label: t.projects.tasks.groupToday, sortOrder: 2, filter: (t) => !!t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow },
@@ -1681,12 +1677,7 @@ export function TasksClient({
           ? result.filter(t => getTaskAssigneeIds(t).includes(filter.value))
           : result.filter(t => !getTaskAssigneeIds(t).includes(filter.value));
       } else if (filter.field === 'dueDate') {
-        const startOfToday = new Date();
-        startOfToday.setHours(0, 0, 0, 0);
-        const startOfTomorrow = new Date(startOfToday);
-        startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-        const startOfNextWeek = new Date(startOfToday);
-        startOfNextWeek.setDate(startOfNextWeek.getDate() + 7);
+        const { startOfToday, startOfTomorrow, startOfNextWeek } = dueDateBounds();
         const inBucket = (t: Task): boolean => {
           const due = t.dueDate;
           switch (filter.value) {
