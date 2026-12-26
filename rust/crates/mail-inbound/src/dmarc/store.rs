@@ -22,11 +22,12 @@ use time::{Duration, OffsetDateTime};
 use weldsuite_db::{OrmConn, PgPool, orm, orm_error};
 use weldsuite_kit::generate_id;
 use weldsuite_mail_dmarc::report::{Report, Row};
-use weldsuite_mail_dmarc::sources;
+use weldsuite_mail_dmarc::{readiness, sources};
+use weldsuite_mail_domain::dmarc_reports;
 use weldsuite_schema::master::{
     mail_dmarc_pool_daily, mail_dmarc_report_log, mail_domain_registry,
 };
-use weldsuite_schema::tenant::{mail_dmarc_records, mail_dmarc_reports};
+use weldsuite_schema::tenant::{mail_dmarc_records, mail_dmarc_reports, mail_domains};
 
 /// Parsed rows a workspace keeps.
 pub const RETENTION_DAYS: i64 = 180;
@@ -419,6 +420,41 @@ pub(super) async fn hub(master: &PgPool, workspace_id: &str) -> Result<String, D
     Ok(org.flatten().unwrap_or_else(|| workspace_id.to_owned()))
 }
 
+/// The domain's row, unless it was removed.
+///
+/// # Errors
+///
+/// The tenant database's.
+pub(super) async fn mail_domain(
+    db: &PgPool,
+    mail_domain_id: &str,
+) -> Result<Option<mail_domains::Model>, DbErr> {
+    mail_domains::Entity::find_by_id(mail_domain_id.to_owned())
+        .filter(mail_domains::Column::DeletedAt.is_null())
+        .one(&orm(db))
+        .await
+}
+
+/// Sets `key` in the domain's `metadata`, leaving the rest as it is.
+async fn set_metadata(
+    db: &PgPool,
+    row: mail_domains::Model,
+    key: &str,
+    value: Value,
+) -> Result<(), DbErr> {
+    let mut metadata = row
+        .metadata
+        .filter(Value::is_object)
+        .unwrap_or_else(|| json!({}));
+    metadata[key] = value;
+    mail_domains::Entity::update_many()
+        .col_expr(mail_domains::Column::Metadata, Expr::value(metadata))
+        .filter(mail_domains::Column::Id.eq(row.id))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
+}
+
 /// Marks `mail_domain_id`'s DMARC alert as sent now, unless one went out
 /// in the last day. `true` when this call may send it.
 ///
@@ -426,37 +462,63 @@ pub(super) async fn hub(master: &PgPool, workspace_id: &str) -> Result<String, D
 ///
 /// The tenant database's.
 pub(super) async fn claim_alert(db: &PgPool, mail_domain_id: &str) -> Result<bool, DbErr> {
-    use weldsuite_schema::tenant::mail_domains;
-    let now = OffsetDateTime::now_utc();
-    let metadata: Option<Option<Value>> = mail_domains::Entity::find()
-        .select_only()
-        .column(mail_domains::Column::Metadata)
-        .filter(mail_domains::Column::Id.eq(mail_domain_id))
-        .filter(mail_domains::Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&orm(db))
-        .await?;
-    let Some(metadata) = metadata else {
+    let now = OffsetDateTime::now_utc().unix_timestamp();
+    let Some(row) = mail_domain(db, mail_domain_id).await? else {
         return Ok(false);
     };
-    let last = metadata
+    let last = row
+        .metadata
         .as_ref()
         .and_then(|m| m["dmarcAlertedAt"].as_i64())
         .unwrap_or_default();
-    if now.unix_timestamp() - last < 24 * 3600 {
+    if now - last < 24 * 3600 {
         return Ok(false);
     }
-    let mut metadata = metadata.unwrap_or_else(|| json!({}));
-    if !metadata.is_object() {
-        metadata = json!({});
-    }
-    metadata["dmarcAlertedAt"] = json!(now.unix_timestamp());
-    mail_domains::Entity::update_many()
-        .col_expr(mail_domains::Column::Metadata, Expr::value(metadata))
-        .filter(mail_domains::Column::Id.eq(mail_domain_id))
-        .exec(&orm(db))
-        .await?;
+    set_metadata(db, row, "dmarcAlertedAt", json!(now)).await?;
     Ok(true)
+}
+
+/// The policy the workspace was last told the domain is ready for.
+const READY_FOR: &str = "dmarcReadyFor";
+
+/// The stricter policy the domain has just become ready for, once per
+/// policy: it is noted on the domain, and later calls answer `None`.
+///
+/// `published` is the policy the report saw in the DNS. When the domain's
+/// last DNS check says another, the owner changed the record since: the
+/// advice would be about the old one, so nothing is said.
+///
+/// # Errors
+///
+/// The tenant database's.
+pub(super) async fn claim_ready(
+    db: &PgPool,
+    mail_domain_id: &str,
+    published: &str,
+) -> Result<Option<String>, DbErr> {
+    let Some(row) = mail_domain(db, mail_domain_id).await? else {
+        return Ok(None);
+    };
+    // Only the published records matter here, not the one to suggest.
+    let inspection = dmarc_reports::checked_record(&row, None).inspection;
+    let Some(current) = inspection.policy.as_ref().map(|p| p.p.as_str()) else {
+        return Ok(None);
+    };
+    let told = row.metadata.as_ref().and_then(|m| m[READY_FOR].as_str());
+    if !current.eq_ignore_ascii_case(published)
+        || readiness::next_policy(current).is_none_or(|next| told == Some(next))
+    {
+        return Ok(None);
+    }
+    let conn = orm(db);
+    let marks = dmarc_reports::marks(&conn, mail_domain_id).await?;
+    let now = OffsetDateTime::now_utc();
+    let advice = dmarc_reports::advice(&conn, mail_domain_id, &inspection, &marks, now).await?;
+    let Some(next) = advice.next.filter(|_| advice.ready) else {
+        return Ok(None);
+    };
+    set_metadata(db, row, READY_FOR, json!(next)).await?;
+    Ok(Some(next))
 }
 
 /// The user ids of the workspace's active owners and admins.

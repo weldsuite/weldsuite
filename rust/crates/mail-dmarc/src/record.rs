@@ -215,14 +215,15 @@ impl Record {
         Self { tags }
     }
 
-    /// This record with policy `p` and without `pct`, the next step of
+    /// This record with policy `p`, without `pct` and `t` (either would keep
+    /// receivers from applying it in full): the next step of
     /// [`crate::readiness`].
     #[must_use]
     pub fn with_policy(&self, p: &str) -> Self {
         let mut tags: Vec<(String, String)> = self
             .tags
             .iter()
-            .filter(|(tag, _)| tag != "pct")
+            .filter(|(tag, _)| tag != "pct" && tag != "t")
             .cloned()
             .collect();
         match tags.iter_mut().find(|(tag, _)| tag == "p") {
@@ -453,6 +454,8 @@ mod tests {
             record.with_policy("quarantine").render(),
             "v=DMARC1; p=quarantine; rua=mailto:a@x.test"
         );
+        let testing = Record::parse("v=DMARC1; p=quarantine; t=y").expect("record");
+        assert_eq!(testing.with_policy("reject").render(), "v=DMARC1; p=reject");
         let rua_only = Record::parse("v=DMARC1; rua=mailto:a@x.test").expect("record");
         assert_eq!(
             rua_only.with_policy("quarantine").render(),

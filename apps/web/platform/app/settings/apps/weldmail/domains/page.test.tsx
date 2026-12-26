@@ -630,6 +630,113 @@ describe('MailDomainsSettingsPage DMARC', () => {
     expect(screen.getByText(/r-abc@dmarc\.weldsuite\.eu/)).toBeInTheDocument();
   });
 
+  it('shows the policy without opening the panel, and where the domain is on the way', () => {
+    const policy = (p: string, overrides = {}) => ({
+      state: 'ok' as const,
+      found: [`v=DMARC1; p=${p}`],
+      reportsToWeldSuite: true,
+      policy: {
+        p,
+        sp: null,
+        np: null,
+        pct: null,
+        testing: false,
+        adkim: 'r' as const,
+        aspf: 'r' as const,
+        rua: [],
+        ruf: [],
+        ...overrides,
+      },
+    });
+    const { steps, stepName, doneTitle } = td.dmarc.advice;
+    const showing = (check: ReturnType<typeof policy>) => {
+      state.settings = {
+        data: {
+          accounts: [],
+          domains: [
+            domain({
+              dnsStatus: 'verified',
+              dnsRecords: [
+                {
+                  type: 'TXT',
+                  name: '_dmarc.acme.nl',
+                  value: `v=DMARC1; p=${check.policy.p}`,
+                  purpose: 'dmarc',
+                  verified: true,
+                  dmarc: check,
+                },
+              ],
+            }),
+          ],
+          usage: null,
+        },
+        isLoading: false,
+      };
+      withSummary(
+        summary({
+          record: { ...check, suggested: null },
+          advice: {
+            current: check.policy.p,
+            next: null,
+            ready: false,
+            suggestedRecord: null,
+            blockers: [],
+          },
+        }),
+      );
+      return render(<MailDomainsSettingsPage />);
+    };
+
+    // The badge is part of the button, so its name tells the policy too.
+    const panelButton = () =>
+      screen.getByRole('button', {
+        name: (name) => name.startsWith(td.dmarc.title) && name.endsWith(steps.reject.badge),
+      });
+
+    const { unmount } = showing(policy('reject'));
+    expect(screen.queryByRole('listitem', { current: 'step' })).not.toBeInTheDocument();
+    fireEvent.click(panelButton());
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
+      stepName.replace('{number}', '3').replace('{name}', steps.reject.name),
+    );
+    expect(screen.getByText(doneTitle)).toBeInTheDocument();
+    unmount();
+
+    // A policy still in test mode is not enforced, so the way isn't done.
+    showing(policy('reject', { testing: true }));
+    fireEvent.click(panelButton());
+    expect(screen.queryByText(doneTitle)).not.toBeInTheDocument();
+  });
+
+  it('says where to change the record, with the way to WeldHost', () => {
+    state.settings = {
+      data: {
+        accounts: [],
+        domains: [domain({ dnsStatus: 'verified', weldHostDomainId: 'dom_1' })],
+        usage: null,
+      },
+      isLoading: false,
+    };
+    withSummary(
+      summary({
+        advice: {
+          current: 'none',
+          next: 'quarantine',
+          ready: true,
+          suggestedRecord: 'v=DMARC1; p=quarantine',
+          blockers: [],
+        },
+      }),
+    );
+    render(<MailDomainsSettingsPage />);
+    fireEvent.click(screen.getByRole('button', { name: td.dmarc.title }));
+    expect(screen.getByText(/_dmarc\.acme\.nl/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: td.weldHost.open })).toHaveAttribute(
+      'href',
+      '/weldhost/domains/dom_1',
+    );
+  });
+
   it('names every other blocker', () => {
     verifiedSettings();
     withSummary(

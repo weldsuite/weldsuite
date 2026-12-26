@@ -24,6 +24,8 @@
 //! - [`domains`]: the `MailDomains` port for custom domains on Kubernetes
 //!   (MAIL-010), in place of the Cloudflare Email Routing API; [`mta_domains`]
 //!   is its client for the EU edition's own MTA (MAIL-011).
+//! - [`dmarc_reports`]: a custom domain's stored DMARC reports, summed, and the
+//!   advice on a stricter policy (MAIL-015).
 //! - [`sender_rules`]: Block sender's and Not spam's rules for one address;
 //!   "Not spam" makes the allow rule the inbound spam scorer honours.
 //! - [`threats`], [`threat_feeds`]: the link checks behind WeldMail's threat
@@ -38,6 +40,7 @@ pub mod ai_usage;
 pub mod analytics;
 pub mod attachments;
 pub mod contacts;
+pub mod dmarc_reports;
 pub mod domains;
 pub mod drafts;
 pub mod folders;
