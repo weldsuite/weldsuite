@@ -1,8 +1,6 @@
 package org.weldsuite.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -66,16 +63,16 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collectLatest
 
 // The form of a page that adds or edits a record, `FormField.swift` in the iOS
-// apps' WeldUI: outlined boxes with the field's name inside, under headings,
-// and dashed rows for what can be added.
+// apps' WeldUI: outlined boxes under their names, grouped under headings, and
+// dashed rows for what can be added.
 
 /** Every one-line box is as high, empty or filled, so typing moves nothing. */
-val FormBoxHeight = 60.dp
+val FormBoxHeight = 52.dp
 private val Inset = 16.dp
 private val Shape = RoundedCornerShape(Tokens.Radius.xlarge)
 
 @Composable
-private fun lineColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+private fun lineColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
 
 @Composable
 private fun formText(): TextStyle =
@@ -83,7 +80,8 @@ private fun formText(): TextStyle =
 
 /**
  * The outlined box around one thing that is typed or picked, darker while it
- * is typed in and red with an [error]. The error stands in the [hint]'s place.
+ * is typed in and red with an [error]. [heading] is its name above it; the
+ * error stands in the [hint]'s place under it.
  */
 @Composable
 fun FormBox(
@@ -92,28 +90,34 @@ fun FormBox(
     hint: String? = null,
     error: String? = null,
     onClick: (() -> Unit)? = null,
+    heading: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val danger = Tokens.Status.danger.current()
     var holdsFocus by remember { mutableStateOf(false) }
-    val line = if (error != null) danger else if (focused || holdsFocus) colors.onSurface else lineColor()
-    // The keyboard leaves the whole box in view, not only the line that is typed.
+    var typing by remember { mutableStateOf(false) }
+    val active = focused || holdsFocus
+    val line = if (error != null) danger else if (active) colors.onSurface else lineColor()
+    // The keyboard leaves the whole box in view with its name, not only the line that is typed.
     val view = remember { BringIntoViewRequester() }
     val keyboard = WindowInsets.ime
     val density = LocalDensity.current
-    LaunchedEffect(holdsFocus) {
-        if (holdsFocus) snapshotFlow { keyboard.getBottom(density) }.collectLatest { view.bringIntoView() }
+    LaunchedEffect(typing) {
+        if (typing) snapshotFlow { keyboard.getBottom(density) }.collectLatest { view.bringIntoView() }
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
+    Column(
+        modifier.fillMaxWidth().bringIntoViewRequester(view).onFocusChanged { typing = it.hasFocus },
+        verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+    ) {
+        heading?.invoke()
         Row(
             Modifier
                 .fillMaxWidth()
-                .bringIntoViewRequester(view)
                 .onFocusChanged { holdsFocus = it.hasFocus }
                 .clip(Shape)
-                .background(Tokens.Palette.secondary.current())
-                .border(1.5.dp, line, Shape)
+                .background(Tokens.Palette.card.current())
+                .border(if (active || error != null) 1.5.dp else 1.dp, line, Shape)
                 .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
                 .heightIn(min = FormBoxHeight),
             content = content,
@@ -121,7 +125,7 @@ fun FormBox(
         val note = error ?: hint
         if (note != null) {
             val tint = if (error != null) danger else colors.onSurfaceVariant
-            Row(Modifier.padding(horizontal = Inset), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(painterResource(R.drawable.lucide_info), null, Modifier.padding(top = 2.dp).size(14.dp), tint = tint)
                 Text(note, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp), color = tint)
             }
@@ -129,26 +133,27 @@ fun FormBox(
     }
 }
 
-/** The small name at the top of a box that holds something. */
+/** How the name above a box is written, also one that is typed itself. */
+@Composable
+fun formLabelStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+    fontSize = 15.sp,
+    lineHeight = 20.sp,
+    fontWeight = FontWeight.Medium,
+    color = MaterialTheme.colorScheme.onSurface,
+)
+
+/** The name above a box. */
 @Composable
 fun FormLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        modifier,
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    Text(text, modifier, style = formLabelStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /**
- * A box that is typed in. Empty, its [label] fills it; typed in or filled, the
- * label stands small above the value. A tap anywhere in the box starts typing.
- * [required] puts a star behind the label, [startsFocused] is for a field that
- * was just added. [leading] is a mark before the text, [note] stands behind
- * the small label (a password's strength), [heading] in its place where the
- * name is typed too, and [trailing] holds buttons (show).
+ * A box that is typed in, with its [label] above it. [required] puts a star
+ * behind the label, [startsFocused] is for a field that was just added.
+ * [note] stands behind the label once something is typed (a password's
+ * strength), [heading] in the label's place where the name is typed too, and
+ * [trailing] holds buttons (show).
  */
 @Composable
 fun FormField(
@@ -168,78 +173,62 @@ fun FormField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     focus: FocusRequester = remember { FocusRequester() },
     startsFocused: Boolean = false,
-    leading: (@Composable () -> Unit)? = null,
     note: (@Composable () -> Unit)? = null,
     heading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val raised = focused || value.isNotEmpty() || heading != null
-    val small by animateFloatAsState(if (raised) 1f else 0f, tween(150), label = "label")
     val style = formText()
-    val shownLabel = if (required) "$label*" else label
-    // A box of several lines has its label where the text starts.
-    val tall = !singleLine && minLines > 1
     if (startsFocused) LaunchedEffect(Unit) { focus.requestFocus() }
 
-    FormBox(modifier, focused = focused, hint = hint, error = error) {
-        if (leading != null) Box(Modifier.height(FormBoxHeight).padding(start = Tokens.Spacing.m), Alignment.Center) { leading() }
+    FormBox(
+        modifier,
+        focused = focused,
+        hint = hint,
+        error = error,
+        heading = heading ?: {
+            Row(
+                Modifier.silentClickable { focus.requestFocus() },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+            ) {
+                // The field is called by its name already.
+                FormLabel(if (required) "$label*" else label, Modifier.clearAndSetSemantics {})
+                if (value.isNotEmpty()) note?.invoke()
+            }
+        },
+    ) {
         Box(
-            Modifier.weight(1f).silentClickable { focus.requestFocus() }.heightIn(min = FormBoxHeight),
-            contentAlignment = if (tall) Alignment.TopStart else Alignment.CenterStart,
+            Modifier.weight(1f).silentClickable { focus.requestFocus() }.heightIn(min = FormBoxHeight).padding(horizontal = Inset, vertical = 14.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = Inset, vertical = Tokens.Spacing.s), Arrangement.spacedBy(2.dp)) {
-                if (heading != null) {
-                    heading()
-                } else {
-                    Row(
-                        Modifier.alpha(small),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-                    ) {
-                        // The field is called by its name already.
-                        FormLabel(shownLabel, Modifier.clearAndSetSemantics {})
-                        if (value.isNotEmpty()) note?.invoke()
-                    }
-                }
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label }.tagged(tag),
-                    textStyle = if (monospace) style.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium) else style,
-                    singleLine = singleLine,
-                    minLines = if (singleLine) 1 else minLines,
-                    visualTransformation = visualTransformation,
-                    keyboardOptions = keyboardOptions,
-                    interactionSource = interaction,
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
-                    decorationBox = { inner ->
-                        Box {
-                            if (value.isEmpty() && raised) {
-                                Text(
-                                    placeholder,
-                                    style = style,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            inner()
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label }.tagged(tag),
+                textStyle = if (monospace) style.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium) else style,
+                singleLine = singleLine,
+                minLines = if (singleLine) 1 else minLines,
+                visualTransformation = visualTransformation,
+                keyboardOptions = keyboardOptions,
+                interactionSource = interaction,
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                decorationBox = { inner ->
+                    Box {
+                        if (value.isEmpty()) {
+                            Text(
+                                placeholder,
+                                style = style,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                    },
-                )
-            }
-            if (small < 1f) {
-                Text(
-                    shownLabel,
-                    Modifier.padding(horizontal = Inset).padding(top = if (tall) 18.dp else 0.dp).alpha(1f - small).clearAndSetSemantics {},
-                    style = style,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+                        inner()
+                    }
+                },
+            )
         }
         if (trailing != null) {
             Row(Modifier.height(FormBoxHeight).padding(end = Tokens.Spacing.s), verticalAlignment = Alignment.CenterVertically, content = trailing)
@@ -304,8 +293,8 @@ fun FormButton(title: String, tag: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Tokens.Palette.secondary.current())
-            .border(1.dp, Tokens.Palette.input.current(), shape)
+            .background(Tokens.Palette.card.current())
+            .border(1.dp, lineColor(), shape)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 46.dp)
             .padding(horizontal = Inset)

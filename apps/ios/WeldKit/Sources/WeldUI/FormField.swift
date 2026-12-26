@@ -1,38 +1,49 @@
 import SwiftUI
 
-// The form of a page that adds or edits a record: outlined boxes with the
-// field's name inside, under headings, and dashed rows for what can be added.
+// The form of a page that adds or edits a record: outlined boxes under their
+// names, grouped under headings, and dashed rows for what can be added.
 // The icons (`lucide-info`, `lucide-plus`) come from the app's own catalog.
 
+/// Every one-line box is as high, empty or filled, so typing moves nothing.
+public let formBoxHeight: CGFloat = 52
+
 private enum FormMetrics {
-    /// Every one-line box is as high, empty or filled, so typing moves nothing.
-    static let height: CGFloat = 60
     static let inset: CGFloat = 16
     static let shape = RoundedRectangle(cornerRadius: Tokens.Radius.xlarge, style: .continuous)
-    static let line = Tokens.Palette.mutedForeground.opacity(0.5)
+    static let line = Tokens.Palette.mutedForeground.opacity(0.35)
 }
 
 /// The outlined box around one thing that is typed or picked, darker while it
-/// is typed in and red with an `error`. The error stands in the `hint`'s place.
-public struct FormBox<Content: View>: View {
+/// is typed in and red with an `error`. `heading` is its name above it; the
+/// error stands in the `hint`'s place under it.
+public struct FormBox<Heading: View, Content: View>: View {
     private let focused: Bool
     private let hint: String?
     private let error: String?
+    private let heading: Heading
     private let content: Content
 
-    public init(focused: Bool = false, hint: String? = nil, error: String? = nil, @ViewBuilder content: () -> Content) {
+    public init(
+        focused: Bool = false,
+        hint: String? = nil,
+        error: String? = nil,
+        @ViewBuilder heading: () -> Heading,
+        @ViewBuilder content: () -> Content
+    ) {
         self.focused = focused
         self.hint = hint
         self.error = error
+        self.heading = heading()
         self.content = content()
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+            heading
             content
-                .frame(maxWidth: .infinity, minHeight: FormMetrics.height, alignment: .leading)
-                .background(Tokens.Palette.secondary, in: FormMetrics.shape)
-                .overlay { FormMetrics.shape.strokeBorder(line, lineWidth: 1.5) }
+                .frame(maxWidth: .infinity, minHeight: formBoxHeight, alignment: .leading)
+                .background(Tokens.Palette.card, in: FormMetrics.shape)
+                .overlay { FormMetrics.shape.strokeBorder(line, lineWidth: focused || error != nil ? 1.5 : 1) }
                 .contentShape(FormMetrics.shape)
             if let note = error ?? hint {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -45,7 +56,6 @@ public struct FormBox<Content: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(error == nil ? Tokens.Palette.mutedForeground : Tokens.Status.danger)
-                .padding(.horizontal, FormMetrics.inset)
             }
         }
     }
@@ -65,7 +75,8 @@ public enum FormInputStyle: Equatable, Sendable {
     case lines(Int)
 }
 
-/// The typing part of a box, for a `FormBox` an app fills itself.
+/// The typing part of a box, for a `FormBox` an app fills itself. A tap
+/// anywhere in it starts typing.
 public struct FormInput: View {
     private let name: String
     private let tag: String
@@ -107,6 +118,11 @@ public struct FormInput: View {
         .focused(focus)
         // Dots, a monospaced value and a placeholder are as high.
         .frame(minHeight: 22, alignment: .leading)
+        .padding(.vertical, (formBoxHeight - 22) / 2)
+        .padding(.horizontal, FormMetrics.inset)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { focus.wrappedValue = true }
         .accessibilityLabel(name)
         .accessibilityIdentifier(tag)
     }
@@ -116,25 +132,29 @@ public struct FormInput: View {
     }
 }
 
-/// The small name at the top of a box that holds something.
+/// The name above a box.
 public struct FormLabel: View {
+    /// Also for a name that is typed itself.
+    public static let font = Font.inter(size: 15, weight: .medium)
+
     private let text: String
 
     public init(_ text: String) { self.text = text }
 
     public var body: some View {
         Text(text)
-            .font(.inter(size: 13))
-            .foregroundStyle(Tokens.Palette.mutedForeground)
+            .font(Self.font)
+            .foregroundStyle(Tokens.Palette.foreground)
             .lineLimit(1)
+            // The field is called by its name already.
+            .accessibilityHidden(true)
     }
 }
 
-/// A box that is typed in. Empty, its label fills it; typed in or filled, the
-/// label stands small above the value. A tap anywhere in the box starts
-/// typing. `leading` is a mark before the text, `note` stands behind the small
-/// label (a password's strength) and `trailing` holds buttons (show).
-public struct FormField<Leading: View, Note: View, Trailing: View>: View {
+/// A box that is typed in, with its label above it. `note` stands behind the
+/// label once something is typed (a password's strength) and `trailing` holds
+/// buttons (show).
+public struct FormField<Note: View, Trailing: View>: View {
     private let label: String
     private let required: Bool
     private let tag: String
@@ -146,7 +166,6 @@ public struct FormField<Leading: View, Note: View, Trailing: View>: View {
     private let error: String?
     private let startsFocused: Bool
     private let focusRequest: Int
-    private let leading: Leading
     private let note: Note
     private let trailing: Trailing
 
@@ -166,7 +185,6 @@ public struct FormField<Leading: View, Note: View, Trailing: View>: View {
         error: String? = nil,
         startsFocused: Bool = false,
         focusRequest: Int = 0,
-        @ViewBuilder leading: () -> Leading = { EmptyView() },
         @ViewBuilder note: () -> Note = { EmptyView() },
         @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) {
@@ -181,56 +199,28 @@ public struct FormField<Leading: View, Note: View, Trailing: View>: View {
         self.error = error
         self.startsFocused = startsFocused
         self.focusRequest = focusRequest
-        self.leading = leading()
         self.note = note()
         self.trailing = trailing()
     }
 
     public var body: some View {
         FormBox(focused: focused, hint: hint, error: error) {
+            HStack(spacing: Tokens.Spacing.s) {
+                FormLabel(required ? "\(label)*" : label)
+                if !text.isEmpty { note }
+            }
+            .onTapGesture { focused = true }
+        } content: {
             HStack(alignment: .top, spacing: 0) {
-                leading.frame(height: FormMetrics.height)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: Tokens.Spacing.s) {
-                        FormLabel(shownLabel).accessibilityHidden(true)
-                        if !text.isEmpty { note }
-                    }
-                    .opacity(raised ? 1 : 0)
-                    FormInput(
-                        name: label, tag: tag, text: $text, placeholder: raised ? placeholder : "",
-                        style: style, monospaced: monospaced, focus: $focused
-                    )
-                }
-                .padding(.vertical, 9)
-                .frame(maxWidth: .infinity, minHeight: FormMetrics.height, alignment: .leading)
-                .overlay(alignment: tall ? .topLeading : .leading) {
-                    Text(shownLabel)
-                        .font(.inter(size: 17))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
-                        .padding(.top, tall ? 19 : 0)
-                        .opacity(raised ? 0 : 1)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, FormMetrics.inset)
-                .contentShape(Rectangle())
-                .onTapGesture { focused = true }
-                trailing.frame(height: FormMetrics.height)
+                FormInput(
+                    name: label, tag: tag, text: $text, placeholder: placeholder,
+                    style: style, monospaced: monospaced, focus: $focused
+                )
+                trailing.frame(height: formBoxHeight)
             }
         }
-        .animation(.easeOut(duration: 0.15), value: raised)
         .onAppear { if startsFocused { focused = true } }
         .onChange(of: focusRequest) { focused = true }
-    }
-
-    private var shownLabel: String { required ? "\(label)*" : label }
-    private var raised: Bool { focused || !text.isEmpty }
-
-    /// A box of several lines has its label where the text starts.
-    private var tall: Bool {
-        if case let .lines(count) = style { return count > 1 }
-        return false
     }
 }
 
@@ -264,7 +254,7 @@ public struct FormAddLabel: View {
         }
         .foregroundStyle(Tokens.Palette.foreground)
         .padding(.horizontal, FormMetrics.inset)
-        .frame(maxWidth: .infinity, minHeight: FormMetrics.height)
+        .frame(maxWidth: .infinity, minHeight: formBoxHeight)
         .overlay { FormMetrics.shape.strokeBorder(FormMetrics.line, style: StrokeStyle(lineWidth: 1.2, dash: [6, 5])) }
         .contentShape(FormMetrics.shape)
     }
@@ -283,8 +273,8 @@ public struct FormButtonLabel: View {
             .font(.inter(size: 15, weight: .semibold))
             .foregroundStyle(Tokens.Palette.foreground)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Tokens.Palette.secondary, in: shape)
-            .overlay { shape.strokeBorder(Tokens.Palette.input, lineWidth: 1) }
+            .background(Tokens.Palette.card, in: shape)
+            .overlay { shape.strokeBorder(FormMetrics.line, lineWidth: 1) }
             .contentShape(shape)
     }
 }
