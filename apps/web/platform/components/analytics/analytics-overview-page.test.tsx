@@ -12,6 +12,12 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+// WeldInsightsLink reads the app catalog; the answers below are the overview's.
+vi.mock('@/hooks/queries/use-settings-queries', () => ({
+  isListedInStore: () => true,
+  useAvailableApps: () => ({ data: [] }),
+}));
+
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: () => Promise.resolve(api) }),
 }));
