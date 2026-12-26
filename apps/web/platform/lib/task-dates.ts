@@ -18,6 +18,8 @@ export interface TaskDates {
   /** The IANA zone the days are in. */
   zone: string;
   read(stored: string | null | undefined): Date | undefined;
+  /** A moment that is certainly not a plain day, such as a calendar slot, as `read` would give it. */
+  fromMoment(moment: Date): Date;
   write(date: Date): string;
   /** Now, as `read` would give it: to compare with dates from `read`. */
   now(): Date;
@@ -35,8 +37,16 @@ export function createTaskDates(zone?: string | null): TaskDates {
     date.setSeconds(moment.getUTCSeconds(), moment.getUTCMilliseconds());
     return date;
   };
+  // `read` takes midnight UTC for a plain day. A time of day that falls exactly
+  // on it (16:00 in Los Angeles) is stored a millisecond later, to stay a time.
+  const stamp = (moment: Date, date: Date): string => {
+    const isDay = date.getTime() === new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    const clashes = !isDay && moment.getTime() % DAY_MS === 0;
+    return new Date(moment.getTime() + (clashes ? 1 : 0)).toISOString();
+  };
   return {
     zone: target,
+    fromMoment: shift,
     read(stored) {
       if (!stored) return undefined;
       const moment = new Date(stored);
@@ -49,7 +59,7 @@ export function createTaskDates(zone?: string | null): TaskDates {
       return shift(moment);
     },
     write(date) {
-      if (target === viewer) return date.toISOString();
+      if (target === viewer) return stamp(date, date);
       const pad = (value: number) => String(value).padStart(2, '0');
       const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
       const moment = zonedWallClockToInstant(
@@ -57,7 +67,7 @@ export function createTaskDates(zone?: string | null): TaskDates {
         target,
       );
       if (!moment) return date.toISOString();
-      return new Date(moment.getTime() + date.getMilliseconds()).toISOString();
+      return stamp(new Date(moment.getTime() + date.getMilliseconds()), date);
     },
     now: () => shift(new Date()),
   };

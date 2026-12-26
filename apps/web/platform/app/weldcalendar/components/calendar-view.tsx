@@ -2271,7 +2271,7 @@ export function QuickCreateCard({
     const dueDate = taskDueDate
       ? slot && taskDueTime
         ? // A slot is a moment on this calendar, not a day: give it as the workspace's clock shows it.
-          taskDates.read(slot.start.toISOString())
+          taskDates.fromMoment(slot.start)
         : new Date(taskDueDate.getFullYear(), taskDueDate.getMonth(), taskDueDate.getDate())
       : undefined;
     // Tasks are assigned to users: the members' user ids (flow-api keeps the

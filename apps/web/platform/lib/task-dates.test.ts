@@ -28,6 +28,23 @@ describe('task dates in an Amsterdam workspace', () => {
     expect(dates.write(dates.read(stored)!)).toBe(stored);
   });
 
+  it.each([
+    ['America/Los_Angeles', 'America/Los_Angeles', 16],
+    ['America/Los_Angeles', 'Europe/Amsterdam', 16],
+    ['Europe/Amsterdam', 'America/New_York', 1],
+  ])('keep a time that falls on midnight UTC, in %s for a viewer in %s', (zone, viewer, hour) => {
+    vi.stubEnv('TZ', viewer);
+    const dates = createTaskDates(zone);
+    const slot = dates.fromMoment(new Date('2026-12-23T00:00:00.000Z'));
+    expect(slot.getHours()).toBe(hour);
+    const stored = dates.write(slot);
+    expect(stored).toBe('2026-12-23T00:00:00.001Z');
+    // Read and saved again, it is still the same time on the same day.
+    expect(day(dates.read(stored))).toBe(day(slot));
+    expect(dates.read(stored)?.getHours()).toBe(hour);
+    expect(dates.write(dates.read(stored)!)).toBe(stored);
+  });
+
   it('take today from the workspace', () => {
     vi.stubEnv('TZ', 'America/New_York');
     vi.useFakeTimers({ now: new Date('2026-12-22T01:00:00Z') });
