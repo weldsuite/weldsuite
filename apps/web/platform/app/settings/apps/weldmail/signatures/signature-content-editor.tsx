@@ -10,6 +10,7 @@ import { useRovingToolbar } from '@weldsuite/ui/hooks/use-roving-toolbar';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
 import { DarkImageOverlay } from '@/app/weldmail/components/dark-image-overlay';
+import { VariablePicker } from '@/app/weldmail/components/variable-picker';
 import { sanitizeSignatureHtml } from '@/app/weldmail/lib/signature';
 import { escapeHtml } from '@/app/weldmail/lib/link-url';
 import { SIGNATURE_IMAGE_ACCEPT, SignatureImageError } from './use-signature-image-upload';
@@ -34,7 +35,8 @@ function webUrl(value: string): string | null {
  * The signature body: a small rich-text editor with the formatting a signature
  * needs, links, and images uploaded from the computer or linked by URL (a logo
  * on the company site). Pasted HTML from a signature generator is kept, minus
- * anything unsafe; pasted or dropped image files are uploaded.
+ * anything unsafe; pasted or dropped image files are uploaded. The body of an
+ * email template is written in it too.
  */
 export function SignatureContentEditor({
   editorRef,
@@ -42,6 +44,10 @@ export function SignatureContentEditor({
   hintId,
   onUploadImage,
   isUploading,
+  placeholder,
+  sanitize = sanitizeSignatureHtml,
+  allowVariables = false,
+  testId = 'signature-content-editor',
 }: Readonly<{
   editorRef: React.RefObject<HTMLDivElement | null>;
   /** Id of the visible label that names the editor. */
@@ -51,6 +57,13 @@ export function SignatureContentEditor({
   /** Uploads an image and resolves with its public URL. */
   onUploadImage: (file: File) => Promise<string>;
   isUploading: boolean;
+  /** Shown while the editor is empty; the signature's own text when left out. */
+  placeholder?: string;
+  /** Cleans pasted HTML. */
+  sanitize?: (html: string) => string;
+  /** Adds the button that inserts a `{{variable}}` (email templates). */
+  allowVariables?: boolean;
+  testId?: string;
 }>) {
   const { t } = useI18n();
   const ts = getTranslations('settings').weldmail.signatures;
@@ -171,6 +184,18 @@ export function SignatureContentEditor({
             onSubmitUrl={insertImage}
             isUploading={isUploading}
           />
+          {allowVariables && (
+            <VariablePicker
+              modal
+              side="bottom"
+              className={TOOL_BUTTON}
+              onOpen={rememberSelection}
+              onInsert={(variable) => {
+                restoreSelection();
+                runEditorCommand('insertText', variable);
+              }}
+            />
+          )}
         </fieldset>
         <hr aria-orientation="vertical" className="mx-0.5 h-4 w-px border-0 border-l border-border" />
         <ToolButton label={t.mail.toolbar.removeFormatting} onClick={() => command('removeFormat')}>
@@ -208,8 +233,8 @@ export function SignatureContentEditor({
           aria-describedby={hintId}
           tabIndex={0}
           suppressContentEditableWarning
-          data-placeholder={ts.contentPlaceholder}
-          data-testid="signature-content-editor"
+          data-placeholder={placeholder ?? ts.contentPlaceholder}
+          data-testid={testId}
           className="min-h-[140px] max-h-[320px] overflow-y-auto px-3 py-2 text-sm outline-none [&:empty:before]:content-[attr(data-placeholder)] [&:empty:before]:text-muted-foreground [&_img]:max-w-full [&_a]:text-primary [&_a]:underline"
           onBlur={rememberSelection}
           onPaste={(e) => {
@@ -225,7 +250,7 @@ export function SignatureContentEditor({
             // Keep pasted signatures (from a generator or another client), minus anything unsafe.
             if (!html) return;
             e.preventDefault();
-            runEditorCommand('insertHTML', sanitizeSignatureHtml(html));
+            runEditorCommand('insertHTML', sanitize(html));
           }}
           onDrop={(e) => {
             const files = imageFiles(e.dataTransfer.files);

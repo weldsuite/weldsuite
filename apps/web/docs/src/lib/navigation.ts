@@ -135,6 +135,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Send and reply to email', href: '/weldmail/send-email' },
           { title: 'Organize your mail', href: '/weldmail/organize-mail' },
           { title: 'Signatures', href: '/weldmail/signatures' },
+          { title: 'Email templates', href: '/weldmail/templates' },
           { title: 'Shared mailboxes and groups', href: '/weldmail/shared-mailboxes' },
           { title: 'Use your own domain', href: '/weldmail/custom-domain' },
           { title: 'WeldMail AI', href: '/weldmail/ai' },

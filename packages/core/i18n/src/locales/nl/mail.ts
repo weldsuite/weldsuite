@@ -539,6 +539,19 @@ export const mail = {
     },
 
     // Shared compose toolbar tooltips
+    // Email templates in compose
+    templates: {
+      insert: 'Sjabloon invoegen',
+      search: 'Sjablonen zoeken...',
+      noneYet: 'Er zijn nog geen sjablonen',
+      noneFound: 'Geen sjablonen gevonden',
+      manage: 'Sjablonen beheren',
+      loadFailed: 'Sjablonen laden mislukt',
+      insertFailed: 'Sjabloon invoegen mislukt',
+      fillTitle: '"{name}" invullen',
+      fillDescription: 'Dit sjabloon vraagt om de gegevens hieronder. De naam en het bedrijf van de ontvanger worden bij het verzenden ingevuld.',
+    },
+
     toolbar: {
       bold: 'Vet',
       italic: 'Cursief',
@@ -1332,7 +1345,6 @@ export const mail = {
       emojiPickerComingSoon: 'Emoji-kiezer komt binnenkort',
       driveIntegrationComingSoon: 'Drive-integratie komt binnenkort',
       reminderSet: 'Herinnering ingesteld',
-      templatePickerComingSoon: 'Sjabloonkiezer komt binnenkort',
       moreOptionsComingSoon: 'Meer opties komen binnenkort',
       draftDiscarded: 'Concept verwijderd',
       replySentSuccessfully: 'Antwoord succesvol verzonden',

@@ -34,6 +34,8 @@ export const mailKeys = {
   rule: (id: string) => [...mailKeys.all, 'rules', 'detail', id] as const,
   templates: (filters?: Record<string, unknown>) =>
     [...mailKeys.all, 'templates', filters] as const,
+  /** Every template list and detail; `templates()` ends in `undefined`, so it is no prefix. */
+  templatesAll: () => [...mailKeys.all, 'templates'] as const,
   template: (id: string) => [...mailKeys.all, 'templates', 'detail', id] as const,
   templateCategories: () => [...mailKeys.all, 'templates', 'categories'] as const,
   signatures: () => [...mailKeys.all, 'signatures'] as const,

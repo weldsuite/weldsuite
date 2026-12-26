@@ -22,6 +22,7 @@ import { appSettingsKeys } from '@/hooks/queries/use-app-settings-queries';
 import { mailKeys } from '@/hooks/queries/mail-keys';
 import { patchCachedImportant } from '@/app/weldmail/lib/important-cache';
 import { refreshSidebarBadges } from '@/hooks/use-sidebar-badges';
+import { fetchAllPages } from '@/lib/api/cursor-paging';
 import { fetchAllMailAccounts } from '@/app/weldmail/lib/all-mail-accounts';
 import { mailLabelThreadsInfiniteQueryOptions } from '@/app/weldmail/lib/mail-label-threads-query';
 import {
@@ -43,6 +44,8 @@ import type {
   UpdateMailLabelInput,
   CreateMailSignatureInput,
   UpdateMailSignatureInput,
+  CreateMailTemplateInput,
+  UpdateMailTemplateInput,
   CreateMailDraftInput,
   CheckWeldMailAddressInput,
   ReserveWeldMailAddressInput,
@@ -679,6 +682,68 @@ export function useDeleteMailSignature() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: mailKeys.signatures() });
     },
+  });
+}
+
+// =============================================================================
+// Templates
+// =============================================================================
+
+/**
+ * The workspace's email templates, all of them. `activeOnly` leaves out the
+ * ones switched off, which the composer does not offer.
+ */
+export function useMailTemplates({
+  activeOnly = false,
+  enabled = true,
+}: { activeOnly?: boolean; enabled?: boolean } = {}) {
+  const { mailTemplates } = useAppApi();
+  return useQuery({
+    queryKey: mailKeys.templates(activeOnly ? { isActive: true } : {}),
+    queryFn: async () => {
+      const { data } = await fetchAllPages((cursor) =>
+        mailTemplates.list({ limit: 100, cursor, ...(activeOnly ? { isActive: true } : {}) }),
+      );
+      return data;
+    },
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function useCreateMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateMailTemplateInput) => mailTemplates.create(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.templatesAll() }),
+  });
+}
+
+export function useUpdateMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...fields }: { id: string } & UpdateMailTemplateInput) => mailTemplates.update(id, fields),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.templatesAll() }),
+  });
+}
+
+export function useDeleteMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => mailTemplates.delete(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.templatesAll() }),
+  });
+}
+
+/** Subject and body of a template with `variables` in; counts as one use of it. */
+export function useRenderMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  return useMutation({
+    mutationFn: async ({ id, variables }: { id: string; variables: Record<string, string> }) =>
+      (await mailTemplates.render(id, { variables })).data,
   });
 }
 

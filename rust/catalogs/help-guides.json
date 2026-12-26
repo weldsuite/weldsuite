@@ -8052,7 +8052,7 @@
         },
         {
           "id": "write-a-new-message",
-          "text": "1. Click **Compose** above the message list.\n2. Check the **From** address. With more than one mailbox, pick the one to send from. Group addresses you may send as are listed under **Send as a group**.\n3. Type the recipients in **To**. Start typing a name to pick a contact. Click **Cc** or **Bcc** to add those fields.\n4. Add a subject and write your message.\n5. Click **Send email**, or press Ctrl+Enter.\n\nThe toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.\n\nWeldMail saves your message as a draft while you write. Close it with **Save and close draft** to finish it later from **Drafts**, or **Delete draft** to throw it away.",
+          "text": "1. Click **Compose** above the message list.\n2. Check the **From** address. With more than one mailbox, pick the one to send from. Group addresses you may send as are listed under **Send as a group**.\n3. Type the recipients in **To**. Start typing a name to pick a contact. Click **Cc** or **Bcc** to add those fields.\n4. Add a subject and write your message.\n5. Click **Send email**, or press Ctrl+Enter.\n\nThe toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files, inserts an [email template](/weldmail/templates) and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.\n\nWeldMail saves your message as a draft while you write. Close it with **Save and close draft** to finish it later from **Drafts**, or **Delete draft** to throw it away.",
           "title": "Write a new message"
         },
         {
@@ -8067,7 +8067,7 @@
         },
         {
           "id": "next-steps",
-          "text": "- [Organize your mail](/weldmail/organize-mail)\n- [Signatures](/weldmail/signatures)\n- [WeldMail AI](/weldmail/ai)",
+          "text": "- [Organize your mail](/weldmail/organize-mail)\n- [Signatures](/weldmail/signatures)\n- [Email templates](/weldmail/templates)\n- [WeldMail AI](/weldmail/ai)",
           "title": "Next steps"
         }
       ],
@@ -8216,6 +8216,39 @@
         }
       ],
       "title": "Signatures"
+    },
+    {
+      "app": "WeldMail",
+      "description": "Write emails once in WeldMail and reuse them, with variables such as the recipient's name filled in from WeldCRM.",
+      "path": "/weldmail/templates",
+      "sections": [
+        {
+          "id": null,
+          "text": "A template is an email you write once and use again: a quote follow-up, a welcome message, directions to your office. Everyone in the workspace who writes mail can use it.",
+          "title": null
+        },
+        {
+          "id": "create-a-template",
+          "text": "1. Open **Settings → Apps → WeldMail** and choose the **Templates** tab.\n2. Click **New template**.\n3. Give it a **Name**. You pick templates by this name in the composer; recipients never see it.\n4. Write the **Subject** and the **Message**. The toolbar has bold, italic, underline, links, images and variables.\n5. Click **Save**.\n\nClick a template in the list to change it. To remove one, open its menu and choose **Delete**. Emails you already sent with it stay as they are.\n\n**Who can change templates**\nCreating, editing and deleting templates needs the matching **Templates** permission in WeldMail, which an owner or admin can give to a role. Without it you can still use every template.",
+          "title": "Create a template"
+        },
+        {
+          "id": "use-a-template",
+          "text": "1. Start a new message, or reply to one.\n2. Click the **Insert template** button in the toolbar.\n3. Search for the template and click it.\n4. If the template asks for values, fill them in and click **Insert template**.\n\nThe template goes in where your cursor is, above your signature. Its subject is used when the message has none yet. You can change everything before you send.",
+          "title": "Use a template"
+        },
+        {
+          "id": "variables",
+          "text": "A variable is a word between double braces, such as `{{first_name}}`. It is replaced by the real value.\n\n| Variable | Filled in with |\n| --- | --- |\n| `{{first_name}}` | The recipient's first name in WeldCRM |\n| `{{last_name}}` | The recipient's last name in WeldCRM |\n| `{{full_name}}` | The recipient's full name in WeldCRM |\n| `{{company}}` | The recipient's company in WeldCRM |\n| `{{email}}` | The address the message goes to |\n\nThese are filled in when the message is sent, so you still see them between braces while you write. That works for a message with one address in **To**. If one can't be filled in, WeldMail asks before it sends.\n\nYou can also make up your own, such as `{{due_date}}` or `{{quote_number}}`: type them in the subject or the message. WeldMail asks for their values when someone inserts the template.",
+          "title": "Variables"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Send and reply to email](/weldmail/send-email)\n- [Signatures](/weldmail/signatures)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Email templates"
     },
     {
       "app": "WeldMeet",

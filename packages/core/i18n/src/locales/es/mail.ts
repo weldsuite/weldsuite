@@ -500,6 +500,19 @@ export const mail = {
     emailSizeExceeded: 'El correo supera el límite de {mb} MB (cuerpo + adjuntos).',
     loadingContacts: 'Cargando...',
   },
+  // Email templates in compose
+  templates: {
+    insert: 'Insertar plantilla',
+    search: 'Buscar plantillas...',
+    noneYet: 'Aún no hay plantillas',
+    noneFound: 'No se encontraron plantillas',
+    manage: 'Gestionar plantillas',
+    loadFailed: 'No se pudieron cargar las plantillas',
+    insertFailed: 'No se pudo insertar la plantilla',
+    fillTitle: 'Rellenar "{name}"',
+    fillDescription: 'Esta plantilla pide los datos siguientes. El nombre y la empresa del destinatario se rellenan al enviar.',
+  },
+
   toolbar: {
     bold: 'Negrita',
     italic: 'Cursiva',
@@ -1285,7 +1298,6 @@ export const mail = {
     emojiPickerComingSoon: 'Selector de emoji próximamente',
     driveIntegrationComingSoon: 'Integración con Drive próximamente',
     reminderSet: 'Recordatorio establecido',
-    templatePickerComingSoon: 'Selector de plantillas próximamente',
     moreOptionsComingSoon: 'Más opciones próximamente',
     draftDiscarded: 'Borrador descartado',
     replySentSuccessfully: 'Respuesta enviada correctamente',

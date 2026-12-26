@@ -119,7 +119,6 @@ export const sweep = {
       "insertFilesFromDrive": "Insert files using Drive",
       "insertLink": "Insert link",
       "insertPhoto": "Insert photo",
-      "insertTemplate": "Insert template",
       "moreOptions": "More options",
       "newMessage": "New Message",
       "popOutReply": "Pop out reply",
