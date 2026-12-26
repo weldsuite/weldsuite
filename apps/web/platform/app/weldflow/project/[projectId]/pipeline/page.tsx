@@ -47,7 +47,7 @@ import {
 } from 'lucide-react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { toast } from 'sonner';
-import { TASK_DELETED_EVENT } from '@/components/objects/task/use-task-data';
+import { TASK_DELETED_EVENT, TASKS_CHANGED_EVENT } from '@/components/objects/task/use-task-data';
 import { tasksApi, membersApi, stagesApi, labelsApi } from '@/app/weldflow/lib/api-client';
 import {
   Dialog,
@@ -86,6 +86,7 @@ import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { useProjectDelivery, useUpdateProjectDelivery, useProjectSprints } from '@/hooks/queries/use-flow-agile-queries';
 import { TaskTypeBadge } from '@/components/weldflow/agile/task-type-badge';
 import { SprintBar } from './_components/sprint-bar';
+import { dueDateBounds, localDay } from '@/app/weldflow/lib/due-date';
 import { defaultSprintId } from '@/app/weldflow/lib/sprint-metrics';
 import { WIP_LIMIT_MAX } from '@weldsuite/app-api-client/schemas/flow-agile';
 import { FlowProjectBoardSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
@@ -660,7 +661,9 @@ function matchesAssigneeFilter(feature: TaskFeature, filter: ActiveFilter): bool
 }
 
 function matchesDueFilter(feature: TaskFeature, filter: ActiveFilter): boolean {
-  const dueDate = feature.endAt.toISOString().split('T')[0];
+  // Without a due date `endAt` is a placeholder, which no date filter matches.
+  if (!feature.hasDueDate) return false;
+  const dueDate = localDay(feature.endAt);
   if (filter.operator === 'is') return dueDate === filter.value;
   if (filter.operator === 'before') return dueDate < filter.value;
   if (filter.operator === 'after') return dueDate > filter.value;
@@ -944,6 +947,25 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
   }, []);
 
   const statusToStageId = useMemo(() => buildStatusToStageId(columns), [columns]);
+
+  // A task changed in the task panel: load the cards again, without dimming the board.
+  useEffect(() => {
+    let latest = 0;
+    const onChanged = async () => {
+      const refresh = ++latest;
+      const result = await tasksApi.listAllPages(projectId, activeSprintId ? { sprintId: activeSprintId } : undefined);
+      // A newer change or another sprint has its own answer coming.
+      if (refresh !== latest || !result.success || !result.data) return;
+      const tasks = result.data as RawPipelineTask[];
+      setFeatures(tasks.map((task) => mapTaskToFeature(task, statusToStageId, featureFallbacks)));
+    };
+    const listener = () => void onChanged();
+    window.addEventListener(TASKS_CHANGED_EVENT, listener);
+    return () => {
+      latest = -1;
+      window.removeEventListener(TASKS_CHANGED_EVENT, listener);
+    };
+  }, [projectId, activeSprintId, statusToStageId, featureFallbacks]);
 
   // Filtered features
   const filteredFeatures = useMemo(() => {
@@ -1270,7 +1292,8 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
     const columnTasks = filteredFeatures.filter(f => f.column === columnId);
     const taskCount = columnTasks.length;
     const calcType = columnCalculations[columnId] || 'count';
-    const overdueTasks = columnTasks.filter(t => t.endAt < new Date()).length;
+    const { startOfToday } = dueDateBounds();
+    const overdueTasks = columnTasks.filter(t => t.hasDueDate && t.endAt < startOfToday).length;
     const assigned = columnTasks.filter(t => t.owner).length;
     const unassigned = columnTasks.filter(t => !t.owner).length;
 

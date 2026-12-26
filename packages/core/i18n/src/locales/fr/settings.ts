@@ -1776,10 +1776,6 @@ export const settings = {
         linkFirst: 'Aller aux paramètres de l’intégration GitHub',
         connected: 'Connecté à',
       },
-      taskForm: {
-        alsoCreateOnGithub: 'Créer aussi sur GitHub',
-        pickRepo: 'Choisir un dépôt...',
-      },
       taskDetail: {
         viewOnGithub: 'Voir sur GitHub',
         lastSynced: 'Dernière synchronisation',
