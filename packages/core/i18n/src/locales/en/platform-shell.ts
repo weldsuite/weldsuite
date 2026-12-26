@@ -60,6 +60,7 @@ export const platformShell = {
     files: 'Files',
     forms: 'Forms',
     finance: 'Finance',
+    invoices: 'Invoices',
     audit: 'Audit Log',
     buyers: 'Buyers',
     usage: 'Product usage',

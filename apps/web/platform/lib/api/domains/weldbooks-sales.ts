@@ -228,6 +228,54 @@ export interface InvoiceFromQuoteInput {
   percentage?: number;
 }
 
+// ============================================================================
+// Invoices of a WeldCRM deal
+// ============================================================================
+
+export type DealInvoiceSourceKind = 'quote' | 'lines' | 'amount';
+
+/** What a deal can be invoiced from, best first; `subtotal` is before tax, null when a line can't be read. */
+export interface DealInvoiceSource {
+  source: DealInvoiceSourceKind;
+  quoteId?: string;
+  quoteNumber?: string | null;
+  name?: string | null;
+  percentageLeft?: number;
+  lineCount?: number;
+  subtotal: string | null;
+  currency: string | null;
+}
+
+export interface DealInvoice {
+  id: string;
+  invoiceNumber: string | null;
+  type: string;
+  status: string;
+  total: string | null;
+  balanceDue: string | null;
+  currency: string | null;
+  issueDate: string;
+  dueDate: string | null;
+  entityId: string;
+  quoteId: string | null;
+}
+
+/** `GET /invoices/from-deal/:dealId`. */
+export interface DealInvoices {
+  /** Who is invoiced; `id` is null while the company or person is no WeldBooks contact yet. */
+  contact: { id: string | null; name: string | null; email: string | null } | null;
+  sources: DealInvoiceSource[];
+  invoices: DealInvoice[];
+}
+
+export interface InvoiceFromDealInput {
+  entityId?: string;
+  source?: DealInvoiceSourceKind;
+  quoteId?: string;
+}
+
+export type InvoiceFromDeal = Invoice & { entityId: string; opportunityId?: string; quoteId?: string };
+
 export type InvoiceFromQuote = Invoice & { quoteId?: string; items?: unknown[] };
 
 // ============================================================================
@@ -339,6 +387,11 @@ export const salesApi = {
     weldbooksApi.patch<DataEnvelope<Invoice>>(`/invoices/${encodeURIComponent(id)}/reminders`, { paused }),
   invoiceFromQuote: (quoteId: string, input: InvoiceFromQuoteInput) =>
     weldbooksApi.post<DataEnvelope<InvoiceFromQuote>>(`/invoices/from-quote/${encodeURIComponent(quoteId)}`, input),
+
+  getDealInvoices: (dealId: string) =>
+    weldbooksApi.get<DataEnvelope<DealInvoices>>(`/invoices/from-deal/${encodeURIComponent(dealId)}`),
+  invoiceFromDeal: (dealId: string, input: InvoiceFromDealInput) =>
+    weldbooksApi.post<DataEnvelope<InvoiceFromDeal>>(`/invoices/from-deal/${encodeURIComponent(dealId)}`, input),
 
   listQuotes: (params: QuoteListParams = {}) =>
     weldbooksApi.get<PagedEnvelope<QuoteRow>>(`/accounting-quotes${buildQuery({ ...params })}`),
