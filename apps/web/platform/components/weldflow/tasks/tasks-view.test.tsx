@@ -30,7 +30,7 @@ describe('TasksView', () => {
         <TasksView initialTasks={[task('a', 'Alpha', '2026-12-21T11:00:00.000Z'), task('b', 'Beta', '2026-12-22T11:00:00.000Z'), task('c', 'Gamma', '2026-12-20T11:00:00.000Z')] as never} />
       </I18nProvider>,
     );
-    expect((await screen.findAllByText('Alpha')).length).toBe(1);
+    expect(await screen.findAllByText('Alpha')).toHaveLength(1);
     expect(screen.getAllByText('Today').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Tomorrow').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Dec 21/).length).toBeGreaterThan(0);
