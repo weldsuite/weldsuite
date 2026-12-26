@@ -2961,6 +2961,29 @@ export const settings = {
           readyTitle: 'Prêt à passer à {policy}',
           readyDescription: 'Les rapports montrent que ce domaine est prêt à passer à {policy}. Remplacez votre enregistrement DMARC par celui-ci. Ne l’ajoutez jamais comme second enregistrement.',
           notReadyTitle: 'Pas encore prêt à durcir la politique',
+          stepName: 'Étape {number} : {name}',
+          steps: {
+            none: {
+              name: 'Observation',
+              badge: 'Observation seule',
+              description: 'Les e-mails qui échouent sont remis normalement. Vous recevez seulement les rapports.',
+            },
+            quarantine: {
+              name: 'En spam',
+              badge: 'Faux en spam',
+              description: 'Les destinataires placent les e-mails qui échouent dans les spams.',
+            },
+            reject: {
+              name: 'Refusé',
+              badge: 'Faux refusés',
+              description: 'Les destinataires refusent les e-mails qui échouent : les faux de votre domaine n’arrivent pas.',
+            },
+          },
+          doneTitle: 'La politique la plus stricte est active',
+          doneDescription:
+            'Les destinataires refusent les e-mails qui se font passer pour vous. Avant d’utiliser un nouveau service qui envoie au nom de ce domaine, configurez d’abord son DKIM.',
+          where:
+            'Modifiez l’enregistrement TXT {name} chez votre fournisseur DNS, puis cliquez ici sur {check}.',
           suggestedRecord: 'Enregistrement suggéré',
           states: {
             missing: 'manquant',

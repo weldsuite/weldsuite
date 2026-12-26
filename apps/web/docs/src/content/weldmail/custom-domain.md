@@ -108,9 +108,36 @@ Reports start once your DMARC record includes WeldSuite's report address. If it 
 | **Failing mail** | Mail that did not pass, grouped by source, with its DKIM and SPF results |
 | **Reporting receivers** | The mail providers that sent reports |
 
-When the reports show it is safe, WeldMail suggests a stricter DMARC policy with the record to use. Until then it lists what still stands in the way, such as a source you have not marked or too few days of reports.
-
 Mail sent through WeldMail never passes SPF alignment, because WeldMail uses its own return address. That is expected: it passes DMARC on DKIM.
+
+---
+
+## Make the DMARC policy stricter
+
+The DMARC policy tells receivers what to do with mail that claims to come from your domain but fails the checks. You start with a policy that only watches, and make it stricter in two steps. The label next to **DMARC reports** shows where the domain is:
+
+| Step | Policy | What receivers do with mail that fails |
+| --- | --- | --- |
+| **Watching** | `none` | Deliver it as usual and send you reports |
+| **To spam** | `quarantine` | Put it in the spam folder |
+| **Refused** | `reject` | Refuse it |
+
+WeldMail works out from the reports of the last 30 days when the next step is safe. Until then, **DMARC reports** lists what still stands in the way, such as too few days of reports or a sending source that fails:
+
+- **A source that is yours**, such as a newsletter service: set up DKIM for your domain at that service.
+- **A source you don't know**: mark it **Not mine**. It then no longer counts, and a stricter policy stops its mail.
+
+When the domain is ready, the owners and admins of the workspace get a notification:
+
+1. Open **DMARC reports** on the domain and copy the suggested record.
+2. At your DNS provider, replace the value of the TXT record `_dmarc` with it. Don't add a second record.
+3. Back in WeldMail, click **Check DNS**.
+
+From **To spam** to **Refused** takes at least 30 days of good reports.
+
+{% callout title="Before you use a new service" %}
+With a stricter policy, mail from a service that isn't set up for your domain lands in spam or is refused. Set up its DKIM before you send with it.
+{% /callout %}
 
 ---
 

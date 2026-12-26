@@ -3074,6 +3074,29 @@ export const settings = {
             readyDescription:
               'The reports show this domain is ready to move to {policy}. Replace your DMARC record with this one. Never add it as a second record.',
             notReadyTitle: 'Not ready to tighten the policy yet',
+            stepName: 'Step {number}: {name}',
+            steps: {
+              none: {
+                name: 'Watching',
+                badge: 'Watching only',
+                description: 'Mail that fails is delivered as usual. You only get the reports.',
+              },
+              quarantine: {
+                name: 'To spam',
+                badge: 'Fakes go to spam',
+                description: 'Receivers put mail that fails in the spam folder.',
+              },
+              reject: {
+                name: 'Refused',
+                badge: 'Fakes refused',
+                description: 'Receivers refuse mail that fails, so fakes of your domain don\'t arrive.',
+              },
+            },
+            doneTitle: 'The strictest policy is active',
+            doneDescription:
+              'Receivers refuse mail that only pretends to come from you. Before you start using a new service that sends as this domain, set up its DKIM first.',
+            where:
+              'Change the TXT record {name} at your DNS provider, then click {check} here.',
             suggestedRecord: 'Suggested record',
             states: {
               missing: 'missing',

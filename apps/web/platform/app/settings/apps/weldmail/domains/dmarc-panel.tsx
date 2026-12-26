@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { ChevronDown, Copy } from 'lucide-react';
+import { Check, ChevronDown, Copy } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -28,6 +28,7 @@ import {
   TableRow,
 } from '@weldsuite/ui/components/table';
 import { useMailDmarcSummary, useMarkDmarcSource } from '@/hooks/queries/use-mail-queries';
+import { Link } from '@/lib/router';
 import type { TranslationNamespaces } from '@/lib/i18n';
 import type {
   DmarcBlocker,
@@ -35,7 +36,7 @@ import type {
   DmarcSummary,
   MailDomainRow,
 } from '@weldsuite/app-api-client/domains/mail-domains';
-import type { DmarcPeriodDays } from '@weldsuite/app-api-client/schemas/mail-domains';
+import type { DmarcPeriodDays, DmarcPolicy } from '@weldsuite/app-api-client/schemas/mail-domains';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
@@ -107,6 +108,32 @@ function formatDateTime(iso: string): string {
   return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(getIntlLocale(getLocale()));
 }
 
+const STEPS = ['none', 'quarantine', 'reject'] as const;
+type Step = (typeof STEPS)[number];
+
+function stepOf(policy: string | null | undefined): Step | undefined {
+  return STEPS.find((step) => step === policy);
+}
+
+/** Whether receivers apply the policy to all mail: no test mode, no sampling. */
+function appliesInFull(policy: DmarcPolicy | null | undefined): boolean {
+  return !!policy && !policy.testing && (policy.pct ?? 100) === 100;
+}
+
+/** Where the domain's policy stands, from its last DNS check: readable without opening the panel. */
+function PolicyBadge({
+  domain,
+  labels,
+}: Readonly<{ domain: MailDomainRow; labels: DmarcLabels }>) {
+  const check = domain.dnsRecords?.find((r) => r.purpose === 'dmarc')?.dmarc;
+  const step = check?.state === 'ok' ? stepOf(check.policy?.p) : undefined;
+  if (!step) return null;
+  const enforced = step !== 'none' && appliesInFull(check?.policy);
+  return (
+    <SoftBadge tone={enforced ? 'success' : 'neutral'}>{labels.advice.steps[step].badge}</SoftBadge>
+  );
+}
+
 /**
  * The DMARC reports of one verified mail domain (ADR MAIL-015). Collapsed by
  * default; the summary is only fetched once it is opened.
@@ -131,10 +158,13 @@ export function DmarcPanel({
           className="flex w-full items-center justify-between gap-2 p-3 text-left text-sm font-medium"
         >
           {dl.title}
-          <ChevronDown
-            className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
-            aria-hidden="true"
-          />
+          <span className="flex shrink-0 items-center gap-2">
+            <PolicyBadge domain={domain} labels={dl} />
+            <ChevronDown
+              className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </span>
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -233,7 +263,30 @@ function DmarcSummaryView({
   );
 }
 
+/** The way from watching to refusing, with the domain's place on it. */
+function PolicySteps({ current, labels }: Readonly<{ current: Step; labels: DmarcLabels }>) {
+  const at = STEPS.indexOf(current);
+  return (
+    <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {STEPS.map((step, i) => (
+        <li
+          key={step}
+          aria-current={i === at ? 'step' : undefined}
+          className={`rounded-lg border p-3 ${i === at ? 'border-primary' : ''}`}
+        >
+          <p className="flex items-center gap-1.5 text-sm font-medium">
+            {i < at && <Check className="size-4 shrink-0 text-green-600" aria-hidden="true" />}
+            {fill(labels.advice.stepName, { number: i + 1, name: labels.advice.steps[step].name })}
+          </p>
+          <p className="text-xs text-muted-foreground">{labels.advice.steps[step].description}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function AdviceBox({
+  domain,
   summary,
   labels,
 }: Readonly<{
@@ -244,6 +297,7 @@ function AdviceBox({
   const dl = labels.dmarc;
   const { advice } = summary;
   const current = advice.current ?? summary.record.policy?.p ?? null;
+  const step = stepOf(current);
 
   async function copy(value: string) {
     try {
@@ -259,6 +313,12 @@ function AdviceBox({
       <p className="text-sm text-muted-foreground">
         {current ? fill(dl.advice.current, { policy: current }) : dl.advice.noPolicy}
       </p>
+      {step && <PolicySteps current={step} labels={dl} />}
+      {step === 'reject' && appliesInFull(summary.record.policy) && (
+        <InfoBanner variant="success" title={dl.advice.doneTitle}>
+          {dl.advice.doneDescription}
+        </InfoBanner>
+      )}
       {advice.ready && advice.next ? (
         <InfoBanner variant="success" title={fill(dl.advice.readyTitle, { policy: advice.next })}>
           <p>{fill(dl.advice.readyDescription, { policy: advice.next })}</p>
@@ -278,6 +338,17 @@ function AdviceBox({
                 <Copy className="size-3.5" />
               </Button>
             </div>
+          )}
+          <p className="mt-2">
+            {fill(dl.advice.where, { name: `_dmarc.${domain.domainName}`, check: labels.check })}
+          </p>
+          {domain.weldHostDomainId && (
+            <Link
+              href={`/weldhost/domains/${domain.weldHostDomainId}`}
+              className="mt-2 inline-block font-medium underline underline-offset-4"
+            >
+              {labels.weldHost.open}
+            </Link>
           )}
         </InfoBanner>
       ) : (
