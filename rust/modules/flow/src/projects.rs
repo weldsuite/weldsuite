@@ -1252,8 +1252,8 @@ fn read_project(issues: &mut Issues, fields: &Map<String, Value>, partial: bool)
     issues.text(fields, "name", name_presence, Some(1), Some(255));
     issues.text(fields, "description", Presence::Optional, None, None);
     let status = issues.text(fields, "status", Presence::Optional, None, Some(30));
-    issues.text(fields, "startDate", Presence::Optional, None, None);
-    issues.text(fields, "endDate", Presence::Optional, None, None);
+    issues.text(fields, "startDate", Presence::Nullish, None, None);
+    issues.text(fields, "endDate", Presence::Nullish, None, None);
     issues.text(fields, "ownerId", Presence::Nullish, None, None);
     issues.text(fields, "color", Presence::Optional, None, Some(50));
     issues.text(fields, "icon", Presence::Optional, None, Some(100));
@@ -1875,6 +1875,27 @@ mod tests {
             http::HeaderValue::from_static("application/json"),
         );
         project_body(&headers, &body, true).map(|_| ())
+    }
+
+    /// The settings page and the project list send `null` to clear a due date.
+    #[test]
+    fn a_null_date_clears_its_column() {
+        let body = json!({ "startDate": null, "endDate": null });
+        assert!(read(&body).is_ok());
+
+        let data = writable(body.as_object().unwrap(), &WRITABLE, &TIMESTAMPS).unwrap();
+        let Value::Object(bound) = bindable(&data) else {
+            panic!("the body is an object");
+        };
+        let row = project_columns(&bound, |_| None);
+        assert_eq!(row.get("start_date"), Some(&Value::Null));
+        assert_eq!(row.get("end_date"), Some(&Value::Null));
+    }
+
+    #[test]
+    fn a_date_is_text_or_null() {
+        assert!(read(&json!({ "endDate": "2026-12-31" })).is_ok());
+        assert!(read(&json!({ "endDate": true })).is_err());
     }
 
     #[test]
