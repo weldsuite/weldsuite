@@ -55,6 +55,7 @@ import {
   type DnsRecordInput,
   type HostDnsRecord,
 } from '@/hooks/queries/use-host-queries';
+import { dnsRecordProblems } from '@/app/weldhost/lib/dns-record-check';
 import { hostErrorMessage, isManagedByWeldReach } from '@/app/weldhost/lib/weldreach';
 
 /**
@@ -119,6 +120,18 @@ function buildRecordSchema(td: DomainDetailTranslations) {
           path: ['priority'],
           message: td.priorityRange,
         });
+      }
+      const problems = dnsRecordProblems(
+        {
+          type: values.type,
+          name: values.name,
+          value: values.value,
+          hasPriority: PRIORITY_TYPES.has(values.type) && values.priority.trim() !== '',
+        },
+        td,
+      );
+      for (const { field, message } of problems) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message });
       }
     });
 }
@@ -216,7 +229,14 @@ function RecordForm({
             render={({ field }) => (
               <FormItem className="space-y-1.5">
                 <FormLabel className="text-xs">{td.type}</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select
+                  onValueChange={(type) => {
+                    field.onChange(type);
+                    // What was wrong with the value was wrong for the old type.
+                    form.clearErrors(['value', 'priority']);
+                  }}
+                  value={field.value}
+                >
                   <FormControl>
                     <SelectTrigger className="h-8">
                       <SelectValue />
@@ -260,6 +280,9 @@ function RecordForm({
                 <Input
                   className="h-8 font-mono"
                   placeholder={td.recordNamePlaceholder}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   {...field}
                 />
               </FormControl>
@@ -275,7 +298,14 @@ function RecordForm({
             <FormItem className="space-y-1.5">
               <FormLabel className="text-xs">{td.value}</FormLabel>
               <FormControl>
-                <Input className="h-8 font-mono" placeholder={td.ipOrHostname} {...field} />
+                <Input
+                  className="h-8 font-mono"
+                  placeholder={td.ipOrHostname}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

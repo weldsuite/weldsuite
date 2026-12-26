@@ -141,6 +141,22 @@ async fn v1_dns_records_write_through_to_the_dns_host() {
     let (status, body) = call(&app, "GET", &record, None).await;
     assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
 
+    // A record joins the ones of its name and type with their TTL: the DNS
+    // host refuses any other.
+    hetzner.put("hv1.example", "@", "TXT", &["\"v=spf1 -all\""]);
+    hetzner.set_ttl("hv1.example", "@", "TXT", 300);
+    let txt = json!({ "type": "TXT", "name": "@", "value": "verification=1", "ttl": 3600 });
+    let (status, body) = call(&app, "POST", RECORDS, Some(&txt)).await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    assert_eq!(body["data"]["ttl"], 300);
+
+    // A value that doesn't fit its type never reaches the DNS host.
+    let misfit = json!({ "type": "A", "name": "smtp", "value": "SMTP.GOOGLE.COM" });
+    let (status, body) = call(&app, "POST", RECORDS, Some(&misfit)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    assert_eq!(body["error"]["code"], "INVALID_DNS_RECORD");
+    assert_eq!(body["error"]["details"]["field"], "value");
+
     // The DNS host's refusal, in its words.
     let refused = json!({ "type": "A", "name": "bad", "value": "192.0.2.66" });
     let (status, body) = call(&app, "POST", RECORDS, Some(&refused)).await;
@@ -189,6 +205,13 @@ impl FakeHetzner {
             (zone.to_owned(), name.to_owned(), kind.to_owned()),
             (3600, values.iter().map(|v| (*v).to_owned()).collect()),
         );
+    }
+
+    fn set_ttl(&self, zone: &str, name: &str, kind: &str, ttl: u64) {
+        let key = (zone.to_owned(), name.to_owned(), kind.to_owned());
+        if let Some(set) = self.sets.lock().expect("sets").get_mut(&key) {
+            set.0 = ttl;
+        }
     }
 
     fn values(&self, zone: &str, name: &str, kind: &str) -> Vec<String> {
@@ -273,6 +296,13 @@ impl FakeHetzner {
                 match *action {
                     "add_records" => {
                         let set = sets.entry(key).or_insert((ttl, Vec::new()));
+                        if set.0 != ttl {
+                            let message = format!("({name}, {kind}) has differing record TTLs");
+                            return (
+                                422,
+                                json!({ "error": { "code": "invalid_input", "message": message } }),
+                            );
+                        }
                         set.1.extend(given);
                     }
                     "set_records" => {
