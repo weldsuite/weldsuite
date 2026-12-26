@@ -337,7 +337,12 @@ class MeetingRoom(
         }
         val next = !stateFlow.value.cameraOn
         stateFlow.update { it.copy(cameraOn = next, cameraDenied = false) }
-        if (rejoining) return
+        if (rejoining) {
+            // The rejoin sends the camera. The service gets its type here, while the app
+            // is on screen: Android refuses it from the background, which stops the service.
+            MeetingService.start(context, stateFlow.value.meetingId.orEmpty(), stateFlow.value.title, video = next)
+            return
+        }
         changeTrack(current, { current.setCamera(next) }) { on ->
             stateFlow.update { it.copy(cameraOn = on && next) }
             MeetingService.start(context, stateFlow.value.meetingId.orEmpty(), stateFlow.value.title, video = on && next)
