@@ -235,6 +235,34 @@ export const ServerSearchWithSelection: Story = {
   },
 };
 
+/**
+ * For a caller with its own query: `onSearchChange` hands over the typed text, `options` are shown
+ * as given and `searching` says more are coming. `emptyOption` is a first row for "nothing chosen".
+ */
+export const CallerSearchesWithEmptyOption: Story = {
+  args: {
+    searchPlaceholder: "Search contacts...",
+    emptyOption: { label: "All contacts" },
+  },
+  render: (args) => {
+    const [value, setValue] = useState("");
+    const [query, setQuery] = useState("");
+    return (
+      <div className="w-[340px]">
+        <Autocomplete
+          {...args}
+          aria-label="Contact"
+          options={CONTACTS.filter((c) => c.label.toLowerCase().includes(query.toLowerCase()))}
+          value={value}
+          onValueChange={setValue}
+          onSearchChange={setQuery}
+          selectedOption={CONTACTS.find((c) => c.value === value)}
+        />
+      </div>
+    );
+  },
+};
+
 export const CustomRender: Story = {
   args: {
     options: CONTACTS,
