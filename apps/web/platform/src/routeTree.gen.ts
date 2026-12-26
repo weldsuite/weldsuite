@@ -648,8 +648,6 @@ import { Route as WeldhrPayrollFilingsIndexRouteImport } from './routes/weldhr/p
 import { Route as WeldhrPayrollRunsIndexRouteImport } from './routes/weldhr/payroll/runs/index'
 import { Route as WeldknowPagePageIdIndexRouteImport } from './routes/weldknow/page/$pageId/index'
 import { Route as WeldmailAccountIdLabelSlugIndexRouteImport } from './routes/weldmail/$accountId/$labelSlug/index'
-import { Route as WeldmailAiSmartReplyIndexRouteImport } from './routes/weldmail/ai/smart-reply/index'
-import { Route as WeldmailAiSummaryIndexRouteImport } from './routes/weldmail/ai/summary/index'
 import { Route as WeldmailInboxComposeIndexRouteImport } from './routes/weldmail/inbox/compose/index'
 import { Route as WeldmailUnifiedLabelSlugIndexRouteImport } from './routes/weldmail/unified/$labelSlug/index'
 import { Route as WeldmergeSecurityFindingsIndexRouteImport } from './routes/weldmerge/security/findings/index'
@@ -4246,17 +4244,6 @@ const WeldmailAccountIdLabelSlugIndexRoute =
     path: '/',
     getParentRoute: () => WeldmailAccountIdLabelSlugRouteRoute,
   } as any)
-const WeldmailAiSmartReplyIndexRoute =
-  WeldmailAiSmartReplyIndexRouteImport.update({
-    id: '/ai/smart-reply/',
-    path: '/ai/smart-reply/',
-    getParentRoute: () => WeldmailRouteRoute,
-  } as any)
-const WeldmailAiSummaryIndexRoute = WeldmailAiSummaryIndexRouteImport.update({
-  id: '/ai/summary/',
-  path: '/ai/summary/',
-  getParentRoute: () => WeldmailRouteRoute,
-} as any)
 const WeldmailInboxComposeIndexRoute =
   WeldmailInboxComposeIndexRouteImport.update({
     id: '/inbox/compose/',
@@ -5843,8 +5830,6 @@ export interface FileRoutesByFullPath {
   '/weldhr/payroll/runs/': typeof WeldhrPayrollRunsIndexRoute
   '/weldknow/page/$pageId/': typeof WeldknowPagePageIdIndexRoute
   '/weldmail/$accountId/$labelSlug/': typeof WeldmailAccountIdLabelSlugIndexRoute
-  '/weldmail/ai/smart-reply/': typeof WeldmailAiSmartReplyIndexRoute
-  '/weldmail/ai/summary/': typeof WeldmailAiSummaryIndexRoute
   '/weldmail/inbox/compose/': typeof WeldmailInboxComposeIndexRoute
   '/weldmail/unified/$labelSlug/': typeof WeldmailUnifiedLabelSlugIndexRoute
   '/weldmerge/security/findings/': typeof WeldmergeSecurityFindingsIndexRoute
@@ -6560,8 +6545,6 @@ export interface FileRoutesByTo {
   '/weldhr/payroll/runs': typeof WeldhrPayrollRunsIndexRoute
   '/weldknow/page/$pageId': typeof WeldknowPagePageIdIndexRoute
   '/weldmail/$accountId/$labelSlug': typeof WeldmailAccountIdLabelSlugIndexRoute
-  '/weldmail/ai/smart-reply': typeof WeldmailAiSmartReplyIndexRoute
-  '/weldmail/ai/summary': typeof WeldmailAiSummaryIndexRoute
   '/weldmail/inbox/compose': typeof WeldmailInboxComposeIndexRoute
   '/weldmail/unified/$labelSlug': typeof WeldmailUnifiedLabelSlugIndexRoute
   '/weldmerge/security/findings': typeof WeldmergeSecurityFindingsIndexRoute
@@ -7360,8 +7343,6 @@ export interface FileRoutesById {
   '/weldhr/payroll/runs/': typeof WeldhrPayrollRunsIndexRoute
   '/weldknow/page/$pageId/': typeof WeldknowPagePageIdIndexRoute
   '/weldmail/$accountId/$labelSlug/': typeof WeldmailAccountIdLabelSlugIndexRoute
-  '/weldmail/ai/smart-reply/': typeof WeldmailAiSmartReplyIndexRoute
-  '/weldmail/ai/summary/': typeof WeldmailAiSummaryIndexRoute
   '/weldmail/inbox/compose/': typeof WeldmailInboxComposeIndexRoute
   '/weldmail/unified/$labelSlug/': typeof WeldmailUnifiedLabelSlugIndexRoute
   '/weldmerge/security/findings/': typeof WeldmergeSecurityFindingsIndexRoute
@@ -8162,8 +8143,6 @@ export interface FileRouteTypes {
     | '/weldhr/payroll/runs/'
     | '/weldknow/page/$pageId/'
     | '/weldmail/$accountId/$labelSlug/'
-    | '/weldmail/ai/smart-reply/'
-    | '/weldmail/ai/summary/'
     | '/weldmail/inbox/compose/'
     | '/weldmail/unified/$labelSlug/'
     | '/weldmerge/security/findings/'
@@ -8879,8 +8858,6 @@ export interface FileRouteTypes {
     | '/weldhr/payroll/runs'
     | '/weldknow/page/$pageId'
     | '/weldmail/$accountId/$labelSlug'
-    | '/weldmail/ai/smart-reply'
-    | '/weldmail/ai/summary'
     | '/weldmail/inbox/compose'
     | '/weldmail/unified/$labelSlug'
     | '/weldmerge/security/findings'
@@ -9678,8 +9655,6 @@ export interface FileRouteTypes {
     | '/weldhr/payroll/runs/'
     | '/weldknow/page/$pageId/'
     | '/weldmail/$accountId/$labelSlug/'
-    | '/weldmail/ai/smart-reply/'
-    | '/weldmail/ai/summary/'
     | '/weldmail/inbox/compose/'
     | '/weldmail/unified/$labelSlug/'
     | '/weldmerge/security/findings/'
@@ -14410,20 +14385,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldmailAccountIdLabelSlugIndexRouteImport
       parentRoute: typeof WeldmailAccountIdLabelSlugRouteRoute
     }
-    '/weldmail/ai/smart-reply/': {
-      id: '/weldmail/ai/smart-reply/'
-      path: '/ai/smart-reply'
-      fullPath: '/weldmail/ai/smart-reply/'
-      preLoaderRoute: typeof WeldmailAiSmartReplyIndexRouteImport
-      parentRoute: typeof WeldmailRouteRoute
-    }
-    '/weldmail/ai/summary/': {
-      id: '/weldmail/ai/summary/'
-      path: '/ai/summary'
-      fullPath: '/weldmail/ai/summary/'
-      preLoaderRoute: typeof WeldmailAiSummaryIndexRouteImport
-      parentRoute: typeof WeldmailRouteRoute
-    }
     '/weldmail/inbox/compose/': {
       id: '/weldmail/inbox/compose/'
       path: '/inbox/compose'
@@ -17017,8 +16978,6 @@ interface WeldmailRouteRouteChildren {
   WeldmailSearchIndexRoute: typeof WeldmailSearchIndexRoute
   WeldmailSnoozedIndexRoute: typeof WeldmailSnoozedIndexRoute
   WeldmailSubscriptionsIndexRoute: typeof WeldmailSubscriptionsIndexRoute
-  WeldmailAiSmartReplyIndexRoute: typeof WeldmailAiSmartReplyIndexRoute
-  WeldmailAiSummaryIndexRoute: typeof WeldmailAiSummaryIndexRoute
   WeldmailInboxComposeIndexRoute: typeof WeldmailInboxComposeIndexRoute
 }
 
@@ -17035,8 +16994,6 @@ const WeldmailRouteRouteChildren: WeldmailRouteRouteChildren = {
   WeldmailSearchIndexRoute: WeldmailSearchIndexRoute,
   WeldmailSnoozedIndexRoute: WeldmailSnoozedIndexRoute,
   WeldmailSubscriptionsIndexRoute: WeldmailSubscriptionsIndexRoute,
-  WeldmailAiSmartReplyIndexRoute: WeldmailAiSmartReplyIndexRoute,
-  WeldmailAiSummaryIndexRoute: WeldmailAiSummaryIndexRoute,
   WeldmailInboxComposeIndexRoute: WeldmailInboxComposeIndexRoute,
 }
 
