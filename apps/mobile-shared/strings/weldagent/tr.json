@@ -120,7 +120,12 @@
     "empty": "Başlamak için bir mesaj gönderin",
     "creditsEmpty": "Çalışma alanınızın yapay zeka kredisi bitti. Sohbete devam etmek için webden yükleme yapın.",
     "aiUnavailable": "Yapay zeka şu anda bu sunucuda kullanılamıyor.",
-    "topUp": "Kredileri görüntüle"
+    "topUp": "Kredileri görüntüle",
+    "report": "Bu yanıtı bildir",
+    "reportMessage": "WeldSuite bu yanıtı ve aşağıya yazdıklarını alır. Sohbetin geri kalanı gönderilmez.",
+    "reportPlaceholder": "Bunda yanlış olan ne? (isteğe bağlı)",
+    "reportSend": "Bildirimi gönder",
+    "reportSent": "Teşekkürler. Bu yanıtı inceleyeceğiz."
   },
   "visuals": {
     "kinds": {

@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Ils chats dumondan credits, e Voss spazi da lavur n\'ha nagins pli. Chargiai credits per cumenzar in chat.</string>
     <string name="weldagent_chat_new_title">Nov chat</string>
     <string name="weldagent_chat_pick_agent">Tgi duai respunder?</string>
+    <string name="weldagent_chat_report">Annunziar questa resposta</string>
+    <string name="weldagent_chat_report_message">WeldSuite survegn questa resposta e quai che ti scrivas sutvart. Il rest dal chat na vegn betg tramess.</string>
+    <string name="weldagent_chat_report_placeholder">Tge na va betg ben cun ella? (facultativ)</string>
+    <string name="weldagent_chat_report_send">Trametter l\'annunzia</string>
+    <string name="weldagent_chat_report_sent">Grazia. Nus guardain questa resposta.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Mussar ils credits</string>
     <string name="weldagent_chat_your_agents">Voss agents</string>

@@ -26,6 +26,7 @@
 //!   [`CALL_INBOUND_FEATURE`], without the inbound trunk, the call worker and
 //!   the private bucket, and
 //!   [`CALL_TRANSCRIPTION_FEATURE`], without those or an AI provider;
+//!   [`AGENT_REPLY_REPORTS_FEATURE`], outside WeldSuite's own install;
 //!   [`DOMAIN_PURCHASE_FEATURE`], without plan billing, Realtime Register,
 //!   its contact handle and Hetzner's DNS;
 //!   [`BOOKS_PUBLIC_LINK_FEATURE`], without the pay portal's address
@@ -250,6 +251,13 @@ pub(crate) const CALL_INBOUND_FEATURE: &str = "call-inbound";
 /// recording through the install's transcription model. Unavailable without
 /// [`CALL_RECORDING_FEATURE`] or an AI provider; the route answers 503.
 pub(crate) const CALL_TRANSCRIPTION_FEATURE: &str = "call-transcription";
+
+/// Reporting an agent's reply to WeldSuite
+/// (`POST /api/weldagent/conversations/:id/messages/:id/report`), which Google
+/// Play asks of an app that shows AI replies. Offered on WeldSuite's own
+/// install: on a customer's install the replies are the operator's, and
+/// nothing there is sent to WeldSuite. The route answers 503 without it.
+pub(crate) const AGENT_REPLY_REPORTS_FEATURE: &str = "agent-reply-reports";
 
 /// Whether the environment has everything [`CALL_INBOUND_FEATURE`] needs.
 fn call_inbound_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
@@ -704,6 +712,9 @@ impl EditionConfig {
         if !self.call_recording || self.ai.is_none() {
             features.push(CALL_TRANSCRIPTION_FEATURE);
         }
+        if self.edition != Edition::Eu || self.ai.is_none() {
+            features.push(AGENT_REPLY_REPORTS_FEATURE);
+        }
         if !self.domain_purchase {
             features.push(DOMAIN_PURCHASE_FEATURE);
         }
@@ -1097,6 +1108,8 @@ mod tests {
             CALL_RECORDING_FEATURE,
             CALL_INBOUND_FEATURE,
             CALL_TRANSCRIPTION_FEATURE,
+            // Not WeldSuite's own install.
+            AGENT_REPLY_REPORTS_FEATURE,
             // No plan billing, registrar or DNS host.
             DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
@@ -1674,6 +1687,7 @@ mod tests {
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,
             &CALL_TRANSCRIPTION_FEATURE,
+            &AGENT_REPLY_REPORTS_FEATURE,
             &DOMAIN_PURCHASE_FEATURE,
             &REACH_BILLING_FEATURE,
             &CHAT_CALLS_FEATURE,

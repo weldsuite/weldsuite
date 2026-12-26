@@ -176,6 +176,5 @@ class AgentLogicTest {
         assertEquals("/weldbooks/invoices/inv_1", AgentLogic.recordPagePath("invoice", "inv_1"))
         assertEquals("/weldflow/task/a%20b", AgentLogic.recordPagePath("task", "a b"))
         assertNull(AgentLogic.recordPagePath("lead", "lead_1"))
-        assertEquals("https://app.weldsuite.eu/settings/billing", AgentLogic.topUpUrl("https://app.weldsuite.eu/"))
     }
 }

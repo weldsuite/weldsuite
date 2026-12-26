@@ -122,7 +122,12 @@
     "empty": "Nosūtiet ziņojumu, lai sāktu",
     "creditsEmpty": "Jūsu darbvietai ir beigušies AI kredīti. Papildiniet tos tīmeklī, lai turpinātu tērzēt.",
     "aiUnavailable": "AI šajā serverī šobrīd nav pieejams.",
-    "topUp": "Skatīt kredītus"
+    "topUp": "Skatīt kredītus",
+    "report": "Ziņot par šo atbildi",
+    "reportMessage": "WeldSuite saņem šo atbildi un to, ko uzrakstīsi zemāk. Pārējā tērzēšanas daļa netiek nosūtīta.",
+    "reportPlaceholder": "Kas ar to nav kārtībā? (neobligāti)",
+    "reportSend": "Sūtīt ziņojumu",
+    "reportSent": "Paldies. Mēs apskatīsim šo atbildi."
   },
   "visuals": {
     "kinds": {

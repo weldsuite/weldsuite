@@ -122,7 +122,12 @@
     "empty": "Invia un messaggio per iniziare",
     "creditsEmpty": "Il tuo spazio di lavoro ha esaurito i crediti IA. Ricarica sul web per continuare a chattare.",
     "aiUnavailable": "L'IA non è disponibile su questo server in questo momento.",
-    "topUp": "Visualizza crediti"
+    "topUp": "Visualizza crediti",
+    "report": "Segnala questa risposta",
+    "reportMessage": "WeldSuite riceve questa risposta e quello che scrivi qui sotto. Il resto della chat non viene inviato.",
+    "reportPlaceholder": "Cosa c'è che non va? (facoltativo)",
+    "reportSend": "Invia segnalazione",
+    "reportSent": "Grazie. Esamineremo questa risposta."
   },
   "visuals": {
     "kinds": {

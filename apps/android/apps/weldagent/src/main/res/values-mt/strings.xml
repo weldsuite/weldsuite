@@ -63,6 +63,11 @@
     <string name="weldagent_chat_needs_credits">Iċ-chats jeħtieġu krediti, u l-ispazju tax-xogħol tiegħek m\'għandu aktar. Żid krediti biex tibda chat.</string>
     <string name="weldagent_chat_new_title">Chat ġdida</string>
     <string name="weldagent_chat_pick_agent">Min għandu jwieġeb?</string>
+    <string name="weldagent_chat_report">Irrapporta din ir-risposta</string>
+    <string name="weldagent_chat_report_message">WeldSuite tirċievi din ir-risposta u dak li tikteb hawn taħt. Il-bqija taċ-chat ma jintbagħatx.</string>
+    <string name="weldagent_chat_report_placeholder">X\'hemm ħażin fiha? (mhux obbligatorju)</string>
+    <string name="weldagent_chat_report_send">Ibgħat ir-rapport</string>
+    <string name="weldagent_chat_report_sent">Grazzi. Se nħarsu lejn din ir-risposta.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Ara l-krediti</string>
     <string name="weldagent_chat_your_agents">L-aġenti tiegħek</string>

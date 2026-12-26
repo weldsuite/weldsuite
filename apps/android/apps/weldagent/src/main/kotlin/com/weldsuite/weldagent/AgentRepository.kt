@@ -18,6 +18,7 @@ import org.weldsuite.api.weldagent.models.AutoTitleInput
 import org.weldsuite.api.weldagent.models.Conversation
 import org.weldsuite.api.weldagent.models.ConversationCreateInput
 import org.weldsuite.api.weldagent.models.CreditsBalance
+import org.weldsuite.api.weldagent.models.ReportInput
 import org.weldsuite.api.weldagent.models.TurnInput
 import org.weldsuite.api.weldagent.models.TurnResponse
 import org.weldsuite.core.AppEnvironment
@@ -118,6 +119,11 @@ class AgentRepository(private val env: AppEnvironment) {
     suspend fun send(chatId: String, content: String): TurnOutcome {
         val zone = runCatching { ZoneId.systemDefault().id }.getOrNull()?.takeIf { it.length in 1..64 }
         return turn(apiCall { chats.completeTurn(chatId, TurnInput(content = content, timezone = zone)) })
+    }
+
+    /** Reports an agent's reply to WeldSuite, with what the person wrote about it. */
+    suspend fun report(chatId: String, messageId: String, comment: String) {
+        apiCall { api.reportAgentMessage(chatId, messageId, ReportInput(comment = comment.trim().ifEmpty { null })) }
     }
 
     /** Names the chat after its first message; the new name, or null when it kept its own. */

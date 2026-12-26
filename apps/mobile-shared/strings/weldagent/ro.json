@@ -122,7 +122,12 @@
     "empty": "Trimiteți un mesaj pentru a începe",
     "creditsEmpty": "Spațiul dumneavoastră de lucru nu mai are credite AI. Reîncărcați pe web pentru a continua să discutați.",
     "aiUnavailable": "AI nu este disponibil pe acest server momentan.",
-    "topUp": "Vizualizați creditele"
+    "topUp": "Vizualizați creditele",
+    "report": "Raportează acest răspuns",
+    "reportMessage": "WeldSuite primește acest răspuns și ce scrii mai jos. Restul conversației nu este trimis.",
+    "reportPlaceholder": "Ce este în neregulă cu el? (opțional)",
+    "reportSend": "Trimiteți raportul",
+    "reportSent": "Mulțumim. Vom analiza acest răspuns."
   },
   "visuals": {
     "kinds": {

@@ -128,6 +128,11 @@ export const EDITION_FEATURES = [
    */
   'call-inbound',
   /**
+   * Reporting a WeldAgent reply to WeldSuite (the mobile app's "Report this
+   * reply", which Google Play asks for). Offered on WeldSuite's own install only.
+   */
+  'agent-reply-reports',
+  /**
    * WeldChat clip transcripts (`POST /api/chat-clips/:channelId`): a background
    * job sends the voice or video clip to the install's speech-to-text model and
    * charges the workspace's credits. Unavailable without an AI provider.

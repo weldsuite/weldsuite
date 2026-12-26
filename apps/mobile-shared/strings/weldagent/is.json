@@ -120,7 +120,12 @@
     "empty": "Sendu skilaboð til að byrja",
     "creditsEmpty": "Vinnusvæðið þitt á enga gervigreindarinneign eftir. Fylltu á á vefnum til að halda spjallinu áfram.",
     "aiUnavailable": "Gervigreind er ekki í boði á þessum netþjóni núna.",
-    "topUp": "Skoða inneign"
+    "topUp": "Skoða inneign",
+    "report": "Tilkynna þetta svar",
+    "reportMessage": "WeldSuite fær þetta svar og það sem þú skrifar hér að neðan. Restin af spjallinu er ekki send.",
+    "reportPlaceholder": "Hvað er að því? (valfrjálst)",
+    "reportSend": "Senda tilkynningu",
+    "reportSent": "Takk. Við skoðum þetta svar."
   },
   "visuals": {
     "kinds": {

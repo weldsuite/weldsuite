@@ -122,7 +122,12 @@
     "empty": "Envia un missatge per començar",
     "creditsEmpty": "El teu espai de treball s'ha quedat sense crèdits d'IA. Recarrega al web per seguir xatejant.",
     "aiUnavailable": "La IA no està disponible en aquest servidor ara mateix.",
-    "topUp": "Mostra els crèdits"
+    "topUp": "Mostra els crèdits",
+    "report": "Denuncia aquesta resposta",
+    "reportMessage": "WeldSuite rep aquesta resposta i el que escriguis a sota. La resta del xat no s'envia.",
+    "reportPlaceholder": "Què hi ha de dolent? (opcional)",
+    "reportSend": "Envia la denúncia",
+    "reportSent": "Gràcies. Revisarem aquesta resposta."
   },
   "visuals": {
     "kinds": {

@@ -62,6 +62,11 @@
     <string name="weldagent_chat_needs_credits">Chaty potřebují kredity, a váš pracovní prostor žádné nemá. Dobijte kredity a začněte chatovat.</string>
     <string name="weldagent_chat_new_title">Nový chat</string>
     <string name="weldagent_chat_pick_agent">Kdo má odpovědět?</string>
+    <string name="weldagent_chat_report">Nahlásit tuto odpověď</string>
+    <string name="weldagent_chat_report_message">WeldSuite dostane tuto odpověď a to, co napíšeš níže. Zbytek chatu se neodesílá.</string>
+    <string name="weldagent_chat_report_placeholder">Co je na ní špatně? (nepovinné)</string>
+    <string name="weldagent_chat_report_send">Odeslat hlášení</string>
+    <string name="weldagent_chat_report_sent">Děkujeme. Na tuto odpověď se podíváme.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Zobrazit kredity</string>
     <string name="weldagent_chat_your_agents">Vaši agenti</string>

@@ -61,6 +61,11 @@
     <string name="weldagent_chat_needs_credits">Chatat dárbbašit gredihtaid, ja du bargosadjis eai báhtarán. Deavdde gredihtaid vai sáhtát álggahit chata.</string>
     <string name="weldagent_chat_new_title">Ođđa chat</string>
     <string name="weldagent_chat_pick_agent">Gii galgá vástit?</string>
+    <string name="weldagent_chat_report">Dieđit dán vástádusa</string>
+    <string name="weldagent_chat_report_message">WeldSuite oažžu dán vástádusa ja dan maid don čálát vuolábealde. Eará oassi ságastallamis ii sáddejuvvo.</string>
+    <string name="weldagent_chat_report_placeholder">Mii das lea boastut? (eaktodáhtolaš)</string>
+    <string name="weldagent_chat_report_send">Sádde ilmmuhusa</string>
+    <string name="weldagent_chat_report_sent">Giitu. Mii geahččat dán vástádusa.</string>
     <string name="weldagent_chat_title">Chat</string>
     <string name="weldagent_chat_top_up">Geahča gredihtaid</string>
     <string name="weldagent_chat_your_agents">Du ageanttat</string>
