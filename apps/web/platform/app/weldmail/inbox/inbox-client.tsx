@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { getIntlLocale, formatLocalized } from '@/lib/i18n/date-locale';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -375,12 +375,12 @@ interface ComposeHeaderProps {
   isSending: boolean;
   /** "Send", "Schedule" once a time is picked, or "Sending...". */
   sendLabel: string;
-  setComposeData: SetState<ComposeData>;
+  clearCompose: () => void;
   setIsComposeMinimized: SetState<boolean>;
   setIsComposing: SetState<boolean>;
 }
 
-function ComposeHeader({ handleSendEmail, isSending, sendLabel, setComposeData, setIsComposeMinimized, setIsComposing }: Readonly<ComposeHeaderProps>) {
+function ComposeHeader({ clearCompose, handleSendEmail, isSending, sendLabel, setIsComposeMinimized, setIsComposing }: Readonly<ComposeHeaderProps>) {
   const st = useTranslations();
   return (
     <div className="pl-6 pr-6 pt-4 pb-2 flex-shrink-0">
@@ -392,7 +392,7 @@ function ComposeHeader({ handleSendEmail, isSending, sendLabel, setComposeData, 
           <Button aria-label={st('common.actions.close')} variant="ghost" 
             onClick={() => {
               setIsComposing(false);
-              setComposeData({ to: '', subject: '', body: '' });
+              clearCompose();
             }}
             className="p-1.5 border border-gray-200 dark:border-border hover:bg-accent rounded-md transition-colors"
           >
@@ -721,6 +721,7 @@ interface EmailCardProps {
   isReplying: boolean;
   selectedEmail: EmailMessage;
   accountId: string;
+  clearCompose: () => void;
   setComposeData: SetState<ComposeData>;
   setHoveredWeldMailTeam: SetState<boolean>;
   setHoveredWeldMailTeamCollapsed: SetState<boolean>;
@@ -763,7 +764,7 @@ function EmailBodyContent({ isLoadingEmail, selectedEmail }: Readonly<EmailBodyC
   return <div className="text-gray-400 dark:text-muted-foreground italic">{t.mail.inboxPage.noContent}</div>;
 }
 
-function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailTeam, hoveredWeldMailTeamCollapsed, isEmailCollapsed, isLoadingEmail, isReplying, selectedEmail, accountId, setComposeData, setHoveredWeldMailTeam, setHoveredWeldMailTeamCollapsed, setIsEmailCollapsed, setIsReplying, setShowAllRecipients, showAllRecipients }: Readonly<EmailCardProps>) {
+function EmailCard({ clearCompose, hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailTeam, hoveredWeldMailTeamCollapsed, isEmailCollapsed, isLoadingEmail, isReplying, selectedEmail, accountId, setComposeData, setHoveredWeldMailTeam, setHoveredWeldMailTeamCollapsed, setIsEmailCollapsed, setIsReplying, setShowAllRecipients, showAllRecipients }: Readonly<EmailCardProps>) {
   const router = useRouter();
   const { t } = useI18n();
   const st = useTranslations();
@@ -1313,6 +1314,7 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
       <Button variant="ghost" 
         onClick={() => {
           setIsReplying(!isReplying);
+          clearCompose();
           if (!isReplying && selectedEmail) {
             setComposeData({
               to: selectedEmail.fromEmail || fromDisplayString(selectedEmail.from),
@@ -1720,6 +1722,7 @@ interface MinimizedComposeProps {
   availableTags: ComposeTag[];
   bccRecipients: string;
   ccRecipients: string;
+  clearCompose: () => void;
   composeData: ComposeData;
   fileInputRefMinimized: React.RefObject<HTMLInputElement | null>;
   handleFileAttachment: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -1746,7 +1749,7 @@ interface MinimizedComposeProps {
   toggleTag: (tagId: string) => void;
 }
 
-function MinimizedCompose({ agentRight, attachedFiles, availableTags, bccRecipients, ccRecipients, composeData, fileInputRefMinimized, handleFileAttachment, handleSchedule, handleSendEmail, isSending, removeAttachment, scheduledTime, selectedTags, sendLabel, setBccRecipients, setCcRecipients, setComposeData, setIsComposeMinimized, setIsComposing, setScheduledTime, setShowCcBcc, setShowSchedulePopup, setShowTagsPopup, showCcBcc, showSchedulePopup, showTagsPopup, toggleTag }: Readonly<MinimizedComposeProps>) {
+function MinimizedCompose({ agentRight, attachedFiles, availableTags, bccRecipients, ccRecipients, clearCompose, composeData, fileInputRefMinimized, handleFileAttachment, handleSchedule, handleSendEmail, isSending, removeAttachment, scheduledTime, selectedTags, sendLabel, setBccRecipients, setCcRecipients, setComposeData, setIsComposeMinimized, setIsComposing, setScheduledTime, setShowCcBcc, setShowSchedulePopup, setShowTagsPopup, showCcBcc, showSchedulePopup, showTagsPopup, toggleTag }: Readonly<MinimizedComposeProps>) {
   const { t } = useI18n();
   const st = useTranslations();
   return (
@@ -1761,7 +1764,7 @@ function MinimizedCompose({ agentRight, attachedFiles, availableTags, bccRecipie
             <Button aria-label={t.common.actions.close} variant="ghost" 
               onClick={() => {
                 setIsComposing(false);
-                setComposeData({ to: '', subject: '', body: '' });
+                clearCompose();
               }}
               className="p-1.5 border border-gray-200 dark:border-border hover:bg-accent rounded-md transition-colors"
             >
@@ -2158,6 +2161,7 @@ export function InboxClient({
   // Popup reply window state
   const [showPopupReply, setShowPopupReply] = useState(false);
   const [isPopupMinimized, setIsPopupMinimized] = useState(false);
+  const [popupFiles, setPopupFiles] = useState<File[]>([]);
   const [popupComposeData, setPopupComposeData] = useState({
     to: '',
     subject: '',
@@ -2397,6 +2401,7 @@ export function InboxClient({
     // Show preview immediately
     setSelectedEmail(email);
     setIsComposing(false);
+    if (isReplying) clearCompose();
     setIsReplying(false);
     setIsEmailCollapsed(false);
 
@@ -2469,6 +2474,18 @@ export function InboxClient({
   };
 
   // Compose enhancement functions
+  // Everything written in the compose form or the inline reply. Cleared as one,
+  // so a file, a Cc or a send time never moves on to the next mail.
+  const clearCompose = useCallback(() => {
+    setComposeData({ to: '', subject: '', body: '' });
+    setCcRecipients('');
+    setBccRecipients('');
+    setAttachedFiles([]);
+    setSelectedTags([]);
+    setScheduledTime(null);
+    setShowCcBcc(false);
+  }, []);
+
   const handleFileAttachment = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
@@ -2547,13 +2564,7 @@ export function InboxClient({
     if (!accepted) return;
 
     setIsComposing(false);
-    setComposeData({ to: '', subject: '', body: '' });
-    setCcRecipients('');
-    setBccRecipients('');
-    setAttachedFiles([]);
-    setSelectedTags([]);
-    setScheduledTime(null);
-    setShowCcBcc(false);
+    clearCompose();
   };
 
   const handleAskWeldAgent = () => {
@@ -2597,14 +2608,14 @@ export function InboxClient({
           setIsAiPanelFullscreen(false);
         } else if (isComposing) {
           setIsComposing(false);
-          setComposeData({ to: '', subject: '', body: '' });
+          clearCompose();
         }
       }
     };
 
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [isComposing, isAiPanelFullscreen]);
+  }, [isComposing, isAiPanelFullscreen, clearCompose]);
 
   // The modal backdrops are pointer-only: Escape closes the topmost modal.
   useEffect(() => {
@@ -2970,7 +2981,7 @@ export function InboxClient({
           )}>
           {isComposing && (
             /* Compose Header */
-            <ComposeHeader handleSendEmail={handleSendEmail} isSending={isSending} sendLabel={sendLabel} setComposeData={setComposeData} setIsComposeMinimized={setIsComposeMinimized} setIsComposing={setIsComposing} />
+            <ComposeHeader clearCompose={clearCompose} handleSendEmail={handleSendEmail} isSending={isSending} sendLabel={sendLabel} setIsComposeMinimized={setIsComposeMinimized} setIsComposing={setIsComposing} />
           )}
           {!isComposing && selectedEmail && (
             /* Email Header - Minimal Spark Mail Style */
@@ -3251,7 +3262,7 @@ export function InboxClient({
               )}
               {!isComposing && selectedEmail && (
                 /* Email Content */
-                <EmailCard hoverTimeoutRef={hoverTimeoutRef} hoverTimeoutRefCollapsed={hoverTimeoutRefCollapsed} hoveredWeldMailTeam={hoveredWeldMailTeam} hoveredWeldMailTeamCollapsed={hoveredWeldMailTeamCollapsed} isEmailCollapsed={isEmailCollapsed} isLoadingEmail={isLoadingEmail} isReplying={isReplying} selectedEmail={selectedEmail} accountId={activeAccount.id} setComposeData={setComposeData} setHoveredWeldMailTeam={setHoveredWeldMailTeam} setHoveredWeldMailTeamCollapsed={setHoveredWeldMailTeamCollapsed} setIsEmailCollapsed={setIsEmailCollapsed} setIsReplying={setIsReplying} setShowAllRecipients={setShowAllRecipients} showAllRecipients={showAllRecipients} />
+                <EmailCard clearCompose={clearCompose} hoverTimeoutRef={hoverTimeoutRef} hoverTimeoutRefCollapsed={hoverTimeoutRefCollapsed} hoveredWeldMailTeam={hoveredWeldMailTeam} hoveredWeldMailTeamCollapsed={hoveredWeldMailTeamCollapsed} isEmailCollapsed={isEmailCollapsed} isLoadingEmail={isLoadingEmail} isReplying={isReplying} selectedEmail={selectedEmail} accountId={activeAccount.id} setComposeData={setComposeData} setHoveredWeldMailTeam={setHoveredWeldMailTeam} setHoveredWeldMailTeamCollapsed={setHoveredWeldMailTeamCollapsed} setIsEmailCollapsed={setIsEmailCollapsed} setIsReplying={setIsReplying} setShowAllRecipients={setShowAllRecipients} showAllRecipients={showAllRecipients} />
               )}
             </div>
             )}
@@ -3340,6 +3351,7 @@ export function InboxClient({
                         subject: composeData.subject,
                         body: composeData.body
                       });
+                      setPopupFiles(attachedFiles);
                       setShowPopupReply(true);
                       setIsPopupMinimized(false);
                     }}
@@ -3442,7 +3454,7 @@ export function InboxClient({
                       title={t.mail.messageDetail.deleteDraft}
                       onClick={() => {
                         setIsReplying(false);
-                        setComposeData({ to: '', subject: '', body: '' });
+                        clearCompose();
                         toast.success(t.mail.inboxPage.draftDiscarded);
                       }}
                     >
@@ -3468,8 +3480,7 @@ export function InboxClient({
                         setIsSending(false);
                         if (!accepted) return;
                         setIsReplying(false);
-                        setComposeData({ to: '', subject: '', body: '' });
-                        setAttachedFiles([]);
+                        clearCompose();
                       }}>{t.mail.compose.send}</Button>
                     <ButtonGroupSeparator className="bg-white" />
                     <DropdownMenu>
@@ -3519,7 +3530,7 @@ export function InboxClient({
 
       {/* Minimized Compose - Bottom Right */}
       {isComposing && isComposeMinimized && (
-        <MinimizedCompose agentRight={agentRight} attachedFiles={attachedFiles} availableTags={availableTags} bccRecipients={bccRecipients} ccRecipients={ccRecipients} composeData={composeData} fileInputRefMinimized={fileInputRefMinimized} handleFileAttachment={handleFileAttachment} handleSchedule={handleSchedule} handleSendEmail={handleSendEmail} isSending={isSending} sendLabel={sendLabel} removeAttachment={removeAttachment} scheduledTime={scheduledTime} selectedTags={selectedTags} setBccRecipients={setBccRecipients} setCcRecipients={setCcRecipients} setComposeData={setComposeData} setIsComposeMinimized={setIsComposeMinimized} setIsComposing={setIsComposing} setScheduledTime={setScheduledTime} setShowCcBcc={setShowCcBcc} setShowSchedulePopup={setShowSchedulePopup} setShowTagsPopup={setShowTagsPopup} showCcBcc={showCcBcc} showSchedulePopup={showSchedulePopup} showTagsPopup={showTagsPopup} toggleTag={toggleTag} />
+        <MinimizedCompose clearCompose={clearCompose} agentRight={agentRight} attachedFiles={attachedFiles} availableTags={availableTags} bccRecipients={bccRecipients} ccRecipients={ccRecipients} composeData={composeData} fileInputRefMinimized={fileInputRefMinimized} handleFileAttachment={handleFileAttachment} handleSchedule={handleSchedule} handleSendEmail={handleSendEmail} isSending={isSending} sendLabel={sendLabel} removeAttachment={removeAttachment} scheduledTime={scheduledTime} selectedTags={selectedTags} setBccRecipients={setBccRecipients} setCcRecipients={setCcRecipients} setComposeData={setComposeData} setIsComposeMinimized={setIsComposeMinimized} setIsComposing={setIsComposing} setScheduledTime={setScheduledTime} setShowCcBcc={setShowCcBcc} setShowSchedulePopup={setShowSchedulePopup} setShowTagsPopup={setShowTagsPopup} showCcBcc={showCcBcc} showSchedulePopup={showSchedulePopup} showTagsPopup={showTagsPopup} toggleTag={toggleTag} />
       )}
 
       {/* Preferences Modal */}
@@ -3928,7 +3939,7 @@ export function InboxClient({
               </div>
 
               <div className="px-4 pb-2 empty:hidden">
-                <AttachedFileChips files={attachedFiles} onRemove={removeAttachment} />
+                <AttachedFileChips files={popupFiles} onRemove={(index) => setPopupFiles((prev) => prev.filter((_, i) => i !== index))} />
               </div>
 
               {/* Footer with actions */}
@@ -3939,7 +3950,7 @@ export function InboxClient({
                     testId="inbox-popup-attach-input"
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded transition-colors"
                     iconClassName="text-gray-500 dark:text-muted-foreground"
-                    onFilesSelected={(files) => setAttachedFiles((prev) => [...prev, ...files])}
+                    onFilesSelected={(files) => setPopupFiles((prev) => [...prev, ...files])}
                   />
                   <Button variant="ghost"
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded transition-colors"
@@ -3977,7 +3988,7 @@ export function InboxClient({
                       input.multiple = true;
                       input.onchange = (e: Event) => {
                         const files = Array.from((e.target as HTMLInputElement).files ?? []);
-                        setAttachedFiles((prev) => [...prev, ...files]);
+                        setPopupFiles((prev) => [...prev, ...files]);
                         toast.success(t.mail.inboxPage.imagesAttached.replace('{n}', String(files.length)));
                       };
                       input.click();
@@ -4011,7 +4022,7 @@ export function InboxClient({
                         to: toAddresses.length > 0 ? toAddresses : [selectedEmail?.fromEmail || fromDisplayString(selectedEmail?.from)],
                         subject: popupComposeData.subject || `Re: ${selectedEmail?.subject || ''}`, // i18n-ignore: reply and forward prefixes are mail convention
                         body: popupComposeData.body.trim(),
-                        files: attachedFiles,
+                        files: popupFiles,
                         scheduledFor: null,
                       },
                       { sent: t.mail.inboxPage.emailSent, failed: t.mail.inboxPage.failedToSendEmail },
@@ -4020,7 +4031,7 @@ export function InboxClient({
                     if (!accepted) return;
                     setShowPopupReply(false);
                     setPopupComposeData({ to: '', subject: '', body: '' });
-                    setAttachedFiles([]);
+                    setPopupFiles([]);
                   }}>{t.mail.compose.send}</Button>
                   <ButtonGroupSeparator className="bg-white" />
                   <DropdownMenu>

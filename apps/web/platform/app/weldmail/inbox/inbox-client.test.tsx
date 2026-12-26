@@ -35,13 +35,13 @@ import { InboxClient } from './inbox-client';
 
 const texts = en.mail.inboxPage;
 
-async function compose() {
+function renderInbox(messages: object[] = []) {
   const user = userEvent.setup();
   render(
     <QueryClientProvider client={new QueryClient()}>
       <I18nProvider initialLanguage="en">
         <InboxClient
-          initialMessages={[]}
+          initialMessages={messages as unknown as Parameters<typeof InboxClient>[0]['initialMessages']}
           folders={[]}
           currentFolder="Inbox"
           activeAccount={{ id: 'acc_1', email: 'me@acme.test', displayName: 'Me' }}
@@ -49,6 +49,11 @@ async function compose() {
       </I18nProvider>
     </QueryClientProvider>,
   );
+  return user;
+}
+
+async function compose() {
+  const user = renderInbox();
   await user.click(screen.getByTestId('inbox-compose-btn'));
   return user;
 }
@@ -124,5 +129,85 @@ describe('the compose form of the inbox page', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledOnce());
     expect(api.send).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue('Quote')).toBeInTheDocument();
+  });
+
+  it('starts the next mail clean after one was thrown away', async () => {
+    const user = await compose();
+    await write(user);
+    await user.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, new File(['a'], 'a.txt'));
+    await pickOneHour(user);
+    await user.click(screen.getAllByRole('button', { name: en.common.actions.close })[0]);
+
+    await user.click(screen.getByTestId('inbox-compose-btn'));
+    expect(screen.queryByText('a.txt')).toBeNull();
+    await write(user);
+    await user.click(button(en.mail.compose.send));
+    await waitFor(() => expect(api.send).toHaveBeenCalledOnce());
+    expect(api.schedule).not.toHaveBeenCalled();
+    expect(api.upload).not.toHaveBeenCalled();
+  });
+
+  describe('with a mail open', () => {
+    const file = new File(['a'], 'a.txt', { type: 'text/plain' });
+
+    async function openReply() {
+      const mail = { id: 'msg_1', subject: 'Hi', from: 'Ana', fromEmail: 'ana@example.com', to: [], bodyText: 'Text' };
+      const user = renderInbox([{ ...mail, labels: [], date: new Date(), isRead: true }]);
+      await user.click(screen.getByRole('button', { name: 'Hi' }));
+      await user.click(screen.getByTitle(texts.replyAction));
+      return user;
+    }
+
+    it('sends the reply with its files', async () => {
+      const user = await openReply();
+      await user.type(screen.getByPlaceholderText(en.sweep.weldmail.compose.typeYourReply), 'Thanks');
+      await user.upload(screen.getByTestId('inbox-reply-attach-input'), file);
+      await user.click(button(en.mail.compose.send));
+
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith(texts.replySentSuccessfully));
+      expect(api.upload.mock.calls[0][2]).toEqual([file]);
+      expect(api.send.mock.calls[0]).toEqual([
+        'acc_1',
+        expect.objectContaining({ to: ['ana@example.com'], subject: 'Re: Hi', body: 'Thanks' }),
+      ]);
+      expect(screen.queryByText('a.txt')).toBeNull();
+    });
+
+    it('does not take the files of a discarded reply to the next one', async () => {
+      const user = await openReply();
+      await user.upload(screen.getByTestId('inbox-reply-attach-input'), file);
+      expect(screen.getByText('a.txt')).toBeInTheDocument();
+      await user.click(screen.getByTitle(en.mail.messageDetail.deleteDraft));
+
+      await user.click(screen.getByTitle(texts.replyAction));
+      expect(screen.queryByText('a.txt')).toBeNull();
+    });
+
+    it('attaches the pictures picked with "Insert photo"', async () => {
+      const user = await openReply();
+      const photo = new File(['p'], 'photo.png', { type: 'image/png' });
+      // The picker is an input the page never mounts: answer it as a person would.
+      const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+        Object.defineProperty(this, 'files', { value: [photo] });
+        this.dispatchEvent(new Event('change'));
+      });
+      await user.click(screen.getByTitle(en.sweep.weldmail.compose.insertPhoto));
+      click.mockRestore();
+      expect(await screen.findByText('photo.png')).toBeInTheDocument();
+    });
+
+    it('moves the files to the popup, which sends its own', async () => {
+      const user = await openReply();
+      await user.type(screen.getByPlaceholderText(en.sweep.weldmail.compose.typeYourReply), 'Thanks');
+      await user.upload(screen.getByTestId('inbox-reply-attach-input'), file);
+      await user.click(screen.getByTitle(en.sweep.weldmail.compose.popOutReply));
+      const extra = new File(['b'], 'b.txt', { type: 'text/plain' });
+      await user.upload(screen.getByTestId('inbox-popup-attach-input'), extra);
+      await user.click(screen.getAllByRole('button', { name: en.mail.compose.send }).at(-1)!);
+
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith(texts.emailSent));
+      expect(api.upload.mock.calls[0][2]).toEqual([file, extra]);
+      expect(screen.queryByTestId('inbox-popup-attach-input')).toBeNull();
+    });
   });
 });
