@@ -109,6 +109,7 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
         Standard {
             create: false,
             remove: true,
+            update: true,
         },
     )
     .route(
@@ -195,6 +196,7 @@ fn first_present(data: &Map<String, Value>, keys: &[&str]) -> Value {
 }
 
 /// `POST /api/social-approvals`: submit a post; it moves into the queue.
+#[allow(clippy::too_many_lines)] // one write, field by field
 async fn create(
     State(state): State<SocialState>,
     caller: Caller,
@@ -276,6 +278,15 @@ async fn create(
             social_posts::Column::Status.save_as(Expr::val(SocialPostStatus::PendingApproval)),
         )
         .col_expr(social_posts::Column::ApprovalRequestedAt, Expr::val(stamp))
+        // An earlier approval doesn't count for what is submitted now.
+        .col_expr(
+            social_posts::Column::ApprovedAt,
+            Expr::val(None::<PrimitiveDateTime>),
+        )
+        .col_expr(
+            social_posts::Column::ApprovedByUserId,
+            Expr::val(None::<String>),
+        )
         .col_expr(social_posts::Column::UpdatedAt, Expr::val(stamp))
         .filter(social_posts::Column::Id.eq(&post_id))
         .filter(social_posts::Column::DeletedAt.is_null())

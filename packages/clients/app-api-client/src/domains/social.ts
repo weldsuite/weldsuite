@@ -62,6 +62,7 @@ export interface SocialPost {
   scheduledAt?: string | null;
   publishedAt?: string | null;
   timezone?: string | null;
+  approvedAt?: string | null;
   campaignId?: string | null;
   postpeerPostId?: string | null;
   labels?: string[] | null;

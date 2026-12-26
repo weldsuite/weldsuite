@@ -25,6 +25,7 @@ sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
+tower = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 weldsuite-ports = { workspace = true }

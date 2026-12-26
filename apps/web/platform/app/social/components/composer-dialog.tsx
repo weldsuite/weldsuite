@@ -53,6 +53,8 @@ interface SocialPost {
   scheduledAt?: string | null;
   timezone?: string | null;
   status?: string | null;
+  /** When it was approved, as long as that approval counts. */
+  approvedAt?: string | null;
 }
 
 interface ComposerDialogProps {
@@ -66,6 +68,30 @@ function mediaKindFromMime(mimeType: string, fileName: string): 'image' | 'video
   if (mimeType === 'image/gif' || fileName.toLowerCase().endsWith('.gif')) return 'gif';
   if (mimeType.startsWith('video/')) return 'video';
   return 'image';
+}
+
+const sameIds = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
+
+/** The accounts of a post; their order means nothing. */
+function targetIds(post: SocialPost): string[] {
+  return post.targetAccountIds?.length ? post.targetAccountIds : (post.accountIds ?? []);
+}
+
+/**
+ * Whether the post's approval still covers what is in the composer: it was approved, and the text, media and
+ * accounts are what they were (another time is fine). The server applies the same rule
+ * (`rust/crates/core-domain/src/social_approval.rs`).
+ */
+function approvalStands(
+  post: SocialPost | null | undefined,
+  now: { content: string; accountIds: string[]; mediaIds: string[] },
+): boolean {
+  if (!post?.approvedAt) return false;
+  return (
+    now.content === (post.content ?? '') &&
+    sameIds(now.mediaIds, post.mediaIds ?? []) &&
+    sameIds(now.accountIds.toSorted(), targetIds(post).toSorted())
+  );
 }
 
 export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds }: Readonly<ComposerDialogProps>) {
@@ -143,11 +169,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
   useEffect(() => {
     if (editPost) {
       setContent(editPost.content || '');
-      setSelectedAccountIds(
-        editPost.targetAccountIds?.length
-          ? editPost.targetAccountIds
-          : (editPost.accountIds || []),
-      );
+      setSelectedAccountIds(targetIds(editPost));
       setSelectedMediaIds(editPost.mediaIds || []);
       const postTimezone = editPost.timezone || fallbackTimezoneRef.current;
       if (editPost.scheduledAt) {
@@ -240,7 +262,9 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
     }
   };
 
-  const approvalRequired = Boolean(settingsData?.data?.defaultApprovalRequired);
+  const approvalRequired =
+    Boolean(settingsData?.data?.defaultApprovalRequired) &&
+    !approvalStands(editPost, { content, accountIds: selectedAccountIds, mediaIds: selectedMediaIds });
 
   /** Save with the planned time + open an approval request. */
   const handleSubmitForApproval = async () => {

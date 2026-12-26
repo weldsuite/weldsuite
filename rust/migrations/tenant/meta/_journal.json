@@ -2066,6 +2066,13 @@
       "when": 1798197369363,
       "tag": "0294_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1798305073263,
+      "tag": "0295_social_posts_approved_onward",
+      "breakpoints": true
     }
   ]
 }

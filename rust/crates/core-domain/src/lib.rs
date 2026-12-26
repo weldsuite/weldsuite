@@ -13,7 +13,8 @@
 //! And the meter engine ([`meters`]), which counts every monthly allowance a
 //! plan grants in master and decides each use. And how long trash is kept
 //! ([`retention`]) and WeldDrive's timed purge ([`drive_trash`]). And what the
-//! audit log may say about private Drive items ([`audit_privacy`]).
+//! audit log may say about private Drive items ([`audit_privacy`]). And when a
+//! changed WeldSocial post needs a new approval ([`social_approval`]).
 
 pub mod altcha;
 pub mod api_rate_limit;
@@ -35,6 +36,7 @@ pub mod plan_extras;
 pub mod plan_limits;
 pub mod plan_terms;
 pub mod retention;
+pub mod social_approval;
 pub mod storage_notice;
 pub mod storage_quota;
 pub mod storefront_fee;

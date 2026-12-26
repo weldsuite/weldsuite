@@ -101,6 +101,7 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
         Standard {
             create: true,
             remove: true,
+            update: true,
         },
     )
 }
