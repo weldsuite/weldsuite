@@ -37,6 +37,7 @@ import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { DrawerFieldSettings } from '@weldsuite/ui/components/drawer-field-settings';
 import { useDrawerFieldVisibility } from '@/hooks/use-drawer-field-visibility';
 import { cn } from '@/lib/utils';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { toast } from 'sonner';
 import { useNavigate } from '@tanstack/react-router';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -199,6 +200,9 @@ const getBaseTabItems = (t: Translate): PageTab[] => [
 ];
 
 const getActivityTabItem = (t: Translate): PageTab => ({ id: 'activity', label: t('projects.memberDetails.tabs.activity'), icon: SquareActivity });
+
+/** Private people set a member's role; roles per app and working hours are for companies. */
+const BUSINESS_TABS: readonly string[] = ['permissions', 'working-hours'];
 
 const getExpandedTabItems = (t: Translate): PageTab[] => [
   { id: 'overview', label: t('projects.memberDetails.tabs.details'), icon: LayoutDashboard },
@@ -577,6 +581,7 @@ export function TeamMemberDetailsPanel({
 
   // Settings-specific React Query hooks — disabled when not in settings context
   const isSettings = context === 'settings';
+  const { isPersonal } = usePersonalWorkspace();
   const { data: memberAppsData } = useMemberApps(member?.id || '', isOpen && !!member && isSettings);
   const { data: memberPermsData } = useMemberPermissions(member?.id || '', isOpen && !!member && isSettings);
   const { data: workspaceRolesData } = useWorkspaceRoles(isOpen && isSettings);
@@ -865,7 +870,7 @@ export function TeamMemberDetailsPanel({
               t,
               hideMessages,
               canViewActivity: viewerIsWorkspaceAdmin,
-              showPermissions: isSettings,
+              showPermissions: isSettings && !isPersonal,
             });
             const visibleTabs = allTabs.filter((tab) => isCollapsedTabVisible(tab.id));
             const fallbackTab = (visibleTabs[0]?.id ?? 'profile') as MemberTab;
@@ -1055,6 +1060,7 @@ function ExpandedMemberContent({
   chatPanelWidth: number;
   onChatResizePointerDown: (e: React.PointerEvent) => void;
 }>) {
+  const { isPersonal } = usePersonalWorkspace();
   const t = useTranslations();
   return (
     <>
@@ -1132,7 +1138,7 @@ function ExpandedMemberContent({
       {/* Tabs (full width, above content + chat) */}
       <div className="relative z-10">
         <PageTabs
-          tabs={getExpandedTabItems(t)}
+          tabs={getExpandedTabItems(t).filter((tab) => !isPersonal || !BUSINESS_TABS.includes(tab.id))}
           activeTab={activeTab}
           onTabChange={onTabChange}
           innerClassName="px-4 pt-1"

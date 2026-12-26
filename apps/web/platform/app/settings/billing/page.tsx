@@ -28,6 +28,7 @@ import type { HostDomain } from '@/lib/api/domains/weldhost';
 import { useSubscription, useInvoices, usePlanLimits, usePhoneSubscription, useCancelSubscription, useReactivateSubscription, useCreditsBalance, useBuyCredits } from '@/hooks/queries/use-billing-queries';
 import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { Billing } from '@/lib/api/types/apps/billing.types';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -521,6 +522,7 @@ function DirectBillingSettings() {
   const { data: invoicesData, isLoading: invoicesLoading } = useInvoices(10);
   const { data: limitsData, isLoading: limitsLoading } = usePlanLimits();
   const { data: phoneSubData } = usePhoneSubscription();
+  const { isPersonal } = usePersonalWorkspace();
   const { data: settingsData } = useWorkspaceSettings();
   const { data: creditsBalanceData } = useCreditsBalance();
   const buyCreditsMutation = useBuyCredits();
@@ -760,7 +762,8 @@ function DirectBillingSettings() {
         priceNote={billingProvider() === 'mollie' ? ts.mollie.excludingVat : undefined}
       />
 
-      {/* Phone Numbers */}
+      {/* Phone Numbers: not on the plans for private people */}
+      {(!isPersonal || phoneNumbers.length > 0) && (
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -782,6 +785,7 @@ function DirectBillingSettings() {
 
         <PhoneNumbersTable phoneNumbers={phoneNumbers} phoneSubscription={phoneSubscription} formatCurrency={formatCurrency} />
       </div>
+      )}
 
       {/* Domains */}
       <div>

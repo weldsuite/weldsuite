@@ -17,7 +17,7 @@ import { useAppApi } from '@/lib/api/use-app-api';
 import { useCurrentMember } from '@/hooks/use-current-member';
 import { useI18n } from '@/lib/i18n/provider';
 
-export function WorkspaceNameSection() {
+export function WorkspaceNameSection({ description }: Readonly<{ description?: string }> = {}) {
   const { t } = useI18n();
   const ts = t.settings.generalSettings.workspaceName;
   const { organization } = useOrganization();
@@ -56,7 +56,7 @@ export function WorkspaceNameSection() {
   return (
     <div>
       <h3 className="text-lg font-semibold mb-1">{ts.title}</h3>
-      <p className="text-sm text-muted-foreground mb-4">{ts.description}</p>
+      <p className="text-sm text-muted-foreground mb-4">{description ?? ts.description}</p>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1.5 min-w-0 flex-1">

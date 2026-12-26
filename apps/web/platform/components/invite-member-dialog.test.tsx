@@ -122,9 +122,7 @@ describe('InviteMemberDialog member limit states', () => {
 describe('InviteMemberDialog in a private workspace', () => {
   const tg = ti.guardian;
   const send = () => fireEvent.click(screen.getByRole('button', { name: 'Send 1 Invite' }));
-  const fill = async () => {
-    // The role is chosen once the roles have loaded; typing waits for it.
-    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('Member'));
+  const fill = () => {
     fireEvent.change(screen.getByPlaceholderText(en.common.labels.email), { target: { value: 'noor@example.test' } });
     fireEvent.change(screen.getByPlaceholderText(en.common.labels.name), { target: { value: 'Noor' } });
   };
@@ -133,7 +131,10 @@ describe('InviteMemberDialog in a private workspace', () => {
     mocks.invite.mockResolvedValue({});
     respond({ limit: 6, current: 1, atLimit: false, planName: 'Family', asksAge: true });
     renderDialog();
-    await fill();
+    // Everyone joins as a member: there is no role to choose.
+    await screen.findByRole('radio', { name: tg.child });
+    expect(screen.queryByRole('combobox')).toBeNull();
+    fill();
 
     send();
     expect(toast.error).toHaveBeenCalledWith(tg.ageMissing);
@@ -159,7 +160,9 @@ describe('InviteMemberDialog in a private workspace', () => {
     mocks.invite.mockResolvedValue({});
     respond({ limit: 6, current: 1, atLimit: false, planName: 'Starter' });
     renderDialog();
-    await fill();
+    // The role is chosen once the roles have loaded; typing waits for it.
+    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('Member'));
+    fill();
     expect(screen.queryByRole('radio')).toBeNull();
     send();
     await waitFor(() =>

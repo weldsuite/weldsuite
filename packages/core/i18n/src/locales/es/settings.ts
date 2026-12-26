@@ -16,6 +16,9 @@ export const settings = {
     shortcuts: 'Atajos',
     workspace: 'Espacio de trabajo',
     teamMembers: 'Miembros del Equipo',
+    // The titles of private people's workspaces.
+    members: 'Miembros',
+    workspaceDetails: 'Datos del espacio de trabajo',
     plans: 'Planes',
     apiKeys: 'Claves de API',
     webhooks: 'Webhooks',
@@ -162,6 +165,13 @@ export const settings = {
     },
   },
   generalSettings: {
+    // Private people's workspaces.
+    personal: {
+      description: 'El nombre, la imagen y la dirección de tu espacio de trabajo',
+      picture: 'Imagen',
+      pictureHint: 'Sube una nueva imagen (máx. 5MB)',
+      nameDescription: 'El nombre que se muestra en WeldSuite y a las personas con las que compartes.',
+    },
     title: 'Configuración de Negocio',
     description: 'Zona horaria del espacio de trabajo, información del negocio y dirección de facturación',
     companyLogo: 'Logo de la Empresa',
@@ -263,6 +273,7 @@ export const settings = {
     },
   },
   team: {
+    personalDescription: 'Las personas que comparten este espacio de trabajo',
     accessDenied: 'No tienes permiso para ver los miembros del equipo.',
     removeTitle: 'Quitar miembro del equipo',
     removeDescription: '¿Estás seguro de que quieres quitar a {name}? Perderá acceso a este espacio de trabajo de inmediato.',
@@ -2537,6 +2548,7 @@ export const settings = {
   },
   weldcalendar: {
     title: 'WeldCalendar',
+    personalDescription: 'Calendarios que mantienes sincronizados con WeldCalendar.',
     description: 'Cómo gestiona tu calendario las tareas programadas.',
   },
   social: {

@@ -159,6 +159,8 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   trialAvailable?: boolean;
   /** `personal` for a private person's workspace, null for work. Absent from an older server. */
   audience?: string | null;
+  /** Private by `audience` or by the plan it is on. Absent from an older server. */
+  isPersonal?: boolean;
   /** Null for work. Absent from an older server. */
   consumer?: BillingConsumer | null;
   /** Null where the plan offers none. Absent from an older server. */
