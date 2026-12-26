@@ -44,6 +44,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { useDebounce } from '@/hooks/use-debounce';
 import type { HrEmployeeDetail } from '@weldsuite/app-api-client/domains/weldhr';
 import {
   hrEmployeeStatusSchema,
@@ -293,26 +294,13 @@ function FieldRow({
 }
 
 /** A row picked from a fixed list: a picker, or its label read-only. */
-function ChoiceRow({
-  readOnly,
-  icon,
-  label,
-  value,
-  options,
-  onChange,
-}: Readonly<{
-  readOnly: boolean;
-  icon: ComponentProps<typeof SelectPropertyRow>['icon'];
-  label: string;
-  value: string | null | undefined;
-  options: SelectPropertyOption[];
-  onChange: (next: string | null) => void;
-}>) {
+function ChoiceRow({ readOnly, ...row }: Readonly<{ readOnly: boolean } & ComponentProps<typeof SelectPropertyRow>>) {
+  const { icon, label, value, valueLabel, options } = row;
   if (readOnly) {
-    const display = value ? (options.find((option) => option.value === value)?.label ?? value) : null;
+    const display = value ? (options.find((option) => option.value === value)?.label ?? valueLabel ?? value) : null;
     return <PanelRow icon={icon} label={label} value={display} />;
   }
-  return <SelectPropertyRow icon={icon} label={label} value={value} options={options} onChange={onChange} />;
+  return <SelectPropertyRow {...row} />;
 }
 
 function employeeStatusLabel(t: Translate, status: string): string {
@@ -329,8 +317,10 @@ function EmployeeDetailsTab({
   const updateMut = useUpdateHrEmployee();
   // Only the pickers need these lists; a read-only row shows the names on the record.
   const { data: departments } = useHrDepartments({ enabled: canUpdate });
-  const { data: managerCandidates } = useHrEmployees(
-    { limit: 200, status: MANAGER_STATUSES },
+  const [managerSearch, setManagerSearch] = useState('');
+  const managerQuery = useDebounce(managerSearch.trim(), 300);
+  const { data: managerCandidates, isFetching: managersLoading } = useHrEmployees(
+    { limit: 200, status: MANAGER_STATUSES, ...(managerQuery ? { search: managerQuery } : {}) },
     { enabled: canUpdate },
   );
 
@@ -366,12 +356,12 @@ function EmployeeDetailsTab({
     const options = (managerCandidates?.data ?? [])
       .filter((candidate) => candidate.id !== employee.id)
       .map((candidate) => ({ value: candidate.id, label: candidate.displayName }));
-    // The current manager stays pickable even when the list doesn't hold them.
-    if (employee.managerId && !options.some((option) => option.value === employee.managerId)) {
+    // The current manager is listed even when they are past the first page; a search shows only what it found.
+    if (!managerQuery && employee.managerId && !options.some((option) => option.value === employee.managerId)) {
       options.unshift({ value: employee.managerId, label: employee.managerName ?? employee.managerId });
     }
     return options;
-  }, [managerCandidates, employee.id, employee.managerId, employee.managerName]);
+  }, [managerCandidates, managerQuery, employee.id, employee.managerId, employee.managerName]);
 
   const employmentTypeOptions = useMemo<SelectPropertyOption[]>(
     () =>
@@ -474,7 +464,10 @@ function EmployeeDetailsTab({
         icon={UserRound}
         label={t('weldhr.employees.detail.fields.manager')}
         value={employee.managerId}
+        valueLabel={employee.managerName}
         options={managerOptions}
+        onSearchChange={setManagerSearch}
+        searching={managersLoading || managerSearch.trim() !== managerQuery}
         onChange={(next) => void save({ managerId: next })}
       />
       <ChoiceRow

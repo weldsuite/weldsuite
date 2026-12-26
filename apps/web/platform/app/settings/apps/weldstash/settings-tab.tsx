@@ -29,7 +29,7 @@ import {
   useSalesHistoryImports,
   useUpdateReplenishmentSettings,
 } from '@/hooks/queries/use-replenishment-queries';
-import { useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import { WarehousePicker } from '@/app/weldstash/components/record-pickers';
 import { formatDate } from '@/app/weldstash/lib/numbers';
 import { formToSettingsInput, makeSettingsFormSchema, settingsToForm, type SettingsFormValues } from '@/app/weldstash/replenishment/lib/settings-form';
 import { ImportWizard } from './import-wizard';
@@ -37,8 +37,6 @@ import { SettingsTabFormSkeleton } from '../skeletons';
 
 /** Badge tone per import status; a running import is `warning`. */
 const IMPORT_STATUS_TONES: Readonly<Record<string, SoftTone>> = { done: 'success', failed: 'danger' };
-
-const DEFAULT_WAREHOUSE = '__default__';
 
 export function SettingsTab() {
   const t = getTranslations('weldstashReplenishment').settings;
@@ -65,7 +63,6 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
   const { can } = usePermissions();
   const canManage = can('inventory:manage');
   const update = useUpdateReplenishmentSettings();
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
 
   const schema = useMemo(() => makeSettingsFormSchema(t.invalid), [t]);
   const form = useForm<SettingsFormValues>({ resolver: zodResolver(schema), defaultValues: settingsToForm(settings) });
@@ -142,25 +139,15 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t.demandWarehouse}</FormLabel>
-                  <Select
-                    value={field.value || DEFAULT_WAREHOUSE}
-                    onValueChange={(value) => field.onChange(value === DEFAULT_WAREHOUSE ? '' : value)}
-                    disabled={!canManage}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="max-w-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value={DEFAULT_WAREHOUSE}>{t.defaultWarehouse}</SelectItem>
-                      {(warehouses.data?.data ?? []).map((w) => (
-                        <SelectItem key={w.id} value={w.id}>
-                          {w.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <WarehousePicker
+                      className="max-w-sm"
+                      value={field.value}
+                      onChange={(id) => field.onChange(id)}
+                      emptyLabel={t.defaultWarehouse}
+                      disabled={!canManage}
+                    />
+                  </FormControl>
                   <FormDescription>{t.demandWarehouseHint}</FormDescription>
                   <FormMessage />
                 </FormItem>

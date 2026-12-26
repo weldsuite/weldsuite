@@ -12,7 +12,8 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrAbsence, HrAbsenceStatus } from '@weldsuite/app-api-client/domains/weldhr';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
-import { useDeleteHrAbsence, useHrAbsences, useHrDepartments, useHrEmployees } from '@/hooks/queries/use-weldhr-queries';
+import { useDeleteHrAbsence, useHrAbsences, useHrDepartments } from '@/hooks/queries/use-weldhr-queries';
+import { useEmployeeFilterOptions } from '../../components/filter-options';
 import { emptyIcon } from '../../components/page-kit';
 import { DayCount, errorMessage, formatDate } from '../../components/shared';
 import { AbsenceDialog } from './absence-dialog';
@@ -36,7 +37,7 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
   const [recoverTarget, setRecoverTarget] = useState<HrAbsence | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HrAbsence | null>(null);
 
-  const { data: employeesData } = useHrEmployees({ limit: 100 }, { enabled: canPickEmployees });
+  const employeeOptions = useEmployeeFilterOptions({ enabled: canPickEmployees });
   const { data: departments } = useHrDepartments({ enabled: canPickEmployees });
 
   const filterValue = (field: string) => activeFilters.find((f) => f.field === field)?.value || undefined;
@@ -53,8 +54,7 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
         {
           field: 'employeeId',
           label: t('weldhr.absenteeism.list.filters.employee'),
-          searchable: true,
-          options: (employeesData?.data ?? []).map((e) => ({ value: e.id, label: e.displayName })),
+          ...employeeOptions,
         },
         {
           field: 'departmentId',

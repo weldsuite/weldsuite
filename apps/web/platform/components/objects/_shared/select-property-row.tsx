@@ -31,8 +31,17 @@ export interface SelectPropertyRowProps {
   label: string;
   value: string | null | undefined;
   options: SelectPropertyOption[];
+  /** The value's name, for when it is not among the options. */
+  valueLabel?: string | null;
   /** Called with the picked value, or `null` when the user clears the field. */
   onChange: (next: string | null) => void;
+  /**
+   * For options that come from the server a page at a time: called with the
+   * typed text (`''` when the list closes), and `options` are shown as given.
+   */
+  onSearchChange?: (query: string) => void;
+  /** With `onSearchChange`: the next options are on their way. */
+  searching?: boolean;
   /** Placeholder when empty. Falls back to `Set {label}…`. */
   placeholder?: string;
 }
@@ -41,14 +50,21 @@ export function SelectPropertyRow({
   icon: Icon,
   label,
   value,
+  valueLabel,
   options,
   onChange,
+  onSearchChange,
+  searching = false,
   placeholder,
 }: Readonly<SelectPropertyRowProps>) {
   const st = useTranslations();
   const [open, setOpen] = useState(false);
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    if (!next) onSearchChange?.('');
+  };
   const selected = value ? options.find((o) => o.value === value) : undefined;
-  const display = selected?.label ?? value ?? '';
+  const display = selected?.label ?? (value ? valueLabel : null) ?? value ?? '';
 
   return (
     <div className="grid grid-cols-[120px_minmax(0,1fr)_auto] gap-2 items-center group/row min-h-[32px]">
@@ -56,7 +72,7 @@ export function SelectPropertyRow({
         <Icon className="h-4 w-4" />
         <span>{label}</span>
       </div>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
           {/* No hover box: the value (or placeholder) underlines on hover,
               like the task panel's due date and repeat values. */}
@@ -75,19 +91,20 @@ export function SelectPropertyRow({
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-56 p-0" align="start">
-          <Command>
-            <CommandInput placeholder={st('sweep.entities.searchEllipsisPlaceholder')} />
+          <Command shouldFilter={!onSearchChange}>
+            <CommandInput placeholder={st('sweep.entities.searchEllipsisPlaceholder')} onValueChange={onSearchChange} />
             <CommandList className="max-h-none overflow-visible">
               <PickerScrollArea>
-                <CommandEmpty>{st('sweep.entities.noResults')}</CommandEmpty>
+                <CommandEmpty>{searching ? st('common.ui.table.loading') : st('sweep.entities.noResults')}</CommandEmpty>
                 <CommandGroup>
                   {options.map((opt) => (
                     <CommandItem
                       key={opt.value}
-                      value={opt.label}
+                      // Filtering here matches the label; without it the id keeps two people with one name apart.
+                      value={onSearchChange ? opt.value : opt.label}
                       onSelect={() => {
                         if (opt.value !== value) onChange(opt.value);
-                        setOpen(false);
+                        changeOpen(false);
                       }}
                     >
                       <span className="truncate">{opt.label}</span>
@@ -102,7 +119,7 @@ export function SelectPropertyRow({
                     label={st('sweep.entities.clear')}
                     onSelect={() => {
                       onChange(null);
-                      setOpen(false);
+                      changeOpen(false);
                     }}
                   />
                 </PickerFooter>

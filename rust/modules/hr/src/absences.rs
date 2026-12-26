@@ -34,7 +34,8 @@ use crate::entity_scope::{Scope, guard, via_employee};
 use crate::fields::{Fields, id, iso_date};
 use crate::{
     Caller, HrError, HrResult, HrState, add_days, assert_date_order, hr_json, js_number, js_trim,
-    member_names, query_param, query_text, query_values, text, today_iso, working_days_between,
+    member_names, query_date, query_param, query_text, query_values, text, today_iso,
+    working_days_between,
 };
 
 /// A sick report that starts within this many days of the previous one's end is a relapse.
@@ -172,13 +173,22 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> HrResult {
         }
         None => None,
     };
+    // `from` / `to`: the reports that touch the period, ongoing ones included.
+    let from = pg_date_opt(query_date(&q, "from").as_deref())?;
+    let to = pg_date_opt(query_date(&q, "to").as_deref())?;
     let filters = list_filters(
         employee_id.as_deref(),
         department_id.as_deref(),
         status.as_deref(),
         pg_date(&today)?,
         &scope,
-    );
+    )
+    .add_option(from.map(|from| {
+        Condition::any()
+            .add(absences::Column::EndDate.is_null())
+            .add(absences::Column::EndDate.gte(from))
+    }))
+    .add_option(to.map(|to| absences::Column::StartDate.lte(to)));
     let mut page = AbsenceListRow::select().filter(filters.clone());
     if let Some((start, id)) = &cursor_row {
         use sea_orm::ExprTrait as _;

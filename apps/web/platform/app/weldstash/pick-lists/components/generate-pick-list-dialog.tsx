@@ -12,9 +12,10 @@ import { MemberSelect } from '@/components/team/member-select';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
-import { useGenerateWeldstashPickList, useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import { useGenerateWeldstashPickList } from '@/hooks/queries/use-weldstash-queries';
 import { memberDisplayName, useTeamDirectory } from '@/hooks/queries/use-team-directory-queries';
 import { commerceKeys } from '@/hooks/queries/use-commerce-queries';
+import { WarehousePicker } from '../../components/record-pickers';
 import { hasApp } from '../lib/order-pick';
 import { OrderPicker } from './order-picker';
 
@@ -36,7 +37,6 @@ type FormValues = z.infer<typeof schema>;
 export function GeneratePickListDialog({ open, onOpenChange, order }: Readonly<GeneratePickListDialogProps>) {
   const t = getTranslations('common').weldstash.pickLists;
   const generate = useGenerateWeldstashPickList();
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
   const members = useTeamDirectory();
   const queryClient = useQueryClient();
   const { can } = usePermissions();
@@ -108,17 +108,11 @@ export function GeneratePickListDialog({ open, onOpenChange, order }: Readonly<G
                 <FormItem>
                   <FormLabel>{t.labelWarehouse}</FormLabel>
                   <FormControl>
-                    <select
-                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
-                      {...field}
-                    >
-                      <option value="">{t.defaultWarehouse}</option>
-                      {(warehouses.data?.data ?? []).map((wh) => (
-                        <option key={wh.id} value={wh.id}>
-                          {wh.name}
-                        </option>
-                      ))}
-                    </select>
+                    <WarehousePicker
+                      value={field.value}
+                      onChange={(id) => field.onChange(id)}
+                      emptyLabel={t.defaultWarehouse}
+                    />
                   </FormControl>
                 </FormItem>
               )}

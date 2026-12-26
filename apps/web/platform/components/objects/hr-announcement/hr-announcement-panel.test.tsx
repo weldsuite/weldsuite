@@ -18,7 +18,6 @@ interface QueryState<T> {
 }
 let announcements: QueryState<HrAnnouncement[]>;
 let reads: QueryState<HrAnnouncementRead[]>;
-let employees: Array<{ id: string; departmentName: string | null; avatarUrl: string | null }> = [];
 
 vi.mock('@/components/object-panel', async () => ({
   ...(await import('@/components/objects/_shared/object-panel-test-mock')),
@@ -38,7 +37,6 @@ vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useHrAnnouncements: () => ({ ...announcements, refetch: refetchAnnouncements }),
   useHrAnnouncementReads: () => ({ ...reads, refetch: refetchReads }),
   useDeleteHrAnnouncement: () => ({ mutateAsync: deleteAsync, isPending: false }),
-  useHrEmployees: () => ({ data: { data: employees } }),
 }));
 vi.mock('@/app/weldhr/announcements/components/announcement-dialog', () => ({
   AnnouncementDialog: ({ onClose }: { onClose: () => void }) => (
@@ -72,10 +70,16 @@ function makeAnnouncement(extra: Partial<HrAnnouncement> = {}): HrAnnouncement {
   };
 }
 
+const DEPARTMENTS: Record<string, string> = { hremp_ann: 'Shop', hremp_bob: 'Office' };
+
+function reader(employeeId: string, employeeName: string, readAt: string | null): HrAnnouncementRead {
+  return { employeeId, employeeName, readAt, departmentName: DEPARTMENTS[employeeId] ?? null, avatarUrl: null, userId: null };
+}
+
 const READS: HrAnnouncementRead[] = [
-  { employeeId: 'hremp_ann', employeeName: 'Ann Archer', readAt: '2026-11-11T10:00:00.000Z' },
-  { employeeId: 'hremp_bob', employeeName: 'Bob Baker', readAt: null },
-  { employeeId: 'hremp_cy', employeeName: 'Cy Chase', readAt: null },
+  reader('hremp_ann', 'Ann Archer', '2026-11-11T10:00:00.000Z'),
+  reader('hremp_bob', 'Bob Baker', null),
+  reader('hremp_cy', 'Cy Chase', null),
 ];
 
 function renderPanel(props: { initialTab?: string; onClose?: () => void } = {}) {
@@ -104,10 +108,6 @@ describe('HrAnnouncementPanel', () => {
     permissions.clear();
     announcements = { data: [makeAnnouncement()], isLoading: false, error: null };
     reads = { data: READS, isLoading: false, error: null };
-    employees = [
-      { id: 'hremp_ann', departmentName: 'Shop', avatarUrl: null },
-      { id: 'hremp_bob', departmentName: 'Office', avatarUrl: null },
-    ];
   });
 
   it('shows the announcement for everyone, with the message kept as plain text', () => {
@@ -192,7 +192,7 @@ describe('HrAnnouncementPanel', () => {
   });
 
   it('shows the empty state of a tab nobody is on', async () => {
-    reads = { data: [{ employeeId: 'hremp_ann', employeeName: 'Ann Archer', readAt: null }], isLoading: false, error: null };
+    reads = { data: [reader('hremp_ann', 'Ann Archer', null)], isLoading: false, error: null };
     renderPanel({ initialTab: 'read' });
 
     expect(screen.queryByText('Ann Archer')).not.toBeInTheDocument();
@@ -203,8 +203,8 @@ describe('HrAnnouncementPanel', () => {
     const user = userEvent.setup();
     reads = {
       data: [
-        { employeeId: 'hremp_ann', employeeName: 'Ann Archer', readAt: '2026-11-11T10:00:00.000Z' },
-        { employeeId: 'hremp_bob', employeeName: 'Bob Baker', readAt: '2026-11-11T11:00:00.000Z' },
+        reader('hremp_ann', 'Ann Archer', '2026-11-11T10:00:00.000Z'),
+        reader('hremp_bob', 'Bob Baker', '2026-11-11T11:00:00.000Z'),
       ],
       isLoading: false,
       error: null,

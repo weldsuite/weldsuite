@@ -1,7 +1,6 @@
 /** Attendance → Records: filterable list with per-row and bulk approval. */
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { CalendarClock, Check, MapPin } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -16,10 +15,9 @@ import {
   useDeleteHrAttendance,
   useHrAttendance,
   useHrAttendanceSummary,
-  useHrEmployees,
 } from '@/hooks/queries/use-weldhr-queries';
-import { useAppApiClient } from '@/lib/api/use-app-api';
 import { cn } from '@/lib/utils';
+import { useCompanyFilterOptions, useEmployeeFilterOptions } from '../../components/filter-options';
 import { HR_COL, HrListContainer, emptyIcon } from '../../components/page-kit';
 import {
   StatusBadge,
@@ -34,12 +32,6 @@ import { AttendanceRecordDialog } from './record-dialog';
 
 const STATUSES: HrAttendanceStatus[] = ['present', 'late', 'absent', 'excused', 'remote', 'half_day'];
 const PAGE_SIZE = 50;
-
-interface CompanyOption {
-  id: string;
-  displayName?: string | null;
-  name?: string | null;
-}
 
 /** Where a self-service clock-in/out happened (only recorded while a work location is required); one name when both match. */
 function clockLocations(record: HrAttendanceRecord) {
@@ -73,18 +65,8 @@ export function RecordsTab() {
   const [confirmApproveAll, setConfirmApproveAll] = useState(false);
   const formatTime = useFormatTime();
 
-  const { data: employeesData } = useHrEmployees({ limit: 100 });
-  const employeeOptions = employeesData?.data ?? [];
-  const { getClient } = useAppApiClient();
-  const { data: companiesData } = useQuery({
-    queryKey: ['weldhr', 'attendance', 'company-options'],
-    queryFn: async () => {
-      const client = await getClient();
-      return client.get<{ data: CompanyOption[] }>('/companies?limit=100');
-    },
-    staleTime: 60_000,
-  });
-  const companyOptions = companiesData?.data ?? [];
+  const employeeOptions = useEmployeeFilterOptions();
+  const companyOptions = useCompanyFilterOptions();
 
   const filterValue = (field: string) => activeFilters.find((f) => f.field === field)?.value || undefined;
   const dateValue = (operator: string) =>
@@ -145,14 +127,12 @@ export function RecordsTab() {
     {
       field: 'employeeId',
       label: t('weldhr.attendance.records.filters.employee'),
-      searchable: true,
-      options: employeeOptions.map((e) => ({ value: e.id, label: e.displayName })),
+      ...employeeOptions,
     },
     {
       field: 'companyId',
       label: t('weldhr.attendance.records.filters.client'),
-      searchable: true,
-      options: companyOptions.map((c) => ({ value: c.id, label: c.displayName || c.name || c.id })),
+      ...companyOptions,
     },
     {
       field: 'status',

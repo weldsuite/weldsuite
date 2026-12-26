@@ -14,6 +14,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { useMutation, useQueries, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
+import { fetchAllPages } from '@/lib/api/cursor-paging';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { getHrLegalEntityId } from '@/lib/api/legal-entity-scope';
 import type {
@@ -140,6 +141,16 @@ export function useHrEmployees(params: HrEmployeeListParams = {}, opts: { enable
   });
 }
 
+/** Every employee that matches, for a screen that shows them all; a picker searches instead. */
+export function useAllHrEmployees(params: Omit<HrEmployeeListParams, 'limit' | 'cursor'> = {}) {
+  const { weldhr } = useAppApi();
+  return useQuery({
+    queryKey: [...weldhrKeys.employees(params), 'all'],
+    queryFn: () => fetchAllPages((cursor) => weldhr.listEmployees({ ...params, limit: 200, cursor })),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useHrEmployee(id: string | undefined) {
   const { weldhr } = useAppApi();
   return useQuery({
@@ -175,7 +186,7 @@ export function useCreateHrEmployeeFromMember() {
 }
 
 /** Workspace members who can still become an employee (active, INTERNAL or EMPLOYEE, unlinked). */
-export function useHrAvailableMembers(params: { search?: string; limit?: number } = {}, opts: { enabled?: boolean } = {}) {
+export function useHrAvailableMembers(params: { search?: string; userId?: string; limit?: number } = {}, opts: { enabled?: boolean } = {}) {
   const { weldhr } = useAppApi();
   return useQuery({
     queryKey: weldhrKeys.availableMembers(params),
@@ -471,6 +482,17 @@ export function useHrAbsences(params: HrAbsenceListParams, opts: { enabled?: boo
   return useQuery({
     queryKey: weldhrKeys.absences(params),
     queryFn: () => weldhr.listAbsences(params),
+    placeholderData: keepPreviousData,
+    enabled: opts.enabled ?? true,
+  });
+}
+
+/** Every absence that touches a period, for a screen that draws them all. */
+export function useAllHrAbsences(period: { from: string; to: string }, opts: { enabled?: boolean } = {}) {
+  const { weldhr } = useAppApi();
+  return useQuery({
+    queryKey: [...weldhrKeys.absences(period), 'all'],
+    queryFn: () => fetchAllPages((cursor) => weldhr.listAbsences({ ...period, limit: 200, cursor })),
     placeholderData: keepPreviousData,
     enabled: opts.enabled ?? true,
   });

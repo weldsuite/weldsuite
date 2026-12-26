@@ -694,9 +694,10 @@ async fn org_chart_route(caller: Caller) -> HrResult {
 
 async fn available_members_route(caller: Caller, RawQuery(query): RawQuery) -> HrResult {
     use workspace_members::Column as Member;
-    let (search, limit) = zod_query(query.as_deref(), |issues, q| {
+    let (search, user_id, limit) = zod_query(query.as_deref(), |issues, q| {
         (
             issues.text(q, "search", Presence::Optional, None, Some(200)),
+            issues.text(q, "userId", Presence::Optional, None, Some(200)),
             issues.number(
                 q,
                 "limit",
@@ -732,6 +733,10 @@ async fn available_members_route(caller: Caller, RawQuery(query): RawQuery) -> H
         .filter(Member::MemberType.is_in(EMPLOYABLE_MEMBER_TYPES))
         .filter(Member::UserId.not_like("invited\\_%"))
         .filter(Member::UserId.not_in_subquery(linked_user_ids()));
+    // One member, for a picker that starts on them.
+    if let Some(user_id) = user_id.into_option().filter(|id| !id.is_empty()) {
+        members = members.filter(Member::UserId.eq(user_id));
+    }
     if let Some(search) = &search {
         members = members.filter(
             Condition::any()

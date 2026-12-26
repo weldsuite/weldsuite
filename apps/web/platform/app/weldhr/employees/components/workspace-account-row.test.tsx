@@ -11,6 +11,8 @@ const refetchPending = vi.fn();
 const toastSuccess = vi.fn();
 let pendingMembers: Array<{ email: string }> = [];
 let available: Array<{ userId: string; name: string; email: string }> = [];
+/** Past the first page: only a search finds them. */
+let laterMembers: typeof available = [];
 let profile: { name: string; email: string; picture: string | null } | undefined = { name: 'Ann Archer', email: 'ann@example.com', picture: null };
 
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
@@ -28,7 +30,9 @@ vi.mock('@/hooks/queries/use-settings-queries', () => ({
   useWorkspaceRoles: () => ({ data: { data: [{ id: 'role_admin', name: 'Admin' }, { id: 'role_member', name: 'Member' }] } }),
 }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
-  useHrAvailableMembers: () => ({ data: available }),
+  useHrAvailableMembers: ({ search }: { search?: string }) => ({
+    data: search ? [...available, ...laterMembers].filter((m) => `${m.name} ${m.email}`.toLowerCase().includes(search.toLowerCase())) : available,
+  }),
   useUpdateHrEmployee: () => ({ mutateAsync: updateAsync }),
 }));
 
@@ -53,6 +57,7 @@ describe('EmployeeWorkspaceAccountRow', () => {
     panelOpen.mockReset();
     pendingMembers = [];
     available = [];
+    laterMembers = [];
     profile = { name: 'Ann Archer', email: 'ann@example.com', picture: null };
   });
 
@@ -109,7 +114,7 @@ describe('EmployeeWorkspaceAccountRow', () => {
 
   it('links the member with the same email, picked for you', async () => {
     permissions.add('employees:update');
-    available = [{ userId: 'user_ann', name: 'Ann A.', email: 'ann@example.com' }];
+    laterMembers = [{ userId: 'user_ann', name: 'Ann A.', email: 'ann@example.com' }];
     const user = userEvent.setup();
     renderRow();
 
@@ -120,6 +125,21 @@ describe('EmployeeWorkspaceAccountRow', () => {
 
     expect(updateAsync).toHaveBeenCalledWith({ id: 'hremp_ann', userId: 'user_ann' });
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Employee linked to the workspace member.'));
+  });
+
+  it('links another member, found by searching', async () => {
+    permissions.add('employees:update');
+    laterMembers = [{ userId: 'user_zoe', name: 'Zoe Zwart', email: 'zoe@example.com' }];
+    const user = userEvent.setup();
+    renderRow();
+
+    await user.click(screen.getByRole('button', { name: 'Not linked' }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Link/ }));
+    await user.click(screen.getByRole('combobox'));
+    await user.keyboard('zoe');
+    await user.click(await screen.findByRole('option', { name: 'Zoe Zwart · zoe@example.com' }));
+    await user.click(screen.getByRole('button', { name: 'Link member' }));
+    expect(updateAsync).toHaveBeenCalledWith({ id: 'hremp_ann', userId: 'user_zoe' });
   });
 
   it('invites them as an Employee member, without a role', async () => {

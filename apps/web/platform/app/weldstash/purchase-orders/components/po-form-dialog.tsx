@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,11 +13,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { getTranslations } from '@/lib/i18n';
 import { useCreatePurchaseOrder, useUpdatePurchaseOrder } from '@/hooks/queries/use-purchasing-queries';
-import { useWeldstashSuppliers, useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import type { WmsSupplier } from '@/hooks/queries/use-weldstash-queries';
+import { SupplierPicker, WarehousePicker } from '../../components/record-pickers';
 import { randomSuffix } from '@/lib/random';
 import { isoDatePart, toNumber } from '../../lib/numbers';
-
-const NONE = '__none__';
 
 /** `PO-YYYYMMDD-XXXX`, the format the Rust backend generates; Global needs one from the client. */
 export function generatePoNumber(now: Date = new Date()): string {
@@ -40,10 +39,9 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
   const isEdit = !!order;
   const create = useCreatePurchaseOrder();
   const update = useUpdatePurchaseOrder();
-  const suppliers = useWeldstashSuppliers({ limit: 100 });
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
-  const supplierRows = suppliers.data?.data ?? [];
-  const warehouseRows = warehouses.data?.data ?? [];
+  // The order keeps the names next to the ids: the saved ones until another is picked.
+  const [supplierName, setSupplierName] = useState(order?.supplierName ?? null);
+  const [warehouseName, setWarehouseName] = useState(order?.warehouseName ?? null);
 
   const schema = useMemo(
     () =>
@@ -67,7 +65,7 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
     resolver: zodResolver(schema),
     defaultValues: {
       supplierId: order?.supplierId ?? '',
-      warehouseId: order?.warehouseId ?? NONE,
+      warehouseId: order?.warehouseId ?? '',
       expectedDate: isoDatePart(order?.expectedDate) ?? '',
       currency: order?.currency ?? 'EUR',
       paymentTerms: order?.paymentTerms ?? '',
@@ -82,14 +80,11 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
   const saving = create.isPending || update.isPending;
 
   const onSubmit = async (values: FormValues) => {
-    const supplier = supplierRows.find((s) => s.id === values.supplierId);
-    const warehouse = warehouseRows.find((w) => w.id === values.warehouseId);
-    // A supplier or warehouse outside the loaded list keeps the order's saved name, as long as it wasn't changed.
     const body = {
       supplierId: values.supplierId,
-      supplierName: supplier?.name ?? (values.supplierId === order?.supplierId ? (order?.supplierName ?? null) : null),
-      warehouseId: values.warehouseId === NONE ? null : values.warehouseId,
-      warehouseName: warehouse?.name ?? (values.warehouseId === order?.warehouseId ? (order?.warehouseName ?? null) : null),
+      supplierName,
+      warehouseId: values.warehouseId || null,
+      warehouseName,
       expectedDate: values.expectedDate ? new Date(`${values.expectedDate}T00:00:00Z`).toISOString() : null,
       currency: values.currency.toUpperCase(),
       paymentTerms: values.paymentTerms || null,
@@ -114,6 +109,12 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
     }
   };
 
+  const pickSupplier = (id: string, supplier: WmsSupplier | undefined) => {
+    form.setValue('supplierId', id, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
+    setSupplierName(supplier?.name ?? null);
+    if (supplier?.currency && !isEdit) form.setValue('currency', supplier.currency);
+  };
+
   const submitLabel = isEdit ? t.form.save : t.form.create;
 
   return (
@@ -131,27 +132,14 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t.form.supplier}</FormLabel>
-                    <Select
-                      value={field.value}
-                      onValueChange={(value) => {
-                        field.onChange(value);
-                        const supplier = supplierRows.find((s) => s.id === value);
-                        if (supplier?.currency && !isEdit) form.setValue('currency', supplier.currency);
-                      }}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={t.form.selectSupplier} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {supplierRows.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <SupplierPicker
+                        value={field.value}
+                        valueLabel={supplierName}
+                        onChange={pickSupplier}
+                        placeholder={t.form.selectSupplier}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -162,21 +150,17 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t.form.warehouse}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value={NONE}>{t.form.noWarehouse}</SelectItem>
-                        {warehouseRows.map((w) => (
-                          <SelectItem key={w.id} value={w.id}>
-                            {w.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <WarehousePicker
+                        value={field.value}
+                        valueLabel={warehouseName}
+                        onChange={(id, warehouse) => {
+                          field.onChange(id);
+                          setWarehouseName(warehouse?.name ?? null);
+                        }}
+                        emptyLabel={t.form.noWarehouse}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

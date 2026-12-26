@@ -57,15 +57,15 @@ function FlowTicketTaskDialog({ open, onOpenChange, conversation, defaultTitle, 
   const { t } = useI18n();
   const base = useTicketTaskBase(conversation.id);
   const [isPending, startTransition] = useTransition();
-  const { data: projectsResult } = useProjects({ isActive: true, pageSize: 100 });
-  const projects = useMemo(() => projectsResult?.data ?? [], [projectsResult]);
-  const projectOptions = useMemo(() => projects.map(projectPickerOption), [projects]);
+  const [projectSearch, setProjectSearch] = useState('');
+  const { data: projectsResult } = useProjects({ isActive: true, pageSize: 100, search: projectSearch || undefined });
+  const projectOptions = useMemo(() => (projectsResult?.data ?? []).map(projectPickerOption), [projectsResult]);
 
   const save = (data: SaveData) => {
-    const projectId = projects.some((p) => p.id === data.linkedCompanyId) ? data.linkedCompanyId : undefined;
     startTransition(async () => {
       const result = await tasksApi.createGlobal({
-        projectId,
+        // The dialog's record is the project; a later search may have dropped it from the options.
+        projectId: data.linkedCompanyId || undefined,
         title: data.title,
         description: data.description,
         status: data.status,
@@ -99,6 +99,7 @@ function FlowTicketTaskDialog({ open, onOpenChange, conversation, defaultTitle, 
       defaultAssignee={base.userId}
       availableAssignees={base.assignees}
       availableCompanies={projectOptions}
+      onRecordSearchChange={setProjectSearch}
       recordLabel={t.projects.myTasks.selectProject}
       recordRowLabel={t.projects.myTasks.filterProject}
       recordIcon={FolderKanban}
