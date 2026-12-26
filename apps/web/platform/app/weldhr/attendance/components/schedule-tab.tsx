@@ -17,7 +17,7 @@ import { useTimeFormat } from '@/app/weldcalendar/lib/calendar-format';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import { useObjectPanel } from '@/components/object-panel';
 import { HR_SHIFT_PANEL_TYPE } from '@/components/objects/hr-shift/types';
-import { useHrAbsences, useHrEmployees, useHrLeaveRequests, useHrShifts } from '@/hooks/queries/use-weldhr-queries';
+import { useAllHrAbsences, useAllHrEmployees, useHrLeaveRequests, useHrShifts } from '@/hooks/queries/use-weldhr-queries';
 import { errorMessage, shiftIsoDate, todayIso } from '../../components/shared';
 import { RosterSearchInput } from './schedule-parts';
 import { ShiftDialog } from './shift-dialog';
@@ -43,9 +43,6 @@ import { ScheduleMonthView } from './schedule-month-view';
 import { ScheduleWeekView } from './schedule-week-view';
 import { HrScheduleRosterSkeleton } from '../../skeletons';
 
-/** Sick reports come newest first without a date filter; this many reach back well past the periods people page through. */
-const ABSENCE_LIMIT = 200;
-
 export function ScheduleTab() {
   const t = useTranslations();
   const timeFormat = useTimeFormat();
@@ -70,8 +67,7 @@ export function ScheduleTab() {
     isLoading: shiftsLoading,
     error,
   } = useHrShifts({ from: shiftIsoDate(firstDay, -1), to: shiftIsoDate(lastDay, 1) });
-  const { data: employeesData, isLoading: employeesLoading } = useHrEmployees({
-    limit: 200,
+  const { data: employeesData, isLoading: employeesLoading } = useAllHrEmployees({
     status: 'onboarding,active,on_leave,offboarding',
   });
   // Leave and sickness are drawn next to the shifts for whoever may read them.
@@ -79,7 +75,7 @@ export function ScheduleTab() {
     { status: 'approved,pending', from: firstDay, to: lastDay },
     { enabled: can('leave:read'), keepPreviousData: true },
   );
-  const { data: absences } = useHrAbsences({ limit: ABSENCE_LIMIT }, { enabled: can('absences:read') });
+  const { data: absences } = useAllHrAbsences({ from: firstDay, to: lastDay }, { enabled: can('absences:read') });
   const { open: openPanel } = useObjectPanel();
 
   /** A new shift; an existing one opens in its panel, which edits and deletes it. */

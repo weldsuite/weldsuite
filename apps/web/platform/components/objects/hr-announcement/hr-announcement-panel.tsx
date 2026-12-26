@@ -47,7 +47,7 @@ import { HR_EMPLOYEE_PANEL_TYPE } from '@/components/objects/hr-employee/hr-empl
 import { PanelRow, PanelSection, RecordLoadFailed, useCopyPanelLink } from '@/components/objects/_shared/record-panel-parts';
 import { PeopleIllustration, TAB_EMPTY_STATE_TABLE_CLASS, tabBodyClassName } from '@/components/objects/_shared/tab-empty-state';
 import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
-import { useDeleteHrAnnouncement, useHrAnnouncementReads, useHrAnnouncements, useHrEmployees } from '@/hooks/queries/use-weldhr-queries';
+import { useDeleteHrAnnouncement, useHrAnnouncementReads, useHrAnnouncements } from '@/hooks/queries/use-weldhr-queries';
 import { applySelectFilters } from '@/lib/list-filters';
 import { EmployeeAvatar, errorMessage, formatDate, formatDateTime } from '@/app/weldhr/components/shared';
 import { AnnouncementDialog } from '@/app/weldhr/announcements/components/announcement-dialog';
@@ -56,7 +56,7 @@ import { HR_ANNOUNCEMENT_PANEL_TYPE } from './types';
 const PANEL_WIDTH = 400;
 type Tab = 'overview' | 'notRead' | 'read';
 
-/** A read-list row: the employee, with their department and photo from the employee list. */
+/** A read-list row: the employee, with their department and photo (for a member who may read employees). */
 interface ReadRow {
   id: string;
   employeeName: string;
@@ -164,22 +164,18 @@ export function HrAnnouncementPanel(props: Readonly<ObjectPanelComponentProps>) 
   const canDelete = can('announcements:delete');
   const shell = useObjectPanelShell({ ...props, width: PANEL_WIDTH, loading: isLoading && !data });
 
-  // Department and photo come from the employee list (when this member may read it).
-  const { data: employeesData } = useHrEmployees({ limit: 200 });
-  const rows = useMemo<ReadRow[]>(() => {
-    const byId = new Map((employeesData?.data ?? []).map((e) => [e.id, e]));
-    return (reads.data ?? []).map((item: HrAnnouncementRead) => {
-      const employee = byId.get(item.employeeId);
-      return {
+  const rows = useMemo<ReadRow[]>(
+    () =>
+      (reads.data ?? []).map((item: HrAnnouncementRead) => ({
         id: item.employeeId,
         employeeName: item.employeeName,
-        departmentName: employee?.departmentName ?? '',
-        avatarUrl: employee?.avatarUrl ?? null,
-        userId: employee?.userId ?? null,
+        departmentName: item.departmentName ?? '',
+        avatarUrl: item.avatarUrl,
+        userId: item.userId,
         readAt: item.readAt,
-      };
-    });
-  }, [reads.data, employeesData]);
+      })),
+    [reads.data],
+  );
   const read = rows.filter((row) => row.readAt);
   const notRead = rows.filter((row) => !row.readAt);
   // Until the read list is there, the counts come from the announcement itself.

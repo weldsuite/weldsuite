@@ -174,6 +174,8 @@ export interface HrDepartment {
   description: string | null;
   parentId: string | null;
   headEmployeeId: string | null;
+  /** Null without a head, and when the head's employee record was deleted. */
+  headEmployeeName: string | null;
   color: string | null;
   employeeCount: number;
   createdAt: string;
@@ -373,6 +375,10 @@ export interface HrAnnouncementRead {
   employeeName: string;
   /** Null: not read yet. */
   readAt: string | null;
+  /** These three are null for a caller who may not read employees. */
+  departmentName: string | null;
+  avatarUrl: string | null;
+  userId: string | null;
 }
 
 /** An announcement meant for me. */
@@ -541,6 +547,9 @@ export interface HrAbsenceListParams {
   status?: HrAbsenceStatus;
   employeeId?: string;
   departmentId?: string;
+  /** `from` / `to` (YYYY-MM-DD): absences that touch the period, ongoing ones included. */
+  from?: string;
+  to?: string;
   limit?: number;
   cursor?: string;
 }
@@ -1070,7 +1079,7 @@ export function createWeldHrApi(api: ClientApi) {
       return api.post(`${base}/employees/from-member`, body);
     },
     /** Active INTERNAL / EMPLOYEE members not yet linked to an employee. */
-    listAvailableMembers(params: { search?: string; limit?: number } = {}): Promise<DataResponse<HrAvailableMember[]>> {
+    listAvailableMembers(params: { search?: string; userId?: string; limit?: number } = {}): Promise<DataResponse<HrAvailableMember[]>> {
       return api.get(`${base}/employees/available-members${qs(params)}`);
     },
     updateEmployee(id: string, body: UpdateHrEmployeeInput): Promise<DataResponse<HrEmployee>> {

@@ -39,6 +39,7 @@ import {
   useHrAvailableMembers,
   useHrDepartments,
 } from '@/hooks/queries/use-weldhr-queries';
+import { AVAILABLE_MEMBERS_PAGE, AvailableMemberPicker } from './available-member-picker';
 import { EmployeePicker, errorMessage, todayIso } from '../../components/shared';
 import { employeeFieldRules } from './employee-field-rules';
 import { WorkLocationsField, useWorkLocationOptions } from './work-locations-field';
@@ -70,11 +71,6 @@ function splitName(name: string | null | undefined): { firstName: string; lastNa
   return { firstName: parts[0]!, lastName: parts.slice(1).join(' ') };
 }
 
-function memberLabel(member: HrAvailableMember): string {
-  const name = member.name || member.email || member.userId;
-  return member.email && member.name ? `${name} · ${member.email}` : name;
-}
-
 export function CreateEmployeeDialog({
   onClose,
   defaultUserId,
@@ -93,15 +89,18 @@ export function CreateEmployeeDialog({
   const { data: departments } = useHrDepartments();
   // A new employee defaults to the legal entity selected in the sidebar.
   const { entityId: currentEntityId } = useCurrentLegalEntity({ app: 'weldhr' });
-  const { data: availableMembers, isLoading: membersLoading } = useHrAvailableMembers({ limit: 200 });
+  // The picker's own first page: whether there is anyone to add at all.
+  const { data: availableMembers, isLoading: membersLoading } = useHrAvailableMembers({ limit: AVAILABLE_MEMBERS_PAGE });
+  const { data: defaultMembers } = useHrAvailableMembers({ userId: defaultUserId, limit: 1 }, { enabled: Boolean(defaultUserId) });
 
-  const [selectedUserId, setSelectedUserId] = useState<string | undefined>(undefined);
+  const [selectedMember, setSelectedMember] = useState<HrAvailableMember | null>(null);
   const [managerLabel, setManagerLabel] = useState<string | null>(null);
   const workLocationOptions = useWorkLocationOptions();
   const [workLocationIds, setWorkLocationIds] = useState<string[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
 
-  const members = availableMembers ?? [];
+  const noMembers = !membersLoading && availableMembers?.length === 0;
+  const defaultMember = defaultMembers?.find((m) => m.userId === defaultUserId);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -123,19 +122,18 @@ export function CreateEmployeeDialog({
 
   const isSubmitting = createFromMember.isPending;
 
-  // Preselect `defaultUserId` once the member list has it.
+  // Preselect `defaultUserId` once their record is there.
   const [preselected, setPreselected] = useState(false);
   useEffect(() => {
-    if (preselected || !defaultUserId || !members.some((m) => m.userId === defaultUserId)) return;
+    if (preselected || !defaultMember) return;
     setPreselected(true);
-    selectMember(defaultUserId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectMember only reads `members`, already a dependency
-  }, [defaultUserId, members, preselected]);
+    selectMember(defaultMember);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectMember only writes state
+  }, [defaultMember, preselected]);
 
-  function selectMember(userId: string | undefined) {
-    setSelectedUserId(userId);
+  function selectMember(member: HrAvailableMember | null) {
+    setSelectedMember(member);
     setFailure(null);
-    const member = members.find((m) => m.userId === userId);
     if (!member) return;
     const names = splitName(member.name);
     form.setValue('firstName', names.firstName);
@@ -173,19 +171,19 @@ export function CreateEmployeeDialog({
 
   async function onSubmit(values: FormValues) {
     setFailure(null);
-    if (!selectedUserId) {
+    if (!selectedMember) {
       setFailure(t('weldhr.employees.create.memberRequired'));
       return;
     }
     try {
-      const created = await createFromMember.mutateAsync({ userId: selectedUserId, ...employeeFields(values) });
+      const created = await createFromMember.mutateAsync({ userId: selectedMember.userId, ...employeeFields(values) });
       finish(created.data.id);
     } catch (err) {
       setFailure(errorMessage(err, t('weldhr.employees.create.failed')));
     }
   }
 
-  const showFields = Boolean(selectedUserId);
+  const showFields = Boolean(selectedMember);
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
@@ -199,30 +197,15 @@ export function CreateEmployeeDialog({
             <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
 
             <div className="space-y-2">
-              <Label>{t('weldhr.employees.create.member')}</Label>
-              <Select
-                value={selectedUserId ?? '__none'}
-                onValueChange={(v) => selectMember(v === '__none' ? undefined : v)}
-                disabled={membersLoading || members.length === 0}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder={t('weldhr.employees.create.memberPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none">{t('weldhr.employees.create.memberPlaceholder')}</SelectItem>
-                  {members.map((member) => (
-                    <SelectItem key={member.userId} value={member.userId}>
-                      {memberLabel(member)}
-                      {member.memberType === 'EMPLOYEE' && (
-                        <span className="ml-1.5 text-xs text-muted-foreground">
-                          ({t('weldhr.employees.create.employeeMemberTag')})
-                        </span>
-                      )}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {!membersLoading && members.length === 0 && (
+              <Label htmlFor="new-employee-member">{t('weldhr.employees.create.member')}</Label>
+              <AvailableMemberPicker
+                id="new-employee-member"
+                value={selectedMember}
+                onChange={selectMember}
+                placeholder={t('weldhr.employees.create.memberPlaceholder')}
+                disabled={membersLoading || noMembers}
+              />
+              {noMembers && (
                 <p className="text-xs text-muted-foreground">{t('weldhr.employees.create.noMembersAvailable')}</p>
               )}
             </div>
@@ -439,7 +422,7 @@ export function CreateEmployeeDialog({
               <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
                 {t('weldhr.common.cancel')}
               </Button>
-              <Button type="submit" disabled={isSubmitting || !selectedUserId}>
+              <Button type="submit" disabled={isSubmitting || !selectedMember}>
                 {isSubmitting ? t('weldhr.common.saving') : t('weldhr.employees.create.submit')}
               </Button>
             </DialogFooter>
