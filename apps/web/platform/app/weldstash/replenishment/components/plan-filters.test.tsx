@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashSupplier: () => ({}),
+  useWeldstashWarehouse: () => ({}),
   useWeldstashSuppliers: () => ({ data: { data: [{ id: 's1', name: 'Acme' }] } }),
   useWeldstashWarehouses: () => ({ data: { data: [{ id: 'w1', name: 'Main' }] } }),
 }));

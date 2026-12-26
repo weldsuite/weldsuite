@@ -44,9 +44,12 @@ vi.mock('@/hooks/queries/use-purchasing-queries', () => ({
   useSendPurchaseOrderToOdoo: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
-  useWeldstashSuppliers: () => ({
-    data: { data: [{ id: 's1', name: 'Acme', minimumOrderValue: '400.00' }, { id: 's2', name: 'Zeta', minimumOrderValue: null }] },
-  }),
+  useWeldstashSupplier: () => ({}),
+  useWeldstashWarehouse: () => ({}),
+  // Not in the picker's page: the minimum order value is read by the supplier's id.
+  useWeldstashSuppliers: () => ({ data: { data: [] } }),
+  useWeldstashSuppliersById: (ids: string[]) =>
+    new Map(ids.map((id) => [id, { id, minimumOrderValue: id === 's1' ? '400.00' : null }])),
   useWeldstashWarehouses: () => ({ data: { data: [{ id: 'w1', name: 'Main' }] } }),
 }));
 

@@ -21,7 +21,7 @@ vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
     isLoading: false,
     error: null,
   }),
-  useWeldstashStock: () => ({ data: { data: [] } }),
+  useAllWeldstashProductStock: () => ({ data: { data: [] } }),
   useWeldstashMovements: () => ({ data: { data: [] } }),
 }));
 vi.mock('@/app/weldstash/product-suppliers/components/product-suppliers-section', () => ({

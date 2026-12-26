@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashProduct: () => ({}),
+  useWeldstashWarehouse: () => ({}),
   useAdjustWeldstashStock: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useWeldstashProducts: () => ({ data: { data: [{ id: 'p1', name: 'Widget', sku: 'W-1' }] } }),
   useWeldstashWarehouses: () => ({

@@ -22,7 +22,7 @@ import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { plural } from '@/lib/i18n/plural';
 import { useDismissPlan, useInfinitePlans } from '@/hooks/queries/use-replenishment-queries';
-import { useWeldstashSuppliers } from '@/hooks/queries/use-weldstash-queries';
+import { useWeldstashSuppliersById } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate, formatMoney, formatNumber } from '../../lib/numbers';
 import { OdooManagedBadge } from '../../components/odoo-managed-badge';
 import { addDays, effectiveQuantity, groupBySupplier, lineValue, quantityHint, todayUtc, urgencyOf } from '../lib/reorder';
@@ -47,7 +47,6 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
   const query = useMemo(() => ({ needsReorder: true, limit: 200, ...planFilterQuery(filters, search) }), [filters, search]);
   const plansQuery = useInfinitePlans(query);
   const dismiss = useDismissPlan();
-  const suppliers = useWeldstashSuppliers({ limit: 100 });
 
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [edits, setEdits] = useState<Record<string, number>>({});
@@ -55,12 +54,13 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
 
   const plans = useMemo(() => plansQuery.data?.pages.flatMap((page) => page.data ?? []) ?? [], [plansQuery.data]);
   const today = todayUtc();
-  const supplierRows = suppliers.data?.data;
-  const minimumOrderValues = useMemo(
-    () => Object.fromEntries((supplierRows ?? []).map((s) => [s.id, s.minimumOrderValue])),
-    [supplierRows],
-  );
   const selectedPlans = plans.filter((p) => selected.has(p.id));
+  // Only of the suppliers about to be ordered from: a workspace can have more than one request returns.
+  const suppliers = useWeldstashSuppliersById(selectedPlans.flatMap((p) => (p.supplierId ? [p.supplierId] : [])));
+  const minimumOrderValues = useMemo(
+    () => Object.fromEntries([...suppliers.values()].map((s) => [s.id, s.minimumOrderValue])),
+    [suppliers],
+  );
   const hasFilters = Object.keys(planFilterQuery(filters, search)).length > 0;
   const canOrder = can('purchase_orders:create');
   const canDismiss = can('inventory:update');

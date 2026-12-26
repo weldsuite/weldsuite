@@ -21,7 +21,7 @@ import { ProductPricesSection } from '@/app/weldcommerce/products/components/pro
 import { ProductMarketplacesSection } from '@/app/weldcommerce/products/components/product-marketplaces-section';
 import {
   useWeldstashProduct,
-  useWeldstashStock,
+  useAllWeldstashProductStock,
   useWeldstashMovements,
 } from '@/hooks/queries/use-weldstash-queries';
 import {
@@ -118,7 +118,7 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
   const { data, isLoading, error } = useWeldstashProduct(id);
   const product = data?.data;
 
-  const { data: stock } = useWeldstashStock({ limit: 50, productId: id });
+  const { data: stock } = useAllWeldstashProductStock(id);
   const { data: movements } = useWeldstashMovements({ limit: 25, productId: id }, !!product);
 
   const stockRows = stock?.data ?? [];
