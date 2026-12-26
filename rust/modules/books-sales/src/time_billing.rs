@@ -575,7 +575,7 @@ pub(crate) async fn from_time(
 /// The sales tax rate the lines carry: the customer's stored default, else
 /// the entity's default sales rate; none leaves the line untaxed for the
 /// owner to set on the draft.
-async fn line_tax_rate(
+pub(crate) async fn line_tax_rate(
     db: &PgPool,
     entity_id: &str,
     party: &parties::Model,

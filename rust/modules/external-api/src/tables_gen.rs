@@ -1467,7 +1467,7 @@ pub(crate) const INVOICES: Table = Table {
         Column { prop: "journalEntryId", name: "journal_entry_id", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "createdBy", name: "created_by", kind: Kind::Text, default_fn: false, on_update: false },
     ],
-    omitted: &["quote_id", "reminder_level", "last_reminded_at", "reminders_paused"],
+    omitted: &["quote_id", "opportunity_id", "reminder_level", "last_reminded_at", "reminders_paused"],
     soft_delete: true,
 };
 
