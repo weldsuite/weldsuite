@@ -539,6 +539,19 @@ export const mail = {
     },
 
     // Shared compose toolbar tooltips
+    // Email templates in compose
+    templates: {
+      insert: 'Insert template',
+      search: 'Search templates...',
+      noneYet: 'There are no templates yet',
+      noneFound: 'No templates found',
+      manage: 'Manage templates',
+      loadFailed: 'Failed to load templates',
+      insertFailed: 'Failed to insert the template',
+      fillTitle: 'Fill in "{name}"',
+      fillDescription: 'This template asks for the details below. The recipient’s name and company are filled in when you send.',
+    },
+
     toolbar: {
       bold: 'Bold',
       italic: 'Italic',
@@ -1333,7 +1346,6 @@ export const mail = {
       emojiPickerComingSoon: 'Emoji picker coming soon',
       driveIntegrationComingSoon: 'Drive integration coming soon',
       reminderSet: 'Reminder set',
-      templatePickerComingSoon: 'Template picker coming soon',
       moreOptionsComingSoon: 'More options coming soon',
       draftDiscarded: 'Draft discarded',
       replySentSuccessfully: 'Reply sent successfully',

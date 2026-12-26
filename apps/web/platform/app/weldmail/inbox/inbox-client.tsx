@@ -85,6 +85,7 @@ import { mailApi } from '../lib/api-client';
 import { useNotifySendError } from '../lib/use-notify-send-error';
 import { IsolatedHtmlContent } from '../components/isolated-html-content';
 import { ComposeAttachButton } from '../components/compose-attach-button';
+import { TemplatePicker, type InsertedTemplate } from '../components/template-picker';
 import {
   useMarkMailRead,
   useToggleMailStar,
@@ -118,6 +119,16 @@ const AI_PANEL_ENABLED = false;
 type SetState<T> = React.Dispatch<React.SetStateAction<T>>;
 type TimeoutRef = React.RefObject<NodeJS.Timeout | null>;
 type ComposeData = { to: string; subject: string; body: string };
+
+/** The mail with a template added under what is already written; its subject only when there is none yet. */
+function withTemplate(mail: ComposeData, template: InsertedTemplate): ComposeData {
+  return {
+    ...mail,
+    subject: mail.subject || template.subject,
+    body: mail.body.trim() ? `${mail.body}\n\n${template.text}` : template.text,
+  };
+}
+
 type ComposeTag = { id: string; name: string; color: string };
 type AiMessage = { role: 'user' | 'assistant'; content: string };
 type ChatHistoryItem = { id: string; title: string; timestamp: Date };
@@ -3423,13 +3434,11 @@ export function InboxClient({
                     >
                       <Bell className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
                     </Button>
-                    <Button variant="ghost"
+                    <TemplatePicker
                       className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded-lg transition-colors"
-                      title={st('sweep.weldmail.compose.insertTemplate')}
-                      onClick={() => toast.success(t.mail.inboxPage.templatePickerComingSoon)}
-                    >
-                      <FileText className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
-                    </Button>
+                      iconClassName="text-gray-500 dark:text-muted-foreground"
+                      onInsert={(template) => setComposeData((prev) => withTemplate(prev, template))}
+                    />
                     <Button variant="ghost"
                       className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded-lg transition-colors"
                       title={st('sweep.weldmail.compose.moreOptions')}
@@ -3991,13 +4000,11 @@ export function InboxClient({
                   >
                     <Bell className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
                   </Button>
-                  <Button variant="ghost"
+                  <TemplatePicker
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded transition-colors"
-                    title={st('sweep.weldmail.compose.insertTemplate')}
-                    onClick={() => toast.success(t.mail.inboxPage.templatePickerComingSoon)}
-                  >
-                    <FileText className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
-                  </Button>
+                    iconClassName="text-gray-500 dark:text-muted-foreground"
+                    onInsert={(template) => setPopupComposeData((prev) => withTemplate(prev, template))}
+                  />
                 </div>
                 <ButtonGroup>
                   <Button variant="outline" className="!h-[34px] rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]" onClick={async () => {

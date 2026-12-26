@@ -117,7 +117,6 @@ export const sweep = {
       insertFilesFromDrive: 'Insérer des fichiers depuis Drive',
       insertLink: 'Insérer un lien',
       insertPhoto: 'Insérer une photo',
-      insertTemplate: 'Insérer un modèle',
       moreOptions: 'Plus d’options',
       newMessage: 'Nouveau message',
       popOutReply: 'Ouvrir la réponse dans une fenêtre',

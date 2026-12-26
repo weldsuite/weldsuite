@@ -68,7 +68,7 @@ A reply you leave unfinished is kept as a draft under the message it answers. Cl
 
 {% figure src="/images/help/weldmail-compose.png" alt="Compose email panel with From set to Alex Morgan, jamie.rivera@example.com in To, the subject Project kickoff next week and a short message, with Send email at the bottom right" caption="A new message with a recipient, subject and text, ready to send." /%}
 
-The toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.
+The toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files, inserts an [email template](/weldmail/templates) and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.
 
 WeldMail saves your message as a draft while you write. Close it with **Save and close draft** to finish it later from **Drafts**, or **Delete draft** to throw it away.
 
@@ -104,4 +104,5 @@ If WeldMail cannot send a message, it tells you why and keeps the message open, 
 
 - [Organize your mail](/weldmail/organize-mail)
 - [Signatures](/weldmail/signatures)
+- [Email templates](/weldmail/templates)
 - [WeldMail AI](/weldmail/ai)

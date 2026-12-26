@@ -1,12 +1,14 @@
-import { Users, UsersRound, Globe, Signature, Gauge, Tags, ListFilter } from 'lucide-react';
+import { Users, UsersRound, Globe, Signature, Gauge, Tags, ListFilter, FileText } from 'lucide-react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import EmailAccountsSettingsPage from './accounts/page';
 import MailDomainsSettingsPage from './domains/page';
 import MailSignaturesSettingsPage from './signatures/page';
+import MailTemplatesSettingsPage from './templates/page';
 import MailGroupsSettingsPage from './groups/page';
 import MailSendingLimitsSettingsPage from './limits/page';
 import MailLabelsSettingsPage from './labels/page';
 import MailRulesSettingsPage from './rules/page';
+import { usePermissions } from '@weldsuite/permissions/react';
 import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useOwnMailDomainsAllowed } from '@/hooks/queries/use-mail-queries';
 import { useMailSendingUsage } from '@/hooks/queries/use-mail-sending-queries';
@@ -14,7 +16,7 @@ import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 
-const TAB_VALUES = ['accounts', 'groups', 'signatures', 'labels', 'rules', 'domains', 'limits'] as const;
+const TAB_VALUES = ['accounts', 'groups', 'signatures', 'templates', 'labels', 'rules', 'domains', 'limits'] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
 export default function WeldMailSettingsPage() {
@@ -30,11 +32,14 @@ export default function WeldMailSettingsPage() {
   const ownDomainsAllowed = useOwnMailDomainsAllowed();
   const showDomains = isFeatureAvailable('mail-domains') && (!isPersonal || ownDomainsAllowed);
   const showGroups = hasMembers;
+  const { can } = usePermissions();
+  const showTemplates = can('weldmail:templates:read');
 
   const tabs: PageTab[] = [
     { id: 'accounts', label: ts.weldmail.tabs.accounts, icon: Users },
     ...(showGroups ? [{ id: 'groups', label: ts.weldmail.tabs.groups, icon: UsersRound }] : []),
     { id: 'signatures', label: ts.weldmail.tabs.signatures, icon: Signature },
+    ...(showTemplates ? [{ id: 'templates', label: ts.weldmail.tabs.templates, icon: FileText }] : []),
     { id: 'labels', label: ts.weldmail.tabs.labels, icon: Tags },
     { id: 'rules', label: ts.weldmail.tabs.rules, icon: ListFilter },
     ...(showDomains ? [{ id: 'domains', label: ts.weldmail.tabs.domains, icon: Globe }] : []),
@@ -44,7 +49,8 @@ export default function WeldMailSettingsPage() {
   const isOpenTab =
     TAB_VALUES.includes(tabParam as TabValue) &&
     (showDomains || tabParam !== 'domains') &&
-    (showGroups || tabParam !== 'groups');
+    (showGroups || tabParam !== 'groups') &&
+    (showTemplates || tabParam !== 'templates');
   const activeTab: TabValue = isOpenTab ? (tabParam as TabValue) : 'accounts';
 
   const handleTabChange = (value: string) => {
@@ -72,6 +78,7 @@ export default function WeldMailSettingsPage() {
         {activeTab === 'accounts' && <EmailAccountsSettingsPage />}
         {activeTab === 'groups' && <MailGroupsSettingsPage />}
         {activeTab === 'signatures' && <MailSignaturesSettingsPage />}
+        {activeTab === 'templates' && <MailTemplatesSettingsPage />}
         {activeTab === 'labels' && <MailLabelsSettingsPage />}
         {activeTab === 'rules' && <MailRulesSettingsPage />}
         {activeTab === 'domains' && <MailDomainsSettingsPage />}

@@ -18,7 +18,6 @@ import {
   PictureInPicture2,
   Clock,
   ALargeSmall,
-  Variable,
   Image as ImageIcon,
   Undo2,
   Redo2,
@@ -53,14 +52,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@weldsuite/ui/components/command';
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
@@ -84,6 +75,9 @@ import { ComposeAttachButton } from '@/app/weldmail/components/compose-attach-bu
 import { RecipientsRow, StringRecipientsRow, type RecipientsRowHandle } from '@/app/weldmail/components/compose-recipients';
 import { ComposeLinkButton } from '@/app/weldmail/components/compose-link-button';
 import { SignaturePicker, useComposeSignature } from '@/app/weldmail/components/compose-signature';
+import { TemplatePicker, type InsertedTemplate } from '@/app/weldmail/components/template-picker';
+import { VariablePicker } from '@/app/weldmail/components/variable-picker';
+import { placeTemplateCaret } from '@/app/weldmail/lib/mail-templates';
 import type { SignatureMode } from '@/app/weldmail/lib/signature';
 import {
   checkPlaceholders,
@@ -124,15 +118,6 @@ function clearIfBlank(editor: HTMLElement) {
 
 // Swatches of the text-colour picker in the formatting bar.
 const TEXT_COLORS = ['#111827', '#6b7280', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#2563eb', '#9333ea'];
-
-// Placeholders the variable button can insert, in the `{{token}}` form mail templates use.
-const COMPOSE_VARIABLES = [
-  { token: 'first_name', label: 'firstName' },
-  { token: 'last_name', label: 'lastName' },
-  { token: 'full_name', label: 'fullName' },
-  { token: 'email', label: 'email' },
-  { token: 'company', label: 'company' },
-] as const;
 
 // Shared look of the small icon buttons (header and footer).
 const TOOL_BUTTON =
@@ -402,8 +387,6 @@ export function ComposeSurface({
   const improveText = useImproveEmailText();
   const handleAiCreditsError = useAiCreditsToast();
 
-  const [variableMenuOpen, setVariableMenuOpen] = useState(false);
-
   // Store selection for restoring after toolbar clicks
   const savedSelectionRef = useRef<Range | null>(null);
 
@@ -482,9 +465,18 @@ export function ComposeSurface({
   const handleIndent = () => { executeCommand('indent'); checkFormatting(); };
   const handleOutdent = () => { executeCommand('outdent'); checkFormatting(); };
   const handleRemoveFormatting = () => { executeCommand('removeFormat'); checkFormatting(); };
-  const handleInsertVariable = (token: string) => {
-    setVariableMenuOpen(false);
-    executeCommand('insertText', `{{${token}}}`);
+  const handleInsertVariable = (placeholder: string) => {
+    executeCommand('insertText', placeholder);
+    checkFormatting();
+  };
+  const handleInsertTemplate = (template: InsertedTemplate) => {
+    // A subject that is already there (a reply's too) stays.
+    if (showSubjectRow && !subject.trim()) onSubjectChange(template.subject);
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    placeTemplateCaret(editor, savedSelectionRef.current);
+    runEditorCommand('insertHTML', template.html);
     checkFormatting();
   };
 
@@ -1054,41 +1046,14 @@ export function ComposeSurface({
                 testId={`${testIdPrefix}-attach-input`}
                 onFilesSelected={(files) => onAttachedFilesChange((prev) => [...prev, ...files])}
               />
-              {/* Variables: inserts a {{placeholder}} at the cursor */}
-              <Popover open={variableMenuOpen} onOpenChange={setVariableMenuOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onMouseDown={preventFocusLoss}
-                    className={TOOL_BUTTON}
-                    title={t.mail.toolbar.insertVariable}
-                    aria-label={t.mail.toolbar.insertVariable}
-                  >
-                    <Variable className="h-4 w-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-56 p-0" align="start" side="top" onCloseAutoFocus={(e) => e.preventDefault()}>
-                  <Command>
-                    <CommandInput placeholder={t.mail.toolbar.searchVariables} />
-                    <CommandList>
-                      <CommandEmpty>{t.mail.toolbar.noVariablesFound}</CommandEmpty>
-                      <CommandGroup>
-                        {COMPOSE_VARIABLES.map((variable) => (
-                          <CommandItem
-                            key={variable.token}
-                            value={t.mail.toolbar.variables[variable.label]}
-                            keywords={[variable.token]}
-                            onSelect={() => handleInsertVariable(variable.token)}
-                          >
-                            {t.mail.toolbar.variables[variable.label]}
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
+              {/* Inserts a {{placeholder}} at the cursor */}
+              <VariablePicker className={TOOL_BUTTON} onInsert={handleInsertVariable} />
+
+              <TemplatePicker
+                className={TOOL_BUTTON}
+                onInsert={handleInsertTemplate}
+                testId={`${testIdPrefix}-template-btn`}
+              />
 
               <SignaturePicker
                 className={TOOL_BUTTON}
