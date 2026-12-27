@@ -442,6 +442,22 @@ async fn the_vat_of_an_order_is_in_the_vat_return() {
     );
 }
 
+/// An order for a customer in the United States: no VAT.
+async fn export_order(db: &PgPool) -> String {
+    let export = order(db).await;
+    sqlx::query("update orders set vat_treatment = 'outside_eu', destination_country = 'US', tax_total = 0 where id = $1")
+        .bind(&export)
+        .execute(db)
+        .await
+        .expect("order");
+    sqlx::query("update order_items set tax_rate = 0, tax_amount = 0 where order_id = $1")
+        .bind(&export)
+        .execute(db)
+        .await
+        .expect("item");
+    export
+}
+
 /// A consumer in another EU country without the One-Stop Shop pays Dutch VAT
 /// (box 1a); a sale outside the EU goes into box 3a.
 #[tokio::test]
@@ -465,22 +481,38 @@ async fn sales_abroad_reach_their_box_of_the_vat_return() {
         vec![row("invoice", "1a", "20.00", "4.20")]
     );
 
-    let export = order(&db).await;
-    sqlx::query("update orders set vat_treatment = 'outside_eu', destination_country = 'US', tax_total = 0 where id = $1")
-        .bind(&export)
-        .execute(&db)
-        .await
-        .expect("order");
-    sqlx::query("update order_items set tax_rate = 0, tax_amount = 0 where order_id = $1")
-        .bind(&export)
-        .execute(&db)
-        .await
-        .expect("item");
+    let export = export_order(&db).await;
     let invoice = invoiced(&db, &export, &entity).await;
     assert_eq!(
         ledger(&db, &invoice).await,
         vec![row("invoice", "3a", "24.20", "0.00")]
     );
+}
+
+/// A draft like the booked invoice `booked`; its id.
+async fn old_draft(db: &PgPool, booked: &str) -> String {
+    let draft = fresh("inv_old_");
+    sqlx::query(
+        "insert into invoices select (jsonb_populate_record(i, jsonb_build_object('id', $2::text, \
+           'invoice_number', $2::text, 'status', 'draft', 'journal_entry_id', null))).* \
+         from invoices i where id = $1",
+    )
+    .bind(booked)
+    .bind(&draft)
+    .execute(db)
+    .await
+    .expect("draft");
+    sqlx::query(
+        "insert into invoice_items select (jsonb_populate_record(t, jsonb_build_object('id', $3::text, \
+           'invoice_id', $2::text))).* from invoice_items t where invoice_id = $1",
+    )
+    .bind(booked)
+    .bind(&draft)
+    .bind(fresh("ili_"))
+    .execute(db)
+    .await
+    .expect("line");
+    draft
 }
 
 /// A draft made before its lines were linked to a rate is linked when it is
@@ -500,27 +532,7 @@ async fn an_older_draft_is_linked_when_it_is_finalised() {
     assert_eq!(ledger(&db, &booked).await, vec![]);
     dutch_rates(&db, &entity).await;
 
-    let draft = fresh("inv_old_");
-    sqlx::query(
-        "insert into invoices select (jsonb_populate_record(i, jsonb_build_object('id', $2::text, \
-           'invoice_number', $2::text, 'status', 'draft', 'journal_entry_id', null))).* \
-         from invoices i where id = $1",
-    )
-    .bind(&booked)
-    .bind(&draft)
-    .execute(&db)
-    .await
-    .expect("draft");
-    sqlx::query(
-        "insert into invoice_items select (jsonb_populate_record(t, jsonb_build_object('id', $3::text, \
-           'invoice_id', $2::text))).* from invoice_items t where invoice_id = $1",
-    )
-    .bind(&booked)
-    .bind(&draft)
-    .bind(fresh("ili_"))
-    .execute(&db)
-    .await
-    .expect("line");
+    let draft = old_draft(&db, &booked).await;
     let books = CommerceInvoicing::new(BooksState::new(EntityEventPublisher::new(
         None,
         TaskTracker::new(),
@@ -685,4 +697,29 @@ async fn booked_vat_before_the_tax_lock_date_is_left_alone() {
     assert_eq!(ledger(&db, &invoice).await, vec![]);
     let found = find(&db, &entity).await.expect("found");
     assert_eq!(reasons(&found), [(invoice.as_str(), Some(Reason::Filed))]);
+}
+
+/// A draft without VAT of a sale outside the EU gets its rate for box 3a too.
+#[tokio::test]
+async fn an_older_export_draft_is_linked_when_it_is_finalised() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    let order = export_order(&db).await;
+    let booked = invoiced(&db, &order, &entity).await;
+    dutch_rates(&db, &entity).await;
+    let draft = old_draft(&db, &booked).await;
+    sqlx::query("update invoices set status = 'cancelled' where id = $1")
+        .bind(&booked)
+        .execute(&db)
+        .await
+        .expect("cancelled");
+    assert_eq!(invoiced(&db, &order, &entity).await, draft);
+    assert_eq!(
+        ledger(&db, &draft).await,
+        vec![row("invoice", "3a", "24.20", "0.00")]
+    );
 }

@@ -49,11 +49,9 @@ pub(crate) async fn link_draft(
     let Some(order_id) = filled(invoice, "commerceOrderId") else {
         return Ok(());
     };
-    let unlinked = invoice["taxBreakdown"].as_array().is_some_and(|rows| {
-        rows.iter().any(|row| {
-            filled(row, "taxRateId").is_none() && js::js_number_value(row.get("taxAmount")) != 0.0
-        })
-    });
+    let unlinked = invoice["taxBreakdown"]
+        .as_array()
+        .is_some_and(|rows| rows.iter().any(|row| filled(row, "taxRateId").is_none()));
     if !unlinked || text(invoice, "type") == Some("credit_note") {
         return Ok(());
     }
