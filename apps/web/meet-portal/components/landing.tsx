@@ -118,9 +118,16 @@ export function Landing({ info, workspaceId, joinCode, media, colorSeed, submitt
   useEffect(() => {
     const identity = readGuestIdentity()
     if (!identity) return
-    form.reset(identity)
+    // The fields are mounted already: keep them known, so an error below can focus one.
+    form.reset(identity, { keepFieldsRef: true })
     setRemembered(true)
   }, [form])
+
+  // The workspace blocks a word in the name: say so at the field, ready to change it. After the effect above, whose reset clears errors.
+  const nameNotAllowed = error === 'nameNotAllowed'
+  useEffect(() => {
+    if (nameNotAllowed) form.setError('name', { type: 'server', message: t.errors.nameNotAllowed }, { shouldFocus: true })
+  }, [nameNotAllowed, form, t])
 
   const forget = () => {
     clearGuestIdentity()
@@ -131,7 +138,7 @@ export function Landing({ info, workspaceId, joinCode, media, colorSeed, submitt
 
   const name = useWatch({ control: form.control, name: 'name' })
   const signIn = appOrigin ? `${appOrigin}/w/${encodeURIComponent(workspaceId)}/weldmeet/join/${encodeURIComponent(joinCode)}` : null
-  const errorText = error ? landingErrorText(t, error) : null
+  const errorText = error && !nameNotAllowed ? landingErrorText(t, error) : null
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center gap-8 p-6 md:flex-row md:items-center md:gap-12">
@@ -240,6 +247,8 @@ export function landingErrorText(t: ReturnType<typeof usePortal>['t'], error: Jo
       return t.errors.inviteOnly
     case 'locked':
       return t.errors.locked
+    case 'nameNotAllowed':
+      return t.errors.nameNotAllowed
     case 'invalid':
       return t.landing.emailInvalid
     case 'rateLimited':

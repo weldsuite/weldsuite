@@ -8296,6 +8296,11 @@
           "title": "Host must join first"
         },
         {
+          "id": "block-words-in-guest-names",
+          "text": "Guests who join from the meeting link type their own name. To keep out names such as \"Admin\" or offensive words, a workspace admin can block words for every meeting in the workspace:\n\n1. Open **Settings**, then **WeldMeet** under **Apps**.\n2. Under **Blocked words in guest names**, type a word or phrase and click **Add**. Separate several with commas.\n\nA guest whose name contains a blocked word is asked to enter another name before they can join. Only whole words count, so blocking \"art\" doesn't stop \"Martin\", and capitals and accents make no difference. The names of people in your workspace aren't checked.",
+          "title": "Block words in guest names"
+        },
+        {
           "id": "manage-people-during-a-meeting",
           "text": "Open **People** at the top of the meeting, or hover a person's tile and open **More options** on it. As the host you can:\n\n| Action | What it does |\n| --- | --- |\n| **Mute for everyone** | Mutes that person's microphone. |\n| **Turn off video** | Turns off that person's camera. |\n| **Remove from call** | Takes the person out of the meeting. |\n\nTo bring more people in, click **Add people** in the **People** panel, or **Copy meeting link** and send it to them.",
           "title": "Manage people during a meeting"
@@ -8403,7 +8408,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, muting and removing people |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |",
           "title": "Guides"
         },
         {

@@ -100,7 +100,7 @@ Meeting recordings, transcripts and summaries aren't available on weldsuite.eu y
 | Guide | What it covers |
 | --- | --- |
 | [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |
-| [Host controls](/weldmeet/host-controls) | Participant permissions, muting and removing people |
+| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |
 
 ---
 

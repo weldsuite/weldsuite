@@ -2622,6 +2622,27 @@ export const settings = {
       description: 'How WeldFlow tasks land in your calendar.',
     },
 
+    weldmeet: {
+      title: 'WeldMeet',
+      description: 'Rules for the guests who join your meetings.',
+      blockedNames: {
+        title: 'Blocked words in guest names',
+        description: 'A guest whose name contains one of these words is asked to enter another name before they can join.',
+        label: 'Word or phrase',
+        hint: 'Matches whole words. Capitals and accents make no difference. Separate several with commas.',
+        add: 'Add',
+        remove: 'Remove {word}',
+        listLabel: 'Blocked words',
+        empty: 'No blocked words yet. Guests can use any name.',
+        saved: 'Blocked words saved',
+        saveFailed: "Couldn't save the blocked words. Try again.",
+        loadFailed: "Couldn't load the blocked words.",
+        invalid: 'Enter a word with at least one letter or number.',
+        tooLong: 'A word can be at most {count} characters.',
+        duplicate: 'This word is already on the list.',
+        tooMany: 'The list can hold at most {count} words.',
+      },
+    },
     weldcalendar: {
       title: 'WeldCalendar',
       personalDescription: 'Calendars you keep in sync with WeldCalendar.',

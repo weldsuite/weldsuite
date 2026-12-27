@@ -83,6 +83,7 @@ export const meetPortal = {
     workspaceOnly: 'Only members of this workspace can join this meeting. Sign in to join.',
     inviteOnly: 'Only people invited to this meeting can join. Ask the host to invite this email address.',
     locked: 'The host has locked this meeting. Ask them to unlock it.',
+    nameNotAllowed: "This name can't be used in this meeting. Enter another name.",
     cancelledTitle: 'Meeting cancelled',
     cancelled: 'The organizer cancelled this meeting.',
     completedTitle: 'This meeting has ended',

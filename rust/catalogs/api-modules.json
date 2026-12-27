@@ -421,6 +421,7 @@
     "prefixes": [
       "/api/meeting-messages",
       "/api/meeting-sessions",
+      "/api/meeting-settings",
       "/api/meeting-waitlist",
       "/api/meetings",
       "/api/transcriptions",

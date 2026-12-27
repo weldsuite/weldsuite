@@ -212,6 +212,7 @@
   "meeting_bot_session",
   "meeting_session",
   "meeting_message",
+  "meeting_settings",
   "meeting_waitlist",
   "notification",
   "notification_template",
