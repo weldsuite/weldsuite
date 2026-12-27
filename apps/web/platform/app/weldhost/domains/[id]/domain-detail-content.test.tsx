@@ -51,6 +51,10 @@ vi.mock('@/app/weldhost/components/renew-domain-dialog', () => ({
   RenewDomainDialog: ({ domain }: { domain: { fullDomain?: string } | null }) =>
     domain ? <div role="dialog">{`renew ${domain.fullDomain}`}</div> : null,
 }));
+// The list itself has its own tests; here only whether its tab opens it.
+vi.mock('@/app/weldhost/components/domain-certificates', () => ({
+  DomainCertificates: ({ domainId }: { domainId: string }) => <p>{`certificates of ${domainId}`}</p>,
+}));
 
 import { DomainDetailContent } from './domain-detail-content';
 import { renderWithProviders } from '@/app/weldbooks/invoices/components/test-utils';
@@ -175,5 +179,13 @@ describe('DomainDetailContent after a renewal payment', () => {
     renderPage();
     expect(toast.success).not.toHaveBeenCalled();
     expect(replaceState).not.toHaveBeenCalled();
+  });
+});
+
+describe('DomainDetailContent SSL certificates', () => {
+  it('opens the certificates of the domain from their tab', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('tab', { name: td.certificates.tab }));
+    expect(screen.getByText('certificates of dom_1')).toBeInTheDocument();
   });
 });

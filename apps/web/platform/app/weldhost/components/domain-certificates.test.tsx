@@ -1,6 +1,7 @@
 import type * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { DomainCertificate } from '@weldsuite/core-api-client/schemas/domains';
 
@@ -69,10 +70,31 @@ describe('DomainCertificates', () => {
     expect(screen.getByText(tc.emptyTitle)).toBeInTheDocument();
   });
 
-  it('says so when they cannot be loaded', () => {
-    env.query = { data: undefined, isPending: false, isError: true, refetch: vi.fn() };
+  it('says when a certificate expired, and gives no date before the first one', () => {
+    render([
+      certificate({ status: 'expired', expiresAt: '2026-04-15T12:00:00.000Z' }),
+      certificate({ hostname: 'new.getacme.com', status: 'issuing', expiresAt: null }),
+    ]);
+    const [expired, issuing] = screen.getAllByRole('listitem');
+    expect(within(expired).getByText(new RegExp(tc.expiredOn.replace('{date}', '.*2026')))).toBeInTheDocument();
+    expect(within(issuing).getByText(tc.status.issuing)).toBeInTheDocument();
+    expect(within(issuing).queryByText(/20\d\d/)).not.toBeInTheDocument();
+  });
+
+  it('shows no list while loading', () => {
+    env.query = { data: undefined, isPending: true, isError: false, refetch: vi.fn() };
+    renderWithProviders(<DomainCertificates domainId="dom_1" />);
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByText(tc.emptyTitle)).not.toBeInTheDocument();
+  });
+
+  it('says so when they cannot be loaded, and tries again', async () => {
+    const refetch = vi.fn();
+    env.query = { data: undefined, isPending: false, isError: true, refetch };
     renderWithProviders(<DomainCertificates domainId="dom_1" />);
     expect(screen.getByText(tc.failedToLoad)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button'));
+    expect(refetch).toHaveBeenCalledOnce();
   });
 });
 
