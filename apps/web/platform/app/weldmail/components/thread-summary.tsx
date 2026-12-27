@@ -44,8 +44,7 @@ export function summaryParts(text: string) {
   const lead: string[] = [];
   const points: string[] = [];
   for (const line of text.split('\n').map((l) => l.trim())) {
-    const point = /^[-*•]\s+(.+)$/.exec(line)?.[1];
-    if (point) points.push(point);
+    if (/^[-*•]\s/.test(line)) points.push(line.slice(1).trim());
     else if (line) lead.push(line);
   }
   return { lead: lead.join('\n'), points };
