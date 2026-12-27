@@ -70,6 +70,7 @@ WeldHR's settings are in **Settings → Apps → WeldHR**, on these tabs:
 | **Leave types** | Leave types and their allowances | [Leave and sick reports](/weldhr/leave-and-absence#leave-types) |
 | **Work locations** | Where people may clock in | [Attendance and shifts](/weldhr/attendance#work-locations) |
 | **Self-service** | What employees can do in My HR | [My HR](/weldhr/my-hr#what-the-workspace-allows) |
+| **Custom fields** | Your own fields on employee records, and who can see them | [Employees and departments](/weldhr/employees#custom-fields) |
 | **Pay schedules** | How often and when people are paid | [Set up and run payroll](/weldhr/payroll#pay-schedules) |
 
 Payroll employers are set up in **Settings → Entities**, on the **Payroll employers** tab, which WeldHR shares with WeldBooks.

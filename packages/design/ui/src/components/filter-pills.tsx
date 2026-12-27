@@ -28,6 +28,11 @@ export interface FilterConfig {
   options: FilterOption[];
   filterType?: 'select' | 'text' | 'number' | 'date' | 'boolean';
   searchable?: boolean;
+  /**
+   * The conditions to offer, when the list can't answer all of the type's (a
+   * server filter without "is not"). With one, picking it is skipped.
+   */
+  operators?: string[];
   getDisplayValue?: (value: string) => string;
 }
 
@@ -46,6 +51,11 @@ export interface FilterPillsProps {
 }
 
 // ---------------------------------------------------------------------------
+
+function getOperators(config: FilterConfig | undefined, labels: UiLabels['filterPills']['operators']) {
+  const operators = getOperatorsForType(config?.filterType, labels);
+  return config?.operators ? operators.filter((o) => config.operators?.includes(o.value)) : operators;
+}
 
 function getOperatorsForType(
   filterType: FilterConfig['filterType'],
@@ -108,7 +118,9 @@ export function FilterPills({
     const newIndex = filters.length;
     const newId = `filter-${++filterIdCounter.current}`;
     const config = filterConfigs.find((c) => c.field === field);
-    const defaultOperator = config?.filterType === 'boolean' ? 'is' : '';
+    // Nothing to choose from: go straight to the value.
+    const onlyOperator = config?.filterType === 'boolean' ? 'is' : config?.operators?.length === 1 ? config.operators[0] : undefined;
+    const defaultOperator = onlyOperator ?? '';
 
     setEditingOperatorIndex(null);
     setEditingFilterIndex(null);
@@ -121,7 +133,7 @@ export function FilterPills({
         { id: newId, field, operator: defaultOperator, value: '' },
       ]);
       requestAnimationFrame(() => {
-        if (config?.filterType === 'boolean') {
+        if (onlyOperator) {
           setEditingFilterIndex(newIndex);
         } else {
           setEditingOperatorIndex(newIndex);
@@ -182,7 +194,7 @@ export function FilterPills({
 
   const getOperatorLabel = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
-    const operators = getOperatorsForType(config?.filterType, labels.operators);
+    const operators = getOperators(config, labels.operators);
     return operators.find((o) => o.value === filter.operator)?.label || filter.operator;
   };
 
@@ -369,7 +381,7 @@ export function FilterPills({
     <div className="flex items-center gap-2">
       {filters.map((filter, index) => {
         const config = getFilterConfig(filter.field);
-        const operators = getOperatorsForType(config?.filterType, labels.operators);
+        const operators = getOperators(config, labels.operators);
 
         return (
           <div

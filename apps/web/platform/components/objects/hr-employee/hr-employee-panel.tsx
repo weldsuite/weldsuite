@@ -73,7 +73,6 @@ import {
 } from '@/components/object-panel';
 import { EntityList, type ActiveFilter, type FilterConfig, type HeaderColumn } from '@/components/entity-list';
 import { applySelectFilters } from '@/lib/list-filters';
-import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fields-sidebar-section';
 import { ConfigureTabsSubmenu } from '@/components/objects/_shared/configure-tabs-submenu';
 import { LinkedRecordStatus } from '@/components/objects/_shared/linked-record-row';
 import { PropertyRow, StatusPropertyRow } from '@/components/objects/_shared/property-row';
@@ -88,14 +87,18 @@ import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-
 import { useComposeSafe } from '@/contexts/compose-context';
 import {
   useDeleteHrEmployee,
+  useDownloadHrCustomFieldFile,
+  useHrCustomFields,
   useHrDepartments,
   useHrEmployee,
   useHrEmployees,
   useUpdateHrEmployee,
+  useUploadHrCustomFieldFile,
 } from '@/hooks/queries/use-weldhr-queries';
 import { EmployeeAttendanceTab } from '@/app/weldhr/components/employee-tabs/attendance-tab';
 import { EmployeeLeaveTab } from '@/app/weldhr/components/employee-tabs/leave-tab';
 import { EmployeePayrollTab } from '@/app/weldhr/components/employee-tabs/payroll-tab';
+import { HrCustomFieldRows } from '@/app/weldhr/components/custom-fields/custom-field-rows';
 import { errorMessage, formatDate } from '@/app/weldhr/components/shared';
 import { EditEmployeeDialog } from '@/app/weldhr/employees/components/edit-employee-dialog';
 import { isPhoneNumber } from '@/app/weldhr/employees/components/employee-field-rules';
@@ -598,14 +601,30 @@ function EmployeeDetailsTab({
       />
       {showWorkspaceAccount && <EmployeeWorkspaceAccountRow employee={employee} icon={CircleUser} />}
 
-      <CustomFieldsSidebarSection
-        entityType="employee"
-        values={employee.customFields}
-        onSave={(next) => save({ customFields: next })}
-        readOnly={readOnly}
-        layout="row"
-      />
+      <EmployeeCustomFields employee={employee} canUpdate={canUpdate} />
     </div>
+  );
+}
+
+/** The fields HR made that the viewer may see on this employee. */
+function EmployeeCustomFields({ employee, canUpdate }: Readonly<{ employee: HrEmployeeDetail; canUpdate: boolean }>) {
+  const { data: fields } = useHrCustomFields();
+  const updateMut = useUpdateHrEmployee();
+  const uploadMut = useUploadHrCustomFieldFile(employee.id);
+  const downloadMut = useDownloadHrCustomFieldFile(employee.id);
+  const access = employee.customFieldAccess ?? {};
+  const shown = (fields ?? []).filter((field) => access[field.slug]);
+  if (shown.length === 0) return null;
+  return (
+    <HrCustomFieldRows
+      fields={shown}
+      values={employee.customFields}
+      people={employee.customFieldPeople}
+      canEdit={(field) => canUpdate && access[field.slug] === 'edit'}
+      onSave={(slug, value) => updateMut.mutateAsync({ id: employee.id, customFields: { [slug]: value } })}
+      onUpload={uploadMut.mutateAsync}
+      onDownload={downloadMut.mutateAsync}
+    />
   );
 }
 

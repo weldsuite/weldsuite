@@ -341,8 +341,9 @@ impl Caller {
 /// one legal entity; they skip the entity context (no entity resolved, no
 /// role swapped) and are never filtered.
 pub(crate) fn is_workspace_level(path: &str) -> bool {
-    const WORKSPACE_LEVEL_SEGMENTS: [&str; 9] = [
+    const WORKSPACE_LEVEL_SEGMENTS: [&str; 10] = [
         "departments",
+        "custom-fields",
         "leave-types",
         "work-locations",
         "checklist-templates",
@@ -368,6 +369,7 @@ mod tests {
         for path in [
             "/departments",
             "/departments/d1",
+            "/custom-fields/f1/usage",
             "/me",
             "/me/payroll/payslips",
             "/kpis/k1",

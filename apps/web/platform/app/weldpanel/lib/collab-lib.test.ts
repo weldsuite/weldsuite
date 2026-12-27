@@ -41,7 +41,7 @@ describe('csv', () => {
   it('names a file after the report and the day', () => {
     expect(csvFilename('Signups by week', new Date('2026-03-03T10:00:00Z'))).toBe('signups-by-week-2026-03-03');
     expect(csvFilename('Café / Überblick', new Date('2026-03-03T10:00:00Z'))).toBe('cafe-uberblick-2026-03-03');
-    expect(csvFilename('???', new Date('2026-03-03T10:00:00Z'))).toBe('weldpanel-2026-03-03');
+    expect(csvFilename('???', new Date('2026-03-03T10:00:00Z'))).toBe('export-2026-03-03');
   });
 });
 

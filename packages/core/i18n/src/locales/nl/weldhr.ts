@@ -5,6 +5,7 @@
  */
 import { weldhrAdmin } from './weldhr-admin';
 import { weldhrAnnouncements } from './weldhr-announcements';
+import { weldhrCustomFields } from './weldhr-custom-fields';
 import { weldhrDeclarations } from './weldhr-declarations';
 import { weldhrPayroll } from './weldhr-payroll';
 import { weldhrPeople } from './weldhr-people';
@@ -175,4 +176,5 @@ export const weldhr = {
   ...weldhrAdmin,
   ...weldhrAnnouncements,
   ...weldhrSelf,
+  ...weldhrCustomFields,
 };

@@ -277,7 +277,8 @@ export const platformSyncMap: EntitySyncMap = {
   customer_list: inv(['lists'], ['crm', 'lists']),
   pipeline: inv(['crm', 'pipelines']),
   pipeline_stage: inv(['crm', 'pipeline-stages']),
-  custom_field: inv(['settings', 'custom-fields'], ['settings', 'custom-fields-all']),
+  // WeldHR reads its employees' fields through its own routes.
+  custom_field: inv(['settings', 'custom-fields'], ['settings', 'custom-fields-all'], ['weldhr']),
   object_template: inv(['object-templates']),
   enrich_field: inv(['enrich-fields']),
   sequence: inv(['sequences']),

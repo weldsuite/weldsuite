@@ -110,6 +110,44 @@ const byId = Object.fromEntries(employees.map((e) => [e.id, e]))
 for (const e of employees) e.managerName = e.managerId ? byId[e.managerId].displayName : null
 for (const d of departments) d.employeeCount = employees.filter((e) => e.departmentId === d.id).length
 
+const field = (n, name, slug, fieldType, extra = {}) => ({
+  id: `cfd_${n}`,
+  name,
+  slug,
+  description: null,
+  fieldType,
+  options: null,
+  config: {},
+  required: false,
+  group: null,
+  sortOrder: n,
+  archived: false,
+  access: { manager: 'none', employee: 'none', others: 'none' },
+  ...extra,
+})
+const option = (label) => ({ label, value: label.toLowerCase() })
+
+const customFields = [
+  field(1, 'Shirt size', 'shirt_size', 'single_select', {
+    group: 'Clothing',
+    options: ['S', 'M', 'L', 'XL'].map(option),
+    access: { manager: 'view', employee: 'edit', others: 'none' },
+  }),
+  field(2, 'Shoe size', 'shoe_size', 'number', { group: 'Clothing', access: { manager: 'view', employee: 'edit', others: 'none' } }),
+  field(3, 'Buddy', 'buddy', 'user_ref', { access: { manager: 'edit', employee: 'view', others: 'view' } }),
+  field(4, 'Parking permit', 'parking_permit', 'file', { group: 'Office' }),
+  field(5, 'Locker number', 'locker_number', 'text', { group: 'Office', archived: true }),
+]
+
+const customValues = {
+  emp_1: { shirt_size: 'l', shoe_size: 44 },
+  emp_2: { shirt_size: 'm', shoe_size: 39 },
+  emp_3: { shirt_size: 'xl', shoe_size: 45 },
+  emp_4: { shirt_size: 's', shoe_size: 37 },
+  emp_10: { shirt_size: 'l', shoe_size: 43 },
+}
+for (const e of employees) e.customFields = customValues[e.id] ?? null
+
 const dashboard = {
   headcount: { total: employees.length, byStatus: { active: 9, on_leave: 1, onboarding: 2 } },
   today: {
@@ -163,6 +201,8 @@ const mockRoutes = fixtures([
   ['GET /api/weldhr/me', () => ({ data: me })],
   ['GET /api/weldhr/dashboard', () => ({ data: dashboard })],
   ['GET /api/weldhr/departments', () => ({ data: departments })],
+  ['GET /api/weldhr/custom-fields', () => ({ data: customFields })],
+  [/^GET \/api\/grid-views\/weldhr-employees$/, () => ({ data: { columnVisibility: { shirt_size: true }, columnWidths: {} } })],
   [
     'GET /api/weldhr/employees',
     ({ url }) => {
@@ -175,5 +215,10 @@ const mockRoutes = fixtures([
 
 export default [
   moduleShot('weldhr-dashboard.png', '/weldhr', 'text=Mateo Rossi', { mockRoutes }),
+  moduleShot('weldhr-custom-fields.png', '/settings/apps/weldhr?tab=custom-fields', 'text=Shirt size', {
+    // The Settings shell (`app/preview/settings/`) marks its frame `data-video-frame`.
+    selector: '[data-video-frame]',
+    mockRoutes,
+  }),
   moduleShot('weldhr-employees.png', '/weldhr/employees', 'text=Sanne de Vries', { mockRoutes }),
 ]

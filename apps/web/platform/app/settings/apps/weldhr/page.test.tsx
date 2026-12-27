@@ -36,6 +36,9 @@ vi.mock('@/app/weldhr/settings/components/work-locations-tab', () => ({
 vi.mock('@/app/weldhr/settings/components/self-service-tab', () => ({
   SelfServiceTab: () => <div>self-service panel</div>,
 }));
+vi.mock('@/app/weldhr/settings/components/custom-fields-tab', () => ({
+  CustomFieldsTab: () => <div>custom fields panel</div>,
+}));
 
 describe('WeldHR settings page', () => {
   beforeEach(() => {
