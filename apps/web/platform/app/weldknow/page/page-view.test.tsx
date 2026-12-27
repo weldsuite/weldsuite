@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement, Ref } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { KnowPeer } from '@weldsuite/know-domain/protocol';
@@ -106,6 +106,16 @@ vi.mock('@/components/collab-peer-avatar', () => ({
       ))}
     </ul>
   ),
+}));
+
+// Live blocks: which ones this person may insert, and what an export reads them with.
+vi.mock('@/components/live-blocks/use-live-block-types', () => ({ useLiveBlockTypes: () => ['crmList'] }));
+vi.mock('@/components/live-blocks/use-live-source', () => ({ useLiveSourceApi: () => ({}) }));
+const exportAsMarkdown = vi.fn();
+const exportAsPdf = vi.fn();
+vi.mock('./export-page', () => ({
+  exportPageAsMarkdown: (...args: unknown[]) => exportAsMarkdown(...args),
+  exportPageAsPdf: (...args: unknown[]) => exportAsPdf(...args),
 }));
 
 vi.mock('@/components/block-editor/heading-outline', () => ({
@@ -536,6 +546,8 @@ describe('PageView version history', () => {
       contentJson: [],
     };
     replaceContent.mockClear();
+    exportAsMarkdown.mockClear();
+    exportAsPdf.mockClear();
   });
 
   function openHistory() {
@@ -550,6 +562,18 @@ describe('PageView version history', () => {
     openHistory();
 
     expect(screen.getByTestId('version-history')).toBeTruthy();
+  });
+
+  it.each([
+    [en.weldknow.page.exportMarkdown, exportAsMarkdown],
+    [en.weldknow.page.exportPdf, exportAsPdf],
+  ])('"%s" exports the blocks on screen under the page title', async (label, exported) => {
+    render(<PageView pageId="kpag_1" />);
+    fireEvent.keyDown(screen.getByRole('button', { name: en.weldknow.sidebar.pageActions }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('menuitem', { name: label }));
+
+    await waitFor(() => expect(exported).toHaveBeenCalledTimes(1));
+    expect(exported).toHaveBeenCalledWith(page.title, fakeEditor.document, expect.objectContaining({ language: 'en' }));
   });
 
   it('shows the restored content when the page is edited without live editing', () => {

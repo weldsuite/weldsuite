@@ -105,6 +105,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch lesson": "No se pudo obtener la lección",
   "Failed to fetch list": "No se pudo obtener la lista",
   "Failed to fetch list members": "No se pudieron obtener los miembros de la lista",
+  "Failed to fetch list records": "No se pudieron obtener los registros de la lista",
   "Failed to fetch mail account": "No se pudo obtener la cuenta de correo",
   "Failed to fetch mail account labels": "No se pudieron obtener las etiquetas de la cuenta de correo",
   "Failed to fetch mail account stats": "No se pudieron obtener las estadísticas de la cuenta de correo",

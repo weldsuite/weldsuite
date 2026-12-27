@@ -46,6 +46,15 @@ describe('seeding a live page from the stored one', () => {
     expect(blocks[1]!.content).toEqual([{ type: 'text', text: 'Read me first', styles: { bold: true } }]);
   });
 
+  it('carries a live block as its reference alone', () => {
+    const source = JSON.stringify({ kind: 'crm_list', listId: 'lst_1' });
+    const stored = [{ id: 'blk_1', type: 'live', props: { type: 'crmList', source }, children: [] }];
+
+    const blocks = readBack(seedFromBlocks(stored));
+
+    expect(blocks[0]).toMatchObject({ id: 'blk_1', type: 'live', props: { type: 'crmList', source } });
+  });
+
   it('gives an empty page one paragraph to type in', () => {
     const blocks = readBack(seedFromBlocks([]));
 

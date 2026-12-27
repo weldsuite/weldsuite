@@ -1,0 +1,281 @@
+//! What a CRM list holds for the person asking (`GET /api/lists/:id/records`,
+//! the live CRM list block) through the CRM router, with the session, tenant
+//! and permission layers a request carries: a reader only gets the records
+//! the Companies and People tables would show them.
+//!
+//! Runs on the real tenant schema when `WELDSUITE_TEST_TENANT_URL` is set and
+//! returns early otherwise. The database is shared: rows get fresh ids,
+//! nothing is truncated.
+
+#![allow(
+    clippy::disallowed_methods,
+    reason = "test fixtures are written in SQL"
+)]
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use http::{Request, StatusCode};
+use serde_json::{Value, json};
+use tower::ServiceExt;
+use weldsuite_auth::AuthContext;
+use weldsuite_catalogs::permission_keys::{
+    COMPANIES_READ, COMPANIES_SCOPE_ALL, PEOPLE_READ, PEOPLE_SCOPE_ALL,
+};
+use weldsuite_crm::{CrmServices, CrmState};
+use weldsuite_db::{PgPool, Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
+use weldsuite_events::{EntityEventPublisher, TaskTracker};
+use weldsuite_kit::ApiError;
+use weldsuite_permissions::{PermissionGate, Permissions, ResolvedPermissions};
+
+/// The CRM router for `user`, who holds `permissions`.
+fn app(db: PgPool, user: &str, permissions: &[&str]) -> Router {
+    let state = CrmState {
+        services: CrmServices {
+            events: EntityEventPublisher::new(None, TaskTracker::new()),
+            realtime: None,
+            files: None,
+            cache: None,
+            jobs: None,
+            env: Arc::default(),
+        },
+        chat_api: None,
+        master: None,
+        lookup: weldsuite_crm::CompanyLookup::default(),
+    };
+    // The permissions are in the request, so the gate never asks.
+    let gate = Arc::new(PermissionGate::new(|_| {
+        Err::<TenantPermissionQueries, _>(ApiError::internal())
+    }));
+    let resolved = ResolvedPermissions {
+        permissions: permissions.iter().map(|p| (*p).to_owned()).collect(),
+        ..ResolvedPermissions::default()
+    };
+    let user = user.to_owned();
+    let api: Router = weldsuite_crm::router(state, &gate);
+    Router::new()
+        .nest("/api", api)
+        .layer(axum::middleware::from_fn(
+            move |mut request: axum::extract::Request, next: axum::middleware::Next| {
+                request.extensions_mut().insert(AuthContext {
+                    user_id: user.clone(),
+                    org_id: Some("org_list_records".to_owned()),
+                    session_id: "sess_list_records".to_owned(),
+                    factor_verification_age: None,
+                });
+                request.extensions_mut().insert(Tenant {
+                    workspace_id: "ws_list_records".to_owned(),
+                    clerk_org_id: Some("org_list_records".to_owned()),
+                    db: db.clone(),
+                    suspended: false,
+                    restrictions: WorkspaceRestrictions::default(),
+                });
+                request.extensions_mut().insert(Permissions::new(
+                    resolved.clone(),
+                    None,
+                    false,
+                    user.clone(),
+                ));
+                next.run(request)
+            },
+        ))
+}
+
+async fn get(app: &Router, uri: &str) -> (StatusCode, Value) {
+    let request = Request::get(uri).body(Body::empty()).expect("request");
+    let response = app.clone().oneshot(request).await.expect("response");
+    let status = response.status();
+    let bytes = to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("body");
+    let json = serde_json::from_slice(&bytes)
+        .unwrap_or_else(|_| Value::String(String::from_utf8_lossy(&bytes).into_owned()));
+    (status, json)
+}
+
+fn tenant() -> Option<PgPool> {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return None;
+    };
+    Some(master_pool(&url, 1).expect("tenant pool"))
+}
+
+/// A fresh id of at most 30 characters.
+fn fresh(prefix: &str) -> String {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("clock")
+        .as_nanos()
+        + u128::from(NEXT.fetch_add(1, Ordering::Relaxed)) * 1_000_000_000;
+    format!("{prefix}_{nanos:x}")
+}
+
+async fn list(db: &PgPool, kind: &str, rules: Option<&Value>) -> String {
+    let id = fresh("ls_lr");
+    sqlx::query("insert into lists (id, name, kind, type, filter_rules) values ($1, 'Key accounts', $2, $3, $4)")
+        .bind(&id)
+        .bind(kind)
+        .bind(if rules.is_some() { "smart" } else { "static" })
+        .bind(rules)
+        .execute(db)
+        .await
+        .expect("a list");
+    id
+}
+
+/// A company (or person) named `name` of `owner`, on `list` when one is given.
+async fn record(db: &PgPool, kind: &str, name: &str, owner: &str, list: Option<&str>) -> String {
+    let id = fresh("rec_lr");
+    let insert = if kind == "company" {
+        "insert into companies (id, name, display_name, email, industry, owner_id) \
+         values ($1, $2, $2, 'info@list-records.test', $4, $3)"
+    } else {
+        "insert into people (id, display_name, title, owner_id) values ($1, $2, $4, $3)"
+    };
+    sqlx::query(insert)
+        .bind(&id)
+        .bind(name)
+        .bind(owner)
+        .bind(owner)
+        .execute(db)
+        .await
+        .expect("a record");
+    if let Some(list) = list {
+        sqlx::query("insert into list_members (id, list_id, entity_id) values ($1, $2, $3)")
+            .bind(fresh("lm_lr"))
+            .bind(list)
+            .bind(&id)
+            .execute(db)
+            .await
+            .expect("a member");
+    }
+    id
+}
+
+/// The first cell (the name) of every row.
+fn names(body: &Value) -> Vec<&str> {
+    body["data"]["rows"]
+        .as_array()
+        .unwrap_or_else(|| panic!("rows: {body}"))
+        .iter()
+        .map(|row| row["cells"][0].as_str().expect("a name"))
+        .collect()
+}
+
+#[tokio::test]
+async fn a_company_list_shows_the_records_the_reader_may_see() {
+    let Some(db) = tenant() else { return };
+    let (me, other) = (fresh("user_me"), fresh("user_ot"));
+    let id = list(&db, "company", None).await;
+    let mine = record(&db, "company", "Mine", &me, Some(&id)).await;
+    record(&db, "company", "Theirs", &other, Some(&id)).await;
+    let gone = record(&db, "company", "Gone", &me, Some(&id)).await;
+    sqlx::query("update companies set deleted_at = now() where id = $1")
+        .bind(&gone)
+        .execute(&db)
+        .await
+        .expect("a deleted company");
+    record(&db, "company", "Not on the list", &me, None).await;
+    let uri = format!("/api/lists/{id}/records");
+
+    let all = app(db.clone(), &me, &[COMPANIES_READ, COMPANIES_SCOPE_ALL]);
+    let (status, body) = get(&all, &uri).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let mut found = names(&body);
+    found.sort_unstable();
+    assert_eq!(found, ["Mine", "Theirs"]);
+    assert_eq!(body["data"]["title"], "Key accounts");
+    assert_eq!(body["data"]["objectType"], "companies");
+    assert_eq!(body["data"]["totalCount"], 2);
+    assert_eq!(body["data"]["hasMore"], false);
+    assert_eq!(body["data"]["columns"][3]["key"], "industry");
+
+    // Without `companies:scope:all`: their own companies only, counted as such.
+    let own = app(db.clone(), &me, &[COMPANIES_READ]);
+    let (status, body) = get(&own, &uri).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(names(&body), ["Mine"]);
+    assert_eq!(body["data"]["rows"][0]["id"], json!(mine));
+    assert_eq!(body["data"]["totalCount"], 1);
+
+    let none = app(db.clone(), &me, &[PEOPLE_READ]);
+    assert_eq!(get(&none, &uri).await.0, StatusCode::FORBIDDEN);
+
+    let (status, body) = get(&all, &format!("{uri}?limit=1")).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(names(&body).len(), 1);
+    assert_eq!(body["data"]["totalCount"], 2);
+    assert_eq!(body["data"]["hasMore"], true);
+    assert_eq!(
+        get(&all, &format!("{uri}?limit=0")).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        get(&all, "/api/lists/ls_nope/records").await.0,
+        StatusCode::NOT_FOUND
+    );
+}
+
+#[tokio::test]
+async fn a_person_list_needs_people_read_and_follows_its_scope() {
+    let Some(db) = tenant() else { return };
+    let (me, other) = (fresh("user_me"), fresh("user_ot"));
+    let id = list(&db, "person", None).await;
+    record(&db, "person", "Ada", &me, Some(&id)).await;
+    record(&db, "person", "Grace", &other, Some(&id)).await;
+    let uri = format!("/api/lists/{id}/records");
+
+    let companies_only = app(db.clone(), &me, &[COMPANIES_READ, COMPANIES_SCOPE_ALL]);
+    assert_eq!(get(&companies_only, &uri).await.0, StatusCode::FORBIDDEN);
+
+    let own = app(db.clone(), &me, &[COMPANIES_READ, PEOPLE_READ]);
+    let (status, body) = get(&own, &uri).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(names(&body), ["Ada"]);
+    assert_eq!(body["data"]["objectType"], "people");
+
+    let all = app(
+        db.clone(),
+        &me,
+        &[COMPANIES_READ, PEOPLE_READ, PEOPLE_SCOPE_ALL],
+    );
+    let (_, body) = get(&all, &uri).await;
+    assert_eq!(names(&body), ["Grace", "Ada"], "newest first");
+}
+
+#[tokio::test]
+async fn a_smart_list_shows_what_its_rules_select_within_the_scope() {
+    let Some(db) = tenant() else { return };
+    let (me, other) = (fresh("user_me"), fresh("user_ot"));
+    // The fixture's industry is the owner's id, so the rules match this run's rows alone.
+    let rules = json!({
+        "match": "any",
+        "rules": [
+            { "field": "industry", "op": "eq", "value": me },
+            { "field": "industry", "op": "eq", "value": other },
+        ],
+    });
+    let id = list(&db, "company", Some(&rules)).await;
+    record(&db, "company", "Mine", &me, None).await;
+    record(&db, "company", "Theirs", &other, None).await;
+    let uri = format!("/api/lists/{id}/records");
+
+    let all = app(db.clone(), &me, &[COMPANIES_READ, COMPANIES_SCOPE_ALL]);
+    let (status, body) = get(&all, &uri).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(names(&body), ["Theirs", "Mine"], "newest first");
+
+    let own = app(db.clone(), &me, &[COMPANIES_READ]);
+    let (_, body) = get(&own, &uri).await;
+    assert_eq!(names(&body), ["Mine"]);
+
+    // Rules that no longer read select nothing, rather than everything.
+    let broken = list(&db, "company", Some(&json!({ "rules": "?" }))).await;
+    let (status, body) = get(&all, &format!("/api/lists/{broken}/records")).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(names(&body), [] as [&str; 0]);
+}

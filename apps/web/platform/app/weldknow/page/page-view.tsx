@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
-import { FileX, History, Lock, MoreHorizontal } from 'lucide-react';
+import { FileDown, FileText, FileX, History, Lock, MoreHorizontal } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import {
@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { useCan } from '@weldsuite/permissions/react';
-import { getTranslations } from '@/lib/i18n';
+import { getLocale, getTranslations } from '@/lib/i18n';
 import { interpolate } from '@/lib/i18n/provider';
 import { useUser } from '@/lib/auth';
 import { CollabPresence } from '@/components/collab-peer-avatar';
@@ -22,6 +22,8 @@ import {
   type BlockNoteEditorInstance,
 } from '@/components/block-editor/block-editor';
 import type { PageLinkSource } from '@/components/block-editor/slash-menu';
+import { useLiveBlockTypes } from '@/components/live-blocks/use-live-block-types';
+import { useLiveSourceApi } from '@/components/live-blocks/use-live-source';
 import { HeadingOutline } from '@/components/block-editor/heading-outline';
 import type { Block, PartialBlock } from '@blocknote/core';
 import {
@@ -264,6 +266,20 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
     [allNodes, createPage, pageId, pageSpaceId, t],
   );
 
+  // Exports what is on screen, live blocks as a snapshot of what this person sees now.
+  const liveSourceApi = useLiveSourceApi();
+  const exportPage = async (format: 'markdown' | 'pdf') => {
+    const blocks = editorRef.current?.document;
+    if (!blocks) return;
+    try {
+      const { exportPageAsMarkdown, exportPageAsPdf } = await import('./export-page');
+      const run = format === 'pdf' ? exportPageAsPdf : exportPageAsMarkdown;
+      await run(title.trim() || t.page.untitled, blocks, { api: liveSourceApi, language: getLocale() });
+    } catch {
+      toast.error(t.page.exportError);
+    }
+  };
+
   useBreadcrumbs(
     [
       { label: t.breadcrumb.home, href: '/weldknow' },
@@ -459,6 +475,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const canWrite = canUpdate && (space?.canWrite ?? false);
   const readOnly = !canWrite || !!page?.isLocked;
   const { liveDoc, bodyReadOnly, liveNotice } = useLiveView(live, readOnly);
+  const liveBlocks = useLiveBlockTypes(!readOnly);
 
   // A page without a title (a new one) opens with the caret in the title, once
   // per page — and only once the teamspace says it is writable.
@@ -533,6 +550,14 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
             <DropdownMenuItem onSelect={() => setShowVersions(true)}>
               <History className="mr-2 h-4 w-4" />
               {t.page.versionHistory}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={!editor} onSelect={() => void exportPage('markdown')}>
+              <FileText className="mr-2 h-4 w-4" />
+              {t.page.exportMarkdown}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={!editor} onSelect={() => void exportPage('pdf')}>
+              <FileDown className="mr-2 h-4 w-4" />
+              {t.page.exportPdf}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -611,6 +636,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
             entityId={page.id}
             onContentChange={live ? undefined : handleContentChange}
             pageLinks={bodyReadOnly ? undefined : pageLinks}
+            liveBlocks={bodyReadOnly ? undefined : liveBlocks}
             selectionToolbar={selectionToolbar}
             onEditorReady={(ready) => {
               editorRef.current = ready;

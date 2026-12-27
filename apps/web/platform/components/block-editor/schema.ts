@@ -9,6 +9,7 @@ import {
 import { BookmarkBlock } from './blocks/bookmark';
 import { CalloutBlock } from './blocks/callout';
 import { EmbedBlock } from './blocks/embed';
+import { LiveBlock } from './blocks/live';
 import { TableOfContentsBlock } from './blocks/table-of-contents';
 
 // Custom style specs for font-family and font-size. BlockNote doesn't
@@ -104,7 +105,8 @@ const BackgroundColor = createStyleSpec(
  * toggle headings, lists, toggle list, quote, code, table, image, video,
  * audio, file, divider) plus the WeldSuite blocks behind the Notion-style
  * slash commands. Both consumers (WeldKnow pages, CRM notes) store the block
- * JSON as-is, so there is no export format to stay compatible with.
+ * JSON as-is. A page's export (app/weldknow/page/export-page.ts) first turns
+ * the WeldSuite blocks into default ones.
  */
 export const schema = BlockNoteSchema.create({
   blockSpecs: {
@@ -113,6 +115,7 @@ export const schema = BlockNoteSchema.create({
     embed: EmbedBlock(),
     bookmark: BookmarkBlock(),
     tableOfContents: TableOfContentsBlock(),
+    live: LiveBlock(),
   },
   inlineContentSpecs: defaultInlineContentSpecs,
   styleSpecs: {
