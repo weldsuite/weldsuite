@@ -43,7 +43,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use weldsuite_db::{OrmConn, PgPool, orm};
 use weldsuite_kit::{ApiError, generate_id};
-use weldsuite_mollie::{Payment, PaymentStatus};
+use weldsuite_mollie::{Money, Payment, PaymentStatus};
 use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::master::{billing_accounts, billing_payments, workspaces};
 
@@ -263,12 +263,43 @@ pub(crate) async fn refund_unused(state: &BillingState, row_id: &str, payment: &
             return;
         }
     }
+    give_back(state, row_id, &payment.id, &amount).await;
+}
+
+/// The trial ends before its first charge, so what it paid to start can come
+/// off nothing: it goes back.
+pub(crate) async fn refund_unbilled(state: &BillingState, workspace: &Workspace) {
+    let row = match kept_payment(&orm(&state.master), workspace).await {
+        Ok(row) => row,
+        Err(error) => {
+            tracing::error!(%error, workspace = %workspace.id, "billing: the ended trial's payment unreadable, NOT refunded");
+            return;
+        }
+    };
+    let Some((row, payment_id)) = row.and_then(|row| {
+        let payment_id = row.provider_payment_id.clone()?;
+        Some((row, payment_id))
+    }) else {
+        return;
+    };
+    if row.refunded_amount == 0 {
+        let amount = Money::from_cents(CURRENCY, i64::from(row.amount));
+        give_back(state, &row.id, &payment_id, &amount).await;
+    }
+}
+
+/// Refunds a trial's payment in full, unless Mollie has a refund of it.
+async fn give_back(state: &BillingState, row_id: &str, payment_id: &str, amount: &Money) {
     let Some(http) = state.http.clone() else {
-        tracing::error!(row = row_id, payment = %payment.id, "billing: trial verification NOT refunded (no client)");
+        tracing::error!(
+            row = row_id,
+            payment = payment_id,
+            "billing: trial verification NOT refunded (no client)"
+        );
         return;
     };
     // A refund asked for on an earlier call, which the payment doesn't show yet.
-    match state.mollie.refunds(&http, &payment.id).await {
+    match state.mollie.refunds(&http, payment_id).await {
         Ok(refunds)
             if refunds
                 .iter()
@@ -278,15 +309,15 @@ pub(crate) async fn refund_unused(state: &BillingState, row_id: &str, payment: &
         }
         Ok(_) => {}
         Err(error) => {
-            tracing::warn!(%error, row = row_id, payment = %payment.id, "billing: trial verification refunds unreadable, refunding");
+            tracing::warn!(%error, row = row_id, payment = payment_id, "billing: trial verification refunds unreadable, refunding");
         }
     }
     match state
         .mollie
         .refund(
             &http,
-            &payment.id,
-            &amount,
+            payment_id,
+            amount,
             "WeldSuite: payment method check",
             &format!("refund:trial:{row_id}"),
         )
@@ -294,12 +325,12 @@ pub(crate) async fn refund_unused(state: &BillingState, row_id: &str, payment: &
     {
         Ok(refund) => {
             settle::record_full_refund(&state.master, row_id).await;
-            tracing::info!(row = row_id, payment = %payment.id, refund = %refund.id, "billing: trial verification refunded");
+            tracing::info!(row = row_id, payment = payment_id, refund = %refund.id, "billing: trial verification refunded");
         }
         Err(error) => tracing::error!(
             %error,
             row = row_id,
-            payment = %payment.id,
+            payment = payment_id,
             "billing: trial verification NOT refunded; refund it with weldsuite admin billing refund"
         ),
     }
@@ -368,20 +399,16 @@ pub(crate) async fn start(
     Ok(Settled::TrialStarted)
 }
 
-/// The line that takes what the running trial paid to start off its first
-/// charge: nothing by card, or when it went back to the customer (every
-/// trial's did before this line existed). In what the customer paid, so with
-/// no VAT of its own.
-pub(crate) async fn paid_at_start(
+/// The payment that started the workspace's running trial, when it took money.
+async fn kept_payment(
     db: &impl ConnectionTrait,
     workspace: &Workspace,
-    language: Language,
-) -> Result<Option<Line>, DbErr> {
+) -> Result<Option<billing_payments::Model>, DbErr> {
     use billing_payments::Column as P;
     if !workspace.is_trialing() {
         return Ok(None);
     }
-    let paid = billing_payments::Entity::find()
+    Ok(billing_payments::Entity::find()
         .filter(P::Provider.eq("mollie"))
         .filter(P::WorkspaceId.eq(&workspace.id))
         .filter(P::Kind.eq(Purpose::Trial.as_str()))
@@ -394,7 +421,19 @@ pub(crate) async fn paid_at_start(
         .find(|row| {
             let applied = row.metadata.as_ref().and_then(|meta| meta.get("applied"));
             applied == Some(&Value::Bool(true))
-        });
+        }))
+}
+
+/// The line that takes what the running trial paid to start off its first
+/// charge: nothing by card, or when it went back to the customer (every
+/// trial's did before this line existed). In what the customer paid, so with
+/// no VAT of its own.
+pub(crate) async fn paid_at_start(
+    db: &impl ConnectionTrait,
+    workspace: &Workspace,
+    language: Language,
+) -> Result<Option<Line>, DbErr> {
+    let paid = kept_payment(db, workspace).await?;
     let cents = paid.map_or(0, |row| i64::from(row.amount - row.refunded_amount));
     Ok((cents > 0).then(|| {
         Line {
