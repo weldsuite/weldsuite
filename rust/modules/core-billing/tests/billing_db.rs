@@ -1987,6 +1987,10 @@ async fn a_cancelled_trial_ends_with_a_deletion_notice() {
     assert_eq!(report.ended, 1, "{report:?}");
     assert_eq!(report.charged, 0, "{report:?}");
     assert_eq!(mollie.created.lock().expect("lock").len(), sent);
+    // The €0.02 has no charge to come off, so it goes back.
+    let refunds = mollie.refunds_of("tr_billingdb1");
+    assert_eq!(refunds.len(), 1, "{refunds:?}");
+    assert_eq!(refunds[0]["amount"]["value"], "0.02");
     assert_eq!(workspace(&master).await["status"], "canceled");
     assert_eq!(
         scheduled_deletion(&master).await.as_deref(),
@@ -2006,6 +2010,7 @@ async fn a_cancelled_trial_ends_with_a_deletion_notice() {
     let report = run_renewals(&state, datetime!(2026-12-25 09:30:00 UTC)).await;
     assert_eq!(report.ended, 0, "{report:?}");
     assert_eq!(trial_mails(&mailer).len(), 1);
+    assert_eq!(mollie.refunds_of("tr_billingdb1").len(), 1);
 
     reset(&master, &tenant).await;
 }

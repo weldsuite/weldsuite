@@ -809,6 +809,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
     let plan_due = period_end <= anchor_at + time::Duration::minutes(1);
     if plan_due && workspace.cancel_at_period_end {
         tx.commit().await?;
+        trial::refund_unbilled(state, &workspace).await;
         engine::end_subscription(state, master, &workspace_id, now).await?;
         return Ok(Some(Outcome::Ended));
     }
