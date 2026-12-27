@@ -23,10 +23,10 @@ export function UnsavedChangesGuard({ dirty }: Readonly<{ dirty: boolean }>) {
         if (!open) reset?.();
       }}
       variant="destructive"
-      title={t('weldbound.editor.unsaved.title')}
-      description={t('weldbound.editor.unsaved.description')}
-      confirmLabel={t('weldbound.editor.unsaved.leave')}
-      cancelLabel={t('weldbound.editor.unsaved.stay')}
+      title={t('common.unsavedChanges.title')}
+      description={t('common.unsavedChanges.description')}
+      confirmLabel={t('common.unsavedChanges.leave')}
+      cancelLabel={t('common.unsavedChanges.stay')}
       onConfirm={() => proceed?.()}
     />
   );

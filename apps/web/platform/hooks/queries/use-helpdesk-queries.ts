@@ -1369,6 +1369,58 @@ export function useDeleteAnalyticsReport() {
   });
 }
 
+/** Renames a report. The pages that show its name have the new one when this resolves. */
+export function useUpdateAnalyticsReport() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ reportId, ...data }: { reportId: string; title: string; description: string }) => {
+      const client = await getClient();
+      await client.patch(`/helpdesk-analytics/${reportId}`, data);
+    },
+    onSuccess: (_result, { reportId }) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsReport(reportId) }),
+        qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsReports() }),
+      ]),
+  });
+}
+
+/** Saves where the charts of a report are. The report has the new places when this resolves. */
+export function useUpdateAnalyticsChartLayouts() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      reportId,
+      layouts,
+    }: {
+      reportId: string;
+      layouts: Array<{ chartId: string; layout: AnalyticsChart['layout'] }>;
+    }) => {
+      const client = await getClient();
+      await client.patch(`/helpdesk-analytics/reports/${reportId}/layouts`, { layouts });
+    },
+    onSuccess: (_result, { reportId }) =>
+      qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsCharts(reportId) }),
+  });
+}
+
+export function useDeleteAnalyticsChart() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ chartId }: { reportId: string; chartId: string }) => {
+      const client = await getClient();
+      await client.delete(`/helpdesk-analytics/charts/${chartId}`);
+    },
+    onSuccess: (_result, { reportId }) => {
+      void qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsReports() });
+      return qc.invalidateQueries({ queryKey: helpdeskExtraKeys.analyticsCharts(reportId) });
+    },
+  });
+}
+
 export function useDuplicateAnalyticsReport() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();

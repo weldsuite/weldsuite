@@ -32,6 +32,14 @@ export const common = {
       reset: 'Restablecer',
     },
   },
+  /** Leaving a page with changes that are not saved (`UnsavedChangesGuard`). */
+  unsavedChanges: {
+    title: '¿Salir sin guardar?',
+    description: 'Tienes cambios sin guardar. Si sales ahora, se perderán.',
+    leave: 'Salir',
+    stay: 'Seguir editando',
+    badge: 'Cambios sin guardar',
+  },
   a11y: {
     skipToContent: 'Saltar al contenido principal',
     send: 'Enviar',

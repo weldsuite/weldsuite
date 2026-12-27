@@ -679,7 +679,6 @@ export const weldbound: typeof en = {
     issues: 'Problemas encontrados: {count}',
     showIssue: 'Mostrar el bloque',
     cannotSave: 'Primero corrige los problemas del contenido.',
-    unsavedBadge: 'Cambios sin guardar',
     saving: 'Guardando…',
     emptyCanvas: 'Este correo está vacío. Añade un bloque de la lista.',
     mandatoryFooter: 'El pie se añade automáticamente: el enlace para darse de baja, el enlace de preferencias y tu dirección postal.',
@@ -822,12 +821,6 @@ export const weldbound: typeof en = {
       invalid: 'El contenido tiene problemas, así que aún no se puede previsualizar. Corrígelos en el editor.',
       warnings: 'Cosas que revisar',
       footerNote: 'La vista previa usa datos de contacto de ejemplo. El pie con el enlace para darse de baja, el enlace de preferencias y tu dirección postal siempre se añade al correo.',
-    },
-    unsaved: {
-      title: '¿Salir sin guardar?',
-      description: 'Tienes cambios sin guardar. Si sales ahora, se perderán.',
-      leave: 'Salir',
-      stay: 'Seguir editando',
     },
   },
   report: {

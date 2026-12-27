@@ -14,7 +14,7 @@ import { ScheduleDialog } from './schedule-dialog';
 
 export function ReportShareActions({ reportId, range }: Readonly<{ reportId?: string; range?: string }>) {
   const { t } = useI18n();
-  const canSchedule = useCan('settings:create');
+  const canSchedule = useCan('settings:update');
   const exportOverview = useExportDeskOverviewCsv();
   const exportReport = useExportDeskReportCsv();
   const [scheduling, setScheduling] = useState(false);

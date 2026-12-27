@@ -32,6 +32,14 @@ export const common = {
       reset: 'Réinitialiser',
     },
   },
+  /** Leaving a page with changes that are not saved (`UnsavedChangesGuard`). */
+  unsavedChanges: {
+    title: 'Quitter sans enregistrer ?',
+    description: 'Vous avez des modifications non enregistrées. Si vous partez maintenant, elles seront perdues.',
+    leave: 'Quitter',
+    stay: 'Continuer à modifier',
+    badge: 'Modifications non enregistrées',
+  },
   a11y: {
     skipToContent: 'Aller au contenu principal',
     send: 'Envoyer',

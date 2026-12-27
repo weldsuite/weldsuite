@@ -28,7 +28,7 @@ import {
   useUpdateBoundCampaign,
 } from '@/hooks/queries/use-bound-queries';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
-import { UnsavedChangesGuard } from '../editor/unsaved-guard';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 import { boundErrorMessage } from '../lib/format';
 import { campaignEditability, CampaignStatusBadge } from '../campaigns/status-badge';
 import { AudienceStep } from '../campaigns/wizard/audience-step';
@@ -181,7 +181,7 @@ export default function WeldBoundCampaignEditorPage() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="min-w-0 truncate text-2xl font-semibold">{form.name || t('weldbound.pages.newCampaign')}</h1>
           {campaign && <CampaignStatusBadge status={campaign.status} />}
-          {dirty && <span className="text-sm text-muted-foreground">{t('weldbound.editor.unsavedBadge')}</span>}
+          {dirty && <span className="text-sm text-muted-foreground">{t('common.unsavedChanges.badge')}</span>}
         </div>
 
         <EditorNotices campaign={campaign} canEdit={canEdit} canSend={canSend} settingsEditable={editability.settings} />

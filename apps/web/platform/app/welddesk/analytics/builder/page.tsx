@@ -1,9 +1,10 @@
 
-import React, { useState, useTransition } from 'react';
+import React, { useState } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCreateAnalyticsChart, useAnalyticsChartPreview, type AnalyticsChart } from '@/hooks/queries/use-helpdesk-queries';
 import { renderChart, displayPoints } from '../[id]/_components/report-view-client';
+import { reportErrorMessage } from '../lib/report-errors';
 import { isCategoryMetric } from '../lib/report-labels';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -21,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { toast } from 'sonner';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 import {
@@ -218,8 +220,8 @@ export default function HelpdeskAnalyticsBuilderPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reportId = searchParams.get('reportId');
-  const [isPending] = useTransition();
   const createChartMutation = useCreateAnalyticsChart();
+  const isPending = createChartMutation.isPending;
   const { t } = useI18n();
   const ta = t.helpdesk.analyticsReports;
   const tp = t.helpdesk.analyticsBuilderPreview;
@@ -386,6 +388,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
             router.push(`/welddesk/reports/custom/${reportId}`);
           }
         },
+        onError: (error) => toast.error(reportErrorMessage(error, ta.failedToAddChart, ta.changesNotAllowed)),
       }
     );
   };

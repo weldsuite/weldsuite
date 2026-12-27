@@ -18,7 +18,7 @@ import { useBoundTemplate, useUpdateBoundTemplate } from '@/hooks/queries/use-bo
 import { useParams, useRouter } from '@/lib/router';
 import { BlockEditor } from '../editor/block-editor';
 import { documentsEqual, validateDocument } from '../editor/document-ops';
-import { UnsavedChangesGuard } from '../editor/unsaved-guard';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 
 export default function WeldBoundTemplateEditorPage() {
   const t = useTranslations();
@@ -104,7 +104,7 @@ export default function WeldBoundTemplateEditorPage() {
           <Input value={name} maxLength={255} disabled={!canUpdate} aria-label={t('weldbound.templates.nameLabel')} onChange={(event) => setName(event.target.value)} />
         </div>
         <div className="ml-auto flex items-center gap-3">
-          {dirty && <span className="text-sm text-muted-foreground">{t('weldbound.editor.unsavedBadge')}</span>}
+          {dirty && <span className="text-sm text-muted-foreground">{t('common.unsavedChanges.badge')}</span>}
           {canUpdate && (
             <Button type="button" onClick={() => void save()} disabled={!dirty || update.isPending}>
               <Save aria-hidden />

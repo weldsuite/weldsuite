@@ -6,9 +6,9 @@
 //! ([`crate::report_sweep`]) sends them; this file is the CRUD and the "send
 //! now" button, on `helpdesk_report_schedules`.
 //!
-//! Permissions: `settings:read` (list), `settings:create`, `settings:update`
-//! (also send now), `settings:delete`. Every write marks the workspace in the
-//! due index (kind `desk_report`) at the schedule's next run and publishes a
+//! Permissions: `settings:read` (list) and `settings:update` (every write,
+//! also send now). Every write marks the workspace in the due index (kind
+//! `desk_report`) at the schedule's next run and publishes a
 //! `helpdesk_report_schedule` event.
 
 use std::sync::Arc;
@@ -76,11 +76,13 @@ where
     Q: PermissionQueries + 'static,
 {
     let need = |key: &str| gate.require([key.to_owned()]);
+    // `settings:update` for every write: no system role but the owner holds
+    // `settings:create` or `settings:delete`.
     Router::new()
         .route("/", get(list).route_layer(need("settings:read")))
-        .route("/", post(create).route_layer(need("settings:create")))
+        .route("/", post(create).route_layer(need("settings:update")))
         .route("/{id}", patch(update).route_layer(need("settings:update")))
-        .route("/{id}", delete(remove).route_layer(need("settings:delete")))
+        .route("/{id}", delete(remove).route_layer(need("settings:update")))
         .route(
             "/{id}/send",
             post(send_now).route_layer(need("settings:update")),

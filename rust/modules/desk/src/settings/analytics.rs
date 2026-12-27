@@ -1,7 +1,7 @@
 //! `/api/helpdesk-analytics` (`routes/helpdesk-analytics/index.ts`):
 //! helpdesk reports (`helpdesk_analytics_reports`), their charts
 //! (`helpdesk_analytics_charts`) and chart data.
-//! Permissions `settings:read|create|update|delete`.
+//! Permissions `settings:read|update`.
 //!
 //! Mounted here too, as the worker mounts them: the CSV exports
 //! ([`super::export`]), the scheduled report emails at `/schedules`
@@ -67,11 +67,13 @@ where
     Q: PermissionQueries + 'static,
 {
     let need = |key: &str| gate.require([key.to_owned()]);
+    // `settings:update` for every write: no system role but the owner holds
+    // `settings:create` or `settings:delete`.
     Router::new()
         .route("/", get(list_reports).route_layer(need("settings:read")))
         .route(
             "/",
-            post(create_report).route_layer(need("settings:create")),
+            post(create_report).route_layer(need("settings:update")),
         )
         .route(
             "/reports/{report_id}",
@@ -83,11 +85,11 @@ where
         )
         .route(
             "/{id}",
-            delete(delete_report).route_layer(need("settings:delete")),
+            delete(delete_report).route_layer(need("settings:update")),
         )
         .route(
             "/reports/{report_id}/duplicate",
-            post(duplicate_report).route_layer(need("settings:create")),
+            post(duplicate_report).route_layer(need("settings:update")),
         )
         .route(
             "/reports/{report_id}/charts",
@@ -95,7 +97,7 @@ where
         )
         .route(
             "/charts",
-            post(create_chart).route_layer(need("settings:create")),
+            post(create_chart).route_layer(need("settings:update")),
         )
         .route(
             "/charts/{chart_id}",
@@ -111,7 +113,7 @@ where
         )
         .route(
             "/charts/{chart_id}",
-            delete(delete_chart).route_layer(need("settings:delete")),
+            delete(delete_chart).route_layer(need("settings:update")),
         )
         .route(
             "/overview",
