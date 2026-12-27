@@ -162,6 +162,10 @@ pub async fn send_from_mailbox(
     let Some(credentials) = open(deps.keyring, text(&mailbox, "smtpCredentials")) else {
         return Ok(not_sent(CREDENTIALS_UNAVAILABLE));
     };
+    // A server outside the EU, only while the workspace has it switched on.
+    if let Err(off) = weldsuite_outside_eu::require_mail_host(deps.db, &credentials.host).await {
+        return Ok(not_sent(off.to_string()));
+    }
     // The row's id is chosen here: the unsubscribe link names it.
     let row_id = generate_id("rmsg");
     let unsubscribe_url = deps

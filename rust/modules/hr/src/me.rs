@@ -36,7 +36,7 @@ use crate::employees::{
 };
 use crate::entity_scope::Scope;
 use crate::fields::{id, iso_date, iso_date_time, number, short_text, text_max};
-use crate::lifecycle::settle_checklist;
+use crate::lifecycle::{TaskChange, settle_checklist};
 use crate::performance::{
     CoachingFilters, EvaluationFilters, acknowledge_coaching_log, acknowledge_evaluation,
     list_coaching_logs, list_evaluations, list_kpi_values, list_milestones,
@@ -369,6 +369,13 @@ async fn complete_task(
         .await?;
     let checklist_id = text(&task, "checklistId").to_owned();
     let outcome = settle_checklist(db, &checklist_id).await?;
+    let mut after = task.clone();
+    after["completedAt"] = json!(done.then(crate::now));
+    let change = TaskChange {
+        before: task,
+        after,
+    };
+    crate::flow_tasks::follow_checklist(&state, &caller, &checklist_id, Some(&change)).await;
     let event = if outcome.checklist_completed {
         HR_CHECKLIST_COMPLETED
     } else {

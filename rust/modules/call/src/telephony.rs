@@ -16,7 +16,7 @@ use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use sea_orm::prelude::BigDecimal;
-use sea_orm::sea_query::Expr;
+use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{
@@ -26,7 +26,9 @@ use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_schema::master::{phone_number_registry, telephony_service_rates as rates};
-use weldsuite_schema::tenant::{voip_phone_numbers as voip_numbers, voip_porting_orders};
+use weldsuite_schema::tenant::{
+    voip_phone_numbers as voip_numbers, voip_porting_orders, workspace_members,
+};
 
 use crate::didww_buy;
 use crate::didww_support::{self, PROVIDER};
@@ -94,9 +96,36 @@ async fn update_number_row(
     Ok(())
 }
 
+/// Whether `user_id` can be given a number: an active member of the
+/// workspace, not a guest (the members a phone rings).
+async fn is_active_member(caller: &Caller, user_id: &str) -> Result<bool, DbErr> {
+    let upper = |column: workspace_members::Column| Expr::from(Func::upper(Expr::col(column)));
+    let found: Option<String> = workspace_members::Entity::find()
+        .select_only()
+        .column(workspace_members::Column::UserId)
+        .filter(workspace_members::Column::UserId.eq(user_id))
+        .filter(workspace_members::Column::DeletedAt.is_null())
+        .filter(sea_orm::ExprTrait::eq(
+            upper(workspace_members::Column::Status),
+            "ACTIVE",
+        ))
+        .filter(sea_orm::ExprTrait::eq(
+            upper(workspace_members::Column::MemberType),
+            "INTERNAL",
+        ))
+        .limit(1)
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await?;
+    Ok(found.is_some())
+}
+
 /// `PUT /api/telephony/phone-numbers/:id { displayName?, isDefault?,
-/// enableRecording? }`. Recording is asked for here; a call is recorded only
-/// where the install records calls (`call_recordings::can_record`).
+/// enableRecording?, assignedUserId? }`. Recording is asked for here; a call
+/// is recorded only where the install records calls
+/// (`call_recordings::can_record`). `assignedUserId` is the member an inbound
+/// call rings when the number has no `WeldDesk` route (`inbound_flow`); null
+/// or empty assigns it to nobody.
 pub(crate) async fn update_number(
     State(state): State<CallState>,
     caller: Caller,
@@ -104,7 +133,7 @@ pub(crate) async fn update_number(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let (display_name, is_default, enable_recording) =
+    let (display_name, is_default, enable_recording, assigned_user) =
         match validate(&headers, &body, |issues, fields| {
             (
                 issues.text_with(fields, "displayName", Presence::Nullish, Text::default()),
@@ -114,6 +143,7 @@ pub(crate) async fn update_number(
                 issues
                     .boolean(fields, "enableRecording", Presence::Optional)
                     .into_option(),
+                issues.text_with(fields, "assignedUserId", Presence::Nullish, Text::default()),
             )
         }) {
             Ok(data) => data,
@@ -123,6 +153,18 @@ pub(crate) async fn update_number(
         let Some((phone, status, _, _, _)) = live_number(&caller, &id).await? else {
             return Ok(ApiError::not_found("Phone number", Some(&id)).into_response());
         };
+        let assignee = assigned_user
+            .as_set()
+            .map(String::as_str)
+            .filter(|user| !user.is_empty());
+        if let Some(user) = assignee
+            && !is_active_member(&caller, user).await?
+        {
+            return Ok(
+                ApiError::bad_request("User is not an active member of this workspace")
+                    .into_response(),
+            );
+        }
         let mut set = voip_numbers::ActiveModel {
             updated_at: Set(utc_now()),
             ..Default::default()
@@ -135,6 +177,10 @@ pub(crate) async fn update_number(
         }
         if let Some(enable_recording) = enable_recording {
             set.enable_recording = Set(Some(enable_recording));
+        }
+        if !assigned_user.is_absent() {
+            set.assigned_user_id = Set(assignee.map(str::to_owned));
+            set.assigned_at = Set(assignee.map(|_| utc_now()));
         }
         update_number_row(&caller, &id, set).await?;
         caller.publish(

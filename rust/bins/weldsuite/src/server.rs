@@ -980,8 +980,8 @@ mod tests {
             json!({ "minVersions": { "weldpass": "2.0.0" } })
         );
         // Plans billed through Mollie (ADR BILL-014): billing is offered and
-        // the platform takes Mollie's flows; WeldReach inboxes are billed with
-        // the plan.
+        // the platform takes Mollie's flows; WeldReach mailboxes are never
+        // charged for.
         assert_eq!(body["billingProvider"], "mollie");
         let lacks_billing = body["unavailableFeatures"]
             .as_array()
@@ -990,7 +990,7 @@ mod tests {
         assert!(
             body["unavailableFeatures"]
                 .as_array()
-                .is_some_and(|lacks| !lacks.contains(&json!("reach-billing")))
+                .is_some_and(|lacks| lacks.contains(&json!("reach-billing")))
         );
         assert_eq!(body["env"]["VITE_MAPBOX_ACCESS_TOKEN"], "pk.eu");
         assert_eq!(body["videoProvider"], "livekit");

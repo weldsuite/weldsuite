@@ -1,6 +1,6 @@
 ---
 title: WeldReach settings
-description: Set your sender details, the sending defaults for new campaigns and the suppression list, and see what your mailboxes cost.
+description: Set your sender details, the sending defaults for new campaigns and the suppression list.
 ---
 
 WeldReach's settings are in **Settings → Apps → WeldReach**. You need permission to change WeldReach settings to edit them. {% .lead %}
@@ -44,17 +44,6 @@ To add addresses yourself:
 3. Click **Add**.
 
 Search the list for an address or domain. The table shows each entry's type, reason (Unsubscribed, Bounced, Complained, Added by hand or Negative reply), source and date. **Remove from list** makes an address or domain reachable again.
-
----
-
-## Billing
-
-Where your plan is billed by WeldSuite, the settings also show **Billing**: your mailboxes are added to your plan's monthly charge, with the number of mailboxes, the price per mailbox and the monthly total. Amounts exclude VAT.
-
-- If a payment fails, update your payment method. If it is not paid within 7 days, your campaigns are paused. Mailboxes are never deleted automatically.
-- If your plan ends, your mailboxes are paused until you subscribe to a paid plan again.
-
-When your workspace has no billing for WeldReach, this section is not shown.
 
 ---
 

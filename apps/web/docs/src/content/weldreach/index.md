@@ -1,17 +1,13 @@
 ---
 title: WeldReach
-description: Cold email outreach from dedicated mailboxes, with replies in one inbox and a hand-off to WeldCRM.
+description: Cold email outreach from your own mailboxes, with replies in one inbox and a hand-off to WeldCRM.
 ---
 
-WeldReach sends cold email sequences from dedicated outreach mailboxes, stops a sequence as soon as someone replies, and collects every reply in one inbox. {% .lead %}
+WeldReach sends cold email sequences from mailboxes you connect, stops a sequence as soon as someone replies, and collects every reply in one inbox. {% .lead %}
 
 {% figure src="/images/help/weldreach-prospects.png" alt="The WeldReach Prospects page with three prospect lists on the left and ten prospects, each with their company, address check, source and date added" caption="Prospects holds everyone you may email, with the result of the address check and the lists they are in." /%}
 
 For newsletters and campaigns to people who signed up, use [WeldBound](/weldbound) instead. For a series of emails to customers already in your CRM, use [WeldCRM sequences](/weldcrm/sequences).
-
-{% callout title="Mailboxes cannot be created yet" type="warning" %}
-No mailbox provider is available at the moment, so WeldReach cannot create new mailboxes or connect new domains. A campaign needs at least one ready mailbox to launch. You can already request access, import prospects and write campaigns.
-{% /callout %}
 
 ---
 
@@ -48,6 +44,12 @@ Click **Continue**, then **Go to overview**. You can change these details later 
 
 ---
 
+## Connect a mailbox
+
+A campaign needs at least one ready mailbox to launch. Open **Mailboxes & domains** and click **Connect mailbox**. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).
+
+---
+
 ## Where things are
 
 | Sidebar item | What it holds |
@@ -56,7 +58,7 @@ Click **Continue**, then **Go to overview**. You can change these details later 
 | **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |
 | **Prospects** | Everyone you may email, in lists, with the result of the address check |
 | **Inbox** | Every reply to your campaigns, labelled and ready to answer |
-| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with DNS checks and warmup |
+| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |
 
 Settings are in **Settings → Apps → WeldReach**.
 
@@ -66,11 +68,11 @@ Settings are in **Settings → Apps → WeldReach**.
 
 | Guide | What it covers |
 | --- | --- |
-| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Outreach domains, mailbox warmup, sending limits and mailbox health |
+| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Connect a mailbox, sending limits and mailbox health |
 | [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |
 | [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |
 | [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |
-| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults, suppression list and billing |
+| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |
 
 ---
 

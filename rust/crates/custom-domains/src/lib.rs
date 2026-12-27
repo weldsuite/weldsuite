@@ -85,6 +85,15 @@ pub struct HostState {
     pub ssl_status: Option<String>,
     /// Why it isn't active yet, when there is a reason to give.
     pub errors: Vec<String>,
+    /// When the issued certificate expires (RFC 3339, cert-manager's
+    /// `notAfter`); `None` before the first is issued.
+    pub expires_at: Option<String>,
+    /// When cert-manager renews it (RFC 3339, its `renewalTime`).
+    pub renews_at: Option<String>,
+    /// Why the last renewal failed, while the certificate it should have
+    /// replaced still serves: the host name stays `active`. cert-manager
+    /// keeps trying.
+    pub renewal_error: Option<String>,
 }
 
 /// Where the bearer token for the Kubernetes API comes from.
@@ -710,6 +719,18 @@ impl CertManagerHosts {
         }
     }
 
+    /// Where the host name's certificate stands, only read: nothing is looked
+    /// up in the DNS or created. `None` without a certificate.
+    pub async fn inspect(&self, hostname: &str) -> Result<Option<HostState>, DomainError> {
+        let hostname = normalize_host(hostname);
+        let name = self.object_name(&hostname);
+        let Some(found) = self.read(Kind::Certificate, &name).await? else {
+            return Ok(None);
+        };
+        let certificate = self.owned(Kind::Certificate, &name, found)?;
+        Ok(Some(certificate_state(&name, &hostname, &certificate)))
+    }
+
     /// Deletes the route first, so the host stops serving, then the
     /// certificate. The issued Secret stays (cert-manager keeps it unless it
     /// runs with `--enable-certificate-owner-ref`); it carries the labels.
@@ -773,33 +794,43 @@ fn pending(name: &str, hostname: &str) -> HostState {
     }
 }
 
-/// A `Certificate`'s conditions as a host name's state: `Ready` is active,
-/// `Issuing` false with reason `Failed` is failed (with cert-manager's
-/// message), anything else is still issuing.
+/// A `Certificate`'s conditions as a host name's state: `Ready` is active
+/// (with [`HostState::renewal_error`] when a renewal failed since), `Issuing`
+/// false with reason `Failed` is failed (with cert-manager's message),
+/// anything else is still issuing.
 fn certificate_state(name: &str, hostname: &str, certificate: &Value) -> HostState {
-    let conditions = certificate["status"]["conditions"]
+    let status = &certificate["status"];
+    let conditions = status["conditions"]
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or_default();
     let condition = |kind: &str| conditions.iter().find(|c| c["type"] == kind);
-    let state = pending(name, hostname);
+    let failure = condition("Issuing")
+        .filter(|c| c["status"] == "False" && c["reason"] == "Failed")
+        .map(|issuing| {
+            issuing["message"]
+                .as_str()
+                .filter(|m| !m.is_empty())
+                .unwrap_or("cert-manager could not issue the certificate")
+                .to_owned()
+        });
+    let state = HostState {
+        expires_at: status["notAfter"].as_str().map(str::to_owned),
+        renews_at: status["renewalTime"].as_str().map(str::to_owned),
+        ..pending(name, hostname)
+    };
     if condition("Ready").is_some_and(|c| c["status"] == "True") {
         return HostState {
             status: "active".to_owned(),
             ssl_status: Some("active".to_owned()),
+            renewal_error: failure,
             ..state
         };
     }
-    if let Some(issuing) =
-        condition("Issuing").filter(|c| c["status"] == "False" && c["reason"] == "Failed")
-    {
-        let message = issuing["message"]
-            .as_str()
-            .filter(|m| !m.is_empty())
-            .unwrap_or("cert-manager could not issue the certificate");
+    if let Some(message) = failure {
         return HostState {
             ssl_status: Some(SSL_FAILED.to_owned()),
-            errors: vec![message.to_owned()],
+            errors: vec![message],
             ..state
         };
     }
@@ -852,6 +883,21 @@ mod tests {
         let state = certificate_state("n", "h", &failed);
         assert_eq!(state.ssl_status.as_deref(), Some(SSL_FAILED));
         assert_eq!(state.errors, vec!["rate limited".to_owned()]);
+        assert_eq!(state.renewal_error, None);
+        // A failed renewal: the certificate it should replace still serves.
+        let renewing = json!({ "status": {
+            "notAfter": "2027-03-01T00:00:00Z", "renewalTime": "2027-01-30T00:00:00Z",
+            "conditions": [
+                { "type": "Ready", "status": "True" },
+                { "type": "Issuing", "status": "False", "reason": "Failed", "message": "no such host" }
+            ]
+        } });
+        let state = certificate_state("n", "h", &renewing);
+        assert_eq!(state.status, "active");
+        assert_eq!(state.errors, Vec::<String>::new());
+        assert_eq!(state.renewal_error.as_deref(), Some("no such host"));
+        assert_eq!(state.expires_at.as_deref(), Some("2027-03-01T00:00:00Z"));
+        assert_eq!(state.renews_at.as_deref(), Some("2027-01-30T00:00:00Z"));
         let issuing = json!({});
         assert_eq!(
             certificate_state("n", "h", &issuing).ssl_status.as_deref(),

@@ -71,6 +71,10 @@ A task with open subtasks can't be completed until its subtasks are done.
 
 ---
 
+## Tasks from WeldHR
+
+A task from an onboarding or offboarding checklist in WeldHR also appears in **My Tasks** of the person who has to do it. The task's details show which checklist it is from. Mark it as complete here or in WeldHR; the other follows. Only you and the person who started the checklist can see it.
+
 ## Tasks in your calendar
 
 New WeldFlow tasks are placed in a free slot of your WeldCalendar, within your working hours. You can turn this off for yourself in **Settings → Apps → WeldFlow**. See [WeldFlow settings](/weldflow/settings).

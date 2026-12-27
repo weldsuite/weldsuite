@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { ApiError } from '@weldsuite/api-client';
 import {
   hostKeys,
+  useDomainCertificates,
   useDomainRenewalPrice,
   useRefreshZoneStatus,
   useRenewDomain,
@@ -15,6 +16,7 @@ import {
 const refreshZoneStatusMock = vi.fn();
 const renewMock = vi.fn();
 const renewalPriceMock = vi.fn();
+const certificatesMock = vi.fn();
 
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApi: () => ({
@@ -22,6 +24,7 @@ vi.mock('@/lib/api/use-app-api', () => ({
       refreshZoneStatus: (...args: unknown[]) => refreshZoneStatusMock(...args),
       renew: (...args: unknown[]) => renewMock(...args),
       renewalPrice: (...args: unknown[]) => renewalPriceMock(...args),
+      certificates: (...args: unknown[]) => certificatesMock(...args),
     },
   }),
 }));
@@ -197,5 +200,19 @@ describe('useDomainRenewalPrice', () => {
     rerender({ id: 'dom_1' });
     await waitFor(() => expect(result.current.data).toEqual(price));
     expect(renewalPriceMock).toHaveBeenCalledExactlyOnceWith('dom_1');
+  });
+});
+
+describe('useDomainCertificates', () => {
+  it("reads the domain's certificates, and nothing without a domain", async () => {
+    const certificates = [{ hostname: 'forms.getacme.com', status: 'active' }];
+    certificatesMock.mockResolvedValue({ data: certificates });
+    const wrapper = createWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+
+    renderHook(() => useDomainCertificates(''), { wrapper });
+    const { result } = renderHook(() => useDomainCertificates('dom_test'), { wrapper });
+
+    await waitFor(() => expect(result.current.data).toEqual(certificates));
+    expect(certificatesMock.mock.calls).toEqual([['dom_test']]);
   });
 });

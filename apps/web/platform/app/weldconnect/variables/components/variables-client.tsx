@@ -57,12 +57,13 @@ interface VariablesClientProps {
 
 // Header and row cells share these. Name and Value take the free space and
 // truncate; the narrow columns never shrink (a shrinking fixed-width Value cell
-// ended up ~48px wide), and Created drops out below `xl` to make room.
+// ended up ~48px wide), and Created drops out below `xl` to make room, and
+// Type and Scope on a phone.
 const COLUMN_WIDTHS = {
-  name: 'min-w-[160px] flex-1',
-  value: 'min-w-[140px] flex-1',
-  type: 'w-[90px] shrink-0',
-  scope: 'w-[110px] shrink-0',
+  name: 'min-w-0 md:min-w-[160px] flex-1',
+  value: 'min-w-0 md:min-w-[140px] flex-1',
+  type: 'w-[90px] shrink-0 max-md:hidden',
+  scope: 'w-[110px] shrink-0 max-md:hidden',
   created: 'hidden xl:block w-[100px] shrink-0',
 } as const;
 

@@ -46,6 +46,20 @@ vi.mock('@/lib/edition', () => ({
   isFeatureAvailable: (feature: string) =>
     feature === 'call-recording' ? mocks.recordingAvailable.value : mocks.purchaseAvailable.value,
 }));
+vi.mock('@/components/member-avatar', () => ({ MemberAvatar: () => null }));
+vi.mock('@/lib/i18n/provider', () => ({ useI18n: () => ({ t: en }) }));
+vi.mock('@/hooks/queries/use-team-directory-queries', () => ({
+  useTeamDirectory: () => ({
+    data: {
+      data: [
+        { userId: 'user_ann', name: 'Ann Vermeer', email: 'ann@example.com', status: 'ACTIVE' },
+        { userId: 'user_bob', name: 'Bob Jansen', email: 'bob@example.com', status: 'ACTIVE' },
+      ],
+    },
+    isLoading: false,
+    isError: false,
+  }),
+}));
 // The dialog has its own tests: here it only shows which number is being fixed.
 vi.mock('./resubmit-verification-dialog', () => ({
   ResubmitVerificationDialog: ({
@@ -498,6 +512,58 @@ describe('PhoneNumberSettingsClient', () => {
         expect(screen.queryByRole('switch', { name: tp.editDialog.recordCallsLabel })).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: tp.editDialog.save }));
         expect(mocks.update).toHaveBeenCalledWith({ id: 'num_1', data: { displayName: null } }, expect.any(Object));
+      });
+    });
+
+    describe('the member a number is assigned to', () => {
+      async function openSettings(number: VoipPhoneNumber) {
+        const user = userEvent.setup();
+        renderClient([number]);
+        await openMenu(user, '+31 20 123 4567');
+        await user.click(await screen.findByRole('menuitem', { name: tp.menu.settings }));
+        return user;
+      }
+
+      function savedData(): Record<string, unknown> {
+        return (mocks.update.mock.calls[0]?.[0] as { data: Record<string, unknown> }).data;
+      }
+
+      it('assigns a number nobody has to a member', async () => {
+        const user = await openSettings(phone());
+        const picker = await screen.findByLabelText(tp.editDialog.assignedMemberLabel);
+        expect(picker).toHaveTextContent(tp.editDialog.assignedMemberNobody);
+        await user.click(picker);
+        await user.click(await screen.findByRole('option', { name: /Ann Vermeer/ }));
+        await user.click(screen.getByRole('button', { name: tp.editDialog.save }));
+        expect(savedData()).toMatchObject({ assignedUserId: 'user_ann' });
+      });
+
+      it('shows the member and assigns the number to nobody', async () => {
+        const user = await openSettings(phone({ assignedUserId: 'user_bob' }));
+        const picker = await screen.findByLabelText(tp.editDialog.assignedMemberLabel);
+        expect(picker).toHaveTextContent('Bob Jansen');
+        await user.click(picker);
+        await user.click(await screen.findByRole('option', { name: en.common.memberSelect.clear }));
+        await user.click(screen.getByRole('button', { name: tp.editDialog.save }));
+        expect(savedData()).toMatchObject({ assignedUserId: null });
+      });
+
+      it('leaves the member out of a save that does not change it', async () => {
+        const user = await openSettings(phone({ assignedUserId: 'user_gone' }));
+        await user.click(await screen.findByRole('button', { name: tp.editDialog.save }));
+        expect(savedData()).not.toHaveProperty('assignedUserId');
+      });
+
+      it('offers no member for a number of another provider', async () => {
+        await openSettings(phone({ provider: 'telnyx' }));
+        expect(await screen.findByLabelText(tp.editDialog.displayNameLabel)).toBeInTheDocument();
+        expect(screen.queryByLabelText(tp.editDialog.assignedMemberLabel)).not.toBeInTheDocument();
+      });
+
+      it('cannot be changed by members who cannot manage telephony', async () => {
+        mocks.can.mockReturnValue(false);
+        await openSettings(phone());
+        expect(await screen.findByLabelText(tp.editDialog.assignedMemberLabel)).toBeDisabled();
       });
     });
 

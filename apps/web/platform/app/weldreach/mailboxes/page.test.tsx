@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
     listMailboxes: vi.fn(),
     disconnectDomain: vi.fn(),
     deleteMailbox: vi.fn(),
+    connectMailbox: vi.fn(),
   },
 }));
 const permissions = vi.hoisted(() => ({ can: vi.fn() }));
@@ -162,12 +163,12 @@ describe('Mailboxes & domains page', () => {
     expect(row.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  it('describes what a new mailbox needs without naming the mail provider', async () => {
+  it('says how a new mailbox starts sending without naming a mail provider', async () => {
     renderPage();
 
     expect(
       await screen.findByText(
-        /A new mailbox warms up for at least 14 days and needs 85% inbox placement before it sends campaigns./,
+        'Each mailbox sends from its own address. A new mailbox starts with 10 emails a day and builds up from there.',
       ),
     ).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/mailpool/i);
@@ -221,14 +222,15 @@ describe('Mailboxes & domains page', () => {
     expect(within(deleting as HTMLElement).queryByText('Inbox placement')).not.toBeInTheDocument();
   });
 
-  it('says that no mailbox provider is available when there are no mailboxes', async () => {
+  it('offers to connect a mailbox when there are none', async () => {
     api.reach.listDomains.mockResolvedValue(list([]));
     api.reach.listMailboxes.mockResolvedValue(list([]));
     renderPage();
 
     expect(await screen.findByText('No domains connected yet.')).toBeInTheDocument();
     expect(await screen.findByText('No mailboxes yet.')).toBeInTheDocument();
-    expect(screen.getByText('No mailbox provider is available, so mailboxes cannot be created.')).toBeInTheDocument();
+    expect(screen.getByText('Connect a mailbox you already have to start sending campaigns.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Connect mailbox' })).toBeInTheDocument();
   });
 
   it('offers a retry when loading fails', async () => {
@@ -238,25 +240,102 @@ describe('Mailboxes & domains page', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
-  it('hides delete and disconnect from someone who can only read', async () => {
+  it('hides connect, delete and disconnect from someone who can only read', async () => {
     permissions.can.mockImplementation((key: string) => key.endsWith(':read'));
     renderPage();
 
     await screen.findByText('anna@getacme.com');
+    expect(screen.queryByRole('button', { name: 'Connect mailbox' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Disconnect' })).not.toBeInTheDocument();
   });
 
-  it('offers no way to create, connect, edit, pause or resume', async () => {
+  it('connects a mailbox with its login', async () => {
+    api.reach.connectMailbox.mockResolvedValue({ data: mailbox({ type: 'connected' }) });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Connect mailbox' }));
+    const dialog = within(await screen.findByRole('dialog'));
+
+    // Nothing is sent while something is missing.
+    await user.click(dialog.getByRole('button', { name: 'Check and save' }));
+    expect((await dialog.findAllByText('This field is required.')).length).toBeGreaterThan(0);
+    expect(api.reach.connectMailbox).not.toHaveBeenCalled();
+
+    await user.type(dialog.getByLabelText('Email address'), 'sam@getacme.com');
+    await user.type(dialog.getByLabelText('First name'), 'Sam');
+    await user.type(dialog.getByLabelText('Last name'), 'Taylor');
+    await user.click(dialog.getByRole('button', { name: 'Fill in Google Workspace' }));
+    await user.type(dialog.getByLabelText('Password'), 'app password');
+    await user.click(dialog.getByRole('button', { name: 'Check and save' }));
+
+    await waitFor(() =>
+      expect(api.reach.connectMailbox).toHaveBeenCalledWith({
+        email: 'sam@getacme.com',
+        firstName: 'Sam',
+        lastName: 'Taylor',
+        username: undefined,
+        password: 'app password',
+        smtpHost: 'smtp.gmail.com',
+        smtpPort: 587,
+        imapHost: 'imap.gmail.com',
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(toast.success).toHaveBeenCalledWith('Mailbox connected.');
+  });
+
+  it('takes a new login for a connected mailbox that stopped, and shows why a login is refused', async () => {
+    api.reach.listMailboxes.mockResolvedValue(
+      list([
+        mailbox({
+          type: 'connected',
+          status: 'error',
+          warmupStatus: null,
+          pausedReason: 'imap_login_failed',
+          lastError: 'Invalid credentials',
+        }),
+      ]),
+    );
+    api.reach.connectMailbox.mockRejectedValue(
+      new ApiError('refused', 422, {
+        error: { code: 'SMTP_LOGIN_FAILED', message: 'refused', details: { server: '535 Bad credentials' } },
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(await screen.findByText('Error: Invalid credentials')).toBeInTheDocument();
+    expect(screen.queryByText(/imap_login_failed/)).not.toBeInTheDocument();
+    // It isn't in the warmup network, so it has no warmup figures.
+    expect(screen.queryByText('Inbox placement')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Enter a new login' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText('New login for anna@getacme.com')).toBeInTheDocument();
+    expect(dialog.getByLabelText('Email address')).toHaveAttribute('readonly');
+    await user.type(dialog.getByLabelText('Outgoing mail server (SMTP)'), 'smtp.getacme.com');
+    await user.type(dialog.getByLabelText('Incoming mail server (IMAP)'), 'imap.getacme.com');
+    await user.type(dialog.getByLabelText('Password'), 'wrong');
+    await user.click(dialog.getByRole('button', { name: 'Check and save' }));
+
+    expect(
+      await dialog.findByText(
+        'The outgoing mail server refused this username and password. The server answered: 535 Bad credentials',
+      ),
+    ).toBeInTheDocument();
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('offers no new login for a mailbox that was not connected with one', async () => {
     renderPage();
 
     await screen.findByText('anna@getacme.com');
-    for (const name of ['New mailbox', 'Connect domain', 'Edit', 'Pause', 'Resume', 'Check DNS again']) {
-      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
-    }
+    expect(screen.queryByRole('button', { name: 'Enter a new login' })).not.toBeInTheDocument();
   });
 
-  it('deletes a mailbox only after confirming that billing stops', async () => {
+  it('deletes a mailbox only after confirming', async () => {
     api.reach.deleteMailbox.mockResolvedValue({});
     const user = userEvent.setup();
     renderPage();
@@ -266,7 +345,7 @@ describe('Mailboxes & domains page', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Delete anna@getacme.com?')).toBeInTheDocument();
-    expect(within(dialog).getByText(/billing for it stops/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/forgets its login/)).toBeInTheDocument();
     expect(api.reach.deleteMailbox).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole('button', { name: 'Delete mailbox' }));

@@ -219,6 +219,7 @@ import { Route as SettingsAppsWelddriveRouteImport } from './routes/settings/app
 import { Route as SettingsAppsWeldflowRouteImport } from './routes/settings/apps/weldflow'
 import { Route as SettingsAppsWeldformsRouteImport } from './routes/settings/apps/weldforms'
 import { Route as SettingsAppsWeldhrRouteImport } from './routes/settings/apps/weldhr'
+import { Route as SettingsAppsWeldmeetRouteImport } from './routes/settings/apps/weldmeet'
 import { Route as SettingsAppsWeldmergeRouteImport } from './routes/settings/apps/weldmerge'
 import { Route as SettingsAppsWeldpanelRouteImport } from './routes/settings/apps/weldpanel'
 import { Route as SettingsAppsWeldpassRouteImport } from './routes/settings/apps/weldpass'
@@ -672,6 +673,7 @@ import { Route as WeldsignTemplatesTemplateIdIndexRouteImport } from './routes/w
 import { Route as WeldslidesPresentationIdShowsShowIdRouteImport } from './routes/weldslides/$presentationId/shows/$showId'
 import { Route as WeldstashPickListsPickListIdIndexRouteImport } from './routes/weldstash/pick-lists/$pickListId/index'
 import { Route as WeldstashPurchaseOrdersOrderIdIndexRouteImport } from './routes/weldstash/purchase-orders/$orderId/index'
+import { Route as PreviewSettingsAppsPhoneNumbersIndexRouteImport } from './routes/preview/settings/apps/phone-numbers/index'
 import { Route as PreviewSettingsRolesRoleIdIndexRouteImport } from './routes/preview/settings/roles/$roleId/index'
 import { Route as PreviewWeldboundCampaignsCampaignIdIndexRouteImport } from './routes/preview/weldbound/campaigns/$campaignId/index'
 import { Route as PreviewWeldcalendarSchedulingIdIndexRouteImport } from './routes/preview/weldcalendar/scheduling/$id/index'
@@ -1875,6 +1877,11 @@ const SettingsAppsWeldformsRoute = SettingsAppsWeldformsRouteImport.update({
 const SettingsAppsWeldhrRoute = SettingsAppsWeldhrRouteImport.update({
   id: '/apps/weldhr',
   path: '/apps/weldhr',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsAppsWeldmeetRoute = SettingsAppsWeldmeetRouteImport.update({
+  id: '/apps/weldmeet',
+  path: '/apps/weldmeet',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsAppsWeldmergeRoute = SettingsAppsWeldmergeRouteImport.update({
@@ -4390,6 +4397,12 @@ const WeldstashPurchaseOrdersOrderIdIndexRoute =
     path: '/purchase-orders/$orderId/',
     getParentRoute: () => WeldstashRouteRoute,
   } as any)
+const PreviewSettingsAppsPhoneNumbersIndexRoute =
+  PreviewSettingsAppsPhoneNumbersIndexRouteImport.update({
+    id: '/apps/phone-numbers/',
+    path: '/apps/phone-numbers/',
+    getParentRoute: () => PreviewSettingsRouteRoute,
+  } as any)
 const PreviewSettingsRolesRoleIdIndexRoute =
   PreviewSettingsRolesRoleIdIndexRouteImport.update({
     id: '/roles/$roleId/',
@@ -5383,6 +5396,7 @@ export interface FileRoutesByFullPath {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
   '/settings/apps/weldpass': typeof SettingsAppsWeldpassRoute
@@ -5878,6 +5892,7 @@ export interface FileRoutesByFullPath {
   '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
+  '/preview/settings/apps/phone-numbers/': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbound/campaigns/$campaignId/': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id/': typeof PreviewWeldcalendarSchedulingIdIndexRoute
@@ -6109,6 +6124,7 @@ export interface FileRoutesByTo {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
   '/settings/apps/weldpass': typeof SettingsAppsWeldpassRoute
@@ -6596,6 +6612,7 @@ export interface FileRoutesByTo {
   '/weldsign/templates/$templateId': typeof WeldsignTemplatesTemplateIdIndexRoute
   '/weldstash/pick-lists/$pickListId': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
+  '/preview/settings/apps/phone-numbers': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   '/preview/settings/roles/$roleId': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbound/campaigns/$campaignId': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id': typeof PreviewWeldcalendarSchedulingIdIndexRoute
@@ -6904,6 +6921,7 @@ export interface FileRoutesById {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
   '/settings/apps/weldpass': typeof SettingsAppsWeldpassRoute
@@ -7399,6 +7417,7 @@ export interface FileRoutesById {
   '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
+  '/preview/settings/apps/phone-numbers/': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbound/campaigns/$campaignId/': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id/': typeof PreviewWeldcalendarSchedulingIdIndexRoute
@@ -7708,6 +7727,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
     | '/settings/apps/weldpass'
@@ -8203,6 +8223,7 @@ export interface FileRouteTypes {
     | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
+    | '/preview/settings/apps/phone-numbers/'
     | '/preview/settings/roles/$roleId/'
     | '/preview/weldbound/campaigns/$campaignId/'
     | '/preview/weldcalendar/scheduling/$id/'
@@ -8434,6 +8455,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
     | '/settings/apps/weldpass'
@@ -8921,6 +8943,7 @@ export interface FileRouteTypes {
     | '/weldsign/templates/$templateId'
     | '/weldstash/pick-lists/$pickListId'
     | '/weldstash/purchase-orders/$orderId'
+    | '/preview/settings/apps/phone-numbers'
     | '/preview/settings/roles/$roleId'
     | '/preview/weldbound/campaigns/$campaignId'
     | '/preview/weldcalendar/scheduling/$id'
@@ -9228,6 +9251,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
     | '/settings/apps/weldpass'
@@ -9723,6 +9747,7 @@ export interface FileRouteTypes {
     | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
+    | '/preview/settings/apps/phone-numbers/'
     | '/preview/settings/roles/$roleId/'
     | '/preview/weldbound/campaigns/$campaignId/'
     | '/preview/weldcalendar/scheduling/$id/'
@@ -11430,6 +11455,13 @@ declare module '@tanstack/react-router' {
       path: '/apps/weldhr'
       fullPath: '/settings/apps/weldhr'
       preLoaderRoute: typeof SettingsAppsWeldhrRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/apps/weldmeet': {
+      id: '/settings/apps/weldmeet'
+      path: '/apps/weldmeet'
+      fullPath: '/settings/apps/weldmeet'
+      preLoaderRoute: typeof SettingsAppsWeldmeetRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/apps/weldmerge': {
@@ -14603,6 +14635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldstashPurchaseOrdersOrderIdIndexRouteImport
       parentRoute: typeof WeldstashRouteRoute
     }
+    '/preview/settings/apps/phone-numbers/': {
+      id: '/preview/settings/apps/phone-numbers/'
+      path: '/apps/phone-numbers'
+      fullPath: '/preview/settings/apps/phone-numbers/'
+      preLoaderRoute: typeof PreviewSettingsAppsPhoneNumbersIndexRouteImport
+      parentRoute: typeof PreviewSettingsRouteRoute
+    }
     '/preview/settings/roles/$roleId/': {
       id: '/preview/settings/roles/$roleId/'
       path: '/roles/$roleId'
@@ -15691,6 +15730,7 @@ interface SettingsRouteRouteChildren {
   SettingsAppsWeldflowRoute: typeof SettingsAppsWeldflowRoute
   SettingsAppsWeldformsRoute: typeof SettingsAppsWeldformsRoute
   SettingsAppsWeldhrRoute: typeof SettingsAppsWeldhrRoute
+  SettingsAppsWeldmeetRoute: typeof SettingsAppsWeldmeetRoute
   SettingsAppsWeldmergeRoute: typeof SettingsAppsWeldmergeRoute
   SettingsAppsWeldpanelRoute: typeof SettingsAppsWeldpanelRoute
   SettingsAppsWeldpassRoute: typeof SettingsAppsWeldpassRoute
@@ -15771,6 +15811,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsAppsWeldflowRoute: SettingsAppsWeldflowRoute,
   SettingsAppsWeldformsRoute: SettingsAppsWeldformsRoute,
   SettingsAppsWeldhrRoute: SettingsAppsWeldhrRoute,
+  SettingsAppsWeldmeetRoute: SettingsAppsWeldmeetRoute,
   SettingsAppsWeldmergeRoute: SettingsAppsWeldmergeRoute,
   SettingsAppsWeldpanelRoute: SettingsAppsWeldpanelRoute,
   SettingsAppsWeldpassRoute: SettingsAppsWeldpassRoute,
@@ -17476,6 +17517,7 @@ interface PreviewSettingsRouteRouteChildren {
   PreviewSettingsAppsWelddeskRouteRoute: typeof PreviewSettingsAppsWelddeskRouteRouteWithChildren
   PreviewSettingsCustomObjectsObjectIdRoute: typeof PreviewSettingsCustomObjectsObjectIdRoute
   PreviewSettingsTeamIndexRoute: typeof PreviewSettingsTeamIndexRoute
+  PreviewSettingsAppsPhoneNumbersIndexRoute: typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   PreviewSettingsRolesRoleIdIndexRoute: typeof PreviewSettingsRolesRoleIdIndexRoute
 }
 
@@ -17486,6 +17528,8 @@ const PreviewSettingsRouteRouteChildren: PreviewSettingsRouteRouteChildren = {
   PreviewSettingsCustomObjectsObjectIdRoute:
     PreviewSettingsCustomObjectsObjectIdRoute,
   PreviewSettingsTeamIndexRoute: PreviewSettingsTeamIndexRoute,
+  PreviewSettingsAppsPhoneNumbersIndexRoute:
+    PreviewSettingsAppsPhoneNumbersIndexRoute,
   PreviewSettingsRolesRoleIdIndexRoute: PreviewSettingsRolesRoleIdIndexRoute,
 }
 

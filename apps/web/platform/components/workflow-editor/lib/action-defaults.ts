@@ -14,6 +14,9 @@ export const ACTION_INPUT_DEFAULTS: Readonly<Record<string, Readonly<Record<stri
   create_customer: { status: 'active' },
   log_activity: { type: 'note' },
   create_task: { priority: 'medium' },
+  // An `email.created` trigger's record is the email itself.
+  read_email: { emailId: '{{trigger.recordId}}' },
+  reply_email: { emailId: '{{trigger.recordId}}' },
   parse_alert: { source: 'auto', defaultPriority: 'medium' },
   'merge.create_issue': { status: 'backlog', priority: 0 },
   'bound.subscribe': { doubleOptIn: true },

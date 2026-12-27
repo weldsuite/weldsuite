@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMailMessagesApi } from '../domains/mail-messages';
+import { createMailSecurityApi } from '../domains/mail-security';
 import { RESPONSE, recordingApi } from '../domains/recording-api.test-helper';
 import {
   MAIL_ATTACHMENT_DOWNLOAD_ERROR_CODES,
@@ -55,6 +56,13 @@ describe('message threats', () => {
     expect(mailThreatSchema.safeParse({ ...threat, reason: 'lookalike' }).success).toBe(false);
   });
 
+  it('reads the signs of phishing', () => {
+    const threat = { kind: 'signal', verdict: 'suspicious', reason: 'colleague_name', name: 'Anna de Vries', domain: 'gmail.com' };
+    expect(mailThreatSchema.parse(threat)).toEqual(threat);
+    expect(mailThreatSchema.safeParse({ ...threat, verdict: 'malicious' }).success).toBe(false);
+    expect(mailThreatSchema.safeParse({ ...threat, reason: 'bad_mood' }).success).toBe(false);
+  });
+
   it('refuses entries the server never sends', () => {
     expect(mailThreatSchema.safeParse({ kind: 'attachment', verdict: 'malicious', fileName: 'a', signature: 's' }).success).toBe(
       false,
@@ -89,5 +97,19 @@ describe('link check', () => {
       { method: 'POST', path: '/mail-messages/msg_1/link-check', body: { url: 'https://a.test/', text: 'A' } },
     ]);
     expect(result).toBe(RESPONSE);
+  });
+});
+
+describe('phishing protection', () => {
+  it('reports a message and reads and changes the setting', async () => {
+    const { api, calls } = recordingApi();
+    await createMailMessagesApi(api).reportPhishing('msg_1');
+    await createMailSecurityApi(api).settings();
+    await createMailSecurityApi(api).updateSettings({ phishingProtection: 'strict' });
+    expect(calls).toMatchObject([
+      { method: 'POST', path: '/mail-messages/msg_1/report-phishing' },
+      { method: 'GET', path: '/mail-security/settings' },
+      { method: 'PATCH', path: '/mail-security/settings', body: { phishingProtection: 'strict' } },
+    ]);
   });
 });

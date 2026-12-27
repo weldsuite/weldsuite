@@ -416,6 +416,7 @@ fn connect(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 events: state.infra.events.clone(),
                 master: Some(state.workspaces.master().clone()),
                 outbound: deployment_outbound(state),
+                doh: Some(weldsuite_mail::send::reqwest_doh()),
                 assignment: Some(desk_assignment_router()),
                 merge: integrations::merge_workflow_actions(state),
                 // The `ai_generate` / `ai_classify` steps.
@@ -1427,16 +1428,12 @@ fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
         keyring: reach_keyring(),
         link_domain: weldsuite_reach::weldsuite_reach_domain::unsubscribe::LinkDomain::from_env(),
         smtp: Some(Arc::new(weldsuite_reach::LettreSmtp)),
+        imap: crate::reach::imap_connector(),
         access_gate: Some({
             Arc::new(weldsuite_pipeline::AppAccessGate::new(
                 master,
                 weldsuite_reach::weldsuite_reach_domain::schemas::WELDREACH_APP_CODE,
             ))
-        }),
-        // With plans billed through Mollie, inboxes ride on the plan's charge
-        // (ADR BILL-014); otherwise they are provisioned unbilled.
-        inbox_billing: crate::billing::billing_state(state).map(|billing| {
-            crate::billing::reach_inbox_billing(billing, Arc::clone(&state.workspaces))
         }),
     }
 }
@@ -1770,6 +1767,9 @@ fn deployment_outbound(state: &AppState) -> weldsuite_mail_domain::outbound::Out
 /// - `MAIL_SMTP_URL`: the relay customer mail goes through, under its own
 ///   identity (not `SMTP_URL`, which is system mail's). Unset: sends answer
 ///   503, as the workers do without `SEND_EMAIL`.
+/// - `SMTP_URL`: the relay for what the modules send from WeldSuite's own
+///   address (calendar and meeting invitations, booking mail, desk reports).
+///   Unset: those go through `MAIL_SMTP_URL`.
 /// - the ledgers on Valkey (`VALKEY_URL`, keys under
 ///   `VALKEY_LEDGER_PREFIX`, default `weldsuite:outbound:`), or in this
 ///   process without it (one replica's worth); `MAIL_DAILY_QUOTA` arms the
@@ -1841,11 +1841,15 @@ fn mail_outbound_with(
     static OUTBOUND: OnceLock<(OutboundBindings, Arc<StoreLedger>)> = OnceLock::new();
     OUTBOUND.get_or_init(|| {
         let read = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
-        let transport = read("MAIL_SMTP_URL").and_then(|url| {
-            weldsuite_adapters_oss::SmtpMailTransport::from_url(&url)
-                .inspect_err(|error| tracing::error!(%error, "MAIL_SMTP_URL is not a relay URL"))
-                .ok()
-        });
+        let relay = |name: &str| {
+            read(name).and_then(|url| {
+                weldsuite_adapters_oss::SmtpMailTransport::from_url(&url)
+                    .inspect_err(|error| tracing::error!(%error, "{name} is not a relay URL"))
+                    .ok()
+                    .map(|relay| Arc::new(relay) as Arc<dyn weldsuite_ports::MailTransport>)
+            })
+        };
+        let transport = relay("MAIL_SMTP_URL");
         if transport.is_none() {
             tracing::warn!("MAIL_SMTP_URL is not set: customer mail cannot be sent");
         }
@@ -1873,7 +1877,8 @@ fn mail_outbound_with(
             clock: clock::system_clock(),
         }));
         let bindings = OutboundBindings {
-            transport: transport.map(|t| Arc::new(t) as Arc<dyn weldsuite_ports::MailTransport>),
+            transport,
+            system: relay("SMTP_URL"),
             ledger: Some(
                 Arc::clone(&ledger) as Arc<dyn weldsuite_mail_domain::outbound::OutboundLedger>
             ),

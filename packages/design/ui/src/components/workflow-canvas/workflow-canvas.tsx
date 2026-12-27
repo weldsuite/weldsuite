@@ -9,7 +9,9 @@ import {
   useNodesState,
   useEdgesState,
   addEdge,
+  useNodesInitialized,
   useReactFlow,
+  useStoreApi,
   type Connection,
   type Edge,
   type Node,
@@ -227,6 +229,51 @@ function computeAlignmentGuides(
 
 /** Tooltips of the canvas's zoom controls. */
 export type CanvasControlsLabels = Pick<Required<WorkflowCanvasLabels>, 'zoomIn' | 'zoomOut' | 'resetLayout'>;
+
+/** Space above the trigger when a flow opens at its start. */
+const START_MARGIN = 48;
+
+/**
+ * Where a flow that is taller than the canvas opens: at its trigger, centred.
+ * `null` when it fits, and the regular fit centres the whole flow.
+ */
+export function startViewport(
+  flow: { y: number; height: number },
+  trigger: { x: number; width: number },
+  pane: { width: number; height: number },
+  zoom: number,
+): { x: number; y: number; zoom: number } | null {
+  if (pane.height === 0 || flow.height * zoom + START_MARGIN <= pane.height) return null;
+  return {
+    x: pane.width / 2 - (trigger.x + trigger.width / 2) * zoom,
+    y: START_MARGIN - flow.y * zoom,
+    zoom,
+  };
+}
+
+/** The initial fit centres on the middle of the flow: a long one opened halfway, with its trigger out of view. */
+function StartAtTrigger() {
+  const { getNodes, getNodesBounds, getViewport, setViewport } = useReactFlow();
+  const store = useStoreApi();
+  const initialized = useNodesInitialized();
+  const placed = useRef(false);
+
+  useEffect(() => {
+    if (!initialized || placed.current) return;
+    const frame = requestAnimationFrame(() => {
+      placed.current = true;
+      const nodes = getNodes();
+      const trigger = nodes.find((node) => node.type === 'trigger');
+      if (!trigger) return;
+      const { width, height } = store.getState();
+      const viewport = startViewport(getNodesBounds(nodes), getNodesBounds([trigger]), { width, height }, getViewport().zoom);
+      if (viewport) void setViewport(viewport);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [initialized, getNodes, getNodesBounds, getViewport, setViewport, store]);
+
+  return null;
+}
 
 /**
  * The canvas's zoom in / zoom out / fit buttons, bottom right. Exported for
@@ -646,6 +693,7 @@ function WorkflowCanvasInner({
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="currentColor" className="!text-muted-foreground/30" />
         <AlignmentGuidesOverlay guides={alignmentGuides} />
+        <StartAtTrigger />
         <CanvasControls onResetLayout={handleResetLayout} labels={labels} />
       </ReactFlow>
     </div>

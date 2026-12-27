@@ -31,7 +31,7 @@ import { Link } from '@/lib/router';
 import { localeConfig } from '@/lib/i18n/locales';
 import type { WorkflowExecution } from '@/hooks/queries/use-automation-queries';
 import type { WorkflowErrorsData } from '@/hooks/queries/use-workflow-error-queries';
-import { formatTrendLabel, formatTrendTick, type TrendApiPeriod } from '../components/chart-utils';
+import { formatTrendLabel, formatTrendTick, trendSeries, type TrendApiPeriod } from '../components/chart-utils';
 import { errorsByWorkflowChart, type summarizeExecutions } from './analytics-utils';
 import { ErrorLog } from './error-log';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
@@ -81,6 +81,14 @@ const COLORS = {
   running: '#3b82f6',
   pending: '#f59e0b',
 };
+
+/** Recharts' own tooltip is a white box in both themes. */
+const TOOLTIP_STYLE = {
+  contentStyle: { background: 'var(--popover)', borderColor: 'var(--border)', borderRadius: 8, fontSize: 12 },
+  labelStyle: { color: 'var(--popover-foreground)' },
+  itemStyle: { color: 'var(--popover-foreground)' },
+  cursor: { fill: 'var(--muted)', stroke: 'var(--border)' },
+} as const;
 
 /** "1 successful execution", "3 successful executions". */
 function countText(count: number, one: string, other: string): string {
@@ -138,7 +146,7 @@ export function AnalyticsDashboardClient({
       </div>
 
         {/* Overview Stats */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
@@ -224,7 +232,7 @@ export function AnalyticsDashboardClient({
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={350}>
-                  <AreaChart data={trends?.trends || []}>
+                  <AreaChart data={trendSeries(trends?.trends ?? [], trendPeriod)}>
                     <defs>
                       <linearGradient id="colorSuccess" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={COLORS.success} stopOpacity={0.3} />
@@ -235,15 +243,15 @@ export function AnalyticsDashboardClient({
                         <stop offset="95%" stopColor={COLORS.failed} stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                     <XAxis
                       dataKey="date"
                       tickFormatter={tick}
                     />
-                    <YAxis />
+                    <YAxis allowDecimals={false} />
                     <Tooltip
                       labelFormatter={tooltipLabel}
-                      formatter={(value) => [value, '']}
+                      {...TOOLTIP_STYLE}
                     />
                     <Legend />
                     <Area
@@ -394,10 +402,10 @@ export function AnalyticsDashboardClient({
                   {errorsByWorkflow.length > 0 ? (
                     <ResponsiveContainer width="100%" height={250}>
                       <BarChart data={errorsByWorkflow}>
-                        <CartesianGrid strokeDasharray="3 3" />
+                        <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                         <XAxis dataKey="name" />
-                        <YAxis />
-                        <Tooltip />
+                        <YAxis allowDecimals={false} />
+                        <Tooltip {...TOOLTIP_STYLE} />
                         <Bar dataKey="errors" fill={COLORS.failed} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -438,7 +446,7 @@ export function AnalyticsDashboardClient({
                           <Cell key={entry.name} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip {...TOOLTIP_STYLE} />
                     </PieChart>
                   </ResponsiveContainer>
                 </CardContent>
@@ -452,15 +460,16 @@ export function AnalyticsDashboardClient({
                 <CardContent>
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={trends?.trends || []}>
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                       <XAxis
                         dataKey="date"
                         tickFormatter={tick}
                       />
-                      <YAxis />
+                      <YAxis allowDecimals={false} />
                       <Tooltip
                         labelFormatter={tooltipLabel}
                         formatter={(value) => [value, t.weldconnect.analytics.stats.totalExecutions]}
+                        {...TOOLTIP_STYLE}
                       />
                       <Bar dataKey="total" fill={COLORS.running} />
                     </BarChart>

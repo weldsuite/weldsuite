@@ -563,10 +563,18 @@ pub static SKIPPED: &[(&str, Skip)] = &[
         "mail_dmarc_source",
         Skip::OtherId("mail_dmarc_sources, by mail domain id and source key"),
     ),
+    (
+        "mail_security_settings",
+        Skip::Settings("system_settings, one row"),
+    ),
     // weldmeet
     (
         "meeting_bot_session",
         Skip::Unpublished("meeting_bot_sessions are written without events"),
+    ),
+    (
+        "meeting_settings",
+        Skip::Settings("the weldmeet key of workspace_settings.custom_settings"),
     ),
     // weldmerge
     (

@@ -103,7 +103,7 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    ANALYTICS, BOL_SYNC, BOOKS_INSTALLMENTS, BOOKS_OCR, BOUND_SEND, MAIL_INBOUND,
+    ANALYTICS, BOL_SYNC, BOOKS_INSTALLMENTS, BOOKS_OCR, BOUND_SEND, HR_TASKS, MAIL_INBOUND,
     MAIL_SENDING_EVENTS, MONEYBIRD_SYNC, MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER,
     REACH_SEND, REACH_WARMUP_ENGAGE, REACH_WARMUP_SEND,
 };
@@ -230,6 +230,19 @@ pub(crate) fn bol_sync_spec(config: &ConsumeConfig) -> ConsumerSpec {
     }
 }
 
+/// How the `hr-tasks` subscriber consumes the hub: new events only, and one
+/// worker, so quick toggles of one task land in order.
+pub(crate) fn hr_tasks_spec(config: &ConsumeConfig) -> ConsumerSpec {
+    ConsumerSpec {
+        durable: HR_TASKS.to_owned(),
+        description: "WeldSuite WeldFlow tasks to WeldHR checklists (Rust only)".to_owned(),
+        filter_subject: filter_subject(weldsuite_hr::HR_TASKS_TOPICS, &config.subject_prefix),
+        dead_letter_subject: format!("{}-dlq.{HR_TASKS}", config.subject_prefix),
+        batch_wait: Duration::from_secs(1),
+        ..moneybird_sync_spec(config)
+    }
+}
+
 /// The publisher and HTTP client of a subscriber that talks to a connector.
 fn connector_ports(
     config: &ConsumeConfig,
@@ -263,6 +276,22 @@ fn bol_sync_handler(
             Arc::clone(tenants),
             config.keyring.clone(),
             http,
+            events,
+        )),
+    ))
+}
+
+/// The `hr-tasks` subscriber, narrowed to its topics.
+fn hr_tasks_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, _) = connector_ports(config, services);
+    Arc::new(Routed::new(
+        weldsuite_hr::HR_TASKS_TOPICS,
+        Arc::new(weldsuite_hr::HrTasksSubscriber::new(
+            Arc::clone(tenants),
             events,
         )),
     ))
@@ -908,6 +937,7 @@ fn handlers(
                 Arc::new(weldsuite_connect::EntityWorkflowsSubscriber::new(
                     Arc::clone(tenants),
                     Some(runs),
+                    master.clone(),
                 ))
             }
             // WeldAgent: runs the agents subscribed to an event. Only with AI
@@ -1210,6 +1240,12 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             bol_sync_handler(&config, &tenants, &services),
         )
     });
+    let hr_tasks = config.subscribers.iter().any(|s| s == HR_TASKS).then(|| {
+        (
+            hr_tasks_spec(&config),
+            hr_tasks_handler(&config, &tenants, &services),
+        )
+    });
     let moneybird_sync = config
         .subscribers
         .iter()
@@ -1382,7 +1418,7 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             stopping.clone(),
         )));
     }
-    for (spec, handler) in [moneybird_sync, bol_sync].into_iter().flatten() {
+    for (spec, handler) in [moneybird_sync, bol_sync, hr_tasks].into_iter().flatten() {
         let consumer = ensure_consumer(bus.context(), &spec).await?;
         tracing::info!(
             consumer = spec.durable,

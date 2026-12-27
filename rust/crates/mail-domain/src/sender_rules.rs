@@ -132,13 +132,120 @@ pub async fn spam_senders_in_thread(
     Ok(senders_of(rows, own.as_deref()))
 }
 
-/// What [`remember_not_spam`] changed, as rows.
+/// What [`remember_not_spam`] or [`block_sender`] changed, as rows.
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct NotSpamRules {
-    /// The allow rules it made.
+pub struct SenderRules {
+    /// The rules it made.
     pub created: Vec<mail_rules::Model>,
-    /// The block rules it removed (soft-deleted).
+    /// The opposite rules it removed (soft-deleted).
     pub removed: Vec<mail_rules::Model>,
+}
+
+/// A new rule row for `sender` alone, with the one action `action`.
+fn sender_rule(
+    account_id: &str,
+    sender: &str,
+    name: String,
+    action: &str,
+    at: time::PrimitiveDateTime,
+) -> mail_rules::ActiveModel {
+    mail_rules::ActiveModel {
+        id: Set(generate_id("rule")),
+        account_id: Set(account_id.to_owned()),
+        name: Set(name),
+        conditions: Set(json!([{ "field": "from", "operator": "equals", "value": sender }])),
+        match_type: Set(MailRuleMatchType::All),
+        actions: Set(json!([{ "type": action }])),
+        is_active: Set(true),
+        // Block sender's rule ends the run; Not spam's leaves the mailbox's
+        // other rules to it.
+        stop_processing: Set(Some(action == MARK_AS_SPAM)),
+        priority: Set(Some(0)),
+        apply_to_existing: Set(Some(false)),
+        scope: Set(Some(MailRuleScope::Incoming)),
+        created_at: Set(at),
+        updated_at: Set(at),
+        ..Default::default()
+    }
+}
+
+/// The live rules of the mailbox `account_id`.
+async fn live_rules(db: &PgPool, account_id: &str) -> Result<Vec<mail_rules::Model>, DbErr> {
+    mail_rules::Entity::find()
+        .filter(mail_rules::Column::AccountId.eq(account_id))
+        .filter(mail_rules::Column::DeletedAt.is_null())
+        .all(&orm(db))
+        .await
+}
+
+/// Soft-deletes `sender`'s `action` rules among `rules`; the ones removed.
+async fn remove_sender_rules(
+    db: &PgPool,
+    rules: &[mail_rules::Model],
+    sender: &str,
+    action: &str,
+    at: time::PrimitiveDateTime,
+) -> Result<Vec<mail_rules::Model>, DbErr> {
+    let mut removed = Vec::new();
+    for rule in rules
+        .iter()
+        .filter(|rule| is_sender_rule(&rule.conditions, &rule.actions, sender, action))
+    {
+        mail_rules::Entity::update_many()
+            .col_expr(mail_rules::Column::DeletedAt, Expr::value(at))
+            .col_expr(mail_rules::Column::UpdatedAt, Expr::value(at))
+            .filter(mail_rules::Column::Id.eq(&rule.id))
+            .filter(mail_rules::Column::AccountId.eq(&rule.account_id))
+            .exec(&orm(db))
+            .await?;
+        removed.push(rule.clone());
+    }
+    Ok(removed)
+}
+
+/// Makes `sender`'s `action` rule unless an active one is among `rules`.
+async fn add_sender_rule(
+    db: &PgPool,
+    rules: &[mail_rules::Model],
+    row: mail_rules::ActiveModel,
+    sender: &str,
+    action: &str,
+) -> Result<Option<mail_rules::Model>, DbErr> {
+    let exists = rules.iter().any(|rule| {
+        rule.is_active && is_sender_rule(&rule.conditions, &rule.actions, sender, action)
+    });
+    if exists {
+        return Ok(None);
+    }
+    mail_rules::Entity::insert(row)
+        .exec_with_returning(&orm(db))
+        .await
+        .map(Some)
+}
+
+/// Block sender in the mailbox `account_id`, for a reported message: the
+/// block rule for `sender`, and its allow rule removed. The caller publishes
+/// the rules' entity events.
+pub async fn block_sender(
+    db: &PgPool,
+    account_id: &str,
+    sender: &str,
+    now: OffsetDateTime,
+) -> Result<SenderRules, DbErr> {
+    let rules = live_rules(db, account_id).await?;
+    let at = utc_timestamp(now);
+    let row = sender_rule(
+        account_id,
+        sender,
+        format!("Block {sender}"),
+        MARK_AS_SPAM,
+        at,
+    );
+    let created = add_sender_rule(db, &rules, row, sender, MARK_AS_SPAM).await?;
+    Ok(SenderRules {
+        created: created.into_iter().collect(),
+        removed: remove_sender_rules(db, &rules, sender, NEVER_SPAM, at).await?,
+    })
 }
 
 /// "Not spam" on mail from `senders` in the mailbox `account_id`: an allow
@@ -149,62 +256,25 @@ pub async fn remember_not_spam(
     account_id: &str,
     senders: &[String],
     now: OffsetDateTime,
-) -> Result<NotSpamRules, DbErr> {
-    let mut out = NotSpamRules::default();
+) -> Result<SenderRules, DbErr> {
+    let mut out = SenderRules::default();
     if senders.is_empty() {
         return Ok(out);
     }
-    let conn = orm(db);
-    let rules = mail_rules::Entity::find()
-        .filter(mail_rules::Column::AccountId.eq(account_id))
-        .filter(mail_rules::Column::DeletedAt.is_null())
-        .all(&conn)
-        .await?;
+    let rules = live_rules(db, account_id).await?;
     let at = utc_timestamp(now);
     for sender in senders.iter().take(MAX_SENDERS) {
-        let allowed = rules.iter().any(|rule| {
-            rule.is_active && is_sender_rule(&rule.conditions, &rule.actions, sender, NEVER_SPAM)
-        });
-        if !allowed {
-            let id = generate_id("rule");
-            let row = mail_rules::ActiveModel {
-                id: Set(id.clone()),
-                account_id: Set(account_id.to_owned()),
-                name: Set(format!("Not spam: {sender}")),
-                conditions: Set(
-                    json!([{ "field": "from", "operator": "equals", "value": sender }]),
-                ),
-                match_type: Set(MailRuleMatchType::All),
-                actions: Set(json!([{ "type": NEVER_SPAM }])),
-                is_active: Set(true),
-                stop_processing: Set(Some(false)),
-                priority: Set(Some(0)),
-                apply_to_existing: Set(Some(false)),
-                scope: Set(Some(MailRuleScope::Incoming)),
-                created_at: Set(at),
-                updated_at: Set(at),
-                ..Default::default()
-            };
-            mail_rules::Entity::insert(row)
-                .exec_without_returning(&conn)
-                .await?;
-            if let Some(created) = mail_rules::Entity::find_by_id(id).one(&conn).await? {
-                out.created.push(created);
-            }
-        }
-        for rule in rules
-            .iter()
-            .filter(|rule| is_sender_rule(&rule.conditions, &rule.actions, sender, MARK_AS_SPAM))
-        {
-            mail_rules::Entity::update_many()
-                .col_expr(mail_rules::Column::DeletedAt, Expr::value(at))
-                .col_expr(mail_rules::Column::UpdatedAt, Expr::value(at))
-                .filter(mail_rules::Column::Id.eq(&rule.id))
-                .filter(mail_rules::Column::AccountId.eq(account_id))
-                .exec(&conn)
-                .await?;
-            out.removed.push(rule.clone());
-        }
+        let row = sender_rule(
+            account_id,
+            sender,
+            format!("Not spam: {sender}"),
+            NEVER_SPAM,
+            at,
+        );
+        out.created
+            .extend(add_sender_rule(db, &rules, row, sender, NEVER_SPAM).await?);
+        out.removed
+            .extend(remove_sender_rules(db, &rules, sender, MARK_AS_SPAM, at).await?);
     }
     Ok(out)
 }

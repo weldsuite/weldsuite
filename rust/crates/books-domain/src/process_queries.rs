@@ -12,7 +12,7 @@ use sea_orm::{
 };
 use weldsuite_db::PgPool;
 use weldsuite_legal_entities::{LegalEntityApp, default_entity_id_for};
-use weldsuite_schema::tenant::{bank_transactions, documents};
+use weldsuite_schema::tenant::{bank_transactions, documents, invoices};
 
 /// The entity a query is about.
 #[derive(Debug, Clone, Copy)]
@@ -75,6 +75,25 @@ pub fn unbooked_documents(scope: &Scope) -> Condition {
         .add(C::DeletedAt.is_null())
         .add(C::Status.is_in(["pending", "processing", "processed", "failed"]))
         .add(entity)
+}
+
+/// Sales invoices a customer still owes something on: posted, with a balance
+/// (`partial` counts). Credit notes and proformas are not owed.
+pub fn open_invoices(entity_id: &str) -> Condition {
+    use invoices::Column as C;
+    Condition::all()
+        .add(C::EntityId.eq(entity_id))
+        .add(C::DeletedAt.is_null())
+        .add(C::BalanceDue.gt(0))
+        .add(C::Status.is_not_in([
+            "draft",
+            "cancelled",
+            "void",
+            "paid",
+            "uncollectible",
+            "written_off",
+        ]))
+        .add(C::Type.is_not_in(["credit_note", "proforma"]))
 }
 
 /// Bank lines booked to an expense with VAT claimed, by hand or by a rule,

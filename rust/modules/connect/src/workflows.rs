@@ -414,7 +414,7 @@ pub(crate) struct NewWorkflow {
 /// What a workflow write's transaction fails with: the ORM's error, whether
 /// the statement was the ORM's or SQL (`atomically_with` converts from
 /// `sqlx::Error`).
-struct Rollback(DbErr);
+pub(crate) struct Rollback(pub(crate) DbErr);
 
 impl From<DbErr> for Rollback {
     fn from(error: DbErr) -> Self {
@@ -494,7 +494,7 @@ pub(crate) async fn create_workflow(
     insert_with_index(db, row, &id, data.triggers.clone(), active)
         .await
         .map_err(|Rollback(error)| error)?;
-    sync_schedules(db, ctx, &id, None, Some(&data.triggers), active).await?;
+    sync_schedules(&orm(db), ctx, &id, None, Some(&data.triggers), active).await?;
     sync_webhooks(db, ctx, &id, None, Some(&data.triggers)).await?;
     Ok(id)
 }
@@ -604,7 +604,7 @@ pub(crate) async fn update_workflow(
         .await
         .map_err(|Rollback(error)| error)?;
     sync_schedules(
-        db,
+        &orm(db),
         ctx,
         id,
         Some(&existing["triggers"]),
@@ -877,7 +877,7 @@ async fn status_route(
         .await
         .map_err(|Rollback(error)| error)?;
         sync_schedules(
-            &caller.db,
+            &orm(&caller.db),
             &ctx,
             &id,
             existing.get("triggers"),
@@ -1017,7 +1017,7 @@ pub(crate) async fn delete_workflow(
         .map_err(|Rollback(error)| error)?;
     }
     if let Some(triggers) = existing {
-        sync_schedules(db, ctx, id, Some(&triggers), None, false).await?;
+        sync_schedules(&orm(db), ctx, id, Some(&triggers), None, false).await?;
         sync_webhooks(db, ctx, id, Some(&triggers), None).await?;
     }
     Ok(())

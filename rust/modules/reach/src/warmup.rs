@@ -30,7 +30,7 @@ use weldsuite_reach_domain::warmup_pool::{self, PoolView};
 use weldsuite_reach_domain::{ReachResult, epoch_ms, int, iso, parse_iso, text};
 use weldsuite_schema::tenant::{domains as host_domains, reach_domains, reach_mailboxes};
 
-use crate::mailboxes::patch_mailbox;
+use crate::mailboxes::{patch_mailbox, resume_status_for};
 use crate::{db_error, row_json};
 
 /// The due-index kind.
@@ -231,10 +231,11 @@ async fn advance_mailbox(pass: &Pass<'_>, mailbox: &Value) -> ReachResult<Value>
         .domains
         .get(text(mailbox, "domainId").unwrap_or_default());
     let lapsed = domain.is_some_and(|d| {
-        host_lapsed(
-            pass.hosts.get(text(d, "hostDomainId").unwrap_or_default()),
-            pass.now,
-        )
+        !crate::connect::is_external_domain(d)
+            && host_lapsed(
+                pass.hosts.get(text(d, "hostDomainId").unwrap_or_default()),
+                pass.now,
+            )
     });
     let pool = pass.pool.get(id);
     let status = text(mailbox, "status").unwrap_or_default();
@@ -292,18 +293,6 @@ async fn save(
         );
     }
     Ok(row)
-}
-
-/// `resumeStatusFor(mailbox)`.
-fn resume_status_for(mailbox: &Value) -> &'static str {
-    match gate(
-        int(mailbox, "warmupDay"),
-        mailbox.get("warmupInboxRate").and_then(Value::as_f64),
-        false,
-    ) {
-        None => "active",
-        Some(_) => "warming",
-    }
 }
 
 fn pool_is_running(pool: &PoolView) -> bool {

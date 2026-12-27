@@ -105,6 +105,9 @@ struct PushContext {
     http: Option<Arc<dyn GoogleHttp>>,
     client_id: Option<String>,
     client_secret: Option<String>,
+    /// Push only to the Google calendars this member connected; `None` is
+    /// every connection of the workspace.
+    member: Option<String>,
 }
 
 impl PushContext {
@@ -114,6 +117,18 @@ impl PushContext {
             http: caller.google(state),
             client_id: caller.env(state, "GOOGLE_CALENDAR_CLIENT_ID"),
             client_secret: caller.env(state, "GOOGLE_CALENDAR_CLIENT_SECRET"),
+            member: None,
+        }
+    }
+
+    /// For a guest of the booking portal, who is no [`Caller`].
+    fn of_host(state: &CalendarState, db: &PgPool, host_id: &str) -> Self {
+        Self {
+            db: db.clone(),
+            http: state.google.clone(),
+            client_id: state.env.get("GOOGLE_CALENDAR_CLIENT_ID").cloned(),
+            client_secret: state.env.get("GOOGLE_CALENDAR_CLIENT_SECRET").cloned(),
+            member: Some(host_id.to_owned()),
         }
     }
 }
@@ -133,6 +148,49 @@ pub(crate) fn queue_push(
     });
 }
 
+/// [`queue_push`] for the event of a public booking: only to the Google
+/// calendars its host connected, as it holds the booker's name, address and
+/// answers. What is sent is the event as saved: all of a new one, the times of
+/// a moved one.
+pub(crate) fn queue_booking_push(
+    state: &CalendarState,
+    db: &PgPool,
+    host_id: &str,
+    event_id: &str,
+    action: PushAction,
+) {
+    let context = PushContext::of_host(state, db, host_id);
+    let event_id = event_id.to_owned();
+    state.events.tracker().spawn(async move {
+        push_booking(&context, &event_id, action).await;
+    });
+}
+
+async fn push_booking(context: &PushContext, event_id: &str, action: PushAction) {
+    let data = if action == PushAction::Deleted {
+        let mut data = Ordered::default();
+        data.plain("id", json!(event_id));
+        data
+    } else {
+        let mut data = match saved_event(context, event_id).await {
+            Ok(Some(data)) => data,
+            // Cancelled in the meantime.
+            Ok(None) => return,
+            Err(error) => {
+                tracing::error!(error, "[OutboundCalSync] Failed to read event {event_id}");
+                return;
+            }
+        };
+        if action == PushAction::Updated {
+            data.0.retain(|(key, _)| {
+                matches!(key.as_str(), "id" | "startTime" | "endTime" | "timezone")
+            });
+        }
+        data
+    };
+    push_event(context, event_id, action, &data).await;
+}
+
 /// Every deleted event of a calendar, one after the other (`pushDeletesToGoogle`).
 pub(crate) fn queue_deletes(state: &CalendarState, caller: &Caller, event_ids: Vec<String>) {
     let context = PushContext::of(state, caller);
@@ -145,7 +203,8 @@ pub(crate) fn queue_deletes(state: &CalendarState, caller: &Caller, event_ids: V
     });
 }
 
-/// `pushCalendarEventToGoogle`: every active connection, each on its own.
+/// `pushCalendarEventToGoogle`: every active connection (of the context's
+/// member, when it names one), each on its own.
 async fn push_event(context: &PushContext, event_id: &str, action: PushAction, data: &Ordered) {
     // ADR OPS-026: nothing goes to Google while the workspace has it off.
     if !weldsuite_outside_eu::allowed(
@@ -158,11 +217,14 @@ async fn push_event(context: &PushContext, event_id: &str, action: PushAction, d
         return;
     }
     let connections: Result<Vec<Value>, DbErr> = async {
-        connections::Entity::find()
+        let mut find = connections::Entity::find()
             .filter(connections::Column::Provider.eq("google_calendar"))
             .filter(connections::Column::Status.eq("active"))
-            .filter(connections::Column::DeletedAt.is_null())
-            .all(&orm(&context.db))
+            .filter(connections::Column::DeletedAt.is_null());
+        if let Some(member) = &context.member {
+            find = find.filter(connections::Column::ConnectedBy.eq(member.as_str()));
+        }
+        find.all(&orm(&context.db))
             .await?
             .into_iter()
             .map(row_json)
@@ -299,33 +361,27 @@ async fn push_to_connection(
     let authorization = ("Authorization".to_owned(), format!("Bearer {token}"));
 
     if action == PushAction::Deleted {
-        let Some(mapping) = mapping else {
+        return match &mapping {
+            Some(mapping) => delete_mapped(context, mapping, authorization).await,
+            None => Ok(()),
+        };
+    }
+
+    // A moved booking carries only its times, which make no event of their own:
+    // one Google doesn't have yet (booked before the host connected) goes
+    // whole. Not so for a member's write, which goes to colleagues' Google
+    // calendars too.
+    let unknown = mapping.is_none() && action == PushAction::Updated;
+    let whole;
+    let (action, data) = if unknown && context.member.is_some() {
+        let Some(saved) = saved_event(context, event_id).await? else {
             return Ok(());
         };
-        let response = send(
-            context,
-            HttpRequest {
-                method: "DELETE".to_owned(),
-                url: format!(
-                    "{CALENDAR_API_BASE}/calendars/primary/events/{}",
-                    text(&mapping, "externalEntityId")
-                ),
-                headers: vec![authorization],
-                body: None,
-            },
-        )
-        .await?;
-        let ok = (200..300).contains(&response.status) || matches!(response.status, 404 | 410);
-        if ok {
-            mappings::Entity::update_many()
-                .col_expr(mappings::Column::UpdatedAt, Expr::value(now()))
-                .filter(mappings::Column::Id.eq(text(&mapping, "id")))
-                .exec(&orm(&context.db))
-                .await
-                .map_err(|e| db_error(&e))?;
-        }
-        return Ok(());
-    }
+        whole = saved;
+        (PushAction::Created, &whole)
+    } else {
+        (action, data)
+    };
 
     let external_id = mapping
         .as_ref()
@@ -382,6 +438,72 @@ async fn push_to_connection(
         &checksum,
     )
     .await
+}
+
+/// Delete the Google event of a mapping; one that is gone already is fine.
+async fn delete_mapped(
+    context: &PushContext,
+    mapping: &Value,
+    authorization: (String, String),
+) -> Result<(), String> {
+    let response = send(
+        context,
+        HttpRequest {
+            method: "DELETE".to_owned(),
+            url: format!(
+                "{CALENDAR_API_BASE}/calendars/primary/events/{}",
+                text(mapping, "externalEntityId")
+            ),
+            headers: vec![authorization],
+            body: None,
+        },
+    )
+    .await?;
+    let ok = (200..300).contains(&response.status) || matches!(response.status, 404 | 410);
+    if ok {
+        mappings::Entity::update_many()
+            .col_expr(mappings::Column::UpdatedAt, Expr::value(now()))
+            .filter(mappings::Column::Id.eq(text(mapping, "id")))
+            .exec(&orm(&context.db))
+            .await
+            .map_err(|e| db_error(&e))?;
+    }
+    Ok(())
+}
+
+/// The saved event as a new Google event is made from it; `None` when it is
+/// gone or cancelled.
+async fn saved_event(context: &PushContext, event_id: &str) -> Result<Option<Ordered>, String> {
+    let row = calendar_events::Entity::find_by_id(event_id.to_owned())
+        .filter(calendar_events::Column::DeletedAt.is_null())
+        .filter(calendar_events::Column::Status.ne("cancelled"))
+        .one(&orm(&context.db))
+        .await
+        .and_then(|row| row.map(row_json).transpose())
+        .map_err(|e| db_error(&e))?;
+    Ok(row.map(|row| event_data(&row)))
+}
+
+/// What a push reads of an event's row.
+fn event_data(row: &Value) -> Ordered {
+    let mut data = Ordered::default();
+    for key in [
+        "id",
+        "title",
+        "description",
+        "startTime",
+        "endTime",
+        "allDay",
+        "timezone",
+        "location",
+        "meetingUrl",
+        "status",
+        "attendees",
+        "recurrenceRule",
+    ] {
+        data.plain(key, row[key].clone());
+    }
+    data
 }
 
 /// SHA-256 of `JSON.stringify(data)`, in hex (`computeChecksum`).
@@ -502,6 +624,10 @@ fn is_google_meet(url: &str) -> bool {
         .any(|prefix| url.starts_with(prefix))
 }
 
+/// The location of an event with a `WeldMeet` meeting of its own: the name of
+/// the app, not a place.
+pub(crate) const WELDMEET_LOCATION: &str = "WeldMeet";
+
 /// The location Google shows for an event: the place, else the video link.
 /// Google's API takes no conference link that isn't Google's, so without this
 /// the event in Google has no way to join. The pull (`WeldConnect`'s
@@ -513,7 +639,11 @@ fn google_location(location: Option<&str>, meeting_url: Option<&str>) -> Option<
             .filter(|v| !v.is_empty())
             .map(str::to_owned)
     };
-    filled(location).or_else(|| filled(meeting_url).filter(|url| !is_google_meet(url)))
+    let link = filled(meeting_url).filter(|url| !is_google_meet(url));
+    match filled(location) {
+        Some(place) if place != WELDMEET_LOCATION => Some(place),
+        place => link.or(place),
+    }
 }
 
 /// The location to push, when the change touches it or the video link: read
@@ -589,12 +719,13 @@ fn map_to_google(data: &Ordered) -> Result<Value, String> {
                 if let Some(name) = a.get("name").filter(|n| !n.is_null()) {
                     item.insert("displayName".to_owned(), name.clone());
                 }
-                let status = if truthy(&a["status"]) {
-                    a["status"].clone()
-                } else {
-                    json!("needsAction")
-                };
-                item.insert("responseStatus".to_owned(), status);
+                // Google refuses the whole event for any other status, such as
+                // the `invited` of a booking's guests.
+                let status = a["status"]
+                    .as_str()
+                    .filter(|s| matches!(*s, "accepted" | "declined" | "tentative"))
+                    .unwrap_or("needsAction");
+                item.insert("responseStatus".to_owned(), json!(status));
                 Value::Object(item)
             })
             .collect();
@@ -670,6 +801,7 @@ mod tests {
             http: Some(google.clone()),
             client_id: None,
             client_secret: None,
+            member: None,
         };
         let connection =
             json!({ "id": "intc_push_link", "oauthTokens": { "accessToken": "token" } });
@@ -707,6 +839,147 @@ mod tests {
         );
     }
 
+    /// Google, keeping every request it got.
+    #[derive(Default)]
+    struct Requests(Mutex<Vec<(String, String, String, Value)>>);
+
+    impl GoogleHttp for Requests {
+        fn send(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, String>> {
+            Box::pin(async move {
+                let token = request
+                    .headers
+                    .iter()
+                    .find(|(name, _)| name == "Authorization")
+                    .map(|(_, value)| value.clone())
+                    .unwrap_or_default();
+                let path = request
+                    .url
+                    .strip_prefix(CALENDAR_API_BASE)
+                    .unwrap_or(&request.url)
+                    .to_owned();
+                let body = request.body.map_or(Value::Null, |body| {
+                    serde_json::from_slice(&body).unwrap_or_default()
+                });
+                self.0
+                    .lock()
+                    .expect("requests")
+                    .push((request.method, path, token, body));
+                Ok(HttpResponse {
+                    status: 200,
+                    body: br#"{"id":"gev_booking"}"#.to_vec(),
+                })
+            })
+        }
+    }
+
+    /// Runs when `WELDSUITE_TEST_TENANT_URL` is set, on rows of its own.
+    #[tokio::test]
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "test fixtures are written in SQL"
+    )]
+    async fn a_public_booking_reaches_only_its_hosts_google_calendar() {
+        const LINK: &str = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
+        const CLEAN: &str = "
+delete from integration_entity_mappings where connection_id in ('intc_bkg_host', 'intc_bkg_other');
+delete from integration_connections where id in ('intc_bkg_host', 'intc_bkg_other');
+delete from calendar_events where id = 'evt_bkg_push';";
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 1).expect("tenant database");
+        let run = async |sql: &'static str| {
+            sqlx::raw_sql(sql).execute(&db).await.expect("fixture");
+        };
+        run(CLEAN).await;
+        run(r#"
+insert into integration_connections (id, provider, status, direction, oauth_tokens, connected_by)
+    values ('intc_bkg_host', 'google_calendar', 'active', 'bidirectional',
+            '{"accessToken":"host"}', 'user_bkg_host'),
+           ('intc_bkg_other', 'google_calendar', 'active', 'bidirectional',
+            '{"accessToken":"other"}', 'user_bkg_other');
+insert into calendar_events (id, title, description, type, start_time, end_time, timezone, status,
+        calendar_id, organizer_id, location, meeting_url, attendees)
+    values ('evt_bkg_push', 'Intro with Ann', 'Booked by Ann', 'meeting', '2030-03-01 10:00:00',
+            '2030-03-01 10:30:00', 'Europe/Amsterdam', 'confirmed', 'cal_bkg_push',
+            'user_bkg_host', 'WeldMeet', 'https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi',
+            '[{"email":"ann@x.test","name":"Ann","status":"accepted","role":"attendee"},
+              {"email":"bo@x.test","name":null,"status":"invited","role":"guest"}]');"#)
+        .await;
+
+        let google = Arc::new(Requests::default());
+        let context = PushContext {
+            db: db.clone(),
+            http: Some(google.clone()),
+            client_id: None,
+            client_secret: None,
+            member: Some("user_bkg_host".to_owned()),
+        };
+        let event = "evt_bkg_push";
+        push_booking(&context, event, PushAction::Created).await;
+        run(
+            "update calendar_events set start_time = '2030-03-02 11:00:00', \
+             end_time = '2030-03-02 11:30:00' where id = 'evt_bkg_push'",
+        )
+        .await;
+        push_booking(&context, event, PushAction::Updated).await;
+        // Booked before the host connected Google: moving it makes it whole.
+        run("delete from integration_entity_mappings where connection_id = 'intc_bkg_host'").await;
+        push_booking(&context, event, PushAction::Updated).await;
+        run("update calendar_events set status = 'cancelled' where id = 'evt_bkg_push'").await;
+        push_booking(&context, event, PushAction::Deleted).await;
+        // A push that comes after the cancellation makes nothing.
+        run("delete from integration_entity_mappings where connection_id = 'intc_bkg_host'").await;
+        push_booking(&context, event, PushAction::Created).await;
+        push_booking(&context, event, PushAction::Deleted).await;
+        run(CLEAN).await;
+
+        let time = |at: &str| json!({ "dateTime": at, "timeZone": "Europe/Amsterdam" });
+        let whole = |start: &str, end: &str| {
+            json!({
+                "summary": "Intro with Ann",
+                "description": "Booked by Ann",
+                "location": LINK,
+                "status": "confirmed",
+                "start": time(start),
+                "end": time(end),
+                "attendees": [
+                    { "email": "ann@x.test", "displayName": "Ann", "responseStatus": "accepted" },
+                    { "email": "bo@x.test", "responseStatus": "needsAction" },
+                ],
+            })
+        };
+        let events = "/calendars/primary/events";
+        let one = "/calendars/primary/events/gev_booking";
+        let sent = |method: &str, path: &str, body: Value| {
+            (
+                method.to_owned(),
+                path.to_owned(),
+                "Bearer host".to_owned(),
+                body,
+            )
+        };
+        let (start, end) = ("2030-03-02T11:00:00.000Z", "2030-03-02T11:30:00.000Z");
+        assert_eq!(
+            *google.0.lock().expect("requests"),
+            vec![
+                sent(
+                    "POST",
+                    events,
+                    whole("2030-03-01T10:00:00.000Z", "2030-03-01T10:30:00.000Z")
+                ),
+                sent(
+                    "PATCH",
+                    one,
+                    json!({ "start": time(start), "end": time(end) })
+                ),
+                sent("POST", events, whole(start, end)),
+                sent("DELETE", one, Value::Null),
+            ]
+        );
+    }
+
     #[test]
     fn google_shows_the_video_link_where_there_is_no_place() {
         let link = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
@@ -718,6 +991,11 @@ mod tests {
         assert_eq!(
             google_location(Some("Room 1"), Some(link)).as_deref(),
             Some("Room 1")
+        );
+        // A booking's own meeting: the app's name is no place to go to.
+        assert_eq!(
+            google_location(Some(WELDMEET_LOCATION), Some(link)).as_deref(),
+            Some(link)
         );
         // Google's own link is on its event already.
         assert_eq!(
