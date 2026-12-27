@@ -55,6 +55,8 @@ import { weldboundCampaignsWidget } from './weldbound-campaigns';
 import { weldreachCampaignsWidget } from './weldreach-campaigns';
 import { weldpanelTopPagesWidget } from './weldpanel-top-pages';
 import { weldagentAgentsWidget } from './weldagent-agents';
+// Across apps.
+import { weldsuiteDatesWidget } from './weldsuite-dates';
 
 const emptySchema = z.object({});
 type Empty = z.infer<typeof emptySchema>;
@@ -76,6 +78,7 @@ function wrap(
 
 export const allWidgets: HomeWidgetDefinition[] = [
   // Wired to real data
+  weldsuiteDatesWidget as unknown as HomeWidgetDefinition,
   weldmailInboxWidget as unknown as HomeWidgetDefinition,
   weldflowMyTasksWidget as unknown as HomeWidgetDefinition,
   weldflowProjectsWidget as unknown as HomeWidgetDefinition,

@@ -75,6 +75,7 @@ export const weldsuiteHome = {
       'low-stock': 'Aucun produit en stock faible',
       'pick-lists': 'Aucune liste de préparation ouverte',
       'lead-lists': 'Aucune liste de leads pour le moment',
+      dates: 'Aucune date à venir',
     },
     emptyDescription: {
       mail: 'Les nouveaux e-mails s’afficheront ici à leur arrivée.',
@@ -122,9 +123,11 @@ export const weldsuiteHome = {
       'low-stock': 'Les produits sous leur seuil de stock apparaissent ici.',
       'pick-lists': 'Les nouvelles listes de préparation apparaissent ici.',
       'lead-lists': 'Enregistrez des leads dans une liste pour la voir ici.',
+      dates: 'Les factures à échéance, les déclarations de TVA et les demandes de signature sur le point d’expirer s’affichent ici.',
     },
   },
   groups: {
+    weldsuite: 'WeldSuite',
     analytics: 'Analytique',
     weldmail: 'WeldMail',
     weldflow: 'WeldFlow',
@@ -305,6 +308,7 @@ export const weldsuiteHome = {
     'weldreach-campaigns': { title: 'Campagnes de prospection', description: 'Campagnes WeldReach en cours avec le nombre de messages envoyés et de réponses.' },
     'weldpanel-top-pages': { title: 'Pages les plus vues', description: 'Les pages les plus visitées des 7 derniers jours.' },
     'weldagent-agents': { title: 'Agents', description: 'Les agents de votre espace de travail avec leur état et leur dernière exécution.' },
+    'weldsuite-dates': { title: 'Dates importantes', description: 'Factures à échéance, déclarations de TVA et demandes de signature qui expirent dans les 30 prochains jours, la plus proche en premier.' },
   },
   fields: {
     maxRows: 'Nombre max. de lignes',
@@ -468,6 +472,7 @@ export const weldsuiteHome = {
       created: 'Créé',
       list: 'Liste',
       agent: 'Agent',
+      what: 'Quoi',
     },
     // Record list widgets (`listWidget`).
     untitled: 'Sans titre',
@@ -487,6 +492,16 @@ export const weldsuiteHome = {
     pickStatus: { pending: 'En attente', assigned: 'Assignée', packed: 'Emballée', shipped: 'Expédiée' },
     leadsOne: '1 lead',
     leadsOther: '{count} leads',
+    dates: {
+      overdueOne: '1 facture en retard',
+      overdueOther: '{count} factures en retard',
+      oldest: 'Échéance la plus ancienne',
+      invoice: 'Facture {number}',
+      vatReturn: 'Déclaration de TVA {period}',
+      toFile: 'À déclarer et payer au plus tard à cette date',
+      taxDeadline: 'Échéance fiscale',
+      signatureExpires: 'La demande de signature expire, {signed} sur {total} ont signé',
+    },
     analytics: {
       title: 'Graphique à barres - Interactif',
       description: 'Nombre total de visiteurs sur les 3 derniers mois',

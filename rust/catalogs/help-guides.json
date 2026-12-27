@@ -176,7 +176,7 @@
         },
         {
           "id": "your-home-page",
-          "text": "Click the WeldSuite logo at the top of the app rail to go home. Your home page has:\n\n- A greeting and a box where you can ask WeldAgent something. Suggestions above the box help you get started.\n- Two **widgets** of your choice, for example **My tasks**, **Open tickets**, **WeldMail inbox** or **Upcoming meetings**.\n\nTo choose the widgets, click **Customize widgets** (or **Set up home widgets** when your home is still empty). This opens **Settings** → **Apps** → **WeldSuite**, where you pick a widget for **Widget 1** and **Widget 2**, adjust its settings and select **Save**. Your widgets are personal; your teammates choose their own.",
+          "text": "Click the WeldSuite logo at the top of the app rail to go home. Your home page has:\n\n- A greeting and a box where you can ask WeldAgent something. Suggestions above the box help you get started.\n- Two **widgets** of your choice, for example **My tasks**, **Open tickets**, **WeldMail inbox**, **Upcoming meetings** or **Important dates** (invoices due, VAT returns and signature requests about to expire in the next 30 days).\n\nTo choose the widgets, click **Customize widgets** (or **Set up home widgets** when your home is still empty). This opens **Settings** → **Apps** → **WeldSuite**, where you pick a widget for **Widget 1** and **Widget 2**, adjust its settings and select **Save**. Your widgets are personal; your teammates choose their own.",
           "title": "Your home page"
         },
         {

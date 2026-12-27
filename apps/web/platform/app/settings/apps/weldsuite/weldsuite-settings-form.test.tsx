@@ -78,6 +78,16 @@ describe('WeldsuiteSettingsForm', () => {
     expect(option.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('social');
   });
 
+  it('offers a widget across apps when the workspace has one of them', async () => {
+    m.installed = [{ appCode: 'weldsign' }];
+    const { unmount } = render(<WeldsuiteSettingsForm />);
+    expect((await openPicker()).names).toContain(widgets['weldsuite-dates'].title);
+    unmount();
+    m.installed = [{ appCode: 'social' }];
+    render(<WeldsuiteSettingsForm />);
+    expect((await openPicker()).names).not.toContain(widgets['weldsuite-dates'].title);
+  });
+
   it('offers every widget while the installed apps are unknown', async () => {
     m.installed = undefined;
     render(<WeldsuiteSettingsForm />);

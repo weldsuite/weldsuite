@@ -168,6 +168,8 @@ export type UpdateSignEnvelopeInput = z.infer<typeof updateEnvelopeSchema>;
 export const listEnvelopesQuerySchema = z.object({
   folder: z.enum(SIGN_ENVELOPE_FOLDERS).optional(),
   search: z.string().trim().max(255).optional(),
+  /** Only requests that expire between now and this moment, the first to expire on top. */
+  expiresBefore: z.string().datetime({ offset: true }).optional(),
   limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().regex(/^\d+$/).optional(),
 });

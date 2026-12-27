@@ -310,6 +310,7 @@ export const platformSyncMap: EntitySyncMap = {
     ['accounting', 'reports'],
     ['accounting', 'customers', 'detail'],
     ['accounting', 'time-billing'],
+    ['accounting', 'due-dates'],
   ),
   bill: inv(
     ['accounting', 'bills'],
@@ -324,6 +325,7 @@ export const platformSyncMap: EntitySyncMap = {
     ['accounting', 'bills'],
     ['accounting', 'dashboard'],
     ['accounting', 'customers', 'detail'],
+    ['accounting', 'due-dates'],
   ),
   account: inv(['accounting', 'accounts']),
   accounting_contact: inv(['accounting', 'customers']),
@@ -339,7 +341,7 @@ export const platformSyncMap: EntitySyncMap = {
   reconciliation_rule: inv(['accounting', 'reconciliation-rules']),
   recurring_invoice: inv(['accounting', 'recurring']),
   tax_rate: inv(['accounting', 'tax-rates']),
-  vat_return: inv(['accounting', 'vat-returns']),
+  vat_return: inv(['accounting', 'vat-returns'], ['accounting', 'due-dates']),
   // KvK annual reports (`annualReportKeys`): the list and the open report.
   annual_report: inv(['accounting', 'annual-reports']),
   accounting_entity: inv(['accounting', 'entities']),
@@ -374,7 +376,7 @@ export const platformSyncMap: EntitySyncMap = {
     ['accounting', 'exemption-certificates'],
     ['accounting', 'sales-tax-center'],
   ),
-  tax_return: inv(['accounting', 'sales-tax-center'], ['accounting', 'tax-calendar']),
+  tax_return: inv(['accounting', 'sales-tax-center'], ['accounting', 'tax-calendar'], ['accounting', 'due-dates']),
   form_1099_filing: inv(['accounting', 'form-1099']),
   w9_request: inv(['accounting', 'form-1099'], ['accounting', 'customers']),
   bank_connection: inv(['accounting', 'bank-feeds'], ['accounting', 'bank-accounts'], ['accounting', 'bank-transactions']),

@@ -232,6 +232,7 @@ describe('platformSyncMap — WeldBooks', () => {
       ['accounting', 'reports'],
       ['accounting', 'customers', 'detail'],
       ['accounting', 'time-billing'],
+      ['accounting', 'due-dates'],
     ]);
     expect(platformSyncMap.bill?.invalidate).toEqual([
       ['accounting', 'bills'],
@@ -246,6 +247,7 @@ describe('platformSyncMap — WeldBooks', () => {
       ['accounting', 'bills'],
       ['accounting', 'dashboard'],
       ['accounting', 'customers', 'detail'],
+      ['accounting', 'due-dates'],
     ]);
     for (const topic of ['invoice', 'bill', 'payment'] as const) {
       const keys = platformSyncMap[topic]?.invalidate ?? [];
