@@ -141,6 +141,7 @@ export function EmailMessageCard({
   newest,
   onToggle,
   onRetry,
+  onDiscard,
 }: Readonly<{
   conversation: DeskConversation;
   messages: DeskMessage[];
@@ -152,6 +153,7 @@ export function EmailMessageCard({
   newest: boolean;
   onToggle: () => void;
   onRetry: (message: DeskMessage) => void;
+  onDiscard: (message: DeskMessage) => void;
 }>) {
   const t = getTranslations('deskInbox2');
   const tm = getTranslations('mail').messageDetail;
@@ -261,6 +263,10 @@ export function EmailMessageCard({
               {t.pane.notSent} ·{' '}
               <button type="button" className="underline underline-offset-2" onClick={() => onRetry(message)}>
                 {t.pane.retry}
+              </button>
+              {' · '}
+              <button type="button" className="underline underline-offset-2" onClick={() => onDiscard(message)}>
+                {t.pane.discard}
               </button>
             </p>
           )}

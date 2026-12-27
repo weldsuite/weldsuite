@@ -53,6 +53,9 @@ interface ConversationListProps {
   onTicketFiltersChange: (filters: InboxTicketFilters) => void;
   /** Search runs server-side over every conversation, not just loaded pages. */
   onSearchChange: (query: string) => void;
+  search: string;
+  /** Where a conversation opens, with this list's view. */
+  hrefOf: (id: string) => string;
   selectedId?: string;
   onSelect: (id: string) => void;
   /** Rows above the conversations, under the toolbar: the waiting calls. */
@@ -148,6 +151,8 @@ export function ConversationList({
   ticketFilters,
   onTicketFiltersChange,
   onSearchChange,
+  search,
+  hrefOf,
   selectedId,
   onSelect,
   header,
@@ -319,7 +324,7 @@ export function ConversationList({
     <SharedConversationList
       items={items}
       selectedId={selectedId}
-      getItemUrl={(item) => `/welddesk/inbox/${item.id}`}
+      getItemUrl={(item) => hrefOf(item.id)}
       onItemClick={(item) => onSelect(item.id)}
       filterContent={
         <>
@@ -328,6 +333,8 @@ export function ConversationList({
         </>
       }
       onSearchChange={onSearchChange}
+      searchValue={search}
+      startAtSelected
       header={header}
       error={isError ? t.list.loadError : null}
       isLoading={isLoading}

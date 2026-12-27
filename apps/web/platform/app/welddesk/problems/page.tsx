@@ -12,7 +12,7 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { getTranslations } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
-import { cn } from '@/lib/utils';
+import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
 import { useDeskAttributeOptions } from '@/hooks/queries/use-desk-queries';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
 import { useDeskProblems, type DeskProblemView } from '@/hooks/queries/use-desk-problem-queries';
@@ -82,13 +82,11 @@ export default function DeskProblemsPage() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-background" data-testid="desk-problems-page">
       <h1 className="sr-only">{t.list.title}</h1>
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div
-          className={cn(
-            'w-full flex-shrink-0 overflow-hidden border-gray-200 dark:border-border md:block md:w-[420px] md:border-r',
-            problemId ? 'hidden' : 'block',
-          )}
-        >
+      <ListDetailLayout
+        className="h-auto min-h-0 flex-1"
+        isDetailSelected={Boolean(problemId)}
+        listHiddenBelow="4xl"
+        list={
           <ProblemList
             view={view}
             onViewChange={(next) => router.replace(hrefWith(here, { view: next === 'open' ? undefined : next }))}
@@ -104,15 +102,16 @@ export default function DeskProblemsPage() {
             onSelect={(id) => router.push(hrefWith(`/welddesk/problems/${id}`))}
             onCreate={canCreate ? () => setCreating(true) : undefined}
           />
-        </div>
-        <div className={cn('flex-1 overflow-hidden bg-white dark:bg-background md:block', problemId ? 'block' : 'hidden')}>
+        }
+      >
+        <div className="h-full min-w-0 flex-1 overflow-hidden">
           {problemId ? (
             <ProblemDetail key={problemId} problemId={problemId} onClose={() => router.push(hrefWith('/welddesk/problems'))} />
           ) : (
             <DeskEmptyPane title={t.list.selectTitle} description={t.list.selectDescription} />
           )}
         </div>
-      </div>
+      </ListDetailLayout>
 
       <CreateProblemDialog
         open={creating}
