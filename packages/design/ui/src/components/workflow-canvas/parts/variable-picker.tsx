@@ -203,6 +203,32 @@ const STEP_OUTPUTS: Record<string, OutputDef[]> = {
     { path: 'priority', key: 'priority', type: 'string' },
     { path: 'assigneeId', key: 'assigneeId', type: 'string' },
   ],
+  // WeldMail: the email with its conversation, and the reply a step sent.
+  read_email: [
+    { path: 'subject', key: 'subject', type: 'string' },
+    { path: 'text', key: 'emailText', type: 'string' },
+    { path: 'conversation', key: 'emailConversation', type: 'string' },
+    { path: 'fromEmail', key: 'senderEmail', type: 'string' },
+    { path: 'fromName', key: 'senderName', type: 'string' },
+    { path: 'replyTo', key: 'replyAddress', type: 'string' },
+    { path: 'mailbox', key: 'mailbox', type: 'string' },
+    { path: 'messageCount', key: 'emailCount', type: 'number' },
+    { path: 'sentCount', key: 'emailsSent', type: 'number' },
+    { path: 'hasAttachments', key: 'hasAttachments', type: 'boolean' },
+    { path: 'isAutomatic', key: 'isAutomatic', type: 'boolean' },
+    { path: 'id', key: 'messageId', type: 'string' },
+  ],
+  reply_email: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'messageId', key: 'messageId', type: 'string' },
+    { path: 'to', key: 'replyAddress', type: 'string' },
+    { path: 'subject', key: 'subject', type: 'string' },
+  ],
+  read_web_pages: [
+    { path: 'text', key: 'pageText', type: 'string' },
+    { path: 'pages', key: 'webPages', type: 'array' },
+    { path: 'count', key: 'count', type: 'number' },
+  ],
   // The alert as ticket fields; `success` is false when the payload has neither an id nor a title.
   parse_alert: [
     { path: 'success', key: 'success', type: 'boolean' },

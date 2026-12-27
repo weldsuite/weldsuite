@@ -2622,6 +2622,27 @@ export const settings = {
       description: 'How WeldFlow tasks land in your calendar.',
     },
 
+    weldmeet: {
+      title: 'WeldMeet',
+      description: 'Rules for the guests who join your meetings.',
+      blockedNames: {
+        title: 'Blocked words in guest names',
+        description: 'A guest whose name contains one of these words is asked to enter another name before they can join.',
+        label: 'Word or phrase',
+        hint: 'Matches whole words. Capitals and accents make no difference. Separate several with commas.',
+        add: 'Add',
+        remove: 'Remove {word}',
+        listLabel: 'Blocked words',
+        empty: 'No blocked words yet. Guests can use any name.',
+        saved: 'Blocked words saved',
+        saveFailed: "Couldn't save the blocked words. Try again.",
+        loadFailed: "Couldn't load the blocked words.",
+        invalid: 'Enter a word with at least one letter or number.',
+        tooLong: 'A word can be at most {count} characters.',
+        duplicate: 'This word is already on the list.',
+        tooMany: 'The list can hold at most {count} words.',
+      },
+    },
     weldcalendar: {
       title: 'WeldCalendar',
       personalDescription: 'Calendars you keep in sync with WeldCalendar.',
@@ -2706,7 +2727,32 @@ export const settings = {
         limits: 'Sending limits',
         labels: 'Labels',
         rules: 'Rules',
+        security: 'Security',
         groups: 'Groups',
+      },
+      security: {
+        title: 'Phishing protection',
+        description:
+          'WeldMail checks incoming email for signs of phishing, such as a colleague’s name on an outside address, a domain that resembles yours, or a link that opens another site than it shows.',
+        levels: {
+          relaxed: {
+            label: 'Relaxed',
+            hint: 'Shows a warning on suspicious email, but never moves it to Spam for these signs.',
+          },
+          standard: {
+            label: 'Standard',
+            hint: 'Shows a warning on suspicious email, and moves it to Spam when it is almost certainly phishing.',
+          },
+          strict: {
+            label: 'Strict',
+            hint: 'Moves email to Spam at the first strong sign. Also points out weaker signs, such as a different reply address, and senders who never wrote to you before.',
+          },
+        },
+        save: 'Save',
+        saved: 'Phishing protection updated',
+        saveFailed: 'Failed to update phishing protection',
+        loadFailed: 'Failed to load phishing protection',
+        adminOnly: 'Only an owner or admin can change this.',
       },
       limits: {
         title: 'Sending limits',
@@ -4491,7 +4537,7 @@ export const settings = {
       data: {
         telnyx: 'Phone numbers, calls and their recordings, text messages and caller details',
         cloudflare: 'Names of the domains registered there, and their auto-renew and transfer-lock settings',
-        google: 'Calendar events, email sent through Gmail and spreadsheet rows',
+        google: 'Calendar events, email sent and replies read through Gmail, and spreadsheet rows',
         microsoft: 'Managed devices, repositories and pull requests, and Teams messages',
         slack: 'Messages, channels and the people in them',
         discord: 'Messages, channels and the people in them',
@@ -4514,6 +4560,7 @@ export const settings = {
         'host-registrar': 'WeldHost domains registered at Cloudflare Registrar',
         'calendar-google': 'Google Calendar sync',
         'connect-google': 'The Gmail, Google Sheets and Google Calendar steps in WeldConnect',
+        'reach-google': 'WeldReach mailboxes at Google Workspace',
         'assets-intune': 'The Microsoft Intune import of the asset register',
         'merge-azure-devops': 'WeldMerge with Azure DevOps',
         'connect-teams': 'The Microsoft Teams step in WeldConnect',

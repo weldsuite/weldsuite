@@ -11,5 +11,7 @@ export const MEETINGS_ENTITY_EVENTS = {
   meeting_bot_session: ['created', 'updated', 'deleted', 'started', 'completed'],
   meeting_session: ['created', 'updated', 'deleted', 'started', 'completed'],
   meeting_message: ['created', 'updated', 'deleted'],
+  /** WeldMeet's workspace settings (`/api/meeting-settings`): the words guest names may not contain. */
+  meeting_settings: ['updated'],
   meeting_waitlist: ['created', 'updated', 'deleted', 'admitted'],
 } as const;

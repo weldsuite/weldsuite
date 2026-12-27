@@ -20,6 +20,7 @@ import {
   isWidgetEnabled,
   isWidgetOffered,
   widgetAppIcon,
+  widgetApps,
   type NullableSlot,
 } from '@/lib/home-widgets/registry';
 import { WIDGET_MODULES, type HomeWidgetDefinition, type HomeWidgetSlot, type WidgetId, type WidgetModule } from '@/lib/home-widgets/types';
@@ -78,7 +79,7 @@ function SlotEditor({
   const installed = installedApps ? new Set(installedApps.map((app) => appCodeOf(app.appCode))) : null;
   const isPickable = (w: HomeWidgetDefinition) =>
     isWidgetOffered(w) &&
-    (ALWAYS_INSTALLED.has(w.module) || !installed || installed.has(appCodeOf(w.module)) || w.id === value?.widgetId);
+    (ALWAYS_INSTALLED.has(w.module) || !installed || widgetApps(w).some((app) => installed.has(appCodeOf(app))) || w.id === value?.widgetId);
 
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const pickerId = React.useId();

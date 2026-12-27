@@ -26,6 +26,7 @@ import {
   signTargetKey,
   targetOf,
   templateTarget,
+  useExpiringSignEnvelopes,
   useSaveSignFields,
   useSetSignFileBackFolder,
   useSignDocumentContent,
@@ -48,6 +49,7 @@ const templateOnly = {
 /** Calls only a request has. */
 const envelopeOnly = {
   create: vi.fn(),
+  list: vi.fn(),
   recipientSuggestions: vi.fn(),
 };
 
@@ -379,5 +381,29 @@ describe('useSetSignFileBackFolder', () => {
     await result.current.mutateAsync(null);
 
     expect(calls.envelope.update).toHaveBeenCalledWith('sgn_1', { fileBackFolderId: null });
+  });
+});
+
+describe('useExpiringSignEnvelopes', () => {
+  it('asks for the requests out for signature that expire within the days', async () => {
+    const rows = [{ id: 'sgn_1' }];
+    envelopeOnly.list.mockResolvedValue({ data: rows });
+    const { wrapper } = setup();
+    const from = Date.now();
+    const { result } = renderHook(() => useExpiringSignEnvelopes(30), { wrapper });
+
+    await waitFor(() => expect(result.current.data).toEqual(rows));
+
+    const query = envelopeOnly.list.mock.calls[0][0] as { folder: string; expiresBefore: string };
+    expect(query.folder).toBe('in_progress');
+    const days = (new Date(query.expiresBefore).getTime() - from) / 86_400_000;
+    expect(days).toBeCloseTo(30, 2);
+  });
+
+  it('asks nothing when it is off, and is refreshed with the lists', () => {
+    const { wrapper } = setup();
+    renderHook(() => useExpiringSignEnvelopes(30, { enabled: false }), { wrapper });
+    expect(envelopeOnly.list).not.toHaveBeenCalled();
+    expect(weldsignKeys.expiring(30).slice(0, weldsignKeys.lists().length)).toEqual(weldsignKeys.lists());
   });
 });

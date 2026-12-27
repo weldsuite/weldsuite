@@ -1,8 +1,7 @@
 //! `/api/reach/mailboxes` (`routes/mailboxes`, `services/mailboxes.ts`): the
-//! workspace's outreach mailboxes on its connected domains. There is no
-//! mailbox provider, so no route creates one: they list, read, update the
-//! local fields of, pause, resume and delete the existing rows. Responses
-//! and events never carry the logins.
+//! workspace's outreach mailboxes on their domains. They list, read, update
+//! the local fields of, pause, resume and delete a mailbox; connecting one is
+//! [`crate::connect`]. Responses and events never carry the logins.
 
 use std::sync::Arc;
 
@@ -13,7 +12,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use http::HeaderMap;
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value};
 use sqlx::PgPool;
 use time::OffsetDateTime;
@@ -57,7 +56,13 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
     let read = || gate.require([perm::REACH_MAILBOXES_READ]);
     let update = || gate.require([perm::REACH_MAILBOXES_UPDATE]);
     Router::new()
-        .route("/", get(list).route_layer(read()))
+        .route(
+            "/",
+            get(list).route_layer(read()).merge(
+                post(crate::connect::connect)
+                    .route_layer(gate.require([perm::REACH_MAILBOXES_CREATE])),
+            ),
+        )
         .route(
             "/{id}",
             get(read_one)
@@ -73,7 +78,7 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
 }
 
 /// `readDeps(c)`.
-fn source<'a>(caller: &'a Caller, master: Option<&'a PgPool>) -> WarmupSource<'a> {
+pub(crate) fn source<'a>(caller: &'a Caller, master: Option<&'a PgPool>) -> WarmupSource<'a> {
     WarmupSource {
         clerk_org_id: &caller.clerk_org_id,
         master,
@@ -143,8 +148,12 @@ async fn read_one(
     )
 }
 
-/// `resumeStatusFor(mailbox)`.
-fn resume_status_for(mailbox: &Value) -> &'static str {
+/// `resumeStatusFor(mailbox)`. A mailbox the warmup network never had (the
+/// workspace connected its own) has no warmup to finish.
+pub(crate) fn resume_status_for(mailbox: &Value) -> &'static str {
+    if text(mailbox, "warmupStartedAt").is_none() && text(mailbox, "warmupStatus").is_none() {
+        return "active";
+    }
     match gate(
         int(mailbox, "warmupDay"),
         mailbox.get("warmupInboxRate").and_then(Value::as_f64),
@@ -585,17 +594,4 @@ pub(crate) async fn patch_mailbox(
         .next()
         .map(row_json)
         .transpose()
-}
-
-/// The workspace's inboxes that count (every one not deleted): what an
-/// inbox subscription bills.
-pub async fn live_inbox_count(db: &PgPool) -> Result<i64, DbErr> {
-    let count = reach_mailboxes::Entity::find()
-        .filter(reach_mailboxes::Column::Status.ne("deleted"))
-        .filter(reach_mailboxes::Column::DeletedAt.is_null())
-        // Mailboxes provisioned at Mailpool are not used.
-        .filter(reach_mailboxes::Column::MailpoolMailboxId.is_null())
-        .count(&orm(db))
-        .await?;
-    Ok(i64::try_from(count).unwrap_or(i64::MAX))
 }

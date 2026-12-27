@@ -289,6 +289,11 @@ export interface MailDmarcSourceEventData {
   mark: 'mine' | 'not_mine' | null;
 }
 
+export interface MailSecuritySettingsEventData {
+  id: string;
+  phishingProtection: 'relaxed' | 'standard' | 'strict';
+}
+
 // ===========================================================================
 // Accounting
 // ===========================================================================
@@ -1033,6 +1038,7 @@ export interface EntityEventData {
   mail_draft: MailDraftEventData;
   mail_folder: MailFolderEventData;
   mail_label: MailLabelEventData;
+  mail_security_settings: MailSecuritySettingsEventData;
   mail_signature: MailSignatureEventData;
   mail_group: MailGroupEventData;
   email_rule: MailRuleEventData;

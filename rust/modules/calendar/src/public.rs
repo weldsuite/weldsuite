@@ -30,7 +30,8 @@
 //! check at the same time. The event, the
 //! booking and (for a video page without a link of its own) the WeldMeet
 //! meeting are written together. The entity events are the guest's own
-//! (`guest:<email>`).
+//! (`guest:<email>`). A new, moved or cancelled booking also goes to the
+//! Google calendars the page's host connected (`google.rs`).
 
 #![allow(
     clippy::result_large_err,
@@ -84,6 +85,7 @@ use weldsuite_schema::tenant::{
 use crate::access::row_json;
 use crate::booking_mail::{self, BookingMail, Delivery, Kind, Person};
 use crate::events::timestamp_at;
+use crate::google::{self, PushAction, WELDMEET_LOCATION};
 use crate::js::{iso, millis_of, now_ms, parse_date, valid_zone};
 use crate::mail::{MailContext, encode_component, platform_url};
 use crate::slots::{self, Exclude};
@@ -1535,7 +1537,7 @@ async fn create_booking(
         _ => None,
     };
     let event_location = if own_meeting {
-        Some("WeldMeet".to_owned())
+        Some(WELDMEET_LOCATION.to_owned())
     } else {
         typed.clone()
     };
@@ -1631,6 +1633,13 @@ async fn create_booking(
         &owner_id,
     )
     .await;
+    google::queue_booking_push(
+        state,
+        &workspace.db,
+        &owner_id,
+        &event_id,
+        PushAction::Created,
+    );
 
     let token = sign(&secret, &workspace.id, &booking_id);
     let context = Context {
@@ -1881,6 +1890,13 @@ async fn cancel(
                 json!({ "id": event["id"], "title": event["title"], "calendarId": event["calendarId"] }),
             ));
             publish_all_as(&state, &actor, published);
+            google::queue_booking_push(
+                &state,
+                &workspace.db,
+                text(&managed.page, "ownerId"),
+                text(event, "id"),
+                PushAction::Deleted,
+            );
             match crate::meetings::cancel_for_event(&workspace.db, text(event, "id")).await {
                 Ok(changes) => crate::meetings::publish_changes_as(&state, &actor, &changes),
                 Err(error) => tracing::error!(%error, "[calendar-booking] cancelling the meeting failed"),
@@ -1964,6 +1980,7 @@ async fn cancel_rows(
     .map_err(|error| refusal(error, "cancelling the booking"))
 }
 
+#[allow(clippy::too_many_lines)] // one request: check, move, tell, answer
 async fn reschedule(
     State(state): State<CalendarState>,
     headers: HeaderMap,
@@ -2027,6 +2044,13 @@ async fn reschedule(
                     booking_event(&booking_id, &managed.page, &email, "confirmed"),
                 ),
             ],
+        );
+        google::queue_booking_push(
+            &state,
+            &workspace.db,
+            text(&managed.page, "ownerId"),
+            text(&event, "id"),
+            PushAction::Updated,
         );
         match crate::meetings::sync_from_event(&workspace.db, &event, &after).await {
             Ok(changes) => crate::meetings::publish_changes_as(&state, &actor, &changes),

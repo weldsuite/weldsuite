@@ -61,7 +61,7 @@ The tab lists each prospect with their status, sending mailbox, steps sent, next
 
 On **Mailboxes**, tick the mailboxes that send for this campaign. The campaign rotates over them, and each prospect keeps the mailbox that sent their first email.
 
-Only ready mailboxes send. A mailbox that is still warming up joins in when its warmup is done. A campaign needs at least one ready mailbox to launch. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).
+Only ready mailboxes send. A campaign needs at least one ready mailbox to launch. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).
 
 ---
 

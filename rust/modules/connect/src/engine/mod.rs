@@ -118,6 +118,9 @@ pub struct EngineDeps {
     pub master: Option<PgPool>,
     /// Customer mail and the outbound guard's ledgers (`send_email`).
     pub outbound: weldsuite_mail_domain::outbound::OutboundBindings,
+    /// DNS over HTTPS, for `reply_email`'s check that the recipient's domain
+    /// takes mail; without it no domain is reachable and the step refuses.
+    pub doh: Option<Arc<dyn weldsuite_mail_domain::recipients::DnsOverHttps>>,
     /// WeldDesk's `AssignmentRouter` (`env.HELPDESK_WORKFLOW`), which hands
     /// out inbox conversations a workflow opens or assigns; without it the
     /// pick is local.

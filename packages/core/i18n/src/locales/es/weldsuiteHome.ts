@@ -75,6 +75,7 @@ export const weldsuiteHome = {
       'low-stock': 'Nada tiene stock bajo',
       'pick-lists': 'No hay listas de picking abiertas',
       'lead-lists': 'Aún no hay listas de leads',
+      dates: 'No hay fechas próximas',
     },
     emptyDescription: {
       mail: 'Los nuevos correos aparecerán aquí cuando lleguen.',
@@ -122,9 +123,11 @@ export const weldsuiteHome = {
       'low-stock': 'Los productos por debajo de su stock mínimo aparecen aquí.',
       'pick-lists': 'Las nuevas listas de picking aparecen aquí.',
       'lead-lists': 'Guarda leads en una lista para verla aquí.',
+      dates: 'Aquí aparecen las facturas que vencen, las declaraciones de IVA y las solicitudes de firma a punto de caducar.',
     },
   },
   groups: {
+    weldsuite: 'WeldSuite',
     analytics: 'Analytics',
     weldmail: 'WeldMail',
     weldflow: 'WeldFlow',
@@ -305,6 +308,7 @@ export const weldsuiteHome = {
     'weldreach-campaigns': { title: 'Campañas de prospección', description: 'Campañas activas de WeldReach con cuántos mensajes se enviaron y respondieron.' },
     'weldpanel-top-pages': { title: 'Páginas más visitadas', description: 'Las páginas más visitadas de los últimos 7 días.' },
     'weldagent-agents': { title: 'Agentes', description: 'Los agentes de tu espacio de trabajo con su estado y última ejecución.' },
+    'weldsuite-dates': { title: 'Fechas importantes', description: 'Facturas que vencen, declaraciones de IVA y solicitudes de firma que caducan en los próximos 30 días, primero la más cercana.' },
   },
   fields: {
     maxRows: 'Máx. filas',
@@ -468,6 +472,7 @@ export const weldsuiteHome = {
       created: 'Creado',
       list: 'Lista',
       agent: 'Agente',
+      what: 'Qué',
     },
     // Record list widgets (`listWidget`).
     untitled: 'Sin título',
@@ -487,6 +492,16 @@ export const weldsuiteHome = {
     pickStatus: { pending: 'Pendiente', assigned: 'Asignada', packed: 'Empaquetada', shipped: 'Enviada' },
     leadsOne: '1 lead',
     leadsOther: '{count} leads',
+    dates: {
+      overdueOne: '1 factura vencida',
+      overdueOther: '{count} facturas vencidas',
+      oldest: 'Vencimiento más antiguo',
+      invoice: 'Factura {number}',
+      vatReturn: 'Declaración de IVA {period}',
+      toFile: 'Presentar y pagar antes de que acabe este día',
+      taxDeadline: 'Plazo fiscal',
+      signatureExpires: 'La solicitud de firma caduca, {signed} de {total} han firmado',
+    },
     analytics: {
       title: 'Gráfico de barras - Interactivo',
       description: 'Se muestran los visitantes totales de los últimos 3 meses',

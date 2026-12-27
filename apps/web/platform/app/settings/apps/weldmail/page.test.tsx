@@ -25,6 +25,7 @@ vi.mock('./groups/page', () => ({ default: () => <div>groups page</div> }));
 vi.mock('./limits/page', () => ({ default: () => <div>limits page</div> }));
 vi.mock('./labels/page', () => ({ default: () => <div>labels page</div> }));
 vi.mock('./rules/page', () => ({ default: () => <div>rules page</div> }));
+vi.mock('./security/page', () => ({ default: () => <div>security page</div> }));
 
 const tabs = getTranslations('settings').weldmail.tabs;
 

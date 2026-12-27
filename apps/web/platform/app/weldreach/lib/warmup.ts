@@ -61,8 +61,9 @@ export function isInWarmupPool(mailbox: Pick<ReachMailbox, 'warmupStatus'>): boo
   return state !== null && state !== 'removed';
 }
 
-/** Whether the Mailboxes screen shows warmup figures for this mailbox (otherwise just a dash). */
-export function showsWarmupFigures(mailbox: Pick<ReachMailbox, 'status' | 'warmupStatus'>): boolean {
+/** Whether the Mailboxes screen shows warmup figures for this mailbox (otherwise just a dash). A connected mailbox isn't in the network. */
+export function showsWarmupFigures(mailbox: Pick<ReachMailbox, 'type' | 'status' | 'warmupStatus'>): boolean {
+  if (mailbox.type === 'connected') return false;
   return takesPartInWarmup(mailbox) || isInWarmupPool(mailbox);
 }
 

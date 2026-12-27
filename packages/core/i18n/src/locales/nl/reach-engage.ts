@@ -163,6 +163,13 @@ export const reachEngage = {
       description:
         'E-mails worden binnen het verzendvenster verstuurd vanuit je actieve mailboxen. Prospects: {prospects}, stappen: {steps}. Je kunt de campagne op elk moment pauzeren.',
     },
+    launchProblems: {
+      title: 'Deze campagne kan nog niet worden gestart',
+      no_steps: 'Schrijf minstens één e-mail in de sequentie.',
+      no_prospects: 'Voeg prospects toe aan de campagne.',
+      no_active_mailbox: 'Kies een actieve mailbox om mee te versturen.',
+      no_sender_identity: 'Vul je bedrijfsnaam en postadres in, die in elke e-mail moeten staan.',
+    },
     pausedTitle: 'Deze campagne is automatisch gepauzeerd',
     pausedOther: 'Reden: {reason}. Hervat de campagne zodra dit is opgelost.',
     pausedReasons: {

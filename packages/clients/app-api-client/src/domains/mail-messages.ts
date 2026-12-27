@@ -14,6 +14,7 @@ import type {
   ListMailMessagesQuery,
   MailLinkCheckInput,
   MailLinkCheckResult,
+  MailPhishingReport,
   MailThreat,
 } from '../schemas/mail-messages';
 
@@ -173,6 +174,11 @@ export function createMailMessagesApi(api: ClientApi) {
     /** Click-time check of one link in a received message (EU and self-hosted editions). */
     linkCheck(id: string, data: MailLinkCheckInput): Promise<DataResponse<MailLinkCheckResult>> {
       return api.post<DataResponse<MailLinkCheckResult>>(`/mail-messages/${id}/link-check`, data);
+    },
+
+    /** Move the message to Spam, block its sender and warn the rest of the workspace about them. */
+    reportPhishing(id: string): Promise<DataResponse<MailPhishingReport>> {
+      return api.post<DataResponse<MailPhishingReport>>(`/mail-messages/${id}/report-phishing`, {});
     },
 
     delete(id: string): Promise<void> {

@@ -3211,10 +3211,14 @@ export type RecordRow = {
   href?: string;
 };
 
+/** How many rows fit in `RecordListCard`'s fixed height; `FitContent` hides the rest. */
+export const RECORD_LIST_VISIBLE_ROWS = 7;
+
 /**
  * A plain list of records with up to three columns (title, status, a date or
  * figure). The widgets of most apps use it, so they read alike; a row with an
- * `href` opens the record.
+ * `href` opens the record. On a phone the figure sits under the status, which
+ * leaves the title room.
  */
 export function RecordListCard({
   rows,
@@ -3241,8 +3245,12 @@ export function RecordListCard({
       <FitContent>
         <TableHeader>
           <HeaderCell className="flex-1">{columns.title}</HeaderCell>
-          {columns.status && <HeaderCell className="w-[110px] shrink-0">{columns.status}</HeaderCell>}
-          {columns.meta && <HeaderCell className="w-[96px] shrink-0 text-right">{columns.meta}</HeaderCell>}
+          {columns.status && <HeaderCell className="shrink-0 sm:w-[110px]">{columns.status}</HeaderCell>}
+          {columns.meta && (
+            <HeaderCell className={cn('shrink-0 text-right sm:w-[96px]', columns.status && 'max-sm:hidden')}>
+              {columns.meta}
+            </HeaderCell>
+          )}
         </TableHeader>
         {rows.map((row) => {
           const cells = (
@@ -3254,20 +3262,22 @@ export function RecordListCard({
                   {row.subtitle && <div className="truncate text-xs text-muted-foreground">{row.subtitle}</div>}
                 </div>
               </div>
-              {columns.status && (
-                <div className="w-[110px] shrink-0">
-                  {row.status && (
-                    <SoftBadge tone={row.status.tone} className="max-w-full truncate">
-                      {row.status.label}
-                    </SoftBadge>
-                  )}
-                </div>
-              )}
-              {columns.meta && (
-                <div className="w-[96px] shrink-0 truncate text-right text-xs tabular-nums text-muted-foreground">
-                  {row.meta}
-                </div>
-              )}
+              <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-4">
+                {columns.status && (
+                  <div className="max-w-[110px] sm:w-[110px]">
+                    {row.status && (
+                      <SoftBadge tone={row.status.tone} className="max-w-full truncate">
+                        {row.status.label}
+                      </SoftBadge>
+                    )}
+                  </div>
+                )}
+                {columns.meta && (
+                  <div className="max-w-[96px] truncate text-right text-xs tabular-nums text-muted-foreground sm:w-[96px]">
+                    {row.meta}
+                  </div>
+                )}
+              </div>
             </>
           );
           return row.href ? (

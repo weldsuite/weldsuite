@@ -5,6 +5,7 @@ import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 import { getTranslations } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTopic } from '@weldsuite/realtime/react';
+import type { TaskHrSource } from '@weldsuite/app-api-client/domains/tasks';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { calendarKeys } from '@/hooks/queries/use-calendar-queries';
 import { toast } from 'sonner';
@@ -61,6 +62,8 @@ export interface Task {
   /** The record the task was created from: `desk_conversation` + the ticket's id. */
   sourceType?: string | null;
   sourceId?: string | null;
+  /** The WeldHR checklist the task belongs to. */
+  hrSource?: TaskHrSource | null;
 }
 
 export const crmTasksKeys = {
