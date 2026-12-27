@@ -1633,13 +1633,7 @@ async fn create_booking(
         &owner_id,
     )
     .await;
-    google::queue_booking_push(
-        state,
-        &workspace.db,
-        &owner_id,
-        &event_id,
-        PushAction::Created,
-    );
+    google::queue_booking_push(state, &workspace.db, &event_id, PushAction::Created);
 
     let token = sign(&secret, &workspace.id, &booking_id);
     let context = Context {
@@ -1893,7 +1887,6 @@ async fn cancel(
             google::queue_booking_push(
                 &state,
                 &workspace.db,
-                text(&managed.page, "ownerId"),
                 text(event, "id"),
                 PushAction::Deleted,
             );
@@ -2048,7 +2041,6 @@ async fn reschedule(
         google::queue_booking_push(
             &state,
             &workspace.db,
-            text(&managed.page, "ownerId"),
             text(&event, "id"),
             PushAction::Updated,
         );
