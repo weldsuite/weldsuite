@@ -777,8 +777,9 @@ async fn number(db: &PgPool) -> String {
     let id = generate_id("vpn");
     sqlx::query(
         "insert into voip_phone_numbers (id, provider, phone_number, country_code, status, \
-         enable_recording) values ($1, 'didww', '+3197010267177', 'NL', 'active', false)",
+         enable_recording) values ($1, 'didww', $2, 'NL', 'active', false)",
     )
+    .bind(&id)
     .bind(&id)
     .execute(db)
     .await
@@ -826,4 +827,83 @@ async fn the_settings_turn_a_number_s_recording_on_and_off() {
 
     let (status, _) = send_json(&app, "PUT", &uri, &json!({ "enableRecording": "yes" })).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+/// A workspace member of `status` and `kind`.
+async fn member(db: &PgPool, status: &str, kind: &str) -> String {
+    let user = generate_id("u_num");
+    sqlx::query(
+        "insert into workspace_members (id, user_id, email, status, member_type) \
+         values ($1, $2, $3, $4, $5)",
+    )
+    .bind(generate_id("wm"))
+    .bind(&user)
+    .bind(format!("{user}@example.com"))
+    .bind(status)
+    .bind(kind)
+    .execute(db)
+    .await
+    .unwrap();
+    user
+}
+
+/// Who a number is assigned to, and whether it says since when.
+async fn assignee(db: &PgPool, number: &str) -> (Option<String>, bool) {
+    sqlx::query_as(
+        "select assigned_user_id, assigned_at is not null from voip_phone_numbers where id = $1",
+    )
+    .bind(number)
+    .fetch_one(db)
+    .await
+    .unwrap()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_settings_assign_a_number_to_a_member_and_to_nobody() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
+        return;
+    };
+    let db = master_pool(&url, 4).unwrap();
+    let setup = Setup::new();
+    let app = app(
+        &db,
+        &generate_id("ws"),
+        &generate_id("u_num"),
+        setup.state(&db, true),
+    );
+    let id = number(&db).await;
+    let uri = format!("/api/telephony/phone-numbers/{id}");
+    let user = member(&db, "ACTIVE", "INTERNAL").await;
+
+    let (status, answer) = send_json(&app, "PUT", &uri, &json!({ "assignedUserId": user })).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(assignee(&db, &id).await, (Some(user.clone()), true));
+
+    // Another change leaves it as it is.
+    let (status, _) = send_json(&app, "PUT", &uri, &json!({ "displayName": "Sales" })).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(assignee(&db, &id).await, (Some(user.clone()), true));
+
+    // Somebody else's id, a pending invitation and a guest are refused, and
+    // nothing of the change is saved.
+    for refused in [
+        generate_id("u_num"),
+        member(&db, "PENDING", "INTERNAL").await,
+        member(&db, "ACTIVE", "GUEST").await,
+    ] {
+        let body = json!({ "assignedUserId": refused, "enableRecording": true });
+        let (status, answer) = send_json(&app, "PUT", &uri, &body).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+        assert_eq!(assignee(&db, &id).await, (Some(user.clone()), true));
+        assert_eq!(records(&db, &id).await, Some(false));
+    }
+
+    for nobody in [json!(null), json!("")] {
+        let (status, _) = send_json(&app, "PUT", &uri, &json!({ "assignedUserId": user })).await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, _) = send_json(&app, "PUT", &uri, &json!({ "assignedUserId": nobody })).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(assignee(&db, &id).await, (None, false));
+    }
 }
