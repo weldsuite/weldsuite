@@ -59,6 +59,7 @@ import type { VariableGroup } from '@weldsuite/ui/components/workflow-canvas/par
 import { EntityTypeSelect } from '@weldsuite/ui/components/workflow-canvas/parts/entity-type-select';
 import { FieldBuilder } from '@weldsuite/ui/components/workflow-canvas/parts/field-builder';
 import { FilterBuilder, type FilterCondition } from '@weldsuite/ui/components/workflow-canvas/parts/filter-builder';
+import { formatRequestBody, parseRequestBody } from '../lib/request-body';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useAiModelOptions } from '@/hooks/queries/use-ai-settings-queries';
@@ -164,7 +165,7 @@ function FormField({
           <TooltipProvider delayDuration={0}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" className="size-4 text-muted-foreground hover:text-foreground">
+                <Button type="button" variant="ghost" size="icon" aria-label={description} className="size-4 text-muted-foreground hover:text-foreground">
                   <Info className="h-3.5 w-3.5" />
                 </Button>
               </TooltipTrigger>
@@ -609,6 +610,10 @@ function HttpRequestForm({
     config.headers ? Object.entries(config.headers).map(([key, value]) => ({ key, value: String(value) })) : []
   );
 
+  // Kept as typed: text rendered back from the parsed body was reformatted,
+  // with the cursor thrown to the end, whenever it became valid JSON.
+  const [bodyText, setBodyText] = useState(() => formatRequestBody(config.body));
+
   const updateHeaders = (newHeaders: Array<{ key: string; value: string }>) => {
     setHeaders(newHeaders);
     const headersObj = newHeaders.reduce((acc, h) => {
@@ -678,6 +683,7 @@ function HttpRequestForm({
                 variant="ghost"
                 size="sm"
                 onClick={() => updateHeaders(headers.filter((_, i) => i !== index))}
+                aria-label={t.common.actions.remove}
                 className="h-9 px-2"
               >
                 <X className="h-4 w-4" />
@@ -699,13 +705,10 @@ function HttpRequestForm({
       {['POST', 'PUT', 'PATCH'].includes(config.method as string) && (
         <FormField label={acf.requestBody}>
           <VariableInput
-            value={typeof config.body === 'object' ? JSON.stringify(config.body, null, 2) : (config.body as string | undefined) || ''}
+            value={bodyText}
             onChange={(v) => {
-              try {
-                onChange({ ...config, body: JSON.parse(v) });
-              } catch {
-                onChange({ ...config, body: v });
-              }
+              setBodyText(v);
+              onChange({ ...config, body: parseRequestBody(v) });
             }}
             // i18n-ignore: format sample
             placeholder='{"key": "value"}'
@@ -1866,7 +1869,7 @@ function ColumnMappingEditor({
               {...variableProps}
             />
           </div>
-          <Button type="button" variant="ghost" size="icon" onClick={() => removeRow(index)}>
+          <Button type="button" variant="ghost" size="icon" onClick={() => removeRow(index)} aria-label={labels.removeColumn}>
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -3772,7 +3775,8 @@ function TagConversationForm({ config, onChange }: Readonly<{
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() => onChange({ ...config, tags: tags.filter(t => t !== tag) })}
+                  onClick={() => onChange({ ...config, tags: tags.filter((other) => other !== tag) })}
+                  aria-label={t.common.actions.remove}
                   className="ml-0.5 hover:text-destructive"
                 >
                   <X className="h-3 w-3" />
@@ -4065,6 +4069,7 @@ function SendChoicesForm({ config, onChange }: Readonly<{
                 variant="ghost"
                 size="icon"
                 onClick={() => removeOption(index)}
+                aria-label={t.common.actions.remove}
                 disabled={options.length <= 2}
                 className="shrink-0"
               >
@@ -4152,6 +4157,7 @@ function CollectInputForm({ config, onChange }: Readonly<{
                   variant="ghost"
                   size="icon"
                   onClick={() => removeField(index)}
+                  aria-label={t.common.actions.remove}
                   className="shrink-0"
                 >
                   <X className="h-4 w-4" />
@@ -4491,6 +4497,7 @@ function AiClassifyForm({
                   variant="ghost"
                   size="icon"
                   onClick={() => onChange({ ...config, categories: categories.filter((c) => c !== category) })}
+                  aria-label={t.common.actions.remove}
                   className="ml-0.5 hover:text-destructive"
                 >
                   <X className="h-3 w-3" />

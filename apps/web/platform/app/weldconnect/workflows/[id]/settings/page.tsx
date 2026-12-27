@@ -7,7 +7,8 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { AlertTriangle, Loader2, GitPullRequest, History, RotateCw, Settings, type LucideIcon } from 'lucide-react';
 import { ConnectWorkflowSettingsBodySkeleton, ConnectWorkflowSettingsSkeleton } from '@/app/weldconnect/skeletons';
-import { Link, useParams } from '@/lib/router';
+import { useParams } from '@/lib/router';
+import { EditorWizardNav } from '@/components/editor-wizard-nav';
 import { toast } from 'sonner';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useUpdateWorkflow } from '@/hooks/queries/use-automation-queries';
@@ -179,103 +180,42 @@ export function WorkflowSettingsContent({ workflowId, basePath = '/weldconnect/w
     );
   }
 
+  // The editor's own tab bar, so it does not change when switching tabs.
+  const tabs = [
+    { label: tws.tabEditor, href: editorHref ?? `${basePath}/${workflowId}/edit`, icon: GitPullRequest },
+    replaceExecutionsTab ?? {
+      label: tws.tabExecutions,
+      href: `${basePath}/${workflowId}/edit?panel=runs`,
+      icon: History,
+    },
+    { label: tws.tabSettings, href: `${basePath}/${workflowId}/settings`, icon: Settings },
+  ];
+
+  const saveButton = (
+    <Button variant="outline" size="sm" onClick={handleSave} disabled={isPending}>
+      {isPending ? (
+        <>
+          <Loader2 className="h-4 w-4 mr-0.5 animate-spin" />
+          {tws.saving}
+        </>
+      ) : (
+        tws.save
+      )}
+    </Button>
+  );
+
   return (
     <div className="h-full flex flex-col bg-background overflow-hidden">
       {/*
-       * Header. `hideHeader` callers (e.g. the WeldCRM sequence Settings tab,
-       * which renders its own SequenceWizardNav above this) only want the
-       * Editor/Executions/Settings tab buttons suppressed — they still need
-       * the Save action, so the save button below is NOT gated on
-       * `hideHeader`. Previously the whole bar (tabs AND Save) was gated
-       * together, so hideHeader callers lost the only way to persist
-       * changes (TASK-923).
+       * `hideHeader` callers (the WeldCRM sequence Settings tab, which renders
+       * its own SequenceWizardNav above this) only lose the tabs: Save stays,
+       * or they could not persist changes (TASK-923).
        */}
-      <div className="bg-background border-b flex-shrink-0">
-        <div className="px-4 py-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {!hideHeader && (
-              <>
-              <div className="relative group">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs md:text-sm px-2 md:px-3 border-transparent bg-transparent hover:bg-accent"
-                  asChild
-                >
-                  <Link href={editorHref ?? `${basePath}/${workflowId}/edit`}>
-                    <GitPullRequest className="h-3 w-3 mr-0.5" />
-                    {t.weldconnect.workflowSettings.tabEditor}
-                  </Link>
-                </Button>
-                <div className="absolute -bottom-[9px] left-0 right-0 h-0.5 transition-colors bg-transparent group-hover:bg-gray-300 dark:group-hover:bg-gray-600" />
-              </div>
-              {replaceExecutionsTab ? (
-                <div className="relative group">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs md:text-sm px-2 md:px-3 border-transparent bg-transparent hover:bg-accent"
-                    asChild
-                  >
-                    <Link href={replaceExecutionsTab.href}>
-                      <replaceExecutionsTab.icon className="h-3 w-3 mr-0.5" />
-                      {replaceExecutionsTab.label}
-                    </Link>
-                  </Button>
-                  <div className="absolute -bottom-[9px] left-0 right-0 h-0.5 transition-colors bg-transparent group-hover:bg-gray-300 dark:group-hover:bg-gray-600" />
-                </div>
-              ) : (
-                <div className="relative group">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs md:text-sm px-2 md:px-3 border-transparent bg-transparent hover:bg-accent"
-                    asChild
-                  >
-                    <Link href={`${basePath}/${workflowId}/edit?panel=runs`}>
-                      <History className="h-3 w-3 mr-0.5" />
-                      {t.weldconnect.workflowSettings.tabExecutions}
-                    </Link>
-                  </Button>
-                  <div className="absolute -bottom-[9px] left-0 right-0 h-0.5 transition-colors bg-transparent group-hover:bg-gray-300 dark:group-hover:bg-gray-600" />
-                </div>
-              )}
-              <div className="relative">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs md:text-sm px-2 md:px-3 bg-muted/50 border-gray-300/70"
-                >
-                  <Settings className="h-3 w-3 mr-0.5" />
-                  {t.weldconnect.workflowSettings.tabSettings}
-                </Button>
-                <div className="absolute -bottom-[9px] left-0 right-0 h-0.5 bg-foreground" />
-              </div>
-              </>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleSave}
-                disabled={isPending}
-              >
-                {isPending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-0.5 animate-spin" />
-                    {t.weldconnect.workflowSettings.saving}
-                  </>
-                ) : (
-                  t.weldconnect.workflowSettings.save
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+      {hideHeader ? (
+        <div className="bg-background border-b flex-shrink-0 flex justify-end px-4 py-2">{saveButton}</div>
+      ) : (
+        <EditorWizardNav tabs={tabs} currentStep={tabs.length} rightContent={saveButton} />
+      )}
 
       {/* Content */}
       <div className="flex-1 overflow-auto">

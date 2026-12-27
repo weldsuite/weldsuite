@@ -40,3 +40,28 @@ pub(crate) fn trigger_types() -> &'static [Value] {
 pub(crate) fn entity_events() -> &'static [Value] {
     list("entityEvents")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::entity_events;
+
+    /// Nothing in the backend emits these: a workflow on one of them never ran.
+    #[test]
+    fn the_editor_offers_no_event_that_never_happens() {
+        for (entity, dead) in [
+            ("opportunity", "archived"),
+            ("project", "archived"),
+            ("ticket", "archived"),
+            ("ticket", "escalated"),
+            ("ticket", "resolved"),
+            ("invoice", "sent"),
+        ] {
+            let offered = entity_events()
+                .iter()
+                .filter(|e| e["entityType"] == entity)
+                .flat_map(|e| e["events"].as_array().into_iter().flatten())
+                .any(|event| event["id"] == dead);
+            assert!(!offered, "{entity}:{dead}");
+        }
+    }
+}

@@ -121,6 +121,8 @@ import { parseFeedUrl, readFeedSettings } from './lib/feed-settings';
 import { findUnknownVariables, getStepFormatIssues, isInsideLoop, isNestedWaitingStep } from './lib/step-issues';
 import { TriggerRecordFieldsProvider } from './lib/editor-field-context';
 import { withActionDefaults } from './lib/action-defaults';
+import { flattenTriggerConfig } from './lib/trigger-config';
+import { localizeEntityEvents } from './lib/entity-event-labels';
 import { getLegacyEntityOption, getLegacyEventOption } from './lib/legacy-entity-options';
 import { getConfigSummary, previewEmailStep, summarizeStep, summarizeTrigger, type EmailPreviewLabels, type NodeSummaryLabels } from './lib/node-summary';
 import { Label } from '@weldsuite/ui/components/label';
@@ -1148,7 +1150,7 @@ function HelpdeskTriggerList({ form, applyTriggerData }: Readonly<{ form: Trigge
             variant="ghost"
             onClick={() => handleSelect(rt)}
             className={cn(
-              'flex items-center gap-3 w-full py-2.5 px-3 rounded-lg transition-all text-left',
+              'h-auto w-full justify-start gap-3 py-2.5 px-3 rounded-lg text-left whitespace-normal',
               isSelected
                 ? 'bg-teal-50 dark:bg-teal-950/40 ring-1 ring-teal-200 dark:ring-teal-800'
                 : 'hover:bg-muted'
@@ -1162,6 +1164,14 @@ function HelpdeskTriggerList({ form, applyTriggerData }: Readonly<{ form: Trigge
     </div>
   );
 }
+
+/**
+ * A two-line row of the panel's pickers. `h-auto`: the stock 36px button height
+ * squeezed the rows until their icons touched. Bleeds through the panel's 16px
+ * padding so the hover background is an edge-to-edge row.
+ */
+const PANEL_ROW_CLASS =
+  'h-auto w-[calc(100%+2rem)] -mx-4 justify-start gap-3 px-4 py-2 rounded-none text-left whitespace-normal hover:bg-muted';
 
 interface TriggerTypeListProps {
   types: TriggerTypeOption[];
@@ -1186,13 +1196,11 @@ function TriggerTypeList({ types, selectedType, onSelect }: Readonly<TriggerType
               type="button"
               variant="ghost"
               onClick={() => onSelect(type.id)}
+              aria-pressed={isSelected}
               className={cn(
-                'flex items-center gap-3 py-2.5 -mx-4 px-4 transition-all text-left',
-                isSelected
-                  ? 'bg-blue-50 dark:bg-blue-950/40'
-                  : 'hover:bg-muted'
+                PANEL_ROW_CLASS,
+                isSelected && 'bg-blue-50 hover:bg-blue-50 dark:bg-blue-950/40 dark:hover:bg-blue-950/40',
               )}
-              style={{ width: 'calc(100% + 2rem)' }}
             >
               <div className={cn(
                 'w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0',
@@ -1208,7 +1216,7 @@ function TriggerTypeList({ types, selectedType, onSelect }: Readonly<TriggerType
                   'text-sm font-medium',
                   isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-foreground'
                 )}>{type.name}</p>
-                <p className="text-xs text-muted-foreground truncate">{type.description}</p>
+                <p className="text-xs text-muted-foreground">{type.description}</p>
               </div>
             </Button>
           );
@@ -1671,6 +1679,7 @@ function WebhookSecretField({ webhookSecret, form }: Readonly<{ webhookSecret: s
           size="icon"
           className="flex-shrink-0"
           onClick={() => form.setShowWebhookSecret(!form.showWebhookSecret)}
+          aria-label={form.showWebhookSecret ? t.weldconnect.webhooks.actions.hideSecret : t.weldconnect.webhooks.actions.showSecret}
         >
           {form.showWebhookSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </Button>
@@ -1681,6 +1690,7 @@ function WebhookSecretField({ webhookSecret, form }: Readonly<{ webhookSecret: s
           onClick={() => {
             copyText(webhookSecret, () => toast.success(tec.toasts.secretCopied));
           }}
+          aria-label={t.weldconnect.webhooks.actions.copySecret}
         >
           <Copy className="h-4 w-4" />
         </Button>
@@ -1757,6 +1767,7 @@ function WebhookDetails({
             onClick={() => {
               copyText(webhookData.externalUrl || webhookData.url, () => toast.success(tec.toasts.urlCopied));
             }}
+            aria-label={t.weldconnect.webhookDetail.copyUrl}
           >
             <Copy className="h-4 w-4" />
           </Button>
@@ -1991,10 +2002,7 @@ function ActionCategoryGroup({ label, actions, onSelect }: Readonly<ActionCatego
               type="button"
               variant="ghost"
               onClick={() => onSelect(action.id)}
-              // `h-auto`: the stock 36px button height squeezed these two-line
-              // rows until their icons touched. Bleeds through the panel's 16px
-              // padding so the hover background is an edge-to-edge row.
-              className="h-auto w-[calc(100%+2rem)] -mx-4 justify-start gap-3 px-4 py-2 rounded-none text-left whitespace-normal hover:bg-muted"
+              className={PANEL_ROW_CLASS}
             >
               <div className="w-8 h-8 rounded-md border border-border/70 flex items-center justify-center flex-shrink-0">
                 <Icon className="w-4 h-4 text-muted-foreground" />
@@ -2119,6 +2127,7 @@ function useNodeSummaryLabels(): NodeSummaryLabels {
         afterSucceeds: summary.afterSucceeds,
         afterFails: summary.afterFails,
         afterFinishes: summary.afterFinishes,
+        anotherWorkflow: summary.anotherWorkflow,
         feedNew: summary.feedNew,
         feedAll: summary.feedAll,
       },
@@ -2229,13 +2238,13 @@ function BranchEditPanel({ branch, steps, onSelectStep, onAddStep, onClose }: Re
             <Button
               variant="ghost"
               onClick={() => onSelectStep(branch.parentConditionStepIndex)}
-              className="w-full text-left p-3 rounded-lg border border-border hover:border-amber-200 transition-colors"
+              className="h-auto w-full flex-col items-stretch gap-0 whitespace-normal text-left p-3 rounded-lg border border-border hover:border-amber-200"
             >
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-md bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
                   <ParentIcon className="w-3.5 h-3.5 text-amber-600" />
                 </div>
-                <span className="text-sm font-medium">{parentStep?.name || (isLoop ? tbp.parentLoop : tbp.parentCondition)}</span>
+                <span className="min-w-0 truncate text-sm font-medium">{parentStep?.name || (isLoop ? tbp.parentLoop : tbp.parentCondition)}</span>
               </div>
               {conditionExpression && (
                 <p className="text-xs text-muted-foreground mt-2 truncate">{conditionExpression}</p>
@@ -2456,6 +2465,9 @@ function EditStepPanel({
           <div className="border-t pt-4">
             <h4 className="text-xs font-medium mb-3 text-muted-foreground uppercase tracking-wide">{tec.editStepPanel.settingsLabel}</h4>
             <ActionConfigForm
+              // A form keeps what is being typed (an HTTP step's headers and
+              // body): each step needs its own, or it shows the last one's.
+              key={step.id}
               actionType={step.type || ''}
               config={step.config || {}}
               onChange={(config) => {
@@ -3358,14 +3370,19 @@ export function WorkflowEditorClient({
     [triggerTypes],
   );
 
+  const localizedEntityEvents = useMemo(
+    () => localizeEntityEvents(entityEvents, t.weldconnect.entityEventLabels),
+    [entityEvents, t.weldconnect.entityEventLabels],
+  );
+
   // Filter entity events based on module
   const filteredEntityEvents = useMemo(() => {
     if (module === 'helpdesk') {
       // Only show helpdesk entity types
-      return entityEvents.filter((e) => e.category === 'Helpdesk');
+      return localizedEntityEvents.filter((_, index) => entityEvents[index]?.category === 'Helpdesk');
     }
-    return entityEvents;
-  }, [module, entityEvents]);
+    return localizedEntityEvents;
+  }, [module, entityEvents, localizedEntityEvents]);
 
   // Group entity types by category for the picker — the catalog now exposes
   // ~150 entity types, so a flat list would be unusable. Preserves the order
@@ -3405,7 +3422,7 @@ export function WorkflowEditorClient({
   // Ensure triggers and steps are always arrays (handle null from database)
   const defaultTriggers = triggerLocked
     ? [{ id: 'trigger-enrollment', type: 'manual', name: 'Person Enrolled' }]
-    : (initialWorkflow.triggers || []);
+    : (initialWorkflow.triggers || []).map(flattenTriggerConfig);
   const [workflow, setWorkflow] = useState<EditorWorkflow & { triggers: WorkflowTriggerBag[]; steps: WorkflowStepBag[] }>({
     ...initialWorkflow,
     triggers: defaultTriggers,
@@ -3674,14 +3691,24 @@ export function WorkflowEditorClient({
   // Branch editing state
   const [editingBranch, setEditingBranch] = useState<EditingBranch | null>(null);
 
+  // The runs panel follows `?panel=runs`: closing it takes the param away too,
+  // or the "Executions" tab links to the address already open and does nothing.
+  const closeRunsPanel = useCallback(() => {
+    setShowRunsPanel(false);
+    if (searchParams.get('panel') === 'runs') {
+      router.replace(editorHref ?? `${basePath}/${workflow.id}/edit`, { scroll: false });
+    }
+  }, [searchParams, router, editorHref, basePath, workflow.id]);
+
   // Close edit panel on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      // An open menu, select or dialog takes its own Escape.
+      if (e.key === 'Escape' && !e.defaultPrevented) {
         if (editingStep) setEditingStep(null);
         if (editingBranch) setEditingBranch(null);
         if (showTriggerPanel) setShowTriggerPanel(false);
-        if (showRunsPanel) setShowRunsPanel(false);
+        if (showRunsPanel) closeRunsPanel();
         if (showAddActionPanel) setShowAddActionPanel(false);
         setShowMobileSidebar(false);
       }
@@ -3689,7 +3716,7 @@ export function WorkflowEditorClient({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [editingStep, editingBranch, showTriggerPanel, showRunsPanel, showAddActionPanel]);
+  }, [editingStep, editingBranch, showTriggerPanel, showRunsPanel, showAddActionPanel, closeRunsPanel]);
 
   // Sync the runs panel with the `panel` search param. The wizard-nav
   // "Executions" tab is a URL link to `?panel=runs`, but `showRunsPanel` only
@@ -4154,13 +4181,13 @@ export function WorkflowEditorClient({
   const triggerSummary = useMemo(
     () => summarizeTrigger(workflow.triggers[0], {
       labels: nodeSummaryLabels,
-      entityEvents,
+      entityEvents: localizedEntityEvents,
       cronPresets: CRON_PRESETS,
       workflows: workflowsForChaining,
       integrationTriggers,
       locale: language,
     }),
-    [workflow.triggers, nodeSummaryLabels, entityEvents, CRON_PRESETS, workflowsForChaining, integrationTriggers, language],
+    [workflow.triggers, nodeSummaryLabels, localizedEntityEvents, CRON_PRESETS, workflowsForChaining, integrationTriggers, language],
   );
   const canvasTrigger = useMemo(
     () => asTriggerConfig(workflow.triggers[0], triggerSummary),
@@ -4266,7 +4293,7 @@ export function WorkflowEditorClient({
         <RunsPanel
           workflowId={workflow.id}
           onClose={() => {
-            setShowRunsPanel(false);
+            closeRunsPanel();
             setShowMobileSidebar(false);
           }}
         />
