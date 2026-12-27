@@ -5,7 +5,6 @@ import {
   MessageSquare,
   CheckSquare,
   FolderKanban,
-  IdCard,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { TranslationNamespaces } from '@weldsuite/i18n/types';
@@ -31,8 +30,8 @@ export const ENTITY_TYPES: EntityTypeConfig[] = [
   // Stored in custom_field_values only (projects have no blob column); edited in
   // the project's Settings › General page.
   { value: 'project', icon: FolderKanban, module: 'WeldFlow' },
-  // Synced by hr-api's employee create/PATCH; shown on the employee Overview tab.
-  { value: 'employee', icon: IdCard, module: 'WeldHR' },
+  // No `employee`: the HR team makes those in WeldHR's own settings, which also
+  // say who may see each of them (app/weldhr/settings/components/custom-fields-tab.tsx).
 ] as const;
 
 export const FIELD_TYPES = [

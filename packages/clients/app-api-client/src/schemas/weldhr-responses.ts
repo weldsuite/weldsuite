@@ -90,7 +90,10 @@ export const hrEmployeeSchema = z.object({
   timezone: nullableString,
   weeklyHours: z.number().nullable(),
   workLocationIds: z.array(z.string()).nullable(),
+  /** The custom fields the caller may see on this employee, by slug. */
   customFields: z.record(z.string(), z.unknown()).nullable(),
+  /** The names of the members in person fields, by user id. */
+  customFieldPeople: z.record(z.string(), z.string()).optional(),
   hasSensitive: z.boolean(),
   createdBy: nullableString,
   createdAt: instant,
@@ -107,6 +110,8 @@ export const hrEmployeeListItemSchema = hrEmployeeSchema.extend({
 
 /** `GET /employees/:employeeId`: the list item and who reports to them. */
 export const hrEmployeeDetailSchema = hrEmployeeListItemSchema.extend({
+  /** What the caller may do with each custom field they see on this employee. */
+  customFieldAccess: z.record(z.string(), z.enum(['view', 'edit'])).optional(),
   directReports: z.array(
     z.object({
       id: z.string(),

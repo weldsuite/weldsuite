@@ -27,7 +27,8 @@ The **Overview** page shows:
 - the time clock, with **Clock in** and **Clock out**, when clocking in is allowed;
 - their leave balances and upcoming shifts;
 - open tasks, coaching and evaluations to acknowledge, the latest evaluation and milestones achieved;
-- their profile and the client accounts they work for.
+- their profile and the client accounts they work for;
+- the [custom fields](/weldhr/employees#custom-fields) HR shares with them. Where HR allows it, they fill these in themselves.
 
 If the workspace requires a work location, the browser asks for the employee's location when they clock in or out, see [Attendance and shifts](/weldhr/attendance#work-locations). Records clocked in My HR wait for approval by HR.
 

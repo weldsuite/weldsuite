@@ -16,9 +16,10 @@ Both are set up for the whole workspace by owners and admins. To track something
 | **Companies**, **People**, **Deals** | WeldCRM |
 | **Conversations** | WeldDesk. Workflows can fill these fields in. |
 | **Tasks**, **Projects** | WeldFlow. Task fields show in the task panel's details. |
-| **Employees** | WeldHR |
 
 Custom fields appear in the forms and detail views of those records, next to the built-in fields.
+
+Employees have custom fields too. The HR team adds those in WeldHR's own settings, where they also choose who can see each field. See [Custom fields of employees](/weldhr/employees#custom-fields).
 
 ---
 

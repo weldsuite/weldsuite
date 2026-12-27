@@ -56,10 +56,18 @@ import {
   tabBodyClassName,
 } from '@/components/objects/_shared/tab-empty-state';
 import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-row';
-import { useMyHrClock, useMyHrOverview } from '@/hooks/queries/use-weldhr-queries';
+import {
+  useMyHrClock,
+  useMyHrCustomFields,
+  useMyHrDownloadCustomFieldFile,
+  useMyHrOverview,
+  useMyHrUpdateCustomFields,
+  useMyHrUploadCustomFieldFile,
+} from '@/hooks/queries/use-weldhr-queries';
 import { formatClockRange, useTimeFormat, type TimeFormat } from '@/app/weldcalendar/lib/calendar-format';
 import { applySelectFilters } from '@/lib/list-filters';
 import { MY_HR_PATHS, type MyHrPath } from '../../access';
+import { HrCustomFieldRows } from '../../components/custom-fields/custom-field-rows';
 import {
   ScoreBadge,
   StatusBadge,
@@ -169,6 +177,27 @@ function RowLink({ to, children }: Readonly<{ to: MyHrPath; children: ReactNode 
 
 function Muted({ children }: Readonly<{ children: ReactNode }>) {
   return <span className="ml-2 min-w-0 truncate text-muted-foreground">{children}</span>;
+}
+
+/** The custom fields HR shares with the employee; theirs to fill in where HR allows it. */
+function MyCustomFields() {
+  const { data } = useMyHrCustomFields();
+  const updateMut = useMyHrUpdateCustomFields();
+  const uploadMut = useMyHrUploadCustomFieldFile();
+  const downloadMut = useMyHrDownloadCustomFieldFile();
+  if (!data || data.fields.length === 0) return null;
+  const editable = new Set(data.fields.filter((field) => field.canEdit).map((field) => field.id));
+  return (
+    <HrCustomFieldRows
+      fields={data.fields}
+      values={data.values}
+      people={data.people}
+      canEdit={(field) => editable.has(field.id)}
+      onSave={(slug, value) => updateMut.mutateAsync({ [slug]: value })}
+      onUpload={uploadMut.mutateAsync}
+      onDownload={downloadMut.mutateAsync}
+    />
+  );
 }
 
 function MyDetailsTab({
@@ -292,6 +321,7 @@ function MyDetailsTab({
           </span>
         )}
       />
+      <MyCustomFields />
     </div>
   );
 }
