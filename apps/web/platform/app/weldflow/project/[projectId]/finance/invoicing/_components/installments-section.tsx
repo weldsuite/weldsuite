@@ -56,15 +56,67 @@ interface RowProps {
   invoicing: boolean;
 }
 
-function InstallmentRow({ row, currency, onEdit, onRemove, onInvoice, busy, invoicing }: Readonly<RowProps>) {
+/** The invoice of an installment, or what can still be done with it. */
+function RowActions({ row, onEdit, onRemove, onInvoice, busy, invoicing }: Readonly<Omit<RowProps, 'currency'>>) {
   const { t } = useI18n();
   const copy = t.flowFinance.installments;
   const permissions = usePermissionsMaybe();
+  const can = (permission: string) => permissions?.can(permission) ?? false;
+
+  if (row.status === 'invoiced') {
+    if (!row.invoice) return null;
+    const { id, invoiceNumber } = row.invoice;
+    const isDraft = shownStatus(row) === 'draft' || !invoiceNumber;
+    return (
+      <Button asChild variant="link" size="sm">
+        <Link href={`/weldbooks/invoices/${encodeURIComponent(id)}`}>
+          {isDraft ? copy.openDraft : copy.openInvoice.replace('{number}', invoiceNumber)}
+        </Link>
+      </Button>
+    );
+  }
+
+  const canEdit = can('invoices:update');
+  const canRemove = can('invoices:delete');
+  return (
+    <>
+      {can('invoices:create') ? (
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => onInvoice(row)}>
+          {invoicing ? copy.invoicing : copy.invoiceNow}
+        </Button>
+      ) : null}
+      {canEdit || canRemove ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="size-8" aria-label={copy.more.replace('{name}', row.name)}>
+              <MoreHorizontal className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {canEdit ? (
+              <DropdownMenuItem onSelect={() => onEdit(row)}>
+                <Pencil className="size-4" />
+                {copy.edit}
+              </DropdownMenuItem>
+            ) : null}
+            {canRemove ? (
+              <DropdownMenuItem variant="destructive" onSelect={() => onRemove(row)}>
+                <Trash2 className="size-4" />
+                {copy.remove}
+              </DropdownMenuItem>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+    </>
+  );
+}
+
+function InstallmentRow({ row, currency, ...actions }: Readonly<RowProps>) {
+  const { t } = useI18n();
+  const copy = t.flowFinance.installments;
   const { formatMoney, formatDate, formatNumber } = useWeldbooksFormat();
   const status = shownStatus(row);
-  const open = row.status !== 'invoiced';
-  const canEdit = open && (permissions?.can('invoices:update') ?? false);
-  const canRemove = open && (permissions?.can('invoices:delete') ?? false);
   let due = copy.milestoneGone;
   if (row.dueOn) due = formatDate(row.dueOn);
   else if (row.milestone) due = copy.whenMilestone.replace('{name}', row.milestone.name);
@@ -73,7 +125,7 @@ function InstallmentRow({ row, currency, onEdit, onRemove, onInvoice, busy, invo
     <TableRow>
       <TableHead scope="row" className="h-auto min-w-40 whitespace-normal py-3 font-medium text-foreground">
         {row.name}
-        {open && row.blockedReason ? (
+        {row.status !== 'invoiced' && row.blockedReason ? (
           <p className="mt-1 text-xs font-normal text-destructive">{copy.blocked[row.blockedReason]}</p>
         ) : null}
       </TableHead>
@@ -89,43 +141,7 @@ function InstallmentRow({ row, currency, onEdit, onRemove, onInvoice, busy, invo
       </TableCell>
       <TableCell>
         <div className="flex items-center justify-end gap-1">
-          {row.invoice ? (
-            <Button asChild variant="link" size="sm">
-              <Link href={`/weldbooks/invoices/${encodeURIComponent(row.invoice.id)}`}>
-                {status === 'draft' || !row.invoice.invoiceNumber
-                  ? copy.openDraft
-                  : copy.openInvoice.replace('{number}', row.invoice.invoiceNumber)}
-              </Link>
-            </Button>
-          ) : null}
-          {open && (permissions?.can('invoices:create') ?? false) ? (
-            <Button variant="outline" size="sm" disabled={busy} onClick={() => onInvoice(row)}>
-              {invoicing ? copy.invoicing : copy.invoiceNow}
-            </Button>
-          ) : null}
-          {canEdit || canRemove ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-8" aria-label={copy.more.replace('{name}', row.name)}>
-                  <MoreHorizontal className="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {canEdit ? (
-                  <DropdownMenuItem onSelect={() => onEdit(row)}>
-                    <Pencil className="size-4" />
-                    {copy.edit}
-                  </DropdownMenuItem>
-                ) : null}
-                {canRemove ? (
-                  <DropdownMenuItem variant="destructive" onSelect={() => onRemove(row)}>
-                    <Trash2 className="size-4" />
-                    {copy.remove}
-                  </DropdownMenuItem>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
+          <RowActions row={row} {...actions} />
         </div>
       </TableCell>
     </TableRow>
