@@ -47,6 +47,7 @@ pub mod books;
 mod absences;
 mod announcements;
 mod assignments;
+mod custom_fields;
 mod dashboard;
 mod declarations;
 mod departments;
@@ -147,6 +148,7 @@ where
     // every /me route's own middleware.
     let me = me::routes(gate)
         .merge(payroll::me_routes(gate))
+        .merge(custom_fields::me_routes())
         .layer(gate.require([EMPLOYEES_SELF]));
     Router::new()
         .merge(dashboard::routes(gate))
@@ -154,6 +156,7 @@ where
         .merge(assignments::routes(gate))
         .merge(lifecycle::routes(gate))
         .merge(settings::routes(gate))
+        .merge(custom_fields::routes(gate))
         .merge(declarations::routes(gate))
         .merge(absences::routes(gate))
         .merge(announcements::routes(gate))

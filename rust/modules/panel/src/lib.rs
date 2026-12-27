@@ -74,6 +74,7 @@ pub mod collector;
 mod comments;
 mod crm_links;
 mod crm_match;
+mod crm_person_usage;
 mod dashboards;
 mod definitions;
 mod domain;

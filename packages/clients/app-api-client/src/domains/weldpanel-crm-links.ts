@@ -12,6 +12,8 @@ import type {
   PanelCrmCompanyActivityParams,
   PanelCrmLinkInput,
   PanelCrmPersonActivityDto,
+  PanelCrmPersonUsageDto,
+  PanelCrmPersonUsageParams,
   PanelCrmProfileLinkDto,
   PanelCrmProfileParams,
 } from '../schemas/weldpanel-crm-links';
@@ -39,6 +41,10 @@ export function createWeldPanelCrmLinksApi(api: ClientApi) {
     /** A WeldCRM person's tracked users, with recent events and recordings, in every project. */
     personActivity(crmPersonId: string): Promise<DataResponse<PanelCrmPersonActivityDto>> {
       return api.get(`${base}/people/${encodeURIComponent(crmPersonId)}`);
+    },
+    /** What a WeldCRM person's tracked users did per day, their pages, events and visits, in every project. */
+    personUsage(crmPersonId: string, params: PanelCrmPersonUsageParams = {}): Promise<DataResponse<PanelCrmPersonUsageDto>> {
+      return api.get(`${base}/people/${encodeURIComponent(crmPersonId)}/usage${buildQueryString({ ...params })}`);
     },
     /** A WeldCRM company's groups, with their activity and members, in every project. */
     companyActivity(crmCompanyId: string, params: PanelCrmCompanyActivityParams = {}): Promise<DataResponse<PanelCrmCompanyActivityDto>> {

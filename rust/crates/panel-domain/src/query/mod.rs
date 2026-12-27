@@ -24,6 +24,7 @@ pub mod impact;
 pub mod lifecycle;
 pub mod paths;
 pub mod permissions;
+pub mod person_usage;
 pub mod plan_retention;
 pub mod refs;
 pub mod result_range;

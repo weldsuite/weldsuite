@@ -29,7 +29,7 @@ The header shows the name and the quickest actions:
 | Tab | What it shows |
 | --- | --- |
 | **Details** | All fields of the record. Click a field to change it. |
-| **Activity** | The timeline: emails, calls, notes, meetings, tasks and deal stage changes, newest first, grouped by day. |
+| **Activity** | The timeline: emails, calls, notes, meetings, tasks and deal stage changes, newest first, grouped by day. For a person it also shows their visits to your product, one line per visit, where WeldPanel is installed and you can see its profiles. |
 | **Companies** (people) or **People** (companies) | The linked companies or people. **Add company** or **Add person** links an existing record or creates a new one. |
 | **Emails** | Email conversations with this record. **Compose** starts a new one. |
 | **Calls** | Calls made and received with WeldCall. |
@@ -42,6 +42,7 @@ The header shows the name and the quickest actions:
 | **Buyers** (companies) | The company's buyers in WeldCommerce. |
 | **Finance** | Invoices and payments from WeldBooks. Shown only to people who can see invoices. |
 | **Product usage** (companies) | The company's WeldPanel groups, with their events, people and recent activity over the last 30 days. Shown where WeldPanel is installed, to people who can see its profiles. |
+| **Product usage** (people) | How the person used your product over the last 26 weeks, from WeldPanel: a square per day, their visits, top pages and top events. Shown where WeldPanel is installed, to people who can see its profiles. |
 | **Audit Log** | Who changed what on the record, and when. |
 
 To hide tabs you don't use, choose **Configure tabs** in the more actions menu and untick them. **Reset to defaults** shows them all again.

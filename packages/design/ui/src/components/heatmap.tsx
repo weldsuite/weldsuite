@@ -12,6 +12,10 @@
  * blank cell, such as a period a cohort hasn't reached yet. A grid wider than
  * its space scrolls sideways with the row names pinned.
  *
+ * With `squares` it is a calendar of days, as on a contribution chart: weekdays
+ * as rows, weeks as columns, small square cells, any value above zero clearly
+ * apart from none, and only the row names in `rowTicks` written out.
+ *
  * Cell text keeps the page's text colour: on every shade of the chart colours
  * that reads at 4.5:1 or better (dark on light, light on dark), so it never
  * switches to white on the strong cells.
@@ -52,6 +56,10 @@ export interface HeatmapProps {
   caption?: string;
   /** Writes each value in its cell, in taller cells, with every column named above the grid. */
   showValues?: boolean;
+  /** Small square cells, with zero set apart from the smallest value. Not used with `showValues`. */
+  squares?: boolean;
+  /** The rows whose names are written with `squares`; every row by default. */
+  rowTicks?: number[];
   /** The value shaded at full strength (1 for shares); the largest value by default. */
   max?: number;
   /** The heading above the row names, shown with `showValues`: "Cohort". */
@@ -91,12 +99,15 @@ export function Heatmap({
   legend,
   caption,
   showValues = false,
+  squares: squaresAsked = false,
+  rowTicks,
   max: fullAt,
   rowLabel,
   rowNote,
   summary,
   className,
 }: Readonly<HeatmapProps>) {
+  const squares = squaresAsked && !showValues;
   const boxRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<Hovered | null>(null);
   const valueAt = (row: number, column: number): number | null => {
@@ -107,7 +118,10 @@ export function Heatmap({
   const largest = Math.max(0, ...values.flatMap((row) => row.map((value) => value ?? 0)), ...(summary?.values ?? []).map((value) => value ?? 0));
   const max = fullAt ?? largest;
   const ticks = new Set(columnTicks ?? defaultTicks(columns.length));
-  const intensity = (value: number) => (max > 0 ? Math.min(Math.max(value, 0) / max, 1) : 0);
+  const intensity = (value: number) => {
+    const share = max > 0 ? Math.min(Math.max(value, 0) / max, 1) : 0;
+    return squares && share > 0 ? 0.25 + share * 0.75 : share;
+  };
 
   const show = (row: number, column: number, cell: HTMLElement) => {
     const box = boxRef.current?.getBoundingClientRect();
@@ -128,8 +142,9 @@ export function Heatmap({
         <div
           aria-hidden={!showValues}
           className={cn(
-            'rounded-[4px]',
-            showValues ? 'flex h-8 items-center justify-center px-1 text-xs tabular-nums' : 'h-5',
+            squares ? 'aspect-square rounded-[3px]' : 'rounded-[4px]',
+            showValues && 'flex h-8 items-center justify-center px-1 text-xs tabular-nums',
+            !showValues && !squares && 'h-5',
             active && 'ring-1 ring-foreground',
           )}
           style={{ backgroundColor: shade(color, intensity(value)) }}
@@ -147,6 +162,7 @@ export function Heatmap({
   // gaps between the cells (the table's spacing), so nothing shows through them.
   const rowHeader = cn(
     'truncate p-0 pr-2 text-left text-xs font-normal text-muted-foreground',
+    squares && 'text-[10px] leading-none',
     showValues && 'sticky left-0 z-[1] bg-background shadow-[0_0_0_0.25rem_var(--background)]',
   );
   const tableStyle: CSSProperties | undefined = showValues
@@ -200,7 +216,7 @@ export function Heatmap({
         {rows.map((row, r) => (
           <tr key={row}>
             <th scope="row" className={rowHeader}>
-              {row}
+              <span className={cn(squares && rowTicks && !rowTicks.includes(r) && 'sr-only')}>{row}</span>
             </th>
             {rowNote && (
               <td className="truncate p-0 pr-2 text-right text-xs tabular-nums text-muted-foreground">{rowNote.values[r]}</td>

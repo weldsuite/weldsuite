@@ -27,7 +27,6 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     EMPLOYEES_CREATE, EMPLOYEES_DELETE, EMPLOYEES_READ, EMPLOYEES_SENSITIVE, EMPLOYEES_UPDATE,
 };
-use weldsuite_core_domain::custom_field_values as custom_fields;
 use weldsuite_core_domain::js::Js;
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{PgPool, decrypt_field, encrypt_field, orm, utc_now};
@@ -39,6 +38,7 @@ use weldsuite_schema::tenant::{
     hr_payroll_profiles, workspace_members,
 };
 
+use crate::custom_fields::{self, HrField, Viewer};
 use crate::entity_scope::{Scope, employee_record, guard};
 use crate::fields::{Fields, field_json, id, iso_date, short_text, text_max};
 use crate::{
@@ -50,8 +50,6 @@ use crate::{
 /// .values({ ...input })`, `db.update(hrEmployees).set({ ...input })`).
 const EMPLOYEES: JsonTable = JsonTable::of::<hr_employees::Entity>();
 
-/// `custom_field_definitions.entity_type` for employees.
-const EMPLOYEE_CUSTOM_FIELD_ENTITY: &str = "employee";
 /// Member types that can be an employee.
 const EMPLOYABLE_MEMBER_TYPES: [&str; 2] = ["INTERNAL", "EMPLOYEE"];
 
@@ -94,6 +92,7 @@ where
             "/employees/{id}/sensitive",
             put(write_sensitive_route).route_layer(sensitive()),
         )
+        .merge(custom_fields::employee_file_routes(gate))
         .route("/org-chart", get(org_chart_route).route_layer(read()))
         // An employee of a legal entity the request may not touch is a 404 on every by-id route.
         .route_layer(guard("/employees", "Employee", employee_record()))
@@ -253,10 +252,15 @@ pub(crate) async fn employee_for_user(
         .filter(|row| row["status"] != "terminated"))
 }
 
-/// `decorate(db, rows)`: custom fields hydrated, department and manager
+/// `decorate(db, rows)`: the custom fields the viewer may see, department and manager
 /// names, and the client accounts each one works on today.
-async fn decorate(db: &PgPool, rows: Vec<Value>) -> Result<Vec<Value>, HrError> {
-    let rows = custom_fields::hydrate(db, EMPLOYEE_CUSTOM_FIELD_ENTITY, rows, None).await?;
+async fn decorate(
+    db: &PgPool,
+    viewer: &Viewer,
+    fields: &[HrField],
+    rows: Vec<Value>,
+) -> Result<Vec<Value>, HrError> {
+    let rows = custom_fields::present(db, viewer, fields, rows).await?;
     let unique = |key: &str| -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for row in &rows {
@@ -365,7 +369,7 @@ fn escape_like(term: &str) -> String {
 }
 
 /// `escapeLikeTerm(term)`: `\`, `%` and `_` escaped.
-fn escape_like_term(term: &str) -> String {
+pub(crate) fn escape_like_term(term: &str) -> String {
     let mut out = String::with_capacity(term.len());
     for c in term.chars() {
         if matches!(c, '\\' | '%' | '_') {
@@ -382,8 +386,11 @@ async fn list_employees(
     pool: &PgPool,
     filters: &Map<String, Value>,
     scope: &Scope,
+    viewer: &Viewer,
 ) -> Result<(Vec<Value>, u64, bool, Option<String>), HrError> {
     let get = |key: &str| filters.get(key).and_then(Value::as_str).map(str::to_owned);
+    let fields = custom_fields::fields(pool).await?;
+    let custom = custom_fields::filters(viewer, &fields, filters.get("customFilter"))?;
     #[allow(clippy::cast_possible_truncation)]
     let limit = filters
         .get("limit")
@@ -434,7 +441,8 @@ async fn list_employees(
         today,
         scope,
     }
-    .condition();
+    .condition()
+    .add(custom);
     let mut page = hr_employees::Entity::find().filter(filters.clone());
     if let Some((last, first, id)) = &cursor_row {
         use sea_orm::ExprTrait as _;
@@ -472,7 +480,12 @@ async fn list_employees(
     } else {
         None
     };
-    Ok((decorate(pool, rows).await?, total, has_more, cursor))
+    Ok((
+        decorate(pool, viewer, &fields, rows).await?,
+        total,
+        has_more,
+        cursor,
+    ))
 }
 
 /// The `where` of `listEmployees` without its cursor (the page and its
@@ -545,6 +558,10 @@ async fn list_route(
 ) -> HrResult {
     let filters = zod_query(query.as_deref(), |issues, q| {
         let mut out = Map::new();
+        // `<slug>:<value>`, once or repeated.
+        if let Some(custom) = q.get("customFilter") {
+            out.insert("customFilter".to_owned(), custom.clone());
+        }
         let mut keep = |key: &str, field: Field<String>| {
             if let Field::Set(value) = field {
                 out.insert(key.to_owned(), Value::String(value));
@@ -586,14 +603,20 @@ async fn list_route(
     })?;
     link_invited_employees(&state, &caller, None, None).await?;
     let scope = caller.scope().await?;
-    let (data, total, has_more, cursor) = list_employees(&caller.db, &filters, &scope).await?;
+    let (data, total, has_more, cursor) =
+        list_employees(&caller.db, &filters, &scope, &Viewer::of(&caller).await?).await?;
     Ok(List::new(data, Pagination::new(total, has_more, cursor)).into_response())
 }
 
 /// `getEmployeeDetail(db, id)`: the decorated employee with direct reports.
-async fn employee_detail(db: &PgPool, id: &str) -> Result<Value, HrError> {
+async fn employee_detail(db: &PgPool, viewer: &Viewer, id: &str) -> Result<Value, HrError> {
     let row = require_employee(db, id).await?;
-    let mut decorated = decorate(db, vec![row]).await?.pop().unwrap_or(Value::Null);
+    let fields = custom_fields::fields(db).await?;
+    let access = custom_fields::levels(viewer, &fields, &row);
+    let mut decorated = decorate(db, viewer, &fields, vec![row])
+        .await?
+        .pop()
+        .unwrap_or(Value::Null);
     let reports: Vec<OrgChartPerson> = OrgChartPerson::select()
         .filter(hr_employees::Column::ManagerId.eq(id))
         .filter(hr_employees::Column::DeletedAt.is_null())
@@ -608,6 +631,7 @@ async fn employee_detail(db: &PgPool, id: &str) -> Result<Value, HrError> {
         .collect::<Result<_, _>>()?;
     if let Some(map) = decorated.as_object_mut() {
         map.insert("directReports".to_owned(), Value::Array(reports));
+        map.insert("customFieldAccess".to_owned(), access);
     }
     Ok(decorated)
 }
@@ -618,7 +642,8 @@ async fn detail_route(
     Path(id): Path<String>,
 ) -> HrResult {
     link_invited_employees(&state, &caller, None, Some(&id)).await?;
-    Ok(Data(employee_detail(&caller.db, &id).await?).into_response())
+    let viewer = Viewer::of(&caller).await?;
+    Ok(Data(employee_detail(&caller.db, &viewer, &id).await?).into_response())
 }
 
 /// A person of the org chart (or a direct report: without `managerId` and
@@ -1530,28 +1555,14 @@ async fn assert_manager(
     Ok(())
 }
 
-/// `prepareCustomFields(db, customFields)`: check the values against the
-/// employee definitions before anything is written.
-async fn prepare_custom_fields(db: &PgPool, values: Option<&Value>) -> Result<bool, HrError> {
-    let Some(values) = values else {
-        return Ok(false);
-    };
-    let definitions = custom_fields::definitions(db, EMPLOYEE_CUSTOM_FIELD_ENTITY).await?;
-    if let Value::Object(values) = values {
-        for definition in &definitions {
-            let Some(raw) = values.get(&definition.slug) else {
-                continue;
-            };
-            let raw = Js::from_jsonb(raw);
-            if Js::is_empty_value(Some(&raw)) {
-                continue;
-            }
-            if let Err(message) = custom_fields::coerce(definition, &raw) {
-                return Err(HrError::validation(message));
-            }
-        }
-    }
-    Ok(true)
+/// A written row as the caller may see it.
+async fn public_row(db: &PgPool, viewer: &Viewer, row: &Value) -> Result<Value, HrError> {
+    let fields = custom_fields::fields(db).await?;
+    let row = custom_fields::present(db, viewer, &fields, vec![row.clone()])
+        .await?
+        .pop()
+        .unwrap_or(Value::Null);
+    Ok(to_public_employee(&row))
 }
 
 /// The sealed sensitive block (`encryptSensitive`).
@@ -1579,6 +1590,7 @@ fn sensitive_object(fields: &[(&'static str, Value)]) -> Value {
 
 /// `createEmployee(db, input, opts)`.
 async fn create_employee(
+    state: &HrState,
     caller: &Caller,
     input: &[(&'static str, Value)],
     sensitive: Option<&[(&'static str, Value)]>,
@@ -1607,8 +1619,13 @@ async fn create_employee(
     assert_manager(db, get_text("managerId"), None).await?;
     let locations = location_ids(get("workLocationIds"));
     crate::work_locations::assert_work_locations(db, locations.as_deref()).await?;
-    let custom = get("customFields");
-    let has_custom = prepare_custom_fields(db, custom).await?;
+    let custom = custom_fields::prepare(
+        db,
+        &Viewer::of(caller).await?,
+        json!({ "managerId": get_text("managerId") }),
+        get("customFields"),
+    )
+    .await?;
     let id = generate_id("hremp");
     let sealed = match sensitive {
         Some(fields) => Some(encrypt_sensitive(
@@ -1622,6 +1639,9 @@ async fn create_employee(
         if let Some(value) = get(key) {
             record.insert(column.to_owned(), value.clone());
         }
+    }
+    if let Some(custom) = &custom {
+        record.insert("custom_fields".to_owned(), custom.blob.clone());
     }
     record.insert("id".to_owned(), json!(id));
     record.insert("user_id".to_owned(), json!(user_id));
@@ -1637,8 +1657,8 @@ async fn create_employee(
     // `insert into hr_employees (<the route's columns>) select … from
     // jsonb_populate_record(…)`: every column the route names is in `record`.
     let row = EMPLOYEES.insert(&orm(db), record).await?;
-    if has_custom {
-        custom_fields::sync_values_for_entity(db, EMPLOYEE_CUSTOM_FIELD_ENTITY, &id, custom).await;
+    if let Some(custom) = custom {
+        custom_fields::store(caller, state, &id, custom).await?;
     }
     Ok(row)
 }
@@ -1706,7 +1726,8 @@ async fn after_create(
             ],
         );
     }
-    Ok(Created(to_public_employee(employee)).into_response())
+    let viewer = Viewer::of(caller).await?;
+    Ok(Created(public_row(&caller.db, &viewer, employee).await?).into_response())
 }
 
 /// The route's `legalEntityId`: the body's is replaced by
@@ -1770,7 +1791,7 @@ async fn create_route(
             "You do not have permission to set sensitive employee data",
         ));
     }
-    let employee = create_employee(&caller, &body.input, body.sensitive.as_deref()).await?;
+    let employee = create_employee(&state, &caller, &body.input, body.sensitive.as_deref()).await?;
     after_create(&state, &caller, &employee, &body).await
 }
 
@@ -1837,7 +1858,7 @@ async fn from_member_route(
     set("location", given_or("location", member["location"].clone()));
     set("weeklyHours", given_or("weeklyHours", member_hours));
     set("userId", member["userId"].clone());
-    let employee = create_employee(&caller, &input, body.sensitive.as_deref()).await?;
+    let employee = create_employee(&state, &caller, &input, body.sensitive.as_deref()).await?;
     after_create(&state, &caller, &employee, &body).await
 }
 
@@ -1912,13 +1933,17 @@ async fn update_route(
     {
         assert_entity_fits_payroll(db, &id, entity).await?;
     }
-    let custom = body.get("customFields");
-    let has_custom = prepare_custom_fields(db, custom).await?;
+    let viewer = Viewer::of(&caller).await?;
+    let custom =
+        custom_fields::prepare(db, &viewer, existing.clone(), body.get("customFields")).await?;
     let mut record = Map::new();
     for (key, column) in WRITE_KEYS {
         if let Some(value) = body.get(key) {
             record.insert(column.to_owned(), value.clone());
         }
+    }
+    if let Some(custom) = &custom {
+        record.insert("custom_fields".to_owned(), custom.blob.clone());
     }
     // `update hr_employees set <each column sent> = r.<column>, updated_at
     // = now from jsonb_populate_record(…) r where id = $id`.
@@ -1927,8 +1952,8 @@ async fn update_route(
         .update(&orm(db), &id, record, false)
         .await?
         .ok_or_else(|| no_row("hr_employees"))?;
-    if has_custom {
-        custom_fields::sync_values_for_entity(db, EMPLOYEE_CUSTOM_FIELD_ENTITY, &id, custom).await;
+    if let Some(custom) = custom {
+        custom_fields::store(&caller, &state, &id, custom).await?;
     }
     if row["userId"] != existing["userId"] {
         crate::flow_tasks::employee_relinked(&state, &caller, &existing, &row).await;
@@ -1939,7 +1964,7 @@ async fn update_route(
         text(&row, "id"),
         &[("status", Some(row["status"].clone()))],
     );
-    Ok(Data(to_public_employee(&row)).into_response())
+    Ok(Data(public_row(db, &viewer, &row).await?).into_response())
 }
 
 async fn delete_route(
