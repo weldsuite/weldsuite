@@ -42,6 +42,14 @@ describe('nlComplianceNotices', () => {
     expect(nlComplianceNotices(entity, invoice({ taxTotal: '21.00' }))).toEqual([]);
   });
 
+  it('looks at the own VAT only when the invoice has the VAT of another EU country', () => {
+    const german = { taxCategoryCode: 'oss', taxAmount: 19 };
+    // Nothing on it is exempt: all of it is taxed in Germany.
+    expect(nlComplianceNotices(entity, invoice({ taxTotal: '19.00', taxBreakdown: [german] }))).toEqual([]);
+    const exempt = { taxRate: 0, taxAmount: 0 };
+    expect(nlComplianceNotices(entity, invoice({ taxTotal: '19.00', taxBreakdown: [german, exempt] }))).toEqual([KOR]);
+  });
+
   it('prints the reverse charge', () => {
     const rows = (taxCategoryCode: string) => ({ taxBreakdown: [{ taxCategoryCode }] });
     const nl = { jurisdictionCode: 'NL' };

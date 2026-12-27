@@ -34,7 +34,7 @@ import {
 } from '@/hooks/queries/use-accounting-queries';
 import { QuickAddContactDialog } from '@/app/weldbooks/customers/components/quick-add-contact-dialog';
 import { useInvoiceTemplates } from '@/hooks/queries/use-invoice-template-queries';
-import type { InvoiceDetail } from '@/lib/api/domains/weldbooks';
+import type { Customer, InvoiceDetail } from '@/lib/api/domains/weldbooks';
 import type { InvoiceWithTax, TaxDocumentKind, TaxUse } from '@/lib/api/domains/weldbooks-sales-tax-preview';
 import { type FormSection, type SummaryField } from '@/components/entity-overview';
 import { toPostalAddressFormValue, type PostalAddress } from '@/components/address/postal-address';
@@ -53,8 +53,7 @@ import {
   toTaxFormLine,
   type SalesTaxLineValues,
 } from '@/lib/weldbooks/document-tax-form';
-import { NO_TAX_RATE } from '@/lib/weldbooks/document-tax';
-import { taxRateLabel, type taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
+import { isEuCountry } from '@/lib/weldbooks/contact-id-labels';
 import { ContactPicker } from '@/components/accounting/contact-picker';
 import { DocumentCurrencyFields } from '@/components/accounting/document-currency-fields';
 import { isValidHsnSac } from '@/lib/weldbooks/gst';
@@ -79,7 +78,9 @@ import type { ProductOption } from '@/hooks/queries/use-weldbooks-tax-preview';
 import { InvoiceAddressSection } from './invoice-address-section';
 import { InvoiceEditorLayout } from './invoice-editor-layout';
 import { KorNotice } from './kor-notice';
+import { OssNotice } from './oss-notice';
 import { useLineTaxRates } from './use-line-tax-rates';
+import { LineTaxRateSelect } from './line-tax-rate-select';
 import { InvoicePreview } from './invoice-preview';
 import { AddressNeededNotice, DocumentTaxPanel } from './document-tax-panel';
 import { InvoiceLineExtras } from './invoice-line-extras';
@@ -336,42 +337,6 @@ function productLinePatch(current: { description?: string; unitPrice?: number },
   };
 }
 
-/** The tax rate choice of a line; "no tax" is its own option and stored as null. */
-function LineTaxRateSelect({
-  id,
-  label,
-  noTaxLabel,
-  value,
-  onChange,
-  taxRates,
-}: Readonly<{
-  id: string;
-  label: string;
-  noTaxLabel: string;
-  value: string | null | undefined;
-  onChange: (next: string | null) => void;
-  taxRates: ReturnType<typeof taxRatesFor>;
-}>) {
-  return (
-    <div className="space-y-2 md:col-span-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Select value={value ?? NO_TAX_RATE} onValueChange={(val) => onChange(val === NO_TAX_RATE ? null : val)}>
-        <SelectTrigger id={id} className="shadow-none">
-          <SelectValue placeholder={noTaxLabel} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={NO_TAX_RATE}>{noTaxLabel}</SelectItem>
-          {taxRates.map((tr) => (
-            <SelectItem key={tr.id} value={tr.id}>
-              {taxRateLabel(tr)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
-}
-
 /** The HSN / SAC code of a line (India GST), with its format help or the problem with what was typed. */
 function LineHsnSacField({
   id,
@@ -610,6 +575,25 @@ function buildInvoiceDefaultValues(
   };
 }
 
+/** Where an invoice is delivered to, and whether the customer is a consumer in another EU country. */
+function invoiceBuyer(
+  values: { contactId: string; shipToDifferent: boolean; shippingAddress: { country?: string }; billingAddress: { country?: string } },
+  customer: Pick<Customer, 'vatNumber' | 'shippingAddress' | 'billingAddress'> | undefined,
+  sellerCountry: string | null | undefined,
+): { buyerCountry: string | undefined; consumerAbroad: boolean } {
+  if (values.contactId && !customer) return { buyerCountry: undefined, consumerAbroad: false };
+  const country =
+    (values.shipToDifferent && values.shippingAddress.country) ||
+    values.billingAddress.country ||
+    normalizeAccountingAddress(customer?.shippingAddress)?.country ||
+    normalizeAccountingAddress(customer?.billingAddress)?.country ||
+    '';
+  const buyerCountry = country.toUpperCase();
+  const seller = sellerCountry?.toUpperCase();
+  const abroad = isEuCountry(seller) && isEuCountry(buyerCountry) && buyerCountry !== seller;
+  return { buyerCountry, consumerAbroad: abroad && Boolean(customer) && !customer?.vatNumber?.trim() };
+}
+
 export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<InvoiceFormProps>) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -679,22 +663,23 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   });
 
   const issueDate = form.watch('issueDate');
-  const usedRateIds = useMemo(
-    () => (invoice as InvoiceWithTax | undefined)?.items?.map((item) => item.taxRateId),
-    [invoice],
-  );
+  const { data: selectedContactData } = useAccountingCustomer(form.watch('contactId'));
+  const { buyerCountry, consumerAbroad } = invoiceBuyer(form.watch(), selectedContactData?.data, entity?.jurisdictionCode);
   const lineRateIds = useCallback(() => form.getValues('items').map((item) => item.taxRateId), [form]);
   const setLineRate = useCallback(
     (index: number, taxRateId: string | null) => update(index, { ...form.getValues(`items.${index}`), taxRateId }),
     [form, update],
   );
-  const { taxRates, defaultRateId, kor } = useLineTaxRates({
+  const { taxRates, otherCountryRates, defaultRateId, kor, oss } = useLineTaxRates({
     isNew: mode === 'add',
     invoiceId: invoice?.id,
     issueDate,
-    smallBusinessScheme: features.smallBusinessScheme && !isCreditMemo,
+    smallBusinessScheme: features.smallBusinessScheme,
+    isCreditMemo,
+    buyerCountry,
+    consumerAbroad,
     salesTax: features.salesTax,
-    usedRateIds,
+    usedRates: stored?.items,
     lineRateIds,
     setLineRate,
   });
@@ -709,7 +694,6 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
 
   // The due date follows the customer's payment terms until the user picks
   // one by hand (new invoices). The customer's default use feeds the lines.
-  const { data: selectedContactData } = useAccountingCustomer(watchedContactId);
   const selectedTerms = selectedContactData?.data?.paymentTermsDays;
   const customerUse = (selectedContactData?.data as { taxUse?: TaxUse | null } | undefined)?.taxUse ?? null;
   useEffect(() => {
@@ -863,6 +847,11 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
           <KorNotice
             kor={kor}
             issueDate={issueDate}
+            subtotal={displayCurrency === entityCurrency ? Number(totals.subtotal) || 0 : null}
+          />
+          <OssNotice
+            oss={oss}
+            country={buyerCountry ?? ''}
             subtotal={displayCurrency === entityCurrency ? Number(totals.subtotal) || 0 : null}
           />
           <CustomerSelectField
@@ -1062,6 +1051,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
                       value={form.watch(`items.${index}.taxRateId`)}
                       onChange={(next) => form.setValue(`items.${index}.taxRateId`, next, { shouldValidate: true })}
                       taxRates={taxRates}
+                      otherCountryRates={otherCountryRates}
                     />
                   )}
                   <div className="space-y-2">

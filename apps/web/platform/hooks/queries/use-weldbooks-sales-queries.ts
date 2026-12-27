@@ -22,6 +22,7 @@ import {
   type InvoiceFromQuoteInput,
   type KorPatch,
   type KorStatusParams,
+  type OssStatusParams,
   type QuoteInput,
   type QuoteListParams,
   type ReminderSettingsPatch,
@@ -62,6 +63,7 @@ export const salesKeys = {
   /** Under the invoices, so whatever refreshes those (a send, a payment, realtime) refreshes a deal's too. */
   dealInvoices: (dealId: string) => [...accountingKeys.invoices.all, 'deal', dealId] as const,
   emailTemplates: () => [...accountingKeys.settings(), 'email-templates'] as const,
+  oss: () => [...accountingKeys.all, 'oss'] as const,
   kor: () => [...accountingKeys.settings(), 'kor'] as const,
   reminderSettings: () => [...accountingKeys.settings(), 'reminders'] as const,
   /**
@@ -326,6 +328,32 @@ export function useKorStatus(params: KorStatusParams = {}, options: { enabled?: 
     enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
+  });
+}
+
+/** Whether the entity is in the One-Stop Shop on `date`, the threshold, and the VAT rates of `country`. */
+export function useOssStatus(params: OssStatusParams = {}, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: [...salesKeys.oss(), 'status', params],
+    queryFn: async () => (await salesApi.getOss(params)).data,
+    enabled: options.enabled ?? true,
+    staleTime: 30_000,
+  });
+}
+
+/** The One-Stop Shop return of a calendar quarter. */
+export function useOssReturn(year: number, quarter: number) {
+  return useQuery({
+    queryKey: [...salesKeys.oss(), 'return', year, quarter],
+    queryFn: async () => (await salesApi.getOssReturn(year, quarter)).data,
+  });
+}
+
+export function useMarkOssFiled() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { year: number; quarter: number; filed: boolean }) => salesApi.markOssFiled(input),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: salesKeys.oss() }),
   });
 }
 

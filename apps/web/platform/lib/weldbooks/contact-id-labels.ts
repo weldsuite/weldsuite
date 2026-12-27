@@ -4,6 +4,12 @@ const EU_COUNTRIES = new Set([
   'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
 ]);
 
+/** Whether `country` (ISO alpha-2) is an EU member state. */
+export function isEuCountry(country: string | null | undefined): boolean {
+  const code = country?.trim().toUpperCase() ?? '';
+  return code === 'NL' || code === 'BE' || EU_COUNTRIES.has(code);
+}
+
 /** Which words a contact's tax and registration fields use. */
 export interface ContactIdKinds {
   /** The tax number field: a VAT number, a GSTIN, or a plain tax id. */

@@ -680,6 +680,7 @@ pub async fn post_journal_entry(
             for (key, value) in &tax.extra {
                 row.insert(key.clone(), value.clone());
             }
+            crate::oss::mark(&mut row);
             TAX_LINES.values(&row)
         })
         .collect();

@@ -39,6 +39,10 @@ vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
     entity: { jurisdictionSettings: { kor: jurisdiction.kor } },
   }),
 }));
+vi.mock('@/lib/router', async () => {
+  const { HrefLink } = await import('../invoices/components/test-utils');
+  return { Link: HrefLink };
+});
 vi.mock('./gst-return-page', () => ({ default: () => null }));
 vi.mock('./br-apuracao-page', () => ({ default: () => null }));
 

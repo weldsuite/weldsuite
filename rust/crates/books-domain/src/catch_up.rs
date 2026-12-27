@@ -192,6 +192,7 @@ fn tax_rows_for(
             ] {
                 row.insert(key.to_owned(), value);
             }
+            crate::oss::mark(&mut row);
             row
         })
         .collect()

@@ -139,6 +139,13 @@ describe('Important dates', () => {
     expect(rows[3][0]).toMatch(/^VAT return 2026/);
   });
 
+  it('lists the One-Stop Shop return next to the VAT return', () => {
+    m.books = { data: dates([vat(), vat({ kind: 'oss_return' })]) };
+    const rows = show();
+    expect(rows.map(([, href]) => href)).toEqual(['/weldbooks/vat', '/weldbooks/vat/oss']);
+    expect(rows[1][0]).toMatch(/^OSS return Q4 2026File and pay by this date.*31/);
+  });
+
   it('keeps a VAT return and a request in sight among many invoices', () => {
     m.books = { data: dates([...Array.from({ length: 9 }, (_, i) => item({ id: `inv_${i}` })), vat()]) };
     m.sign = { data: [envelope] };

@@ -493,6 +493,93 @@ async fn load_entity_rates(
     Ok(rates)
 }
 
+/// The One-Stop Shop rates among a document's lines ([`crate::oss`]), at the
+/// percentage of the document's date. Only a registered seller charges them,
+/// and only on sales to other countries; a credit note takes back what its
+/// invoice charged, so it has that invoice's date and needs no registration.
+async fn resolve_oss_rates(
+    db: &PgPool,
+    args: &TaxArgs<'_>,
+    ids: &[String],
+) -> Result<Vec<RateTableRate>, TaxError> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let refuse = |message: String| Err(TaxError::Calculation(message));
+    if args.direction != Direction::Sales {
+        return refuse(
+            "A One-Stop Shop (OSS) rate is for sales only. Choose a purchase rate.".into(),
+        );
+    }
+    let credit = args
+        .document
+        .is_some_and(|d| d.kind == DocumentKind::CreditMemo);
+    let mut day = args
+        .document
+        .map(|d| d.issue_date.day())
+        .filter(|d| crate::dates::is_iso_date(d))
+        .unwrap_or_else(eu_vat::today);
+    if let Some(original) = args
+        .document
+        .filter(|_| credit)
+        .and_then(|d| d.original_invoice_id.as_deref())
+        && let Some(issued) = issued_on(db, original).await?
+    {
+        day = issued;
+    }
+    if !credit && !crate::oss::registered_on(&orm(db), args.entity_id, &day).await? {
+        return refuse(format!(
+            "This company has no One-Stop Shop (OSS) registration on {day}. Add it under Settings > Legal entities, or choose one of your own VAT rates."
+        ));
+    }
+    let seller = entity_country(db, args.entity_id).await?;
+    let mut rates = Vec::with_capacity(ids.len());
+    for id in ids {
+        let Some(rate) =
+            crate::oss::OssRate::parse(id).filter(|r| Some(r.country) != seller.as_deref())
+        else {
+            return refuse(format!(
+                "Tax rate {id} is not a VAT rate of another EU country"
+            ));
+        };
+        let percent = rate
+            .percent(&day)
+            .map_err(|error| TaxError::Calculation(error.to_string()))?;
+        rates.push(RateTableRate {
+            id: id.clone(),
+            name: crate::oss::rate_name(&percent, rate.country),
+            kind: "sales".into(),
+            rate: percent,
+            tax_category_code: Some(crate::oss::CATEGORY.into()),
+            jurisdiction_metadata: None,
+        });
+    }
+    Ok(rates)
+}
+
+/// The day an invoice was issued.
+async fn issued_on(db: &PgPool, invoice_id: &str) -> Result<Option<String>, DbErr> {
+    let issued: Option<time::PrimitiveDateTime> = invoices::Entity::find()
+        .select_only()
+        .column(invoices::Column::IssueDate)
+        .filter(invoices::Column::Id.eq(invoice_id))
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(issued.map(|at| at.date().to_string()))
+}
+
+/// The entity's jurisdiction, as a country code.
+async fn entity_country(db: &PgPool, entity_id: &str) -> Result<Option<String>, DbErr> {
+    entities::Entity::find()
+        .select_only()
+        .column(entities::Column::JurisdictionCode)
+        .filter(entities::Column::Id.eq(entity_id))
+        .into_tuple()
+        .one(&orm(db))
+        .await
+}
+
 /// `assertRateDirection(rateById, direction)`.
 fn assert_rate_direction(rates: &[RateTableRate], direction: Direction) -> Result<(), TaxError> {
     let wrong = match direction {
@@ -555,7 +642,10 @@ async fn drop_kor_rates(
     rate_ids: &mut [Option<String>],
 ) -> Result<bool, TaxError> {
     let positive = |rate: Option<&str>| js::numeric_text(rate) > 0.0;
-    let charges = |id: &str| rates.iter().any(|r| r.id == id && positive(Some(&r.rate)));
+    // The scheme is about the seller's own VAT: another country's (OSS) stays.
+    let charges = |id: &str| {
+        !crate::oss::is_oss_id(id) && rates.iter().any(|r| r.id == id && positive(Some(&r.rate)))
+    };
     let taxed = rate_ids.iter().zip(args.items).any(|(id, item)| match id {
         Some(id) => charges(id),
         None => positive(item.tax_rate.as_deref()),
@@ -606,8 +696,12 @@ async fn calculate_rate_table_tax(
             rate_ids.push(id.clone());
         }
     }
-    let rates = load_entity_rates(db, args.entity_id, &rate_ids).await?;
+    let (oss_ids, own_ids): (Vec<String>, Vec<String>) = rate_ids
+        .into_iter()
+        .partition(|id| crate::oss::is_oss_id(id));
+    let mut rates = load_entity_rates(db, args.entity_id, &own_ids).await?;
     assert_rate_direction(&rates, args.direction)?;
+    rates.extend(resolve_oss_rates(db, args, &oss_ids).await?);
     let rate_of = |id: &str| rates.iter().find(|r| r.id == id);
     let kor = drop_kor_rates(db, args, &rates, &mut rate_ids_of).await?;
 

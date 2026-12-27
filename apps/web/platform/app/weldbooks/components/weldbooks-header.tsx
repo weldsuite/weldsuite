@@ -39,6 +39,7 @@ export function WeldbooksHeader({
     accounts: th.accounts,
     journal: th.journal,
     vat: th.vat,
+    oss: t.weldbooksNl.oss.open,
     banking: th.banking,
     transactions: th.transactions,
     reconciliation: th.reconciliation,

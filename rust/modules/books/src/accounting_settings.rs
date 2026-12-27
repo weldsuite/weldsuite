@@ -105,6 +105,12 @@ where
                 .patch(update_kor)
                 .route_layer(need("accounts:update")),
         )
+        // The One-Stop Shop: registered or not, the EU sales against the
+        // threshold, and the VAT rates of a customer's country.
+        .route(
+            "/oss",
+            get(read_oss).route_layer(gate.require(["accounts:read", "invoices:read"])),
+        )
         .route("/inbox", post(inbox).route_layer(need("accounts:update")))
         .route(
             "/seed-workflows",
@@ -717,14 +723,52 @@ async fn update_reminders(
 
 /// Where the entity stands on `?date=` (today without it), the invoice
 /// `?exceptInvoiceId=` left out.
+/// The day a status is asked for: `?date=`, else today.
+fn asked_day<'a>(date: Option<&'a str>, today: &'a str) -> Result<&'a str, Refusal> {
+    match date.filter(|d| !d.is_empty()) {
+        Some(day) if weldsuite_books_domain::dates::is_iso_date(day) => Ok(day),
+        Some(_) => Err(Refusal::bad_request("date must be a date (YYYY-MM-DD)")),
+        None => Ok(today.get(..10).unwrap_or_default()),
+    }
+}
+
+/// `?date=&exceptInvoiceId=&country=`: where the entity stands with the
+/// One-Stop Shop, and with a `country` its VAT rates (`rates`), when a line
+/// can take them: another EU country, and a registration on the date.
+async fn read_oss(caller: Caller) -> Response {
+    use weldsuite_books_domain::oss;
+    use weldsuite_books_domain::tax::eu_vat::rates::territory;
+    reply(
+        async {
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let query = caller.query();
+            let today = now();
+            let day = asked_day(query.get("date"), &today)?;
+            let entity =
+                weldsuite_books_domain::document_posting::load_entity(&caller.db, &entity_id)
+                    .await
+                    .map_err(|error| Refusal::Internal(error.to_string()))?;
+            let except = query.get("exceptInvoiceId").filter(|id| !id.is_empty());
+            let mut answer = oss::status(&caller.db, &entity, day, except).await?;
+            let own = entity["jurisdictionCode"].as_str().unwrap_or_default();
+            let rates = query
+                .get("country")
+                .filter(|c| answer["registered"] == true && territory(c) != own)
+                .map_or_else(Vec::new, |country| oss::rate_options(country, day));
+            answer["rates"] = json!(rates);
+            Ok(ok(answer))
+        }
+        .await,
+        "Failed to fetch the One-Stop Shop status",
+    )
+}
+
 async fn kor_answer(caller: &Caller, entity_id: &str) -> Reply {
     let query = caller.query();
     let today = now();
-    let day = match query.get("date").filter(|d| !d.is_empty()) {
-        Some(day) if weldsuite_books_domain::dates::is_iso_date(day) => day,
-        Some(_) => return Err(Refusal::bad_request("date must be a date (YYYY-MM-DD)")),
-        None => today.get(..10).unwrap_or_default(),
-    };
+    let day = asked_day(query.get("date"), &today)?;
     let entity = weldsuite_books_domain::document_posting::load_entity(&caller.db, entity_id)
         .await
         .map_err(|error| Refusal::Internal(error.to_string()))?;

@@ -37,6 +37,7 @@ import {
 } from '@/components/objects/vat-return/vat-return-model';
 import { PreprodBadge } from '@/components/accounting/digipoort-filing';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
 import { korActiveOn, type KorSettings } from '@/lib/weldbooks/nl-invoice';
@@ -397,6 +398,12 @@ export default function VatReturnsPage() {
           {kor?.endDate ? tk.until.replace('{date}', formatDate(kor.endDate)) : tk.active}
         </InfoBanner>
       ) : null}
+      <p className="flex flex-wrap items-baseline gap-x-2 px-4 pt-4 text-sm sm:px-6">
+        <span className="text-muted-foreground">{t.weldbooksNl.oss.description}</span>
+        <Link href="/weldbooks/vat/oss" className="font-medium underline underline-offset-2">
+          {t.weldbooksNl.oss.open}
+        </Link>
+      </p>
       {/* BTW-aangiftes */}
       <div className="flex-none shrink-0">
       {showIcp ? <h2 className="px-4 pt-4 text-sm font-semibold sm:px-6">{tv.returnsTitle}</h2> : null}

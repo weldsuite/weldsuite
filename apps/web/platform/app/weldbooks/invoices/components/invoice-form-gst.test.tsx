@@ -29,6 +29,7 @@ vi.mock('@tanstack/react-router', async () => {
 });
 vi.mock('@/hooks/queries/use-weldbooks-sales-queries', () => ({
   useKorStatus: () => ({ data: undefined, isPending: true }),
+  useOssStatus: () => ({ data: undefined, isPending: true }),
   useUpdateKor: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({

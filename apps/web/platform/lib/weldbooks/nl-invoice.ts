@@ -51,8 +51,14 @@ export function nlComplianceNotices(
   const has = (category: string) => Boolean(invoice.taxBreakdown?.some((row) => row.taxCategoryCode === category));
   const notices: string[] = [];
   const day = String(invoice.issueDate ?? '').slice(0, 10);
+  // Another EU country's VAT (One-Stop Shop) is not the company's own, so the scheme says nothing about it.
+  const rows = invoice.taxBreakdown ?? [];
+  const otherVat = rows.filter((row) => row.taxCategoryCode === 'oss');
+  const ownVat = Number(invoice.taxTotal ?? 0) - otherVat.reduce((sum, row) => sum + Number(row.taxAmount), 0);
+  const onlyOtherVat = rows.length > 0 && otherVat.length === rows.length;
   // A credit note for an invoice from before the scheme keeps its VAT.
-  if (korActiveOn(entity.jurisdictionSettings?.kor as KorSettings | undefined, day) && !Number(invoice.taxTotal ?? 0)) {
+  const kor = entity.jurisdictionSettings?.kor as KorSettings | undefined;
+  if (korActiveOn(kor, day) && Math.abs(ownVat) < 0.005 && !onlyOtherVat) {
     notices.push(NL_NOTICE_KOR);
   }
   if (has('eu_b2b_goods')) notices.push(NL_NOTICE_ICL);

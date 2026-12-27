@@ -405,6 +405,7 @@ export const weldsuiteHome = {
       oldest: 'Oudste vervaldatum',
       invoice: 'Factuur {number}',
       vatReturn: 'Btw-aangifte {period}',
+      ossReturn: 'OSS-aangifte {period}',
       toFile: 'Uiterlijk op deze datum indienen en betalen',
       taxDeadline: 'Belastingdeadline',
       signatureExpires: 'Ondertekenverzoek verloopt, {signed} van {total} ondertekend',
