@@ -7,12 +7,16 @@
 //! Paths, bodies, status codes, messages and entity events are the
 //! TypeScript worker's; its tests run against this crate in the `books:
 //! sales-tax` conformance suite (`rust/conformance/suites.json`).
+//!
+//! `/api/accounting-due-dates` (`due_dates.rs`) is not from the worker: the
+//! deadlines of any entity, next to the calendar it reads for a US one.
 
 mod agencies;
 mod br_fiscal;
 mod calendar;
 mod certificates;
 mod common;
+mod due_dates;
 mod jurisdictions;
 mod nexus;
 pub mod reminders;
@@ -63,6 +67,10 @@ where
         ("/sales-tax-rules", rules::router(state.clone(), gate)),
         ("/sales-tax-zones", zones::router(state.clone(), gate)),
         ("/tax-calendar", calendar::router(state.clone(), gate)),
+        (
+            "/accounting-due-dates",
+            due_dates::router(state.clone(), gate),
+        ),
         ("/tax-returns", returns::router(state.clone(), gate)),
         (
             "/exemption-certificates",

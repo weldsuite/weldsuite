@@ -3,6 +3,8 @@ import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 export const WIDGET_MODULES = [
+  /** Widgets that show several apps' records together (their `apps`). */
+  'weldsuite',
   'analytics',
   'weldmail',
   'weldflow',
@@ -37,6 +39,7 @@ export const WIDGET_MODULES = [
 export type WidgetModule = (typeof WIDGET_MODULES)[number];
 
 export const WIDGET_IDS = [
+  'weldsuite-dates',
   'analytics-activity',
   'weldmail-inbox',
   'weldflow-my-tasks',
@@ -104,6 +107,8 @@ interface HomeWidgetSettingsFormProps<TSettings> {
 export interface HomeWidgetDefinition<TSettings = Record<string, unknown>> {
   id: WidgetId;
   module: WidgetModule;
+  /** The apps a `weldsuite` widget reads: it is offered with any one of them. */
+  apps?: readonly WidgetModule[];
   // Title and description are not stored here: the settings and home page read them from
   // `t.weldsuiteHome.widgets[id]`, so they follow the active language.
   icon: LucideIcon;

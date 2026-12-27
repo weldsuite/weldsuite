@@ -257,6 +257,7 @@
       "/api/accounting-contacts",
       "/api/accounting-dashboard",
       "/api/accounting-documents",
+      "/api/accounting-due-dates",
       "/api/accounting-entities",
       "/api/accounting-exports",
       "/api/accounting-reports",
