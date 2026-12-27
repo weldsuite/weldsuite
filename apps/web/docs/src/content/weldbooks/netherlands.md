@@ -1,6 +1,6 @@
 ---
 title: Dutch VAT and annual reports
-description: Calculate and file the Dutch VAT return and ICP declaration, use the small business scheme and the One-Stop Shop, download the XAF audit file and prepare the annual report for the KvK.
+description: Calculate and file the Dutch VAT return and ICP declaration, use the small business schemes and the One-Stop Shop, download the XAF audit file and prepare the annual report for the KvK.
 ---
 
 A Dutch entity gets everything the Belastingdienst and the KvK ask of a small business: the VAT return (BTW-aangifte), the ICP declaration, the XAF audit file and the annual report (jaarrekening). The figures come straight from your books. {% .lead %}
@@ -134,6 +134,24 @@ A credit note for an invoice from before the scheme keeps its VAT.
 The scheme has a turnover limit of €20,000 per calendar year. The same card shows this year's turnover against it. The turnover comes from the invoices and credit notes booked in WeldBooks, without VAT. Sales you keep elsewhere count too, and the sale of business assets does not, so correct for those yourself. If the limit changes, or another one applies to you, enter it under **Turnover limit per calendar year**.
 
 From 80% of the limit on, WeldBooks warns you on the card and on new invoices. The KOR ends with the invoice that passes the limit, so that invoice already carries VAT. The invoice form tells you when it happens: click **Charge VAT from** (the invoice date), choose the VAT rate of each line, and save. WeldBooks does not end the scheme by itself, and does not tell the Belastingdienst: report it there yourself.
+
+---
+
+## Small business scheme in other EU countries (EU-KOR)
+
+With the EU-KOR you charge no VAT to consumers in the EU countries you registered for, as long as your turnover stays below each country's own limit and below €100,000 per calendar year in the whole EU. Every quarter you report your turnover per country to the Belastingdienst.
+
+1. Register for the EU-KOR with the Belastingdienst.
+2. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+3. Under **Small business scheme in other EU countries (EU-KOR)**, enter the **Start date**.
+4. Choose each country under **Add a country**, and enter its **Turnover limit** in euros. WeldBooks does not know these limits: they differ per country and can change.
+5. Click **Save**.
+
+From the start date, new invoices to customers without a VAT number in those countries start without VAT. The same card shows this year's turnover in the whole EU and per country, and warns from 80% of a limit on. Sales to consumers in other EU countries count as Dutch turnover until they pass €10,000 in a year. When you pass €100,000, the scheme ends at once: sign off with the Belastingdienst and enter the date under **Ended on**.
+
+To send the quarterly statement, go to **Reports** → **VAT Returns** → **EU-KOR turnover statement**, choose the quarter, and copy the turnover per country to the form of the Belastingdienst. It is due on the last day of the month after the quarter, also without turnover. It stays under **Important dates** on your home page until you click **Mark as filed**.
+
+{% figure src="/images/help/weldbooks-eu-kor-statement.png" alt="The EU-KOR turnover statement of a quarter, with turnover for the Netherlands, Germany and France" caption="Turnover without VAT per country, ready to copy." /%}
 
 ---
 

@@ -406,6 +406,8 @@ export const weldsuiteHome = {
       invoice: 'Factuur {number}',
       vatReturn: 'Btw-aangifte {period}',
       ossReturn: 'OSS-aangifte {period}',
+      euKorReturn: 'Opgaaf EU-KOR {period}',
+      toSend: 'Uiterlijk op deze datum versturen',
       toFile: 'Uiterlijk op deze datum indienen en betalen',
       taxDeadline: 'Belastingdeadline',
       signatureExpires: 'Ondertekenverzoek verloopt, {signed} van {total} ondertekend',

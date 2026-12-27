@@ -261,3 +261,80 @@ async fn a_seller_in_the_kor_still_charges_the_other_countrys_vat() {
         .unwrap();
     assert_eq!(tax, "19.00");
 }
+
+#[tokio::test]
+async fn the_eu_kor_counts_turnover_per_country_and_in_the_whole_eu() {
+    use weldsuite_books_domain::eu_kor;
+    let Some(world) = World::new() else { return };
+    let scheme = json!({ "euKor": {
+        "startDate": "2026-01-01",
+        "countries": [{ "country": "DE", "limit": 5000 }, { "country": "FR", "limit": null }],
+    } });
+    let ent = seller(&world, None, Some(scheme)).await;
+    let rate = own_rate(&world, &ent).await;
+    booked(&world, &ent, (&rate, "5000", "2026-02-01", "NL")).await;
+    // Below the threshold for sales to consumers abroad: Dutch turnover.
+    let (_, fine) = booked(&world, &ent, ("", "8000", "2026-03-01", "DE")).await;
+    assert_eq!(fine["warnings"].to_string().matches("EU-KOR").count(), 0);
+    // The invoice that passes it, and those after it, count there; the lines
+    // should have no VAT.
+    let (_, told) = booked(&world, &ent, (&rate, "4500", "2026-04-01", "DE")).await;
+    assert!(told.to_string().contains("(EU-KOR) in DE"), "{told}");
+    let (last, told) = booked(&world, &ent, ("", "90000", "2026-05-01", "FR")).await;
+    assert!(!told.to_string().contains("One-Stop Shop"), "{told}");
+
+    let row = load_entity(&world.db, &ent).await.unwrap();
+    let of = async |quarter: u8| {
+        let quarter = Quarter::new(2026, quarter).unwrap();
+        eu_kor::statement(&world.db, &row, quarter).await.unwrap()
+    };
+    let first = of(1).await;
+    assert_eq!(
+        first["lines"],
+        json!([{ "country": "NL", "turnover": 13000 }])
+    );
+    assert_eq!(first["registered"], true);
+    assert_eq!(first["dueDate"], "2026-04-30");
+    let second = of(2).await;
+    assert_eq!(
+        second["lines"],
+        json!([
+            { "country": "NL", "turnover": 0 },
+            { "country": "DE", "turnover": 4500 },
+            { "country": "FR", "turnover": 90000 },
+        ])
+    );
+    assert_eq!(second["total"], 94500);
+
+    let year = eu_kor::status(&world.db, &row, "2026-12-01").await.unwrap();
+    assert_eq!(year["turnover"], 107_500);
+    assert_eq!(year["level"], "over");
+    assert_eq!(year["crossedBy"]["invoiceId"], last.as_str());
+    let levels: Vec<String> = year["countries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| format!("{} {} {}", c["country"], c["exempt"], c["level"]))
+        .collect();
+    assert_eq!(
+        levels,
+        [
+            "\"DE\" true \"near\"",
+            "\"FR\" true \"ok\"",
+            "\"NL\" false \"ok\""
+        ]
+    );
+}
+
+#[tokio::test]
+async fn the_threshold_in_euros_is_not_held_against_another_currency() {
+    let Some(world) = World::new() else { return };
+    let ent = seller(&world, None, None).await;
+    let rate = own_rate(&world, &ent).await;
+    booked(&world, &ent, (&rate, "50000", "2026-03-01", "DE")).await;
+    let mut row = load_entity(&world.db, &ent).await.unwrap();
+    row["baseCurrency"] = json!("SEK");
+    let now = status(&world.db, &row, "2026-06-01", None).await.unwrap();
+    assert_eq!((&now["level"], &now["limit"]), (&json!("ok"), &Value::Null));
+    assert_eq!(now["available"], true);
+}

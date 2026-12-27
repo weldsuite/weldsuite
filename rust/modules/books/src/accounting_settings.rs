@@ -108,6 +108,16 @@ where
         // The One-Stop Shop: registered or not, the EU sales against the
         // threshold, and the VAT rates of a customer's country.
         .route(
+            "/eu-kor",
+            get(read_eu_kor).route_layer(gate.require(["accounts:read", "invoices:read"])),
+        )
+        .route(
+            "/eu-kor",
+            axum::routing::put(update_eu_kor)
+                .patch(update_eu_kor)
+                .route_layer(gate.require(["accounts:update"])),
+        )
+        .route(
             "/oss",
             get(read_oss).route_layer(gate.require(["accounts:read", "invoices:read"])),
         )
@@ -844,6 +854,99 @@ async fn update_kor(
         }
         .await,
         "Failed to update the KOR settings",
+    )
+}
+
+// ── GET|PUT|PATCH /eu-kor ───────────────────────────────────────────────────
+
+async fn eu_kor_answer(caller: &Caller, entity_id: &str) -> Reply {
+    let query = caller.query();
+    let today = now();
+    let day = asked_day(query.get("date"), &today)?;
+    let entity = weldsuite_books_domain::document_posting::load_entity(&caller.db, entity_id)
+        .await
+        .map_err(|error| Refusal::Internal(error.to_string()))?;
+    Ok(ok(weldsuite_books_domain::eu_kor::status(
+        &caller.db, &entity, day,
+    )
+    .await?))
+}
+
+/// The small-business scheme in other EU countries on `?date=` (today without
+/// it): its settings, and the year's turnover per country against the limits.
+async fn read_eu_kor(caller: Caller) -> Response {
+    reply(
+        async {
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            eu_kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to fetch the EU-KOR settings",
+    )
+}
+
+/// `{ startDate?, endDate?, countries?: [{ country, limit }] }`: what is not
+/// named stays, `null` clears a date.
+async fn update_eu_kor(
+    caller: Caller,
+    State(state): State<BooksState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    use weldsuite_books_domain::eu_kor::EuKorSettings;
+    reply(
+        async {
+            let body = weldsuite_books_domain::http::json_of(&headers, &body)?;
+            let patch = body
+                .as_object()
+                .ok_or_else(|| Refusal::bad_request("The body must be an object"))?;
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let (settings, nl) = entity_settings_row(&caller, &entity_id).await?;
+            if !nl {
+                return Err(Refusal::bad_request(
+                    "The EU-KOR is for Dutch companies only",
+                ));
+            }
+            let before = EuKorSettings::of(settings.as_ref());
+            let after = before
+                .clone()
+                .changed(patch, "NL")
+                .map_err(Refusal::bad_request)?;
+            if before != after {
+                let next = after.stored_in(settings.as_ref());
+                weldsuite_books_domain::differences::store(&caller.db, &entity_id, &next).await?;
+                let mut changes = Map::new();
+                changes.insert(
+                    "euKor".to_owned(),
+                    change(before.to_json(), after.to_json()),
+                );
+                write_accounting_audit(
+                    &caller,
+                    &caller.db,
+                    AuditInput {
+                        accounting_entity_id: Some(&entity_id),
+                        entity_type: "accounting_settings",
+                        entity_id: &entity_id,
+                        action: "updated",
+                        changes: Some(changes),
+                    },
+                )
+                .await;
+                caller.publish(
+                    &state,
+                    ACCOUNTING_SETTINGS_UPDATED,
+                    &entity_id,
+                    json!({ "entityId": entity_id, "euKor": after.to_json() }),
+                );
+            }
+            eu_kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to update the EU-KOR settings",
     )
 }
 

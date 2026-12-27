@@ -206,7 +206,7 @@ pub(crate) fn booked_in(
 
 /// What an invoice adds to the turnover, in its own currency: its lines
 /// without VAT, less a credit note's.
-const COUNTED: &str = "(SELECT COALESCE(SUM(i.line_total), 0) FROM invoice_items i \
+pub(crate) const COUNTED: &str = "(SELECT COALESCE(SUM(i.line_total), 0) FROM invoice_items i \
      LEFT JOIN tax_rates r ON r.id = i.tax_rate_id \
      WHERE i.invoice_id = invoices.id AND i.deleted_at IS NULL \
      AND COALESCE(r.tax_category_code, '-') <> 'eu_b2b_service' \

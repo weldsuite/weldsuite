@@ -9,11 +9,12 @@ use weldsuite_schema::tenant::entities;
 
 /// The keys with their own routes in `jurisdiction_settings` besides
 /// `differences`.
-pub const DELIVERY_KEYS: [&str; 4] = [
+pub const DELIVERY_KEYS: [&str; 5] = [
     crate::email_templates::KEY,
     crate::reminders::KEY,
     crate::kor::KEY,
     crate::oss::KEY,
+    crate::eu_kor::KEY,
 ];
 
 /// The entity's whole `jurisdictionSettings` (`None` for no such entity).

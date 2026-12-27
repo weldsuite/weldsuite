@@ -28,6 +28,7 @@ mod apuracao;
 mod brazil;
 mod digipoort;
 mod ecd;
+mod eu_kor;
 mod filing;
 mod fiscal;
 mod gst;

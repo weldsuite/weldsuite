@@ -287,7 +287,7 @@ pub async fn registered_in(
 
 /// The country an invoice is delivered to: its own address, else the
 /// customer's.
-const BUYER_COUNTRY: &str = "UPPER(TRIM(COALESCE(\
+pub(crate) const BUYER_COUNTRY: &str = "UPPER(TRIM(COALESCE(\
      NULLIF(invoices.shipping_address->>'country', ''), \
      NULLIF(invoices.billing_address->>'country', ''), \
      (SELECT COALESCE(NULLIF(p.shipping_address->>'country', ''), NULLIF(p.billing_address->>'country', ''), \
@@ -296,7 +296,7 @@ const BUYER_COUNTRY: &str = "UPPER(TRIM(COALESCE(\
 
 /// The customer's VAT number: as it was when the invoice was booked, else as
 /// it is now.
-const BUYER_VAT: &str = "COALESCE(NULLIF(TRIM(invoices.contact_tax_number), ''), \
+pub(crate) const BUYER_VAT: &str = "COALESCE(NULLIF(TRIM(invoices.contact_tax_number), ''), \
      (SELECT NULLIF(TRIM(c.vat_number), '') FROM parties p JOIN companies c ON c.id = p.company_id \
       WHERE p.id = invoices.contact_id))";
 
@@ -427,6 +427,9 @@ impl<'a> Seller<'a> {
 /// `level` (`ok`, `near`, `over`). Over in the year before is over all this
 /// year. `except` leaves an invoice out.
 ///
+/// The threshold is in euros, so `limit` is null and nothing is counted for an
+/// entity that keeps its books in another currency.
+///
 /// # Errors
 ///
 /// The database's.
@@ -447,7 +450,7 @@ pub async fn status(
         "year": year,
         "turnover": 0,
         "previousTurnover": 0,
-        "limit": js::number_value(LIMIT),
+        "limit": (seller.base == "EUR").then(|| js::number_value(LIMIT)),
         "level": "ok",
         "crossedBy": null,
     });
@@ -455,11 +458,14 @@ pub async fn status(
         return Ok(out);
     }
     let registration = registration_on(&orm(db), seller.id, day).await?;
+    out["registered"] = json!(registration.is_some());
+    out["registeredFrom"] = json!(registration.flatten().map(|d| d.to_string()));
+    if seller.base != "EUR" {
+        return Ok(out);
+    }
     let current = turnover(db, &seller, year, except).await?;
     let previous = turnover(db, &seller, year - 1, except).await?;
     let level = level_of(current, previous);
-    out["registered"] = json!(registration.is_some());
-    out["registeredFrom"] = json!(registration.flatten().map(|d| d.to_string()));
     out["turnover"] = js::number_value(current);
     out["previousTurnover"] = js::number_value(previous);
     out["level"] = json!(level);
@@ -489,7 +495,7 @@ fn level_of(current: f64, previous: f64) -> &'static str {
 
 /// What to say when a consumer in another EU country gets the seller's own
 /// VAT while the threshold is passed and there is no registration; `None`
-/// when that is fine.
+/// when that is fine. In a country of the EU-KOR the invoice has no VAT at all.
 ///
 /// # Errors
 ///
@@ -518,8 +524,15 @@ pub async fn missing_registration(
         .as_str()
         .and_then(|d| d.get(..10))
         .unwrap_or_default();
+    let eu_kor = crate::eu_kor::EuKorSettings::of(entity.get("jurisdictionSettings"));
+    if seller.country == "NL" && eu_kor.exempt(&country, day) {
+        let charged = js::js_number_value(invoice.get("taxTotal")) != 0.0;
+        return Ok(charged.then(|| {
+            format!("You use the small-business scheme (EU-KOR) in {country}, so an invoice to a consumer there has no VAT. Choose no VAT on its lines.")
+        }));
+    }
     let before = status(db, entity, day, Some(id)).await?;
-    if before["registered"] == true {
+    if before["registered"] == true || before["limit"] == Value::Null {
         return Ok(None);
     }
     let own = turnover_of(db, id, seller.base).await?;

@@ -670,7 +670,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     (index: number, taxRateId: string | null) => update(index, { ...form.getValues(`items.${index}`), taxRateId }),
     [form, update],
   );
-  const { taxRates, otherCountryRates, defaultRateId, kor, oss } = useLineTaxRates({
+  const { taxRates, otherCountryRates, defaultRateId, kor, oss, noVatAbroad } = useLineTaxRates({
     isNew: mode === 'add',
     invoiceId: invoice?.id,
     issueDate,
@@ -678,6 +678,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     isCreditMemo,
     buyerCountry,
     consumerAbroad,
+    entity,
     salesTax: features.salesTax,
     usedRates: stored?.items,
     lineRateIds,
@@ -851,6 +852,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
           />
           <OssNotice
             oss={oss}
+            exempt={noVatAbroad}
             country={buyerCountry ?? ''}
             subtotal={displayCurrency === entityCurrency ? Number(totals.subtotal) || 0 : null}
           />

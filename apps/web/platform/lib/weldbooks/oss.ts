@@ -23,6 +23,7 @@ export function matchingOssRate(id: string, rates: readonly OssRateOption[]): st
 
 /** The threshold's level once `added` is sold too. */
 export function ossLevelWith(oss: Pick<OssStatus, 'turnover' | 'previousTurnover' | 'limit'>, added: number): OssStatus['level'] {
+  if (oss.limit === null) return 'ok';
   const turnover = oss.turnover + added;
   if (turnover > oss.limit || oss.previousTurnover > oss.limit) return 'over';
   return turnover >= oss.limit * 0.8 ? 'near' : 'ok';
