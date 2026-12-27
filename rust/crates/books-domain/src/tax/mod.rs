@@ -556,13 +556,13 @@ async fn drop_kor_rates(
 ) -> Result<bool, TaxError> {
     let positive = |rate: Option<&str>| js::numeric_text(rate) > 0.0;
     let charges = |id: &str| rates.iter().any(|r| r.id == id && positive(Some(&r.rate)));
-    let charged = rate_ids.iter().zip(args.items).any(|(id, item)| match id {
+    let taxed = rate_ids.iter().zip(args.items).any(|(id, item)| match id {
         Some(id) => charges(id),
         None => positive(item.tax_rate.as_deref()),
     });
     let Some(doc) = args
         .document
-        .filter(|d| charged && d.kind != DocumentKind::CreditMemo)
+        .filter(|d| taxed && d.kind != DocumentKind::CreditMemo)
     else {
         return Ok(false);
     };
