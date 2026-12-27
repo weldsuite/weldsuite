@@ -26,7 +26,7 @@ use weldsuite_schema::tenant::{chat_channel_members as members, chat_channels, c
 use crate::json_error;
 use crate::notify_level::{ChatNotice, silenced_members};
 use crate::publish::Realtime;
-use crate::text::{js_len, js_prefix, mention_bodies};
+use crate::text::{build_message_preview, mention_bodies};
 
 /// Who posts, where (`PostSystemChatMessageContext`).
 #[derive(Clone)]
@@ -134,11 +134,7 @@ pub async fn post_system_chat_message(
     .exec_without_returning(&orm_db)
     .await?;
 
-    let preview = if js_len(input.content) > 100 {
-        format!("{}...", js_prefix(input.content, 100))
-    } else {
-        input.content.to_owned()
-    };
+    let preview = build_message_preview(ctx.db, input.content).await;
     chat_channels::Entity::update_many()
         .col_expr(chat_channels::Column::LastMessageAt, Expr::value(now))
         .col_expr(
