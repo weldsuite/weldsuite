@@ -386,7 +386,7 @@ pub(crate) async fn send(
     kind: Kind,
 ) -> Delivery {
     let recipients = recipients(mail);
-    let Some(transport) = context.bindings.transport.clone() else {
+    let Some(transport) = context.bindings.system_transport() else {
         tracing::warn!(
             "[calendar-api/booking-mail] no mail transport: the mail for event {} is not sent",
             mail.event_id
@@ -439,6 +439,11 @@ pub(crate) async fn send(
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
+    use weldsuite_mail_domain::outbound::OutboundBindings;
+    use weldsuite_ports::{MailTransport, RecordingMailTransport};
+
     use super::*;
 
     fn mail() -> BookingMail {
@@ -494,6 +499,37 @@ mod tests {
         assert_eq!(emails, ["lisa@x.test", "bob@x.test"]);
         assert!(!all[0].guest);
         assert!(all[1].guest);
+    }
+
+    /// The customer relay refuses WeldSuite's own address (the MTA: `550
+    /// 5.7.1 sender domain not authorised for this pool`).
+    #[tokio::test]
+    async fn booking_mail_takes_the_system_relay_not_the_customer_one() {
+        let customer = Arc::new(RecordingMailTransport::new());
+        let system = Arc::new(RecordingMailTransport::new());
+        // No database: the guard's lookups fail open.
+        let db = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(Duration::from_millis(50))
+            .connect_lazy("postgres://nobody@127.0.0.1:1/none")
+            .unwrap_or_else(|error| panic!("a lazy pool: {error}"));
+        let context = MailContext {
+            db,
+            clerk_org_id: "org_1".to_owned(),
+            environment: None,
+            app_url: None,
+            from_override: None,
+            bindings: OutboundBindings {
+                transport: Some(Arc::clone(&customer) as Arc<dyn MailTransport>),
+                system: Some(Arc::clone(&system) as Arc<dyn MailTransport>),
+                ..OutboundBindings::default()
+            },
+            master: None,
+            cache: None,
+        };
+        let delivery = send(&context, "ws_1", &mail(), Kind::Confirmed).await;
+        assert_eq!(delivery, Delivery::Sent);
+        assert_eq!(system.sent().len(), 2);
+        assert_eq!(customer.sent().len(), 0);
     }
 
     #[test]
