@@ -33,6 +33,7 @@ export * from './schemas/mail-scheduled';
 export * from './schemas/mail-follow-ups';
 export * from './schemas/mail-snooze';
 export * from './schemas/mail-subscriptions';
+export * from './schemas/mail-security';
 export * from './schemas/mail-sync';
 export * from './schemas/mail-threads';
 export * from './schemas/mail-weldmail';
@@ -56,6 +57,7 @@ export * from './domains/mail-subscriptions';
 export * from './domains/mail-sync';
 export * from './domains/mail-threads';
 export * from './domains/mail-weldmail';
+export * from './domains/mail-security';
 export * from './domains/mail-sending';
 export * from './domains/mail-ai';
 

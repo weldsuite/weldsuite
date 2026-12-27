@@ -157,6 +157,7 @@ where
         .merge(routes::mail_ai::routes(state.clone(), gate))
         .merge(routes::mail_analytics::routes(state.clone(), gate))
         .merge(routes::mail_link_check::routes(state.clone(), gate))
+        .merge(routes::mail_security::routes(state.clone(), gate))
         .merge(routes::mail_messages::routes(state, gate))
 }
 

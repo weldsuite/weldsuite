@@ -2721,8 +2721,33 @@ export const settings = {
         templates: 'Sjablonen',
         labels: 'Labels',
         rules: 'Regels',
+        security: 'Beveiliging',
         groups: 'Groepen',
         limits: 'Verzendlimieten',
+      },
+      security: {
+        title: 'Bescherming tegen phishing',
+        description:
+          'WeldMail controleert inkomende e-mail op tekenen van phishing, zoals de naam van een collega op een extern adres, een domein dat op dat van jou lijkt, of een link die een andere site opent dan hij toont.',
+        levels: {
+          relaxed: {
+            label: 'Soepel',
+            hint: 'Toont een waarschuwing bij verdachte e-mail, maar verplaatst die nooit om deze tekenen naar Spam.',
+          },
+          standard: {
+            label: 'Standaard',
+            hint: 'Toont een waarschuwing bij verdachte e-mail en verplaatst die naar Spam als het vrijwel zeker phishing is.',
+          },
+          strict: {
+            label: 'Streng',
+            hint: 'Verplaatst e-mail al bij het eerste sterke teken naar Spam. Wijst ook op zwakkere tekenen, zoals een ander antwoordadres, en op afzenders die je nog nooit schreven.',
+          },
+        },
+        save: 'Opslaan',
+        saved: 'Bescherming tegen phishing bijgewerkt',
+        saveFailed: 'Bijwerken van bescherming tegen phishing mislukt',
+        loadFailed: 'Laden van bescherming tegen phishing mislukt',
+        adminOnly: 'Alleen een eigenaar of beheerder kan dit wijzigen.',
       },
       limits: {
         title: 'Verzendlimieten',

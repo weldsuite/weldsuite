@@ -156,7 +156,7 @@ pub fn host_candidates(url: &url::Url) -> Vec<String> {
 }
 
 /// `&amp;` and friends in an attribute value, the five that matter in a URL.
-fn decode_entities(value: &str) -> String {
+pub fn decode_entities(value: &str) -> String {
     value
         .replace("&amp;", "&")
         .replace("&#38;", "&")
@@ -241,7 +241,7 @@ fn script(c: char) -> Option<Script> {
 /// A punycode label that mixes Latin with Cyrillic or Greek, or that is
 /// Cyrillic or Greek made only of Latin look-alikes (under a non-IDN TLD):
 /// `аpple`, `раураl`. Honest IDN domains (`münchen.de`, `пример.рф`) pass.
-fn is_homograph(url: &url::Url) -> bool {
+pub fn is_homograph(url: &url::Url) -> bool {
     let Some(url::Host::Domain(domain)) = url.host() else {
         return false;
     };

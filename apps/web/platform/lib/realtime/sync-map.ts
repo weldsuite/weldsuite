@@ -558,6 +558,7 @@ export const platformSyncMap: EntitySyncMap = {
   // An email group (ADR MAIL-017): the groups list and the From picker's send-as choices.
   mail_group: inv(['mail', 'groups']),
   mail_label: inv(['mail', 'labels']),
+  mail_security_settings: inv(['mail', 'security']),
   mail_signature: inv(['mail', 'signatures']),
   email_follow_up: inv(['mail']),
   email_rule: inv(['mail', 'rules']),

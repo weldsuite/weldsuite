@@ -14,6 +14,8 @@ export const MAIL_ENTITY_EVENTS = {
   // An address that delivers into several mailboxes of the workspace.
   mail_group: ['created', 'updated', 'deleted'],
   mail_label: ['created', 'updated', 'deleted'],
+  // How strict the workspace's phishing checks on incoming mail are.
+  mail_security_settings: ['updated'],
   mail_signature: ['created', 'updated', 'deleted'],
   mail_subscription: ['unsubscribed'],
   email: ['created', 'updated', 'deleted', 'email_sent', 'email_scheduled', 'reply_sent'],
