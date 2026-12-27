@@ -189,7 +189,7 @@ pub(crate) fn next_ics_sequence() -> i64 {
 /// Whether the worker has a mail transport (`workerTransport(c.env)`): its
 /// `SEND_EMAIL`.
 pub(crate) fn has_transport(state: &CalendarState, caller: &Caller) -> bool {
-    caller.outbound(state).transport.is_some()
+    caller.outbound(state).system_transport().is_some()
 }
 
 /// The organizer's name, email and preferred zone (`getOrganizerInfo`).
@@ -561,7 +561,7 @@ async fn reserve_batch(
 /// when they put themselves on the list), after the guard reserved the batch;
 /// each send on its own, and what went out is committed.
 pub(crate) async fn send_calendar_event_emails(context: &MailContext, options: SendOptions) {
-    let Some(transport) = context.bindings.transport.clone() else {
+    let Some(transport) = context.bindings.system_transport() else {
         return;
     };
     if options.attendees.is_empty() {
