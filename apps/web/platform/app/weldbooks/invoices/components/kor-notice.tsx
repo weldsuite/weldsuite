@@ -31,7 +31,7 @@ export function KorNotice({ kor, issueDate, subtotal }: Readonly<KorNoticeProps>
 
   const turnover = kor.turnover + (subtotal ?? 0);
   // An earlier invoice may have passed the limit already: the scheme ends on that one's date, not on this one's.
-  const passed = kor.level === 'over' ? kor.crossedBy : null;
+  const passed = kor.level === 'over' && kor.crossedBy && kor.crossedBy.issueDate <= issueDate ? kor.crossedBy : null;
   const endDate = passed?.issueDate ?? issueDate;
   const fill = (text: string) =>
     text

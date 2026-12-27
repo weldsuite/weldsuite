@@ -135,7 +135,10 @@ async fn kor_crossing(
         return Ok(None);
     }
     // An earlier invoice passed it already: the scheme ended with that one.
-    if let Some(passed) = before.get("crossedBy").filter(|c| !c.is_null()) {
+    if let Some(passed) = before
+        .get("crossedBy")
+        .filter(|c| text(c, "issueDate").is_some_and(|at| at <= day))
+    {
         let number = text(passed, "invoiceNumber").unwrap_or_default();
         let ended = text(passed, "issueDate").unwrap_or_default();
         return Ok(Some(format!(
