@@ -3,6 +3,8 @@
  */
 export const HOST_ENTITY_EVENTS = {
   domain: ['created', 'updated', 'deleted', 'use_external', 'use_internal'],
+  // A host name of a domain that forwards to another address.
+  domain_forward: ['created', 'updated', 'deleted', 'verified', 'failed'],
   domain_transfer: ['created', 'updated', 'deleted', 'approved', 'rejected'],
   dns_record: ['created', 'updated', 'deleted'],
   dns_zone: ['created', 'updated', 'deleted'],

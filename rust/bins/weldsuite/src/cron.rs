@@ -182,6 +182,10 @@
 //!   still pending (ownership record, routing, certificate), from the master
 //!   `forms_custom_domains` alone (`crate::forms_domains`). Nothing while
 //!   custom form domains are off.
+//! - `domain-forwards` (every 10 minutes): WeldHost's forwarded host names
+//!   still pending (DNS, certificate), from the master `domain_forwards`
+//!   alone (`crate::domain_forwards`). Nothing while domain forwarding is
+//!   off.
 //! - `certificate-renewals` (daily, 06:30 UTC): warns a workspace's admins
 //!   when cert-manager can't renew the certificate of one of its own host
 //!   names (forms, shops, WeldPanel collection), from the master tables and
@@ -326,6 +330,7 @@ const JOBS: &[&str] = &[
     "stash-parcel-tracking",
     "storefront-hosts",
     "forms-domains",
+    "domain-forwards",
     "certificate-renewals",
     "mail-attachment-scan",
     "mail-threat-feeds",
@@ -408,6 +413,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "stash-parcel-tracking" => Box::pin(stash_parcel_tracking(config)).await,
             "storefront-hosts" => Box::pin(crate::storefront::sweep(config)).await,
             "forms-domains" => Box::pin(crate::forms_domains::sweep(config)).await,
+            "domain-forwards" => Box::pin(crate::domain_forwards::sweep(config)).await,
             "certificate-renewals" => Box::pin(certificate_renewals(config)).await,
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
@@ -1535,6 +1541,8 @@ async fn certificate_renewals(config: Config) -> Result<(), Box<dyn std::error::
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        // Only reads the certificates.
+        forwarding: None,
         certificates: Some(certificates),
     };
     let result =
@@ -1620,6 +1628,8 @@ async fn domain_auto_renew(config: Config) -> Result<(), Box<dyn std::error::Err
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        // Renewing a domain never touches its forwards.
+        forwarding: None,
         certificates: None,
     };
     let result =

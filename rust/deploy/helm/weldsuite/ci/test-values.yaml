@@ -81,6 +81,11 @@ config:
     customDomains:
       enabled: true
       collectorHost: collect.example.org
+  # WeldHost's redirect service: a fourth kind in the custom-domains policy.
+  host:
+    forwarding:
+      enabled: true
+      addresses: ["203.0.113.10", "2001:db8::10"]
   # The storefront renderer's contact-form sections embed it.
   forms:
     portalUrl: https://forms.example.org

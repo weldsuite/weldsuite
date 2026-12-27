@@ -351,6 +351,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- include "weldsuite.panelDomainsEnv" . }}
 {{- include "weldsuite.storefrontEnv" . }}
 {{- include "weldsuite.formsDomainsEnv" . }}
+{{- include "weldsuite.domainForwardingEnv" . }}
 {{- with .Values.config.jobs }}
 {{- $ingressUrl := include "weldsuite.restate.ingressUrl" $ }}
 {{- $adminUrl := include "weldsuite.restate.adminUrl" $ }}
@@ -885,7 +886,18 @@ names of any kind: the custom-domains Role, RoleBinding and admission policy
 (templates/custom-domains.yaml) and the service-account token.
 */}}
 {{- define "weldsuite.customDomains.enabled" -}}
-{{- if or (eq (include "weldsuite.panelDomains.enabled" .) "true") (eq (include "weldsuite.storefrontDomains.enabled" .) "true") (eq (include "weldsuite.formsDomains.enabled" .) "true") }}true{{ end }}
+{{- if or (eq (include "weldsuite.panelDomains.enabled" .) "true") (eq (include "weldsuite.storefrontDomains.enabled" .) "true") (eq (include "weldsuite.formsDomains.enabled" .) "true") (eq (include "weldsuite.domainForwarding.enabled" .) "true") }}true{{ end }}
+{{- end }}
+
+{{- /*
+WeldHost's domain forwarding (config.host.forwarding): "true" when it is on
+with the ingress load balancer's addresses (templates/service.yaml fails
+without them).
+*/}}
+{{- define "weldsuite.domainForwarding.enabled" -}}
+{{- with .Values.config.host.forwarding }}
+{{- if and .enabled .addresses }}true{{ end }}
+{{- end }}
 {{- end }}
 
 {{- /*
@@ -907,7 +919,8 @@ issuerKind, admissionPolicy }: the component label the server's objects of
 that kind carry (keep in step with the profiles in Rust: LABELS in
 rust/modules/panel/src/monitor/cert_manager.rs, the storefront Profile in
 rust/bins/weldsuite/src/storefront.rs, the forms Profile in
-rust/bins/weldsuite/src/forms_domains.rs), and their issuer.
+rust/bins/weldsuite/src/forms_domains.rs, the forwards' Profile in
+rust/bins/weldsuite/src/domain_forwards.rs), and their issuer.
 */}}
 {{- define "weldsuite.customDomains.profiles" -}}
 {{- $profiles := list }}
@@ -924,6 +937,11 @@ rust/bins/weldsuite/src/forms_domains.rs), and their issuer.
 {{- if eq (include "weldsuite.formsDomains.enabled" .) "true" }}
 {{- with .Values.formsPortal.customDomains }}
 {{- $profiles = append $profiles (dict "component" "forms-domain" "issuer" .issuerRef.name "issuerKind" .issuerRef.kind "admissionPolicy" (.admissionPolicy | default dict).enabled) }}
+{{- end }}
+{{- end }}
+{{- if eq (include "weldsuite.domainForwarding.enabled" .) "true" }}
+{{- with .Values.config.host.forwarding }}
+{{- $profiles = append $profiles (dict "component" "domain-forward" "issuer" .issuerRef.name "issuerKind" .issuerRef.kind "admissionPolicy" (.admissionPolicy | default dict).enabled) }}
 {{- end }}
 {{- end }}
 {{- toJson $profiles }}
@@ -1028,6 +1046,42 @@ to the forms portal's Service.
   value: {{ .issuerRef.kind | quote }}
 {{- with .dnsResolver }}
 - name: FORMS_DNS_RESOLVER
+  value: {{ . | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- /*
+config.host.forwarding as the FORWARD_* settings every pod running the binary
+reads (rust/bins/weldsuite/src/domain_forwards.rs): the server's routes and
+the domain-forwards job both check hosts. The redirect service's own address
+(FORWARD_LISTEN) is the server's alone (templates/deployment.yaml).
+*/}}
+{{- define "weldsuite.domainForwardingEnv" -}}
+{{- if eq (include "weldsuite.domainForwarding.enabled" .) "true" }}
+{{- with .Values.config.host.forwarding }}
+- name: FORWARD_DOMAINS
+  value: "cert-manager"
+- name: FORWARD_ADDRESSES
+  value: {{ join "," .addresses | quote }}
+- name: FORWARD_DOMAINS_NAMESPACE
+  value: {{ $.Release.Namespace | quote }}
+- name: FORWARD_DOMAINS_SERVICE
+  value: {{ include "weldsuite.fullname" $ | quote }}
+{{- /* The redirect service's listener, never the platform's port (templates/service.yaml). */}}
+- name: FORWARD_DOMAINS_SERVICE_PORT
+  value: "forward"
+{{- with (.ingressClassName | default $.Values.ingress.className) }}
+- name: FORWARD_DOMAINS_INGRESS_CLASS
+  value: {{ . | quote }}
+{{- end }}
+- name: FORWARD_DOMAINS_ISSUER
+  value: {{ .issuerRef.name | quote }}
+- name: FORWARD_DOMAINS_ISSUER_KIND
+  value: {{ .issuerRef.kind | quote }}
+{{- with .dnsResolver }}
+- name: FORWARD_DNS_RESOLVER
   value: {{ . | quote }}
 {{- end }}
 {{- end }}

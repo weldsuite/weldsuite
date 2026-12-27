@@ -382,6 +382,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/weldhost' },
           { title: 'Connect external domain', href: '/weldhost/connect-external-domain' },
           { title: 'Add DNS records', href: '/weldhost/manage-dns-records' },
+          { title: 'Forward a domain', href: '/weldhost/forward-domain' },
           { title: 'Register a domain', href: '/weldhost/register-domain' },
         ],
       },

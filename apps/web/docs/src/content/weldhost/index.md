@@ -17,6 +17,7 @@ With WeldHost you can:
 - Connect a domain you registered elsewhere, after you prove you own it
 - Copy its existing DNS records into WeldHost before you switch
 - Manage its DNS records from inside WeldSuite
+- Forward a domain or a subdomain to another website
 - See a domain's status, expiry date and nameservers in one place
 
 Once the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.
@@ -31,11 +32,11 @@ Search a name under **Register Domain** and pay for it with Mollie. The prices i
 
 Open **WeldHost** from the app rail. **My Domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.
 
-Click a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.
+Click a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **Forwarding**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.
 
 ### SSL certificates
 
-An address on your domain that you connect to WeldForms, WeldCommerce or WeldPanel, such as `forms.example.com`, gets a free SSL certificate from Let's Encrypt. You don't request it: it is issued once the DNS records the app shows are in place, and renewed automatically.
+An address on your domain that you connect to WeldForms, WeldCommerce or WeldPanel, such as `forms.example.com`, or that you [forward](/weldhost/forward-domain), gets a free SSL certificate from Let's Encrypt. You don't request it: it is issued once the DNS records the app shows are in place, and renewed automatically.
 
 The domain's **SSL certificates** tab lists these addresses with the app, the status and the expiry date. **Waiting for DNS** means a record is still missing; the line below it says which. **Renewal failing** means the certificate still works but couldn't be renewed, usually because the address no longer points at WeldSuite. Owners and admins then get a notification before it expires.
 
@@ -63,4 +64,5 @@ Open your domain in WeldHost and check the **Nameservers** tab. When the zone st
 
 - [Connect external domain](/weldhost/connect-external-domain): use a domain you already own
 - [Add DNS records](/weldhost/manage-dns-records): point a website, email or verification record at a service
+- [Forward a domain](/weldhost/forward-domain): send its visitors on to another website
 - [Register a domain](/weldhost/register-domain): buy and renew a domain

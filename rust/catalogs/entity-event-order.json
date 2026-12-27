@@ -255,6 +255,7 @@
   "parcel_wallet",
   "parcel_settings",
   "domain",
+  "domain_forward",
   "domain_transfer",
   "dns_record",
   "dns_zone",

@@ -100,6 +100,14 @@ config:
     query:
       concurrency: 4
       memoryMb: 128
+  # WeldHost's domain forwarding: customers' domains sent on to another
+  # address, with a certificate each. FORWARD_ENABLED: "true" in the cluster's
+  # settings, with FORWARD_ADDRESSES the ingress load balancer's addresses,
+  # which WeldHost writes into the forwarded domains' zones.
+  host:
+    forwarding:
+      enabled: ${FORWARD_ENABLED:=false}
+      addresses: ${FORWARD_ADDRESSES:=[]}
   # Durable jobs (sign's finalize, …) on the in-cluster Restate; each pod
   # registers its jobs endpoint with the admin API at start.
   jobs:

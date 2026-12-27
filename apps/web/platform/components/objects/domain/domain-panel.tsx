@@ -11,7 +11,7 @@
  * which hand-rolled its own fixed positioning, expand animation, tab strip
  * and chat layout and therefore drifted visually from every other panel.
  *
- * Tabs: Details · DNS · Nameservers · Settings · History. The DNS tab is the
+ * Tabs: Details · DNS · Forwarding · Nameservers · Settings · History. The DNS tab is the
  * real thing — create / edit / delete records at the DNS host via
  * `/api/dns-records` (see `domain-dns-tab.tsx`).
  */
@@ -78,6 +78,7 @@ import {
   useDnsRecords,
   useDnsZones,
   useDomain,
+  useDomainForwardingAvailable,
   useDomainCertificates,
   useRefreshZoneStatus,
   useToggleAutoRenew,
@@ -87,6 +88,7 @@ import { DomainVerificationCard } from './domain-verification-card';
 import { getDomainTabs, type DomainTab } from './domain-tabs';
 import { useDeleteDomain } from './use-domain-data';
 import { usePreviewHelpDocsUiState } from '@/app/preview/help-docs/preview-help-docs-context';
+import { DomainForwards } from '@/app/weldhost/components/domain-forwards';
 import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
 import { UsedByWeldReachBadge } from '@/app/weldhost/components/used-by-weldreach-badge';
 import { canRenewDomain } from '@/app/weldhost/lib/domain-renewal';
@@ -696,6 +698,8 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
   // Only poll the DNS host for domains that actually have a zone there.
   useRefreshZoneStatus(id, zoneIsManageable);
 
+  const forwardingAvailable = useDomainForwardingAvailable();
+
   const recordsQuery = useDnsRecords(id, !!zone);
   const records = useMemo(() => recordsQuery.data?.data?.records ?? [], [recordsQuery.data]);
 
@@ -732,13 +736,14 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
       getDomainTabs({
         details: td.details,
         dns: td.dnsRecords,
+        forwarding: forwardingAvailable ? t.host.domainForwards.tab : undefined,
         certificates: td.certificates.tab,
         nameservers: td.nameservers,
         settings: td.settings,
         history: td.historyTab,
         dnsCount: records.length || undefined,
       }),
-    [td, records.length],
+    [td, t.host.domainForwards.tab, forwardingAvailable, records.length],
   );
 
   // DNS is the primary management surface for a domain — open there unless
@@ -844,6 +849,11 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
             readOnlyReason={dnsReadOnlyReason}
             initialShowAddRecord={previewUi?.initialShowAddRecord}
           />
+        )}
+        {domain && activeTab === 'forwarding' && (
+          <div className="p-4">
+            <DomainForwards domainId={domain.id} domainName={fullDomain} hasZone={zoneIsManageable} />
+          </div>
         )}
         {domain && activeTab === 'certificates' && (
           <div className="p-4">
