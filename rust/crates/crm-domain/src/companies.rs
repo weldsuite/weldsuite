@@ -893,11 +893,13 @@ impl CompanyPerson {
 }
 
 /// `listCompanyPeople(db, companyId, ownerScope)`: the company's people
-/// links with the live person's card, primary first.
+/// links with the live person's card, primary first. With `person_owner`,
+/// only the people that member owns.
 pub async fn list_company_people(
     db: &PgPool,
     company_id: &str,
     scope: Option<&str>,
+    person_owner: Option<&str>,
 ) -> DomainResult<Vec<Value>> {
     use person_companies::Column as Pc;
     if scope.is_some() && get_company(db, company_id, scope).await?.is_none() {
@@ -936,6 +938,10 @@ pub async fn list_company_people(
         )
         .filter(Pc::CompanyId.eq(company_id))
         .filter(people::Column::DisplayName.is_not_null())
+        .filter(
+            Condition::all()
+                .add_option(person_owner.map(|owner| people::Column::OwnerId.eq(owner))),
+        )
         .order_by_desc(Pc::IsPrimary)
         .order_by_desc(Pc::CreatedAt)
         .into_model()

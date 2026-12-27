@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{
     COMPANY_ARCHIVED, COMPANY_CREATED, COMPANY_DELETED, COMPANY_UPDATED,
 };
-use weldsuite_catalogs::permission_keys::{COMPANIES_SCOPE_ALL, PEOPLE_READ};
+use weldsuite_catalogs::permission_keys::{COMPANIES_SCOPE_ALL, PEOPLE_READ, PEOPLE_SCOPE_ALL};
 use weldsuite_crm_domain::DomainError;
 use weldsuite_crm_domain::companies::{self as service, CompanyFilter, ListOptions};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text, query_values};
@@ -457,14 +457,22 @@ pub(crate) async fn unarchive(
 // ── GET /:id/people ─────────────────────────────────────────────────────────
 
 /// The people linked to the company. `companies:read` alone opens the
-/// company, not its people: without `people:read` there are none to show.
+/// company, not its people: without `people:read` there are none to show, and
+/// without `people:scope:all` only the caller's own.
 pub(crate) async fn people(caller: Caller, Path(id): Path<String>) -> Response {
     let result = async {
         if !caller.can(PEOPLE_READ) {
             return Ok(Data(Vec::<Value>::new()).into_response());
         }
         let scope = caller.scope(COMPANIES_SCOPE_ALL);
-        let rows = service::list_company_people(&caller.db, &id, scope.as_deref()).await?;
+        let person_owner = caller.scope(PEOPLE_SCOPE_ALL);
+        let rows = service::list_company_people(
+            &caller.db,
+            &id,
+            scope.as_deref(),
+            person_owner.as_deref(),
+        )
+        .await?;
         Ok(Data(rows).into_response())
     }
     .await;
