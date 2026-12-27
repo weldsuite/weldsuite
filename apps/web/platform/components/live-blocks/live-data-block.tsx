@@ -18,9 +18,9 @@ import {
 import type { PanelReportDto } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
 import { weldpanelKeys } from '@/hooks/queries/use-weldpanel-queries';
 import { isFeatureAvailable } from '@/lib/edition';
-import { interpolate, useI18n } from '@/lib/i18n/provider';
+import { useI18n } from '@/lib/i18n/provider';
 import { useWorkspaceHref } from '@/lib/workspace-url-rewrite';
-import { formatLiveTable, isNumeric } from './format';
+import { formatLiveTable, isNumeric, rowsShownNote } from './format';
 import { LiveSourcePicker } from './live-source-picker';
 import { focusNextPicker } from './picker-focus';
 import { liveFailureOf, liveRecordPath, liveSourcePath, type LiveFailure } from './sources';
@@ -170,13 +170,6 @@ function TableBody({ table }: Readonly<{ table: LiveTable }>) {
   if (table.rows.length === 0) return <LiveBlockMessage title={t.empty} />;
 
   const { header, rows } = formatLiveTable(table, language, t, getSheetDataStrings());
-  let footer: string | undefined;
-  if (table.hasMore) {
-    footer =
-      table.totalCount === null
-        ? interpolate(t.first, { shown: rows.length })
-        : interpolate(t.firstOf, { shown: rows.length, total: table.totalCount });
-  }
   return (
     <LiveBlockTable
       label={table.title}
@@ -189,7 +182,7 @@ function TableBody({ table }: Readonly<{ table: LiveTable }>) {
         const path = row.id ? liveRecordPath(table.objectType, row.id) : null;
         return { key: row.id ?? String(i), href: path ? toHref(path) : undefined, cells: rows[i]! };
       })}
-      footer={footer}
+      footer={rowsShownNote(table, t)}
     />
   );
 }

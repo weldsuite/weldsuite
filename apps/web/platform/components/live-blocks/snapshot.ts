@@ -15,7 +15,7 @@ import type { Language } from '@/lib/i18n/locales';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { interpolate } from '@/lib/i18n/provider';
 import { publicLink } from '@/lib/workspace-url-rewrite';
-import { formatLiveTable } from './format';
+import { formatLiveTable, rowsShownNote } from './format';
 import { liveFailureOf, liveSourcePath, loadLiveSource, type LiveSource, type LiveSourceApi } from './sources';
 import { getLiveBlockStrings, getSheetDataStrings } from './strings';
 
@@ -76,24 +76,17 @@ export async function snapshotLiveBlock(
     const table = await sourceTable(api, source, language);
     const title = source.kind === 'chart' ? source.report.name : source.table.title;
     const date = new Intl.DateTimeFormat(getIntlLocale(language), { dateStyle: 'long', timeStyle: 'short' }).format(now);
-    const shown = table.rows.length;
-    const more =
-      source.kind === 'table' && source.table.hasMore
-        ? ` · ${
-            source.table.totalCount === null
-              ? interpolate(t.first, { shown })
-              : interpolate(t.firstOf, { shown, total: source.table.totalCount })
-          }`
-        : '';
+    const note = source.kind === 'table' ? rowsShownNote(source.table, t) : null;
+    const details = [interpolate(t.snapshot.taken, { date }), note].filter(Boolean).join(' · ');
     return [
       {
         type: 'paragraph',
         content: [
           { type: 'link', href: publicLink(liveSourcePath(ref, source)), content: title },
-          { type: 'text', text: ` · ${interpolate(t.snapshot.taken, { date })}${more}`, styles: {} },
+          { type: 'text', text: ` · ${details}`, styles: {} },
         ],
       },
-      ...(shown > 0 ? [tableBlock(table)] : [{ type: 'paragraph', content: t.empty } as const]),
+      ...(table.rows.length > 0 ? [tableBlock(table)] : [{ type: 'paragraph', content: t.empty } as const]),
     ];
   } catch (error) {
     const failure = liveFailureOf(error);

@@ -86,9 +86,10 @@ async function loadObject(client: ClientApi, slug: string): Promise<LiveTable> {
   const records = await client.get<{ data: CustomObjectRecord[]; pagination: { totalCount: number; hasMore: boolean } }>(
     `/objects/${encodeURIComponent(slug)}/records?limit=${LIVE_BLOCK_ROWS}`,
   );
+  const entityType = `co_${slug}`;
   const [objects, definitions] = await Promise.all([
     client.get<{ data: CustomObject[] }>('/custom-objects'),
-    client.get<{ data: CustomFieldDefinition[] }>(`/custom-fields?entityType=${encodeURIComponent(`co_${slug}`)}`),
+    client.get<{ data: CustomFieldDefinition[] }>(`/custom-fields?entityType=${encodeURIComponent(entityType)}`),
   ]);
   const object = objects.data.find((candidate) => candidate.slug === slug);
   const fields = definitions.data.filter(
@@ -96,7 +97,7 @@ async function loadObject(client: ClientApi, slug: string): Promise<LiveTable> {
   );
   return {
     title: object?.labelPlural ?? slug,
-    objectType: `co_${slug}`,
+    objectType: entityType,
     columns: [
       { key: 'title', label: object?.labelSingular ?? slug, type: 'text' },
       ...fields.map((field) => ({

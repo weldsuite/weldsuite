@@ -3,6 +3,7 @@
 import type { LiveCell, LiveTable, LiveTableColumn } from '@weldsuite/app-api-client/schemas/live-blocks';
 import type { Language } from '@/lib/i18n/locales';
 import { formatMediumDate, getIntlLocale } from '@/lib/i18n/date-locale';
+import { interpolate } from '@/lib/i18n/provider';
 import type { LiveBlockStrings, SheetDataStrings } from './strings';
 
 export function isNumeric(column: LiveTableColumn): boolean {
@@ -54,4 +55,13 @@ export function formatLiveTable(
       table.columns.map((column, i) => formatLiveCell(row.cells[i] ?? null, column, language, words)),
     ),
   };
+}
+
+/** Says how many of the rows are shown, or null when that is all of them. */
+export function rowsShownNote(table: LiveTable, words: Pick<LiveBlockStrings, 'first' | 'firstOf'>): string | null {
+  if (!table.hasMore) return null;
+  const shown = table.rows.length;
+  return table.totalCount === null
+    ? interpolate(words.first, { shown })
+    : interpolate(words.firstOf, { shown, total: table.totalCount });
 }
