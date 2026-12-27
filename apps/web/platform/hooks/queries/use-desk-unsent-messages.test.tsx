@@ -98,10 +98,33 @@ describe('withUnsentMessages', () => {
     expect(withUnsentMessages([question], [pending('sending')], () => false).at(-1)?.pending).toBe('failed');
   });
 
-  it('drops one the server did get, so nobody sends it twice', () => {
-    const arrived = { ...pending('failed'), id: 'dmsg_2', clientId: undefined, pending: undefined, createdAt: '2026-12-19T10:00:01.000Z' };
-    expect(withUnsentMessages([question, arrived], [pending('failed')], () => false)).toEqual([question, arrived]);
-    const earlier = { ...arrived, createdAt: '2026-12-19T08:00:00.000Z' };
-    expect(withUnsentMessages([earlier], [pending('failed')], () => false)).toHaveLength(2);
+  const stored = (id: string, createdAt: string): DeskMessage => ({
+    ...question,
+    id,
+    body: 'On its way',
+    authorType: 'agent',
+    authorId: 'user_1',
+    createdAt,
+  });
+
+  it('drops one the server did get, whatever the browser clock says', () => {
+    for (const createdAt of ['2026-12-19T09:50:00.000Z', '2026-12-19T10:10:00.000Z']) {
+      const arrived = stored('dmsg_2', createdAt);
+      expect(withUnsentMessages([question, arrived], [question, pending('failed')], () => false)).toEqual([question, arrived]);
+    }
+  });
+
+  it('keeps one with the same text as a reply that was sent before or after it', () => {
+    const before = stored('dmsg_2', '2026-12-19T10:10:00.000Z');
+    expect(withUnsentMessages([before], [before, pending('failed')], () => false)).toHaveLength(2);
+    const after = stored('dmsg_3', '2026-12-19T10:10:00.000Z');
+    const shown = [pending('failed'), { ...after, clientId: 'tmp_2' }];
+    expect(withUnsentMessages([after], shown, () => false)).toHaveLength(2);
+  });
+
+  it('lets one stored message stand for one reply only', () => {
+    const second = { ...pending('failed'), id: 'tmp_2', clientId: 'tmp_2' };
+    const arrived = stored('dmsg_2', '2026-12-19T10:00:00.000Z');
+    expect(withUnsentMessages([arrived], [pending('failed'), second], () => false)).toEqual([arrived, second]);
   });
 });

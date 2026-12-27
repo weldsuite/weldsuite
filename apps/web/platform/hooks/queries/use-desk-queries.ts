@@ -312,17 +312,14 @@ export function useDeskConversations(filters: DeskConversationFilters, sort?: De
 
 const REPLY_MUTATION = [...deskKeys.all, 'reply'] as const;
 
-/** `unsent` reached the server after all, though its answer never came back (a connection lost halfway). */
-function hasArrived(unsent: DeskMessage, messages: DeskMessage[]): boolean {
+function isSameReply(unsent: DeskMessage, message: DeskMessage): boolean {
   const body = unsent.body?.trim();
-  if (!body) return false;
-  return messages.some(
-    (m) =>
-      m.kind === unsent.kind &&
-      m.authorType === 'agent' &&
-      m.authorId === unsent.authorId &&
-      m.body?.trim() === body &&
-      Date.parse(m.createdAt) >= Date.parse(unsent.createdAt),
+  return (
+    !!body &&
+    message.body?.trim() === body &&
+    message.kind === unsent.kind &&
+    message.authorType === 'agent' &&
+    message.authorId === unsent.authorId
   );
 }
 
@@ -331,17 +328,30 @@ function hasArrived(unsent: DeskMessage, messages: DeskMessage[]): boolean {
  * have: one that failed stays until it is sent again or removed, one on its
  * way stays "sending". One left "sending" without a request behind it (the tab
  * was closed or reloaded meanwhile) counts as failed.
+ *
+ * A failed one can have reached the server after all, when only the answer got
+ * lost. It has when the read holds the same text in a message that was not
+ * there before it was sent, and that is not another reply the server confirmed.
+ * Times are not compared: the browser's clock and the server's can differ.
  */
 export function withUnsentMessages(
   fetched: DeskMessage[],
   shown: DeskMessage[],
   isSending: (clientId: string) => boolean,
 ): DeskMessage[] {
-  const unsent = shown.flatMap((message): DeskMessage[] => {
-    if (!message.pending || !message.clientId) return [];
-    if (isSending(message.clientId)) return [message];
-    return hasArrived(message, fetched) ? [] : [{ ...message, pending: 'failed' }];
-  });
+  const others = new Set(shown.filter((m) => !m.pending && m.clientId).map((m) => m.id));
+  const unsent: DeskMessage[] = [];
+  for (const message of shown) {
+    if (!message.pending || !message.clientId) {
+      others.add(message.id);
+    } else if (isSending(message.clientId)) {
+      unsent.push(message);
+    } else {
+      const arrived = fetched.find((m) => !others.has(m.id) && isSameReply(message, m));
+      if (arrived) others.add(arrived.id);
+      else unsent.push({ ...message, pending: 'failed' });
+    }
+  }
   return unsent.length > 0 ? [...fetched, ...unsent] : fetched;
 }
 
