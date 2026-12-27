@@ -10,6 +10,18 @@ import type { Billing } from '@/lib/api/types/apps/billing.types';
 
 export type TrialCycle = 'monthly' | 'yearly';
 
+/** How the trial is started: a card, or iDEAL or Bancontact. */
+export type TrialMethod = 'card' | 'bank';
+
+/**
+ * What starting the trial costs today, in cents. iDEAL and Bancontact can't
+ * confirm an account without a payment: `VERIFICATION_CENTS` in
+ * `rust/modules/core-billing/src/trial.rs`, taken off the first charge.
+ */
+export function trialDueToday(method: TrialMethod): number {
+  return method === 'bank' ? 2 : 0;
+}
+
 /** Plan preselected in the gate. */
 export const DEFAULT_TRIAL_PLAN_SLUG = 'business';
 

@@ -31,6 +31,7 @@ export const serverStrings = {
       yearly: 'annuel',
     },
   },
+  trialCredit: 'Déjà payé au début de l’essai',
   proration: {
     seatChange: '{plan} : de {from} à {to} sièges, reste de la période',
     upgrade: 'Passage à {plan} ({seats} sièges), reste de la période',

@@ -151,9 +151,8 @@ pub async fn settle_payment(
     if matches!(settled, Settled::TrialStarted | Settled::Activated) {
         crate::consumer::mail_order(state, &row, now).await;
     }
-    // The trial's first payment only confirmed the payment method.
     if meta.purpose == Purpose::Trial {
-        crate::trial::refund_verification(state, &row.id, payment).await;
+        crate::trial::refund_unused(state, &row.id, payment).await;
     }
     Ok(settled)
 }
@@ -786,8 +785,8 @@ async fn try_issue_invoice(state: &BillingState, row: &ChargeRow) -> BillingResu
     let (Some(meta), Some(payment_id)) = (row.meta(), row.provider_payment_id.clone()) else {
         return Ok(());
     };
-    // A trial's first payment only checks the payment method: it is
-    // refunded, so it has no invoice.
+    // A trial's first payment only checks the payment method: it comes off
+    // the first charge's invoice, so it has none of its own.
     if meta.charge.gross <= 0 || meta.purpose == Purpose::Trial {
         return Ok(());
     }

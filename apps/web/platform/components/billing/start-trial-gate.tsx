@@ -6,9 +6,9 @@
  * `WorkspaceLockGate`, so `/auth`, `/onboarding`, `/invite` and the other
  * minimal routes still bypass it). An owner or admin picks Starter or
  * Business, a cycle and the seats, and adds a payment method through Mollie:
- * a card, iDEAL or Bancontact (a EUR 0.02 payment that saves a mandate and is
- * refunded, `POST /billing/trial`). Nothing is charged for the trial; the
- * payment method is charged when it ends.
+ * a card, which is charged nothing, or iDEAL or Bancontact, which pay EUR 0.02
+ * that comes off the first charge (`POST /billing/trial`). The payment method
+ * is charged for the plan when the trial ends.
  *
  * The choice is a split screen: on one side what the trial is, a timeline of
  * when what happens (today, the reminder email, the first payment) and how it
@@ -80,6 +80,7 @@ import {
   defaultTrialPlan,
   defaultTrialSeats,
   trialChargeDate,
+  trialDueToday,
   trialFirstCharge,
   trialPlanOptions,
   trialPlanWithRoom,
@@ -87,6 +88,7 @@ import {
   trialSeatPrice,
   type TrialCycle,
   type TrialGateView,
+  type TrialMethod,
 } from './trial-gate';
 
 const planCurrency = (plan: Billing.BillingPlan) => plan.currency || 'USD';
@@ -471,6 +473,7 @@ function ChooseTrialScreen({
   const freeOffered = canStartFree(subscription, plansData?.plans);
   const [planId, setPlanId] = useState<string | null>(null);
   const [cycle, setCycle] = useState<TrialCycle>('monthly');
+  const [method, setMethod] = useState<TrialMethod>('card');
   // Until the person edits the seats they follow the plan: the members so far, within its maximum.
   const [seatsEdit, setSeatsEdit] = useState<{ value: number | undefined } | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -529,7 +532,7 @@ function ChooseTrialScreen({
       }
     }
     try {
-      const result = await startTrial.mutateAsync({ planId: plan.id, seats, cycle });
+      const result = await startTrial.mutateAsync({ planId: plan.id, seats, cycle, method });
       if (result?.url) {
         window.location.href = result.url;
         return;
@@ -649,8 +652,11 @@ function ChooseTrialScreen({
                     />
                   </fieldset>
 
+                  <MethodChoice method={method} currency={planCurrency(plan)} onChange={setMethod} />
+
                   <TrialSummary
                     plan={plan}
+                    dueToday={trialDueToday(method)}
                     seats={seats ?? 0}
                     cycle={cycle}
                     charge={charge ?? 0}
@@ -703,30 +709,75 @@ function ChooseTrialScreen({
   );
 }
 
+/** A card or iDEAL/Bancontact: asked here, as what is paid today differs and is fixed before Mollie opens. */
+function MethodChoice({
+  method,
+  currency,
+  onChange,
+}: Readonly<{ method: TrialMethod; currency: string; onChange: (method: TrialMethod) => void }>) {
+  const { t, format } = useI18n();
+  const ts = t.settings.billing.trialGate;
+  const options: { value: TrialMethod; label: string; hint: string }[] = [
+    { value: 'card', label: ts.methodCard, hint: ts.methodCardHint },
+    {
+      value: 'bank',
+      label: ts.methodBank,
+      hint: format(ts.methodBankHint, { amount: formatPlanAmount(trialDueToday('bank'), currency) }),
+    },
+  ];
+  return (
+    <fieldset>
+      <legend className="mb-3 text-base font-semibold">{ts.paymentMethod}</legend>
+      <RadioGroup
+        value={method}
+        onValueChange={(value) => onChange(value === 'bank' ? 'bank' : 'card')}
+        className="grid gap-2 @md:grid-cols-2"
+      >
+        {options.map(({ value, label, hint }) => (
+          <OptionTile key={value} id={`trial-method-${value}`} checked={value === method}>
+            <span className="text-sm leading-5 font-medium">{label}</span>
+            <RadioGroupItem id={`trial-method-${value}`} value={value} className="row-span-2 self-start" />
+            <span className="text-xs leading-4 text-muted-foreground text-pretty">{hint}</span>
+          </OptionTile>
+        ))}
+      </RadioGroup>
+    </fieldset>
+  );
+}
+
 function PlanOption({
   option,
   cycle,
   checked,
 }: Readonly<{ option: Billing.BillingPlan; cycle: TrialCycle; checked: boolean }>) {
   const { t, format } = useI18n();
-  // A tile: the name over the price, the radio on the right of both.
+  const id = `trial-plan-${option.id}`;
   return (
-    <Label
-      htmlFor={`trial-plan-${option.id}`}
-      className={cn(
-        'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0 rounded-lg border px-4 py-2.5 font-normal transition-colors',
-        'has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
-        checked ? 'border-foreground bg-muted/40' : 'hover:bg-muted/50',
-      )}
-    >
+    <OptionTile id={id} checked={checked}>
       <span className="text-sm leading-5 font-medium">{option.name}</span>
-      <RadioGroupItem id={`trial-plan-${option.id}`} value={option.id} className="row-span-2" />
+      <RadioGroupItem id={id} value={option.id} className="row-span-2" />
       <span className="text-[13px] leading-5 text-muted-foreground tabular-nums">
         {planPriceText(option, cycle, { t, format })}
       </span>
       {option.description && (
         <span className="mt-0.5 text-xs leading-4 text-muted-foreground text-pretty">{option.description}</span>
       )}
+    </OptionTile>
+  );
+}
+
+/** The tile of a radio: its name over a line about it, the radio on the right of both. */
+function OptionTile({ id, checked, children }: Readonly<{ id: string; checked: boolean; children: ReactNode }>) {
+  return (
+    <Label
+      htmlFor={id}
+      className={cn(
+        'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-x-3 gap-y-0 rounded-lg border px-4 py-2.5 font-normal transition-colors',
+        'has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+        checked ? 'border-foreground bg-muted/40' : 'hover:bg-muted/50',
+      )}
+    >
+      {children}
     </Label>
   );
 }
@@ -845,6 +896,7 @@ function TrialSummary({
   seats,
   cycle,
   charge,
+  dueToday,
   trialDays,
   freeUntil,
   vat,
@@ -855,6 +907,8 @@ function TrialSummary({
   cycle: TrialCycle;
   /** In cents: before VAT, unless the plan's price includes it. */
   charge: number;
+  /** In cents: what the chosen payment method pays to start the trial. */
+  dueToday: number;
   trialDays: number;
   /** The day of the first payment, when the trial is longer than its days (a private person's). */
   freeUntil: Date | null;
@@ -918,7 +972,7 @@ function TrialSummary({
               : format(ts.trialBadge, { days: trialDays })}
           </Badge>
         </dt>
-        <dd className="text-lg leading-6 font-semibold tabular-nums">{money(0)}</dd>
+        <dd className="text-lg leading-6 font-semibold tabular-nums">{money(dueToday)}</dd>
       </dl>
     </div>
   );

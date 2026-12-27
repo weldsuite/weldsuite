@@ -42,6 +42,7 @@
   "billing.proration.upgrade": "Overstap naar {plan} ({seats} gebruikers), rest van de periode",
   "billing.storefrontFees.line": "Transactiekosten webwinkel",
   "billing.storefrontFees.lineLessReturned": "Transactiekosten webwinkel, min {returned} teruggegeven bij terugbetalingen",
+  "billing.trialCredit": "Al betaald bij de start van de proefperiode",
   "books.currency.BRL": "Braziliaanse real",
   "books.currency.INR": "Indiase Roepie",
   "books.delivery.openInvoices": "Openstaande facturen:",
