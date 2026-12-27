@@ -16,8 +16,8 @@ const HR_TABS = ['departments', 'leave-types', 'work-locations', 'self-service',
 const TABS = [...HR_TABS, 'pay-schedules'] as const;
 type SettingsTab = (typeof TABS)[number];
 
-function isSettingsTab(value: string | undefined): value is SettingsTab {
-  return Boolean(value) && (TABS as readonly string[]).includes(value as string);
+function isSettingsTab(value: unknown): value is SettingsTab {
+  return typeof value === 'string' && (TABS as readonly string[]).includes(value);
 }
 
 export default function WeldHrSettingsPage() {
