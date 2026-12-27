@@ -6,6 +6,14 @@ export const projects = {
       label: 'Ticket',
       value: 'From ticket #{number}',
     },
+    // A task of a WeldHR checklist names it and links back.
+    fromHr: {
+      label: 'WeldHR',
+      onboarding: 'Onboarding of {name}',
+      offboarding: 'Offboarding of {name}',
+      ownOnboarding: 'Your onboarding',
+      ownOffboarding: 'Your offboarding',
+    },
 
     dashboard: {
       title: 'Dashboard',

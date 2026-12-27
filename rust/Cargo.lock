@@ -11083,6 +11083,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-flow-domain",
  "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-legal-entities",
@@ -11882,11 +11883,13 @@ dependencies = [
  "tracing",
  "weldsuite-auth",
  "weldsuite-books-domain",
+ "weldsuite-calendar-domain",
  "weldsuite-catalogs",
  "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-flow-domain",
  "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-legal-entities",
@@ -11896,6 +11899,7 @@ dependencies = [
  "weldsuite-pipeline",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-subscribers",
 ]
 
 [[package]]
@@ -13073,6 +13077,7 @@ dependencies = [
  "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
+ "weldsuite-flow-domain",
  "weldsuite-kit",
  "weldsuite-ports",
  "weldsuite-schema",

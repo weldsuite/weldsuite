@@ -188,6 +188,12 @@ async fn list(
         let map = |row| spec.table.js(row);
         return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
     }
+    if spec.scope == "task_comments" {
+        let condition = (spec.filter)(&filters).add(crate::flow::comments_open_to(&caller));
+        let page = list_query(&q);
+        let map = |row| spec.table.js(row);
+        return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
+    }
     if spec.stats == Stats::None {
         return page(&caller.db, spec.filter, spec.table, &q, filters).await;
     }
@@ -204,6 +210,9 @@ async fn detail(
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         access.read(&caller, spec.label, &row).await?;
         return ok(row);
+    }
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment(&caller, &id).await?;
     }
     if spec.stats == Stats::None {
         return get_live(&caller.db, spec.table, spec.label, &id).await;
@@ -296,6 +305,9 @@ async fn update(
 ) -> Answer {
     let parsed = zod::json(spec.update, &headers, &body)?;
     let mut body = parsed.body.clone();
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment(&caller, &id).await?;
+    }
     if let Some(access) = access {
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         let writes = access.update(&caller, spec.label, &row, &mut body).await?;
@@ -347,6 +359,9 @@ async fn remove(
     if let Some(access) = access {
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         access.remove(&caller, spec.label, &row).await?;
+    }
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment(&caller, &id).await?;
     }
     let removed = if spec.table.soft_delete {
         soft_delete(&caller.db, spec.table, &id).await?

@@ -1869,7 +1869,8 @@ consume:
   replicaCount: 2
   # The subscribers to run; empty runs every ported one (audit, search-index,
   # webhooks, realtime, moneybird-sync: WeldBooks changes on to Moneybird,
-  # ADR INT-013, bol-sync: stock and shipments on to bol, and reach-send: WeldReach's sends, which the
+  # ADR INT-013, bol-sync: stock and shipments on to bol, hr-tasks: WeldFlow tasks
+  # completed on to their WeldHR checklists, and reach-send: WeldReach's sends, which the
   # reach-send-sweep cron then queues on NATS; and reach-warmup-send and
   # reach-warmup-engage, which reach-warmup-dispatch queues; and bound-send:
   # WeldBound's campaign sends, which the bound-send-sweep cron queues).

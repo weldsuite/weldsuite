@@ -1,7 +1,8 @@
 //! Agile delivery in WeldFlow (ADRs FLOW-023 and FLOW-024) through the flow
 //! routers: the delivery settings, the sprint lifecycle (start, complete with
 //! carry-over, the report), epics and features, and sprint retro cards; and
-//! what may write a project's budget (FLOW-012). The routers run with the permission gate, the session and tenant layers a
+//! what may write a project's budget (FLOW-012); and who sees a task from
+//! WeldHR. The routers run with the permission gate, the session and tenant layers a
 //! request carries in the server, and a recording event bus.
 //!
 //! The permission checks run without a database. The rest runs on the real
@@ -1267,4 +1268,56 @@ async fn a_converted_request_fills_in_the_budget() {
     let none = fx.project("prj_none").await;
     convert(&fx.request("prq_none", None).await, &none).await;
     assert_eq!(fx.budget(&none).await, (None, None, None));
+}
+
+/// A task from `WeldHR` says who joins or leaves: only its assignee and
+/// reporter find it, unless someone put it in a project.
+#[tokio::test]
+async fn a_task_from_weldhr_is_seen_by_the_people_on_it() {
+    let Some(pool) = tenant() else { return };
+    let run = weldsuite_kit::generate_id("run");
+    let id = |name: &str| format!("task_hr_{name}{}", &run[4..12]);
+    let (mine, theirs, reported) = (id("a"), id("b"), id("c"));
+    for (task, assignee, reporter) in [
+        (&mine, USER, "user_hr"),
+        (&theirs, "user_other", "user_hr"),
+        (&reported, "user_other", USER),
+    ] {
+        sqlx::query(
+            "insert into tasks (id, title, status, priority, assignee_id, reporter_id, source_type, source_id) \
+             values ($1, $1, 'todo', 'medium', $2, $3, 'hr_checklist_task', $1)",
+        )
+        .bind(task)
+        .bind(assignee)
+        .bind(reporter)
+        .execute(&pool)
+        .await
+        .expect("insert");
+    }
+    let h = harness(pool.clone(), ALL);
+    let (status, list) = h.call("GET", "/api/tasks?limit=100", None).await;
+    assert_eq!(status, StatusCode::OK, "{list}");
+    let listed = list.to_string();
+    assert!(listed.contains(&mine) && listed.contains(&reported));
+    assert!(!listed.contains(&theirs));
+    for (task, expected) in [
+        (&mine, StatusCode::OK),
+        (&reported, StatusCode::OK),
+        (&theirs, StatusCode::NOT_FOUND),
+    ] {
+        let (status, body) = h.call("GET", &format!("/api/tasks/{task}"), None).await;
+        assert_eq!(status, expected, "{body}");
+    }
+    let path = format!("/api/tasks/{theirs}");
+    let (status, _) = h
+        .call("PATCH", &path, Some(json!({ "status": "done" })))
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = h.call("DELETE", &path, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    sqlx::query("delete from tasks where id = any($1)")
+        .bind([mine, theirs, reported])
+        .execute(&pool)
+        .await
+        .expect("cleanup");
 }

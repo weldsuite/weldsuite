@@ -21,6 +21,7 @@ pub mod decisions;
 pub mod deliverables;
 pub mod finance;
 pub mod gates;
+pub mod hr_tasks;
 pub mod intake;
 pub mod js;
 pub mod numbering;

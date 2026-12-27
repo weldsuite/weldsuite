@@ -30,6 +30,7 @@ use weldsuite_flow_domain::agile::LinkedItem;
 use weldsuite_flow_domain::agile_links::{
     clear_members, epic_error, epic_ids, epic_write, patch_epic, sent_text, set_epic,
 };
+use weldsuite_flow_domain::hr_tasks::{HR_TASK_SOURCE, hr_tasks_open_to, may_open_hr_task};
 use weldsuite_flow_domain::stage::{apply_status_change, task_status_aliases};
 use weldsuite_flow_domain::stats::{
     milestone_refs, milestone_stats, project_stats, with_milestone_stats, with_project_stats,
@@ -700,7 +701,7 @@ async fn list_tasks(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
     let mut page = list_rows(
         &caller.db,
         &TASKS.entity,
-        tasks_list(&filters),
+        tasks_list(&filters).add(hr_tasks_open_to(caller.session.actor())),
         &list_query(&q),
     )
     .await?;
@@ -709,7 +710,59 @@ async fn list_tasks(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
     Ok(page.respond())
 }
 
+/// A task from `WeldHR` answers only to the people on it; to anyone else,
+/// and to a key without an owner, it isn't there.
+async fn guard_hr_task(caller: &Caller, id: &str) -> Result<(), Fail> {
+    if may_open_hr_task(&caller.db, caller.session.actor(), id).await? {
+        Ok(())
+    } else {
+        Err(not_found("Task", id).into())
+    }
+}
+
+/// The comments of the tasks the caller may see ([`guard_hr_task`]).
+pub(crate) fn comments_open_to(caller: &Caller) -> Condition {
+    use weldsuite_schema::tenant::task_comments;
+    let hidden = sea_orm::sea_query::Query::select()
+        .column(tasks::Column::Id)
+        .from(tasks::Entity)
+        .cond_where(
+            Condition::all()
+                .add(tasks::Column::SourceType.eq(HR_TASK_SOURCE))
+                .add(
+                    tasks::Column::Id.not_in_subquery(
+                        sea_orm::sea_query::Query::select()
+                            .column(tasks::Column::Id)
+                            .from(tasks::Entity)
+                            .and_where(tasks::Column::SourceType.eq(HR_TASK_SOURCE))
+                            .cond_where(hr_tasks_open_to(caller.session.actor()))
+                            .to_owned(),
+                    ),
+                ),
+        )
+        .to_owned();
+    Condition::all().add(task_comments::Column::TaskId.not_in_subquery(hidden))
+}
+
+/// [`comments_open_to`] for one comment by id: 404 when it is hidden.
+pub(crate) async fn guard_comment(caller: &Caller, id: &str) -> Result<(), Fail> {
+    use weldsuite_schema::tenant::task_comments;
+    let task: Option<String> = task_comments::Entity::find_by_id(id.to_owned())
+        .select_only()
+        .column(task_comments::Column::TaskId)
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await?;
+    match task {
+        Some(task) if !may_open_hr_task(&caller.db, caller.session.actor(), &task).await? => {
+            Err(not_found("TaskComment", id).into())
+        }
+        _ => Ok(()),
+    }
+}
+
 async fn get_task(caller: Caller, Path(id): Path<String>) -> Answer {
+    guard_hr_task(&caller, &id).await?;
     let row = live_or_404(&caller.db, &TASKS, "Task", &id).await?;
     ok(with_epic(&caller.db, row).await?)
 }
@@ -980,6 +1033,7 @@ async fn update_task(
     body: Bytes,
 ) -> Answer {
     let parsed = zod::json(&UPDATE_TASK, &headers, &body)?;
+    guard_hr_task(&caller, &id).await?;
     let body = &parsed.body;
     let existing: Option<TaskState> = tasks::Entity::find_by_id(id.clone())
         .filter(tasks::Column::DeletedAt.is_null())
@@ -1110,6 +1164,7 @@ async fn update_task(
 }
 
 async fn delete_task(State(state): S, caller: Caller, Path(id): Path<String>) -> Answer {
+    guard_hr_task(&caller, &id).await?;
     let removed = soft_delete_task_tree(&caller.db, &id)
         .await?
         .ok_or_else(|| not_found("Task", &id))?;

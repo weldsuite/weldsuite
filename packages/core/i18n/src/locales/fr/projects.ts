@@ -5,6 +5,13 @@ export const projects = {
     label: 'Ticket',
     value: 'Depuis le ticket n° {number}',
   },
+  fromHr: {
+    label: 'WeldHR',
+    onboarding: 'Intégration de {name}',
+    offboarding: 'Départ de {name}',
+    ownOnboarding: 'Votre intégration',
+    ownOffboarding: 'Votre départ',
+  },
   dashboard: {
     title: 'Tableau de bord',
     projectsDashboard: 'Tableau de bord des projets',

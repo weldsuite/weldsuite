@@ -16,8 +16,8 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{
-    HR_CHECKLIST_COMPLETED, HR_CHECKLIST_CREATED, HR_CHECKLIST_DELETED, HR_CHECKLIST_UPDATED,
-    HR_EMPLOYEE_OFFBOARDED, HR_EMPLOYEE_ONBOARDED,
+    EventName, HR_CHECKLIST_COMPLETED, HR_CHECKLIST_CREATED, HR_CHECKLIST_DELETED,
+    HR_CHECKLIST_UPDATED, HR_EMPLOYEE_OFFBOARDED, HR_EMPLOYEE_ONBOARDED,
 };
 use weldsuite_catalogs::permission_keys::{EMPLOYEES_MANAGE, EMPLOYEES_READ, EMPLOYEES_UPDATE};
 use weldsuite_db::{PgPool, orm, utc_now};
@@ -33,6 +33,7 @@ use crate::assignments::end_assignments_for;
 use crate::employees::{display_name, no_row, pg_date, pg_date_opt, require_employee, to_json};
 use crate::entity_scope::{Scope, guard, via_employee};
 use crate::fields::{Fields, change, id, int, iso_date, short_text, text_max};
+use crate::flow_tasks;
 use crate::{
     Caller, HrError, HrResult, HrState, add_days, hr_json, member_names, query_text, query_values,
     text, today_iso,
@@ -743,34 +744,39 @@ pub(crate) async fn settle_checklist(
     Ok(outcome)
 }
 
-/// `emitOutcome(c, checklistId, outcome)`: the knock-on events of a task change.
-fn emit_outcome(caller: &Caller, state: &HrState, checklist_id: &str, outcome: &ChecklistOutcome) {
+/// `emitOutcome(c, checklistId, outcome)`: the knock-on events of a task
+/// change, each with the id and the data it carries.
+pub(crate) fn outcome_events(
+    checklist_id: &str,
+    outcome: &ChecklistOutcome,
+) -> Vec<(EventName, String, Value)> {
     if !outcome.checklist_completed {
-        return;
+        return Vec::new();
     }
-    caller.emit(
-        state,
+    let employee = &outcome.employee_id;
+    let mut events = vec![(
         HR_CHECKLIST_COMPLETED,
-        checklist_id,
-        &[
-            ("employeeId", Some(json!(outcome.employee_id))),
-            ("status", Some(json!("completed"))),
-        ],
-    );
-    match outcome.employee_status {
-        Some("active") => caller.emit(
-            state,
-            HR_EMPLOYEE_ONBOARDED,
-            &outcome.employee_id,
-            &[("status", Some(json!("active")))],
-        ),
-        Some("terminated") => caller.emit(
-            state,
-            HR_EMPLOYEE_OFFBOARDED,
-            &outcome.employee_id,
-            &[("status", Some(json!("terminated")))],
-        ),
-        _ => {}
+        checklist_id.to_owned(),
+        json!({ "id": checklist_id, "employeeId": employee, "status": "completed" }),
+    )];
+    let moved_on = match outcome.employee_status {
+        Some("active") => Some(HR_EMPLOYEE_ONBOARDED),
+        Some("terminated") => Some(HR_EMPLOYEE_OFFBOARDED),
+        _ => None,
+    };
+    if let Some(event) = moved_on {
+        events.push((
+            event,
+            employee.clone(),
+            json!({ "id": employee, "status": outcome.employee_status }),
+        ));
+    }
+    events
+}
+
+fn emit_outcome(caller: &Caller, state: &HrState, checklist_id: &str, outcome: &ChecklistOutcome) {
+    for (event, id, data) in outcome_events(checklist_id, outcome) {
+        caller.publish(state, event, &id, data);
     }
 }
 
@@ -799,6 +805,7 @@ async fn start_route(
         &caller.user_id,
     )
     .await?;
+    flow_tasks::follow_checklist(&state, &caller, text(&checklist, "id"), None).await;
     caller.emit(
         &state,
         HR_CHECKLIST_CREATED,
@@ -826,6 +833,7 @@ async fn cancel_route(
         .pop()
         .ok_or_else(|| no_row("hr_checklists"))?;
     restore_status_after_offboarding(&caller.db, &existing).await?;
+    flow_tasks::follow_checklist(&state, &caller, &id, None).await;
     let row = to_json(row)?;
     caller.emit(
         &state,
@@ -847,6 +855,13 @@ async fn delete_checklist_route(
     let checklist = require_checklist(&caller.db, &id).await?;
     let existing = require_checklist(&caller.db, &id).await?;
     let db = &orm(&caller.db);
+    let task_ids: Vec<String> = tasks::Entity::find()
+        .select_only()
+        .column(tasks::Column::Id)
+        .filter(tasks::Column::ChecklistId.eq(id.as_str()))
+        .into_tuple()
+        .all(db)
+        .await?;
     tasks::Entity::delete_many()
         .filter(tasks::Column::ChecklistId.eq(id.as_str()))
         .exec(db)
@@ -855,6 +870,7 @@ async fn delete_checklist_route(
         .exec(db)
         .await?;
     restore_status_after_offboarding(&caller.db, &existing).await?;
+    flow_tasks::remove(&state, &caller, &task_ids).await;
     caller.emit(
         &state,
         HR_CHECKLIST_DELETED,
@@ -946,6 +962,7 @@ async fn add_task_route(
         set_checklist_status(db, &checklist_id, "in_progress", None, utc_now()).await?;
     }
     let task = to_json(row)?;
+    flow_tasks::follow_checklist(&state, &caller, &checklist_id, None).await;
     caller.emit(
         &state,
         HR_CHECKLIST_UPDATED,
@@ -961,7 +978,7 @@ pub(crate) async fn update_task(
     task_id: &str,
     input: &TaskPatch,
     actor_id: &str,
-) -> Result<(Value, ChecklistOutcome), HrError> {
+) -> Result<(TaskChange, ChecklistOutcome), HrError> {
     let task = require_task(db, task_id).await?;
     let now = utc_now();
     let mut update = tasks::Entity::update_many();
@@ -1001,7 +1018,21 @@ pub(crate) async fn update_task(
         .pop()
         .ok_or_else(|| no_row("hr_checklist_tasks"))?;
     let outcome = settle_checklist(db, text(&task, "checklistId")).await?;
-    Ok((to_json(row)?, outcome))
+    let after = to_json(row)?;
+    Ok((
+        TaskChange {
+            before: task,
+            after,
+        },
+        outcome,
+    ))
+}
+
+/// A checklist task before and after a write.
+#[derive(Debug)]
+pub(crate) struct TaskChange {
+    pub(crate) before: Value,
+    pub(crate) after: Value,
 }
 
 /// The fields `updateTask` takes.
@@ -1035,8 +1066,10 @@ async fn update_task_route(
         visible: input.visible,
         completed: input.completed.as_set().copied(),
     };
-    let (task, outcome) = update_task(&caller.db, &task_id, &patch, &caller.user_id).await?;
-    let checklist_id = text(&task, "checklistId").to_owned();
+    let (change, outcome) = update_task(&caller.db, &task_id, &patch, &caller.user_id).await?;
+    let checklist_id = text(&change.after, "checklistId").to_owned();
+    flow_tasks::follow_checklist(&state, &caller, &checklist_id, Some(&change)).await;
+    let task = change.after;
     caller.emit(
         &state,
         HR_CHECKLIST_UPDATED,
@@ -1060,6 +1093,7 @@ async fn delete_task_route(
         .await?;
     let checklist_id = text(&task, "checklistId").to_owned();
     let outcome = settle_checklist(&caller.db, &checklist_id).await?;
+    flow_tasks::remove(&state, &caller, std::slice::from_ref(&task_id)).await;
     caller.emit(
         &state,
         HR_CHECKLIST_UPDATED,
