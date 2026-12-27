@@ -77,7 +77,7 @@ The **Forecast history** shows every manual forecast with its reason. Click **Us
 
 Before you can invoice, set the project's **Customer** and **Hourly rate** under **Settings → General → Billing**.
 
-Click **Create invoice** to open the project's billable hours in WeldBooks and put them on an invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).
+Click **Create invoice** to open the project's billable hours in WeldBooks and put them on an invoice. Supplier bills and approved expense claims that are booked to the project can go on the same invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).
 
 Hours that are on an invoice are marked **Invoiced** in the timesheet and can't be changed there. To change them, credit the whole invoice first.
 

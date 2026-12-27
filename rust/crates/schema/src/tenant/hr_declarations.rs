@@ -75,6 +75,15 @@ pub struct Model {
     pub created_at: TimeDateTime,
     #[serde(rename = "updatedAt", with = "crate::js::timestamp")]
     pub updated_at: TimeDateTime,
+    // TASK-24 (ADR BOOKS-017): left out of the JSON while unset.
+    /// The WeldBooks invoice this cost was billed on to the customer (`invoices.id`).
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "invoiceId", skip_serializing_if = "Option::is_none")]
+    pub invoice_id: Option<String>,
+    /// The invoice line it went into (`invoice_items.id`).
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "invoiceItemId", skip_serializing_if = "Option::is_none")]
+    pub invoice_item_id: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -129,6 +138,17 @@ pub const DDL: Table = Table {
     ],
     primary_key: None,
     indexes: &[
+        Index {
+            name: "hr_declarations_invoice_idx",
+            columns: &[IndexColumn {
+                expression: "invoice_id",
+                is_expression: false,
+                asc: true,
+            }],
+            unique: false,
+            method: "btree",
+            filter: None,
+        },
         Index {
             name: "hr_declarations_project_idx",
             columns: &[IndexColumn {

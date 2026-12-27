@@ -26,7 +26,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { plural } from '@/lib/i18n/plural';
 import { cn } from '@/lib/utils';
-import { type PreviewLine, type TimeTotals } from '@/lib/weldbooks/time-billing';
+import { costKey, type PreviewLine, type TimeTotals } from '@/lib/weldbooks/time-billing';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 
 /** One row of the customer list is a customer in one currency. */
@@ -76,7 +76,7 @@ export function CustomerList({
                     {copy.hours.replace('{hours}', formatNumber(customer.hours))}
                   </span>
                   <span className="block text-xs tabular-nums text-muted-foreground">
-                    {formatMoney(customer.amount, customer.currency)}
+                    {formatMoney(String(Number(customer.amount) + Number(customer.costAmount)), customer.currency)}
                   </span>
                 </span>
               </button>
@@ -159,7 +159,7 @@ export function EntriesTable({
             </th>
           </tr>
         </thead>
-        {customer.projects.map((project) => {
+        {customer.projects.filter((project) => project.entries.length > 0).map((project) => {
           const ticked = project.entries.filter((entry) => !unchecked.has(entry.id)).length;
           const all = ticked === project.entries.length;
           const note = rateNote(
@@ -238,6 +238,80 @@ export function EntriesTable({
   );
 }
 
+// ─── Costs ─────────────────────────────────────────────────────────────────
+
+/**
+ * The costs booked to the customer's projects. None is ticked to begin with: a
+ * cost says what a project spent, not that the customer pays for it.
+ */
+export function CostsTable({
+  customer,
+  picked,
+  onToggle,
+}: Readonly<{ customer: UnbilledCustomer; picked: ReadonlySet<string>; onToggle: (key: string) => void }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksContactPage.unbilled;
+  const { formatMoney, formatDate } = useWeldbooksFormat();
+  const caption = copy.costsCaption.replace('{customer}', customer.customer.name);
+  return (
+    <section aria-labelledby="unbilled-costs" className="space-y-2">
+      <h3 id="unbilled-costs" className="text-sm font-semibold">{copy.costs}</h3>
+      <p className="text-xs text-muted-foreground">{copy.costsHint}</p>
+      <div
+        role="region"
+        aria-label={caption}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="overflow-x-auto"
+      >
+        <table className="w-full border-collapse text-sm">
+          <caption className="sr-only">{caption}</caption>
+          <thead>
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
+              <th scope="col" className="w-10 px-3 py-2">
+                <span className="sr-only">{copy.what}</span>
+              </th>
+              <th scope="col" className="px-2 py-2 font-medium">{copy.date}</th>
+              <th scope="col" className="px-2 py-2 font-medium">{copy.project}</th>
+              <th scope="col" className="px-2 py-2 font-medium">{copy.what}</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">{copy.amount}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {customer.projects.flatMap((project) =>
+              project.costs.map((cost) => {
+                const key = costKey(cost);
+                return (
+                  <tr key={key} className={cn('border-t border-border', !picked.has(key) && 'text-muted-foreground')}>
+                    <td className="px-3 py-2">
+                      <Checkbox
+                        checked={picked.has(key)}
+                        onCheckedChange={() => onToggle(key)}
+                        aria-label={copy.selectCost
+                          .replace('{date}', () => formatDate(cost.date))
+                          .replace('{what}', () => cost.description)}
+                      />
+                    </td>
+                    <td className="whitespace-nowrap px-2 py-2 tabular-nums">{formatDate(cost.date)}</td>
+                    <td className="px-2 py-2">{project.name}</td>
+                    <td className="px-2 py-2">
+                      {cost.description}
+                      <span className="block text-xs text-muted-foreground">{copy.costSources[cost.source]}</span>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                      {formatMoney(cost.amount, customer.currency)}
+                    </td>
+                  </tr>
+                );
+              }),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 // ─── Preview ───────────────────────────────────────────────────────────────
 
 export function InvoicePreview({
@@ -259,7 +333,7 @@ export function InvoicePreview({
       ) : (
         <ul className="m-0 list-none space-y-2 p-0">
           {lines.map((line) => (
-            <li key={line.entryIds.join(',')} className="flex items-start justify-between gap-3 text-sm">
+            <li key={line.costKey ?? line.entryIds.join(',')} className="flex items-start justify-between gap-3 text-sm">
               <span className="min-w-0 break-words">{line.description}</span>
               <span className="flex-shrink-0 font-medium tabular-nums">{formatMoney(line.amount, currency)}</span>
             </li>

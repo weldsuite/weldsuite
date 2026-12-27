@@ -60,6 +60,7 @@ const vanDijk = {
   customer: { contactId: 'prt_1', name: 'Van Dijk Architecten' },
   hours: '12.5',
   amount: '1187.50',
+  costAmount: '0.00',
   currency: 'EUR',
   projects: [
     {
@@ -67,6 +68,8 @@ const vanDijk = {
       name: 'Renovatie kantoor',
       hours: '12.5',
       amount: '1187.50',
+      costAmount: '0.00',
+      costs: [],
       entries: [entry('te_1', '2026-11-24', 'Eva', '4'), entry('te_2', '2026-11-25', 'Tom', '4.5'), entry('te_3', '2026-11-26', 'Eva', '4')],
     },
   ],
@@ -75,8 +78,9 @@ const acme = {
   customer: { contactId: 'prt_2', name: 'Acme Logistics BV' },
   hours: '6',
   amount: '570.00',
+  costAmount: '0.00',
   currency: 'EUR',
-  projects: [{ projectId: 'prj_2', name: 'Warehouse signage', hours: '6', amount: '570.00', entries: [entry('te_9', '2026-11-20', 'Eva', '6')] }],
+  projects: [{ projectId: 'prj_2', name: 'Warehouse signage', hours: '6', amount: '570.00', costAmount: '0.00', costs: [], entries: [entry('te_9', '2026-11-20', 'Eva', '6')] }],
 };
 
 function serve(customers: unknown[] = [vanDijk, acme], extra: (path: string) => unknown = () => undefined) {
@@ -132,6 +136,27 @@ describe('Unbilled time: the customers and their hours', () => {
     for (const box of boxes) expect(box).toBeChecked();
     expect(screen.getByText('3 of 3 hours selected')).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith('/accounting-time/unbilled');
+  });
+
+  it('takes a cost along only once it is ticked, and invoices costs without hours', async () => {
+    const user = userEvent.setup();
+    const cost = { source: 'bill', id: 'bli_1', date: '2026-11-20', description: 'Hosting', amount: '50.00' };
+    serve([{ ...vanDijk, hours: '0', amount: '0.00', costAmount: '50.00', projects: [{ ...vanDijk.projects[0], entries: [], costs: [cost] }] }]);
+    api.post.mockResolvedValue({ data: { id: 'inv_1' } });
+    renderWithProviders(<UnbilledTimePage />);
+    const box = await screen.findByRole('checkbox', { name: 'Select the cost of d:2026-11-20, Hosting' });
+    expect(box).not.toBeChecked();
+    expect(screen.getByRole('button', { name: copy.createInvoice })).toBeDisabled();
+    await user.click(box);
+    expect(screen.getByText('Renovatie kantoor · Hosting · 20 Nov')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: copy.createInvoice }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith('/invoices/from-time', {
+        timeEntryIds: [],
+        costs: [{ source: 'bill', id: 'bli_1' }],
+        grouping: 'task',
+      }),
+    );
   });
 
   it('asks only for the hours of the chosen period, and for all of them again once it is cleared', async () => {

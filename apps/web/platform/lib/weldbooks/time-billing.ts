@@ -10,7 +10,7 @@
  * decimal. The description, the grouping and the rates are the same.
  */
 import { localeConfig, resolveLanguage, type Language } from '@weldsuite/i18n/locales';
-import type { TimeGrouping, UnbilledCustomer, UnbilledEntry } from '@/lib/api/domains/weldbooks-time-billing';
+import type { CostRef, TimeGrouping, UnbilledCost, UnbilledCustomer, UnbilledEntry } from '@/lib/api/domains/weldbooks-time-billing';
 
 /** An entry with the project it belongs to, as the grouping needs it. */
 export interface TimedEntry extends UnbilledEntry {
@@ -29,6 +29,8 @@ export interface PreviewLine {
   /** `quantity × unitPrice`, rounded to cents. */
   amount: number;
   entryIds: string[];
+  /** The cost the line bills, when it isn't hours. */
+  costKey?: string;
 }
 
 /** A language the server writes line texts in: any of the forty (`rust/catalogs/i18n`). */
@@ -219,9 +221,43 @@ export interface TimeTotals {
 /** Hours and value of the lines, which is what the invoice will hold before VAT. */
 export function previewTotals(lines: readonly PreviewLine[]): TimeTotals {
   return {
-    hours: Number(trimmed(lines.reduce((sum, line) => sum + line.quantity, 0), 4)),
+    hours: Number(trimmed(lines.reduce((sum, line) => sum + (line.costKey ? 0 : line.quantity), 0), 4)),
     amount: Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100,
   };
+}
+
+/** A cost with the project it belongs to. */
+export interface ProjectCost extends UnbilledCost {
+  projectId: string;
+  projectName: string;
+}
+
+/** Tells a bill line from an expense claim with the same id. */
+export function costKey(cost: CostRef): string {
+  return `${cost.source}:${cost.id}`;
+}
+
+/** The costs of every project of one customer row, with their project. */
+export function costsOf(customer: UnbilledCustomer): ProjectCost[] {
+  return customer.projects.flatMap((project) =>
+    project.costs.map((cost) => ({ ...cost, projectId: project.projectId, projectName: project.name })),
+  );
+}
+
+/** The costs as invoice lines, as the server's `cost_lines` makes them: one each, at what they cost. */
+export function costLines(costs: readonly ProjectCost[], locale: LineLocale): PreviewLine[] {
+  return costs.map((cost) => ({
+    projectId: cost.projectId,
+    projectName: cost.projectName,
+    description: [cost.projectName, cost.description.trim(), dateRange(cost.date, cost.date, locale)]
+      .filter((part) => part !== '')
+      .join(' · '),
+    quantity: 1,
+    unitPrice: Number(cost.amount),
+    amount: Number(cost.amount),
+    entryIds: [],
+    costKey: costKey(cost),
+  }));
 }
 
 /** Whether any entry will be invoiced at zero for want of a rate. */

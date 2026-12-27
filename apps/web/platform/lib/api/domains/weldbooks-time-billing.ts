@@ -40,12 +40,30 @@ export interface UnbilledEntry {
   rateSource: RateSource;
 }
 
+/** A cost of a project: a supplier bill's line, or an expense claim. */
+export interface CostRef {
+  source: 'bill' | 'declaration';
+  id: string;
+}
+
+export interface UnbilledCost extends CostRef {
+  /** `YYYY-MM-DD`. */
+  date: string;
+  description: string;
+  /** What it cost: a bill line without VAT, a claim as it was claimed. */
+  amount: string;
+}
+
 export interface UnbilledProject {
   projectId: string;
   name: string;
   hours: string;
+  /** The value of the hours. */
   amount: string;
+  costAmount: string;
   entries: UnbilledEntry[];
+  /** Only the kinds of cost the member may read. */
+  costs: UnbilledCost[];
 }
 
 /** A customer billed in two currencies appears once per currency. */
@@ -53,7 +71,9 @@ export interface UnbilledCustomer {
   /** `contactId` is the WeldCRM company or person while it has no WeldBooks contact yet. */
   customer: { contactId: string; name: string };
   hours: string;
+  /** The value of the hours. */
   amount: string;
+  costAmount: string;
   currency: string;
   projects: UnbilledProject[];
 }
@@ -71,8 +91,9 @@ export const TIME_GROUPINGS = ['task', 'project', 'person', 'activity', 'entry']
 export type TimeGrouping = (typeof TIME_GROUPINGS)[number];
 
 export interface InvoiceFromTimeInput {
-  /** 1 to 500. */
+  /** With `costs`, 1 to 500. */
   timeEntryIds: string[];
+  costs?: CostRef[];
   grouping: TimeGrouping;
   /** Appends to this draft of the same customer instead of making a new one. */
   invoiceId?: string;
@@ -110,6 +131,8 @@ export interface ProjectFinance {
   draft: FinanceAmount[];
   /** Only for a member who may read time. */
   unbilled?: UnbilledSum[];
+  /** Costs not on an invoice yet; only for a member who may read bills or expense claims. */
+  unbilledCosts?: FinanceAmount[];
   /** Only for a member who may read bills. */
   costs?: FinanceAmount[];
 }

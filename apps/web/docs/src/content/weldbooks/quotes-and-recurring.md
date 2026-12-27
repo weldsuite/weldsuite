@@ -99,7 +99,11 @@ Billable hours your team tracks in [WeldFlow](/weldflow) show up in WeldBooks un
 
 Each line shows where its hourly rate comes from: the time entry, the project or the team member. Hours without a rate are invoiced at zero until you set one on the project. VAT is added when the invoice is made.
 
-Each hour is invoiced once. Once hours are on an invoice, WeldFlow marks them **Invoiced** and they can't be changed there. To release them, delete the draft or credit the whole invoice.
+### Costs of a project
+
+Under **Costs** are the lines of approved supplier bills and the approved expense claims that belong to the customer's projects. Tick the ones your customer pays for; each becomes a line of its own. A bill counts without VAT, an expense claim at the amount claimed. Change the price on the draft to add a markup.
+
+Each hour and each cost is invoiced once. Once hours are on an invoice, WeldFlow marks them **Invoiced** and they can't be changed there. To release them, delete the draft or credit the whole invoice.
 
 ---
 

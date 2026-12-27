@@ -1,6 +1,6 @@
 /**
  * Sales → Unbilled time (edition feature `books-time-billing`): the billable WeldFlow hours not on
- * an invoice yet. Customers with hours on the left; on the right the selected customer's hours by
+ * an invoice yet, and the costs of those projects, which are only taken along when ticked. Customers with hours on the left; on the right the selected customer's hours by
  * project, each with a checkbox (all ticked), the grouping of the invoice lines, a preview of those
  * lines and their totals, and "Create invoice" or "Add to an existing draft". An hour is invoiced
  * once: the server refuses one that is already on an invoice.
@@ -27,6 +27,9 @@ import { TIME_GROUPINGS, type TimeGrouping, type UnbilledProject } from '@/lib/a
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import {
+  costKey,
+  costLines,
+  costsOf,
   entriesOf,
   groupTimeLines,
   hasUnratedEntries,
@@ -34,11 +37,11 @@ import {
   previewTotals,
 } from '@/lib/weldbooks/time-billing';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
-import { CustomerList, DraftPickerDialog, EntriesTable, InvoicePreview, customerKey } from './unbilled-parts';
+import { CostsTable, CustomerList, DraftPickerDialog, EntriesTable, InvoicePreview, customerKey } from './unbilled-parts';
 
 const routeApi = getRouteApi('/weldbooks/time/unbilled/');
 
-/** An invoice takes at most this many time entries (`POST /invoices/from-time`). */
+/** An invoice takes at most this many time entries and costs (`POST /invoices/from-time`). */
 const MAX_ENTRIES = 500;
 
 /** The days of the hours to show; an open end when left out. */
@@ -57,7 +60,7 @@ type UnbilledCopy = ReturnType<typeof useI18n>['t']['weldbooksContactPage']['unb
 /** The toast for a refused invoice-from-time request: hours invoiced meanwhile, a bad draft or mix, or a plain failure. */
 function toastInvoiceFromTimeError(error: unknown, invoiceId: string | undefined, copy: UnbilledCopy): void {
   const status = isWeldbooksRequestError(error) ? error.status : null;
-  if (status === 409 && Array.isArray(errorDetails(error)?.timeEntryIds)) {
+  if (status === 409 && (Array.isArray(errorDetails(error)?.timeEntryIds) || Array.isArray(errorDetails(error)?.costIds))) {
     // Invoiced in the meantime: the list was refreshed by the mutation, so the hours are gone from it.
     toast.error(copy.alreadyInvoiced);
     return;
@@ -161,15 +164,20 @@ export default function UnbilledTimePage() {
   const [grouping, setGrouping] = useState<TimeGrouping>('task');
   // The hours left out: every hour is in until the person unticks it.
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
+  // The costs taken along: none until the person ticks one.
+  const [pickedCosts, setPickedCosts] = useState<ReadonlySet<string>>(new Set());
   const [draftOpen, setDraftOpen] = useState(false);
   const make = useInvoiceFromTime(selected?.customer.contactId);
 
   const entries = useMemo(() => (selected ? entriesOf(selected) : []), [selected]);
   const chosen = useMemo(() => entries.filter((entry) => !unchecked.has(entry.id)), [entries, unchecked]);
-  const lines = useMemo(
-    () => groupTimeLines(chosen, grouping, lineLocale(entityLocale)),
-    [chosen, grouping, entityLocale],
-  );
+  const costs = useMemo(() => (selected ? costsOf(selected) : []), [selected]);
+  const chosenCosts = useMemo(() => costs.filter((cost) => pickedCosts.has(costKey(cost))), [costs, pickedCosts]);
+  const chosenCount = chosen.length + chosenCosts.length;
+  const lines = useMemo(() => {
+    const locale = lineLocale(entityLocale);
+    return [...groupTimeLines(chosen, grouping, locale), ...costLines(chosenCosts, locale)];
+  }, [chosen, chosenCosts, grouping, entityLocale]);
   const totals = useMemo(() => previewTotals(lines), [lines]);
 
   if (!isTimeBillingAvailable()) return <EditionUnavailablePage />;
@@ -178,7 +186,14 @@ export default function UnbilledTimePage() {
     setPickedKey(key);
     setShowDetail(true);
     setUnchecked(new Set());
+    setPickedCosts(new Set());
   };
+  const toggleCost = (key: string) =>
+    setPickedCosts((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   const toggle = (entryId: string) =>
     setUnchecked((current) => {
       const next = new Set(current);
@@ -196,13 +211,19 @@ export default function UnbilledTimePage() {
     });
 
   const submit = (invoiceId?: string) => {
-    if (!selected || chosen.length === 0) return;
+    if (!selected || chosenCount === 0) return;
     make.mutate(
-      { timeEntryIds: chosen.map((entry) => entry.id), grouping, ...(invoiceId ? { invoiceId } : {}) },
+      {
+        timeEntryIds: chosen.map((entry) => entry.id),
+        ...(chosenCosts.length > 0 ? { costs: chosenCosts.map(({ source, id }) => ({ source, id })) } : {}),
+        grouping,
+        ...(invoiceId ? { invoiceId } : {}),
+      },
       {
         onSuccess: (invoice) => {
           setDraftOpen(false);
           setUnchecked(new Set());
+          setPickedCosts(new Set());
           toast.success(invoiceId ? copy.appended : copy.created, {
             action: { label: copy.openDraft, onClick: () => openPanel({ type: 'invoice', id: invoice.id }) },
           });
@@ -236,7 +257,7 @@ export default function UnbilledTimePage() {
   } else if (customers.length === 0 || !selected) {
     body = <EmptyState icon={Clock} title={copy.empty} description={copy.emptyDescription} className="m-6" />;
   } else {
-    const tooMany = chosen.length > MAX_ENTRIES;
+    const tooMany = chosenCount > MAX_ENTRIES;
     const earliest = entries.map((entry) => entry.date).sort((a, b) => a.localeCompare(b))[0];
     body = (
       <ListDetailLayout
@@ -257,12 +278,17 @@ export default function UnbilledTimePage() {
                 <p className="text-sm text-muted-foreground">{copy.since.replace('{date}', formatDate(earliest))}</p>
               ) : null}
             </div>
-            <p className="text-xs text-muted-foreground" aria-live="polite">
-              {copy.selectedOf
-                .replace('{selected}', String(chosen.length))
-                .replace('{total}', String(entries.length))}
-            </p>
-            <EntriesTable customer={selected} unchecked={unchecked} onToggle={toggle} onToggleProject={toggleProject} />
+            {entries.length > 0 ? (
+              <>
+                <p className="text-xs text-muted-foreground" aria-live="polite">
+                  {copy.selectedOf
+                    .replace('{selected}', String(chosen.length))
+                    .replace('{total}', String(entries.length))}
+                </p>
+                <EntriesTable customer={selected} unchecked={unchecked} onToggle={toggle} onToggleProject={toggleProject} />
+              </>
+            ) : null}
+            {costs.length > 0 ? <CostsTable customer={selected} picked={pickedCosts} onToggle={toggleCost} /> : null}
           </div>
 
           <aside className="min-w-0 space-y-4 xl:sticky xl:top-4 xl:self-start">
@@ -283,14 +309,14 @@ export default function UnbilledTimePage() {
             />
             {tooMany ? <p className="text-xs text-destructive">{copy.tooMany}</p> : null}
             <div className="flex flex-col gap-2">
-              <Button type="button" disabled={chosen.length === 0 || tooMany || make.isPending} onClick={() => submit()}>
+              <Button type="button" disabled={chosenCount === 0 || tooMany || make.isPending} onClick={() => submit()}>
                 <Receipt className="mr-1 h-4 w-4" aria-hidden />
                 {make.isPending ? copy.creating : copy.createInvoice}
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                disabled={chosen.length === 0 || tooMany || make.isPending}
+                disabled={chosenCount === 0 || tooMany || make.isPending}
                 onClick={() => setDraftOpen(true)}
               >
                 {copy.addToDraft}

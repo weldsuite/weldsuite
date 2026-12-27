@@ -44,6 +44,8 @@ use weldsuite_schema::tenant::{
     companies, parties, people, project_members, projects, tasks, time_entries, workspace_members,
 };
 
+use crate::project_costs::{ProjectCost, release_costs};
+
 /// The statuses of a time entry that is not up for invoicing.
 pub const NOT_BILLABLE_STATUSES: [&str; 2] = ["rejected", "billed"];
 
@@ -491,56 +493,68 @@ pub async fn entries_by_ids(
     Ok(found)
 }
 
-/// The unbilled entries as customers, projects and entries
-/// (`GET /api/accounting-time/unbilled`). A customer whose projects bill in
-/// several currencies is listed once per currency.
-pub fn grouped(entries: &[Priced]) -> Vec<Value> {
-    type ByProject<'a> = BTreeMap<&'a str, Vec<&'a Priced>>;
-    let mut customers: BTreeMap<(String, String, String), ByProject<'_>> = BTreeMap::new();
+/// The unbilled hours and costs of one project of a customer.
+#[derive(Default)]
+struct ProjectRows<'a> {
+    name: &'a str,
+    entries: Vec<&'a Priced>,
+    costs: Vec<&'a ProjectCost>,
+}
+
+/// The unbilled entries and costs as customers, projects and rows
+/// (`GET /api/accounting-time/unbilled`). A customer billed in several
+/// currencies is listed once per currency. `amount` is the value of the
+/// hours, `costAmount` that of the costs.
+pub fn grouped(entries: &[Priced], costs: &[ProjectCost]) -> Vec<Value> {
+    type Customer = (String, String, String, String);
+    let key = |id: &Option<String>, name: &Option<String>, currency: &str| -> Option<Customer> {
+        let name = name.clone().unwrap_or_default();
+        Some((name.to_lowercase(), id.clone()?, currency.to_owned(), name))
+    };
+    let mut customers: BTreeMap<Customer, BTreeMap<&str, ProjectRows<'_>>> = BTreeMap::new();
     for entry in entries {
-        let Some(contact) = &entry.contact_id else {
-            continue;
-        };
-        customers
-            .entry((
-                entry
-                    .contact_name
-                    .clone()
-                    .unwrap_or_default()
-                    .to_lowercase(),
-                contact.clone(),
-                entry.currency.clone(),
-            ))
-            .or_default()
-            .entry(entry.project_id.as_str())
-            .or_default()
-            .push(entry);
+        if let Some(key) = key(&entry.contact_id, &entry.contact_name, &entry.currency) {
+            let project = customers.entry(key).or_default();
+            let rows = project.entry(entry.project_id.as_str()).or_default();
+            rows.name = &entry.project_name;
+            rows.entries.push(entry);
+        }
+    }
+    for cost in costs {
+        if let Some(key) = key(&cost.contact_id, &cost.contact_name, &cost.currency) {
+            let project = customers.entry(key).or_default();
+            let rows = project.entry(cost.project_id.as_str()).or_default();
+            rows.name = &cost.project_name;
+            rows.costs.push(cost);
+        }
     }
     customers
         .into_iter()
-        .map(|((_, contact, currency), by_project)| {
-            let mut customer_minutes = 0.0;
-            let mut customer_cents = 0;
-            let mut name = String::new();
+        .map(|((_, contact, currency, name), by_project)| {
+            let (mut all_minutes, mut all_cents, mut all_costs) = (0.0, 0, 0);
             let mut project_rows = Vec::new();
-            for (project_id, list) in by_project {
-                let minutes: f64 = list.iter().map(|e| e.minutes).sum();
-                let cents: i64 = list.iter().map(|e| e.amount_cents()).sum();
-                customer_minutes += minutes;
-                customer_cents += cents;
-                name = list[0].contact_name.clone().unwrap_or_default();
+            for (project_id, rows) in by_project {
+                let minutes: f64 = rows.entries.iter().map(|e| e.minutes).sum();
+                let cents: i64 = rows.entries.iter().map(|e| e.amount_cents()).sum();
+                let cost_cents: i64 = rows.costs.iter().map(|c| c.cents).sum();
+                all_minutes += minutes;
+                all_cents += cents;
+                all_costs += cost_cents;
                 project_rows.push(json!({
                     "projectId": project_id,
-                    "name": list[0].project_name,
+                    "name": rows.name,
                     "hours": hours_text(minutes / 60.0),
                     "amount": cents_text(cents),
-                    "entries": list.iter().map(|e| entry_json(e)).collect::<Vec<_>>(),
+                    "costAmount": cents_text(cost_cents),
+                    "entries": rows.entries.iter().map(|e| entry_json(e)).collect::<Vec<_>>(),
+                    "costs": rows.costs.iter().map(|c| c.json()).collect::<Vec<_>>(),
                 }));
             }
             json!({
                 "customer": { "contactId": contact, "name": name },
-                "hours": hours_text(customer_minutes / 60.0),
-                "amount": cents_text(customer_cents),
+                "hours": hours_text(all_minutes / 60.0),
+                "amount": cents_text(all_cents),
+                "costAmount": cents_text(all_costs),
                 "currency": currency,
                 "projects": project_rows,
             })
@@ -606,16 +620,16 @@ pub async fn contact_unbilled(
         }))
 }
 
-/// Free the time entries an invoice (or one of its lines) had billed.
+/// Free the time entries and costs an invoice (or some of its lines) had billed.
 ///
 /// # Errors
 ///
 /// The database's.
-pub async fn release_entries<C: sea_orm::ConnectionTrait>(
+pub async fn release_billed<C: sea_orm::ConnectionTrait>(
     conn: &C,
     invoice_id: &str,
     item_ids: Option<&[String]>,
-) -> Result<u64, DbErr> {
+) -> Result<(), DbErr> {
     let mut update = time_entries::Entity::update_many()
         .col_expr(
             time_entries::Column::InvoiceId,
@@ -629,11 +643,12 @@ pub async fn release_entries<C: sea_orm::ConnectionTrait>(
         .filter(time_entries::Column::InvoiceId.eq(invoice_id));
     if let Some(items) = item_ids {
         if items.is_empty() {
-            return Ok(0);
+            return Ok(());
         }
         update = update.filter(time_entries::Column::InvoiceItemId.is_in(items.to_vec()));
     }
-    Ok(update.exec(conn).await?.rows_affected)
+    update.exec(conn).await?;
+    release_costs(conn, invoice_id, item_ids).await
 }
 
 #[cfg(test)]
@@ -704,7 +719,7 @@ mod tests {
             entry("c", "p2", "c1", 60.0, 50.0),
             entry("d", "p3", "c2", 120.0, 10.0),
         ];
-        let groups = grouped(&entries);
+        let groups = grouped(&entries, &[]);
         assert_eq!(groups.len(), 2);
         assert_eq!(groups[0]["customer"]["contactId"], "c1");
         assert_eq!(groups[0]["hours"], "2.5");
