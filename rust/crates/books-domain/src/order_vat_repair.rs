@@ -10,6 +10,10 @@
 //! dates decide. A closed book period does not stop the repair, as the
 //! journal stays as it is. A credit note follows its invoice: when the
 //! invoice's VAT is not in the return, taking the credit out would lower it.
+//!
+//! A sale to an EU business has no VAT, but belongs in box 3b and in the ICP
+//! under the buyer's VAT number. A filed ICP keeps it out as well, so that
+//! the two stay equal.
 
 use std::collections::HashMap;
 
@@ -21,14 +25,16 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_db::{OrmConn, PgPool, orm};
-use weldsuite_schema::tenant::{entities, invoices, orders, tax_lines, vat_returns};
+use weldsuite_schema::tenant::{
+    entities, icp_declarations, invoices, orders, tax_lines, vat_returns,
+};
 
 use crate::accounting_entity::entity_lock_dates_on;
 use crate::catch_up::{day_of, items_of, tax_rows_for};
 use crate::db_values::to_json_rows;
 use crate::document_posting::{build_invoice_posting, filled, owned, text};
 use crate::js::{self, round_money};
-use crate::order_vat::{SalesRates, link_row};
+use crate::order_vat::{SalesRates, buyer_vat_number, link_row};
 use crate::posting::PostError;
 use crate::tables::{INVOICE_ITEMS, INVOICES, TAX_LINES};
 use crate::tax::eu_vat::EuTreatment;
@@ -39,7 +45,8 @@ pub const FILED_STATUSES: [&str; 3] = ["filed", "submitted", "accepted"];
 /// Why the VAT of a document is not added.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reason {
-    /// In a period with a filed return, or on or before the tax or hard lock date.
+    /// In a period with a filed return (or ICP, for a sale to an EU
+    /// business), or on or before the tax or hard lock date.
     Filed,
     /// A credit note of an invoice that is left alone.
     Invoice,
@@ -47,6 +54,8 @@ pub enum Reason {
     WrittenOff,
     /// The entity has no rate of this percentage, or the document can't be read.
     NoRate,
+    /// A sale to an EU business without the buyer's VAT number.
+    NoVatNumber,
 }
 
 impl Reason {
@@ -56,6 +65,7 @@ impl Reason {
             Self::Invoice => "invoice",
             Self::WrittenOff => "written_off",
             Self::NoRate => "no_rate",
+            Self::NoVatNumber => "no_vat_number",
         }
     }
 }
@@ -70,6 +80,8 @@ pub struct Missing {
     /// In the entity's base currency; negative on a credit note.
     pub taxable: f64,
     pub tax: f64,
+    /// A sale to an EU business: no VAT, box 3b and the ICP.
+    reverse_charge: bool,
     /// Not set: it can be added.
     pub reason: Option<Reason>,
     /// What the repair writes: the tax-ledger rows, the breakdown with its
@@ -77,6 +89,8 @@ pub struct Missing {
     rows: Vec<Map<String, Value>>,
     breakdown: Value,
     lines: Vec<(String, String)>,
+    /// The buyer's VAT number of the order, when the document has none.
+    pub vat_number: Option<String>,
 }
 
 impl Missing {
@@ -88,6 +102,7 @@ impl Missing {
             "date": self.date,
             "taxableAmount": js::number_value(self.taxable),
             "taxAmount": js::number_value(self.tax),
+            "reverseCharge": self.reverse_charge,
             "reason": self.reason.map(Reason::as_str),
         })
     }
@@ -97,14 +112,29 @@ impl Missing {
 struct FiledDays {
     /// The later of the tax and the hard lock date.
     locked_to: Option<String>,
-    periods: Vec<(String, String)>,
+    returns: Vec<(String, String)>,
+    icps: Vec<(String, String)>,
+}
+
+fn days(periods: Vec<(PrimitiveDateTime, PrimitiveDateTime)>) -> Vec<(String, String)> {
+    periods
+        .into_iter()
+        .map(|(start, end)| (start.date().to_string(), end.date().to_string()))
+        .collect()
+}
+
+fn in_any(periods: &[(String, String)], day: &str) -> bool {
+    periods
+        .iter()
+        .any(|(start, end)| start.as_str() <= day && day <= end.as_str())
 }
 
 impl FiledDays {
     async fn load<C: ConnectionTrait>(db: &C, entity_id: &str) -> Result<Self, DbErr> {
+        use icp_declarations::Column as Icp;
         use vat_returns::Column;
         let locks = entity_lock_dates_on(db, entity_id).await?;
-        let periods: Vec<(PrimitiveDateTime, PrimitiveDateTime)> = vat_returns::Entity::find()
+        let returns: Vec<(PrimitiveDateTime, PrimitiveDateTime)> = vat_returns::Entity::find()
             .select_only()
             .column(Column::PeriodStart)
             .column(Column::PeriodEnd)
@@ -114,27 +144,41 @@ impl FiledDays {
             .into_tuple()
             .all(db)
             .await?;
+        let icps: Vec<(PrimitiveDateTime, PrimitiveDateTime)> = icp_declarations::Entity::find()
+            .select_only()
+            .column(Icp::PeriodStart)
+            .column(Icp::PeriodEnd)
+            .filter(Icp::EntityId.eq(entity_id))
+            .filter(Icp::Status.is_in(FILED_STATUSES))
+            .filter(Icp::DeletedAt.is_null())
+            .into_tuple()
+            .all(db)
+            .await?;
         Ok(Self {
             locked_to: locks.and_then(|l| l.tax_lock_date.max(l.hard_lock_date)),
-            periods: periods
-                .into_iter()
-                .map(|(start, end)| (start.date().to_string(), end.date().to_string()))
-                .collect(),
+            returns: days(returns),
+            icps: days(icps),
         })
     }
 
-    fn has(&self, day: &str) -> bool {
+    fn has(&self, missing: &Missing) -> bool {
+        let day = missing.date.as_str();
         self.locked_to.as_deref().is_some_and(|lock| day <= lock)
-            || self
-                .periods
-                .iter()
-                .any(|(start, end)| start.as_str() <= day && day <= end.as_str())
+            || in_any(&self.returns, day)
+            || (missing.reverse_charge && in_any(&self.icps, day))
     }
 }
 
+/// How the order of a document was priced.
+#[derive(Clone)]
+struct OrderVat {
+    treatment: EuTreatment,
+    buyer_vat_number: Option<String>,
+}
+
 /// The booked invoices and credit notes of `WeldCommerce` orders without a
-/// tax-ledger row, with their order's VAT treatment.
-async fn candidates(db: &PgPool, entity_id: &str) -> Result<Vec<(Value, EuTreatment)>, DbErr> {
+/// tax-ledger row, with the VAT of their order.
+async fn candidates(db: &PgPool, entity_id: &str) -> Result<Vec<(Value, OrderVat)>, DbErr> {
     use invoices::Column;
     let rows = invoices::Entity::find()
         .filter(Column::EntityId.eq(entity_id))
@@ -156,26 +200,35 @@ async fn candidates(db: &PgPool, entity_id: &str) -> Result<Vec<(Value, EuTreatm
         .iter()
         .filter_map(|row| filled(row, "commerceOrderId"))
         .collect();
-    let treatments: HashMap<String, EuTreatment> = orders::Entity::find()
+    let priced: HashMap<String, OrderVat> = orders::Entity::find()
         .select_only()
         .column(orders::Column::Id)
         .column(orders::Column::VatTreatment)
+        .column(orders::Column::BuyerVatNumber)
         .filter(orders::Column::Id.is_in(order_ids))
         .filter(orders::Column::VatTreatment.is_not_null())
-        .into_tuple::<(String, String)>()
+        .into_tuple::<(String, String, Option<String>)>()
         .all(&orm(db))
         .await?
         .into_iter()
-        .filter_map(|(id, treatment)| Some((id, EuTreatment::parse(&treatment)?)))
+        .filter_map(|(id, treatment, number)| {
+            let order = OrderVat {
+                treatment: EuTreatment::parse(&treatment)?,
+                buyer_vat_number: number
+                    .map(|n| n.trim().to_owned())
+                    .filter(|n| !n.is_empty()),
+            };
+            Some((id, order))
+        })
         .collect();
     Ok(rows
         .into_iter()
         .filter_map(|row| {
-            let treatment = *treatments.get(filled(&row, "commerceOrderId")?)?;
-            Some((row, treatment))
+            let order = priced.get(filled(&row, "commerceOrderId")?)?.clone();
+            Some((row, order))
         })
-        // The One-Stop Shop has its own return, and a reverse-charge sale has no VAT.
-        .filter(|(_, t)| !matches!(t, EuTreatment::Oss | EuTreatment::ReverseCharge))
+        // The One-Stop Shop has its own return.
+        .filter(|(_, order)| order.treatment != EuTreatment::Oss)
         .collect())
 }
 
@@ -185,9 +238,13 @@ async fn missing_of(
     db: &PgPool,
     entity_id: &str,
     mut invoice: Value,
-    treatment: EuTreatment,
+    order: OrderVat,
     rates: &SalesRates,
 ) -> Result<Option<Missing>, PostError> {
+    let treatment = order.treatment;
+    let reverse_charge = treatment == EuTreatment::ReverseCharge;
+    // A number that is already on the booked document stays.
+    let own_number = buyer_vat_number(&invoice).is_some();
     let id = owned(&invoice, "id").unwrap_or_default();
     let credit_note = text(&invoice, "type") == Some("credit_note");
     let date = day_of(&invoice, "issueDate");
@@ -208,16 +265,29 @@ async fn missing_of(
         credit_note,
         taxable: round_money(taxable),
         tax: round_money(tax),
+        reverse_charge,
         reason: None,
         rows: Vec::new(),
         breakdown: invoice["taxBreakdown"].clone(),
         lines: Vec::new(),
+        vat_number: order
+            .buyer_vat_number
+            .filter(|_| reverse_charge && !own_number),
         date,
     };
     if !linked {
         missing.reason = Some(Reason::NoRate);
-        // Without VAT there is nothing to miss.
-        return Ok((missing.tax != 0.0).then_some(missing));
+        // Without VAT there is nothing to miss, except in box 3b and the ICP.
+        let amount = if reverse_charge {
+            missing.taxable
+        } else {
+            missing.tax
+        };
+        return Ok((amount != 0.0).then_some(missing));
+    }
+    if reverse_charge && !own_number && missing.vat_number.is_none() {
+        missing.reason = Some(Reason::NoVatNumber);
+        return Ok(Some(missing));
     }
     let items = items_of(db, true, &id).await?;
     let built = match build_invoice_posting(db, None, &invoice, &items).await {
@@ -275,15 +345,15 @@ pub async fn find(db: &PgPool, entity_id: &str) -> Result<Vec<Missing>, PostErro
     let filed = FiledDays::load(&orm(db), entity_id).await?;
     let mut found = Vec::new();
     let mut credited = HashMap::new();
-    for (invoice, treatment) in candidates {
+    for (invoice, order) in candidates {
         let written_off = text(&invoice, "status") == Some("uncollectible");
         let credits = owned(&invoice, "creditNoteForInvoiceId");
-        let Some(mut missing) = missing_of(db, entity_id, invoice, treatment, &rates).await? else {
+        let Some(mut missing) = missing_of(db, entity_id, invoice, order, &rates).await? else {
             continue;
         };
-        if filed.has(&missing.date) {
+        if filed.has(&missing) {
             missing.reason = Some(Reason::Filed);
-        } else if written_off {
+        } else if written_off && !missing.reverse_charge {
             missing.reason = Some(Reason::WrittenOff);
         }
         if let Some(invoice) = credits.filter(|_| missing.credit_note) {
@@ -333,9 +403,9 @@ pub async fn repair(
                 .one(&tx)
                 .await?;
             let filed = FiledDays::load(&tx, &entity_id).await?;
-            if open.iter().any(|m| filed.has(&m.date)) {
+            if open.iter().any(|m| filed.has(m)) {
                 return Err(PostError::Posting(
-                    "A VAT return was filed in the meantime. Reload and try again.".to_owned(),
+                    "A VAT return or ICP declaration was filed in the meantime. Reload and try again.".to_owned(),
                 ));
             }
             let mut done = Vec::new();
@@ -365,6 +435,9 @@ async fn add<C: ConnectionTrait>(tx: &C, missing: &Missing) -> Result<bool, DbEr
     // A later credit note copies the rates, and so takes its VAT back out.
     let mut header = Map::new();
     header.insert("taxBreakdown".to_owned(), missing.breakdown.clone());
+    if let Some(number) = &missing.vat_number {
+        header.insert("contactTaxNumber".to_owned(), json!(number));
+    }
     INVOICES
         .patch_raw_on(tx, &missing.id, INVOICES.values(&header), false)
         .await?;

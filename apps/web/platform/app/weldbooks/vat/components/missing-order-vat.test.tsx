@@ -25,7 +25,7 @@ import { MissingOrderVat } from './missing-order-vat';
 import { renderWithProviders } from '../../invoices/components/test-utils';
 
 const row = (id: string, taxAmount: number, reason: string | null = null) => ({
-  id, number: id.toUpperCase(), type: taxAmount < 0 ? 'credit_note' : 'invoice', date: '2026-12-01', taxableAmount: 0, taxAmount, reason,
+  id, number: id.toUpperCase(), type: taxAmount < 0 ? 'credit_note' : 'invoice', date: '2026-12-01', taxableAmount: 0, taxAmount, reverseCharge: false, reason,
 });
 const found = (...documents: ReturnType<typeof row>[]) => ({ data: { documents } });
 
@@ -47,8 +47,19 @@ describe('MissingOrderVat', () => {
     expect(env.salesApi.addMissingOrderVat).not.toHaveBeenCalled();
     env.salesApi.getMissingOrderVat.mockResolvedValue(found());
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Add to the VAT return' }));
-    await waitFor(() => expect(env.toast.success).toHaveBeenCalledWith('VAT added. Documents: 2', expect.anything()));
+    await waitFor(() => expect(env.toast.success).toHaveBeenCalledWith('Added to the VAT return. Documents: 2', expect.anything()));
     await waitFor(() => expect(screen.queryByTestId('missing-order-vat')).toBeNull());
+  });
+
+  it('names the sales to EU businesses with their amount', async () => {
+    env.salesApi.getMissingOrderVat.mockResolvedValue(
+      found(row('inv-1', 21), { ...row('inv-3', 0), taxableAmount: 100, reverseCharge: true }, { ...row('cn-3', 0), taxableAmount: -10, reverseCharge: true }),
+    );
+    renderWithProviders(<MissingOrderVat />);
+    const banner = await screen.findByTestId('missing-order-vat');
+    expect(banner).toHaveTextContent('with €21.00 of VAT in total');
+    expect(banner).toHaveTextContent('other EU countries among them: 2, €90.00 in total.');
+    expect(banner).toHaveTextContent('EU business, no VAT: €100.00');
   });
 
   it('only lists the documents of filed periods, with the reason', async () => {
@@ -66,7 +77,7 @@ describe('MissingOrderVat', () => {
     renderWithProviders(<MissingOrderVat />);
     await user.click(await screen.findByRole('button', { name: 'Add to the VAT return' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Add to the VAT return' }));
-    await waitFor(() => expect(env.toast.error).toHaveBeenCalledWith('Could not add the VAT', { description: 'A VAT return was filed in the meantime.' }));
+    await waitFor(() => expect(env.toast.error).toHaveBeenCalledWith('Could not add the documents', { description: 'A VAT return was filed in the meantime.' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 

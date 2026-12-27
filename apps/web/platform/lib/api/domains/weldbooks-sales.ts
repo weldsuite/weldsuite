@@ -399,7 +399,7 @@ export interface EuKorPatch {
 }
 
 /** Why the VAT of a booked webshop document can't be added to the return. */
-export type OrderVatReason = 'filed' | 'invoice' | 'written_off' | 'no_rate';
+export type OrderVatReason = 'filed' | 'invoice' | 'written_off' | 'no_rate' | 'no_vat_number';
 
 /** A booked webshop invoice or credit note whose VAT is missing from the VAT return; amounts in the base currency. */
 export interface MissingOrderVat {
@@ -409,6 +409,8 @@ export interface MissingOrderVat {
   date: string;
   taxableAmount: number;
   taxAmount: number;
+  /** A sale to an EU business: no VAT, but in box 3b and the ICP. */
+  reverseCharge: boolean;
   /** Null: it can be added. */
   reason: OrderVatReason | null;
 }
