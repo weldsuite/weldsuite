@@ -334,10 +334,10 @@ jobs:
   # other.
   # On a PR it runs only when a file the image alone reads changes (the
   # "image" area, IMAGE_PATHS in ci-changes.mjs); every push to main builds it.
-  # A push to main builds the `release` profile, the one that ships (thin LTO,
-  # one codegen unit: 20 to 40 minutes when the Rust layer misses the cache,
-  # which it does whenever main's Rust code moved). A PR builds `ci-image`
-  # (rust/Cargo.toml: no LTO, 16 codegen units, opt-level 1) when its backend
+  # A push to main builds the `release` profile, the one that ships, and
+  # compiles every crate when the Rust layer misses the cache, which it does
+  # whenever main's Rust code moved. A PR builds `ci-image`
+  # (rust/Cargo.toml: `release` with opt-level 1) when its backend
   # would miss the cache anyway: its image only has to deploy and pass the
   # smoke test, and a break that only the release settings show turns main
   # red, not the PR. See "Pick the Cargo profile".
@@ -398,7 +398,6 @@ jobs:
               echo "The backend's inputs match main's ${sha::12}, whose release layer is cached."
             fi
           fi
-          profile=release # TEMPORARY: verify the cold release build on this PR; drop before merge
           echo "Cargo profile: $profile"
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
       # The image's geo database (rust/Dockerfile's geoip stage) is fetched
@@ -431,7 +430,6 @@ jobs:
           file: rust/Dockerfile
           load: true
           tags: weldsuite:dev
-          no-cache-filters: build # TEMPORARY: verify the cold release build on this PR; drop before merge
           build-args: |
             CARGO_PROFILE=${{ steps.profile.outputs.profile }}
             GEOIP_DATE=${{ steps.geoip.outputs.date }}
@@ -643,9 +641,8 @@ jobs:
           sudo docker image prune --all --force > /dev/null
           df -h /
       - uses: actions/checkout@v4
-      # The release build's last step, the `weldsuite` binary with thin LTO
-      # in one codegen unit, cross-compiled for aarch64, peaks at about 26 GB
-      # against the runner's 16. When rustc runs out of memory there ("cannot
+      # The release build's last step, the `weldsuite` binary, needs about
+      # all of the runner's 16 GB. When rustc runs out of memory there ("cannot
       # allocate memory", SIGKILL), no main build passes CI and EU production
       # stops following test (.github/actions/runner-memory).
       - name: Add swap and watch memory

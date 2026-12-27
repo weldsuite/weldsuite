@@ -275,18 +275,19 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
+# What ships. Cargo's own release settings: every crate is optimized on its
+# own (opt-level 3), in 16 codegen units, with no LTO across crates. Until
+# December 2026 this was thin LTO in one codegen unit, which put the code
+# generation of all 830 crates into the one rustc that builds the `weldsuite`
+# binary: 33 to 54 minutes of every build, after any change, and up to 27 GB
+# on runners with 16 (.github/actions/runner-memory).
 [profile.release]
-lto = "thin"
-codegen-units = 1
 strip = true
 
 # The image `Rust · image and chart` builds on a pull request (ci.yml, the
-# CARGO_PROFILE build argument of rust/Dockerfile). Thin LTO with one codegen
-# unit made that build 20 to 40 minutes whenever the Rust layer missed the
-# cache; a pull request's image only has to deploy and pass the kind smoke
-# test. Pushes to main still build `release`, the profile that ships.
+# CARGO_PROFILE build argument of rust/Dockerfile): `release`, optimized
+# less. A pull request's image only has to deploy and pass the kind smoke
+# test. Pushes to main build `release`, the profile that ships.
 [profile.ci-image]
 inherits = "release"
-lto = false
-codegen-units = 16
 opt-level = 1

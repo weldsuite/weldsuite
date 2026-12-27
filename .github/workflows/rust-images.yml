@@ -205,11 +205,11 @@ jobs:
           sudo docker image prune --all --force > /dev/null
           df -h /
       - uses: actions/checkout@v4
-      # The release build's last step, the `weldsuite` binary with thin LTO
-      # in one codegen unit, needs more memory than the runner has, for
-      # either platform: amd64 without swap failed at random (runs 370, 376
-      # and 377). .github/actions/runner-memory has the numbers; "Memory
-      # used" at the end shows the peak.
+      # The release build's last step, the `weldsuite` binary, needs about
+      # all the memory the runner has, for either platform; without swap,
+      # amd64 failed at random (runs 370, 376 and 377).
+      # .github/actions/runner-memory has the numbers; "Memory used" at the
+      # end shows the peak.
       - name: Add swap and watch memory
         uses: ./.github/actions/runner-memory
       # The MX's and the sandbox's RUN steps (apt, npm) for arm64. The other

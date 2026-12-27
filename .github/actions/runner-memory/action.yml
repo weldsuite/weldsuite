@@ -1,18 +1,16 @@
 name: 'Runner memory'
 description: 'Add swap and log memory use for the release build of the weldsuite binary; with report, print what was logged'
 
-# The `release` profile (rust/Cargo.toml: thin LTO, one codegen unit) puts
-# every crate's code generation into the one rustc that builds the
-# `weldsuite` binary, and that process needs more than the runner's 16 GB
-# with its 3 GB of swap. Cross-compiled for arm64 it peaks at about 26 GB
-# (31 GB with buildkitd and the rest: ci.yml's "Rust · image arm64", every
-# cold build from 2026-12-10 to 2026-12-13). For amd64 it ran without that
-# swap and sat right at the limit, so the amd64 build
-# failed or passed depending on the runner ("ResourceExhausted ... cannot
-# allocate memory", `could not compile weldsuite (bin "weldsuite")`; CI on
-# main at b71db00b9 and 47aac80a9, Rust images runs 370, 376 and 377).
-# Swap lets it finish without changing what ships: BuildKit's container has
-# no memory limit, so it swaps with the host.
+# The one rustc that builds the `weldsuite` binary, which links every module,
+# needs about 15 GB: all the runner has, next to buildkitd and the rest.
+# Without swap the build failed or passed depending on the runner
+# ("ResourceExhausted ... cannot allocate memory", `could not compile
+# weldsuite (bin "weldsuite")`; CI on main at b71db00b9 and 47aac80a9, Rust
+# images runs 370, 376 and 377). That was with thin LTO across all crates,
+# which took it to 18 GB for amd64 and 27 GB for arm64 until December 2026
+# (rust/Cargo.toml, [profile.release]). Swap lets it finish without changing
+# what ships: BuildKit's container has no memory limit, so it swaps with the
+# host.
 #
 # Run it after "Free disk space" and actions/checkout, before the build:
 #   - uses: ./.github/actions/runner-memory
