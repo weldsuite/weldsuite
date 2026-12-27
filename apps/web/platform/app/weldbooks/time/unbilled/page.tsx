@@ -296,6 +296,7 @@ export default function UnbilledTimePage() {
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{copy.grouping}</p>
               <SegmentedControl
+                variant="chips"
                 ariaLabel={copy.grouping}
                 value={grouping}
                 onChange={setGrouping}
