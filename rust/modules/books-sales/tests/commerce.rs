@@ -261,3 +261,62 @@ async fn a_paid_order_is_invoiced_once_and_a_partial_refund_credited() {
     .expect("lines");
     assert_eq!(lines, vec![("8.26".to_owned(), "10.00".to_owned())]);
 }
+
+/// An order without VAT facts (not priced by the EU engine) of a seller in the
+/// Dutch small-business scheme: its invoice carries no VAT, like any other.
+#[tokio::test]
+async fn an_order_of_a_seller_in_the_kor_is_invoiced_without_vat() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    sqlx::query(
+        r#"update entities set jurisdiction_settings =
+             '{"kor": {"enabled": true, "startDate": "2020-01-01"}}'::jsonb where id = $1"#,
+    )
+    .bind(&entity)
+    .execute(&db)
+    .await
+    .expect("kor");
+    sqlx::query(
+        "insert into tax_rates (id, entity_id, name, rate, type, jurisdiction_code) \
+         values ($1, $2, 'BTW 21%', 21, 'sales', 'NL')",
+    )
+    .bind(fresh("txr_"))
+    .bind(&entity)
+    .execute(&db)
+    .await
+    .expect("rate");
+    let order = order(&db).await;
+    sqlx::query("update orders set vat_treatment = null where id = $1")
+        .bind(&order)
+        .execute(&db)
+        .await
+        .expect("order");
+    let books = CommerceInvoicing::new(BooksState::new(EntityEventPublisher::new(
+        None,
+        TaskTracker::new(),
+    )));
+    let invoice = books
+        .invoice_order(&InvoiceRequest {
+            actor: Actor {
+                db: &db,
+                workspace_id: "ws_books_test",
+                clerk_org_id: None,
+                user_id: "user_books_test",
+            },
+            order_id: &order,
+            entity_id: &entity,
+            payment: None,
+        })
+        .await
+        .expect("invoiced");
+    let tax: String = sqlx::query_scalar("select tax_total::text from invoices where id = $1")
+        .bind(&invoice.id)
+        .fetch_one(&db)
+        .await
+        .expect("invoice row");
+    assert_eq!(tax, "0.00");
+}

@@ -2445,6 +2445,9 @@ async fn books_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
                     totals.bills_overdue += swept.bills_overdue;
                     totals.payment_reminders_sent += swept.payment_reminders_sent;
                     totals.payment_reminders_failed += swept.payment_reminders_failed;
+                    totals.installments_drafted += swept.installments_drafted;
+                    totals.installments_blocked += swept.installments_blocked;
+                    totals.installments_failed += swept.installments_failed;
                     totals.mollie_settlements += swept.mollie_settlements;
                 }
                 Ok::<_, String>(Some(next))

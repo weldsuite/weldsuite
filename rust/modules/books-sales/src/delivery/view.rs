@@ -9,6 +9,9 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use weldsuite_books_domain::accounting_entity::load_invoice_entity;
 use weldsuite_books_domain::address::{format_postal_address_lines, normalize_postal_address};
+use weldsuite_books_domain::compliance::{
+    build_compliance_notices, collect_invoice_tax_categories,
+};
 use weldsuite_books_domain::contacts::load_contact_snapshot;
 use weldsuite_books_domain::email_templates::locale_of;
 use weldsuite_books_domain::epc::{self, EpcTransfer};
@@ -639,6 +642,11 @@ pub(crate) async fn invoice_document(
         .and_then(Value::as_i64)
         .filter(|d| *d > 0)
         .map(|days| w.terms(days));
+    // The statements the law wants printed (KOR, reverse charge) come first.
+    let categories =
+        collect_invoice_tax_categories(db, text(invoice, "id").unwrap_or_default()).await?;
+    let mut notes = build_compliance_notices(&entity, invoice, &categories);
+    notes.extend(owned(invoice, "notes").filter(|n| !n.is_empty()));
     Ok(Some(assemble(Parts {
         kind: "invoice",
         title: if credit { w.credit_note } else { w.invoice },
@@ -663,7 +671,7 @@ pub(crate) async fn invoice_document(
         },
         valid_until: None,
         reference: owned(invoice, "reference").filter(|r| !r.is_empty()),
-        notes: owned(invoice, "notes").filter(|n| !n.is_empty()),
+        notes: (!notes.is_empty()).then(|| notes.join("\n")),
         payment_terms: terms,
         quote: Value::Null,
         show_payment: !credit && !matches!(status, "paid" | "cancelled"),

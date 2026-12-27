@@ -72,6 +72,7 @@ mod analytics_writer;
 mod config;
 mod dmarc;
 pub(crate) mod lake_writer;
+mod panel_crm;
 mod panel_state;
 
 use std::process::ExitCode;
@@ -103,9 +104,9 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    ANALYTICS, BOL_SYNC, BOOKS_OCR, BOUND_SEND, CRM_SIGNALS, HR_TASKS, MAIL_INBOUND,
-    MAIL_SENDING_EVENTS, MONEYBIRD_SYNC, MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER,
-    REACH_SEND, REACH_WARMUP_ENGAGE, REACH_WARMUP_SEND,
+    ANALYTICS, BOL_SYNC, BOOKS_INSTALLMENTS, BOOKS_OCR, BOUND_SEND, CRM_SIGNALS, HR_TASKS,
+    MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC, MailSendingEventsConfig, PANEL_STATE,
+    PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE, REACH_WARMUP_SEND,
 };
 pub(crate) use config::{ConsumeConfig, MailInboundConfig};
 
@@ -435,6 +436,48 @@ fn books_ocr_handler(
         weldsuite_books_purchases::BOOKS_OCR_TOPICS,
         Arc::new(subscriber),
     )))
+}
+
+/// How the `books-installments` consumer reads the hub (WeldBooks, Rust only):
+/// new `project_milestone:completed` events, one worker so a milestone's
+/// installments are drafted one after another.
+pub(crate) fn books_installments_spec(config: &ConsumeConfig) -> ConsumerSpec {
+    ConsumerSpec {
+        durable: BOOKS_INSTALLMENTS.to_owned(),
+        description: "WeldBooks installments of a completed milestone (Rust only)".to_owned(),
+        filter_subject: filter_subject(
+            weldsuite_books_sales::INSTALLMENT_TOPICS,
+            &config.subject_prefix,
+        ),
+        ack_wait: Duration::from_secs(120),
+        batch_size: 5,
+        workers: 1,
+        dead_letter_subject: format!("{}-dlq.{BOOKS_INSTALLMENTS}", config.subject_prefix),
+        ..books_ocr_spec(config)
+    }
+}
+
+/// The `books-installments` consumer, narrowed to its topic.
+fn books_installments_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    master: &PgPool,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, http) = connector_ports(config, services);
+    let mut books = weldsuite_books_domain::http::BooksState::new(events);
+    books.master = Some(master.clone());
+    books.keyring = config.keyring.clone();
+    books.http = http;
+    books.realtime.clone_from(&services.realtime);
+    books.env = crate::routes::books::books_env();
+    Arc::new(Routed::new(
+        weldsuite_books_sales::INSTALLMENT_TOPICS,
+        Arc::new(weldsuite_books_sales::InstallmentsSubscriber::new(
+            Arc::clone(tenants),
+            books,
+        )),
+    ))
 }
 
 /// How the `mail-inbound` subscriber consumes its stream: one message at a
@@ -819,6 +862,7 @@ async fn panel_state(
             valkey,
             config.valkey_cache_prefix.clone(),
         )),
+        events: connector_ports(config, services).0,
         settings,
     });
     Ok((applier, lease))
@@ -1263,6 +1307,16 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
         .then(|| books_ocr_handler(&config, &tenants, &master, &services))
         .flatten()
         .map(|handler| (books_ocr_spec(&config), handler));
+    let books_installments = config
+        .subscribers
+        .iter()
+        .any(|s| s == BOOKS_INSTALLMENTS)
+        .then(|| {
+            (
+                books_installments_spec(&config),
+                books_installments_handler(&config, &tenants, &master, &services),
+            )
+        });
     let mail_sending_events = if config.subscribers.iter().any(|s| s == MAIL_SENDING_EVENTS) {
         Some((
             mail_sending_events_spec(&config.mail_sending_events),
@@ -1412,6 +1466,24 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
         .into_iter()
         .flatten()
     {
+        let consumer = ensure_consumer(bus.context(), &spec).await?;
+        tracing::info!(
+            consumer = spec.durable,
+            filter = spec.filter_subject,
+            max_deliver = spec.max_deliver(),
+            workers = spec.workers,
+            "consume: consuming"
+        );
+        names.push(spec.durable.clone());
+        tasks.push(tokio::spawn(run_consumer(
+            bus.context().clone(),
+            consumer,
+            Arc::new(spec),
+            handler,
+            stopping.clone(),
+        )));
+    }
+    if let Some((spec, handler)) = books_installments {
         let consumer = ensure_consumer(bus.context(), &spec).await?;
         tracing::info!(
             consumer = spec.durable,

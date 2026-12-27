@@ -3,6 +3,7 @@
  * draft and still to invoice, from WeldBooks (`/api/accounting-projects/:id/finance`), with the
  * costs booked to it. "Create invoice" opens the Unbilled time page for this project. A project
  * without a customer, or one that isn't billed, says so and links to its settings.
+ * Below the figures, the installments of a fixed price (`installments-section.tsx`).
  * Each figure is per currency: a project billed in two shows both, never a made-up total.
  */
 
@@ -19,6 +20,7 @@ import { Link, useParams } from '@/lib/router';
 import { describeSums } from '@/lib/weldbooks/contact-page';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { FlowFinanceInvoicingSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
+import { InstallmentsSection } from './_components/installments-section';
 
 /** One figure of the page: the first currency in full, the others under it. */
 function AmountCard({
@@ -98,6 +100,8 @@ export default function ProjectInvoicingPage() {
         {data.unbilledCosts ? <AmountCard label={copy.unbilledCosts} amounts={data.unbilledCosts} icon={Wallet} /> : null}
         {data.costs ? <AmountCard label={copy.costs} amounts={data.costs} icon={Wallet} /> : null}
       </KpiGrid>
+
+      <InstallmentsSection projectId={projectId} />
     </div>
   );
 }

@@ -135,6 +135,65 @@ async fn assert_added(db: &PgPool, tag: &str, acme: &str, ours: &str, owner: &st
     }
 }
 
+/// WeldPanel adds nobody until it is switched on.
+async fn assert_panel_is_opt_in(db: &PgPool, events: &OrderedEvents, acme: &str) {
+    let user = [Candidate::new(&format!("user@{acme}"), Some("Uma User"))];
+    let none = auto_add::add(db, events, Source::Panel, &user, None)
+        .await
+        .expect("panel off");
+    assert_eq!(none, Vec::new());
+    auto_add::save_settings(
+        db,
+        &Patch {
+            panel: Some(true),
+            ..Patch::default()
+        },
+        "ws_autoadd",
+    )
+    .await
+    .expect("panel on");
+    let one = auto_add::add(db, events, Source::Panel, &user, None)
+        .await
+        .expect("panel on");
+    assert_eq!(one.len(), 1);
+}
+
+/// Another address of someone in the CRM is that person, not a new one.
+async fn assert_alternate_is_known(db: &PgPool, events: &OrderedEvents, tag: &str) {
+    sqlx::query("update people set alternate_emails = $2 where email = $1")
+        .bind(format!("eva@known-{tag}.test"))
+        .bind(serde_json::json!([format!(
+            " Eva.Private@known-{tag}.test"
+        )]))
+        .execute(db)
+        .await
+        .expect("alternate address");
+    let alternate = [Candidate::new(
+        &format!("eva.private@known-{tag}.test"),
+        None,
+    )];
+    let none = auto_add::add(db, events, Source::Bookings, &alternate, None)
+        .await
+        .expect("alternate");
+    assert_eq!(none, Vec::new());
+}
+
+/// Adding people sent the events of the people, company and link it wrote.
+fn assert_events(bus: &RecordingEventBus) {
+    let subjects: Vec<String> = bus.messages().into_iter().map(|m| m.subject).collect();
+    for expected in [
+        "entity-events.company.created",
+        "entity-events.person.updated",
+        "entity-events.person.created",
+        "entity-events.contact_link.created",
+    ] {
+        assert!(
+            subjects.iter().any(|s| s == expected),
+            "{expected} in {subjects:?}"
+        );
+    }
+}
+
 #[tokio::test]
 async fn adds_the_people_the_workspace_engaged_with() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
@@ -228,22 +287,14 @@ async fn adds_the_people_the_workspace_engaged_with() {
         .expect("meetings");
     assert_eq!(none, Vec::new());
 
+    assert_panel_is_opt_in(&db, &events, &acme).await;
+    assert_alternate_is_known(&db, &events, &tag).await;
+
     // The sending task ends once the events' sender is gone.
     drop(events);
     tracker.close();
     tracker.wait().await;
-    let subjects: Vec<String> = bus.messages().into_iter().map(|m| m.subject).collect();
-    for expected in [
-        "entity-events.company.created",
-        "entity-events.person.updated",
-        "entity-events.person.created",
-        "entity-events.contact_link.created",
-    ] {
-        assert!(
-            subjects.iter().any(|s| s == expected),
-            "{expected} in {subjects:?}"
-        );
-    }
+    assert_events(&bus);
 
     auto_add::save_settings(&db, &reset, "ws_autoadd")
         .await

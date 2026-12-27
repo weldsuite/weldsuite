@@ -189,7 +189,12 @@ pub(crate) async fn mail_new_links(
             revoke_tokens(&ctx.master, &ordered).await?;
             Ok(Mailed::Refused)
         }
-        Some(sent) => Ok(Mailed::Sent { sent, tokens }),
+        Some(sent) => {
+            if !reminder {
+                crate::crm::auto_add_signers(ctx, envelope, recipients, &sent).await;
+            }
+            Ok(Mailed::Sent { sent, tokens })
+        }
     }
 }
 

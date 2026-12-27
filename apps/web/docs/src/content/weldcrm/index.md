@@ -18,7 +18,7 @@ WeldCRM holds the companies and people you work with, the deals you are chasing 
 - **Import and export** companies and people as CSV or Excel files.
 - **Plan follow-ups** as tasks linked to a record, and see yours in **My Tasks**.
 - **Send email sequences**: a series of emails and waits that runs by itself for each person you enrol.
-- **Add people automatically** from WeldMail, WeldMeet and WeldDesk.
+- **Add people automatically** from WeldMail, WeldMeet, WeldDesk, WeldSign, WeldForms, WeldCalendar and, if you turn it on, WeldPanel.
 - **See how sales are going** in Analytics: deals won, win rate, sales cycle, the open pipeline and new leads.
 
 ---

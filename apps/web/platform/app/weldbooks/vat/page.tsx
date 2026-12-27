@@ -8,6 +8,7 @@ import { WeldbooksListSkeleton } from '@/app/weldbooks/skeletons';
 import { useAccountingVatReturns, useCalculateVatReturn } from '@/hooks/queries/use-accounting-queries';
 import { accountingApi, type IcpDeclaration } from '@/lib/api/domains/weldbooks';
 import { Button } from '@weldsuite/ui/components/button';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import {
   Dialog,
   DialogContent,
@@ -36,8 +37,10 @@ import {
 } from '@/components/objects/vat-return/vat-return-model';
 import { PreprodBadge } from '@/components/accounting/digipoort-filing';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
+import { korActiveOn, type KorSettings } from '@/lib/weldbooks/nl-invoice';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -76,7 +79,7 @@ function periodErrorText(
 }
 
 export default function VatReturnsPage() {
-  const { formatMoney: fmt, formatDate } = useWeldbooksFormat();
+  const { formatMoney: fmt, formatDate, today, entity } = useWeldbooksFormat();
   const { features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
   const { data, isLoading } = useAccountingVatReturns();
   const calculateMutation = useCalculateVatReturn();
@@ -136,6 +139,9 @@ export default function VatReturnsPage() {
   });
 
   const td = t.weldbooksNl.digipoort;
+  const tk = t.weldbooksNl.kor.vat;
+  // Under the small-business scheme there is no VAT return to file.
+  const kor = features.smallBusinessScheme ? (entity?.jurisdictionSettings?.kor as KorSettings | undefined) : undefined;
 
   // A refused filing answers with the reason (the Belastingdienst's, or Digipoort's): show it as it is.
   const fileIcp = useMutation({
@@ -387,6 +393,17 @@ export default function VatReturnsPage() {
   return (
     // One scroll for the whole page: the two lists keep their natural height instead of shrinking into clipped regions.
     <div className="h-full min-h-0 overflow-y-auto">
+      {korActiveOn(kor, today()) ? (
+        <InfoBanner variant="info" className="mx-4 mt-4 sm:mx-6" data-testid="kor-no-return">
+          {kor?.endDate ? tk.until.replace('{date}', formatDate(kor.endDate)) : tk.active}
+        </InfoBanner>
+      ) : null}
+      <p className="flex flex-wrap items-baseline gap-x-2 px-4 pt-4 text-sm sm:px-6">
+        <span className="text-muted-foreground">{t.weldbooksNl.oss.description}</span>
+        <Link href="/weldbooks/vat/oss" className="font-medium underline underline-offset-2">
+          {t.weldbooksNl.oss.open}
+        </Link>
+      </p>
       {/* BTW-aangiftes */}
       <div className="flex-none shrink-0">
       {showIcp ? <h2 className="px-4 pt-4 text-sm font-semibold sm:px-6">{tv.returnsTitle}</h2> : null}

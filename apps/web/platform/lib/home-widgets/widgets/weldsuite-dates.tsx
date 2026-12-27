@@ -100,6 +100,19 @@ function useDateRows() {
         },
       };
     }
+    if (item.kind === 'oss_return') {
+      return {
+        day: item.dueDate,
+        isInvoice: false,
+        row: {
+          id: `oss-${item.periodStart}`,
+          title: format(cards.dates.ossReturn, { period: vatPeriod(item) }),
+          subtitle: cards.dates.toFile,
+          status,
+          href: '/weldbooks/vat/oss',
+        },
+      };
+    }
     return {
       day: item.dueDate,
       isInvoice: false,
@@ -137,7 +150,7 @@ function useDateRows() {
 
 /**
  * The dates coming up in WeldBooks and WeldSign in one list, soonest first:
- * invoices due, VAT returns to file, US tax deadlines and requests out for
+ * invoices due, VAT and OSS returns to file, US tax deadlines and requests out for
  * signature that are about to expire. Overdue invoices are one row. It asks
  * only the apps the workspace has and the member may read.
  */

@@ -1754,6 +1754,22 @@ export const crm = {
             label: 'WeldDesk',
             description: 'Customers an agent has replied to in WeldDesk.',
           },
+          signatures: {
+            label: 'WeldSign',
+            description: 'People you send a document to sign.',
+          },
+          forms: {
+            label: 'WeldForms',
+            description: 'People who submit a form with their email address.',
+          },
+          bookings: {
+            label: 'WeldCalendar',
+            description: 'People who book a time on your booking pages.',
+          },
+          panel: {
+            label: 'WeldPanel',
+            description: 'Users of your product or website, once WeldPanel knows their email address. Off by default, as there can be many.',
+          },
         },
         companiesLabel: 'Also add their company',
         companiesDescription:

@@ -35,6 +35,12 @@ You need permission to manage settings to change statuses.
 | **WeldMail** | People you email, and people who reply to an email you sent |
 | **WeldMeet** | People outside your workspace you invite to a meeting |
 | **WeldDesk** | Customers an agent has replied to |
+| **WeldSign** | People you send a document to sign |
+| **WeldForms** | People who submit a form with their email address |
+| **WeldCalendar** | People who book a time on your booking pages |
+| **WeldPanel** | Users of your product or website, once WeldPanel knows their email address |
+
+Every source is on by default except **WeldPanel**, because a product can have many users. Turning a source on adds people from then on, not the ones who came before.
 
 Turn on **Also add their company** to link each person to the company of their email domain. The company is created if it is not in WeldCRM yet. Free email addresses such as gmail.com never become a company.
 

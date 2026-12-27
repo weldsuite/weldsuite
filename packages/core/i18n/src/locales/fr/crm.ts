@@ -1676,6 +1676,22 @@ export const crm = {
           label: 'WeldDesk',
           description: 'Les clients auxquels un agent a répondu dans WeldDesk.',
         },
+        signatures: {
+          label: 'WeldSign',
+          description: 'Les personnes à qui vous envoyez un document à signer.',
+        },
+        forms: {
+          label: 'WeldForms',
+          description: 'Les personnes qui envoient un formulaire avec leur adresse e-mail.',
+        },
+        bookings: {
+          label: 'WeldCalendar',
+          description: 'Les personnes qui réservent un créneau sur vos pages de réservation.',
+        },
+        panel: {
+          label: 'WeldPanel',
+          description: 'Les utilisateurs de votre produit ou site web, dès que WeldPanel connaît leur adresse e-mail. Désactivé par défaut, car ils peuvent être nombreux.',
+        },
       },
       companiesLabel: 'Ajouter aussi leur entreprise',
       companiesDescription: 'Associe chaque personne à l’entreprise correspondant au domaine de son e-mail : jan@acme.com est associé à Acme, qui est créée si elle n’existe pas encore dans WeldCRM. Les adresses e-mail gratuites comme gmail.com ne deviennent jamais une entreprise.',

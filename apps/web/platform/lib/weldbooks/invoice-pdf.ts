@@ -18,12 +18,14 @@ import { formatWeldbooksNumber } from './format-money';
 import { exemptNoticeText, exemptReasonsOf, groupTaxBreakdown, hasExemptRows, type ExemptNoticeLabels } from './document-tax';
 import { placeOfSupplyName } from './gst';
 import { groupBrTaxRows } from './br-fiscal';
+import { nlComplianceNotices } from './nl-invoice';
 import { pixQrMatrix } from './pix';
 
 export interface InvoicePdfEntity {
   name: string;
   legalName?: string | null;
   jurisdictionCode?: string | null;
+  jurisdictionSettings?: Record<string, unknown> | null;
   taxIdentifiers?: { vatNumber?: string; registrationNumber?: string; einOrSsn?: string } | null;
   address?: StoredAccountingAddress | null;
   contact?: { email?: string; phone?: string; website?: string } | null;
@@ -843,9 +845,14 @@ function drawExemptNotice(
   startY: number,
 ): number {
   if (!labels.exempt || !hasExemptRows(invoice.taxBreakdown)) return startY;
-  const text = exemptNoticeText(labels.exempt, exemptReasonsOf(invoice.taxBreakdown), certificateNumbers);
+  return drawNotices(ctx, [exemptNoticeText(labels.exempt, exemptReasonsOf(invoice.taxBreakdown), certificateNumbers)], startY);
+}
+
+/** Statements the law wants on the document, under the totals. */
+function drawNotices(ctx: DrawContext, notices: readonly string[], startY: number): number {
+  if (notices.length === 0) return startY;
   let y = startY - 8;
-  for (const line of wrapText(text, ctx.font, 9, ctx.size.width - 2 * MARGIN_X)) {
+  for (const line of notices.flatMap((text) => wrapText(text, ctx.font, 9, ctx.size.width - 2 * MARGIN_X))) {
     drawText(ctx, line, MARGIN_X, y, { size: 9, bold: true });
     y -= 12;
   }
@@ -963,6 +970,7 @@ export async function generateInvoicePdf(
 
   y = drawTotals(ctx, invoice, options.labels, currency, locale, y, helpers.br);
   y = drawExemptNotice(ctx, invoice, options.labels, options.certificateNumbers ?? [], y);
+  y = drawNotices(ctx, nlComplianceNotices(entity, invoice), y);
   if (options.br) drawBrExtras(pdf, ctx, options.labels, options.br, y);
 
   drawFooter(ctx, entity, options.labels);

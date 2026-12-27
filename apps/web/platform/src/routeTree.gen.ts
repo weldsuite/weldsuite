@@ -600,6 +600,7 @@ import { Route as WeldbooksSalesTaxReportsIndexRouteImport } from './routes/weld
 import { Route as WeldbooksSalesTaxReturnsIndexRouteImport } from './routes/weldbooks/sales-tax/returns/index'
 import { Route as WeldbooksTimeUnbilledIndexRouteImport } from './routes/weldbooks/time/unbilled/index'
 import { Route as WeldbooksVatIdIndexRouteImport } from './routes/weldbooks/vat/$id/index'
+import { Route as WeldbooksVatOssIndexRouteImport } from './routes/weldbooks/vat/oss/index'
 import { Route as WeldboundCampaignsCampaignIdIndexRouteImport } from './routes/weldbound/campaigns/$campaignId/index'
 import { Route as WeldboundCampaignsCampaignIdReportRouteImport } from './routes/weldbound/campaigns/$campaignId/report'
 import { Route as WeldcalendarSchedulingIdIndexRouteImport } from './routes/weldcalendar/scheduling/$id/index'
@@ -678,6 +679,7 @@ import { Route as WeldstashPurchaseOrdersOrderIdIndexRouteImport } from './route
 import { Route as PreviewSettingsAppsPhoneNumbersIndexRouteImport } from './routes/preview/settings/apps/phone-numbers/index'
 import { Route as PreviewSettingsAppsWeldhrIndexRouteImport } from './routes/preview/settings/apps/weldhr/index'
 import { Route as PreviewSettingsRolesRoleIdIndexRouteImport } from './routes/preview/settings/roles/$roleId/index'
+import { Route as PreviewWeldbooksVatOssIndexRouteImport } from './routes/preview/weldbooks/vat/oss/index'
 import { Route as PreviewWeldboundCampaignsCampaignIdIndexRouteImport } from './routes/preview/weldbound/campaigns/$campaignId/index'
 import { Route as PreviewWeldcalendarSchedulingIdIndexRouteImport } from './routes/preview/weldcalendar/scheduling/$id/index'
 import { Route as PreviewWeldcalendarSchedulingNewIndexRouteImport } from './routes/preview/weldcalendar/scheduling/new/index'
@@ -3978,6 +3980,11 @@ const WeldbooksVatIdIndexRoute = WeldbooksVatIdIndexRouteImport.update({
   path: '/vat/$id/',
   getParentRoute: () => WeldbooksRouteRoute,
 } as any)
+const WeldbooksVatOssIndexRoute = WeldbooksVatOssIndexRouteImport.update({
+  id: '/vat/oss/',
+  path: '/vat/oss/',
+  getParentRoute: () => WeldbooksRouteRoute,
+} as any)
 const WeldboundCampaignsCampaignIdIndexRoute =
   WeldboundCampaignsCampaignIdIndexRouteImport.update({
     id: '/campaigns/$campaignId/',
@@ -4427,6 +4434,12 @@ const PreviewSettingsRolesRoleIdIndexRoute =
     id: '/roles/$roleId/',
     path: '/roles/$roleId/',
     getParentRoute: () => PreviewSettingsRouteRoute,
+  } as any)
+const PreviewWeldbooksVatOssIndexRoute =
+  PreviewWeldbooksVatOssIndexRouteImport.update({
+    id: '/vat/oss/',
+    path: '/vat/oss/',
+    getParentRoute: () => PreviewWeldbooksRouteRoute,
   } as any)
 const PreviewWeldboundCampaignsCampaignIdIndexRoute =
   PreviewWeldboundCampaignsCampaignIdIndexRouteImport.update({
@@ -5854,6 +5867,7 @@ export interface FileRoutesByFullPath {
   '/weldbooks/sales-tax/returns/': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled/': typeof WeldbooksTimeUnbilledIndexRoute
   '/weldbooks/vat/$id/': typeof WeldbooksVatIdIndexRoute
+  '/weldbooks/vat/oss/': typeof WeldbooksVatOssIndexRoute
   '/weldbound/campaigns/$campaignId/': typeof WeldboundCampaignsCampaignIdIndexRoute
   '/weldcalendar/scheduling/$id/': typeof WeldcalendarSchedulingIdIndexRoute
   '/weldcalendar/scheduling/new/': typeof WeldcalendarSchedulingNewIndexRoute
@@ -5916,6 +5930,7 @@ export interface FileRoutesByFullPath {
   '/preview/settings/apps/phone-numbers/': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   '/preview/settings/apps/weldhr/': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
+  '/preview/weldbooks/vat/oss/': typeof PreviewWeldbooksVatOssIndexRoute
   '/preview/weldbound/campaigns/$campaignId/': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id/': typeof PreviewWeldcalendarSchedulingIdIndexRoute
   '/preview/weldcalendar/scheduling/new/': typeof PreviewWeldcalendarSchedulingNewIndexRoute
@@ -6578,6 +6593,7 @@ export interface FileRoutesByTo {
   '/weldbooks/sales-tax/returns': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled': typeof WeldbooksTimeUnbilledIndexRoute
   '/weldbooks/vat/$id': typeof WeldbooksVatIdIndexRoute
+  '/weldbooks/vat/oss': typeof WeldbooksVatOssIndexRoute
   '/weldbound/campaigns/$campaignId': typeof WeldboundCampaignsCampaignIdIndexRoute
   '/weldcalendar/scheduling/$id': typeof WeldcalendarSchedulingIdIndexRoute
   '/weldcalendar/scheduling/new': typeof WeldcalendarSchedulingNewIndexRoute
@@ -6639,6 +6655,7 @@ export interface FileRoutesByTo {
   '/preview/settings/apps/phone-numbers': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   '/preview/settings/apps/weldhr': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId': typeof PreviewSettingsRolesRoleIdIndexRoute
+  '/preview/weldbooks/vat/oss': typeof PreviewWeldbooksVatOssIndexRoute
   '/preview/weldbound/campaigns/$campaignId': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id': typeof PreviewWeldcalendarSchedulingIdIndexRoute
   '/preview/weldcalendar/scheduling/new': typeof PreviewWeldcalendarSchedulingNewIndexRoute
@@ -7385,6 +7402,7 @@ export interface FileRoutesById {
   '/weldbooks/sales-tax/returns/': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled/': typeof WeldbooksTimeUnbilledIndexRoute
   '/weldbooks/vat/$id/': typeof WeldbooksVatIdIndexRoute
+  '/weldbooks/vat/oss/': typeof WeldbooksVatOssIndexRoute
   '/weldbound/campaigns/$campaignId/': typeof WeldboundCampaignsCampaignIdIndexRoute
   '/weldcalendar/scheduling/$id/': typeof WeldcalendarSchedulingIdIndexRoute
   '/weldcalendar/scheduling/new/': typeof WeldcalendarSchedulingNewIndexRoute
@@ -7447,6 +7465,7 @@ export interface FileRoutesById {
   '/preview/settings/apps/phone-numbers/': typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   '/preview/settings/apps/weldhr/': typeof PreviewSettingsAppsWeldhrIndexRoute
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
+  '/preview/weldbooks/vat/oss/': typeof PreviewWeldbooksVatOssIndexRoute
   '/preview/weldbound/campaigns/$campaignId/': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
   '/preview/weldcalendar/scheduling/$id/': typeof PreviewWeldcalendarSchedulingIdIndexRoute
   '/preview/weldcalendar/scheduling/new/': typeof PreviewWeldcalendarSchedulingNewIndexRoute
@@ -8194,6 +8213,7 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/returns/'
     | '/weldbooks/time/unbilled/'
     | '/weldbooks/vat/$id/'
+    | '/weldbooks/vat/oss/'
     | '/weldbound/campaigns/$campaignId/'
     | '/weldcalendar/scheduling/$id/'
     | '/weldcalendar/scheduling/new/'
@@ -8256,6 +8276,7 @@ export interface FileRouteTypes {
     | '/preview/settings/apps/phone-numbers/'
     | '/preview/settings/apps/weldhr/'
     | '/preview/settings/roles/$roleId/'
+    | '/preview/weldbooks/vat/oss/'
     | '/preview/weldbound/campaigns/$campaignId/'
     | '/preview/weldcalendar/scheduling/$id/'
     | '/preview/weldcalendar/scheduling/new/'
@@ -8918,6 +8939,7 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/returns'
     | '/weldbooks/time/unbilled'
     | '/weldbooks/vat/$id'
+    | '/weldbooks/vat/oss'
     | '/weldbound/campaigns/$campaignId'
     | '/weldcalendar/scheduling/$id'
     | '/weldcalendar/scheduling/new'
@@ -8979,6 +9001,7 @@ export interface FileRouteTypes {
     | '/preview/settings/apps/phone-numbers'
     | '/preview/settings/apps/weldhr'
     | '/preview/settings/roles/$roleId'
+    | '/preview/weldbooks/vat/oss'
     | '/preview/weldbound/campaigns/$campaignId'
     | '/preview/weldcalendar/scheduling/$id'
     | '/preview/weldcalendar/scheduling/new'
@@ -9724,6 +9747,7 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/returns/'
     | '/weldbooks/time/unbilled/'
     | '/weldbooks/vat/$id/'
+    | '/weldbooks/vat/oss/'
     | '/weldbound/campaigns/$campaignId/'
     | '/weldcalendar/scheduling/$id/'
     | '/weldcalendar/scheduling/new/'
@@ -9786,6 +9810,7 @@ export interface FileRouteTypes {
     | '/preview/settings/apps/phone-numbers/'
     | '/preview/settings/apps/weldhr/'
     | '/preview/settings/roles/$roleId/'
+    | '/preview/weldbooks/vat/oss/'
     | '/preview/weldbound/campaigns/$campaignId/'
     | '/preview/weldcalendar/scheduling/$id/'
     | '/preview/weldcalendar/scheduling/new/'
@@ -14161,6 +14186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldbooksVatIdIndexRouteImport
       parentRoute: typeof WeldbooksRouteRoute
     }
+    '/weldbooks/vat/oss/': {
+      id: '/weldbooks/vat/oss/'
+      path: '/vat/oss'
+      fullPath: '/weldbooks/vat/oss/'
+      preLoaderRoute: typeof WeldbooksVatOssIndexRouteImport
+      parentRoute: typeof WeldbooksRouteRoute
+    }
     '/weldbound/campaigns/$campaignId/': {
       id: '/weldbound/campaigns/$campaignId/'
       path: '/campaigns/$campaignId'
@@ -14706,6 +14738,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/settings/roles/$roleId/'
       preLoaderRoute: typeof PreviewSettingsRolesRoleIdIndexRouteImport
       parentRoute: typeof PreviewSettingsRouteRoute
+    }
+    '/preview/weldbooks/vat/oss/': {
+      id: '/preview/weldbooks/vat/oss/'
+      path: '/vat/oss'
+      fullPath: '/preview/weldbooks/vat/oss/'
+      preLoaderRoute: typeof PreviewWeldbooksVatOssIndexRouteImport
+      parentRoute: typeof PreviewWeldbooksRouteRoute
     }
     '/preview/weldbound/campaigns/$campaignId/': {
       id: '/preview/weldbound/campaigns/$campaignId/'
@@ -16098,6 +16137,7 @@ interface WeldbooksRouteRouteChildren {
   WeldbooksSalesTaxReturnsIndexRoute: typeof WeldbooksSalesTaxReturnsIndexRoute
   WeldbooksTimeUnbilledIndexRoute: typeof WeldbooksTimeUnbilledIndexRoute
   WeldbooksVatIdIndexRoute: typeof WeldbooksVatIdIndexRoute
+  WeldbooksVatOssIndexRoute: typeof WeldbooksVatOssIndexRoute
   WeldbooksAccountsIdEditIndexRoute: typeof WeldbooksAccountsIdEditIndexRoute
   WeldbooksBankingFeedsCallbackIndexRoute: typeof WeldbooksBankingFeedsCallbackIndexRoute
   WeldbooksBankingStatementsIdIndexRoute: typeof WeldbooksBankingStatementsIdIndexRoute
@@ -16217,6 +16257,7 @@ const WeldbooksRouteRouteChildren: WeldbooksRouteRouteChildren = {
   WeldbooksSalesTaxReturnsIndexRoute: WeldbooksSalesTaxReturnsIndexRoute,
   WeldbooksTimeUnbilledIndexRoute: WeldbooksTimeUnbilledIndexRoute,
   WeldbooksVatIdIndexRoute: WeldbooksVatIdIndexRoute,
+  WeldbooksVatOssIndexRoute: WeldbooksVatOssIndexRoute,
   WeldbooksAccountsIdEditIndexRoute: WeldbooksAccountsIdEditIndexRoute,
   WeldbooksBankingFeedsCallbackIndexRoute:
     WeldbooksBankingFeedsCallbackIndexRoute,
@@ -17655,6 +17696,7 @@ interface PreviewWeldbooksRouteRouteChildren {
   PreviewWeldbooksDashboardIndexRoute: typeof PreviewWeldbooksDashboardIndexRoute
   PreviewWeldbooksInvoicesIndexRoute: typeof PreviewWeldbooksInvoicesIndexRoute
   PreviewWeldbooksVatIndexRoute: typeof PreviewWeldbooksVatIndexRoute
+  PreviewWeldbooksVatOssIndexRoute: typeof PreviewWeldbooksVatOssIndexRoute
   PreviewWeldbooksInvoicesIdEditIndexRoute: typeof PreviewWeldbooksInvoicesIdEditIndexRoute
 }
 
@@ -17662,6 +17704,7 @@ const PreviewWeldbooksRouteRouteChildren: PreviewWeldbooksRouteRouteChildren = {
   PreviewWeldbooksDashboardIndexRoute: PreviewWeldbooksDashboardIndexRoute,
   PreviewWeldbooksInvoicesIndexRoute: PreviewWeldbooksInvoicesIndexRoute,
   PreviewWeldbooksVatIndexRoute: PreviewWeldbooksVatIndexRoute,
+  PreviewWeldbooksVatOssIndexRoute: PreviewWeldbooksVatOssIndexRoute,
   PreviewWeldbooksInvoicesIdEditIndexRoute:
     PreviewWeldbooksInvoicesIdEditIndexRoute,
 }

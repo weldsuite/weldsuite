@@ -1,4 +1,5 @@
-// WeldBooks: the dashboard (weldbooks/index.md) and the invoice list (weldbooks/invoices.md),
+// WeldBooks: the dashboard (weldbooks/index.md), the invoice list (weldbooks/invoices.md) and the
+// One-Stop Shop return (weldbooks/netherlands.md),
 // for a Dutch entity, Acme Studio B.V., in euros.
 import { daysAgo, fixtures, moduleShot } from './shot.mjs'
 
@@ -245,6 +246,67 @@ const invoiceRoutes = fixtures([
   ],
 ])
 
+// ---------------------------------------------------------------------------
+// The One-Stop Shop return of the last quarter that ended
+// ---------------------------------------------------------------------------
+
+function ossReturn({ url }) {
+  const year = Number(url.searchParams.get('year'))
+  const quarter = Number(url.searchParams.get('quarter'))
+  const lastDay = (month) => new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
+  const line = (country, supply, rate, taxable) => ({ country, supply, rate, taxable, tax: Math.round(taxable * rate) / 100 })
+  const lines = [
+    line('BE', 'goods', 21, 2140),
+    line('FR', 'goods', 20, 1685.5),
+    line('DE', 'goods', 19, 4820),
+    line('DE', 'services', 19, 640),
+  ]
+  const sum = (key) => Math.round(lines.reduce((total, row) => total + row[key], 0) * 100) / 100
+  const before = quarter === 1 ? { year: year - 1, quarter: 4 } : { year, quarter: quarter - 1 }
+  return {
+    data: {
+      entityId: ENTITY_ID,
+      year,
+      quarter,
+      periodStart: `${year}-${String(quarter * 3 - 2).padStart(2, '0')}-01`,
+      periodEnd: lastDay(quarter * 3),
+      dueDate: lastDay(quarter * 3 + 1),
+      currency: 'EUR',
+      registered: true,
+      filed: false,
+      lines,
+      totals: { taxable: sum('taxable'), tax: sum('tax') },
+      corrections: [{ ...before, country: 'DE', taxable: -120, tax: -22.8 }],
+      correctionTax: -22.8,
+      foreignCurrencies: [],
+      missingInvoices: [],
+    },
+  }
+}
+
+const ossRoutes = fixtures([
+  ...shellRoutes,
+  ['GET /api/vat-returns/oss', ossReturn],
+  [
+    'GET /api/accounting-settings/oss',
+    () => ({
+      data: {
+        entityId: ENTITY_ID,
+        available: true,
+        registered: true,
+        registeredFrom: '2026-01-01',
+        year: new Date().getFullYear(),
+        turnover: 31240,
+        previousTurnover: 0,
+        limit: 10000,
+        level: 'over',
+        crossedBy: null,
+        rates: [],
+      },
+    }),
+  ],
+])
+
 export default [
   moduleShot('weldbooks-dashboard.png', '/weldbooks/dashboard', 'text=Latest payments', { mockRoutes: dashboardRoutes }),
   // The list's full column set (up to Status) needs more width than 1480 px leaves next to the sidebar.
@@ -252,4 +314,5 @@ export default [
     mockRoutes: invoiceRoutes,
     viewport: { width: 1680, height: 960 },
   }),
+  moduleShot('weldbooks-oss-return.png', '/weldbooks/vat/oss', 'text=Changes to earlier quarters', { mockRoutes: ossRoutes }),
 ]

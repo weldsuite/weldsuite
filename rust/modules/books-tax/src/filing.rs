@@ -10,12 +10,13 @@
 
 use base64::Engine;
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use weldsuite_books_domain::accounting_entity::upsert_accounting_entity_settings;
 use weldsuite_books_domain::http::{now, now_ms};
 use weldsuite_books_domain::js;
+use weldsuite_books_domain::oss;
 use weldsuite_db::{OrmConn, orm, utc_now};
 use weldsuite_schema::tenant::{entities, tax_lines, tax_rates};
 
@@ -110,6 +111,13 @@ pub(crate) struct PeriodLine {
     pub contact_id: Option<String>,
 }
 
+/// Not VAT of another EU country: that goes into the One-Stop Shop return.
+fn not_oss() -> Condition {
+    Condition::any()
+        .add(tax_lines::Column::TaxCategoryCode.is_null())
+        .add(tax_lines::Column::TaxCategoryCode.ne(oss::CATEGORY))
+}
+
 /// `loadTaxLinesForPeriod(db, entityId, start, end)`: by tax date, inclusive.
 /// The amounts are read as their `numeric` text, as the service's
 /// `Number(text)` read them.
@@ -155,6 +163,7 @@ pub(crate) async fn load_period_lines(
         .filter(Column::EntityId.eq(entity_id))
         .filter(Column::TaxDate.gte(start))
         .filter(Column::TaxDate.lte(end))
+        .filter(not_oss())
         .into_tuple()
         .all(&orm(db))
         .await?;
@@ -201,6 +210,7 @@ pub(crate) async fn file_period(
             .filter(tax_lines::Column::TaxDate.gte(start))
             .filter(tax_lines::Column::TaxDate.lte(end))
             .filter(tax_lines::Column::TaxReturnId.is_null())
+            .filter(not_oss())
             .exec(&db)
             .await?;
         if move_lock {

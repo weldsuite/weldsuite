@@ -176,7 +176,7 @@ async fn invoice_html(
     };
 
     let categories = collect_invoice_tax_categories(db, id).await?;
-    let notices = build_compliance_notices(&entity, &categories);
+    let notices = build_compliance_notices(&entity, &invoice, &categories);
     // An Indian tax invoice names the buyer's GSTIN; elsewhere a reverse-charge invoice does.
     let contact_id = text(&invoice, "contactId");
     let contact_vat = if entity["jurisdictionCode"] == "IN" {

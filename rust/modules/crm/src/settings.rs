@@ -6,8 +6,8 @@
 //! They are auto-add ([`weldsuite_crm_domain::auto_add`]) and the kinds of
 //! signal the Inbox shows ([`weldsuite_crm_domain::signals`]):
 //! `{ autoAdd: { enabled, createCompanies, sources: { email, meetings,
-//! helpdesk } }, signals: { kinds: { invoice_overdue, … }, usagePeople } }`. A PUT changes
-//! only the keys it gives.
+//! helpdesk, signatures, forms, bookings, panel } }, signals: { kinds:
+//! { invoice_overdue, … }, usagePeople } }`. A PUT changes only the keys it gives.
 
 use axum::body::Bytes;
 use axum::extract::State;
@@ -85,11 +85,16 @@ fn patch_of(issues: &mut Issues, fields: &serde_json::Map<String, Value>) -> Pat
                                 .boolean(sources, key, Presence::Optional)
                                 .into_option()
                         };
-                        (
-                            source(issues, "email"),
-                            source(issues, "meetings"),
-                            source(issues, "helpdesk"),
-                        )
+                        Patch {
+                            email: source(issues, "email"),
+                            meetings: source(issues, "meetings"),
+                            helpdesk: source(issues, "helpdesk"),
+                            signatures: source(issues, "signatures"),
+                            forms: source(issues, "forms"),
+                            bookings: source(issues, "bookings"),
+                            panel: source(issues, "panel"),
+                            ..Patch::default()
+                        }
                     },
                 )
                 .into_option()
@@ -97,9 +102,7 @@ fn patch_of(issues: &mut Issues, fields: &serde_json::Map<String, Value>) -> Pat
             Patch {
                 enabled,
                 create_companies,
-                email: sources.0,
-                meetings: sources.1,
-                helpdesk: sources.2,
+                ..sources
             }
         })
         .into_option()
@@ -202,6 +205,20 @@ mod tests {
             read(&json!({ "signals": { "kinds": { "support_late": 0 } } })),
             None
         );
+    }
+
+    #[test]
+    fn a_patch_takes_every_source() {
+        for source in auto_add::Source::ALL {
+            let body = json!({ "autoAdd": { "sources": { source.key(): true } } });
+            let patch = read_patch(&body).expect("a valid patch");
+            assert_ne!(patch, Patch::default(), "{}", source.key());
+            let on = Settings::default().merged(&Patch {
+                enabled: Some(true),
+                ..patch
+            });
+            assert!(on.covers(source), "{}", source.key());
+        }
     }
 
     #[test]

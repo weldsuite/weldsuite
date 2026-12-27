@@ -12,6 +12,8 @@
 //!   filing frequency, so it is read from the entity's last return: the
 //!   periods after it are listed too, with no `id`, before anyone calculated
 //!   them. An entity that never calculated a return has none.
+//! - `oss_return`: the quarterly One-Stop Shop return of an entity registered
+//!   for it, until it is marked as filed.
 //! - `tax`: a US entity's tax calendar, what is not done yet.
 //!
 //! A kind is only included when the caller may read what it lists.
@@ -32,6 +34,7 @@ use weldsuite_books_domain::guards::is_kor_active;
 use weldsuite_books_domain::http::{BooksState, Caller, Query, Refusal, Reply, ok, reply};
 use weldsuite_books_domain::js::{js_date_millis, parse_int};
 use weldsuite_books_domain::jurisdictions;
+use weldsuite_books_domain::oss::{self, Quarter};
 use weldsuite_books_domain::process_queries::{aggregate, in_base, open_invoices};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -111,6 +114,7 @@ async fn build(caller: &Caller, state: &BooksState, q: &Query) -> Reply {
     }
     if caller.can("reports:read") {
         items.extend(vat_items(&caller.db, &entity, &today, &until).await?);
+        items.extend(oss_items(&caller.db, &entity, &today, &until).await?);
     }
     if caller.can("taxes:read") {
         items.extend(tax_items(&caller.db, &entity, &today, &until).await?);
@@ -334,6 +338,46 @@ async fn vat_items(
                 ));
             }
         }
+    }
+    Ok(out)
+}
+
+/// The One-Stop Shop returns due through `until`, and those of the last
+/// [`MISSED_DAYS`] days: one for every quarter with a registration, also when
+/// there is nothing to declare, until it is marked as filed.
+async fn oss_items(
+    db: &PgPool,
+    entity: &Value,
+    today: &str,
+    until: &str,
+) -> Result<Vec<Value>, DbErr> {
+    let Some(entity_id) = text(entity, "id") else {
+        return Ok(Vec::new());
+    };
+    let earliest = add_days(today, -MISSED_DAYS).unwrap_or_default();
+    let filed = oss::filed_quarters(entity.get("jurisdictionSettings"));
+    // A return is due in the month after its quarter, so none of an earlier quarter can still be listed.
+    let from = add_months(today, -6).unwrap_or_else(|| today.to_owned());
+    let mut quarter = Quarter::of(parse_day(&from)?);
+    let mut out = Vec::new();
+    while quarter.due().as_str() <= until {
+        let due = quarter.due();
+        if due >= earliest
+            && !filed.contains(&quarter.key())
+            && oss::registered_in(&orm(db), entity_id, quarter).await?
+        {
+            out.push(item(
+                "oss_return",
+                &due,
+                today,
+                json!({
+                    "periodType": "quarterly",
+                    "periodStart": quarter.start(),
+                    "periodEnd": quarter.end(),
+                }),
+            ));
+        }
+        quarter = quarter.next();
     }
     Ok(out)
 }
@@ -675,6 +719,35 @@ mod db_tests {
         for bad in ["days=0", "days=91", "days=x"] {
             assert_eq!(dates(&db, &nl, &ALL, bad).await, Err(400), "{bad}");
         }
+    }
+
+    #[tokio::test]
+    async fn an_oss_return_is_due_each_quarter_until_it_is_marked_as_filed() {
+        let Some(db) = pool() else { return };
+        let registered = async |settings: Value, from: &str| {
+            let id = entity(&db, "NL", settings).await;
+            sqlx::query(
+                "insert into legal_entity_registrations (id, entity_id, type, number, valid_from) \
+                 values ($1, $2, 'oss', 'NL123456789B01', $3::text::date)",
+            )
+            .bind(generate_id("reg"))
+            .bind(&id)
+            .bind(from)
+            .execute(&db)
+            .await
+            .expect("registration");
+            id
+        };
+        let answer = async |id: &str| lines(&dates(&db, id, &ALL, "days=40").await.expect("ok"));
+        let open = registered(json!({}), "2026-01-01").await;
+        // The third quarter's was due on 31 October: too long ago to keep.
+        assert_eq!(answer(&open).await, ["oss_return 2026-12-31 2027-01-31"]);
+        let filed = registered(json!({ "oss": { "filed": ["2026-Q4"] } }), "2026-01-01").await;
+        assert_eq!(answer(&filed).await, Vec::<String>::new());
+        let later = registered(json!({}), "2027-01-01").await;
+        assert_eq!(answer(&later).await, Vec::<String>::new());
+        let hidden = dates(&db, &open, &["invoices:read"], "days=40").await;
+        assert_eq!(hidden.expect("answer")["items"], json!([]));
     }
 
     #[tokio::test]

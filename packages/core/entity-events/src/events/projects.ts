@@ -28,6 +28,7 @@ export const PROJECTS_ENTITY_EVENTS = {
   project_document: ['created', 'updated', 'deleted'],
   project_file: ['created', 'updated', 'deleted'],
   project_goal: ['created', 'updated', 'deleted'],
+  project_installment: ['created', 'updated', 'deleted'],
   project_label: ['created', 'updated', 'deleted'],
   project_lesson: ['created', 'updated', 'deleted', 'published'],
   project_member: ['added', 'updated', 'removed'],

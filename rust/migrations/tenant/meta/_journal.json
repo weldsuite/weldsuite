@@ -2098,8 +2098,15 @@
     {
       "idx": 299,
       "version": "7",
-      "when": 1798382605335,
-      "tag": "0299_crm_signals",
+      "when": 1798381401553,
+      "tag": "0299_project_installments",
+      "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1798395375255,
+      "tag": "0300_crm_signals",
       "breakpoints": true
     }
   ]

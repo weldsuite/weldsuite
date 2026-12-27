@@ -405,6 +405,7 @@ export const weldsuiteHome = {
       oldest: 'Oldest due date',
       invoice: 'Invoice {number}',
       vatReturn: 'VAT return {period}',
+      ossReturn: 'OSS return {period}',
       toFile: 'File and pay by this date',
       taxDeadline: 'Tax deadline',
       signatureExpires: 'Signature request expires, {signed} of {total} signed',

@@ -380,6 +380,7 @@ pub mod project_documents;
 pub mod project_files;
 pub mod project_finance_snapshots;
 pub mod project_goals;
+pub mod project_installments;
 pub mod project_labels;
 pub mod project_lessons;
 pub mod project_members;
@@ -1000,6 +1001,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
             &project_finance_snapshots::DDL,
         ),
         crate::snapshot::table::<project_goals::Entity>(&project_goals::DDL),
+        crate::snapshot::table::<project_installments::Entity>(&project_installments::DDL),
         crate::snapshot::table::<project_labels::Entity>(&project_labels::DDL),
         crate::snapshot::table::<project_lessons::Entity>(&project_lessons::DDL),
         crate::snapshot::table::<project_members::Entity>(&project_members::DDL),
@@ -1797,6 +1799,9 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(project_finance_snapshots::Entity::find().all(db)).await?)
         }
         "project_goals" => json(Box::pin(project_goals::Entity::find().all(db)).await?),
+        "project_installments" => {
+            json(Box::pin(project_installments::Entity::find().all(db)).await?)
+        }
         "project_labels" => json(Box::pin(project_labels::Entity::find().all(db)).await?),
         "project_lessons" => json(Box::pin(project_lessons::Entity::find().all(db)).await?),
         "project_members" => json(Box::pin(project_members::Entity::find().all(db)).await?),

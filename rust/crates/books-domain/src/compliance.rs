@@ -47,8 +47,12 @@ pub fn notice(name: &str) -> &'static str {
 }
 
 /// `buildComplianceNotices(entity, categories)`: the statements the law
-/// wants printed (`entity` a row as Drizzle returns it).
-pub fn build_compliance_notices(entity: &Value, categories: &BTreeSet<String>) -> Vec<String> {
+/// wants printed on `invoice` (both rows as Drizzle returns them).
+pub fn build_compliance_notices(
+    entity: &Value,
+    invoice: &Value,
+    categories: &BTreeSet<String>,
+) -> Vec<String> {
     let code = entity["jurisdictionCode"].as_str().unwrap_or_default();
     let has = |c: &str| categories.contains(c);
     let mut notices = Vec::new();
@@ -75,11 +79,12 @@ pub fn build_compliance_notices(entity: &Value, categories: &BTreeSet<String>) -
             notices.push(notice("BR_NOTICE_NOT_FISCAL"));
         }
         "NL" => {
-            if crate::guards::is_kor_active(
-                code,
-                entity.get("jurisdictionSettings"),
-                crate::http::now_ms(),
-            ) {
+            // A credit note for an invoice from before the scheme keeps its VAT.
+            // One-Stop Shop lines carry another country's VAT: no exemption to state for those.
+            if kor_applies(entity, invoice)
+                && !charges_tax(invoice)
+                && !crate::oss::only_oss(invoice)
+            {
                 notices.push(notice("NL_NOTICE_KOR"));
             }
             if has("eu_b2b_goods") {
@@ -94,6 +99,24 @@ pub fn build_compliance_notices(entity: &Value, categories: &BTreeSet<String>) -
         _ => {}
     }
     notices.into_iter().map(str::to_owned).collect()
+}
+
+/// Whether the entity is in the KOR on the invoice's own date.
+pub fn kor_applies(entity: &Value, invoice: &Value) -> bool {
+    let issued = invoice["issueDate"]
+        .as_str()
+        .and_then(crate::js::js_date_millis)
+        .unwrap_or_else(crate::http::now_ms);
+    crate::guards::is_kor_active(
+        entity["jurisdictionCode"].as_str().unwrap_or_default(),
+        entity.get("jurisdictionSettings"),
+        issued,
+    )
+}
+
+/// Whether the invoice charges the seller's own VAT.
+fn charges_tax(invoice: &Value) -> bool {
+    crate::oss::own_tax(invoice).abs() > 0.0
 }
 
 /// `entityHasInvoiceAddress(entity)`: a street line and a city at least.
@@ -238,15 +261,9 @@ pub async fn validate_invoice_for_finalize(
         check.errors.push("The invoice has no customer name. Choose a customer (or enter the customer name) on the invoice before finalizing.".to_owned());
     }
 
-    let tax_total = invoice["taxTotal"]
-        .as_str()
-        .filter(|t| !t.is_empty())
-        .unwrap_or("0");
-    if crate::guards::is_kor_active(
-        code,
-        entity.get("jurisdictionSettings"),
-        crate::http::now_ms(),
-    ) && crate::js::parse_float(tax_total) > 0.0
+    if kor_applies(entity, invoice)
+        && charges_tax(invoice)
+        && invoice["type"].as_str() != Some("credit_note")
     {
         check.errors.push("This entity uses the kleineondernemersregeling (KOR) — invoices must not charge BTW. Use the exempt tax rate on all lines.".to_owned());
     }
@@ -266,7 +283,44 @@ pub async fn validate_invoice_for_finalize(
         }
         check.buyer_vat_number = buyer;
     }
+    check_oss(db, entity, invoice, &mut check).await?;
     Ok(check)
+}
+
+/// The One-Stop Shop ([`crate::oss`]): its VAT must be the customer's
+/// country's, a business is not in it, and a seller over the threshold
+/// without a registration is told so.
+async fn check_oss(
+    db: &PgPool,
+    entity: &Value,
+    invoice: &Value,
+    check: &mut ComplianceCheck,
+) -> Result<(), DbErr> {
+    let id = invoice["id"].as_str().unwrap_or_default();
+    if invoice["type"].as_str() == Some("credit_note") {
+        return Ok(());
+    }
+    let rates = crate::oss::rates_used(db, id).await?;
+    if !rates.is_empty() {
+        let buyer = crate::oss::buyer_of(db, id).await?;
+        match buyer.country.as_deref() {
+            None => check.warnings.push("The invoice charges the VAT of the customer's country (OSS), but the customer has no country. Enter the country in the customer's address.".to_owned()),
+            Some(country) => {
+                if let Some(other) = rates.iter().find(|r| r.country != country)
+                    && invoice["commerceOrderId"].as_str().is_none()
+                {
+                    check.errors.push(format!("The invoice charges the VAT of {} (OSS), but it goes to {country}. Choose a VAT rate of {country}.", other.country));
+                }
+            }
+        }
+        if let Some(vat) = buyer.vat_number {
+            check.warnings.push(format!("The customer has a VAT number ({vat}). The One-Stop Shop (OSS) is for consumers: a business in another EU country usually gets a reverse-charge invoice."));
+        }
+    }
+    check
+        .warnings
+        .extend(crate::oss::missing_registration(db, entity, invoice).await?);
+    Ok(())
 }
 
 /// `invoiceHasBuyerName(db, invoice)`.

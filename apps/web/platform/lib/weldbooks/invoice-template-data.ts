@@ -14,6 +14,7 @@ import { normalizeAccountingAddress } from './address';
 import { formatWeldbooksNumber } from './format-money';
 import { exemptNoticeText, exemptReasonsOf, hasExemptRows } from './document-tax';
 import { placeOfSupplyName } from './gst';
+import { nlComplianceNotices } from './nl-invoice';
 import { pixQrMatrix } from './pix';
 import {
   brLineCodes,
@@ -154,14 +155,14 @@ function totalsRows(c: DataCtx): TotalsRowData[] {
   return totals;
 }
 
-/** The exempt-sale notice, Brazil's regime statements, fiscal document and Pix. */
+/** The exempt-sale notice, the Dutch statements (KOR, reverse charge), Brazil's regime statements, fiscal document and Pix. */
 function legalData(c: DataCtx): LegalData {
   const { invoice, pl, options } = c;
   const notices: string[] = [];
   if (pl.exempt && hasExemptRows(invoice.taxBreakdown)) {
     notices.push(exemptNoticeText(pl.exempt, exemptReasonsOf(invoice.taxBreakdown), options.certificateNumbers ?? []));
   }
-  notices.push(...(options.br?.notices ?? []));
+  notices.push(...nlComplianceNotices(c.entity, invoice), ...(options.br?.notices ?? []));
   const fiscal = options.br?.fiscalDocument;
   const pix = options.br?.pix;
   const fiscalNumber = fiscal?.number ? (pl.br?.fiscalDocumentNumber ?? '{number}').replace('{number}', fiscal.number) : '';

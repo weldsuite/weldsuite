@@ -6,10 +6,15 @@
 //! requester. Those rows are created with `in_crm = false`, so they stay out
 //! of WeldCRM until someone clicks "Add to CRM". With auto-add on, a module
 //! calls [`add`] at the moment the workspace has engaged with a person (it
-//! emailed them or they answered an email it sent, they joined a meeting, an
-//! agent replied to their ticket), and the person is added as if someone had
+//! emailed them or they answered an email it sent, invited them to a meeting,
+//! replied to their ticket, sent them a document to sign, or they answered
+//! its form or booked a time with it), and the person is added as if someone had
 //! clicked the button: `in_crm` on, the engaging member as owner when the
 //! person has none, `person:updated` (or `person:created`) published.
+//!
+//! `WeldPanel` is the exception to "engaged": a product's own users identify
+//! themselves by using it, so that source is off until someone switches it
+//! on.
 //!
 //! Never added: workspace members, addresses on the workspace's own domains
 //! (the domains of its members and mail accounts, free mail providers
@@ -25,7 +30,7 @@
 
 use std::collections::HashSet;
 
-use sea_orm::sea_query::{Expr, ExprTrait, Func};
+use sea_orm::sea_query::{Expr, ExprTrait, Func, SimpleExpr};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
@@ -55,10 +60,26 @@ pub enum Source {
     Meetings,
     /// WeldDesk: requesters an agent has replied to.
     Helpdesk,
+    /// WeldSign: signers a request was emailed to.
+    Signatures,
+    /// WeldForms: people who submitted a form with their email address.
+    Forms,
+    /// WeldCalendar: people who booked a time on a booking page.
+    Bookings,
+    /// WeldPanel: identified users of a tracked product.
+    Panel,
 }
 
 impl Source {
-    pub const ALL: [Self; 3] = [Self::Email, Self::Meetings, Self::Helpdesk];
+    pub const ALL: [Self; 7] = [
+        Self::Email,
+        Self::Meetings,
+        Self::Helpdesk,
+        Self::Signatures,
+        Self::Forms,
+        Self::Bookings,
+        Self::Panel,
+    ];
 
     /// The key in `sources`.
     pub fn key(self) -> &'static str {
@@ -66,6 +87,10 @@ impl Source {
             Self::Email => "email",
             Self::Meetings => "meetings",
             Self::Helpdesk => "helpdesk",
+            Self::Signatures => "signatures",
+            Self::Forms => "forms",
+            Self::Bookings => "bookings",
+            Self::Panel => "panel",
         }
     }
 
@@ -75,12 +100,16 @@ impl Source {
             Self::Email => "weldmail",
             Self::Meetings => "weldmeet",
             Self::Helpdesk => "welddesk",
+            Self::Signatures => "weldsign",
+            Self::Forms => "weldforms",
+            Self::Bookings => "weldcalendar",
+            Self::Panel => "weldpanel",
         }
     }
 }
 
-/// `custom_settings.crm.autoAdd`. On by default, with every source on and
-/// companies off, until someone switches it off.
+/// `custom_settings.crm.autoAdd`. On by default, with every source but
+/// WeldPanel on and companies off, until someone changes it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Settings {
     pub enabled: bool,
@@ -100,10 +129,15 @@ impl Default for Settings {
 
 /// Which sources add people (`autoAdd.sources`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(clippy::struct_excessive_bools, reason = "one switch per source")]
 pub struct Sources {
     pub email: bool,
     pub meetings: bool,
     pub helpdesk: bool,
+    pub signatures: bool,
+    pub forms: bool,
+    pub bookings: bool,
+    pub panel: bool,
 }
 
 impl Default for Sources {
@@ -112,6 +146,11 @@ impl Default for Sources {
             email: true,
             meetings: true,
             helpdesk: true,
+            signatures: true,
+            forms: true,
+            bookings: true,
+            // A product can have thousands of users nobody has spoken to.
+            panel: false,
         }
     }
 }
@@ -122,6 +161,10 @@ impl Sources {
             Source::Email => self.email,
             Source::Meetings => self.meetings,
             Source::Helpdesk => self.helpdesk,
+            Source::Signatures => self.signatures,
+            Source::Forms => self.forms,
+            Source::Bookings => self.bookings,
+            Source::Panel => self.panel,
         }
     }
 }
@@ -146,6 +189,10 @@ impl Settings {
                 email: source("email", defaults.sources.email),
                 meetings: source("meetings", defaults.sources.meetings),
                 helpdesk: source("helpdesk", defaults.sources.helpdesk),
+                signatures: source("signatures", defaults.sources.signatures),
+                forms: source("forms", defaults.sources.forms),
+                bookings: source("bookings", defaults.sources.bookings),
+                panel: source("panel", defaults.sources.panel),
             },
         }
     }
@@ -159,6 +206,10 @@ impl Settings {
                 "email": self.sources.email,
                 "meetings": self.sources.meetings,
                 "helpdesk": self.sources.helpdesk,
+                "signatures": self.sources.signatures,
+                "forms": self.sources.forms,
+                "bookings": self.sources.bookings,
+                "panel": self.sources.panel,
             },
         })
     }
@@ -179,6 +230,10 @@ impl Settings {
                 email: patch.email.unwrap_or(self.sources.email),
                 meetings: patch.meetings.unwrap_or(self.sources.meetings),
                 helpdesk: patch.helpdesk.unwrap_or(self.sources.helpdesk),
+                signatures: patch.signatures.unwrap_or(self.sources.signatures),
+                forms: patch.forms.unwrap_or(self.sources.forms),
+                bookings: patch.bookings.unwrap_or(self.sources.bookings),
+                panel: patch.panel.unwrap_or(self.sources.panel),
             },
         }
     }
@@ -191,6 +246,10 @@ impl Settings {
             email: Some(self.sources.email),
             meetings: Some(self.sources.meetings),
             helpdesk: Some(self.sources.helpdesk),
+            signatures: Some(self.sources.signatures),
+            forms: Some(self.sources.forms),
+            bookings: Some(self.sources.bookings),
+            panel: Some(self.sources.panel),
         }
     }
 }
@@ -203,6 +262,10 @@ pub struct Patch {
     pub email: Option<bool>,
     pub meetings: Option<bool>,
     pub helpdesk: Option<bool>,
+    pub signatures: Option<bool>,
+    pub forms: Option<bool>,
+    pub bookings: Option<bool>,
+    pub panel: Option<bool>,
 }
 
 /// The workspace's auto-add settings.
@@ -531,18 +594,36 @@ pub async fn add_logged(
     }
 }
 
-/// The live person with this address: `(id, in CRM)`.
+/// The live person with this address, as their primary one, else as another
+/// address of theirs: `(id, in CRM)`.
 async fn find_person(db: &PgPool, email: &str) -> DomainResult<Option<(String, bool)>> {
-    Ok(people::Entity::find()
-        .select_only()
-        .column(people::Column::Id)
-        .column(people::Column::InCrm)
-        .filter(people::Column::DeletedAt.is_null())
-        .filter(Func::lower(Expr::col(people::Column::Email)).eq(email))
-        .order_by_asc(people::Column::CreatedAt)
-        .into_tuple()
-        .one(&orm(db))
-        .await?)
+    let find = |address_is: SimpleExpr| {
+        people::Entity::find()
+            .select_only()
+            .column(people::Column::Id)
+            .column(people::Column::InCrm)
+            .filter(people::Column::DeletedAt.is_null())
+            .filter(address_is)
+            .order_by_asc(people::Column::CreatedAt)
+            .into_tuple()
+    };
+    let db = &orm(db);
+    let primary = Func::lower(Expr::col(people::Column::Email)).eq(email);
+    if let Some(person) = find(primary).one(db).await? {
+        return Ok(Some(person));
+    }
+    Ok(find(alternate_email_is(email)).one(db).await?)
+}
+
+/// `people.alternate_emails` holds `email` (trimmed, any case). The `CASE`
+/// keeps a value that is not an array away from the function that reads one.
+fn alternate_email_is(email: &str) -> SimpleExpr {
+    Expr::cust_with_values(
+        "CASE WHEN jsonb_typeof(\"people\".\"alternate_emails\") = 'array' THEN EXISTS \
+         (SELECT 1 FROM jsonb_array_elements_text(\"people\".\"alternate_emails\") AS alternate(address) \
+         WHERE lower(btrim(alternate.address)) = $1) ELSE false END",
+        [email],
+    )
 }
 
 fn split_name(email: &str, name: Option<&str>) -> (Option<String>, Option<String>) {
@@ -841,12 +922,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn settings_default_on_with_every_source_and_no_companies() {
+    fn settings_default_on_with_every_source_but_weldpanel_and_no_companies() {
         let settings = Settings::from_stored(None);
         assert!(settings.enabled);
         assert!(!settings.create_companies);
         for source in Source::ALL {
-            assert!(settings.covers(source), "{}", source.key());
+            assert_eq!(
+                settings.covers(source),
+                source != Source::Panel,
+                "{}",
+                source.key()
+            );
         }
         assert_eq!(Settings::from_stored(Some(&json!({}))), settings);
         let off = settings.merged(&Patch {
@@ -875,6 +961,9 @@ mod tests {
         assert!(!settings.covers(Source::Email));
         assert!(settings.covers(Source::Meetings));
         assert!(settings.covers(Source::Helpdesk));
+        // Saved before these sources existed: their defaults.
+        assert!(settings.covers(Source::Signatures));
+        assert!(!settings.covers(Source::Panel));
         assert_eq!(Settings::from_stored(Some(&settings.to_json())), settings);
     }
 

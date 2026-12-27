@@ -135,7 +135,7 @@ async fn destination_vat_reads_the_entity_oss_and_vies() {
     assert_eq!(reverse.treatment, EuTreatment::ReverseCharge);
     assert_eq!(reverse.tax_total_minor, 0);
     assert!(!reverse.vies_unavailable);
-    let calculated = reverse.to_calculated(0);
+    let calculated = reverse.to_calculated(0, SupplyKind::Goods);
     assert_eq!(calculated.tax_total, "0.00");
     assert_eq!(
         calculated.processed_items[0].tax_code.as_deref(),
@@ -163,7 +163,11 @@ async fn destination_vat_reads_the_entity_oss_and_vies() {
     assert_eq!(down.treatment, EuTreatment::Oss);
     assert!(down.vies_unavailable);
     assert_eq!(down.lines[0].rate_bps, 2000);
-    assert!(down.to_calculated(0).tax_warnings.is_some());
+    assert!(
+        down.to_calculated(0, SupplyKind::Goods)
+            .tax_warnings
+            .is_some()
+    );
 
     // Outside the EU.
     let export = calculate_eu_destination_tax(&db, None, &args(&nl, "US", None, &lines))
@@ -184,4 +188,41 @@ async fn destination_vat_reads_the_entity_oss_and_vies() {
     ));
     let bad = calculate_eu_destination_tax(&db, None, &args(&nl, "", None, &lines)).await;
     assert!(matches!(bad, Err(EuVatError::InvalidBuyerCountry(_))));
+}
+
+/// A shop in the Dutch small-business scheme charges no VAT of its own.
+#[tokio::test]
+async fn a_shop_in_the_kor_charges_no_dutch_vat() {
+    let Ok(tenant_url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = master_pool(&tenant_url, 2).expect("tenant pool");
+    let nl = entity(&db, "NL").await;
+    sqlx::query("update entities set jurisdiction_settings = $2 where id = $1")
+        .bind(&nl)
+        .bind(serde_json::json!({ "kor": { "enabled": true, "startDate": "2026-01-01" } }))
+        .execute(&db)
+        .await
+        .expect("kor");
+    let lines = [DestinationLine {
+        quantity: 1,
+        unit_price_minor: 12_100,
+        discount_minor: 0,
+        category: VatCategory::Standard,
+    }];
+    for buyer in ["NL", "DE"] {
+        let sale = calculate_eu_destination_tax(&db, None, &args(&nl, buyer, None, &lines))
+            .await
+            .expect("sale");
+        assert_eq!(
+            (sale.tax_total_minor, sale.gross_total_minor),
+            (0, 12_100),
+            "{buyer}"
+        );
+    }
+    let mut earlier = args(&nl, "NL", None, &lines);
+    earlier.date = Some("2025-12-31");
+    let earlier = calculate_eu_destination_tax(&db, None, &earlier).await;
+    assert_eq!(earlier.expect("earlier").tax_total_minor, 2100);
 }

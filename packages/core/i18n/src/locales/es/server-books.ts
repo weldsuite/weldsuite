@@ -19,6 +19,23 @@ export const serverStrings = {
       body: "La factura recurrente generó la factura {number}, pero no se pudo enviar por correo electrónico al cliente. {reason}"
     }
   },
+  /** What the project's manager is told about an installment that is due ("ready" or "waiting"). */
+  installments: {
+    ready: {
+      title: "Borrador de factura listo: {name}",
+      body: "El plazo {name} de {project} ha vencido. Revisa el borrador de la factura y envíalo."
+    },
+    waiting: {
+      title: "El plazo {name} aún no se puede facturar",
+      body: "Ha vencido para {project}, pero no hay borrador de factura. {reason}"
+    },
+    blocked: {
+      noCustomer: "Indica primero el cliente del proyecto.",
+      notBillable: "El proyecto no es facturable.",
+      noPrice: "Indica primero el precio del proyecto.",
+      noEntity: "Su entidad jurídica ya no existe."
+    }
+  },
   statement: {
     title: 'Extracto de partidas abiertas',
     invoice: 'Factura',

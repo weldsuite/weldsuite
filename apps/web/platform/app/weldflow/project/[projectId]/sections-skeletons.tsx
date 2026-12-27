@@ -158,6 +158,7 @@ export function FlowFinanceInvoicingSkeleton() {
         <Skeleton className="h-9 w-36" />
       </div>
       <KpiGridSkeleton count={4} />
+      <Skeleton className="h-64 rounded-lg" />
     </ScreenSkeleton>
   );
 }
