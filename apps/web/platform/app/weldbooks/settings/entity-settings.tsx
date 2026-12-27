@@ -24,6 +24,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { DifferencesCard } from './components/differences-card';
 import { EmailTemplatesCard } from './components/email-templates-card';
 import { EntityInboxCard } from './components/entity-inbox-card';
+import { KorCard } from './components/kor-card';
 import { OnlinePaymentsCard } from './components/online-payments-card';
 import { RemindersCard } from './components/reminders-card';
 import { LedgerCatchUpCard } from './components/ledger-catch-up-card';
@@ -293,6 +294,8 @@ export function WeldbooksEntitySettings({
 
       {/* Rust only: the entity's own Mollie account, so customers can pay invoices online. */}
       {isFeatureAvailable('books-online-payments') && <OnlinePaymentsCard />}
+
+      {features.smallBusinessScheme && <KorCard />}
 
       <LedgerCatchUpCard />
 

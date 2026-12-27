@@ -42,6 +42,7 @@ import { toPostalAddressFormValue, type PostalAddress } from '@/components/addre
 import { useDocumentTexts } from '@/lib/weldbooks/use-document-texts';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useKorStatus } from '@/hooks/queries/use-weldbooks-sales-queries';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useJurisdictionLabels } from '@/lib/weldbooks/use-jurisdiction';
 import { useEntityInvoiceDetails } from '@/lib/weldbooks/use-entity-invoice-details';
@@ -79,6 +80,7 @@ import { productTaxCode } from '@/lib/weldbooks/tax-codes';
 import type { ProductOption } from '@/hooks/queries/use-weldbooks-tax-preview';
 import { InvoiceAddressSection } from './invoice-address-section';
 import { InvoiceEditorLayout } from './invoice-editor-layout';
+import { KorNotice } from './kor-notice';
 import { InvoicePreview } from './invoice-preview';
 import { AddressNeededNotice, DocumentTaxPanel } from './document-tax-panel';
 import { InvoiceLineExtras } from './invoice-line-extras';
@@ -657,16 +659,6 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   // Customers have loaded and there are none: the picker offers to add the first one instead.
   const noCustomers = !contactsLoading && !!contactsData && (contactsData.data ?? []).length === 0;
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
-  // An invoice takes sales (and both) rates only.
-  const taxRates = useMemo(
-    () => taxRatesFor(taxRatesData?.data ?? [], 'sales', (invoice as InvoiceWithTax | undefined)?.items?.map((item) => item.taxRateId)),
-    [taxRatesData, invoice],
-  );
-  // New lines start with the workspace's default rate, except on US sales tax (the server works the tax out there).
-  const defaultRateId = useMemo(
-    () => (features.salesTax ? null : defaultTaxRateId(taxRatesData?.data, 'sales')),
-    [features.salesTax, taxRatesData],
-  );
 
   const stored = invoice as unknown as InvoiceWithTax | undefined;
   const kind = documentKind(invoice);
@@ -688,11 +680,46 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     name: 'items',
   });
 
+  const defaultRateApplied = useRef(false);
+
+  // The Dutch small-business scheme on the invoice's date: no VAT rate to choose, and the turnover against the limit.
+  const issueDate = form.watch('issueDate');
+  const usesKor = features.smallBusinessScheme && !isCreditMemo && /^\d{4}-\d{2}-\d{2}$/.test(issueDate);
+  const korQuery = useKorStatus({ date: issueDate, exceptInvoiceId: invoice?.id }, { enabled: usesKor });
+  const kor = usesKor ? korQuery.data : undefined;
+  const korActive = Boolean(kor?.active);
+  const korPending = usesKor && korQuery.isPending;
+
+  // An invoice takes sales (and both) rates only.
+  const taxRates = useMemo(() => {
+    const rates = taxRatesFor(
+      taxRatesData?.data ?? [],
+      'sales',
+      (invoice as InvoiceWithTax | undefined)?.items?.map((item) => item.taxRateId),
+    );
+    return korActive ? rates.filter((rate) => Number(rate.rate) === 0) : rates;
+  }, [taxRatesData, invoice, korActive]);
+  // New lines start with the workspace's default rate, except on US sales tax (the server works the tax out there)
+  // and under the small-business scheme (no VAT).
+  const defaultRateId = useMemo(
+    () => (features.salesTax || korActive || korPending ? null : defaultTaxRateId(taxRatesData?.data, 'sales')),
+    [features.salesTax, korActive, korPending, taxRatesData],
+  );
+  // The scheme is on: a line's VAT comes off, as the server does when the invoice is saved.
+  useEffect(() => {
+    if (!korActive || !taxRatesData?.data) return;
+    const charging = new Set(taxRatesData.data.filter((rate) => Number(rate.rate) > 0).map((rate) => rate.id));
+    form.getValues('items').forEach((item, index) => {
+      if (item.taxRateId && charging.has(item.taxRateId)) form.setValue(`items.${index}.taxRateId`, null);
+    });
+    // Off again (another date, or the scheme ended): the lines take the default rate once more.
+    defaultRateApplied.current = false;
+  }, [korActive, taxRatesData, form]);
+
   /** The user typed in (or emptied) the exchange rate: an emptied one resets it to the rate of the issue date. */
   const rateEdited = useRef(false);
 
   // A new invoice's untouched lines take the default rate once the rates have loaded.
-  const defaultRateApplied = useRef(false);
   useEffect(() => {
     if (mode !== 'add' || !defaultRateId || defaultRateApplied.current) return;
     defaultRateApplied.current = true;
@@ -859,6 +886,11 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
             context={detailsGate.noticeContext}
           />
           {isCreditMemo && <InfoBanner variant="info">{td.form.creditMemoNote}</InfoBanner>}
+          <KorNotice
+            kor={kor}
+            issueDate={issueDate}
+            subtotal={displayCurrency === entityCurrency ? Number(totals.subtotal) || 0 : null}
+          />
           <CustomerSelectField
             noCustomers={noCustomers}
             value={form.watch('contactId')}

@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { InvoiceDetail } from '@/lib/api/domains/weldbooks';
@@ -19,6 +19,10 @@ const env = vi.hoisted(() => ({
   missingDetails: [] as string[],
   previewState: null as unknown,
   requests: [] as unknown[],
+  /** The small-business scheme; null for a company outside the Netherlands. */
+  kor: null as unknown,
+  korRequests: [] as unknown[],
+  korMutate: vi.fn(),
   taxRates: [
     { id: 'tax_21', name: 'BTW 21%', rate: '21', type: 'both', isDefault: false },
     { id: 'tax_sales', name: 'BTW verkoop 9%', rate: '9', type: 'sales', isDefault: false },
@@ -37,6 +41,14 @@ vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('./test-utils');
   return { Link: RouteLink };
 });
+vi.mock('@/hooks/queries/use-weldbooks-sales-queries', () => ({
+  useKorStatus: (params: { date?: string }, options: { enabled?: boolean }) => {
+    if (!options.enabled) return { data: undefined, isPending: true };
+    env.korRequests.push(params);
+    return { data: env.kor, isPending: false };
+  },
+  useUpdateKor: () => ({ mutate: env.korMutate, isPending: false }),
+}));
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useCreateInvoice: () => ({ mutateAsync: env.createMutate }),
   useSendInvoice: () => ({ mutateAsync: env.sendMutate }),
@@ -68,8 +80,8 @@ vi.mock('@/app/weldbooks/customers/components/quick-add-contact-dialog', () => (
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => {
   const labels = { tax: 'Tax', taxRate: 'Tax rate', noTax: 'No tax', creditNote: 'Credit memo' };
   return {
-    useCurrentJurisdiction: () => ({ features: { salesTax: env.salesTax, form1099: false }, isResolved: true, code: 'US' }),
-    useJurisdictionLabels: () => ({ labels, features: { salesTax: env.salesTax, form1099: false }, isResolved: true }),
+    useCurrentJurisdiction: () => ({ features: { salesTax: env.salesTax, form1099: false, smallBusinessScheme: env.kor !== null }, isResolved: true, code: 'US' }),
+    useJurisdictionLabels: () => ({ labels, features: { salesTax: env.salesTax, form1099: false, smallBusinessScheme: env.kor !== null }, isResolved: true }),
   };
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
@@ -417,6 +429,55 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       expect(data.items[0]).not.toHaveProperty('taxCode');
       expect(data).not.toHaveProperty('marketplaceFacilitated');
       expect(data).not.toHaveProperty('shipFromAddress');
+    });
+
+    describe('under the small-business scheme (KOR)', () => {
+      const kor = (overrides: Record<string, unknown> = {}) => ({
+        enabled: true, startDate: '2026-01-01', endDate: null, turnoverLimit: null, entityId: 'ent_1', available: true,
+        active: true, year: 2026, turnover: 1000, limit: 20000, defaultLimit: 20000, level: 'ok', crossedBy: null, ...overrides,
+      });
+      const taxed = () => invoice({ items: [{ ...invoice().items[0], taxRateId: 'tax_21', taxCode: null }] });
+      afterEach(() => {
+        env.kor = null;
+        env.taxRates = env.taxRates.map((rate) => ({ ...rate, isDefault: false }));
+      });
+
+      it('takes the VAT off the lines, offers no VAT rate and says why', async () => {
+        const user = userEvent.setup();
+        env.kor = kor();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.getByText(/this invoice carries no VAT/)).toBeInTheDocument();
+        await waitFor(() => expect(lastRequest()).toMatchObject({ items: [{ taxRateId: null }] }));
+        await user.click(screen.getByLabelText('Tax rate'));
+        expect(await screen.findByRole('option', { name: 'No tax' })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: 'BTW 21%' })).not.toBeInTheDocument();
+        // The invoice being edited does not count twice.
+        expect(env.korRequests.at(-1)).toMatchObject({ exceptInvoiceId: taxed().id });
+      });
+
+      it('starts a new invoice without VAT, whatever the default rate is', () => {
+        env.kor = kor();
+        env.taxRates = env.taxRates.map((rate) => ({ ...rate, isDefault: rate.id === 'tax_21' }));
+        renderWithProviders(<InvoiceForm mode="add" />);
+        expect(screen.getByLabelText('Tax rate')).toHaveTextContent('No tax');
+      });
+
+      it('keeps the VAT once the scheme has ended', () => {
+        env.kor = kor({ active: false, endDate: '2026-02-01' });
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.queryByText(/this invoice carries no VAT/)).not.toBeInTheDocument();
+        expect(lastRequest()).toMatchObject({ items: [{ taxRateId: 'tax_21' }] });
+      });
+
+      it('says when the invoice passes the limit, and ends the scheme on its date', async () => {
+        const user = userEvent.setup();
+        env.kor = kor({ turnover: 19950, level: 'near' });
+        env.korMutate.mockReset();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.getByText('This invoice passes the KOR limit')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /^Charge VAT from/ }));
+        expect(env.korMutate.mock.calls[0][0]).toEqual({ endDate: taxed().issueDate?.slice(0, 10) });
+      });
     });
 
     it('offers sales and both rates on an invoice line, never a purchase-only rate', async () => {

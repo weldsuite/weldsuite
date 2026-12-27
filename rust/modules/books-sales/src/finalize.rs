@@ -11,7 +11,8 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Map, Value, json};
 use weldsuite_books_domain::compliance::{
-    collect_invoice_tax_categories, get_contact_vat_number, validate_invoice_for_finalize,
+    collect_invoice_tax_categories, get_contact_vat_number, kor_applies,
+    validate_invoice_for_finalize,
 };
 use weldsuite_books_domain::document_posting::{PostInvoiceOptions, load_entity, post_invoice};
 use weldsuite_books_domain::js;
@@ -106,7 +107,36 @@ async fn enforce_compliance(
             missing_fields: compliance.missing_entity_fields,
         });
     }
+    compliance
+        .warnings
+        .extend(kor_crossing(db, &entity, invoice).await?);
     Ok(compliance.warnings)
+}
+
+/// The warning on the invoice without VAT that takes the year's turnover over
+/// the KOR limit: the scheme ends with it, so it should carry VAT.
+async fn kor_crossing(
+    db: &PgPool,
+    entity: &Value,
+    invoice: &Value,
+) -> Result<Option<String>, SalesError> {
+    use weldsuite_books_domain::kor;
+    if text(invoice, "type") == Some("credit_note") || !kor_applies(entity, invoice) {
+        return Ok(None);
+    }
+    let day = text(invoice, "issueDate")
+        .and_then(|d| d.get(..10))
+        .unwrap_or_default();
+    let before = kor::status(db, entity, day, text(invoice, "id")).await?;
+    let base = text(entity, "baseCurrency").unwrap_or_default();
+    let added = kor::invoice_turnover(db, text(invoice, "id").unwrap_or_default(), base).await?;
+    let limit = js::js_number_value(before.get("limit"));
+    if js::js_number_value(before.get("turnover")) + added <= limit {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "This invoice takes this year's turnover over the KOR limit of {base} {limit}. The KOR ends with this invoice: charge VAT from here on and enter {day} as the end date of the KOR."
+    )))
 }
 
 /// `bookingSnapshot(db, invoice, gstSupply)`: the buyer's tax id and place

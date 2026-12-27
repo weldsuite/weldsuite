@@ -13,6 +13,7 @@
 )]
 
 use serde_json::json;
+use weldsuite_books_domain::sales_tax::document_tax::{DocumentContext, DocumentKind, IssueDate};
 use weldsuite_books_domain::tax::{
     Direction, DocumentTaxItem, SupplyArgs, TaxArgs, TaxError, calculate_document_tax,
     resolve_gst_supply,
@@ -249,4 +250,69 @@ async fn documents_take_the_entity_rates() {
     .await
     .expect("supply");
     assert_eq!(none, None);
+}
+
+/// Under the Dutch small-business scheme an invoice carries no VAT, whatever
+/// rate its lines came with; from the end date, and on a credit note for an
+/// invoice from before the scheme, the rates count again.
+#[tokio::test]
+async fn the_kor_takes_the_vat_off_an_invoice() {
+    let Ok(tenant_url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = master_pool(&tenant_url, 2).expect("tenant pool");
+    let kor =
+        json!({ "kor": { "enabled": true, "startDate": "2026-01-01", "endDate": "2026-10-01" } });
+    let nl = entity(&db, "NL", kor).await;
+    let high = rate(&db, &nl, "BTW hoog", "sales", "21", Some("standard"), None).await;
+    let zero = rate(&db, &nl, "Export", "sales", "0", Some("export_goods"), None).await;
+    let items = [line("50.00", Some(&high)), line("10.00", Some(&zero))];
+    let taxed = async |kind: DocumentKind, day: &str| {
+        let doc = DocumentContext {
+            kind,
+            document_id: None,
+            document_number: None,
+            contact_id: None,
+            issue_date: IssueDate::Text(day.into()),
+            currency: None,
+            billing_address: None,
+            shipping_address: None,
+            delivery_address: None,
+            ship_from_address: None,
+            marketplace_facilitated: None,
+            fiscal_data: None,
+            original_invoice_id: None,
+        };
+        let mut args = TaxArgs::new(&nl, Direction::Sales, &items);
+        args.document = Some(&doc);
+        calculate_document_tax(&db, &args).await.expect("tax")
+    };
+
+    let during = taxed(DocumentKind::Invoice, "2026-09-30").await;
+    assert_eq!(
+        (during.tax_total.as_str(), during.total.as_str()),
+        ("0.00", "120.00")
+    );
+    assert_eq!(during.processed_items[0].tax_rate_id, None);
+    assert_eq!(during.processed_items[0].tax_rate.as_deref(), Some("0"));
+    assert_eq!(
+        during.processed_items[1].tax_rate_id.as_deref(),
+        Some(zero.as_str())
+    );
+
+    assert_eq!(
+        taxed(DocumentKind::Invoice, "2025-12-31").await.tax_total,
+        "21.00"
+    );
+    assert_eq!(
+        taxed(DocumentKind::Invoice, "2026-10-01").await.tax_total,
+        "21.00"
+    );
+    assert_eq!(
+        taxed(DocumentKind::CreditMemo, "2026-09-30")
+            .await
+            .tax_total,
+        "21.00"
+    );
 }

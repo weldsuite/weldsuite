@@ -93,6 +93,18 @@ where
                 .patch(update_reminders)
                 .route_layer(need("accounts:update")),
         )
+        // The Dutch small-business scheme: its dates and limit, and the year's
+        // turnover against it. The invoice form reads it too.
+        .route(
+            "/kor",
+            get(read_kor).route_layer(gate.require(["accounts:read", "invoices:read"])),
+        )
+        .route(
+            "/kor",
+            axum::routing::put(update_kor)
+                .patch(update_kor)
+                .route_layer(need("accounts:update")),
+        )
         .route("/inbox", post(inbox).route_layer(need("accounts:update")))
         .route(
             "/seed-workflows",
@@ -698,6 +710,96 @@ async fn update_reminders(
         }
         .await,
         "Failed to update the reminder settings",
+    )
+}
+
+// ── GET|PUT|PATCH /kor ──────────────────────────────────────────────────────
+
+/// Where the entity stands on `?date=` (today without it), the invoice
+/// `?exceptInvoiceId=` left out.
+async fn kor_answer(caller: &Caller, entity_id: &str) -> Reply {
+    let query = caller.query();
+    let today = now();
+    let day = match query.get("date").filter(|d| !d.is_empty()) {
+        Some(day) if weldsuite_books_domain::dates::is_iso_date(day) => day,
+        Some(_) => return Err(Refusal::bad_request("date must be a date (YYYY-MM-DD)")),
+        None => today.get(..10).unwrap_or_default(),
+    };
+    let entity = weldsuite_books_domain::document_posting::load_entity(&caller.db, entity_id)
+        .await
+        .map_err(|error| Refusal::Internal(error.to_string()))?;
+    let except = query.get("exceptInvoiceId").filter(|id| !id.is_empty());
+    Ok(ok(weldsuite_books_domain::kor::status(
+        &caller.db, &entity, day, except,
+    )
+    .await?))
+}
+
+async fn read_kor(caller: Caller) -> Response {
+    reply(
+        async {
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to fetch the KOR settings",
+    )
+}
+
+/// `{ enabled?, startDate?, endDate?, turnoverLimit? }`: what is not named
+/// stays, `null` clears it.
+async fn update_kor(
+    caller: Caller,
+    State(state): State<BooksState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    use weldsuite_books_domain::kor;
+    reply(
+        async {
+            let body = weldsuite_books_domain::http::json_of(&headers, &body)?;
+            let patch = body
+                .as_object()
+                .ok_or_else(|| Refusal::bad_request("The body must be an object"))?;
+            let Some(entity_id) = resolve_entity_id(&caller).await? else {
+                return Err(Refusal::bad_request("No accounting entity resolved"));
+            };
+            let (settings, nl) = entity_settings_row(&caller, &entity_id).await?;
+            if !nl {
+                return Err(Refusal::bad_request("The KOR is for Dutch companies only"));
+            }
+            let before = kor::KorSettings::of(settings.as_ref());
+            let next = kor::merged(settings.as_ref(), patch).map_err(Refusal::bad_request)?;
+            weldsuite_books_domain::differences::store(&caller.db, &entity_id, &next).await?;
+            let after = kor::KorSettings::of(Some(&next));
+            let mut changes = Map::new();
+            if before != after {
+                changes.insert("kor".to_owned(), change(before.to_json(), after.to_json()));
+            }
+            write_accounting_audit(
+                &caller,
+                &caller.db,
+                AuditInput {
+                    accounting_entity_id: Some(&entity_id),
+                    entity_type: "accounting_settings",
+                    entity_id: &entity_id,
+                    action: "updated",
+                    changes: Some(changes),
+                },
+            )
+            .await;
+            caller.publish(
+                &state,
+                ACCOUNTING_SETTINGS_UPDATED,
+                &entity_id,
+                json!({ "entityId": entity_id, "kor": after.to_json() }),
+            );
+            kor_answer(&caller, &entity_id).await
+        }
+        .await,
+        "Failed to update the KOR settings",
     )
 }
 

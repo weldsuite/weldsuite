@@ -16,6 +16,8 @@ mod delivery;
 mod errors;
 mod finalize;
 mod invoices;
+#[cfg(test)]
+mod kor_tests;
 mod online_payments;
 mod payments;
 mod persist;

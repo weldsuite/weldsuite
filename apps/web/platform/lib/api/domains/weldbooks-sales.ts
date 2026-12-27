@@ -335,6 +335,35 @@ export interface ReminderSettings {
   defaultRates?: { commercialRate: number; consumerRate: number };
 }
 
+/** The entity's small-business scheme (KOR) and the calendar year's turnover against its limit. */
+export interface KorStatus {
+  enabled: boolean;
+  startDate: string | null;
+  /** The first day VAT is charged again. */
+  endDate: string | null;
+  /** The entity's own limit; null for the legal one. */
+  turnoverLimit: number | null;
+  entityId: string;
+  /** Only Dutch entities have the scheme. */
+  available: boolean;
+  /** On at the date asked for. */
+  active: boolean;
+  year: number;
+  turnover: number;
+  limit: number;
+  defaultLimit: number;
+  level: 'ok' | 'near' | 'over';
+  crossedBy: { invoiceId: string; invoiceNumber: string | null; issueDate: string } | null;
+}
+
+export type KorPatch = Partial<Pick<KorStatus, 'enabled' | 'startDate' | 'endDate' | 'turnoverLimit'>>;
+
+export interface KorStatusParams {
+  /** The day to answer for; today when left out. */
+  date?: string;
+  exceptInvoiceId?: string;
+}
+
 export interface ReminderSettingsPatch {
   enabled?: boolean;
   steps?: ReminderStep[];
@@ -409,6 +438,9 @@ export const salesApi = {
   getEmailTemplates: () => weldbooksApi.get<DataEnvelope<EmailTemplatesSettings>>('/accounting-settings/email-templates'),
   updateEmailTemplates: (templates: EmailTemplatesPatch) =>
     weldbooksApi.patch<DataEnvelope<EmailTemplatesSettings>>('/accounting-settings/email-templates', { templates }),
+  getKor: (params: KorStatusParams = {}) =>
+    weldbooksApi.get<DataEnvelope<KorStatus>>(`/accounting-settings/kor${buildQuery({ ...params })}`),
+  updateKor: (patch: KorPatch) => weldbooksApi.patch<DataEnvelope<KorStatus>>('/accounting-settings/kor', patch),
   getReminderSettings: () => weldbooksApi.get<DataEnvelope<ReminderSettings>>('/accounting-settings/reminders'),
   updateReminderSettings: (patch: ReminderSettingsPatch) =>
     weldbooksApi.patch<DataEnvelope<ReminderSettings>>('/accounting-settings/reminders', patch),

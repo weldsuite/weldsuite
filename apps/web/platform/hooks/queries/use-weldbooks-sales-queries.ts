@@ -20,6 +20,8 @@ import {
   type EmailTemplatesPatch,
   type InvoiceFromDealInput,
   type InvoiceFromQuoteInput,
+  type KorPatch,
+  type KorStatusParams,
   type QuoteInput,
   type QuoteListParams,
   type ReminderSettingsPatch,
@@ -60,6 +62,7 @@ export const salesKeys = {
   /** Under the invoices, so whatever refreshes those (a send, a payment, realtime) refreshes a deal's too. */
   dealInvoices: (dealId: string) => [...accountingKeys.invoices.all, 'deal', dealId] as const,
   emailTemplates: () => [...accountingKeys.settings(), 'email-templates'] as const,
+  kor: () => [...accountingKeys.settings(), 'kor'] as const,
   reminderSettings: () => [...accountingKeys.settings(), 'reminders'] as const,
   /**
    * The public link of a document: read from the server (`usePublicLink` in `use-weldbooks-contact-page-queries.ts`),
@@ -311,6 +314,29 @@ export function useUpdateReminderSettings() {
       qc.setQueryData(salesKeys.reminderSettings(), res.data);
       // The timelines and the cards read the workflow.
       void qc.invalidateQueries({ queryKey: TODO_QUERIES });
+    },
+  });
+}
+
+/** The entity's small-business scheme (KOR) and where its turnover stands on `date` (today without one). */
+export function useKorStatus(params: KorStatusParams = {}, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: [...salesKeys.kor(), params],
+    queryFn: async () => (await salesApi.getKor(params)).data,
+    enabled: options.enabled ?? true,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+}
+
+export function useUpdateKor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: KorPatch) => salesApi.updateKor(patch),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: salesKeys.kor() });
+      // The entities carry the scheme too: the switch in the list, the notes on an invoice.
+      void qc.invalidateQueries({ queryKey: [...accountingKeys.all, 'entities'] });
     },
   });
 }

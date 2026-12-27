@@ -17,6 +17,12 @@ export {
   recomputeRubriekTotals,
   resolveNlRubriek,
 } from './btw-return';
+export {
+  NL_NOTICE_ICL,
+  NL_NOTICE_KOR,
+  NL_NOTICE_REVERSE_CHARGE_DOMESTIC,
+  NL_NOTICE_REVERSE_CHARGE_EU,
+} from './invoice-format';
 export { nlTaxonomyForPeriod, nlTaxonomyUris, NL_TAXONOMY_VERSIONS } from './taxonomy';
 export type { NlTaxonomyUris, NlTaxonomyVersion } from './taxonomy';
 export { NL_EU_SERVICES_RATE_NAME, NL_ICL_GOODS_RATE_NAME, NL_LEGACY_EU_RATE_NAME, nlTaxCategories } from './tax-categories';
