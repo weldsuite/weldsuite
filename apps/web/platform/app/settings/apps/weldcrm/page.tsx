@@ -1,14 +1,15 @@
-import { ListTodo, Tag, UserPlus } from 'lucide-react';
+import { Inbox, ListTodo, Tag, UserPlus } from 'lucide-react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import CustomerStatusesPage from '@/app/settings/weldcrm/customer-statuses/page';
 import { TaskSchedulingSwitch } from '@/app/settings/apps/task-scheduling-switch';
 import { AutoAddSettings } from '@/app/settings/apps/weldcrm/auto-add-settings';
+import { SignalSettings } from '@/app/settings/apps/weldcrm/signal-settings';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 
-const TAB_VALUES = ['statuses', 'auto-add', 'tasks'] as const;
+const TAB_VALUES = ['statuses', 'inbox', 'auto-add', 'tasks'] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
 export default function WeldCrmSettingsPage() {
@@ -16,10 +17,10 @@ export default function WeldCrmSettingsPage() {
   const ts = getTranslations('settings');
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Auto-add is built only in the Rust backend: Global has no tab for it.
-  const autoAdd = isFeatureAvailable('crm-auto-add');
+  // The routes behind these two tabs (`/api/crm-settings`) come with this feature.
+  const crmSettings = isFeatureAvailable('crm-auto-add');
   const tabParam = searchParams.get('tab');
-  const offered = (tab: TabValue) => tab !== 'auto-add' || autoAdd;
+  const offered = (tab: TabValue) => (tab !== 'auto-add' && tab !== 'inbox') || crmSettings;
   const activeTab: TabValue =
     TAB_VALUES.includes(tabParam as TabValue) && offered(tabParam as TabValue)
       ? (tabParam as TabValue)
@@ -27,7 +28,12 @@ export default function WeldCrmSettingsPage() {
 
   const tabs: PageTab[] = [
     { id: 'statuses', label: t.crm.settings.customerStatuses.title, icon: Tag },
-    ...(autoAdd ? [{ id: 'auto-add', label: t.crm.settings.autoAdd.tab, icon: UserPlus }] : []),
+    ...(crmSettings
+      ? [
+          { id: 'inbox', label: t.crmInbox.settings.tab, icon: Inbox },
+          { id: 'auto-add', label: t.crm.settings.autoAdd.tab, icon: UserPlus },
+        ]
+      : []),
     { id: 'tasks', label: ts.taskScheduling.tab, icon: ListTodo },
   ];
 
@@ -52,6 +58,7 @@ export default function WeldCrmSettingsPage() {
       <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
       <div className="mt-6">
         {activeTab === 'statuses' && <CustomerStatusesPage />}
+        {activeTab === 'inbox' && <SignalSettings />}
         {activeTab === 'auto-add' && <AutoAddSettings />}
         {activeTab === 'tasks' && <TaskSchedulingSwitch preference="autoScheduleCrmTasks" />}
       </div>

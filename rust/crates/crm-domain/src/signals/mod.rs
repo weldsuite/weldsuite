@@ -1,0 +1,252 @@
+//! The WeldCRM Inbox's signals (ADR CRM-010, design
+//! `design/modules/weldcrm-inbox.md`): something that happened around a
+//! person or a company, with a suggested next step.
+//!
+//! This is the catalogue: each [`Kind`]'s source, how long it stays open and
+//! what it suggests. [`sources`] turns entity events into signals, [`store`]
+//! holds the only ways a row changes ([`store::raise`], [`store::close`] and
+//! a member's handling), and [`list`] reads what one member may see.
+//!
+//! A signal only suggests: nothing here sends, calls or changes a record.
+
+pub mod list;
+pub mod sources;
+pub mod store;
+
+use serde_json::{Map, Value, json};
+use time::Duration;
+use weldsuite_db::PgPool;
+
+use crate::DomainResult;
+
+/// How long a dismissed or handled signal keeps the same thing quiet.
+pub const QUIET: Duration = Duration::days(30);
+/// How long a handled signal is kept.
+pub const KEEP_HANDLED: Duration = Duration::days(90);
+
+/// What happened.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Kind {
+    /// An invoice is past its due date.
+    InvoiceOverdue,
+    /// A signature request was declined, or expired unsigned.
+    SignStalled,
+    /// A prospect answered an outreach email with interest.
+    ReplyInterested,
+    /// A customer rated a support conversation 1 or 2 out of 5.
+    SupportUnhappy,
+    /// A support conversation missed its SLA.
+    SupportLate,
+}
+
+/// The step a signal proposes; also what a member can say they did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Action {
+    Email,
+    Task,
+    Call,
+    Open,
+}
+
+impl Action {
+    pub const ALL: [Self; 4] = [Self::Email, Self::Task, Self::Call, Self::Open];
+    /// Their names, for a request's validation.
+    pub const NAMES: &'static [&'static str] = &["email", "task", "call", "open"];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Email => "email",
+            Self::Task => "task",
+            Self::Call => "call",
+            Self::Open => "open",
+        }
+    }
+
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|action| action.as_str() == name)
+    }
+}
+
+impl Kind {
+    pub const ALL: [Self; 5] = [
+        Self::InvoiceOverdue,
+        Self::SignStalled,
+        Self::ReplyInterested,
+        Self::SupportUnhappy,
+        Self::SupportLate,
+    ];
+    /// Their names, for a request's validation.
+    pub const NAMES: &'static [&'static str] = &[
+        "invoice_overdue",
+        "sign_stalled",
+        "reply_interested",
+        "support_unhappy",
+        "support_late",
+    ];
+
+    /// `crm_signals.kind`, and the key in the settings.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::InvoiceOverdue => "invoice_overdue",
+            Self::SignStalled => "sign_stalled",
+            Self::ReplyInterested => "reply_interested",
+            Self::SupportUnhappy => "support_unhappy",
+            Self::SupportLate => "support_late",
+        }
+    }
+
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.as_str() == name)
+    }
+
+    /// `crm_signals.source_type`: the record behind it.
+    pub fn source_type(self) -> &'static str {
+        match self {
+            Self::InvoiceOverdue => "invoice",
+            Self::SignStalled => "sign_envelope",
+            Self::ReplyInterested => "reach_message",
+            Self::SupportUnhappy | Self::SupportLate => "desk_conversation",
+        }
+    }
+
+    /// The step it proposes first.
+    pub fn suggests(self) -> Action {
+        match self {
+            Self::InvoiceOverdue => Action::Email,
+            Self::SignStalled => Action::Call,
+            Self::SupportUnhappy => Action::Task,
+            Self::ReplyInterested | Self::SupportLate => Action::Open,
+        }
+    }
+
+    /// How long it stays open when nobody handles it.
+    pub fn lasts(self) -> Duration {
+        match self {
+            Self::SupportUnhappy => Duration::days(14),
+            _ => Duration::days(30),
+        }
+    }
+}
+
+// ── Settings ─────────────────────────────────────────────────────────────────
+
+/// The key under `custom_settings.crm`.
+const SETTINGS_SECTION: &str = "signals";
+
+/// `custom_settings.crm.signals`: which kinds the Inbox shows. All are on
+/// until someone switches one off; only what differs from that is stored as
+/// `false`, so a kind added later starts on.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Settings {
+    off: Vec<Kind>,
+}
+
+/// The kinds a PUT switches on or off.
+pub type Patch = Vec<(Kind, bool)>;
+
+impl Settings {
+    /// The stored object; anything not `false` is on.
+    pub fn from_stored(stored: Option<&Value>) -> Self {
+        let kinds = stored.and_then(|s| s.get("kinds"));
+        Self {
+            off: Kind::ALL
+                .into_iter()
+                .filter(|kind| {
+                    kinds.and_then(|k| k.get(kind.as_str())) == Some(&Value::Bool(false))
+                })
+                .collect(),
+        }
+    }
+
+    pub fn shows(&self, kind: Kind) -> bool {
+        !self.off.contains(&kind)
+    }
+
+    /// The kinds that are on.
+    pub fn shown(&self) -> impl Iterator<Item = Kind> + '_ {
+        Kind::ALL.into_iter().filter(|kind| self.shows(*kind))
+    }
+
+    /// The API's and the stored shape: `{ kinds: { invoice_overdue: true, … } }`.
+    pub fn to_json(&self) -> Value {
+        let kinds: Map<String, Value> = Kind::ALL
+            .into_iter()
+            .map(|kind| (kind.as_str().to_owned(), json!(self.shows(kind))))
+            .collect();
+        json!({ "kinds": kinds })
+    }
+
+    #[must_use]
+    pub fn merged(&self, patch: &Patch) -> Self {
+        let on = |kind: Kind| {
+            patch
+                .iter()
+                .rev()
+                .find(|(changed, _)| *changed == kind)
+                .map_or_else(|| self.shows(kind), |(_, on)| *on)
+        };
+        Self {
+            off: Kind::ALL.into_iter().filter(|kind| !on(*kind)).collect(),
+        }
+    }
+}
+
+/// The workspace's signal settings.
+///
+/// # Errors
+///
+/// The tenant database's.
+pub async fn load_settings(db: &PgPool) -> DomainResult<Settings> {
+    let stored = crate::settings::load_section(db, SETTINGS_SECTION).await?;
+    Ok(Settings::from_stored(stored.as_ref()))
+}
+
+/// Merges `patch` into the stored settings; returns the result and the id of
+/// the settings row, which is created with id `new_row_id` when there is none.
+///
+/// # Errors
+///
+/// The tenant database's.
+pub async fn save_settings(
+    db: &PgPool,
+    patch: &Patch,
+    new_row_id: &str,
+) -> DomainResult<(Settings, String)> {
+    let next = load_settings(db).await?.merged(patch);
+    let row_id =
+        crate::settings::save_section(db, SETTINGS_SECTION, next.to_json(), new_row_id).await?;
+    Ok((next, row_id))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_and_kinds_agree() {
+        let kinds: Vec<&str> = Kind::ALL.iter().map(|kind| kind.as_str()).collect();
+        assert_eq!(kinds, Kind::NAMES);
+        for kind in Kind::ALL {
+            assert_eq!(Kind::parse(kind.as_str()), Some(kind));
+        }
+        assert_eq!(Kind::parse("usage"), None);
+        let actions: Vec<&str> = Action::ALL.iter().map(|a| a.as_str()).collect();
+        assert_eq!(actions, Action::NAMES);
+        assert_eq!(Action::parse("call"), Some(Action::Call));
+    }
+
+    #[test]
+    fn every_kind_is_on_until_switched_off() {
+        let settings = Settings::from_stored(None);
+        assert_eq!(settings.shown().count(), Kind::ALL.len());
+
+        let changed = settings.merged(&vec![(Kind::SupportLate, false)]);
+        assert!(!changed.shows(Kind::SupportLate));
+        assert!(changed.shows(Kind::InvoiceOverdue));
+        assert_eq!(Settings::from_stored(Some(&changed.to_json())), changed);
+        assert_eq!(changed.merged(&vec![(Kind::SupportLate, true)]), settings);
+        // Not a boolean: the default.
+        let odd = json!({ "kinds": { "support_late": "no" } });
+        assert_eq!(Settings::from_stored(Some(&odd)), settings);
+    }
+}

@@ -35,14 +35,12 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{
-    companies, mail_accounts, people, person_companies, workspace_members, workspace_settings,
+    companies, mail_accounts, people, person_companies, workspace_members,
 };
 
 use crate::events::OrderedEvents;
 use crate::{DomainError, DomainResult};
 
-/// The key under `custom_settings` that holds the CRM's settings.
-const SETTINGS_KEY: &str = "crm";
 /// The key under `custom_settings.crm` that holds auto-add.
 const AUTO_ADD_KEY: &str = "autoAdd";
 
@@ -207,56 +205,18 @@ pub struct Patch {
     pub helpdesk: Option<bool>,
 }
 
-/// A settings row's id and `custom_settings`: all auto-add reads, so it
-/// never depends on the row's other columns.
-type SettingsRow = (String, Option<Value>);
-
-/// The workspace's settings rows, oldest first.
-async fn settings_rows(db: &PgPool) -> DomainResult<Vec<SettingsRow>> {
-    Ok(workspace_settings::Entity::find()
-        .select_only()
-        .column(workspace_settings::Column::Id)
-        .column(workspace_settings::Column::CustomSettings)
-        .filter(workspace_settings::Column::DeletedAt.is_null())
-        .order_by_asc(workspace_settings::Column::CreatedAt)
-        .order_by_asc(workspace_settings::Column::Id)
-        .into_tuple()
-        .all(&orm(db))
-        .await?)
-}
-
-fn crm_section(row: &SettingsRow) -> Option<&Value> {
-    row.1
-        .as_ref()
-        .and_then(|custom| custom.get(SETTINGS_KEY))
-        .filter(|crm| crm.is_object())
-}
-
-/// The row that holds the CRM's settings: the oldest with a `crm` object,
-/// else the oldest.
-fn settings_row(rows: &[SettingsRow]) -> Option<&SettingsRow> {
-    rows.iter()
-        .find(|row| crm_section(row).is_some())
-        .or_else(|| rows.first())
-}
-
 /// The workspace's auto-add settings.
 ///
 /// # Errors
 ///
 /// The tenant database's.
 pub async fn load_settings(db: &PgPool) -> DomainResult<Settings> {
-    let rows = settings_rows(db).await?;
-    let stored = settings_row(&rows)
-        .and_then(crm_section)
-        .and_then(|crm| crm.get(AUTO_ADD_KEY));
-    Ok(Settings::from_stored(stored))
+    let stored = crate::settings::load_section(db, AUTO_ADD_KEY).await?;
+    Ok(Settings::from_stored(stored.as_ref()))
 }
 
 /// Merges `patch` into the stored settings; returns the result and the id of
-/// the settings row. The workspace's settings row gets
-/// `custom_settings.crm.autoAdd`; without a row, one is created with id
-/// `new_row_id`.
+/// the settings row, which is created with id `new_row_id` when there is none.
 ///
 /// # Errors
 ///
@@ -266,49 +226,9 @@ pub async fn save_settings(
     patch: &Patch,
     new_row_id: &str,
 ) -> DomainResult<(Settings, String)> {
-    let rows = settings_rows(db).await?;
-    let row = settings_row(&rows);
-    let current = Settings::from_stored(
-        row.and_then(crm_section)
-            .and_then(|crm| crm.get(AUTO_ADD_KEY)),
-    );
-    let next = current.merged(patch);
-    let now = OffsetDateTime::now_utc();
-    let row_id = row.map_or_else(|| new_row_id.to_owned(), |row| row.0.clone());
-    if let Some((id, stored)) = row {
-        let mut custom = match stored.clone() {
-            Some(Value::Object(custom)) => custom,
-            _ => Map::new(),
-        };
-        let mut crm = match custom.remove(SETTINGS_KEY) {
-            Some(Value::Object(crm)) => crm,
-            _ => Map::new(),
-        };
-        crm.insert(AUTO_ADD_KEY.to_owned(), next.to_json());
-        custom.insert(SETTINGS_KEY.to_owned(), Value::Object(crm));
-        workspace_settings::Entity::update_many()
-            .col_expr(
-                workspace_settings::Column::CustomSettings,
-                Expr::value(Value::Object(custom)),
-            )
-            .col_expr(workspace_settings::Column::UpdatedAt, Expr::value(now))
-            .filter(workspace_settings::Column::Id.eq(id))
-            .exec(&orm(db))
-            .await?;
-    } else {
-        let active = workspace_settings::ActiveModel {
-            id: sea_orm::ActiveValue::Set(new_row_id.to_owned()),
-            custom_settings: sea_orm::ActiveValue::Set(Some(
-                json!({ SETTINGS_KEY: { AUTO_ADD_KEY: next.to_json() } }),
-            )),
-            created_at: sea_orm::ActiveValue::Set(now),
-            updated_at: sea_orm::ActiveValue::Set(now),
-            ..Default::default()
-        };
-        workspace_settings::Entity::insert(active)
-            .exec_without_returning(&orm(db))
-            .await?;
-    }
+    let next = load_settings(db).await?.merged(patch);
+    let row_id =
+        crate::settings::save_section(db, AUTO_ADD_KEY, next.to_json(), new_row_id).await?;
     Ok((next, row_id))
 }
 

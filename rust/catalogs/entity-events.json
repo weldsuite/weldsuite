@@ -337,6 +337,10 @@
   "crm_settings": [
     "updated"
   ],
+  "crm_signal": [
+    "created",
+    "updated"
+  ],
   "custom_field": [
     "created",
     "updated",

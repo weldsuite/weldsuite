@@ -14,6 +14,20 @@ describe('crm settings schemas', () => {
     };
     expect(crmSettingsSchema.parse(settings)).toEqual(settings);
     expect(() => crmSettingsSchema.parse({ autoAdd: { enabled: true } })).toThrow();
+    const kinds = {
+      invoice_overdue: true,
+      sign_stalled: true,
+      reply_interested: false,
+      support_unhappy: true,
+      support_late: true,
+    };
+    expect(crmSettingsSchema.parse({ ...settings, signals: { kinds } }).signals?.kinds).toEqual(kinds);
+  });
+
+  it('switches one kind of signal', () => {
+    const input = { signals: { kinds: { support_late: false } } };
+    expect(updateCrmSettingsSchema.parse(input)).toEqual(input);
+    expect(() => updateCrmSettingsSchema.parse({ signals: { kinds: { usage: false } } })).toThrow();
   });
 
   it('takes a partial update', () => {

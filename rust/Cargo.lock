@@ -11305,6 +11305,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-subscribers",
 ]
 
 [[package]]

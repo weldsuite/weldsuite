@@ -3,9 +3,11 @@
 //! platform hides the tab there (`crm-auto-add` in
 //! `GLOBAL_UNAVAILABLE_FEATURES`).
 //!
-//! Today they are auto-add ([`weldsuite_crm_domain::auto_add`]):
+//! They are auto-add ([`weldsuite_crm_domain::auto_add`]) and the kinds of
+//! signal the Inbox shows ([`weldsuite_crm_domain::signals`]):
 //! `{ autoAdd: { enabled, createCompanies, sources: { email, meetings,
-//! helpdesk } } }`. A PUT changes only the keys it gives.
+//! helpdesk } }, signals: { kinds: { invoice_overdue, … } } }`. A PUT changes
+//! only the keys it gives.
 
 use axum::body::Bytes;
 use axum::extract::State;
@@ -14,6 +16,7 @@ use http::HeaderMap;
 use serde_json::{Value, json};
 use weldsuite_catalogs::entity_events::CRM_SETTINGS_UPDATED;
 use weldsuite_crm_domain::auto_add::{self, Patch, Settings};
+use weldsuite_crm_domain::signals::{self, Kind};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{Data, generate_id};
 
@@ -21,8 +24,34 @@ use crate::{Caller, CrmState, answer, validate};
 
 const LOG: &str = "crm-settings";
 
-fn view(settings: &Settings) -> Value {
-    json!({ "autoAdd": settings.to_json() })
+fn view(auto_add: &Settings, signals: &signals::Settings) -> Value {
+    json!({ "autoAdd": auto_add.to_json(), "signals": signals.to_json() })
+}
+
+/// The PUT body's `signals.kinds`, the ones it gives.
+fn signals_patch_of(
+    issues: &mut Issues,
+    fields: &serde_json::Map<String, Value>,
+) -> signals::Patch {
+    issues
+        .nested(fields, "signals", Presence::Optional, |issues, section| {
+            issues
+                .nested(section, "kinds", Presence::Optional, |issues, kinds| {
+                    Kind::ALL
+                        .into_iter()
+                        .filter_map(|kind| {
+                            issues
+                                .boolean(kinds, kind.as_str(), Presence::Optional)
+                                .into_option()
+                                .map(|on| (kind, on))
+                        })
+                        .collect()
+                })
+                .into_option()
+        })
+        .into_option()
+        .flatten()
+        .unwrap_or_default()
 }
 
 /// The PUT body's `autoAdd`; a body without it changes nothing.
@@ -72,7 +101,8 @@ fn patch_of(issues: &mut Issues, fields: &serde_json::Map<String, Value>) -> Pat
 pub(crate) async fn read(caller: Caller) -> Response {
     let result = async {
         let settings = auto_add::load_settings(&caller.db).await?;
-        Ok(Data(view(&settings)).into_response())
+        let shown = signals::load_settings(&caller.db).await?;
+        Ok(Data(view(&settings, &shown)).into_response())
     }
     .await;
     answer(result, LOG, "Failed to fetch CRM settings")
@@ -86,10 +116,17 @@ pub(crate) async fn update(
     body: Bytes,
 ) -> Response {
     let result = async {
-        let patch = validate(&headers, &body, patch_of)?;
+        let (patch, kinds) = validate(&headers, &body, |issues, fields| {
+            (patch_of(issues, fields), signals_patch_of(issues, fields))
+        })?;
         let (settings, row_id) =
             auto_add::save_settings(&caller.db, &patch, &generate_id("ws")).await?;
-        let data = view(&settings);
+        let shown = if kinds.is_empty() {
+            signals::load_settings(&caller.db).await?
+        } else {
+            signals::save_settings(&caller.db, &kinds, &row_id).await?.0
+        };
+        let data = view(&settings, &shown);
         caller.publish(&state, CRM_SETTINGS_UPDATED, &row_id, &data);
         Ok(Data(data).into_response())
     }
@@ -122,6 +159,26 @@ mod tests {
                 helpdesk: Some(false),
                 ..Patch::default()
             })
+        );
+    }
+
+    #[test]
+    fn a_signals_patch_takes_the_kinds_given() {
+        let read = |body: &Value| {
+            let mut issues = Issues::default();
+            let patch = issues
+                .object(body)
+                .map(|fields| signals_patch_of(&mut issues, fields));
+            issues.finish().is_ok().then_some(patch).flatten()
+        };
+        assert_eq!(read(&json!({})), Some(Vec::new()));
+        assert_eq!(
+            read(&json!({ "signals": { "kinds": { "support_late": false } } })),
+            Some(vec![(Kind::SupportLate, false)])
+        );
+        assert_eq!(
+            read(&json!({ "signals": { "kinds": { "support_late": 0 } } })),
+            None
         );
     }
 

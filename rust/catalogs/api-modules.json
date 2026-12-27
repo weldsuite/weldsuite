@@ -89,6 +89,7 @@
       "/api/company-logos",
       "/api/crm-analytics",
       "/api/crm-settings",
+      "/api/crm-signals",
       "/api/customer-sequences",
       "/api/customer-statuses",
       "/api/leads",

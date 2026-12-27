@@ -503,6 +503,10 @@ pub static SKIPPED: &[(&str, Skip)] = &[
         "crm_settings",
         Skip::Settings("the crm key of workspace_settings.custom_settings"),
     ),
+    (
+        "crm_signal",
+        Skip::NoRecords("crm_signals, suggestions deleted 90 days after they were handled"),
+    ),
     ("customer", Skip::AliasOf("company")),
     // welddesk
     ("conversation", Skip::AliasOf("helpdesk_conversation")),

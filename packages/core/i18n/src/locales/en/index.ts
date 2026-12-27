@@ -22,6 +22,7 @@ import { accounting } from './accounting';
 import { weldstash } from './weldstash';
 import { commerce } from './commerce';
 import { crm } from './crm';
+import { crmInbox } from './crm-inbox';
 import { projects } from './projects';
 import { task } from './task';
 import { helpdesk } from './helpdesk';
@@ -131,6 +132,7 @@ export const en = {
   weldstash,
   commerce,
   crm,
+  crmInbox,
   projects,
   task,
   helpdesk,

@@ -1869,7 +1869,8 @@ consume:
   replicaCount: 2
   # The subscribers to run; empty runs every ported one (audit, search-index,
   # webhooks, realtime, moneybird-sync: WeldBooks changes on to Moneybird,
-  # ADR INT-013, bol-sync: stock and shipments on to bol, and reach-send: WeldReach's sends, which the
+  # ADR INT-013, bol-sync: stock and shipments on to bol, crm-signals: what
+  # happened around a customer on to the WeldCRM Inbox, and reach-send: WeldReach's sends, which the
   # reach-send-sweep cron then queues on NATS; and reach-warmup-send and
   # reach-warmup-engage, which reach-warmup-dispatch queues; and bound-send:
   # WeldBound's campaign sends, which the bound-send-sweep cron queues).
@@ -2665,6 +2666,12 @@ cron:
       enabled: true
       schedule: "50 3 * * *"
       activeDeadlineSeconds: 3000
+    # WeldCRM: Inbox signals nobody handled in time expire, and handled ones go
+    # after 90 days, for the workspaces the crm_signals due index lists.
+    crm-signals-sweep:
+      enabled: true
+      schedule: "55 3 * * *"
+      activeDeadlineSeconds: 1800
     # WeldFlow: approval reminders and overdue notices, for the workspaces
     # the approval_due due index lists.
     flow-approval-due:

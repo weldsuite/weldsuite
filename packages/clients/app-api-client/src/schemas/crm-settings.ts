@@ -1,13 +1,15 @@
 /**
- * WeldCRM workspace settings (`/api/crm-settings`). Today: auto-add, which
+ * WeldCRM workspace settings (`/api/crm-settings`): auto-add, which
  * puts the people a workspace really deals with into WeldCRM by itself (the
  * people it emails or who answer its email, the external people its members
  * invite to meetings, the helpdesk requesters its agents reply to), and can
- * link them to the company of their email domain. Served by the Rust backend
- * (the `crm-auto-add` edition feature). Zod 4.
+ * link them to the company of their email domain, and the kinds of signal the
+ * Inbox shows. Served by the Rust backend (the `crm-auto-add` edition
+ * feature). Zod 4.
  */
 
 import { z } from 'zod';
+import { crmSignalKindSchema } from './crm-signals';
 
 /** Where auto-added people come from; each can be switched off on its own. */
 export const CRM_AUTO_ADD_SOURCES = ['email', 'meetings', 'helpdesk'] as const;
@@ -29,6 +31,8 @@ export type CrmAutoAddSettings = z.infer<typeof crmAutoAddSettingsSchema>;
 
 export const crmSettingsSchema = z.object({
   autoAdd: crmAutoAddSettingsSchema,
+  /** Which kinds the Inbox shows, all on by default; absent while an older backend still answers. */
+  signals: z.object({ kinds: z.record(crmSignalKindSchema, z.boolean()) }).optional(),
 });
 export type CrmSettings = z.infer<typeof crmSettingsSchema>;
 
@@ -47,5 +51,6 @@ export const updateCrmSettingsSchema = z.object({
         .optional(),
     })
     .optional(),
+  signals: z.object({ kinds: z.partialRecord(crmSignalKindSchema, z.boolean()) }).optional(),
 });
 export type UpdateCrmSettingsInput = z.infer<typeof updateCrmSettingsSchema>;

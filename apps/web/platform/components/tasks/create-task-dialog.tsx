@@ -58,8 +58,12 @@ interface CreateTaskDialogProps {
   onOpenChange: (open: boolean) => void;
   defaultTitle?: string;
   defaultDescription?: string;
+  /** The due date the form starts with; none when left out. */
+  defaultDueDate?: Date;
   /** Where the task comes from (a WeldDesk ticket), stored as its source. */
   source?: CreateTaskSource;
+  /** The company and the person in WeldCRM the task is about. */
+  record?: { companyId?: string; personId?: string };
   onTaskCreated?: (task: unknown) => void;
 }
 
@@ -68,7 +72,9 @@ export function CreateTaskDialog({
   onOpenChange,
   defaultTitle = '',
   defaultDescription = '',
+  defaultDueDate,
   source,
+  record,
   onTaskCreated,
 }: Readonly<CreateTaskDialogProps>) {
   const t = useTranslations();
@@ -78,7 +84,7 @@ export function CreateTaskDialog({
   const [description, setDescription] = useState(defaultDescription);
   const [status, setStatus] = useState<TaskStatus>('todo');
   const [priority, setPriority] = useState<TaskPriority>('medium');
-  const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
+  const [dueDate, setDueDate] = useState<Date | undefined>(defaultDueDate);
   // Scheduler fields
   const [durationValue, setDurationValue] = useState<number>(30);
   const [durationUnit, setDurationUnit] = useState<'min' | 'hr'>('min');
@@ -98,7 +104,7 @@ export function CreateTaskDialog({
       setDescription(defaultDescription);
       setStatus('todo');
       setPriority('medium');
-      setDueDate(undefined);
+      setDueDate(defaultDueDate);
       setDurationValue(30);
       setDurationUnit('min');
       setStartDate(undefined);
@@ -107,7 +113,7 @@ export function CreateTaskDialog({
       setRepeatUnit('days');
     }
     wasOpen.current = open;
-  }, [open, defaultTitle, defaultDescription]);
+  }, [open, defaultTitle, defaultDescription, defaultDueDate]);
 
   const handleOpenChange = (newOpen: boolean) => {
     onOpenChange(newOpen);
@@ -129,6 +135,7 @@ export function CreateTaskDialog({
         startDate: taskDates.write(startDate),
         repeat: buildRepeatPayload(repeat, repeatInterval, repeatUnit),
         ...(source ? { sourceType: source.type, sourceId: source.id } : {}),
+        ...(record ? { customerId: record.companyId, personId: record.personId } : {}),
       });
 
       if (result.success && result.data) {

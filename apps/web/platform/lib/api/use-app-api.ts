@@ -66,6 +66,7 @@ import { createAiSettingsApi } from '@weldsuite/app-api-client/domains/ai-settin
 import { createOutsideEuServicesApi } from '@weldsuite/app-api-client/domains/outside-eu-services';
 import { createMcpWorkspaceSelectionsApi } from '@weldsuite/app-api-client/domains/mcp-workspace-selections';
 import { createCrmSettingsApi } from '@weldsuite/app-api-client/domains/crm-settings';
+import { createCrmSignalsApi } from '@weldsuite/app-api-client/domains/crm-signals';
 import { createWmsSuppliersApi } from '@weldsuite/app-api-client/domains/wms-suppliers';
 import { createProductSuppliersApi } from '@weldsuite/app-api-client/domains/product-suppliers';
 import { createPurchaseOrdersApi } from '@weldsuite/app-api-client/domains/purchase-orders';
@@ -283,6 +284,8 @@ export function useAppApi() {
       mcpWorkspaceSelections: createMcpWorkspaceSelectionsApi(lazyClient),
       // WeldCRM settings (Kubernetes editions): auto-add people and companies.
       crmSettings: createCrmSettingsApi(lazyClient),
+      // The WeldCRM Inbox: what happened around a customer, with a next step.
+      crmSignals: createCrmSignalsApi(lazyClient),
       // Reseller licensing: workspace-facing calls (managed billing, territory
       // requests, `/partner/me`). The portal itself is its own app
       // (apps/web/partner).

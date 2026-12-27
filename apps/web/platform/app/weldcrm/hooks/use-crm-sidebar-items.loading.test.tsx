@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('@/hooks/use-is-app-installed', () => ({ useIsAppInstalled: () => true }));
+vi.mock('@/hooks/queries/use-crm-signals-queries', () => ({ useCrmSignalsCount: () => 0 }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/use-app-api', () => {
   const client = { get: mocks.get, post: vi.fn() };

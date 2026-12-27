@@ -460,6 +460,7 @@ function FloatingComposeOpen({
   const finishSent = async () => {
     await autosave.discard();
     window.dispatchEvent(new Event('mail:refresh'));
+    composeData.onSent?.();
     closeCompose();
   };
 

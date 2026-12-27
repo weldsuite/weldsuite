@@ -50,6 +50,7 @@ import {
   type ListKind,
 } from '@/hooks/queries/use-lists-queries';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
+import { useCrmSignalsCount } from '@/hooks/queries/use-crm-signals-queries';
 import type { Pipeline, PipelineStage, Opportunity } from '@/lib/api/domains/weldcrm';
 import { sortPipelines } from './pipeline-order';
 
@@ -187,11 +188,14 @@ async function createTemplateStages(
 export function useCrmSidebarItems(isActive: boolean): {
   menuGroups: MenuGroupProps[];
   dialogs: React.ReactNode;
+  /** The static items with the Inbox's open signals as a badge. */
+  adjust: (groups: MenuGroupProps[]) => MenuGroupProps[];
 } {
   const t = useTranslations();
   const router = useRouter();
   const { getClient } = useAppApiClient();
   const createPipelineMutation = useCreatePipeline();
+  const openSignals = useCrmSignalsCount(isActive);
   const updatePipelineMutation = useUpdatePipeline();
   const deletePipelineMutation = useDeletePipeline();
   const createListMutation = useCreateList();
@@ -819,8 +823,20 @@ export function useCrmSidebarItems(isActive: boolean): {
     }
   };
 
+  const adjust = (groups: MenuGroupProps[]): MenuGroupProps[] => {
+    if (openSignals === 0) return groups;
+    const badge = {
+      badge: openSignals > 99 ? '99+' : String(openSignals),
+      badgeLabel: t('crmInbox.badge', { count: openSignals }),
+    };
+    return groups.map((group) => ({
+      ...group,
+      items: group.items.map((item) => (item.href === '/weldcrm/inbox' ? { ...item, ...badge } : item)),
+    }));
+  };
+
   if (!isActive) {
-    return { menuGroups: [], dialogs: null };
+    return { menuGroups: [], dialogs: null, adjust };
   }
 
   // Transform customer pages to menu items
@@ -961,5 +977,5 @@ export function useCrmSidebarItems(isActive: boolean): {
     </>
   );
 
-  return { menuGroups, dialogs };
+  return { menuGroups, dialogs, adjust };
 }

@@ -103,9 +103,9 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    ANALYTICS, BOL_SYNC, BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
-    MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE,
-    REACH_WARMUP_SEND,
+    ANALYTICS, BOL_SYNC, BOOKS_OCR, BOUND_SEND, CRM_SIGNALS, MAIL_INBOUND, MAIL_SENDING_EVENTS,
+    MONEYBIRD_SYNC, MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER, REACH_SEND,
+    REACH_WARMUP_ENGAGE, REACH_WARMUP_SEND,
 };
 pub(crate) use config::{ConsumeConfig, MailInboundConfig};
 
@@ -228,6 +228,38 @@ pub(crate) fn bol_sync_spec(config: &ConsumeConfig) -> ConsumerSpec {
         dead_letter_subject: format!("{}-dlq.{BOL_SYNC}", config.subject_prefix),
         ..moneybird_sync_spec(config)
     }
+}
+
+/// How the `crm-signals` subscriber consumes the hub (ADR CRM-010): new
+/// events only, and one worker so two events about one customer don't race.
+pub(crate) fn crm_signals_spec(config: &ConsumeConfig) -> ConsumerSpec {
+    ConsumerSpec {
+        durable: CRM_SIGNALS.to_owned(),
+        description: "WeldSuite signals for the WeldCRM Inbox (CRM-010, Rust only)".to_owned(),
+        filter_subject: filter_subject(weldsuite_crm::CRM_SIGNALS_TOPICS, &config.subject_prefix),
+        ack_wait: Duration::from_secs(120),
+        batch_size: 50,
+        dead_letter_subject: format!("{}-dlq.{CRM_SIGNALS}", config.subject_prefix),
+        ..moneybird_sync_spec(config)
+    }
+}
+
+/// The `crm-signals` subscriber, narrowed to its topics.
+fn crm_signals_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    master: &PgPool,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, _) = connector_ports(config, services);
+    Arc::new(Routed::new(
+        weldsuite_crm::CRM_SIGNALS_TOPICS,
+        Arc::new(weldsuite_crm::CrmSignalsSubscriber::new(
+            Arc::clone(tenants),
+            master.clone(),
+            events,
+        )),
+    ))
 }
 
 /// The publisher and HTTP client of a subscriber that talks to a connector.
@@ -1168,6 +1200,16 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             bol_sync_handler(&config, &tenants, &services),
         )
     });
+    let crm_signals = config
+        .subscribers
+        .iter()
+        .any(|s| s == CRM_SIGNALS)
+        .then(|| {
+            (
+                crm_signals_spec(&config),
+                crm_signals_handler(&config, &tenants, &master, &services),
+            )
+        });
     let moneybird_sync = config
         .subscribers
         .iter()
@@ -1330,7 +1372,10 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             stopping.clone(),
         )));
     }
-    for (spec, handler) in [moneybird_sync, bol_sync].into_iter().flatten() {
+    for (spec, handler) in [moneybird_sync, bol_sync, crm_signals]
+        .into_iter()
+        .flatten()
+    {
         let consumer = ensure_consumer(bus.context(), &spec).await?;
         tracing::info!(
             consumer = spec.durable,

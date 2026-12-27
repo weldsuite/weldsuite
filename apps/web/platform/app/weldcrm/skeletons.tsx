@@ -2,10 +2,12 @@ import {
   CardGridSkeleton,
   DashboardPageSkeleton,
   KanbanSkeleton,
+  ListSkeleton,
   PageHeaderSkeleton,
   ScreenSkeleton,
   SettingsSectionSkeleton,
   TableSkeleton,
+  TabsSkeleton,
   ToolbarSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
 import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
@@ -24,6 +26,24 @@ export function CrmTasksSkeleton() {
     <ScreenSkeleton>
       <ToolbarSkeleton filters={2} actions={1} />
       <TableSkeleton columns={4} />
+    </ScreenSkeleton>
+  );
+}
+
+/** The Inbox's rows, while a view or a filter loads. */
+export function CrmSignalRowsSkeleton() {
+  return <ListSkeleton rows={6} lines={3} />;
+}
+
+/** The Inbox (`/weldcrm/inbox`): title, the views, then the signals. */
+export function CrmInboxSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <div className="space-y-3 px-4 pt-3">
+        <PageHeaderSkeleton actions={0} />
+        <TabsSkeleton count={3} />
+      </div>
+      <CrmSignalRowsSkeleton />
     </ScreenSkeleton>
   );
 }
