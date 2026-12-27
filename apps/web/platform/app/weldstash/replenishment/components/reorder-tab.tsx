@@ -24,6 +24,7 @@ import { plural } from '@/lib/i18n/plural';
 import { useDismissPlan, useInfinitePlans } from '@/hooks/queries/use-replenishment-queries';
 import { useWeldstashSuppliersById } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate, formatMoney, formatNumber } from '../../lib/numbers';
+import { NarrowDetails, labelled } from '../../components/narrow-details';
 import { OdooManagedBadge } from '../../components/odoo-managed-badge';
 import { addDays, effectiveQuantity, groupBySupplier, lineValue, quantityHint, todayUtc, urgencyOf } from '../lib/reorder';
 import { CreateOrdersDialog } from './create-orders-dialog';
@@ -116,7 +117,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
           {
             id: 'select',
             header: '',
-            width: 'w-[36px]',
+            width: 'w-[36px] shrink-0',
             cell: (row: ReplenishmentPlan) => (
               <Checkbox
                 checked={selected.has(row.id)}
@@ -132,6 +133,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
     {
       id: 'product',
       header: t.columns.product,
+      width: 'flex-1 min-w-0 @[768px]/list:min-w-[170px]',
       cell: (row) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-medium">
@@ -139,28 +141,29 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
             {row.variantName && <span className="font-normal text-muted-foreground"> · {row.variantName}</span>}
           </span>
           {row.productSku && <span className="truncate text-xs text-muted-foreground">{row.productSku}</span>}
+          <NarrowDetails items={[labelled(t.columns.runsOut, formatDate(row.stockoutDate, locale)), row.warehouseName]} />
         </span>
       ),
     },
     {
       id: 'warehouse',
       header: t.columns.warehouse,
-      width: 'w-[140px]',
+      width: 'w-[130px] shrink-0 hidden @[880px]/list:flex',
       cell: (row) => (
         <span className="flex min-w-0 flex-col items-start gap-0.5">
-          <span className="truncate">{row.warehouseName}</span>
+          <span className="max-w-full truncate">{row.warehouseName}</span>
           {row.warehouseManagedByConnectionId && <OdooManagedBadge />}
         </span>
       ),
     },
-    { id: 'available', header: t.columns.available, width: 'w-[80px]', align: 'right', accessor: (row) => row.onHand - row.allocated },
-    { id: 'incoming', header: t.columns.incoming, width: 'w-[80px]', align: 'right', accessor: (row) => row.incoming },
-    { id: 'perDay', header: t.columns.perDay, width: 'w-[70px]', align: 'right', accessor: (row) => formatNumber(row.avgDailyDemand, 1, locale) },
-    { id: 'cover', header: t.columns.cover, width: 'w-[80px]', align: 'right', accessor: (row) => formatNumber(row.daysOfCover, 0, locale) },
+    { id: 'available', header: t.columns.available, width: 'w-[80px] shrink-0 hidden @[768px]/list:flex', align: 'right', accessor: (row) => row.onHand - row.allocated },
+    { id: 'incoming', header: t.columns.incoming, width: 'w-[80px] shrink-0 hidden @[1190px]/list:flex', align: 'right', accessor: (row) => row.incoming },
+    { id: 'perDay', header: t.columns.perDay, width: 'w-[70px] shrink-0 hidden @[1480px]/list:flex', align: 'right', accessor: (row) => formatNumber(row.avgDailyDemand, 1, locale) },
+    { id: 'cover', header: t.columns.cover, width: 'w-[80px] shrink-0 hidden @[1095px]/list:flex', align: 'right', accessor: (row) => formatNumber(row.daysOfCover, 0, locale) },
     {
       id: 'runsOut',
       header: t.columns.runsOut,
-      width: 'w-[130px]',
+      width: 'w-[170px] shrink-0 hidden @[768px]/list:flex',
       cell: (row) => {
         const urgency = urgencyOf(row, today);
         return (
@@ -173,11 +176,11 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
         );
       },
     },
-    { id: 'reorderPoint', header: t.columns.reorderPoint, width: 'w-[80px]', align: 'right', accessor: (row) => row.reorderPoint ?? '' },
+    { id: 'reorderPoint', header: t.columns.reorderPoint, width: 'w-[80px] shrink-0 hidden @[1395px]/list:flex', align: 'right', accessor: (row) => row.reorderPoint ?? '' },
     {
       id: 'suggested',
       header: t.columns.suggested,
-      width: 'w-[110px]',
+      width: 'w-[88px] shrink-0 @[768px]/list:w-[110px]',
       align: 'right',
       cell: (row) => {
         const quantity = effectiveQuantity(row, edits);
@@ -209,14 +212,14 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
     {
       id: 'unitCost',
       header: t.columns.unitCost,
-      width: 'w-[90px]',
+      width: 'w-[90px] shrink-0 hidden @[1300px]/list:flex',
       align: 'right',
       accessor: (row) => (row.unitCost ? formatMoney(row.unitCost, row.currency, locale) : ''),
     },
     {
       id: 'value',
       header: t.columns.value,
-      width: 'w-[100px]',
+      width: 'w-[100px] shrink-0 hidden @[1000px]/list:flex',
       align: 'right',
       cell: (row) => (
         <span className="tabular-nums">{row.unitCost ? formatMoney(lineValue(row, effectiveQuantity(row, edits)), row.currency, locale) : ''}</span>
@@ -294,24 +297,27 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
                 </InfoBanner>
               </div>
             )}
-            <ListTable<ReplenishmentPlan>
-              columns={columns}
-              data={plans}
-              rowKey={(row) => row.id}
-              onRowClick={(row) => onOpenPlan(row.id)}
-              rowLabel={(row) => row.productName ?? row.id}
-              groups={groups}
-              dense
-              actions={
-                canDismiss
-                  ? SNOOZE_DAYS.map((days) => ({
-                      id: `snooze-${days}`,
-                      label: t.snooze.replace('{days}', String(days)),
-                      onClick: (row: ReplenishmentPlan) => void snooze(row, days),
-                    }))
-                  : undefined
-              }
-            />
+            <div className="@container/list">
+              <ListTable<ReplenishmentPlan>
+                columns={columns}
+                data={plans}
+                rowKey={(row) => row.id}
+                onRowClick={(row) => onOpenPlan(row.id)}
+                rowLabel={(row) => row.productName ?? row.id}
+                groups={groups}
+                dense
+                columnGap="gap-2 @[768px]/list:gap-4"
+                actions={
+                  canDismiss
+                    ? SNOOZE_DAYS.map((days) => ({
+                        id: `snooze-${days}`,
+                        label: t.snooze.replace('{days}', String(days)),
+                        onClick: (row: ReplenishmentPlan) => void snooze(row, days),
+                      }))
+                    : undefined
+                }
+              />
+            </div>
             {plansQuery.hasNextPage && (
               <div className="flex justify-center p-4">
                 <Button variant="outline" size="sm" disabled={plansQuery.isFetchingNextPage} onClick={() => void plansQuery.fetchNextPage()}>

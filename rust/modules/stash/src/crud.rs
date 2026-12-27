@@ -1327,7 +1327,7 @@ fn supplier_schema(issues: &mut Issues, body: &Body, partial: bool) -> Body {
         body,
         &mut out,
         "email",
-        Presence::Optional,
+        Presence::Nullish,
         Text {
             format: Some(weldsuite_kit::validation::Format::Email),
             ..len(None, Some(255))
@@ -1422,7 +1422,7 @@ fn supplier_schema(issues: &mut Issues, body: &Body, partial: bool) -> Body {
         Presence::Nullish,
         len(None, Some(50)),
     );
-    issues.whole_number(body, "defaultLeadTimeDays", Presence::Optional, int);
+    issues.whole_number(body, "defaultLeadTimeDays", Presence::Nullish, int);
     keep(body, &mut out, "defaultLeadTimeDays");
     issues.boolean(body, "isActive", Presence::Optional);
     keep(body, &mut out, "isActive");

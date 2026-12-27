@@ -93,6 +93,8 @@ export interface PanelEntityListProps<T extends { id: string }> {
   hideFilter?: boolean;
   /** Classes for the top bar (Filter, search, create button). */
   topBarClassName?: string;
+  /** Classes for every row, for a list whose rows wrap onto a second line when narrow. */
+  rowClassName?: string;
   /** Puts the column header and rows in a box with these classes (see `EntityList`). */
   listClassName?: string;
 
@@ -137,6 +139,7 @@ export function PanelEntityList<T extends { id: string }>({
   hideTopBar,
   hideFilter,
   topBarClassName,
+  rowClassName,
   listClassName,
   hasMore,
   isLoadingMore,
@@ -173,6 +176,7 @@ export function PanelEntityList<T extends { id: string }>({
         className={cn(
           'group relative flex items-center gap-4 px-4 py-3 border-b border-border/70 text-sm transition-colors',
           onRowClick && 'cursor-pointer hover:bg-muted/40',
+          rowClassName,
         )}
       >
         {/* A click-only row is unreachable without a mouse, so the click target

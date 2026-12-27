@@ -1802,3 +1802,109 @@ async fn a_receive_with_a_key_in_flight_waits_for_it() {
     assert_eq!(line_units(&db, &line).await, (2, 0));
     assert_eq!(fx.adjustments(&product).await, 1);
 }
+
+/// Searching the stock list keeps the buckets whose product matches by name,
+/// SKU or barcode, whatever the case, and counts only those (TASK-927).
+#[tokio::test]
+async fn stock_is_searched_by_its_product() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db.clone(), ALL);
+    let fx = Fx::new(&db);
+    let warehouse = fx.warehouse("wh", false).await;
+    let helmet = fx.product("p1", false).await;
+    let gloves = fx.product("p2", false).await;
+    for (id, name, barcode) in [
+        (&helmet, "Safety Helmet 100%", fx.id("871")),
+        (&gloves, "Work gloves", fx.id("872")),
+    ] {
+        sqlx::query("update products set name = $2, barcode = $3 where id = $1")
+            .bind(id)
+            .bind(name)
+            .bind(barcode)
+            .execute(&db)
+            .await
+            .expect("name the product");
+        let (status, body) = h
+            .call(
+                "POST",
+                "/inventory/adjust",
+                Some(json!({
+                    "productId": id, "warehouseId": warehouse, "delta": 3, "reason": "Stock take",
+                })),
+            )
+            .await;
+        assert!(status.is_success(), "{body}");
+    }
+    let sku = format!("sku-{gloves}").to_lowercase();
+    let barcode = fx.id("872");
+    for (search, expected) in [
+        ("", vec![&gloves, &helmet]),
+        ("helmet", vec![&helmet]),
+        ("100%25", vec![&helmet]),
+        ("%25", vec![&helmet]),
+        (sku.as_str(), vec![&gloves]),
+        (barcode.as_str(), vec![&gloves]),
+        ("nothing", vec![]),
+    ] {
+        let (status, body) = h
+            .call(
+                "GET",
+                &format!("/inventory?warehouseId={warehouse}&search={search}"),
+                None,
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let mut found: Vec<&str> = body["data"]
+            .as_array()
+            .expect("rows")
+            .iter()
+            .filter_map(|row| row["productId"].as_str())
+            .collect();
+        found.sort_unstable();
+        let mut expected: Vec<&str> = expected.into_iter().map(String::as_str).collect();
+        expected.sort_unstable();
+        assert_eq!(found, expected, "search {search:?}");
+        assert_eq!(
+            body["pagination"]["totalCount"],
+            expected.len(),
+            "{search:?}"
+        );
+    }
+}
+
+/// An edit changes only what it names, and `null` clears the email address
+/// and the lead time (TASK-933, TASK-946).
+#[tokio::test]
+async fn a_supplier_edit_keeps_its_status_and_currency() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db.clone(), ALL);
+    let (status, body) = h
+        .call(
+            "POST",
+            "/wms-suppliers",
+            Some(json!({
+                "name": "Vis en Zonen", "email": "info@vis.example", "currency": "EUR",
+                "isActive": false, "defaultLeadTimeDays": 5,
+            })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let id = body["data"]["id"].as_str().expect("id").to_owned();
+    let path = format!("/wms-suppliers/{id}");
+    let (status, body) = h
+        .call(
+            "PATCH",
+            &path,
+            Some(json!({ "name": "Vis", "email": null, "defaultLeadTimeDays": null })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (_, body) = h.call("GET", &path, None).await;
+    let supplier = &body["data"];
+    assert_eq!(supplier["name"], "Vis");
+    assert_eq!(supplier["currency"], "EUR");
+    assert_eq!(supplier["isActive"], false);
+    assert_eq!(supplier["status"], "inactive");
+    assert!(supplier["email"].is_null(), "{supplier}");
+    assert!(supplier["defaultLeadTimeDays"].is_null(), "{supplier}");
+}

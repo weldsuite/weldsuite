@@ -131,6 +131,8 @@ export const weldstashListQuerySchema = z.object({
 export const listStockQuerySchema = z.object({
   cursor: z.string().optional(),
   limit: z.coerce.number<number>().min(1).max(100).default(50),
+  /** Part of the product's name, SKU or barcode. */
+  search: z.string().optional(),
   productId: z.string().optional(),
   warehouseId: z.string().optional(),
   lowStockOnly: z.coerce.boolean<boolean>().optional(),
