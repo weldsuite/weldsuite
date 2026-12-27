@@ -14,31 +14,40 @@ export type AiProviderBadgeProps = {
   regionLabel: string;
   /** Hide the icon (for dense lists). */
   hideIcon?: boolean;
+  /** Plain grey text instead of a coloured pill, where the badge is a footnote to what the provider wrote. */
+  quiet?: boolean;
 } & Omit<ComponentProps<typeof SoftBadge>, 'tone' | 'children'>;
+
+const TONES = { eu: 'success', 'outside-eu': 'warning' } as const;
 
 /**
  * Says which AI provider handled something and whether the data stayed in the
  * EU: "Claude · outside the EU" in amber, "Mistral · processed in the EU" in
- * green. The library holds no translations, so the region text is a prop.
+ * green, or both as grey text when `quiet`. The library holds no translations, so the region text is a prop.
  */
 export function AiProviderBadge({
   provider,
   region,
   regionLabel,
   hideIcon,
+  quiet = false,
   className,
   ...props
 }: Readonly<AiProviderBadgeProps>) {
   const Icon = region === 'eu' ? ShieldCheck : Globe2;
   return (
     <SoftBadge
-      tone={region === 'eu' ? 'success' : 'warning'}
-      className={cn('gap-1 whitespace-nowrap font-normal', className)}
+      tone={quiet ? 'neutral' : TONES[region]}
+      className={cn(
+        'gap-1 whitespace-nowrap font-normal',
+        quiet && 'bg-transparent px-0 text-muted-foreground',
+        className,
+      )}
       data-region={region}
       {...props}
     >
       {!hideIcon && <Icon className="h-3 w-3 shrink-0" aria-hidden />}
-      <span className="font-medium">{provider}</span>
+      <span className={cn(!quiet && 'font-medium')}>{provider}</span>
       <span aria-hidden>·</span>
       <span>{regionLabel}</span>
     </SoftBadge>
