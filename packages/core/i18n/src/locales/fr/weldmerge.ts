@@ -445,6 +445,7 @@ export const weldmerge = {
       },
       connect: 'Connecter {provider}',
       connecting: 'Connexion…',
+      connectAnotherGithub: 'Connecter une autre organisation',
       connectSelfManaged: 'GitLab auto-hébergé',
       reconnect: 'Reconnecter',
       reconnectHint: 'La connexion ne fonctionne plus. Reconnectez {provider} pour garder les pull requests synchronisées.',

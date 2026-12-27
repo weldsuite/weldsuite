@@ -10,6 +10,7 @@ export const weldmergeSync = {
       azure_devops: 'Azure Repos pull requests and builds from your Azure DevOps organisation.',
     },
     connect: 'Connect {provider}',
+    connectAnotherGithub: 'Connect another organisation',
     connecting: 'Connecting…',
     connectSelfManaged: 'Self-managed GitLab',
     reconnect: 'Reconnect',
