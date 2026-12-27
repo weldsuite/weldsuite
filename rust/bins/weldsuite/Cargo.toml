@@ -37,6 +37,7 @@ weldsuite-commerce = { workspace = true }
 # Custom shop domains (storefronts plan).
 weldsuite-custom-domains = { workspace = true }
 weldsuite-crm = { workspace = true }
+weldsuite-crm-domain = { workspace = true }
 weldsuite-data = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-mollie = { workspace = true }

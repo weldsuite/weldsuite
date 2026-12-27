@@ -20,6 +20,7 @@ mod booking_mail;
 mod booking_pages;
 mod bookings;
 mod calendars;
+mod crm;
 mod event_input;
 mod events;
 pub mod google;

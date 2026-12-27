@@ -71,6 +71,10 @@ WeldCRM adds the people your team works with by itself, so nobody has to click *
 - **WeldMail**: people you email, and people who reply to an email you sent. Someone who only writes in is not added until you answer.
 - **WeldMeet**: people outside your workspace you invite to a WeldMeet meeting.
 - **WeldDesk**: customers an agent has replied to in WeldDesk.
+- **WeldSign**: people you send a document to sign. With a signing order, each signer is added when it is their turn. People who only get a copy are not added.
+- **WeldForms**: people who submit a form with their email address: a verified one, or the answer to the form's first email or contact question. A form with its own WeldCRM integration follows that integration instead.
+- **WeldCalendar**: people who book a time on a booking page. The guests they bring are not added.
+- **WeldPanel**: users of your product or website, once WeldPanel knows their email address. This source is off until an admin turns it on. Anonymous visitors and bots are never added.
 
 Colleagues, your own email domains and automated senders such as `noreply@` are never added. Turn on **Also add their company** to link each person to the company of their email domain (jan@acme.com goes to Acme, which is created if it isn't in WeldCRM yet). Free email addresses such as gmail.com never become a company.
 

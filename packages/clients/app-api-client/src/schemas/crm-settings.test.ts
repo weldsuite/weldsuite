@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCrmSettingsApi } from '../domains/crm-settings';
 import type { ClientApi } from '../types';
-import { crmSettingsSchema, updateCrmSettingsSchema } from './crm-settings';
+import { CRM_AUTO_ADD_SOURCES, crmSettingsSchema, updateCrmSettingsSchema } from './crm-settings';
 
 describe('crm settings schemas', () => {
   it('reads the settings the route answers', () => {
@@ -9,7 +9,15 @@ describe('crm settings schemas', () => {
       autoAdd: {
         enabled: true,
         createCompanies: false,
-        sources: { email: true, meetings: false, helpdesk: true },
+        sources: {
+          email: true,
+          meetings: false,
+          helpdesk: true,
+          signatures: true,
+          forms: true,
+          bookings: true,
+          panel: false,
+        },
       },
     };
     expect(crmSettingsSchema.parse(settings)).toEqual(settings);
@@ -21,6 +29,10 @@ describe('crm settings schemas', () => {
     expect(updateCrmSettingsSchema.parse({ autoAdd: { sources: { helpdesk: false } } })).toEqual({
       autoAdd: { sources: { helpdesk: false } },
     });
+    for (const source of CRM_AUTO_ADD_SOURCES) {
+      const input = { autoAdd: { sources: { [source]: true } } };
+      expect(updateCrmSettingsSchema.parse(input)).toEqual(input);
+    }
     expect(() => updateCrmSettingsSchema.parse({ autoAdd: { enabled: 'yes' } })).toThrow();
   });
 

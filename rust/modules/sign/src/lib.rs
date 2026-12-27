@@ -18,6 +18,7 @@
 //! draft (409 otherwise). Templates belong to the workspace.
 
 mod analytics;
+mod crm;
 mod documents;
 mod eidas;
 mod envelopes;

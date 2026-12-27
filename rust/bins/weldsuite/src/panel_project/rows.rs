@@ -17,6 +17,17 @@ pub(crate) struct Emitted {
     pub(crate) identities: Vec<Value>,
     pub(crate) people: Vec<Value>,
     pub(crate) groups: Vec<Value>,
+    /// Not rows: the profiles whose email address is new, for WeldCRM's
+    /// auto-add (`crate::consume::panel_crm`).
+    pub(crate) new_addresses: Vec<NewAddress>,
+}
+
+/// A tracked user whose `$email` was just set, or set to something else.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct NewAddress {
+    pub(crate) user_id: String,
+    pub(crate) email: String,
+    pub(crate) name: Option<String>,
 }
 
 impl Emitted {
@@ -179,6 +190,7 @@ mod tests {
                 r#"{"a":1}"#,
                 false,
             )],
+            new_addresses: Vec::new(),
         };
         sink.publish("ws_1", &rows, |n| format!("id-{n}"))
             .await

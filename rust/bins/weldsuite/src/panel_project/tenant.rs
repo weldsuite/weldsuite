@@ -36,7 +36,7 @@ use weldsuite_schema::tenant::{
     panel_project_meta,
 };
 
-use super::rows::{Emitted, group_row, identity_row, person_row};
+use super::rows::{Emitted, NewAddress, group_row, identity_row, person_row};
 use super::rules::{
     FIND_BY_EMAIL_LIMIT, MAX_PROFILE_BYTES, apply_op, created, decode_cursor, email_of,
     encode_cursor, group_of, group_op_fits, js_len, js_trim, name_of, op_group_types, page_limit,
@@ -426,6 +426,7 @@ pub(crate) async fn apply_people_ops(
     now: &str,
 ) -> Result<Emitted, DbErr> {
     let mut changed: Vec<(String, Value)> = Vec::new();
+    let mut new_addresses: Vec<NewAddress> = Vec::new();
     for op in ops {
         let (user_id, ts) = person_of(op);
         if user_id.is_empty() || is_erased(conn, project, user_id).await? {
@@ -459,6 +460,19 @@ pub(crate) async fn apply_people_ops(
         } else {
             insert_person(conn, project, user_id, &props, &after, now).await?;
         }
+        let email = email_of(&props);
+        let known = new_addresses.iter().position(|p| p.user_id == user_id);
+        if known.is_some() || email != existing.and_then(|row| row.email) {
+            // The profile as this batch leaves it.
+            if let Some(known) = known {
+                new_addresses.remove(known);
+            }
+            new_addresses.extend(email.map(|email| NewAddress {
+                user_id: user_id.to_owned(),
+                email,
+                name: name_of(&props),
+            }));
+        }
         let version = next_version(conn, project).await?;
         let row = person_row(project, user_id, version, now, &after, false);
         match changed.iter_mut().find(|(id, _)| id == user_id) {
@@ -468,6 +482,7 @@ pub(crate) async fn apply_people_ops(
     }
     Ok(Emitted {
         people: changed.into_iter().map(|(_, row)| row).collect(),
+        new_addresses,
         ..Emitted::default()
     })
 }
