@@ -10,6 +10,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <!-- LiveKit brings screen sharing, which WeldMeet on Android doesn't have; Google
+         Play would ask for a declaration of it. Its service goes out below as well. -->
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+        tools:node="remove" />
 
     <!-- A phone without a camera still joins, by voice. -->
     <uses-feature
@@ -62,6 +67,9 @@
             android:name=".room.MeetingService"
             android:exported="false"
             android:foregroundServiceType="microphone|camera" />
+        <service
+            android:name="io.livekit.android.room.track.screencapture.ScreenCaptureService"
+            tools:node="remove" />
 
         <!-- A contact's file, downloaded into the cache, for the app that opens it. -->
         <provider
