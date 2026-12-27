@@ -252,6 +252,9 @@ async fn create(
 ) -> Answer {
     let parsed = zod::json(spec.create, &headers, &body)?;
     let mut body = parsed.body.clone();
+    if spec.scope == "task_comments" {
+        crate::flow::guard_comment_task(&caller, &body).await?;
+    }
     if let Some(access) = access {
         access.create(&caller, &mut body).await?;
     }
@@ -307,6 +310,7 @@ async fn update(
     let mut body = parsed.body.clone();
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
+        crate::flow::guard_comment_task(&caller, &body).await?;
     }
     if let Some(access) = access {
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;

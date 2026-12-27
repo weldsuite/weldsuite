@@ -20,7 +20,7 @@
 use std::sync::Arc;
 
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, ExprTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_calendar_domain::{cancel_calendar_event, confirm_calendar_event};
 use weldsuite_catalogs::entity_events::{
@@ -96,7 +96,8 @@ pub(crate) async fn follow_employee(state: &HrState, caller: &Caller, employee_i
 }
 
 /// The employee is another workspace member now: the open tasks they do
-/// themselves move along.
+/// themselves move along. That includes the ones from before they were a
+/// member, which name nobody.
 pub(crate) async fn employee_relinked(
     state: &HrState,
     caller: &Caller,
@@ -108,7 +109,15 @@ pub(crate) async fn employee_relinked(
         let moved = async {
             let own: Vec<hr_tasks::Model> = hr_tasks::Entity::find()
                 .filter(hr_tasks::Column::EmployeeId.eq(employee_id))
-                .filter(hr_tasks::Column::AssigneeUserId.eq(old))
+                .filter(
+                    Condition::any()
+                        .add(hr_tasks::Column::AssigneeUserId.eq(old))
+                        .add(
+                            hr_tasks::Column::AssigneeUserId
+                                .is_null()
+                                .and(hr_tasks::Column::AssigneeRole.eq("employee")),
+                        ),
+                )
                 .filter(hr_tasks::Column::CompletedAt.is_null())
                 .all(&orm(&caller.db))
                 .await?;

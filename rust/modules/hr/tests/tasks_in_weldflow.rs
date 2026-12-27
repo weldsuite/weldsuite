@@ -44,9 +44,13 @@ delete from hr_checklist_tasks where employee_id like 'hr\_wf\_%';
 delete from hr_checklists where employee_id like 'hr\_wf\_%';
 delete from hr_checklist_templates where id like 'hr\_wf\_%';
 delete from hr_employees where id like 'hr\_wf\_%';
+delete from workspace_members where id like 'hr\_wf\_%';
 ";
 
 const FIXTURES: &str = r#"
+insert into workspace_members (id, user_id, email, name, role, status, member_type) values
+    ('hr_wf_wm_1', 'user_hr_wf_hire', 'zach.hr-wf@example.test', 'Zach Zwart', 'MEMBER', 'ACTIVE', 'INTERNAL'),
+    ('hr_wf_wm_2', 'user_hr_wf_colleague', 'zz.hr-wf@example.test', 'Zach Zwart', 'MEMBER', 'ACTIVE', 'INTERNAL');
 insert into hr_employees (id, first_name, last_name, email, user_id, employment_type, status) values
     ('hr_wf_emp', 'Zach', 'Zwart', 'zach.hr-wf@example.test', 'user_hr_wf_hire', 'full_time', 'active');
 insert into hr_checklist_templates (id, name, kind, items) values
@@ -407,6 +411,21 @@ async fn a_checklist_task_is_a_weldflow_task() {
     assert!(task(&db, &laptop).await.expect("task").deleted);
     call(&hr, "PATCH", &laptop_path, json!({ "assigneeUserId": HR })).await;
     assert!(!task(&db, &laptop).await.expect("task").deleted);
+
+    // The employee turns out to be another member: their own task moves along,
+    // also one from before they were a member, which names nobody.
+    sqlx::query("update hr_checklist_tasks set assignee_user_id = null where id = $1")
+        .bind(&profile)
+        .execute(&db)
+        .await
+        .expect("no member yet");
+    for user in [COLLEAGUE, HIRE] {
+        let link = json!({ "userId": user });
+        call(&hr, "PATCH", "/employees/hr_wf_emp", link).await;
+        let own = task(&db, &profile).await.expect("task");
+        assert_eq!(own.assignee.as_deref(), Some(user));
+        assert_eq!(own.title, "Fill in your profile");
+    }
 
     // Deleted from the checklist, and the checklist cancelled.
     call(&hr, "DELETE", &laptop_path, json!({})).await;

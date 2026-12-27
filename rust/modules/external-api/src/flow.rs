@@ -720,6 +720,17 @@ async fn guard_hr_task(caller: &Caller, id: &str) -> Result<(), Fail> {
     }
 }
 
+/// [`guard_hr_task`] for the task a comment is written on.
+pub(crate) async fn guard_comment_task(
+    caller: &Caller,
+    comment: &Map<String, Value>,
+) -> Result<(), Fail> {
+    match comment.get("taskId").and_then(Value::as_str) {
+        Some(task) => guard_hr_task(caller, task).await,
+        None => Ok(()),
+    }
+}
+
 /// The comments of the tasks the caller may see ([`guard_hr_task`]).
 pub(crate) fn comments_open_to(caller: &Caller) -> Condition {
     use weldsuite_schema::tenant::task_comments;
