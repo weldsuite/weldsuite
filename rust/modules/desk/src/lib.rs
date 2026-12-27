@@ -242,6 +242,24 @@ impl Caller {
         publish_entity_event(&state.events, &self.events, event, entity_id, data);
     }
 
+    /// [`Caller::publish`] with what an update changed, which is what the
+    /// workflow triggers "assigned", "status changed", "priority changed" and
+    /// "tagged" fire on.
+    pub(crate) fn publish_changes(
+        &self,
+        state: &DeskState,
+        event: EventName,
+        entity_id: &str,
+        data: Value,
+        changes: Option<Map<String, Value>>,
+    ) {
+        let mut event = weldsuite_events::EntityEvent::new(event, entity_id, data);
+        if let Some(changes) = changes {
+            event = event.with_changes(changes);
+        }
+        state.events.publish(&self.events, event);
+    }
+
     /// Several `publishEntityEvent` calls in a row, kept in that order: each
     /// [`Caller::publish`] is its own task, and the runtime may run a later
     /// one first. Still fire and forget.

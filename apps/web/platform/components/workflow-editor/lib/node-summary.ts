@@ -45,6 +45,8 @@ export interface NodeSummaryLabels {
     afterFails: string;
     /** `After {name} finishes` */
     afterFinishes: string;
+    /** Takes the place of `"{name}"` while no workflow is chosen. */
+    anotherWorkflow: string;
     /** `New in {host}` */
     feedNew: string;
     /** `New or changed in {host}` */
@@ -130,13 +132,12 @@ function summarizeSchedule(trigger: Bag, ctx: TriggerSummaryContext): string | u
 function summarizeWorkflowComplete(trigger: Bag, ctx: TriggerSummaryContext): string | undefined {
   const sourceId = triggerField(trigger, 'sourceWorkflowId');
   const name = ctx.workflows.find((workflow) => workflow.id === sourceId)?.name;
-  if (!name) return undefined;
   const triggerOn = triggerField(trigger, 'triggerOn');
-  const { afterSucceeds, afterFails, afterFinishes } = ctx.labels.trigger;
+  const { afterSucceeds, afterFails, afterFinishes, anotherWorkflow } = ctx.labels.trigger;
   let template = afterSucceeds;
   if (triggerOn === 'failure') template = afterFails;
   else if (triggerOn === 'both') template = afterFinishes;
-  return template.replace('{name}', name);
+  return name ? template.replace('{name}', name) : template.replace('"{name}"', anotherWorkflow);
 }
 
 function summarizeIntegrationEvent(trigger: Bag, ctx: TriggerSummaryContext): string {

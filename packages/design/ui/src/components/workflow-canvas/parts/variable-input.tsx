@@ -247,46 +247,54 @@ export function VariableInput({
 
   return (
     <div className="relative">
-      <InputComponent
-        ref={inputRef as React.RefObject<HTMLInputElement & HTMLTextAreaElement>}
-        value={value}
-        onChange={(e) => handleInputChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onSelect={rememberCaret}
-        onBlur={rememberCaret}
-        id={id}
-        aria-label={ariaLabel}
-        placeholder={placeholder}
-        disabled={disabled}
-        rows={multiline ? rows : undefined}
-        className={cn('pr-20', hasVariables && 'font-mono text-sm', className)}
-      />
-      <div className="absolute right-1 top-1">
-        <VariablePicker
-          triggerType={triggerType}
-          steps={steps}
-          workflowVariables={workflowVariables}
-          extraVariableGroups={extraVariableGroups}
-          excludeGroups={excludeGroups}
-          triggerRecordFields={triggerRecordFields}
-          onSelect={handleVariableSelect}
-          labels={{
-            ...pickerLabels,
-            insertButton: resolvedInsertLabel,
-          }}
-          trigger={
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-xs gap-1 hover:bg-muted"
-              disabled={disabled}
-            >
-              <Variable className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{resolvedInsertLabel}</span>
-            </Button>
-          }
+      {/*
+       * The button's label shows, and the field keeps clear of it, by the
+       * field's own width: two fields side by side have room for the icon only.
+       * The suggestions stay outside this container, or the next field covers them.
+       */}
+      <div className="@container relative">
+        <InputComponent
+          ref={inputRef as React.RefObject<HTMLInputElement & HTMLTextAreaElement>}
+          value={value}
+          onChange={(e) => handleInputChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onSelect={rememberCaret}
+          onBlur={rememberCaret}
+          id={id}
+          aria-label={ariaLabel}
+          placeholder={placeholder}
+          disabled={disabled}
+          rows={multiline ? rows : undefined}
+          className={cn('pr-10 @3xs:pr-24', hasVariables && 'font-mono text-sm', className)}
         />
+        <div className="absolute right-1 top-1">
+          <VariablePicker
+            triggerType={triggerType}
+            steps={steps}
+            workflowVariables={workflowVariables}
+            extraVariableGroups={extraVariableGroups}
+            excludeGroups={excludeGroups}
+            triggerRecordFields={triggerRecordFields}
+            onSelect={handleVariableSelect}
+            labels={{
+              ...pickerLabels,
+              insertButton: resolvedInsertLabel,
+            }}
+            trigger={
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs gap-1 hover:bg-muted"
+                disabled={disabled}
+                aria-label={resolvedInsertLabel}
+              >
+                <Variable className="h-3.5 w-3.5" />
+                <span className="hidden @3xs:inline">{resolvedInsertLabel}</span>
+              </Button>
+            }
+          />
+        </div>
       </div>
 
       {autocomplete.open && filteredVariables.length > 0 && (

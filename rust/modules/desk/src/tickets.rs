@@ -16,6 +16,7 @@ use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events as ev;
 use weldsuite_catalogs::permission_keys as perm;
+use weldsuite_crm_domain::validation::compute_changes;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_desk_domain::notify::EntityKind;
 use weldsuite_kit::validation::{Format, Issues, Presence, Text};
@@ -474,6 +475,19 @@ fn or_existing(data: &Map<String, Value>, existing: &Value, key: &str) -> Value 
         .unwrap_or_else(|| existing[key].clone())
 }
 
+/// What an update changed, which the `assigned`, `status_changed`,
+/// `priority_changed` and `tagged` workflow triggers are derived from. The
+/// event itself does not carry the tags.
+fn ticket_changes(
+    data: &Map<String, Value>,
+    existing: &Value,
+    event: &Value,
+) -> Option<Map<String, Value>> {
+    let mut after = event.clone();
+    after["tags"] = or_existing(data, existing, "tags");
+    compute_changes(existing, &after)
+}
+
 async fn update(
     State(state): State<DeskState>,
     caller: Caller,
@@ -526,7 +540,13 @@ async fn update(
         "contactId": existing["contactId"],
         "departmentId": or_existing(&data, &existing, "departmentId"),
     });
-    caller.publish(&state, ev::TICKET_UPDATED, &id, &event);
+    caller.publish_changes(
+        &state,
+        ev::TICKET_UPDATED,
+        &id,
+        event.clone(),
+        ticket_changes(&data, &existing, &event),
+    );
     assigned(
         &state,
         &caller,
@@ -613,6 +633,7 @@ async fn add_tags(
         Some(Value::Array(items)) => items,
         _ => Vec::new(),
     };
+    let before = json!({ "tags": current.clone() });
     for tag in current
         .into_iter()
         .chain(tags.into_iter().map(Value::String))
@@ -634,7 +655,13 @@ async fn add_tags(
     if let Err(error) = result {
         return Refusal::from(error).respond(MESSAGE);
     }
-    caller.publish(&state, ev::TICKET_UPDATED, &id, &json!({ "id": id }));
+    caller.publish_changes(
+        &state,
+        ev::TICKET_UPDATED,
+        &id,
+        json!({ "id": id }),
+        compute_changes(&before, &json!({ "tags": merged })),
+    );
     Data(json!({ "id": id, "tags": merged })).into_response()
 }
 
@@ -752,4 +779,41 @@ async fn reply(
     });
     caller.publish(&state, ev::HELPDESK_MESSAGE_CREATED, &id, &event);
     Created(message).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_update_names_what_it_changed() {
+        let existing = json!({
+            "id": "tkt_1", "status": "new", "priority": "medium", "assigneeId": null, "tags": ["a"],
+        });
+        let changed = |data: Value| {
+            let data = data.as_object().cloned().unwrap_or_default();
+            let event = json!({
+                "id": "tkt_1",
+                "status": or_existing(&data, &existing, "status"),
+                "priority": or_existing(&data, &existing, "priority"),
+                "assigneeId": or_existing(&data, &existing, "assigneeId"),
+            });
+            ticket_changes(&data, &existing, &event)
+                .map(|changes| changes.keys().cloned().collect::<Vec<_>>())
+        };
+
+        assert_eq!(
+            changed(json!({ "status": "open" })),
+            Some(vec!["status".into()])
+        );
+        assert_eq!(
+            changed(json!({ "tags": ["a", "vip"] })),
+            Some(vec!["tags".into()])
+        );
+        assert_eq!(
+            changed(json!({ "assigneeId": "user_1" })),
+            Some(vec!["assigneeId".into()])
+        );
+        assert_eq!(changed(json!({ "status": "new", "tags": ["a"] })), None);
+    }
 }
