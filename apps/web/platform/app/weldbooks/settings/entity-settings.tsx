@@ -24,6 +24,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { DifferencesCard } from './components/differences-card';
 import { EmailTemplatesCard } from './components/email-templates-card';
 import { EntityInboxCard } from './components/entity-inbox-card';
+import { EuKorCard } from './components/eu-kor-card';
 import { KorCard } from './components/kor-card';
 import { OnlinePaymentsCard } from './components/online-payments-card';
 import { RemindersCard } from './components/reminders-card';
@@ -296,6 +297,7 @@ export function WeldbooksEntitySettings({
       {isFeatureAvailable('books-online-payments') && <OnlinePaymentsCard />}
 
       {features.smallBusinessScheme && <KorCard />}
+      {features.smallBusinessScheme && <EuKorCard />}
 
       <LedgerCatchUpCard />
 

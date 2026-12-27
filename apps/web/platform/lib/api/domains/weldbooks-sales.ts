@@ -364,6 +364,57 @@ export interface KorStatusParams {
   exceptInvoiceId?: string;
 }
 
+/** The small-business scheme in other EU countries (EU-KOR): its settings, and the year's turnover against the limits. */
+export interface EuKorStatus {
+  entityId: string;
+  /** Only Dutch companies have the setting. */
+  available: boolean;
+  active: boolean;
+  /** Null while the company is not in the scheme. */
+  startDate: string | null;
+  /** The first day out of it. */
+  endDate: string | null;
+  year: number;
+  /** In the whole EU, the Netherlands included. */
+  turnover: number;
+  limit: number;
+  level: KorStatus['level'];
+  crossedBy: KorStatus['crossedBy'];
+  countries: {
+    country: string;
+    /** The scheme is used in this country. */
+    exempt: boolean;
+    turnover: number;
+    /** The country's own limit, when it was entered. */
+    limit: number | null;
+    level: KorStatus['level'];
+  }[];
+}
+
+export interface EuKorPatch {
+  startDate?: string | null;
+  endDate?: string | null;
+  countries?: { country: string; limit: number | null }[];
+}
+
+/** The EU-KOR's turnover statement of a quarter; the company's own country comes first. */
+export interface EuKorStatement {
+  entityId: string;
+  year: number;
+  quarter: number;
+  periodStart: string;
+  periodEnd: string;
+  /** The last day to file it. */
+  dueDate: string;
+  currency: string;
+  /** The company was in the scheme in (part of) the quarter. */
+  registered: boolean;
+  filed: boolean;
+  lines: { country: string; turnover: number }[];
+  total: number;
+  foreignCurrencies: string[];
+}
+
 export type OssSupply = 'goods' | 'services';
 
 /** A VAT rate of another EU country, for a line under the One-Stop Shop; its id is the line's `taxRateId`. */
@@ -387,7 +438,8 @@ export interface OssStatus {
   year: number;
   turnover: number;
   previousTurnover: number;
-  limit: number;
+  /** In euros; null for a company with another base currency, whose sales are not held against it. */
+  limit: number | null;
   level: 'ok' | 'near' | 'over';
   crossedBy: { invoiceId: string; invoiceNumber: string | null; issueDate: string } | null;
   /** The rates of the country asked for; empty when the lines can't take them. */
@@ -499,6 +551,12 @@ export const salesApi = {
   getKor: (params: KorStatusParams = {}) =>
     weldbooksApi.get<DataEnvelope<KorStatus>>(`/accounting-settings/kor${buildQuery({ ...params })}`),
   updateKor: (patch: KorPatch) => weldbooksApi.patch<DataEnvelope<KorStatus>>('/accounting-settings/kor', patch),
+  getEuKor: () => weldbooksApi.get<DataEnvelope<EuKorStatus>>('/accounting-settings/eu-kor'),
+  updateEuKor: (patch: EuKorPatch) => weldbooksApi.patch<DataEnvelope<EuKorStatus>>('/accounting-settings/eu-kor', patch),
+  getEuKorStatement: (year: number, quarter: number) =>
+    weldbooksApi.get<DataEnvelope<EuKorStatement>>(`/vat-returns/eu-kor${buildQuery({ year, quarter })}`),
+  markEuKorFiled: (input: { year: number; quarter: number; filed: boolean }) =>
+    weldbooksApi.post<DataEnvelope<EuKorStatement>>('/vat-returns/eu-kor/mark-filed', input),
   getOss: (params: OssStatusParams = {}) =>
     weldbooksApi.get<DataEnvelope<OssStatus>>(`/accounting-settings/oss${buildQuery({ ...params })}`),
   getOssReturn: (year: number, quarter: number) =>

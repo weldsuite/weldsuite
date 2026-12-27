@@ -851,7 +851,7 @@ interface CursorListResponse<T> {
 
 /** One date coming up in the books. `title` and `reference` are data (a customer, a number, a US filing). */
 export interface DueDateItem {
-  kind: 'invoice' | 'vat_return' | 'oss_return' | 'tax';
+  kind: 'invoice' | 'vat_return' | 'oss_return' | 'eu_kor_return' | 'tax';
   /** Null for a VAT period nobody calculated yet. */
   id: string | null;
   title: string | null;

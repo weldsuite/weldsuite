@@ -10,6 +10,9 @@ export function isEuCountry(country: string | null | undefined): boolean {
   return code === 'NL' || code === 'BE' || EU_COUNTRIES.has(code);
 }
 
+/** The 27 member states, by ISO code. */
+export const EU_MEMBER_STATES: readonly string[] = ['NL', 'BE', ...EU_COUNTRIES];
+
 /** Which words a contact's tax and registration fields use. */
 export interface ContactIdKinds {
   /** The tax number field: a VAT number, a GSTIN, or a plain tax id. */

@@ -499,6 +499,8 @@ export const weldsuiteHome = {
       invoice: 'Facture {number}',
       vatReturn: 'Déclaration de TVA {period}',
       ossReturn: 'Déclaration OSS {period}',
+      euKorReturn: 'Déclaration EU-KOR {period}',
+      toSend: 'À envoyer au plus tard à cette date',
       toFile: 'À déclarer et payer au plus tard à cette date',
       taxDeadline: 'Échéance fiscale',
       signatureExpires: 'La demande de signature expire, {signed} sur {total} ont signé',

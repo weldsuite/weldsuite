@@ -21,6 +21,7 @@ import {
   type InvoiceFromDealInput,
   type InvoiceFromQuoteInput,
   type KorPatch,
+  type EuKorPatch,
   type KorStatusParams,
   type OssStatusParams,
   type QuoteInput,
@@ -64,6 +65,7 @@ export const salesKeys = {
   dealInvoices: (dealId: string) => [...accountingKeys.invoices.all, 'deal', dealId] as const,
   emailTemplates: () => [...accountingKeys.settings(), 'email-templates'] as const,
   oss: () => [...accountingKeys.all, 'oss'] as const,
+  euKor: () => [...accountingKeys.all, 'eu-kor'] as const,
   kor: () => [...accountingKeys.settings(), 'kor'] as const,
   reminderSettings: () => [...accountingKeys.settings(), 'reminders'] as const,
   /**
@@ -328,6 +330,42 @@ export function useKorStatus(params: KorStatusParams = {}, options: { enabled?: 
     enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
+  });
+}
+
+/** The entity's EU-KOR settings and this year's turnover per country against the limits. */
+export function useEuKorStatus() {
+  return useQuery({
+    queryKey: [...salesKeys.euKor(), 'status'],
+    queryFn: async () => (await salesApi.getEuKor()).data,
+  });
+}
+
+/** The EU-KOR turnover statement of a calendar quarter. */
+export function useEuKorStatement(year: number, quarter: number) {
+  return useQuery({
+    queryKey: [...salesKeys.euKor(), 'statement', year, quarter],
+    queryFn: async () => (await salesApi.getEuKorStatement(year, quarter)).data,
+  });
+}
+
+export function useUpdateEuKor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: EuKorPatch) => salesApi.updateEuKor(patch),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: salesKeys.euKor() });
+      // The invoice form reads the countries from the entity.
+      void qc.invalidateQueries({ queryKey: [...accountingKeys.all, 'entities'] });
+    },
+  });
+}
+
+export function useMarkEuKorFiled() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { year: number; quarter: number; filed: boolean }) => salesApi.markEuKorFiled(input),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: salesKeys.euKor() }),
   });
 }
 

@@ -42,6 +42,31 @@ fn last_finished(today: &str) -> Result<Quarter, Refusal> {
     }
 }
 
+/// `?year=&quarter=`; the last finished quarter without them.
+pub(crate) fn asked_quarter(caller: &Caller) -> Result<Quarter, Refusal> {
+    let query = caller.query();
+    let asked = |key: &str| query.get(key).filter(|v| !v.is_empty());
+    match (asked("year"), asked("quarter")) {
+        (None, None) => last_finished(&now()),
+        (year, quarter) => quarter_of(year.and_then(parse_int), quarter.and_then(parse_int)),
+    }
+}
+
+/// `{ year, quarter, filed }`: only a quarter that has ended can be filed.
+pub(crate) fn filing_of(headers: &HeaderMap, body: &Bytes) -> Result<(Quarter, bool), Refusal> {
+    let body = json_of(headers, body)?;
+    let number = |key: &str| body.get(key).and_then(Value::as_i64);
+    let quarter = quarter_of(number("year"), number("quarter"))?;
+    let filed = body
+        .get("filed")
+        .and_then(Value::as_bool)
+        .ok_or_else(|| Refusal::bad_request("filed must be true or false"))?;
+    if filed && quarter.end().as_str() >= now().get(..10).unwrap_or_default() {
+        return Err(Refusal::bad_request("The quarter has not ended yet"));
+    }
+    Ok((quarter, filed))
+}
+
 /// The entity of the request, an EU one.
 async fn seller(caller: &Caller) -> Result<Value, Refusal> {
     let Some(entity_id) = resolve_entity_id(caller).await? else {
@@ -64,12 +89,7 @@ async fn answer(caller: &Caller, entity: &Value, quarter: Quarter) -> Reply {
 
 pub(crate) async fn read(caller: Caller) -> Response {
     let result = async {
-        let query = caller.query();
-        let asked = |key: &str| query.get(key).filter(|v| !v.is_empty());
-        let quarter = match (asked("year"), asked("quarter")) {
-            (None, None) => last_finished(&now())?,
-            (year, quarter) => quarter_of(year.and_then(parse_int), quarter.and_then(parse_int))?,
-        };
+        let quarter = asked_quarter(&caller)?;
         let entity = seller(&caller).await?;
         answer(&caller, &entity, quarter).await
     }
@@ -84,13 +104,7 @@ pub(crate) async fn mark_filed(
     body: Bytes,
 ) -> Response {
     let result = async {
-        let body = json_of(&headers, &body)?;
-        let number = |key: &str| body.get(key).and_then(Value::as_i64);
-        let quarter = quarter_of(number("year"), number("quarter"))?;
-        let filed = body
-            .get("filed")
-            .and_then(Value::as_bool)
-            .ok_or_else(|| Refusal::bad_request("filed must be true or false"))?;
+        let (quarter, filed) = filing_of(&headers, &body)?;
         set_filed(&caller, &state, quarter, filed).await
     }
     .await;
@@ -98,9 +112,6 @@ pub(crate) async fn mark_filed(
 }
 
 async fn set_filed(caller: &Caller, state: &BooksState, quarter: Quarter, filed: bool) -> Reply {
-    if filed && quarter.end().as_str() >= now().get(..10).unwrap_or_default() {
-        return Err(Refusal::bad_request("The quarter has not ended yet"));
-    }
     let mut entity = seller(caller).await?;
     let id = entity["id"].as_str().unwrap_or_default().to_owned();
     let before = filed_quarters(entity.get("jurisdictionSettings"));
