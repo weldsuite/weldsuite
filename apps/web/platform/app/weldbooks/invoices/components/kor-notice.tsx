@@ -30,17 +30,21 @@ export function KorNotice({ kor, issueDate, subtotal }: Readonly<KorNoticeProps>
   if (!kor?.active) return null;
 
   const turnover = kor.turnover + (subtotal ?? 0);
+  // An earlier invoice may have passed the limit already: the scheme ends on that one's date, not on this one's.
+  const passed = kor.level === 'over' ? kor.crossedBy : null;
+  const endDate = passed?.issueDate ?? issueDate;
   const fill = (text: string) =>
     text
       .replace('{year}', String(kor.year))
       .replace('{turnover}', formatMoney(turnover, 'EUR'))
       .replace('{limit}', formatMoney(kor.limit, 'EUR'))
-      .replace('{date}', formatDate(issueDate));
+      .replace('{number}', passed?.invoiceNumber ?? '')
+      .replaceAll('{date}', formatDate(endDate));
 
   if (turnover > kor.limit) {
     const end = () =>
       update.mutate(
-        { endDate: issueDate },
+        { endDate },
         {
           onSuccess: () => toast.success(fill(copy.invoice.ended)),
           onError: (error) => toast.error(copy.saveFailed, { description: error instanceof Error ? error.message : undefined }),
@@ -49,7 +53,7 @@ export function KorNotice({ kor, issueDate, subtotal }: Readonly<KorNoticeProps>
     return (
       <InfoBanner
         variant="danger"
-        title={copy.invoice.crossingTitle}
+        title={passed ? copy.overTitle : copy.invoice.crossingTitle}
         action={
           canEnd ? (
             <Button type="button" variant="outline" size="sm" disabled={update.isPending} onClick={end}>
@@ -58,7 +62,7 @@ export function KorNotice({ kor, issueDate, subtotal }: Readonly<KorNoticeProps>
           ) : undefined
         }
       >
-        {fill(copy.invoice.crossing)}
+        {fill(passed ? copy.over : copy.invoice.crossing)}
       </InfoBanner>
     );
   }

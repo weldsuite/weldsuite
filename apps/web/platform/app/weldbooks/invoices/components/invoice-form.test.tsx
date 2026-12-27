@@ -478,6 +478,16 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
         await user.click(screen.getByRole('button', { name: /^Charge VAT from/ }));
         expect(env.korMutate.mock.calls[0][0]).toEqual({ endDate: taxed().issueDate?.slice(0, 10) });
       });
+
+      it('ends the scheme on the earlier invoice that already passed the limit', async () => {
+        const user = userEvent.setup();
+        env.kor = kor({ turnover: 20500, level: 'over', crossedBy: { invoiceId: 'inv_0', invoiceNumber: 'INV-0000', issueDate: '2026-02-20' } });
+        env.korMutate.mockReset();
+        renderWithProviders(<InvoiceForm mode="edit" invoice={taxed()} />);
+        expect(screen.getByText('You passed the KOR limit')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /^Charge VAT from/ }));
+        expect(env.korMutate.mock.calls[0][0]).toEqual({ endDate: '2026-02-20' });
+      });
     });
 
     it('offers sales and both rates on an invoice line, never a purchase-only rate', async () => {

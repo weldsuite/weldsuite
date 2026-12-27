@@ -134,6 +134,14 @@ async fn kor_crossing(
     if js::js_number_value(before.get("turnover")) + added <= limit {
         return Ok(None);
     }
+    // An earlier invoice passed it already: the scheme ended with that one.
+    if let Some(passed) = before.get("crossedBy").filter(|c| !c.is_null()) {
+        let number = text(passed, "invoiceNumber").unwrap_or_default();
+        let ended = text(passed, "issueDate").unwrap_or_default();
+        return Ok(Some(format!(
+            "Invoice {number} of {ended} already took this year's turnover over the KOR limit of {base} {limit}. The KOR ended with that invoice: enter {ended} as the end date of the KOR, and charge VAT from that date on."
+        )));
+    }
     Ok(Some(format!(
         "This invoice takes this year's turnover over the KOR limit of {base} {limit}. The KOR ends with this invoice: charge VAT from here on and enter {day} as the end date of the KOR."
     )))

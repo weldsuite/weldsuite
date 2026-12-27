@@ -694,6 +694,22 @@ pub(crate) async fn from_order(
         },
     )
     .await?;
+    // The date decides whether the seller charges VAT at all (the Dutch KOR).
+    let doc = DocumentContext {
+        kind: DocumentKind::Invoice,
+        document_id: None,
+        document_number: None,
+        contact_id: Some(contact_id.clone()),
+        issue_date: IssueDate::Instant(now()),
+        currency: text(&order, "currency").map(str::to_owned),
+        billing_address: billing.clone(),
+        shipping_address: shipping.clone(),
+        delivery_address: None,
+        ship_from_address: None,
+        marketplace_facilitated: None,
+        fiscal_data: None,
+        original_invoice_id: None,
+    };
     let mut args = TaxArgs::new(
         &entity_id,
         weldsuite_books_domain::tax::Direction::Sales,
@@ -701,6 +717,7 @@ pub(crate) async fn from_order(
     );
     args.buyer_country = country.as_deref();
     args.billing_province = province.as_deref();
+    args.document = (seller_country.as_deref() == Some("NL")).then_some(&doc);
     let args = args.with_gst(gst.as_ref());
     calc = calculate_document_tax(db, &args).await?;
     invoice_number = next_entity_number(db, &entity_id, SequenceType::Invoice)

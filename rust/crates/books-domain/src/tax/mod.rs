@@ -543,41 +543,48 @@ fn line_fiscal_data(item: &DocumentTaxItem) -> Option<Value> {
     Some(Value::Object(out))
 }
 
-/// The Dutch small-business scheme ([`crate::kor`]) charges no VAT, whatever
-/// rate a line came with (a template, a product, hours): those rates are
-/// taken off. A credit note keeps its invoice's: that one can be from before
-/// the scheme.
+/// Under the Dutch small-business scheme (KOR) an invoice carries no VAT,
+/// whatever rate its template, order or product came with: on its date the
+/// lines that charge VAT lose it. Says whether it did. A credit note keeps
+/// its invoice's rates, and the date is needed, so a calculation without a
+/// document stays as it is.
 async fn drop_kor_rates(
     db: &PgPool,
     args: &TaxArgs<'_>,
     rates: &[RateTableRate],
     rate_ids: &mut [Option<String>],
-) -> Result<(), TaxError> {
-    let charges = |id: &str| {
-        rates
-            .iter()
-            .any(|r| r.id == id && js::numeric_text(Some(&r.rate)) > 0.0)
+) -> Result<bool, TaxError> {
+    let positive = |rate: Option<&str>| js::numeric_text(rate) > 0.0;
+    let charges = |id: &str| rates.iter().any(|r| r.id == id && positive(Some(&r.rate)));
+    let charged = rate_ids.iter().zip(args.items).any(|(id, item)| match id {
+        Some(id) => charges(id),
+        None => positive(item.tax_rate.as_deref()),
+    });
+    let Some(doc) = args
+        .document
+        .filter(|d| charged && d.kind != DocumentKind::CreditMemo)
+    else {
+        return Ok(false);
     };
-    if args.direction == Direction::Sales
-        && let Some(doc) = args.document.filter(|d| d.kind != DocumentKind::CreditMemo)
-        && rate_ids.iter().flatten().any(|id| charges(id))
-        && crate::kor::active_on(&orm(db), args.entity_id, &doc.issue_date.day()).await?
+    if args.direction != Direction::Sales
+        || !crate::kor::active_on(&orm(db), args.entity_id, &doc.issue_date.day()).await?
     {
-        for id in rate_ids {
-            if id.as_deref().is_some_and(charges) {
-                *id = None;
-            }
+        return Ok(false);
+    }
+    for id in rate_ids {
+        if id.as_deref().is_some_and(charges) {
+            *id = None;
         }
     }
-    Ok(())
+    Ok(true)
 }
 
-/// A line's percentage: its rate's; without a rate its own (an order's
-/// line), and 0 when its rate was taken off ([`drop_kor_rates`]).
-fn line_rate(item: &DocumentTaxItem, rate: Option<&RateTableRate>) -> String {
+/// A line's percentage: its rate's, else what it says itself; none when the
+/// KOR takes the VAT off.
+fn line_rate(item: &DocumentTaxItem, rate: Option<&RateTableRate>, kor: bool) -> String {
     match rate {
         Some(rate) => rate.rate.clone(),
-        None if sanitize_tax_rate_id(item.tax_rate_id.as_deref()).is_some() => "0".into(),
+        None if kor => "0".into(),
         None => item.tax_rate.clone().unwrap_or_else(|| "0".into()),
     }
 }
@@ -602,7 +609,7 @@ async fn calculate_rate_table_tax(
     let rates = load_entity_rates(db, args.entity_id, &rate_ids).await?;
     assert_rate_direction(&rates, args.direction)?;
     let rate_of = |id: &str| rates.iter().find(|r| r.id == id);
-    drop_kor_rates(db, args, &rates, &mut rate_ids_of).await?;
+    let kor = drop_kor_rates(db, args, &rates, &mut rate_ids_of).await?;
 
     let enriched: Vec<TaxTotalsItem> = args
         .items
@@ -622,7 +629,7 @@ async fn calculate_rate_table_tax(
                     .clone()
                     .filter(|d| !d.is_empty())
                     .unwrap_or_else(|| "0".into()),
-                tax_rate: Some(line_rate(item, rate_row)),
+                tax_rate: Some(line_rate(item, rate_row, kor)),
                 tax_rate_id: rate_id.clone(),
                 tax_rate_name: rate_row.map(|r| r.name.clone()),
                 tax_category_code: rate_row.and_then(|r| r.tax_category_code.clone()),
