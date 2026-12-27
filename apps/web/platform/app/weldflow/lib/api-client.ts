@@ -67,6 +67,11 @@ export interface ApiProject {
   budgetedAmount?: string | null;
   budgetedHours?: string | null;
   budgetCurrency?: string | null;
+  /** The WeldCRM company the project is billed to; `counterpartyId` (a WeldBooks contact) wins when both are set. */
+  customerId?: string | null;
+  counterpartyId?: string | null;
+  isBillable?: boolean;
+  hourlyRate?: string | null;
   /** `projects.settings` (jsonb): per-feature keys such as `tabs`, `schedule`, `finance`. */
   settings?: Record<string, unknown> | null;
 }
@@ -643,6 +648,10 @@ export const projectsApi = {
       budgetedAmount?: string | null;
       budgetedHours?: string | null;
       budgetCurrency?: string | null;
+      customerId?: string | null;
+      counterpartyId?: string | null;
+      isBillable?: boolean;
+      hourlyRate?: string | null;
       /** The full set: a field left out is cleared. */
       customFields?: Record<string, unknown> | null;
     },

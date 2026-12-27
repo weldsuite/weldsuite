@@ -115,6 +115,8 @@ function createInvoiceFormSchema(
 ) {
   const lineItemSchema = z
     .object({
+      /** The stored line, when a draft is edited. */
+      id: z.string().default(''),
       description: z.string().min(1, st('sweep.weldbooks.invoiceDialog.descriptionRequired')),
       // Negative quantities are allowed (corrections, discount lines): they carry negative tax.
       quantity: z.coerce.number<number>().default(1),
@@ -172,6 +174,7 @@ type InvoiceFormValues = z.infer<ReturnType<typeof createInvoiceFormSchema>>;
 const DEFAULT_TEMPLATE = '__default__';
 
 const emptyLine = {
+  id: '',
   description: '',
   quantity: 1,
   unitPrice: 0,
@@ -524,6 +527,7 @@ type StoredInvoiceItem = NonNullable<InvoiceWithTax['items']>[number];
 /** A stored invoice line as form values. */
 function storedLineValues(item: StoredInvoiceItem) {
   return {
+    id: item.id,
     description: item.description ?? '',
     quantity: Number.parseFloat(item.quantity ?? '1') || 1,
     unitPrice: Number.parseFloat(item.unitPrice) || 0,

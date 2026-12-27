@@ -285,6 +285,7 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       expect(data).toMatchObject({ marketplaceFacilitated: true, currency: 'USD' });
       expect(data.shipFromAddress).toMatchObject({ city: 'Austin', state: 'TX' });
       expect(data.items[0]).toEqual({
+        id: 'ili_1',
         description: 'Consulting',
         quantity: '2',
         unitPrice: '100',

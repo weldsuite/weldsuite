@@ -836,3 +836,186 @@ async fn a_project_shows_what_is_invoiced_unbilled_and_spent() {
     assert_eq!(status, 404);
     forget_hours(&world.db, &[&p]).await;
 }
+
+#[tokio::test]
+async fn hours_stay_on_a_line_whose_text_and_price_are_edited() {
+    let Some(world) = World::new() else { return };
+    let ent = entity(&world.db, "Acme B.V.", "nl-NL", None).await;
+    let contact = customer(&world.db, "Acme", false).await;
+    let p = project(&world.db, "Edited", Some(&contact), None, Some("100"), None).await;
+    let hours = entry(
+        &world.db,
+        &p,
+        "u_edit",
+        "2026-11-24",
+        "60",
+        None,
+        "draft",
+        true,
+    )
+    .await;
+    let caller = world.caller(&ent);
+    let (status, made) =
+        from_time(&world, &caller, vec![hours.clone()], Grouping::Task, None).await;
+    assert_eq!(status, 201, "{made}");
+    let invoice_id = made["data"]["id"].as_str().unwrap().to_owned();
+    let edited = InvoiceInput {
+        items: Some(vec![LineInput {
+            id: made["data"]["items"][0]["id"].as_str().map(str::to_owned),
+            description: "Design work in November".to_owned(),
+            quantity: "1".to_owned(),
+            unit_price: "125".to_owned(),
+            discount_percent: "0".to_owned(),
+            ..LineInput::default()
+        }]),
+        ..InvoiceInput::default()
+    };
+    let response = update_with_links(&caller, &world.state, &invoice_id, edited, None)
+        .await
+        .map_err(Refusal::from);
+    let (status, updated) = answer(response).await;
+    assert_eq!(status, 200, "{updated}");
+    let row = row_of(&world.db, "time_entries", &hours).await;
+    assert_eq!(row["invoice_id"], json!(invoice_id));
+    assert_eq!(row["invoice_item_id"], updated["data"]["items"][0]["id"]);
+    assert_ne!(
+        updated["data"]["items"][0]["id"],
+        made["data"]["items"][0]["id"]
+    );
+    forget_hours(&world.db, &[&p]).await;
+}
+
+#[tokio::test]
+async fn a_full_credit_frees_the_hours_and_a_partial_one_does_not() {
+    let Some(world) = World::new() else { return };
+    let ent = entity(&world.db, "Acme B.V.", "nl-NL", None).await;
+    let contact = customer(&world.db, "Acme", false).await;
+    let p = project(
+        &world.db,
+        "Credited",
+        Some(&contact),
+        None,
+        Some("100"),
+        None,
+    )
+    .await;
+    let hours = entry(
+        &world.db,
+        &p,
+        "u_cred",
+        "2026-11-24",
+        "60",
+        None,
+        "draft",
+        true,
+    )
+    .await;
+    let (_, made) = from_time(
+        &world,
+        &world.caller(&ent),
+        vec![hours.clone()],
+        Grouping::Task,
+        None,
+    )
+    .await;
+    let invoice_id = made["data"]["id"].as_str().unwrap().to_owned();
+    let credit = |amount: &'static str, status: &'static str| {
+        let (db, ent, contact, invoice_id) = (
+            world.db.clone(),
+            ent.clone(),
+            contact.clone(),
+            invoice_id.clone(),
+        );
+        async move {
+            let id = fresh("inv");
+            sqlx::query(
+                "insert into invoices (id, entity_id, type, status, contact_id, issue_date, due_date, total, credit_note_for_invoice_id) \
+                 values ($1, $2, 'credit_note', $3, $4, now(), now(), $5::numeric, $6)",
+            )
+            .bind(&id)
+            .bind(&ent)
+            .bind(status)
+            .bind(&contact)
+            .bind(amount)
+            .bind(&invoice_id)
+            .execute(&db)
+            .await
+            .unwrap();
+            super::release_credited(&db, &json!({ "creditNoteForInvoiceId": invoice_id }))
+                .await
+                .unwrap();
+        }
+    };
+    let total = made["data"]["total"].as_str().unwrap();
+    assert!(total.parse::<f64>().unwrap() >= 100.0, "{total}");
+    credit("40", "finalized").await;
+    credit("500", "draft").await;
+    let linked = row_of(&world.db, "time_entries", &hours).await;
+    assert_eq!(linked["invoice_id"], json!(invoice_id));
+    credit("81", "finalized").await;
+    let freed = row_of(&world.db, "time_entries", &hours).await;
+    assert!(freed["invoice_id"].is_null(), "{freed}");
+    assert!(freed["invoice_item_id"].is_null());
+    forget_hours(&world.db, &[&p]).await;
+}
+
+#[tokio::test]
+async fn a_crm_company_without_a_contact_is_invoiced_and_becomes_one() {
+    let Some(world) = World::new() else { return };
+    let ent = entity(&world.db, "Acme B.V.", "nl-NL", None).await;
+    let company = fresh("cmp");
+    sqlx::query(
+        "insert into companies (id, name, display_name) values ($1, 'Van Dijk', 'Van Dijk')",
+    )
+    .bind(&company)
+    .execute(&world.db)
+    .await
+    .unwrap();
+    let p = project(&world.db, "Crm", None, Some(&company), Some("100"), None).await;
+    let early = entry(
+        &world.db,
+        &p,
+        "u_crm",
+        "2026-10-31",
+        "60",
+        None,
+        "draft",
+        true,
+    )
+    .await;
+    let late = entry(
+        &world.db,
+        &p,
+        "u_crm",
+        "2026-11-24",
+        "60",
+        None,
+        "draft",
+        true,
+    )
+    .await;
+
+    let query = format!("projectId={p}&from=2026-11-01&to=2026-11-30");
+    let (status, listed) = answer_of(unbilled(world.caller(&ent).with_query(&query)).await).await;
+    assert_eq!(status, 200, "{listed}");
+    assert_eq!(listed["data"][0]["customer"]["name"], json!("Van Dijk"));
+    let entries = listed["data"][0]["projects"][0]["entries"]
+        .as_array()
+        .unwrap();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["id"], json!(late));
+
+    let caller = world.caller(&ent);
+    let (status, first) = from_time(&world, &caller, vec![late], Grouping::Task, None).await;
+    assert_eq!(status, 201, "{first}");
+    let contact = first["data"]["contactId"].as_str().unwrap().to_owned();
+    assert_eq!(
+        row_of(&world.db, "parties", &contact).await["company_id"],
+        json!(company)
+    );
+    // The next invoice is for the same contact, not for a second one.
+    let (status, second) = from_time(&world, &caller, vec![early], Grouping::Task, None).await;
+    assert_eq!(status, 201, "{second}");
+    assert_eq!(second["data"]["contactId"], json!(contact));
+    forget_hours(&world.db, &[&p]).await;
+}

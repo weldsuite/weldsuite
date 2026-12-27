@@ -14,6 +14,8 @@ import { invoiceAddressPayload } from './invoice-address-section';
 
 /** A line of the invoice form (or its quick-create dialog). */
 export interface InvoiceLineValues extends Partial<SalesTaxLineValues>, Partial<BrLineValues> {
+  /** The stored line being edited: the hours it bills stay on it, whatever its text becomes. */
+  id?: string;
   description: string;
   quantity: number | string;
   unitPrice: number | string;
@@ -81,6 +83,7 @@ export function buildInvoicePayload(values: InvoiceFormShape, options: InvoicePa
     internalNotes: values.internalNotes || undefined,
     ...invoiceAddressPayload(values, mode),
     items: values.items.map((item) => ({
+      ...(mode === 'edit' && item.id ? { id: item.id } : {}),
       description: item.description,
       quantity: amountString(item.quantity, '1'),
       unitPrice: amountString(item.unitPrice, '0'),

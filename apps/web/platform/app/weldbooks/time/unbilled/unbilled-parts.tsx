@@ -215,7 +215,8 @@ export function EntriesTable({
                     <td className="whitespace-nowrap px-2 py-2 tabular-nums">{formatDate(entry.date)}</td>
                     <td className="px-2 py-2">{entry.userName}</td>
                     <td className="px-2 py-2">
-                      {entry.description || entry.activity || '—'}
+                      {entry.taskTitle ? <span className="block font-medium">{entry.taskTitle}</span> : null}
+                      {entry.description || entry.activity || (entry.taskTitle ? null : '—')}
                       {entry.rateSource === 'none' ? (
                         <span className="ml-2 inline-block align-middle">
                           <SoftBadge tone="warning">{copy.noRate}</SoftBadge>

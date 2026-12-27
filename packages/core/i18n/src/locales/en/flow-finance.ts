@@ -42,6 +42,23 @@ export const flowFinance = {
     set: 'Set a budget',
   },
 
+  billing: {
+    title: 'Billing',
+    description: 'Who WeldBooks invoices for the hours of this project, and at what rate.',
+    billable: 'The hours of this project can be invoiced',
+    customer: 'Customer',
+    noCustomer: 'No customer',
+    linkedCustomer: 'Linked customer',
+    searchCustomer: 'Search companies',
+    removeCustomer: 'Remove',
+    rate: 'Hourly rate ({currency})',
+    save: 'Save billing',
+    saving: 'Saving…',
+    saved: 'Billing saved',
+    saveFailed: 'The billing settings could not be saved',
+    loadFailed: 'The billing settings could not be loaded.',
+  },
+
   sources: {
     time: 'Time',
     bill: 'Bill',

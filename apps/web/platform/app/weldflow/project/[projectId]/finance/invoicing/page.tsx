@@ -1,7 +1,8 @@
 /**
  * Finance › Invoicing (edition feature `books-time-billing`): what of a project is invoiced, in
  * draft and still to invoice, from WeldBooks (`/api/accounting-projects/:id/finance`), with the
- * costs booked to it. "Invoice unbilled hours" opens the Unbilled time page for this project.
+ * costs booked to it. "Create invoice" opens the Unbilled time page for this project. A project
+ * without a customer, or one that isn't billed, says so and links to its settings.
  * Each figure is per currency: a project billed in two shows both, never a made-up total.
  */
 
@@ -53,7 +54,10 @@ export default function ProjectInvoicingPage() {
 
   const data = query.data;
   const canInvoice = permissions.can('invoices:create') && permissions.can('time:read');
-  const hasUnbilled = Boolean(data.unbilled) && Number(data.unbilled?.hours) > 0;
+  const unbilledHours = (data.unbilled ?? []).reduce((sum, row) => sum + Number(row.hours), 0);
+  let blocked: string | null = null;
+  if (!data.isBillable) blocked = copy.notBillable;
+  else if (!data.customer) blocked = copy.noCustomer;
 
   return (
     <div className="flex flex-col gap-4">
@@ -62,12 +66,21 @@ export default function ProjectInvoicingPage() {
           <h2 className="text-lg font-semibold">{copy.title}</h2>
           <p className="text-sm text-muted-foreground">{copy.description}</p>
         </div>
-        {canInvoice && hasUnbilled ? (
+        {canInvoice && unbilledHours > 0 ? (
           <Button asChild>
-            <Link href={`/weldbooks/time/unbilled?projectId=${encodeURIComponent(projectId)}`}>{copy.invoiceUnbilled}</Link>
+            <Link href={`/weldbooks/time/unbilled?projectId=${encodeURIComponent(projectId)}`}>{copy.createInvoice}</Link>
           </Button>
         ) : null}
       </div>
+
+      {blocked ? (
+        <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+          {blocked}{' '}
+          <Link href={`/weldflow/project/${encodeURIComponent(projectId)}/settings`} className="text-primary underline-offset-2 hover:underline">
+            {copy.openSettings}
+          </Link>
+        </p>
+      ) : null}
 
       <KpiGrid>
         <AmountCard label={copy.invoiced} amounts={data.invoiced} icon={Receipt} />
@@ -76,10 +89,10 @@ export default function ProjectInvoicingPage() {
           <>
             <KpiCard
               label={copy.unbilled}
-              value={t.weldbooksContactPage.unbilled.hours.replace('{hours}', formatNumber(data.unbilled.hours))}
+              value={t.weldbooksContactPage.unbilled.hours.replace('{hours}', formatNumber(unbilledHours))}
               icon={Clock}
             />
-            <AmountCard label={copy.unbilledAmount} amounts={data.unbilled.amount} icon={Clock} />
+            <AmountCard label={copy.unbilledAmount} amounts={data.unbilled} icon={Clock} />
           </>
         ) : null}
         {data.costs ? <AmountCard label={copy.costs} amounts={data.costs} icon={Wallet} /> : null}

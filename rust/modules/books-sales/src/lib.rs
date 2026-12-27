@@ -10,6 +10,7 @@
 mod body;
 mod commerce;
 mod credit_notes;
+mod crm_contacts;
 mod deals;
 mod delivery;
 mod errors;

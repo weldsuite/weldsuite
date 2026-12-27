@@ -47,7 +47,9 @@ use crate::persist::{
     merge_sync_warning, owned, text,
 };
 use crate::templates::template_belongs_to_entity;
-use crate::time_billing::{TimeLinks, apply_carry, link_lines, mark_projects, plan_carry};
+use crate::time_billing::{
+    EditedLine, TimeLinks, apply_carry, link_lines, mark_projects, plan_carry,
+};
 
 /// The runtime the sales tax engines get (`salesTaxRuntimeFromEnv(c.env)`).
 pub(crate) fn runtime(caller: &Caller, state: &BooksState) -> Runtime {
@@ -764,19 +766,24 @@ async fn update_invoice(
         .collect();
     let carry = match &new_items {
         Some(items) => {
-            let pairs: Vec<(String, String)> = items
+            // `items` holds a record per line of the body, in its order.
+            let edited: Vec<EditedLine> = items
                 .iter()
-                .map(|item| {
-                    (
-                        owned(item, "description").unwrap_or_default(),
-                        owned(item, "unitPrice").unwrap_or_default(),
-                    )
+                .enumerate()
+                .map(|(index, item)| EditedLine {
+                    id: data
+                        .items
+                        .as_ref()
+                        .and_then(|lines| lines.get(index))
+                        .and_then(|line| line.id.clone()),
+                    description: owned(item, "description").unwrap_or_default(),
+                    unit_price: owned(item, "unitPrice").unwrap_or_default(),
                 })
                 .collect();
             let explicit = links
                 .map(|l| l.lines.iter().map(|line| line.index).collect())
                 .unwrap_or_default();
-            plan_carry(db, id, &pairs, &explicit).await?
+            plan_carry(db, id, &edited, &explicit).await?
         }
         None => None,
     };

@@ -6,12 +6,14 @@
  * once: the server refuses one that is already on an invoice.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { getRouteApi } from '@tanstack/react-router';
+import { format } from 'date-fns';
 import { ArrowLeft, Clock, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
+import { DatePicker } from '@weldsuite/ui/components/date-picker';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
@@ -39,6 +41,17 @@ const routeApi = getRouteApi('/weldbooks/time/unbilled/');
 /** An invoice takes at most this many time entries (`POST /invoices/from-time`). */
 const MAX_ENTRIES = 500;
 
+/** The days of the hours to show; an open end when left out. */
+interface Period {
+  from?: Date;
+  to?: Date;
+}
+
+/** A picked day as the API takes it. */
+function dayParam(day: Date | undefined): string | undefined {
+  return day ? format(day, 'yyyy-MM-dd') : undefined;
+}
+
 type UnbilledCopy = ReturnType<typeof useI18n>['t']['weldbooksContactPage']['unbilled'];
 
 /** The toast for a refused invoice-from-time request: hours invoiced meanwhile, a bad draft or mix, or a plain failure. */
@@ -57,7 +70,41 @@ function toastInvoiceFromTimeError(error: unknown, invoiceId: string | undefined
   toast.error(copy.createFailed, { description });
 }
 
-function UnbilledHeader({ copy, projectId, customerId }: Readonly<{ copy: UnbilledCopy; projectId?: string; customerId?: string }>) {
+/** From and to: only the hours of those days are listed, so only they go on the invoice. */
+function PeriodFilter({ copy, period, onChange }: Readonly<{ copy: UnbilledCopy; period: Period; onChange: (period: Period) => void }>) {
+  return (
+    <div role="group" aria-label={copy.period} className="flex flex-wrap items-center gap-2 pt-2">
+      <DatePicker
+        aria-label={copy.periodFrom}
+        placeholder={copy.periodFrom}
+        className="w-auto"
+        date={period.from}
+        onDateChange={(from) => onChange({ ...period, from })}
+        disabledDays={period.to ? { after: period.to } : undefined}
+      />
+      <DatePicker
+        aria-label={copy.periodTo}
+        placeholder={copy.periodTo}
+        className="w-auto"
+        date={period.to}
+        onDateChange={(to) => onChange({ ...period, to })}
+        disabledDays={period.from ? { before: period.from } : undefined}
+      />
+      {period.from || period.to ? (
+        <Button type="button" variant="ghost" size="sm" onClick={() => onChange({})}>
+          {copy.periodClear}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function UnbilledHeader({
+  copy,
+  projectId,
+  customerId,
+  children,
+}: Readonly<{ copy: UnbilledCopy; projectId?: string; customerId?: string; children?: ReactNode }>) {
   return (
     <header className="space-y-1 border-b border-border px-4 py-4 sm:px-6">
       <h1 className="text-2xl font-semibold">{copy.title}</h1>
@@ -77,6 +124,7 @@ function UnbilledHeader({ copy, projectId, customerId }: Readonly<{ copy: Unbill
           </Link>
         </p>
       ) : null}
+      {children}
     </header>
   );
 }
@@ -95,7 +143,11 @@ export default function UnbilledTimePage() {
 
   // Reading it takes invoices and time, and making an invoice of it takes both too: without them nothing is asked.
   const allowed = can('invoices:create') && can('time:read');
-  const query = useUnbilledTime({ projectId }, { enabled: allowed });
+  const [period, setPeriod] = useState<Period>({});
+  const query = useUnbilledTime(
+    { projectId, from: dayParam(period.from), to: dayParam(period.to) },
+    { enabled: allowed },
+  );
   const customers = useMemo(() => query.data ?? [], [query.data]);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   const selected =
@@ -106,7 +158,7 @@ export default function UnbilledTimePage() {
 
   // On a phone the list and the hours take turns: the hours show once a customer is picked.
   const [showDetail, setShowDetail] = useState(Boolean(customerId));
-  const [grouping, setGrouping] = useState<TimeGrouping>('project');
+  const [grouping, setGrouping] = useState<TimeGrouping>('task');
   // The hours left out: every hour is in until the person unticks it.
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   const [draftOpen, setDraftOpen] = useState(false);
@@ -164,7 +216,11 @@ export default function UnbilledTimePage() {
     );
   };
 
-  const header = <UnbilledHeader copy={copy} projectId={projectId} customerId={customerId} />;
+  const header = (
+    <UnbilledHeader copy={copy} projectId={projectId} customerId={customerId}>
+      {allowed ? <PeriodFilter copy={copy} period={period} onChange={setPeriod} /> : null}
+    </UnbilledHeader>
+  );
 
   let body;
   if (!allowed) {

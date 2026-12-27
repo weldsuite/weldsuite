@@ -15,6 +15,7 @@ vi.mock('@/lib/router', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock('@/hooks/use-custom-fields', () => ({ useCustomFields: () => ({ data: [] }) }));
 vi.mock('@/components/custom-fields/custom-fields-sidebar-section', () => ({ CustomFieldsSidebarSection: () => null }));
 vi.mock('@/app/weldflow/components/delete-project-dialog', () => ({ DeleteProjectDialog: () => null }));
+vi.mock('./billing-section', () => ({ BillingSection: () => null }));
 vi.mock('./budget-section', () => ({ BudgetSection: () => null }));
 vi.mock('@weldsuite/ui/components/date-picker', () => ({
   DatePicker: ({ onDateChange }: { onDateChange: (date?: Date) => void }): ReactNode => (

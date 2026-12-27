@@ -28,9 +28,12 @@ const RUST = { backend: 'rust', modules: ['core', 'books'], unavailableFeatures:
 
 const finance = {
   projectId: 'prj_1',
+  customer: { contactId: 'pty_1', name: 'Acme' },
+  isBillable: true,
   invoiced: [{ currency: 'EUR', amount: '4000.00' }],
   draft: [{ currency: 'EUR', amount: '950.00' }],
-  unbilled: { hours: '12.5', amount: [{ currency: 'EUR', amount: '1187.50' }, { currency: 'USD', amount: '100.00' }] },
+  // One row per currency, as `project_finance` in `time_billing.rs` answers.
+  unbilled: [{ currency: 'EUR', hours: '11.5', amount: '1187.50' }, { currency: 'USD', hours: '1', amount: '100.00' }],
   costs: [{ currency: 'EUR', amount: '320.00' }],
 };
 
@@ -56,28 +59,40 @@ describe('a project’s invoicing figures', () => {
     expect(api.get).toHaveBeenCalledWith('/accounting-projects/prj_1/finance');
   });
 
-  it('opens the Unbilled time page filtered to this project from "Invoice unbilled hours"', async () => {
+  it('opens the Unbilled time page filtered to this project from "Create invoice"', async () => {
     renderWithProviders(<ProjectInvoicingPage />);
-    const link = await screen.findByRole('link', { name: copy.invoiceUnbilled });
+    const link = await screen.findByRole('link', { name: copy.createInvoice });
     expect(link).toHaveAttribute('href', '/weldbooks/time/unbilled?projectId=prj_1');
   });
 
   it('offers no invoicing link when there are no hours to invoice or the member may not invoice', async () => {
-    api.get.mockResolvedValue({ data: { ...finance, unbilled: { hours: '0', amount: [] } } });
+    api.get.mockResolvedValue({ data: { ...finance, unbilled: [] } });
     const { unmount } = renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
-    expect(screen.queryByRole('link', { name: copy.invoiceUnbilled })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: copy.createInvoice })).not.toBeInTheDocument();
     unmount();
 
     api.get.mockResolvedValue({ data: finance });
     permissions.allowed = new Set(['invoices:read']);
     renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
-    expect(screen.queryByRole('link', { name: copy.invoiceUnbilled })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: copy.createInvoice })).not.toBeInTheDocument();
+  });
+
+  it('says why there is nothing to invoice when the project has no customer or is not billable', async () => {
+    api.get.mockResolvedValue({ data: { ...finance, customer: null, unbilled: [] } });
+    const { unmount } = renderWithProviders(<ProjectInvoicingPage />);
+    expect(await screen.findByText(copy.noCustomer)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: copy.openSettings })).toHaveAttribute('href', '/weldflow/project/prj_1/settings');
+    unmount();
+
+    api.get.mockResolvedValue({ data: { ...finance, isBillable: false, unbilled: [] } });
+    renderWithProviders(<ProjectInvoicingPage />);
+    expect(await screen.findByText(copy.notBillable)).toBeInTheDocument();
   });
 
   it('leaves out the figures the server left out for a member who may not read time or bills', async () => {
-    api.get.mockResolvedValue({ data: { projectId: 'prj_1', invoiced: [], draft: [] } });
+    api.get.mockResolvedValue({ data: { projectId: 'prj_1', customer: finance.customer, isBillable: true, invoiced: [], draft: [] } });
     renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
     expect(screen.queryByText(copy.unbilled)).not.toBeInTheDocument();

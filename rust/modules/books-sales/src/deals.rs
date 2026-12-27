@@ -15,27 +15,20 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::Response;
 use http::HeaderMap;
-use sea_orm::{
-    ActiveModelTrait, ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter,
-    QueryOrder, QuerySelect,
-};
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Value, json};
 use weldsuite_books_domain::contacts::load_contact_snapshot;
 use weldsuite_books_domain::entity_context::{request_entity, resolve_requested_entity_id};
-use weldsuite_books_domain::guards::{AuditInput, write_accounting_audit};
 use weldsuite_books_domain::http::{
     BooksState, Caller, Refusal, Reply, created, json_of, ok, reply,
 };
 use weldsuite_books_domain::reminders::{cents_text, parse_cents};
-use weldsuite_catalogs::entity_events::ACCOUNTING_CONTACT_CREATED;
-use weldsuite_db::{PgPool, orm, utc_now};
-use weldsuite_kit::generate_id;
+use weldsuite_db::{PgPool, orm};
 use weldsuite_legal_entities::{can_see_entity, record_in_request_entity};
-use weldsuite_schema::tenant::{
-    companies, crm_opportunities, crm_quotes, invoices, parties, people,
-};
+use weldsuite_schema::tenant::{crm_opportunities, crm_quotes, invoices, parties};
 
 use crate::body::{InvoiceInput, LineInput};
+use crate::crm_contacts::{CrmCustomer, create_contact, crm_customer};
 use crate::delivery::view::{decimal, quote_status};
 use crate::errors::SalesError;
 use crate::invoices::{numeric_text, row_json};
@@ -172,42 +165,6 @@ async fn deal_party(
     Ok(None)
 }
 
-/// A live CRM company or person.
-struct CrmCustomer {
-    id: String,
-    company: bool,
-    name: String,
-    email: Option<String>,
-    address: Option<Value>,
-}
-
-async fn crm_customer(db: &PgPool, id: &str) -> Result<Option<CrmCustomer>, DbErr> {
-    let company = companies::Entity::find_by_id(id.to_owned())
-        .filter(companies::Column::DeletedAt.is_null())
-        .one(&orm(db))
-        .await?;
-    if let Some(company) = company {
-        return Ok(Some(CrmCustomer {
-            id: company.id,
-            company: true,
-            name: company.display_name,
-            email: company.email,
-            address: company.primary_address,
-        }));
-    }
-    let person = people::Entity::find_by_id(id.to_owned())
-        .filter(people::Column::DeletedAt.is_null())
-        .one(&orm(db))
-        .await?;
-    Ok(person.map(|person| CrmCustomer {
-        id: person.id,
-        company: false,
-        name: person.display_name,
-        email: person.email,
-        address: person.primary_address,
-    }))
-}
-
 async fn deal_crm_customer(
     db: &PgPool,
     deal: &crm_opportunities::Model,
@@ -235,53 +192,7 @@ async fn ensure_party(
     let Some(customer) = deal_crm_customer(db, deal).await? else {
         return Err(Refusal::bad_request("The deal has no customer to invoice"));
     };
-    let now = utc_now();
-    let kind = if customer.company {
-        "company"
-    } else {
-        "person"
-    };
-    let party = parties::ActiveModel {
-        id: Set(generate_id("acn")),
-        kind: Set(Some(kind.to_owned())),
-        role: Set("customer".to_owned()),
-        display_name: Set(Some(customer.name.clone())),
-        company_id: Set(customer.company.then(|| customer.id.clone())),
-        person_id: Set((!customer.company).then(|| customer.id.clone())),
-        billing_address: Set(customer.address),
-        owner_id: Set(caller.user().map(str::to_owned)),
-        created_at: Set(now),
-        updated_at: Set(now),
-        ..Default::default()
-    }
-    .insert(&orm(db))
-    .await?;
-    write_accounting_audit(
-        caller,
-        db,
-        AuditInput {
-            accounting_entity_id: None,
-            entity_type: "accounting_contact",
-            entity_id: &party.id,
-            action: "created",
-            changes: None,
-        },
-    )
-    .await;
-    caller.publish(
-        state,
-        ACCOUNTING_CONTACT_CREATED,
-        &party.id,
-        json!({
-            "id": party.id,
-            "displayName": party.display_name,
-            "kind": party.kind,
-            "role": party.role,
-            "companyId": party.company_id,
-            "personId": party.person_id,
-        }),
-    );
-    Ok(party)
+    create_contact(caller, state, customer).await
 }
 
 /// The deal's live quotes, newest first.
