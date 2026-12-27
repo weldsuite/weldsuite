@@ -54,6 +54,7 @@ import {
   type ReturnPeriod,
   type ReturnPeriodType,
 } from './return-periods';
+import { MissingOrderVat } from './components/missing-order-vat';
 import { ReturnPeriodFields } from './components/return-period-fields';
 
 interface VatReturnRow {
@@ -395,10 +396,13 @@ export default function VatReturnsPage() {
     // One scroll for the whole page: the two lists keep their natural height instead of shrinking into clipped regions.
     <div className="h-full min-h-0 overflow-y-auto">
       {korActiveOn(kor, today()) ? (
-        <InfoBanner variant="info" className="mx-4 mt-4 sm:mx-6" data-testid="kor-no-return">
-          {kor?.endDate ? tk.until.replace('{date}', formatDate(kor.endDate)) : tk.active}
-        </InfoBanner>
+        <div className="px-4 pt-4 sm:px-6">
+          <InfoBanner variant="info" data-testid="kor-no-return">
+            {kor?.endDate ? tk.until.replace('{date}', formatDate(kor.endDate)) : tk.active}
+          </InfoBanner>
+        </div>
       ) : null}
+      <MissingOrderVat />
       <p className="flex flex-wrap items-baseline gap-x-2 px-4 pt-4 text-sm sm:px-6">
         <span className="text-muted-foreground">{t.weldbooksNl.oss.description}</span>
         <Link href="/weldbooks/vat/oss" className="font-medium underline underline-offset-2">

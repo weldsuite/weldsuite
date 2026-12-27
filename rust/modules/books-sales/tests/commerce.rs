@@ -10,6 +10,7 @@
 
 use serde_json::Value;
 use weldsuite_books_domain::http::BooksState;
+use weldsuite_books_domain::order_vat_repair::{Missing, Reason, find, repair};
 use weldsuite_books_sales::CommerceInvoicing;
 use weldsuite_commerce_domain::payments::books::{
     Actor, CreditNoteRequest, InvoiceRequest, Invoicing, PaymentFacts,
@@ -551,4 +552,137 @@ async fn an_older_draft_is_linked_when_it_is_finalised() {
         ledger(&db, &draft).await,
         vec![row("invoice", "1a", "20.00", "4.20")]
     );
+}
+
+/// A refund of 10.00 on `invoice`; the credit note's id.
+async fn refunded(db: &PgPool, order: &str, invoice: &str, entity: &str) -> String {
+    let books = CommerceInvoicing::new(BooksState::new(EntityEventPublisher::new(
+        None,
+        TaskTracker::new(),
+    )));
+    let refund = fresh("cref_");
+    books
+        .credit_note(&CreditNoteRequest {
+            actor: actor(db),
+            order_id: order,
+            refund_id: &refund,
+            invoice_id: invoice,
+            entity_id: entity,
+            amount: 1000,
+            currency: "EUR",
+            reason: None,
+            reference: None,
+        })
+        .await
+        .expect("credit note")
+        .id
+}
+
+fn reasons(found: &[Missing]) -> Vec<(&str, Option<Reason>)> {
+    found.iter().map(|m| (m.id.as_str(), m.reason)).collect()
+}
+
+/// VAT that was booked without a rate is added in a period that is not
+/// filed, credit notes included, once; a filed period stays as it is.
+#[tokio::test]
+async fn booked_vat_is_added_to_periods_that_are_not_filed() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    // Booked without rates to link, as before the fix.
+    let (first, second) = (order(&db).await, order(&db).await);
+    let filed = invoiced(&db, &first, &entity).await;
+    let late_credit = refunded(&db, &first, &filed, &entity).await;
+    let open = invoiced(&db, &second, &entity).await;
+    let credit = refunded(&db, &second, &open, &entity).await;
+    assert!(
+        find(&db, &entity)
+            .await
+            .expect("found")
+            .iter()
+            .all(|m| m.reason == Some(Reason::NoRate))
+    );
+    dutch_rates(&db, &entity).await;
+    sqlx::query("update invoices set issue_date = '2026-11-25' where id = $1")
+        .bind(&filed)
+        .execute(&db)
+        .await
+        .expect("date");
+    sqlx::query(
+        "insert into vat_returns (id, entity_id, period_type, period_start, period_end, status) \
+         values ($1, $2, 'monthly', '2026-11-01', '2026-11-30', 'filed')",
+    )
+    .bind(fresh("vat_"))
+    .bind(&entity)
+    .execute(&db)
+    .await
+    .expect("return");
+
+    let found = find(&db, &entity).await.expect("found");
+    assert_eq!(
+        reasons(&found),
+        [
+            (filed.as_str(), Some(Reason::Filed)),
+            (late_credit.as_str(), Some(Reason::Invoice)),
+            (open.as_str(), None),
+            (credit.as_str(), None),
+        ]
+    );
+    assert_eq!((found[2].taxable, found[2].tax), (20.0, 4.2));
+    assert_eq!((found[3].taxable, found[3].tax), (-8.26, -1.74));
+
+    let done = repair(&db, &entity, &found).await.expect("repaired");
+    assert_eq!(done, [open.clone(), credit.clone()]);
+    // A second run on the same list adds nothing.
+    assert_eq!(
+        repair(&db, &entity, &found).await.expect("again"),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        ledger(&db, &open).await,
+        vec![row("invoice", "1a", "20.00", "4.20")]
+    );
+    assert_eq!(
+        ledger(&db, &credit).await,
+        vec![row("credit_note", "1a", "-8.26", "-1.74")]
+    );
+    assert_eq!(ledger(&db, &filed).await, vec![]);
+    assert_eq!(ledger(&db, &late_credit).await, vec![]);
+    assert_eq!(find(&db, &entity).await.expect("left").len(), 2);
+
+    // A refund after the repair takes its VAT out of the return.
+    let later = refunded(&db, &second, &open, &entity).await;
+    assert_eq!(
+        ledger(&db, &later).await,
+        vec![row("credit_note", "1a", "-8.26", "-1.74")]
+    );
+}
+
+/// The tax lock date counts as filed, also for a return filed elsewhere.
+#[tokio::test]
+async fn booked_vat_before_the_tax_lock_date_is_left_alone() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    let order = order(&db).await;
+    let invoice = invoiced(&db, &order, &entity).await;
+    dutch_rates(&db, &entity).await;
+    let found = find(&db, &entity).await.expect("found");
+    assert_eq!(reasons(&found), [(invoice.as_str(), None)]);
+    sqlx::query("update entities set tax_lock_date = '2999-12-31' where id = $1")
+        .bind(&entity)
+        .execute(&db)
+        .await
+        .expect("locked");
+    // Filed between the list and the repair: nothing is written.
+    assert!(repair(&db, &entity, &found).await.is_err());
+    assert_eq!(ledger(&db, &invoice).await, vec![]);
+    let found = find(&db, &entity).await.expect("found");
+    assert_eq!(reasons(&found), [(invoice.as_str(), Some(Reason::Filed))]);
 }

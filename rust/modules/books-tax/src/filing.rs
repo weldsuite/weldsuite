@@ -23,8 +23,7 @@ use weldsuite_schema::tenant::{entities, tax_lines, tax_rates};
 use crate::nl::{ReturnLine, escape_xml};
 use crate::orm_bridge::{column_text, date_of};
 
-/// `FILED_RETURN_STATUSES`.
-pub(crate) const FILED_STATUSES: [&str; 3] = ["filed", "submitted", "accepted"];
+pub(crate) use weldsuite_books_domain::order_vat_repair::FILED_STATUSES;
 
 /// `isUnfiledReturn(status)`.
 pub(crate) fn is_unfiled(status: &str) -> bool {
