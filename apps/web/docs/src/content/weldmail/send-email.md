@@ -35,6 +35,30 @@ When you click a link in a message, WeldMail checks it first. A link that is kno
 
 A message whose sender calls itself a well-known company, such as a bank, PayPal or Microsoft, but that was not sent from that company's own verified domain is probably phishing. WeldMail moves it to **Spam** and shows a red **This message is probably phishing** banner that names the domain it really came from. Don't click its links, open its attachments or reply with passwords, codes or payment details.
 
+WeldMail also looks for other signs of phishing and shows a **Be careful with this message** banner that says what is wrong:
+
+- the name of a colleague or contact, on an address that isn't theirs
+- a domain that looks like yours, such as `acrne.com` for `acme.com`
+- your own domain, on mail that failed the check that proves it
+- a reply address on another domain than the sender's
+- a link that shows one address and opens another
+- a file that can run a program, contain macros or open a web page
+- a sender one of your colleagues reported
+
+One sign gives a warning, except a different reply address: newsletters and booking sites use those too, so it only counts together with another sign. When the signs together make phishing almost certain, the banner turns red and the message goes to **Spam**.
+
+To report a message, open its menu and choose **Report phishing**. WeldMail moves it to **Spam**, blocks the sender in that mailbox and warns your colleagues about later mail from the address. If the address was forged or belongs to your own workspace, the message moves but nobody is blocked. Reported the wrong message? Choose **Not spam** in **Spam** to undo it.
+
+If someone you know keeps getting the warning, such as a colleague who writes from a private address, make a [rule](/weldmail/organize-mail#rules) for that address with **never send to spam**.
+
+An owner or admin sets how strict the checks are in **Settings → Apps → WeldMail**, on the **Security** tab:
+
+| Level | What it does |
+| --- | --- |
+| **Relaxed** | Shows a warning, but never moves mail to **Spam** for these signs |
+| **Standard** | Shows a warning, and moves mail to **Spam** when it is almost certainly phishing. This is the default. |
+| **Strict** | Moves mail to **Spam** at the first strong sign, and also points out weaker signs and senders who never wrote to you before |
+
 The arrow next to the recipients shows the message's details. Under **Security** you see the sender checks: SPF, DKIM and DMARC. **Sender not verified** means none of them passed, so anyone could have sent the message under that name. WeldMail moves such mail to **Spam** too: nearly every real sender passes at least one of these checks. If a message you expected lands there, open it in **Spam** and choose **Not spam**: WeldMail moves it back and remembers the sender for that mailbox, so their next messages aren't moved to **Spam** again. That doesn't cover a message that fails DMARC, which means someone else may be sending under the address, or one that poses as a well-known company: those can still land in **Spam**.
 
 This doesn't apply to someone you are already writing with: a reply in an existing conversation stays where it is.

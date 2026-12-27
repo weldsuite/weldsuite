@@ -42,6 +42,8 @@ export const weldsignKeys = {
   all: ['weldsign'] as const,
   lists: () => [...weldsignKeys.all, 'list'] as const,
   list: (folder: SignEnvelopeFolder, search: string) => [...weldsignKeys.lists(), folder, search] as const,
+  /** Nested under the lists: a sent, signed or voided request refreshes it too. */
+  expiring: (days: number) => [...weldsignKeys.lists(), 'expiring', days] as const,
   envelope: (id: string) => [...weldsignKeys.all, 'envelope', id] as const,
   /** Nested under the envelope: invalidating the envelope refreshes its activity too. */
   events: (id: string) => [...weldsignKeys.envelope(id), 'events'] as const,
@@ -107,6 +109,19 @@ export function useSignEnvelopes(folder: SignEnvelopeFolder, search = '') {
     getNextPageParam: (last) => (last.pagination?.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
   });
   return { ...query, envelopes: query.data?.pages.flatMap((page) => page.data) ?? [] };
+}
+
+/** Requests still out for signature that expire within `days`, the first to expire on top. */
+export function useExpiringSignEnvelopes(days: number, options: { enabled?: boolean } = {}) {
+  const { weldsign } = useAppApi();
+  return useQuery({
+    queryKey: weldsignKeys.expiring(days),
+    queryFn: async () => {
+      const expiresBefore = new Date(Date.now() + days * 86_400_000).toISOString();
+      return (await weldsign.list({ folder: 'in_progress', expiresBefore, limit: PAGE_SIZE })).data;
+    },
+    enabled: options.enabled ?? true,
+  });
 }
 
 export function useSignEnvelope(id: string) {

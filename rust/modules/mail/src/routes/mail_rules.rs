@@ -26,7 +26,7 @@ use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
 use weldsuite_mail_domain::access::check_account_access;
-use weldsuite_mail_domain::sender_rules;
+use weldsuite_mail_domain::{phishing, sender_rules};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::enums::{MailRuleMatchType, MailRuleScope};
 use weldsuite_schema::tenant::mail_rules;
@@ -177,6 +177,19 @@ pub(crate) async fn remember_not_spam(
             return;
         }
     };
+    publish_sender_rules(state, caller, changed);
+    // The workspace's report of them goes too.
+    if let Err(error) = phishing::forget_reports(&caller.db, senders).await {
+        tracing::error!(%error, account, "[Mail] Could not forget the senders' phishing reports");
+    }
+}
+
+/// The entity events of the rules made and removed for a sender.
+pub(crate) fn publish_sender_rules(
+    state: &MailState,
+    caller: &Caller,
+    changed: sender_rules::SenderRules,
+) {
     for (rows, kind) in [
         (changed.created, EMAIL_RULE_CREATED),
         (changed.removed, EMAIL_RULE_DELETED),

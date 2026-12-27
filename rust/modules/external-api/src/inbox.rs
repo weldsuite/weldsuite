@@ -37,7 +37,7 @@ use weldsuite_schema::tenant::{
 
 use crate::ExternalApiState;
 use crate::crud::{
-    Answer, Caller, Fail, created, dates, field, list_query, no_content, now, ok, page,
+    Answer, Caller, Fail, changes, created, dates, field, list_query, no_content, now, ok, page,
     soft_delete, text, with_id, with_updated,
 };
 use crate::list::{always, search_any, when};
@@ -648,6 +648,10 @@ async fn update_ticket(
     body: Bytes,
 ) -> Answer {
     let parsed = zod::json(&UPDATE_TICKET, &headers, &body)?;
+    let existing = HELPDESK_TICKETS
+        .find_live(&caller.db, &id)
+        .await?
+        .ok_or_else(|| not_found("Ticket", &id))?;
     let row = HELPDESK_TICKETS
         .patch(
             &caller.db,
@@ -682,7 +686,7 @@ async fn update_ticket(
             tracing::warn!(%error, "[custom-field-values] dual-write mirror failed for ticket:{id}");
         }
     }
-    caller.publish(
+    caller.publish_changes(
         &state.events,
         TICKET_UPDATED,
         &id,
@@ -697,6 +701,7 @@ async fn update_ticket(
             "contactId": field(&row, "contactId"),
             "departmentId": field(&row, "departmentId"),
         }),
+        changes(&existing, &parsed.body),
     );
     ok(row)
 }

@@ -113,6 +113,9 @@
 //!   owners of the workspaces that are short (`weldsuite_call::renewals`;
 //!   master database only, ADR CALL-012). Reminders need plan billing's
 //!   settings.
+//! - `reach-reply-sweep` (every five minutes): WeldReach's reading of the
+//!   replies in the mailboxes workspaces connected, over IMAP, over the due
+//!   index (kind `reach_replies`).
 //! - `reach-warmup-sweep` (hourly, at :15): WeldReach's warmup progress
 //!   over the due index (kind `reach_warmup`, `cron/warmup-sweep.ts`).
 //! - `reach-warmup-dispatch` (every minute), `reach-warmup-plan` (every 30
@@ -182,6 +185,11 @@
 //!   still pending (ownership record, routing, certificate), from the master
 //!   `forms_custom_domains` alone (`crate::forms_domains`). Nothing while
 //!   custom form domains are off.
+//! - `certificate-renewals` (daily, 06:30 UTC): warns a workspace's admins
+//!   when cert-manager can't renew the certificate of one of its own host
+//!   names (forms, shops, WeldPanel collection), from the master tables and
+//!   the cluster (`weldsuite_host::run_certificate_watch`). Nothing while
+//!   custom domains are off.
 //! - `sandbox-cleanup` (every 5 minutes): deletes WeldAgent's sandbox pods
 //!   that are done: their agent exited when idle, Kubernetes stopped them at
 //!   their lifetime, or they never started (`weldsuite_sandbox::Sandboxes::cleanup`).
@@ -294,6 +302,7 @@ const JOBS: &[&str] = &[
     "asset-import-sweep",
     "reach-send-sweep",
     "bound-send-sweep",
+    "reach-reply-sweep",
     "reach-warmup-sweep",
     "reach-warmup-dispatch",
     "reach-warmup-plan",
@@ -321,6 +330,7 @@ const JOBS: &[&str] = &[
     "stash-parcel-tracking",
     "storefront-hosts",
     "forms-domains",
+    "certificate-renewals",
     "mail-attachment-scan",
     "mail-threat-feeds",
     "storage-upload-sweep",
@@ -378,6 +388,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
             "bound-send-sweep" => Box::pin(bound_send_sweep(config)).await,
+            "reach-reply-sweep" => reach_replies(config).await,
             "reach-warmup-sweep" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {
                 reach_warmup_network(config, job).await
@@ -402,6 +413,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "stash-parcel-tracking" => Box::pin(stash_parcel_tracking(config)).await,
             "storefront-hosts" => Box::pin(crate::storefront::sweep(config)).await,
             "forms-domains" => Box::pin(crate::forms_domains::sweep(config)).await,
+            "certificate-renewals" => Box::pin(certificate_renewals(config)).await,
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
             "sign-lifecycle" => sign_lifecycle(config).await,
@@ -1478,6 +1490,80 @@ async fn stash_parcel_tracking(config: Config) -> Result<(), Box<dyn std::error:
     Ok(())
 }
 
+/// `weldsuite cron certificate-renewals`: warns the admins of the workspaces
+/// whose own host names' certificates cert-manager can't renew. A tenant
+/// database is opened only to write its warning.
+async fn certificate_renewals(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let started = std::time::Instant::now();
+    let skipped = |why: &str| {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "certificate-renewals", "result": { "skipped": why } })
+        );
+    };
+    if !crate::routes::mounts("host") {
+        skipped("host is not served");
+        return Ok(());
+    }
+    let Some(certificates) = crate::routes::host::certificates() else {
+        skipped("custom domains are off");
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_host::TenantDatabases = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            workspaces
+                .tenant(&reference)
+                .await
+                .map(|tenant| (tenant.db, tenant.workspace_id))
+                .map_err(|error| error.to_string())
+        })
+    });
+    let state = weldsuite_host::HostState {
+        events: infra.events.clone(),
+        cache: None,
+        master: Some(master.clone()),
+        http: None,
+        tenants: Some(tenants),
+        billing: None,
+        notifier: weldsuite_notifications::Notifier {
+            realtime: infra.realtime.clone(),
+            ..weldsuite_notifications::Notifier::default()
+        },
+        certificates: Some(certificates),
+    };
+    let result =
+        weldsuite_host::run_certificate_watch(&state, time::OffsetDateTime::now_utc()).await;
+    weldsuite_ports::record_job_run(
+        "host.certificates",
+        result.as_ref().is_ok_and(|result| result.errors == 0),
+        started.elapsed(),
+    );
+    let result = result?;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "certificate-renewals", "result": result.to_json() })
+    );
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with work still in flight");
+    }
+    Ok(())
+}
+
 /// `weldsuite cron domain-auto-renew`: WeldHost's auto-renew sweep (ADR
 /// HOST-009) for the workspaces the `domain_renew` due index lists: each
 /// domain's renewal charged on the workspace's Mollie mandate before it
@@ -1539,6 +1625,7 @@ async fn domain_auto_renew(config: Config) -> Result<(), Box<dyn std::error::Err
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        certificates: None,
     };
     let result =
         weldsuite_host::run_domain_auto_renew(&state, time::OffsetDateTime::now_utc()).await;
@@ -2791,6 +2878,49 @@ async fn reach_warmup_network(config: Config, job: &str) -> Result<(), Box<dyn s
         }
     };
     println!("{}", serde_json::json!({ "job": job, "result": result }));
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `reach-reply-sweep`.
+async fn reach_replies(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let ai = crate::ai::build(&config.ai, infra.cache.clone())?;
+    let engine = weldsuite_reach::replies::ReplyEngine {
+        master: master.clone(),
+        tenants: crate::reach::send_tenants(&workspaces),
+        keyring: config.keyring.clone(),
+        imap: Arc::new(weldsuite_adapters_oss::AsyncImapConnector::new()?),
+        storage: infra.files.clone(),
+        events: infra.events.clone(),
+        classifier: ai.map(|ai| weldsuite_reach::inbound::classify::ReplyClassifier {
+            ai,
+            master: Some(master),
+        }),
+    };
+    let swept =
+        weldsuite_reach::replies::run_reply_sweep(&engine, time::OffsetDateTime::now_utc()).await;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "reach-reply-sweep", "result": {
+            "due": swept.due, "processed": swept.processed, "failed": swept.failed,
+        } })
+    );
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
         .await

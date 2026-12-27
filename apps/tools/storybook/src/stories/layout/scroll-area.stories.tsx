@@ -47,3 +47,15 @@ export const Horizontal: Story = {
     </ScrollArea>
   ),
 };
+
+/** Long lines truncate or wrap within the area; they never make it scroll sideways. */
+export const LongText: Story = {
+  render: () => (
+    <ScrollArea className="h-48 w-64 rounded-md border">
+      <div className="space-y-3 p-4 text-sm">
+        <p className="truncate">https://www.example.com/feeds/announcements/a/long/path/rss.xml?category=all</p>
+        <p>Checks the feed every few minutes and starts the workflow for every new item.</p>
+      </div>
+    </ScrollArea>
+  ),
+};

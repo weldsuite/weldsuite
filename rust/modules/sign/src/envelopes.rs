@@ -615,10 +615,20 @@ pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response 
 }
 
 async fn list_envelopes(caller: &Caller, query: Option<&str>) -> SignResult<Response> {
-    let (folder, (search, limit, offset)) = validate_query(query, |issues, query| {
-        let folder = issues.choice(query, "folder", Presence::Optional, &FOLDERS);
-        (folder, page_query(issues, query))
-    })?;
+    let (folder, expires_before, (search, limit, offset)) =
+        validate_query(query, |issues, query| {
+            let folder = issues.choice(query, "folder", Presence::Optional, &FOLDERS);
+            let expires_before = issues.text_with(
+                query,
+                "expiresBefore",
+                Presence::Optional,
+                Text {
+                    format: Some(Format::DatetimeOffset),
+                    ..Text::default()
+                },
+            );
+            (folder, expires_before, page_query(issues, query))
+        })?;
     let folder = folder.into_option().unwrap_or_else(|| "all".to_owned());
     let viewer = viewer_of(caller).await?;
     let pattern = search.as_deref().map(like_pattern);
@@ -633,8 +643,22 @@ async fn list_envelopes(caller: &Caller, query: Option<&str>) -> SignResult<Resp
     ) else {
         return Ok(offset_page(Vec::new(), 0, offset));
     };
+    let expires_before = expires_before
+        .into_option()
+        .and_then(|at| offset_datetime(&at));
     let db = &orm(&caller.db);
-    let page = sign_envelopes::Entity::find()
+    let mut rows = sign_envelopes::Entity::find();
+    let condition = match expires_before {
+        // What expires from now until then, the first to expire on top.
+        Some(before) => {
+            rows = rows.order_by_asc(sign_envelopes::Column::ExpiresAt);
+            condition
+                .add(sign_envelopes::Column::ExpiresAt.gt(now()))
+                .add(sign_envelopes::Column::ExpiresAt.lt(before))
+        }
+        None => condition,
+    };
+    let page = rows
         .filter(condition.clone())
         .order_by_desc(sign_envelopes::Column::UpdatedAt)
         .order_by_desc(sign_envelopes::Column::Id)

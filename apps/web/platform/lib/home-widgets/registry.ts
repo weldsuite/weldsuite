@@ -25,6 +25,11 @@ export function widgetAppIcon(module: WidgetModule): string {
   return module === 'weldsocial' ? 'social' : module;
 }
 
+/** The apps a widget reads: its own, or for one across apps each of them. */
+export function widgetApps(def: HomeWidgetDefinition): readonly WidgetModule[] {
+  return def.apps ?? [def.module];
+}
+
 /** Default = no widgets picked. Home shows a setup CTA instead. */
 export function emptySlots(): [NullableSlot, NullableSlot] {
   return [null, null];
@@ -35,7 +40,8 @@ export function emptySlots(): [NullableSlot, NullableSlot] {
  * its app's module (the analytics widget: the analytics store).
  */
 export function isWidgetOffered(def: HomeWidgetDefinition): boolean {
-  return def.module === 'analytics' ? isFeatureAvailable('analytics') : isAppOffered(def.module);
+  if (def.module === 'analytics') return isFeatureAvailable('analytics');
+  return widgetApps(def).some((app) => isAppOffered(app));
 }
 
 export function isWidgetEnabled(id: WidgetId): boolean {

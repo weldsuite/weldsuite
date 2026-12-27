@@ -717,7 +717,7 @@ pub(crate) fn receipt_bucket(
 
 /// `safeFileName(name)`: characters outside `[a-zA-Z0-9.\-_]` become `_`
 /// (one per UTF-16 unit, as the regex replaces), the last 120 kept.
-fn safe_file_name(name: &str) -> String {
+pub(crate) fn safe_file_name(name: &str) -> String {
     let mut out = String::new();
     for c in name.chars() {
         if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
@@ -742,15 +742,23 @@ fn safe_file_name(name: &str) -> String {
 
 /// An uploaded `file` part: name, type and bytes.
 pub(crate) struct UploadedFile {
-    name: String,
-    content_type: String,
-    bytes: Vec<u8>,
+    pub(crate) name: String,
+    pub(crate) content_type: String,
+    pub(crate) bytes: Vec<u8>,
 }
 
 /// `receiptFileFrom(await c.req.parseBody())`: the multipart `file` part
 /// (the last one, as Hono keeps it), or the 400.
 pub(crate) async fn receipt_file_from(request: Request) -> Result<UploadedFile, HrError> {
-    let missing = || HrError::validation("Send the receipt as a multipart \"file\" field");
+    uploaded_file(request, "Send the receipt as a multipart \"file\" field").await
+}
+
+/// The multipart `file` part of a request, or a 400 with `message`.
+pub(crate) async fn uploaded_file(
+    request: Request,
+    message: &str,
+) -> Result<UploadedFile, HrError> {
+    let missing = || HrError::validation(message);
     let Ok(mut multipart) = Multipart::from_request(request, &()).await else {
         return Err(missing());
     };
@@ -848,7 +856,7 @@ pub(crate) async fn attach_declaration_receipt(
 }
 
 /// 16 random bytes in hex (`crypto.randomUUID()` without its dashes).
-fn hex_random() -> String {
+pub(crate) fn hex_random() -> String {
     weldsuite_kit::random_string(32, "0123456789abcdef")
 }
 

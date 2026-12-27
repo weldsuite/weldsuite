@@ -9,6 +9,7 @@ export const weldhrAdmin = {
       departments: 'Departments',
       leaveTypes: 'Leave types',
       workLocations: 'Work locations',
+      customFields: 'Custom fields',
       selfService: 'Self-service',
       paySchedules: 'Pay schedules',
     },

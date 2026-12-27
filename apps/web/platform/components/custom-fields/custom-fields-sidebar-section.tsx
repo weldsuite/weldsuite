@@ -370,22 +370,23 @@ function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; classNam
   );
 }
 
-function BooleanControl({
+export function BooleanControl({
   value,
   isSaving,
   onChange,
-}: Readonly<{ value: unknown; isSaving: boolean; onChange: (checked: boolean) => void }>) {
-  return <Switch checked={!!value} disabled={isSaving} onCheckedChange={(checked) => onChange(checked)} />;
+  label,
+}: Readonly<{ value: unknown; isSaving: boolean; onChange: (checked: boolean) => void; label?: string }>) {
+  return <Switch aria-label={label} checked={!!value} disabled={isSaving} onCheckedChange={(checked) => onChange(checked)} />;
 }
 
-function RatingControl({
+export function RatingControl({
   def,
   value,
   isSaving,
   onChange,
   className,
 }: Readonly<{
-  def: CustomFieldDefinition;
+  def: Pick<CustomFieldDefinition, 'config'>;
   value: unknown;
   isSaving: boolean;
   onChange: (rating: number) => void;
@@ -401,8 +402,10 @@ function RatingControl({
           type="button"
           variant="ghost"
           disabled={isSaving}
+          aria-label={`${i + 1}/${maxRating}`}
+          aria-pressed={i < ratingValue}
           onClick={() => onChange(ratingValue === i + 1 ? 0 : i + 1)}
-          className="p-0 focus:outline-none disabled:opacity-50"
+          className="h-auto p-0 focus:outline-none disabled:opacity-50 has-[>svg]:px-0.5"
         >
           <Star
             className={cn(
@@ -458,14 +461,14 @@ function SingleSelectControl({
   );
 }
 
-function MultiSelectControl({
+export function MultiSelectControl({
   def,
   value,
   isSaving,
   onChange,
   className,
 }: Readonly<{
-  def: CustomFieldDefinition;
+  def: Pick<CustomFieldDefinition, 'options'>;
   value: unknown;
   isSaving: boolean;
   onChange: (values: string[]) => void;
@@ -492,8 +495,9 @@ function MultiSelectControl({
             type="button"
             variant="ghost"
             disabled={isSaving}
+            aria-pressed={isSelected}
             onClick={() => toggleOption(opt.value)}
-            className="disabled:opacity-50"
+            className="h-auto p-0 disabled:opacity-50"
           >
             <Badge
               variant={isSelected ? 'default' : 'outline'}
@@ -527,7 +531,7 @@ function RowCell({ ctx, placeholder }: Readonly<{ ctx: FieldContext; placeholder
 
   switch (def.fieldType) {
     case 'boolean':
-      return <BooleanControl value={value} isSaving={isSaving} onChange={onImmediateSave} />;
+      return <BooleanControl label={def.name} value={value} isSaving={isSaving} onChange={onImmediateSave} />;
     case 'rating':
       return (
         <RatingControl
@@ -631,7 +635,7 @@ function StackedField({ ctx }: Readonly<{ ctx: FieldContext }>) {
       return (
         <div className="flex items-center justify-between rounded -mx-1 px-1 py-0.5">
           <span className="text-xs text-muted-foreground">{def.name}</span>
-          <BooleanControl value={value} isSaving={isSaving} onChange={onImmediateSave} />
+          <BooleanControl label={def.name} value={value} isSaving={isSaving} onChange={onImmediateSave} />
         </div>
       );
     // Rating — immediate save via clickable stars

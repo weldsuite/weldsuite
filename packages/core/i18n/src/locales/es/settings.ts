@@ -2659,7 +2659,32 @@ export const settings = {
       limits: 'Límites de envío',
       labels: 'Etiquetas',
       rules: 'Reglas',
+      security: 'Seguridad',
       groups: 'Grupos',
+    },
+    security: {
+      title: 'Protección contra phishing',
+      description:
+        'WeldMail comprueba si el correo entrante tiene señales de phishing, como el nombre de un compañero en una dirección externa, un dominio que se parece al tuyo o un enlace que abre un sitio distinto del que muestra.',
+      levels: {
+        relaxed: {
+          label: 'Relajada',
+          hint: 'Muestra una advertencia en el correo sospechoso, pero nunca lo mueve a Spam por estas señales.',
+        },
+        standard: {
+          label: 'Estándar',
+          hint: 'Muestra una advertencia en el correo sospechoso y lo mueve a Spam cuando es casi seguro que es phishing.',
+        },
+        strict: {
+          label: 'Estricta',
+          hint: 'Mueve el correo a Spam con la primera señal fuerte. También avisa de señales más débiles, como una dirección de respuesta distinta, y de remitentes que nunca te habían escrito.',
+        },
+      },
+      save: 'Guardar',
+      saved: 'Protección contra phishing actualizada',
+      saveFailed: 'No se pudo actualizar la protección contra phishing',
+      loadFailed: 'No se pudo cargar la protección contra phishing',
+      adminOnly: 'Solo un propietario o administrador puede cambiar esto.',
     },
     limits: {
       title: 'Límites de envío',
@@ -4394,7 +4419,7 @@ export const settings = {
       telnyx: 'Números de teléfono, llamadas y sus grabaciones, mensajes de texto y datos de quien llama',
       cloudflare: 'Nombres de los dominios registrados allí y su configuración de renovación automática y bloqueo de transferencia',
       haveibeenpwned: 'Los primeros 5 caracteres de un hash de cada contraseña guardada, nunca la contraseña ni de quién es',
-      google: 'Eventos del calendario, correo enviado a través de Gmail y filas de hojas de cálculo',
+      google: 'Eventos del calendario, correo enviado y respuestas leídas a través de Gmail, y filas de hojas de cálculo',
       microsoft: 'Dispositivos gestionados, repositorios y pull requests, y mensajes de Teams',
       slack: 'Mensajes, canales y las personas que participan en ellos',
       discord: 'Mensajes, canales y las personas que participan en ellos',
@@ -4418,6 +4443,7 @@ export const settings = {
       'host-registrar': 'Dominios de WeldHost registrados en Cloudflare Registrar',
       'calendar-google': 'Sincronización de Google Calendar',
       'connect-google': 'Los pasos de Gmail, Google Sheets y Google Calendar de WeldConnect',
+      'reach-google': 'Buzones de WeldReach en Google Workspace',
       'assets-intune': 'La importación de Microsoft Intune del registro de activos',
       'merge-azure-devops': 'WeldMerge con Azure DevOps',
       'connect-teams': 'El paso de Microsoft Teams de WeldConnect',

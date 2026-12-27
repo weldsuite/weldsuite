@@ -18,6 +18,7 @@ pub(crate) mod mail_link_check;
 pub(crate) mod mail_messages;
 pub(crate) mod mail_rules;
 pub(crate) mod mail_scheduled;
+pub(crate) mod mail_security;
 pub(crate) mod mail_sending;
 pub(crate) mod mail_signatures;
 pub(crate) mod mail_snooze;

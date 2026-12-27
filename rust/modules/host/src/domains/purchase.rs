@@ -1842,17 +1842,7 @@ pub(crate) async fn warn_admins(
         tracing::warn!(%error, domain = %row.id, "[host] renewal warning not recorded");
         return;
     }
-    let conn = orm(db);
-    let language: Option<String> = workspace_settings::Entity::find()
-        .select_only()
-        .column(workspace_settings::Column::Language)
-        .into_tuple::<Option<String>>()
-        .one(&conn)
-        .await
-        .ok()
-        .flatten()
-        .flatten();
-    let locale = weldsuite_i18n::Locale::resolve([language.as_deref()]);
+    let locale = workspace_locale(db).await;
     let args = [
         ("domain", row.full_domain.as_str()),
         ("date", expiry.as_str()),
@@ -1866,6 +1856,50 @@ pub(crate) async fn warn_admins(
         },
         &args,
     );
+    notify_admins(
+        state,
+        db,
+        workspace_id,
+        &NewNotification {
+            title,
+            body,
+            category: "system".to_owned(),
+            notification_type: "domain_renewal".to_owned(),
+            entity_type: "domain".to_owned(),
+            entity_id: row.id.clone(),
+            action_url: format!("/weldhost/domains/{}", row.id),
+            severity: "warning".to_owned(),
+            actor_type: Some("system".to_owned()),
+            ..NewNotification::default()
+        },
+    )
+    .await;
+}
+
+/// The workspace's language, for what is written to its admins.
+pub(crate) async fn workspace_locale(db: &PgPool) -> weldsuite_i18n::Locale {
+    let language: Option<String> = workspace_settings::Entity::find()
+        .select_only()
+        .column(workspace_settings::Column::Language)
+        .into_tuple::<Option<String>>()
+        .one(&orm(db))
+        .await
+        .ok()
+        .flatten()
+        .flatten();
+    weldsuite_i18n::Locale::resolve([language.as_deref()])
+}
+
+/// Sends `notification` to each of the workspace's owners and admins (its
+/// `workspace_id`, `clerk_org_id` and `user_id` are filled in here). A
+/// failure is logged, never answered.
+pub(crate) async fn notify_admins(
+    state: &HostState,
+    db: &PgPool,
+    workspace_id: &str,
+    notification: &NewNotification,
+) {
+    let about = notification.entity_id.as_str();
     let users: Vec<String> = match workspace_members::Entity::find()
         .select_only()
         .column(workspace_members::Column::UserId)
@@ -1875,12 +1909,12 @@ pub(crate) async fn warn_admins(
         .filter(workspace_members::Column::DeletedAt.is_null())
         .filter(workspace_members::Column::UserId.ne(""))
         .into_tuple()
-        .all(&conn)
+        .all(&orm(db))
         .await
     {
         Ok(users) => users,
         Err(error) => {
-            tracing::warn!(%error, domain = %row.id, "[host] admins not found for a renewal warning");
+            tracing::warn!(%error, about, "[host] admins not found for a renewal warning");
             return;
         }
     };
@@ -1905,19 +1939,10 @@ pub(crate) async fn warn_admins(
             workspace_id: hub.clone(),
             clerk_org_id: clerk_org_id.clone(),
             user_id: user,
-            title: title.clone(),
-            body: body.clone(),
-            category: "system".to_owned(),
-            notification_type: "domain_renewal".to_owned(),
-            entity_type: "domain".to_owned(),
-            entity_id: row.id.clone(),
-            action_url: format!("/weldhost/domains/{}", row.id),
-            severity: "warning".to_owned(),
-            actor_type: Some("system".to_owned()),
-            ..NewNotification::default()
+            ..notification.clone()
         };
         if let Err(error) = create_and_deliver(db, &state.notifier, &params).await {
-            tracing::warn!(%error, domain = %row.id, "[host] renewal warning not delivered");
+            tracing::warn!(%error, about, "[host] renewal warning not delivered");
         }
     }
 }

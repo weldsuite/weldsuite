@@ -173,6 +173,18 @@ pub(crate) fn send_tenants(workspaces: &Arc<Workspaces>) -> SendTenants {
     })
 }
 
+/// IMAP to the workspaces' own mailboxes; `None` (logged) when the platform's
+/// certificate roots can't be read.
+pub(crate) fn imap_connector() -> Option<Arc<dyn weldsuite_ports::ImapConnector>> {
+    match weldsuite_adapters_oss::AsyncImapConnector::new() {
+        Ok(imap) => Some(Arc::new(imap)),
+        Err(error) => {
+            tracing::error!(%error, "reach: no IMAP, so no mailbox can be connected");
+            None
+        }
+    }
+}
+
 /// The warmup sweep's engine on the app's databases and the given events.
 pub(crate) fn warmup_engine(
     master: PgPool,

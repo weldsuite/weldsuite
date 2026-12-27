@@ -47,10 +47,12 @@ pub mod books;
 mod absences;
 mod announcements;
 mod assignments;
+mod custom_fields;
 mod dashboard;
 mod declarations;
 mod departments;
 mod employees;
+mod flow_tasks;
 mod lifecycle;
 mod me;
 mod settings;
@@ -85,6 +87,7 @@ use weldsuite_ports::{
 };
 
 pub use books::{BooksInternal, BooksRequest, BooksResponse, InProcessBooks, RequestBooksInternal};
+pub use flow_tasks::{HR_TASKS_CONSUMER, HR_TASKS_TOPICS, HrTasksSubscriber};
 pub(crate) use shared::{
     add_days, assert_birth_date, assert_date_order, company_names, employed_share_of_year,
     is_iso_date_shape, js_number, js_number_of, js_round, js_to_fixed, js_trim, locale_compare,
@@ -145,6 +148,7 @@ where
     // every /me route's own middleware.
     let me = me::routes(gate)
         .merge(payroll::me_routes(gate))
+        .merge(custom_fields::me_routes())
         .layer(gate.require([EMPLOYEES_SELF]));
     Router::new()
         .merge(dashboard::routes(gate))
@@ -152,6 +156,7 @@ where
         .merge(assignments::routes(gate))
         .merge(lifecycle::routes(gate))
         .merge(settings::routes(gate))
+        .merge(custom_fields::routes(gate))
         .merge(declarations::routes(gate))
         .merge(absences::routes(gate))
         .merge(announcements::routes(gate))
@@ -313,7 +318,7 @@ impl Caller {
         self.publish(state, event, entity_id, Value::Object(data));
     }
 
-    fn send(&self, state: &HrState, event: EntityEvent) {
+    pub(crate) fn send(&self, state: &HrState, event: EntityEvent) {
         let mut outbox = self
             .outbox
             .lock()

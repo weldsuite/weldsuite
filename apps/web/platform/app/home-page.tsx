@@ -31,9 +31,9 @@ function resolveHomeSlots(prefs: ReturnType<typeof useUserPreferences>['data']):
   }) as [NullableSlot, NullableSlot];
 }
 
-/** Where a widget's app opens: every module but `analytics` is an app at `/<module>`; WeldAgent lives at `/agents`. */
+/** Where a widget's app opens: every module but `analytics` and `weldsuite` (several apps) is an app at `/<module>`; WeldAgent lives at `/agents`. */
 function appPathOf(module: WidgetModule): string | undefined {
-  if (module === 'analytics') return undefined;
+  if (module === 'analytics' || module === 'weldsuite') return undefined;
   if (module === 'weldagent') return '/agents';
   return `/${module}`;
 }

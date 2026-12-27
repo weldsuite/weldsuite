@@ -31,6 +31,10 @@ vi.mock('@/app/weldcalendar/lib/calendar-format', async (importOriginal) => ({
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useMyHrOverview: () => ({ data: overview, isLoading: false, error: null, refetch: vi.fn() }),
   useMyHrClock: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useMyHrCustomFields: () => ({ data: undefined }),
+  useMyHrUpdateCustomFields: () => ({ mutateAsync: vi.fn() }),
+  useMyHrUploadCustomFieldFile: () => ({ mutateAsync: vi.fn() }),
+  useMyHrDownloadCustomFieldFile: () => ({ mutateAsync: vi.fn() }),
 }));
 vi.mock('@/components/entity-list', async (importOriginal) => {
   const { useState } = await import('react');

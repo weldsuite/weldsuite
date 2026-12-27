@@ -27,6 +27,11 @@ const WORKFLOW_COMPLETE_OUTCOMES: &[&str] = &["success", "failure", "both"];
 /// `WELDCONNECT_ACTION_TYPES`.
 pub(crate) const ACTION_TYPES: &[&str] = &[
     "send_email",
+    // WeldMail: read an email with its conversation, and answer it, as the
+    // workflow's owner.
+    "read_email",
+    "reply_email",
+    "read_web_pages",
     "create_customer",
     "create_contact",
     "update_contact",
@@ -194,6 +199,9 @@ fn missing(config: &Map<String, Value>, fields: &[&'static str]) -> Vec<&'static
 fn required_fields(kind: &str, c: &Map<String, Value>) -> Vec<&'static str> {
     match kind {
         "send_email" | "gmail.send_email" => missing(c, &["to", "subject", "body"]),
+        "read_email" => missing(c, &["emailId"]),
+        "reply_email" => missing(c, &["emailId", "body"]),
+        "read_web_pages" => missing(c, &["urls"]),
         "create_customer" => missing(c, &["name"]),
         "http_request" => missing(c, &["url"]),
         "create_contact" => {

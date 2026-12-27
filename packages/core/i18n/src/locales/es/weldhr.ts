@@ -1,3 +1,5 @@
+import { weldhrCustomFields } from './weldhr-custom-fields';
+
 export const weldhr = {
   title: 'WeldHR',
   common: {
@@ -1979,6 +1981,7 @@ export const weldhr = {
       departments: 'Departamentos',
       leaveTypes: 'Tipos de ausencia',
       workLocations: 'Lugares de trabajo',
+      customFields: 'Campos personalizados',
       selfService: 'Autoservicio',
       paySchedules: 'Calendarios de pagos',
     },
@@ -2696,4 +2699,5 @@ export const weldhr = {
       },
     },
   },
+  ...weldhrCustomFields,
 };

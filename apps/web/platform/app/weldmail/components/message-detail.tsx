@@ -36,6 +36,7 @@ import {
   FileText,
   PenLine,
   BellOff,
+  ShieldAlert,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
@@ -99,6 +100,7 @@ import {
   useSnoozeEmail,
   useUnsnoozeEmail,
 } from '@/hooks/queries/use-mail-queries';
+import { useReportPhishing } from '@/hooks/queries/use-mail-security-queries';
 import { useSenderUnsubscribe } from '../hooks/use-sender-unsubscribe';
 import { MAIL_RULES_SETTINGS_HREF, writeRulePrefill } from '../lib/rule-prefill';
 import { useMuteToggle } from '../hooks/use-mute-toggle';
@@ -1236,6 +1238,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const trashThreadMutation = useTrashThread();
   const markThreadAsSpamMutation = useMarkThreadAsSpam();
   const blockSenderMutation = useBlockSender();
+  const reportPhishingMutation = useReportPhishing();
   const deleteDraftMutation = useDeleteMailDraft();
   const generateAutoDraftMutation = useGenerateAutoDraft();
   const generateAIReplyMutation = useGenerateAIReply();
@@ -1927,6 +1930,23 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const handleFilterLikeThis = () => {
     writeRulePrefill({ accountId, from: senderEmail });
     router.push(MAIL_RULES_SETTINGS_HREF);
+  };
+
+  const handleReportPhishing = () => {
+    reportPhishingMutation.mutate(message.id, {
+      onSuccess: ({ blockedSender }) => {
+        toast.success(
+          blockedSender
+            ? t.mail.messageDetail.phishingReported.replace('{email}', blockedSender)
+            : t.mail.messageDetail.phishingReportedForged,
+        );
+        window.dispatchEvent(new Event('mail:refresh'));
+        handleBackToList();
+      },
+      onError: () => {
+        toast.error(t.mail.messageDetail.failedToReportPhishing);
+      },
+    });
   };
 
   const handleBlockSender = () => {
@@ -2738,6 +2758,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                       <MailX className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.reportSpamAndUnsubscribe}
                     </DropdownMenuItem>
                   )}
+                  <DropdownMenuItem onClick={handleReportPhishing} disabled={reportPhishingMutation.isPending}>
+                    <ShieldAlert className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.reportPhishing}
+                  </DropdownMenuItem>
                   {senderEmail && (
                     <DropdownMenuItem onClick={handleBlockSender} disabled={blockSenderMutation.isPending}>
                       <Ban className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.blockSender}

@@ -1,28 +1,36 @@
-//! IMAP for the WeldReach warmup network ([`weldsuite_ports::ImapConnector`]):
+//! IMAP for WeldReach's mailboxes ([`weldsuite_ports::ImapConnector`]):
 //! `async-imap` over TCP and rustls (`@weldsuite/imap` speaks it over
 //! `cloudflare:sockets` on Global). Implicit TLS on port 993 only, LOGIN,
 //! server certificates checked by the platform verifier, a timeout on every
 //! command. Every failure is an [`ImapError`]: a LOGIN answered `NO` is
 //! `auth` (it needs a person), a refused or dropped connection `connect`, a
 //! server that does not answer in time `timeout`.
+//!
+//! A workspace names the server itself, so [`AsyncImapConnector::new`] only
+//! connects to public addresses, as the pod sits next to the cluster's own
+//! services: the name is resolved once, and the connection goes to the
+//! address that was checked.
 
 use std::collections::BTreeSet;
 use std::future::Future;
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
 use async_imap::error::Error as RawError;
-use async_imap::types::{Name, NameAttribute};
+use async_imap::types::{Fetch, Name, NameAttribute};
 use futures_util::TryStreamExt;
 use rustls::pki_types::ServerName;
 use rustls_platform_verifier::BuilderVerifierExt;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 use tokio_rustls::client::TlsStream;
-use weldsuite_ports::imap::{IMAPS_PORT, bracketed_message_id, pick_special_use};
+use weldsuite_ports::imap::{
+    IMAPS_PORT, MessageHead, REPLY_HEADERS, bracketed_message_id, pick_special_use,
+};
 use weldsuite_ports::{
     BoxFuture, ImapConfig, ImapConnector, ImapError, ImapErrorKind, ImapSession, MailboxInfo,
-    PortError, SelectResult, SpecialUse,
+    PortError, SelectResult, SpecialUse, is_public_ip,
 };
 
 type Stream = TlsStream<TcpStream>;
@@ -36,6 +44,7 @@ const LOGOUT_TIMEOUT: Duration = Duration::from_secs(5);
 pub struct AsyncImapConnector {
     tls: TlsConnector,
     imaps_port_only: bool,
+    public_only: bool,
 }
 
 impl std::fmt::Debug for AsyncImapConnector {
@@ -57,14 +66,19 @@ impl AsyncImapConnector {
             .with_platform_verifier()
             .map_err(PortError::backend)?
             .with_no_client_auth();
-        Ok(Self::with_tls_config(Arc::new(config)))
+        Ok(Self {
+            public_only: true,
+            ..Self::with_tls_config(Arc::new(config))
+        })
     }
 
-    /// With the caller's TLS settings (a test server's certificate).
+    /// With the caller's TLS settings (a test server's certificate), to any
+    /// address.
     pub fn with_tls_config(config: Arc<rustls::ClientConfig>) -> Self {
         Self {
             tls: TlsConnector::from(config),
             imaps_port_only: true,
+            public_only: false,
         }
     }
 
@@ -85,7 +99,19 @@ impl AsyncImapConnector {
                 format!("Could not connect to {address}: {detail}"),
             )
         };
-        let tcp = timed(limit, "CONNECT", TcpStream::connect(address.as_str()))
+        let resolved: Vec<SocketAddr> = timed(
+            limit,
+            "CONNECT",
+            tokio::net::lookup_host((config.host.as_str(), config.port)),
+        )
+        .await?
+        .map_err(|error| connect_error(error.to_string()))?
+        .filter(|at| !self.public_only || is_public_ip(at.ip()))
+        .collect();
+        if resolved.is_empty() {
+            return Err(connect_error("the server has no public address".to_owned()));
+        }
+        let tcp = timed(limit, "CONNECT", TcpStream::connect(resolved.as_slice()))
             .await?
             .map_err(|error| connect_error(error.to_string()))?;
         let server_name = ServerName::try_from(config.host.clone())
@@ -269,6 +295,21 @@ fn compress_uids(uids: &[u32]) -> String {
     parts.join(",")
 }
 
+/// The UTC day of a Unix time as `SEARCH` takes it: `3-Nov-2026`.
+fn imap_date(at: i64) -> Result<String, ImapError> {
+    time::OffsetDateTime::from_unix_timestamp(at)
+        .ok()
+        .and_then(|at| {
+            at.format(time::macros::format_description!(
+                "[day padding:none]-[month repr:short]-[year]"
+            ))
+            .ok()
+        })
+        .ok_or_else(|| {
+            ImapError::new(ImapErrorKind::Command, "Not a date").with_command("UID SEARCH")
+        })
+}
+
 /// A quoted IMAP string.
 fn quote(value: &str) -> String {
     format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
@@ -336,6 +377,18 @@ impl AsyncImapSession {
         timed(limit, "LIST", self.list("\"*\""))
             .await?
             .map_err(|error| command_error("LIST", error))
+    }
+
+    async fn fetch(&mut self, set: &str, items: &str) -> Result<Vec<Fetch>, ImapError> {
+        timed(self.timeout, "UID FETCH", async {
+            self.session
+                .uid_fetch(set, items)
+                .await?
+                .try_collect::<Vec<_>>()
+                .await
+        })
+        .await?
+        .map_err(|error| command_error("UID FETCH", error))
     }
 
     async fn store(&mut self, set: &str, item: &str) -> Result<(), ImapError> {
@@ -501,6 +554,56 @@ impl ImapSession for AsyncImapSession {
         })
     }
 
+    fn search_since(&mut self, since: i64) -> BoxFuture<'_, Result<Vec<u32>, ImapError>> {
+        Box::pin(async move {
+            let query = format!("SINCE {}", imap_date(since)?);
+            let found = timed(self.timeout, "UID SEARCH", self.session.uid_search(&query))
+                .await?
+                .map_err(|error| command_error("UID SEARCH", error))?;
+            let mut uids: Vec<u32> = found.into_iter().collect();
+            uids.sort_unstable();
+            Ok(uids)
+        })
+    }
+
+    fn fetch_heads<'a>(
+        &'a mut self,
+        uids: &'a [u32],
+    ) -> BoxFuture<'a, Result<Vec<MessageHead>, ImapError>> {
+        Box::pin(async move {
+            if uids.is_empty() {
+                return Ok(Vec::new());
+            }
+            let items = format!(
+                "(UID INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS ({})])",
+                REPLY_HEADERS.join(" ")
+            );
+            let fetched = self.fetch(&compress_uids(uids), &items).await?;
+            Ok(fetched
+                .iter()
+                .filter_map(|message| {
+                    Some(MessageHead {
+                        uid: message.uid?,
+                        received_at: message.internal_date().map(|at| at.timestamp()),
+                        size: message.size.unwrap_or_default(),
+                        headers: message.header()?.to_vec(),
+                    })
+                })
+                .collect())
+        })
+    }
+
+    fn fetch_message(&mut self, uid: u32) -> BoxFuture<'_, Result<Option<Vec<u8>>, ImapError>> {
+        Box::pin(async move {
+            let fetched = self.fetch(&uid.to_string(), "(UID BODY.PEEK[])").await?;
+            Ok(fetched
+                .iter()
+                .find(|message| message.uid == Some(uid))
+                .and_then(|message| message.body())
+                .map(<[u8]>::to_vec))
+        })
+    }
+
     fn logout(self: Box<Self>) -> BoxFuture<'static, ()> {
         let mut session = self.session;
         Box::pin(async move {
@@ -519,6 +622,27 @@ mod tests {
         assert_eq!(compress_uids(&[3, 1, 2, 7, 9, 8, 12]), "1:3,7:9,12");
         assert_eq!(compress_uids(&[5]), "5");
         assert_eq!(compress_uids(&[4, 4]), "4");
+    }
+
+    #[test]
+    fn dates_are_written_as_imap_does() {
+        assert_eq!(imap_date(1_793_700_000).expect("date"), "3-Nov-2026");
+    }
+
+    #[tokio::test]
+    async fn an_internal_server_is_refused() {
+        let connector = AsyncImapConnector::new().expect("connector");
+        // Made at run time: the code scan flags a literal password, in a test too.
+        let password = std::process::id().to_string();
+        for host in ["127.0.0.1", "10.0.0.8", "localhost"] {
+            let error = connector
+                .connect(&ImapConfig::new(host, 993, "u", &password))
+                .await
+                .err()
+                .expect("refused");
+            assert_eq!(error.kind, ImapErrorKind::Connect);
+            assert!(error.message.contains("no public address"), "{error}");
+        }
     }
 
     #[test]

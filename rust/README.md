@@ -153,19 +153,22 @@ scheduled jobs. It serves every module:
   without the binding does), and the recordings bucket, so there is nothing
   to transcribe yet; see `meet-transcription` and `meet-recordings` below)
 - **reach** (WeldReach, cold-email outreach: access, settings, the
-  connected domains and mailboxes (listed, read, updated and deleted; there
-  is no mailbox provider to create them at), prospects and their imports,
+  connected domains and mailboxes (a workspace connects
+  a mailbox it already has with its SMTP and IMAP login; both are checked
+  before anything is stored, encrypted with the keyring), prospects and their imports,
   lists, campaigns, suppressions, the overview, the reply inbox with answers
   sent from the customer's own mailbox over SMTP (lettre), and the CRM
   hand-off, all behind the `weldreach` app-access gate; the shared logic is `crates/reach-domain`.
-  The inbox subscription is Global's billing-worker (Stripe); here billing
-  is off, as for bank connections: mailboxes are provisioned unbilled,
+  The inbox subscription is Global's billing-worker (Stripe); here a
+  connected mailbox costs nothing extra:
   `GET /billing` is `null` and `POST /billing/setup` answers 409
   `BILLING_OFF` (the platform leaves out the payment step). The send engine
   runs as `weldsuite cron reach-send-sweep` and the `reach-send`
   subscriber of `weldsuite consume` (NATS stream `REACH_SEND`; without
   NATS the cron sends itself), with the hourly `reach-warmup-sweep`. Replies, auto-replies and bounces
-  (reach-api's `email()` handler, Cloudflare Email Routing on Global) come
+  are read from the connected mailboxes over IMAP every five minutes
+  (`reach-reply-sweep`), without marking anything as read and keeping only
+  mail that belongs to a campaign; mail forwarded to a reply address comes
   in through Haraka: see "Inbound mail" below. The AI label of a reply is
   not available (no AI port, as for mail AI): a reply that answers a
   campaign is labelled `unclassified`, as reach-api does without a model,
@@ -492,7 +495,7 @@ WeldObjects tools (`/v1/custom-objects`), and `submit_feedback`.
 Features this backend lacks inside the modules it serves are listed in
 `/config.json` as `unavailableFeatures` (`bins/weldsuite/src/edition.rs`), so
 the platform hides them: SSO connections, billing (without
-`BILLING_PROVIDER=mollie`), WeldReach inbox billing (likewise), credit
+`BILLING_PROVIDER=mollie`), WeldReach inbox billing (always), credit
 top-up (without Mollie), paid apps,
 desktop sign-in, analytics, search reindex, company logos, mail domains, free
 `weldmail.com` addresses, mail AI, help center custom domains,
@@ -1237,6 +1240,8 @@ import that is due: desk-api's sweep on Global, core-objects' code here),
 `reach-send-sweep` every minute (WeldReach's sends: queued
 on NATS for `weldsuite consume`'s `reach-send` with `REACH_SEND_QUEUE=nats`,
 which the chart sets with `consume.enabled`, else sent by the job itself),
+`reach-reply-sweep` every five minutes (WeldReach's reading of the replies in
+connected mailboxes, over IMAP),
 `reach-warmup-sweep` hourly (WeldReach's warmup progress),
 `reach-warmup-dispatch` every minute,
 `reach-warmup-plan` every 30 minutes and `reach-warmup-daily` at 02:30 UTC
@@ -1289,7 +1294,9 @@ out as system mail, Slack webhooks and the customers' S3 stores over a client
 that connects to public addresses only; and the custom collector domains
 still pending, whose cert-manager `Certificate` and `Ingress` it creates once
 their CNAME points at the collector host, with `PANEL_CUSTOM_DOMAINS` below;
-nothing while panel is not served). The server reads
+nothing while panel is not served), and `certificate-renewals` daily (warns a
+workspace's admins when cert-manager can't renew the certificate of one of its
+own host names; nothing while custom domains are off). The server reads
 environment variables only (`bins/weldsuite/src/config.rs`).
 At start it logs a "Global default" warning for every setting still on a value
 that assumes the Global edition (`global_defaults` in `config.rs`: no
@@ -1982,12 +1989,8 @@ billing: a package's price is before VAT, so `POST /api/credits/checkout`
 needs the billing details, charges the price plus VAT against a `credits`
 charge (`modules/core-billing/src/top_up.rs`, handed to the top-up as its
 `TopUpBilling`), and a paid top-up is invoiced like a plan charge.
-WeldReach inboxes ride on the plan's charge (`modules/core-billing/src/addons.rs`,
-handed to the reach module as its `InboxBilling`, and to the renewal job as
-its `AddonSource`): €8.00 each per month before VAT, every live inbox on each
-anchor, one added between anchors at once for the rest of the month, none
-refunded, and only with a paid plan (402 `PAID_PLAN_REQUIRED`). When the plan
-ends they pause (WeldReach's billing status `canceled`) until a paid plan or a
+A mailbox connected to WeldReach is never charged for. When the plan ends the
+mailboxes pause (WeldReach's billing status `canceled`) until a paid plan or a
 comp resumes them. Not yet on Mollie: domains, phone numbers, paid apps and the SSO add-on.
 
 ## Inbound mail

@@ -144,7 +144,11 @@ async fn list_comments(caller: &Caller, f: Filters) -> Reply {
                 all = all.add(Comment::AuthorId.eq(author_id));
             }
             if scoped {
-                let mut visible = Condition::all().add(tasks::Column::DeletedAt.is_null());
+                let mut visible = Condition::all()
+                    .add(tasks::Column::DeletedAt.is_null())
+                    .add(weldsuite_flow_domain::hr_tasks::hr_tasks_open_to(
+                        &caller.user_id,
+                    ));
                 if !all_projects {
                     visible = visible.add(
                         Condition::any()

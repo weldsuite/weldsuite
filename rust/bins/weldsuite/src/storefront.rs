@@ -57,7 +57,7 @@ fn parent(host: &str) -> Option<String> {
 
 /// Custom shop domains through cert-manager, made once per process; `None`
 /// without `STOREFRONT_CUSTOM_DOMAINS=cert-manager` or outside a cluster.
-fn custom_domains() -> Option<Arc<CertManagerHosts>> {
+pub(crate) fn custom_domains() -> Option<Arc<CertManagerHosts>> {
     static DOMAINS: OnceLock<Option<Arc<CertManagerHosts>>> = OnceLock::new();
     DOMAINS
         .get_or_init(|| {

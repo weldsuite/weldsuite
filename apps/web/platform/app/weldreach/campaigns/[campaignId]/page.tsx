@@ -5,8 +5,8 @@
  * Launch / Pause / Resume on the right; the campaign's name is in the breadcrumb.
  *
  * The API validates a launch (an active mailbox, a sender identity, steps and
- * prospects) and its message is shown as is, so the user sees exactly what is
- * missing.
+ * prospects). When it refuses one, the page lists what is missing, each with a
+ * link to where it is fixed.
  */
 
 import { useState } from 'react';
@@ -26,7 +26,8 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { ReachCampaignDetail } from '@weldsuite/app-api-client/schemas/reach';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { useParams, useRouter, useSearchParams } from '@/lib/router';
+import { Link, useParams, useRouter, useSearchParams } from '@/lib/router';
+import { apiErrorDetails } from '@/lib/partner/api-errors';
 import { EditorWizardNav } from '@/components/editor-wizard-nav';
 import {
   useLaunchReachCampaign,
@@ -66,6 +67,22 @@ const PAUSED_REASON_KEYS: Record<string, string> = {
   domain_expired: 'reachEngage.campaign.pausedReasons.domain_expired',
 };
 
+/** What reach-api can find missing at a launch (`details.problems`), and the page that fixes it. */
+const LAUNCH_PROBLEMS = ['no_steps', 'no_prospects', 'no_active_mailbox', 'no_sender_identity'] as const;
+type LaunchProblem = (typeof LAUNCH_PROBLEMS)[number];
+
+const LAUNCH_PROBLEM_PATHS: Record<LaunchProblem, (basePath: string) => string> = {
+  no_steps: (basePath) => basePath,
+  no_prospects: (basePath) => `${basePath}?tab=prospects`,
+  no_active_mailbox: (basePath) => `${basePath}?tab=mailboxes`,
+  no_sender_identity: () => '/settings/apps/weldreach',
+};
+
+function launchProblemsOf(err: unknown): LaunchProblem[] {
+  const problems = apiErrorDetails<{ problems?: unknown }>(err)?.problems;
+  return Array.isArray(problems) ? LAUNCH_PROBLEMS.filter((problem) => problems.includes(problem)) : [];
+}
+
 export default function ReachCampaignPage() {
   const { campaignId } = useParams<{ campaignId: string }>();
   const { data: campaign, isLoading, error } = useReachCampaign(campaignId);
@@ -102,6 +119,7 @@ function CampaignDetail({ campaign }: Readonly<{ campaign: ReachCampaignDetail }
   const requestedTab = searchParams.get('tab');
   const tab: TabId = isTabId(requestedTab) ? requestedTab : 'sequence';
   const [failure, setFailure] = useState<string | null>(null);
+  const [launchProblems, setLaunchProblems] = useState<LaunchProblem[]>([]);
   const [confirmingLaunch, setConfirmingLaunch] = useState(false);
   // The Sequence tab puts its Save / Discard here, next to Launch, as WeldConnect's editor does.
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(null);
@@ -115,10 +133,13 @@ function CampaignDetail({ campaign }: Readonly<{ campaign: ReachCampaignDetail }
 
   async function run(action: () => Promise<unknown>, fallback: string) {
     setFailure(null);
+    setLaunchProblems([]);
     try {
       await action();
     } catch (err) {
-      setFailure(errorMessage(err, fallback));
+      const problems = launchProblemsOf(err);
+      if (problems.length > 0) setLaunchProblems(problems);
+      else setFailure(errorMessage(err, fallback));
     }
   }
 
@@ -193,9 +214,24 @@ function CampaignDetail({ campaign }: Readonly<{ campaign: ReachCampaignDetail }
         }
       />
 
-      {(failure || showPausedReason) && (
+      {(failure || launchProblems.length > 0 || showPausedReason) && (
         <div className="space-y-2 px-4 pt-3">
           <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
+          {launchProblems.length > 0 && (
+            <div role="alert">
+              <InfoBanner variant="warning" title={t('reachEngage.campaign.launchProblems.title')}>
+                <ul className="list-disc space-y-1 pl-4">
+                  {launchProblems.map((problem) => (
+                    <li key={problem}>
+                      <Link href={LAUNCH_PROBLEM_PATHS[problem](basePath)} className="underline underline-offset-2">
+                        {t(`reachEngage.campaign.launchProblems.${problem}`)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </InfoBanner>
+            </div>
+          )}
           {showPausedReason && (
             <InfoBanner variant="warning" title={t('reachEngage.campaign.pausedTitle')}>
               {pausedReasonKey

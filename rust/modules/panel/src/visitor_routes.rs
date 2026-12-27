@@ -15,7 +15,9 @@ use weldsuite_catalogs::permission_keys::{
 };
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
-use crate::{PanelState, ai_summaries, crm_links, groups, heatmaps, live, people, sessions};
+use crate::{
+    PanelState, ai_summaries, crm_links, crm_person_usage, groups, heatmaps, live, people, sessions,
+};
 
 /// `/api/panel/people`.
 pub fn people_router<S, Q>(state: PanelState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
@@ -80,6 +82,11 @@ where
         .route(
             "/people/{id}",
             get(crm_links::person_activity)
+                .route_layer(gate.require([PANEL_PEOPLE_READ, PEOPLE_READ])),
+        )
+        .route(
+            "/people/{id}/usage",
+            get(crm_person_usage::person_usage)
                 .route_layer(gate.require([PANEL_PEOPLE_READ, PEOPLE_READ])),
         )
         .route(

@@ -2739,7 +2739,32 @@ export const settings = {
         limits: 'Sending limits',
         labels: 'Labels',
         rules: 'Rules',
+        security: 'Security',
         groups: 'Groups',
+      },
+      security: {
+        title: 'Phishing protection',
+        description:
+          'WeldMail checks incoming email for signs of phishing, such as a colleague’s name on an outside address, a domain that resembles yours, or a link that opens another site than it shows.',
+        levels: {
+          relaxed: {
+            label: 'Relaxed',
+            hint: 'Shows a warning on suspicious email, but never moves it to Spam for these signs.',
+          },
+          standard: {
+            label: 'Standard',
+            hint: 'Shows a warning on suspicious email, and moves it to Spam when it is almost certainly phishing.',
+          },
+          strict: {
+            label: 'Strict',
+            hint: 'Moves email to Spam at the first strong sign. Also points out weaker signs, such as a different reply address, and senders who never wrote to you before.',
+          },
+        },
+        save: 'Save',
+        saved: 'Phishing protection updated',
+        saveFailed: 'Failed to update phishing protection',
+        loadFailed: 'Failed to load phishing protection',
+        adminOnly: 'Only an owner or admin can change this.',
       },
       limits: {
         title: 'Sending limits',
@@ -4526,7 +4551,7 @@ export const settings = {
         telnyx: 'Phone numbers, calls and their recordings, text messages and caller details',
         cloudflare: 'Names of the domains registered there, and their auto-renew and transfer-lock settings',
         haveibeenpwned: 'The first 5 characters of a hash of each saved password, never the password or whose it is',
-        google: 'Calendar events, email sent through Gmail and spreadsheet rows',
+        google: 'Calendar events, email sent and replies read through Gmail, and spreadsheet rows',
         microsoft: 'Managed devices, repositories and pull requests, and Teams messages',
         slack: 'Messages, channels and the people in them',
         discord: 'Messages, channels and the people in them',
@@ -4550,6 +4575,7 @@ export const settings = {
         'host-registrar': 'WeldHost domains registered at Cloudflare Registrar',
         'calendar-google': 'Google Calendar sync',
         'connect-google': 'The Gmail, Google Sheets and Google Calendar steps in WeldConnect',
+        'reach-google': 'WeldReach mailboxes at Google Workspace',
         'assets-intune': 'The Microsoft Intune import of the asset register',
         'merge-azure-devops': 'WeldMerge with Azure DevOps',
         'connect-teams': 'The Microsoft Teams step in WeldConnect',

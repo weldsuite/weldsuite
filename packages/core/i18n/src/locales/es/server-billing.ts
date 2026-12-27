@@ -18,6 +18,15 @@ export const serverStrings = {
       refused:
         'El cobro de la renovación de {domain} no se ha completado. Revisa el método de pago en Facturación y renuévalo desde WeldHost antes del {date}.',
     },
+    /** The in-app warning that a connected host name's certificate isn't renewing. */
+    certificate: {
+      failingTitle: 'El certificado SSL de {host} no se renueva',
+      failing:
+        'El certificado SSL gratuito de {host} caduca el {date} y WeldSuite no puede renovarlo. Comprueba que su DNS siga apuntando a WeldSuite; la renovación se vuelve a intentar sola.',
+      expiredTitle: 'El certificado SSL de {host} ha caducado',
+      expired:
+        'Quienes visitan {host} ven ahora un aviso de seguridad: su certificado SSL caducó el {date} y WeldSuite no puede renovarlo. Comprueba que su DNS siga apuntando a WeldSuite; después se emite solo un certificado nuevo.',
+    },
   },
   plan: {
     description: '{plan}, {seats}, {cycle}',

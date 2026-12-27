@@ -65,6 +65,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch deliverable": "Deliverable ophalen mislukt",
   "Failed to fetch digest settings": "Samenvattingsinstellingen ophalen mislukt",
   "Failed to fetch directory channels": "Kanalenoverzicht ophalen mislukt",
+  "Failed to fetch the certificates": "Certificaten ophalen mislukt",
   "Failed to fetch domain": "Domein ophalen mislukt",
   "Failed to fetch domain transfer": "Domeinverhuizing ophalen mislukt",
   "Failed to fetch domains": "Domeinen ophalen mislukt",

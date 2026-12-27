@@ -6,13 +6,19 @@
 //! a `5.1.x` or `5.2.1` status is the recipient (`rcpt`), a connection or TLS
 //! failure is `connect`, a timeout leaves the delivery uncertain (never
 //! retried), anything else is `data`.
+//!
+//! A workspace names the server itself, so only public addresses are
+//! connected to, as the pod sits next to the cluster's own services: the
+//! name is resolved once, and the connection goes to the address that was
+//! checked (its certificate still has to carry the name).
 
 use std::time::Duration;
 
 use lettre::address::Envelope;
 use lettre::transport::smtp::authentication::Credentials;
+use lettre::transport::smtp::client::{Tls, TlsParameters};
 use lettre::{Address, AsyncSmtpTransport, AsyncTransport, Tokio1Executor};
-use weldsuite_ports::BoxFuture;
+use weldsuite_ports::{BoxFuture, is_public_ip};
 use weldsuite_reach_domain::smtp::{SmtpConfig, SmtpEnvelope, SmtpSendResult, SmtpTransport};
 
 /// `commandTimeoutMs`'s default.
@@ -55,6 +61,57 @@ fn classify(error: &lettre::transport::smtp::Error) -> SmtpSendResult {
     failure("data", text, permanent)
 }
 
+/// The server's public address, IPv4 first (not every cluster routes IPv6).
+async fn public_address(host: &str, port: u16) -> Result<String, String> {
+    let resolved = tokio::time::timeout(TIMEOUT, tokio::net::lookup_host((host, port)))
+        .await
+        .map_err(|_| format!("{host} was not resolved in time"))?
+        .map_err(|error| error.to_string())?;
+    let mut public: Vec<std::net::IpAddr> = resolved
+        .map(|at| at.ip())
+        .filter(|ip| is_public_ip(*ip))
+        .collect();
+    public.sort_by_key(std::net::IpAddr::is_ipv6);
+    public
+        .first()
+        .map(ToString::to_string)
+        .ok_or_else(|| format!("{host} has no public address"))
+}
+
+/// A connection to the server with its login: implicit TLS on 465, STARTTLS
+/// (required) otherwise.
+async fn transport_to(config: &SmtpConfig) -> Result<AsyncSmtpTransport<Tokio1Executor>, String> {
+    let tls = TlsParameters::new(config.host.clone()).map_err(|error| error.to_string())?;
+    let address = public_address(&config.host, config.port).await?;
+    Ok(
+        AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(address)
+            .tls(if config.secure {
+                Tls::Wrapper(tls)
+            } else {
+                Tls::Required(tls)
+            })
+            .port(config.port)
+            .credentials(Credentials::new(
+                config.username.clone(),
+                config.password.clone(),
+            ))
+            .timeout(Some(TIMEOUT))
+            .build(),
+    )
+}
+
+fn success(response: String) -> SmtpSendResult {
+    SmtpSendResult {
+        ok: true,
+        response,
+        stage: String::new(),
+        permanent: false,
+        recipient_rejected: false,
+        auth_failed: false,
+        delivery_uncertain: false,
+    }
+}
+
 impl SmtpTransport for LettreSmtp {
     fn send(
         &self,
@@ -63,21 +120,9 @@ impl SmtpTransport for LettreSmtp {
         raw: String,
     ) -> BoxFuture<'_, Result<SmtpSendResult, String>> {
         Box::pin(async move {
-            let builder = if config.secure {
-                AsyncSmtpTransport::<Tokio1Executor>::relay(&config.host)
-            } else {
-                AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&config.host)
-            };
-            let transport = match builder {
-                Ok(builder) => builder
-                    .port(config.port)
-                    .credentials(Credentials::new(
-                        config.username.clone(),
-                        config.password.clone(),
-                    ))
-                    .timeout(Some(TIMEOUT))
-                    .build(),
-                Err(error) => return Ok(failure("connect", error.to_string(), false)),
+            let transport = match transport_to(&config).await {
+                Ok(transport) => transport,
+                Err(error) => return Ok(failure("connect", error, false)),
             };
             let from: Option<Address> = envelope.from.parse().ok();
             let to: Vec<Address> = envelope.to.iter().filter_map(|t| t.parse().ok()).collect();
@@ -86,21 +131,59 @@ impl SmtpTransport for LettreSmtp {
                 Err(error) => return Ok(failure("mail", error.to_string(), true)),
             };
             match transport.send_raw(&lettre_envelope, raw.as_bytes()).await {
-                Ok(response) => Ok(SmtpSendResult {
-                    ok: true,
-                    response: format!(
-                        "{} {}",
-                        u16::from(response.code()),
-                        response.message().collect::<Vec<_>>().join(" ")
-                    ),
-                    stage: String::new(),
-                    permanent: false,
-                    recipient_rejected: false,
-                    auth_failed: false,
-                    delivery_uncertain: false,
-                }),
+                Ok(response) => Ok(success(format!(
+                    "{} {}",
+                    u16::from(response.code()),
+                    response.message().collect::<Vec<_>>().join(" ")
+                ))),
                 Err(error) => Ok(classify(&error)),
             }
         })
+    }
+
+    fn verify(&self, config: SmtpConfig) -> BoxFuture<'_, Result<SmtpSendResult, String>> {
+        Box::pin(async move {
+            let transport = match transport_to(&config).await {
+                Ok(transport) => transport,
+                Err(error) => return Ok(failure("connect", error, false)),
+            };
+            Ok(match transport.test_connection().await {
+                Ok(true) => success(String::new()),
+                Ok(false) => failure(
+                    "connect",
+                    "the server closed the connection".to_owned(),
+                    false,
+                ),
+                Err(error) => classify(&error),
+            })
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn an_internal_server_is_refused() {
+        for host in ["127.0.0.1", "169.254.169.254", "localhost"] {
+            let result = LettreSmtp
+                .verify(SmtpConfig {
+                    host: host.to_owned(),
+                    port: 465,
+                    secure: true,
+                    username: "u".to_owned(),
+                    password: "p".to_owned(),
+                })
+                .await
+                .expect("answered");
+            assert!(!result.ok);
+            assert_eq!(result.stage, "connect");
+            assert!(
+                result.response.contains("no public address"),
+                "{}",
+                result.response
+            );
+        }
     }
 }
