@@ -818,6 +818,7 @@ export function settingsCommands(
     { code: 'welddesk', title: search.helpdeskSettings, keywords: `${search.helpdeskSettings} ${search.configureHelpdesk}`, href: '/settings/apps/welddesk' },
     { code: 'welddrive', title: 'WeldDrive', keywords: 'welddrive drive files public links share externally password settings', href: '/settings/apps/welddrive' },
     { code: 'weldmail', title: 'WeldMail', keywords: `weldmail ${search.mailAccounts} ${search.manageMailAccounts} labels signatures`, href: '/settings/apps/weldmail' },
+    { code: 'weldmeet', title: 'WeldMeet', keywords: 'weldmeet meetings guests names blocked words settings', href: '/settings/apps/weldmeet' },
     { code: 'weldcommerce', title: 'WeldCommerce', keywords: 'weldcommerce commerce orders order numbers prefix currency settings', href: '/settings/apps/weldcommerce' },
     { code: 'weldstash', title: 'WeldStash', keywords: 'weldstash warehouse replenishment reorder forecast sales history import settings', href: '/settings/apps/weldstash' },
     { code: 'weldmerge', title: 'WeldMerge', keywords: 'weldmerge git providers repositories teams labels settings', href: '/settings/apps/weldmerge' },

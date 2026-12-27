@@ -58,6 +58,7 @@ use crate::sessions::{
     avatars_for, build_participant, ensure_presets_for, guest_removed, host_present,
     lifecycle_env_for, member_name, save_participant,
 };
+use crate::settings::name_blocked;
 use crate::table::row_json;
 use crate::{MeetState, RequestParts, now, validate};
 
@@ -165,6 +166,16 @@ pub(crate) fn invite_only() -> Response {
         StatusCode::FORBIDDEN,
         "INVITE_ONLY",
         "You are not invited to this meeting",
+    )
+    .into_response()
+}
+
+/// The guest's name holds a word the workspace blocks (`crate::settings`).
+fn name_not_allowed() -> Response {
+    ApiError::new(
+        StatusCode::BAD_REQUEST,
+        "NAME_NOT_ALLOWED",
+        "This name can't be used in this meeting",
     )
     .into_response()
 }
@@ -716,7 +727,14 @@ async fn join_meeting(
     let session = running_session(db, &meeting)
         .await
         .map_err(|e| e.to_string())?;
-    let (invited, add_attendee) = match join_verdict(&meeting, session.as_ref(), email) {
+    let verdict = join_verdict(&meeting, session.as_ref(), email);
+    // Checked before the guest waits too, and before their name is stored.
+    if matches!(verdict, Verdict::Waiting(_) | Verdict::Admit { .. })
+        && name_blocked(db, name).await.map_err(|e| e.to_string())?
+    {
+        return Ok(name_not_allowed());
+    }
+    let (invited, add_attendee) = match verdict {
         Verdict::Removed => return Ok(Data(json!({ "status": "removed" })).into_response()),
         Verdict::Cancelled => return Ok(meeting_cancelled()),
         Verdict::Ended => return Ok(Data(json!({ "status": "ended" })).into_response()),

@@ -2629,6 +2629,27 @@ export const settings = {
       description: 'Hoe WeldFlow-taken in je agenda terechtkomen.',
     },
 
+    weldmeet: {
+      title: 'WeldMeet',
+      description: 'Regels voor de gasten die aan je vergaderingen deelnemen.',
+      blockedNames: {
+        title: 'Geblokkeerde woorden in gastnamen',
+        description: 'Een gast met een van deze woorden in de naam moet eerst een andere naam invullen om te kunnen deelnemen.',
+        label: 'Woord of woordgroep',
+        hint: 'Alleen hele woorden tellen. Hoofdletters en accenten maken niet uit. Scheid meerdere woorden met komma’s.',
+        add: 'Toevoegen',
+        remove: '{word} verwijderen',
+        listLabel: 'Geblokkeerde woorden',
+        empty: 'Nog geen geblokkeerde woorden. Gasten kunnen elke naam gebruiken.',
+        saved: 'Geblokkeerde woorden opgeslagen',
+        saveFailed: 'De geblokkeerde woorden konden niet worden opgeslagen. Probeer het opnieuw.',
+        loadFailed: 'De geblokkeerde woorden konden niet worden geladen.',
+        invalid: 'Vul een woord in met minstens één letter of cijfer.',
+        tooLong: 'Een woord mag maximaal {count} tekens lang zijn.',
+        duplicate: 'Dit woord staat al in de lijst.',
+        tooMany: 'De lijst kan maximaal {count} woorden bevatten.',
+      },
+    },
     weldcalendar: {
       title: 'WeldCalendar',
       personalDescription: 'Agenda’s die je met WeldCalendar synchroniseert.',

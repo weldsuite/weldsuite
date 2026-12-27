@@ -944,6 +944,9 @@
     "started",
     "completed"
   ],
+  "meeting_settings": [
+    "updated"
+  ],
   "meeting_waitlist": [
     "created",
     "updated",

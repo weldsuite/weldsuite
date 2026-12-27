@@ -567,6 +567,10 @@ pub static SKIPPED: &[(&str, Skip)] = &[
         "meeting_bot_session",
         Skip::Unpublished("meeting_bot_sessions are written without events"),
     ),
+    (
+        "meeting_settings",
+        Skip::Settings("the weldmeet key of workspace_settings.custom_settings"),
+    ),
     // weldmerge
     (
         "merge_security_settings",

@@ -18,7 +18,7 @@ import type { JoinResult, JoinedSession, MeetingInfo } from '@/lib/contract'
 export type UnavailableReason = 'notFound' | 'workspaceOnly' | 'cancelled' | 'completed' | 'error'
 
 /** Why a join attempt failed, shown on the landing page with the form still there. */
-export type JoinError = 'inviteOnly' | 'locked' | 'invalid' | 'rateLimited' | 'unreachable' | 'media' | 'generic'
+export type JoinError = 'inviteOnly' | 'locked' | 'nameNotAllowed' | 'invalid' | 'rateLimited' | 'unreachable' | 'media' | 'generic'
 
 /** How the guest's time in the meeting ended. `resolving` while the page asks whether they were removed or the meeting ended. */
 export type EndReason = 'left' | 'hostEnded' | 'removed' | 'rejected' | 'lost' | 'resolving'
@@ -98,6 +98,8 @@ export function joinErrorFor(code: string): JoinError {
       return 'inviteOnly'
     case 'MEETING_LOCKED':
       return 'locked'
+    case 'NAME_NOT_ALLOWED':
+      return 'nameNotAllowed'
     case 'VALIDATION_ERROR':
       return 'invalid'
     case 'RATE_LIMITED':
