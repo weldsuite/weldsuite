@@ -8,6 +8,8 @@
     reason = "test fixtures are written in SQL"
 )]
 
+use std::sync::atomic::{AtomicU32, Ordering};
+
 use serde_json::Value;
 use weldsuite_books_domain::http::BooksState;
 use weldsuite_books_domain::order_vat_repair::{Missing, Reason, find, repair};
@@ -18,12 +20,15 @@ use weldsuite_commerce_domain::payments::books::{
 use weldsuite_db::PgPool;
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 
+/// The tests run side by side, so two of them can read the same nanosecond.
 fn fresh(prefix: &str) -> String {
+    static COUNT: AtomicU32 = AtomicU32::new(0);
+    let count = COUNT.fetch_add(1, Ordering::Relaxed);
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .expect("clock")
         .as_nanos();
-    format!("{prefix}{nanos:x}")
+    format!("{prefix}{nanos:x}{count:x}")
 }
 
 async fn account(
