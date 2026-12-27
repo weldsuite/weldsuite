@@ -28,6 +28,10 @@ const SOURCE_APP: Record<CrmAutoAddSource, string> = {
   email: 'weldmail',
   meetings: 'weldmeet',
   helpdesk: 'welddesk',
+  signatures: 'weldsign',
+  forms: 'weldforms',
+  bookings: 'weldcalendar',
+  panel: 'weldpanel',
 };
 
 /**

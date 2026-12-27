@@ -33,7 +33,7 @@ function settings(enabled: boolean) {
     autoAdd: {
       enabled,
       createCompanies: false,
-      sources: { email: true, meetings: true, helpdesk: false },
+      sources: { email: true, meetings: true, helpdesk: false, signatures: true, forms: true, bookings: true, panel: false },
     },
   };
 }
@@ -69,6 +69,20 @@ describe('AutoAddSettings', () => {
     expect(m.mutate).toHaveBeenCalledWith({ autoAdd: { sources: { helpdesk: true } } }, expect.anything());
     await userEvent.click(screen.getByRole('switch', { name: ta.companiesLabel }));
     expect(m.mutate).toHaveBeenCalledWith({ autoAdd: { createCompanies: true } }, expect.anything());
+  });
+
+  it('has a switch for every source, WeldPanel off', async () => {
+    m.settings.data = settings(true);
+    render(<AutoAddSettings />);
+    for (const source of ['signatures', 'forms', 'bookings'] as const) {
+      const box = screen.getByRole('checkbox', { name: ta.sources[source].label });
+      expect(box).toBeChecked();
+      expect(box).toHaveAccessibleDescription(ta.sources[source].description);
+    }
+    const panel = screen.getByRole('checkbox', { name: ta.sources.panel.label });
+    expect(panel).not.toBeChecked();
+    await userEvent.click(panel);
+    expect(m.mutate).toHaveBeenCalledWith({ autoAdd: { sources: { panel: true } } }, expect.anything());
   });
 
   it('tells the person whether the change was saved', async () => {

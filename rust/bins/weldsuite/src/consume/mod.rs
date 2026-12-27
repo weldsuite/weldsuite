@@ -72,6 +72,7 @@ mod analytics_writer;
 mod config;
 mod dmarc;
 pub(crate) mod lake_writer;
+mod panel_crm;
 mod panel_state;
 
 use std::process::ExitCode;
@@ -758,6 +759,7 @@ async fn panel_state(
             valkey,
             config.valkey_cache_prefix.clone(),
         )),
+        events: connector_ports(config, services).0,
         settings,
     });
     Ok((applier, lease))

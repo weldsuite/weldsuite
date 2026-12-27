@@ -1755,6 +1755,22 @@ export const crm = {
             label: 'WeldDesk',
             description: 'Klanten aan wie een medewerker in WeldDesk heeft geantwoord.',
           },
+          signatures: {
+            label: 'WeldSign',
+            description: 'Mensen aan wie u een document stuurt om te ondertekenen.',
+          },
+          forms: {
+            label: 'WeldForms',
+            description: 'Mensen die een formulier insturen met hun e-mailadres.',
+          },
+          bookings: {
+            label: 'WeldCalendar',
+            description: 'Mensen die een tijd boeken via uw boekingspagina\'s.',
+          },
+          panel: {
+            label: 'WeldPanel',
+            description: 'Gebruikers van uw product of website, zodra WeldPanel hun e-mailadres kent. Standaard uit, omdat het er veel kunnen zijn.',
+          },
         },
         companiesLabel: 'Ook hun bedrijf toevoegen',
         companiesDescription:

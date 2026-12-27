@@ -19,7 +19,11 @@ vi.mock('@/lib/edition', () => ({
 import { crmSettingsKeys, useCrmSettings, useUpdateCrmSettings } from './use-crm-settings-queries';
 
 const settings = (enabled: boolean) => ({
-  autoAdd: { enabled, createCompanies: false, sources: { email: true, meetings: true, helpdesk: true } },
+  autoAdd: {
+    enabled,
+    createCompanies: false,
+    sources: { email: true, meetings: true, helpdesk: true, signatures: true, forms: true, bookings: true, panel: false },
+  },
 });
 
 function setup() {
