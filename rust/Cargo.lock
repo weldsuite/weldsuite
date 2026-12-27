@@ -11310,6 +11310,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-subscribers",
 ]
 
 [[package]]
@@ -12501,6 +12502,7 @@ dependencies = [
  "weldsuite-catalogs",
  "weldsuite-chat-domain",
  "weldsuite-core-domain",
+ "weldsuite-crm-domain",
  "weldsuite-custom-domains",
  "weldsuite-db",
  "weldsuite-doh",

@@ -21,6 +21,8 @@ interface ComposeData {
   accountId?: string;
   /** A group address the mail is sent as (the account must be a member); empty = the account itself. */
   fromAddress?: string | null;
+  /** Runs once the mail is sent or scheduled, wherever it was finished. */
+  onSent?: () => void;
 }
 
 /** A mail put aside as a small button; several can wait next to each other. */

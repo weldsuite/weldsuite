@@ -96,6 +96,7 @@ const APPS: &[(&str, &str)] = &[
     ("company", "weldcrm"),
     ("contact*", "weldcrm"),
     ("crm_settings", "weldcrm"),
+    ("crm_signal", "weldcrm"),
     ("custom_field", "weldcrm"),
     ("customer*", "weldcrm"),
     ("enrich_field", "weldcrm"),

@@ -147,7 +147,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
 
   switch (moduleKey) {
     case 'weldcrm':
-      menuItems = [...staticItems, ...crmItems.menuGroups];
+      menuItems = [...crmItems.adjust(staticItems), ...crmItems.menuGroups];
       break;
     case 'welddata':
       menuItems = [...staticItems, ...welddataItems.menuGroups];

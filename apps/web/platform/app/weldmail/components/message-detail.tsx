@@ -2215,6 +2215,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       attachedFiles,
       scheduledTime: null,
       followUpDays,
+      onSent: undefined,
     };
   };
 

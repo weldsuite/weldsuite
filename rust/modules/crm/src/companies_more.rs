@@ -15,7 +15,7 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{COMPANY_CREATED, COMPANY_UPDATED};
-use weldsuite_catalogs::permission_keys::COMPANIES_SCOPE_ALL;
+use weldsuite_catalogs::permission_keys::{COMPANIES_SCOPE_ALL, PEOPLE_READ};
 use weldsuite_crm_domain::DomainError;
 use weldsuite_crm_domain::companies as service;
 use weldsuite_crm_domain::validation::StatusLookup;
@@ -629,7 +629,13 @@ async fn run_aggregate(caller: &Caller, id: &str, limits: [i64; 4]) -> Answer {
         .into_tuple()
         .one(&orm_db)
         .await?;
-    let mut people = service::list_company_people(db, id, None).await?;
+    // Without `people:read` the company shows no people, nor how many.
+    let reads_people = caller.can(PEOPLE_READ);
+    let mut people = if reads_people {
+        service::list_company_people(db, id, None).await?
+    } else {
+        Vec::new()
+    };
     people.truncate(usize::try_from(limits[3]).unwrap_or(0));
     let activities = party_rows::<crm_activities::Entity>(
         &orm_db,
@@ -668,10 +674,14 @@ async fn run_aggregate(caller: &Caller, id: &str, limits: [i64; 4]) -> Answer {
     )
     .await?;
     let lists = company_lists(&orm_db, id).await?;
-    let people_count = person_companies::Entity::find()
-        .filter(person_companies::Column::CompanyId.eq(id))
-        .count(&orm_db)
-        .await?;
+    let people_count = if reads_people {
+        person_companies::Entity::find()
+            .filter(person_companies::Column::CompanyId.eq(id))
+            .count(&orm_db)
+            .await?
+    } else {
+        0
+    };
     let counts = match &party {
         None => [0; 5],
         Some(party) => party_counts(&orm_db, party).await?,

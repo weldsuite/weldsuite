@@ -575,6 +575,8 @@ export default function ComposePage(props: ComposePageProps = {}) {
   const [draftLoaded, setDraftLoaded] = useState(!draftId);
   const [inReplyTo, setInReplyTo] = useState<string | undefined>(inReplyToParam || composeContext?.composeData.inReplyTo || undefined);
   const isMinimizingRef = useRef(false);
+  // Kept here: taking over from the floating panel empties the shared compose state.
+  const [afterSend] = useState(() => composeContext?.composeData.onSent);
 
   useComposeContextSync({
     contextInReplyTo: composeContext?.composeData.inReplyTo,
@@ -653,6 +655,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
       fromAddress,
       inReplyTo,
       forward,
+      onSent: afterSend,
     };
     if (minimized) {
       // The minimized mail keeps the draft this page already made.
@@ -686,7 +689,10 @@ export default function ComposePage(props: ComposePageProps = {}) {
     returnUrl,
     editorRef: textareaRef,
     form,
-    onSent: autosave.discard,
+    onSent: async () => {
+      await autosave.discard();
+      afterSend?.();
+    },
   });
   const { handleSaveDraft } = useDraftActions({
     editorRef: textareaRef,
