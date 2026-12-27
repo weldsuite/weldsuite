@@ -57,6 +57,12 @@ interface PickedFile {
 
 type Mismatch = Pick<ImportProblem, 'code' | 'message' | 'details'>;
 
+/** No bank account to import into: there is none, or they could not be loaded. */
+function NoAccounts({ query, text }: Readonly<{ query: { isError: boolean; refetch: () => unknown }; text: string }>) {
+  if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
+  return <p className="text-sm text-muted-foreground">{text}</p>;
+}
+
 export default function BankImportPage() {
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { accountId?: string };
@@ -71,7 +77,6 @@ export default function BankImportPage() {
 
   const accountsQuery = useBankAccounts();
   const { data: accountsRes, isLoading: accountsLoading } = accountsQuery;
-  const accountsFailed = accountsQuery.isError && !accountsRes;
   const accounts = useMemo(() => (accountsRes?.data ?? []).filter((a) => a.isActive !== false), [accountsRes]);
 
   const [accountId, setAccountId] = useState(search.accountId ?? '');
@@ -267,9 +272,8 @@ export default function BankImportPage() {
                   ))}
                 </SelectContent>
               </Select>
-              {accountsFailed ? <ErrorState onRetry={() => void accountsQuery.refetch()} /> : null}
-              {!accountsLoading && !accountsFailed && accounts.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{ti.noAccounts}</p>
+              {!accountsLoading && accounts.length === 0 ? (
+                <NoAccounts query={accountsQuery} text={ti.noAccounts} />
               ) : null}
             </CardContent>
           </Card>
