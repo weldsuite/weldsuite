@@ -92,4 +92,25 @@ describe('uploadMailAttachments', () => {
     expect(await failure(new Error('nope'))).toBe('Failed to upload broken.pdf');
     expect(mailUploadFailureText(new Error('nope'), 'Failed to upload {filename}')).toBe('Failed to upload file');
   });
+
+  it('uploads a file once, however often it is saved and sent', async () => {
+    const client = { post: vi.fn().mockResolvedValue({ uploadUrl: 'https://mock-upload.test/put', uploadToken: 't', fileKey: 'k' }) };
+    const put = vi.fn().mockResolvedValueOnce({ ok: false, status: 500 }).mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal('fetch', put);
+    const file = new File(['hello'], 'once.txt');
+    await expect(uploadMailAttachments(client, 'acc_1', [file])).rejects.toBeInstanceOf(MailAttachmentUploadError);
+    const [first] = await uploadMailAttachments(client, 'acc_1', [file]);
+    const [second] = await uploadMailAttachments(client, 'acc_1', [file]);
+    expect(second).toEqual(first);
+    expect(put).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes a file of a saved draft from storage', async () => {
+    const client = { post: vi.fn() };
+    const stored = { name: 'a.pdf', type: 'application/pdf', size: 3, fileKey: 'k' };
+    expect(await uploadMailAttachments(client, 'acc_1', [stored])).toEqual([
+      { filename: 'a.pdf', contentType: 'application/pdf', size: 3, fileKey: 'k' },
+    ]);
+    expect(client.post).not.toHaveBeenCalled();
+  });
 });

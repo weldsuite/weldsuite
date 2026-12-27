@@ -55,6 +55,10 @@ export const forwardMailMessageSchema = z.object({
   /** Send as a group address the mailbox is a member of; absent or the mailbox own address = send as the mailbox. */
   fromAddress: z.string().email().nullish(),
   to: z.array(z.string().email()).min(1),
+  cc: z.array(z.string().email()).optional(),
+  bcc: z.array(z.string().email()).optional(),
+  /** Absent = `Fwd: ` and the original's subject. */
+  subject: z.string().max(998).optional(),
   body: z.string().optional(),
   htmlBody: z.string().optional(),
   /** Ids of the original's attachments to leave out; the rest are forwarded. */

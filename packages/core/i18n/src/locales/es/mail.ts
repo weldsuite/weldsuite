@@ -746,6 +746,7 @@ export const mail = {
       first_contact: 'Comprueba que {address} es quien esperas antes de compartir algo confidencial.',
     },
     removeAttachment: 'Quitar adjunto',
+    forwardedOriginalNote: 'El mensaje original se añade debajo de tu texto al enviarlo.',
     forwardedAsAttachmentNote: 'El mensaje original va adjunto como archivo .eml',
     autoDraft: 'Borrador automático',
     showQuotedText: 'Mostrar texto citado',

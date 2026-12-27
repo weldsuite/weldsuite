@@ -746,6 +746,7 @@ export const mail = {
       first_contact: 'Vérifiez que {address} est bien la personne attendue avant de partager des informations sensibles.',
     },
     removeAttachment: 'Retirer la pièce jointe',
+    forwardedOriginalNote: "Le message d'origine est ajouté sous votre texte à l'envoi.",
     forwardedAsAttachmentNote: "Le message d'origine est joint sous forme de fichier .eml",
     autoDraft: 'Brouillon automatique',
     showQuotedText: 'Afficher le texte cité',

@@ -779,6 +779,7 @@ export const mail = {
         first_contact: 'Check that {address} is who you expect before you share anything sensitive.',
       },
       removeAttachment: 'Remove attachment',
+      forwardedOriginalNote: 'The original message is added below your text when you send this.',
       forwardedAsAttachmentNote: 'The original message is attached as an .eml file',
       autoDraft: 'Auto Draft',
       showQuotedText: 'Show quoted text',

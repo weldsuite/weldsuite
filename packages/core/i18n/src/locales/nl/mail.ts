@@ -778,6 +778,7 @@ export const mail = {
         first_contact: 'Controleer of {address} is wie je verwacht voordat je iets gevoeligs deelt.',
       },
       removeAttachment: 'Bijlage verwijderen',
+      forwardedOriginalNote: 'Het oorspronkelijke bericht komt onder je tekst te staan wanneer je dit verstuurt.',
       forwardedAsAttachmentNote: 'Het oorspronkelijke bericht wordt als .eml-bestand bijgevoegd',
       autoDraft: 'Automatisch concept',
       showQuotedText: 'Geciteerde tekst tonen',

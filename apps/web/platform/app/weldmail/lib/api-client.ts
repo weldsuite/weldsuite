@@ -420,6 +420,10 @@ export const mailApi = {
       messageId: string,
       data: {
         to: string[];
+        cc?: string[];
+        bcc?: string[];
+        /** Left out: `Fwd: ` and the original's subject. */
+        subject?: string;
         body?: string;
         htmlBody?: string;
         /** A group address the mailbox may send as. */

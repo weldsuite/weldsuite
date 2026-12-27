@@ -27,6 +27,10 @@ use crate::text::{escape_html, html_to_text, js_trim, plain_text_body};
 #[derive(Debug, Clone, Default)]
 pub struct ForwardInput {
     pub to: Vec<String>,
+    pub cc: Option<Vec<String>>,
+    pub bcc: Option<Vec<String>>,
+    /// The subject when the sender changed it; else `Fwd: ` and the original's.
+    pub subject: Option<String>,
     pub body: Option<String>,
     pub html_body: Option<String>,
     /// Files the sender uploaded for the forward.
@@ -354,7 +358,11 @@ pub async fn forward_and_persist(
     let original = mailbox_message(deps.db, account_id, original_id, true, false)
         .await?
         .ok_or_else(|| SendError::mail("ACCOUNT_NOT_FOUND", "Original message not found"))?;
-    let subject = forward_subject(original["subject"].as_str());
+    let subject = data
+        .subject
+        .clone()
+        .filter(|subject| !js_trim(subject).is_empty())
+        .unwrap_or_else(|| forward_subject(original["subject"].as_str()));
     let originals = original_files(deps.db, files, original_id, &data.exclude).await?;
     // The signature that decides where the block sits: the one given, else
     // the one the sender's note already carries.
@@ -380,6 +388,8 @@ pub async fn forward_and_persist(
     };
     let input = SendInput {
         to: data.to.clone(),
+        cc: data.cc.clone(),
+        bcc: data.bcc.clone(),
         subject: Some(subject),
         body: text,
         html_body: html,
