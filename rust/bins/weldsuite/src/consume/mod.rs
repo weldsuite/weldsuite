@@ -407,7 +407,7 @@ fn books_installments_handler(
     books.master = Some(master.clone());
     books.keyring = config.keyring.clone();
     books.http = http;
-    books.realtime = services.realtime.clone();
+    books.realtime.clone_from(&services.realtime);
     books.env = crate::routes::books::books_env();
     Arc::new(Routed::new(
         weldsuite_books_sales::INSTALLMENT_TOPICS,

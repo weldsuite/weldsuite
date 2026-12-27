@@ -41,9 +41,10 @@ impl Fixture {
     async fn new(with_customer: bool) -> Option<Self> {
         let world = World::new()?;
         let entity = entity(&world.db, "Acme B.V.", "nl-NL", None).await;
-        let party = match with_customer {
-            true => Some(customer(&world.db, "Alfa BV", false).await),
-            false => None,
+        let party = if with_customer {
+            Some(customer(&world.db, "Alfa BV", false).await)
+        } else {
+            None
         };
         let project = fresh("prj");
         let manager = fresh("user");
