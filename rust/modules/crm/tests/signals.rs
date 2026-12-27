@@ -456,7 +456,7 @@ async fn signing_replies_and_support_raise_and_close() {
     run(
         &db,
         "insert into desk_conversations (id, conversation_number, state, email, sla_status, rating) \
-         values ($1, 7, 'open', $2, 'breached', 1)",
+         select $1, coalesce(max(conversation_number), 0) + 1, 'open', $2, 'breached', 1 from desk_conversations",
         &[&conversation, &who.email],
     )
     .await;
