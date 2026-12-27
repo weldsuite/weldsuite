@@ -119,7 +119,8 @@ export function FilterPills({
     const newId = `filter-${++filterIdCounter.current}`;
     const config = filterConfigs.find((c) => c.field === field);
     // Nothing to choose from: go straight to the value.
-    const onlyOperator = config?.filterType === 'boolean' ? 'is' : config?.operators?.length === 1 ? config.operators[0] : undefined;
+    const choices = config?.filterType === 'boolean' ? ['is'] : config?.operators;
+    const onlyOperator = choices?.length === 1 ? choices[0] : undefined;
     const defaultOperator = onlyOperator ?? '';
 
     setEditingOperatorIndex(null);
