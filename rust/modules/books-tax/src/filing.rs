@@ -108,6 +108,8 @@ pub(crate) fn overlapping_period(
 pub(crate) struct PeriodLine {
     pub line: ReturnLine,
     pub contact_id: Option<String>,
+    /// The invoice, bill or other document it comes from.
+    pub source_id: Option<String>,
 }
 
 /// Not VAT of another EU country: that goes into the One-Stop Shop return.
@@ -135,6 +137,7 @@ pub(crate) async fn load_period_lines(
         Option<String>,
         Option<String>,
         Option<Value>,
+        Option<String>,
     );
     let (start, end) = (date_of(start_day)?, date_of(end_day)?);
     let rows: Vec<Row> = tax_lines::Entity::find()
@@ -152,6 +155,7 @@ pub(crate) async fn load_period_lines(
         )
         .column(Column::ContactId)
         .column(tax_rates::Column::JurisdictionMetadata)
+        .column(Column::SourceId)
         .join(
             JoinType::LeftJoin,
             tax_lines::Entity::belongs_to(tax_rates::Entity)
@@ -169,20 +173,23 @@ pub(crate) async fn load_period_lines(
     Ok(rows
         .into_iter()
         .map(
-            |(category, direction, self_assessed, base, tax, contact_id, metadata)| PeriodLine {
-                line: ReturnLine {
-                    tax_category_code: category.unwrap_or_default(),
-                    direction: if direction == "purchase" || direction == "use" {
-                        "purchase".into()
-                    } else {
-                        "sales".into()
+            |(category, direction, self_assessed, base, tax, contact_id, metadata, source_id)| {
+                PeriodLine {
+                    line: ReturnLine {
+                        tax_category_code: category.unwrap_or_default(),
+                        direction: if direction == "purchase" || direction == "use" {
+                            "purchase".into()
+                        } else {
+                            "sales".into()
+                        },
+                        self_assessed,
+                        taxable_amount: js::numeric_text(base.as_deref()),
+                        tax_amount: js::numeric_text(tax.as_deref()),
+                        jurisdiction_metadata: metadata.filter(|m| !m.is_null()),
                     },
-                    self_assessed,
-                    taxable_amount: js::numeric_text(base.as_deref()),
-                    tax_amount: js::numeric_text(tax.as_deref()),
-                    jurisdiction_metadata: metadata.filter(|m| !m.is_null()),
-                },
-                contact_id,
+                    contact_id,
+                    source_id,
+                }
             },
         )
         .collect())

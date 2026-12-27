@@ -117,6 +117,8 @@ When you made 0%-rated supplies to businesses in other EU countries, you also fi
 
 Customers without a VAT number are left out, and WeldBooks tells you how many. Add their VAT number to the contact and calculate again.
 
+Sales from your webshop to businesses in other EU countries are included too. WeldBooks uses the VAT number the customer ordered with, so you don't have to add it to the contact.
+
 When your WeldSuite files through Digipoort, click **File** next to the declaration, and **Check status** later. Otherwise, enter the figures in Mijn Belastingdienst Zakelijk yourself. An ICP declaration that is not filed can be deleted.
 
 ---

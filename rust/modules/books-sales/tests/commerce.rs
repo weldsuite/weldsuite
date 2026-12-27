@@ -343,6 +343,8 @@ async fn dutch_rates(db: &PgPool, entity: &str) {
         ("BTW Hoog 21%", 21, "both", "standard", "1a"),
         ("BTW Nul 0%", 0, "both", "zero", "1e"),
         ("BTW Export buiten EU", 0, "sales", "export_goods", "3a"),
+        ("BTW ICL diensten", 0, "sales", "eu_b2b_service", "3b"),
+        ("BTW ICL goederen", 0, "sales", "eu_b2b_goods", "3b"),
     ] {
         sqlx::query(
             "insert into tax_rates (id, entity_id, name, rate, type, jurisdiction_code, \
@@ -722,4 +724,101 @@ async fn an_older_export_draft_is_linked_when_it_is_finalised() {
         ledger(&db, &draft).await,
         vec![row("invoice", "3a", "24.20", "0.00")]
     );
+}
+
+/// An order of a German business, 24.20 without VAT.
+async fn business_order(db: &PgPool) -> String {
+    let id = export_order(db).await;
+    sqlx::query("update orders set vat_treatment = 'reverse_charge', destination_country = 'DE', buyer_vat_number = 'DE123456789' where id = $1")
+        .bind(&id)
+        .execute(db)
+        .await
+        .expect("order");
+    id
+}
+
+async fn tax_number(db: &PgPool, invoice: &str) -> Option<String> {
+    sqlx::query_scalar("select contact_tax_number from invoices where id = $1")
+        .bind(invoice)
+        .fetch_one(db)
+        .await
+        .expect("invoice")
+}
+
+/// A sale to a business in another EU country is in box 3b with the VAT
+/// number of the order, also when the customer has no company record.
+#[tokio::test]
+async fn a_sale_to_an_eu_business_is_in_box_3b() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    // Without the rate, as before: nothing to link, and it still books.
+    let old = business_order(&db).await;
+    let booked = invoiced(&db, &old, &entity).await;
+    assert_eq!(ledger(&db, &booked).await, vec![]);
+    dutch_rates(&db, &entity).await;
+    // The repair of missing VAT leaves it alone: there is no VAT to add.
+    assert!(find(&db, &entity).await.expect("found").is_empty());
+
+    let order = business_order(&db).await;
+    let invoice = invoiced(&db, &order, &entity).await;
+    assert_eq!(
+        ledger(&db, &invoice).await,
+        vec![row("invoice", "3b", "24.20", "0.00")]
+    );
+    assert_eq!(
+        tax_number(&db, &invoice).await.as_deref(),
+        Some("DE123456789")
+    );
+    let credit = refunded(&db, &order, &invoice, &entity).await;
+    assert_eq!(
+        ledger(&db, &credit).await,
+        vec![row("credit_note", "3b", "-10.00", "0.00")]
+    );
+
+    // A draft from before gets its rate and number when it is finalised.
+    let draft = old_draft(&db, &booked).await;
+    sqlx::query("update invoices set contact_tax_number = null where id = $1")
+        .bind(&draft)
+        .execute(&db)
+        .await
+        .expect("draft");
+    sqlx::query("update invoices set status = 'cancelled' where id = $1")
+        .bind(&booked)
+        .execute(&db)
+        .await
+        .expect("cancelled");
+    assert_eq!(invoiced(&db, &old, &entity).await, draft);
+    assert_eq!(
+        ledger(&db, &draft).await,
+        vec![row("invoice", "3b", "24.20", "0.00")]
+    );
+    assert_eq!(
+        tax_number(&db, &draft).await.as_deref(),
+        Some("DE123456789")
+    );
+}
+
+/// A number VIES rejected does not end up on the invoice: the buyer was
+/// charged as a consumer.
+#[tokio::test]
+async fn a_rejected_vat_number_stays_off_the_invoice() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    dutch_rates(&db, &entity).await;
+    let order = order(&db).await;
+    sqlx::query("update orders set vat_treatment = 'seller_rate_cross_border', destination_country = 'DE', buyer_vat_number = 'DE000000000' where id = $1")
+        .bind(&order)
+        .execute(&db)
+        .await
+        .expect("order");
+    let invoice = invoiced(&db, &order, &entity).await;
+    assert_eq!(tax_number(&db, &invoice).await, None);
 }
