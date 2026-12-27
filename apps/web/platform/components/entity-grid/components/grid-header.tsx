@@ -45,9 +45,13 @@ function colIndexToLetter(index: number): string {
   return result;
 }
 
-function headerCellLayoutClass(fillViewport: boolean | undefined, index: number): string {
-  if (fillViewport) return 'justify-center px-3';
-  return index === 0 ? 'pl-5 pr-3 gap-3' : 'px-3 gap-1.5';
+function headerCellLayoutClass(opts: {
+  fillViewport: boolean | undefined;
+  isFirst: boolean;
+  hasCheckbox: boolean;
+}): string {
+  if (opts.fillViewport) return 'justify-center px-3';
+  return cn(opts.isFirst ? 'pl-5 pr-3' : 'px-3', opts.isFirst || opts.hasCheckbox ? 'gap-3' : 'gap-1.5');
 }
 
 /**
@@ -64,9 +68,9 @@ function headerTriggerInsets(opts: {
   hasEnrich: boolean;
 }): { left: number; right: number } {
   if (opts.fillViewport) return { left: 12, right: 12 };
-  const gap = opts.isFirst ? 12 : 6;
-  let left = 12;
-  if (opts.isFirst) left = opts.hasCheckbox ? 20 + 16 + gap : 20;
+  const gap = opts.isFirst || opts.hasCheckbox ? 12 : 6;
+  const padding = opts.isFirst ? 20 : 12;
+  const left = opts.hasCheckbox ? padding + 16 + gap : padding;
   return { left, right: opts.hasEnrich ? 12 + 24 + gap : 12 };
 }
 
@@ -87,6 +91,8 @@ export function GridHeader() {
 
   const { selectedRows, columnWidths, columns } = state;
   const visibleColumns = getVisibleColumns();
+  // Select-all sits above the rows' own checkboxes, in the name column.
+  const checkboxIndex = Math.max(0, visibleColumns.findIndex((column) => column.type === 'company'));
   const [addColumnOpen, setAddColumnOpen] = useState(false);
   const [openColumnMenu, setOpenColumnMenu] = useState<string | null>(null);
   // Track hover on the Add-column cell so the trailing-spacer cell can mirror
@@ -148,7 +154,7 @@ export function GridHeader() {
           />
         )}
         {visibleColumns.map((column, index) => {
-          const hasCheckbox = !config.fillViewport && index === 0 && config.enableRowSelection !== false;
+          const hasCheckbox = !config.fillViewport && index === checkboxIndex && config.enableRowSelection !== false;
           const triggerInsets = headerTriggerInsets({
             fillViewport: config.fillViewport,
             isFirst: index === 0,
@@ -174,11 +180,11 @@ export function GridHeader() {
               className={cn(
                 'group w-full h-full flex items-center transition-colors',
                 openColumnMenu === column.id ? 'bg-muted/50' : 'hover:bg-muted/50',
-                headerCellLayoutClass(config.fillViewport, index)
+                headerCellLayoutClass({ fillViewport: config.fillViewport, isFirst: index === 0, hasCheckbox })
               )}
               style={{ height: config.fillViewport ? '21px' : '40px' }}
             >
-              {/* Checkbox for first column (non-spreadsheet mode only) */}
+              {/* Checkbox for the name column (non-spreadsheet mode only) */}
               {hasCheckbox && (
                 <Checkbox
                   checked={

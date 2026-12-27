@@ -593,6 +593,7 @@ export function OpportunityDetailsTab({
 
       {onUpdateFieldAsync && (
         <CustomFieldsSidebarSection
+          key={opportunity.id}
           entityType="opportunity"
           values={opportunity.customFields}
           onSave={(next) => onUpdateFieldAsync({ customFields: next })}

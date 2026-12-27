@@ -16,6 +16,7 @@ import {
 } from '@weldsuite/ui/components/context-menu';
 import { cn } from '@/lib/utils';
 import { preventShiftClickTextSelection, releaseMouseFocus } from '@/lib/range-selection';
+import { parseCalendarDay, toCalendarDay } from '@/lib/calendar-day';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { MemberSelect } from '@/components/team/member-select';
 import { gridRowHeight } from '../utils/row-height';
@@ -45,7 +46,7 @@ interface GridCellProps<TEntity> {
   column: GridColumnDef<TEntity>;
   isFirstColumn: boolean;
   isPopoverOpen: boolean;
-  /** The row's selection checkbox, shown in the first column. */
+  /** The row's selection checkbox, shown in the name column. */
   isRowSelected: boolean;
 }
 
@@ -161,21 +162,12 @@ interface FavoriteButtonProps<TEntity> {
 
 function FavoriteButton<TEntity>({ entity, entityId, field, name }: Readonly<FavoriteButtonProps<TEntity>>) {
   const t = useTranslations();
-  const { patchOptimisticUpdate, updateEntity } = useGridRowContext<TEntity>();
+  const { updateRow } = useGridRowContext<TEntity>();
   const isFavorite = !!(entity as Record<string, unknown>)[field];
 
-  const setFavorite = (next: boolean) => {
-    patchOptimisticUpdate(entityId, { [field]: next } as Partial<TEntity>);
-  };
-
-  const toggleFavorite = async (e: React.MouseEvent) => {
+  const toggleFavorite = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const newVal = !(entity as Record<string, unknown>)[field];
-    setFavorite(newVal);
-    const result = await updateEntity(entityId, { [field]: newVal });
-    if (!result.success) {
-      setFavorite(!newVal);
-    }
+    void updateRow(entityId, { [field]: !isFavorite } as Partial<TEntity>);
   };
 
   return (
@@ -218,12 +210,14 @@ function FavoriteButton<TEntity>({ entity, entityId, field, name }: Readonly<Fav
 interface CompanyCellProps<TEntity> {
   entity: TEntity;
   column: GridColumnDef<TEntity>;
+  isFirstColumn: boolean;
   compact: boolean;
   isRowSelected: boolean;
 }
 
-// Render company/name column (special case - first column with avatar)
-function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readonly<CompanyCellProps<TEntity>>) {
+// The company/name column: the row's checkbox, avatar, link and context menu.
+// They belong to the column, so they move along when the user moves it.
+function CompanyCell<TEntity>({ entity, column, isFirstColumn, compact, isRowSelected }: Readonly<CompanyCellProps<TEntity>>) {
   const t = useTranslations();
   const { config, setRowSelected, selectRowRange, openRow } = useGridRowContext<TEntity>();
   const entityId = config.getEntityId(entity);
@@ -239,7 +233,7 @@ function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readon
   const cell = (
     <CellWrapper
       onClick={() => openRow(entity)}
-      isFirstColumn
+      isFirstColumn={isFirstColumn}
       compact={compact}
       label={name}
       hasControls
@@ -641,8 +635,7 @@ function renderCheckboxCell(ctx: CellRenderCtx) {
 
 function renderDateCell(ctx: CellRenderCtx) {
   if (!ctx.canEdit) {
-    const date = ctx.value ? new Date(ctx.value as string) : null;
-    const text = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(getIntlLocale(getLocale())) : null;
+    const text = parseCalendarDay(ctx.value)?.toLocaleDateString(getIntlLocale(getLocale()));
     return (
       <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
         {text ? <span className="text-[14px] text-foreground tabular-nums truncate">{text}</span> : null}
@@ -803,7 +796,7 @@ export const GridCell = React.memo(function GridCell<TEntity>({
     if (isLocalOnly) {
       updateCustomFieldValue(entityId, column.id, newValue);
     } else {
-      void updateEntityField(entityId, column.id, newValue?.toISOString() || null);
+      void updateEntityField(entityId, column.id, newValue ? toCalendarDay(newValue) : null);
     }
   };
 
@@ -853,8 +846,16 @@ export const GridCell = React.memo(function GridCell<TEntity>({
     );
   }
 
-  if (column.type === 'company' && isFirstColumn) {
-    return <CompanyCell entity={entity} column={column} compact={compact} isRowSelected={isRowSelected} />;
+  if (column.type === 'company') {
+    return (
+      <CompanyCell
+        entity={entity}
+        column={column}
+        isFirstColumn={isFirstColumn}
+        compact={compact}
+        isRowSelected={isRowSelected}
+      />
+    );
   }
 
   return renderCellByType(column.type, {

@@ -20,6 +20,8 @@ export const weldobjects = {
     noFieldsTitle: 'Nog geen velden',
     noFieldsBody: 'Voeg minstens één veld toe voordat je een {object} aanmaakt.',
     addFields: 'Velden toevoegen',
+    open: 'Openen',
+    deletedMany: '{count} records verwijderd',
   },
 
   detail: {
@@ -34,6 +36,15 @@ export const weldobjects = {
     backToList: 'Terug naar {objects}',
     noRelated: 'Nog niets gekoppeld',
     unlink: 'Ontkoppelen',
+    unlinkRecord: '{record} ontkoppelen',
+    unlinkTitle: '{record} ontkoppelen?',
+    unlinkBody: 'Alleen de koppeling wordt verwijderd. Het andere record blijft bestaan.',
+    linkRecord: 'Record koppelen',
+    linkRecordTo: 'Record koppelen: {relationship}',
+    linkSearch: 'Records zoeken…',
+    linkSearching: 'Zoeken…',
+    linkTypeToSearch: 'Typ om te zoeken',
+    linkNoResults: 'Geen records gevonden',
   },
 
   form: {
@@ -167,6 +178,8 @@ export const weldobjects = {
     deleteFailed: 'Verwijderen mislukt',
     updateFailed: 'Record kon niet worden bijgewerkt',
     unlinkFailed: 'Ontkoppelen mislukt',
+    linkFailed: 'Koppelen mislukt',
+    deletePartial: '{deleted} verwijderd, {failed} konden niet worden verwijderd',
     createObjectFailed: 'Object kon niet worden aangemaakt',
   },
 };

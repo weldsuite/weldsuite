@@ -375,10 +375,8 @@ export interface GridRowContextValue<TEntity> {
    * in the list to start from; the click is then an ordinary toggle.
    */
   selectRowRange: (entityId: string) => boolean;
-  /** Merges `patch` into the row's optimistic updates. */
-  patchOptimisticUpdate: (entityId: string, patch: Partial<TEntity>) => void;
-  /** `actions.onUpdateEntity`, always the latest one. */
-  updateEntity: EntityGridActions<TEntity>['onUpdateEntity'];
+  /** Shows `patch` on the row right away, saves it, and takes it back when that fails. */
+  updateRow: (entityId: string, patch: Partial<TEntity>) => Promise<void>;
   /** `actions.onRowClick`, always the latest one. */
   openRow: (entity: TEntity) => void;
   updateEntityField: (entityId: string, fieldId: string, value: unknown) => Promise<void>;

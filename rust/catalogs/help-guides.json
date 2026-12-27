@@ -8913,7 +8913,7 @@
         },
         {
           "id": "the-record-list",
-          "text": "The list shows one row per record, with a column for each field. The first column is the record's name, taken from the object's title field.\n\n- Click a row to open the record's page.\n- Search, sort and choose which columns to show from the toolbar above the list. Your column layout is saved for you.\n- Edit a value straight in the list: click the cell and type.\n- Select rows to act on several records at once.\n- Export the list to a file from the toolbar.\n\nYou see the records you own. Owners, admins and people whose role has **See all records** for the object see every record. See [Who can do what](/weldobjects#who-can-do-what).\n\nIf the object has no fields yet, the list says **No fields yet**. Someone who manages objects can click **Add fields** to set them up.",
+          "text": "The list shows one row per record, with a column for each field. The first column is the record's name, taken from the object's title field.\n\n- Click a record's name to open its page. Right-click the name to open or delete the record.\n- Search, sort and choose which columns to show from the toolbar above the list. Your column layout is saved for you.\n- Edit a value straight in the list: click the cell and type.\n- Select rows with the checkboxes to delete several records at once. Only the rows you see count: a selected row that a search or filter hides is left alone.\n- Export the list to a file from the toolbar.\n\nYou see the records you own. Owners, admins and people whose role has **See all records** for the object see every record. See [Who can do what](/weldobjects#who-can-do-what).\n\nIf the object has no fields yet, the list says **No fields yet**. Someone who manages objects can click **Add fields** to set them up.",
           "title": "The record list"
         },
         {
@@ -8928,12 +8928,12 @@
         },
         {
           "id": "open-and-edit-a-record",
-          "text": "Click a record in the list to open its page. The fields are shown in their groups, under **Details** for fields without a group.\n\n- **Edit** opens the record's fields in a form. Change them and click **Save**.\n- **Delete** removes the record after you confirm. This can't be undone.\n\nIf a relationship is set to **Prevent deletion while links exist**, you can only delete the record after removing those links.",
+          "text": "Click a record's name in the list to open its page. The fields are shown in their groups, under **Details** for fields without a group.\n\n- **Edit** opens the record's fields in a form. Change them and click **Save**.\n- **Delete** removes the record after you confirm. This can't be undone.\n\nIf a relationship is set to **Prevent deletion while links exist**, you can only delete the record after removing those links.",
           "title": "Open and edit a record"
         },
         {
           "id": "linked-records",
-          "text": "If the object has [relationships](/weldobjects/create-an-object#step-3-connect-it-to-other-records-optional), the record page shows a panel for each one, with the name you gave it, for example **Owner** for the company a machine belongs to.\n\n- Click a linked record to open it.\n- Click **Unlink** next to it to remove the link. The other record itself is not deleted.\n\nA panel says **Nothing linked yet** when there are no links. In WeldDesk, records of an asset object can be linked to a conversation from the conversation's side panel.",
+          "text": "If the object has [relationships](/weldobjects/create-an-object#step-3-connect-it-to-other-records-optional), the record page shows a panel for each one, with the name you gave it, for example **Owner** for the company a machine belongs to.\n\n- Click a linked record to open it.\n- Click **Link a record**, search for the other record and click it to add a link. For a built-in record, such as a company or a person, type a name first.\n- Click the **Unlink** icon next to a record and confirm to remove the link. The other record itself is not deleted.\n\nWhen a relationship allows only one record, **Link a record** appears again after you unlink the current one. You need permission to update records of the object to add and remove links.\n\nA panel says **Nothing linked yet** when there are no links. In WeldDesk, records of an asset object can be linked to a conversation from the conversation's side panel.",
           "title": "Linked records"
         },
         {

@@ -11,6 +11,8 @@ export const weldobjects = {
     noFieldsTitle: 'Aucun champ pour le moment',
     noFieldsBody: 'Ajoutez au moins un champ avant de créer un {object}.',
     addFields: 'Ajouter des champs',
+    open: 'Ouvrir',
+    deletedMany: '{count} enregistrements supprimés',
   },
   detail: {
     details: 'Détails',
@@ -24,6 +26,15 @@ export const weldobjects = {
     backToList: 'Retour à {objects}',
     noRelated: 'Rien n’est encore lié',
     unlink: 'Délier',
+    unlinkRecord: 'Délier {record}',
+    unlinkTitle: 'Délier {record} ?',
+    unlinkBody: 'Seul le lien est supprimé. L’autre enregistrement est conservé.',
+    linkRecord: 'Lier un enregistrement',
+    linkRecordTo: 'Lier un enregistrement : {relationship}',
+    linkSearch: 'Rechercher des enregistrements…',
+    linkSearching: 'Recherche…',
+    linkTypeToSearch: 'Saisissez du texte pour rechercher',
+    linkNoResults: 'Aucun enregistrement trouvé',
   },
   form: {
     createTitle: 'Nouveau {object}',
@@ -145,6 +156,8 @@ export const weldobjects = {
     deleteFailed: 'Impossible de supprimer',
     updateFailed: 'Impossible de mettre à jour l’enregistrement',
     unlinkFailed: 'Impossible de délier l’enregistrement',
+    linkFailed: 'Impossible de lier l’enregistrement',
+    deletePartial: '{deleted} supprimés, {failed} n’ont pas pu être supprimés',
     createObjectFailed: 'Impossible de créer l’objet',
   },
 };

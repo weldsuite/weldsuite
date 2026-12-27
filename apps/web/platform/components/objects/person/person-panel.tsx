@@ -479,6 +479,7 @@ function PersonDetailsTab({
       />
 
       <CustomFieldsSidebarSection
+        key={person.id}
         entityType="person"
         values={person.customFields as Record<string, unknown> | null | undefined}
         onSave={(next) => onUpdateFieldAsync({ customFields: next })}

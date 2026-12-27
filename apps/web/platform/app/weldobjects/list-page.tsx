@@ -1,17 +1,19 @@
 'use client';
 
 import * as React from 'react';
-import { Plus, Box } from 'lucide-react';
+import { ExternalLink, Plus, Box, Trash2 } from 'lucide-react';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { EntityGrid, type GridColumnDef } from '@/components/entity-grid';
 import { customFieldsToGridColumns } from '@/components/custom-fields/to-grid-columns';
 import { useCustomFields } from '@/hooks/use-custom-fields';
 import { Button } from '@weldsuite/ui/components/button';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ContextMenuItem } from '@weldsuite/ui/components/context-menu';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import {
   useCustomObjectBySlug,
-  useCustomObjectRecords,
+  useCustomObjectRecordPages,
   useCreateCustomObjectRecord,
   useUpdateCustomObjectRecord,
   useDeleteCustomObjectRecord,
@@ -51,34 +53,12 @@ export default function CustomObjectListPage() {
   const { data: object, isLoading: objectLoading } = useCustomObjectBySlug(slug);
   const { data: fieldDefs } = useCustomFields(object?.entityKey, !!object);
 
-  // Accumulated pages. The API returns an opaque cursor; without this the grid
-  // only ever showed the first page and every record past it was unreachable.
-  const [cursor, setCursor] = React.useState<string | undefined>(undefined);
-  const [loadedPages, setLoadedPages] = React.useState<CustomObjectRecord[]>([]);
-
   const {
-    data: result,
-    isLoading: recordsLoading,
-    isFetching,
-  } = useCustomObjectRecords(slug, { search, limit: PAGE_SIZE, cursor });
-
-  // A new search (or a different object) invalidates everything accumulated so
-  // far — otherwise the previous query's rows stay stacked under the new ones.
-  React.useEffect(() => {
-    setCursor(undefined);
-    setLoadedPages([]);
-  }, [search, slug]);
-
-  React.useEffect(() => {
-    if (!result) return;
-    setLoadedPages((prev) => {
-      // First page replaces; subsequent pages append, de-duped by id so a
-      // refetch of an already-loaded page can't double rows.
-      const base = cursor ? prev : [];
-      const seen = new Set(base.map((r) => r.id));
-      return [...base, ...result.data.filter((r) => !seen.has(r.id))];
-    });
-  }, [result, cursor]);
+    data: pages,
+    hasNextPage: hasMore,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useCustomObjectRecordPages(slug, { search, limit: PAGE_SIZE });
 
   const createRecord = useCreateCustomObjectRecord(slug);
   const updateRecord = useUpdateCustomObjectRecord(slug);
@@ -88,10 +68,66 @@ export default function CustomObjectListPage() {
   const [importOpen, setImportOpen] = React.useState(false);
   const { can } = usePermissions();
   const canImport = can(`weldobjects:${slug}:create`);
+  const canDelete = can(`weldobjects:${slug}:delete`);
+  const [recordToDelete, setRecordToDelete] = React.useState<CustomObjectRecord | null>(null);
 
-  const records = loadedPages;
-  const totalCount = result?.pagination.totalCount ?? 0;
-  const hasMore = result?.pagination.hasMore ?? false;
+  // Pages are read by offset: a record added in between shifts the last one of
+  // a page onto the next, so each record is shown once.
+  const records = React.useMemo(() => {
+    const byId = new Map<string, CustomObjectRecord>();
+    for (const record of pages?.pages.flatMap((page) => page.data) ?? []) {
+      if (!byId.has(record.id)) byId.set(record.id, record);
+    }
+    return [...byId.values()];
+  }, [pages]);
+  const totalCount = pages?.pages.at(-1)?.pagination.totalCount ?? 0;
+
+  const renderRowContextMenu = React.useCallback(
+    (record: CustomObjectRecord) => (
+      <>
+        <ContextMenuItem onSelect={() => router.push(`/objects/${slug}/${record.id}`)}>
+          <ExternalLink className="h-4 w-4" />
+          {t.list.open}
+        </ContextMenuItem>
+        {canDelete && (
+          <ContextMenuItem variant="destructive" onSelect={() => setRecordToDelete(record)}>
+            <Trash2 className="h-4 w-4" />
+            {t.detail.delete}
+          </ContextMenuItem>
+        )}
+      </>
+    ),
+    [canDelete, router, slug, t.detail.delete, t.list.open],
+  );
+
+  async function deleteOne(id: string) {
+    try {
+      await deleteRecord.mutateAsync(id);
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err instanceof Error ? err.message : t.errors.deleteFailed };
+    }
+  }
+
+  async function deleteMany(ids: string[]) {
+    let deleted = 0;
+    let firstError: string | undefined;
+    for (const id of ids) {
+      const result = await deleteOne(id);
+      if (result.success) deleted += 1;
+      else firstError ??= result.error;
+    }
+    const failed = ids.length - deleted;
+    if (failed === 0) {
+      toast.success(deleted === 1 ? t.detail.deleted : t.list.deletedMany.replace('{count}', String(deleted)));
+      return;
+    }
+    toast.error(
+      t.errors.deletePartial.replace('{deleted}', String(deleted)).replace('{failed}', String(failed)),
+      // A relationship can prevent deletion: the API says which one.
+      { description: firstError },
+    );
+  }
 
   // The title column is built-in; everything else comes from the object's own
   // field definitions. `getCustomFields` points at `record.fields` rather than a
@@ -100,7 +136,8 @@ export default function CustomObjectListPage() {
     const titleColumn: GridColumnDef<CustomObjectRecord> = {
       id: 'title',
       name: object?.labelSingular ?? t.list.nameColumn,
-      type: 'text',
+      // The name column: it opens the record and holds the row's checkbox and menu.
+      type: 'company',
       width: 260,
       icon: Box,
       visible: true,
@@ -188,39 +225,24 @@ export default function CustomObjectListPage() {
               getEntityName: (record) => record.title ?? record.id,
               enableInlineEditing: true,
               enableRowSelection: true,
+              renderRowContextMenu,
               enableExport: true,
             }}
             actions={{
-              // Both handlers reconcile `loadedPages` directly rather than
-              // relying on invalidate-and-refetch. Once a second page is
-              // loaded the merge below de-dupes by id, so a refetched row for
-              // an already-loaded id is DISCARDED — an edit would keep showing
-              // its old value and a deleted row would linger as a ghost.
+              // A failed edit is reported by the grid, which also takes it back.
               onUpdateEntity: async (id, updates) => {
                 try {
-                  const updated = await updateRecord.mutateAsync({
+                  await updateRecord.mutateAsync({
                     id,
                     fields: (updates.fields as Record<string, unknown>) ?? undefined,
                   });
-                  setLoadedPages((prev) => prev.map((r) => (r.id === id ? updated : r)));
                   return { success: true };
                 } catch (err) {
-                  const message = err instanceof Error ? err.message : t.errors.updateFailed;
-                  toast.error(message);
-                  return { success: false, error: message };
+                  return { success: false, error: err instanceof Error ? err.message : t.errors.updateFailed };
                 }
               },
-              onDeleteEntity: async (id) => {
-                try {
-                  await deleteRecord.mutateAsync(id);
-                  setLoadedPages((prev) => prev.filter((r) => r.id !== id));
-                  return { success: true };
-                } catch (err) {
-                  const message = err instanceof Error ? err.message : t.errors.deleteFailed;
-                  toast.error(message);
-                  return { success: false, error: message };
-                }
-              },
+              onDeleteEntity: deleteOne,
+              onBulkDelete: canDelete ? deleteMany : undefined,
               onRowClick: (record) => router.push(`/objects/${slug}/${record.id}`),
               onCreateEntity: () => setCreateOpen(true),
               onImport: canImport ? () => setImportOpen(true) : undefined,
@@ -231,19 +253,17 @@ export default function CustomObjectListPage() {
               // Advances with the accumulated pages; `totalPages` is derived
               // from the full count, so a fixed 1 would read as "page 1 of 7"
               // no matter how much the user had loaded.
-              page: Math.max(1, Math.ceil(loadedPages.length / PAGE_SIZE)),
+              page: Math.max(1, Math.ceil(records.length / PAGE_SIZE)),
               pageSize: PAGE_SIZE,
               totalCount,
               totalPages: Math.max(1, Math.ceil(totalCount / PAGE_SIZE)),
               hasMore,
             }}
             onLoadMore={() => {
-              if (hasMore && result?.pagination.cursor && !isFetching) {
-                setCursor(result.pagination.cursor);
-              }
+              if (hasMore && !isFetchingNextPage) void fetchNextPage();
             }}
             hasMore={hasMore}
-            isFetchingMore={isFetching && !recordsLoading}
+            isFetchingMore={isFetchingNextPage}
           />
         </div>
       )}
@@ -253,6 +273,27 @@ export default function CustomObjectListPage() {
         onOpenChange={setImportOpen}
         object={object}
         fields={fieldDefs ?? []}
+      />
+
+      <ConfirmDialog
+        open={recordToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setRecordToDelete(null);
+        }}
+        title={t.detail.deleteTitle.replace('{object}', object.labelSingular)}
+        description={t.detail.deleteBody}
+        confirmLabel={t.detail.delete}
+        variant="destructive"
+        onConfirm={async () => {
+          if (!recordToDelete) return;
+          const result = await deleteOne(recordToDelete.id);
+          if (result.success) {
+            toast.success(t.detail.deleted);
+            setRecordToDelete(null);
+          } else {
+            toast.error(result.error);
+          }
+        }}
       />
 
       <RecordFormDialog

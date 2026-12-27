@@ -11,7 +11,7 @@
  */
 
 import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { withQuery } from '@/lib/with-query';
 
@@ -142,6 +142,8 @@ export const customObjectKeys = {
   records: (slug: string) => [...customObjectKeys.all, 'records', slug] as const,
   recordList: (slug: string, params: unknown) =>
     [...customObjectKeys.records(slug), 'list', params] as const,
+  recordPages: (slug: string, params: unknown) =>
+    [...customObjectKeys.records(slug), 'pages', params] as const,
   record: (slug: string, id: string) => [...customObjectKeys.records(slug), id] as const,
   recordLinks: (slug: string, id: string) =>
     [...customObjectKeys.records(slug), id, 'links'] as const,
@@ -397,6 +399,21 @@ export interface RecordListResult {
   pagination: { totalCount: number; hasMore: boolean; cursor: string | null };
 }
 
+function recordListPath(slug: string, params: RecordListParams): string {
+  const query = new URLSearchParams();
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.cursor) query.set('cursor', params.cursor);
+  if (params.search) query.set('search', params.search);
+  if (params.sort) query.set('sort', params.sort);
+  if (params.direction) query.set('direction', params.direction);
+  // Custom-field filters travel as `filter[custom:<slug>]=value`, matching
+  // the bracket syntax the route parses out of the raw query string.
+  for (const [key, value] of Object.entries(params.filters ?? {})) {
+    query.set(`filter[${key}]`, value);
+  }
+  return withQuery(`/objects/${slug}/records`, query.toString());
+}
+
 export function useCustomObjectRecords(slug: string | undefined, params: RecordListParams = {}) {
   const { getClient } = useAppApiClient();
 
@@ -405,22 +422,31 @@ export function useCustomObjectRecords(slug: string | undefined, params: RecordL
     enabled: !!slug,
     queryFn: async () => {
       const client = await getClient();
-      const query = new URLSearchParams();
-      if (params.limit) query.set('limit', String(params.limit));
-      if (params.cursor) query.set('cursor', params.cursor);
-      if (params.search) query.set('search', params.search);
-      if (params.sort) query.set('sort', params.sort);
-      if (params.direction) query.set('direction', params.direction);
-      // Custom-field filters travel as `filter[custom:<slug>]=value`, matching
-      // the bracket syntax the route parses out of the raw query string.
-      for (const [key, value] of Object.entries(params.filters ?? {})) {
-        query.set(`filter[${key}]`, value);
-      }
-      const qs = query.toString();
-      return client.get<RecordListResult>(
-        withQuery(`/objects/${slug}/records`, qs),
-      );
+      return client.get<RecordListResult>(recordListPath(slug ?? '', params));
     },
+  });
+}
+
+/**
+ * The record list, page by page. Every loaded page belongs to one query, so a
+ * created, imported, changed or deleted record refreshes all of them.
+ */
+export function useCustomObjectRecordPages(
+  slug: string | undefined,
+  params: Omit<RecordListParams, 'cursor'> = {},
+) {
+  const { getClient } = useAppApiClient();
+
+  return useInfiniteQuery({
+    queryKey: customObjectKeys.recordPages(slug ?? '', params),
+    enabled: !!slug,
+    queryFn: async ({ pageParam }) => {
+      const client = await getClient();
+      return client.get<RecordListResult>(recordListPath(slug ?? '', { ...params, cursor: pageParam }));
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination.hasMore ? (lastPage.pagination.cursor ?? undefined) : undefined,
   });
 }
 
