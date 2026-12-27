@@ -2,7 +2,8 @@
 //! availability, checkout, registration polling, external domains and their
 //! ownership check, registrar toggles, sync, auth codes), DNS zones, DNS
 //! records (the DNS host is their source of truth), domain transfers and
-//! email forwards under `/api`, Realtime Register's process webhook at
+//! email forwards under `/api`, domain forwards ([`forwards`], with the
+//! redirect service [`forward_edge_router`]), Realtime Register's process webhook at
 //! `/public/webhooks/realtime-register`, and the admin console's read of
 //! Realtime Register's price list at `/internal/host` ([`internal_router`]).
 //!
@@ -42,6 +43,7 @@ mod dns_records;
 mod dns_zones;
 mod domains;
 mod email_forwards;
+mod forwards;
 mod internal;
 mod js;
 mod listing;
@@ -80,6 +82,7 @@ pub use billing::{
 };
 pub use cron::{AutoRenewResult, run_domain_auto_renew};
 pub use domains::settle_domain_payment;
+pub use forwards::{ForwardEdge, forward_edge_router, sweep_forwards};
 pub(crate) use weldsuite_host_domain::{
     DNS_ERROR_CODE, DNS_PROVIDER, DNS_PROVIDER_LABEL, FORMER_DNS_PROVIDER, ZoneDns,
 };
@@ -112,6 +115,10 @@ pub struct HostState {
     /// In-app notifications: the warning that a domain needs renewing by
     /// hand.
     pub notifier: weldsuite_notifications::Notifier,
+    /// Domain forwarding: cert-manager and the ingress addresses forwarded
+    /// host names point at. `None` where the install has no redirect
+    /// service.
+    pub forwarding: Option<Arc<weldsuite_custom_domains::CertManagerHosts>>,
 }
 
 impl std::fmt::Debug for HostState {
@@ -122,6 +129,7 @@ impl std::fmt::Debug for HostState {
             .field("master", &self.master.is_some())
             .field("http", &self.http.is_some())
             .field("billing", &self.billing.is_some())
+            .field("forwarding", &self.forwarding.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -143,6 +151,7 @@ where
             transfers::routes(gate).layer(due.clone()),
         )
         .nest("/domains", domains::routes(gate).layer(due))
+        .nest("/domain-forwards", forwards::routes(gate))
         .nest("/email-forwards", email_forwards::routes(gate))
         .with_state(state)
 }

@@ -519,6 +519,37 @@ config:
   # registrar (deploy/hetzner README, "WeldHost DNS"). Empty: Hetzner's names.
   host:
     nameservers: []
+    # Domain forwarding: a domain or subdomain sent on to another address with
+    # a 301 or 302, with a certificate of its own. WeldHost writes A and AAAA
+    # records with `addresses` into the domain's zone; once they resolve, the
+    # server (and the domain-forwards job, every 10 minutes) creates a
+    # cert-manager Certificate (HTTP-01 through the ingress controller) and an
+    # Ingress to the redirect service, a listener of the server's on `port`
+    # (the machinery of config.panel.customDomains; objects weldforward-*,
+    # component domain-forward). The server's and domain-forwards' pods then
+    # get the service-account token. Needs cert-manager. Off: the platform
+    # says forwarding isn't available here.
+    forwarding:
+      enabled: false
+      port: 8792
+      # The ingress load balancer's public addresses, e.g. ["203.0.113.10",
+      # "2001:db8::10"]. Required with enabled.
+      addresses: []
+      # The certificates' issuer: one that solves HTTP-01 through the ingress
+      # controller.
+      issuerRef:
+        name: letsencrypt
+        kind: ClusterIssuer
+      # The Ingresses' class; empty: ingress.className (or the cluster's
+      # default class).
+      ingressClassName: ""
+      # The DNS-over-HTTPS endpoint (RFC 8484) the records are looked up at;
+      # empty: DNS4EU's, in the EU.
+      dnsResolver: ""
+      # The admission policy shared with the other custom domains
+      # (config.panel.customDomains.admissionPolicy).
+      admissionPolicy:
+        enabled: true
   # WeldForms: the respondent page's origin; form and invitation links are
   # <portalUrl>/f/<publicId> (empty: the first host of formsPortal.ingress when
   # the chart runs the portal, else https://forms.weldsuite.eu). The portal and
@@ -2507,6 +2538,14 @@ cron:
     # Certificate and Ingress once they resolve. Runs whenever form domains
     # are on, whatever this says.
     forms-domains:
+      enabled: false
+      schedule: "*/10 * * * *"
+      activeDeadlineSeconds: 540
+    # WeldHost: the forwarded host names still pending (config.host.forwarding),
+    # checked from the master database alone: the DNS check, then the
+    # Certificate and Ingress once it resolves. Runs whenever forwarding is
+    # on, whatever this says.
+    domain-forwards:
       enabled: false
       schedule: "*/10 * * * *"
       activeDeadlineSeconds: 540

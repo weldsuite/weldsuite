@@ -43,7 +43,7 @@ spec:
       {{- end }}
       serviceAccountName: {{ include "weldsuite.serviceAccountName" . }}
       {{- /* The server talks to the Kubernetes API with the sandbox on (its pods, the sandbox Role) and with
-      WeldPanel's or WeldCommerce's custom domains on (their Certificates and Ingresses, the custom-domains Role). */}}
+      any kind of custom domain on (their Certificates and Ingresses, the custom-domains Role). */}}
       automountServiceAccountToken: {{ or .Values.sandbox.enabled .Values.scanner.enabled (eq (include "weldsuite.customDomains.enabled" .) "true") }}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext:
@@ -91,6 +91,13 @@ spec:
             # its own so a shop's host never reaches the platform's routes.
             - name: storefront
               containerPort: {{ .Values.storefront.edgePort }}
+              protocol: TCP
+            {{- end }}
+            {{- if eq (include "weldsuite.domainForwarding.enabled" .) "true" }}
+            # WeldHost's redirect service: every forwarded host's traffic, on
+            # a listener of its own so those hosts never reach the platform.
+            - name: forward
+              containerPort: {{ .Values.config.host.forwarding.port }}
               protocol: TCP
             {{- end }}
             {{- with include "weldsuite.metricsPort" . }}{{ . | nindent 12 }}{{- end }}
@@ -145,6 +152,12 @@ spec:
             - name: HELPDESK_WIDGET_HOSTS
               value: {{ join "," .hosts | quote }}
             {{- end }}
+            {{- end }}
+            {{- if eq (include "weldsuite.domainForwarding.enabled" .) "true" }}
+            # WeldHost's redirect service (the shared FORWARD_* settings are
+            # in weldsuite.domainForwardingEnv).
+            - name: FORWARD_LISTEN
+              value: {{ printf "0.0.0.0:%v" .Values.config.host.forwarding.port | quote }}
             {{- end }}
             {{- if .Values.storefront.enabled }}
             # WeldCommerce's storefront edge (the shared STOREFRONT_* settings

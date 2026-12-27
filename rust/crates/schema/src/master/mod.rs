@@ -21,6 +21,7 @@ pub mod credit_packages;
 pub mod credit_transactions;
 pub mod database_pool;
 pub mod digest_schedules;
+pub mod domain_forwards;
 pub mod domain_pricing;
 pub mod drive_link_registry;
 pub mod enterprise_inquiries;
@@ -130,6 +131,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<credit_transactions::Entity>(&credit_transactions::DDL),
         crate::snapshot::table::<database_pool::Entity>(&database_pool::DDL),
         crate::snapshot::table::<digest_schedules::Entity>(&digest_schedules::DDL),
+        crate::snapshot::table::<domain_forwards::Entity>(&domain_forwards::DDL),
         crate::snapshot::table::<domain_pricing::Entity>(&domain_pricing::DDL),
         crate::snapshot::table::<drive_link_registry::Entity>(&drive_link_registry::DDL),
         crate::snapshot::table::<enterprise_inquiries::Entity>(&enterprise_inquiries::DDL),
@@ -283,6 +285,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "credit_transactions" => json(Box::pin(credit_transactions::Entity::find().all(db)).await?),
         "database_pool" => json(Box::pin(database_pool::Entity::find().all(db)).await?),
         "digest_schedules" => json(Box::pin(digest_schedules::Entity::find().all(db)).await?),
+        "domain_forwards" => json(Box::pin(domain_forwards::Entity::find().all(db)).await?),
         "domain_pricing" => json(Box::pin(domain_pricing::Entity::find().all(db)).await?),
         "drive_link_registry" => json(Box::pin(drive_link_registry::Entity::find().all(db)).await?),
         "enterprise_inquiries" => {

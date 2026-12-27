@@ -1724,6 +1724,7 @@ async fn remove(
             .filter(domains::Column::Id.eq(&id))
             .exec(&orm(&caller.db))
             .await?;
+        crate::forwards::drop_domain(&state, &caller, &id).await;
         caller.publish(&state, DOMAIN_DELETED, &id, &domain_event(&id, &existing));
         Ok(NoContent.into_response())
     }

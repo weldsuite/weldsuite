@@ -3,7 +3,7 @@
 import { useLayoutEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { hostKeys, type HostDnsRecord } from '@/hooks/queries/use-host-queries';
-import { previewDomain, previewDnsZone } from './fixtures';
+import { previewDomain, previewDnsZone, previewForwards } from './fixtures';
 
 /** Preload WeldHost react-query cache so DomainPanel renders fixture data offline. */
 export function useSeedPreviewHostData(records: HostDnsRecord[]) {
@@ -17,6 +17,11 @@ export function useSeedPreviewHostData(records: HostDnsRecord[]) {
     queryClient.setQueryDefaults(hostKeys.dnsZones(domainId), infinite);
     queryClient.setQueryDefaults(hostKeys.dnsRecords(domainId), infinite);
 
+    queryClient.setQueryDefaults(hostKeys.domainForwards(domainId), infinite);
+    queryClient.setQueryDefaults(hostKeys.domainForwardsConfig(), infinite);
+
+    queryClient.setQueryData(hostKeys.domainForwardsConfig(), { available: true });
+    queryClient.setQueryData(hostKeys.domainForwards(domainId), previewForwards);
     queryClient.setQueryData(hostKeys.domain(domainId), { data: previewDomain });
     queryClient.setQueryData(hostKeys.dnsZones(domainId), {
       success: true,

@@ -21,6 +21,7 @@ import {
   Shield,
   Mail,
   CircleDot,
+  CornerUpRight,
   EllipsisVertical,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -45,6 +46,7 @@ import {
   useCreateDnsRecord,
   useUpdateDnsRecord,
   useDeleteDnsRecord,
+  useDomainForwardingAvailable,
   isDnsRecordLocked,
   getDnsRecordLocks,
   type HostDnsRecord,
@@ -75,6 +77,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { DomainForwards } from '@/app/weldhost/components/domain-forwards';
 import { RemoveDomainDialog } from '@/app/weldhost/components/remove-domain-dialog';
 import { canRemoveDomain } from '@/app/weldhost/lib/domain-removal';
 import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
@@ -92,7 +95,7 @@ interface DomainDetailContentProps {
   onClose?: () => void;
   /** Help-docs preview only — initial tab / add-record form state for screenshots. */
   initialUiState?: {
-    activeTab?: 'dns' | 'nameservers' | 'settings';
+    activeTab?: 'dns' | 'forwarding' | 'nameservers' | 'settings';
     showAddRecord?: boolean;
   };
 }
@@ -169,7 +172,7 @@ export function DomainDetailContent({
 
   const searchParams = useSearchParams();
   const [autoRenew, setAutoRenew] = useState(!!domain.autoRenew);
-  const [activeTab, setActiveTab] = useState<'dns' | 'nameservers' | 'settings'>(
+  const [activeTab, setActiveTab] = useState<'dns' | 'forwarding' | 'nameservers' | 'settings'>(
     initialUiState?.activeTab ?? 'dns',
   );
   const toggleAutoRenewMutation = useToggleAutoRenew();
@@ -181,6 +184,7 @@ export function DomainDetailContent({
   // Whether the zone is editable. Internally this is gated on having a
   // configured DNS provider; the UI never surfaces the provider name.
   const canManageDns = isManagedDnsZone(dnsZone);
+  const forwardingAvailable = useDomainForwardingAvailable();
 
   const isExternalDomain = isExternalDomainRegistrar(domain.registrar);
   const { can, isOwner } = usePermissions();
@@ -269,6 +273,9 @@ export function DomainDetailContent({
 
   const tabs: PageTab[] = [
     { id: 'dns', label: td.dnsRecords, icon: ListCollapse, count: dnsRecords.length },
+    ...(forwardingAvailable
+      ? [{ id: 'forwarding', label: t.host.domainForwards.tab, icon: CornerUpRight }]
+      : []),
     { id: 'nameservers', label: td.nameservers, icon: Server },
     { id: 'settings', label: td.settings, icon: SettingsIcon },
   ];
@@ -698,6 +705,11 @@ export function DomainDetailContent({
                     }}
                   />
                 </div>
+              )}
+
+              {/* Forwarding Tab */}
+              {activeTab === 'forwarding' && (
+                <DomainForwards domainId={domain.id} domainName={domainName} hasZone={canManageDns} />
               )}
 
               {/* Nameservers Tab */}

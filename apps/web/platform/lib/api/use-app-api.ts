@@ -36,6 +36,7 @@ import { createDomainsApi } from '@weldsuite/core-api-client/domains/domains';
 import { createDnsZonesApi } from '@weldsuite/core-api-client/domains/dns-zones';
 import { createDnsRecordsApi } from '@weldsuite/core-api-client/domains/dns-records';
 import { createDomainTransfersApi } from '@weldsuite/core-api-client/domains/domain-transfers';
+import { createDomainForwardsApi } from '@weldsuite/core-api-client/domains/domain-forwards';
 import { createEmailForwardsApi } from '@weldsuite/core-api-client/domains/email-forwards';
 import { createFilesApi } from '@weldsuite/core-api-client/domains/files';
 import { createFoldersApi } from '@weldsuite/core-api-client/domains/folders';
@@ -219,6 +220,7 @@ export function useAppApi() {
       dnsZones: createDnsZonesApi(lazyClient),
       dnsRecords: createDnsRecordsApi(lazyClient),
       domainTransfers: createDomainTransfersApi(lazyClient),
+      domainForwards: createDomainForwardsApi(lazyClient),
       emailForwards: createEmailForwardsApi(lazyClient),
       files: createFilesApi(lazyClient),
       folders: createFoldersApi(lazyClient),

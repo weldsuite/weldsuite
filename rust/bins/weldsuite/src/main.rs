@@ -26,6 +26,7 @@ mod consume;
 mod cron;
 mod desk_http;
 mod doctor;
+mod domain_forwards;
 mod dump_cli;
 mod edition;
 mod forms_domains;
@@ -331,15 +332,22 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let (stopping, stop) = tokio::sync::watch::channel(false);
     let jobs = serve_jobs(&config, &state, stop);
     let gateway = realtime::start(&config, &state).await?;
-    // The storefront edge: every shop host's traffic, on its own listener.
-    let edge = storefront::edge(&state);
+    // The listeners of customers' own host names: the storefront edge (every
+    // shop host's traffic) and WeldHost's redirect service.
+    let edges = [
+        ("the storefront edge", storefront::edge(&state)),
+        ("the redirect service", domain_forwards::edge(&state)),
+    ];
     let app = realtime::mount(router(state), gateway.as_ref());
 
     let listener = tokio::net::TcpListener::bind(config.listen).await?;
-    if let Some((address, router)) = edge {
+    for (name, edge) in edges {
+        let Some((address, router)) = edge else {
+            continue;
+        };
         let edge_listener = tokio::net::TcpListener::bind(address).await?;
         let mut edge_stop = stopping.subscribe();
-        tracing::info!(listen = %address, "serving the storefront edge");
+        tracing::info!(listen = %address, "serving {name}");
         tokio::spawn(async move {
             // A make-service, not the bare router: see the main listener's.
             let edge = monitoring::track_http(router).into_make_service();
@@ -349,7 +357,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .await;
             if let Err(error) = served {
-                tracing::error!(%error, "the storefront edge stopped");
+                tracing::error!(%error, "{name} stopped");
             }
         });
     }

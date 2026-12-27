@@ -380,6 +380,7 @@
     "prefixes": [
       "/api/dns-records",
       "/api/dns-zones",
+      "/api/domain-forwards",
       "/api/domain-transfers",
       "/api/domains",
       "/api/email-forwards",

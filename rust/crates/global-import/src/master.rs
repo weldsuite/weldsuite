@@ -163,6 +163,10 @@ pub const TABLES: &[Table] = &[
         "Neon's warm pool: no pool on Kubernetes (DATA-018)",
     ),
     moves("digest_schedules", WORKSPACE),
+    stays(
+        "domain_forwards",
+        "WeldHost's domain forwards are EU and self-hosted only: Global has none",
+    ),
     stays("domain_pricing", PRICE_LIST),
     stays(
         "drive_link_registry",

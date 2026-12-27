@@ -459,6 +459,17 @@ export interface EmailForwardEventData {
   status?: string | null;
 }
 
+/** A forward of a WeldHost domain, with the host names it answers on. */
+export interface DomainForwardEventData {
+  id: string;
+  domainId: string;
+  hostnames: string[];
+  targetUrl: string;
+  statusCode: number;
+  keepPath: boolean;
+  status: string;
+}
+
 export interface DomainTransferEventData {
   id: string;
   domainName: string;
@@ -1067,6 +1078,7 @@ export interface EntityEventData {
   dns_record: DnsRecordEventData;
   dns_zone: DnsZoneEventData;
   email_forward: EmailForwardEventData;
+  domain_forward: DomainForwardEventData;
   domain_transfer: DomainTransferEventData;
   voip_phone_number: VoipPhoneNumberEventData;
   voip_registration: VoipRegistrationEventData;

@@ -426,6 +426,13 @@
     "use_external",
     "use_internal"
   ],
+  "domain_forward": [
+    "created",
+    "updated",
+    "deleted",
+    "verified",
+    "failed"
+  ],
   "domain_transfer": [
     "created",
     "updated",

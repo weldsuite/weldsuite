@@ -9,6 +9,7 @@ const env = vi.hoisted(() => ({
   canUpdate: true,
   isOwner: false,
   domainPurchase: true,
+  forwarding: false,
   searchParams: new URLSearchParams(),
   createRecord: vi.fn(),
 }));
@@ -39,10 +40,14 @@ vi.mock('@/hooks/queries/use-host-queries', () => {
     useCreateDnsRecord: () => ({ mutate: vi.fn(), mutateAsync: env.createRecord, isPending: false }),
     useUpdateDnsRecord: mutation,
     useDeleteDnsRecord: mutation,
+    useDomainForwardingAvailable: () => env.forwarding,
   };
 });
 vi.mock('@/components/objects/domain/domain-verification-card', () => ({ DomainVerificationCard: () => null }));
 vi.mock('@/app/weldhost/components/used-by-weldreach-badge', () => ({ UsedByWeldReachBadge: () => null }));
+vi.mock('@/app/weldhost/components/domain-forwards', () => ({
+  DomainForwards: ({ domainName }: { domainName: string }) => <p>{`forwards of ${domainName}`}</p>,
+}));
 vi.mock('@/app/weldhost/components/remove-domain-dialog', () => ({ RemoveDomainDialog: () => null }));
 // The dialog itself (charge, checkout, billing details) has its own tests;
 // here only whether the page opens it, and for which domain.
@@ -145,6 +150,24 @@ describe('DomainDetailContent Add Record', () => {
 
     expect(toast.error).toHaveBeenCalledWith(td.invalidIpv4);
     expect(env.createRecord).not.toHaveBeenCalled();
+  });
+});
+
+describe('DomainDetailContent Forwarding', () => {
+  afterEach(() => {
+    env.forwarding = false;
+  });
+
+  it('has the tab where the install forwards domains', async () => {
+    env.forwarding = true;
+    renderPage();
+    await userEvent.click(screen.getByText(en.host.domainForwards.tab));
+    expect(screen.getByText('forwards of getacme.com')).toBeInTheDocument();
+  });
+
+  it('has none where it does not', () => {
+    renderPage();
+    expect(screen.queryByText(en.host.domainForwards.tab)).not.toBeInTheDocument();
   });
 });
 

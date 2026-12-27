@@ -179,6 +179,10 @@
 //!   still pending (ownership record, routing, certificate), from the master
 //!   `forms_custom_domains` alone (`crate::forms_domains`). Nothing while
 //!   custom form domains are off.
+//! - `domain-forwards` (every 10 minutes): WeldHost's forwarded host names
+//!   still pending (DNS, certificate), from the master `domain_forwards`
+//!   alone (`crate::domain_forwards`). Nothing while domain forwarding is
+//!   off.
 //! - `sandbox-cleanup` (every 5 minutes): deletes WeldAgent's sandbox pods
 //!   that are done: their agent exited when idle, Kubernetes stopped them at
 //!   their lifetime, or they never started (`weldsuite_sandbox::Sandboxes::cleanup`).
@@ -317,6 +321,7 @@ const JOBS: &[&str] = &[
     "stash-parcel-tracking",
     "storefront-hosts",
     "forms-domains",
+    "domain-forwards",
     "mail-attachment-scan",
     "mail-threat-feeds",
     "storage-upload-sweep",
@@ -397,6 +402,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "stash-parcel-tracking" => Box::pin(stash_parcel_tracking(config)).await,
             "storefront-hosts" => Box::pin(crate::storefront::sweep(config)).await,
             "forms-domains" => Box::pin(crate::forms_domains::sweep(config)).await,
+            "domain-forwards" => Box::pin(crate::domain_forwards::sweep(config)).await,
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
             "sign-lifecycle" => sign_lifecycle(config).await,
@@ -1534,6 +1540,8 @@ async fn domain_auto_renew(config: Config) -> Result<(), Box<dyn std::error::Err
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        // Renewing a domain never touches its forwards.
+        forwarding: None,
     };
     let result =
         weldsuite_host::run_domain_auto_renew(&state, time::OffsetDateTime::now_utc()).await;

@@ -16,6 +16,7 @@ import * as m_desk_problems from './desk-problems';
 import * as m_desk_widget from './desk-widget';
 import * as m_dns_records from './dns-records';
 import * as m_dns_zones from './dns-zones';
+import * as m_domain_forwards from './domain-forwards';
 import * as m_domain_transfers from './domain-transfers';
 import * as m_domains from './domains';
 import * as m_drive from './drive';
@@ -72,6 +73,7 @@ const modules: Record<string, Record<string, unknown>> = {
   'desk-widget': m_desk_widget,
   'dns-records': m_dns_records,
   'dns-zones': m_dns_zones,
+  'domain-forwards': m_domain_forwards,
   'domain-transfers': m_domain_transfers,
   'domains': m_domains,
   'drive': m_drive,

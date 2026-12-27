@@ -2,7 +2,8 @@
 // rust/modules/host/src/domains/purchase.rs, rust/modules/core-billing/src/domains.rs)
 // and WeldMail's records in a WeldHost zone (ADR MAIL-019;
 // rust/modules/mail/src/routes/mail_domains/weldhost.rs)
-// and the check of a DNS record (rust/crates/host-domain/src/record_check.rs),
+// and the check of a DNS record (rust/crates/host-domain/src/record_check.rs)
+// and domain forwarding (rust/modules/host/src/forwards.rs),
 // merged with the other api-errors*.ts by scripts/rust-i18n.ts.
 export const apiErrors: Record<string, string> = {
   "Enter a record name such as www, or @ for the domain itself.": "Saisissez un nom d’enregistrement comme www, ou @ pour le domaine lui-même.",
@@ -29,4 +30,17 @@ export const apiErrors: Record<string, string> = {
   "The price has changed. Check the new total before you pay.": "Le prix a changé. Vérifiez le nouveau total avant de payer.",
   "Failed to fetch the renewal price": "Impossible de récupérer le prix de renouvellement",
   "Email on your own domain isn't included in plans for private use. Use a WeldMail address instead.": "Les e-mails sur votre propre domaine ne sont pas inclus dans les offres pour un usage privé. Utilisez plutôt une adresse WeldMail.",
+  "Domain forwarding isn't available on this install.": "La redirection de domaines n’est pas disponible sur cette installation.",
+  "DNS records already point this address somewhere else": "Des enregistrements DNS font déjà pointer cette adresse ailleurs",
+  "This address is already in use for a forward or another app": "Cette adresse est déjà utilisée pour une redirection ou une autre app",
+  "This target leads back to the address it forwards": "Cette cible ramène à l’adresse redirigée",
+  "This address isn't part of the domain": "Cette adresse ne fait pas partie du domaine",
+  "A domain can forward at most {0} addresses": "Un domaine peut rediriger au maximum {0} adresses",
+  "The forward's certificate and route could not be removed": "Le certificat et la route de la redirection n’ont pas pu être supprimés",
+  "Failed to list domain forwards": "Impossible de récupérer les redirections",
+  "Failed to add the domain forward": "Impossible d’ajouter la redirection",
+  "Failed to update the domain forward": "Impossible de mettre à jour la redirection",
+  "Failed to check the domain forward": "Impossible de vérifier la redirection",
+  "Failed to remove the domain forward": "Impossible de supprimer la redirection",
+  "Domain forward": "Redirection de domaine",
 };

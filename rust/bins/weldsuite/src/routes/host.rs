@@ -61,6 +61,7 @@ pub(crate) fn host_state(state: &AppState) -> weldsuite_host::HostState {
             realtime: state.infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        forwarding: crate::domain_forwards::forwarding(),
     }
 }
 

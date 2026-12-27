@@ -44,6 +44,24 @@ export const screenshotManifest = [
     readySelector: '[data-screenshot-ready="true"]',
   },
   {
+    file: 'domain-forwarding.png',
+    url: (env) => `${env.platformBase}/preview/help-docs?scene=forwarding`,
+    selector: '[data-screenshot-frame]',
+    readySelector: '[data-screenshot-ready="true"]',
+  },
+  {
+    // The dialog itself: it is portaled out of the scene's frame.
+    file: 'domain-forwarding-add.png',
+    url: (env) => `${env.platformBase}/preview/help-docs?scene=forwarding-add`,
+    selector: '[role="dialog"]',
+    readySelector: '[data-screenshot-ready="true"]',
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Add forward' }).click()
+      await page.getByLabel('Forward to').fill('https://www.example.com')
+      await page.evaluate(() => document.activeElement?.blur())
+    },
+  },
+  {
     // The dialog itself: it is portaled out of the scene's frame.
     file: 'weldmail-signature-editor.png',
     url: (env) => `${env.platformBase}/preview/help-docs?scene=weldmail-signature`,
