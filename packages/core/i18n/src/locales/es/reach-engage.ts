@@ -142,6 +142,13 @@ export const reachEngage = {
       title: '¿Lanzar esta campaña?',
       description: 'Los correos empiezan a salir dentro de la ventana de envío, desde tus buzones activos. Prospectos: {prospects}, pasos: {steps}. Puedes pausar la campaña en cualquier momento.',
     },
+    launchProblems: {
+      title: 'Esta campaña aún no se puede lanzar',
+      no_steps: 'Escribe al menos un correo en la secuencia.',
+      no_prospects: 'Añade prospectos a la campaña.',
+      no_active_mailbox: 'Elige un buzón activo desde el que enviar.',
+      no_sender_identity: 'Indica el nombre y la dirección postal de tu empresa, que deben aparecer en cada correo.',
+    },
     pausedTitle: 'Esta campaña se pausó automáticamente',
     pausedOther: 'Motivo: {reason}. Reanuda la campaña cuando esto se haya resuelto.',
     pausedReasons: {

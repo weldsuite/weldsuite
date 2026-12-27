@@ -10,9 +10,10 @@ import {
   warmupStateToShow,
 } from './warmup';
 
-type Figures = Pick<ReachMailbox, 'status' | 'warmupStatus' | 'warmupInboxRate'>;
+type Figures = Pick<ReachMailbox, 'type' | 'status' | 'warmupStatus' | 'warmupInboxRate'>;
 
 const mailbox = (overrides: Partial<Figures> = {}): Figures => ({
+  type: 'shared',
   status: 'active',
   warmupStatus: 'maintaining',
   warmupInboxRate: 0.9,
@@ -54,6 +55,10 @@ describe('isInWarmupPool / showsWarmupFigures', () => {
   it('shows figures for warming and ready mailboxes even before the pool knows them', () => {
     expect(showsWarmupFigures(mailbox({ status: 'warming', warmupStatus: null }))).toBe(true);
     expect(showsWarmupFigures(mailbox({ status: 'active', warmupStatus: null }))).toBe(true);
+  });
+
+  it('shows none for a connected mailbox, which is not in the network', () => {
+    expect(showsWarmupFigures(mailbox({ type: 'connected', status: 'active', warmupStatus: null }))).toBe(false);
   });
 
   it('shows figures for a paused mailbox that is still in the pool, not for one taken out of it', () => {

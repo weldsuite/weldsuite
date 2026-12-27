@@ -4357,7 +4357,7 @@ export const settings = {
     data: {
       telnyx: 'Numéros de téléphone, appels et leurs enregistrements, SMS et informations sur les appelants',
       cloudflare: 'Noms des domaines qui y sont enregistrés, et leurs réglages de renouvellement automatique et de verrouillage de transfert',
-      google: 'Événements de calendrier, e-mails envoyés via Gmail et lignes de feuilles de calcul',
+      google: 'Événements de calendrier, e-mails envoyés et réponses lues via Gmail, et lignes de feuilles de calcul',
       microsoft: 'Appareils gérés, dépôts et pull requests, et messages Teams',
       slack: 'Messages, canaux et personnes qui y participent',
       discord: 'Messages, canaux et personnes qui y participent',
@@ -4380,6 +4380,7 @@ export const settings = {
       'host-registrar': 'Domaines WeldHost enregistrés chez Cloudflare Registrar',
       'calendar-google': 'Synchronisation Google Calendar',
       'connect-google': 'Les étapes Gmail, Google Sheets et Google Calendar dans WeldConnect',
+      'reach-google': 'Les boîtes mail WeldReach chez Google Workspace',
       'assets-intune': 'L’import Microsoft Intune du registre des actifs',
       'merge-azure-devops': 'WeldMerge avec Azure DevOps',
       'connect-teams': 'L’étape Microsoft Teams dans WeldConnect',

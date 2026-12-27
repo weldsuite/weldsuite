@@ -110,6 +110,9 @@
 //!   owners of the workspaces that are short (`weldsuite_call::renewals`;
 //!   master database only, ADR CALL-012). Reminders need plan billing's
 //!   settings.
+//! - `reach-reply-sweep` (every five minutes): WeldReach's reading of the
+//!   replies in the mailboxes workspaces connected, over IMAP, over the due
+//!   index (kind `reach_replies`).
 //! - `reach-warmup-sweep` (hourly, at :15): WeldReach's warmup progress
 //!   over the due index (kind `reach_warmup`, `cron/warmup-sweep.ts`).
 //! - `reach-warmup-dispatch` (every minute), `reach-warmup-plan` (every 30
@@ -290,6 +293,7 @@ const JOBS: &[&str] = &[
     "asset-import-sweep",
     "reach-send-sweep",
     "bound-send-sweep",
+    "reach-reply-sweep",
     "reach-warmup-sweep",
     "reach-warmup-dispatch",
     "reach-warmup-plan",
@@ -373,6 +377,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
             "bound-send-sweep" => Box::pin(bound_send_sweep(config)).await,
+            "reach-reply-sweep" => reach_replies(config).await,
             "reach-warmup-sweep" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {
                 reach_warmup_network(config, job).await
@@ -2726,6 +2731,49 @@ async fn reach_warmup_network(config: Config, job: &str) -> Result<(), Box<dyn s
         }
     };
     println!("{}", serde_json::json!({ "job": job, "result": result }));
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `reach-reply-sweep`.
+async fn reach_replies(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let ai = crate::ai::build(&config.ai, infra.cache.clone())?;
+    let engine = weldsuite_reach::replies::ReplyEngine {
+        master: master.clone(),
+        tenants: crate::reach::send_tenants(&workspaces),
+        keyring: config.keyring.clone(),
+        imap: Arc::new(weldsuite_adapters_oss::AsyncImapConnector::new()?),
+        storage: infra.files.clone(),
+        events: infra.events.clone(),
+        classifier: ai.map(|ai| weldsuite_reach::inbound::classify::ReplyClassifier {
+            ai,
+            master: Some(master),
+        }),
+    };
+    let swept =
+        weldsuite_reach::replies::run_reply_sweep(&engine, time::OffsetDateTime::now_utc()).await;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "reach-reply-sweep", "result": {
+            "due": swept.due, "processed": swept.processed, "failed": swept.failed,
+        } })
+    );
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
         .await

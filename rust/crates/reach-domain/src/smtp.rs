@@ -114,6 +114,14 @@ pub trait SmtpTransport: Send + Sync {
         envelope: SmtpEnvelope,
         raw: String,
     ) -> BoxFuture<'_, Result<SmtpSendResult, String>>;
+
+    /// Connects and logs in without sending anything: `ok`, or the stage that
+    /// failed, as for a send.
+    fn verify(&self, _config: SmtpConfig) -> BoxFuture<'_, Result<SmtpSendResult, String>> {
+        Box::pin(std::future::ready(Err(
+            "this transport cannot check a login".to_owned(),
+        )))
+    }
 }
 
 /// `MailAddress`.

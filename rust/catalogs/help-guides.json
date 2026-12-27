@@ -9832,7 +9832,7 @@
         },
         {
           "id": "choose-the-mailboxes",
-          "text": "On **Mailboxes**, tick the mailboxes that send for this campaign. The campaign rotates over them, and each prospect keeps the mailbox that sent their first email.\n\nOnly ready mailboxes send. A mailbox that is still warming up joins in when its warmup is done. A campaign needs at least one ready mailbox to launch. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).",
+          "text": "On **Mailboxes**, tick the mailboxes that send for this campaign. The campaign rotates over them, and each prospect keeps the mailbox that sent their first email.\n\nOnly ready mailboxes send. A campaign needs at least one ready mailbox to launch. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).",
           "title": "Choose the mailboxes"
         },
         {
@@ -9903,12 +9903,12 @@
     },
     {
       "app": "WeldReach",
-      "description": "Cold email outreach from dedicated mailboxes, with replies in one inbox and a hand-off to WeldCRM.",
+      "description": "Cold email outreach from your own mailboxes, with replies in one inbox and a hand-off to WeldCRM.",
       "path": "/weldreach",
       "sections": [
         {
           "id": null,
-          "text": "WeldReach sends cold email sequences from dedicated outreach mailboxes, stops a sequence as soon as someone replies, and collects every reply in one inbox.\n\nFor newsletters and campaigns to people who signed up, use [WeldBound](/weldbound) instead. For a series of emails to customers already in your CRM, use [WeldCRM sequences](/weldcrm/sequences).\n\n**Mailboxes cannot be created yet**\nNo mailbox provider is available at the moment, so WeldReach cannot create new mailboxes or connect new domains. A campaign needs at least one ready mailbox to launch. You can already request access, import prospects and write campaigns.",
+          "text": "WeldReach sends cold email sequences from mailboxes you connect, stops a sequence as soon as someone replies, and collects every reply in one inbox.\n\nFor newsletters and campaigns to people who signed up, use [WeldBound](/weldbound) instead. For a series of emails to customers already in your CRM, use [WeldCRM sequences](/weldcrm/sequences).",
           "title": null
         },
         {
@@ -9927,13 +9927,18 @@
           "title": "Set up your sender details"
         },
         {
+          "id": "connect-a-mailbox",
+          "text": "A campaign needs at least one ready mailbox to launch. Open **Mailboxes & domains** and click **Connect mailbox**. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).",
+          "title": "Connect a mailbox"
+        },
+        {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with DNS checks and warmup |\n\nSettings are in **Settings → Apps → WeldReach**.",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |\n\nSettings are in **Settings → Apps → WeldReach**.",
           "title": "Where things are"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Outreach domains, mailbox warmup, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults, suppression list and billing |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Connect a mailbox, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |",
           "title": "Guides"
         },
         {
@@ -9946,42 +9951,47 @@
     },
     {
       "app": "WeldReach",
-      "description": "See the outreach domains and mailboxes WeldReach sends from, how warmup works, and the limits that protect your sending reputation.",
+      "description": "Connect the mailboxes WeldReach sends from, and see the build-up and limits that protect your sending reputation.",
       "path": "/weldreach/mailboxes-and-warmup",
       "sections": [
         {
           "id": null,
-          "text": "Campaigns send from dedicated outreach mailboxes on outreach domains. **Mailboxes & domains** shows each domain's DNS checks and each mailbox's warmup and sending.\n\n**No new mailboxes for now**\nNo mailbox provider is available at the moment, so WeldReach cannot create mailboxes or connect domains. The page shows the domains and mailboxes your workspace already has. You can delete a mailbox, and disconnect a domain once it has no mailboxes.",
+          "text": "Campaigns send from mailboxes you connect yourself, at the provider where you already have them. **Mailboxes & domains** shows each mailbox, its status and what it sends.",
           "title": null
         },
         {
+          "id": "connect-a-mailbox",
+          "text": "You need a mailbox on your own domain, with a login for sending (SMTP) and for reading (IMAP). Personal addresses, such as gmail.com or outlook.com, can't be used. Connecting a mailbox costs nothing extra.\n\n1. Open **Mailboxes & domains** and click **Connect mailbox**.\n2. Fill in the **Email address** and the **First name** and **Last name** of the sender.\n3. Fill in the **Outgoing mail server (SMTP)**, its port (587 or 465), and the **Incoming mail server (IMAP)**. Your provider lists these in its help pages.\n4. Fill in the **Password**, and the **Username** if it is not the email address.\n5. Click **Check and save**.\n\nWeldReach signs in to both servers first. If one refuses, you see which one and what it answered, and nothing is saved. The login is stored encrypted.\n\n- **Google Workspace**: click **Fill in Google Workspace** for the servers, and use an app password instead of your normal password. Google is outside the EU, so an owner or admin first switches it on under [Services outside the EU](/settings/ai).\n- **Microsoft 365**: it no longer accepts passwords for this, so its mailboxes can't be connected yet.\n\nWeldReach checks each mailbox for replies every five minutes, in the inbox and the spam folder. It stores only mail that belongs to your campaigns, and leaves your mail marked as read or unread as it was.\n\n### Enter a new login\n\nWhen you change a mailbox's password, click **Enter a new login** next to it. When the mail server refuses the old login twice, the mailbox shows **Error** and stops sending until you do.",
+          "title": "Connect a mailbox"
+        },
+        {
           "id": "domains",
-          "text": "The **Domains** table lists the WeldHost domains connected to WeldReach.\n\n| Column | What it shows |\n| --- | --- |\n| **Domain** | The outreach domain |\n| **Status** | Connecting, Connected, Error or Disconnecting |\n| **DNS checks** | Whether **SPF**, **DKIM**, **DMARC** and **MX** are in place, and when they were last checked |\n| **Mailboxes** | How many mailboxes live on the domain |\n\n**Disconnect** stops WeldReach from using a domain. Delete the domain's mailboxes first. The domain and its DNS records stay in [WeldHost](/weldhost).",
+          "text": "The **Domains** table lists the domains of your mailboxes.\n\n| Column | What it shows |\n| --- | --- |\n| **Domain** | The outreach domain |\n| **Status** | Connecting, Connected, Error or Disconnecting |\n| **DNS checks** | Whether **SPF**, **DKIM**, **DMARC** and **MX** are in place, when they were checked |\n| **Mailboxes** | How many mailboxes are on the domain |\n\n**Disconnect** stops WeldReach from using a domain. Delete the domain's mailboxes first. The domain itself is not changed.",
           "title": "Domains"
         },
         {
           "id": "mailboxes",
-          "text": "The **Mailboxes** table shows every outreach mailbox.\n\n| Column | What it shows |\n| --- | --- |\n| **Mailbox** | The address it sends from |\n| **Type** | **Google inbox** or **Shared inbox** |\n| **Status** | Setting up, Warming up, Ready, Paused, Suspended or Error, with the reason when it is paused |\n| **Warmup** | How far warmup is, for example Day 6 of 14, and the inbox placement |\n| **Sent today** | Emails sent today, out of what the mailbox may send today |\n| **Last sent** | When it last sent an email |\n\n**Delete** removes a mailbox for good and stops its charge. Campaigns that use it carry on with their other mailboxes.",
+          "text": "The **Mailboxes** table shows every outreach mailbox.\n\n| Column | What it shows |\n| --- | --- |\n| **Mailbox** | The address it sends from |\n| **Type** | **Connected mailbox**; older mailboxes show **Google inbox** or **Shared inbox** |\n| **Status** | Setting up, Warming up, Ready, Paused, Suspended or Error, with the reason when it is paused |\n| **Warmup** | A dash for a connected mailbox, which takes no part in the warmup network |\n| **Sent today** | Emails sent today, out of what the mailbox may send today |\n| **Last sent** | When it last sent an email |\n\n**Delete** makes WeldReach stop using a mailbox and forget its login. The mailbox itself stays at your provider. Campaigns that use it carry on with their other mailboxes.",
           "title": "Mailboxes"
         },
         {
-          "id": "warmup",
-          "text": "A new mailbox has no sending reputation, so it warms up before it sends campaigns. During warmup it takes part in the WeldSuite warmup network: it exchanges automatically generated emails with other WeldReach mailboxes, and emails that land in spam are moved back to the inbox.\n\nA mailbox joins campaigns when both are true:\n\n- It has warmed up for at least 14 days.\n- At least 85% of its warmup emails reached the inbox over the last 3 days (its inbox placement).\n\nThe **Warmup** column says what a mailbox is waiting for:\n\n| Message | What it means |\n| --- | --- |\n| Waiting for more mailboxes | Warmup starts once your mailboxes span at least 3 domains. |\n| Warmup takes at least 14 days | The mailbox is still in its warmup period. |\n| Not enough warmup emails yet | There is too little data to measure inbox placement. |\n| Inbox placement is below 85% | The mailbox joins campaigns once it recovers. |\n| We couldn't sign in to this mailbox | Warmup is on hold until the sign-in works again. |\n\nAfter warmup, a mailbox keeps warming in the background (**Keeping warm**) while it sends.",
-          "title": "Warmup"
+          "id": "building-up",
+          "text": "A connected mailbox can send right away, at a low volume: 10 emails on the first day, and 5 more each day up to its daily limit. This gives mail providers time to get used to it.\n\nIf your mailbox or domain is brand new, use it for normal email for a few weeks before you start a campaign.",
+          "title": "Building up"
         },
         {
           "id": "sending-limits",
-          "text": "WeldReach keeps volumes low so your domains stay healthy:\n\n- **Daily limit per mailbox**: 30 emails by default, at most 50. Set it in [WeldReach settings](/weldreach/settings).\n- **Ramp-up**: a mailbox that has just finished warmup starts with a few emails a day and builds up to its daily limit step by step.\n- **Gap between emails**: at least a few minutes between two emails from the same mailbox, with a little random time added. Each campaign sets its own gap.\n- **Campaign limit**: each campaign has its own maximum per day, across all its mailboxes. Mailbox limits can lower it, never raise it.",
+          "text": "WeldReach keeps volumes low so your domains stay healthy:\n\n- **Daily limit per mailbox**: 30 emails by default, at most 50. Set it in [WeldReach settings](/weldreach/settings).\n- **Ramp-up**: a new mailbox starts with 10 emails a day and builds up to its daily limit step by step.\n- **Gap between emails**: at least a few minutes between two emails from the same mailbox, with a little random time added. Each campaign sets its own gap.\n- **Campaign limit**: each campaign has its own maximum per day, across all its mailboxes. Mailbox limits can lower it, never raise it.",
           "title": "Sending limits"
         },
         {
           "id": "automatic-pauses",
-          "text": "WeldReach pauses sending by itself when something looks wrong:\n\n- A **mailbox** is paused after too many hard bounces in one day, or when it reports problems.\n- A **campaign** is paused when more than 3% of its recent emails bounce, when it has no ready mailbox left, or when a mailbox's domain expired.\n\nThe campaign shows **This campaign was paused automatically** with the reason. Fix the cause, then click **Resume**.",
+          "text": "WeldReach pauses sending by itself when something looks wrong:\n\n- A **mailbox** is paused after too many hard bounces in one day, or when it reports problems.\n- A **campaign** is paused when more than 3% of its recent emails bounce, or when it has no ready mailbox left.\n\nThe campaign shows **This campaign was paused automatically** with the reason. Fix the cause, then click **Resume**.",
           "title": "Automatic pauses"
         },
         {
           "id": "mailbox-health-on-the-overview",
-          "text": "**Overview** in the sidebar shows **Mailbox health**: how many mailboxes are ready to send, warming up, paused or need attention, and the average inbox placement. Click **Manage mailboxes** to open **Mailboxes & domains**.",
+          "text": "**Overview** in the sidebar shows **Mailbox health**: how many mailboxes are ready to send, paused or need attention. Click **Manage mailboxes** to open **Mailboxes & domains**.",
           "title": "Mailbox health on the overview"
         },
         {
@@ -10032,7 +10042,7 @@
     },
     {
       "app": "WeldReach",
-      "description": "Set your sender details, the sending defaults for new campaigns and the suppression list, and see what your mailboxes cost.",
+      "description": "Set your sender details, the sending defaults for new campaigns and the suppression list.",
       "path": "/weldreach/settings",
       "sections": [
         {
@@ -10054,11 +10064,6 @@
           "id": "suppression-list",
           "text": "Email addresses and domains on the suppression list are never contacted. Unsubscribes and bounces are added automatically.\n\nTo add addresses yourself:\n\n1. Click **Add to list**.\n2. Enter one email address or domain per line, for example `name@company.com` or `company.com`. A domain blocks every address at that domain.\n3. Click **Add**.\n\nSearch the list for an address or domain. The table shows each entry's type, reason (Unsubscribed, Bounced, Complained, Added by hand or Negative reply), source and date. **Remove from list** makes an address or domain reachable again.",
           "title": "Suppression list"
-        },
-        {
-          "id": "billing",
-          "text": "Where your plan is billed by WeldSuite, the settings also show **Billing**: your mailboxes are added to your plan's monthly charge, with the number of mailboxes, the price per mailbox and the monthly total. Amounts exclude VAT.\n\n- If a payment fails, update your payment method. If it is not paid within 7 days, your campaigns are paused. Mailboxes are never deleted automatically.\n- If your plan ends, your mailboxes are paused until you subscribe to a paid plan again.\n\nWhen your workspace has no billing for WeldReach, this section is not shown.",
-          "title": "Billing"
         },
         {
           "id": "next-steps",

@@ -6,6 +6,7 @@ import {
   isDomainHasMailboxesError,
   isPaidPlanRequiredError,
   isPaymentMethodRequiredError,
+  mailServerAnswer,
   reachErrorMessage,
 } from './errors';
 
@@ -50,6 +51,14 @@ describe('WeldReach API errors', () => {
     expect(reachErrorMessage(apiError(402, 'PAID_PLAN_REQUIRED'), t)).toBe('reach.errors.paidPlanRequired');
     expect(reachErrorMessage(apiError(402, 'PAYMENT_OUTSTANDING'), t)).toBe('reach.errors.paymentOutstanding');
     expect(reachErrorMessage(apiError(402, 'PAYMENT_FAILED'), t)).toBe('reach.errors.paymentFailed');
+  });
+
+  it('says why a mailbox could not be connected, and what its server answered', () => {
+    const refused = apiError(422, 'IMAP_LOGIN_FAILED', 'refused', { server: ' NO bad password ' });
+    expect(reachErrorMessage(refused, t)).toBe('reach.errors.imapLogin');
+    expect(mailServerAnswer(refused)).toBe('NO bad password');
+    expect(reachErrorMessage(apiError(403, 'MAILBOX_LIMIT_REACHED'), t)).toBe('reach.errors.limitReached');
+    expect(mailServerAnswer(apiError(403, 'MAILBOX_LIMIT_REACHED'))).toBeNull();
   });
 
   it('explains known codes in the UI language and falls back to the server message', () => {

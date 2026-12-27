@@ -12670,6 +12670,7 @@ dependencies = [
  "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mail-inbound",
+ "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-pipeline",
  "weldsuite-ports",
@@ -12700,6 +12701,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mail-inbound",
+ "weldsuite-outside-eu",
  "weldsuite-ports",
  "weldsuite-schema",
 ]
