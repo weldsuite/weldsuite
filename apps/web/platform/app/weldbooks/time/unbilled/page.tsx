@@ -1,9 +1,10 @@
 /**
  * Sales → Unbilled time (edition feature `books-time-billing`): the billable WeldFlow hours not on
- * an invoice yet, and the costs of those projects, which are only taken along when ticked. Customers with hours on the left; on the right the selected customer's hours by
- * project, each with a checkbox (all ticked), the grouping of the invoice lines, a preview of those
- * lines and their totals, and "Create invoice" or "Add to an existing draft". An hour is invoiced
- * once: the server refuses one that is already on an invoice.
+ * an invoice yet, and the costs of those projects, which are only taken along when ticked. Customers
+ * with hours or costs on the left; on the right the selected customer's hours by project, each with a
+ * checkbox (all ticked), the grouping of the invoice lines, a preview of those lines and their totals,
+ * and "Create invoice" or "Add to an existing draft". An hour or a cost is invoiced once: the server
+ * refuses one that is already on an invoice.
  */
 
 import { useMemo, useState, type ReactNode } from 'react';

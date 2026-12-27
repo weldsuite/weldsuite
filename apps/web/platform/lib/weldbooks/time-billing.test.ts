@@ -164,6 +164,7 @@ describe('small helpers', () => {
       customer: { contactId: 'prt_1', name: 'Acme' },
       hours: '5',
       amount: '500.00',
+      costAmount: '0',
       currency: 'EUR',
       projects: [
         { projectId: 'p1', name: 'One', hours: '2', amount: '200.00', costAmount: '0', costs: [], entries: [entry('e1', 'p1', 'ann', '2026-11-01', '2', '100.00')] },
