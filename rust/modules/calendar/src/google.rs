@@ -105,9 +105,6 @@ struct PushContext {
     http: Option<Arc<dyn GoogleHttp>>,
     client_id: Option<String>,
     client_secret: Option<String>,
-    /// Push only to the Google calendars this member connected; `None` is
-    /// every connection of the workspace.
-    member: Option<String>,
 }
 
 impl PushContext {
@@ -117,18 +114,16 @@ impl PushContext {
             http: caller.google(state),
             client_id: caller.env(state, "GOOGLE_CALENDAR_CLIENT_ID"),
             client_secret: caller.env(state, "GOOGLE_CALENDAR_CLIENT_SECRET"),
-            member: None,
         }
     }
 
     /// For a guest of the booking portal, who is no [`Caller`].
-    fn of_host(state: &CalendarState, db: &PgPool, host_id: &str) -> Self {
+    fn of_public(state: &CalendarState, db: &PgPool) -> Self {
         Self {
             db: db.clone(),
             http: state.google.clone(),
             client_id: state.env.get("GOOGLE_CALENDAR_CLIENT_ID").cloned(),
             client_secret: state.env.get("GOOGLE_CALENDAR_CLIENT_SECRET").cloned(),
-            member: Some(host_id.to_owned()),
         }
     }
 }
@@ -148,18 +143,16 @@ pub(crate) fn queue_push(
     });
 }
 
-/// [`queue_push`] for the event of a public booking: only to the Google
-/// calendars its host connected, as it holds the booker's name, address and
-/// answers. What is sent is the event as saved: all of a new one, the times of
-/// a moved one.
+/// [`queue_push`] for the event of a public booking, whose organizer is the
+/// page's host. What is sent is the event as saved: all of a new one, the
+/// times of a moved one.
 pub(crate) fn queue_booking_push(
     state: &CalendarState,
     db: &PgPool,
-    host_id: &str,
     event_id: &str,
     action: PushAction,
 ) {
-    let context = PushContext::of_host(state, db, host_id);
+    let context = PushContext::of_public(state, db);
     let event_id = event_id.to_owned();
     state.events.tracker().spawn(async move {
         push_booking(&context, &event_id, action).await;
@@ -203,8 +196,13 @@ pub(crate) fn queue_deletes(state: &CalendarState, caller: &Caller, event_ids: V
     });
 }
 
-/// `pushCalendarEventToGoogle`: every active connection (of the context's
-/// member, when it names one), each on its own.
+/// `pushCalendarEventToGoogle`: the active connections the event's organizer
+/// made, each on its own. A colleague's Google calendar gets no one else's
+/// event.
+///
+/// Colleagues may still have a copy from when every connection was pushed to:
+/// it goes when the event is deleted or cancelled. Not sooner, as their sync
+/// would take the missing copy for a deletion of the event itself.
 async fn push_event(context: &PushContext, event_id: &str, action: PushAction, data: &Ordered) {
     // ADR OPS-026: nothing goes to Google while the workspace has it off.
     if !weldsuite_outside_eu::allowed(
@@ -217,14 +215,11 @@ async fn push_event(context: &PushContext, event_id: &str, action: PushAction, d
         return;
     }
     let connections: Result<Vec<Value>, DbErr> = async {
-        let mut find = connections::Entity::find()
+        connections::Entity::find()
             .filter(connections::Column::Provider.eq("google_calendar"))
             .filter(connections::Column::Status.eq("active"))
-            .filter(connections::Column::DeletedAt.is_null());
-        if let Some(member) = &context.member {
-            find = find.filter(connections::Column::ConnectedBy.eq(member.as_str()));
-        }
-        find.all(&orm(&context.db))
+            .filter(connections::Column::DeletedAt.is_null())
+            .all(&orm(&context.db))
             .await?
             .into_iter()
             .map(row_json)
@@ -238,7 +233,26 @@ async fn push_event(context: &PushContext, event_id: &str, action: PushAction, d
             return;
         }
     };
+    if connections.is_empty() {
+        return;
+    }
+    let organizer = match organizer_of(context, event_id).await {
+        Ok(organizer) => organizer,
+        Err(error) => {
+            tracing::error!(%error, "[OutboundCalSync] Failed to push event {event_id}");
+            return;
+        }
+    };
+    let over = action == PushAction::Deleted || field(data, "status").as_str() == Some("cancelled");
     for connection in connections {
+        let own = organizer
+            .as_deref()
+            .is_some_and(|organizer| organizer == text(&connection, "connectedBy"));
+        let action = match (own, over) {
+            (true, _) => action,
+            (false, true) => PushAction::Deleted,
+            (false, false) => continue,
+        };
         if let Err(error) = push_to_connection(context, &connection, event_id, action, data).await {
             tracing::error!(
                 error,
@@ -247,6 +261,17 @@ async fn push_event(context: &PushContext, event_id: &str, action: PushAction, d
             );
         }
     }
+}
+
+/// Whose event it is, deleted or not.
+async fn organizer_of(context: &PushContext, event_id: &str) -> Result<Option<String>, DbErr> {
+    let organizer: Option<String> = calendar_events::Entity::find_by_id(event_id.to_owned())
+        .select_only()
+        .column(calendar_events::Column::OrganizerId)
+        .into_tuple()
+        .one(&orm(&context.db))
+        .await?;
+    Ok(organizer.filter(|id| !id.is_empty()))
 }
 
 async fn send(context: &PushContext, request: HttpRequest) -> Result<HttpResponse, String> {
@@ -367,13 +392,11 @@ async fn push_to_connection(
         };
     }
 
-    // A moved booking carries only its times, which make no event of their own:
-    // one Google doesn't have yet (booked before the host connected) goes
-    // whole. Not so for a member's write, which goes to colleagues' Google
-    // calendars too.
-    let unknown = mapping.is_none() && action == PushAction::Updated;
+    // An update carries only what changed, which makes no event of its own:
+    // one Google doesn't have yet (made before its organizer connected) goes
+    // whole.
     let whole;
-    let (action, data) = if unknown && context.member.is_some() {
+    let (action, data) = if mapping.is_none() && action == PushAction::Updated {
         let Some(saved) = saved_event(context, event_id).await? else {
             return Ok(());
         };
@@ -801,7 +824,6 @@ mod tests {
             http: Some(google.clone()),
             client_id: None,
             client_secret: None,
-            member: None,
         };
         let connection =
             json!({ "id": "intc_push_link", "oauthTokens": { "accessToken": "token" } });
@@ -874,11 +896,12 @@ mod tests {
 
     /// Runs when `WELDSUITE_TEST_TENANT_URL` is set, on rows of its own.
     #[tokio::test]
+    #[allow(clippy::too_many_lines)] // one event's life, step by step
     #[allow(
         clippy::disallowed_methods,
         reason = "test fixtures are written in SQL"
     )]
-    async fn a_public_booking_reaches_only_its_hosts_google_calendar() {
+    async fn an_event_reaches_only_its_organizers_google_calendar() {
         const LINK: &str = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
         const CLEAN: &str = "
 delete from integration_entity_mappings where connection_id in ('intc_bkg_host', 'intc_bkg_other');
@@ -914,7 +937,6 @@ insert into calendar_events (id, title, description, type, start_time, end_time,
             http: Some(google.clone()),
             client_id: None,
             client_secret: None,
-            member: Some("user_bkg_host".to_owned()),
         };
         let event = "evt_bkg_push";
         push_booking(&context, event, PushAction::Created).await;
@@ -933,6 +955,22 @@ insert into calendar_events (id, title, description, type, start_time, end_time,
         run("delete from integration_entity_mappings where connection_id = 'intc_bkg_host'").await;
         push_booking(&context, event, PushAction::Created).await;
         push_booking(&context, event, PushAction::Deleted).await;
+        // A member's own event: its organizer's Google only, and a copy a
+        // colleague has from before goes with the event, not on a change.
+        run(
+            "update calendar_events set status = 'confirmed' where id = 'evt_bkg_push'; \
+             insert into integration_entity_mappings (id, connection_id, external_entity_type, \
+               external_entity_id, internal_entity_type, internal_entity_id) \
+             values ('iem_bkg_other', 'intc_bkg_other', 'calendar_event', 'gev_copy', \
+               'calendar_event', 'evt_bkg_push')",
+        )
+        .await;
+        for (key, value) in [("title", "Moved"), ("status", "cancelled")] {
+            let mut data = Ordered::default();
+            data.plain("id", json!(event));
+            data.plain(key, json!(value));
+            push_event(&context, event, PushAction::Updated, &data).await;
+        }
         run(CLEAN).await;
 
         let time = |at: &str| json!({ "dateTime": at, "timeZone": "Europe/Amsterdam" });
@@ -976,6 +1014,14 @@ insert into calendar_events (id, title, description, type, start_time, end_time,
                 ),
                 sent("POST", events, whole(start, end)),
                 sent("DELETE", one, Value::Null),
+                sent("POST", events, whole(start, end)),
+                sent("PATCH", one, json!({ "status": "cancelled" })),
+                (
+                    "DELETE".to_owned(),
+                    "/calendars/primary/events/gev_copy".to_owned(),
+                    "Bearer other".to_owned(),
+                    Value::Null,
+                ),
             ]
         );
     }
