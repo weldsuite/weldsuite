@@ -539,6 +539,7 @@ async fn whole_send_ticks() {
             transport: &smtp,
             events: &events,
             limits: &limits,
+            links: None,
             clock: &clock,
         })
         .await

@@ -44,6 +44,7 @@ mod prospects;
 pub mod send;
 mod smtp;
 mod suppressions;
+mod unsubscribe;
 pub mod warmup;
 pub mod warmup_network;
 
@@ -69,11 +70,13 @@ use weldsuite_pipeline::Flags;
 use weldsuite_pipeline::{AppAccess, AppAccessGate, app_access_gate};
 use weldsuite_ports::{BoxFuture, FileStores, OutboundHttp, StorageBuckets};
 use weldsuite_reach_domain::smtp::SmtpTransport;
+use weldsuite_reach_domain::unsubscribe::LinkDomain;
 use weldsuite_reach_domain::{DuePort, EventSink, ReachError, ReachEvent};
 
 pub use billing::InboxBilling;
 pub use mailboxes::live_inbox_count;
 pub use smtp::LettreSmtp;
+pub use unsubscribe::{UnsubscribePages, public_router};
 pub use weldsuite_reach_domain;
 
 /// The SMTP transport a request uses: the test's double in conformance
@@ -108,6 +111,8 @@ pub struct ReachState {
     /// Inboxes on the plan's Mollie charge (ADR BILL-014); none where billing
     /// is off or Global's.
     pub inbox_billing: Option<Arc<dyn InboxBilling>>,
+    /// `REACH_LINK_DOMAIN`: the host of the unsubscribe links.
+    pub link_domain: Option<LinkDomain>,
 }
 
 impl std::fmt::Debug for ReachState {

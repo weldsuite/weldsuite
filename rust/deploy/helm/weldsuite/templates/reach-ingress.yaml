@@ -1,0 +1,43 @@
+{{- with .Values.reach }}
+{{- if and .linkDomain .ingress.enabled }}
+{{- $host := .linkDomain }}
+# WeldReach's link domain (reach.linkDomain): the unsubscribe pages of cold
+# emails, answered by the server itself. Only that path: the host is no way
+# into the rest of the API.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "weldsuite.fullname" $ }}-reach-links
+  labels:
+    {{- include "weldsuite.labels" $ | nindent 4 }}
+  {{- with .ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with (.ingress.className | default $.Values.ingress.className) }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .ingress.tls }}
+  tls:
+    {{- range . }}
+    - secretName: {{ .secretName | quote }}
+      hosts:
+        {{- range (.hosts | default (list $host)) }}
+        - {{ . | quote }}
+        {{- end }}
+    {{- end }}
+  {{- end }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /public/reach
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "weldsuite.fullname" $ }}
+                port:
+                  name: http
+{{- end }}
+{{- end }}

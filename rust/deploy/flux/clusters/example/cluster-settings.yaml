@@ -69,6 +69,11 @@ data:
   # send.
   BOUND_PORTAL_ENABLED: "false"
   BOUND_LINK_DOMAIN: ""
+  # WeldReach's link domain (apps/eu/values/weldsuite.yaml, reach): the host of
+  # the unsubscribe links in cold emails, on another domain than DOMAIN and
+  # BOUND_LINK_DOMAIN. Set it once it points at the ingress load balancer.
+  # Empty, cold emails carry no link and people unsubscribe by replying.
+  REACH_LINK_DOMAIN: ""
   # The help site (apps/eu/values/weldsuite.yaml, docs): "true" once
   # help.${DOMAIN} points at the ingress load balancer.
   DOCS_ENABLED: "false"

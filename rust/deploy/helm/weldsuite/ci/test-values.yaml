@@ -182,6 +182,14 @@ boundPortal:
     className: traefik
     tls:
       - secretName: weldsuite-bound-tls
+# WeldReach's link domain: REACH_LINK_DOMAIN and the Ingress to the server.
+reach:
+  linkDomain: links.example.com
+  ingress:
+    enabled: true
+    className: traefik
+    tls:
+      - secretName: weldsuite-reach-tls
 docs:
   enabled: true
   ingress:

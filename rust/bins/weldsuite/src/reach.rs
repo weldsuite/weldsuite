@@ -144,8 +144,21 @@ pub(crate) fn send_engine(
     events: EntityEventPublisher,
     flags: Arc<dyn DynFlagSource>,
 ) -> SendEngine {
+    SendEngine {
+        master,
+        tenants: send_tenants(workspaces),
+        keyring,
+        transport: Arc::new(weldsuite_reach::LettreSmtp),
+        events,
+        flags,
+        link_domain: weldsuite_reach::weldsuite_reach_domain::unsubscribe::LinkDomain::from_env(),
+    }
+}
+
+/// Opens a workspace's tenant by `workspaces.id`.
+pub(crate) fn send_tenants(workspaces: &Arc<Workspaces>) -> SendTenants {
     let workspaces = Arc::clone(workspaces);
-    let tenants: SendTenants = Arc::new(move |reference: String| {
+    Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
             let tenant = workspaces
@@ -157,15 +170,7 @@ pub(crate) fn send_engine(
                 clerk_org_id: tenant.clerk_org_id,
             })
         })
-    });
-    SendEngine {
-        master,
-        tenants,
-        keyring,
-        transport: Arc::new(weldsuite_reach::LettreSmtp),
-        events,
-        flags,
-    }
+    })
 }
 
 /// The warmup sweep's engine on the app's databases and the given events.

@@ -49,6 +49,7 @@ use crate::schemas::{Limits, is_consumer_email};
 use crate::send_window::start_of_zoned_day;
 use crate::smtp::SmtpTransport;
 use crate::suppressions::{SuppressionIndex, load_index, suppress_email};
+use crate::unsubscribe::WorkspaceLinks;
 use crate::{
     EventSink, ReachEvent, ReachResult, epoch_ms, from_epoch_ms, int, iso, js, js_all, parse_iso,
     stamp, text, text_or_empty,
@@ -72,6 +73,8 @@ pub struct TickDeps<'a> {
     /// Entity events, published as the system user.
     pub events: &'a dyn EventSink,
     pub limits: &'a Limits,
+    /// The unsubscribe links of the emails; `None` without a link domain.
+    pub links: Option<WorkspaceLinks<'a>>,
     /// The clock (`deps.now`); the tick reads it once, sends read it again.
     pub clock: &'a (dyn Fn() -> OffsetDateTime + Send + Sync),
 }
@@ -809,6 +812,7 @@ async fn send_one(deps: &TickDeps<'_>, now: i64, input: SendOne<'_>) -> ReachRes
         keyring: deps.keyring,
         transport: deps.transport,
         now: deps.clock,
+        links: deps.links,
     };
     let sent = send_from_mailbox(
         &outbound,

@@ -46,6 +46,7 @@ pub mod send_window;
 pub mod smtp;
 pub mod suppressions;
 pub mod text;
+pub mod unsubscribe;
 pub mod validation;
 pub mod warmup;
 pub mod warmup_pool;
