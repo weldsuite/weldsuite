@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::{Expr, OnConflict};
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use sqlx::PgConnection;
 use time::PrimitiveDateTime;
@@ -222,8 +222,11 @@ fn truthy(value: &Value) -> bool {
 
 /// `syncWorkflowSchedules(db, sync, { workflowId, previousTriggers,
 /// nextTriggers, workflowActive })`.
-pub(crate) async fn sync_schedules(
-    db: &PgPool,
+///
+/// On the caller's connection: a tenant pool holds one connection by default,
+/// so inside a transaction a second one would never come.
+pub(crate) async fn sync_schedules<C: ConnectionTrait>(
+    db: &C,
     ctx: &SyncContext,
     workflow_id: &str,
     previous: Option<&Value>,
@@ -243,12 +246,11 @@ pub(crate) async fn sync_schedules(
         return Ok(());
     }
     use workflow_schedules::{ActiveModel, Column, Entity, Model};
-    let db = orm(db);
     let existing: Vec<Model> = Entity::find()
         .filter(Column::WorkflowId.eq(workflow_id))
         .filter(Column::TriggerId.is_in(&managed))
         .filter(Column::DeletedAt.is_null())
-        .all(&db)
+        .all(db)
         .await?;
     // `new Map(rows.map(...))`: one entry per trigger id, in first-seen
     // order, holding the last row.
@@ -288,7 +290,7 @@ pub(crate) async fn sync_schedules(
                 updated_at: Set(stamp),
                 ..Default::default()
             })
-            .exec_without_returning(&db)
+            .exec_without_returning(db)
             .await?;
             indexed = true;
             continue;
@@ -315,7 +317,7 @@ pub(crate) async fn sync_schedules(
         if timing_changed {
             update = update.col_expr(Column::NextRunAt, Expr::value(cleared));
         }
-        update.filter(Column::Id.eq(&row.id)).exec(&db).await?;
+        update.filter(Column::Id.eq(&row.id)).exec(db).await?;
         indexed |= timing_changed;
     }
 
@@ -342,7 +344,7 @@ pub(crate) async fn sync_schedules(
                 updated_at: Set(stamp),
                 ..Default::default()
             })
-            .exec_without_returning(&db)
+            .exec_without_returning(db)
             .await?;
             indexed = true;
             continue;
@@ -353,7 +355,7 @@ pub(crate) async fn sync_schedules(
                     .col_expr(Column::Name, Expr::value(trigger.name.clone()))
                     .col_expr(Column::UpdatedAt, Expr::value(stamp))
                     .filter(Column::Id.eq(&row.id))
-                    .exec(&db)
+                    .exec(db)
                     .await?;
             }
             continue;
@@ -376,7 +378,7 @@ pub(crate) async fn sync_schedules(
         if timing_changed {
             update = update.col_expr(Column::NextRunAt, Expr::value(cleared));
         }
-        update.filter(Column::Id.eq(&row.id)).exec(&db).await?;
+        update.filter(Column::Id.eq(&row.id)).exec(db).await?;
         indexed |= timing_changed;
     }
 
@@ -386,7 +388,7 @@ pub(crate) async fn sync_schedules(
             .col_expr(Column::IsEnabled, Expr::value(false))
             .col_expr(Column::UpdatedAt, Expr::value(stamp))
             .filter(Column::Id.eq(&row.id))
-            .exec(&db)
+            .exec(db)
             .await?;
     }
     if indexed {

@@ -13,9 +13,11 @@
 #![allow(clippy::unwrap_used)]
 
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 use weldsuite_connect::{EntityWorkflowsSubscriber, WorkflowRuns};
 use weldsuite_ports::{BoxFuture, Delivery, Disposition};
 use weldsuite_subscribers::{ResolvedTenant, TenantError, Tenants};
@@ -77,9 +79,18 @@ impl WorkflowRuns for Started {
     }
 }
 
+/// One connection, as a tenant pool has by default: work that waits for a
+/// second one inside a transaction fails here too.
 async fn pool(var: &str) -> Option<PgPool> {
     let url = std::env::var(var).ok()?;
-    Some(PgPool::connect(&url).await.unwrap())
+    Some(
+        PgPoolOptions::new()
+            .max_connections(1)
+            .acquire_timeout(Duration::from_secs(5))
+            .connect(&url)
+            .await
+            .unwrap(),
+    )
 }
 
 async fn exec(db: &PgPool, sql: &str) {

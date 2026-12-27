@@ -10,10 +10,9 @@
 //! Webhook triggers are left alone: their address comes from a save in the
 //! editor.
 
-use sea_orm::sea_query::LockType;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
-use weldsuite_db::{OrmConn, PgPool, orm};
+use weldsuite_db::{OrmConn, PgPool};
 use weldsuite_schema::tenant::{workflow_schedules, workflows};
 
 use crate::sync::{SyncContext, sync_schedules, write_trigger_index};
@@ -23,15 +22,14 @@ use crate::workflows::Rollback;
 ///
 /// The workflow's row stays locked until both are done: two events of one
 /// workflow handled at the same time would otherwise each add its schedules.
-/// The schedules are written on a connection of their own, so the lock is one
-/// that lets a row refer to the workflow (`FOR NO KEY UPDATE`).
+/// Everything runs on the locked connection: a tenant pool holds one by
+/// default.
 pub(crate) async fn resync(
     db: &PgPool,
     master: &PgPool,
     workspace_id: &str,
     id: &str,
 ) -> Result<(), DbErr> {
-    let pool = db.clone();
     let workflow_id = id.to_owned();
     let ctx = SyncContext {
         master: Some(master.clone()),
@@ -50,7 +48,7 @@ pub(crate) async fn resync(
                         workflows::Column::Status,
                         workflows::Column::DeletedAt,
                     ])
-                    .lock(LockType::NoKeyUpdate)
+                    .lock_exclusive()
                     .into_tuple()
                     .one(&OrmConn::new(&mut *conn))
                     .await?;
@@ -59,9 +57,10 @@ pub(crate) async fn resync(
             };
             let active = status == "active" && deleted_at.is_none();
             write_trigger_index(conn, &workflow_id, triggers.as_ref(), active).await?;
-            let previous = scheduled(&pool, &workflow_id).await?;
+            let conn = OrmConn::new(conn);
+            let previous = scheduled(&conn, &workflow_id).await?;
             sync_schedules(
-                &pool,
+                &conn,
                 &ctx,
                 &workflow_id,
                 Some(&previous),
@@ -78,7 +77,7 @@ pub(crate) async fn resync(
 
 /// The schedule triggers the workflow has rows for, so that the rows of
 /// triggers it no longer has go too.
-async fn scheduled(db: &PgPool, workflow_id: &str) -> Result<Value, DbErr> {
+async fn scheduled(db: &OrmConn<'_>, workflow_id: &str) -> Result<Value, DbErr> {
     let known: Vec<Option<String>> = workflow_schedules::Entity::find()
         .select_only()
         .column(workflow_schedules::Column::TriggerId)
@@ -86,7 +85,7 @@ async fn scheduled(db: &PgPool, workflow_id: &str) -> Result<Value, DbErr> {
         .filter(workflow_schedules::Column::TriggerId.is_not_null())
         .filter(workflow_schedules::Column::DeletedAt.is_null())
         .into_tuple()
-        .all(&orm(db))
+        .all(db)
         .await?;
     Ok(known
         .into_iter()
