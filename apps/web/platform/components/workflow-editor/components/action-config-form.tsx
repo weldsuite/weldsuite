@@ -2753,6 +2753,134 @@ function ParseAlertForm({
   );
 }
 
+/**
+ * read_email: the email that started the workflow (or any other), with the
+ * conversation it is in. Runs with the workflow owner's access to WeldMail.
+ */
+function ReadEmailForm({
+  config,
+  onChange,
+  triggerType,
+  steps = [],
+  workflowVariables = [],
+  extraVariableGroups,
+  excludeGroups,
+}: VariableStepFormProps) {
+  const { t } = useI18n();
+  const acf = t.weldconnect.actionConfigForm;
+  const mf = acf.mailWebFields;
+
+  return (
+    <div className="space-y-4">
+      <FormField label={acf.emailToRead} description={mf.emailIdDesc} required>
+        <VariableInput
+          value={(config.emailId as string | undefined) || ''}
+          onChange={(v) => onChange({ ...config, emailId: v })}
+          placeholder="{{trigger.recordId}}"
+          {...{ triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups }}
+        />
+      </FormField>
+      <p className="text-xs text-muted-foreground">{mf.readOutputHint}</p>
+      <p className="text-xs text-muted-foreground">{mf.ownerHint}</p>
+    </div>
+  );
+}
+
+/** reply_email: answers an email from the mailbox it reached, in the same conversation. */
+function ReplyEmailForm({
+  config,
+  onChange,
+  triggerType,
+  steps = [],
+  workflowVariables = [],
+  extraVariableGroups,
+  excludeGroups,
+}: VariableStepFormProps) {
+  const { t } = useI18n();
+  const acf = t.weldconnect.actionConfigForm;
+  const mf = acf.mailWebFields;
+  const variableProps = { triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups };
+
+  return (
+    <div className="space-y-4">
+      <FormField label={acf.emailToAnswer} description={mf.emailIdDesc} required>
+        <VariableInput
+          value={(config.emailId as string | undefined) || ''}
+          onChange={(v) => onChange({ ...config, emailId: v })}
+          placeholder="{{trigger.recordId}}"
+          {...variableProps}
+        />
+      </FormField>
+      <FormField label={mf.replySubject} description={mf.replySubjectDesc}>
+        <VariableInput
+          value={(config.subject as string | undefined) || ''}
+          onChange={(v) => onChange({ ...config, subject: v })}
+          {...variableProps}
+        />
+      </FormField>
+      <FormField label={acf.replyText} description={mf.replyTextDesc} required>
+        <VariableInput
+          value={(config.body as string | undefined) || ''}
+          onChange={(v) => onChange({ ...config, body: v })}
+          multiline
+          rows={8}
+          {...variableProps}
+        />
+      </FormField>
+      <p className="text-xs text-muted-foreground">{mf.automaticHint}</p>
+      <p className="text-xs text-muted-foreground">{mf.ownerHint}</p>
+    </div>
+  );
+}
+
+/** The configured addresses as the text field shows them: one per line. */
+function webPageLines(urls: unknown): string {
+  return Array.isArray(urls) ? urls.join('\n') : ((urls as string | undefined) ?? '');
+}
+
+/** read_web_pages: the text and links of up to eight public web pages. */
+function ReadWebPagesForm({
+  config,
+  onChange,
+  triggerType,
+  steps = [],
+  workflowVariables = [],
+  extraVariableGroups,
+  excludeGroups,
+}: VariableStepFormProps) {
+  const { t } = useI18n();
+  const acf = t.weldconnect.actionConfigForm;
+  const mf = acf.mailWebFields;
+
+  return (
+    <div className="space-y-4">
+      <FormField label={acf.webPages} description={mf.urlsDesc} required>
+        <VariableInput
+          value={webPageLines(config.urls)}
+          onChange={(v) => onChange({ ...config, urls: v })}
+          placeholder="https://example.com/pricing"
+          multiline
+          rows={4}
+          {...{ triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups }}
+        />
+      </FormField>
+      <FormField label={mf.maxCharacters} description={mf.maxCharactersDesc}>
+        <Input
+          type="number"
+          min={500}
+          max={20000}
+          value={(config.maxCharacters as number | undefined) ?? ''}
+          placeholder="6000"
+          onChange={(event) =>
+            onChange({ ...config, maxCharacters: event.target.value ? Number(event.target.value) : undefined })
+          }
+        />
+      </FormField>
+      <p className="text-xs text-muted-foreground">{mf.pagesOutputHint}</p>
+    </div>
+  );
+}
+
 type DelayUnit = 'seconds' | 'minutes' | 'hours' | 'days';
 
 /** The largest unit the saved config uses, so an existing delay reopens as entered. */
@@ -4551,6 +4679,10 @@ const VARIABLE_STEP_FORMS = new Map<string, ComponentType<VariableStepFormProps>
   ['slack.post_message', SlackPostMessageForm],
   ['create_conversation', CreateConversationForm],
   ['parse_alert', ParseAlertForm],
+  // WeldMail and the web
+  ['read_email', ReadEmailForm],
+  ['reply_email', ReplyEmailForm],
+  ['read_web_pages', ReadWebPagesForm],
   // WeldBound
   ['bound.subscribe', BoundSubscribeForm],
   ['bound.unsubscribe', BoundUnsubscribeForm],

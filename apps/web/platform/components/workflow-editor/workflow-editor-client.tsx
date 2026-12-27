@@ -16,6 +16,8 @@ import {
   GitBranch,
   AlertCircle,
   Mail,
+  BookOpen,
+  MailOpen,
   MailMinus,
   MailPlus,
   Globe,
@@ -364,6 +366,9 @@ const ACTION_META: Record<string, { icon: LucideIcon; color: string; bgColor: st
   'merge.update_finding': { icon: ShieldAlert, color: 'text-violet-600', bgColor: 'bg-violet-100 dark:bg-violet-900/30' },
   'merge.comment_on_issue': { icon: MessageCircle, color: 'text-violet-600', bgColor: 'bg-violet-100 dark:bg-violet-900/30' },
   create_conversation: { icon: Inbox, color: 'text-teal-600', bgColor: 'bg-teal-100 dark:bg-teal-900/30' },
+  read_email: { icon: MailOpen, color: 'text-blue-600', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
+  reply_email: { icon: Reply, color: 'text-blue-600', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
+  read_web_pages: { icon: BookOpen, color: 'text-orange-600', bgColor: 'bg-orange-100 dark:bg-orange-900/30' },
   parse_alert: { icon: Siren, color: 'text-teal-600', bgColor: 'bg-teal-100 dark:bg-teal-900/30' },
   set_variable: { icon: Code, color: 'text-indigo-600', bgColor: 'bg-indigo-100 dark:bg-indigo-900/30' },
   // Helpdesk actions
@@ -475,6 +480,8 @@ type ActionCatalogEntry = Omit<SidebarActionType, 'name' | 'description'>;
 
 const TASK_ACTION_TYPES: ActionCatalogEntry[] = [
   { id: 'send_email', icon: Mail, category: 'communication' },
+  { id: 'read_email', icon: MailOpen, category: 'communication' },
+  { id: 'reply_email', icon: Reply, category: 'communication' },
   { id: 'send_notification', icon: Bell, category: 'communication' },
   { id: 'post_chat_message', icon: MessageCircle, category: 'communication' },
   { id: 'create_customer', icon: Building2, category: 'data' },
@@ -504,6 +511,7 @@ const TASK_ACTION_TYPES: ActionCatalogEntry[] = [
   { id: 'delay', icon: Clock, category: 'logic' },
   { id: 'manual_step', icon: UserCheck, category: 'logic' },
   { id: 'http_request', icon: Globe, category: 'integration' },
+  { id: 'read_web_pages', icon: BookOpen, category: 'integration' },
   { id: 'slack.post_message', icon: Slack, category: 'integration' },
   { id: 'github.create_issue', icon: Github, category: 'integration' },
   { id: 'github.create_comment', icon: Github, category: 'integration' },

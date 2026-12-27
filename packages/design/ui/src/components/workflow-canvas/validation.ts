@@ -63,6 +63,11 @@ export const ACTION_REQUIRED_FIELDS: Record<string, RequiredRule[]> = {
     { labelKey: 'subject', isMissing: (c) => isBlank(c.subject) },
     { labelKey: 'body', isMissing: (c) => isBlank(c.body) },
   ],
+  read_email: [{ labelKey: 'emailToRead', isMissing: (c) => isBlank(c.emailId) }],
+  reply_email: [
+    { labelKey: 'emailToAnswer', isMissing: (c) => isBlank(c.emailId) },
+    { labelKey: 'replyText', isMissing: (c) => isBlank(c.body) },
+  ],
   send_notification: [
     { labelKey: 'title', isMissing: (c) => isBlank(c.title) },
     { labelKey: 'recipient', isMissing: (c) => isEmptyArray(c.userIds) },
@@ -76,6 +81,8 @@ export const ACTION_REQUIRED_FIELDS: Record<string, RequiredRule[]> = {
   // `method` is not required: the form pre-selects GET and the engine sends GET
   // when none is stored, so a step without one is complete.
   http_request: [{ labelKey: 'url', isMissing: (c) => isBlank(c.url) }],
+
+  read_web_pages: [{ labelKey: 'webPages', isMissing: (c) => isBlank(c.urls) && isEmptyArray(c.urls) }],
 
   // --- Data ----------------------------------------------------------------
   create_customer: [{ labelKey: 'customerName', isMissing: (c) => isBlank(c.name) }],

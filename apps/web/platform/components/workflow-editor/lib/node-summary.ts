@@ -302,6 +302,21 @@ function summarizeParseAlert(config: Bag): string {
   return source === 'auto' ? '' : source;
 }
 
+/** `read_email`: which email it reads. */
+function summarizeReadEmail(config: Bag): string {
+  return clip(text(config.emailId));
+}
+
+/** `reply_email`: the start of what it answers. */
+function summarizeReplyEmail(config: Bag): string {
+  return clip(text(config.body));
+}
+
+/** `read_web_pages`: the addresses it reads. */
+function summarizeReadWebPages(config: Bag): string {
+  return clip(text(config.urls));
+}
+
 function summarizeTitle(config: Bag): string {
   return text(config.title);
 }
@@ -349,6 +364,9 @@ function summarizeGoogleCalendarCreateEvent(config: Bag): string {
 
 const CONFIG_SUMMARIZERS = new Map<string, ConfigSummarizer>([
   ['send_email', summarizeSendEmail],
+  ['read_email', summarizeReadEmail],
+  ['reply_email', summarizeReplyEmail],
+  ['read_web_pages', summarizeReadWebPages],
   ['send_notification', summarizeSendNotification],
   ['http_request', summarizeHttpRequest],
   ['condition', summarizeCondition],

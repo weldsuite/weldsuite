@@ -23,6 +23,9 @@ export const WELDCONNECT_SCHEDULE_TYPES = ['recurring', 'one_time'] as const;
 
 export const WELDCONNECT_ACTION_TYPES = [
   'send_email',
+  // WeldMail: read an email that reached a mailbox, and answer it, as the workflow's owner.
+  'read_email',
+  'reply_email',
   'create_customer',
   'create_contact',
   'update_contact',
@@ -45,6 +48,7 @@ export const WELDCONNECT_ACTION_TYPES = [
   'send_notification',
   'post_chat_message',
   'http_request',
+  'read_web_pages',
   // AI steps, metered against the workspace credit wallet (@weldsuite/credits).
   'ai_generate',
   'ai_classify',

@@ -392,6 +392,7 @@ async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_doma
             transport: Some(Arc::clone(&mail) as Arc<dyn weldsuite_ports::MailTransport>),
             ..weldsuite_mail_domain::outbound::OutboundBindings::default()
         },
+        doh: None,
         assignment: None,
         merge: None,
         ai: None,
