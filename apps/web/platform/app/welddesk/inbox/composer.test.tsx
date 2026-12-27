@@ -6,9 +6,13 @@
 
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Provider } from 'jotai';
+import { act, cleanup, fireEvent, render as renderBare, screen, waitFor } from '@testing-library/react';
 import type { DeskSavedReply } from '@/hooks/queries/use-desk-queries';
 
+const saved = vi.hoisted(() => ({ gate: undefined as Promise<void> | undefined }));
+const translated = vi.hoisted(() => ({ done: undefined as ((text: string) => void) | undefined }));
+const upload = vi.hoisted(() => vi.fn());
 const replies = vi.hoisted(() => [
   { id: 'dsr_hi', name: 'Greeting', shortcut: 'hi', content: 'Hi there' },
   { id: 'dsr_close', name: 'Anything else?', shortcut: 'close', content: 'Anything else I can help with?' },
@@ -25,9 +29,12 @@ vi.mock('@/hooks/queries/use-desk-queries', () => ({
   useDeskSavedReplies: () => ({ data: replies as DeskSavedReply[], isLoading: false }),
   // Applying a reply fills in its variables; here it hands back the text as is.
   useApplyDeskSavedReply: () => ({
-    mutateAsync: async ({ id }: { id: string }) => replies.find((r) => r.id === id)!.content,
+    mutateAsync: async ({ id }: { id: string }) => {
+      await saved.gate;
+      return replies.find((r) => r.id === id)!.content;
+    },
   }),
-  useUploadDeskAttachment: () => ({ mutateAsync: vi.fn() }),
+  useUploadDeskAttachment: () => ({ mutateAsync: upload }),
 }));
 vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { id: 'u_me' } }) }));
 vi.mock('@/hooks/queries/use-desk-workspace-members', () => ({
@@ -41,7 +48,12 @@ vi.mock('@/hooks/queries/use-desk-workspace-members', () => ({
     ],
   }),
 }));
-vi.mock('./translation/translate-draft-button', () => ({ TranslateDraftButton: () => null }));
+vi.mock('./translation/translate-draft-button', () => ({ 
+  TranslateDraftButton: ({ onTranslated }: { onTranslated: (text: string) => void }) => {
+    translated.done = onTranslated;
+    return null;
+  },
+}));
 vi.mock('./knowledge-panel', () => ({ KnowledgeButton: () => null }));
 vi.mock('@/components/member-avatar', () => ({ MemberAvatar: () => null }));
 // WeldMail's recipients field, as a plain input: what is typed is the pending address.
@@ -74,6 +86,9 @@ vi.mock('@/app/weldmail/components/compose-recipients', () => ({
 }));
 
 import { Composer, type ComposerEmail } from './composer';
+
+// Each test starts without drafts.
+const render = (ui: ReactNode) => renderBare(ui, { wrapper: ({ children }) => <Provider>{children}</Provider> });
 
 function openSlashMenu() {
   render(<Composer conversationId="dconv_1" savedReplyVariables={{}} onSend={vi.fn()} />);
@@ -285,5 +300,131 @@ describe('Composer @-mentions in an internal note', () => {
     const { type } = openNote('reply');
     type('hello @ja');
     expect(names()).toEqual([]);
+  });
+});
+
+describe('Composer drafts', () => {
+  const customer = { name: 'Pieter Visser', email: 'pieter@example.com' };
+
+  /** The box as the pane renders it: one per ticket; `null` is no box (another screen, a closed email box). */
+  function openTickets() {
+    const onSend = vi.fn();
+    const ui = (id: string | null, tab: 'reply' | 'note' = 'reply', email?: Partial<ComposerEmail>) =>
+      id && (
+        <Composer
+          key={id}
+          conversationId={id}
+          savedReplyVariables={{}}
+          onSend={onSend}
+          initialTab={tab}
+          email={email && { customer, replyAllCc: [], initialMode: 'reply', onForward: vi.fn(async () => undefined), ...email }}
+        />
+      );
+    const view = render(ui('dconv_freya'));
+    return {
+      onSend,
+      show: (...args: Parameters<typeof ui>) => view.rerender(ui(...args)),
+      box: () => screen.getByTestId('desk-inbox-composer-textarea') as HTMLTextAreaElement,
+      write: (value: string) =>
+        fireEvent.change(screen.getByTestId('desk-inbox-composer-textarea'), { target: { value, selectionStart: value.length } }),
+    };
+  }
+
+  it('keeps what was written when another ticket is opened', () => {
+    const { show, box, write } = openTickets();
+    write('Hi Freya');
+    show('dconv_sophie');
+    expect(box().value).toBe('');
+    write('Hi Sophie');
+    show(null);
+    show('dconv_freya');
+    expect(box().value).toBe('Hi Freya');
+  });
+
+  it('puts a slow saved reply in the ticket it was picked for, never in the one now open', async () => {
+    let release = () => {};
+    saved.gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    const { show, box, write } = openTickets();
+    write('/');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Greeting'));
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    show('dconv_sophie');
+    await act(async () => release());
+    saved.gate = undefined;
+
+    expect(box().value).toBe('');
+    show('dconv_freya');
+    expect(box().value).toBe('Hi there');
+  });
+
+  it('puts a slow translation in the ticket it was asked for', () => {
+    const { show, box } = openTickets();
+    const done = translated.done!;
+    show('dconv_sophie');
+    act(() => done('Hallo Freya'));
+    expect(box().value).toBe('');
+    show('dconv_freya');
+    expect(box().value).toBe('Hallo Freya');
+  });
+
+  it('attaches a slow upload to the ticket it was added to', async () => {
+    let finish = (_: unknown) => {};
+    upload.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const { onSend, show, box, write } = openTickets();
+    const attachment = { name: 'invoice.pdf', url: 'u', contentType: 'application/pdf', filesize: 10 };
+    fireEvent.paste(box(), { clipboardData: { files: [new File(['x'], 'invoice.pdf')] } });
+    show('dconv_sophie');
+    await act(async () => finish(attachment));
+    expect(screen.queryByText('invoice.pdf')).toBeNull();
+    show('dconv_freya');
+    expect(screen.getByText('invoice.pdf')).toBeTruthy();
+    write('Here it is');
+    fireEvent.click(screen.getByTestId('desk-inbox-composer-send'));
+    expect(onSend).toHaveBeenCalledWith('message', 'Here it is', [attachment], undefined);
+  });
+
+  it('is empty again once it is sent', () => {
+    const { show, box, write } = openTickets();
+    write('Hi Freya');
+    fireEvent.click(screen.getByTestId('desk-inbox-composer-send'));
+    show('dconv_sophie');
+    show('dconv_freya');
+    expect(box().value).toBe('');
+  });
+
+  it('takes the text along when the open box becomes a note, and comes back as that note', () => {
+    const { onSend, show, box, write } = openTickets();
+    write('call him first');
+    fireEvent.click(screen.getByTestId('desk-inbox-composer-note'));
+    expect(box().value).toBe('call him first');
+    show('dconv_sophie');
+    show('dconv_freya');
+    expect(screen.getByTestId('desk-inbox-composer-note')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByTestId('desk-inbox-composer-send'));
+    expect(onSend).toHaveBeenCalledWith('note', 'call him first', undefined, undefined);
+  });
+
+  it('still notifies a teammate named before another ticket was opened', async () => {
+    const { onSend, show, box, write } = openTickets();
+    show('dconv_note', 'note');
+    write('ask @jo');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('John Poe'));
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    show('dconv_sophie');
+    show('dconv_note', 'note');
+    fireEvent.click(screen.getByTestId('desk-inbox-composer-send'));
+    expect(onSend).toHaveBeenCalledWith('note', 'ask @John Poe', undefined, { mentions: ['u_john'] });
+  });
+
+  it('keeps a Cc that was added to an email reply', () => {
+    const { show } = openTickets();
+    show('dconv_mail', 'reply', {});
+    fireEvent.click(screen.getByTestId('desk-email-cc-toggle'));
+    fireEvent.change(screen.getByTestId('desk-email-cc-input'), { target: { value: 'anna@example.com' } });
+    show('dconv_sophie');
+    show('dconv_mail', 'reply', {});
+    expect(screen.getByTestId('desk-email-cc-input')).toHaveValue('anna@example.com');
   });
 });

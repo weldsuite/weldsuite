@@ -69,6 +69,7 @@ export const deskInbox2 = {
     sending: 'Enviando…',
     notSent: 'No enviado',
     retry: 'Reintentar',
+    discard: 'Eliminar',
     internalNote: 'Nota interna',
     reconnecting: 'Reconectando…',
     newMessages: 'Mensajes nuevos',

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { isApiError } from '@weldsuite/api-client';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useUser } from '@/lib/auth';
 import { toast } from 'sonner';
 import { DeskConversationPaneSkeleton } from '@/app/welddesk/skeletons';
@@ -7,6 +9,7 @@ import { getTranslations } from '@/lib/i18n';
 import {
   deskKeys,
   useDeskConversation,
+  useDiscardDeskMessage,
   useForwardDeskConversation,
   useReplyToDeskConversation,
   type DeskConversation,
@@ -20,9 +23,10 @@ import { useReportPageSidePanel } from '@/hooks/use-page-side-panel';
 import { useUnifiedNotifications } from '@/contexts/unified-notification-context';
 import { ConversationHeader } from './conversation-header';
 import { MessagesTimeline } from './messages-timeline';
-import { Composer, type ComposerForward, type ComposerTab } from './composer';
+import { Composer, type ComposerForward } from './composer';
+import { useEmailComposerBox, type ComposerMode } from './composer-drafts';
 import { EmailReplyBar, type EmailReplyChoice } from './email-reply-bar';
-import { latestEmails, replyAllCc, type EmailComposeMode } from './email-thread';
+import { latestEmails, replyAllCc } from './email-thread';
 import { buildSavedReplyVariables } from '../lib/saved-reply-variables';
 import { CustomerPanel } from './customer-panel';
 import { usePeopleByEmails, usePerson } from '@/components/objects/person/use-person-data';
@@ -34,6 +38,8 @@ const DETAILS_PANEL_WIDTH = 400;
 
 interface ConversationPaneProps {
   conversationId: string;
+  /** Back to the list, where the conversation has taken its place. */
+  onBack: () => void;
 }
 
 function newClientId(): string {
@@ -58,22 +64,26 @@ function useConversationPerson(conversation: DeskConversation | undefined) {
   return linkedPerson ?? emailPerson;
 }
 
-type EmailComposerState = { id: string; tab: ComposerTab; mode: EmailComposeMode };
-
 /** The reply box an email button opens: Internal note on the note tab, the others on the reply tab in their mode. */
-function emailComposerFor(id: string, choice: EmailReplyChoice): EmailComposerState {
-  if (choice === 'note') return { id, tab: 'note', mode: 'reply' };
-  return { id, tab: 'reply', mode: choice };
+function emailComposerFor(choice: EmailReplyChoice): ComposerMode {
+  if (choice === 'note') return { tab: 'note', mode: 'reply' };
+  return { tab: 'reply', mode: choice };
 }
 
-export function ConversationPane({ conversationId }: Readonly<ConversationPaneProps>) {
+/** The server answered that this ticket is gone, or no longer this agent's to read. */
+function isNoLongerReadable(error: unknown): boolean {
+  return isApiError(error) && (error.status === 403 || error.status === 404);
+}
+
+export function ConversationPane({ conversationId, onBack }: Readonly<ConversationPaneProps>) {
   const t = getTranslations('deskInbox2');
   const qc = useQueryClient();
   const { user } = useUser();
-  const { data, isLoading, isError } = useDeskConversation(conversationId);
+  const { data, isPending, isError, error, refetch } = useDeskConversation(conversationId);
   const { data: membersData } = useDeskWorkspaceMembers();
   const room = useDeskConversationRoom(conversationId);
   const reply = useReplyToDeskConversation();
+  const discard = useDiscardDeskMessage();
   const forward = useForwardDeskConversation();
   const takeTranslation = useTakeDraftTranslation(conversationId);
   // The pane's own width, not the window's, decides whether the details panel shows: between the sidebar and the
@@ -90,7 +100,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   const showCustomerPanel = panelWanted && !weldAgentOpen;
   // An email conversation shows WeldMail's reply bar under the newest email; Reply, Reply all, Forward or Internal note
   // opens the reply box in that mode, for this conversation only. Closing it, or sending, brings the bar back.
-  const [emailComposer, setEmailComposer] = useState<EmailComposerState | null>(null);
+  const { box: emailBox, open: openEmailBox, close: closeEmailBox } = useEmailComposerBox(conversationId);
 
   const conversation = data?.data;
   const person = useConversationPerson(conversation);
@@ -205,23 +215,24 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
     [personFirstName, personLastName, conversation?.name, conversation?.email, conversation?.id, conversation?.conversationNumber, user?.fullName, user?.firstName],
   );
 
-  if (isLoading) {
+  if (isPending) {
     return <DeskConversationPaneSkeleton />;
   }
 
-  if (isError || !conversation) {
+  // A ticket that is loaded stays when a later read fails (a refresh after a failed change, a lost connection),
+  // and so does the reply being written.
+  if (!conversation || (isError && isNoLongerReadable(error))) {
     return (
-      <div className="h-full flex items-center justify-center bg-white dark:bg-background text-sm text-destructive">
-        {t.pane.loadError}
+      <div className="h-full flex items-center justify-center bg-white dark:bg-background">
+        <ErrorState message={t.pane.loadError} onRetry={() => void refetch()} />
       </div>
     );
   }
 
   const isEmail = conversation.channel === 'email';
-  const openEmailComposer = emailComposer?.id === conversationId ? emailComposer : null;
-  const showComposer = !isEmail || openEmailComposer !== null;
+  const showComposer = !isEmail || emailBox !== null;
   const ccForReplyAll = isEmail ? replyAllCc(messages, conversation) : [];
-  const openEmail = (choice: EmailReplyChoice) => setEmailComposer(emailComposerFor(conversationId, choice));
+  const openEmail = (choice: EmailReplyChoice) => openEmailBox(emailComposerFor(choice));
 
   return (
     <div ref={paneRef} className="relative h-full flex bg-white dark:bg-background overflow-hidden">
@@ -230,6 +241,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
           conversation={conversation}
           messages={messages}
           liveCall={liveCall}
+          onBack={onBack}
           detailsOpen={showCustomerPanel}
           onToggleDetails={panelFits ? undefined : () => setPanelChoice({ id: conversationId, open: !showCustomerPanel })}
         />
@@ -240,6 +252,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
           typing={room.typing}
           visitorOnline={room.visitorOnline}
           onRetry={retry}
+          onDiscard={discard}
           footer={
             showComposer ? undefined : (
               <EmailReplyBar canReplyAll={ccForReplyAll.length > 0} canForward={Boolean(newestEmailId)} onChoose={openEmail} />
@@ -248,19 +261,20 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
         />
         {showComposer && (
           <Composer
+            key={conversationId}
             conversationId={conversationId}
             savedReplyVariables={savedReplyVariables}
             onSend={send}
             onTyping={room.notifyTyping}
             onStopTyping={room.stopTyping}
-            initialTab={openEmailComposer?.tab ?? 'reply'}
-            onClose={isEmail ? () => setEmailComposer(null) : undefined}
+            initialTab={emailBox?.tab ?? 'reply'}
+            onClose={isEmail ? closeEmailBox : undefined}
             email={
               isEmail
                 ? {
                     customer: conversation.email ? { name: conversation.name, email: conversation.email } : null,
                     replyAllCc: ccForReplyAll,
-                    initialMode: openEmailComposer?.mode ?? 'reply',
+                    initialMode: emailBox?.mode ?? 'reply',
                     onForward: sendForward,
                   }
                 : undefined

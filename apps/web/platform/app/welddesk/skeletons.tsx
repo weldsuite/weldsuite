@@ -86,12 +86,12 @@ export function DeskInboxSkeleton() {
   );
 }
 
-/** An open conversation in the inbox (`/welddesk/inbox/$conversationId` and per channel): on mobile only the conversation. */
+/** An open conversation in the inbox (`/welddesk/inbox/$conversationId` and per channel): where the two don't fit side by side only the conversation. */
 export function DeskInboxConversationSkeleton() {
   return (
-    <ScreenSkeleton className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
+    <ScreenSkeleton className="@container/list-detail flex h-full min-h-0 flex-col overflow-hidden bg-background">
       <div className="flex flex-1 overflow-hidden">
-        <DeskConversationListSkeleton className="hidden md:flex" />
+        <DeskConversationListSkeleton className="hidden @4xl/list-detail:flex" />
         <DeskConversationPaneSkeleton />
       </div>
     </ScreenSkeleton>

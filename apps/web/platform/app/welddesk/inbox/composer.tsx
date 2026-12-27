@@ -41,12 +41,20 @@ import { KnowledgeButton } from './knowledge-panel';
 import { remainingPlaceholders } from '../lib/saved-reply-variables';
 import { EmailRecipients, type EmailComposeMode, type EmailRecipientsState } from './email-recipients';
 import {
+  draftText,
+  useComposerDraft,
+  withDraftFile,
+  withDraftMode,
+  withDraftText,
+  type ComposerTab,
+} from './composer-drafts';
+import {
   isValidRecipient,
   withPendingInput,
   type RecipientsRowHandle,
 } from '@/app/weldmail/components/compose-recipients';
 
-export type ComposerTab = 'reply' | 'note';
+export type { ComposerTab } from './composer-drafts';
 
 /** What a forward sends: the email goes on to `to` and `cc`, with the agent's text above it. */
 export interface ComposerForward {
@@ -71,12 +79,6 @@ export interface ComposerEmail {
 function emailState(mode: EmailComposeMode, replyAllCc: string[]): EmailRecipientsState {
   const cc = mode === 'replyAll' ? replyAllCc : [];
   return { to: [], toInput: '', cc, ccInput: '', showCc: cc.length > 0 };
-}
-
-interface PendingFile {
-  key: string;
-  name: string;
-  attachment?: DeskMessageAttachment;
 }
 
 interface ComposerProps {
@@ -115,6 +117,11 @@ function sendOptions(cc: string[], mentions: string[]): { cc?: string[]; mention
   return mentions.length > 0 ? { mentions } : undefined;
 }
 
+/**
+ * The reply box of one conversation: render it with the conversation as its
+ * `key`. What is written lives in the conversation's draft (`composer-drafts`),
+ * so it is still there when the agent comes back.
+ */
 export function Composer({
   conversationId,
   savedReplyVariables,
@@ -130,15 +137,16 @@ export function Composer({
   const tm = getTranslations('mail');
   const initialMode = email?.initialMode ?? 'reply';
   const replyAllCc = email?.replyAllCc;
-  const [mode, setMode] = useState<EmailComposeMode>(initialMode);
-  const [recipients, setRecipients] = useState<EmailRecipientsState>(() => emailState(initialMode, replyAllCc ?? []));
+  const [draft, updateDraft] = useComposerDraft(conversationId, { tab: initialTab, mode: initialMode });
+  const { tab, mode } = draft;
+  const { body, files } = draftText(draft);
+  const recipients = draft.recipients ?? emailState(mode, replyAllCc ?? []);
+  const setBody = (next: string | ((prev: string) => string)) =>
+    updateDraft((prev) => withDraftText(prev, { body: typeof next === 'string' ? next : next(draftText(prev).body) }));
   const [toMissing, setToMissing] = useState(false);
   const [forwarding, setForwarding] = useState(false);
   const toFieldRef = useRef<RecipientsRowHandle>(null);
   const ccFieldRef = useRef<RecipientsRowHandle>(null);
-  const [tab, setTab] = useState<ComposerTab>(initialTab);
-  const [body, setBody] = useState('');
-  const [files, setFiles] = useState<PendingFile[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerSearch, setPickerSearch] = useState('');
   // The picker's highlighted reply. Opened by typing "/", the caret stays in
@@ -148,10 +156,18 @@ export function Composer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pickerListRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(false);
   const upload = useUploadDeskAttachment();
   const applySavedReply = useApplyDeskSavedReply();
   const savedReplies = useDeskSavedReplies(pickerSearch, pickerOpen);
-  const mentions = useNoteMentions({ enabled: tab === 'note', body, setBody, boxRef: textareaRef });
+  const mentions = useNoteMentions({
+    enabled: tab === 'note',
+    body,
+    setBody,
+    picked: draft.mentions,
+    setPicked: (picked) => updateDraft((prev) => ({ ...prev, mentions: picked })),
+    boxRef: textareaRef,
+  });
 
   // Grow with the text; the field's max-height (composerFieldClass) caps it.
   useEffect(() => {
@@ -162,34 +178,23 @@ export function Composer({
   }, [body]);
 
   useEffect(() => {
-    setBody('');
-    setTab(initialTab);
-    setFiles([]);
-    setPickerOpen(false);
-    mentions.reset();
+    mountedRef.current = true;
     // A forward starts in its To row (RecipientsRow focuses it), everything else in the text.
-    if (!(email && initialMode === 'forward' && initialTab !== 'note')) textareaRef.current?.focus();
-    // `email` is a new object each render: the conversation and the mode it opened in are what matter.
+    if (!(email && mode === 'forward' && tab !== 'note')) textareaRef.current?.focus();
+    return () => {
+      mountedRef.current = false;
+    };
+    // Only when the box opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId, initialTab, initialMode]);
-
-  // A new conversation, or the box opened in another mode, starts its recipients afresh.
-  useEffect(() => {
-    setMode(initialMode);
-    setRecipients(emailState(initialMode, replyAllCc ?? []));
-    setToMissing(false);
-    // replyAllCc is derived from the thread each render; it is read when the box opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId, initialMode]);
+  }, []);
 
   const changeMode = (next: EmailComposeMode) => {
-    setMode(next);
     setToMissing(false);
-    setRecipients((prev) => {
-      if (next === 'forward') return emailState('forward', []);
-      if (next === 'replyAll') return emailState('replyAll', replyAllCc ?? []);
+    updateDraft((prev) => {
+      const switched = withDraftMode(prev, { mode: next });
       // Reply keeps a Cc typed by hand, but drops reply all's.
-      return { ...prev, to: [], toInput: '', cc: mode === 'replyAll' ? [] : prev.cc, showCc: mode === 'replyAll' ? false : prev.showCc };
+      const cc = next === 'reply' && prev.mode !== 'replyAll' ? prev.recipients : undefined;
+      return { ...switched, recipients: cc && { ...cc, to: [], toInput: '' } };
     });
     if (next !== 'forward') textareaRef.current?.focus();
   };
@@ -212,6 +217,10 @@ export function Composer({
   const canSend = !uploading && !forwarding && (isForward || body.trim().length > 0 || ready.length > 0);
   const ccList = withPendingInput(recipients.cc, recipients.ccInput);
 
+  /** What was sent leaves the draft; the box stays in its mode. */
+  const clearSent = () =>
+    updateDraft((prev) => ({ ...withDraftText(prev, { body: '', files: [] }), recipients: undefined, mentions: [] }));
+
   const sendForward = async () => {
     if (!email) return;
     const to = withPendingInput(recipients.to, recipients.toInput);
@@ -233,8 +242,7 @@ export function Composer({
     setForwarding(true);
     try {
       await email.onForward({ to, cc: ccList, body: body.trim(), attachments: ready.length > 0 ? ready : undefined });
-      setBody('');
-      setFiles([]);
+      clearSent();
       onClose?.();
     } catch {
       // The pane says what went wrong; the box keeps what was written.
@@ -257,9 +265,8 @@ export function Composer({
     // The message appears in the thread right away (optimistic), so the box
     // clears immediately and the agent can keep typing.
     onSend(tab === 'note' ? 'note' : 'message', body.trim(), ready.length > 0 ? ready : undefined, sendOptions(cc, mentions.mentioned()));
-    setBody('');
+    clearSent();
     mentions.reset();
-    setFiles([]);
     if (onClose) onClose();
     else textareaRef.current?.focus();
   };
@@ -338,7 +345,7 @@ export function Composer({
   };
 
   const switchTab = (next: ComposerTab) => {
-    setTab(next);
+    updateDraft((prev) => withDraftMode(prev, { tab: next }));
     if (next === 'note') onStopTyping?.();
     textareaRef.current?.focus();
   };
@@ -354,14 +361,14 @@ export function Composer({
         continue;
       }
       const key = `${file.name}-${crypto.randomUUID()}`;
-      setFiles((prev) => [...prev, { key, name: file.name }]);
+      updateDraft((prev) => withDraftText(prev, { files: [...draftText(prev).files, { key, name: file.name }] }));
       // mutateAsync, not mutate: mutate's per-call callbacks only fire for the
       // last call on the observer, so earlier files would never resolve.
       upload
         .mutateAsync({ conversationId, file })
-        .then((attachment) => setFiles((prev) => prev.map((f) => (f.key === key ? { ...f, attachment } : f))))
+        .then((attachment) => updateDraft((prev) => withDraftFile(prev, key, attachment)))
         .catch(() => {
-          setFiles((prev) => prev.filter((f) => f.key !== key));
+          updateDraft((prev) => withDraftFile(prev, key, null));
           toast.error(t.composer.uploadError.replace('{name}', file.name));
         });
     }
@@ -376,6 +383,8 @@ export function Composer({
       // Fall back to the raw text: the agent can still edit placeholders.
     }
     setBody((prev) => (slashQuery(prev) === null && prev.trim() ? `${prev.trimEnd()}\n${content}` : content));
+    // Another ticket is open by now: the text waits in this one's draft.
+    if (!mountedRef.current) return;
     textareaRef.current?.focus();
     // A variable we have no value for stays as written: say so, so it is filled in before sending.
     const left = remainingPlaceholders(content);
@@ -416,7 +425,10 @@ export function Composer({
                 customer={email.customer}
                 state={recipients}
                 onChange={(update) => {
-                  setRecipients(update);
+                  updateDraft((prev) => {
+                    const current = prev.recipients ?? emailState(prev.mode, replyAllCc ?? []);
+                    return { ...prev, recipients: typeof update === 'function' ? update(current) : update };
+                  });
                   setToMissing(false);
                 }}
                 toError={toMissing ? tm.compose.recipientRequired : undefined}
@@ -464,7 +476,7 @@ export function Composer({
                     <button
                       type="button"
                       className="flex-shrink-0 text-muted-foreground hover:text-foreground"
-                      onClick={() => setFiles((prev) => prev.filter((f) => f.key !== file.key))}
+                      onClick={() => updateDraft((prev) => withDraftFile(prev, file.key, null))}
                       aria-label={t.composer.removeFile}
                     >
                       <X className="h-3 w-3" />

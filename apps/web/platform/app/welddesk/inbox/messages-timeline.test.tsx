@@ -158,6 +158,7 @@ interface RenderOptions {
 
 function renderTimeline(messages: DeskMessage[], options: RenderOptions = {}) {
   const onRetry = options.onRetry ?? vi.fn();
+  const onDiscard = vi.fn();
   const props = (next: DeskMessage[], extra: RenderOptions = {}) => ({
     conversation: extra.conversation ?? options.conversation ?? conversation(),
     messages: next,
@@ -165,11 +166,13 @@ function renderTimeline(messages: DeskMessage[], options: RenderOptions = {}) {
     typing: extra.typing ?? options.typing ?? [],
     visitorOnline: options.visitorOnline,
     onRetry,
+    onDiscard,
     footer: options.footer,
   });
   const view = render(<MessagesTimeline {...props(messages)} />);
   return {
     onRetry,
+    onDiscard,
     rerender: (next: DeskMessage[], extra: RenderOptions = {}) => view.rerender(<MessagesTimeline {...props(next, extra)} />),
   };
 }
@@ -282,11 +285,13 @@ describe('MessagesTimeline in a chat conversation', () => {
 
   it('offers to send a reply again when it was not sent', () => {
     const failed = message({ body: 'Refund sent', authorType: 'agent', authorId: 'user_ada', pending: 'failed' });
-    const { onRetry } = renderTimeline([failed]);
+    const { onRetry, onDiscard } = renderTimeline([failed]);
 
     expect(screen.getByText(/Not sent/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledWith(failed);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onDiscard).toHaveBeenCalledWith(failed);
   });
 
   it('says how long ago each message came in, and moves the clock on while the conversation is open', () => {
