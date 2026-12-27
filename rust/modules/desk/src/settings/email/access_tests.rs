@@ -67,7 +67,7 @@ fn app(master: &PgPool, db: &PgPool, ages: [f64; 2]) -> Router {
         Err::<TenantPermissionQueries, _>(ApiError::internal())
     }));
     let resolved = ResolvedPermissions {
-        permissions: vec!["settings:create".to_owned()],
+        permissions: vec!["settings:manage".to_owned()],
         ..ResolvedPermissions::default()
     };
     let api: Router = crate::router(state, &gate);

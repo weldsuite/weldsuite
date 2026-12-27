@@ -35,6 +35,8 @@ where
     Q: PermissionQueries + 'static,
 {
     let need = |key: &str| gate.require([key.to_owned()]);
+    // `settings:manage` to create and delete: there is no `settings:create` or
+    // `settings:delete` to give a role, so only the owner would pass.
     Router::new()
         .route(
             "/addresses",
@@ -42,11 +44,11 @@ where
         )
         .route(
             "/addresses",
-            post(connect).route_layer(need("settings:create")),
+            post(connect).route_layer(need("settings:manage")),
         )
         .route(
             "/addresses/{id}",
-            delete(disconnect).route_layer(need("settings:delete")),
+            delete(disconnect).route_layer(need("settings:manage")),
         )
         .route(
             "/mail-accounts",
