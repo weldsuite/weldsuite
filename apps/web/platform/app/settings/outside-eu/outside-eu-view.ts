@@ -46,6 +46,7 @@ export const SERVICE_CATEGORIES = [
   'developerTools',
   'ecommerce',
   'domains',
+  'security',
   'other',
 ] as const;
 export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
@@ -68,6 +69,7 @@ const CATEGORY_OF: Readonly<Record<string, ServiceCategory>> = {
   shopify: 'ecommerce',
   square: 'ecommerce',
   cloudflare: 'domains',
+  haveibeenpwned: 'security',
 };
 
 /** A service's group; "other" for one a newer backend added. */

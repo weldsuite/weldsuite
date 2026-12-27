@@ -542,8 +542,23 @@
   "toolBreachBody": {
     "message": "Узнайте, не попали ли ваши логины в утечку данных."
   },
-  "comingSoon": {
-    "message": "Скоро"
+  "healthLeaked": {
+    "message": "Leaked"
+  },
+  "breachLeaked": {
+    "message": "Leaked passwords"
+  },
+  "breachNone": {
+    "message": "None of your passwords appear in a known data breach."
+  },
+  "breachNoneYet": {
+    "message": "No leaked passwords found so far."
+  },
+  "breachOff": {
+    "message": "Your workspace does not check passwords for leaks. An admin can switch this on in WeldSuite, under Services outside the EU."
+  },
+  "breachIncomplete": {
+    "message": "Not every password could be checked. Try again later."
   },
   "healthChecked": {
     "message": "Проверено"

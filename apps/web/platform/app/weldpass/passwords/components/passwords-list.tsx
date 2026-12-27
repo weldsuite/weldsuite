@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { ChevronLeft, KeyRound, LockKeyhole, Lock, SearchX, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, KeyRound, LockKeyhole, Lock, SearchX, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -32,6 +32,7 @@ import {
   type GroupConfig,
 } from '@/components/panel-entity-list';
 import {
+  useWeldPassHealth,
   useWeldPassItems,
   useWeldPassVaults,
 } from '@/hooks/queries/use-weldpass-passwords-queries';
@@ -242,11 +243,16 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
 
   const vaultsQuery = useWeldPassVaults();
   const itemsQuery = useWeldPassItems();
+  const { data: health } = useWeldPassHealth();
   const [query, setQuery] = useState('');
   const [dialog, setDialog] = useState<Dialog>(null);
 
   const vaults = useMemo(() => sortVaults(vaultsQuery.data ?? []), [vaultsQuery.data]);
   const vaultsById = useMemo(() => new Map(vaults.map((vault) => [vault.id, vault])), [vaults]);
+  const leakedIds = useMemo(
+    () => new Set(health?.items.filter((entry) => entry.issues.includes('leaked')).map((entry) => entry.id)),
+    [health],
+  );
   const scopedVault = scopedVaultId ? vaultsById.get(scopedVaultId) : undefined;
   const items = useMemo(() => {
     const all = itemsQuery.data ?? [];
@@ -312,6 +318,13 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
             className="text-muted-foreground"
           />
           <span className="truncate font-medium">{item.title}</span>
+          {leakedIds.has(item.id) && (
+            <ShieldAlert
+              role="img"
+              className="h-3.5 w-3.5 shrink-0 text-destructive"
+              aria-label={tp('table.leaked')}
+            />
+          )}
           {item.hasPasskey && (
             <KeyRound
               role="img"

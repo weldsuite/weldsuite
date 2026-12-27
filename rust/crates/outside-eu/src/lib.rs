@@ -39,6 +39,10 @@ pub const OFF_CODE: &str = "OUTSIDE_EU_SERVICE_OFF";
 /// (the same as `/api/ai-settings`').
 pub const NOT_ACKNOWLEDGED_CODE: &str = "OUTSIDE_EU_NOT_ACKNOWLEDGED";
 
+/// The due-index kind of WeldPass's weekly leaked password check. Here, as
+/// both the switch (`/api/outside-eu-services`) and WeldPass schedule it.
+pub const PASS_LEAK_CHECK_KIND: &str = "pass_leak_check";
+
 /// Where the platform's settings page is.
 pub const SETTINGS_PATH: &str = "/settings/outside-eu";
 

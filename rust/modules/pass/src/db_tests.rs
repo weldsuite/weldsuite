@@ -12,6 +12,9 @@
 use serde_json::{Value, json};
 use weldsuite_db::master_pool;
 
+use crate::breach_sweep::sweep_workspace;
+use crate::breaches::tests::FakeRanges;
+use crate::breaches::{REQUEST_BUDGET, check_workspace};
 use crate::devices::{
     find_device, list_devices, offline_copies, register_device, revoke_device, set_offline_copies,
     sync_copy,
@@ -491,4 +494,150 @@ async fn an_update_keeps_custom_fields_a_restore_replaces_them() {
         .expect("revealed");
     assert_eq!(opened.custom_fields_json()[0]["id"], "password");
     assert!(!opened.to_json_string().contains("Home wifi"));
+}
+
+/// The leak check's own workspace, cleaned at its start.
+const LEAKS_WORKSPACE: &str = "org_db_tests_leaks";
+
+async fn clean_leaks_workspace(db: &sqlx::PgPool) {
+    for statement in [
+        "delete from weldpass_item_versions where vault_id in \
+         (select id from weldpass_vaults where workspace_id = 'org_db_tests_leaks')",
+        "delete from weldpass_items where vault_id in \
+         (select id from weldpass_vaults where workspace_id = 'org_db_tests_leaks')",
+        "delete from weldpass_vault_members where vault_id in \
+         (select id from weldpass_vaults where workspace_id = 'org_db_tests_leaks')",
+        "delete from weldpass_vaults where workspace_id = 'org_db_tests_leaks'",
+        "delete from workspace_members where user_id like 'user_leaks_%'",
+        "delete from notifications where user_id like 'user_leaks_%'",
+    ] {
+        sqlx::query(statement).execute(db).await.expect("clean");
+    }
+}
+
+/// Counts per teammate over personal and shared vaults, someone who left not
+/// counted; the sweep tells each of them once, and nobody when the service
+/// is off.
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // one flow, step by step
+async fn a_leaked_password_is_counted_and_told_once() {
+    let Some(db) = tenant() else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    clean_leaks_workspace(&db).await;
+    let ws = Some(LEAKS_WORKSPACE);
+    let keyring = RootKeyring::from_values(Some(ROOT), None);
+    for (id, user, status) in [
+        ("wm_leaks_1", "user_leaks_owner", "ACTIVE"),
+        ("wm_leaks_2", "user_leaks_member", "ACTIVE"),
+        ("wm_leaks_3", "user_leaks_safe", "ACTIVE"),
+        ("wm_leaks_4", "user_leaks_gone", "INACTIVE"),
+    ] {
+        sqlx::query(
+            "insert into workspace_members (id, user_id, email, status, member_type) \
+             values ($1, $2, $2 || '@example.com', $3, 'INTERNAL')",
+        )
+        .bind(id)
+        .bind(user)
+        .bind(status)
+        .execute(&db)
+        .await
+        .expect("member");
+    }
+
+    let login = |title: &str, password: &str| {
+        document(&json!({
+            "type": "login",
+            "title": title,
+            "fields": { "username": "ada", "password": password, "url": "", "totp": "", "notes": "" },
+        }))
+    };
+    let shared = create_shared_vault(&db, ws, &keyring, "Team", None, "user_leaks_owner")
+        .await
+        .expect("shared");
+    crate::password_vaults::add_vault_member(
+        &db,
+        &shared.id,
+        "user_leaks_member",
+        "viewer",
+        "user_leaks_owner",
+    )
+    .await
+    .expect("shared with");
+    let add = async |vault: &str, user: &str, document: ItemDocument| {
+        let key = open_password_vault(&db, &keyring, vault)
+            .await
+            .expect("key");
+        create_items(&db, &key, vault, &[document], user)
+            .await
+            .expect("item");
+    };
+    add(
+        &shared.id,
+        "user_leaks_owner",
+        login("Shared", "password123"),
+    )
+    .await;
+    for (user, password) in [
+        ("user_leaks_owner", "letmein"),
+        ("user_leaks_safe", "gT7#kQ!w29zLpX"),
+        ("user_leaks_gone", "password123"),
+    ] {
+        ensure_personal_vault(&db, ws, &keyring, user)
+            .await
+            .expect("personal");
+        let vaults = list_vaults(&db, ws, user, false).await.expect("listed");
+        let id = vaults
+            .iter()
+            .find(|vault| vault["kind"] == "personal")
+            .and_then(|vault| vault["id"].as_str())
+            .expect("id");
+        add(id, user, login("Own", password)).await;
+    }
+
+    let fake = FakeRanges::new(&[("password123", 9), ("letmein", 4)]);
+    let http: std::sync::Arc<dyn crate::HttpTransport> = fake.clone();
+    let leaks = check_workspace(&db, ws, &keyring, &http, REQUEST_BUDGET)
+        .await
+        .expect("checked");
+    assert!(leaks.complete);
+    assert_eq!((leaks.checked, leaks.leaked, leaks.affected()), (3, 2, 2));
+    assert_eq!(leaks.by_member["user_leaks_owner"], 2);
+    assert_eq!(leaks.by_member["user_leaks_member"], 1);
+    assert_eq!(leaks.by_member["user_leaks_safe"], 0);
+    assert!(!leaks.by_member.contains_key("user_leaks_gone"));
+
+    let mut state = crate::PassState {
+        root_keys: keyring,
+        http,
+        sync: false,
+        breach_check: false,
+        trusted_proxies: 1,
+    };
+    let notifier = weldsuite_notifications::Notifier::default();
+    let now = time::OffsetDateTime::now_utc();
+    let off = sweep_workspace(&db, LEAKS_WORKSPACE, &state, &notifier, now)
+        .await
+        .expect("swept");
+    assert_eq!(off, (None, 0), "nothing is sent, and it is not due again");
+
+    state.breach_check = true;
+    let (next, told) = sweep_workspace(&db, LEAKS_WORKSPACE, &state, &notifier, now)
+        .await
+        .expect("swept");
+    assert_eq!(told, 2);
+    assert_eq!(next, Some(now + time::Duration::days(7)));
+    let count: String = sqlx::query_scalar(
+        "select entity_id from notifications where user_id = 'user_leaks_owner'",
+    )
+    .fetch_one(&db)
+    .await
+    .expect("told");
+    assert_eq!(count, "2");
+    let (_, again) = sweep_workspace(&db, LEAKS_WORKSPACE, &state, &notifier, now)
+        .await
+        .expect("swept");
+    assert_eq!(again, 0, "told once");
+    clean_leaks_workspace(&db).await;
 }

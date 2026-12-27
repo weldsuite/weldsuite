@@ -1,15 +1,15 @@
 ---
 title: WeldPass settings
-description: Decide whether phones keep an offline copy of the vaults, revoke phones, and manage the templates people start items from.
+description: Decide whether phones keep an offline copy of the vaults, revoke phones, manage the templates people start items from, and see how many people have a leaked password.
 ---
 
-WeldPass's settings are in **Settings → Apps → WeldPass**. They cover offline copies on phones and the templates for new items. {% .lead %}
+WeldPass's settings are in **Settings → Apps → WeldPass**. They cover offline copies on phones and the templates for new items, and show how many people have a leaked password. {% .lead %}
 
 ---
 
 ## Who can change them
 
-Everyone who uses WeldPass can open the page. Only people who can **Administer shared vaults** (owners and admins, by default) can change the offline setting and the templates, and see every phone in the workspace. Everyone else sees the settings read-only, with only their own phones.
+Everyone who uses WeldPass can open the page. Only people who can **Administer shared vaults** (owners and admins, by default) can change the offline setting and the templates, and see every phone in the workspace. Everyone else sees the settings read-only, with only their own phones and without the **Leaked passwords** tab.
 
 ---
 
@@ -55,6 +55,14 @@ The **Templates** tab has two lists:
 Use **Edit**, **Duplicate** and **Delete** on a template's row to manage it. A workspace can have up to 100 templates of its own.
 
 Items keep their own copy of the fields. Changing or deleting a template changes no item that was made from it; a deleted template is just no longer offered.
+
+---
+
+## Leaked passwords
+
+The **Leaked passwords** tab shows how many people in the workspace have a login with a password from a known data breach, and how many logins that is. It covers every vault, personal ones included, but shows only counts: never which login it is, or whose. Everyone affected sees their own logins in [Password health](/weldpass/password-health#leaked-passwords) and gets a notification.
+
+The numbers appear once **Have I Been Pwned** is switched on in **Settings → Services outside the EU**.
 
 ---
 

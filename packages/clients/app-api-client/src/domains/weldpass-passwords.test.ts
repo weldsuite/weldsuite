@@ -27,3 +27,20 @@ describe('WeldPass client: item templates', () => {
     ]);
   });
 });
+
+describe('WeldPass client: password health', () => {
+  it('asks for leaked passwords only when told to', async () => {
+    const { api, calls } = recordingApi();
+    const client = createWeldPassPasswordsApi(api);
+
+    await client.passwordHealth();
+    await client.passwordHealth({ leaks: true });
+    await client.workspaceLeaks();
+
+    expect(calls.map((call) => call.path)).toEqual([
+      '/weldpass/password-health',
+      '/weldpass/password-health?leaks=true',
+      '/weldpass/password-health/workspace',
+    ]);
+  });
+});

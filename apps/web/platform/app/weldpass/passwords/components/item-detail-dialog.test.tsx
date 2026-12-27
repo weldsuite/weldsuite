@@ -3,7 +3,7 @@
  * reveal happens on an explicit action, and a revealed value goes away again.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type {
@@ -15,6 +15,7 @@ const revealItem = vi.fn();
 const deleteItem = vi.fn();
 const restoreItem = vi.fn();
 const deletePasskey = vi.fn();
+let flagged: { id: string; issues: string[] }[] = [];
 
 vi.mock('@weldsuite/i18n/client', () => ({
   // Keys echo back, with params appended so interpolation is visible.
@@ -22,6 +23,7 @@ vi.mock('@weldsuite/i18n/client', () => ({
 }));
 
 vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
+  useWeldPassHealth: (enabled: boolean) => ({ data: enabled ? { items: flagged } : undefined }),
   useRevealWeldPassItem: () => ({ mutateAsync: revealItem, isPending: false }),
   useDeleteWeldPassPasskey: () => ({ mutateAsync: deletePasskey, isPending: false }),
   useDeleteWeldPassItem: () => ({ mutateAsync: deleteItem, isPending: false }),
@@ -317,5 +319,35 @@ describe('ItemDetailDialog', () => {
         screen.queryByRole('button', { name: 'weldpass.passwords.passkeys.deleteFor' }),
       ).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('a leaked password', () => {
+  beforeEach(() => {
+    flagged = [{ id: 'wpi_1', issues: ['leaked', 'weak'] }];
+    revealItem.mockReset().mockResolvedValue(revealed);
+  });
+  afterEach(() => {
+    flagged = [];
+  });
+
+  it('warns without revealing anything, and Change password opens the form', async () => {
+    const { onEdit } = renderDialog();
+    expect(screen.getByText(/detail\.leakedTitle/)).toBeInTheDocument();
+    expect(revealItem).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: /detail\.changePassword/ }));
+    await waitFor(() => expect(onEdit).toHaveBeenCalledWith(revealed));
+  });
+
+  it('warns a viewer too, without the button', () => {
+    renderDialog({ canEdit: false });
+    expect(screen.getByText(/detail\.leakedTitle/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /detail\.changePassword/ })).toBeNull();
+  });
+
+  it('says nothing about a login with other issues', () => {
+    flagged = [{ id: 'wpi_1', issues: ['weak'] }, { id: 'wpi_2', issues: ['leaked'] }];
+    renderDialog();
+    expect(screen.queryByText(/detail\.leakedTitle/)).toBeNull();
   });
 });

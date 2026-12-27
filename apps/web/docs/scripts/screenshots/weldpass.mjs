@@ -1,5 +1,5 @@
-// WeldPass: the Passwords page (weldpass/index.md), an opened login (weldpass/passwords.md)
-// and the Vaults page (weldpass/vaults.md).
+// WeldPass: the Passwords page (weldpass/index.md), an opened login (weldpass/passwords.md),
+// the Vaults page (weldpass/vaults.md) and the health report (weldpass/password-health.md).
 //
 // Vaults are encrypted on the server, not in the browser: lists carry titles, usernames and
 // sites only, and a secret travels only when someone reveals it. So the list screens need no
@@ -93,6 +93,25 @@ const items = [
   item('pw_printer', 'vlt_office', 'login', 'Printer admin', 'admin', 'printer.office.acme.example', 90, { templateId: 'server' }),
 ]
 
+/** The health report, with the leak check switched on. */
+const flagged = [
+  { id: 'pw_payroll', issues: ['leaked', 'weak'], reuseCount: 1, leakCount: 52_000 },
+  { id: 'pw_photos', issues: ['leaked'], reuseCount: 1, leakCount: 14 },
+  { id: 'pw_printer', issues: ['weak'], reuseCount: 1 },
+  { id: 'pw_travel', issues: ['reused'], reuseCount: 2 },
+  { id: 'pw_design', issues: ['reused'], reuseCount: 2 },
+]
+const health = {
+  checked: 12,
+  healthy: 7,
+  weak: 2,
+  reused: 2,
+  old: 0,
+  leaked: 2,
+  leakCheck: 'on',
+  items: flagged.map((flag) => ({ ...items.find((i) => i.id === flag.id), ...flag })),
+}
+
 const mockRoutes = fixtures([
   ['GET /api/weldpass/vaults', () => ({ data: vaults })],
   [
@@ -102,6 +121,7 @@ const mockRoutes = fixtures([
       return { data: vaultId ? items.filter((i) => i.vaultId === vaultId) : items }
     },
   ],
+  ['GET /api/weldpass/password-health', () => ({ data: health })],
   ['GET /api/weldpass/templates', () => ({ data: [] })],
 ])
 
@@ -109,4 +129,5 @@ export default [
   moduleShot('weldpass-passwords.png', '/weldpass', 'text=Production database', { mockRoutes }),
   moduleShot('weldpass-item.png', '/weldpass?item=pw_cloud', 'role=dialog >> text=Cloud console', { mockRoutes }),
   moduleShot('weldpass-vaults.png', '/weldpass/vaults', 'text=Servers, databases and deploy accounts', { mockRoutes }),
+  moduleShot('weldpass-health.png', '/weldpass/health', 'text=Payroll portal', { mockRoutes }),
 ]

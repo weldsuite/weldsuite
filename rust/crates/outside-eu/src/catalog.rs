@@ -29,6 +29,8 @@ use serde::{Deserialize, Serialize};
 pub enum ServiceId {
     Telnyx,
     Cloudflare,
+    /// Leaked passwords, by the first characters of a hash.
+    HaveIBeenPwned,
     Google,
     Microsoft,
     Slack,
@@ -122,6 +124,19 @@ pub const SERVICES: &[Service] = &[
             "host",
             "host-registrar",
             "WeldHost domains registered at Cloudflare Registrar",
+        )],
+    },
+    Service {
+        id: ServiceId::HaveIBeenPwned,
+        name: "Have I Been Pwned",
+        company: "Have I Been Pwned",
+        country: "AU",
+        data: "The first 5 characters of a hash of each saved password, never the password or whose it is",
+        account: Account::Weldsuite,
+        uses: &[used(
+            "pass",
+            "pass-leaks",
+            "WeldPass's check for leaked passwords",
         )],
     },
     Service {
@@ -329,6 +344,7 @@ impl ServiceId {
         match self {
             Self::Telnyx => "telnyx",
             Self::Cloudflare => "cloudflare",
+            Self::HaveIBeenPwned => "haveibeenpwned",
             Self::Google => "google",
             Self::Microsoft => "microsoft",
             Self::Slack => "slack",

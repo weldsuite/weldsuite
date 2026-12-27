@@ -37,10 +37,12 @@ import type {
   WeldPassRevealedItem,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import { customFieldKindOf } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import {
   useDeleteWeldPassItem,
   useRevealWeldPassItem,
+  useWeldPassHealth,
 } from '@/hooks/queries/use-weldpass-passwords-queries';
 import { TimeAgo, errorMessage } from '../../components/shared';
 import { cn } from '@/lib/utils';
@@ -212,6 +214,8 @@ export function ItemDetailDialog({
   const tp = usePasswordsT();
   const reveal = useRevealWeldPassItem();
   const deleteItem = useDeleteWeldPassItem();
+  const { data: health } = useWeldPassHealth(item.type === 'login');
+  const leaked = health?.items.some((entry) => entry.id === item.id && entry.issues.includes('leaked'));
 
   const [revealed, setRevealed] = useState<WeldPassRevealedItem | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -336,6 +340,28 @@ export function ItemDetailDialog({
             />
 
             <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
+
+            {leaked && (
+              <InfoBanner
+                variant="danger"
+                title={tp('detail.leakedTitle')}
+                action={
+                  canEdit ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void startEdit()}
+                      disabled={reveal.isPending}
+                    >
+                      {tp('detail.changePassword')}
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {tp('detail.leakedBody')}
+              </InfoBanner>
+            )}
 
             {tab === 'history' && (
               <ItemHistoryPanel
