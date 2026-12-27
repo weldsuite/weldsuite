@@ -19,6 +19,7 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { useDeletePurchaseOrder, useInfinitePurchaseOrders } from '@/hooks/queries/use-purchasing-queries';
 import { useAllWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate, formatMoney } from '../lib/numbers';
+import { NarrowDetails } from '../components/narrow-details';
 import { OdooManagedBadge } from '../components/odoo-managed-badge';
 import { SupplierPicker, TOOLBAR_PICKER_CLASS, WarehousePicker } from '../components/record-pickers';
 import { PoFormDialog } from './components/po-form-dialog';
@@ -68,13 +69,24 @@ function PurchaseOrdersContent() {
     {
       id: 'poNumber',
       header: t.columns.poNumber,
-      width: 'w-[170px]',
-      cell: (row) => <span className="font-medium">{row.poNumber}</span>,
+      width: 'flex-1 min-w-0 @[768px]/list:w-[170px] @[768px]/list:flex-none',
+      cell: (row) => (
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate font-medium">{row.poNumber}</span>
+          <NarrowDetails items={[formatMoney(row.total, row.currency, locale), row.supplierName]} />
+        </span>
+      ),
     },
-    { id: 'supplier', header: t.columns.supplier, accessor: (row) => row.supplierName ?? '' },
+    {
+      id: 'supplier',
+      header: t.columns.supplier,
+      width: 'flex-1 min-w-[140px] hidden @[768px]/list:flex',
+      accessor: (row) => row.supplierName ?? '',
+    },
     {
       id: 'warehouse',
       header: t.columns.warehouse,
+      width: 'flex-1 min-w-[140px] hidden @[1100px]/list:flex',
       cell: (row) => {
         const warehouse = row.warehouseId ? warehouseById.get(row.warehouseId) : undefined;
         return (
@@ -85,18 +97,18 @@ function PurchaseOrdersContent() {
         );
       },
     },
-    { id: 'status', header: t.columns.status, width: 'w-[120px]', cell: (row) => <PoStatusBadge status={row.status} /> },
+    { id: 'status', header: t.columns.status, width: 'w-[120px] shrink-0', cell: (row) => <PoStatusBadge status={row.status} /> },
     {
       id: 'expected',
       header: t.columns.expected,
-      width: 'w-[130px]',
+      width: 'w-[130px] shrink-0 hidden @[860px]/list:flex',
       accessor: (row) => formatDate(row.expectedDate, locale),
     },
-    { id: 'lines', header: t.columns.lines, width: 'w-[70px]', align: 'right', accessor: (row) => row.itemCount ?? 0 },
+    { id: 'lines', header: t.columns.lines, width: 'w-[70px] shrink-0 hidden @[945px]/list:flex', align: 'right', accessor: (row) => row.itemCount ?? 0 },
     {
       id: 'total',
       header: t.columns.total,
-      width: 'w-[130px]',
+      width: 'w-[130px] shrink-0 hidden @[768px]/list:flex',
       align: 'right',
       cell: (row) => <span className="tabular-nums">{formatMoney(row.total, row.currency, locale)}</span>,
     },
@@ -168,43 +180,45 @@ function PurchaseOrdersContent() {
         )}
         {!orders.isLoading && !orders.isError && (
           <>
-            <ListTable<PurchaseOrder>
-              columns={columns}
-              data={rows}
-              rowKey={(row) => row.id}
-              onRowClick={(row) => router.push(`/weldstash/purchase-orders/${row.id}`)}
-              rowLabel={(row) => row.poNumber}
-              actions={[
-                {
-                  id: 'delete',
-                  label: t.detail.delete,
-                  icon: Trash2,
-                  variant: 'destructive',
-                  onClick: (row) => setDeleting(row),
-                  hidden: (row) =>
-                    !purchaseOrderActions({
-                      status: row.status,
-                      totalQuantityReceived: row.totalQuantityReceived ?? 0,
-                      sentToOdoo: isSentToOdoo(row.metadata),
-                      warehouseManagedInOdoo: false,
-                      purchasing,
-                      canUpdate,
-                      canDelete,
-                    }).delete,
-                },
-              ]}
-              emptyState={
-                hasFilters
-                  ? undefined
-                  : {
-                      icon: <ClipboardList className="size-10 text-muted-foreground/60" strokeWidth={1.5} />,
-                      title: t.empty.title,
-                      description: canCreate ? t.empty.description : t.empty.noPermission,
-                      action: canCreate ? { label: t.newOrder, onClick: () => setCreateOpen(true) } : undefined,
-                    }
-              }
-              emptyMessage={t.empty.filtered}
-            />
+            <div className="@container/list">
+              <ListTable<PurchaseOrder>
+                columns={columns}
+                data={rows}
+                rowKey={(row) => row.id}
+                onRowClick={(row) => router.push(`/weldstash/purchase-orders/${row.id}`)}
+                rowLabel={(row) => row.poNumber}
+                actions={[
+                  {
+                    id: 'delete',
+                    label: t.detail.delete,
+                    icon: Trash2,
+                    variant: 'destructive',
+                    onClick: (row) => setDeleting(row),
+                    hidden: (row) =>
+                      !purchaseOrderActions({
+                        status: row.status,
+                        totalQuantityReceived: row.totalQuantityReceived ?? 0,
+                        sentToOdoo: isSentToOdoo(row.metadata),
+                        warehouseManagedInOdoo: false,
+                        purchasing,
+                        canUpdate,
+                        canDelete,
+                      }).delete,
+                  },
+                ]}
+                emptyState={
+                  hasFilters
+                    ? undefined
+                    : {
+                        icon: <ClipboardList className="size-10 text-muted-foreground/60" strokeWidth={1.5} />,
+                        title: t.empty.title,
+                        description: canCreate ? t.empty.description : t.empty.noPermission,
+                        action: canCreate ? { label: t.newOrder, onClick: () => setCreateOpen(true) } : undefined,
+                      }
+                }
+                emptyMessage={t.empty.filtered}
+              />
+            </div>
             {orders.hasNextPage && (
               <div className="flex justify-center p-4">
                 <Button variant="outline" size="sm" disabled={orders.isFetchingNextPage} onClick={() => void orders.fetchNextPage()}>

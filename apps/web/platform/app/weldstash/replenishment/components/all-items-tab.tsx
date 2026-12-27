@@ -22,6 +22,7 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { useInfinitePlans, useRestorePlan } from '@/hooks/queries/use-replenishment-queries';
 import { formatDate, formatMoney, formatNumber, toNumberOrNull } from '../../lib/numbers';
+import { NarrowDetails, labelled } from '../../components/narrow-details';
 import { OdooManagedBadge } from '../../components/odoo-managed-badge';
 import { isOverstock } from '../lib/reorder';
 import { EMPTY_PLAN_FILTERS, PlanFilters, planFilterQuery, type PlanFilterState } from './plan-filters';
@@ -85,6 +86,7 @@ export function AllItemsTab({ onOpenPlan, onOpenSettings }: Readonly<{ onOpenPla
     {
       id: 'product',
       header: t.columns.product,
+      width: 'flex-1 min-w-0 @[768px]/list:min-w-[180px]',
       cell: (row) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-medium">
@@ -92,28 +94,29 @@ export function AllItemsTab({ onOpenPlan, onOpenSettings }: Readonly<{ onOpenPla
             {row.variantName && <span className="font-normal text-muted-foreground"> · {row.variantName}</span>}
           </span>
           {row.productSku && <span className="truncate text-xs text-muted-foreground">{row.productSku}</span>}
+          <NarrowDetails items={[labelled(t.columns.runsOut, formatDate(row.stockoutDate, locale)), row.warehouseName]} />
         </span>
       ),
     },
     {
       id: 'warehouse',
       header: t.columns.warehouse,
-      width: 'w-[140px]',
+      width: 'w-[130px] shrink-0 hidden @[1030px]/list:flex',
       cell: (row) => (
         <span className="flex min-w-0 flex-col items-start gap-0.5">
-          <span className="truncate">{row.warehouseName}</span>
+          <span className="max-w-full truncate">{row.warehouseName}</span>
           {row.warehouseManagedByConnectionId && <OdooManagedBadge />}
         </span>
       ),
     },
-    { id: 'supplier', header: t.columns.supplier, width: 'w-[140px]', accessor: (row) => row.supplierName ?? '' },
-    { id: 'available', header: t.columns.available, width: 'w-[80px]', align: 'right', accessor: (row) => row.onHand - row.allocated },
-    { id: 'incoming', header: t.columns.incoming, width: 'w-[80px]', align: 'right', accessor: (row) => row.incoming },
-    { id: 'perDay', header: t.columns.perDay, width: 'w-[70px]', align: 'right', accessor: (row) => formatNumber(row.avgDailyDemand, 1, locale) },
+    { id: 'supplier', header: t.columns.supplier, width: 'w-[140px] shrink-0 hidden @[1400px]/list:flex', accessor: (row) => row.supplierName ?? '' },
+    { id: 'available', header: t.columns.available, width: 'w-[80px] shrink-0 hidden @[768px]/list:flex', align: 'right', accessor: (row) => row.onHand - row.allocated },
+    { id: 'incoming', header: t.columns.incoming, width: 'w-[80px] shrink-0 hidden @[1245px]/list:flex', align: 'right', accessor: (row) => row.incoming },
+    { id: 'perDay', header: t.columns.perDay, width: 'w-[70px] shrink-0 hidden @[1490px]/list:flex', align: 'right', accessor: (row) => formatNumber(row.avgDailyDemand, 1, locale) },
     {
       id: 'cover',
       header: t.columns.cover,
-      width: 'w-[130px]',
+      width: 'w-[130px] shrink-0 hidden @[768px]/list:flex',
       align: 'right',
       cell: (row) => (
         <span className="flex items-center justify-end gap-2">
@@ -122,19 +125,19 @@ export function AllItemsTab({ onOpenPlan, onOpenSettings }: Readonly<{ onOpenPla
         </span>
       ),
     },
-    { id: 'runsOut', header: t.columns.runsOut, width: 'w-[110px]', accessor: (row) => formatDate(row.stockoutDate, locale) },
-    { id: 'suggested', header: t.columns.suggested, width: 'w-[90px]', align: 'right', accessor: (row) => row.suggestedQty },
+    { id: 'runsOut', header: t.columns.runsOut, width: 'w-[110px] shrink-0 hidden @[768px]/list:flex', accessor: (row) => formatDate(row.stockoutDate, locale) },
+    { id: 'suggested', header: t.columns.suggested, width: 'w-[90px] shrink-0', align: 'right', accessor: (row) => row.suggestedQty },
     {
       id: 'value',
       header: t.columns.value,
-      width: 'w-[100px]',
+      width: 'w-[100px] shrink-0 hidden @[1150px]/list:flex',
       align: 'right',
       accessor: (row) => (row.suggestedValue ? formatMoney(row.suggestedValue, row.currency, locale) : ''),
     },
     {
       id: 'status',
       header: t.columns.status,
-      width: 'w-[110px]',
+      width: 'w-[110px] shrink-0 hidden @[885px]/list:flex',
       cell: (row) => (
         <SoftBadge tone={REVIEW_STATUS_TONES[row.reviewStatus] ?? 'neutral'}>
           {(t.statuses as Record<string, string>)[row.reviewStatus] ?? row.reviewStatus}
@@ -185,27 +188,30 @@ export function AllItemsTab({ onOpenPlan, onOpenSettings }: Readonly<{ onOpenPla
                 </InfoBanner>
               </div>
             )}
-            <ListTable<ReplenishmentPlan>
-              columns={columns}
-              data={sorted}
-              rowKey={(row) => row.id}
-              onRowClick={(row) => onOpenPlan(row.id)}
-              rowLabel={(row) => row.productName ?? row.id}
-              dense
-              actions={
-                can('inventory:update')
-                  ? [
-                      {
-                        id: 'restore',
-                        label: t.restore,
-                        icon: Undo2,
-                        onClick: (row) => void handleRestore(row),
-                        hidden: (row) => row.reviewStatus !== 'dismissed',
-                      },
-                    ]
-                  : undefined
-              }
-            />
+            <div className="@container/list">
+              <ListTable<ReplenishmentPlan>
+                columns={columns}
+                data={sorted}
+                rowKey={(row) => row.id}
+                onRowClick={(row) => onOpenPlan(row.id)}
+                rowLabel={(row) => row.productName ?? row.id}
+                dense
+                columnGap="gap-2 @[768px]/list:gap-4"
+                actions={
+                  can('inventory:update')
+                    ? [
+                        {
+                          id: 'restore',
+                          label: t.restore,
+                          icon: Undo2,
+                          onClick: (row) => void handleRestore(row),
+                          hidden: (row) => row.reviewStatus !== 'dismissed',
+                        },
+                      ]
+                    : undefined
+                }
+              />
+            </div>
             {isFetchingNextPage && <InlineSpinner className="py-6" />}
           </>
         )}

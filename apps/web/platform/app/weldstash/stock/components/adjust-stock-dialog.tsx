@@ -20,6 +20,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
+import { formSchemaOptions, optionalNumber, optionalText } from '../../lib/form';
 import { ProductPicker, WarehousePicker } from '../../components/record-pickers';
 
 export function AdjustStockDialog({
@@ -33,7 +34,7 @@ export function AdjustStockDialog({
   const adjust = useAdjustWeldstashStock();
 
   const form = useForm<z.input<typeof adjustStockSchema>>({
-    resolver: zodResolver(adjustStockSchema),
+    resolver: zodResolver(adjustStockSchema, formSchemaOptions()),
     defaultValues: { productId: '', warehouseId: '', delta: 0, reason: '' },
   });
 
@@ -100,15 +101,21 @@ export function AdjustStockDialog({
               <Label htmlFor="delta">{t.weldstash.stock.labelQuantityChange}</Label>
               <Input id="delta" type="number" step="1" {...form.register('delta', { valueAsNumber: true })} />
               <p className="text-xs text-muted-foreground">{t.weldstash.stock.hintQuantityChange}</p>
+              {form.formState.errors.delta && (
+                <p className="text-xs text-destructive">{form.formState.errors.delta.message}</p>
+              )}
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="unitCost">{t.weldstash.stock.labelUnitCost}</Label>
-              <Input id="unitCost" type="number" step="0.01" {...form.register('unitCost', { valueAsNumber: true })} />
+              <Input id="unitCost" type="number" step="0.01" {...form.register('unitCost', optionalNumber)} />
+              {form.formState.errors.unitCost && (
+                <p className="text-xs text-destructive">{form.formState.errors.unitCost.message}</p>
+              )}
             </div>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="lotNumber">{t.weldstash.stock.labelLotNumber}</Label>
-            <Input id="lotNumber" {...form.register('lotNumber')} />
+            <Input id="lotNumber" {...form.register('lotNumber', optionalText)} />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="reason">{t.weldstash.stock.labelReason}</Label>

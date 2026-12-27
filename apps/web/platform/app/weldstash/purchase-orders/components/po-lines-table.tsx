@@ -8,6 +8,7 @@ import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-t
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { useDeletePurchaseOrderLine } from '@/hooks/queries/use-purchasing-queries';
 import { formatMoney, toNumber } from '../../lib/numbers';
+import { NarrowDetails, labelled } from '../../components/narrow-details';
 import { remainingToReceive } from '../lib/po-actions';
 import { PoLineDialog } from './po-line-dialog';
 
@@ -31,35 +32,43 @@ export function PoLinesTable({ orderId, currency, lines, editable }: Readonly<Po
     {
       id: 'name',
       header: t.lines.item,
+      width: 'flex-1 min-w-0 @[768px]/list:min-w-[160px]',
       cell: (line) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-medium">{line.name}</span>
           {line.sku && <span className="truncate text-xs text-muted-foreground">{line.sku}</span>}
+          <NarrowDetails
+            items={[
+              labelled(t.lines.ordered, line.quantityOrdered),
+              labelled(t.lines.received, line.quantityReceived ?? 0),
+              labelled(t.lines.unitPrice, formatMoney(line.unitPrice, currency, locale)),
+            ]}
+          />
         </span>
       ),
     },
-    { id: 'ordered', header: t.lines.ordered, width: 'w-[80px]', align: 'right', accessor: (line) => line.quantityOrdered },
-    { id: 'received', header: t.lines.received, width: 'w-[80px]', align: 'right', accessor: (line) => line.quantityReceived ?? 0 },
-    { id: 'rejected', header: t.lines.rejected, width: 'w-[80px]', align: 'right', accessor: (line) => line.quantityRejected ?? 0 },
-    { id: 'remaining', header: t.lines.remaining, width: 'w-[90px]', align: 'right', accessor: (line) => remainingToReceive(line) },
+    { id: 'ordered', header: t.lines.ordered, width: 'w-[80px] shrink-0 hidden @[768px]/list:flex', align: 'right', accessor: (line) => line.quantityOrdered },
+    { id: 'received', header: t.lines.received, width: 'w-[80px] shrink-0 hidden @[768px]/list:flex', align: 'right', accessor: (line) => line.quantityReceived ?? 0 },
+    { id: 'rejected', header: t.lines.rejected, width: 'w-[80px] shrink-0 hidden @[1010px]/list:flex', align: 'right', accessor: (line) => line.quantityRejected ?? 0 },
+    { id: 'remaining', header: t.lines.remaining, width: 'w-[90px] shrink-0 hidden @[830px]/list:flex', align: 'right', accessor: (line) => remainingToReceive(line) },
     {
       id: 'unitPrice',
       header: t.lines.unitPrice,
-      width: 'w-[110px]',
+      width: 'w-[110px] shrink-0 hidden @[768px]/list:flex',
       align: 'right',
       cell: (line) => <span className="tabular-nums">{formatMoney(line.unitPrice, currency, locale)}</span>,
     },
     {
       id: 'tax',
       header: t.lines.tax,
-      width: 'w-[70px]',
+      width: 'w-[70px] shrink-0 hidden @[910px]/list:flex',
       align: 'right',
       accessor: (line) => `${toNumber(line.taxPercent)}%`,
     },
     {
       id: 'total',
       header: t.lines.total,
-      width: 'w-[120px]',
+      width: 'w-[96px] shrink-0 @[768px]/list:w-[120px]',
       align: 'right',
       cell: (line) => <span className="tabular-nums">{formatMoney(line.total, currency, locale)}</span>,
     },
@@ -87,21 +96,23 @@ export function PoLinesTable({ orderId, currency, lines, editable }: Readonly<Po
           </Button>
         </div>
       )}
-      <ListTable<PurchaseOrderLine>
-        columns={columns}
-        data={[...lines]}
-        rowKey={(line) => line.id}
-        dense
-        actions={
-          editable
-            ? [
-                { id: 'edit', label: t.lines.edit, icon: Pencil, onClick: (line) => setEditing(line) },
-                { id: 'delete', label: t.lines.delete, icon: Trash2, variant: 'destructive', onClick: (line) => setDeleting(line) },
-              ]
-            : undefined
-        }
-        emptyMessage={editable ? t.lines.emptyEditable : t.lines.empty}
-      />
+      <div className="@container/list">
+        <ListTable<PurchaseOrderLine>
+          columns={columns}
+          data={[...lines]}
+          rowKey={(line) => line.id}
+          dense
+          actions={
+            editable
+              ? [
+                  { id: 'edit', label: t.lines.edit, icon: Pencil, onClick: (line) => setEditing(line) },
+                  { id: 'delete', label: t.lines.delete, icon: Trash2, variant: 'destructive', onClick: (line) => setDeleting(line) },
+                ]
+              : undefined
+          }
+          emptyMessage={editable ? t.lines.emptyEditable : t.lines.empty}
+        />
+      </div>
 
       {adding && <PoLineDialog open={adding} onOpenChange={setAdding} orderId={orderId} currency={currency} />}
       {editing && (
