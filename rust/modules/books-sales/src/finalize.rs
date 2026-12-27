@@ -213,6 +213,7 @@ pub(crate) async fn finalize_invoice(
     let mut items = load_items(db, invoice_id, false).await?;
     let mut warnings: Vec<String> = Vec::new();
     let entity_id = text(&invoice, "entityId").unwrap_or_default().to_owned();
+    crate::order_vat::link_draft(db, &mut invoice, &mut items).await?;
     let sales_tax = uses_sales_tax(load_sales_tax_entity(db, &entity_id).await?.as_ref());
     if sales_tax && !items.is_empty() {
         let refreshed =

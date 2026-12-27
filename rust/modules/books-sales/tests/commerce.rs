@@ -320,3 +320,235 @@ async fn an_order_of_a_seller_in_the_kor_is_invoiced_without_vat() {
         .expect("invoice row");
     assert_eq!(tax, "0.00");
 }
+
+/// `(source, box, taxable, tax)` of the VAT return's ledger rows of a document.
+async fn ledger(db: &PgPool, document: &str) -> Vec<(String, Option<String>, String, String)> {
+    sqlx::query_as(
+        "select t.source_type, r.jurisdiction_metadata ->> 'btwRubriek', \
+           t.base_taxable_amount::numeric(12,2)::text, t.base_tax_amount::numeric(12,2)::text \
+         from tax_lines t left join tax_rates r on r.id = t.tax_rate_id where t.source_id = $1",
+    )
+    .bind(document)
+    .fetch_all(db)
+    .await
+    .expect("tax lines")
+}
+
+/// The rates of a Dutch entity that share 21%, or 0%, with the right one.
+async fn dutch_rates(db: &PgPool, entity: &str) {
+    for (name, rate, kind, category, rubriek) in [
+        ("BTW Voorbelasting 21%", 21, "purchase", "standard", "5b"),
+        ("OSS BE 21%", 21, "sales", "eu_b2c_distance", ""),
+        ("BTW Hoog 21%", 21, "both", "standard", "1a"),
+        ("BTW Nul 0%", 0, "both", "zero", "1e"),
+        ("BTW Export buiten EU", 0, "sales", "export_goods", "3a"),
+    ] {
+        sqlx::query(
+            "insert into tax_rates (id, entity_id, name, rate, type, jurisdiction_code, \
+               tax_category_code, jurisdiction_metadata) \
+             values ($1, $2, $3, $4, $5, 'NL', $6, jsonb_build_object('btwRubriek', $7::text))",
+        )
+        .bind(fresh("txr_"))
+        .bind(entity)
+        .bind(name)
+        .bind(rate)
+        .bind(kind)
+        .bind(category)
+        .bind(rubriek)
+        .execute(db)
+        .await
+        .expect("rate");
+    }
+}
+
+/// Invoice `order` (finalised), as a payment does.
+async fn invoiced(db: &PgPool, order: &str, entity: &str) -> String {
+    let books = CommerceInvoicing::new(BooksState::new(EntityEventPublisher::new(
+        None,
+        TaskTracker::new(),
+    )));
+    let request = InvoiceRequest {
+        actor: actor(db),
+        order_id: order,
+        entity_id: entity,
+        payment: None,
+    };
+    books.invoice_order(&request).await.expect("invoiced").id
+}
+
+fn actor(db: &PgPool) -> Actor<'_> {
+    Actor {
+        db,
+        workspace_id: "ws_books_test",
+        clerk_org_id: None,
+        user_id: "user_books_test",
+    }
+}
+
+fn row(
+    source: &str,
+    rubriek: &str,
+    taxable: &str,
+    tax: &str,
+) -> (String, Option<String>, String, String) {
+    (
+        source.into(),
+        Some(rubriek.into()),
+        taxable.into(),
+        tax.into(),
+    )
+}
+
+/// The VAT of a webshop order reaches the VAT return, and a refund takes its
+/// part back out.
+#[tokio::test]
+async fn the_vat_of_an_order_is_in_the_vat_return() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    dutch_rates(&db, &entity).await;
+    let order = order(&db).await;
+    let invoice = invoiced(&db, &order, &entity).await;
+    assert_eq!(
+        ledger(&db, &invoice).await,
+        vec![row("invoice", "1a", "20.00", "4.20")]
+    );
+
+    let books = CommerceInvoicing::new(BooksState::new(EntityEventPublisher::new(
+        None,
+        TaskTracker::new(),
+    )));
+    let credit = books
+        .credit_note(&CreditNoteRequest {
+            actor: actor(&db),
+            order_id: &order,
+            refund_id: "cref_vat_test",
+            invoice_id: &invoice,
+            entity_id: &entity,
+            amount: 1000,
+            currency: "EUR",
+            reason: None,
+            reference: None,
+        })
+        .await
+        .expect("credit note");
+    assert_eq!(
+        ledger(&db, &credit.id).await,
+        vec![row("credit_note", "1a", "-8.26", "-1.74")]
+    );
+}
+
+/// A consumer in another EU country without the One-Stop Shop pays Dutch VAT
+/// (box 1a); a sale outside the EU goes into box 3a.
+#[tokio::test]
+async fn sales_abroad_reach_their_box_of_the_vat_return() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    dutch_rates(&db, &entity).await;
+    let abroad = order(&db).await;
+    sqlx::query("update orders set vat_treatment = 'seller_rate_cross_border', destination_country = 'DE' where id = $1")
+        .bind(&abroad)
+        .execute(&db)
+        .await
+        .expect("order");
+    let invoice = invoiced(&db, &abroad, &entity).await;
+    assert_eq!(
+        ledger(&db, &invoice).await,
+        vec![row("invoice", "1a", "20.00", "4.20")]
+    );
+
+    let export = order(&db).await;
+    sqlx::query("update orders set vat_treatment = 'outside_eu', destination_country = 'US', tax_total = 0 where id = $1")
+        .bind(&export)
+        .execute(&db)
+        .await
+        .expect("order");
+    sqlx::query("update order_items set tax_rate = 0, tax_amount = 0 where order_id = $1")
+        .bind(&export)
+        .execute(&db)
+        .await
+        .expect("item");
+    let invoice = invoiced(&db, &export, &entity).await;
+    assert_eq!(
+        ledger(&db, &invoice).await,
+        vec![row("invoice", "3a", "24.20", "0.00")]
+    );
+}
+
+/// A draft made before its lines were linked to a rate is linked when it is
+/// finalised; a credit note for an invoice booked without that link is not,
+/// as its invoice never reached the return either.
+#[tokio::test]
+async fn an_older_draft_is_linked_when_it_is_finalised() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    let order = order(&db).await;
+    // Without a rate of 21% nothing can be linked: the invoice books as it did.
+    let booked = invoiced(&db, &order, &entity).await;
+    assert_eq!(ledger(&db, &booked).await, vec![]);
+    dutch_rates(&db, &entity).await;
+
+    let draft = fresh("inv_old_");
+    sqlx::query(
+        "insert into invoices select (jsonb_populate_record(i, jsonb_build_object('id', $2::text, \
+           'invoice_number', $2::text, 'status', 'draft', 'journal_entry_id', null))).* \
+         from invoices i where id = $1",
+    )
+    .bind(&booked)
+    .bind(&draft)
+    .execute(&db)
+    .await
+    .expect("draft");
+    sqlx::query(
+        "insert into invoice_items select (jsonb_populate_record(t, jsonb_build_object('id', $3::text, \
+           'invoice_id', $2::text))).* from invoice_items t where invoice_id = $1",
+    )
+    .bind(&booked)
+    .bind(&draft)
+    .bind(fresh("ili_"))
+    .execute(&db)
+    .await
+    .expect("line");
+    let books = CommerceInvoicing::new(BooksState::new(EntityEventPublisher::new(
+        None,
+        TaskTracker::new(),
+    )));
+    let credit = books
+        .credit_note(&CreditNoteRequest {
+            actor: actor(&db),
+            order_id: &order,
+            refund_id: "cref_old_test",
+            invoice_id: &booked,
+            entity_id: &entity,
+            amount: 1000,
+            currency: "EUR",
+            reason: None,
+            reference: None,
+        })
+        .await
+        .expect("credit note");
+    assert_eq!(ledger(&db, &credit.id).await, vec![]);
+
+    // The order's invoice is now the draft.
+    sqlx::query("update invoices set status = 'cancelled' where id = $1")
+        .bind(&booked)
+        .execute(&db)
+        .await
+        .expect("cancelled");
+    assert_eq!(invoiced(&db, &order, &entity).await, draft);
+    assert_eq!(
+        ledger(&db, &draft).await,
+        vec![row("invoice", "1a", "20.00", "4.20")]
+    );
+}
