@@ -48,7 +48,7 @@ const TOP_MEMBERS: i64 = 50;
 const DAY_MS: i64 = 86_400_000;
 
 /// A recent event that is worth a line in a feed: not a page leave or an identity link.
-const FEED_EXCLUDED: [&str; 2] = ["$pageleave", "$identify"];
+pub(crate) const FEED_EXCLUDED: [&str; 2] = ["$pageleave", "$identify"];
 
 const PROJECT_ID: Z = Z::Str(&[S::Min(1, None), S::Max(30, None)]);
 

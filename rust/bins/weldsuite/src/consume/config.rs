@@ -64,6 +64,10 @@ pub(crate) const MONEYBIRD_SYNC: &str = "moneybird-sync";
 /// hub.
 pub(crate) const BOL_SYNC: &str = "bol-sync";
 
+/// What happened around a customer, on to the WeldCRM Inbox (ADR CRM-010): a
+/// consumer of its own on the entity-event hub.
+pub(crate) const CRM_SIGNALS: &str = "crm-signals";
+
 /// The subscriber that completes a WeldHR checklist task along with its
 /// WeldFlow task.
 pub(crate) const HR_TASKS: &str = weldsuite_hr::HR_TASKS_CONSUMER;
@@ -382,6 +386,14 @@ fn core_served() -> bool {
         .any(|m| m.id == "core" && m.rust)
 }
 
+/// Whether the Rust backend serves `WeldCRM` (`api-modules.json`), whose Inbox
+/// the `crm-signals` consumer fills here.
+fn crm_served() -> bool {
+    weldsuite_catalogs::api_modules()
+        .iter()
+        .any(|m| m.id == "crm" && m.rust)
+}
+
 /// Whether the Rust backend serves WeldHR (`api-modules.json`), whose
 /// checklist tasks are completed from WeldFlow by the `hr-tasks` consumer
 /// here.
@@ -642,6 +654,7 @@ impl ConsumeConfig {
                 .chain(mail_served().then_some(MAIL_SENDING_EVENTS))
                 .chain(core_served().then_some(MONEYBIRD_SYNC))
                 .chain(core_served().then_some(BOL_SYNC))
+                .chain(crm_served().then_some(CRM_SIGNALS))
                 .chain(hr_served().then_some(HR_TASKS))
                 .chain(books_served().then_some(BOOKS_OCR))
                 .chain(books_served().then_some(BOOKS_INSTALLMENTS))
@@ -683,6 +696,7 @@ impl ConsumeConfig {
             if id == MAIL_SENDING_EVENTS
                 || id == MONEYBIRD_SYNC
                 || id == BOL_SYNC
+                || id == CRM_SIGNALS
                 || id == HR_TASKS
                 || id == BOOKS_OCR
                 || id == BOOKS_INSTALLMENTS
@@ -881,6 +895,9 @@ mod tests {
         if core_served() {
             expected.push(MONEYBIRD_SYNC);
             expected.push(BOL_SYNC);
+        }
+        if crm_served() {
+            expected.push(CRM_SIGNALS);
         }
         if hr_served() {
             expected.push(HR_TASKS);

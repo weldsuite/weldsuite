@@ -1,5 +1,6 @@
 //! What a CRM list holds for the person asking (`GET /api/lists/:id/records`,
-//! the live CRM list block, and `GET /api/lists/:id/members`) through the CRM router, with the session, tenant
+//! the live CRM list block, and `GET /api/lists/:id/members`) and who
+//! works at a company, through the CRM router, with the session, tenant
 //! and permission layers a request carries: a reader only gets the records
 //! the Companies and People tables would show them.
 //!
@@ -326,4 +327,99 @@ async fn the_members_of_a_person_list_need_people_read() {
     let (status, body) = get(&companies_only, &format!("/api/lists/{companies}/members")).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["data"][0]["entityId"], json!(acme));
+}
+
+#[tokio::test]
+async fn list_members_follow_the_owner_scope() {
+    let Some(db) = tenant() else { return };
+    let (me, other) = (fresh("user_me"), fresh("user_ot"));
+    let own = app(db.clone(), &me, &[COMPANIES_READ, PEOPLE_READ]);
+    let all = app(
+        db.clone(),
+        &me,
+        &[
+            COMPANIES_READ,
+            COMPANIES_SCOPE_ALL,
+            PEOPLE_READ,
+            PEOPLE_SCOPE_ALL,
+        ],
+    );
+    for kind in ["company", "person"] {
+        let fixed = list(&db, kind, None).await;
+        let mine = record(&db, kind, "Mine", &me, Some(&fixed)).await;
+        let theirs = record(&db, kind, "Theirs", &other, Some(&fixed)).await;
+        // A value of this run's own, so the rule matches these two alone.
+        let value = format!("{mine}@list-records.test");
+        let (field, update) = if kind == "company" {
+            (
+                "industry",
+                "update companies set industry = $3 where id in ($1, $2)",
+            )
+        } else {
+            ("email", "update people set email = $3 where id in ($1, $2)")
+        };
+        sqlx::query(update)
+            .bind(&mine)
+            .bind(&theirs)
+            .bind(&value)
+            .execute(&db)
+            .await
+            .expect("a value");
+        let rules = json!({
+            "match": "all",
+            "rules": [{ "field": field, "op": "eq", "value": value }],
+        });
+        let smart = list(&db, kind, Some(&rules)).await;
+        for id in [&fixed, &smart] {
+            let uri = format!("/api/lists/{id}/members");
+            let (status, body) = get(&own, &uri).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert_eq!(body["data"].as_array().map(Vec::len), Some(1), "{body}");
+            assert_eq!(body["data"][0]["entityId"], json!(mine));
+            let (_, body) = get(&all, &uri).await;
+            assert_eq!(body["data"].as_array().map(Vec::len), Some(2), "{body}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_people_of_a_company_need_people_read() {
+    let Some(db) = tenant() else { return };
+    let me = fresh("user_me");
+    let acme = record(&db, "company", "Acme", &me, None).await;
+    let ada = record(&db, "person", "Ada", &me, None).await;
+    sqlx::query("insert into person_companies (id, person_id, company_id) values ($1, $2, $3)")
+        .bind(fresh("pc_lr"))
+        .bind(&ada)
+        .bind(&acme)
+        .execute(&db)
+        .await
+        .expect("a link");
+    let companies_only = app(db.clone(), &me, &[COMPANIES_READ, COMPANIES_SCOPE_ALL]);
+    let both = app(
+        db.clone(),
+        &me,
+        &[COMPANIES_READ, COMPANIES_SCOPE_ALL, PEOPLE_READ],
+    );
+    let people = format!("/api/companies/{acme}/people");
+    let aggregate = format!("/api/companies/{acme}/detail");
+
+    let (status, body) = get(&companies_only, &people).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"], json!([]));
+    let (status, body) = get(&companies_only, &aggregate).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["company"]["id"], json!(acme));
+    assert_eq!(body["data"]["people"], json!([]));
+    assert_eq!(body["data"]["counts"]["people"], 0);
+
+    let (_, body) = get(&both, &people).await;
+    assert_eq!(body["data"].as_array().map(Vec::len), Some(1), "{body}");
+    let (_, body) = get(&both, &aggregate).await;
+    assert_eq!(
+        body["data"]["people"].as_array().map(Vec::len),
+        Some(1),
+        "{body}"
+    );
+    assert_eq!(body["data"]["counts"]["people"], 1);
 }

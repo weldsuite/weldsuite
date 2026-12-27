@@ -3,7 +3,7 @@ title: WeldCRM settings
 description: Set up customer statuses, automatic adding of people and task scheduling for WeldCRM.
 ---
 
-WeldCRM's settings are in **Settings → Apps → WeldCRM**. They have three tabs: **Customer statuses**, **Auto-add** and **Tasks**. {% .lead %}
+WeldCRM's settings are in **Settings → Apps → WeldCRM**. They have four tabs: **Customer statuses**, **Auto-add**, **Inbox** and **Tasks**. {% .lead %}
 
 ---
 
@@ -45,6 +45,12 @@ Every source is on by default except **WeldPanel**, because a product can have m
 Turn on **Also add their company** to link each person to the company of their email domain. The company is created if it is not in WeldCRM yet. Free email addresses such as gmail.com never become a company.
 
 Colleagues, your own domains and automated senders such as `noreply@` are never added.
+
+---
+
+## Inbox
+
+Choose which signals the [Inbox](/weldcrm/inbox) shows: overdue invoices, stalled signature requests, interested replies, unhappy customers, late support, and customers who use your own product much more or less. All are on by default, except **Usage of individual people**. A kind you turn off disappears from the Inbox for everyone.
 
 ---
 

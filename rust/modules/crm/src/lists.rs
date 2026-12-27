@@ -498,17 +498,27 @@ async fn kind_of(caller: &Caller, id: &str) -> Result<Option<String>, DbErr> {
         .await
 }
 
+/// Records of `owner` alone, or every record without one.
+fn owned_by<C: ColumnTrait>(owner_id: C, owner: Option<&str>) -> Condition {
+    Condition::all().add_option(owner.map(|owner| owner_id.eq(owner)))
+}
+
 /// The people or companies a smart list's rules select, newest first, in the
 /// shape of [`members_of`] (`memberId` is the record's id, `addedAt` its
 /// creation time: a smart list has no member rows). At most
 /// [`SMART_MEMBERS_LIMIT`].
-async fn smart_members(db: &DatabaseConnection, list: &lists::Model) -> Result<Vec<Value>, DbErr> {
+async fn smart_members(
+    db: &DatabaseConnection,
+    list: &lists::Model,
+    owner: Option<&str>,
+) -> Result<Vec<Value>, DbErr> {
     let Some(rules) = smart_rules(list) else {
         return Ok(Vec::new());
     };
     let entities = if list.kind == "company" {
         let rows = companies::Entity::find()
             .filter(company_condition(&rules))
+            .filter(owned_by(companies::Column::OwnerId, owner))
             .order_by_desc(companies::Column::CreatedAt)
             .limit(SMART_MEMBERS_LIMIT)
             .all(db)
@@ -519,6 +529,7 @@ async fn smart_members(db: &DatabaseConnection, list: &lists::Model) -> Result<V
     } else {
         let rows = people::Entity::find()
             .filter(people_condition(&rules))
+            .filter(owned_by(people::Column::OwnerId, owner))
             .order_by_desc(people::Column::CreatedAt)
             .limit(SMART_MEMBERS_LIMIT)
             .all(db)
@@ -547,6 +558,7 @@ async fn members_of<E: EntityTrait>(
     db: &DatabaseConnection,
     list_id: &str,
     id: E::Column,
+    owned: Condition,
     entity_json: fn(E::Model) -> Result<Value, serde_json::Error>,
 ) -> Result<Vec<Value>, DbErr> {
     use list_members::Column;
@@ -560,6 +572,7 @@ async fn members_of<E: EntityTrait>(
                 .into(),
         )
         .filter(Column::ListId.eq(list_id))
+        .filter(owned)
         .order_by_desc(Column::AddedAt)
         .all(db)
         .await?;
@@ -763,7 +776,7 @@ pub(crate) async fn live_records(
 
 /// The list's members with their records. A list of people needs
 /// `people:read` too: `companies:read` alone opens the list, not the people
-/// on it.
+/// on it. Without `<object>:scope:all` they are the caller's own records.
 pub(crate) async fn members(caller: Caller, Path(id): Path<String>) -> Response {
     let result = async {
         let Some(list) = lists::Entity::find_by_id(id.clone())
@@ -773,17 +786,25 @@ pub(crate) async fn members(caller: Caller, Path(id): Path<String>) -> Response 
         else {
             return Ok(ApiError::not_found("List", Some(&id)).into_response());
         };
-        if list.kind != "company" && !caller.can(PEOPLE_READ) {
+        let company = list.kind == "company";
+        if !company && !caller.can(PEOPLE_READ) {
             return Ok(ApiError::forbidden().into_response());
         }
+        let owner = caller.scope(if company {
+            COMPANIES_SCOPE_ALL
+        } else {
+            PEOPLE_SCOPE_ALL
+        });
+        let owner = owner.as_deref();
         let db = orm(&caller.db);
         let rows = if list.type_ == "smart" {
-            smart_members(&db, &list).await?
-        } else if list.kind == "company" {
+            smart_members(&db, &list, owner).await?
+        } else if company {
             members_of::<companies::Entity>(
                 &db,
                 &id,
                 companies::Column::Id,
+                owned_by(companies::Column::OwnerId, owner),
                 serde_json::to_value::<companies::Model>,
             )
             .await?
@@ -792,6 +813,7 @@ pub(crate) async fn members(caller: Caller, Path(id): Path<String>) -> Response 
                 &db,
                 &id,
                 people::Column::Id,
+                owned_by(people::Column::OwnerId, owner),
                 serde_json::to_value::<people::Model>,
             )
             .await?

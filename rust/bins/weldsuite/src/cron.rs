@@ -38,6 +38,9 @@
 //!   attachments and raw copies, for the workspaces the `mail_purge` due
 //!   index lists (`weldsuite_mail_domain::purge`). A mailbox can keep its
 //!   Trash and Spam. Nothing without `S3_BUCKET_MAIL`.
+//! - `crm-signals-sweep` (daily, 03:55 UTC): signals in the `WeldCRM` Inbox
+//!   that nobody handled in time expire, and handled ones go after 90 days,
+//!   for the workspaces the `crm_signals` due index lists.
 //! - `mail-follow-ups` (every minute): `WeldMail`'s "remind me if nobody
 //!   replies" reminders that came due, for the workspaces the
 //!   `mail_follow_up` due index lists (`weldsuite_mail::cron::follow_ups`).
@@ -289,6 +292,7 @@ const JOBS: &[&str] = &[
     "mail-outbound-ledgers",
     "calendar-replan",
     "flow-file-purge",
+    "crm-signals-sweep",
     "drive-trash-purge",
     "mail-trash-purge",
     "mail-follow-ups",
@@ -377,6 +381,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "flow-file-purge" => flow_file_purge(config).await,
             "drive-trash-purge" => drive_trash_purge(config).await,
             "mail-trash-purge" => Box::pin(mail_trash_purge(config)).await,
+            "crm-signals-sweep" => Box::pin(crm_signals_sweep(config)).await,
             "mail-follow-ups" => Box::pin(mail_follow_ups(config)).await,
             "pass-leak-check" => Box::pin(pass_leak_check(config)).await,
             "flow-approval-due" => flow_approval_due(config).await,
@@ -2013,6 +2018,43 @@ async fn mail_trash_purge(config: Config) -> Result<(), Box<dyn std::error::Erro
         })
     );
     tracker.close();
+    Ok(())
+}
+
+/// `crm-signals-sweep`: the due workspaces' expired and long handled signals.
+async fn crm_signals_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tenants: weldsuite_crm::SweepTenants = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            workspaces
+                .tenant(&reference)
+                .await
+                .map(|tenant| tenant.db)
+                .map_err(|error| error.to_string())
+        })
+    });
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_crm::run_signal_sweep(&master, &tenants, now).await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "crm-signals-sweep",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "expired": tick.expired,
+                "deleted": tick.deleted,
+            },
+        })
+    );
     Ok(())
 }
 

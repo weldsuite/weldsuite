@@ -91,6 +91,7 @@ pub mod crm_opportunities;
 pub mod crm_pipeline_stages;
 pub mod crm_pipelines;
 pub mod crm_quotes;
+pub mod crm_signals;
 pub mod crm_transcript_segments;
 pub mod crm_transcriptions;
 pub mod custom_field_definitions;
@@ -670,6 +671,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<crm_pipeline_stages::Entity>(&crm_pipeline_stages::DDL),
         crate::snapshot::table::<crm_pipelines::Entity>(&crm_pipelines::DDL),
         crate::snapshot::table::<crm_quotes::Entity>(&crm_quotes::DDL),
+        crate::snapshot::table::<crm_signals::Entity>(&crm_signals::DDL),
         crate::snapshot::table::<crm_transcript_segments::Entity>(&crm_transcript_segments::DDL),
         crate::snapshot::table::<crm_transcriptions::Entity>(&crm_transcriptions::DDL),
         crate::snapshot::table::<custom_field_definitions::Entity>(&custom_field_definitions::DDL),
@@ -1357,6 +1359,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "crm_pipeline_stages" => json(Box::pin(crm_pipeline_stages::Entity::find().all(db)).await?),
         "crm_pipelines" => json(Box::pin(crm_pipelines::Entity::find().all(db)).await?),
         "crm_quotes" => json(Box::pin(crm_quotes::Entity::find().all(db)).await?),
+        "crm_signals" => json(Box::pin(crm_signals::Entity::find().all(db)).await?),
         "crm_transcript_segments" => {
             json(Box::pin(crm_transcript_segments::Entity::find().all(db)).await?)
         }

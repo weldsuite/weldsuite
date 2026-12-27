@@ -1281,6 +1281,8 @@ and `flow-benefit-measure` daily at 03:30 UTC, as on Global,
 over the `drive_trash_purge` and `mail_purge` due index; the mail one is skipped
 without `S3_BUCKET_MAIL`), `mail-follow-ups` every minute (WeldMail's "remind me if
 nobody replies" reminders, over the `mail_follow_up` due index),
+`crm-signals-sweep` daily at 03:55 UTC (WeldCRM's Inbox: signals nobody handled
+expire, handled ones go after 90 days, over the `crm_signals` due index),
 `flow-digest-sweep` hourly (WeldFlow's daily task digest at each workspace's
 send hour, from the master `digest_schedules` and the `flow_digest` due index;
 skipped without `SMTP_URL`),

@@ -19,6 +19,7 @@
   "transcription",
   "customer_status",
   "crm_settings",
+  "crm_signal",
   "analytics_report",
   "analytics_chart",
   "flow_approval",

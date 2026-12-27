@@ -43,6 +43,7 @@ export const groups: Array<NavGroup> = [
         title: 'WeldCRM',
         links: [
           { title: 'Overview', href: '/weldcrm' },
+          { title: 'Inbox', href: '/weldcrm/inbox' },
           { title: 'Companies and people', href: '/weldcrm/manage-contacts' },
           { title: 'Record pages', href: '/weldcrm/record-pages' },
           { title: 'Lists, filters and views', href: '/weldcrm/lists-and-views' },

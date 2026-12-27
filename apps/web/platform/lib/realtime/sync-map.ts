@@ -292,8 +292,10 @@ export const platformSyncMap: EntitySyncMap = {
   ),
   meeting_bot_session: inv(['crm', 'call-intelligence', 'meeting-bot']),
   customer_status: inv(['weldcrm', 'customer-statuses']),
-  // WeldCRM's settings (auto-add): `crmSettingsKeys.all` in use-crm-settings-queries.
-  crm_settings: inv(['crm-settings']),
+  // WeldCRM's settings: `crmSettingsKeys.all` in use-crm-settings-queries, and the Inbox, which shows the kinds that are on.
+  crm_settings: inv(['crm-settings'], ['crm-signals']),
+  // The WeldCRM Inbox: `crmSignalKeys.all` in use-crm-signals-queries.
+  crm_signal: inv(['crm-signals']),
   // Shared topic name across CRM + WeldFlow analytics — invalidate both roots.
   analytics_report: inv(['crm', 'analytics'], ['projects', 'analytics']),
   analytics_chart: inv(['projects', 'analytics']),
