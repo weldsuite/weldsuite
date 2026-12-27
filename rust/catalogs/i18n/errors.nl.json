@@ -848,6 +848,7 @@
   "Failed to fetch template categories": "Sjablooncategorieën ophalen mislukt",
   "Failed to fetch the approval": "Goedkeuring ophalen mislukt",
   "Failed to fetch the business hours": "Openingstijden ophalen mislukt",
+  "Failed to fetch the certificates": "Certificaten ophalen mislukt",
   "Failed to fetch the marketplaces": "Kan de marktplaatsen niet ophalen",
   "Failed to fetch the phone report": "Telefoonrapport ophalen mislukt",
   "Failed to fetch the priority matrix": "Prioriteitenmatrix ophalen mislukt",

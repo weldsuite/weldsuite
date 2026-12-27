@@ -848,6 +848,7 @@
   "Failed to fetch template categories": "Impossible de récupérer les catégories de modèles",
   "Failed to fetch the approval": "Impossible de récupérer l'approbation",
   "Failed to fetch the business hours": "Impossible de récupérer les heures d’ouverture",
+  "Failed to fetch the certificates": "Impossible de récupérer les certificats",
   "Failed to fetch the marketplaces": "Impossible de récupérer les places de marché",
   "Failed to fetch the phone report": "Impossible de récupérer le rapport téléphonique",
   "Failed to fetch the priority matrix": "Impossible de récupérer la matrice de priorités",

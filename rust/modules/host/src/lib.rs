@@ -31,11 +31,16 @@
 //! WeldBooks invoice from plan billing. Without the port (no plan billing)
 //! the checkout and renewal routes answer 503.
 //!
+//! The SSL certificates of the host names other apps connected (forms, shops,
+//! WeldPanel collection) are read here too, for the domain page and for the
+//! warning that one isn't renewing ([`certificates`]).
+//!
 //! Paths, bodies, status codes, messages and entity events are the
 //! TypeScript worker's; its tests run against this crate in the `host`
 //! conformance suite (`rust/conformance/suites.json`).
 
 mod billing;
+mod certificates;
 mod cloudflare;
 mod cron;
 mod dns_records;
@@ -78,6 +83,9 @@ pub use billing::{
     BillingRefusal, CheckoutReturn, DomainBilling, DomainCharge, DomainLine, DomainPayment,
     DomainPaymentKind, DomainPaymentState, RenewalCharge, StartedCheckout,
 };
+pub use certificates::{
+    CertificateApp, CertificateLookup, CertificateWatchResult, run_certificate_watch,
+};
 pub use cron::{AutoRenewResult, run_domain_auto_renew};
 pub use domains::settle_domain_payment;
 pub(crate) use weldsuite_host_domain::{
@@ -109,9 +117,12 @@ pub struct HostState {
     /// Plan billing's Mollie account, which domains are paid through. `None`
     /// where the install has no plan billing: nothing can be bought.
     pub billing: Option<Arc<dyn DomainBilling>>,
-    /// In-app notifications: the warning that a domain needs renewing by
-    /// hand.
+    /// In-app notifications: the warnings that a domain needs renewing by
+    /// hand and that a certificate isn't renewing.
     pub notifier: weldsuite_notifications::Notifier,
+    /// Reads the certificates of the host names other apps connected
+    /// ([`certificates`]). `None` where the install issues none.
+    pub certificates: Option<CertificateLookup>,
 }
 
 impl std::fmt::Debug for HostState {

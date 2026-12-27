@@ -1294,7 +1294,9 @@ out as system mail, Slack webhooks and the customers' S3 stores over a client
 that connects to public addresses only; and the custom collector domains
 still pending, whose cert-manager `Certificate` and `Ingress` it creates once
 their CNAME points at the collector host, with `PANEL_CUSTOM_DOMAINS` below;
-nothing while panel is not served). The server reads
+nothing while panel is not served), and `certificate-renewals` daily (warns a
+workspace's admins when cert-manager can't renew the certificate of one of its
+own host names; nothing while custom domains are off). The server reads
 environment variables only (`bins/weldsuite/src/config.rs`).
 At start it logs a "Global default" warning for every setting still on a value
 that assumes the Global edition (`global_defaults` in `config.rs`: no

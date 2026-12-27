@@ -269,6 +269,18 @@ impl CertManagerDomains {
     }
 }
 
+impl CertManagerDomains {
+    /// Where the host name's certificate stands, only read (WeldHost's
+    /// certificate list and renewal check).
+    pub async fn inspect(
+        &self,
+        hostname: &str,
+    ) -> Result<Option<weldsuite_custom_domains::HostState>, weldsuite_custom_domains::DomainError>
+    {
+        self.hosts().inspect(hostname).await
+    }
+}
+
 fn state_of(state: weldsuite_custom_domains::HostState) -> HostnameState {
     HostnameState {
         id: state.name,

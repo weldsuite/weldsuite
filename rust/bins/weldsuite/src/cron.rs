@@ -182,6 +182,11 @@
 //!   still pending (ownership record, routing, certificate), from the master
 //!   `forms_custom_domains` alone (`crate::forms_domains`). Nothing while
 //!   custom form domains are off.
+//! - `certificate-renewals` (daily, 06:30 UTC): warns a workspace's admins
+//!   when cert-manager can't renew the certificate of one of its own host
+//!   names (forms, shops, WeldPanel collection), from the master tables and
+//!   the cluster (`weldsuite_host::run_certificate_watch`). Nothing while
+//!   custom domains are off.
 //! - `sandbox-cleanup` (every 5 minutes): deletes WeldAgent's sandbox pods
 //!   that are done: their agent exited when idle, Kubernetes stopped them at
 //!   their lifetime, or they never started (`weldsuite_sandbox::Sandboxes::cleanup`).
@@ -321,6 +326,7 @@ const JOBS: &[&str] = &[
     "stash-parcel-tracking",
     "storefront-hosts",
     "forms-domains",
+    "certificate-renewals",
     "mail-attachment-scan",
     "mail-threat-feeds",
     "storage-upload-sweep",
@@ -402,6 +408,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "stash-parcel-tracking" => Box::pin(stash_parcel_tracking(config)).await,
             "storefront-hosts" => Box::pin(crate::storefront::sweep(config)).await,
             "forms-domains" => Box::pin(crate::forms_domains::sweep(config)).await,
+            "certificate-renewals" => Box::pin(certificate_renewals(config)).await,
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
             "sign-lifecycle" => sign_lifecycle(config).await,
@@ -1478,6 +1485,80 @@ async fn stash_parcel_tracking(config: Config) -> Result<(), Box<dyn std::error:
     Ok(())
 }
 
+/// `weldsuite cron certificate-renewals`: warns the admins of the workspaces
+/// whose own host names' certificates cert-manager can't renew. A tenant
+/// database is opened only to write its warning.
+async fn certificate_renewals(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let started = std::time::Instant::now();
+    let skipped = |why: &str| {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "certificate-renewals", "result": { "skipped": why } })
+        );
+    };
+    if !crate::routes::mounts("host") {
+        skipped("host is not served");
+        return Ok(());
+    }
+    let Some(certificates) = crate::routes::host::certificates() else {
+        skipped("custom domains are off");
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_host::TenantDatabases = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            workspaces
+                .tenant(&reference)
+                .await
+                .map(|tenant| (tenant.db, tenant.workspace_id))
+                .map_err(|error| error.to_string())
+        })
+    });
+    let state = weldsuite_host::HostState {
+        events: infra.events.clone(),
+        cache: None,
+        master: Some(master.clone()),
+        http: None,
+        tenants: Some(tenants),
+        billing: None,
+        notifier: weldsuite_notifications::Notifier {
+            realtime: infra.realtime.clone(),
+            ..weldsuite_notifications::Notifier::default()
+        },
+        certificates: Some(certificates),
+    };
+    let result =
+        weldsuite_host::run_certificate_watch(&state, time::OffsetDateTime::now_utc()).await;
+    weldsuite_ports::record_job_run(
+        "host.certificates",
+        result.as_ref().is_ok_and(|result| result.errors == 0),
+        started.elapsed(),
+    );
+    let result = result?;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "certificate-renewals", "result": result.to_json() })
+    );
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with work still in flight");
+    }
+    Ok(())
+}
+
 /// `weldsuite cron domain-auto-renew`: WeldHost's auto-renew sweep (ADR
 /// HOST-009) for the workspaces the `domain_renew` due index lists: each
 /// domain's renewal charged on the workspace's Mollie mandate before it
@@ -1539,6 +1620,7 @@ async fn domain_auto_renew(config: Config) -> Result<(), Box<dyn std::error::Err
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        certificates: None,
     };
     let result =
         weldsuite_host::run_domain_auto_renew(&state, time::OffsetDateTime::now_utc()).await;

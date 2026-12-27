@@ -66,6 +66,8 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
+import { DomainCertificates } from '@/app/weldhost/components/domain-certificates';
+import { hasValidCertificate } from '@/app/weldhost/lib/certificates';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import {
   isExternalDomainRegistrar,
@@ -76,6 +78,7 @@ import {
   useDnsRecords,
   useDnsZones,
   useDomain,
+  useDomainCertificates,
   useRefreshZoneStatus,
   useToggleAutoRenew,
 } from '@/hooks/queries/use-host-queries';
@@ -532,6 +535,7 @@ function DomainSettingsTab({
 }>) {
   const [autoRenew, setAutoRenew] = useState(!!domain.autoRenew);
   const toggleAutoRenew = useToggleAutoRenew();
+  const { data: certificates } = useDomainCertificates(domain.id);
   const isExternal = isExternalDomainRegistrar(domain.registrar);
 
   // Server state wins whenever the record refetches (e.g. after a failed
@@ -591,7 +595,7 @@ function DomainSettingsTab({
           registrar flows (SSL provisioning, privacy add-on, transfer unlock),
           not by flipping a switch in this panel. */}
       <div className="space-y-1 pt-1">
-        <FlagRow icon={ShieldCheck} label={td.ssl} enabled={!!domain.sslEnabled} td={td} />
+        <FlagRow icon={ShieldCheck} label={td.ssl} enabled={hasValidCertificate(certificates)} td={td} />
         <FlagRow
           icon={Mail}
           label={td.emailForwarding}
@@ -728,6 +732,7 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
       getDomainTabs({
         details: td.details,
         dns: td.dnsRecords,
+        certificates: td.certificates.tab,
         nameservers: td.nameservers,
         settings: td.settings,
         history: td.historyTab,
@@ -839,6 +844,11 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
             readOnlyReason={dnsReadOnlyReason}
             initialShowAddRecord={previewUi?.initialShowAddRecord}
           />
+        )}
+        {domain && activeTab === 'certificates' && (
+          <div className="p-4">
+            <DomainCertificates domainId={domain.id} />
+          </div>
         )}
         {domain && activeTab === 'nameservers' && (
           <DomainNameserversTab

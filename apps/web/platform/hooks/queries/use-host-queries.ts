@@ -30,6 +30,7 @@ export const hostKeys = {
   zoneStatus: (domainId: string) => [...hostKeys.all, 'zone-status', domainId] as const,
   dnsZones: (domainId: string) => [...hostKeys.all, 'domains', domainId, 'dns'] as const,
   dnsRecords: (domainId: string) => [...hostKeys.all, 'domains', domainId, 'dns', 'records'] as const,
+  domainCertificates: (domainId: string) => [...hostKeys.all, 'domains', domainId, 'certificates'] as const,
   dashboard: () => [...hostKeys.all, 'dashboard'] as const,
   dashboardChart: (days?: number) => [...hostKeys.all, 'dashboard', 'chart', days] as const,
   dashboardRecent: (limit?: number) => [...hostKeys.all, 'dashboard', 'recent', limit] as const,
@@ -165,6 +166,16 @@ export function useDomainRenewalPrice(domainId: string | null) {
     queryFn: async () => (await domains.renewalPrice(domainId!)).data,
     enabled: domainId !== null,
     staleTime: 0,
+  });
+}
+
+/** The SSL certificates of the host names at or under the domain that apps are connected to. */
+export function useDomainCertificates(domainId: string) {
+  const { domains } = useAppApi();
+  return useQuery({
+    queryKey: hostKeys.domainCertificates(domainId),
+    queryFn: async () => (await domains.certificates(domainId)).data,
+    enabled: !!domainId,
   });
 }
 
