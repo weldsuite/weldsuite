@@ -31,7 +31,7 @@ export function useReportPhishing() {
   return useMutation({
     mutationFn: async (messageId: string) => (await mailMessages.reportPhishing(messageId)).data,
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: mailKeys.all });
+      void qc.invalidateQueries({ queryKey: mailKeys.all });
     },
   });
 }

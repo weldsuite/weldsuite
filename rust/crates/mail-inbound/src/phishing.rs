@@ -111,7 +111,8 @@ pub enum Signal {
     HomographDomain {
         domain: String,
     },
-    /// The workspace's own domain, on mail that failed its DMARC.
+    /// The workspace's own domain, on mail that failed its DMARC or that
+    /// nothing vouches for.
     OwnDomainSpoofed {
         domain: String,
     },
@@ -602,8 +603,10 @@ pub fn detect(email: &ParsedEmail, files: &[String], workspace: &Workspace) -> F
     let ours = own_domain || workspace.own_addresses.contains(&address);
 
     let mut signals = Vec::new();
-    // Somebody the mailbox trusts, unless the message may not be theirs.
-    if (workspace.trusted || ours) && !failed {
+    let unverified = is_unverified(email);
+    // Somebody the mailbox trusts, unless the message may not be theirs. The
+    // workspace's own address proves nothing on mail that nothing vouches for.
+    if (workspace.trusted && !failed) || (ours && !unverified) {
         signals.extend(
             file_signals(files)
                 .into_iter()
@@ -619,11 +622,11 @@ pub fn detect(email: &ParsedEmail, files: &[String], workspace: &Workspace) -> F
                 });
             }
         }
-        if own_domain {
+        if own_domain && unverified {
             signals.push(Signal::OwnDomainSpoofed {
                 domain: domain.clone(),
             });
-        } else if is_unverified(email) {
+        } else if unverified {
             signals.push(Signal::Unverified {
                 domain: domain.clone(),
             });
@@ -969,6 +972,10 @@ mod tests {
         let ws = workspace();
         let own = detect(&mail("info@weldsuite.eu", "Info", "fail"), &[], &ws);
         assert_eq!(codes(&own), ["own_domain_spoofed"]);
+        // Its domain publishes no DMARC, and nothing else vouches either.
+        let mut bare = mail("info@weldsuite.eu", "Info", "none");
+        (bare.spf_status, bare.dkim_status) = (Some("fail".into()), Some("none".into()));
+        assert_eq!(codes(&detect(&bare, &[], &ws)), ["own_domain_spoofed"]);
         let other = detect(&mail("info@shop.test", "Shop", "fail"), &[], &ws);
         assert_eq!(codes(&other), ["sender_unverified"]);
         assert_eq!(
