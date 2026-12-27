@@ -59,13 +59,13 @@ export function useVoipConfigured() {
 // =============================================================================
 
 /**
- * Update a phone number (display name, etc.)
+ * Update a phone number (display name, recording, the member it is assigned to; null for nobody)
  */
 export function useUpdatePhoneNumber() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: { displayName?: string | null; isDefault?: boolean; enableRecording?: boolean } }) => {
+    mutationFn: async ({ id, data }: { id: string; data: { displayName?: string | null; isDefault?: boolean; enableRecording?: boolean; assignedUserId?: string | null } }) => {
       const client = await getClient();
       return client.put<Envelope<{ success: boolean }>>(`/telephony/phone-numbers/${id}`, data);
     },

@@ -67,6 +67,7 @@ import { NumberAttentionSection, NumberStatusBadge } from './number-attention-se
 import { ResubmitVerificationDialog } from './resubmit-verification-dialog';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
+import { MemberSelect } from '@/components/team/member-select';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useRegisterEmergency } from '@/hooks/queries/use-phone-number-registration-queries';
 import { euroText } from '@/lib/telephony/number-billing';
@@ -431,6 +432,14 @@ function canRecordCalls(phone: Pick<VoipPhoneNumber, 'provider'>): boolean {
   return phone.provider === 'didww' && isFeatureAvailable('call-recording');
 }
 
+/**
+ * Whether a number is assigned to a member: a DIDWW number, whose calls ring
+ * that member when it has no WeldDesk route. Other providers' numbers don't.
+ */
+function canAssignMember(phone: Pick<VoipPhoneNumber, 'provider'>): boolean {
+  return phone.provider === 'didww';
+}
+
 export function PhoneNumberSettingsClient({
   phoneNumbers,
   isConfigured,
@@ -448,6 +457,7 @@ export function PhoneNumberSettingsClient({
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editDisplayName, setEditDisplayName] = useState('');
   const [editRecordCalls, setEditRecordCalls] = useState(false);
+  const [editAssignedUserId, setEditAssignedUserId] = useState('');
   const [fixing, setFixing] = useState<VoipPhoneNumber | null>(null);
 
   // Mutation hooks. Each one refetches the list, which this component reads from its props.
@@ -487,17 +497,22 @@ export function PhoneNumberSettingsClient({
     setSelectedNumber(phoneNumber);
     setEditDisplayName(phoneNumber.displayName || '');
     setEditRecordCalls(phoneNumber.enableRecording === true);
+    setEditAssignedUserId(phoneNumber.assignedUserId ?? '');
     setIsEditDialogOpen(true);
   };
 
   const handleSaveEdit = () => {
     if (!selectedNumber) return;
+    // Sent only when it changed, so a number whose member has left can still be renamed.
+    const reassigned =
+      canAssignMember(selectedNumber) && editAssignedUserId !== (selectedNumber.assignedUserId ?? '');
     updateMutation.mutate(
       {
         id: selectedNumber.id,
         data: {
           displayName: editDisplayName || null,
           ...(canRecordCalls(selectedNumber) ? { enableRecording: editRecordCalls } : {}),
+          ...(reassigned ? { assignedUserId: editAssignedUserId || null } : {}),
         },
       },
       {
@@ -742,10 +757,20 @@ export function PhoneNumberSettingsClient({
                 />
               </div>
             )}
-            {selectedNumber?.provider === 'didww' && (
-              <p className="text-sm text-muted-foreground" data-testid="phone-number-routing-hint">
-                {tp.editDialog.routingHint}
-              </p>
+            {selectedNumber && canAssignMember(selectedNumber) && (
+              <div className="space-y-2">
+                <Label htmlFor="assignedMember">{tp.editDialog.assignedMemberLabel}</Label>
+                <MemberSelect
+                  id="assignedMember"
+                  value={editAssignedUserId}
+                  onChange={setEditAssignedUserId}
+                  placeholder={tp.editDialog.assignedMemberNobody}
+                  disabled={!canManage}
+                />
+                <p className="text-sm text-muted-foreground" data-testid="phone-number-routing-hint">
+                  {tp.editDialog.routingHint}
+                </p>
+              </div>
             )}
           </div>
           <DialogFooter>

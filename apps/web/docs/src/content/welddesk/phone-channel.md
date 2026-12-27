@@ -40,7 +40,7 @@ If the page says numbers can't be bought or ported on this edition yet, you can 
 
 3. Fill in the details and click **Save route**.
 
-A number without a route hangs up, unless it's a WeldCall number assigned to a member: that one rings the member, then takes a voicemail. You need permission to manage settings to change a route.
+A number without a route hangs up, unless it's a WeldCall number assigned to a member: that one rings the member, then takes a voicemail. See [Assign a number to a member](/weldcall/phone-numbers#assign-a-number-to-a-member). You need permission to manage settings to change a route.
 
 On a WeldCall number, **AI voice agent** isn't offered yet, as a route or as a menu choice. **Forward to a number** only takes a number WeldCall can call; another number is refused with "This destination is not available".
 
