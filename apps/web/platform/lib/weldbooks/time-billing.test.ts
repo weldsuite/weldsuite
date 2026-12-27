@@ -164,10 +164,11 @@ describe('small helpers', () => {
       customer: { contactId: 'prt_1', name: 'Acme' },
       hours: '5',
       amount: '500.00',
+      costAmount: '0',
       currency: 'EUR',
       projects: [
-        { projectId: 'p1', name: 'One', hours: '2', amount: '200.00', entries: [entry('e1', 'p1', 'ann', '2026-11-01', '2', '100.00')] },
-        { projectId: 'p2', name: 'Two', hours: '3', amount: '300.00', entries: [entry('e2', 'p2', 'bob', '2026-11-02', '3', '100.00')] },
+        { projectId: 'p1', name: 'One', hours: '2', amount: '200.00', costAmount: '0', costs: [], entries: [entry('e1', 'p1', 'ann', '2026-11-01', '2', '100.00')] },
+        { projectId: 'p2', name: 'Two', hours: '3', amount: '300.00', costAmount: '0', costs: [], entries: [entry('e2', 'p2', 'bob', '2026-11-02', '3', '100.00')] },
       ],
     };
     expect(entriesOf(customer).map((e) => [e.id, e.projectId, e.projectName])).toEqual([

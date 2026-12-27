@@ -118,6 +118,15 @@ pub struct Model {
     #[sea_orm(column_type = "String(StringLen::N(255))")]
     #[serde(rename = "projectId")]
     pub project_id: Option<String>,
+    // TASK-24 (ADR BOOKS-017): left out of the JSON while unset.
+    /// The WeldBooks invoice this cost was billed on to the customer (`invoices.id`).
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "invoiceId", skip_serializing_if = "Option::is_none")]
+    pub invoice_id: Option<String>,
+    /// The invoice line it went into (`invoice_items.id`).
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "invoiceItemId", skip_serializing_if = "Option::is_none")]
+    pub invoice_item_id: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -180,6 +189,17 @@ pub const DDL: Table = Table {
     ],
     primary_key: None,
     indexes: &[
+        Index {
+            name: "acct_bill_items_invoice_idx",
+            columns: &[IndexColumn {
+                expression: "invoice_id",
+                is_expression: false,
+                asc: true,
+            }],
+            unique: false,
+            method: "btree",
+            filter: None,
+        },
         Index {
             name: "acct_bill_items_project_idx",
             columns: &[IndexColumn {

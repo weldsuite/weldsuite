@@ -34,6 +34,7 @@ const finance = {
   draft: [{ currency: 'EUR', amount: '950.00' }],
   // One row per currency, as `project_finance` in `time_billing.rs` answers.
   unbilled: [{ currency: 'EUR', hours: '11.5', amount: '1187.50' }, { currency: 'USD', hours: '1', amount: '100.00' }],
+  unbilledCosts: [{ currency: 'EUR', amount: '120.00' }],
   costs: [{ currency: 'EUR', amount: '320.00' }],
 };
 
@@ -55,6 +56,7 @@ describe('a project’s invoicing figures', () => {
     const value = screen.getByText(copy.unbilledAmount).closest('[data-slot="card"]');
     expect(value).toHaveTextContent('EUR 1187.50');
     expect(value).toHaveTextContent('+ USD 100.00');
+    expect(screen.getByText(copy.unbilledCosts).closest('[data-slot="card"]')).toHaveTextContent('EUR 120.00');
     expect(screen.getByText(copy.costs).closest('[data-slot="card"]')).toHaveTextContent('EUR 320.00');
     expect(api.get).toHaveBeenCalledWith('/accounting-projects/prj_1/finance');
   });
@@ -66,7 +68,7 @@ describe('a project’s invoicing figures', () => {
   });
 
   it('offers no invoicing link when there are no hours to invoice or the member may not invoice', async () => {
-    api.get.mockResolvedValue({ data: { ...finance, unbilled: [] } });
+    api.get.mockResolvedValue({ data: { ...finance, unbilled: [], unbilledCosts: [] } });
     const { unmount } = renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
     expect(screen.queryByRole('link', { name: copy.createInvoice })).not.toBeInTheDocument();
@@ -77,6 +79,12 @@ describe('a project’s invoicing figures', () => {
     renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
     expect(screen.queryByRole('link', { name: copy.createInvoice })).not.toBeInTheDocument();
+  });
+
+  it('offers an invoice for costs alone', async () => {
+    api.get.mockResolvedValue({ data: { ...finance, unbilled: [] } });
+    renderWithProviders(<ProjectInvoicingPage />);
+    expect(await screen.findByRole('link', { name: copy.createInvoice })).toBeInTheDocument();
   });
 
   it('says why there is nothing to invoice when the project has no customer or is not billable', async () => {

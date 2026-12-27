@@ -135,6 +135,7 @@ async fn from_time(
         &world.state,
         FromTime {
             entry_ids,
+            costs: Vec::new(),
             grouping,
             invoice_id: invoice_id.map(str::to_owned),
             entity_id: None,
@@ -1017,5 +1018,167 @@ async fn a_crm_company_without_a_contact_is_invoiced_and_becomes_one() {
     let (status, second) = from_time(&world, &caller, vec![early], Grouping::Task, None).await;
     assert_eq!(status, 201, "{second}");
     assert_eq!(second["data"]["contactId"], json!(contact));
+    forget_hours(&world.db, &[&p]).await;
+}
+
+#[tokio::test]
+async fn costs_go_on_an_invoice_once_and_come_free_with_it() {
+    let Some(world) = World::new() else { return };
+    let ent = entity(&world.db, "Acme B.V.", "nl-NL", None).await;
+    let contact = customer(&world.db, "Theta BV", false).await;
+    let p = project(&world.db, "Theta", Some(&contact), None, Some("100"), None).await;
+    let hours = entry(
+        &world.db,
+        &p,
+        "u_cost",
+        "2026-11-24",
+        "60",
+        None,
+        "draft",
+        true,
+    )
+    .await;
+    let bill = |status: &'static str| {
+        let (db, ent, contact, p) = (world.db.clone(), ent.clone(), contact.clone(), p.clone());
+        async move {
+            let (bill, line) = (fresh("bill"), fresh("bli"));
+            sqlx::query(
+                "insert into bills (id, entity_id, type, status, contact_id, issue_date, due_date, currency) \
+                 values ($1, $2, 'standard', $3, $4, '2026-11-20', '2026-12-20', 'EUR')",
+            )
+            .bind(&bill)
+            .bind(&ent)
+            .bind(status)
+            .bind(&contact)
+            .execute(&db)
+            .await
+            .unwrap();
+            sqlx::query(
+                "insert into bill_items (id, entity_id, bill_id, description, unit_price, line_total, project_id) \
+                 values ($1, $2, $3, 'Hosting', 50, 50, $4)",
+            )
+            .bind(&line)
+            .bind(&ent)
+            .bind(&bill)
+            .bind(&p)
+            .execute(&db)
+            .await
+            .unwrap();
+            line
+        }
+    };
+    let line = bill("approved").await;
+    let unapproved = bill("draft").await;
+    let claim = fresh("dcl");
+    sqlx::query(
+        "insert into hr_declarations (id, employee_id, expense_date, description, amount, status, project_id) \
+         values ($1, 'emp_1', '2026-11-21', 'Train', 12.10, 'approved', $2)",
+    )
+    .bind(&claim)
+    .bind(&p)
+    .execute(&world.db)
+    .await
+    .unwrap();
+    let can = |keys: &[&str]| with_permissions(world.caller(&ent), keys);
+    let all = [
+        "time:read",
+        "invoices:read",
+        "invoices:create",
+        "bills:read",
+        "declarations:read",
+    ];
+
+    // Only what the caller may read is listed.
+    let query = format!("projectId={p}&from=2026-11-01&to=2026-11-30");
+    let listed = async |keys: &[&str]| {
+        let (_, body) = answer_of(unbilled(can(keys).with_query(&query)).await).await;
+        body["data"][0]["projects"][0]["costs"].clone()
+    };
+    assert_eq!(
+        listed(&all).await,
+        json!([
+            { "source": "bill", "id": line, "date": "2026-11-20", "description": "Hosting", "amount": "50.00" },
+            { "source": "declaration", "id": claim, "date": "2026-11-21", "description": "Train", "amount": "12.10" },
+        ])
+    );
+    assert_eq!(listed(&all[..3]).await, json!([]));
+
+    let bill_to = async |keys: &[&str], costs: Value, entries: Value| {
+        let body = json!({ "timeEntryIds": entries, "costs": costs, "grouping": "task" });
+        let result = invoice_from_time(
+            &can(keys),
+            &world.state,
+            super::read_from_time(&body).map_err(|_| ()).unwrap(),
+        )
+        .await;
+        answer(result.map_err(Refusal::from)).await
+    };
+    let both = json!([{ "source": "bill", "id": line }, { "source": "declaration", "id": claim }]);
+    let (status, _) = bill_to(&all[..3], both.clone(), json!([])).await;
+    assert_eq!(status, 403);
+    let draft_bill = json!([{ "source": "bill", "id": unapproved }]);
+    let (status, _) = bill_to(&all, draft_bill, json!([])).await;
+    assert_eq!(status, 400);
+
+    let (status, made) = bill_to(&all, both.clone(), json!([hours])).await;
+    assert_eq!(status, 201, "{made}");
+    let items = made["data"]["items"].as_array().unwrap().clone();
+    let texts: Vec<&str> = items
+        .iter()
+        .map(|item| item["description"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        texts,
+        [
+            "Theta · 24 nov · 1 h",
+            "Theta · Hosting · 20 nov",
+            "Theta · Train · 21 nov"
+        ]
+    );
+    let invoice_id = made["data"]["id"].as_str().unwrap().to_owned();
+    let row = row_of(&world.db, "bill_items", &line).await;
+    assert_eq!(row["invoice_id"], json!(invoice_id));
+    assert_eq!(row["invoice_item_id"], items[1]["id"]);
+    let (status, _) = bill_to(&all, both.clone(), json!([])).await;
+    assert_eq!(status, 409);
+
+    // A markup keeps the bill line on the invoice; the removed claim is free.
+    let kept = InvoiceInput {
+        items: Some(vec![LineInput {
+            id: items[1]["id"].as_str().map(str::to_owned),
+            description: "Hosting".to_owned(),
+            quantity: "1".to_owned(),
+            unit_price: "60".to_owned(),
+            discount_percent: "0".to_owned(),
+            ..LineInput::default()
+        }]),
+        ..InvoiceInput::default()
+    };
+    let response = update_with_links(&can(&all), &world.state, &invoice_id, kept, None)
+        .await
+        .map_err(Refusal::from);
+    let (status, updated) = answer(response).await;
+    assert_eq!(status, 200, "{updated}");
+    let row = row_of(&world.db, "bill_items", &line).await;
+    assert_eq!(row["invoice_item_id"], updated["data"]["items"][0]["id"]);
+    let row = row_of(&world.db, "hr_declarations", &claim).await;
+    assert!(row["invoice_id"].is_null());
+    assert!(row_of(&world.db, "time_entries", &hours).await["invoice_id"].is_null());
+
+    // Deleting the draft frees the rest.
+    let (status, _) = answer_of(
+        remove(
+            world.caller(&ent),
+            State(world.state.clone()),
+            Path(invoice_id),
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(status, 200);
+    let row = row_of(&world.db, "bill_items", &line).await;
+    assert!(row["invoice_id"].is_null() && row["invoice_item_id"].is_null());
+    let (status, _) = bill_to(&all, both, json!([])).await;
+    assert_eq!(status, 201);
     forget_hours(&world.db, &[&p]).await;
 }

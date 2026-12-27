@@ -487,6 +487,17 @@ async fn create(
     Ok(Created(to_public_declaration(&row)).into_response())
 }
 
+/// A declaration billed on to a customer (`invoice_id`, set only by
+/// WeldBooks) stays as it is until that invoice is deleted or credited.
+fn assert_not_invoiced(row: &Value) -> Result<(), HrError> {
+    if row.get("invoiceId").is_some_and(|id| !id.is_null()) {
+        return Err(HrError::conflict(
+            "This declaration is on an invoice to a customer. Delete or credit that invoice first",
+        ));
+    }
+    Ok(())
+}
+
 async fn update(
     State(state): State<HrState>,
     caller: Caller,
@@ -518,6 +529,7 @@ async fn update(
             "This declaration is already {status} and can no longer be changed"
         )));
     }
+    assert_not_invoiced(&existing)?;
     if let Some(date) = input.expense_date.as_set().filter(|d| !d.is_empty()) {
         assert_expense_date(date)?;
     }
@@ -649,6 +661,7 @@ pub(crate) async fn cancel_declaration(
             "This declaration is already {status}"
         )));
     }
+    assert_not_invoiced(&existing)?;
     let update = declarations::Entity::update_many()
         .col_expr(declarations::Column::Status, Expr::value("cancelled"))
         .col_expr(declarations::Column::UpdatedAt, Expr::value(utc_now()));
@@ -663,6 +676,7 @@ async fn cancel(State(state): State<HrState>, caller: Caller, Path(id): Path<Str
 
 async fn remove(State(state): State<HrState>, caller: Caller, Path(id): Path<String>) -> HrResult {
     let existing = require_declaration(&caller.db, &id, None).await?;
+    assert_not_invoiced(&existing)?;
     declarations::Entity::delete_by_id(id.clone())
         .exec(&orm(&caller.db))
         .await?;
@@ -973,4 +987,18 @@ pub(crate) async fn employee_declarations(
         })
         .collect();
     Ok(json!({ "declarations": declarations, "open": open }))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::assert_not_invoiced;
+
+    #[test]
+    fn a_declaration_on_a_customer_invoice_stays_as_it_is() {
+        assert!(assert_not_invoiced(&json!({ "id": "dcl_1" })).is_ok());
+        assert!(assert_not_invoiced(&json!({ "invoiceId": Value::Null })).is_ok());
+        assert!(assert_not_invoiced(&json!({ "invoiceId": "inv_1" })).is_err());
+    }
 }

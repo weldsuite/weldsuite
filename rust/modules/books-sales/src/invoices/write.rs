@@ -1045,8 +1045,8 @@ async fn delete_invoice(caller: &Caller, state: &BooksState, id: &str) -> Reply 
         .filter(invoices::Column::Id.eq(id))
         .exec(&orm(db))
         .await?;
-    // The hours the draft billed are free to bill again.
-    weldsuite_books_domain::time_billing::release_entries(&orm(db), id, None).await?;
+    // The hours and costs the draft billed are free to bill again.
+    weldsuite_books_domain::time_billing::release_billed(&orm(db), id, None).await?;
     write_accounting_audit(
         caller,
         db,

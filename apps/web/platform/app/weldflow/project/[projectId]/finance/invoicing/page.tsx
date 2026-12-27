@@ -66,7 +66,7 @@ export default function ProjectInvoicingPage() {
           <h2 className="text-lg font-semibold">{copy.title}</h2>
           <p className="text-sm text-muted-foreground">{copy.description}</p>
         </div>
-        {canInvoice && unbilledHours > 0 ? (
+        {canInvoice && (unbilledHours > 0 || (data.unbilledCosts ?? []).length > 0) ? (
           <Button asChild>
             <Link href={`/weldbooks/time/unbilled?projectId=${encodeURIComponent(projectId)}`}>{copy.createInvoice}</Link>
           </Button>
@@ -95,6 +95,7 @@ export default function ProjectInvoicingPage() {
             <AmountCard label={copy.unbilledAmount} amounts={data.unbilled} icon={Clock} />
           </>
         ) : null}
+        {data.unbilledCosts ? <AmountCard label={copy.unbilledCosts} amounts={data.unbilledCosts} icon={Wallet} /> : null}
         {data.costs ? <AmountCard label={copy.costs} amounts={data.costs} icon={Wallet} /> : null}
       </KpiGrid>
     </div>
