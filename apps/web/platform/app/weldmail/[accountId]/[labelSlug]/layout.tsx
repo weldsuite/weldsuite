@@ -145,10 +145,10 @@ export default function LabelLayout({
 
   const error = useMemo<string | null>(() => {
     if (isDraftsView) {
-      return draftsQuery.isError ? t.mail.shared.failedToLoadDrafts : null;
+      return draftsQuery.isLoadingError ? t.mail.shared.failedToLoadDrafts : null;
     }
-    return threadsQuery.isError ? t.mail.shared.failedToLoadConversations : null;
-  }, [isDraftsView, draftsQuery.isError, threadsQuery.isError, t.mail.shared]);
+    return threadsQuery.isLoadingError ? t.mail.shared.failedToLoadConversations : null;
+  }, [isDraftsView, draftsQuery.isLoadingError, threadsQuery.isLoadingError, t.mail.shared]);
 
   // Invalidate the relevant query on a manual refresh event
   const handleRefetch = useCallback(() => {
@@ -159,6 +159,10 @@ export default function LabelLayout({
       queryClient.invalidateQueries({ queryKey: [...mailKeys.all, 'threads-by-label'] });
     }
   }, [isDraftsView, accountId, queryClient]);
+
+  const handleRetry = useCallback(() => {
+    void (isDraftsView ? draftsQuery : threadsQuery).refetch();
+  }, [isDraftsView, draftsQuery, threadsQuery]);
 
   const handleFetchNextPage = useCallback(() => {
     void threadsQuery.fetchNextPage();
@@ -179,6 +183,7 @@ export default function LabelLayout({
       onFetchNextPage={isDraftsView ? undefined : handleFetchNextPage}
       isLoading={!isDraftsView && threadsQuery.isLoading}
       onRefetch={handleRefetch}
+      onRetry={handleRetry}
       onServerFilterChange={isDraftsView ? undefined : setSearch}
     />
   );

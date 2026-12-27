@@ -285,7 +285,8 @@ describe('LabelsClient', () => {
         color: '#EF4444',
         aiEnabled: true,
         aiKeywords: ['x', 'y'],
-        aiDescription: undefined,
+        // Left out, the server would keep the old description.
+        aiDescription: '',
       });
       expect(payload.aiConfidence).toBeGreaterThanOrEqual(80);
 

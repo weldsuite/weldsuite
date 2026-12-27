@@ -1,4 +1,4 @@
-import { Hash, Lock, Phone } from 'lucide-react';
+import { ChevronLeft, Hash, Lock, Phone } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useWeldChatCall } from '@/contexts/weldchat-call-context';
 import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
@@ -13,6 +13,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
+import { useRouter } from '@/lib/router';
 import type { ChatCall } from '@weldsuite/db/schema/chat-calls';
 import { ACTIVE_CALLS_KEY, withChannelCall, type ActiveCallEntry } from '../lib/active-calls';
 import { getRecordChatTypeInfo } from '../lib/record-chat-types';
@@ -91,6 +92,7 @@ function RecordChatTitle({
 
 export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHeaderProps>) {
   const { t } = useI18n();
+  const router = useRouter();
   const { startCall } = useWeldChatCall();
   const { isOpen: isEntitySheetOpen, close: closeEntitySheet } = useEntitySheet();
   const { getClient } = useAppApiClient();
@@ -144,6 +146,18 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
     <>
       <div className="flex items-center justify-between px-4 py-2.5 border-b flex-shrink-0 max-md:gap-2">
         <div className="flex items-center gap-2 min-w-0">
+          {/* Only where the chat takes the place of the list (ConversationListFrame). */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden @max-4xl/list-detail:inline-flex h-8 w-8 -ml-2 flex-shrink-0"
+            data-testid="chat-back-to-list"
+            onClick={() => router.push('/weldchat')}
+            aria-label={t.weldchat.channelHeader.backToList}
+            title={t.weldchat.channelHeader.backToList}
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
           {isDm && (
             <button
               type="button"

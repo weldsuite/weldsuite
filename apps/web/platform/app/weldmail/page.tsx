@@ -1,6 +1,7 @@
 
 import { useMailAccounts } from '@/hooks/queries/use-mail-queries';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
+import { MailLoadError } from './components/mail-load-error';
 import { MailRedirect } from './components/mail-redirect';
 import { MailInboxSkeleton } from './skeletons';
 import { UNIFIED_ACCOUNT } from './lib/mail-preferences';
@@ -11,11 +12,13 @@ import { UNIFIED_ACCOUNT } from './lib/mail-preferences';
 // preferences, so this component only mounts — and waits on both requests —
 // when neither is cached yet.
 export default function MailPage() {
-  const { data: accountsData, isLoading } = useMailAccounts();
+  const { data: accountsData, isLoading, isError, refetch } = useMailAccounts();
   // Personal, per-user landing preferences (default + last opened account).
   const { data: preferences, isLoading: prefsLoading } = useUserPreferences();
 
   if (isLoading || prefsLoading) return <MailInboxSkeleton />;
+
+  if (isError && !accountsData) return <MailLoadError onRetry={() => void refetch()} />;
 
   const emailAccounts = accountsData?.data || [];
 

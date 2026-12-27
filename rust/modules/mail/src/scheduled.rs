@@ -116,6 +116,90 @@ pub(crate) async fn load_scheduled(db: &PgPool, id: &str) -> Result<Option<Sched
     }))
 }
 
+/// How long a claim ([`claim`]) holds: a send takes seconds, so an older one
+/// was cut off (a restart) and the message may be sent again.
+const CLAIM_MS: i64 = 10 * 60 * 1000;
+
+/// Who is sending a scheduled message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Sending {
+    /// Someone pressed Send now.
+    Now,
+    /// Its delivery job, at the scheduled time.
+    Job,
+}
+
+impl Sending {
+    fn mark(self) -> &'static str {
+        match self {
+            Self::Now => "#now:",
+            Self::Job => "#job:",
+        }
+    }
+}
+
+/// `trigger_run_id` while a message goes out: the run it had, who sends it
+/// and since when. The run stays readable, so an interrupted Send now doesn't
+/// cost the message its delivery at the scheduled time.
+fn claimed_run(run: Option<&str>, by: Sending, now: i64) -> String {
+    format!("{}{}{now}", split_run(run).0, by.mark())
+}
+
+/// A stored `trigger_run_id` as the run itself and the claim on it.
+fn split_run(run: Option<&str>) -> (&str, Option<(Sending, i64)>) {
+    let run = run.unwrap_or_default();
+    for by in [Sending::Now, Sending::Job] {
+        if let Some((base, since)) = run.split_once(by.mark()) {
+            return (base, Some((by, since.parse().unwrap_or(0))));
+        }
+    }
+    (run, None)
+}
+
+/// The delivery run a message has, whoever is sending it.
+pub(crate) fn delivery_run(run: Option<&str>) -> Option<&str> {
+    Some(split_run(run).0).filter(|run| !run.is_empty())
+}
+
+/// Whether the message is on its way out right now.
+pub(crate) fn is_being_sent(run: Option<&str>, now: i64) -> bool {
+    split_run(run)
+        .1
+        .is_some_and(|(_, since)| now - since < CLAIM_MS)
+}
+
+/// Whether the job `key` is to send a message whose stored run is `run`: it
+/// is the message's current run, and nobody pressed Send now meanwhile. A
+/// claim of the job's own is one of its earlier attempts.
+fn job_may_send(run: Option<&str>, key: &str, now: i64) -> bool {
+    let (base, claim) = split_run(run);
+    (base.is_empty() || base == key)
+        && !(is_being_sent(run, now) && claim.is_some_and(|(by, _)| by == Sending::Now))
+}
+
+/// Take the message to send it: one sender wins, so a second click on Send
+/// now, or the job at the same moment, doesn't send it again. False when it
+/// changed since `message` was read (sent, cancelled, rescheduled, or taken
+/// by another sender).
+pub(crate) async fn claim(db: &PgPool, message: &ScheduledRow, by: Sending) -> Result<bool, DbErr> {
+    use mail_messages::Column;
+    let run = claimed_run(message.trigger_run_id.as_deref(), by, now_ms());
+    let unchanged = match &message.trigger_run_id {
+        Some(run) => Column::TriggerRunId.eq(run),
+        None => Column::TriggerRunId.is_null(),
+    };
+    let done = mail_messages::Entity::update_many()
+        .col_expr(Column::TriggerRunId, Expr::value(run))
+        .col_expr(Column::UpdatedAt, Expr::value(utc_now()))
+        .filter(Column::Id.eq(&message.id))
+        .filter(Column::DeletedAt.is_null())
+        .filter(Column::SendStatus.eq("scheduled"))
+        .filter(unchanged)
+        .exec(&orm(db))
+        .await?;
+    Ok(done.rows_affected == 1)
+}
+
 /// `applyScheduledPatch`: the scheduled fields a step changes.
 #[derive(Debug, Default)]
 #[allow(clippy::option_option)] // unchanged, cleared or set, like the TypeScript patch
@@ -275,7 +359,9 @@ async fn stored_attachments(db: &PgPool, id: &str) -> Result<Vec<SendAttachmentI
 /// `sendScheduledNow`'s send: the stored message through `sendAndPersist`,
 /// then the scheduled row becomes the sent copy. On a partial send the
 /// scheduled row goes; on any other failure it is left as it was for the
-/// caller to restore or fail.
+/// caller to restore or fail. The caller has claimed it ([`claim`]). Once the
+/// mail is out this answers `Ok` whatever happens to its rows: an error would
+/// have the caller send it again.
 pub(crate) async fn deliver(
     deps: &SendDeps<'_>,
     org: &str,
@@ -320,34 +406,9 @@ pub(crate) async fn deliver(
     };
     match send_and_persist(deps, org, user_id, &message.account_id, &input, &options).await {
         Ok(result) => {
-            // The stored row stays the canonical sent copy: the second copy
-            // sendAndPersist recorded goes.
-            mail_attachments::Entity::delete_many()
-                .filter(mail_attachments::Column::MessageId.eq(&result.message_id))
-                .exec(&orm(deps.db))
-                .await
-                .map_err(internal)?;
-            mail_messages::Entity::delete_many()
-                .filter(mail_messages::Column::Id.eq(&result.message_id))
-                .filter(mail_messages::Column::AccountId.eq(&message.account_id))
-                .exec(&orm(deps.db))
-                .await
-                .map_err(internal)?;
-            apply_scheduled_patch(
-                deps.db,
-                &message.id,
-                ScheduledPatch {
-                    send_status: Some("sent"),
-                    scheduled_for: Some(None),
-                    sent_at: Some(iso(OffsetDateTime::now_utc())),
-                    external_message_id: Some(result.external_message_id.clone()),
-                    trigger_run_id: Some(None),
-                    drop_scheduled_label: true,
-                    ..ScheduledPatch::default()
-                },
-            )
-            .await
-            .map_err(internal)?;
+            if let Err(error) = keep_sent_row(deps.db, message, &result).await {
+                tracing::error!(%error, message = %message.id, "[mail-scheduled] sent, but not recorded");
+            }
             Ok(result)
         }
         Err(error) => {
@@ -369,6 +430,39 @@ pub(crate) async fn deliver(
             Err(error)
         }
     }
+}
+
+/// The stored row becomes the canonical sent copy, first of all; then the
+/// second copy `sendAndPersist` recorded goes.
+async fn keep_sent_row(
+    db: &PgPool,
+    message: &ScheduledRow,
+    result: &SendResult,
+) -> Result<(), DbErr> {
+    apply_scheduled_patch(
+        db,
+        &message.id,
+        ScheduledPatch {
+            send_status: Some("sent"),
+            scheduled_for: Some(None),
+            sent_at: Some(iso(OffsetDateTime::now_utc())),
+            external_message_id: Some(result.external_message_id.clone()),
+            trigger_run_id: Some(None),
+            drop_scheduled_label: true,
+            ..ScheduledPatch::default()
+        },
+    )
+    .await?;
+    mail_attachments::Entity::delete_many()
+        .filter(mail_attachments::Column::MessageId.eq(&result.message_id))
+        .exec(&orm(db))
+        .await?;
+    mail_messages::Entity::delete_many()
+        .filter(mail_messages::Column::Id.eq(&result.message_id))
+        .filter(mail_messages::Column::AccountId.eq(&message.account_id))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
 }
 
 /// A workspace's tenant database for the delivery job.
@@ -426,10 +520,8 @@ impl SendScheduledEmailJob {
             return Ok("skipped".to_owned());
         };
         if message.send_status.as_deref() != Some("scheduled")
-            || message
-                .trigger_run_id
-                .as_deref()
-                .is_some_and(|run| run != key)
+            || !job_may_send(message.trigger_run_id.as_deref(), key, now_ms())
+            || !claim(&db, &message, Sending::Job).await.map_err(fail)?
         {
             return Ok("skipped".to_owned());
         }
@@ -530,7 +622,10 @@ pub(crate) fn now_millis() -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{SEND_AS_GROUP, scheduled_from_address, scheduled_reply_to};
+    use super::{
+        CLAIM_MS, SEND_AS_GROUP, Sending, claimed_run, is_being_sent, job_may_send,
+        scheduled_from_address, scheduled_reply_to,
+    };
     use serde_json::json;
 
     #[test]
@@ -554,6 +649,88 @@ mod tests {
             None
         );
         assert_eq!(scheduled_from_address(&json!(null)), None);
+    }
+
+    #[test]
+    fn a_message_being_sent_now_is_not_sent_by_its_job_too() {
+        let run = claimed_run(Some("msg_1-r5"), Sending::Now, 1_000);
+        assert!(is_being_sent(Some(&run), 2_000));
+        assert!(!job_may_send(Some(&run), "msg_1-r5", 2_000));
+        // The send was cut off: the job still delivers it, an older run doesn't.
+        let later = 1_000 + CLAIM_MS;
+        assert!(!is_being_sent(Some(&run), later));
+        assert!(job_may_send(Some(&run), "msg_1-r5", later));
+        assert!(!job_may_send(Some(&run), "msg_1", later));
+    }
+
+    /// Runs when `WELDSUITE_TEST_TENANT_URL` is set (a tenant database).
+    #[allow(clippy::disallowed_methods, reason = "test fixtures")]
+    #[tokio::test]
+    async fn only_one_sender_gets_a_message() {
+        use super::{claim, load_scheduled};
+
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("test database not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 2).expect("tenant pool");
+        sqlx::raw_sql(sqlx::AssertSqlSafe(
+            r#"
+            delete from mail_messages where account_id = 'mail_schedclaim';
+            delete from mail_accounts where id = 'mail_schedclaim';
+            insert into mail_accounts (id, name, email, is_shared, assigned_user_ids)
+              values ('mail_schedclaim', 'Mine', 'mine@schedclaim.test', false, '[]');
+            insert into mail_messages (id, account_id, message_id, thread_id, "from", "to",
+                                       subject, sent_date, labels, source, send_status,
+                                       scheduled_for, trigger_run_id)
+              values ('msg_schedclaim', 'mail_schedclaim', '<later@schedclaim.test>',
+                      'thr_schedclaim', '{"email":"mine@schedclaim.test"}', '[]', 'Later',
+                      now(), '["SENT","SCHEDULED"]', 'sent', 'scheduled',
+                      now() + interval '5 days', 'msg_schedclaim');"#,
+        ))
+        .execute(&db)
+        .await
+        .expect("sql");
+        let load = || async {
+            load_scheduled(&db, "msg_schedclaim")
+                .await
+                .expect("query")
+                .expect("the message")
+        };
+
+        // Two clicks that both read the message before either took it.
+        let (first, second) = (load().await, load().await);
+        assert!(claim(&db, &first, Sending::Now).await.expect("claim"));
+        assert!(!claim(&db, &second, Sending::Now).await.expect("claim"));
+
+        let taken = load().await;
+        let now = super::now_millis();
+        assert!(is_being_sent(taken.trigger_run_id.as_deref(), now));
+        assert!(!job_may_send(
+            taken.trigger_run_id.as_deref(),
+            "msg_schedclaim",
+            now
+        ));
+    }
+
+    #[test]
+    fn a_job_goes_on_after_its_own_earlier_attempt() {
+        let run = claimed_run(Some("msg_1"), Sending::Job, 1_000);
+        assert!(is_being_sent(Some(&run), 2_000));
+        assert!(job_may_send(Some(&run), "msg_1", 2_000));
+        // Claimed again: still one mark, on the same run.
+        assert_eq!(
+            claimed_run(Some(&run), Sending::Now, 9_000),
+            "msg_1#now:9000"
+        );
+    }
+
+    #[test]
+    fn a_job_sends_only_its_current_run() {
+        assert!(job_may_send(Some("msg_1"), "msg_1", 0));
+        assert!(job_may_send(None, "msg_1", 0));
+        assert!(!job_may_send(Some("msg_1-r5"), "msg_1", 0));
+        assert!(!is_being_sent(Some("msg_1"), 0));
     }
 
     #[test]

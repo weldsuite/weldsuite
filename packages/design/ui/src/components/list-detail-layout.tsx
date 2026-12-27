@@ -62,6 +62,7 @@ export function ListDetailLayout({
 
   return (
     <div
+      data-slot="list-detail-layout"
       className={cn(
         'flex h-full w-full overflow-hidden bg-white dark:bg-background',
         // Only a layout that asks for it is a container: one would change

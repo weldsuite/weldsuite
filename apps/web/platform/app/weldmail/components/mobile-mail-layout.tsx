@@ -12,7 +12,9 @@ interface MobileMailLayoutProps {
 
 /**
  * Mobile-aware mail layout component.
- * On mobile: Shows list when no message selected, shows detail when message selected
+ * On mobile, and wherever the layout itself is narrower than `@4xl` (56rem, a
+ * tablet or a small window): shows the list when no message is selected, the
+ * detail when one is. The detail beside the 420px list would be unreadable there.
  * On desktop: Shows both side by side
  */
 export function MobileMailLayout({ list, detail }: Readonly<MobileMailLayoutProps>) {
@@ -31,14 +33,14 @@ export function MobileMailLayout({ list, detail }: Readonly<MobileMailLayoutProp
 
   return (
     <div className="flex flex-col h-full overflow-hidden bg-white dark:bg-background">
-      <div className="flex flex-1 overflow-hidden">
+      <div className="@container/mail flex flex-1 overflow-hidden">
         {/* Thread List */}
         {/* Desktop: Always visible with fixed width */}
-        {/* Mobile: Hidden when viewing a message or composing */}
+        {/* Mobile and tablet: Hidden when viewing a message or composing */}
         <div
           className={cn(
             "w-full md:w-[420px] flex-shrink-0 md:border-r border-gray-200 dark:border-border overflow-hidden",
-            showDetailOnMobile ? "hidden md:block" : "block"
+            showDetailOnMobile ? "hidden @4xl/mail:block" : "block"
           )}
         >
           {list}

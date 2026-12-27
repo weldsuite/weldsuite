@@ -116,7 +116,9 @@ import {
   OPTIMISTIC_ID_PREFIX,
   addressListToEmails,
   addressToEmail,
+  changedReplyRecipients,
   hasExtraReplyAllRecipients,
+  newestStoredMessage,
   recipientsForReplyTo,
   resolveReplyTarget,
 } from '../lib/reply-recipients';
@@ -1358,22 +1360,27 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     void fetchLabels();
   }, [accountId]);
 
+  // What the newest card's buttons and menu act on: the message that card shows,
+  // which is not always the one that was opened. A reply sent a moment ago has
+  // no server id yet; the newest stored message stands in for it.
+  const cardMessage = useMemo(() => newestStoredMessage([message, ...thread]) ?? message, [message, thread]);
+
   // Star and pin are server state: the STARRED / PINNED system labels (the
   // star also has its `isStarred` column). The override only bridges the
   // moment between the click and the refetch.
-  const serverStarred = isFlagged(message.isStarred, message.labels, 'STARRED');
+  const serverStarred = isFlagged(cardMessage.isStarred, cardMessage.labels, 'STARRED');
   const serverPinned = [message, ...thread].some((m) => hasLabel(m.labels, 'PINNED'));
   const [starOverride, setStarOverride] = useState<boolean | null>(null);
   const [pinOverride, setPinOverride] = useState<boolean | null>(null);
-  useEffect(() => setStarOverride(null), [message.id, serverStarred]);
+  useEffect(() => setStarOverride(null), [cardMessage.id, serverStarred]);
   useEffect(() => setPinOverride(null), [message.id, serverPinned]);
   const isStarred = starOverride ?? serverStarred;
   const isPinned = pinOverride ?? serverPinned;
 
   // Important works like the star: the IMPORTANT label plus the `isImportant` column.
-  const serverImportant = isFlagged(message.isImportant, message.labels, 'IMPORTANT');
+  const serverImportant = isFlagged(cardMessage.isImportant, cardMessage.labels, 'IMPORTANT');
   const [importantOverride, setImportantOverride] = useState<boolean | null>(null);
-  useEffect(() => setImportantOverride(null), [message.id, serverImportant]);
+  useEffect(() => setImportantOverride(null), [cardMessage.id, serverImportant]);
   const isImportant = importantOverride ?? serverImportant;
   const actionLabels = messageActionLabels(t.mail.messageDetail, { isStarred, isPinned, isImportant, inThread: Boolean(threadId) });
 
@@ -1447,9 +1454,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const { data: groupsData } = useMailGroups();
   const sendAsGroups = sendAsGroupsFor(groupsData?.data, accountId);
   const [fromChoice, setFromChoice] = useState<string | null | undefined>(undefined);
-  const answeredMessage = isForwarding
-    ? message
-    : resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
+  // The message the open box belongs to: what a reply answers, a forward sends on.
+  const answeredMessage = resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
   const composeFromAddress =
     fromChoice === undefined ? (groupToPreselect(groupsData?.data, accountId, [answeredMessage])?.email ?? null) : fromChoice;
   // Only a group this mailbox may really send as goes on the request.
@@ -1467,8 +1473,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
 
   // The files of the message being forwarded; they go along unless removed.
   const { data: forwardAttachmentsData } = useMailAttachments(
-    message.id,
-    isForwarding && !!message.hasAttachments,
+    answeredMessage.id,
+    isForwarding && !!answeredMessage.hasAttachments,
   );
   const forwardedAttachments = (forwardAttachmentsData?.data ?? []).filter(
     (att) => !att.isInline && isAttachmentForwardable(att) && !excludedForwardAttachmentIds.includes(att.id),
@@ -1545,7 +1551,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     });
   };
 
-  const addOptimisticMessage = (body: string, to: string, html?: string) => {
+  const addOptimisticMessage = (body: string, to: string[], html?: string) => {
     const optimisticMsg: EmailMessage = {
       id: `${OPTIMISTIC_ID_PREFIX}${Date.now()}`,
       messageId: '',
@@ -1555,7 +1561,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       // same name and avatar.
       from: optimisticReplyFrom(replyFrom, newestMessage.to?.[0]),
       fromEmail: replyFrom?.email || addressToEmail(newestMessage.to?.[0]),
-      to: [to],
+      to,
       cc: [],
       bcc: [],
       bodyText: body,
@@ -1636,7 +1642,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     // The text part keeps line breaks (between the reply and its signature too).
     // Both parts carry the quoted original, like any other mail client's reply;
     // the signature goes under the quote when it is set up to.
-    const replyTarget = resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
+    const replyTarget = answeredMessage;
+    const shownRecipients = withPendingInput(splitRecipients(composeData.to), replyToInput);
+    if (shownRecipients.length === 0) {
+      toast.error(t.mail.composePage.atLeastOneRecipient);
+      return;
+    }
     const { body: textContent, htmlBody: htmlContent } = quoteWithSignature(
       editorHtml,
       signaturePositionIn(editorHtml, replySignatures),
@@ -1657,19 +1668,20 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     try {
       const attachments = await uploadAttachedFiles(textContent, htmlContent);
       if (attachments === null) return;
-      // Reply to the message the user picked: the server derives recipients
-      // and threading headers from it, so it must be the one the To field showed.
+      // Reply to the message the user picked: the server derives the threading
+      // headers from it, and the recipients too unless the user changed them.
       const result = await mailApi.messages.reply(accountId, replyTarget.id, {
         body: textContent,
         htmlBody: htmlContent,
         replyAll: isReplyingAll,
+        ...changedReplyRecipients(replyTarget, shownRecipients, { all: isReplyingAll, selfEmail: accountEmail }),
         fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
       });
       if (result.success) {
         toast.success(t.mail.messageDetail.replySent);
         void followUpAfterSend(result.data?.messageId, followUpDays);
-        addOptimisticMessage(textContent, composeData.to, htmlContent);
+        addOptimisticMessage(textContent, shownRecipients, htmlContent);
         resetCompose();
       } else {
         notifySendError(result, t.mail.messageDetail.failedToSendReply);
@@ -1694,7 +1706,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     try {
       const attachments = await uploadAttachedFiles(textContent, htmlContent);
       if (attachments === null) return;
-      const result = await mailApi.messages.forward(accountId, message.id, {
+      const result = await mailApi.messages.forward(accountId, answeredMessage.id, {
         to: toAddresses,
         body: textContent || undefined,
         htmlBody: htmlContent || undefined,
@@ -1710,7 +1722,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       if (result.success) {
         toast.success(t.mail.messageDetail.emailForwarded);
         void followUpAfterSend(result.data?.messageId, followUpDays);
-        addOptimisticMessage(textContent || `Forwarded: ${message.subject}`, composeData.to, htmlContent || undefined);
+        addOptimisticMessage(textContent || `Forwarded: ${answeredMessage.subject}`, toAddresses, htmlContent || undefined);
         resetCompose();
       } else {
         notifySendError(result, t.mail.messageDetail.failedToForwardEmail);
@@ -1744,7 +1756,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     const next = !isStarred;
     setStarOverride(next);
     toggleStarMutation.mutate(
-      { id: message.id, isStarred: next },
+      { id: cardMessage.id, isStarred: next },
       {
         onSuccess: () =>
           toast.success(next ? t.mail.messageDetail.starAdded : t.mail.messageDetail.starRemoved),
@@ -1914,8 +1926,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     await handleMarkAsSpam();
   };
 
-  // The opened message's sender: the one the user is looking at when they block.
-  const senderEmail = (message.fromEmail || addressToEmail(message.from)).trim().toLowerCase();
+  // The sender the newest card shows: the one the user is looking at when they
+  // block or filter. Our own address (or a group we send as) is never offered.
+  const senderEmail = (newestMessage.fromEmail || addressToEmail(newestMessage.from)).trim().toLowerCase();
+  const isOwnMessage = [accountEmail, ...sendAsGroups.map((group) => group.email)].some(
+    (email) => email?.trim().toLowerCase() === senderEmail,
+  );
 
   /** Move a message that has no thread to Spam. False when the move failed. */
   const moveLoneMessageToSpam = async (): Promise<boolean> => {
@@ -1933,7 +1949,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   };
 
   const handleReportPhishing = () => {
-    reportPhishingMutation.mutate(message.id, {
+    reportPhishingMutation.mutate(cardMessage.id, {
       onSuccess: ({ blockedSender }) => {
         toast.success(
           blockedSender
@@ -1970,7 +1986,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   };
 
   const handleMarkAsRead = async (isRead: boolean) => {
-    const result = await mailApi.messages.update(accountId, message.id, { isRead });
+    const result = await mailApi.messages.update(accountId, cardMessage.id, { isRead });
     if (result.success) {
       toast.success(isRead ? t.mail.messageDetail.markedAsRead : t.mail.messageDetail.markedAsUnread);
       refreshSidebarBadges(queryClient);
@@ -1981,7 +1997,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     const next = !isImportant;
     setImportantOverride(next);
     toggleImportantMutation.mutate(
-      { id: message.id, isImportant: next },
+      { id: cardMessage.id, isImportant: next },
       {
         onSuccess: () =>
           toast.success(next ? t.mail.messageDetail.markedAsImportant : t.mail.messageDetail.markedAsNotImportant),
@@ -2023,6 +2039,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // Starring and marking important through the label picker must show in the
   // header star and the menu at once, like their own buttons do.
   const bridgeFlagLabel = (labelName: string, on: boolean) => {
+    if (cardMessage.id !== message.id) return;
     if (hasLabel([labelName], 'STARRED')) setStarOverride(on);
     else if (hasLabel([labelName], 'IMPORTANT')) setImportantOverride(on);
   };
@@ -2346,8 +2363,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   };
 
   const applyUserLabel = (labelName: string) => {
-    void mailApi.messages.update(accountId, message.id, {
-      labels: [...(message.labels || []), labelName],
+    void mailApi.messages.update(accountId, cardMessage.id, {
+      labels: [...(cardMessage.labels || []), labelName],
     }).then((result) => {
       if (result.success) {
         toast.success(t.mail.messageDetail.labelAddedNamed.replace('{label}', labelName));
@@ -2484,11 +2501,11 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       {/* Top Header Bar with Subject and Actions */}
       <div className="flex items-center justify-between px-3 md:px-4 h-[53px] border-b border-gray-200 dark:border-border flex-shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          {/* Mobile back button */}
+          {/* Back button where the message takes the place of the list (MobileMailLayout) */}
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden p-1.5 -ml-1 hover:bg-gray-100 rounded-md transition-colors flex-shrink-0"
+            className="md:hidden md:@max-4xl/mail:inline-flex p-1.5 -ml-1 hover:bg-gray-100 rounded-md transition-colors flex-shrink-0"
             onClick={handleBackToList}
             aria-label={t.mail.messageDetail.backToList}
           >
@@ -2694,7 +2711,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                     {actionLabels.important}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => { copyText(message.id || '', () => toast.success(t.mail.messageDetail.messageIdCopied)); }}>
+                  <DropdownMenuItem onClick={() => { copyText(cardMessage.id || '', () => toast.success(t.mail.messageDetail.messageIdCopied)); }}>
                     <Copy className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.copyMessageId}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => {
@@ -2714,7 +2731,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                     downloads are unaffected; they go through
                     `/api/mail-attachments/:id/download` (see AttachmentsSection).
                   */}
-                  <DropdownMenuItem onClick={handleFilterLikeThis} disabled={!senderEmail}>
+                  <DropdownMenuItem onClick={handleFilterLikeThis} disabled={!senderEmail || isOwnMessage}>
                     <ListFilter className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.filterMessagesLikeThis}
                   </DropdownMenuItem>
                   <DropdownMenuSub>
@@ -2758,10 +2775,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                       <MailX className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.reportSpamAndUnsubscribe}
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem onClick={handleReportPhishing} disabled={reportPhishingMutation.isPending}>
-                    <ShieldAlert className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.reportPhishing}
-                  </DropdownMenuItem>
-                  {senderEmail && (
+                  {!isOwnMessage && (
+                    <DropdownMenuItem onClick={handleReportPhishing} disabled={reportPhishingMutation.isPending}>
+                      <ShieldAlert className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.reportPhishing}
+                    </DropdownMenuItem>
+                  )}
+                  {senderEmail && !isOwnMessage && (
                     <DropdownMenuItem onClick={handleBlockSender} disabled={blockSenderMutation.isPending}>
                       <Ban className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.blockSender}
                     </DropdownMenuItem>

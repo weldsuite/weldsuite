@@ -1,10 +1,10 @@
 /**
  * Who a WeldMail reply goes to, and which stored message it answers.
  *
- * The server derives the actual recipients from the message being answered
- * (`replyRecipients` in `@weldsuite/mail-domain/send`, `reply_recipients` in
- * the Rust port); the helpers here show the same set in the reply's To field,
- * so keep the rules in step.
+ * The server derives the recipients from the message being answered
+ * (`reply_recipients` in `rust/crates/mail-domain/src/send.rs`) unless the user
+ * changed them ({@link changedReplyRecipients}); the helpers here show the same
+ * set in the reply's To field, so keep the rules in step.
  */
 
 import type { Mail as MailTypes } from '@/lib/api/types/apps/mail.types';
@@ -72,6 +72,36 @@ export function hasExtraReplyAllRecipients(msg: EmailMessage, selfEmail?: string
   );
 }
 
+/** The newest message the server knows (no optimistic placeholder). */
+export function newestStoredMessage(messages: EmailMessage[]): EmailMessage | undefined {
+  return messages
+    .filter((m) => !m.id.startsWith(OPTIMISTIC_ID_PREFIX))
+    .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))[0];
+}
+
+/**
+ * The recipients to send along with a reply when the user changed the To
+ * field: exactly the people it shows. Someone from the original's Cc line
+ * stays in Cc. Empty when it still shows what the server derives itself.
+ */
+export function changedReplyRecipients(
+  msg: EmailMessage,
+  shown: string[],
+  opts: { all: boolean; selfEmail?: string },
+): { to?: string[]; cc?: string[] } {
+  const key = (email: string) => email.trim().toLowerCase();
+  const chosen = new Map(shown.map((email) => [key(email), email.trim()] as const));
+  const derived = new Set(buildReplyRecipients(msg, opts).map(key));
+  if (chosen.size === derived.size && [...chosen.keys()].every((email) => derived.has(email))) return {};
+  const originalTo = new Set([msg.fromEmail || addressToEmail(msg.from), ...addressListToEmails(msg.to)].map(key));
+  const originalCc = new Set(addressListToEmails(msg.cc).map(key).filter((email) => !originalTo.has(email)));
+  const to = [...chosen].filter(([email]) => !originalCc.has(email)).map(([, email]) => email);
+  const cc = [...chosen].filter(([email]) => originalCc.has(email)).map(([, email]) => email);
+  // Only people from the Cc line left: a mail needs somebody in To.
+  if (to.length === 0) return { to: cc };
+  return cc.length > 0 ? { to, cc } : { to };
+}
+
 /**
  * The stored message a reply answers: the one picked (`replyToMessageId`),
  * else the newest. A reply sent a moment ago only exists as an optimistic
@@ -85,9 +115,7 @@ export function resolveReplyTarget(
 ): EmailMessage {
   const picked = messages.find((m) => m.id === replyToMessageId) ?? newest;
   if (!picked.id.startsWith(OPTIMISTIC_ID_PREFIX)) return picked;
-  const stored = messages.filter((m) => !m.id.startsWith(OPTIMISTIC_ID_PREFIX));
-  stored.sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
-  return stored[0] ?? picked;
+  return newestStoredMessage(messages) ?? picked;
 }
 
 /**

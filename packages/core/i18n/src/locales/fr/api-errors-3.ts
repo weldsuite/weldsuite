@@ -326,6 +326,7 @@ export const apiErrors: Record<string, string> = {
   "Message": "Message",
   "Message content is required.": "Le contenu du message est obligatoire.",
   "Message is not in scheduled state": "Le message n'est pas planifié",
+  "This email is already being sent": "Cet e-mail est déjà en cours d'envoi",
   "Message is not snoozed": "Le message n'est pas en pause",
   "Message not found": "Message introuvable",
   "Method {0} is not supported by the app gateway": "La méthode {0} n'est pas prise en charge par la passerelle d'applications",

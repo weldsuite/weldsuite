@@ -224,6 +224,7 @@ export const weldchat = {
     rename: 'Renombrar',
   },
   channelHeader: {
+    backToList: 'Volver a los chats',
     showMemberDetails: 'Mostrar detalles del miembro',
     showMembers: 'Mostrar miembros',
     bookmarks: 'Marcadores',

@@ -584,6 +584,7 @@ pub(super) async fn reply(
                 .get("replyAll")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            recipients: None,
             attachments,
             idempotency_key: key.clone(),
             from_address: None,

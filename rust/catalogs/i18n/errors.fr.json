@@ -2371,6 +2371,7 @@
   "This domain is already being managed in your workspace.": "Ce domaine est déjà géré dans votre espace de travail.",
   "This domain is already in use.": "Ce domaine est déjà utilisé.",
   "This download link has expired. Get a new one in Settings → Data export.": "Ce lien de téléchargement a expiré. Obtenez-en un nouveau dans Paramètres → Export des données.",
+  "This email is already being sent": "Cet e-mail est déjà en cours d'envoi",
   "This endpoint requires an active organization.": "Ce point de terminaison nécessite une organisation active.",
   "This export has expired. Start a new one.": "Cet export a expiré. Lancez-en un nouveau.",
   "This export is not ready to download.": "Cet export n'est pas encore prêt à être téléchargé.",

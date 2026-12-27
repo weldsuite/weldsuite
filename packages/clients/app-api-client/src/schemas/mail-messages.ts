@@ -36,6 +36,9 @@ export const replyMailMessageSchema = z.object({
   body: z.string().optional(),
   htmlBody: z.string().optional(),
   replyAll: z.boolean().default(false),
+  /** Exactly who the reply goes to, when the sender changed the recipients; absent = derived from the message and `replyAll`. */
+  to: z.array(z.string().email()).min(1).optional(),
+  cc: z.array(z.string().email()).optional(),
   attachments: z
     .array(
       z.object({

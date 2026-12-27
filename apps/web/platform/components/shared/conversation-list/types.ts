@@ -52,6 +52,8 @@ export interface ConversationListProps {
   contextMenuItems?: (item: ConversationItem) => ReactNode;
   onLabelDrop?: (item: ConversationItem, labelData: { name: string; accountIds?: string[] }) => void;
   error?: string | null;
+  /** Shows "Try again" under the error. */
+  onRetry?: () => void;
   currentPage?: number;
   totalPages?: number;
   totalCount?: number;
