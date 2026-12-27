@@ -146,6 +146,11 @@ function parseRecordForm(form: FormData, td: ReturnType<typeof useI18n>['t']['ho
   return problem ? { error: problem.message } : data;
 }
 
+/** The Forwarding tab, on an install that forwards domains. */
+function forwardingTabs(available: boolean, label: string): PageTab[] {
+  return available ? [{ id: 'forwarding', label, icon: CornerUpRight }] : [];
+}
+
 export function DomainDetailContent({
   domain,
   dnsZone,
@@ -273,9 +278,7 @@ export function DomainDetailContent({
 
   const tabs: PageTab[] = [
     { id: 'dns', label: td.dnsRecords, icon: ListCollapse, count: dnsRecords.length },
-    ...(forwardingAvailable
-      ? [{ id: 'forwarding', label: t.host.domainForwards.tab, icon: CornerUpRight }]
-      : []),
+    ...forwardingTabs(forwardingAvailable, t.host.domainForwards.tab),
     { id: 'nameservers', label: td.nameservers, icon: Server },
     { id: 'settings', label: td.settings, icon: SettingsIcon },
   ];
