@@ -24,7 +24,7 @@ import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
 import { isTimeBillingAvailable, useInvoiceFromTime, useUnbilledTime } from '@/hooks/queries/use-weldbooks-time-billing-queries';
 import { errorDetails, isWeldbooksRequestError } from '@/lib/api/domains/weldbooks-banking';
-import { TIME_GROUPINGS, type TimeGrouping, type UnbilledProject } from '@/lib/api/domains/weldbooks-time-billing';
+import { TIME_GROUPINGS, type TimeGrouping, type UnbilledCustomer, type UnbilledProject } from '@/lib/api/domains/weldbooks-time-billing';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import {
@@ -133,6 +133,56 @@ function UnbilledHeader({
   );
 }
 
+/** The set with this one added, or taken out when it was in. */
+function toggled(current: ReadonlySet<string>, key: string): ReadonlySet<string> {
+  const next = new Set(current);
+  if (!next.delete(key)) next.add(key);
+  return next;
+}
+
+/** The selected customer's hours and costs, each with its checkbox. */
+function CustomerWork({
+  copy,
+  customer,
+  unchecked,
+  onToggle,
+  onToggleProject,
+  pickedCosts,
+  onToggleCost,
+}: Readonly<{
+  copy: UnbilledCopy;
+  customer: UnbilledCustomer;
+  unchecked: ReadonlySet<string>;
+  onToggle: (entryId: string) => void;
+  onToggleProject: (project: UnbilledProject, checked: boolean) => void;
+  pickedCosts: ReadonlySet<string>;
+  onToggleCost: (key: string) => void;
+}>) {
+  const { formatDate } = useWeldbooksFormat();
+  const entries = entriesOf(customer);
+  const selected = entries.filter((entry) => !unchecked.has(entry.id)).length;
+  const earliest = entries.map((entry) => entry.date).sort((a, b) => a.localeCompare(b))[0];
+  return (
+    <>
+      <div>
+        <h2 className="text-lg font-semibold">{customer.customer.name}</h2>
+        {earliest ? (
+          <p className="text-sm text-muted-foreground">{copy.since.replace('{date}', formatDate(earliest))}</p>
+        ) : null}
+      </div>
+      {entries.length > 0 ? (
+        <>
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {copy.selectedOf.replace('{selected}', String(selected)).replace('{total}', String(entries.length))}
+          </p>
+          <EntriesTable customer={customer} unchecked={unchecked} onToggle={onToggle} onToggleProject={onToggleProject} />
+        </>
+      ) : null}
+      {costsOf(customer).length > 0 ? <CostsTable customer={customer} picked={pickedCosts} onToggle={onToggleCost} /> : null}
+    </>
+  );
+}
+
 export default function UnbilledTimePage() {
   const { t } = useI18n();
   const copy = t.weldbooksContactPage.unbilled;
@@ -141,7 +191,7 @@ export default function UnbilledTimePage() {
   const { open: openPanel } = useObjectPanel();
   // The new draft opens as a panel over this page, deep-linked with `?stack=`.
   useObjectPanelUrlSync('/weldbooks/time/unbilled');
-  const { formatDate, entity } = useWeldbooksFormat();
+  const { entity } = useWeldbooksFormat();
   // The server writes the lines in the entity's language, not the reader's.
   const entityLocale = entity?.locale;
 
@@ -189,18 +239,6 @@ export default function UnbilledTimePage() {
     setUnchecked(new Set());
     setPickedCosts(new Set());
   };
-  const toggleCost = (key: string) =>
-    setPickedCosts((current) => {
-      const next = new Set(current);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
-  const toggle = (entryId: string) =>
-    setUnchecked((current) => {
-      const next = new Set(current);
-      if (!next.delete(entryId)) next.add(entryId);
-      return next;
-    });
   const toggleProject = (project: UnbilledProject, checked: boolean) =>
     setUnchecked((current) => {
       const next = new Set(current);
@@ -259,7 +297,6 @@ export default function UnbilledTimePage() {
     body = <EmptyState icon={Clock} title={copy.empty} description={copy.emptyDescription} className="m-6" />;
   } else {
     const tooMany = chosenCount > MAX_ENTRIES;
-    const earliest = entries.map((entry) => entry.date).sort((a, b) => a.localeCompare(b))[0];
     body = (
       <ListDetailLayout
         listWidth={320}
@@ -273,23 +310,15 @@ export default function UnbilledTimePage() {
               <ArrowLeft className="mr-1 h-4 w-4" aria-hidden />
               {copy.customersLabel}
             </Button>
-            <div>
-              <h2 className="text-lg font-semibold">{selected.customer.name}</h2>
-              {earliest ? (
-                <p className="text-sm text-muted-foreground">{copy.since.replace('{date}', formatDate(earliest))}</p>
-              ) : null}
-            </div>
-            {entries.length > 0 ? (
-              <>
-                <p className="text-xs text-muted-foreground" aria-live="polite">
-                  {copy.selectedOf
-                    .replace('{selected}', String(chosen.length))
-                    .replace('{total}', String(entries.length))}
-                </p>
-                <EntriesTable customer={selected} unchecked={unchecked} onToggle={toggle} onToggleProject={toggleProject} />
-              </>
-            ) : null}
-            {costs.length > 0 ? <CostsTable customer={selected} picked={pickedCosts} onToggle={toggleCost} /> : null}
+            <CustomerWork
+              copy={copy}
+              customer={selected}
+              unchecked={unchecked}
+              onToggle={(entryId) => setUnchecked((current) => toggled(current, entryId))}
+              onToggleProject={toggleProject}
+              pickedCosts={pickedCosts}
+              onToggleCost={(key) => setPickedCosts((current) => toggled(current, key))}
+            />
           </div>
 
           <aside className="min-w-0 space-y-4 xl:sticky xl:top-4 xl:self-start">
