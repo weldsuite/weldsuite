@@ -511,7 +511,7 @@ mod tests {
         let db = sqlx::postgres::PgPoolOptions::new()
             .acquire_timeout(Duration::from_millis(50))
             .connect_lazy("postgres://nobody@127.0.0.1:1/none")
-            .unwrap();
+            .unwrap_or_else(|error| panic!("a lazy pool: {error}"));
         let context = MailContext {
             db,
             clerk_org_id: "org_1".to_owned(),
@@ -529,7 +529,7 @@ mod tests {
         let delivery = send(&context, "ws_1", &mail(), Kind::Confirmed).await;
         assert_eq!(delivery, Delivery::Sent);
         assert_eq!(system.sent().len(), 2);
-        assert!(customer.sent().is_empty());
+        assert_eq!(customer.sent().len(), 0);
     }
 
     #[test]

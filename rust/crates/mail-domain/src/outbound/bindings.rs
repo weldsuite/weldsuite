@@ -76,6 +76,12 @@ mod tests {
         Arc::new(RecordingMailTransport::default())
     }
 
+    fn is(bindings: &OutboundBindings, expected: &Arc<dyn MailTransport>) -> bool {
+        bindings
+            .system_transport()
+            .is_some_and(|found| Arc::ptr_eq(&found, expected))
+    }
+
     #[test]
     fn system_mail_takes_the_system_relay_before_the_customer_one() {
         let (customer, system) = (transport(), transport());
@@ -84,16 +90,13 @@ mod tests {
             system: Some(Arc::clone(&system)),
             ..OutboundBindings::default()
         };
-        assert!(Arc::ptr_eq(&both.system_transport().unwrap(), &system));
+        assert!(is(&both, &system));
 
         let customer_only = OutboundBindings {
             system: None,
             ..both
         };
-        assert!(Arc::ptr_eq(
-            &customer_only.system_transport().unwrap(),
-            &customer
-        ));
+        assert!(is(&customer_only, &customer));
         assert!(OutboundBindings::default().system_transport().is_none());
     }
 }
