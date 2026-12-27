@@ -95,6 +95,7 @@ import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useLinkedRepos } from '@/hooks/queries/use-github-queries';
 import { InlineSubtaskInput } from './inline-subtask-input';
 import { TaskDurationField } from './task-duration-field';
+import { TaskSourceHr } from './task-source-hr';
 import { TaskSourceTicket } from './task-source-ticket';
 import { Link } from '@/lib/router';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
@@ -1740,6 +1741,9 @@ export function TaskDetailContent({
           {task.sourceType && task.sourceId && (
             <TaskSourceTicket sourceType={task.sourceType} sourceId={task.sourceId} />
           )}
+
+          {/* The WeldHR checklist the task belongs to */}
+          {task.hrSource && <TaskSourceHr source={task.hrSource} />}
 
           {onSaveCustomFields && (
             <CustomFieldsSidebarSection

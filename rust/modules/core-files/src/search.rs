@@ -1568,7 +1568,7 @@ async fn search_rows(
         }
         SearchType::Project => search_projects(db, &term).await,
         SearchType::Domain => search_domains(db, &term).await,
-        SearchType::Task => search_tasks(db, q, &term).await,
+        SearchType::Task => search_tasks(db, q, &term, who.user_id).await,
         SearchType::MergeIssue => search_merge_issues(db, q, &term).await,
         SearchType::MergePullRequest => search_merge_pull_requests(db, q, &term).await,
         SearchType::Sheet => search_files(db, FileKind::Sheet, q, limit, who).await,
@@ -1816,7 +1816,13 @@ async fn search_agents(
 }
 
 /// Tasks by title or key, and by number: "TASK-1042", "#1042" or "1042".
-async fn search_tasks(db: &PgPool, q: &str, term: &Term) -> Result<Vec<Value>, DbErr> {
+/// A task from `WeldHR` only for the people on it.
+async fn search_tasks(
+    db: &PgPool,
+    q: &str,
+    term: &Term,
+    user_id: Option<&str>,
+) -> Result<Vec<Value>, DbErr> {
     use tasks::Column as C;
     let reference = q.trim();
     let reference = reference.strip_prefix('#').unwrap_or(reference);
@@ -1841,6 +1847,9 @@ async fn search_tasks(db: &PgPool, q: &str, term: &Term) -> Result<Vec<Value>, D
         .column_as(C::Number, "number")
         .column_as(C::Status, "status")
         .filter(C::DeletedAt.is_null())
+        .filter(weldsuite_flow_domain::hr_tasks::hr_tasks_open_to(
+            user_id.unwrap_or_default(),
+        ))
         .filter(matching);
     let then = [col(C::UpdatedAt), col(C::Id)];
     ranked(db, rows, best_score(&columns, term), then, term.limit).await
