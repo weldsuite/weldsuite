@@ -414,7 +414,7 @@ pub(crate) struct NewWorkflow {
 /// What a workflow write's transaction fails with: the ORM's error, whether
 /// the statement was the ORM's or SQL (`atomically_with` converts from
 /// `sqlx::Error`).
-struct Rollback(DbErr);
+pub(crate) struct Rollback(pub(crate) DbErr);
 
 impl From<DbErr> for Rollback {
     fn from(error: DbErr) -> Self {
