@@ -2429,6 +2429,18 @@ export const settings = {
     tabs: {
       offline: 'Copias sin conexión',
       templates: 'Plantillas',
+      leaks: 'Contraseñas filtradas',
+    },
+    leaks: {
+      title: 'Contraseñas filtradas',
+      description: 'Cuántos compañeros tienen un inicio de sesión con una contraseña de una filtración de datos conocida, en todas las cajas fuertes, también las personales. Ves cantidades, nunca qué inicio de sesión ni de quién.',
+      loadFailed: 'No se pudo comprobar si hay contraseñas filtradas.',
+      off: 'En este espacio de trabajo no se comprueba si las contraseñas se han filtrado.',
+      incomplete: 'No se pudieron comprobar todas las contraseñas. Las cifras reales pueden ser mayores.',
+      members: 'Personas afectadas',
+      ofMembers: 'de {count} con una contraseña guardada',
+      logins: 'Inicios de sesión filtrados',
+      ofLogins: 'de {count} comprobados',
     },
     offline: {
       title: 'Copias sin conexión',
@@ -4349,6 +4361,7 @@ export const settings = {
       developerTools: 'Herramientas de desarrollo',
       ecommerce: 'Comercio electrónico',
       domains: 'Dominios',
+      security: 'Seguridad',
       other: 'Otros',
     },
     noMatchTitle: 'Ningún servicio coincide',
@@ -4405,6 +4418,7 @@ export const settings = {
     data: {
       telnyx: 'Números de teléfono, llamadas y sus grabaciones, mensajes de texto y datos de quien llama',
       cloudflare: 'Nombres de los dominios registrados allí y su configuración de renovación automática y bloqueo de transferencia',
+      haveibeenpwned: 'Los primeros 5 caracteres de un hash de cada contraseña guardada, nunca la contraseña ni de quién es',
       google: 'Eventos del calendario, correo enviado y respuestas leídas a través de Gmail, y filas de hojas de cálculo',
       microsoft: 'Dispositivos gestionados, repositorios y pull requests, y mensajes de Teams',
       slack: 'Mensajes, canales y las personas que participan en ellos',
@@ -4425,6 +4439,7 @@ export const settings = {
       'call-telephony': 'Números de teléfono, llamadas y grabaciones de WeldCall',
       'desk-phone': 'El canal telefónico de WeldDesk',
       'connect-sms': 'El paso "Enviar SMS" de WeldConnect',
+      'pass-leaks': 'La comprobación de contraseñas filtradas de WeldPass',
       'host-registrar': 'Dominios de WeldHost registrados en Cloudflare Registrar',
       'calendar-google': 'Sincronización de Google Calendar',
       'connect-google': 'Los pasos de Gmail, Google Sheets y Google Calendar de WeldConnect',

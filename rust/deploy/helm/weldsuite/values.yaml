@@ -2712,6 +2712,14 @@ cron:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 55
+    # WeldPass: the weekly check for leaked passwords at Have I Been Pwned,
+    # for the workspaces the pass_leak_check due index lists: on the EU
+    # edition those that switched the service on, else none without
+    # WELDPASS_BREACH_CHECK=true.
+    pass-leak-check:
+      enabled: true
+      schedule: "25 4 * * *"
+      activeDeadlineSeconds: 3000
     # WeldMail: hard-delete mail that has been in Trash or Spam, or deleted,
     # for more than 30 days, for the workspaces the mail_purge due index
     # lists. A mailbox can keep its Trash and Spam (Settings, Apps,

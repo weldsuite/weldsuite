@@ -41,6 +41,9 @@
 //! - `mail-follow-ups` (every minute): `WeldMail`'s "remind me if nobody
 //!   replies" reminders that came due, for the workspaces the
 //!   `mail_follow_up` due index lists (`weldsuite_mail::cron::follow_ups`).
+//! - `pass-leak-check` (daily, 04:25 UTC): `WeldPass`'s weekly check for
+//!   leaked passwords, for the workspaces the `pass_leak_check` due index
+//!   lists (`weldsuite_pass::breach_sweep`).
 //! - `forms-reminders` and `forms-digest` (every 15 minutes): WeldForms'
 //!   automatic invitation reminders and the daily response digest, for the
 //!   workspaces the `forms_reminders` / `forms_digest` due index lists
@@ -289,6 +292,7 @@ const JOBS: &[&str] = &[
     "drive-trash-purge",
     "mail-trash-purge",
     "mail-follow-ups",
+    "pass-leak-check",
     "flow-approval-due",
     "flow-benefit-measure",
     "flow-status-reports",
@@ -374,6 +378,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "drive-trash-purge" => drive_trash_purge(config).await,
             "mail-trash-purge" => Box::pin(mail_trash_purge(config)).await,
             "mail-follow-ups" => Box::pin(mail_follow_ups(config)).await,
+            "pass-leak-check" => Box::pin(pass_leak_check(config)).await,
             "flow-approval-due" => flow_approval_due(config).await,
             "flow-benefit-measure" => flow_benefit_measure(config).await,
             "flow-status-reports" => flow_status_reports(config).await,
@@ -2061,6 +2066,66 @@ async fn mail_follow_ups(config: Config) -> Result<(), Box<dyn std::error::Error
         })
     );
     // Entity events go out in the background: let them finish.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `pass-leak-check`: the due workspaces' weekly check for leaked passwords.
+async fn pass_leak_check(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_pass::breach_sweep::SweepTenants = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            let tenant = workspaces
+                .tenant(&reference)
+                .await
+                .map_err(|error| error.to_string())?;
+            let org = tenant.clerk_org_id.clone().unwrap_or(reference);
+            Ok((tenant.db, org))
+        })
+    });
+    let notifier = weldsuite_notifications::Notifier {
+        realtime: infra.realtime.clone(),
+        http: crate::routes::shared_outbound(),
+        ..weldsuite_notifications::Notifier::default()
+    };
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_pass::breach_sweep::run_leak_check(
+        &master,
+        &tenants,
+        &weldsuite_pass::PassState::from_env(),
+        &notifier,
+        now,
+    )
+    .await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "pass-leak-check",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "notified": tick.notified,
+            },
+        })
+    );
+    // Pushes and realtime messages go out in the background: let them finish.
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
         .await

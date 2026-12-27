@@ -175,12 +175,32 @@ export interface WeldPassItemImportResult {
   warnings: WeldPassImportNote[];
 }
 
-export type WeldPassPasswordIssue = 'weak' | 'reused' | 'old';
+export type WeldPassPasswordIssue = 'leaked' | 'weak' | 'reused' | 'old';
 
 export interface WeldPassHealthEntry extends WeldPassItem {
   issues: WeldPassPasswordIssue[];
   /** How many of the caller's logins share this password, itself included. */
   reuseCount: number;
+  /** How often the password was seen in known data breaches, when it was. */
+  leakCount?: number;
+}
+
+/**
+ * Whether passwords were checked against known breaches: `off` when the
+ * workspace doesn't use the service, `incomplete` when it didn't answer for
+ * every password.
+ */
+export type WeldPassLeakCheck = 'on' | 'off' | 'incomplete';
+
+/** Counts over the whole workspace; never which login, or whose. */
+export interface WeldPassWorkspaceLeaks {
+  leakCheck: WeldPassLeakCheck;
+  /** Teammates who can open a login with a password. */
+  members: number;
+  /** Those who can open one whose password leaked. */
+  affectedMembers: number;
+  checked: number;
+  leaked: number;
 }
 
 export interface WeldPassHealthReport {
@@ -190,6 +210,9 @@ export interface WeldPassHealthReport {
   weak: number;
   reused: number;
   old: number;
+  /** With `leaks: true` only; a server older than the check leaves it out. */
+  leaked?: number;
+  leakCheck?: WeldPassLeakCheck;
   /** Only the logins with something to fix, worst first. */
   items: WeldPassHealthEntry[];
 }
@@ -351,8 +374,14 @@ export function createWeldPassPasswordsApi(api: ClientApi) {
     },
 
     // Health ---------------------------------------------------------------
-    passwordHealth(): Promise<DataResponse<WeldPassHealthReport>> {
-      return api.get(`${base}/password-health`);
+    /** With `leaks`, passwords are also checked against known breaches. */
+    passwordHealth(options: { leaks?: boolean } = {}): Promise<DataResponse<WeldPassHealthReport>> {
+      return api.get(`${base}/password-health${options.leaks ? '?leaks=true' : ''}`);
+    },
+
+    /** Needs `passwords:manage`. */
+    workspaceLeaks(): Promise<DataResponse<WeldPassWorkspaceLeaks>> {
+      return api.get(`${base}/password-health/workspace`);
     },
 
     // Templates ------------------------------------------------------------

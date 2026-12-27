@@ -1464,6 +1464,7 @@ mod tests {
             root_keys: RootKeyring::default(),
             http: Arc::new(ReqwestTransport::new()),
             sync,
+            breach_check: false,
             trusted_proxies: 1,
         }
     }

@@ -107,6 +107,8 @@ vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
   }),
 }));
 
+vi.mock('@/components/outside-eu/outside-eu-notice', () => ({ OutsideEuNotice: () => null }));
+
 vi.mock('./components/import-dialog', () => ({ ImportDialog: () => null }));
 vi.mock('./components/item-detail-dialog', () => ({
   ItemDetailDialog: ({ item, onClose }: { item: { id: string }; onClose: () => void }) => (

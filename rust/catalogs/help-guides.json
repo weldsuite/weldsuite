@@ -9579,7 +9579,7 @@
         },
         {
           "id": "tools",
-          "text": "Under **Tools** in the extension:\n\n- **Password generator**: make a strong password with the length and characters you choose, then **Copy** it or **Fill into page**.\n- **Password health**: the counts of weak, reused and old passwords, and the logins that need attention. See [Password health](/weldpass/password-health).",
+          "text": "Under **Tools** in the extension:\n\n- **Password generator**: make a strong password with the length and characters you choose, then **Copy** it or **Fill into page**.\n- **Password health**: the counts of weak, reused and old passwords, and the logins that need attention. See [Password health](/weldpass/password-health).\n- **Data breach scanner**: the logins whose password appears in a known data breach, when your workspace allows the check. See [Leaked passwords](/weldpass/password-health#leaked-passwords).",
           "title": "Tools"
         },
         {
@@ -9622,12 +9622,12 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Passwords** | Every item you can open, from all your vaults. This is where WeldPass opens. |\n| **Vaults** | Your personal vault and the shared vaults you are in. |\n| **Password health** | Weak, reused and old passwords. |\n| **Projects** | The secrets of your apps, for people allowed to read them. |\n\nYou only see the pages your role allows. Someone who can use the password manager starts on **Passwords**; someone who only works with app secrets starts on **Projects**.",
+          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Passwords** | Every item you can open, from all your vaults. This is where WeldPass opens. |\n| **Vaults** | Your personal vault and the shared vaults you are in. |\n| **Password health** | Leaked, weak, reused and old passwords. |\n| **Projects** | The secrets of your apps, for people allowed to read them. |\n\nYou only see the pages your role allows. Someone who can use the password manager starts on **Passwords**; someone who only works with app secrets starts on **Projects**.",
           "title": "Where things are"
         },
         {
           "id": "how-weld-pass-protects-your-passwords",
-          "text": "- **One sign-in.** WeldPass opens with your WeldSuite account. There is no separate master password to remember or lose.\n- **Encrypted at rest.** Every item is stored encrypted. Lists show only titles and websites. A password is decrypted at the moment you reveal, copy, edit or fill it.\n- **Every look is recorded.** Revealing an item, copying a password, showing a 2FA code and filling a login are all written to the vault's activity.\n- **Personal means personal.** Nobody else can open your personal vault, workspace admins included.\n- **No password fingerprints.** The health report is worked out when you open it. WeldPass keeps no hash or hint of your passwords.",
+          "text": "- **One sign-in.** WeldPass opens with your WeldSuite account. There is no separate master password to remember or lose.\n- **Encrypted at rest.** Every item is stored encrypted. Lists show only titles and websites. A password is decrypted at the moment you reveal, copy, edit or fill it.\n- **Every look is recorded.** Revealing an item, copying a password, showing a 2FA code and filling a login are all written to the vault's activity.\n- **Personal means personal.** Nobody else can open your personal vault, workspace admins included.\n- **No password fingerprints.** The health report is worked out when you open it. WeldPass keeps no hash or hint of your passwords. A check for leaked passwords is off until an admin allows it, and [sends only a small part of a code](/weldpass/password-health#leaked-passwords), never a password.",
           "title": "How WeldPass protects your passwords"
         },
         {
@@ -9637,7 +9637,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Store and use passwords](/weldpass/passwords) | Add logins, notes and cards, the generator, 2FA codes, history, import |\n| [Share passwords with vaults](/weldpass/vaults) | Shared vaults, members and roles, moving items, activity |\n| [Password health](/weldpass/password-health) | Find and fix weak, reused and old passwords |\n| [Browser extension](/weldpass/browser-extension) | Install, sign in, fill and save logins, passkeys |\n| [App secrets](/weldpass/projects) | Projects, environments, .env import and export, audit log |\n| [WeldPass settings](/weldpass/settings) | Offline copies on phones, and item templates |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Store and use passwords](/weldpass/passwords) | Add logins, notes and cards, the generator, 2FA codes, history, import |\n| [Share passwords with vaults](/weldpass/vaults) | Shared vaults, members and roles, moving items, activity |\n| [Password health](/weldpass/password-health) | Find and fix leaked, weak, reused and old passwords |\n| [Browser extension](/weldpass/browser-extension) | Install, sign in, fill and save logins, passkeys |\n| [App secrets](/weldpass/projects) | Projects, environments, .env import and export, audit log |\n| [WeldPass settings](/weldpass/settings) | Offline copies on phones, item templates, and how many people have a leaked password |",
           "title": "Guides"
         },
         {
@@ -9650,7 +9650,7 @@
     },
     {
       "app": "WeldPass",
-      "description": "Find the weak, reused and old passwords in your WeldPass vaults and change them.",
+      "description": "Find the leaked, weak, reused and old passwords in your WeldPass vaults and change them.",
       "path": "/weldpass/password-health",
       "sections": [
         {
@@ -9660,17 +9660,22 @@
         },
         {
           "id": "what-is-checked",
-          "text": "| Issue | Meaning |\n| --- | --- |\n| **Weak** | The password is short or predictable, so it is easy to guess. |\n| **Reused** | The same password is used for more than one login. The list says on how many. |\n| **Old** | The password has not changed for more than a year. |\n\nOnly logins that have a password are checked. Reuse is counted across the vaults you can open, so a password a teammate also uses in a vault you are not in doesn't count.\n\nWeldPass works the report out each time you open it. It keeps no fingerprint or hint of your passwords to do this.",
+          "text": "| Issue | Meaning |\n| --- | --- |\n| **Leaked** | The password appears in a known data breach, so others can guess it. Checked only when your workspace allows it, see [Leaked passwords](#leaked-passwords). |\n| **Weak** | The password is short or predictable, so it is easy to guess. |\n| **Reused** | The same password is used for more than one login. The list says on how many. |\n| **Old** | The password has not changed for more than a year. |\n\nOnly logins that have a password are checked. Reuse is counted across the vaults you can open, so a password a teammate also uses in a vault you are not in doesn't count.\n\nWeldPass works the report out each time you open it. It keeps no fingerprint or hint of your passwords to do this.",
           "title": "What is checked"
         },
         {
+          "id": "leaked-passwords",
+          "text": "WeldPass can check whether a saved password appears in a known data breach. It asks **Have I Been Pwned**, a service in Australia that lists hundreds of millions of leaked passwords.\n\nThe check is off until an owner or admin allows it:\n\n1. Go to **Settings → Services outside the EU**.\n2. Switch on **Have I Been Pwned** and confirm that data leaves the EU.\n\nYour passwords never leave WeldPass. It turns each one into a code (a SHA-1 hash) and sends only the first five characters of it, which hundreds of other passwords share. It compares the rest itself, and stores neither the code nor the result. Email addresses are not checked.\n\nWhen a password has leaked:\n\n- **Password health** counts the login under **Leaked**.\n- The login has a red shield in the **Passwords** list. When you open it, it says **This password has leaked**, with a **Change password** button.\n- WeldPass checks again every week and sends you a notification when more of the logins you can open have a leaked password, with a reminder once a month.\n\nIf the service doesn't answer for every password, the page says that not every password could be checked. A login without a warning may then still have leaked.\n\nPeople who can **Administer shared vaults** also see how many teammates are affected, see [WeldPass settings](/weldpass/settings#leaked-passwords).",
+          "title": "Leaked passwords"
+        },
+        {
           "id": "work-through-the-list",
-          "text": "1. Click **Password health** in the sidebar.\n2. Under **Needs attention**, the logins are grouped under **Weak**, **Reused** and **Old**, by their most serious issue. Each row shows the issues, the site, the vault and when the password last changed.\n3. Click a login to open it, then **Edit** to set a new password. Use **Generate** for a strong one, see [Store and use passwords](/weldpass/passwords#generate-a-password).\n4. Change the password on the website itself too, then save the item in WeldPass.\n\nWhen nothing needs attention, the page says that all passwords look healthy.\n\n**Shared logins**\nTo change a password in a shared vault you need the **Editor** or **Manager** role in that vault. Viewers can open the login but not edit it.",
+          "text": "1. Click **Password health** in the sidebar.\n2. Under **Needs attention**, the logins are grouped under **Leaked**, **Weak**, **Reused** and **Old**, by their most serious issue. Each row shows the issues, the site, the vault and when the password last changed.\n3. Click a login to open it, then **Edit** (or **Change password** on a leaked one) to set a new password. Use **Generate** for a strong one, see [Store and use passwords](/weldpass/passwords#generate-a-password).\n4. Change the password on the website itself too, then save the item in WeldPass.\n\nWhen nothing needs attention, the page says that all passwords look healthy.\n\n**Shared logins**\nTo change a password in a shared vault you need the **Editor** or **Manager** role in that vault. Viewers can open the login but not edit it.",
           "title": "Work through the list"
         },
         {
           "id": "in-the-browser-extension",
-          "text": "The WeldPass browser extension shows the same report under its tools, with the number of logins checked, healthy, weak, reused and old. **Fix in WeldSuite** opens this page in WeldSuite. See [Browser extension](/weldpass/browser-extension).",
+          "text": "The WeldPass browser extension shows the same report under its tools, with the number of logins checked, healthy, weak, reused and old. **Data breach scanner**, also under its tools, lists the logins with a leaked password. **Fix in WeldSuite** opens this page in WeldSuite. See [Browser extension](/weldpass/browser-extension).",
           "title": "In the browser extension"
         },
         {
@@ -9779,17 +9784,17 @@
     },
     {
       "app": "WeldPass",
-      "description": "Decide whether phones keep an offline copy of the vaults, revoke phones, and manage the templates people start items from.",
+      "description": "Decide whether phones keep an offline copy of the vaults, revoke phones, manage the templates people start items from, and see how many people have a leaked password.",
       "path": "/weldpass/settings",
       "sections": [
         {
           "id": null,
-          "text": "WeldPass's settings are in **Settings → Apps → WeldPass**. They cover offline copies on phones and the templates for new items.",
+          "text": "WeldPass's settings are in **Settings → Apps → WeldPass**. They cover offline copies on phones and the templates for new items, and show how many people have a leaked password.",
           "title": null
         },
         {
           "id": "who-can-change-them",
-          "text": "Everyone who uses WeldPass can open the page. Only people who can **Administer shared vaults** (owners and admins, by default) can change the offline setting and the templates, and see every phone in the workspace. Everyone else sees the settings read-only, with only their own phones.",
+          "text": "Everyone who uses WeldPass can open the page. Only people who can **Administer shared vaults** (owners and admins, by default) can change the offline setting and the templates, and see every phone in the workspace. Everyone else sees the settings read-only, with only their own phones and without the **Leaked passwords** tab.",
           "title": "Who can change them"
         },
         {
@@ -9801,6 +9806,11 @@
           "id": "templates",
           "text": "A template gives a new item a ready set of custom fields, such as host, port and user for a server. People pick one under **Template** when they add an item, see [Store and use passwords](/weldpass/passwords#templates).\n\nThe **Templates** tab has two lists:\n\n- **Your templates**: the ones made for this workspace. Everyone who uses WeldPass can pick them.\n- **Built in**: the ones every workspace has. They can't be changed, but **Duplicate** makes a copy of your own.\n\n### Add a template\n\n1. Click **New template**, or **Duplicate** on an existing one.\n2. Enter a **Name** and choose an **Icon** and the **Item type**: **Login**, **Secure note** or **Card**.\n3. Under **Fields**, add the fields an item made from this template starts with. Each field has a label and a kind, like a custom field on an item.\n4. Click **Save**.\n\nUse **Edit**, **Duplicate** and **Delete** on a template's row to manage it. A workspace can have up to 100 templates of its own.\n\nItems keep their own copy of the fields. Changing or deleting a template changes no item that was made from it; a deleted template is just no longer offered.",
           "title": "Templates"
+        },
+        {
+          "id": "leaked-passwords",
+          "text": "The **Leaked passwords** tab shows how many people in the workspace have a login with a password from a known data breach, and how many logins that is. It covers every vault, personal ones included, but shows only counts: never which login it is, or whose. Everyone affected sees their own logins in [Password health](/weldpass/password-health#leaked-passwords) and gets a notification.\n\nThe numbers appear once **Have I Been Pwned** is switched on in **Settings → Services outside the EU**.",
+          "title": "Leaked passwords"
         },
         {
           "id": "next-steps",

@@ -213,7 +213,7 @@ describe('routing', () => {
       [{ type: 'items:match', url: 'https://example.com' }, 'matchItems', ['https://example.com']],
       [{ type: 'items:list' }, 'listItems', [{ type: 'login' }]],
       [{ type: 'vaults:list' }, 'listVaults', []],
-      [{ type: 'health:get' }, 'passwordHealth', []],
+      [{ type: 'health:get' }, 'passwordHealth', [{ leaks: true }]],
       [{ type: 'notifications:read', id: 'n' }, 'notifications.markRead', ['n']],
       [{ type: 'notifications:read-all' }, 'notifications.markAllRead', []],
       [{ type: 'item:reveal', vaultId: 'v', itemId: 'i' }, 'revealItem', ['v', 'i']],

@@ -961,6 +961,52 @@ describe('Notifications', () => {
 });
 
 describe('Tools', () => {
+  const report = (patch: object) => () =>
+    ok({ checked: 2, healthy: 1, weak: 0, reused: 0, old: 0, leaked: 0, leakCheck: 'on', items: [], ...patch });
+
+  async function openBreachScanner(answer: () => unknown) {
+    replies['health:get'] = answer as (typeof replies)['health:get'];
+    await mount();
+    await click(button('Tools'));
+    await click(buttonStartingWith('Data breach scanner'));
+  }
+
+  it('lists only the logins whose password leaked', async () => {
+    await openBreachScanner(
+      report({
+        leaked: 1,
+        items: [
+          { ...login(), issues: ['leaked', 'weak'], reuseCount: 1, leakCount: 9 },
+          { ...login({ id: 'item_2', title: 'Figma' }), issues: ['old'], reuseCount: 1 },
+        ],
+      }),
+    );
+    expect(text()).toContain('Leaked passwords');
+    expect(text()).toMatch(/GitHub.*Leaked.*Weak/);
+    expect(text()).not.toContain('Figma');
+    await click(button('Fix in WeldSuite'));
+    expect(createTab).toHaveBeenCalledWith({ url: 'https://app.weldsuite.eu/weldpass/health' });
+  });
+
+  it('says none leaked only when every password was checked', async () => {
+    await openBreachScanner(report({}));
+    expect(text()).toContain('None of your passwords appear in a known data breach.');
+  });
+
+  it('does not call an incomplete check clean', async () => {
+    await openBreachScanner(report({ leakCheck: 'incomplete' }));
+    expect(text()).toContain('Not every password could be checked.');
+    expect(text()).not.toContain('None of your passwords');
+  });
+
+  it.each([{ leakCheck: 'off' }, { leakCheck: undefined }])(
+    'explains why nothing was checked (%o)',
+    async (patch) => {
+      await openBreachScanner(report(patch));
+      expect(text()).toContain('Your workspace does not check passwords for leaks.');
+    },
+  );
+
   it('shows the password health report, and links to fixing it in WeldSuite', async () => {
     replies['health:get'] = () =>
       ok({
@@ -976,11 +1022,6 @@ describe('Tools', () => {
       });
     await mount();
     await click(button('Tools'));
-    // The breach scanner isn't built yet.
-    const breach = buttonStartingWith('Data breach scanner');
-    expect(breach.disabled).toBe(true);
-    expect(breach.textContent).toContain('Coming soon');
-
     await click(buttonStartingWith('Password health'));
     expect(text()).toContain('1/3');
     const issues = Array.from(document.querySelectorAll('li')).map((row) => row.textContent ?? '');
