@@ -781,7 +781,7 @@ async fn send_now(
         let mailer = Mailer {
             db: caller.db.clone(),
             clerk_org_id: caller.clerk_org_id.clone(),
-            outbound: caller.outbound(&state),
+            outbound: caller.system_outbound(&state),
             environment: caller.env("ENVIRONMENT"),
             public_app_url: caller.env("PUBLIC_APP_URL"),
             from_override: caller.env("SYSTEM_EMAIL_FROM"),

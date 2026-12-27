@@ -16,6 +16,7 @@ interface Call {
 }
 let calls: Call[] = []
 let createStatus = 201
+let createDelivery = 'sent'
 /** What the backend answers a cancel or a reschedule with, when set. */
 let manageAnswers: Partial<Record<'cancel' | 'reschedule', { status: number; body: unknown }>> = {}
 
@@ -40,7 +41,7 @@ function stubBackend() {
       }
       if (url.endsWith('/bookings') && init.method === 'POST') {
         return createStatus === 201
-          ? json(201, { data: { bookingId: 'bk_1', manageToken: token, meetingUrl: 'https://meet.example.org/room', emailDelivery: 'sent' } })
+          ? json(201, { data: { bookingId: 'bk_1', manageToken: token, meetingUrl: 'https://meet.example.org/room', emailDelivery: createDelivery } })
           : json(409, { error: { code: 'SLOT_TAKEN', message: 'taken' } })
       }
       const manage = /\/(cancel|reschedule)$/.exec(url)?.[1] as 'cancel' | 'reschedule' | undefined
@@ -53,6 +54,7 @@ function stubBackend() {
 
 beforeEach(() => {
   createStatus = 201
+  createDelivery = 'sent'
   manageAnswers = {}
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-21T09:00:00Z'))
@@ -98,6 +100,19 @@ describe('booking a time', () => {
     expect(await screen.findByText(t.details.nameRequired)).toBeTruthy()
     expect(screen.getByLabelText(new RegExp(t.details.nameLabel)).getAttribute('aria-invalid')).toBe('true')
     expect(calls.some((call) => call.method === 'POST')).toBe(false)
+  })
+
+  it('says only that the email failed when the confirmation did not go out', async () => {
+    createDelivery = 'failed'
+    renderInPortal(<BookingFlow workspace="acme" info={{ ...info, page: { ...info.page, confirmationMessage: null } }} manage={null} />)
+    await pickFirstTime()
+    await fillAndSubmit()
+    expect(await screen.findByRole('heading', { name: t.confirmed.title })).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toContain(t.confirmed.emailFailed.replace('{host}', info.host.name))
+    expect(screen.queryByText(t.confirmed.defaultMessage.replace('{email}', 'ada@example.org'))).toBeNull()
+    expect(screen.queryByText(t.confirmed.manageNote)).toBeNull()
+    // The booking can still be changed from this page.
+    expect(screen.getByRole('button', { name: t.confirmed.cancel })).toBeTruthy()
   })
 
   it('goes back to the times with a message when the slot was taken', async () => {
