@@ -4327,6 +4327,7 @@
     "mail_label.created",
     "mail_label.updated",
     "mail_label.deleted",
+    "mail_security_settings.updated",
     "mail_signature.created",
     "mail_signature.updated",
     "mail_signature.deleted",

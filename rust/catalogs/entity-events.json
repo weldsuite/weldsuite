@@ -909,6 +909,9 @@
     "updated",
     "deleted"
   ],
+  "mail_security_settings": [
+    "updated"
+  ],
   "mail_signature": [
     "created",
     "updated",

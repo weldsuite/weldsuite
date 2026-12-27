@@ -2626,7 +2626,32 @@ export const settings = {
       limits: 'Limites d’envoi',
       labels: 'Libellés',
       rules: 'Règles',
+      security: 'Sécurité',
       groups: 'Groupes',
+    },
+    security: {
+      title: 'Protection contre le phishing',
+      description:
+        'WeldMail recherche des signes de phishing dans les e-mails entrants, comme le nom d’un collègue sur une adresse externe, un domaine qui ressemble au vôtre ou un lien qui ouvre un autre site que celui affiché.',
+      levels: {
+        relaxed: {
+          label: 'Souple',
+          hint: 'Affiche un avertissement sur les e-mails suspects, mais ne les déplace jamais vers le spam pour ces signes.',
+        },
+        standard: {
+          label: 'Standard',
+          hint: 'Affiche un avertissement sur les e-mails suspects et les déplace vers le spam lorsqu’il s’agit presque certainement de phishing.',
+        },
+        strict: {
+          label: 'Stricte',
+          hint: 'Déplace les e-mails vers le spam dès le premier signe fort. Signale aussi les signes plus faibles, comme une adresse de réponse différente, et les expéditeurs qui ne vous ont jamais écrit.',
+        },
+      },
+      save: 'Enregistrer',
+      saved: 'Protection contre le phishing mise à jour',
+      saveFailed: 'Échec de la mise à jour de la protection contre le phishing',
+      loadFailed: 'Échec du chargement de la protection contre le phishing',
+      adminOnly: 'Seul un propriétaire ou un administrateur peut modifier ceci.',
     },
     limits: {
       title: 'Limites d’envoi',

@@ -2706,7 +2706,32 @@ export const settings = {
         limits: 'Sending limits',
         labels: 'Labels',
         rules: 'Rules',
+        security: 'Security',
         groups: 'Groups',
+      },
+      security: {
+        title: 'Phishing protection',
+        description:
+          'WeldMail checks incoming email for signs of phishing, such as a colleague’s name on an outside address, a domain that resembles yours, or a link that opens another site than it shows.',
+        levels: {
+          relaxed: {
+            label: 'Relaxed',
+            hint: 'Shows a warning on suspicious email, but never moves it to Spam for these signs.',
+          },
+          standard: {
+            label: 'Standard',
+            hint: 'Shows a warning on suspicious email, and moves it to Spam when it is almost certainly phishing.',
+          },
+          strict: {
+            label: 'Strict',
+            hint: 'Moves email to Spam at the first strong sign. Also points out weaker signs, such as a different reply address, and senders who never wrote to you before.',
+          },
+        },
+        save: 'Save',
+        saved: 'Phishing protection updated',
+        saveFailed: 'Failed to update phishing protection',
+        loadFailed: 'Failed to load phishing protection',
+        adminOnly: 'Only an owner or admin can change this.',
       },
       limits: {
         title: 'Sending limits',
