@@ -1,5 +1,6 @@
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import type { QueryClient } from '@tanstack/react-query';
+import { TaskDatesProvider } from '@/contexts/task-dates-context';
 import { RootErrorFallback } from '@/components/root-error-fallback';
 import { ApiClientProvider } from '@/lib/api/api-provider';
 import { realtimeSocketUrl } from '@/lib/api/realtime-url';
@@ -114,6 +115,7 @@ function RootComponent() {
             <AccessibilityBridge>
               <WeldmeetLabelsBridge>
                 <SettingsProvider>
+                <TaskDatesProvider>
                   {/* Realtime must wrap the notification providers: the bell's
                       live `notification.<userId>` subscription (useTopic) reads
                       the workspace client from this context and silently gets
@@ -152,6 +154,7 @@ function RootComponent() {
                       </WorkspaceProvider>
                     </UnifiedNotificationProvider>
                   </RealtimeProviderWrapper>
+                </TaskDatesProvider>
                 </SettingsProvider>
               </WeldmeetLabelsBridge>
             </AccessibilityBridge>

@@ -61,6 +61,11 @@
     <string name="weldagent_chat_needs_credits">Razgovori zahtijevaju kredite, a vaš radni prostor ih više nema. Dopunite kredite da započnete razgovor.</string>
     <string name="weldagent_chat_new_title">Novi razgovor</string>
     <string name="weldagent_chat_pick_agent">Ko treba odgovoriti?</string>
+    <string name="weldagent_chat_report">Prijavi ovaj odgovor</string>
+    <string name="weldagent_chat_report_message">WeldSuite dobija ovaj odgovor i ono što napišeš ispod. Ostatak chata se ne šalje.</string>
+    <string name="weldagent_chat_report_placeholder">Šta nije u redu s njim? (opcionalno)</string>
+    <string name="weldagent_chat_report_send">Pošalji prijavu</string>
+    <string name="weldagent_chat_report_sent">Hvala. Pogledat ćemo ovaj odgovor.</string>
     <string name="weldagent_chat_title">Razgovor</string>
     <string name="weldagent_chat_top_up">Prikaži kredite</string>
     <string name="weldagent_chat_your_agents">Vaši agenti</string>

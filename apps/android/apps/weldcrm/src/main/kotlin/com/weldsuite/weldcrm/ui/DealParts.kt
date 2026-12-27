@@ -126,7 +126,7 @@ internal fun formFromDeal(deal: Deal, contactName: String?): DealForm {
         currency = CrmLogic.resolveCurrency(deal.currency),
         stageId = deal.stageId,
         probability = deal.probability,
-        closeDate = CrmLogic.dueDay(deal.expectedCloseDate),
+        closeDate = CrmLogic.closeDay(deal.expectedCloseDate),
         ownerId = deal.ownerId,
         contact = deal.primaryContactId?.let { RecordRef(RecordKind.PERSON, it, contactName) },
         leadSource = deal.leadSource.orEmpty(),
@@ -144,7 +144,7 @@ internal fun dealFormUpdate(form: DealForm, deal: Deal, customFields: CustomFiel
     currency = form.currency,
     stageId = form.stageId?.takeIf { it != deal.stageId },
     probability = form.probability,
-    closeDate = Change(form.closeDate?.let { CrmLogic.dueDateString(it) }),
+    closeDate = Change(form.closeDate?.let { CrmLogic.closeDateString(it) }),
     description = form.description,
     ownerId = form.ownerId,
     leadSource = form.leadSource,
@@ -159,7 +159,7 @@ internal fun dealFormUpdate(form: DealForm, deal: Deal, customFields: CustomFiel
 internal enum class DealPicker { ACTIONS, STAGE, CURRENCY, CHANCE, OWNER, CONTACT }
 
 /** A day of the deal (its closing date, when it was made) as the phone writes it; null without one. */
-internal fun dealDay(value: String?): String? = CrmLogic.dueDay(value)?.let(::dayText)
+internal fun dealDay(value: String?): String? = CrmLogic.closeDay(value)?.let(::dayText)
 
 /** The value, status and stage at the top of the deal screen. */
 @Composable

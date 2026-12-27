@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const state = vi.hoisted(() => ({
   dmByUser: vi.fn(),
+  isPersonal: false,
 }));
 
 const idle = { data: undefined, isLoading: false };
@@ -13,6 +14,9 @@ const mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false };
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@/hooks/use-personal-workspace', () => ({
+  usePersonalWorkspace: () => ({ isPersonal: state.isPersonal, hasMembers: true, hasAi: true }),
+}));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('@/lib/edition', () => ({ isModuleOffered: () => true, isFeatureAvailable: () => true }));
@@ -81,7 +85,10 @@ vi.mock('@weldsuite/ui/components/page-tabs', () => ({
 
 import { TeamMemberDetailsPanel, type TeamMemberDetail } from './team-member-details-panel';
 
-function renderPanel(member: TeamMemberDetail) {
+function renderPanel(
+  member: TeamMemberDetail,
+  props: Partial<React.ComponentProps<typeof TeamMemberDetailsPanel>> = {},
+) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <TeamMemberDetailsPanel
@@ -94,6 +101,7 @@ function renderPanel(member: TeamMemberDetail) {
         context="projects"
         renderContentOnly
         skipAnimation
+        {...props}
       />
     </QueryClientProvider>,
   );
@@ -121,6 +129,7 @@ const bob: TeamMemberDetail = {
 
 beforeEach(() => {
   state.dmByUser.mockReset();
+  state.isPersonal = false;
 });
 
 describe('TeamMemberDetailsPanel', () => {
@@ -139,5 +148,29 @@ describe('TeamMemberDetailsPanel', () => {
     expect(screen.queryByTitle('projects.memberDetails.voiceCall')).toBeNull();
     expect(screen.queryByTestId('tab-messages')).toBeNull();
     expect(screen.getByTestId('tab-profile')).toBeTruthy();
+  });
+
+  it('has roles per app and working hours in the settings of a company, not of private people', () => {
+    const { unmount } = renderPanel(ann, { context: 'settings' });
+    expect(screen.getByTestId('tab-permissions')).toBeTruthy();
+    unmount();
+
+    state.isPersonal = true;
+    renderPanel(ann, { context: 'settings' });
+    expect(screen.getByTestId('tab-profile')).toBeTruthy();
+    expect(screen.queryByTestId('tab-permissions')).toBeNull();
+    expect(screen.queryByTestId('tab-working-hours')).toBeNull();
+  });
+
+  it('keeps them out of the full-width panel of private people too', () => {
+    const { unmount } = renderPanel(ann, { context: 'settings', defaultExpanded: true });
+    expect(screen.getByTestId('tab-working-hours')).toBeTruthy();
+    unmount();
+
+    state.isPersonal = true;
+    renderPanel(ann, { context: 'settings', defaultExpanded: true });
+    expect(screen.getByTestId('tab-overview')).toBeTruthy();
+    expect(screen.queryByTestId('tab-permissions')).toBeNull();
+    expect(screen.queryByTestId('tab-working-hours')).toBeNull();
   });
 });

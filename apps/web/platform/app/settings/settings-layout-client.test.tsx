@@ -1,9 +1,17 @@
 import * as React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { SettingsLayoutClient } from './settings-layout-client';
 
-vi.mock('@/lib/router', () => ({ usePathname: () => '/settings/team' }));
+const env = vi.hoisted(() => ({ pathname: '/settings/team', isPersonal: false, replace: vi.fn() }));
+
+vi.mock('@/lib/router', () => {
+  const router = { replace: env.replace };
+  return { usePathname: () => env.pathname, useRouter: () => router };
+});
+vi.mock('@/hooks/use-personal-workspace', () => ({
+  usePersonalWorkspace: () => ({ isPersonal: env.isPersonal, hasMembers: true, hasAi: true }),
+}));
 vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({
     t: {
@@ -62,5 +70,33 @@ describe('SettingsLayoutClient member drawer reservation', () => {
       </SettingsLayoutClient>,
     );
     expect(spacer()?.style.width).toBe('480px');
+  });
+});
+
+describe('SettingsLayoutClient company pages', () => {
+  afterEach(() => {
+    env.pathname = '/settings/team';
+    env.isPersonal = false;
+    env.replace.mockClear();
+  });
+
+  it('sends private people from a company page to their profile', () => {
+    env.pathname = '/settings/api-keys';
+    env.isPersonal = true;
+    render(<SettingsLayoutClient>page</SettingsLayoutClient>);
+    expect(env.replace).toHaveBeenCalledWith('/settings');
+    expect(screen.queryByText('page')).toBeNull();
+  });
+
+  it('shows it to a company, and private people their own pages', () => {
+    env.pathname = '/settings/api-keys';
+    const { unmount } = render(<SettingsLayoutClient>page</SettingsLayoutClient>);
+    expect(screen.getByText('page')).toBeInTheDocument();
+    unmount();
+    env.pathname = '/settings/billing';
+    env.isPersonal = true;
+    render(<SettingsLayoutClient>page</SettingsLayoutClient>);
+    expect(screen.getByText('page')).toBeInTheDocument();
+    expect(env.replace).not.toHaveBeenCalled();
   });
 });

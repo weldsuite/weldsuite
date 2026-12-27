@@ -5,6 +5,7 @@ import {
   ListChecks,
   MessageCircleQuestion,
   Upload,
+  ListTree,
   Radio,
   BarChart3,
   MonitorPlay,
@@ -312,6 +313,9 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           group: nav.groups.behaviour,
           items: [
             { title: nav.live, href: '/weldpanel/live', icon: Radio, permission: 'panel_reports:read' },
+            // Names people, so it also needs the profiles permission (the API asks for both).
+            { title: nav.events, href: '/weldpanel/events', icon: ListTree, permission: 'panel_people:read' },
+            { title: nav.bots, href: '/weldpanel/bots', icon: Bot, permission: 'panel_people:read' },
             { title: nav.users, href: '/weldpanel/users', icon: Users, permission: 'panel_people:read' },
             { title: nav.groupProfiles, href: '/weldpanel/groups', icon: Building2, permission: 'panel_people:read' },
             { title: nav.recordings, href: '/weldpanel/recordings', icon: MonitorPlay, permission: 'panel_recordings:read' },

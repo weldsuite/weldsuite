@@ -97,6 +97,8 @@ import {
 import type { TranslationsType } from '@/lib/i18n/types';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
 import { isHrefOffered, isRouteOffered } from '@/lib/edition-routes';
+import { isSettingsPathOffered } from '@/lib/personal-settings';
+import type { PersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { withCreateIntent } from '@/hooks/use-create-intent';
 import { menuPermissionAllows, type MenuPermission } from './menu-permission';
 import { MODULE_CONFIGS } from './module-sidebar-configs';
@@ -606,7 +608,7 @@ export function extraNavigationCommands(t: TranslationsType): PaletteCommand[] {
 export function settingsCommands(
   t: TranslationsType,
   installed: ReadonlySet<string>,
-  opts?: { includeDesktop?: boolean; canManageObjects?: boolean },
+  opts?: { includeDesktop?: boolean; canManageObjects?: boolean; personal?: PersonalWorkspace },
 ): PaletteCommand[] {
   const menu = t.settings.menu;
   const search = t.settings.search;
@@ -657,7 +659,7 @@ export function settingsCommands(
     },
     {
       id: 'settings-team',
-      title: menu.teamMembers,
+      title: opts?.personal?.isPersonal ? menu.members : menu.teamMembers,
       subtitle: settingsTitle,
       keywords: `${menu.teamMembers} ${search.teamMembers} invite members`,
       href: '/settings/team',
@@ -705,7 +707,7 @@ export function settingsCommands(
     },
     {
       id: 'settings-business',
-      title: menu.businessSettings,
+      title: opts?.personal?.isPersonal ? menu.workspaceDetails : menu.businessSettings,
       subtitle: settingsTitle,
       keywords: `${menu.businessSettings} ${search.businessSettings} company`,
       href: '/settings/business',
@@ -846,9 +848,9 @@ export function settingsCommands(
     });
   }
 
-  // Edition flags (4.F3): only settings pages this deployment serves.
+  // Edition flags (4.F3): only settings pages this deployment serves. Private people find only their own.
   return links
-    .filter((link) => !link.href || isRouteOffered(link.href))
+    .filter((link) => !link.href || (isRouteOffered(link.href) && isSettingsPathOffered(link.href, opts?.personal)))
     .map((link) => ({
       ...link,
       group: 'settings' as const,

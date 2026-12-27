@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, picture?: string | null) => picture ?? undefined }));
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,6 +9,12 @@ import type { Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
 type DndProps = {
   onDragStart: (event: unknown) => void;
   onDragEnd: (event: unknown) => Promise<void>;
+};
+
+type DialogProps = {
+  open: boolean;
+  onSave: (data: Record<string, unknown>) => void;
+  onUpdate: (id: string, data: Record<string, unknown>) => void;
 };
 
 const state = vi.hoisted(() => ({
@@ -28,7 +34,9 @@ const state = vi.hoisted(() => ({
   stageUpdate: vi.fn(),
   persist: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
-  createDialogProps: null as null | { open: boolean; onSave: (data: Record<string, unknown>) => void },
+  setFilters: null as null | ((filters: unknown[]) => void),
+  updateTask: vi.fn(),
+  createDialogProps: null as null | DialogProps,
 }));
 
 vi.mock('sonner', () => ({ toast: state.toast }));
@@ -53,7 +61,10 @@ vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: (
 vi.mock('@/app/weldflow/contexts/project-permission-context', () => ({
   useProjectPermissions: () => ({ canWrite: state.canWrite, isAdmin: state.isAdmin }),
 }));
-vi.mock('@/components/objects/task/use-task-data', () => ({ TASK_DELETED_EVENT: 'weld:task-deleted' }));
+vi.mock('@/components/objects/task/use-task-data', () => ({
+  TASK_DELETED_EVENT: 'weld:task-deleted',
+  TASKS_CHANGED_EVENT: 'weld:tasks-changed',
+}));
 vi.mock('@/components/object-panel', () => ({
   useObjectPanel: () => ({ open: vi.fn() }),
   useObjectPanelNavigationSource: () => undefined,
@@ -63,9 +74,14 @@ vi.mock('@/app/weldflow/hooks/use-project-labels', () => {
   const setLabels = () => undefined;
   return { useProjectLabels: () => [labels, setLabels] };
 });
-vi.mock('@/components/entity-list', () => ({ FilterPills: () => null }));
+vi.mock('@/components/entity-list', () => ({
+  FilterPills: ({ onFiltersChange }: { onFiltersChange: (filters: unknown[]) => void }) => {
+    state.setFilters = onFiltersChange;
+    return null;
+  },
+}));
 vi.mock('@/app/weldcrm/task-dialog', () => ({
-  TaskDialog: (props: { open: boolean; onSave: (data: Record<string, unknown>) => void }) => {
+  TaskDialog: (props: DialogProps) => {
     state.createDialogProps = props;
     return props.open ? <div data-testid="task-dialog" /> : null;
   },
@@ -77,6 +93,7 @@ vi.mock('@/app/weldflow/lib/api-client', () => ({
     reorderTasks: (...args: unknown[]) => state.reorderTasks(...args),
     get: (...args: unknown[]) => state.getTask(...args),
     create: (...args: unknown[]) => state.createTask(...args),
+    update: (...args: unknown[]) => state.updateTask(...args),
   },
   membersApi: { list: vi.fn(async () => ({ success: true, data: [] })) },
   stagesApi: {
@@ -574,5 +591,55 @@ describe('PipelineView edit stage dialog', () => {
     await user.type(screen.getByLabelText('WIP limit'), '2');
     await user.click(screen.getByRole('button', { name: 'Save Changes' }));
     await waitFor(() => expect(state.toast.error).toHaveBeenCalledWith('The WIP limit couldn’t be saved.'));
+  });
+});
+
+describe('PipelineView, due dates', () => {
+  beforeAll(() => { vi.stubEnv('TZ', 'Europe/Amsterdam'); });
+  afterAll(() => { vi.unstubAllEnvs(); });
+
+  // Alpha is due 20 December in Amsterdam; Beta has no due date, only a start a week before it.
+  const dated = [
+    { id: 't1', number: 1, title: 'Alpha', stageId: 'st1', status: 'todo', dueDate: '2026-12-19T23:00:00.000Z' },
+    { id: 't2', number: 2, title: 'Beta', stageId: 'st1', status: 'todo', startDate: '2026-12-12T23:00:00.000Z' },
+  ];
+  const filter = (operator: string, value: string) =>
+    act(async () => state.setFilters!([{ id: 'f1', field: 'due', operator, value }]));
+
+  it('filters on the day the card shows, and never matches a task without a due date', async () => {
+    state.listAllPages.mockResolvedValue({ success: true, data: dated });
+    await showBoard(<PipelineView projectId="p1" />);
+    await filter('is', '2026-12-20');
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
+    expect(screen.queryByText('Beta')).not.toBeInTheDocument();
+    await filter('before', '2026-12-20');
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+  });
+
+  it('shows a due date changed in the task panel right away', async () => {
+    state.listAllPages.mockResolvedValue({ success: true, data: dated });
+    await showBoard(<PipelineView projectId="p1" />);
+    expect(screen.getByText('Dec 20')).toBeInTheDocument();
+    state.listAllPages.mockResolvedValue({ success: true, data: [{ ...dated[0], dueDate: '2026-12-27T23:00:00.000Z' }, dated[1]] });
+    act(() => void window.dispatchEvent(new CustomEvent('weld:tasks-changed')));
+    expect(await screen.findByText('Dec 28')).toBeInTheDocument();
+  });
+
+  it('creates and edits a card with the picked day, and clears it with null', async () => {
+    state.listAllPages.mockResolvedValue({ success: true, data: dated });
+    state.createTask.mockResolvedValue({ success: true, data: { id: 't9', title: 'New one', stageId: 'st1', status: 'todo', dueDate: '2026-12-23T23:00:00.000Z' } });
+    state.updateTask.mockResolvedValue({ success: true });
+    await showBoard(<PipelineView projectId="p1" />);
+    await act(async () => state.createDialogProps!.onSave({ title: 'New one', status: 'st1', dueDate: new Date(2026, 11, 24) }));
+    expect(state.createTask).toHaveBeenCalledWith('p1', expect.objectContaining({ dueDate: '2026-12-23T23:00:00.000Z' }));
+    expect(await screen.findByText('Dec 24')).toBeInTheDocument();
+
+    await act(async () => state.createDialogProps!.onUpdate('t1', { dueDate: new Date(2026, 11, 30) }));
+    expect(state.updateTask).toHaveBeenLastCalledWith('p1', 't1', { dueDate: '2026-12-29T23:00:00.000Z' });
+    expect(await screen.findByText('Dec 30')).toBeInTheDocument();
+
+    await act(async () => state.createDialogProps!.onUpdate('t1', { dueDate: null }));
+    expect(state.updateTask).toHaveBeenLastCalledWith('p1', 't1', { dueDate: null });
+    await waitFor(() => expect(screen.queryByText('Dec 30')).not.toBeInTheDocument());
   });
 });

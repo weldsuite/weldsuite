@@ -163,6 +163,22 @@ mod tests {
     }
 
     #[test]
+    fn the_subscription_says_who_is_private() {
+        let (mut workspace, _) = moved();
+        let mut plan = plan("family", "25.00");
+        let is_personal = |workspace: &Workspace, plan: &Plan| {
+            workspace.subscription_json(Some(plan), 1)["isPersonal"].clone()
+        };
+        assert_eq!(is_personal(&workspace, &plan), false);
+        // By its plan alone, then by what the workspace states itself.
+        plan.features = Some(serde_json::json!({ "audience": "personal" }));
+        assert_eq!(is_personal(&workspace, &plan), true);
+        plan.features = None;
+        workspace.audience = Some("personal".to_owned());
+        assert_eq!(is_personal(&workspace, &plan), true);
+    }
+
+    #[test]
     fn the_notice_starts_fourteen_days_before_the_renewal() {
         let (workspace, account) = moved();
         let business = plan("business", "25.00");

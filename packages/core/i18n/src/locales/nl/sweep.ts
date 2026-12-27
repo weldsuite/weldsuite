@@ -58,7 +58,6 @@ export const sweep = {
       "selectTimezone": "Selecteer tijdzone"
     },
     "socialTeam": {
-      "role": "Rol",
       "member": "Lid",
       "searchMembers": "Leden zoeken...",
       "loadingMembers": "Leden laden...",
@@ -120,7 +119,6 @@ export const sweep = {
       "insertFilesFromDrive": "Bestanden invoegen via Drive",
       "insertLink": "Link invoegen",
       "insertPhoto": "Foto invoegen",
-      "insertTemplate": "Sjabloon invoegen",
       "moreOptions": "Meer opties",
       "newMessage": "Nieuw bericht",
       "popOutReply": "Antwoord loskoppelen",
@@ -130,7 +128,6 @@ export const sweep = {
       "scheduleSendAction": "Verzending plannen",
       "searchRelated": "Gerelateerd zoeken",
       "sendAndArchive": "Verzenden en archiveren",
-      "setReminder": "Herinnering instellen",
       "subject": "Onderwerp",
       "to": "Aan",
       "typeYourReply": "Typ uw antwoord..."
@@ -2350,14 +2347,8 @@ export const sweep = {
         "monthlyPrice": "Maandelijks - {price} / gebruiker / maand",
         "upToSeatsOnPlan": "Tot {max} plekken bij {name}",
         "purchaseAdditionalSeats": "Koop extra plekken om meer gebruikers toe te voegen",
-        "monthlyEmails": "Maandelijkse e-mails",
-        "extraMonthlyEmails": "Extra maandelijkse e-mails",
-        "included": "Inbegrepen",
-        "pricedSeparately": "Apart geprijsd",
-        "emailsIncludedOnPlan": "{count} inbegrepen bij {name}",
         "seatsLine": "{count} plek(ken) × {name}",
         "atPricePerCycle": "à {price} / {cycle}",
-        "extraEmailsLine": "Extra e-mails {count}k",
         "calculatedAtCheckout": "Berekend bij afrekenen",
         "finalPriceNotice": "De uiteindelijke prijs inclusief btw wordt getoond bij het afrekenen",
         "exceedsMaxMembers": "U heeft {count} leden, maar het {name}-abonnement staat er maar {max} toe. Verwijder eerst {removeCount} lid/leden.",

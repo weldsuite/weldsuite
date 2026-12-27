@@ -18,6 +18,7 @@ const project = {
     recordingSampleRate: 0.5,
     excludedUrls: [],
     ipFilters: [],
+    botFilter: true,
     aiEnabled: true,
   },
   createdByUserId: 'user_alex',
@@ -220,25 +221,130 @@ function forCountry(code) {
 const countryFilter = (spec) =>
   (spec?.filters ?? []).find((f) => f.source === 'column' && f.field === 'country' && f.operator === 'eq')?.value
 
+// ---------------------------------------------------------------------------
+// Events (`POST /api/panel/query`, kind `events`)
+// ---------------------------------------------------------------------------
+
+const event = (i, minutes, name, path, who, extra = {}) => ({
+  eventId: `evt_${String(i).padStart(4, '0')}`,
+  name,
+  ts: new Date(Date.now() - minutes * 60_000 - i * 7_000).toISOString(),
+  distinctId: who.id,
+  userId: who.anonymous ? null : who.id,
+  sessionId: `ses_${who.id}`,
+  url: `https://acmestudio.example${path}`,
+  path,
+  title: null,
+  referrer: null,
+  utmSource: null,
+  utmMedium: null,
+  utmCampaign: null,
+  region: null,
+  city: who.city,
+  country: who.country,
+  deviceType: 'desktop',
+  browser: 'Firefox',
+  os: 'macOS',
+  detail: null,
+  lib: 'web',
+  properties: {},
+  ...extra,
+})
+const emma = { id: 'emma@northwind.example', country: 'NL', city: 'Utrecht' }
+const lucas = { id: 'lucas@fabrikam.example', country: 'DE', city: 'Berlin' }
+const visitor = { id: 'anon-7c41d09e', country: 'FR', city: 'Lyon', anonymous: true }
+const eventsResult = {
+  range,
+  events: [
+    event(1, 6, 'Quote requested', '/contact', emma, { properties: { service: 'Brand identity', budget: 7500, newsletter: true, $user_id: emma.id } }),
+    event(2, 7, '$autocapture', '/contact', emma, { detail: 'Request a quote' }),
+    event(3, 8, '$pageview', '/contact', emma),
+    event(4, 11, '$pageview', '/blog/designing-for-trust', visitor),
+    event(5, 13, 'Brochure downloaded', '/services', lucas, { properties: { file: 'services-2026.pdf' } }),
+    event(6, 14, '$pageview', '/services', lucas),
+    event(7, 16, '$autocapture', '/', lucas, { detail: 'Our services' }),
+    event(8, 17, '$pageview', '/', lucas),
+    event(9, 22, 'Newsletter signup', '/blog', visitor, { properties: { source: 'blog_footer' } }),
+    event(10, 24, '$pageview', '/blog', visitor),
+    event(11, 31, '$pageview', '/work', emma),
+    event(12, 32, '$pageview', '/', emma),
+  ],
+  hasMore: false,
+  nextCursor: null,
+}
+
+// ---------------------------------------------------------------------------
+// Bots (`POST /api/panel/query`, kind `bots`)
+// ---------------------------------------------------------------------------
+
+const botVisit = (i, minutes, reason, botName, entryPath, country, events) => ({
+  id: `bot_${i}`,
+  sessionId: null,
+  visitorId: `bot_${i}`,
+  userId: null,
+  lasting: false,
+  reason,
+  botName,
+  host: 'acmestudio.example',
+  entryPath,
+  country,
+  deviceType: 'desktop',
+  browser: 'Chrome',
+  os: 'Linux',
+  events,
+  pageviews: Math.min(events, 4),
+  startedAt: minutesAgo(minutes + 1),
+  lastSeenAt: minutesAgo(minutes),
+})
+const botsResult = {
+  range,
+  reasons: [
+    { reason: 'crawler', visits: 214, events: 655 },
+    { reason: 'headless', visits: 31, events: 188 },
+    { reason: 'datacenter', visits: 17, events: 29 },
+    { reason: 'rate', visits: 2, events: 1540 },
+  ],
+  visits: [
+    botVisit(1, 4, 'crawler', 'Googlebot', '/services', 'US', 3),
+    botVisit(2, 12, 'crawler', 'UptimeRobot', '/', 'DE', 1),
+    botVisit(3, 19, 'headless', 'HeadlessChrome', '/contact', 'NL', 9),
+    botVisit(4, 41, 'crawler', 'bingbot', '/blog/designing-for-trust', 'US', 2),
+    botVisit(5, 66, 'datacenter', null, '/work', 'IE', 2),
+    botVisit(6, 83, 'crawler', 'GPTBot', '/blog', 'US', 6),
+    botVisit(7, 125, 'crawler', 'Googlebot', '/work', 'US', 4),
+    botVisit(8, 171, 'rate', null, '/services', 'SG', 770),
+    botVisit(9, 204, 'crawler', 'AhrefsBot', '/blog', 'FR', 5),
+    botVisit(10, 262, 'crawler', 'UptimeRobot', '/', 'DE', 1),
+  ],
+  hasMore: false,
+  nextCursor: null,
+}
+
+/** What `POST /api/panel/query` answers: the events and bots pages and the overview, nothing else. */
+function queryAnswer(query) {
+  if (query?.kind === 'bots') {
+    return { data: { kind: 'bots', result: botsResult, dataAsOf: minutesAgo(3), cached: false } }
+  }
+  if (query?.kind === 'events') {
+    return { data: { kind: 'events', result: eventsResult, dataAsOf: minutesAgo(3), cached: false } }
+  }
+  if (query?.kind === 'web') {
+    const country = countryFilter(query)
+    const result = country ? forCountry(country) : webResult
+    return { data: { kind: 'web', result, dataAsOf: minutesAgo(3), cached: false } }
+  }
+  return { status: 404, body: { error: { code: 'not_mocked', message: 'No fixture for this query' } } }
+}
+
 const mockRoutes = fixtures([
   [/^GET \/api\/panel\/projects$/, () => list([project])],
   [new RegExp(`^GET /api/panel/projects/${PROJECT_ID}$`), () => ({ data: project })],
   [/^GET \/api\/panel\/usage$/, () => ({ data: usage })],
   [/^GET \/api\/panel\/live$/, () => ({ data: live })],
-  [/^GET \/api\/panel\/(annotations|cohorts|lexicon|custom-events|computed-properties)$/, () => list([])],
+  [/^GET \/api\/panel\/(annotations|cohorts|lexicon|custom-events|computed-properties|group-types)$/, () => list([])],
   [
     /^POST \/api\/panel\/query$/,
-    ({ json }) =>
-      json?.kind === 'web'
-        ? {
-            data: {
-              kind: 'web',
-              result: countryFilter(json) ? forCountry(countryFilter(json)) : webResult,
-              dataAsOf: minutesAgo(3),
-              cached: false,
-            },
-          }
-        : { status: 404, body: { error: { code: 'not_mocked', message: 'No fixture for this query' } } },
+    ({ json }) => queryAnswer(json),
   ],
 ])
 
@@ -256,5 +362,14 @@ export default [
       await page.waitForTimeout(500)
     },
   }),
+  moduleShot('weldpanel-events.png', '/weldpanel/events', 'text="Quote requested"', {
+    mockRoutes,
+    steps: async (page) => {
+      // Open the newest event: its properties and details.
+      await page.getByRole('button', { name: 'View', exact: true }).first().click()
+      await page.waitForTimeout(1000)
+    },
+  }),
+  moduleShot('weldpanel-bots.png', '/weldpanel/bots', 'text="HeadlessChrome"', { mockRoutes }),
   moduleShot('weldpanel-live.png', '/weldpanel/live', 'text="/blog/designing-for-trust"', { mockRoutes }),
 ]

@@ -98,7 +98,7 @@ Open **Projects** and click a project. Its tabs:
 | **Install** | Installation status, the script tag, the npm code, the project token and server examples |
 | **Server keys** | Keys for sending events from your server, see [Server-side tracking](/weldpanel/server-side). Only for people who can manage projects. |
 | **General** | **Name**, **Type** and **Allowed domains** |
-| **Privacy & collection** | **Autocapture**, **Consent**, **Masking** and **Excluded pages** |
+| **Privacy & collection** | **Autocapture**, **Consent**, **Masking**, **Excluded pages** and **Leave out bots** |
 | **Danger zone** | Pause collection, rotate the token, delete the project |
 
 On **Privacy & collection**:
@@ -107,6 +107,7 @@ On **Privacy & collection**:
 - **Consent**: **Wait for consent** or **Track without consent**. See [Consent and cookieless counting](/weldpanel/consent).
 - **Masking**: **Strict**, **Balanced** or **Relaxed**. See [Session recordings](/weldpanel/recordings#masking).
 - **Excluded pages**: path patterns that are never tracked, for example `/admin/*` or `/checkout/success`. `*` matches any characters.
+- **Leave out bots**: keeps search engines, monitoring tools and other automated visits out of your reports. See [Bots](/weldpanel/bots).
 
 Only people who can manage WeldPanel projects can change these settings. Everyone else sees the values.
 

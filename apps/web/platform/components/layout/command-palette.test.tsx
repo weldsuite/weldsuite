@@ -79,6 +79,10 @@ vi.mock('@/hooks/use-installed-apps', () => ({
   }),
 }));
 
+vi.mock('@/hooks/use-personal-workspace', () => ({
+  usePersonalWorkspace: () => ({ isPersonal: false, hasMembers: true, hasAi: true }),
+}));
+
 vi.mock('@/hooks/queries/use-global-search-queries', () => ({
   useGlobalSearch: (q: string, opts?: { enabled?: boolean; types?: string[] }) => {
     search.calls.push({ q, types: opts?.types, enabled: opts?.enabled });

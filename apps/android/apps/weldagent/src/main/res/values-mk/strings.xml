@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Разговорите бараат кредити, а вашиот работен простор нема повеќе. Дополнете ги за да започнете разговор.</string>
     <string name="weldagent_chat_new_title">Нов разговор</string>
     <string name="weldagent_chat_pick_agent">Кој да одговори?</string>
+    <string name="weldagent_chat_report">Пријави го овој одговор</string>
+    <string name="weldagent_chat_report_message">WeldSuite го добива овој одговор и она што ќе го напишеш подолу. Остатокот од разговорот не се испраќа.</string>
+    <string name="weldagent_chat_report_placeholder">Што не е во ред со него? (изборно)</string>
+    <string name="weldagent_chat_report_send">Испрати пријава</string>
+    <string name="weldagent_chat_report_sent">Благодариме. Ќе го разгледаме овој одговор.</string>
     <string name="weldagent_chat_title">Разговор</string>
     <string name="weldagent_chat_top_up">Прикажи кредити</string>
     <string name="weldagent_chat_your_agents">Вашите агенти</string>

@@ -17,6 +17,9 @@ export const MAIL_ENTITY_EVENTS = {
   mail_signature: ['created', 'updated', 'deleted'],
   mail_subscription: ['unsubscribed'],
   email: ['created', 'updated', 'deleted', 'email_sent', 'email_scheduled', 'reply_sent'],
+  // "Remind me if nobody replies": `cancelled` when a reply arrives or the person
+  // drops it, `due` when the time came without one.
+  email_follow_up: ['created', 'cancelled', 'due'],
   email_rule: ['created', 'updated', 'deleted', 'enabled', 'disabled'],
   email_template: ['created', 'updated', 'deleted'],
 } as const;

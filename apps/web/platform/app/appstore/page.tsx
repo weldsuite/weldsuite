@@ -2,7 +2,7 @@
 import { usePermissions } from '@weldsuite/permissions/react';
 import { BreadcrumbHeader } from '@/components/breadcrumb-header';
 import { ModuleContent } from '@/components/layout/module-content';
-import { useAvailableApps, useAppCategories, useCanManageApps } from '@/hooks/queries/use-settings-queries';
+import { isListedInStore, useAvailableApps, useAppCategories, useCanManageApps } from '@/hooks/queries/use-settings-queries';
 import { AppStoreClient } from './app-store-client';
 import { AppStoreNoAccess } from './appstore-no-access';
 import { getTranslations } from '@/lib/i18n';
@@ -34,7 +34,7 @@ export default function AppStorePage() {
         ]}
       />
       <ModuleContent className="overflow-auto">
-        <AppStoreClient initialApps={apps || []} categories={categories || []} canManage={canManage ?? false} canDevelop={canDevelopWeldApps} />
+        <AppStoreClient initialApps={(apps || []).filter(isListedInStore)} categories={categories || []} canManage={canManage ?? false} canDevelop={canDevelopWeldApps} />
       </ModuleContent>
     </div>
   );

@@ -827,7 +827,7 @@ export function createClient(options: ClientOptions): Client {
     if (!queue.length) return Promise.resolve();
     const ops = state ? people.splice(0, MAX_PEOPLE_OPS_PER_BATCH) : [];
     if (options.beforeSend) options.beforeSend(queue, ops);
-    const batches = buildBatches({ token, consent: state !== null, events: queue, people: ops, groups: groupOps.splice(0, MAX_GROUP_OPS_PER_BATCH) });
+    const batches = buildBatches({ token, consent: state !== null, automated: navigator.webdriver, events: queue, people: ops, groups: groupOps.splice(0, MAX_GROUP_OPS_PER_BATCH) });
     queue = [];
     return Promise.all(batches.map((b) => send(JSON.stringify(b), beacon))).then(() => undefined);
   }

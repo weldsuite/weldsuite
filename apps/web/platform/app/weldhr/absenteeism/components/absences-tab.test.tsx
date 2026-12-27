@@ -34,9 +34,9 @@ vi.mock('./recover-dialog', () => ({
   ),
 }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
-  useHrAbsences: (params: unknown) => {
+  useInfiniteHrAbsences: (params: unknown) => {
     state.queries.push(params);
-    return { data: state.absences, isLoading: state.isLoading, isFetching: false, error: state.error };
+    return { data: state.absences ? { pages: [state.absences] } : undefined, isLoading: state.isLoading, isFetchingNextPage: false, error: state.error };
   },
   useHrEmployees: (_params: unknown, opts: { enabled: boolean }) => {
     state.employeeOptions.push(opts);

@@ -7,6 +7,8 @@ import { polyfillRadixSelect, renderWithProviders } from '@/app/weldbooks/fixed-
 
 const state = vi.hoisted(() => ({
   members: [] as unknown[],
+  /** Members past the first page: only a search or their own id finds them. */
+  laterMembers: [] as Array<{ userId: string; name: string | null }>,
   membersLoading: false,
   departments: [] as unknown[],
   entityId: null as string | null,
@@ -36,7 +38,13 @@ vi.mock('../../components/shared', async (importOriginal) => ({
 }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useCreateHrEmployeeFromMember: () => ({ mutateAsync: state.create, isPending: state.isPending }),
-  useHrAvailableMembers: () => ({ data: state.members, isLoading: state.membersLoading }),
+  useHrAvailableMembers: ({ search, userId }: { search?: string; userId?: string }, opts?: { enabled?: boolean }) => {
+    if (opts?.enabled === false) return { data: undefined, isLoading: false };
+    const everyone = [...state.members, ...state.laterMembers] as typeof state.laterMembers;
+    if (userId) return { data: everyone.filter((m) => m.userId === userId), isLoading: false };
+    if (search) return { data: everyone.filter((m) => m.name?.toLowerCase().includes(search.toLowerCase())), isLoading: false };
+    return { data: state.members, isLoading: state.membersLoading };
+  },
   useHrDepartments: () => ({ data: state.departments }),
 }));
 
@@ -70,6 +78,7 @@ beforeEach(() => {
   state.isPending = false;
   state.departments = [{ id: 'dep_1', name: 'Sales' }];
   state.members = [member({ userId: 'user_ann' }), member({ userId: 'user_bob', name: 'Bob', email: null, phone: null, title: null, memberType: 'EMPLOYEE' })];
+  state.laterMembers = [];
   state.create.mockReset().mockResolvedValue({ data: { id: 'hremp_new' } });
   state.navigate.mockReset();
 });
@@ -149,6 +158,28 @@ describe('CreateEmployeeDialog', () => {
     await user.click(await screen.findByRole('option', { name: t.memberPlaceholder }));
     expect(screen.queryByLabelText(t.firstName)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: t.submit })).toBeDisabled();
+  });
+
+  it('finds a member past the first page by searching, and keeps them chosen', async () => {
+    vi.useRealTimers();
+    state.laterMembers = [member({ userId: 'user_zoe', name: 'Zoe Zwart', email: 'zoe@example.com' })];
+    const user = userEvent.setup();
+    renderDialog();
+    await user.click(memberSelect());
+    expect(screen.queryByRole('option', { name: /Zoe Zwart/ })).not.toBeInTheDocument();
+    await user.keyboard('zoe');
+    await user.click(await screen.findByRole('option', { name: /Zoe Zwart/ }));
+    expect(screen.getByLabelText(t.firstName)).toHaveValue('Zoe');
+    // The list is back to its first page, without them.
+    await waitFor(() => expect(memberSelect()).toHaveTextContent('Zoe Zwart · zoe@example.com'));
+    await user.click(screen.getByRole('button', { name: t.submit }));
+    await waitFor(() => expect(state.create).toHaveBeenCalledWith(expect.objectContaining({ userId: 'user_zoe' })));
+  });
+
+  it('preselects a default member who is past the first page', async () => {
+    state.laterMembers = [member({ userId: 'user_zoe', name: 'Zoe Zwart' })];
+    renderDialog({ defaultUserId: 'user_zoe' });
+    expect(await screen.findByLabelText(t.firstName)).toHaveValue('Zoe');
   });
 
   it('preselects the default member once the list has them', async () => {

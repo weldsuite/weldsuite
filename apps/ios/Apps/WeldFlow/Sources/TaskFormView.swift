@@ -752,7 +752,7 @@ private struct DateSheet: View {
 
     init(initial: Day?, pick: @escaping (Day?) -> Void) {
         self.pick = pick
-        _date = State(initialValue: (initial ?? Day(Date())).date())
+        _date = State(initialValue: (initial ?? Day(Date(), calendar: .workspace)).date())
     }
 
     var body: some View {

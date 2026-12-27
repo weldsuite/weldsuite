@@ -113,6 +113,10 @@ object PassLogic {
         return if (left <= 0) 0 else ((left + 999) / 1000).toInt()
     }
 
+    /** A website as the item's page shows it: without "https://", "www." and the slash at its end. */
+    fun shortUrl(url: String): String =
+        url.trim().replace(Regex("^https?://(www\\.)?", RegexOption.IGNORE_CASE), "").removeSuffix("/")
+
     /**
      * A link target for an item's URL. A stored URL may lack a scheme
      * ("example.com/login"); anything not http(s) is refused, so a saved

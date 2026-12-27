@@ -379,9 +379,15 @@ function GridToolbar<TEntity>({
           placeholder={searchPlaceholder ?? text.search}
         />
         {config.enableExport === false ? null : (
-          <Button variant="outline" size="sm" className="wui-egrid-tool" onClick={onExport}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="wui-egrid-tool wui-egrid-export"
+            title={text.export}
+            onClick={onExport}
+          >
             <Download className="wui-egrid-icon" aria-hidden />
-            {text.export}
+            <span className="wui-egrid-export__label">{text.export}</span>
           </Button>
         )}
         {actions.onCreateEntity ? (
@@ -469,11 +475,35 @@ function SearchButton({
 }: Readonly<{ value: string; onChange: (value: string) => void; label: string; placeholder: string }>) {
   const [open, setOpen] = useState(value !== '');
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const pressing = useRef(false);
   const expanded = open || value !== '';
+  const closable = open && value === '';
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+
+  // A press elsewhere closes the empty field on its click, not on the blur
+  // before it: in a narrow toolbar the field has its own line, and closing it
+  // mid-press would move the rows below away from under the pointer.
+  useEffect(() => {
+    if (!closable) return;
+    const onMouseDown = (event: globalThis.MouseEvent) => {
+      pressing.current = event.target !== inputRef.current;
+    };
+    const onClick = () => {
+      if (!pressing.current) return;
+      pressing.current = false;
+      setOpen(false);
+    };
+    document.addEventListener('mousedown', onMouseDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      pressing.current = false;
+      document.removeEventListener('mousedown', onMouseDown, true);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, [closable]);
 
   if (!expanded) {
     return (
@@ -498,7 +528,7 @@ function SearchButton({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={() => {
-          if (value === '') setOpen(false);
+          if (value === '' && !pressing.current) setOpen(false);
         }}
         onKeyDown={(e) => {
           if (e.key !== 'Escape') return;

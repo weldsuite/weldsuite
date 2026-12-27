@@ -28,10 +28,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weldsuite.welddrive.DriveFile
+import com.weldsuite.welddrive.DriveFolder
 import com.weldsuite.welddrive.DriveItem
 import com.weldsuite.welddrive.DriveLogic
 import com.weldsuite.welddrive.GeneralAccess
 import com.weldsuite.welddrive.R
+import com.weldsuite.welddrive.SharingInfo
 import kotlinx.coroutines.CancellationException
 import org.weldsuite.core.WeldDate
 import org.weldsuite.ui.CenteredProgress
@@ -41,7 +43,13 @@ import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
-private data class ItemDetails(val item: DriveItem, /** The names from My Drive down. */ val location: List<String>)
+private data class ItemDetails(
+    val item: DriveItem,
+    /** The names from My Drive down. */
+    val location: List<String>,
+    /** Who can open it; null for a module's file, or when it can't be read. */
+    val sharing: SharingInfo?,
+)
 
 /** Everything about one file or folder. */
 @Composable
@@ -55,7 +63,7 @@ fun DetailsScreen(drive: Drive, isFolder: Boolean, id: String) {
         try {
             val item = if (isFolder) drive.repository.folder(id) else drive.repository.file(id)
             val folders = if (item.parentId == null) emptyList() else drive.repository.folders()
-            details = ItemDetails(item, DriveLogic.path(folders, item.parentId).map { it.name })
+            details = ItemDetails(item, DriveLogic.path(folders, item.parentId).map { it.name }, sharing(drive, item))
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
@@ -100,12 +108,12 @@ private fun DetailsContent(drive: Drive, details: ItemDetails) {
         DetailRow(stringResource(R.string.welddrive_details_location), (listOf(myDrive) + details.location).joinToString(" / "))
         item.createdAt?.let { DetailRow(stringResource(R.string.welddrive_details_created), WeldDate.dateTime(it)) }
         item.updatedAt?.let { DetailRow(stringResource(R.string.welddrive_details_updated), WeldDate.dateTime(it)) }
-        val access = when (item) {
-            is DriveFile -> item.access
-            is com.weldsuite.welddrive.DriveFolder -> item.access
-        }
-        if (access != null) {
-            DetailRow(stringResource(R.string.welddrive_details_who_has_access), stringResource(accessLabel(access)), "details-access") { drive.go.share(item) }
+        accessOf(item)?.let { access ->
+            val open = { drive.go.share(item) }
+            DetailRow(stringResource(R.string.welddrive_details_who_has_access), stringResource(accessLabel(access)), "details-access", open)
+            details.sharing?.takeIf { it.people.isNotEmpty() }?.let {
+                AccessAvatars(it, Modifier.fillMaxWidth().clickable(onClick = open).padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s))
+            }
         }
         if (file != null && (file.canChange || !file.description.isNullOrBlank())) {
             val description = file.description?.takeIf { it.isNotBlank() }
@@ -140,6 +148,19 @@ private fun DetailsContent(drive: Drive, details: ItemDetails) {
             OutlinedTextField(text, { text = it }, minLines = 3, maxLines = 8, modifier = Modifier.fillMaxWidth().tagged("description-field"))
         }
     }
+}
+
+private fun accessOf(item: DriveItem): GeneralAccess? = when (item) {
+    is DriveFile -> item.access
+    is DriveFolder -> item.access
+}
+
+private suspend fun sharing(drive: Drive, item: DriveItem): SharingInfo? = try {
+    if (accessOf(item) == null) null else drive.repository.sharing(item)
+} catch (exception: CancellationException) {
+    throw exception
+} catch (_: Exception) {
+    null
 }
 
 fun accessLabel(access: GeneralAccess): Int = when (access) {

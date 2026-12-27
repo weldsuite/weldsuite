@@ -16,6 +16,9 @@ export const settings = {
     shortcuts: 'Atajos',
     workspace: 'Espacio de trabajo',
     teamMembers: 'Miembros del Equipo',
+    // The titles of private people's workspaces.
+    members: 'Miembros',
+    workspaceDetails: 'Datos del espacio de trabajo',
     plans: 'Planes',
     apiKeys: 'Claves de API',
     webhooks: 'Webhooks',
@@ -162,6 +165,13 @@ export const settings = {
     },
   },
   generalSettings: {
+    // Private people's workspaces.
+    personal: {
+      description: 'El nombre, la imagen y la dirección de tu espacio de trabajo',
+      picture: 'Imagen',
+      pictureHint: 'Sube una nueva imagen (máx. 5MB)',
+      nameDescription: 'El nombre que se muestra en WeldSuite y a las personas con las que compartes.',
+    },
     title: 'Configuración de Negocio',
     description: 'Zona horaria del espacio de trabajo, información del negocio y dirección de facturación',
     companyLogo: 'Logo de la Empresa',
@@ -263,6 +273,7 @@ export const settings = {
     },
   },
   team: {
+    personalDescription: 'Las personas que comparten este espacio de trabajo',
     accessDenied: 'No tienes permiso para ver los miembros del equipo.',
     removeTitle: 'Quitar miembro del equipo',
     removeDescription: '¿Estás seguro de que quieres quitar a {name}? Perderá acceso a este espacio de trabajo de inmediato.',
@@ -1770,10 +1781,6 @@ export const settings = {
         linkFirst: 'Ir a la Configuración de Integración de GitHub',
         connected: 'Conectado a',
       },
-      taskForm: {
-        alsoCreateOnGithub: 'También crear en GitHub',
-        pickRepo: 'Elegir repositorio...',
-      },
       taskDetail: {
         viewOnGithub: 'Ver en GitHub',
         lastSynced: 'Última sincronización',
@@ -2542,6 +2549,7 @@ export const settings = {
   },
   weldcalendar: {
     title: 'WeldCalendar',
+    personalDescription: 'Calendarios que mantienes sincronizados con WeldCalendar.',
     description: 'Cómo gestiona tu calendario las tareas programadas.',
   },
   social: {
@@ -2614,6 +2622,7 @@ export const settings = {
       accounts: 'Cuentas',
       domains: 'Dominios',
       signatures: 'Firmas',
+      templates: 'Plantillas',
       limits: 'Límites de envío',
       labels: 'Etiquetas',
       rules: 'Reglas',
@@ -2745,6 +2754,34 @@ export const settings = {
       },
       deleteTitle: 'Eliminar grupo',
       deleteDescription: '¿Eliminar {name}? El correo enviado a esta dirección dejará de entregarse. Los mensajes ya entregados permanecen en los buzones de los miembros.',
+    },
+    templates: {
+      description: 'Las plantillas son correos ya preparados que todo el espacio de trabajo puede insertar en un mensaje desde el editor.',
+      newTemplate: 'Nueva plantilla',
+      editTemplate: 'Editar plantilla',
+      noTemplates: 'Aún no hay plantillas',
+      inactive: 'Inactiva',
+      name: 'Nombre',
+      namePlaceholder: 'p. ej. Seguimiento de presupuesto',
+      subject: 'Asunto',
+      subjectPlaceholder: 'p. ej. Tu presupuesto, {{first_name}}',
+      used: 'Veces usada',
+      content: 'Mensaje',
+      contentPlaceholder: 'Escribe el correo',
+      contentHint: 'Usa el botón de variables para el nombre, el correo o la empresa del destinatario: se rellenan desde WeldCRM al enviar el correo. Escribe tu propia variable, como {{due_date}}, y WeldMail pedirá su valor cuando alguien use la plantilla. Las variables también funcionan en el asunto.',
+      deleteTitle: '¿Eliminar la plantilla?',
+      deleteDescription: '"{name}" dejará de estar disponible en el editor.',
+      messages: {
+        created: 'Plantilla creada',
+        updated: 'Plantilla actualizada',
+        deleted: 'Plantilla eliminada',
+        saveFailed: 'No se pudo guardar la plantilla',
+        deleteFailed: 'No se pudo eliminar la plantilla',
+        loadFailed: 'No se pudieron cargar las plantillas',
+        nameRequired: 'Ponle un nombre a la plantilla',
+        subjectRequired: 'Ponle un asunto a la plantilla',
+        contentRequired: 'La plantilla está vacía',
+      },
     },
     signatures: {
       description: 'Las firmas se añaden al final de los correos que escribes. La predeterminada se añade automáticamente; elige otra en el editor.',
@@ -2958,6 +2995,29 @@ export const settings = {
           readyTitle: 'Listo para pasar a {policy}',
           readyDescription: 'Los informes muestran que este dominio está listo para pasar a {policy}. Sustituye tu registro DMARC por este. No lo añadas nunca como segundo registro.',
           notReadyTitle: 'Aún no está listo para endurecer la política',
+          stepName: 'Paso {number}: {name}',
+          steps: {
+            none: {
+              name: 'Observación',
+              badge: 'Solo observación',
+              description: 'El correo que no pasa se entrega con normalidad. Solo recibes los informes.',
+            },
+            quarantine: {
+              name: 'A spam',
+              badge: 'Falsificaciones a spam',
+              description: 'Los receptores ponen en spam el correo que no pasa.',
+            },
+            reject: {
+              name: 'Rechazado',
+              badge: 'Falsificaciones rechazadas',
+              description: 'Los receptores rechazan el correo que no pasa, así que las falsificaciones de tu dominio no llegan.',
+            },
+          },
+          doneTitle: 'La política más estricta está activa',
+          doneDescription:
+            'Los receptores rechazan el correo que solo finge venir de ti. Antes de usar un servicio nuevo que envíe en nombre de este dominio, configura primero su DKIM.',
+          where:
+            'Cambia el registro TXT {name} en tu proveedor de DNS y luego haz clic aquí en {check}.',
           suggestedRecord: 'Registro sugerido',
           states: {
             missing: 'ausente',

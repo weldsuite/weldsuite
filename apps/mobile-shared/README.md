@@ -7,6 +7,7 @@ What `apps/ios` and `apps/android` are both built from:
 | `openapi/<module>.yaml` | The API contract per module, hand-written (OpenAPI 3.0). Both apps generate their clients from it at build time. |
 | `strings/<source>/{en,nl}.json` | The apps' strings: `core` for the shared screens, one folder per app. Nested keys, `{name}` placeholders, `{ one, other }` plurals on `{count}`. |
 | `tokens.json` | Design tokens taken from the web platform's theme: its light and dark palette, status colours, radii, spacing. |
+| `brands.json` | The company logos WeldPass shows with a login: the sites each one belongs to and its shapes, on a white tile in its own colours. From [Simple Icons](https://simpleicons.org) (CC0), a few redrawn in their real colours. `letters` lists the companies whose logo isn't ours to use: their site's first letter gets their own colour. They ship with the apps, so no server learns which sites are in a vault. |
 | `maestro/<app>/` | The apps' end-to-end flows, one set per app for both platforms ([`maestro/README.md`](maestro/README.md)). |
 | `panel/contract.json` | WeldPanel's wire format for the apps' analytics clients (`WeldPanel` in `WeldCore` and in `:core`): what their validators accept and refuse, and the batches they send for one scenario. Both apps' unit tests and the collector's schema (`packages/domains/panel`) are tested against it, so change all three together. Not read by `pnpm mobile:generate`. |
 
@@ -17,8 +18,8 @@ pnpm mobile:generate
 ```
 
 It writes the string catalogs and Swift accessors (iOS), `strings.xml`
-(Android), `Tokens.swift` and `Tokens.kt`, and copies the OpenAPI files into
-the Swift package targets. Commit what it writes; CI runs
+(Android), `Tokens.swift` and `Tokens.kt`, the logos of `brands.json` as images
+for both, and copies the OpenAPI files into the Swift package targets. Commit what it writes; CI runs
 `node scripts/mobile/generate.mjs --check` and fails when something is stale.
 
 Every string needs `en` and `nl`; the generator refuses a key or a

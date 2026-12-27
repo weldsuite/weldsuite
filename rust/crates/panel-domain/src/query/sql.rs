@@ -106,6 +106,31 @@ pub fn ts(millis: i64) -> String {
     format!("TIMESTAMP '{}'", head.replacen('T', " ", 1))
 }
 
+/// An instant as a `TIMESTAMP` literal to the millisecond, as events are
+/// stored (a page cursor to the second would skip or repeat rows).
+pub(super) fn ts_millis(millis: i64) -> String {
+    let iso = js::iso_string(millis);
+    format!(
+        "TIMESTAMP '{}'",
+        iso.trim_end_matches('Z').replacen('T', " ", 1)
+    )
+}
+
+static TIME_CURSOR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?s)^t([0-9]{1,14})_(.{1,100})$").expect("a valid pattern"));
+
+/// The row a page ended at, from its cursor `t<epoch milliseconds>_<id>`.
+pub(super) fn parse_time_cursor(cursor: Option<&str>) -> QueryResult<Option<(i64, String)>> {
+    let Some(cursor) = cursor.filter(|c| !c.is_empty()) else {
+        return Ok(None);
+    };
+    TIME_CURSOR
+        .captures(cursor)
+        .and_then(|caps| Some((caps[1].parse().ok()?, caps[2].to_owned())))
+        .map(Some)
+        .ok_or_else(|| PanelQueryError::new("Invalid cursor"))
+}
+
 /// True for a tracked event name (custom or `$` system).
 pub fn is_event_name(name: &str) -> bool {
     CUSTOM_EVENT_NAME.is_match(name) || SYSTEM_EVENT_NAME.is_match(name)

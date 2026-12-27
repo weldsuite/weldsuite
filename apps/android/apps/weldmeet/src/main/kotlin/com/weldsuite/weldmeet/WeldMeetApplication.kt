@@ -40,6 +40,7 @@ class WeldMeetApplication : Application() {
             lockRequired = false,
             optionalLock = true,
             usesPush = true,
+            usesWorkspaceClock = true,
         )
         appearance = AppearancePreference(this, "weldmeet")
         repository = MeetRepository(env)

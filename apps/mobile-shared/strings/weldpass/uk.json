@@ -183,22 +183,22 @@
     "copyPassword": "Копіювати пароль",
     "copyNumber": "Копіювати номер картки",
     "copyCvc": "Копіювати код безпеки",
-    "updatedMeta": "Оновлено {time} · v{version}",
-    "auditNote": "Показування або копіювання секрету записується в активність сховища."
+    "tabDetails": "Деталі",
+    "setField": "Вкажіть {label}…",
+    "moreActions": "Більше дій",
+    "tabHistory": "Історія"
   },
   "form": {
-    "editTitle": "Редагувати «{title}»",
     "type": "Тип",
     "vault": "Сховище",
     "title": "Заголовок",
     "titleRequired": "Введіть заголовок.",
     "url": "Вебсайт",
     "urlPlaceholder": "https://example.com",
-    "username": "Ім'я користувача",
+    "username": "Email or username",
     "password": "Пароль",
-    "generate": "Сформувати",
+    "generate": "Generate password",
     "totp": "Код 2FA",
-    "totpHelp": "Вставте ключ налаштування (base32) або посилання otpauth:// з сайту.",
     "notes": "Нотатки",
     "content": "Нотатка",
     "cardholder": "Власник картки",
@@ -206,24 +206,25 @@
     "expiry": "Закінчення",
     "cvc": "Код безпеки",
     "apps": "Застосунки для Android",
-    "appsHelp": "Назви пакетів, по одній на рядок (наприклад, com.example.app). Ваш телефон Android пропонуватиме цей вхід у цих застосунках.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Не назва пакета Android: {apps}",
     "noWritableVault": "Ви не можете додавати елементи до жодного сховища.",
     "saved": "Позицію збережено",
     "created": "Елемент додано",
     "fromAutofill": "Зберегти вхід, яким щойно скористалися",
-    "addTitle": "Додати позицію",
-    "addDescription": "Оберіть, що зберігати і де це тримати.",
-    "editDescription": "Збереження замінює елемент і зберігає попередню версію в його історії.",
-    "typeLocked": "Тип не можна змінити після створення елемента.",
     "sharedVaultHint": "Усі в цьому сховищі зможуть бачити цей елемент.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Інше",
+    "required": "Обов'язково"
   },
   "customFields": {
     "title": "Власні поля",
     "add": "Додати поле",
-    "label": "Напис",
     "labelPlaceholder": "Назва поля",
     "labelRequired": "Введіть напис.",
     "value": "Значення",
@@ -255,12 +256,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Шаблон",
-    "blank": "Без шаблону",
-    "builtIn": "Вбудовані",
-    "workspace": "Ваш робочий простір",
-    "switchHint": "Перемикання зберігає поля, які ви заповнили."
+  "history": {
+    "loadFailed": "Не вдалося завантажити історію.",
+    "restoreFailed": "Не вдалося відновити цю версію.",
+    "restore": "Відновити",
+    "restored": "Версію відновлено",
+    "restoreNote": "Відновлення зберігає стару версію як нову, тож нічого не перезаписується.",
+    "current": "поточна",
+    "actions": {
+      "created": "Створено",
+      "updated": "Оновлено",
+      "restored": "Відновлено",
+      "deleted": "Видалено"
+    }
+  },
+  "newItem": {
+    "card": "Кредитна картка",
+    "contact": "Контактні дані",
+    "document": "Документ",
+    "idCard": "ID-картка",
+    "driversLicense": "Driver’s license",
+    "passport": "Паспорт",
+    "otherDocument": "Other document",
+    "address": "Адреса"
   },
   "builtInTemplates": {
     "server": {
@@ -347,11 +365,13 @@
   "generator": {
     "title": "Генератор",
     "length": "Довжина: {count}",
+    "lengthLabel": "Довжина",
     "uppercase": "Великі літери",
     "digits": "Цифри",
     "symbols": "Символи",
     "regenerate": "Згенерувати інший",
     "copy": "Копіювати пароль",
+    "copied": "Скопійовано",
     "use": "Використати цей пароль",
     "hint": "Схожі символи (l, 1, I, O, 0) пропущено, щоб пароль можна було прочитати вголос або ввести з екрана."
   },

@@ -1810,6 +1810,7 @@
   "Refresh failed": "Theip ar athnuachan",
   "Relationship": "Caidreamh",
   "Release": "Eisiúint",
+  "Reminder": "Meabhrúchán",
   "Remove the connection to switch between OpenID Connect and SAML.": "Bain an nasc chun aistriú idir OpenID Connect agus SAML.",
   "Remove the identity provider connection before changing the domain.": "Bain nasc an tsoláthraí aitheantais sula n-athraíonn tú an fearann.",
   "Remove the identity provider connection before removing the domain.": "Bain nasc an tsoláthraí aitheantais sula mbaineann tú an fearann.",

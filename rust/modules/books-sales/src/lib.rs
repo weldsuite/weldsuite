@@ -10,6 +10,7 @@
 mod body;
 mod commerce;
 mod credit_notes;
+mod deals;
 mod delivery;
 mod errors;
 mod finalize;

@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   profile: { data: undefined as unknown, isLoading: false, isError: false, error: null as unknown, refetch: vi.fn() },
   personArgs: [] as string[][],
   erase: vi.fn(),
+  mark: vi.fn(),
   push: vi.fn(),
   crmLink: { data: undefined as unknown },
   crmParams: [] as unknown[],
@@ -46,6 +47,7 @@ vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
     return state.profile;
   },
   useEraseWeldPanelPerson: () => ({ mutateAsync: state.erase, isPending: false }),
+  useSetWeldPanelBotMark: () => ({ mutateAsync: state.mark, isPending: false }),
 }));
 
 const tp = en.weldpanel.observe.person;
@@ -135,6 +137,25 @@ describe('PanelPersonPanel', () => {
     expect(screen.getByTestId('crm-link-section')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: tp.openInCrm }));
     expect(state.push).toHaveBeenCalledWith('/weldcrm/people/per_9');
+  });
+
+  it('marks the person as a bot, only for someone who manages the project', async () => {
+    const tb = en.weldpanel.observe.bots;
+    const user = userEvent.setup();
+    state.perms.add('panel_projects:manage');
+    state.mark.mockReset().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([]);
+    const onClose = renderPanel();
+    const markAsBot = async () => {
+      await user.click(screen.getByRole('button', { name: /more actions/i }));
+      await user.click(await screen.findByRole('menuitem', { name: tb.markAsBot }));
+    };
+    await markAsBot();
+    expect(state.toast.error).toHaveBeenCalledWith(tb.markFailed);
+    expect(onClose).not.toHaveBeenCalled();
+    await markAsBot();
+    expect(state.mark).toHaveBeenLastCalledWith({ visitorId: 'user_42', mark: 'bot' });
+    expect(state.toast.success).toHaveBeenCalledWith(tb.markedBot);
+    expect(onClose).toHaveBeenCalled();
   });
 
   it('has no WeldCRM link when nothing is linked or matches', () => {

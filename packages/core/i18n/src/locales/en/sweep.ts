@@ -58,7 +58,6 @@ export const sweep = {
       "selectTimezone": "Select timezone"
     },
     "socialTeam": {
-      "role": "Role",
       "member": "Member",
       "searchMembers": "Search members...",
       "loadingMembers": "Loading members...",
@@ -120,7 +119,6 @@ export const sweep = {
       "insertFilesFromDrive": "Insert files using Drive",
       "insertLink": "Insert link",
       "insertPhoto": "Insert photo",
-      "insertTemplate": "Insert template",
       "moreOptions": "More options",
       "newMessage": "New Message",
       "popOutReply": "Pop out reply",
@@ -130,7 +128,6 @@ export const sweep = {
       "scheduleSendAction": "Schedule send",
       "searchRelated": "Search related",
       "sendAndArchive": "Send and archive",
-      "setReminder": "Set reminder",
       "subject": "Subject",
       "to": "To",
       "typeYourReply": "Type your reply..."
@@ -2350,14 +2347,8 @@ export const sweep = {
         "monthlyPrice": "Monthly - {price} / user / month",
         "upToSeatsOnPlan": "Up to {max} seats on {name}",
         "purchaseAdditionalSeats": "Purchase additional seats to add more users",
-        "monthlyEmails": "Monthly Emails",
-        "extraMonthlyEmails": "Extra monthly emails",
-        "included": "Included",
-        "pricedSeparately": "Priced separately",
-        "emailsIncludedOnPlan": "{count} included on {name}",
         "seatsLine": "{count} seat(s) × {name}",
         "atPricePerCycle": "at {price} / {cycle}",
-        "extraEmailsLine": "Extra emails {count}k",
         "calculatedAtCheckout": "Calculated at checkout",
         "finalPriceNotice": "Final price including applicable tax will be shown at checkout",
         "exceedsMaxMembers": "You have {count} members but the {name} plan only allows {max}. Please remove {removeCount} member(s) first.",

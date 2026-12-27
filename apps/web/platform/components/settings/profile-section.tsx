@@ -40,6 +40,8 @@ interface ProfileSectionProps {
   loading: boolean
   /** The profile is being saved: the save bar stays up with its spinner. Defaults to `loading`. */
   profileSaving?: boolean
+  /** Private people have no job title here. */
+  showJobTitle?: boolean
   fileInputRef: React.RefObject<HTMLInputElement | null>
   onProfileChange: (field: keyof ProfileData, value: string) => void
   onProfileSave: () => void
@@ -52,6 +54,7 @@ export function ProfileSection({
   profileChanged,
   loading,
   profileSaving = loading,
+  showJobTitle = true,
   fileInputRef,
   onProfileChange,
   onProfileSave,
@@ -171,16 +174,18 @@ export function ProfileSection({
               </p>
             )}
           </div>
-          <div>
-            <Label htmlFor="profile-job-title">{t('sweep.settings.profile.jobTitleLabel')}</Label>
-            <Input
-              id="profile-job-title"
-              placeholder={t('sweep.settings.profile.jobTitlePlaceholder')}
-              value={profileData.jobTitle}
-              onChange={(e) => onProfileChange('jobTitle', e.target.value)}
-              className="mt-1.5 shadow-none"
-            />
-          </div>
+          {showJobTitle && (
+            <div>
+              <Label htmlFor="profile-job-title">{t('sweep.settings.profile.jobTitleLabel')}</Label>
+              <Input
+                id="profile-job-title"
+                placeholder={t('sweep.settings.profile.jobTitlePlaceholder')}
+                value={profileData.jobTitle}
+                onChange={(e) => onProfileChange('jobTitle', e.target.value)}
+                className="mt-1.5 shadow-none"
+              />
+            </div>
+          )}
           <div>
             <Label htmlFor="profile-bio">{t('sweep.settings.profile.bioLabel')}</Label>
             <Textarea

@@ -1,22 +1,19 @@
 package com.weldsuite.weldpass
 
+import com.weldsuite.weldpass.generated.BuiltinTemplateField
 import com.weldsuite.weldpass.generated.PassTemplates
+import java.security.SecureRandom
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Random
+import kotlin.math.abs
+import kotlin.math.ln
 import org.weldsuite.api.weldpass.models.CustomField
 import org.weldsuite.api.weldpass.models.CustomFieldInput
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.ItemFields
 import org.weldsuite.api.weldpass.models.ItemInput
-import org.weldsuite.api.weldpass.models.Template
-import org.weldsuite.api.weldpass.models.TemplateField
-import java.security.SecureRandom
-import java.text.Collator
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Locale
-import java.util.Random
-import kotlin.math.abs
-import kotlin.math.ln
 
 /**
  * Every field of every item type, flat, so one form edits any of them. The
@@ -42,7 +39,7 @@ data class ItemFormValues(
      * item, so a field the form left out would be wiped.
      */
     val apps: List<String> = emptyList(),
-    /** The template the item was made from: a built-in template's id or a workspace template's. */
+    /** The template the item was made from, as the web offers them. */
     val templateId: String? = null,
     /** The item's own fields, in order. A kind this build doesn't know is kept as it came. */
     val customFields: List<CustomField> = emptyList(),
@@ -67,14 +64,58 @@ object CustomFieldKinds {
     fun shownAs(kind: String): String = if (kind in all) kind else TEXT
 }
 
-/** A template as the form's "Template" picker offers it, named in the app's language. */
-data class TemplateChoice(
-    val id: String,
-    val name: String,
-    val type: Item.Type,
-    val fields: List<TemplateField>,
-    val builtIn: Boolean,
-)
+/**
+ * What a new item is, as picked in the + menu. The server knows logins, notes
+ * and cards: contact info and the documents are notes that start with fields
+ * of their own.
+ */
+enum class NewItem(val id: String, val type: Item.Type) {
+    LOGIN("login", Item.Type.LOGIN),
+    NOTE("note", Item.Type.NOTE),
+    CARD("card", Item.Type.CARD),
+    CONTACT("contact", Item.Type.NOTE),
+    ID_CARD("id-card", Item.Type.NOTE),
+    DRIVERS_LICENSE("drivers-license", Item.Type.NOTE),
+    PASSPORT("passport", Item.Type.NOTE),
+    OTHER_DOCUMENT("other-document", Item.Type.NOTE),
+    ;
+
+    /** The form it starts with, its fields labelled by [text] (a string resource to its text). */
+    fun values(vaultId: String, text: (Int) -> String) = ItemFormValues(
+        type = type,
+        vaultId = vaultId,
+        templateId = if (this == ID_CARD || this == DRIVERS_LICENSE || this == PASSPORT) IDENTITY_DOCUMENT else null,
+        customFields = fields().map { CustomField(id = it.id, label = text(it.label), kind = it.kind, value = "") },
+    )
+
+    private fun fields(): List<BuiltinTemplateField> = when (this) {
+        LOGIN, NOTE, CARD -> emptyList()
+        CONTACT -> listOf(
+            BuiltinTemplateField("full_name", CustomFieldKinds.TEXT, R.string.weldpass_built_in_templates_identity_document_fields_full_name),
+            BuiltinTemplateField("email", CustomFieldKinds.EMAIL, R.string.weldpass_custom_fields_kinds_email),
+            BuiltinTemplateField("phone", CustomFieldKinds.PHONE, R.string.weldpass_custom_fields_kinds_phone),
+            BuiltinTemplateField("address", CustomFieldKinds.MULTILINE, R.string.weldpass_new_item_address),
+        )
+        ID_CARD, DRIVERS_LICENSE, PASSPORT -> documentFields
+        OTHER_DOCUMENT -> documentFields.filter { it.id in setOf("document_number", "issued", "expires") }
+    }
+
+    companion object {
+        /** What "Document" in the menu opens. */
+        val documents = listOf(ID_CARD, DRIVERS_LICENSE, PASSPORT, OTHER_DOCUMENT)
+
+        /** The web's template for the same documents. */
+        private const val IDENTITY_DOCUMENT = "identity_document"
+        private val documentFields = PassTemplates.all.first { it.id == IDENTITY_DOCUMENT }.fields
+
+        /**
+         * The fields every kind can start an item with, and those of the web's
+         * templates. The form shows them as its own, without a menu to rename or remove them.
+         */
+        val ownFieldIds: Set<String> =
+            (entries.flatMap { it.fields() } + PassTemplates.all.flatMap { it.fields }).mapTo(HashSet()) { it.id }
+    }
+}
 
 /** What is wrong with a custom field, for the form's messages. */
 enum class FieldProblem { LABEL_REQUIRED, LABEL_TOO_LONG, VALUE_TOO_LONG, DATE_INVALID }
@@ -180,59 +221,6 @@ object PassForms {
     /** The entries that aren't Android package names, for the form's message. */
     fun invalidApps(apps: List<String>): List<String> = apps.filterNot { androidPackage.matches(it) }
 
-    // ── Templates ───────────────────────────────────────────────────────────
-
-    /** The item type a template's `type` ("login", "note", "card") stands for. */
-    fun itemType(value: String): Item.Type = Item.Type.entries.firstOrNull { it.value == value } ?: Item.Type.LOGIN
-
-    /** The built-in templates as picker choices, named and labelled by [text] (a string resource to its text). */
-    fun builtinChoices(text: (Int) -> String): List<TemplateChoice> = PassTemplates.all.map { template ->
-        TemplateChoice(
-            id = template.id,
-            name = text(template.name),
-            type = itemType(template.type),
-            fields = template.fields.map { TemplateField(id = it.id, label = text(it.label), kind = it.kind) },
-            builtIn = true,
-        )
-    }
-
-    /** The workspace's own templates as picker choices, by name. */
-    fun workspaceChoices(templates: List<Template>, locale: Locale = Locale.getDefault()): List<TemplateChoice> {
-        val collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
-        return templates.sortedWith { a, b -> collator.compare(a.name, b.name) }.map { template ->
-            TemplateChoice(
-                id = template.id,
-                name = template.name,
-                type = itemType(template.type.value),
-                fields = template.fields,
-                builtIn = false,
-            )
-        }
-    }
-
-    /**
-     * The custom fields after switching a new item's template to [next]
-     * (null: no template). Fields with a value stay and empty ones go; then
-     * [next]'s fields are added, empty, except one whose id is already there.
-     * The platform's `switchTemplateFields`.
-     */
-    fun switchTemplateFields(current: List<CustomField>, next: TemplateChoice?): List<CustomField> {
-        val kept = current.filter { it.value.isNotBlank() }
-        if (next == null) return kept
-        val ids = kept.mapTo(HashSet()) { it.id }
-        val added = next.fields
-            .filter { it.id !in ids }
-            .map { CustomField(id = it.id, label = it.label, kind = it.kind, value = "") }
-        return (kept + added).take(MAX_CUSTOM_FIELDS)
-    }
-
-    /** A new item started from [choice] (null: no template): its type, its template and its fields. */
-    fun applyTemplate(values: ItemFormValues, choice: TemplateChoice?): ItemFormValues = values.copy(
-        type = choice?.type ?: values.type,
-        templateId = choice?.id,
-        customFields = switchTemplateFields(values.customFields, choice),
-    )
-
     // ── Custom fields ───────────────────────────────────────────────────────
 
     private val idRandom = SecureRandom()
@@ -245,11 +233,11 @@ object PassForms {
         }
     }
 
-    /** [fields] with an empty text field added at the end; as they were at [MAX_CUSTOM_FIELDS]. */
-    fun addCustomField(fields: List<CustomField>, random: Random = idRandom): List<CustomField> {
+    /** [fields] with an empty one added at the end; as they were at [MAX_CUSTOM_FIELDS]. */
+    fun addCustomField(fields: List<CustomField>, kind: String = CustomFieldKinds.TEXT, random: Random = idRandom): List<CustomField> {
         if (fields.size >= MAX_CUSTOM_FIELDS) return fields
         val id = newCustomFieldId(fields.map { it.id }, random)
-        return fields + CustomField(id = id, label = "", kind = CustomFieldKinds.TEXT, value = "")
+        return fields + CustomField(id = id, label = "", kind = kind, value = "")
     }
 
     /** [fields] with the one at [index] moved [offset] places (-1 up, 1 down); as they were at either end. */

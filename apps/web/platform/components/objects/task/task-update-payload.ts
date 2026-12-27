@@ -1,10 +1,6 @@
 import type { UpdateTaskInput } from '@weldsuite/app-api-client/schemas/tasks';
 import type { TaskUpdateData } from '@/components/task-detail';
-
-/** A date edit as the API takes it: an ISO string, or `null` when the user cleared it. */
-function isoOrNull(date: Date | null): string | null {
-  return date ? date.toISOString() : null;
-}
+import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 
 /** A task links to a company OR a person: setting one clears the other. */
 function linkPayload(data: TaskUpdateData): Pick<UpdateTaskInput, 'customerId' | 'personId'> {
@@ -36,15 +32,15 @@ function assigneePayload(data: TaskUpdateData): Pick<UpdateTaskInput, 'assigneeI
  * sent as an explicit `null`, because JSON drops `undefined` and the stored
  * value would otherwise stay.
  */
-export function buildTaskUpdatePayload(data: TaskUpdateData): UpdateTaskInput {
+export function buildTaskUpdatePayload(data: TaskUpdateData, dates: TaskDates = viewerTaskDates): UpdateTaskInput {
   const payload: UpdateTaskInput = {};
   if (data.title !== undefined) payload.title = data.title;
   if (data.description !== undefined) payload.description = data.description;
   if (data.status !== undefined) payload.status = data.status;
   if (data.stageId !== undefined) payload.stageId = data.stageId;
   if (data.priority !== undefined) payload.priority = data.priority;
-  if (data.dueDate !== undefined) payload.dueDate = isoOrNull(data.dueDate);
-  if (data.startDate !== undefined) payload.startDate = isoOrNull(data.startDate);
+  if (data.dueDate !== undefined) payload.dueDate = dates.write(data.dueDate);
+  if (data.startDate !== undefined) payload.startDate = dates.write(data.startDate);
   if (data.duration !== undefined) payload.duration = data.duration;
   if (data.labels !== undefined) payload.labels = data.labels;
   if (data.repeat !== undefined) payload.repeat = data.repeat || null;

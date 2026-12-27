@@ -27,7 +27,7 @@ tags: [writes, offline, device]
     timeout: 15000
 # The first sync wrote the copy: Settings says so.
 - tapOn:
-    id: tab-settings
+    id: open-settings
 - extendedWaitUntil:
     visible:
       text: "On this phone · synced.*"
@@ -53,6 +53,8 @@ tags: [writes, offline, device]
     timeout: 30000
 - setAirplaneMode: disabled
 # Clean up online.
+- tapOn:
+    id: item-actions
 - tapOn:
     id: delete-item
 - tapOn: "Delete"

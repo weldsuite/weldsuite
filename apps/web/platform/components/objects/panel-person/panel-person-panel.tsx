@@ -18,6 +18,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   AtSign,
+  Bot,
   CalendarClock,
   CalendarPlus,
   EllipsisVertical,
@@ -61,6 +62,7 @@ import { isNotFoundError } from '@/app/weldpanel/lib/api-errors';
 import { formatDateTime, formatDuration, formatNumber } from '@/app/weldpanel/lib/format';
 import { personRecordingsHref } from '@/app/weldpanel/lib/observe-links';
 import { personDisplayName, propertyText } from '@/app/weldpanel/lib/people';
+import { useBotMark } from '@/app/weldpanel/lib/use-bot-mark';
 import { useCurrentProject } from '@/app/weldpanel/lib/use-current-project';
 import { PANEL_PERSON_TAB_ICONS, isPanelPersonTabId, parsePanelPersonId, type PanelPersonTabId } from './panel-person-tabs';
 
@@ -78,12 +80,13 @@ function PersonPanelTitle({ name }: Readonly<{ name?: string }>) {
   return <span className="block truncate text-[15px] font-medium leading-6 text-foreground">{name}</span>;
 }
 
-/** The header actions: the user's WeldCRM person, and the "⋮" menu with Erase. */
+/** The header actions: the user's WeldCRM person, and the "⋮" menu with "Mark as bot" and Erase. */
 function PersonPanelActions({
   crmHref,
   canErase,
   onErase,
-}: Readonly<{ crmHref: string | null; canErase: boolean; onErase: () => void }>) {
+  onMarkBot,
+}: Readonly<{ crmHref: string | null; canErase: boolean; onErase: () => void; onMarkBot?: () => void }>) {
   const { t } = useI18n();
   const st = useTranslations();
   const router = useRouter();
@@ -107,7 +110,7 @@ function PersonPanelActions({
           <TooltipContent>{tp.openInCrm}</TooltipContent>
         </Tooltip>
       )}
-      {canErase && (
+      {(canErase || onMarkBot) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -120,10 +123,18 @@ function PersonPanelActions({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem variant="destructive" onClick={onErase}>
-              <Trash2 />
-              {tp.erase.button}
-            </DropdownMenuItem>
+            {onMarkBot && (
+              <DropdownMenuItem onClick={onMarkBot}>
+                <Bot />
+                {t.weldpanel.observe.bots.markAsBot}
+              </DropdownMenuItem>
+            )}
+            {canErase && (
+              <DropdownMenuItem variant="destructive" onClick={onErase}>
+                <Trash2 />
+                {tp.erase.button}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}
@@ -275,6 +286,7 @@ export function PanelPersonPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const canErase = useCan('panel_people:delete');
   const canWatch = useCan('panel_recordings:read');
+  const { canMark, mark } = useBotMark(projectId);
   const query = useWeldPanelPerson(projectId, distinctId);
   const profile = query.data;
   const erase = useEraseWeldPanelPerson(projectId);
@@ -299,6 +311,10 @@ export function PanelPersonPanel(props: Readonly<ObjectPanelComponentProps>) {
     [st, tp.tabs, profile],
   );
 
+  async function markBot() {
+    if (await mark(distinctId, 'bot')) onClose();
+  }
+
   async function handleErase() {
     try {
       const result = await erase.mutateAsync(distinctId);
@@ -316,7 +332,7 @@ export function PanelPersonPanel(props: Readonly<ObjectPanelComponentProps>) {
       contentClassName={tabBodyClassName(mode)}
       avatar={<PersonPanelAvatar name={name} />}
       title={<PersonPanelTitle name={name} />}
-      actions={profile ? <PersonPanelActions crmHref={crmRecord ? crmRecordHref(crmRecord) : null} canErase={canErase} onErase={() => setConfirmErase(true)} /> : null}
+      actions={profile ? <PersonPanelActions crmHref={crmRecord ? crmRecordHref(crmRecord) : null} canErase={canErase} onErase={() => setConfirmErase(true)} onMarkBot={canMark ? () => void markBot() : undefined} /> : null}
       tabs={<ObjectPanelTabs tabs={tabs} activeTab={activeTab} onChange={(tabId) => setActiveTab(tabId as PanelPersonTabId)} />}
     >
       {!profile && query.isError && (

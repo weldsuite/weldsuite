@@ -15,8 +15,9 @@ import org.weldsuite.api.weldpass.models.HealthReport
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.ItemFields
 import org.weldsuite.api.weldpass.models.ItemInput
+import org.weldsuite.api.weldpass.models.ItemVersion
 import org.weldsuite.api.weldpass.models.Passkey
-import org.weldsuite.api.weldpass.models.Template
+import org.weldsuite.api.weldpass.models.RestoreItemVersion
 import org.weldsuite.api.weldpass.models.TotpCode
 import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.AppEnvironment
@@ -106,9 +107,6 @@ class PassRepository(private val env: AppEnvironment, val offline: OfflineStore)
         return RevealedFields(item.fields, item.customFields.orEmpty(), item.passkeys.orEmpty())
     }
 
-    /** The workspace's own item templates. The built-in ones ship with the app (`PassTemplates`). */
-    suspend fun templates(): List<Template> = apiCall { api.listTemplates() }.data
-
     /** A secret copied from the copy goes into the vault's trail at the next sync; the server saw a server reveal. */
     fun recordCopy(vaultId: String, itemId: String) {
         if (offline.snapshot.value.readable != null) offline.recordEvent(vaultId, itemId, DeviceEvent.Action.COPIED)
@@ -116,6 +114,16 @@ class PassRepository(private val env: AppEnvironment, val offline: OfflineStore)
 
     suspend fun totp(vaultId: String, itemId: String): TotpCode =
         apiCall { api.generateTotp(vaultId, itemId) }.data
+
+    /** The item's saved versions, newest first. The offline copy has none: this needs the server. */
+    suspend fun versions(vaultId: String, itemId: String): List<ItemVersion> =
+        apiCall { api.listItemVersions(vaultId, itemId) }.data
+
+    /** Bring an earlier version back (saved as a new one), then sync the copy or reload the lists. */
+    suspend fun restore(vaultId: String, itemId: String, version: Int) {
+        apiCall { api.restoreItemVersion(vaultId, itemId, RestoreItemVersion(version)) }
+        refresh()
+    }
 
     /** Add an item, then sync the copy or reload the lists. */
     suspend fun create(vaultId: String, input: ItemInput): Item {

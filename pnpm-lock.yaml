@@ -3308,6 +3308,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
+      jsdom:
+        specifier: ^25.0.1
+        version: 25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       lucide-react:
         specifier: ^0.469.0
         version: 0.469.0(react@19.2.3)

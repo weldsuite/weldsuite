@@ -43,7 +43,6 @@ import type {
   TicketTypeConfig,
   TicketTypeField,
   TicketTypeFieldCondition,
-  TicketTypeStateGroup,
 } from '@/hooks/queries/use-helpdesk-queries';
 
 type EditorOptionStrings = ReturnType<typeof useI18n>['t']['helpdesk']['ticketTypeEditorOptions'];
@@ -73,33 +72,6 @@ const getCategoryOptions = (o: EditorOptionStrings) => [
   { value: 'customer', label: o.categoryCustomer },
   { value: 'back-office', label: o.categoryBackOffice },
   { value: 'tracker', label: o.categoryTracker },
-];
-
-const getDefaultStates = (o: EditorOptionStrings): TicketTypeStateGroup[] => [
-  {
-    groupKey: 'submitted',
-    groupLabel: o.stateSubmitted,
-    customerGroupLabel: o.customerStateSubmitted,
-    states: [{ key: 'submitted', label: o.stateSubmitted, customerLabel: o.customerStateSubmitted }],
-  },
-  {
-    groupKey: 'in_progress',
-    groupLabel: o.stateInProgress,
-    customerGroupLabel: o.customerStateInProgress,
-    states: [{ key: 'in_progress', label: o.stateInProgress, customerLabel: o.customerStateInProgress }],
-  },
-  {
-    groupKey: 'waiting_on_customer',
-    groupLabel: o.stateWaitingOnCustomer,
-    customerGroupLabel: o.customerStateWaitingOnYou,
-    states: [{ key: 'waiting_on_customer', label: o.stateWaitingOnCustomer, customerLabel: o.customerStateWaitingOnYou }],
-  },
-  {
-    groupKey: 'resolved',
-    groupLabel: o.stateResolved,
-    customerGroupLabel: o.customerStateResolved,
-    states: [{ key: 'resolved', label: o.stateResolved, customerLabel: o.customerStateResolved }],
-  },
 ];
 
 const getDefaultFields = (o: EditorOptionStrings): TicketTypeField[] => [
@@ -160,22 +132,6 @@ function generateFieldKey(label: string): string {
     .replace(/^_|_$/g, '');
 }
 
-function removeStateAt(
-  groups: TicketTypeStateGroup[],
-  groupIndex: number,
-  stateIndex: number
-): TicketTypeStateGroup[] {
-  return groups.map((g, gi) => {
-    if (gi !== groupIndex) return g;
-    return { ...g, states: g.states.filter((_, si) => si !== stateIndex) };
-  });
-}
-
-/** The first state group with a state that has no name yet, if any. */
-function groupWithUnnamedState(groups: TicketTypeStateGroup[]): TicketTypeStateGroup | undefined {
-  return groups.find((group) => group.states.some((state) => !state.label.trim()));
-}
-
 /** The collapsible section's trigger: a real button, so it takes focus and Enter/Space. */
 const SECTION_TRIGGER_CLASS =
   'block w-full text-left rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -223,14 +179,11 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
 
   // Intercom-style fields
   const [category, setCategory] = useState('customer');
-  const [states, setStates] = useState<TicketTypeStateGroup[]>(() => getDefaultStates(to));
   const [fields, setFields] = useState<TicketTypeField[]>(() => getDefaultFields(to));
 
   // Section open state
   const [detailsOpen, setDetailsOpen] = useState(true);
-  const [statesOpen, setStatesOpen] = useState(false);
   const [attributesOpen, setAttributesOpen] = useState(false);
-  const [editingState, setEditingState] = useState<{ groupIndex: number; stateIndex: number } | null>(null);
   const [expandedFieldIndex, setExpandedFieldIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -239,19 +192,15 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
       setName(editingType.name);
       setDescription(editingType.description || '');
       setCategory(editingType.category || 'customer');
-      setStates(editingType.states && editingType.states.length > 0 ? editingType.states : getDefaultStates(to));
       setFields(editingType.fields && editingType.fields.length > 0 ? editingType.fields : getDefaultFields(to));
     } else {
       setName('');
       setDescription('');
       setCategory('customer');
-      setStates(getDefaultStates(to));
       setFields(getDefaultFields(to));
     }
     setDetailsOpen(true);
-    setStatesOpen(false);
     setAttributesOpen(false);
-    setEditingState(null);
     setExpandedFieldIndex(null);
   }, [editingType, open, to]);
 
@@ -360,12 +309,6 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
       }
     }
 
-    const unnamedStateGroup = groupWithUnnamedState(states);
-    if (unnamedStateGroup) {
-      toast.error(t.helpdesk.ticketTypesSettings.allStatesInGroupMustHaveName.replace('{group}', unnamedStateGroup.groupLabel));
-      return;
-    }
-
     const now = new Date().toISOString();
     const savedType: TicketTypeConfig = {
       id: editingType?.id || `ttype_${Date.now()}`,
@@ -373,7 +316,6 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
       description: description || undefined,
       category,
       fields: fields.map((f, i) => ({ ...f, order: i, key: f.key || generateFieldKey(f.label) })),
-      states,
       sortOrder: editingType?.sortOrder ?? 0,
       // Editing a disabled type must not switch it back on.
       isActive: editingType?.isActive ?? true,
@@ -391,7 +333,6 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
     onOpenChange(false);
   };
 
-  const totalStates = states.reduce((sum, g) => sum + g.states.length, 0);
   const totalAttributes = fields.length;
 
   let categoryHint = tte.categoryCustomer;
@@ -472,149 +413,6 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
                     {categoryHint}
                   </p>
                 </div>
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
-
-          <div className="border-b" />
-
-          {/* ====== STATES Section ====== */}
-          <Collapsible open={statesOpen} onOpenChange={setStatesOpen}>
-            <CollapsibleTrigger asChild>
-              <button type="button" className={SECTION_TRIGGER_CLASS}>
-                <SectionHeader title={tte.statesSection} count={totalStates} isOpen={statesOpen} />
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="pb-4 pl-6 space-y-5">
-                {states.map((group, groupIndex) => (
-                  <div key={group.groupKey} className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {group.groupLabel}
-                    </p>
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        {group.states.map((state, stateIndex) => (
-                          <div
-                            key={state.key || stateIndex}
-                            className={cn(
-                              'group inline-flex items-center gap-1.5 rounded-md border pr-2.5 transition-colors',
-                              editingState?.groupIndex === groupIndex && editingState?.stateIndex === stateIndex
-                                ? 'border-primary bg-primary/5'
-                                : 'hover:border-foreground/30'
-                            )}
-                          >
-                            <button
-                              type="button"
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md py-1.5 pl-2.5 text-left"
-                              onClick={() => setEditingState({ groupIndex, stateIndex })}
-                            >
-                              <span className="text-xs font-medium">{state.label || tte.untitledState}</span>
-                              <span className="text-muted-foreground text-xs">&bull;</span>
-                              <span className="text-xs text-muted-foreground">
-                                {tte.customerSees} &ldquo;{state.customerLabel || '...'}&rdquo;
-                              </span>
-                            </button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive ml-0.5"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (editingState?.groupIndex === groupIndex && editingState?.stateIndex === stateIndex) {
-                                  setEditingState(null);
-                                }
-                                setStates(removeStateAt(states, groupIndex, stateIndex));
-                              }}
-                            >
-                              <X className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        ))}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          className="inline-flex items-center gap-1 rounded-md border border-dashed px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-                          onClick={() => {
-                            const newIndex = group.states.length;
-                            setStates(states.map((g, i) => {
-                              if (i !== groupIndex) return g;
-                              return {
-                                ...g,
-                                states: [...g.states, {
-                                  key: `state_${Date.now()}`,
-                                  label: '',
-                                  customerLabel: '',
-                                }],
-                              };
-                            }));
-                            setEditingState({ groupIndex, stateIndex: newIndex });
-                          }}
-                        >
-                          <Plus className="h-3 w-3" />
-                          {tte.addState}
-                        </Button>
-                      </div>
-
-                      {/* Inline edit card */}
-                      {editingState?.groupIndex === groupIndex && group.states[editingState.stateIndex] && (
-                        <div
-                          className="rounded-lg border bg-card p-3 space-y-3 animate-in fade-in-0 slide-in-from-top-1 duration-150"
-                          onBlur={(e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                              setEditingState(null);
-                            }
-                          }}
-                        >
-                          <div className="flex items-end gap-3">
-                            <div className="flex-1 space-y-1">
-                              <Label className="text-xs text-muted-foreground">{tte.stateName}</Label>
-                              <Input
-                                value={group.states[editingState.stateIndex].label}
-                                onChange={(e) => {
-                                  const si = editingState.stateIndex;
-                                  setStates(states.map((g, gi) => {
-                                    if (gi !== groupIndex) return g;
-                                    return { ...g, states: g.states.map((s, i) => i !== si ? s : { ...s, label: e.target.value, key: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') }) };
-                                  }));
-                                }}
-                                placeholder={tte.stateNamePlaceholder}
-                                className="h-8 text-sm"
-                                autoFocus
-                                onKeyDown={(e) => { if (e.key === 'Enter') setEditingState(null); }}
-                              />
-                            </div>
-                            <div className="flex-1 space-y-1">
-                              <Label className="text-xs text-muted-foreground">{tte.customerSees}</Label>
-                              <Input
-                                value={group.states[editingState.stateIndex].customerLabel}
-                                onChange={(e) => {
-                                  const si = editingState.stateIndex;
-                                  setStates(states.map((g, gi) => {
-                                    if (gi !== groupIndex) return g;
-                                    return { ...g, states: g.states.map((s, i) => i !== si ? s : { ...s, customerLabel: e.target.value }) };
-                                  }));
-                                }}
-                                placeholder={tte.customerSeesPlaceholder}
-                                className="h-8 text-sm"
-                                onKeyDown={(e) => { if (e.key === 'Enter') setEditingState(null); }}
-                              />
-                            </div>
-                            <Button
-                              type="button"
-                              size="sm"
-                              className="h-8 text-xs shrink-0"
-                              onClick={() => setEditingState(null)}
-                            >
-                              {tte.done}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
               </div>
             </CollapsibleContent>
           </Collapsible>

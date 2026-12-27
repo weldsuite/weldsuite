@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">Sohbetler kredi gerektirir ve çalışma alanınızda kalan kredi yok. Sohbet başlatmak için yükleme yapın.</string>
     <string name="weldagent_chat_new_title">Yeni sohbet</string>
     <string name="weldagent_chat_pick_agent">Kim yanıtlasın?</string>
+    <string name="weldagent_chat_report">Bu yanıtı bildir</string>
+    <string name="weldagent_chat_report_message">WeldSuite bu yanıtı ve aşağıya yazdıklarını alır. Sohbetin geri kalanı gönderilmez.</string>
+    <string name="weldagent_chat_report_placeholder">Bunda yanlış olan ne? (isteğe bağlı)</string>
+    <string name="weldagent_chat_report_send">Bildirimi gönder</string>
+    <string name="weldagent_chat_report_sent">Teşekkürler. Bu yanıtı inceleyeceğiz.</string>
     <string name="weldagent_chat_title">Sohbet</string>
     <string name="weldagent_chat_top_up">Kredileri görüntüle</string>
     <string name="weldagent_chat_your_agents">Ajanlarınız</string>

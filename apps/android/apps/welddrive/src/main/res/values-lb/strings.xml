@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Nach keng Dateien</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Dateien</string>
+    <string name="welddrive_browser_filter">Filteren</string>
+    <string name="welddrive_browser_filter_all">All</string>
     <string name="welddrive_browser_folder_empty">Dësen Dossier ass eidel</string>
     <string name="welddrive_browser_folders">Dossieren</string>
     <string name="welddrive_browser_grid_view">Rasteransiicht</string>

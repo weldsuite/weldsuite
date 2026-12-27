@@ -7,6 +7,7 @@ import type { TranslationsType } from '@/lib/i18n/types';
 const env = vi.hoisted(() => ({
   apps: [] as { appCode: string; status: string }[],
   denied: new Set<string>(),
+  personal: { isPersonal: false, hasMembers: true, hasAi: true },
 }));
 
 vi.mock('@/lib/router', () => ({
@@ -16,6 +17,7 @@ vi.mock('@/lib/router', () => ({
 vi.mock('@/hooks/use-installed-apps', () => ({
   useInstalledApps: () => ({ data: env.apps }),
 }));
+vi.mock('@/hooks/use-personal-workspace', () => ({ usePersonalWorkspace: () => env.personal }));
 vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({
     t: {
@@ -45,6 +47,7 @@ beforeEach(() => {
 
 afterEach(() => {
   env.denied.clear();
+  env.personal = { isPersonal: false, hasMembers: true, hasAi: true };
   setRuntimeConfig(null);
 });
 
@@ -95,5 +98,54 @@ describe('useSettingsSidebarItems Custom Objects entry', () => {
   it('leaves it out for who may not define objects', () => {
     env.denied.add('weldobjects:manage');
     expect(workspaceHrefs()).not.toContain('/settings/custom-objects');
+  });
+});
+
+describe('useSettingsSidebarItems for private people', () => {
+  const EU = {
+    backend: 'rust',
+    modules: ['core', 'mail'],
+    unavailableFeatures: [],
+    ai: { defaultProvider: 'mistral', providers: [{ id: 'mistral', keySources: ['weldsuite'], region: 'eu' }] },
+  } as never;
+
+  const workspacePages = (): string[] => {
+    const { result } = renderHook(() => useSettingsSidebarItems(true));
+    return (result.current.menuGroups[1]?.items ?? []).map((item) => item.title);
+  };
+
+  it('leaves the company pages out of a family', () => {
+    env.personal = { isPersonal: true, hasMembers: true, hasAi: true };
+    setRuntimeConfig(EU);
+    expect(workspacePages()).toEqual([
+      'Members',
+      'AI',
+      'Services outside the EU',
+      'Plans',
+      'Billing',
+      'Workspace details',
+      'Data Export',
+    ]);
+  });
+
+  it('has no members and no AI on the free plan of one person', () => {
+    env.personal = { isPersonal: true, hasMembers: false, hasAi: false };
+    setRuntimeConfig(EU);
+    expect(workspacePages()).toEqual(['Services outside the EU', 'Plans', 'Billing', 'Workspace details', 'Data Export']);
+  });
+
+  it('keeps every page of a company', () => {
+    expect(workspacePages()).toEqual(
+      expect.arrayContaining(['Team Members', 'Roles & Permissions', 'Single sign-on', 'Business Settings', 'API Keys', 'Integrations', 'Activity Log']),
+    );
+  });
+
+  it('shows WeldCalendar only where Google Calendar can be connected', () => {
+    env.personal = { isPersonal: true, hasMembers: false, hasAi: true };
+    env.apps = [{ appCode: 'weldcalendar', status: 'active' }];
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'calendar'], unavailableFeatures: ['google-calendar-sync'] } as never);
+    expect(appTitles()).not.toContain('WeldCalendar');
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'calendar'], unavailableFeatures: [] } as never);
+    expect(appTitles()).toContain('WeldCalendar');
   });
 });

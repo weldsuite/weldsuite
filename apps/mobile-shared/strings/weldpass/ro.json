@@ -180,22 +180,22 @@
     "copyPassword": "Copiați parola",
     "copyNumber": "Copiați numărul cardului",
     "copyCvc": "Copiați codul de securitate",
-    "updatedMeta": "Actualizat {time} · v{version}",
-    "auditNote": "Dezvăluirea sau copierea unui secret este înregistrată în activitatea seifului."
+    "tabDetails": "Detalii",
+    "setField": "Setați {label}…",
+    "moreActions": "Mai multe acțiuni",
+    "tabHistory": "Istoric"
   },
   "form": {
-    "editTitle": "Editați „{title}”",
     "type": "Tip",
     "vault": "Seif",
     "title": "Titlu",
     "titleRequired": "Introduceți un titlu.",
     "url": "Site web",
     "urlPlaceholder": "https://example.com",
-    "username": "Nume de utilizator",
+    "username": "Email or username",
     "password": "Parolă",
-    "generate": "Generați",
+    "generate": "Generate password",
     "totp": "Cod 2FA",
-    "totpHelp": "Lipiți cheia de configurare (base32) sau linkul otpauth:// de pe site.",
     "notes": "Notițe",
     "content": "Notiță",
     "cardholder": "Titularul cardului",
@@ -203,24 +203,25 @@
     "expiry": "Expirare",
     "cvc": "Cod de securitate",
     "apps": "Aplicații Android",
-    "appsHelp": "Numele pachetelor, câte unul pe linie (ex. com.example.app). Telefonul Android oferă această autentificare în acele aplicații.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nu este un nume de pachet Android: {apps}",
     "noWritableVault": "Nu puteți adăuga elemente în niciun seif.",
     "saved": "Elementul a fost salvat",
     "created": "Element adăugat",
     "fromAutofill": "Salvați autentificarea folosită adineauri",
-    "addTitle": "Adăugați articol",
-    "addDescription": "Alegeți ce să stocați și unde să păstrați.",
-    "editDescription": "Salvarea înlocuiește elementul și păstrează versiunea anterioară în istoricul său.",
-    "typeLocked": "Tipul nu poate fi schimbat după crearea elementului.",
     "sharedVaultHint": "Toți cei din acest seif vor putea vedea acest element.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "LL/AA"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "LL/AA",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Altele",
+    "required": "Obligatoriu"
   },
   "customFields": {
     "title": "Câmpuri personalizate",
     "add": "Adăugați câmp",
-    "label": "Etichetă",
     "labelPlaceholder": "Nume câmp",
     "labelRequired": "Introduceți o etichetă.",
     "value": "Valoare",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Șablon",
-    "blank": "Fără șablon",
-    "builtIn": "Integrate",
-    "workspace": "Spațiul dumneavoastră de lucru",
-    "switchHint": "Schimbarea păstrează câmpurile pe care le-ați completat."
+  "history": {
+    "loadFailed": "Istoricul nu a putut fi încărcat.",
+    "restoreFailed": "Versiunea nu a putut fi restaurată.",
+    "restore": "Restaurați",
+    "restored": "Versiune restaurată",
+    "restoreNote": "Restaurarea salvează versiunea veche ca una nouă, astfel încât nimic nu este suprascris.",
+    "current": "curentă",
+    "actions": {
+      "created": "Creat",
+      "updated": "Actualizate",
+      "restored": "Restaurat",
+      "deleted": "Șters"
+    }
+  },
+  "newItem": {
+    "card": "Card de credit",
+    "contact": "Date de contact",
+    "document": "Document",
+    "idCard": "Carte de identitate",
+    "driversLicense": "Driver’s license",
+    "passport": "Pașaport",
+    "otherDocument": "Other document",
+    "address": "Adresă"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Generator",
     "length": "Lungime: {count}",
+    "lengthLabel": "Lungime",
     "uppercase": "Majuscule",
     "digits": "Cifre",
     "symbols": "Simboluri",
     "regenerate": "Generați alta",
     "copy": "Copiați parola",
+    "copied": "Copiat",
     "use": "Folosiți această parolă",
     "hint": "Caracterele asemănătoare (l, 1, I, O, 0) sunt omise, pentru a putea fi citite cu voce tare sau scrise de pe ecran."
   },

@@ -1,4 +1,4 @@
-//! The lakehouse's tables: WeldPanel's five, with Global's columns and types
+//! The lakehouse's tables: WeldPanel's six, five with Global's columns and types
 //! (`packages/domains/panel/src/*-v1-schema.json`, `tables.ts`), in the
 //! `panel` namespace, and the app analytics history (ADR EVT-023),
 //! `analytics.entity_events_v1`. Every table is partitioned by
@@ -164,6 +164,32 @@ const REPLAY_CHUNKS: &[Column] = &[
     req("r2_key", Text),
 ];
 
+/// `bot_events_v1`: a bot's events (ADR PANEL-018), kept out of `events_v1`
+/// so that no query has to leave them out. Only what the Bots page shows:
+/// no URL, title or properties.
+const BOT_EVENTS: &[Column] = &[
+    req("event_id", Text),
+    req("workspace_id", Text),
+    req("project_id", Text),
+    req("name", Text),
+    req("ts", Timestamp),
+    req("received_at", Timestamp),
+    req("distinct_id", Text),
+    req("anon_id", Text),
+    opt("user_id", Text),
+    opt("session_id", Text),
+    req("host", Text),
+    req("path", Text),
+    opt("country", Text),
+    opt("device_type", Text),
+    opt("browser", Text),
+    opt("os", Text),
+    // `crawler`, `headless`, `datacenter`, `rate` or `manual`.
+    req("reason", Text),
+    // What the bot calls itself (`Googlebot`).
+    opt("bot_name", Text),
+];
+
 /// `analytics.entity_events_v1`: one row per entity event, and per record a
 /// `snapshot` row from `weldsuite admin analytics snapshot`. `data` and
 /// `changes` are JSON object text holding only the reportable fields
@@ -198,16 +224,19 @@ pub enum PanelTable {
     Groups,
     /// `panel.replay_chunks_v1`
     ReplayChunks,
+    /// `panel.bot_events_v1`
+    BotEvents,
 }
 
 impl PanelTable {
     /// Every table.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Events,
         Self::Identities,
         Self::People,
         Self::Groups,
         Self::ReplayChunks,
+        Self::BotEvents,
     ];
 
     /// The table's name in [`NAMESPACE`].
@@ -218,6 +247,7 @@ impl PanelTable {
             Self::People => "people_v1",
             Self::Groups => "groups_v1",
             Self::ReplayChunks => "replay_chunks_v1",
+            Self::BotEvents => "bot_events_v1",
         }
     }
 
@@ -234,13 +264,14 @@ impl PanelTable {
             Self::People => PEOPLE,
             Self::Groups => GROUPS,
             Self::ReplayChunks => REPLAY_CHUNKS,
+            Self::BotEvents => BOT_EVENTS,
         }
     }
 
     /// The column partitioned by day, if any: retention drops whole days of it.
     pub const fn day_column(self) -> Option<&'static str> {
         match self {
-            Self::Events => Some("ts"),
+            Self::Events | Self::BotEvents => Some("ts"),
             Self::ReplayChunks => Some("ts_start"),
             Self::Identities | Self::People | Self::Groups => None,
         }
@@ -333,12 +364,13 @@ impl fmt::Display for LakeTable {
 
 impl LakeTable {
     /// Every table, WeldPanel's first.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Panel(PanelTable::Events),
         Self::Panel(PanelTable::Identities),
         Self::Panel(PanelTable::People),
         Self::Panel(PanelTable::Groups),
         Self::Panel(PanelTable::ReplayChunks),
+        Self::Panel(PanelTable::BotEvents),
         Self::Analytics(AnalyticsTable::EntityEvents),
     ];
 
@@ -531,7 +563,7 @@ mod tests {
         assert_eq!(fields, ["workspace_id:identity", "occurred_at_day:day"]);
         // WeldPanel's queries see only their own namespace.
         assert!(
-            LakeTable::ALL[..5]
+            LakeTable::ALL[..PanelTable::ALL.len()]
                 .iter()
                 .all(|t| t.namespace() == NAMESPACE)
         );

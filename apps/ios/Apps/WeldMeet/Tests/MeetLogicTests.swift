@@ -1,3 +1,4 @@
+import WeldCall
 import XCTest
 @testable import WeldMeet
 
@@ -11,6 +12,30 @@ final class WeldMeetTests: XCTestCase {
 final class MeetLogicTests: XCTestCase {
     private let utc = TimeZone(identifier: "UTC") ?? .gmt
     private let now = date("2026-12-03T10:10:00Z")
+
+    /// A task's due date is a day in the workspace's time zone, shown on the phone's calendar.
+    func testADueDateIsADayInTheWorkspacesTimeZone() throws {
+        var newYork = Calendar(identifier: .gregorian)
+        newYork.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        func shown(_ value: String) throws -> Int {
+            Calendar.current.component(.day, from: try XCTUnwrap(TaskFormat.dueDay(value, calendar: newYork)))
+        }
+        XCTAssertEqual(try shown("2026-12-22"), 22)
+        XCTAssertEqual(try shown("2026-12-22T00:00:00.000Z"), 22)
+        XCTAssertEqual(try shown("2026-12-22T02:00:00.000Z"), 21)
+        XCTAssertNil(TaskFormat.dueDay("soon"))
+    }
+
+    /// After a lost connection the room is joined again until the server refuses.
+    func testOnlyARefusalStopsTheRejoin() {
+        XCTAssertTrue(CallRecovery.isFinal(status: 400))
+        XCTAssertTrue(CallRecovery.isFinal(status: 403))
+        XCTAssertTrue(CallRecovery.isFinal(status: 404))
+        XCTAssertFalse(CallRecovery.isFinal(status: nil))
+        XCTAssertFalse(CallRecovery.isFinal(status: 429))
+        XCTAssertFalse(CallRecovery.isFinal(status: 503))
+        XCTAssertEqual(CallRecovery.rejoinDelays.first, .zero)
+    }
 
     private func meeting(
         _ id: String,

@@ -10,8 +10,21 @@ tags: [smoke]
     id: tab-generator
 - assertVisible:
     id: generated-password
-- tapOn:
-    id: tab-settings
+# Settings: behind the avatar on Android, in its menu on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: open-settings
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: open-account
+      - tapOn:
+          id: open-settings
 - assertVisible:
     id: sign-out
 - tapOn:

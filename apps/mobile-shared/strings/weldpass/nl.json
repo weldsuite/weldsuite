@@ -177,22 +177,22 @@
     "copyPassword": "Wachtwoord kopiëren",
     "copyNumber": "Kaartnummer kopiëren",
     "copyCvc": "Beveiligingscode kopiëren",
-    "updatedMeta": "Bijgewerkt {time} · v{version}",
-    "auditNote": "Het tonen of kopiëren van een geheim wordt vastgelegd in de kluisactiviteit."
+    "tabDetails": "Details",
+    "setField": "{label} instellen…",
+    "moreActions": "Meer acties",
+    "tabHistory": "Geschiedenis"
   },
   "form": {
-    "editTitle": "“{title}” bewerken",
     "type": "Soort",
     "vault": "Kluis",
     "title": "Titel",
     "titleRequired": "Vul een titel in.",
     "url": "Website",
     "urlPlaceholder": "https://example.com",
-    "username": "Gebruikersnaam",
+    "username": "E-mail of gebruikersnaam",
     "password": "Wachtwoord",
-    "generate": "Genereren",
+    "generate": "Wachtwoord genereren",
     "totp": "2FA-code",
-    "totpHelp": "Plak de installatiesleutel (base32) of de otpauth://-link van de site.",
     "notes": "Notities",
     "content": "Notitie",
     "cardholder": "Kaarthouder",
@@ -200,24 +200,25 @@
     "expiry": "Vervaldatum",
     "cvc": "Beveiligingscode",
     "apps": "Android-apps",
-    "appsHelp": "Pakketnamen, één per regel (bijv. com.voorbeeld.app). Je Android-telefoon biedt deze login aan in die apps.",
+    "appsPlaceholder": "com.voorbeeld.app",
     "appsInvalid": "Geen Android-pakketnaam: {apps}",
     "noWritableVault": "Je kunt in geen enkele kluis items toevoegen.",
     "saved": "Item opgeslagen",
     "created": "Item toegevoegd",
     "fromAutofill": "Bewaar de login die je net gebruikte",
-    "addTitle": "Item toevoegen",
-    "addDescription": "Kies wat je wilt bewaren en waar.",
-    "editDescription": "Opslaan vervangt het item; de eerdere versie blijft bewaard in de geschiedenis.",
-    "typeLocked": "Het soort kan niet meer worden gewijzigd nadat het item is aangemaakt.",
     "sharedVaultHint": "Iedereen in deze kluis kan dit item zien.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/JJ"
+    "totpPlaceholder": "Installatiesleutel of otpauth://-link",
+    "expiryPlaceholder": "MM/JJ",
+    "loginDetails": "Inloggegevens",
+    "cardDetails": "Kaartgegevens",
+    "addTotp": "2FA-code toevoegen",
+    "addApp": "Android-app toevoegen",
+    "other": "Overig",
+    "required": "Verplicht"
   },
   "customFields": {
     "title": "Eigen velden",
     "add": "Veld toevoegen",
-    "label": "Label",
     "labelPlaceholder": "Naam van het veld",
     "labelRequired": "Vul een label in.",
     "value": "Waarde",
@@ -249,12 +250,29 @@
     "revealHint": "Deze login heeft een passkey. Toon het item om die te zien.",
     "note": "Met passkeys log je in via de browserextensie van WeldPass."
   },
-  "templates": {
-    "startFrom": "Sjabloon",
-    "blank": "Geen sjabloon",
-    "builtIn": "Standaard",
-    "workspace": "Je werkruimte",
-    "switchHint": "Wisselen houdt de velden die je hebt ingevuld."
+  "history": {
+    "loadFailed": "De geschiedenis kon niet worden geladen.",
+    "restoreFailed": "Die versie kon niet worden hersteld.",
+    "restore": "Herstellen",
+    "restored": "Versie hersteld",
+    "restoreNote": "Herstellen slaat de oude versie op als een nieuwe versie, dus er wordt niets overschreven.",
+    "current": "huidig",
+    "actions": {
+      "created": "Aangemaakt",
+      "updated": "Bijgewerkt",
+      "restored": "Hersteld",
+      "deleted": "Verwijderd"
+    }
+  },
+  "newItem": {
+    "card": "Creditcard",
+    "contact": "Contactgegevens",
+    "document": "Document",
+    "idCard": "Identiteitskaart",
+    "driversLicense": "Rijbewijs",
+    "passport": "Paspoort",
+    "otherDocument": "Ander document",
+    "address": "Adres"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Lengte: {count}",
+    "lengthLabel": "Lengte",
     "uppercase": "Hoofdletters",
     "digits": "Cijfers",
     "symbols": "Symbolen",
     "regenerate": "Nog een genereren",
     "copy": "Wachtwoord kopiëren",
+    "copied": "Gekopieerd",
     "use": "Dit wachtwoord gebruiken",
     "hint": "Tekens die op elkaar lijken (l, 1, I, O, 0) zitten er niet in, zodat je het kunt voorlezen of overtypen."
   },

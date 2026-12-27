@@ -180,22 +180,22 @@
     "copyPassword": "Copia la contrasenya",
     "copyNumber": "Copia el número de targeta",
     "copyCvc": "Copia el codi de seguretat",
-    "updatedMeta": "Actualitzat {time} · v{version}",
-    "auditNote": "Mostrar o copiar un secret queda registrat a l'activitat de la caixa forta."
+    "tabDetails": "Detalls",
+    "setField": "Defineix {label}…",
+    "moreActions": "Més accions",
+    "tabHistory": "Historial"
   },
   "form": {
-    "editTitle": "Edita «{title}»",
     "type": "Tipus",
     "vault": "Caixa forta",
     "title": "Títol",
     "titleRequired": "Introdueix un títol.",
     "url": "Lloc web",
     "urlPlaceholder": "https://example.com",
-    "username": "Nom d'usuari",
+    "username": "Email or username",
     "password": "Contrasenya",
-    "generate": "Genera",
+    "generate": "Generate password",
     "totp": "Codi 2FA",
-    "totpHelp": "Enganxa la clau de configuració (base32) o l'enllaç otpauth:// del lloc.",
     "notes": "Notes",
     "content": "Nota",
     "cardholder": "Titular",
@@ -203,24 +203,25 @@
     "expiry": "Venciment",
     "cvc": "Codi de seguretat",
     "apps": "Aplicacions d'Android",
-    "appsHelp": "Noms de paquet, un per línia (p. ex. com.example.app). El teu telèfon Android ofereix aquest inici de sessió en aquestes aplicacions.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "No és un nom de paquet d'Android: {apps}",
     "noWritableVault": "No pots afegir elements a cap caixa forta.",
     "saved": "Element desat",
     "created": "Element afegit",
     "fromAutofill": "Desa l'inici de sessió que acabes de fer servir",
-    "addTitle": "Afegeix un element",
-    "addDescription": "Tria què vols desar i on.",
-    "editDescription": "En desar, es substitueix l'element i la versió anterior es conserva a l'historial.",
-    "typeLocked": "El tipus no es pot canviar un cop creat l'element.",
     "sharedVaultHint": "Tothom a aquesta caixa forta podrà veure aquest element.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/AA"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/AA",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Altres",
+    "required": "Obligatori"
   },
   "customFields": {
     "title": "Camps personalitzats",
     "add": "Afegeix un camp",
-    "label": "Etiqueta",
     "labelPlaceholder": "Nom del camp",
     "labelRequired": "Introdueix una etiqueta.",
     "value": "Valor",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Plantilla",
-    "blank": "Sense plantilla",
-    "builtIn": "Integrades",
-    "workspace": "El teu espai de treball",
-    "switchHint": "Canviar conserva els camps que has omplert."
+  "history": {
+    "loadFailed": "No s'ha pogut carregar l'historial.",
+    "restoreFailed": "No s'ha pogut restaurar aquesta versió.",
+    "restore": "Restaura",
+    "restored": "Versió restaurada",
+    "restoreNote": "Restaurar desa la versió antiga com a nova, de manera que no se sobreescriu res.",
+    "current": "actual",
+    "actions": {
+      "created": "Creat",
+      "updated": "Actualitzats",
+      "restored": "Restaurat",
+      "deleted": "Suprimit"
+    }
+  },
+  "newItem": {
+    "card": "Targeta de crèdit",
+    "contact": "Informació de contacte",
+    "document": "Document",
+    "idCard": "Targeta d'identitat",
+    "driversLicense": "Driver’s license",
+    "passport": "Passaport",
+    "otherDocument": "Other document",
+    "address": "Adreça"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Generador",
     "length": "Longitud: {count}",
+    "lengthLabel": "Longitud",
     "uppercase": "Majúscules",
     "digits": "Dígits",
     "symbols": "Símbols",
     "regenerate": "Genera'n una altra",
     "copy": "Copia la contrasenya",
+    "copied": "Copiat",
     "use": "Usa aquesta contrasenya",
     "hint": "Els caràcters que es poden confondre (l, 1, I, O, 0) s'exclouen, perquè es pugui llegir en veu alta o teclejar des d'una pantalla."
   },

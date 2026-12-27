@@ -34,6 +34,8 @@ export const mailKeys = {
   rule: (id: string) => [...mailKeys.all, 'rules', 'detail', id] as const,
   templates: (filters?: Record<string, unknown>) =>
     [...mailKeys.all, 'templates', filters] as const,
+  /** Every template list and detail; `templates()` ends in `undefined`, so it is no prefix. */
+  templatesAll: () => [...mailKeys.all, 'templates'] as const,
   template: (id: string) => [...mailKeys.all, 'templates', 'detail', id] as const,
   templateCategories: () => [...mailKeys.all, 'templates', 'categories'] as const,
   signatures: () => [...mailKeys.all, 'signatures'] as const,
@@ -54,6 +56,9 @@ export const mailKeys = {
   syncStatus: (accountId: string) => [...mailKeys.all, 'sync', accountId] as const,
   scheduledEmails: (accountId?: string) => [...mailKeys.all, 'scheduled', accountId] as const,
   snoozedEmails: (accountId?: string) => [...mailKeys.all, 'snoozed', accountId] as const,
+  followUps: () => [...mailKeys.all, 'follow-ups'] as const,
+  followUp: (accountId: string, threadId: string) =>
+    [...mailKeys.all, 'follow-ups', accountId, threadId] as const,
   subscriptions: (accountId?: string) => [...mailKeys.all, 'subscriptions', accountId] as const,
   search: (query: string) => [...mailKeys.all, 'search', query] as const,
   contacts: (query?: string) => [...mailKeys.all, 'contacts', query] as const,

@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import org.weldsuite.call.AudioRoute
 import org.weldsuite.call.CallAudio
 import org.weldsuite.call.CallParticipant
+import org.weldsuite.call.CallRecovery
 import org.weldsuite.call.CallRoom
 import org.weldsuite.call.LiveKitServer
 import org.weldsuite.core.AppEnvironment
@@ -92,6 +93,9 @@ class MeetingRoom(
     val callRoom: CallRoom? get() = room
     private var jobs = mutableListOf<Job>()
     private var chatOpen = false
+
+    /** Getting back into a room whose connection was lost ([rejoin]). */
+    private var rejoining = false
 
     /** Join [meetingId] as [userId], unless already in it. */
     fun enter(meetingId: String, userId: String) {
@@ -187,7 +191,7 @@ class MeetingRoom(
         // A meeting plays on the speaker until a headset (or the earpiece) is chosen.
         audio.speakerOn = true
         stateFlow.update { it.copy(sessionId = sessionId) }
-        jobs += scope.launch { current.events.collect(::onEvent) }
+        jobs += scope.launch { current.events.collect { if (room === current) onEvent(it) } }
         current.connect(url, token)
         val mic = granted(Manifest.permission.RECORD_AUDIO)
         val camera = !stateFlow.value.audioOnly && granted(Manifest.permission.CAMERA)
@@ -215,10 +219,52 @@ class MeetingRoom(
         when (event) {
             is RoomEvent.Reconnecting -> stateFlow.update { it.copy(reconnecting = true) }
             is RoomEvent.Reconnected -> stateFlow.update { it.copy(reconnecting = false) }
-            // The host ended the meeting, or the server removed this person.
-            is RoomEvent.Disconnected -> if (stateFlow.value.phase == RoomPhase.IN_ROOM) finish(RoomPhase.ENDED)
+            is RoomEvent.Disconnected -> when {
+                stateFlow.value.phase != RoomPhase.IN_ROOM || rejoining -> Unit
+                CallRecovery.isLost(event.reason) -> jobs += scope.launch { rejoin() }
+                // The host ended the meeting, or the server removed this person.
+                else -> finish(RoomPhase.ENDED)
+            }
             else -> refresh()
         }
+    }
+
+    /**
+     * LiveKit gave up on the connection (a long phone call, no network, the
+     * phone asleep) while the meeting goes on: back into the same session
+     * with a fresh token, the microphone and camera as they were.
+     */
+    private suspend fun rejoin() {
+        val sessionId = stateFlow.value.sessionId ?: return finish(RoomPhase.ENDED)
+        rejoining = true
+        stateFlow.update { it.copy(reconnecting = true) }
+        for (wait in CallRecovery.REJOIN_DELAYS_MS) {
+            delay(wait)
+            try {
+                val url = liveKit.url() ?: continue
+                val joined = repository.joinSession(sessionId) as? JoinResult.Joined ?: continue
+                room?.release()
+                val current = CallRoom(context, audio)
+                room = current
+                jobs += scope.launch { current.events.collect { if (room === current) onEvent(it) } }
+                current.connect(url, joined.token)
+                val wanted = stateFlow.value
+                val micOn = wanted.micOn && granted(Manifest.permission.RECORD_AUDIO) && quietly { current.setMicrophone(true) }
+                val cameraOn = wanted.cameraOn && granted(Manifest.permission.CAMERA) && quietly { current.setCamera(true) }
+                if (!wanted.frontCamera) current.switchCamera(front = false)
+                if (current.isDisconnected) continue
+                rejoining = false
+                stateFlow.update { it.copy(reconnecting = false, micOn = micOn, cameraOn = cameraOn) }
+                refresh()
+                return
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                // The meeting ended meanwhile, or this person may not come back.
+                if (error is ApiException && CallRecovery.isFinal(error.status)) break
+            }
+        }
+        finish(RoomPhase.ENDED)
     }
 
     /** Who's in the room and who's speaking, four times a second. */
@@ -276,6 +322,8 @@ class MeetingRoom(
         }
         val next = !stateFlow.value.micOn
         stateFlow.update { it.copy(micOn = next, micDenied = false) }
+        // The rejoin turns it on or off.
+        if (rejoining) return
         changeTrack(current, { current.setMicrophone(next) }) { on ->
             stateFlow.update { it.copy(micOn = on && next) }
         }
@@ -289,6 +337,12 @@ class MeetingRoom(
         }
         val next = !stateFlow.value.cameraOn
         stateFlow.update { it.copy(cameraOn = next, cameraDenied = false) }
+        if (rejoining) {
+            // The rejoin sends the camera. The service gets its type here, while the app
+            // is on screen: Android refuses it from the background, which stops the service.
+            MeetingService.start(context, stateFlow.value.meetingId.orEmpty(), stateFlow.value.title, video = next)
+            return
+        }
         changeTrack(current, { current.setCamera(next) }) { on ->
             stateFlow.update { it.copy(cameraOn = on && next) }
             MeetingService.start(context, stateFlow.value.meetingId.orEmpty(), stateFlow.value.title, video = on && next)
@@ -390,7 +444,9 @@ class MeetingRoom(
         jobs = mutableListOf()
         room?.release()
         room = null
+        audio.choose(null)
         chatOpen = false
+        rejoining = false
         MeetingService.stop(context)
     }
 

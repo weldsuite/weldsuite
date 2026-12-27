@@ -117,20 +117,6 @@ test.describe('WeldMail · inbox compose route', () => {
 });
 
 // ---------------------------------------------------------------------------
-// AI feature views
-// ---------------------------------------------------------------------------
-
-test.describe('WeldMail · AI features', () => {
-  for (const ai of ['smart-reply', 'summary'] as const) {
-    test(`/weldmail/ai/${ai} renders`, async ({ page }) => {
-      await page.goto(`/weldmail/ai/${ai}`);
-      await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
-      await expect(page).toHaveURL(new RegExp(`/weldmail/ai/${ai}`));
-    });
-  }
-});
-
-// ---------------------------------------------------------------------------
 // Settings — labels (Settings → Apps → WeldMail → Labels)
 // ---------------------------------------------------------------------------
 

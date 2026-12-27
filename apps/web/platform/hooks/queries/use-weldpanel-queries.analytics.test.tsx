@@ -14,6 +14,7 @@ const api = vi.hoisted(() => {
   const fns = (names: string[]) => Object.fromEntries(names.map((n) => [n, vi.fn()]));
   return {
     weldpanel: {
+      projects: fns(['botMarks', 'setBotMark']),
       keys: fns(['list', 'create', 'revoke']),
       query: fns(['run']),
       reports: fns(['list', 'get', 'create', 'update', 'remove']),
@@ -49,6 +50,11 @@ import {
   useWeldPanelDashboard,
   useWeldPanelFunnel,
   useWeldPanelHeatmapPages,
+  useSetWeldPanelBotMark,
+  useWeldPanelBotMarks,
+  useWeldPanelBots,
+  useWeldPanelEvents,
+  useWeldPanelEventsTail,
   useWeldPanelLive,
   useWeldPanelPeople,
   useWeldPanelPeopleByEmail,
@@ -83,7 +89,7 @@ describe('every client method has a hook', () => {
     const real = createWeldPanelApi({} as never);
     const methods = Object.entries(real).flatMap(([domain, group]) => Object.keys(group).map((name) => `${domain}.${name}`));
     const covered = [
-      'projects.list', 'projects.get', 'projects.create', 'projects.update', 'projects.updateSettings', 'projects.remove', 'projects.rotateToken', 'projects.install',
+      'projects.list', 'projects.get', 'projects.create', 'projects.update', 'projects.updateSettings', 'projects.remove', 'projects.rotateToken', 'projects.install', 'projects.botMarks', 'projects.setBotMark',
       'keys.list', 'keys.create', 'keys.revoke',
       'query.run',
       'reports.list', 'reports.get', 'reports.create', 'reports.update', 'reports.remove',
@@ -189,6 +195,55 @@ describe('queries', () => {
     expect(api.weldpanel.sessions.list).toHaveBeenLastCalledWith({ ...spec, cursor: 'o2' });
     await waitFor(() => expect(result.current.data?.sessions.map((s) => s.sessionId)).toEqual(['a', 'b', 'c']));
     expect(result.current.hasNextPage).toBe(false);
+  });
+
+  it('pages the event explorer, and tails the newest events without touching the pages', async () => {
+    const page = (ids: string[], nextCursor: string | null) => response('events', { events: ids.map((eventId) => ({ eventId })), hasMore: nextCursor !== null, nextCursor });
+    api.weldpanel.query.run.mockResolvedValueOnce(page(['c', 'b'], 't1_b')).mockResolvedValueOnce(page(['a'], null)).mockResolvedValueOnce(page(['d', 'c'], 't2_c'));
+    const spec = { kind: 'events', projectId: 'pnp_1' } as const;
+    const { wrapper } = setup();
+    const paged = renderHook(() => useWeldPanelEvents(spec), { wrapper });
+    await waitFor(() => expect(paged.result.current.data?.events).toHaveLength(2));
+    await act(async () => {
+      await paged.result.current.fetchNextPage();
+    });
+    expect(api.weldpanel.query.run).toHaveBeenLastCalledWith({ ...spec, cursor: 't1_b' });
+    await waitFor(() => expect(paged.result.current.data?.events.map((e) => e.eventId)).toEqual(['c', 'b', 'a']));
+    expect(paged.result.current.hasNextPage).toBe(false);
+
+    const tail = renderHook(() => useWeldPanelEventsTail(spec), { wrapper });
+    await waitFor(() => expect(tail.result.current.data?.result.events.map((e) => e.eventId)).toEqual(['d', 'c']));
+    expect(paged.result.current.data?.events).toHaveLength(3);
+  });
+
+  it('pages the bots, with the counts of the first page', async () => {
+    const page = (ids: string[], visits: number, nextCursor: string | null) =>
+      response('bots', { reasons: [{ reason: 'crawler', visits, events: visits }], visits: ids.map((id) => ({ id })), hasMore: nextCursor !== null, nextCursor });
+    api.weldpanel.query.run.mockResolvedValueOnce(page(['c', 'b'], 3, 't1_b')).mockResolvedValueOnce(page(['a'], 9, null));
+    const spec = { kind: 'bots', projectId: 'pnp_1' } as const;
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useWeldPanelBots(spec), { wrapper });
+    await waitFor(() => expect(result.current.data?.visits).toHaveLength(2));
+    await act(async () => {
+      await result.current.fetchNextPage();
+    });
+    expect(api.weldpanel.query.run).toHaveBeenLastCalledWith({ ...spec, cursor: 't1_b' });
+    await waitFor(() => expect(result.current.data?.visits.map((visit) => visit.id)).toEqual(['c', 'b', 'a']));
+    expect(result.current.data?.reasons).toEqual([{ reason: 'crawler', visits: 3, events: 3 }]);
+  });
+
+  it('shows the marks a change answers with, without asking again', async () => {
+    api.weldpanel.projects.botMarks.mockResolvedValue({ data: [] });
+    api.weldpanel.projects.setBotMark.mockResolvedValue({ data: [{ id: 'a_1', bot: true, at: '2026-12-26T10:00:00.000Z' }] });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => ({ marks: useWeldPanelBotMarks('pnp_1'), set: useSetWeldPanelBotMark('pnp_1') }), { wrapper });
+    await waitFor(() => expect(result.current.marks.data).toEqual([]));
+    await act(async () => {
+      await result.current.set.mutateAsync({ visitorId: 'a_1', mark: 'bot' });
+    });
+    expect(api.weldpanel.projects.setBotMark).toHaveBeenCalledWith('pnp_1', { visitorId: 'a_1', mark: 'bot' });
+    await waitFor(() => expect(result.current.marks.data).toHaveLength(1));
+    expect(api.weldpanel.projects.botMarks).toHaveBeenCalledTimes(1);
   });
 
   it('pages the people list with the server cursor', async () => {

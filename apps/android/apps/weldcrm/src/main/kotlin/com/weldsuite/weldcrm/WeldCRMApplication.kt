@@ -35,6 +35,7 @@ class WeldCRMApplication : Application() {
             lockRequired = false,
             optionalLock = true,
             usesPush = true,
+            usesWorkspaceClock = true,
         )
         appearance = AppearancePreference(this, "weldcrm")
         repository = CrmRepository(env, this)

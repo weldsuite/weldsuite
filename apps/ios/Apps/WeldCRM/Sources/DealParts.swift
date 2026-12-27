@@ -81,7 +81,7 @@ func formFromDeal(_ deal: Deal, contactName: String?) -> DealForm {
         currency: CRMLogic.resolveCurrency(deal.currency),
         stageId: deal.stageId,
         probability: deal.probability,
-        closeDate: CRMLogic.dueDay(deal.expectedCloseDate),
+        closeDate: CRMLogic.closeDay(deal.expectedCloseDate),
         ownerId: deal.ownerId,
         contact: deal.primaryContactId.map { RecordRef(kind: .person, id: $0, name: contactName) },
         leadSource: deal.leadSource ?? "",
@@ -100,7 +100,7 @@ func dealFormUpdate(_ form: DealForm, deal: Deal, customFields: CustomFieldValue
         currency: form.currency,
         stageId: form.stageId.flatMap { $0 != deal.stageId ? $0 : nil },
         probability: form.probability,
-        closeDate: Change(form.closeDate.map { CRMLogic.dueDateString($0) }),
+        closeDate: Change(form.closeDate.map { CRMLogic.closeDateString($0) }),
         description: form.description,
         ownerId: form.ownerId,
         leadSource: form.leadSource,
@@ -126,7 +126,7 @@ enum DealPicker: Identifiable {
 
 /// A day of the deal (its closing date, when it was made) as the phone writes it; nil without one.
 func dealDay(_ value: String?) -> String? {
-    CRMLogic.dueDay(value).map(dayText)
+    CRMLogic.closeDay(value).map(dayText)
 }
 
 /// The value, status and stage at the top of the deal screen.

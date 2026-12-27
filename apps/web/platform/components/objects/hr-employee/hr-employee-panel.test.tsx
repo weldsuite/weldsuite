@@ -13,6 +13,8 @@ let employee: HrEmployeeDetail;
 let queryState: 'loaded' | 'loading' | 'failed' = 'loaded';
 let departments: Array<{ id: string; name: string }> = [];
 let colleagues: Array<{ id: string; displayName: string }> = [];
+/** Past the first page: only a search finds them. */
+let laterColleagues: typeof colleagues = [];
 
 vi.mock('@/components/object-panel', async () => ({
   ...(await import('@/components/objects/_shared/object-panel-test-mock')),
@@ -37,7 +39,10 @@ vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useUpdateHrEmployee: () => ({ mutateAsync: updateAsync, isPending: false }),
   useDeleteHrEmployee: () => ({ mutateAsync: deleteAsync, isPending: false }),
   useHrDepartments: () => ({ data: departments }),
-  useHrEmployees: () => ({ data: { data: colleagues } }),
+  useHrEmployees: ({ search }: { search?: string }) => ({
+    data: { data: search ? laterColleagues.filter((c) => c.displayName.toLowerCase().includes(search)) : colleagues },
+    isFetching: false,
+  }),
 }));
 // The tab bodies and dialogs that come from WeldHR have tests of their own.
 vi.mock('@/app/weldhr/components/employee-tabs/attendance-tab', () => ({ EmployeeAttendanceTab: () => null }));
@@ -112,6 +117,7 @@ describe('HrEmployeePanel', () => {
     queryState = 'loaded';
     departments = [];
     colleagues = [];
+    laterColleagues = [];
     panelOpen.mockReset();
     permissions.clear();
     employee = makeEmployee();
@@ -268,6 +274,19 @@ describe('HrEmployeePanel', () => {
       Object.defineProperty(window, 'location', { configurable: true, value: location });
     }
     expect(hrefs).toEqual(['mailto:ann@example.com', 'tel:+31201234567']);
+  });
+
+  it('finds a manager past the first page by searching', async () => {
+    permissions.add('employees:update');
+    employee = makeEmployee({ managerId: 'hremp_boss', managerName: 'Bea Boss' });
+    laterColleagues = [{ id: 'hremp_zoe', displayName: 'Zoe Zwart' }];
+    const user = userEvent.setup();
+    renderPanel();
+
+    await user.click(screen.getByRole('button', { name: 'Manager' }));
+    await user.type(screen.getByRole('combobox'), 'zoe');
+    await user.click(await screen.findByRole('option', { name: 'Zoe Zwart' }));
+    expect(updateAsync).toHaveBeenCalledWith({ id: 'hremp_ann', managerId: 'hremp_zoe' });
   });
 
   it('keeps the current manager pickable when the candidate list does not hold them', async () => {

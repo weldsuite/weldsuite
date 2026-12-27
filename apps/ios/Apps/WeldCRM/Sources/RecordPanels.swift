@@ -527,7 +527,7 @@ private struct DealsPanel: View {
                     let amount = CRMLogic.toNumber(deal.value)
                     RecordRow(
                         deal.name,
-                        subtitle: joined(dealStatusLabel(deal.status), CRMLogic.dueDay(deal.expectedCloseDate).map { dayText($0) }),
+                        subtitle: joined(dealStatusLabel(deal.status), CRMLogic.closeDay(deal.expectedCloseDate).map { dayText($0) }),
                         amount: amount != 0 ? formatMoney(amount, currency: deal.currency ?? currency, compact: true) : nil,
                         tag: "deal-row",
                         onClick: { nav.open(.deal(id: deal.id, name: deal.name)) }

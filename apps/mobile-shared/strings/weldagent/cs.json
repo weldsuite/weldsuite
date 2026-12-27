@@ -124,7 +124,12 @@
     "empty": "Pro zahájení odešlete zprávu",
     "creditsEmpty": "V pracovním prostoru došly kredity AI. Pro pokračování v chatování je dobijte na webu.",
     "aiUnavailable": "AI momentálně není na tomto serveru k dispozici.",
-    "topUp": "Zobrazit kredity"
+    "topUp": "Zobrazit kredity",
+    "report": "Nahlásit tuto odpověď",
+    "reportMessage": "WeldSuite dostane tuto odpověď a to, co napíšeš níže. Zbytek chatu se neodesílá.",
+    "reportPlaceholder": "Co je na ní špatně? (nepovinné)",
+    "reportSend": "Odeslat hlášení",
+    "reportSent": "Děkujeme. Na tuto odpověď se podíváme."
   },
   "visuals": {
     "kinds": {

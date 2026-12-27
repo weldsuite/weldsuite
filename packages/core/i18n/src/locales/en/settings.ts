@@ -21,6 +21,9 @@ export const settings = {
       // Workspace section
       workspace: 'Workspace',
       teamMembers: 'Team Members',
+      // The titles of private people's workspaces.
+      members: 'Members',
+      workspaceDetails: 'Workspace details',
       plans: 'Plans',
       apiKeys: 'API Keys',
       webhooks: 'Webhooks',
@@ -179,6 +182,13 @@ export const settings = {
     },
 
     generalSettings: {
+      // Private people's workspaces.
+      personal: {
+        description: 'The name, picture and address of your workspace',
+        picture: 'Picture',
+        pictureHint: 'Upload a new picture (max 5MB)',
+        nameDescription: 'The name shown across WeldSuite and to the people you share with.',
+      },
       title: 'Business Settings',
       description: 'Workspace timezone, business information and billing address',
       companyLogo: 'Company Logo',
@@ -281,6 +291,7 @@ export const settings = {
     },
 
     team: {
+      personalDescription: 'The people who share this workspace',
       accessDenied: 'You don\'t have permission to view team members.',
       removeTitle: 'Remove team member',
       removeDescription: 'Are you sure you want to remove {name}? They will lose access to this workspace immediately.',
@@ -1819,10 +1830,6 @@ export const settings = {
           linkFirst: 'Go to GitHub Integration Settings',
           connected: 'Connected to',
         },
-        taskForm: {
-          alsoCreateOnGithub: 'Also create on GitHub',
-          pickRepo: 'Pick repository...',
-        },
         taskDetail: {
           viewOnGithub: 'View on GitHub',
           lastSynced: 'Last synced',
@@ -2617,6 +2624,7 @@ export const settings = {
 
     weldcalendar: {
       title: 'WeldCalendar',
+      personalDescription: 'Calendars you keep in sync with WeldCalendar.',
       description: 'How your calendar handles scheduled tasks.',
     },
 
@@ -2694,6 +2702,7 @@ export const settings = {
         accounts: 'Accounts',
         domains: 'Domains',
         signatures: 'Signatures',
+        templates: 'Templates',
         limits: 'Sending limits',
         labels: 'Labels',
         rules: 'Rules',
@@ -2830,6 +2839,34 @@ export const settings = {
         deleteTitle: 'Delete group',
         deleteDescription:
           'Delete {name}? Mail to this address will no longer be delivered. Messages already delivered stay in the members\' mailboxes.',
+      },
+      templates: {
+        description: 'Templates are ready-made emails the whole workspace can put in a message from the composer.',
+        newTemplate: 'New template',
+        editTemplate: 'Edit template',
+        noTemplates: 'No templates yet',
+        inactive: 'Inactive',
+        name: 'Name',
+        namePlaceholder: 'e.g. Quote follow-up',
+        subject: 'Subject',
+        subjectPlaceholder: 'e.g. Your quote, {{first_name}}',
+        used: 'Times used',
+        content: 'Message',
+        contentPlaceholder: 'Write the email',
+        contentHint: 'Use the variable button for the recipient’s name, email or company: they are filled in from WeldCRM when the email is sent. Type your own variable, such as {{due_date}}, and WeldMail asks for its value when someone uses the template. Variables work in the subject too.',
+        deleteTitle: 'Delete template?',
+        deleteDescription: '"{name}" will no longer be available in the composer.',
+        messages: {
+          created: 'Template created',
+          updated: 'Template updated',
+          deleted: 'Template deleted',
+          saveFailed: 'Failed to save template',
+          deleteFailed: 'Failed to delete template',
+          loadFailed: 'Failed to load templates',
+          nameRequired: 'Give the template a name',
+          subjectRequired: 'Give the template a subject',
+          contentRequired: 'The template is empty',
+        },
       },
       signatures: {
         description:
@@ -3071,6 +3108,29 @@ export const settings = {
             readyDescription:
               'The reports show this domain is ready to move to {policy}. Replace your DMARC record with this one. Never add it as a second record.',
             notReadyTitle: 'Not ready to tighten the policy yet',
+            stepName: 'Step {number}: {name}',
+            steps: {
+              none: {
+                name: 'Watching',
+                badge: 'Watching only',
+                description: 'Mail that fails is delivered as usual. You only get the reports.',
+              },
+              quarantine: {
+                name: 'To spam',
+                badge: 'Fakes go to spam',
+                description: 'Receivers put mail that fails in the spam folder.',
+              },
+              reject: {
+                name: 'Refused',
+                badge: 'Fakes refused',
+                description: 'Receivers refuse mail that fails, so fakes of your domain don\'t arrive.',
+              },
+            },
+            doneTitle: 'The strictest policy is active',
+            doneDescription:
+              'Receivers refuse mail that only pretends to come from you. Before you start using a new service that sends as this domain, set up its DKIM first.',
+            where:
+              'Change the TXT record {name} at your DNS provider, then click {check} here.',
             suggestedRecord: 'Suggested record',
             states: {
               missing: 'missing',

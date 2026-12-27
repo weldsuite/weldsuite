@@ -10,6 +10,9 @@ vi.mock('@/lib/i18n/provider', async () => {
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
+vi.mock('@/hooks/use-personal-workspace', () => ({
+  usePersonalWorkspace: () => ({ isPersonal: false, hasMembers: true, hasAi: true }),
+}));
 vi.mock('sonner', () => ({ toast }));
 const connect = vi.hoisted(() => ({ mutateAsync: vi.fn() }));
 vi.mock('@/hooks/queries/use-integration-queries', () => ({

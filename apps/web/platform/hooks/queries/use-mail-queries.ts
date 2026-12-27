@@ -22,6 +22,7 @@ import { appSettingsKeys } from '@/hooks/queries/use-app-settings-queries';
 import { mailKeys } from '@/hooks/queries/mail-keys';
 import { patchCachedImportant } from '@/app/weldmail/lib/important-cache';
 import { refreshSidebarBadges } from '@/hooks/use-sidebar-badges';
+import { fetchAllPages } from '@/lib/api/cursor-paging';
 import { fetchAllMailAccounts } from '@/app/weldmail/lib/all-mail-accounts';
 import { mailLabelThreadsInfiniteQueryOptions } from '@/app/weldmail/lib/mail-label-threads-query';
 import {
@@ -34,6 +35,7 @@ import {
   setSampleMailAccount,
 } from '@/app/weldmail/lib/sample-mail';
 import { findSenderSubscription } from '@/app/weldmail/lib/unsubscribe';
+import type { CreateMailFollowUpInput } from '@weldsuite/app-api-client/schemas/mail-follow-ups';
 import type {
   AssignMailAccountUsersInput,
   CreateMailAccountInput,
@@ -43,6 +45,8 @@ import type {
   UpdateMailLabelInput,
   CreateMailSignatureInput,
   UpdateMailSignatureInput,
+  CreateMailTemplateInput,
+  UpdateMailTemplateInput,
   CreateMailDraftInput,
   CheckWeldMailAddressInput,
   ReserveWeldMailAddressInput,
@@ -682,6 +686,68 @@ export function useDeleteMailSignature() {
   });
 }
 
+// =============================================================================
+// Templates
+// =============================================================================
+
+/**
+ * The workspace's email templates, all of them. `activeOnly` leaves out the
+ * ones switched off, which the composer does not offer.
+ */
+export function useMailTemplates({
+  activeOnly = false,
+  enabled = true,
+}: { activeOnly?: boolean; enabled?: boolean } = {}) {
+  const { mailTemplates } = useAppApi();
+  return useQuery({
+    queryKey: mailKeys.templates(activeOnly ? { isActive: true } : {}),
+    queryFn: async () => {
+      const { data } = await fetchAllPages((cursor) =>
+        mailTemplates.list({ limit: 100, cursor, ...(activeOnly ? { isActive: true } : {}) }),
+      );
+      return data;
+    },
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function useCreateMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateMailTemplateInput) => mailTemplates.create(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.templatesAll() }),
+  });
+}
+
+export function useUpdateMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...fields }: { id: string } & UpdateMailTemplateInput) => mailTemplates.update(id, fields),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.templatesAll() }),
+  });
+}
+
+export function useDeleteMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => mailTemplates.delete(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.templatesAll() }),
+  });
+}
+
+/** Subject and body of a template with `variables` in; counts as one use of it. */
+export function useRenderMailTemplate() {
+  const { mailTemplates } = useAppApi();
+  return useMutation({
+    mutationFn: async ({ id, variables }: { id: string; variables: Record<string, string> }) =>
+      (await mailTemplates.render(id, { variables })).data,
+  });
+}
+
 
 /** Server-side narrowing of a thread list: the search box and the Filter panel. */
 export type MailThreadSearch = {
@@ -974,6 +1040,38 @@ export function useUnsnoozeEmail() {
   });
 }
 
+// =============================================================================
+// Follow-up reminders ("remind me if nobody replies")
+// =============================================================================
+
+/** The user's open reminder on a thread, or null. */
+export function useThreadFollowUp(accountId: string, threadId: string) {
+  const { mailFollowUps } = useAppApi();
+  return useQuery({
+    queryKey: mailKeys.followUp(accountId, threadId),
+    queryFn: async () => (await mailFollowUps.ofThread(accountId, threadId)).data,
+    enabled: Boolean(accountId && threadId),
+  });
+}
+
+export function useSetMailFollowUp() {
+  const { mailFollowUps } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateMailFollowUpInput) => mailFollowUps.create(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.followUps() }),
+  });
+}
+
+export function useCancelMailFollowUp() {
+  const { mailFollowUps } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => mailFollowUps.cancel(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.followUps() }),
+  });
+}
+
 export function useScheduledEmails(accountId?: string, enabled = true) {
   const { mailScheduled } = useAppApi();
   return useQuery({
@@ -1087,52 +1185,6 @@ export function useGenerateAIReply() {
         data?: { body?: string };
       };
       return rememberAi({ success: json.success, body: json.body ?? json.data?.body, data: json.data, meta: (json as { meta?: { ai?: AiMeta } }).meta });
-    },
-  });
-}
-
-interface AiInboxSummaryResponse {
-  success: boolean;
-  /** Which provider answered (Kubernetes editions). */
-  meta?: { ai?: AiMeta };
-  data?: { summary?: string };
-}
-
-interface AiSmartRepliesResponse {
-  success: boolean;
-  /** Which provider answered (Kubernetes editions). */
-  meta?: { ai?: AiMeta };
-  data?: { replies?: string[] };
-}
-
-/**
- * Generate an AI inbox summary for a given account.
- * Calls `POST /api/mail-ai/inbox-summary` → agent-worker → summary text.
- */
-export function useInboxSummary() {
-  const rememberAi = useRememberMailAi();
-  const { mailAi } = useAppApi();
-  return useMutation({
-    mutationFn: async (data: Parameters<typeof mailAi.inboxSummary>[0]): Promise<AiInboxSummaryResponse> => {
-      assertFeature('mail-ai');
-      const res = await mailAi.inboxSummary(data);
-      return rememberAi(await res.json());
-    },
-  });
-}
-
-/**
- * Generate smart reply suggestions for a given message.
- * Calls `POST /api/mail-ai/smart-replies` → agent-worker → reply candidates.
- */
-export function useSmartReplies() {
-  const rememberAi = useRememberMailAi();
-  const { mailAi } = useAppApi();
-  return useMutation({
-    mutationFn: async (data: Parameters<typeof mailAi.smartReplies>[0]): Promise<AiSmartRepliesResponse> => {
-      assertFeature('mail-ai');
-      const res = await mailAi.smartReplies(data);
-      return rememberAi(await res.json());
     },
   });
 }

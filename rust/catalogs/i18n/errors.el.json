@@ -1809,6 +1809,7 @@
   "Refresh failed": "Η ανανέωση απέτυχε",
   "Relationship": "Σχέση",
   "Release": "Έκδοση",
+  "Reminder": "Υπενθύμιση",
   "Remove the connection to switch between OpenID Connect and SAML.": "Αφαιρέστε τη σύνδεση για να αλλάξετε μεταξύ OpenID Connect και SAML.",
   "Remove the identity provider connection before changing the domain.": "Αφαιρέστε τη σύνδεση του παρόχου ταυτότητας πριν αλλάξετε το domain.",
   "Remove the identity provider connection before removing the domain.": "Αφαιρέστε τη σύνδεση του παρόχου ταυτότητας πριν αφαιρέσετε το domain.",

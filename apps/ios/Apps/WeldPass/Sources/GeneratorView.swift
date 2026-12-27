@@ -4,6 +4,8 @@ import WeldUI
 
 /// The generator's choices, as the platform's (`GeneratePasswordOptions`).
 struct GeneratorOptions: Equatable {
+    static let lengths = 8...64
+
     var length = 20
     var uppercase = true
     var digits = true
@@ -14,40 +16,41 @@ struct GeneratorOptions: Equatable {
     }
 }
 
-/// The password generator tab, on the system's secure random generator,
-/// laid out as the platform's generator panel. Nothing here is stored or
-/// sent; a copy is cleared from the clipboard after 30 s, and the password on
-/// screen is replaced when the app goes to the background.
+/// The password generator tab, on the system's secure random generator: the
+/// password alone in the middle, the settings in one card below it, and "Copy
+/// password" above the tabs. Nothing here is stored or sent; a copy is cleared
+/// from the clipboard after 30 s, and the password on screen is replaced when
+/// the app goes to the background.
 struct GeneratorView: View {
-    @Environment(ToastCenter.self) private var toast
     @Environment(\.scenePhase) private var scenePhase
     @State private var options = GeneratorOptions()
     @State private var password = ""
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
-                GeneratorBox {
-                    GeneratedPassword(password: password, size: 16) { password = options.generate() }
-                    StrengthMeter(password: password)
-                    GeneratorControls(options: $options)
+        GeometryReader { space in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Spacer(minLength: Tokens.Spacing.xl)
+                    PasswordGrid(password: password)
+                    StrengthLabel(password: password)
+                        .padding(.top, 22)
+                    Spacer(minLength: Tokens.Spacing.xl)
+                    GeneratorCard(options: $options)
+                    HStack(spacing: 10) {
+                        RegenerateButton { password = options.generate() }
+                        CopyPasswordButton(password: password)
+                    }
+                    .padding(.top, 18)
+                    .padding(.bottom, 20)
                 }
-                Button {
-                    PassClipboard.copySecret(password)
-                    toast.show(PassStrings.itemCopiedSecret(field: PassStrings.itemPassword))
-                } label: {
-                    Text(PassStrings.generatorCopy).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.prominent)
-                .controlSize(.large)
-                .accessibilityIdentifier("copy-generated")
-                Text(PassStrings.generatorHint)
-                    .font(.inter(.footnote))
-                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                .padding(.horizontal, 20)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity, minHeight: space.size.height)
             }
-            .padding(Tokens.Spacing.l)
+            .scrollBounceBehavior(.basedOnSize)
         }
         .background(Tokens.Palette.background)
+        .haptic(.selection, trigger: options)
         .onAppear { if password.isEmpty { password = options.generate() } }
         .onChange(of: options) { _, next in password = next.generate() }
         .onChange(of: scenePhase) { _, phase in
@@ -56,153 +59,286 @@ struct GeneratorView: View {
     }
 }
 
-/// The generator inside the item form, as the platform's: a fresh password
-/// with every change, then Cancel or "Use this password".
-struct GeneratorPanel: View {
-    let onUse: (String) -> Void
-    let onCancel: () -> Void
-
-    @State private var options = GeneratorOptions()
-    @State private var generated = GeneratorOptions().generate()
-
-    var body: some View {
-        GeneratorBox {
-            GeneratedPassword(password: generated, size: 13) { generated = options.generate() }
-            StrengthMeter(password: generated)
-            GeneratorControls(options: $options)
-            HStack(spacing: Tokens.Spacing.s) {
-                Spacer()
-                Button(PassStrings.commonCancel, action: onCancel)
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(Tokens.Palette.foreground)
-                Button(PassStrings.generatorUse) { onUse(generated) }
-                    .buttonStyle(.prominent)
-                    .accessibilityIdentifier("use-generated")
-            }
-            .font(.inter(.subheadline, weight: .medium))
-        }
-        .onChange(of: options) { _, next in generated = next.generate() }
-    }
-}
-
-/// The generator's panel: `rounded-md border bg-muted/30 p-3`.
-private struct GeneratorBox<Content: View>: View {
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.m) {
-            content()
-        }
-        .padding(Tokens.Spacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tokens.Palette.muted.opacity(0.3), in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.medium).stroke(Tokens.Palette.border, lineWidth: 1))
-    }
-}
-
-/// The password in monospace on the background, with "Generate another" beside it.
-private struct GeneratedPassword: View {
-    let password: String
+/// How a password of some length is set: characters in a row and in a group,
+/// the type size, and the room for a character, between groups and between
+/// rows. The longest still fits a small phone.
+struct PasswordLayout: Equatable {
+    let row: Int
+    let group: Int
     let size: CGFloat
-    let regenerate: () -> Void
+    let cell: CGFloat
+    let gap: CGFloat
+    let line: CGFloat
 
-    var body: some View {
-        HStack(spacing: Tokens.Spacing.s) {
-            Text(password)
-                .font(.system(size: size, design: .monospaced))
-                .foregroundStyle(Tokens.Palette.foreground)
-                .textSelection(.disabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Tokens.Spacing.s)
-                .padding(.vertical, 6)
-                .background(Tokens.Palette.background, in: RoundedRectangle(cornerRadius: Tokens.Radius.small))
-                .accessibilityIdentifier("generated-password")
-            FieldIconButton(systemImage: "arrow.clockwise", label: PassStrings.generatorRegenerate, action: regenerate)
-                .accessibilityIdentifier("regenerate")
+    init(length: Int) {
+        (row, group, size, cell, gap, line) = switch length {
+        case ...12: (12, 4, 36, 23, 14, 10)
+        case ...20: (10, 5, 38, 25, 20, 10)
+        case ...36: (12, 4, 30, 20, 17, 9)
+        default: (16, 4, 23, 15.5, 14, 8)
         }
+    }
+
+    /// Where each row starts and ends.
+    func rows(_ count: Int) -> [Range<Int>] {
+        stride(from: 0, to: count, by: row).map { $0..<min($0 + row, count) }
+    }
+
+    /// A new group starts here, not at the start of a row.
+    func startsGroup(_ index: Int) -> Bool {
+        index % row != 0 && (index % row) % group == 0
     }
 }
 
-/// "Length: 20" over a slider, and the three kinds of character as checkboxes.
-private struct GeneratorControls: View {
+/// The password in large type, in groups that are easy to read out or type
+/// over, with digits in blue and symbols in amber.
+private struct PasswordGrid: View {
+    let password: String
+
+    var body: some View {
+        let characters = Array(password)
+        let layout = PasswordLayout(length: characters.count)
+        VStack(alignment: .leading, spacing: layout.line) {
+            ForEach(layout.rows(characters.count), id: \.lowerBound) { row in
+                HStack(spacing: 0) {
+                    ForEach(row, id: \.self) { index in
+                        Text(String(characters[index]))
+                            .font(.system(size: layout.size, weight: .medium, design: .monospaced))
+                            .foregroundStyle(color(characters[index]))
+                            .fixedSize()
+                            .frame(width: layout.cell)
+                            .padding(.leading, layout.startsGroup(index) ? layout.gap : 0)
+                            .contentTransition(.opacity)
+                    }
+                }
+            }
+        }
+        .animation(.easeOut(duration: 0.18), value: password)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(password).speechSpellsOutCharacters())
+        .accessibilityIdentifier("generated-password")
+    }
+
+    private func color(_ character: Character) -> Color {
+        character.isNumber ? PassColors.digit : character.isLetter ? Tokens.Palette.foreground : PassColors.symbol
+    }
+}
+
+/// How strong the password is, in a word with a shield or a warning before it.
+struct StrengthLabel: View {
+    let password: String
+    /// The word's size; the icon is a point larger.
+    var size: CGFloat = 15
+
+    var body: some View {
+        let (icon, color, label): (String, Color, String) = switch PassForms.strength(password) {
+        case .weak: ("lucide-triangle-alert", PassColors.weakText, PassStrings.strengthWeak)
+        case .fair: ("lucide-triangle-alert", PassColors.fairText, PassStrings.strengthFair)
+        case .strong: ("lucide-shield-check", PassColors.strongText, PassStrings.strengthStrong)
+        }
+        HStack(spacing: size * 0.4) {
+            LucideIcon(name: icon, size: size + 1)
+            Text(label).font(.inter(size: size, weight: .semibold))
+        }
+        .foregroundStyle(color)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The generator's settings in one card: the length over a slider, and a
+/// switch for each kind of character.
+private struct GeneratorCard: View {
     @Binding var options: GeneratorOptions
 
-    private static let range = 8...64
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 6) {
+                HStack {
+                    Text(PassStrings.generatorLengthLabel)
+                    Spacer()
+                    Text(options.length, format: .number)
+                        .fontWeight(.semibold)
+                        .monospacedDigit()
+                }
+                .accessibilityHidden(true)
+                LengthSlider(length: $options.length)
+            }
+            .padding(.top, 15)
+            .padding(.bottom, 10)
+            row(PassStrings.generatorUppercase, $options.uppercase)
+            row(PassStrings.generatorDigits, $options.digits)
+            row(PassStrings.generatorSymbols, $options.symbols)
+        }
+        .font(.inter(.callout, weight: .medium))
+        .foregroundStyle(Tokens.Palette.foreground)
+        .padding(.horizontal, 18)
+        .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func row(_ label: String, _ isOn: Binding<Bool>) -> some View {
+        RowLine()
+        Toggle(label, isOn: isOn)
+            // In a sheet the form's ink would colour it, and a white switch hides its white knob in dark.
+            .toggleStyle(SwitchToggleStyle(tint: Tokens.Palette.primary))
+            // The system's switch reaches past its frame; this ends it where the slider ends.
+            .padding(.trailing, 2)
+            .padding(.vertical, 6)
+            .frame(minHeight: 54)
+    }
+}
+
+private struct LengthSlider: View {
+    @Binding var length: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-            Text(PassStrings.generatorLength(count: options.length))
-                .font(.inter(.caption, weight: .medium))
+        Slider(
+            value: Binding(
+                get: { Double(length) },
+                set: { length = min(GeneratorOptions.lengths.upperBound, max(GeneratorOptions.lengths.lowerBound, Int($0.rounded()))) }
+            ),
+            in: Double(GeneratorOptions.lengths.lowerBound)...Double(GeneratorOptions.lengths.upperBound),
+            step: 1
+        )
+        .accessibilityLabel(PassStrings.generatorLengthLabel)
+        .accessibilityValue(Text(length, format: .number))
+        .accessibilityIdentifier("generator-length")
+    }
+}
+
+/// "Generate another": a round glass button, as those in the header.
+private struct RegenerateButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            LucideIcon(name: "lucide-refresh-cw", size: 21)
                 .foregroundStyle(Tokens.Palette.foreground)
-            Slider(
-                value: Binding(
-                    get: { Double(options.length) },
-                    set: { options.length = min(Self.range.upperBound, max(Self.range.lowerBound, Int($0.rounded()))) }
-                ),
-                in: Double(Self.range.lowerBound)...Double(Self.range.upperBound),
-                step: 1
-            )
-            .accessibilityIdentifier("generator-length")
+                .frame(width: 54, height: 54)
+                .modifier(ButtonGlass(shape: Circle()))
         }
-        HStack(spacing: Tokens.Spacing.l) {
-            Checkbox(label: PassStrings.generatorUppercase, isOn: $options.uppercase)
-            Checkbox(label: PassStrings.generatorDigits, isOn: $options.digits)
-            Checkbox(label: PassStrings.generatorSymbols, isOn: $options.symbols)
+        .buttonStyle(DimWhenPressed())
+        .accessibilityLabel(PassStrings.generatorRegenerate)
+        .accessibilityIdentifier("regenerate")
+    }
+}
+
+/// The glass of the two buttons under the card: clear, or black for the main one.
+private struct ButtonGlass<Outline: Shape>: ViewModifier {
+    let shape: Outline
+    var primary = false
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(primary ? .regular.tint(PassColors.primaryGlass).interactive() : .regular.interactive(), in: shape)
+        } else {
+            content.background(primary ? Tokens.Palette.primary : Tokens.Palette.muted, in: shape)
         }
     }
 }
 
-/// The platform's checkbox: a small rounded square, filled with the primary colour when on.
-private struct Checkbox: View {
-    let label: String
-    @Binding var isOn: Bool
+/// "Copy password" in black glass, which says "Copied" for a moment. It has no toast: that would cover the button.
+private struct CopyPasswordButton: View {
+    let password: String
+    @State private var copied = false
 
     var body: some View {
         Button {
-            isOn.toggle()
+            PassClipboard.copySecret(password)
+            copied = true
+            AccessibilityNotification.Announcement(PassStrings.itemCopiedSecret(field: PassStrings.itemPassword)).post()
         } label: {
-            HStack(spacing: Tokens.Spacing.s) {
-                Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 17))
-                    .foregroundStyle(isOn ? Tokens.Palette.primary : Tokens.Palette.mutedForeground)
-                Text(label)
-                    .font(.inter(.footnote))
-                    .foregroundStyle(Tokens.Palette.foreground)
-            }
-            .frame(minHeight: 40)
-            .contentShape(Rectangle())
+            MainButtonLabel(
+                icon: copied ? "lucide-check" : "lucide-copy",
+                title: copied ? PassStrings.generatorCopied : PassStrings.generatorCopy
+            )
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .buttonStyle(DimWhenPressed())
+        .animation(.easeOut(duration: 0.15), value: copied)
+        .accessibilityIdentifier("copy-generated")
+        .onChange(of: password) { copied = false }
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(for: .seconds(1.6))
+            if !Task.isCancelled { copied = false }
+        }
     }
 }
 
-/// How strong a password is, as the platform's meter: three bars filled red,
-/// amber or green, and the word beside them.
-struct StrengthMeter: View {
-    let password: String
+/// The words of the main button under the card, in black glass.
+private struct MainButtonLabel: View {
+    let icon: String
+    let title: String
 
     var body: some View {
-        if !password.isEmpty {
-            let (filled, bar, text, label): (Int, Color, Color, String) = switch PassForms.strength(password) {
-            case .weak: (1, PassColors.weakBar, PassColors.weakText, PassStrings.strengthWeak)
-            case .fair: (2, PassColors.fairBar, PassColors.fairText, PassStrings.strengthFair)
-            case .strong: (3, PassColors.strongBar, PassColors.strongText, PassStrings.strengthStrong)
-            }
-            HStack(spacing: Tokens.Spacing.s) {
-                HStack(spacing: Tokens.Spacing.xs) {
-                    ForEach(0..<3, id: \.self) { index in
-                        Capsule()
-                            .fill(index < filled ? bar : Tokens.Palette.muted)
-                            .frame(height: 4)
-                    }
-                }
-                Text(label)
-                    .font(.inter(.caption, weight: .medium))
-                    .foregroundStyle(text)
-            }
-            .accessibilityElement(children: .combine)
+        HStack(spacing: 9) {
+            LucideIcon(name: icon, size: 18)
+            Text(title)
+                .font(.inter(.callout, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
+        .contentTransition(.opacity)
+        .foregroundStyle(Tokens.Palette.primaryForeground)
+        .padding(.horizontal, Tokens.Spacing.l)
+        .frame(maxWidth: .infinity, minHeight: 54)
+        .modifier(ButtonGlass(shape: Capsule(), primary: true))
+    }
+}
+
+private struct DimWhenPressed: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// The generator over the item form, as high as what it holds: the tab's own
+/// parts, with "Use this password" in place of the copy.
+struct GeneratorSheet: View {
+    let onUse: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var options = GeneratorOptions()
+    @State private var password = GeneratorOptions().generate()
+    @State private var height: CGFloat = 560
+
+    var body: some View {
+        VStack(spacing: 0) {
+            PasswordGrid(password: password)
+                // Room for the longest: the card stays put while the length changes.
+                .frame(height: 140)
+            StrengthLabel(password: password)
+                .padding(.top, 14)
+            GeneratorCard(options: $options)
+                .padding(.top, 26)
+            HStack(spacing: 10) {
+                RegenerateButton { password = options.generate() }
+                Button {
+                    onUse(password)
+                    dismiss()
+                } label: {
+                    MainButtonLabel(icon: "lucide-check", title: PassStrings.generatorUse)
+                }
+                .buttonStyle(DimWhenPressed())
+                .accessibilityIdentifier("use-generated")
+            }
+            .padding(.top, 18)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 36)
+        .padding(.bottom, Tokens.Spacing.m)
+        .frame(maxWidth: 520)
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .haptic(.selection, trigger: options)
+        .onChange(of: options) { _, next in password = next.generate() }
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Tokens.Palette.background)
+        .preventsScreenCapture()
     }
 }
 
@@ -220,7 +356,7 @@ struct HealthView: View {
         Group {
             if let problem {
                 EmptyMessage(
-                    systemImage: "exclamationmark.triangle",
+                    icon: "lucide-triangle-alert",
                     title: problem,
                     action: (label: PassStrings.commonTryAgain, id: "retry", run: { attempt += 1 })
                 )
@@ -248,7 +384,7 @@ struct HealthView: View {
             // Nothing checked yet reads differently from everything checked and fine.
             ScrollView {
                 EmptyMessage(
-                    systemImage: "checkmark.shield",
+                    icon: "lucide-shield-check",
                     title: PassStrings.healthAttentionTitle,
                     description: report.checked > 0 ? PassStrings.healthAllHealthy : PassStrings.healthEmptyDescription
                 )
@@ -258,10 +394,10 @@ struct HealthView: View {
                 ForEach(PassLogic.groupByWorstIssue(report.entries)) { group in
                     Section {
                         ForEach(group.entries) { entry in
-                            NavigationLink(value: ItemRoute(vaultID: entry.item.vaultID, itemID: entry.item.id)) {
+                            NavigationLink(value: PassScreen.item(ItemRoute(vaultID: entry.item.vaultID, itemID: entry.item.id))) {
                                 HealthRow(entry: entry)
                             }
-                            .platformRow()
+                            .platformRow(last: entry.id == group.entries.last?.id)
                         }
                     } header: {
                         GroupHeader(label: issueTitle(group.issue), count: group.entries.count)
@@ -292,10 +428,10 @@ private struct HealthRow: View {
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.m) {
-            TypeIcon(kind: .login)
+            ItemMark(item: entry.item)
             VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
                 Text(entry.item.title)
-                    .font(.inter(.subheadline, weight: .medium))
+                    .font(.inter(.callout, weight: .medium))
                     .foregroundStyle(Tokens.Palette.foreground)
                     .lineLimit(1)
                 if let host = entry.item.host, !host.isEmpty {

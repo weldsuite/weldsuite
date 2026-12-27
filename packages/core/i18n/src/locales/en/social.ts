@@ -163,17 +163,8 @@ export const social = {
       teamMembers: 'Team Members',
       inviteMember: 'Invite Member',
       removeMember: 'Remove Member',
-      changeRole: 'Change Role',
+      permissionsHint: 'Workspace roles decide who may write and approve posts.',
       noTeamMembers: 'No team members',
-
-      roles: {
-        owner: 'Owner',
-        admin: 'Admin',
-        manager: 'Manager',
-        editor: 'Editor',
-        contributor: 'Contributor',
-        viewer: 'Viewer',
-      },
     },
 
     campaigns: {

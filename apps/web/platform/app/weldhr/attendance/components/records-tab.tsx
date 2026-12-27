@@ -1,7 +1,6 @@
 /** Attendance → Records: filterable list with per-row and bulk approval. */
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { CalendarClock, Check, MapPin } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -14,12 +13,11 @@ import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig }
 import {
   useApproveHrAttendance,
   useDeleteHrAttendance,
-  useHrAttendance,
   useHrAttendanceSummary,
-  useHrEmployees,
+  useInfiniteHrAttendance,
 } from '@/hooks/queries/use-weldhr-queries';
-import { useAppApiClient } from '@/lib/api/use-app-api';
 import { cn } from '@/lib/utils';
+import { useCompanyFilterOptions, useEmployeeFilterOptions } from '../../components/filter-options';
 import { HR_COL, HrListContainer, emptyIcon } from '../../components/page-kit';
 import {
   StatusBadge,
@@ -34,12 +32,6 @@ import { AttendanceRecordDialog } from './record-dialog';
 
 const STATUSES: HrAttendanceStatus[] = ['present', 'late', 'absent', 'excused', 'remote', 'half_day'];
 const PAGE_SIZE = 50;
-
-interface CompanyOption {
-  id: string;
-  displayName?: string | null;
-  name?: string | null;
-}
 
 /** Where a self-service clock-in/out happened (only recorded while a work location is required); one name when both match. */
 function clockLocations(record: HrAttendanceRecord) {
@@ -67,24 +59,13 @@ export function RecordsTab() {
   const canApprove = can('attendance:approve');
 
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>(defaultFilters);
-  const [limit, setLimit] = useState(PAGE_SIZE);
   const [dialogState, setDialogState] = useState<'create' | HrAttendanceRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HrAttendanceRecord | null>(null);
   const [confirmApproveAll, setConfirmApproveAll] = useState(false);
   const formatTime = useFormatTime();
 
-  const { data: employeesData } = useHrEmployees({ limit: 100 });
-  const employeeOptions = employeesData?.data ?? [];
-  const { getClient } = useAppApiClient();
-  const { data: companiesData } = useQuery({
-    queryKey: ['weldhr', 'attendance', 'company-options'],
-    queryFn: async () => {
-      const client = await getClient();
-      return client.get<{ data: CompanyOption[] }>('/companies?limit=100');
-    },
-    staleTime: 60_000,
-  });
-  const companyOptions = companiesData?.data ?? [];
+  const employeeOptions = useEmployeeFilterOptions();
+  const companyOptions = useCompanyFilterOptions();
 
   const filterValue = (field: string) => activeFilters.find((f) => f.field === field)?.value || undefined;
   const dateValue = (operator: string) =>
@@ -106,12 +87,12 @@ export function RecordsTab() {
     unapproved: needsApproval || undefined,
   };
 
-  const { data, isLoading, isFetching, error } = useHrAttendance({ ...filters, limit });
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, error } = useInfiniteHrAttendance({ ...filters, limit: PAGE_SIZE });
   const { data: summary } = useHrAttendanceSummary({ from, to, employeeId, companyId });
   const approve = useApproveHrAttendance();
   const deleteRecord = useDeleteHrAttendance();
 
-  const rows = data?.data ?? [];
+  const rows = data?.pages.flatMap((page) => page.data) ?? [];
   const unapprovedVisible = canApprove ? rows.filter((r) => !r.approvedAt) : [];
 
   /** Approves every unapproved record in the current (filtered) list, after the confirm dialog. */
@@ -145,14 +126,12 @@ export function RecordsTab() {
     {
       field: 'employeeId',
       label: t('weldhr.attendance.records.filters.employee'),
-      searchable: true,
-      options: employeeOptions.map((e) => ({ value: e.id, label: e.displayName })),
+      ...employeeOptions,
     },
     {
       field: 'companyId',
       label: t('weldhr.attendance.records.filters.client'),
-      searchable: true,
-      options: companyOptions.map((c) => ({ value: c.id, label: c.displayName || c.name || c.id })),
+      ...companyOptions,
     },
     {
       field: 'status',
@@ -297,9 +276,9 @@ export function RecordsTab() {
           searchPlaceholder={t('weldhr.attendance.records.searchPlaceholder')}
           onEdit={canWrite ? (r) => setDialogState(r) : undefined}
           onDelete={canDelete ? (r) => setDeleteTarget(r) : undefined}
-          hasMore={data?.pagination.hasMore}
-          isLoadingMore={isFetching && !isLoading}
-          onLoadMore={() => setLimit((l) => l + PAGE_SIZE)}
+          hasMore={hasNextPage}
+          isLoadingMore={isFetchingNextPage}
+          onLoadMore={() => void fetchNextPage()}
           actionButtons={
             <div className="flex flex-wrap items-center gap-1.5">
               {summary && (

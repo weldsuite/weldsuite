@@ -38,7 +38,7 @@ import { randomSuffix } from '@/lib/random';
 import { useRegisterActiveCall } from '@/contexts/active-call-context';
 import { rtkParticipantIds, useCallSupersededNotice } from '@/hooks/use-call-superseded-notice';
 import { meetingCallLabel } from '@/lib/call-switch-labels';
-import { enableMicrophone, isMicrophonePermissionDenied, useLeaveCallGuard, useMicrophoneRecovery } from '@weldsuite/weldmeet-ui';
+import { enableMicrophone, isMicrophonePermissionDenied, useLeaveCallGuard, useMicrophoneRecovery, useScreenWakeLock } from '@weldsuite/weldmeet-ui';
 import { isLiveKit, videoJoin } from '@/lib/video-provider';
 
 /**
@@ -583,10 +583,13 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
     }).catch(() => {});
   }, []);
 
+  const inMeeting = status === 'connecting' || status === 'connected';
+  useScreenWakeLock(inMeeting);
+
   // Confirm before a reload / tab close drops an active meeting, and notify
   // the backend once the page really goes away.
   useLeaveCallGuard({
-    warn: status === 'connecting' || status === 'connected',
+    warn: inMeeting,
     onLeave: () => {
       const mId = meetingIdRef.current;
       const sId = sessionIdRef.current;

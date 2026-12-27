@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -73,7 +70,7 @@ fun HealthScreen(repository: PassRepository, onBack: () -> Unit, onOpen: (vaultI
         val current = report
         when {
             error != null -> EmptyMessage(
-                icon = Icons.Outlined.ErrorOutline,
+                icon = R.drawable.lucide_triangle_alert,
                 title = stringResource(passErrorMessage(error)),
                 action = stringResource(R.string.weldpass_common_try_again) to { attempt++; Unit },
                 actionTag = "retry",
@@ -81,7 +78,7 @@ fun HealthScreen(repository: PassRepository, onBack: () -> Unit, onOpen: (vaultI
             )
             current == null -> CenteredProgress(Modifier.padding(padding))
             current.items.isEmpty() -> EmptyMessage(
-                icon = Icons.Outlined.VerifiedUser,
+                icon = R.drawable.lucide_shield_check,
                 title = stringResource(R.string.weldpass_health_attention_title),
                 // Nothing checked yet reads differently from everything checked and fine.
                 description = stringResource(
@@ -92,7 +89,7 @@ fun HealthScreen(repository: PassRepository, onBack: () -> Unit, onOpen: (vaultI
             else -> LazyColumn(Modifier.padding(padding).fillMaxSize()) {
                 PassLogic.groupByWorstIssue(current.items).forEach { (issue, entries) ->
                     stickyHeader(key = "issue-${issue.value}") { GroupHeader(issueTitle(issue), entries.size) }
-                    items(entries, key = { it.id }) { entry -> HealthRow(entry) { onOpen(entry.vaultId, entry.id) } }
+                    items(entries, key = { it.id }) { entry -> HealthRow(entry, last = entry == entries.last()) { onOpen(entry.vaultId, entry.id) } }
                 }
                 item {
                     Text(
@@ -119,18 +116,18 @@ private fun issueTitle(issue: HealthEntry.Issues): String = stringResource(
 /** A login with its issues as badges (weak in red, reused in amber, old neutral) and its site. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HealthRow(entry: HealthEntry, onClick: () -> Unit) {
+private fun HealthRow(entry: HealthEntry, last: Boolean, onClick: () -> Unit) {
     Column {
         Row(
             Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.m)
+                .padding(horizontal = Tokens.Spacing.l, vertical = RowPadding)
                 .tagged("health-${entry.title}"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
         ) {
-            TypeIcon(Item.Type.LOGIN)
+            ItemMark(Item.Type.LOGIN, entry.title, entry.host)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {
                 Text(entry.title, style = rowTitleStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 entry.host?.takeIf { it.isNotBlank() }?.let { host ->
@@ -150,6 +147,6 @@ private fun HealthRow(entry: HealthEntry, onClick: () -> Unit) {
                 }
             }
         }
-        RowDivider()
+        if (!last) RowDivider()
     }
 }

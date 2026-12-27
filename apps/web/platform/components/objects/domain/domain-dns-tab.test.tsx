@@ -119,6 +119,66 @@ describe('DomainDnsTab: records WeldReach manages', () => {
   });
 });
 
+describe('DomainDnsTab: a record that does not fit its type', () => {
+  function openForm() {
+    renderTab();
+    fireEvent.click(rowButton(td.addRecord));
+  }
+  const fill = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const submit = () => {
+    const buttons = screen.getAllByRole('button', { name: td.addRecord });
+    fireEvent.click(buttons[buttons.length - 1]);
+  };
+  async function pickType(type: string) {
+    fireEvent.keyDown(screen.getByRole('combobox', { name: td.type }), { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: type }));
+  }
+
+  it('says so at the value, and sends nothing', async () => {
+    openForm();
+    fill(td.recordName, '@');
+    fill(td.value, 'SMTP.GOOGLE.COM');
+    submit();
+
+    expect(await screen.findByText(td.invalidIpv4)).toBeInTheDocument();
+    const value = screen.getByLabelText(td.value);
+    expect(value).toHaveAttribute('aria-invalid', 'true');
+    expect(value).toHaveAccessibleDescription(td.invalidIpv4);
+    expect(value).toHaveFocus();
+    expect(mutations.create).not.toHaveBeenCalled();
+  });
+
+  it('forgets the old type\'s error with another type, and sends the record', async () => {
+    mutations.create.mockResolvedValue({});
+    openForm();
+    fill(td.recordName, '@');
+    fill(td.value, '1 SMTP.GOOGLE.COM');
+    submit();
+    await screen.findByText(td.invalidIpv4);
+
+    await pickType('MX');
+    await waitFor(() => expect(screen.queryByText(td.invalidIpv4)).not.toBeInTheDocument());
+    fill(td.priorityOptional, '1');
+    submit();
+
+    await waitFor(() =>
+      expect(mutations.create).toHaveBeenCalledWith({
+        domainId: 'dom_1',
+        data: { type: 'MX', name: '@', value: '1 SMTP.GOOGLE.COM', ttl: 3600, priority: 1 },
+      }),
+    );
+  });
+
+  it('asks for a name and a value when they are empty', async () => {
+    openForm();
+    submit();
+
+    expect(await screen.findByText(td.nameRequired)).toBeInTheDocument();
+    expect(screen.getByText(td.valueRequired)).toBeInTheDocument();
+  });
+});
+
 describe('DomainDnsTab: 409 from host-api', () => {
   it('shows a managed-record 409 in the reader\'s language, not the server text', async () => {
     mutations.remove.mockRejectedValue(

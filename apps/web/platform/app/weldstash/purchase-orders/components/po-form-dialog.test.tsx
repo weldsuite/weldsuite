@@ -15,6 +15,8 @@ vi.mock('@/hooks/queries/use-purchasing-queries', () => ({
   useUpdatePurchaseOrder: () => ({ mutateAsync: env.update, isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashSupplier: () => ({}),
+  useWeldstashWarehouse: () => ({}),
   useWeldstashSuppliers: () => ({
     data: {
       data: [

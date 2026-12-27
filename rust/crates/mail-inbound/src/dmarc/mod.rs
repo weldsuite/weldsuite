@@ -24,6 +24,8 @@
 //!    rows to the operator's rollup.
 //! 6. When WeldSuite's mail for a domain fails DMARC, the workspace's owners
 //!    and admins are told once a day, with `mail_domain.dmarc_failing`.
+//! 7. When the reports show a domain is ready for a stricter policy, they are
+//!    told once per policy, with a link to the record to publish.
 //!
 //! A database that can't be reached retries the message; anything else is
 //! acknowledged, so a bad report never blocks the stream.
@@ -313,6 +315,7 @@ impl DmarcReports {
                 stored += 1;
                 if authenticated {
                     self.alert_if_failing(&db, target, &mine).await;
+                    self.tell_if_ready(&db, target, report).await;
                 }
             } else {
                 seen = true;
@@ -416,37 +419,87 @@ impl DmarcReports {
         });
         self.publish(&target.workspace_id, "mail_domain", "dmarc_failing", &data)
             .await;
+        let percent = failed * 100 / messages;
+        self.notify_admins(
+            db,
+            target,
+            &NewNotification {
+                title: format!("Mail from {} is failing DMARC", target.domain),
+                body: format!(
+                    "{percent}% of the mail WeldSuite sent for {} failed DMARC at a receiver. Check the domain's DKIM record under Settings › WeldMail › Domains.",
+                    target.domain
+                ),
+                notification_type: "mail_dmarc_failing".to_owned(),
+                severity: "warning".to_owned(),
+                ..NewNotification::default()
+            },
+        )
+        .await;
+    }
+
+    /// Tells the workspace when the domain's reports show it is ready for the
+    /// next DMARC policy, once per policy.
+    async fn tell_if_ready(&self, db: &PgPool, target: &Target, report: &Report) {
+        // A subdomain's own record, or a parent's, says nothing about this
+        // domain's.
+        if !report.policy.domain.eq_ignore_ascii_case(&target.domain) {
+            return;
+        }
+        let published = report.policy.p.as_deref().unwrap_or("none");
+        let next = match store::claim_ready(db, &target.mail_domain_id, published).await {
+            Ok(Some(next)) => next,
+            Ok(None) => return,
+            Err(error) => {
+                tracing::warn!(%error, "[dmarc] readiness not readable");
+                return;
+            }
+        };
+        let effect = if next == "reject" {
+            "refuse mail that fakes your domain"
+        } else {
+            "put mail that fakes your domain in spam"
+        };
+        self.notify_admins(
+            db,
+            target,
+            &NewNotification {
+                title: format!("{} is ready for a stricter DMARC policy", target.domain),
+                body: format!(
+                    "Its reports show that your own mail passes. Move the policy to {next}, so that receivers {effect}. The record to publish is under Settings › WeldMail › Domains."
+                ),
+                notification_type: "mail_dmarc_ready".to_owned(),
+                severity: "info".to_owned(),
+                ..NewNotification::default()
+            },
+        )
+        .await;
+    }
+
+    /// Sends `message` about the domain to the workspace's owners and admins.
+    async fn notify_admins(&self, db: &PgPool, target: &Target, message: &NewNotification) {
         let hub = store::hub(&self.master, &target.workspace_id)
             .await
             .unwrap_or_else(|_| target.workspace_id.clone());
         let admins = match store::admins(&weldsuite_db::orm(db)).await {
             Ok(admins) => admins,
             Err(error) => {
-                tracing::warn!(%error, "[dmarc] no admins to alert");
+                tracing::warn!(%error, "[dmarc] no admins to tell");
                 return;
             }
         };
-        let percent = permille / 10;
         for user_id in admins {
             let params = NewNotification {
                 workspace_id: hub.clone(),
                 user_id,
-                title: format!("Mail from {} is failing DMARC", target.domain),
-                body: format!(
-                    "{percent}% of the mail WeldSuite sent for {} failed DMARC at a receiver. Check the domain's DKIM record under Settings › WeldMail › Domains.",
-                    target.domain
-                ),
                 category: "mail".to_owned(),
-                notification_type: "mail_dmarc_failing".to_owned(),
                 entity_type: "mail_domain".to_owned(),
                 entity_id: target.mail_domain_id.clone(),
                 action_url: "/settings/apps/weldmail/domains".to_owned(),
-                severity: "warning".to_owned(),
                 actor_type: Some("system".to_owned()),
-                ..NewNotification::default()
+                ..message.clone()
             };
             if let Err(error) = create_and_deliver(db, &self.notifier, &params).await {
-                tracing::warn!(%error, "[dmarc] alert notification failed");
+                tracing::warn!(%error, "[dmarc] notification failed");
             }
         }
     }

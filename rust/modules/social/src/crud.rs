@@ -153,6 +153,7 @@ type Handler = &'static Crud;
 pub(crate) struct Standard {
     pub(crate) create: bool,
     pub(crate) remove: bool,
+    pub(crate) update: bool,
 }
 
 /// The standard routes, each with its `requirePermission`.
@@ -175,8 +176,9 @@ where
             "/{id}",
             get(move |caller: Caller, id: Path<String>| detail(crud, caller, id))
                 .route_layer(need(crud.gates.read)),
-        )
-        .route(
+        );
+    if standard.update {
+        router = router.route(
             "/{id}",
             patch(
                 move |state: State<SocialState>,
@@ -189,6 +191,7 @@ where
             )
             .route_layer(need(crud.gates.update)),
         );
+    }
     if standard.create {
         router = router.route(
             "/",

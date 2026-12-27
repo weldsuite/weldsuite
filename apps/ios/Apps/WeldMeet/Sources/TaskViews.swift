@@ -19,7 +19,7 @@ struct MeetTaskItem: View {
     var body: some View {
         let due = TaskFormat.dueDay(task.dueDate)
         // Strictly before today: a task due today isn't overdue until the day has passed.
-        let overdue = due.map { !task.completed && $0 < Calendar.current.startOfDay(for: Date()) } ?? false
+        let overdue = due.map { !task.completed && $0 < TaskFormat.today } ?? false
         HStack(alignment: .top, spacing: 10) {
             TaskCheckbox(
                 checked: task.completed,
@@ -587,24 +587,39 @@ enum TaskFormat {
         }
     }
 
-    /// The day a due date falls on, on the phone's calendar: `2026-12-18`
-    /// as that day, a timestamp as its local day.
-    static func dueDay(_ value: String?, calendar: Calendar = .current) -> Date? {
+    /// Today in the workspace's time zone, as `dueDay` gives a day.
+    static var today: Date {
+        midnight(of: Date(), in: .workspace)
+    }
+
+    /// The day a due date falls on in the workspace's time zone, as its
+    /// midnight on the phone's calendar: `2026-12-18` as that day, a
+    /// timestamp at UTC midnight (a day sent without a time) as that day.
+    static func dueDay(_ value: String?, calendar: Calendar = .workspace) -> Date? {
         guard let value = value?.trimmingCharacters(in: .whitespaces), !value.isEmpty else { return nil }
         if value.count == 10 {
             let parts = value.split(separator: "-").compactMap { Int($0) }
             guard parts.count == 3 else { return nil }
-            return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+            return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
         }
-        return WeldDate.parse(value).map { calendar.startOfDay(for: $0) }
+        return WeldDate.parse(value).map { midnight(of: $0, in: WorkspaceClock.calendar(forDayOf: $0, otherwise: calendar)) }
+    }
+
+    /// The day `moment` falls on in `calendar`, as its midnight on the phone's.
+    private static func midnight(of moment: Date, in calendar: Calendar) -> Date {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let day = gregorian.dateComponents([.year, .month, .day], from: moment)
+        gregorian.timeZone = .current
+        return gregorian.date(from: day) ?? moment
     }
 
     /// "Today", "Tomorrow" or the short date: a task's due date.
-    static func dueLabel(_ value: String?, calendar: Calendar = .current) -> String {
-        guard let day = dueDay(value, calendar: calendar) else { return "" }
-        let today = calendar.startOfDay(for: Date())
+    static func dueLabel(_ value: String?) -> String {
+        guard let day = dueDay(value) else { return "" }
+        let today = self.today
         if day == today { return MeetStrings.crmTasksToday }
-        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: today), day == tomorrow { return MeetStrings.crmTasksTomorrow }
+        if let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today), day == tomorrow { return MeetStrings.crmTasksTomorrow }
         return day.formatted(.dateTime.day().month(.abbreviated))
     }
 

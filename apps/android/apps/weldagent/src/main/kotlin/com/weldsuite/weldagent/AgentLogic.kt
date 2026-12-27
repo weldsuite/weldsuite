@@ -203,8 +203,6 @@ object AgentLogic {
         }
     }
 
-    /** Where credits are bought: the platform's billing page (in-app purchase is not available). */
-    fun topUpUrl(serverOrigin: String): String = "${serverOrigin.trimEnd('/')}/settings/billing"
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
 }

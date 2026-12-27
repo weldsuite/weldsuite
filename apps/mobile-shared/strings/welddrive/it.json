@@ -44,6 +44,8 @@
     "sortSize": "Dimensione",
     "listView": "Vista elenco",
     "gridView": "Vista a griglia",
+    "filter": "Filtra",
+    "filterAll": "Tutte",
     "empty": "Nessun file per ora",
     "emptyDescription": "Tocca + per aggiungere il primo file o la prima cartella.",
     "folderEmpty": "Questa cartella è vuota",

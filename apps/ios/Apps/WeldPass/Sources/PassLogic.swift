@@ -118,6 +118,13 @@ enum PassLogic {
         return parsed
     }
 
+    /// A website as the item's page shows it: without "https://", "www." and the slash at its end.
+    static func shortURL(_ url: String) -> String {
+        url.trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: #"^https?://(www\.)?"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"/$"#, with: "", options: .regularExpression)
+    }
+
     /// What a custom field's action opens: an http(s) link for a `url` (as
     /// `safeHref`), `mailto:` for an `email`, `tel:` for a `phone` (its digits,
     /// and a leading +, when there are at least three). Nil for anything else.

@@ -3,13 +3,12 @@ package com.weldsuite.weldflow
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
 import kotlin.math.max
 import kotlin.math.roundToInt
+import org.weldsuite.core.WorkspaceClock
 
 /**
  * WeldFlow's rules, free of Android so they are unit-tested: the paging
@@ -90,28 +89,15 @@ object FlowLogic {
 
     // ── dates ───────────────────────────────────────────────────────────────
 
-    /**
-     * A task's or project's date as a day on the phone's calendar: a bare
-     * `yyyy-MM-dd` as it is, a timestamp at UTC midnight (a day the web
-     * stored as an instant) as that day, any other timestamp on the phone's
-     * own calendar. Null for null, empty or anything else.
-     */
-    fun day(text: String?, zone: ZoneId = ZoneId.systemDefault()): LocalDate? {
-        val value = text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (value.length == 10) return runCatching { LocalDate.parse(value) }.getOrNull()
-        val instant = runCatching { OffsetDateTime.parse(value).toInstant() }.getOrNull()
-            ?: runCatching { Instant.parse(value) }.getOrNull()
-            ?: return runCatching { LocalDate.parse(value.take(10)) }.getOrNull()
-        val utc = instant.atOffset(ZoneOffset.UTC)
-        return if (utc.toLocalTime() == LocalTime.MIDNIGHT) utc.toLocalDate() else instant.atZone(zone).toLocalDate()
-    }
+    /** A task's or project's date as a day in the workspace's time zone ([WorkspaceClock.day]). */
+    fun day(text: String?, zone: ZoneId = WorkspaceClock.zone): LocalDate? = WorkspaceClock.day(text, zone)
 
     /**
      * Whether a task is overdue: its due day has passed, and it isn't done or
      * cancelled. The server's `dueDateBucket=overdue` rule, so a row and the
      * Overdue count agree.
      */
-    fun isOverdue(dueDate: String?, status: String?, today: LocalDate = LocalDate.now()): Boolean {
+    fun isOverdue(dueDate: String?, status: String?, today: LocalDate = WorkspaceClock.today()): Boolean {
         if (status == "done" || status == "cancelled") return false
         val due = day(dueDate) ?: return false
         return due.isBefore(today)

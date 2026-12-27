@@ -1808,6 +1808,7 @@
   "Refresh failed": "A frissítés sikertelen",
   "Relationship": "Kapcsolat",
   "Release": "Kiadás",
+  "Reminder": "Emlékeztető",
   "Remove the connection to switch between OpenID Connect and SAML.": "Az OpenID Connect és a SAML közötti váltáshoz távolítsa el a kapcsolatot.",
   "Remove the identity provider connection before changing the domain.": "A domain módosítása előtt távolítsa el az identitásszolgáltatói kapcsolatot.",
   "Remove the identity provider connection before removing the domain.": "A domain eltávolítása előtt távolítsa el az identitásszolgáltatói kapcsolatot.",

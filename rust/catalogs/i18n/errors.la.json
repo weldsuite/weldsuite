@@ -1807,6 +1807,7 @@
   "Refresh failed": "Renovatio defecit",
   "Relationship": "Relatio",
   "Release": "Emissio",
+  "Reminder": "Monitum",
   "Remove the connection to switch between OpenID Connect and SAML.": "Remove nexum ut inter OpenID Connect et SAML mutes.",
   "Remove the identity provider connection before changing the domain.": "Remove nexum provisoris identitatis antequam dominium mutas.",
   "Remove the identity provider connection before removing the domain.": "Remove nexum provisoris identitatis antequam dominium removes.",

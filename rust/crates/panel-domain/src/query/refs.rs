@@ -199,7 +199,8 @@ pub fn spec_references(spec: &PanelQuerySpec) -> SpecReferences {
             }
             false
         }
-        PanelQuerySpec::Heatmap(_) => false,
+        // Neither takes filters or events, so there are no definitions to load.
+        PanelQuerySpec::Heatmap(_) | PanelQuerySpec::Bots(_) => false,
         PanelQuerySpec::Stickiness(s) => {
             c.filters(&s.base.filters);
             c.event(Some(&s.event));
@@ -228,6 +229,13 @@ pub fn spec_references(spec: &PanelQuerySpec) -> SpecReferences {
             c.filters(&s.base.filters);
             c.events_with_filters([(Some(s.goal.event.as_str()), s.goal.filters.as_slice())]);
             for reference in s.candidates.iter().flatten() {
+                c.event(Some(reference));
+            }
+            false
+        }
+        PanelQuerySpec::Events(s) => {
+            c.filters(&s.base.filters);
+            for reference in s.events.iter().flatten() {
                 c.event(Some(reference));
             }
             false

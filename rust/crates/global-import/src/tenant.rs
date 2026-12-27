@@ -62,6 +62,7 @@ pub const DUE_KINDS: &[&str] = &[
     "finance_snapshot",
     "forms_digest",
     "forms_reminders",
+    "mail_follow_up",
     "mail_purge",
     "mail_snooze",
     "merge_digest",

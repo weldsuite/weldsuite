@@ -42,17 +42,27 @@ public final class AppEnvironment {
 
     @ObservationIgnored private let configLoader = ServerConfigLoader()
     @ObservationIgnored private let usesPush: Bool
+    @ObservationIgnored private let usesWorkspaceClock: Bool
+    @ObservationIgnored private let cache = Cache()
     @ObservationIgnored private var realtimeWorkspace: String?
 
     /// - Parameters:
     ///   - lockRequired: the app can't be used without Face ID or the passcode (WeldPass).
     ///   - optionalLock: the person can turn the app lock on in the app's settings.
     ///   - usesPush: ask for notifications and register for push once in a workspace.
-    public init(app: AppIdentity, lockRequired: Bool, optionalLock: Bool = false, usesPush: Bool = false) {
+    ///   - usesWorkspaceClock: the app shows task dates: read the workspace's time zone into `WorkspaceClock`.
+    public init(
+        app: AppIdentity,
+        lockRequired: Bool,
+        optionalLock: Bool = false,
+        usesPush: Bool = false,
+        usesWorkspaceClock: Bool = false
+    ) {
         self.app = app
         lock = AppLock(required: lockRequired, optionalKey: optionalLock ? "\(app.code).appLock" : nil)
         serverURL = app.euServerURL
         self.usesPush = usesPush
+        self.usesWorkspaceClock = usesWorkspaceClock
     }
 
     /// Whether the server offers a feature (`unavailableFeatures` in `/config.json` doesn't name it).
@@ -135,9 +145,13 @@ public final class AppEnvironment {
     }
 
     /// The person is in `workspace` (`SessionGate` calls this): the realtime
-    /// socket follows the workspace, and an app with push asks for
-    /// notifications and registers this device there.
+    /// socket follows the workspace, `WorkspaceClock` takes its time zone, and
+    /// an app with push asks for notifications and registers this device there.
     public func didEnterWorkspace(_ workspace: String) async {
+        if usesWorkspaceClock {
+            WorkspaceClock.shared.use(cache.string(for: Self.timeZoneKey(workspace)))
+            Task { await loadTimeZone(of: workspace) }
+        }
         if realtimeWorkspace != workspace {
             realtimeWorkspace = workspace
             realtime?.restart()
@@ -149,6 +163,30 @@ public final class AppEnvironment {
         } else {
             await push.registerAPNs(in: workspace)
         }
+    }
+
+    /// The workspace's time zone from the server, kept for the next start. A
+    /// failed read leaves the one known before.
+    private func loadTimeZone(of workspace: String) async {
+        guard let api else { return }
+        let client = Client(serverURL: api.serverURL, transport: api.transport, middlewares: api.middlewares)
+        guard let output = try? await client.getWorkspaceSettings(),
+              case let .ok(ok) = output,
+              let body = try? ok.body.json,
+              // The request named the workspace active when it was sent.
+              session?.activeWorkspaceID == workspace
+        else { return }
+        if let zone = body.data?.timezone, !zone.isEmpty {
+            cache.set(zone, for: Self.timeZoneKey(workspace))
+            WorkspaceClock.shared.use(zone)
+        } else {
+            cache.remove(Self.timeZoneKey(workspace))
+            WorkspaceClock.shared.use(nil)
+        }
+    }
+
+    private static func timeZoneKey(_ workspace: String) -> String {
+        "weldsuite:workspace-time-zone:\(workspace)"
     }
 
     /// The tapped notification waiting to be handled, if it comes from this
@@ -184,6 +222,7 @@ public final class AppEnvironment {
         await push?.unregisterEverywhere()
         realtime?.stop()
         realtimeWorkspace = nil
+        WorkspaceClock.shared.use(nil)
         // Before the session goes: the sign-in screen is already counted without the person.
         panel?.signedOut()
         await session?.signOut()

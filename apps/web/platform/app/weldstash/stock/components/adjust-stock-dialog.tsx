@@ -13,18 +13,14 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { adjustStockSchema, type AdjustStockInput } from '@weldsuite/core-api-client/schemas/weldstash';
-import {
-  useAdjustWeldstashStock,
-  useWeldstashProducts,
-  useWeldstashWarehouses,
-} from '@/hooks/queries/use-weldstash-queries';
+import { useAdjustWeldstashStock } from '@/hooks/queries/use-weldstash-queries';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
+import { ProductPicker, WarehousePicker } from '../../components/record-pickers';
 
 export function AdjustStockDialog({
   open,
@@ -35,8 +31,6 @@ export function AdjustStockDialog({
 }>) {
   const t = getTranslations('common');
   const adjust = useAdjustWeldstashStock();
-  const products = useWeldstashProducts({ limit: 100 });
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
 
   const form = useForm<z.input<typeof adjustStockSchema>>({
     resolver: zodResolver(adjustStockSchema),
@@ -64,22 +58,17 @@ export function AdjustStockDialog({
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">
           <div className="grid gap-1.5">
-            <Label>{t.weldstash.stock.labelProduct}</Label>
-            {/* Controller, not bare setValue: an uncontrolled Select keeps its
-                own display state, so after form.reset() the field would clear
-                while the trigger still showed the old product. */}
+            <Label htmlFor="productId">{t.weldstash.stock.labelProduct}</Label>
             <Controller
               control={form.control}
               name="productId"
               render={({ field }) => (
-                <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                  <SelectTrigger><SelectValue placeholder={t.weldstash.stock.placeholderProduct} /></SelectTrigger>
-                  <SelectContent>
-                    {products.data?.data.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>{p.name}{p.sku ? ` (${p.sku})` : ''}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <ProductPicker
+                  id="productId"
+                  value={field.value}
+                  onChange={(id) => field.onChange(id)}
+                  placeholder={t.weldstash.stock.placeholderProduct}
+                />
               )}
             />
             {form.formState.errors.productId && (
@@ -87,20 +76,19 @@ export function AdjustStockDialog({
             )}
           </div>
           <div className="grid gap-1.5">
-            <Label>{t.weldstash.stock.labelWarehouse}</Label>
+            <Label htmlFor="warehouseId">{t.weldstash.stock.labelWarehouse}</Label>
             <Controller
               control={form.control}
               name="warehouseId"
               render={({ field }) => (
-                <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                  <SelectTrigger><SelectValue placeholder={t.weldstash.stock.placeholderWarehouse} /></SelectTrigger>
-                  <SelectContent>
-                    {/* A warehouse managed in Odoo keeps its stock there: nothing can be adjusted here. */}
-                    {warehouses.data?.data.filter((w) => !w.managedByConnectionId).map((w) => (
-                      <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <WarehousePicker
+                  id="warehouseId"
+                  value={field.value}
+                  onChange={(id) => field.onChange(id)}
+                  placeholder={t.weldstash.stock.placeholderWarehouse}
+                  // A warehouse managed in Odoo keeps its stock there: nothing can be adjusted here.
+                  exclude={(warehouse) => !!warehouse.managedByConnectionId}
+                />
               )}
             />
             {form.formState.errors.warehouseId && (

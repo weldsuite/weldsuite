@@ -30,8 +30,12 @@ vi.mock('@/hooks/queries/use-purchasing-queries', () => ({
   useUpdatePurchaseOrder: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
+  useWeldstashSupplier: () => ({}),
+  useWeldstashWarehouse: () => ({}),
   useWeldstashSuppliers: () => ({ data: { data: [{ id: 'sup_1', name: 'Acme' }] } }),
-  useWeldstashWarehouses: () => ({
+  useWeldstashWarehouses: () => ({ data: { data: [{ id: 'wh_1', name: 'Main', managedByConnectionId: null }] } }),
+  // The Odoo mark is looked up among all warehouses, also those past the picker's first page.
+  useAllWeldstashWarehouses: () => ({
     data: {
       data: [
         { id: 'wh_1', name: 'Main', managedByConnectionId: null },

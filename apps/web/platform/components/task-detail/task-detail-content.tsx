@@ -1,5 +1,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { startOfDay } from 'date-fns';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { useI18n } from '@/lib/i18n/provider';
 import type { TranslationsType } from '@/lib/i18n/types';
 import {
@@ -812,6 +814,7 @@ function PriorityField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (tas
 }
 
 function DueDateField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (taskId: string, data: TaskUpdateData) => void }>) {
+  const taskDates = useTaskDates();
   const t = useTranslations();
   return (
     <div className="flex items-center gap-3">
@@ -828,7 +831,7 @@ function DueDateField({ task, onUpdate }: Readonly<{ task: Task; onUpdate: (task
             {task.dueDate ? (
               <span className={cn(
                 "font-normal tabular-nums group-hover/field:underline",
-                task.dueDate < new Date() && task.status !== 'done' && "text-red-600 dark:text-red-400"
+                task.dueDate < startOfDay(taskDates.now()) && task.status !== 'done' && "text-red-600 dark:text-red-400"
               )}>
                 {format(task.dueDate, 'MMM d, yyyy')}
               </span>

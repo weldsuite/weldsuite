@@ -177,22 +177,22 @@
     "copyPassword": "Kopiera lösenord",
     "copyNumber": "Kopiera kortnummer",
     "copyCvc": "Kopiera säkerhetskod",
-    "updatedMeta": "Uppdaterad {time} · v{version}",
-    "auditNote": "Att visa eller kopiera en hemlighet registreras i valvets aktivitet."
+    "tabDetails": "Detaljer",
+    "setField": "Ange {label}…",
+    "moreActions": "Fler åtgärder",
+    "tabHistory": "Historik"
   },
   "form": {
-    "editTitle": "Redigera “{title}”",
     "type": "Typ",
     "vault": "Valv",
     "title": "Titel",
     "titleRequired": "Ange en titel.",
     "url": "Webbplats",
     "urlPlaceholder": "https://example.com",
-    "username": "Användarnamn",
+    "username": "Email or username",
     "password": "Lösenord",
-    "generate": "Skapa",
+    "generate": "Generate password",
     "totp": "2FA-kod",
-    "totpHelp": "Klistra in installationsnyckeln (base32) eller otpauth://-länken från webbplatsen.",
     "notes": "Anteckningar",
     "content": "Anteckning",
     "cardholder": "Kortinnehavare",
@@ -200,24 +200,25 @@
     "expiry": "Utgång",
     "cvc": "Säkerhetskod",
     "apps": "Android-appar",
-    "appsHelp": "Paketnamn, ett per rad (t.ex. com.example.app). Din Android-telefon erbjuder den här inloggningen i de apparna.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Inte ett Android-paketnamn: {apps}",
     "noWritableVault": "Du kan inte lägga till artiklar i något valv.",
     "saved": "Post sparad",
     "created": "Posten har lagts till",
     "fromAutofill": "Spara inloggningen du just använde",
-    "addTitle": "Lägg till artikel",
-    "addDescription": "Välj vad som ska lagras och var det ska sparas.",
-    "editDescription": "Att spara ersätter objektet och behåller den tidigare versionen i historiken.",
-    "typeLocked": "Typen kan inte ändras efter att artikeln har skapats.",
     "sharedVaultHint": "Alla i det här valvet kommer att kunna se det här objektet.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/ÅÅ"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/ÅÅ",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Övrigt",
+    "required": "Obligatoriskt"
   },
   "customFields": {
     "title": "Anpassade fält",
     "add": "Lägg till fält",
-    "label": "Etikett",
     "labelPlaceholder": "Fältnamn",
     "labelRequired": "Ange en etikett.",
     "value": "Värde",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Mall",
-    "blank": "Ingen mall",
-    "builtIn": "Inbyggda",
-    "workspace": "Din arbetsyta",
-    "switchHint": "Byte behåller de fält du fyllt i."
+  "history": {
+    "loadFailed": "Kunde inte läsa in historiken.",
+    "restoreFailed": "Det gick inte att återställa den versionen.",
+    "restore": "Återställ",
+    "restored": "Versionen återställdes",
+    "restoreNote": "Återställning sparar den gamla versionen som en ny, så inget skrivs över.",
+    "current": "aktuell",
+    "actions": {
+      "created": "Skapad",
+      "updated": "Uppdaterade",
+      "restored": "Återställd",
+      "deleted": "Raderad"
+    }
+  },
+  "newItem": {
+    "card": "Kreditkort",
+    "contact": "Kontaktuppgifter",
+    "document": "Dokument",
+    "idCard": "ID-kort",
+    "driversLicense": "Driver’s license",
+    "passport": "Pass",
+    "otherDocument": "Other document",
+    "address": "Adress"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Längd: {count}",
+    "lengthLabel": "Längd",
     "uppercase": "Versaler",
     "digits": "Siffror",
     "symbols": "Symboler",
     "regenerate": "Generera en till",
     "copy": "Kopiera lösenord",
+    "copied": "Kopierad",
     "use": "Använd det här lösenordet",
     "hint": "Tecken som liknar varandra (l, 1, I, O, 0) utelämnas, så att det kan läsas upp eller skrivas av från en skärm."
   },

@@ -1,5 +1,5 @@
-// `{{token}}`, the form the compose "Insert variable" button writes.
-const PLACEHOLDER = /\{\{\s*(\w+)\s*\}\}/g;
+// `{{token}}`, the form the compose "Insert variable" button and email templates write.
+const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g;
 
 /**
  * The `{{placeholder}}`s left in a mail about to be sent, each once, in the
@@ -15,7 +15,7 @@ export function unfilledPlaceholders(...parts: ReadonlyArray<string | null | und
 }
 
 /** The variables the server fills on a send to one recipient (the "Insert variable" button's). */
-const SEND_VARIABLES: ReadonlySet<string> = new Set(['first_name', 'last_name', 'full_name', 'email', 'company']);
+export const SEND_VARIABLES: ReadonlySet<string> = new Set(['first_name', 'last_name', 'full_name', 'email', 'company']);
 
 /** The variables of `placeholders` that the send looks up in the CRM (`{{email}}` always comes from the address). */
 export function placeholdersNeedingLookup(placeholders: readonly string[]): boolean {

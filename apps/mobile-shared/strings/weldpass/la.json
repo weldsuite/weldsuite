@@ -177,22 +177,22 @@
     "copyPassword": "Tesseram exscribere",
     "copyNumber": "Numerum cartae exscribere",
     "copyCvc": "Codicem securitatis exscribere",
-    "updatedMeta": "Renovatum {time} · v{version}",
-    "auditNote": "Secretum revelare vel exscribere in actione armarii notatur."
+    "tabDetails": "Singula",
+    "setField": "{label} ponere…",
+    "moreActions": "Plures actiones",
+    "tabHistory": "Historia"
   },
   "form": {
-    "editTitle": "Recensere “{title}”",
     "type": "Genus",
     "vault": "Armarium",
     "title": "Titulus",
     "titleRequired": "Insere titulum.",
     "url": "Situs interretialis",
     "urlPlaceholder": "https://example.com",
-    "username": "Nomen utentis",
+    "username": "Email or username",
     "password": "Tessera",
-    "generate": "Generare",
+    "generate": "Generate password",
     "totp": "Codex 2FA",
-    "totpHelp": "Insere clavem institutionis (base32) vel nexum otpauth:// ex situ.",
     "notes": "Notae",
     "content": "Nota",
     "cardholder": "Possessor cartae",
@@ -200,24 +200,25 @@
     "expiry": "Exspiratio",
     "cvc": "Codex securitatis",
     "apps": "Apps Android",
-    "appsHelp": "Nomina fasciculorum, singula in singulis lineis (e.g. com.example.app). Telephonum tuum Android hanc ingressionem in illis appis offert.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Hoc nomen fasciculi Android non est: {apps}",
     "noWritableVault": "Elementa nulli armario addere non potes.",
     "saved": "Res servata est",
     "created": "Res addita",
     "fromAutofill": "Servare ingressionem modo usitatam",
-    "addTitle": "Addere rem",
-    "addDescription": "Elige quid servandum sit et ubi.",
-    "editDescription": "Servatio rem substituit et versionem priorem in historia retinet.",
-    "typeLocked": "Genus elementi post creationem mutari non potest.",
     "sharedVaultHint": "Omnes in hoc armario hanc rem videre poterunt.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Aliud",
+    "required": "Requiritur"
   },
   "customFields": {
     "title": "Campi proprii",
     "add": "Addere campum",
-    "label": "Titulus",
     "labelPlaceholder": "Nomen campi",
     "labelRequired": "Insere titulum.",
     "value": "Valor",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Exemplar",
-    "blank": "Sine exemplari",
-    "builtIn": "Inaedificata",
-    "workspace": "Spatium operis tuum",
-    "switchHint": "Mutatio campos impletos retinet."
+  "history": {
+    "loadFailed": "Historiam onerare non potuit.",
+    "restoreFailed": "Versio illa restitui non potuit.",
+    "restore": "Restituere",
+    "restored": "Versio restituta",
+    "restoreNote": "Restitutio versionem veterem ut novam servat, itaque nihil superscribitur.",
+    "current": "currens",
+    "actions": {
+      "created": "Creatum",
+      "updated": "Renovata",
+      "restored": "Restitutum",
+      "deleted": "Deletum"
+    }
+  },
+  "newItem": {
+    "card": "Tessera creditaria",
+    "contact": "Informationes contactus",
+    "document": "Documentum",
+    "idCard": "Charta identitatis",
+    "driversLicense": "Driver’s license",
+    "passport": "Diploma peregrinationis",
+    "otherDocument": "Other document",
+    "address": "Locus"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Longitudo: {count}",
+    "lengthLabel": "Longitudo",
     "uppercase": "Maiusculae",
     "digits": "Cifrae",
     "symbols": "Symbola",
     "regenerate": "Aliam generare",
     "copy": "Tesseram exscribere",
+    "copied": "Copiatum",
     "use": "Hac tessera uti",
     "hint": "Litterae similes (l, 1, I, O, 0) omittuntur, ut e scaena legi vel scribi possit."
   },

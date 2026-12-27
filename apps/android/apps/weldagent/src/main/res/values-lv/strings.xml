@@ -61,6 +61,11 @@
     <string name="weldagent_chat_needs_credits">Tērzēšanai nepieciešami kredīti, un jūsu darbvietai to vairs nav. Papildiniet kredītus, lai sāktu tērzēšanu.</string>
     <string name="weldagent_chat_new_title">Jauna tērzēšana</string>
     <string name="weldagent_chat_pick_agent">Kam jāatbild?</string>
+    <string name="weldagent_chat_report">Ziņot par šo atbildi</string>
+    <string name="weldagent_chat_report_message">WeldSuite saņem šo atbildi un to, ko uzrakstīsi zemāk. Pārējā tērzēšanas daļa netiek nosūtīta.</string>
+    <string name="weldagent_chat_report_placeholder">Kas ar to nav kārtībā? (neobligāti)</string>
+    <string name="weldagent_chat_report_send">Sūtīt ziņojumu</string>
+    <string name="weldagent_chat_report_sent">Paldies. Mēs apskatīsim šo atbildi.</string>
     <string name="weldagent_chat_title">Tērzēšana</string>
     <string name="weldagent_chat_top_up">Skatīt kredītus</string>
     <string name="weldagent_chat_your_agents">Jūsu aģenti</string>

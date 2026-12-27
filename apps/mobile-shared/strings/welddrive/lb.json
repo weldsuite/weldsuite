@@ -44,6 +44,8 @@
     "sortSize": "Gréisst",
     "listView": "Lëschtenusiicht",
     "gridView": "Rasteransiicht",
+    "filter": "Filteren",
+    "filterAll": "All",
     "empty": "Nach keng Dateien",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Dësen Dossier ass eidel",

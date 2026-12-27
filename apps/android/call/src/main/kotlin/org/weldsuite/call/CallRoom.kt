@@ -5,6 +5,7 @@ import io.livekit.android.AudioOptions
 import io.livekit.android.LiveKit
 import io.livekit.android.LiveKitOverrides
 import io.livekit.android.RoomOptions
+import io.livekit.android.events.DisconnectReason
 import io.livekit.android.events.RoomEvent
 import io.livekit.android.renderer.TextureViewRenderer
 import io.livekit.android.room.Room
@@ -31,6 +32,38 @@ data class CallParticipant(
     val screen: VideoTrack?,
 )
 
+/** What a call does after its connection is gone: LiveKit restores a short drop itself, and gives up after about a minute. */
+object CallRecovery {
+    /**
+     * The waits before each attempt to get back in: at once, then backing off
+     * to every 15 seconds, for about five minutes. A phone call can take the
+     * mobile network away for as long as it lasts.
+     */
+    val REJOIN_DELAYS_MS = listOf(0L, 1_000L, 2_000L, 4_000L, 8_000L) + List(20) { 15_000L }
+
+    /**
+     * Whether a room left for [reason] was only lost (no network, the phone
+     * asleep), so the call goes on and can be joined again. Not when this
+     * phone left, someone removed it, or the room was closed.
+     */
+    fun isLost(reason: DisconnectReason): Boolean = when (reason) {
+        DisconnectReason.CLIENT_INITIATED,
+        DisconnectReason.DUPLICATE_IDENTITY,
+        DisconnectReason.PARTICIPANT_REMOVED,
+        DisconnectReason.ROOM_DELETED,
+        DisconnectReason.ROOM_CLOSED,
+        -> false
+        else -> true
+    }
+
+    /**
+     * Whether the server's refusal to join again ([status]) is final: the call
+     * ended or this person may not come back. No answer, a server error and
+     * a rate limit pass.
+     */
+    fun isFinal(status: Int?): Boolean = status != null && status in 400..499 && status != 408 && status != 429
+}
+
 /**
  * One LiveKit room: joined with the server's token, the phone's microphone
  * and camera published into it, and what the others send. The call's audio
@@ -51,12 +84,23 @@ class CallRoom(context: Context, val audio: CallAudio) {
         room.connect(url, token)
     }
 
+    /** Out of the room: left, removed, or the connection is gone for good. */
+    val isDisconnected: Boolean get() = room.state == Room.State.DISCONNECTED
+
     /** Someone else is in the room. */
     val hasOthers: Boolean get() = room.remoteParticipants.isNotEmpty()
 
-    val micEnabled: Boolean get() = room.localParticipant.isMicrophoneEnabled
+    val micEnabled: Boolean get() = isPublished(Track.Source.MICROPHONE)
 
-    val cameraEnabled: Boolean get() = room.localParticipant.isCameraEnabled
+    val cameraEnabled: Boolean get() = isPublished(Track.Source.CAMERA)
+
+    /**
+     * Whether this phone sends [source] now, from the publication itself.
+     * LiveKit's own `isMicrophoneEnabled` and `isCameraEnabled` follow a moment
+     * later: read right after turning one on they still say off.
+     */
+    private fun isPublished(source: Track.Source): Boolean =
+        room.localParticipant.getTrackPublication(source)?.muted == false
 
     /** Turn the microphone on or off; whether it is on afterwards. */
     suspend fun setMicrophone(enabled: Boolean): Boolean {

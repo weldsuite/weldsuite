@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Ii leat fiillat vel</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Fiillat</string>
+    <string name="welddrive_browser_filter">Siidut</string>
+    <string name="welddrive_browser_filter_all">Buot</string>
     <string name="welddrive_browser_folder_empty">Dát máhppa lea guorus</string>
     <string name="welddrive_browser_folders">Mappat</string>
     <string name="welddrive_browser_grid_view">Ruvttuoaidnu</string>

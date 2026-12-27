@@ -7,10 +7,11 @@
  */
 
 import { Badge } from '@weldsuite/ui/components/badge';
+import { Button } from '@weldsuite/ui/components/button';
 import { Boxes } from 'lucide-react';
 import { OdooManagedBadge } from '@/app/weldstash/components/odoo-managed-badge';
 import { getTranslations } from '@/lib/i18n';
-import { useWeldstashWarehouse, useWeldstashStock } from '@/hooks/queries/use-weldstash-queries';
+import { useInfiniteWeldstashStock, useWeldstashWarehouse } from '@/hooks/queries/use-weldstash-queries';
 import {
   SimpleObjectPanel,
   formatPanelDate,
@@ -23,12 +24,13 @@ import { detailsTab, extraTab } from '@/components/objects/_shared/focused-tabs'
 
 export function WarehousePanel(props: Readonly<ObjectPanelComponentProps>) {
   const t = getTranslations('weldstash');
+  const tc = getTranslations('weldstashPurchasing').common;
   const { id } = props;
   const { data, isLoading, error } = useWeldstashWarehouse(id);
   const warehouse = data?.data;
 
-  const { data: stock } = useWeldstashStock({ limit: 50, warehouseId: id });
-  const stockRows = stock?.data ?? [];
+  const stock = useInfiniteWeldstashStock({ limit: 50, warehouseId: id });
+  const stockRows = stock.data?.pages.flatMap((page) => page.data ?? []) ?? [];
 
   return (
     <SimpleObjectPanel
@@ -55,6 +57,13 @@ export function WarehousePanel(props: Readonly<ObjectPanelComponentProps>) {
               )}
               renderRight={(r) => `${r.quantityAvailable} / ${r.quantityOnHand}`}
             />
+            {stock.hasNextPage && (
+              <div className="flex justify-center px-4">
+                <Button variant="outline" size="sm" disabled={stock.isFetchingNextPage} onClick={() => void stock.fetchNextPage()}>
+                  {stock.isFetchingNextPage ? tc.loading : tc.loadMore}
+                </Button>
+              </div>
+            )}
             <p className="px-4 pb-2 text-xs text-muted-foreground">{t.panel.stockLegend}</p>
           </div>
         );

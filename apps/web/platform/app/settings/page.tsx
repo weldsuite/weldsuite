@@ -16,6 +16,7 @@ import {
   useUpdateSelfProfile,
   useUploadSelfAvatar,
 } from '@/hooks/queries/use-self-profile-queries';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { toast } from 'sonner';
@@ -62,6 +63,7 @@ export default function SettingsProfilePage() {
   const uploadAvatar = useUploadSelfAvatar();
   // The same picture the sidebar, your messages and your teammates show.
   const avatar = useCurrentUserAvatar();
+  const { isPersonal } = usePersonalWorkspace();
   const saving = updateProfile.isPending || uploadAvatar.isPending;
 
   // Fill the form from the first profile that arrives; a later refetch must
@@ -162,6 +164,7 @@ export default function SettingsProfilePage() {
         profileChanged={profileChanged}
         loading={saving}
         profileSaving={updateProfile.isPending}
+        showJobTitle={!isPersonal}
         fileInputRef={fileInputRef}
         onProfileChange={handleProfileChange}
         onProfileSave={handleProfileSave}
@@ -171,8 +174,12 @@ export default function SettingsProfilePage() {
         }}
         onAvatarUpload={handleAvatarUpload}
       />
-      <hr className="border-border" />
-      <WorkingHoursCard />
+      {!isPersonal && (
+        <>
+          <hr className="border-border" />
+          <WorkingHoursCard />
+        </>
+      )}
     </div>
   );
 }

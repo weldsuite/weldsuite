@@ -15,6 +15,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { isFeatureAvailable } from '@/lib/edition';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useWorkflowConnection } from '../workflow/use-workflow-connection';
 import { WorkflowConnectionAction, WorkflowConnectionSectionView } from '../workflow/workflow-connection-section';
 import { connectErrorMessage } from '../connect-error';
@@ -112,6 +113,7 @@ const googleCalendarIcon = (
 );
 
 export default function GoogleCalendarSettingsPage() {
+  const { isPersonal } = usePersonalWorkspace();
   const { t, format } = useI18n();
   const st = useTranslations();
   const ts = t.settings.integrations.googleCalendar;
@@ -179,6 +181,7 @@ export default function GoogleCalendarSettingsPage() {
       <IntegrationDetailLayout
         name={ts.title}
         outsideEuCode="google_calendar"
+        backHref={isPersonal ? '/settings/apps/weldcalendar' : undefined}
         description={ts.description}
         category={t.settings.integrations.list.categories.calendar}
         categoryIcon={Calendar}

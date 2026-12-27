@@ -24,6 +24,15 @@ export interface FilterConfig {
    */
   operators?: string[];
   searchable?: boolean;
+  /**
+   * For options that come from the server a page at a time: called with the
+   * text typed in the search box (`''` when the picker closes), and `options`
+   * are shown as given instead of being filtered here. Pass `getDisplayValue`
+   * too, as the picked option may not be among the next ones.
+   */
+  onSearchChange?: (query: string) => void;
+  /** With `onSearchChange`: the next options are on their way. */
+  isSearching?: boolean;
   getDisplayValue?: (value: string) => string;
 }
 

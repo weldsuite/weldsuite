@@ -17,7 +17,7 @@ vi.mock('@/components/object-panel', () => ({
   useObjectPanelUrlSync: () => undefined,
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
-  useWeldstashWarehouses: () => ({ data: { data: env.warehouses } }),
+  useAllWeldstashWarehouses: () => ({ data: { data: env.warehouses } }),
 }));
 vi.mock('./adjust-stock-dialog', () => ({ AdjustStockDialog: () => null }));
 // The list shell is not under test: render the warehouse cell of each row it is given.

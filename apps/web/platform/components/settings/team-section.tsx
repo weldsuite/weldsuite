@@ -41,6 +41,7 @@ import { Progress } from "@weldsuite/ui/components/progress"
 import { Link } from '@/lib/router';
 import { isFeatureAvailable } from '@/lib/edition';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useWorkspaceRoles } from '@/hooks/queries/use-settings-queries';
 
 export interface TeamMember {
@@ -221,6 +222,7 @@ export function TeamSection({
   planName,
 }: Readonly<TeamSectionProps>) {
   const t = useTranslations()
+  const { isPersonal } = usePersonalWorkspace()
   const [inviteDialogOpen, setInviteDialogOpen] = React.useState(false)
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [activeFilters, setActiveFilters] = React.useState<ActiveFilter[]>([])
@@ -289,8 +291,8 @@ export function TeamSection({
     <div className="space-y-8">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('sweep.settings.team.title')}</h1>
-        <p className="text-muted-foreground">{t('sweep.settings.team.description')}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{isPersonal ? t('settings.menu.members') : t('sweep.settings.team.title')}</h1>
+        <p className="text-muted-foreground">{isPersonal ? t('settings.team.personalDescription') : t('sweep.settings.team.description')}</p>
       </div>
 
       {/* Member Limit Warning */}
@@ -344,12 +346,14 @@ export function TeamSection({
       <div>
       <div className="flex items-center justify-end mb-4 gap-2">
         {/* Filter Pills */}
-        <FilterPills
-          filters={activeFilters}
-          filterConfigs={filterConfigs}
-          maxFilters={3}
-          onFiltersChange={setActiveFilters}
-        />
+        {!isPersonal && (
+          <FilterPills
+            filters={activeFilters}
+            filterConfigs={filterConfigs}
+            maxFilters={3}
+            onFiltersChange={setActiveFilters}
+          />
+        )}
         <div className="flex-1" />
         {/* Expandable Search */}
         <div className="relative flex items-center">
@@ -431,7 +435,7 @@ export function TeamSection({
               <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.member')}</TableHead>
               <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.email')}</TableHead>
               <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.role')}</TableHead>
-              <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.teams')}</TableHead>
+              {!isPersonal && <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.teams')}</TableHead>}
               <TableHead className="w-12 text-[13.5px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -480,24 +484,26 @@ export function TeamSection({
                 <TableCell className="py-2">
                   <MemberRoleBadge user={user} customRoleNameById={customRoleNameById} />
                 </TableCell>
-                <TableCell className="py-2">
-                  <div className="flex flex-wrap gap-1">
-                    {user.workspaces && user.workspaces.length > 0 ? (
-                      user.workspaces.map((workspace) => (
-                        <span
-                          key={workspace.id}
-                          className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-secondary text-secondary-foreground"
-                        >
-                          {workspace.name}
+                {!isPersonal && (
+                  <TableCell className="py-2">
+                    <div className="flex flex-wrap gap-1">
+                      {user.workspaces && user.workspaces.length > 0 ? (
+                        user.workspaces.map((workspace) => (
+                          <span
+                            key={workspace.id}
+                            className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-secondary text-secondary-foreground"
+                          >
+                            {workspace.name}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-sm text-muted-foreground">
+                          {t('sweep.settings.team.noTeams')}
                         </span>
-                      ))
-                    ) : (
-                      <span className="text-sm text-muted-foreground">
-                        {t('sweep.settings.team.noTeams')}
-                      </span>
-                    )}
-                  </div>
-                </TableCell>
+                      )}
+                    </div>
+                  </TableCell>
+                )}
                 <TableCell className="py-2" onClick={(e) => e.stopPropagation()}>
                   <div className="h-8 w-8 flex items-center justify-center">
                     {canManageMembers && user.workspaceRole !== "OWNER" && user.userId !== currentUserId && (

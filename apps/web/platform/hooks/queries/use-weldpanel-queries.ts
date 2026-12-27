@@ -35,6 +35,7 @@ import type {
   PanelProjectDto,
   UpdatePanelProjectInput,
   UpdatePanelProjectSettingsInput,
+  SetPanelBotMarkInput,
 } from '@weldsuite/app-api-client/schemas/weldpanel';
 import type {
   AddPanelDashboardTileInput,
@@ -60,6 +61,8 @@ import type {
 import type {
   PanelDeviceClass,
   PanelFlowsSpec,
+  PanelBotsSpec,
+  PanelEventsSpec,
   PanelFunnelSpec,
   PanelHeatmapSpec,
   PanelQueryKind,
@@ -109,6 +112,13 @@ export const weldpanelKeys = {
   sessions: () => [...weldpanelKeys.all, 'sessions'] as const,
   session: (projectId: string, sessionId: string) => [...weldpanelKeys.sessions(), 'detail', projectId, sessionId] as const,
   sessionSummary: (projectId: string, sessionId: string) => [...weldpanelKeys.session(projectId, sessionId), 'summary'] as const,
+  /** The event explorer, paged. Not `query(spec)`: the live tail holds one page under that. */
+  events: (spec: PanelEventsSpec) => [...weldpanelKeys.queriesOfKind('events'), 'paged', spec] as const,
+
+  /** The visits taken for a bot's, paged. */
+  bots: (spec: PanelBotsSpec) => [...weldpanelKeys.queriesOfKind('bots'), 'paged', spec] as const,
+  botMarks: (projectId: string) => [...weldpanelKeys.all, 'bot-marks', projectId] as const,
+
   /** The recordings list, paged. */
   recordings: (spec: PanelSessionsSpec) => [...weldpanelKeys.sessions(), 'list', spec] as const,
 
@@ -374,6 +384,83 @@ export function useWeldPanelRecordings(spec: PanelSessionsSpec, options: WeldPan
     staleTime: QUERY_STALE_MS,
     refetchInterval: options.refetchInterval ?? false,
     meta: { persist: false },
+  });
+}
+
+/**
+ * The event explorer, paged like the recordings list: pass the spec without
+ * `cursor`, `fetchNextPage()` loads older events. Needs `panel_people:read`
+ * besides `panel_reports:read`.
+ */
+export function useWeldPanelEvents(spec: PanelEventsSpec, options: WeldPanelQueryOptions = {}) {
+  const { weldpanel } = useAppApi();
+  return useInfiniteQuery({
+    queryKey: weldpanelKeys.events(spec),
+    queryFn: ({ pageParam }) => weldpanel.query.run({ ...spec, cursor: pageParam }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => expectPanelResult(last.data, 'events').nextCursor,
+    select: (data) => ({ events: data.pages.flatMap((page) => expectPanelResult(page.data, 'events').events) }),
+    enabled: (options.enabled ?? true) && spec.projectId !== '' && analyticsServed(),
+    staleTime: QUERY_STALE_MS,
+    meta: { persist: false },
+  });
+}
+
+/** How often the event explorer's live tail asks for the newest events. */
+const EVENTS_TAIL_MS = 30_000;
+
+/** The newest events only, asked again every 30 seconds: the event explorer's live tail. */
+export function useWeldPanelEventsTail(spec: PanelEventsSpec, options: WeldPanelQueryOptions = {}) {
+  return useKindQuery('events', spec, { ...options, refetchInterval: (options.enabled ?? true) ? EVENTS_TAIL_MS : false });
+}
+
+/**
+ * The visits the bot filter kept apart, paged like the event explorer, with
+ * the counts per reason of the first page (they are of the whole period).
+ */
+export function useWeldPanelBots(spec: PanelBotsSpec, options: WeldPanelQueryOptions = {}) {
+  const { weldpanel } = useAppApi();
+  return useInfiniteQuery({
+    queryKey: weldpanelKeys.bots(spec),
+    queryFn: ({ pageParam }) => weldpanel.query.run({ ...spec, cursor: pageParam }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => expectPanelResult(last.data, 'bots').nextCursor,
+    select: (data) => ({
+      reasons: data.pages[0] ? expectPanelResult(data.pages[0].data, 'bots').reasons : [],
+      visits: data.pages.flatMap((page) => expectPanelResult(page.data, 'bots').visits),
+    }),
+    enabled: (options.enabled ?? true) && spec.projectId !== '' && analyticsServed(),
+    staleTime: QUERY_STALE_MS,
+    meta: { persist: false },
+  });
+}
+
+/** The visitors marked as bots, or as not bots, by hand (`panel_projects:manage`). */
+export function useWeldPanelBotMarks(projectId: string, options: WeldPanelQueryOptions = {}) {
+  const { weldpanel } = useAppApi();
+  return useQuery({
+    queryKey: weldpanelKeys.botMarks(projectId),
+    queryFn: async () => (await weldpanel.projects.botMarks(projectId)).data,
+    enabled: (options.enabled ?? true) && projectId !== '',
+    meta: { persist: false },
+  });
+}
+
+/**
+ * Marks a visitor as a bot or not one, or takes the mark back. A marked bot
+ * leaves every report, so all of them are read again.
+ */
+export function useSetWeldPanelBotMark(projectId: string) {
+  const { weldpanel } = useAppApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: SetPanelBotMarkInput) => (await weldpanel.projects.setBotMark(projectId, input)).data,
+    onSuccess: (marks) => {
+      queryClient.setQueryData(weldpanelKeys.botMarks(projectId), marks);
+      void queryClient.invalidateQueries({ queryKey: weldpanelKeys.people() });
+      void queryClient.invalidateQueries({ queryKey: weldpanelKeys.sessions() });
+      void queryClient.invalidateQueries({ queryKey: weldpanelKeys.queries() });
+    },
   });
 }
 
@@ -689,7 +776,7 @@ export function useEraseWeldPanelPerson(projectId: string) {
       queryClient.removeQueries({ queryKey: weldpanelKeys.person(projectId, distinctId) });
       void queryClient.invalidateQueries({ queryKey: weldpanelKeys.people() });
       void queryClient.invalidateQueries({ queryKey: weldpanelKeys.sessions() });
-      refreshQueries(queryClient, 'web', 'trends', 'funnel', 'retention', 'flows', 'sessions');
+      refreshQueries(queryClient, 'web', 'trends', 'funnel', 'retention', 'flows', 'sessions', 'events');
     },
   });
 }

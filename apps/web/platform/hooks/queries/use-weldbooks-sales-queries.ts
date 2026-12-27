@@ -18,6 +18,7 @@ import {
 import {
   salesApi,
   type EmailTemplatesPatch,
+  type InvoiceFromDealInput,
   type InvoiceFromQuoteInput,
   type QuoteInput,
   type QuoteListParams,
@@ -56,6 +57,8 @@ export const salesKeys = {
     list: (filters: QuoteListParams) => [...salesKeys.quotes.all, 'list', filters] as const,
     detail: (id: string) => [...salesKeys.quotes.all, 'detail', id] as const,
   },
+  /** Under the invoices, so whatever refreshes those (a send, a payment, realtime) refreshes a deal's too. */
+  dealInvoices: (dealId: string) => [...accountingKeys.invoices.all, 'deal', dealId] as const,
   emailTemplates: () => [...accountingKeys.settings(), 'email-templates'] as const,
   reminderSettings: () => [...accountingKeys.settings(), 'reminders'] as const,
   /**
@@ -243,6 +246,29 @@ export function useInvoiceFromQuote() {
       salesApi.invoiceFromQuote(quoteId, input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: salesKeys.quotes.all });
+      invalidateInvoices(qc);
+    },
+  });
+}
+
+/** The invoices of a WeldCRM deal, and what it can be invoiced from. */
+export function useDealInvoices(dealId: string, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: salesKeys.dealInvoices(dealId),
+    queryFn: async () => (await salesApi.getDealInvoices(dealId)).data,
+    enabled: (options.enabled ?? true) && Boolean(dealId),
+  });
+}
+
+/** Makes a draft invoice for a WeldCRM deal. */
+export function useInvoiceFromDeal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ dealId, input }: { dealId: string; input: InvoiceFromDealInput }) => salesApi.invoiceFromDeal(dealId, input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: salesKeys.quotes.all });
+      // The deal's customer may have become a WeldBooks contact.
+      void qc.invalidateQueries({ queryKey: accountingKeys.customers.all });
       invalidateInvoices(qc);
     },
   });

@@ -292,40 +292,16 @@ struct RecordView: View {
     // MARK: Header
 
     /// The panel's header beside the back button, as WeldChat's chat header:
-    /// the avatar in its own glass circle the size of the back button's, the
-    /// name beside it without glass.
-    @ToolbarContentBuilder
+    /// 30 points, its rounding plus 3, the letters at 42 %.
     private var identityItem: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarLeading) { identity }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarLeading) { identity }
+        RecordIdentityItem(name: displayName) {
+            TableAvatar(
+                initials: company ? String(displayName.prefix(1)).uppercased() : AvatarView.initials(of: displayName),
+                size: 30,
+                extraRounding: 3,
+                letterScale: 0.42
+            )
         }
-    }
-
-    private var identity: some View {
-        // The bar proposes no width: cap the name so the buttons keep their room.
-        RecordNameWidth(cap: 230) {
-            HStack(spacing: Tokens.Spacing.s) {
-                // WeldChat's chat header: 30 points, its rounding plus 3, the letters at 42 %.
-                TableAvatar(
-                    initials: company ? String(displayName.prefix(1)).uppercased() : AvatarView.initials(of: displayName),
-                    size: 30,
-                    extraRounding: 3,
-                    letterScale: 0.42
-                )
-                .frame(width: 44, height: 44)
-                .avatarGlass()
-                Text(displayName)
-                    .font(.inter(size: 15, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.foreground)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        .tagged("record-name")
     }
 
     /// One glass ⋮ button. Its menu: mail and call (only with an address or a
@@ -624,33 +600,5 @@ private struct RecordProfileHeader: View {
         }
         .buttonStyle(.borderless)
         .tagged(tag)
-    }
-}
-
-/// Gives the bar's name its own width up to `cap`, then cuts it off: the bar
-/// proposes no width to a toolbar item.
-struct RecordNameWidth: Layout {
-    let cap: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard let child = subviews.first else { return .zero }
-        let width = min(child.sizeThatFits(.unspecified).width, cap)
-        return child.sizeThatFits(ProposedViewSize(width: width, height: nil))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
-    }
-}
-
-extension View {
-    /// The header avatar's glass circle, WeldChat's `headerGlass`.
-    @ViewBuilder
-    func avatarGlass() -> some View {
-        if #available(iOS 26.0, *) {
-            glassEffect(.regular.interactive(), in: Circle())
-        } else {
-            background(Tokens.Palette.secondary, in: Circle())
-        }
     }
 }

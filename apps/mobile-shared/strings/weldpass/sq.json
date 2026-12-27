@@ -177,22 +177,22 @@
     "copyPassword": "Kopjo fjalëkalimin",
     "copyNumber": "Kopjo numrin e kartës",
     "copyCvc": "Kopjo kodin e sigurisë",
-    "updatedMeta": "Përditësuar {time} · v{version}",
-    "auditNote": "Shfaqja ose kopjimi i një sekreti regjistrohet në aktivitetin e kasafortës."
+    "tabDetails": "Detajet",
+    "setField": "Cakto {label}…",
+    "moreActions": "Më shumë veprime",
+    "tabHistory": "Historiku"
   },
   "form": {
-    "editTitle": "Ndrysho “{title}”",
     "type": "Lloji",
     "vault": "Kasafortë",
     "title": "Titulli",
     "titleRequired": "Shkruani një titull.",
     "url": "Faqja e internetit",
     "urlPlaceholder": "https://example.com",
-    "username": "Emri i përdoruesit",
+    "username": "Email or username",
     "password": "Fjalëkalimi",
-    "generate": "Gjenero",
+    "generate": "Generate password",
     "totp": "Kodi 2FA",
-    "totpHelp": "Ngjitni çelësin e konfigurimit (base32) ose lidhjen otpauth:// nga faqja.",
     "notes": "Shënime",
     "content": "Shënim",
     "cardholder": "Mbajtësi i kartës",
@@ -200,24 +200,25 @@
     "expiry": "Skadimi",
     "cvc": "Kodi i sigurisë",
     "apps": "Aplikacione Android",
-    "appsHelp": "Emrat e paketave, një për rresht (p.sh. com.example.app). Telefoni juaj Android e ofron këtë hyrje në ato aplikacione.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nuk është emër pakete Android: {apps}",
     "noWritableVault": "Nuk mund të shtoni artikuj në asnjë kasafortë.",
     "saved": "Artikulli u ruajt",
     "created": "Elementi u shtua",
     "fromAutofill": "Ruani hyrjen që sapo përdorët",
-    "addTitle": "Shto artikull",
-    "addDescription": "Zgjidhni çfarë të ruani dhe ku ta mbani.",
-    "editDescription": "Ruajtja zëvendëson artikullin dhe e mban versionin e mëparshëm në historikun e tij.",
-    "typeLocked": "Lloji nuk mund të ndryshohet pas krijimit të artikullit.",
     "sharedVaultHint": "Të gjithë në këtë kasafortë do ta shohin këtë artikull.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/VV"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/VV",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Tjetër",
+    "required": "E detyrueshme"
   },
   "customFields": {
     "title": "Fusha të personalizuara",
     "add": "Shto fushë",
-    "label": "Etiketa",
     "labelPlaceholder": "Emri i fushës",
     "labelRequired": "Shkruani një etiketë.",
     "value": "Vlera",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Shablloni",
-    "blank": "Pa shabllon",
-    "builtIn": "E integruar",
-    "workspace": "Hapësira juaj e punës",
-    "switchHint": "Ndërrimi i mban fushat që keni plotësuar."
+  "history": {
+    "loadFailed": "Historiku nuk u ngarkua dot.",
+    "restoreFailed": "Versioni nuk u rikthye.",
+    "restore": "Rikthe",
+    "restored": "Versioni u rikthye",
+    "restoreNote": "Rikthimi e ruan versionin e vjetër si një të ri, kështu që asgjë nuk mbishkruhet.",
+    "current": "aktual",
+    "actions": {
+      "created": "Krijuar",
+      "updated": "Përditësuar",
+      "restored": "Rikthyer",
+      "deleted": "U fshi"
+    }
+  },
+  "newItem": {
+    "card": "Kartë krediti",
+    "contact": "Të dhëna kontakti",
+    "document": "Dokument",
+    "idCard": "Kartë identiteti",
+    "driversLicense": "Driver’s license",
+    "passport": "Pasaporta",
+    "otherDocument": "Other document",
+    "address": "Adresa"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Gjeneratori",
     "length": "Gjatësia: {count}",
+    "lengthLabel": "Gjatësia",
     "uppercase": "Shkronja të mëdha",
     "digits": "Shifrat",
     "symbols": "Simbole",
     "regenerate": "Gjenero një tjetër",
     "copy": "Kopjo fjalëkalimin",
+    "copied": "U kopjua",
     "use": "Përdor këtë fjalëkalim",
     "hint": "Shkronjat e ngjashme (l, 1, I, O, 0) janë lënë jashtë, që të lexohet ose të shtypet nga ekrani."
   },

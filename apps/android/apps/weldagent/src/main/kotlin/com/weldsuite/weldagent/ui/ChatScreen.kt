@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -24,6 +25,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +36,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,15 +65,23 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.weldsuite.core.AppEnvironment
+import org.weldsuite.core.R as CoreR
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.apiErrorMessage
 import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.FilledIconButton
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
+
+/** The server's feature for reporting a reply to WeldSuite; a customer's own install has none. */
+const val REPLY_REPORTS = "agent-reply-reports"
+
+private const val REPORT_COMMENT_MAX = 2_000
 
 /** Why the composer is held: no credits left, or no AI on this server. */
 enum class ChatNotice { None, Credits, AiUnavailable }
@@ -123,7 +135,7 @@ class ChatModel(private val repository: AgentRepository, private val id: String)
         }
     }
 
-    /** The balance, again after the browser (where credits are bought). Unknown never blocks. */
+    /** The balance, again when the app comes back. Unknown never blocks. */
     fun loadCredits() {
         viewModelScope.launch { runCatching { repository.credits() }.onSuccess { credits = it } }
     }
@@ -171,6 +183,20 @@ class ChatModel(private val repository: AgentRepository, private val id: String)
         }
     }
 
+    /** Reports a reply to WeldSuite (Google Play's AI-generated content policy). */
+    fun report(messageId: String, comment: String, onDone: () -> Unit, onError: (Throwable) -> Unit) {
+        viewModelScope.launch {
+            try {
+                repository.report(id, messageId, comment)
+                onDone()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                onError(failure)
+            }
+        }
+    }
+
     private suspend fun awaitReply(userMessageId: String) {
         withTimeoutOrNull(POLL_TIMEOUT_MS) {
             while (true) {
@@ -201,6 +227,8 @@ fun ChatScreen(env: AppEnvironment, repository: AgentRepository, id: String, onB
     val held = model.sending || model.outOfCredits || !aiAvailable
     val title = AgentLogic.chatName(model.name) ?: stringResource(if (model.name == null) R.string.weldagent_chat_title else R.string.weldagent_chat_new_title)
     val onError: (Throwable) -> Unit = { notify(context.getString(apiErrorMessage(it))) }
+    var reporting by remember { mutableStateOf<String?>(null) }
+    val onReport: ((String) -> Unit)? = if (env.isAvailable(REPLY_REPORTS)) { messageId -> reporting = messageId } else null
     val ask: ((String) -> Unit)? = if (held) null else { prompt -> model.draft = prompt }
 
     Column(Modifier.fillMaxSize().tagged("chat")) {
@@ -210,10 +238,19 @@ fun ChatScreen(env: AppEnvironment, repository: AgentRepository, id: String, onB
             when {
                 messages == null && model.error != null -> LoadErrorState(model.error, model::load, Modifier.tagged("load-error"))
                 messages == null -> CenteredProgress()
-                else -> ChatThread(env, model, messages, ask, onCredits, onError)
+                else -> ChatThread(env, model, messages, ask, onReport, onCredits, onError)
             }
         }
         Composer(model, held = held, aiAvailable = aiAvailable, onError = onError)
+    }
+    reporting?.let { messageId ->
+        ReportDialog(
+            onDismiss = { reporting = null },
+            onSend = { comment ->
+                reporting = null
+                model.report(messageId, comment, onDone = { notify(context.getString(R.string.weldagent_chat_report_sent)) }, onError = onError)
+            },
+        )
     }
 }
 
@@ -223,6 +260,7 @@ private fun ChatThread(
     model: ChatModel,
     messages: List<ChatMessage>,
     ask: ((String) -> Unit)?,
+    onReport: ((String) -> Unit)?,
     onCredits: () -> Unit,
     onError: (Throwable) -> Unit,
 ) {
@@ -255,6 +293,7 @@ private fun ChatThread(
                     serverOrigin = env.serverOrigin,
                     answerable = index == messages.lastIndex && !model.sending && !model.outOfCredits,
                     ask = ask,
+                    onReport = onReport,
                     onAnswer = { model.send(it, onError) },
                 )
             }
@@ -263,7 +302,7 @@ private fun ChatThread(
         if (model.notice == ChatNotice.Credits || model.outOfCredits) {
             item("credits") {
                 Column(Modifier.fillMaxWidth().clickable(onClick = onCredits).padding(Tokens.Spacing.m).tagged("credits-notice"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.weldagent_chat_credits_empty), style = MaterialTheme.typography.bodyMedium, color = Tokens.Status.danger.current())
+                    Text(stringResource(R.string.weldagent_credits_exhausted), style = MaterialTheme.typography.bodyMedium, color = Tokens.Status.danger.current())
                     Text(stringResource(R.string.weldagent_chat_top_up), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = Tokens.Palette.link.current())
                 }
             }
@@ -287,7 +326,7 @@ private fun ChatThread(
  * cards whose options answer it (only on the latest message).
  */
 @Composable
-private fun Message(message: ChatMessage, serverOrigin: String, answerable: Boolean, ask: ((String) -> Unit)?, onAnswer: (String) -> Unit) {
+private fun Message(message: ChatMessage, serverOrigin: String, answerable: Boolean, ask: ((String) -> Unit)?, onReport: ((String) -> Unit)?, onAnswer: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().tagged("message-${message.id}"), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
         if (message.isUser) {
             Bubble(message.content, mine = true)
@@ -303,8 +342,44 @@ private fun Message(message: ChatMessage, serverOrigin: String, answerable: Bool
             (message.questions + reply.questions).distinctBy { it.question }.forEach { question ->
                 QuestionCard(question, enabled = answerable, onAnswer = onAnswer)
             }
+            if (onReport != null) {
+                IconButton(onClick = { onReport(message.id) }, modifier = Modifier.tagged("report-reply")) {
+                    Icon(
+                        Icons.Outlined.Flag,
+                        contentDescription = stringResource(R.string.weldagent_chat_report),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
         }
     }
+}
+
+/** Reports a reply: says what is sent, and takes what is wrong with it. */
+@Composable
+private fun ReportDialog(onDismiss: () -> Unit, onSend: (String) -> Unit) {
+    var comment by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.weldagent_chat_report)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m)) {
+                Text(stringResource(R.string.weldagent_chat_report_message))
+                OutlinedTextField(
+                    value = comment,
+                    onValueChange = { comment = it.take(REPORT_COMMENT_MAX) },
+                    placeholder = { Text(stringResource(R.string.weldagent_chat_report_placeholder)) },
+                    maxLines = 5,
+                    modifier = Modifier.fillMaxWidth().tagged("report-comment"),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSend(comment) }, modifier = Modifier.tagged("report-send")) { Text(stringResource(R.string.weldagent_chat_report_send)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_common_cancel)) } },
+    )
 }
 
 @Composable

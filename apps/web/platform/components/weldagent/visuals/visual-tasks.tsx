@@ -17,6 +17,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { TaskItem, TaskPriority, TasksVisual } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { useTaskDates } from '@/contexts/task-dates-context';
+import { viewerTaskDates, type TaskDates } from '@/lib/task-dates';
 import { cn } from '@/lib/utils';
 import { tasksApi } from '@/app/weldflow/lib/api-client';
 import { taskKeys } from '@/hooks/queries/use-task-queries';
@@ -42,13 +44,6 @@ export interface TaskListLabels {
 }
 
 /** A due date as the AI passed it: a plain `2026-12-16` is that day here, a timestamp its local day. */
-function parseDue(value: string): Date | null {
-  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (day) return new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]));
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
 function startOfDay(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
@@ -58,8 +53,8 @@ function startOfDay(date: Date): number {
  * "Fri, 19 Dec" (with the year when it is not this year), and how many days
  * from today it is (negative: past). Null when the date does not parse.
  */
-export function formatDue(value: string, now: Date, locale: string): { text: string; days: number } | null {
-  const due = parseDue(value);
+export function formatDue(value: string, now: Date, locale: string, taskDates: TaskDates = viewerTaskDates): { text: string; days: number } | null {
+  const due = taskDates.read(value);
   if (!due) return null;
   const days = Math.round((startOfDay(due) - startOfDay(now)) / 86_400_000);
   if (Math.abs(days) <= 1) {
@@ -87,6 +82,7 @@ interface TaskRowProps {
 function TaskRow({ item, labels, locale, now, columns }: Readonly<TaskRowProps>) {
   const { sampleRecords = false } = useChatVisualActions();
   const queryClient = useQueryClient();
+  const taskDates = useTaskDates();
   const opener = useRecordOpener('task', item.id);
   // Sample tasks (the gallery) don't exist: no lookup, no opening, and ticking only changes the row.
   const { status: lookup, title } = useEntityTitle('task', sampleRecords ? '' : item.id);
@@ -98,7 +94,7 @@ function TaskRow({ item, labels, locale, now, columns }: Readonly<TaskRowProps>)
   const [saving, setSaving] = useState(false);
   const done = status === 'done';
   const closed = done || status === 'cancelled';
-  const due = item.dueDate ? formatDue(item.dueDate, now, locale) : null;
+  const due = item.dueDate ? formatDue(item.dueDate, now, locale, taskDates) : null;
   const overdue = due !== null && due.days < 0 && !closed;
 
   const toggle = async () => {

@@ -1,6 +1,6 @@
 ---
 title: Send and reply to email
-description: Read conversations, write new mail, reply and forward, attach files and schedule a message for later in WeldMail.
+description: Read conversations, write new mail, reply and forward, attach files, schedule a message for later and get a reminder when nobody replies in WeldMail.
 ---
 
 Read your mail as conversations, write new messages, and answer from the conversation itself. {% .lead %}
@@ -68,7 +68,7 @@ A reply you leave unfinished is kept as a draft under the message it answers. Cl
 
 {% figure src="/images/help/weldmail-compose.png" alt="Compose email panel with From set to Alex Morgan, jamie.rivera@example.com in To, the subject Project kickoff next week and a short message, with Send email at the bottom right" caption="A new message with a recipient, subject and text, ready to send." /%}
 
-The toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.
+The toolbar under the message formats text (bold, lists, colours, alignment), inserts links, attaches files, inserts an [email template](/weldmail/templates) and picks a [signature](/weldmail/signatures). A message and its attachments together can be at most 5 MB.
 
 WeldMail saves your message as a draft while you write. Close it with **Save and close draft** to finish it later from **Drafts**, or **Delete draft** to throw it away.
 
@@ -94,6 +94,19 @@ Drafts cannot hold attachments yet. When you cancel a scheduled message with att
 
 ---
 
+## Get a reminder when nobody replies
+
+1. Write a new message, a reply or a forward as usual.
+2. Click the bell, **Remind me if nobody replies**, in the toolbar.
+3. Pick after how many days, from 1 to 30. For a scheduled message the days count from when it goes out.
+4. Send or schedule the message.
+
+If nobody has answered by then, you get a notification and the conversation comes back to the top of your **Inbox**. A reply cancels the reminder. Automatic answers, such as an out-of-office message, do not count as a reply.
+
+The open conversation shows when your reminder comes. Click **Remove reminder** there to drop it. Reminders are your own: in a shared mailbox, colleagues do not see yours, but the conversation comes back to the inbox for everyone.
+
+---
+
 ## When a message is not sent
 
 If WeldMail cannot send a message, it tells you why and keeps the message open, so nothing you wrote is lost. The most common reasons are a [sending limit](/weldmail/sending-limits), a recipient address that does not exist, or an address on your own domain whose DNS records are not verified yet. See [Use your own domain](/weldmail/custom-domain).
@@ -104,4 +117,5 @@ If WeldMail cannot send a message, it tells you why and keeps the message open, 
 
 - [Organize your mail](/weldmail/organize-mail)
 - [Signatures](/weldmail/signatures)
+- [Email templates](/weldmail/templates)
 - [WeldMail AI](/weldmail/ai)

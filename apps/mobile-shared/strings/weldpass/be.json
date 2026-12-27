@@ -183,22 +183,22 @@
     "copyPassword": "Скапіяваць пароль",
     "copyNumber": "Скапіяваць нумар карты",
     "copyCvc": "Скапіяваць код бяспекі",
-    "updatedMeta": "Абноўлена {time} · v{version}",
-    "auditNote": "Паказ або капіраванне сакрэту фіксуецца ў актыўнасці сховішча."
+    "tabDetails": "Дэталі",
+    "setField": "Задайце {label}…",
+    "moreActions": "Іншыя дзеянні",
+    "tabHistory": "Гісторыя"
   },
   "form": {
-    "editTitle": "Рэдагаваць «{title}»",
     "type": "Тып",
     "vault": "Сховішча",
     "title": "Загаловак",
     "titleRequired": "Увядзіце загаловак.",
     "url": "Вэбсайт",
     "urlPlaceholder": "https://example.com",
-    "username": "Імя карыстальніка",
+    "username": "Email or username",
     "password": "Пароль",
-    "generate": "Стварыць",
+    "generate": "Generate password",
     "totp": "2FA-код",
-    "totpHelp": "Устаўце ключ наладкі (base32) або спасылку otpauth:// з сайта.",
     "notes": "Нататкі",
     "content": "Нататка",
     "cardholder": "Уладальнік карты",
@@ -206,24 +206,25 @@
     "expiry": "Заканчваецца",
     "cvc": "Код бяспекі",
     "apps": "Праграмы для Android",
-    "appsHelp": "Назвы пакетаў, па адной у радку (напр., com.example.app). Ваш тэлефон Android прапануе гэты лагін у такіх праграмах.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Гэта не назва пакета Android: {apps}",
     "noWritableVault": "Вы не можаце дадаваць элементы ні ў адно сховішча.",
     "saved": "Пазіцыя захавана",
     "created": "Элемент дададзены",
     "fromAutofill": "Захаваць лагін, які вы толькі што выкарысталі",
-    "addTitle": "Дадаць пазіцыю",
-    "addDescription": "Абярыце, што захоўваць і дзе.",
-    "editDescription": "Пры захаванні запіс замяняецца, а папярэдняя версія застаецца ў яго гісторыі.",
-    "typeLocked": "Тып нельга змяніць пасля стварэння элемента.",
     "sharedVaultHint": "Усе ў гэтым сховішчы змогуць бачыць гэты запіс.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Іншае",
+    "required": "Абавязкова"
   },
   "customFields": {
     "title": "Уласныя палі",
     "add": "Дадаць поле",
-    "label": "Метка",
     "labelPlaceholder": "Назва поля",
     "labelRequired": "Увядзіце метку.",
     "value": "Значэнне",
@@ -255,12 +256,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Шаблон",
-    "blank": "Без шаблону",
-    "builtIn": "Убудаваныя",
-    "workspace": "Ваша працоўная прастора",
-    "switchHint": "Пры пераключэнні запоўненыя вамі палі захоўваюцца."
+  "history": {
+    "loadFailed": "Не ўдалося загрузіць гісторыю.",
+    "restoreFailed": "Не ўдалося аднавіць гэту версію.",
+    "restore": "Аднавіць",
+    "restored": "Версія адноўлена",
+    "restoreNote": "Пры аднаўленні старая версія захоўваецца як новая, таму нічога не перазапісваецца.",
+    "current": "бягучая",
+    "actions": {
+      "created": "Створана",
+      "updated": "Абноўлена",
+      "restored": "Адноўлена",
+      "deleted": "Выдалена"
+    }
+  },
+  "newItem": {
+    "card": "Крэдытная картка",
+    "contact": "Кантактныя даныя",
+    "document": "Дакумент",
+    "idCard": "Пасведчанне",
+    "driversLicense": "Driver’s license",
+    "passport": "Пашпарт",
+    "otherDocument": "Other document",
+    "address": "Адрас"
   },
   "builtInTemplates": {
     "server": {
@@ -347,11 +365,13 @@
   "generator": {
     "title": "Генератар",
     "length": "Даўжыня: {count}",
+    "lengthLabel": "Даўжыня",
     "uppercase": "Вялікія літары",
     "digits": "Лічбаў",
     "symbols": "Сімвалы",
     "regenerate": "Згенерыраваць іншы",
     "copy": "Скапіяваць пароль",
+    "copied": "Скапіявана",
     "use": "Выкарыстаць гэты пароль",
     "hint": "Падобныя сімвалы (l, 1, I, O, 0) прапушчаны, каб пароль можна было прачытаць услых або набраць з экрана."
   },

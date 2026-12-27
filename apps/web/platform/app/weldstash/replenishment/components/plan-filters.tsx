@@ -10,7 +10,7 @@ import {
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { getTranslations } from '@/lib/i18n';
-import { useWeldstashSuppliers, useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import { SupplierPicker, TOOLBAR_PICKER_CLASS, WarehousePicker } from '../../components/record-pickers';
 
 export interface PlanFilterState {
   search: string;
@@ -44,8 +44,6 @@ interface PlanFiltersProps {
 
 export function PlanFilters({ state, onChange, showStatus = false }: Readonly<PlanFiltersProps>) {
   const t = getTranslations('weldstashReplenishment').filters;
-  const suppliers = useWeldstashSuppliers({ limit: 100 });
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
   const patch = (partial: Partial<PlanFilterState>) => onChange({ ...state, ...partial });
 
   return (
@@ -57,19 +55,19 @@ export function PlanFilters({ state, onChange, showStatus = false }: Readonly<Pl
         placeholder={t.search}
         aria-label={t.search}
       />
-      <FilterSelect
+      <SupplierPicker
+        className={TOOLBAR_PICKER_CLASS}
         value={state.supplierId}
-        onChange={(supplierId) => patch({ supplierId })}
-        allLabel={t.allSuppliers}
-        ariaLabel={t.supplier}
-        options={(suppliers.data?.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+        onChange={(id) => patch({ supplierId: id || undefined })}
+        emptyLabel={t.allSuppliers}
+        aria-label={t.supplier}
       />
-      <FilterSelect
+      <WarehousePicker
+        className={TOOLBAR_PICKER_CLASS}
         value={state.warehouseId}
-        onChange={(warehouseId) => patch({ warehouseId })}
-        allLabel={t.allWarehouses}
-        ariaLabel={t.warehouse}
-        options={(warehouses.data?.data ?? []).map((w) => ({ value: w.id, label: w.name }))}
+        onChange={(id) => patch({ warehouseId: id || undefined })}
+        emptyLabel={t.allWarehouses}
+        aria-label={t.warehouse}
       />
       <FilterSelect
         value={state.urgency}

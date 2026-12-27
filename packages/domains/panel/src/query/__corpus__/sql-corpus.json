@@ -5194,6 +5194,1153 @@
       ]
     },
     {
+      "id": "query/bots/all",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": false,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "kind": "bots",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "bots.visits",
+          "sql": "SELECT COALESCE(b.session_id, b.anon_id) AS visit, MAX(b.session_id) AS session_id, MAX(b.anon_id) AS visitor, MAX(b.user_id) AS user_id, LAST_VALUE(b.reason ORDER BY b.ts, b.event_id) AS reason, MAX(b.bot_name) AS bot_name, LAST_VALUE(b.host ORDER BY b.ts, b.event_id) AS host, FIRST_VALUE(b.path ORDER BY b.ts, b.event_id) AS entry_path, MAX(b.country) AS country, MAX(b.device_type) AS device_type, MAX(b.browser) AS browser, MAX(b.os) AS os, COUNT(*) AS events, SUM(CASE WHEN b.name = '$pageview' THEN 1 ELSE 0 END) AS pageviews, MIN(b.ts) AS started, MAX(b.ts) AS last_seen FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' GROUP BY COALESCE(b.session_id, b.anon_id) ORDER BY last_seen DESC, visit DESC LIMIT 51",
+          "columns": [
+            "visit",
+            "session_id",
+            "visitor",
+            "user_id",
+            "reason",
+            "bot_name",
+            "host",
+            "entry_path",
+            "country",
+            "device_type",
+            "browser",
+            "os",
+            "events",
+            "pageviews",
+            "started",
+            "last_seen"
+          ]
+        },
+        {
+          "name": "bots.reasons",
+          "sql": "SELECT b.reason AS reason, COUNT(DISTINCT COALESCE(b.session_id, b.anon_id)) AS visits, COUNT(*) AS events FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' GROUP BY b.reason ORDER BY visits DESC, reason",
+          "columns": [
+            "reason",
+            "visits",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/bots/cursor",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": false,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "cursor": "t1794650400123_s-headless-1",
+          "dateRange": {
+            "preset": "7d"
+          },
+          "kind": "bots",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "reason": "headless",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "bots.visits",
+          "sql": "SELECT COALESCE(b.session_id, b.anon_id) AS visit, MAX(b.session_id) AS session_id, MAX(b.anon_id) AS visitor, MAX(b.user_id) AS user_id, LAST_VALUE(b.reason ORDER BY b.ts, b.event_id) AS reason, MAX(b.bot_name) AS bot_name, LAST_VALUE(b.host ORDER BY b.ts, b.event_id) AS host, FIRST_VALUE(b.path ORDER BY b.ts, b.event_id) AS entry_path, MAX(b.country) AS country, MAX(b.device_type) AS device_type, MAX(b.browser) AS browser, MAX(b.os) AS os, COUNT(*) AS events, SUM(CASE WHEN b.name = '$pageview' THEN 1 ELSE 0 END) AS pageviews, MIN(b.ts) AS started, MAX(b.ts) AS last_seen FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' AND b.reason = 'headless' GROUP BY COALESCE(b.session_id, b.anon_id) HAVING (MAX(b.ts) < TIMESTAMP '2026-11-14 10:00:00.123' OR (MAX(b.ts) = TIMESTAMP '2026-11-14 10:00:00.123' AND COALESCE(b.session_id, b.anon_id) < 's-headless-1')) ORDER BY last_seen DESC, visit DESC LIMIT 51",
+          "columns": [
+            "visit",
+            "session_id",
+            "visitor",
+            "user_id",
+            "reason",
+            "bot_name",
+            "host",
+            "entry_path",
+            "country",
+            "device_type",
+            "browser",
+            "os",
+            "events",
+            "pageviews",
+            "started",
+            "last_seen"
+          ]
+        },
+        {
+          "name": "bots.reasons",
+          "sql": "SELECT b.reason AS reason, COUNT(DISTINCT COALESCE(b.session_id, b.anon_id)) AS visits, COUNT(*) AS events FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' GROUP BY b.reason ORDER BY visits DESC, reason",
+          "columns": [
+            "reason",
+            "visits",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/bots/erased",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "botIds": [
+            "a-headless"
+          ],
+          "erasedIds": [
+            "a-1"
+          ],
+          "hasIdentifiedUsers": false,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "kind": "bots",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "bots.visits",
+          "sql": "SELECT COALESCE(b.session_id, b.anon_id) AS visit, MAX(b.session_id) AS session_id, MAX(b.anon_id) AS visitor, MAX(b.user_id) AS user_id, LAST_VALUE(b.reason ORDER BY b.ts, b.event_id) AS reason, MAX(b.bot_name) AS bot_name, LAST_VALUE(b.host ORDER BY b.ts, b.event_id) AS host, FIRST_VALUE(b.path ORDER BY b.ts, b.event_id) AS entry_path, MAX(b.country) AS country, MAX(b.device_type) AS device_type, MAX(b.browser) AS browser, MAX(b.os) AS os, COUNT(*) AS events, SUM(CASE WHEN b.name = '$pageview' THEN 1 ELSE 0 END) AS pageviews, MIN(b.ts) AS started, MAX(b.ts) AS last_seen FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' AND b.anon_id NOT IN ('a-1') AND b.distinct_id NOT IN ('a-1') AND COALESCE(b.user_id, '') NOT IN ('a-1') GROUP BY COALESCE(b.session_id, b.anon_id) ORDER BY last_seen DESC, visit DESC LIMIT 51",
+          "columns": [
+            "visit",
+            "session_id",
+            "visitor",
+            "user_id",
+            "reason",
+            "bot_name",
+            "host",
+            "entry_path",
+            "country",
+            "device_type",
+            "browser",
+            "os",
+            "events",
+            "pageviews",
+            "started",
+            "last_seen"
+          ]
+        },
+        {
+          "name": "bots.reasons",
+          "sql": "SELECT b.reason AS reason, COUNT(DISTINCT COALESCE(b.session_id, b.anon_id)) AS visits, COUNT(*) AS events FROM panel.bot_events_v1 b WHERE b.workspace_id = 'ws_1' AND b.project_id = 'pnp_1' AND b.ts >= TIMESTAMP '2026-11-08 00:00:00' AND b.ts < TIMESTAMP '2026-11-14 12:00:00' AND b.anon_id NOT IN ('a-1') AND b.distinct_id NOT IN ('a-1') AND COALESCE(b.user_id, '') NOT IN ('a-1') GROUP BY b.reason ORDER BY visits DESC, reason",
+          "columns": [
+            "reason",
+            "visits",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/anonymous",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": false,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "filters": [],
+          "kind": "events",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, e.distinct_id AS person, e.user_id AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-11-08 00:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' ORDER BY e.ts DESC, e.event_id DESC LIMIT 51",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/cursor",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": true,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "cursor": "t1794650400123_0192f0c1-7b1e-7cc0-8a55-3f1f0c9d1a2b",
+          "dateRange": {
+            "preset": "7d"
+          },
+          "filters": [],
+          "kind": "events",
+          "limit": 100,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, COALESCE(i.user_id, e.distinct_id) AS person, COALESCE(i.user_id, e.user_id) AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-11-08 00:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' AND (e.ts < TIMESTAMP '2026-11-14 10:00:00.123' OR (e.ts = TIMESTAMP '2026-11-14 10:00:00.123' AND e.event_id < '0192f0c1-7b1e-7cc0-8a55-3f1f0c9d1a2b')) ORDER BY e.ts DESC, e.event_id DESC LIMIT 101",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/custom-events",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "cohorts": {
+            "pnc_1": {
+              "conditions": [
+                {
+                  "key": "plan",
+                  "operator": "eq",
+                  "type": "person_property",
+                  "value": "pro"
+                },
+                {
+                  "event": "Signed up",
+                  "filters": [],
+                  "minCount": 1,
+                  "negate": false,
+                  "type": "performed",
+                  "withinDays": 30
+                },
+                {
+                  "event": "Upgraded",
+                  "filters": [],
+                  "minCount": 1,
+                  "negate": true,
+                  "type": "performed",
+                  "withinDays": 30
+                }
+              ],
+              "match": "all"
+            },
+            "pnc_any": {
+              "conditions": [
+                {
+                  "key": "$email",
+                  "operator": "contains",
+                  "type": "person_property",
+                  "value": "@example.com"
+                },
+                {
+                  "key": "seats",
+                  "operator": "gt",
+                  "type": "person_property",
+                  "value": 10
+                },
+                {
+                  "key": "plan",
+                  "operator": "in",
+                  "type": "person_property",
+                  "value": [
+                    "pro",
+                    "team"
+                  ]
+                },
+                {
+                  "key": "churned",
+                  "operator": "is_not_set",
+                  "type": "person_property"
+                },
+                {
+                  "key": "trial",
+                  "operator": "eq",
+                  "type": "person_property",
+                  "value": true
+                },
+                {
+                  "event": "Purchase",
+                  "filters": [
+                    {
+                      "key": "amount",
+                      "operator": "gt",
+                      "source": "event",
+                      "value": 100
+                    },
+                    {
+                      "field": "country",
+                      "operator": "eq",
+                      "source": "column",
+                      "value": "NL"
+                    },
+                    {
+                      "groupType": "company",
+                      "key": "plan",
+                      "operator": "eq",
+                      "source": "group",
+                      "value": "enterprise"
+                    }
+                  ],
+                  "minCount": 3,
+                  "negate": false,
+                  "type": "performed",
+                  "withinDays": 762
+                },
+                {
+                  "event": "$pageview",
+                  "filters": [
+                    {
+                      "key": "plan",
+                      "operator": "eq",
+                      "source": "person",
+                      "value": "free"
+                    }
+                  ],
+                  "minCount": 1,
+                  "negate": true,
+                  "type": "performed",
+                  "withinDays": 7
+                }
+              ],
+              "match": "any"
+            }
+          },
+          "computedProperties": {
+            "pncp_amount": {
+              "keys": [
+                {
+                  "key": "price",
+                  "source": "event"
+                },
+                {
+                  "key": "amount",
+                  "source": "event"
+                },
+                {
+                  "key": "$value",
+                  "source": "event"
+                }
+              ],
+              "kind": "coalesce"
+            },
+            "pncp_label": {
+              "keys": [
+                {
+                  "key": "label",
+                  "source": "event"
+                },
+                {
+                  "field": "title",
+                  "source": "column"
+                }
+              ],
+              "kind": "coalesce"
+            },
+            "pncp_margin": {
+              "expression": "(price - cost) / price * -100 + 0.5",
+              "kind": "formula"
+            },
+            "pncp_revenue": {
+              "expression": "price * quantity",
+              "kind": "formula"
+            },
+            "pncp_tiny": {
+              "expression": "price * 0.0000001",
+              "kind": "formula"
+            }
+          },
+          "customEvents": {
+            "pnce_checkout": {
+              "match": [
+                {
+                  "event": "Checkout",
+                  "filters": []
+                },
+                {
+                  "event": "Purchase",
+                  "filters": [
+                    {
+                      "groupType": "company",
+                      "key": "plan",
+                      "operator": "is_set",
+                      "source": "group"
+                    },
+                    {
+                      "key": "plan",
+                      "operator": "eq",
+                      "source": "person",
+                      "value": "pro"
+                    }
+                  ]
+                }
+              ]
+            },
+            "pnce_signup": {
+              "match": [
+                {
+                  "event": "Signed up",
+                  "filters": [
+                    {
+                      "key": "@pncp_revenue",
+                      "operator": "gt",
+                      "source": "event",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "event": "$pageview",
+                  "filters": [
+                    {
+                      "field": "path",
+                      "operator": "eq",
+                      "source": "column",
+                      "value": "/welcome'"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "erasedIds": [],
+          "favoriteSessionIds": [
+            "s_1",
+            "s'2"
+          ],
+          "groupTypes": [
+            "company",
+            "team"
+          ],
+          "hasIdentifiedUsers": true,
+          "now": "2026-11-14T12:00:00.000Z",
+          "pageGroups": {
+            "pnh_1": "/products/*"
+          },
+          "pathRules": [
+            {
+              "pattern": "^/users/\\d+",
+              "replacement": "/users/:id"
+            },
+            {
+              "pattern": "/o'rders/[0-9]+",
+              "replacement": "/orders/:id"
+            },
+            {
+              "pattern": "^/blog/([a-z-]+)/\\d+$",
+              "replacement": "/blog/$1/:n"
+            }
+          ],
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "events": [
+            "@pnce_checkout",
+            "Login"
+          ],
+          "filters": [],
+          "kind": "events",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, COALESCE(i.user_id, e.distinct_id) AS person, COALESCE(i.user_id, e.user_id) AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id LEFT JOIN (SELECT user_id, properties FROM (SELECT user_id, properties, deleted, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY version DESC) AS rn FROM panel.people_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS pl WHERE rn = 1 AND deleted = false) pp ON pp.user_id = COALESCE(i.user_id, e.distinct_id) LEFT JOIN (SELECT group_key, properties FROM (SELECT group_key, properties, deleted, ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY version DESC) AS rn FROM panel.groups_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00' AND group_type = 'company') AS gl WHERE rn = 1 AND deleted = false) g_company ON g_company.group_key = json_get_str(e.properties, '$group_company') WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-11-08 00:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' AND (((e.name = 'Checkout') OR (e.name = 'Purchase' AND (json_contains(g_company.properties, 'plan')) AND (json_get_str(pp.properties, 'plan') = 'pro'))) OR e.name = 'Login') ORDER BY e.ts DESC, e.event_id DESC LIMIT 51",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/erased",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [
+            "user_gone",
+            "anon'_gone",
+            "CORP\\jdoe"
+          ],
+          "hasIdentifiedUsers": true,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "filters": [],
+          "kind": "events",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, COALESCE(i.user_id, e.distinct_id) AS person, COALESCE(i.user_id, e.user_id) AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00' AND user_id NOT IN ('user_gone', 'anon''_gone', ('CORP' || chr(92) || 'jdoe')) AND anon_id NOT IN ('user_gone', 'anon''_gone', ('CORP' || chr(92) || 'jdoe'))) AS il WHERE rn = 1) i ON i.anon_id = e.anon_id WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-11-08 00:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' AND e.anon_id NOT IN ('user_gone', 'anon''_gone', ('CORP' || chr(92) || 'jdoe')) AND e.distinct_id NOT IN ('user_gone', 'anon''_gone', ('CORP' || chr(92) || 'jdoe')) AND COALESCE(e.user_id, '') NOT IN ('user_gone', 'anon''_gone', ('CORP' || chr(92) || 'jdoe')) ORDER BY e.ts DESC, e.event_id DESC LIMIT 51",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/filters-cohort-timezone",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "cohorts": {
+            "pnc_1": {
+              "conditions": [
+                {
+                  "key": "plan",
+                  "operator": "eq",
+                  "type": "person_property",
+                  "value": "pro"
+                },
+                {
+                  "event": "Signed up",
+                  "filters": [],
+                  "minCount": 1,
+                  "negate": false,
+                  "type": "performed",
+                  "withinDays": 30
+                },
+                {
+                  "event": "Upgraded",
+                  "filters": [],
+                  "minCount": 1,
+                  "negate": true,
+                  "type": "performed",
+                  "withinDays": 30
+                }
+              ],
+              "match": "all"
+            },
+            "pnc_any": {
+              "conditions": [
+                {
+                  "key": "$email",
+                  "operator": "contains",
+                  "type": "person_property",
+                  "value": "@example.com"
+                },
+                {
+                  "key": "seats",
+                  "operator": "gt",
+                  "type": "person_property",
+                  "value": 10
+                },
+                {
+                  "key": "plan",
+                  "operator": "in",
+                  "type": "person_property",
+                  "value": [
+                    "pro",
+                    "team"
+                  ]
+                },
+                {
+                  "key": "churned",
+                  "operator": "is_not_set",
+                  "type": "person_property"
+                },
+                {
+                  "key": "trial",
+                  "operator": "eq",
+                  "type": "person_property",
+                  "value": true
+                },
+                {
+                  "event": "Purchase",
+                  "filters": [
+                    {
+                      "key": "amount",
+                      "operator": "gt",
+                      "source": "event",
+                      "value": 100
+                    },
+                    {
+                      "field": "country",
+                      "operator": "eq",
+                      "source": "column",
+                      "value": "NL"
+                    },
+                    {
+                      "groupType": "company",
+                      "key": "plan",
+                      "operator": "eq",
+                      "source": "group",
+                      "value": "enterprise"
+                    }
+                  ],
+                  "minCount": 3,
+                  "negate": false,
+                  "type": "performed",
+                  "withinDays": 762
+                },
+                {
+                  "event": "$pageview",
+                  "filters": [
+                    {
+                      "key": "plan",
+                      "operator": "eq",
+                      "source": "person",
+                      "value": "free"
+                    }
+                  ],
+                  "minCount": 1,
+                  "negate": true,
+                  "type": "performed",
+                  "withinDays": 7
+                }
+              ],
+              "match": "any"
+            }
+          },
+          "computedProperties": {
+            "pncp_amount": {
+              "keys": [
+                {
+                  "key": "price",
+                  "source": "event"
+                },
+                {
+                  "key": "amount",
+                  "source": "event"
+                },
+                {
+                  "key": "$value",
+                  "source": "event"
+                }
+              ],
+              "kind": "coalesce"
+            },
+            "pncp_label": {
+              "keys": [
+                {
+                  "key": "label",
+                  "source": "event"
+                },
+                {
+                  "field": "title",
+                  "source": "column"
+                }
+              ],
+              "kind": "coalesce"
+            },
+            "pncp_margin": {
+              "expression": "(price - cost) / price * -100 + 0.5",
+              "kind": "formula"
+            },
+            "pncp_revenue": {
+              "expression": "price * quantity",
+              "kind": "formula"
+            },
+            "pncp_tiny": {
+              "expression": "price * 0.0000001",
+              "kind": "formula"
+            }
+          },
+          "customEvents": {
+            "pnce_checkout": {
+              "match": [
+                {
+                  "event": "Checkout",
+                  "filters": []
+                },
+                {
+                  "event": "Purchase",
+                  "filters": [
+                    {
+                      "groupType": "company",
+                      "key": "plan",
+                      "operator": "is_set",
+                      "source": "group"
+                    },
+                    {
+                      "key": "plan",
+                      "operator": "eq",
+                      "source": "person",
+                      "value": "pro"
+                    }
+                  ]
+                }
+              ]
+            },
+            "pnce_signup": {
+              "match": [
+                {
+                  "event": "Signed up",
+                  "filters": [
+                    {
+                      "key": "@pncp_revenue",
+                      "operator": "gt",
+                      "source": "event",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "event": "$pageview",
+                  "filters": [
+                    {
+                      "field": "path",
+                      "operator": "eq",
+                      "source": "column",
+                      "value": "/welcome'"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "erasedIds": [],
+          "favoriteSessionIds": [
+            "s_1",
+            "s'2"
+          ],
+          "groupTypes": [
+            "company",
+            "team"
+          ],
+          "hasIdentifiedUsers": true,
+          "now": "2026-11-14T12:00:00.000Z",
+          "pageGroups": {
+            "pnh_1": "/products/*"
+          },
+          "pathRules": [
+            {
+              "pattern": "^/users/\\d+",
+              "replacement": "/users/:id"
+            },
+            {
+              "pattern": "/o'rders/[0-9]+",
+              "replacement": "/orders/:id"
+            },
+            {
+              "pattern": "^/blog/([a-z-]+)/\\d+$",
+              "replacement": "/blog/$1/:n"
+            }
+          ],
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "from": "2026-10-20",
+            "to": "2026-11-02"
+          },
+          "events": [
+            "$pageview",
+            "Purchase"
+          ],
+          "filters": [
+            {
+              "field": "country",
+              "operator": "eq",
+              "source": "column",
+              "value": "NL"
+            },
+            {
+              "key": "amount",
+              "operator": "gt",
+              "source": "event",
+              "value": 100
+            },
+            {
+              "key": "plan",
+              "operator": "eq",
+              "source": "person",
+              "value": "pro"
+            },
+            {
+              "groupType": "company",
+              "key": "plan",
+              "operator": "eq",
+              "source": "group",
+              "value": "enterprise"
+            },
+            {
+              "cohortId": "pnc_1",
+              "source": "cohort"
+            }
+          ],
+          "kind": "events",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "Europe/Amsterdam"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, COALESCE(i.user_id, e.distinct_id) AS person, COALESCE(i.user_id, e.user_id) AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id LEFT JOIN (SELECT user_id, properties FROM (SELECT user_id, properties, deleted, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY version DESC) AS rn FROM panel.people_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS pl WHERE rn = 1 AND deleted = false) pp ON pp.user_id = COALESCE(i.user_id, e.distinct_id) LEFT JOIN (SELECT group_key, properties FROM (SELECT group_key, properties, deleted, ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY version DESC) AS rn FROM panel.groups_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00' AND group_type = 'company') AS gl WHERE rn = 1 AND deleted = false) g_company ON g_company.group_key = json_get_str(e.properties, '$group_company') WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-10-19 22:00:00' AND e.ts < TIMESTAMP '2026-11-02 23:00:00' AND (e.country = 'NL') AND (json_get_float(e.properties, 'amount') > 100) AND (json_get_str(pp.properties, 'plan') = 'pro') AND (json_get_str(g_company.properties, 'plan') = 'enterprise') AND (COALESCE(i.user_id, e.distinct_id) IN (SELECT pl2.user_id FROM (SELECT user_id, properties FROM (SELECT user_id, properties, deleted, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY version DESC) AS rn FROM panel.people_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS pl WHERE rn = 1 AND deleted = false) AS pl2 WHERE json_get_str(pl2.properties, 'plan') = 'pro') AND COALESCE(i.user_id, e.distinct_id) IN (SELECT COALESCE(i.user_id, e.distinct_id) FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-10-15 12:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' AND e.name = 'Signed up' GROUP BY COALESCE(i.user_id, e.distinct_id) HAVING COUNT(*) >= 1) AND COALESCE(i.user_id, e.distinct_id) NOT IN (SELECT COALESCE(i.user_id, e.distinct_id) FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-10-15 12:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' AND e.name = 'Upgraded' GROUP BY COALESCE(i.user_id, e.distinct_id) HAVING COUNT(*) >= 1)) AND (e.name = '$pageview' OR e.name = 'Purchase') ORDER BY e.ts DESC, e.event_id DESC LIMIT 51",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/identified",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": true,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "filters": [],
+          "kind": "events",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, COALESCE(i.user_id, e.distinct_id) AS person, COALESCE(i.user_id, e.user_id) AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-11-08 00:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' ORDER BY e.ts DESC, e.event_id DESC LIMIT 51",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/one-event",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": true,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "events": [
+            "$pageview"
+          ],
+          "filters": [],
+          "kind": "events",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, COALESCE(i.user_id, e.distinct_id) AS person, COALESCE(i.user_id, e.user_id) AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-11-08 00:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' AND (e.name = '$pageview') ORDER BY e.ts DESC, e.event_id DESC LIMIT 51",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query/events/person",
+      "source": "compiler",
+      "input": {
+        "call": "runPanelQuery",
+        "context": {
+          "erasedIds": [],
+          "hasIdentifiedUsers": true,
+          "now": "2026-11-14T12:00:00.000Z",
+          "projectId": "pnp_1",
+          "retentionDays": 365,
+          "workspaceId": "ws_1"
+        },
+        "responses": {},
+        "spec": {
+          "dateRange": {
+            "preset": "7d"
+          },
+          "distinctId": "usr_o'brien",
+          "filters": [],
+          "kind": "events",
+          "limit": 50,
+          "projectId": "pnp_1",
+          "timezone": "UTC"
+        }
+      },
+      "statements": [
+        {
+          "name": "events.list",
+          "sql": "SELECT e.event_id AS event_id, e.name AS name, e.ts AS ts, COALESCE(i.user_id, e.distinct_id) AS person, COALESCE(i.user_id, e.user_id) AS user_id, e.session_id AS session_id, e.url AS url, e.path AS path, e.title AS title, e.referrer AS referrer, e.utm_source AS utm_source, e.utm_medium AS utm_medium, e.utm_campaign AS utm_campaign, e.country AS country, e.region AS region, e.city AS city, e.device_type AS device_type, e.browser AS browser, e.os AS os, e.el_text AS el_text, e.error_message AS error_message, e.lib AS lib, e.properties AS properties FROM panel.events_v1 e LEFT JOIN (SELECT anon_id, user_id FROM (SELECT anon_id, user_id, ROW_NUMBER() OVER (PARTITION BY anon_id ORDER BY ts ASC) AS rn FROM panel.identities_v1 WHERE workspace_id = 'ws_1' AND project_id = 'pnp_1' AND ts >= TIMESTAMP '2025-11-14 12:00:00' AND ts <= TIMESTAMP '2026-11-14 12:00:00') AS il WHERE rn = 1) i ON i.anon_id = e.anon_id WHERE e.workspace_id = 'ws_1' AND e.project_id = 'pnp_1' AND e.ts >= TIMESTAMP '2026-11-08 00:00:00' AND e.ts < TIMESTAMP '2026-11-14 12:00:00' AND COALESCE(i.user_id, e.distinct_id) = 'usr_o''brien' ORDER BY e.ts DESC, e.event_id DESC LIMIT 51",
+          "columns": [
+            "event_id",
+            "name",
+            "ts",
+            "person",
+            "user_id",
+            "session_id",
+            "url",
+            "path",
+            "title",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "country",
+            "region",
+            "city",
+            "device_type",
+            "browser",
+            "os",
+            "el_text",
+            "error_message",
+            "lib",
+            "properties"
+          ]
+        }
+      ]
+    },
+    {
       "id": "query/flows/after-all",
       "source": "compiler",
       "input": {

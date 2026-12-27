@@ -1,44 +1,35 @@
 package com.weldsuite.weldpass.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -47,16 +38,19 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.weldsuite.weldpass.CustomFieldKinds
 import com.weldsuite.weldpass.CustomFieldProblems
 import com.weldsuite.weldpass.FieldProblem
+import com.weldsuite.weldpass.NewItem
 import com.weldsuite.weldpass.PassForms
 import com.weldsuite.weldpass.R
-import com.weldsuite.weldpass.TemplateChoice
 import org.weldsuite.api.weldpass.models.CustomField
 import org.weldsuite.ui.DatePicker
 import org.weldsuite.ui.DropdownMenuItem
-import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.FormAddButton
+import org.weldsuite.ui.FormField
+import org.weldsuite.ui.FormIconButton
 import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
@@ -81,97 +75,34 @@ private fun problemMessage(problem: FieldProblem): Int = when (problem) {
     FieldProblem.LABEL_TOO_LONG, FieldProblem.VALUE_TOO_LONG -> R.string.weldpass_errors_generic
 }
 
-/**
- * The template a new item starts from, as the platform's select: "No
- * template", then the built-in templates and the workspace's own, each
- * under its heading.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+/** One choice in a menu, checked when it's the chosen one. */
 @Composable
-fun TemplateSelect(templates: List<TemplateChoice>, selectedId: String?, onSelect: (TemplateChoice?) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val selected = templates.firstOrNull { it.id == selectedId }
-    val builtIn = templates.filter { it.builtIn }
-    val workspace = templates.filterNot { it.builtIn }
-    val pick: (TemplateChoice?) -> Unit = { choice ->
-        onSelect(choice)
-        open = false
-    }
-    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
-        SelectAnchor(
-            text = selected?.name ?: stringResource(R.string.weldpass_templates_blank),
-            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).tagged("form-template"),
-            leading = selected?.let { choice -> { TypeIcon(choice.type, size = 16.dp) } },
-        )
-        ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.weldpass_templates_blank), style = MaterialTheme.typography.bodyMedium) },
-                onClick = { pick(null) },
-            )
-            if (builtIn.isNotEmpty()) MenuHeading(stringResource(R.string.weldpass_templates_built_in))
-            builtIn.forEach { choice -> TemplateMenuItem(choice) { pick(choice) } }
-            if (workspace.isNotEmpty()) MenuHeading(stringResource(R.string.weldpass_templates_workspace))
-            workspace.forEach { choice -> TemplateMenuItem(choice) { pick(choice) } }
-        }
-    }
-}
-
-@Composable
-private fun TemplateMenuItem(choice: TemplateChoice, onClick: () -> Unit) {
+internal fun ChoiceItem(name: String, chosen: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(choice.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { TypeIcon(choice.type, size = 16.dp) },
+        text = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        trailingIcon = if (chosen) ({ Icon(painterResource(R.drawable.lucide_check), null, Modifier.size(18.dp)) }) else null,
         onClick = onClick,
     )
 }
 
-/** A group's heading in a menu: small, muted, not a choice. */
+/** The fields that come with the kind of item (a passport's number, an address): their names stay. */
 @Composable
-private fun MenuHeading(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s)
-            .semantics { heading() },
-    )
-}
-
-/** A select's closed state, as the vault select draws it: the choice and a chevron in a bordered box. */
-@Composable
-private fun SelectAnchor(text: String, modifier: Modifier, leading: (@Composable () -> Unit)? = null) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
-            .padding(horizontal = Tokens.Spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-    ) {
-        leading?.invoke()
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            Icons.Outlined.KeyboardArrowDown,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
+fun OwnFields(
+    fields: List<CustomField>,
+    errors: Map<String, CustomFieldProblems>,
+    onUpdate: ((List<CustomField>) -> List<CustomField>) -> Unit,
+) {
+    fields.forEachIndexed { index, field ->
+        if (field.id in NewItem.ownFieldIds) {
+            key(field.id) { CustomFieldRow("form-field-$index", field, errors[field.id], edits(field.id, onUpdate)) }
+        }
     }
 }
 
 /**
- * The item's custom fields, for every type: one block per field with its
- * label, kind and value, moved up or down or removed there, and "Add field"
- * under them, up to 50. [onUpdate] gets a change to apply to the current
- * list, so two quick edits never undo each other.
+ * The fields the person added, for every type: then "Add field" (up to 50),
+ * which asks for the kind first. [onUpdate] gets a change to apply to the
+ * current list, so two quick edits never undo each other.
  */
 @Composable
 fun CustomFieldsEditor(
@@ -179,270 +110,213 @@ fun CustomFieldsEditor(
     errors: Map<String, CustomFieldProblems>,
     onUpdate: ((List<CustomField>) -> List<CustomField>) -> Unit,
 ) {
-    var shown by remember { mutableStateOf(emptySet<String>()) }
-    var generatingFor by remember { mutableStateOf<String?>(null) }
-    val full = fields.size >= PassForms.MAX_CUSTOM_FIELDS
-
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m)) {
-        FieldLabel(stringResource(R.string.weldpass_custom_fields_title))
-        fields.forEachIndexed { index, field ->
-            key(field.id) {
-                val id = field.id
-                val edit: ((CustomField) -> CustomField) -> Unit = { change ->
-                    onUpdate { list -> list.map { if (it.id == id) change(it) else it } }
-                }
-                CustomFieldBlock(
-                    index = index,
-                    count = fields.size,
-                    field = field,
-                    problems = errors[id],
-                    shown = id in shown,
-                    generating = generatingFor == id,
-                    onToggleShown = { shown = if (id in shown) shown - id else shown + id },
-                    onToggleGenerate = { generatingFor = if (generatingFor == id) null else id },
-                    onGenerated = { generated ->
-                        edit { it.copy(value = generated) }
-                        shown = shown + id
-                        generatingFor = null
-                    },
-                    onEdit = edit,
-                    onMove = { offset -> onUpdate { list -> PassForms.moveCustomField(list, list.indexOfFirst { it.id == id }, offset) } },
-                    onRemove = { onUpdate { list -> list.filterNot { it.id == id } } },
-                )
+    val places = fields.indices.filter { fields[it].id !in NewItem.ownFieldIds }
+    places.forEachIndexed { position, index ->
+        val field = fields[index]
+        key(field.id) {
+            // Past the kind's own fields, which are shown elsewhere.
+            fun move(to: Int?): (() -> Unit)? = to?.let { target ->
+                { onUpdate { list -> PassForms.moveCustomField(list, list.indexOfFirst { it.id == field.id }, target - index) } }
             }
+            CustomFieldRow(
+                "form-field-$index",
+                field,
+                errors[field.id],
+                edits(field.id, onUpdate),
+                CustomFieldOptions(
+                    moveUp = move(places.getOrNull(position - 1)),
+                    moveDown = move(places.getOrNull(position + 1)),
+                    remove = { onUpdate { list -> list.filterNot { it.id == field.id } } },
+                ),
+            )
         }
-        OutlinedButton(
-            onClick = { onUpdate { PassForms.addCustomField(it) } },
-            enabled = !full,
-            contentPadding = PaddingValues(horizontal = Tokens.Spacing.m),
-            modifier = Modifier.heightIn(min = 40.dp).tagged("form-add-field"),
-        ) {
-            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(stringResource(R.string.weldpass_custom_fields_add), modifier = Modifier.padding(start = 6.dp))
-        }
-        if (full) FieldHint(stringResource(R.string.weldpass_custom_fields_limit))
+    }
+    if (fields.size >= PassForms.MAX_CUSTOM_FIELDS) {
+        FieldHint(stringResource(R.string.weldpass_custom_fields_limit))
+    } else {
+        AddFieldButton { kind -> onUpdate { PassForms.addCustomField(it, kind) } }
     }
 }
 
-/** One custom field in the form: its label, then its kind with the move and remove buttons, then its value. */
+/** Changes the field [id] in the current list. */
+private fun edits(id: String, onUpdate: ((List<CustomField>) -> List<CustomField>) -> Unit): ((CustomField) -> CustomField) -> Unit =
+    { change -> onUpdate { list -> list.map { if (it.id == id) change(it) else it } } }
+
 @Composable
-private fun CustomFieldBlock(
-    index: Int,
-    count: Int,
+private fun AddFieldButton(onAdd: (kind: String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FormAddButton(stringResource(R.string.weldpass_custom_fields_add), "form-add-field") { open = true }
+        FormMenu(open, { open = false }) {
+            CustomFieldKinds.all.forEach { kind ->
+                ChoiceItem(stringResource(customFieldKindLabel(kind)), chosen = false) {
+                    open = false
+                    onAdd(kind)
+                }
+            }
+        }
+    }
+}
+
+/** What the menu of a field the person added can do; moving is null at either end. */
+private class CustomFieldOptions(val moveUp: (() -> Unit)?, val moveDown: (() -> Unit)?, val remove: () -> Unit)
+
+/**
+ * One custom field, edited as its kind asks (a hidden one as a password with
+ * show and Generate, and its line breaks, so a private key pastes whole; a
+ * date typed as YYYY-MM-DD or picked from the calendar). A field the person
+ * added has its name typed over its value, and [options]: a menu with its
+ * kind, moving it and removing it.
+ */
+@Composable
+private fun CustomFieldRow(
+    tag: String,
     field: CustomField,
     problems: CustomFieldProblems?,
-    shown: Boolean,
-    generating: Boolean,
-    onToggleShown: () -> Unit,
-    onToggleGenerate: () -> Unit,
-    onGenerated: (String) -> Unit,
     onEdit: ((CustomField) -> CustomField) -> Unit,
-    onMove: (Int) -> Unit,
-    onRemove: () -> Unit,
+    options: CustomFieldOptions? = null,
 ) {
-    val tag = "form-field-$index"
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
-            .padding(Tokens.Spacing.m),
-        verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-    ) {
-        LabeledField(
-            stringResource(R.string.weldpass_custom_fields_label),
-            error = problems?.label?.let { stringResource(problemMessage(it)) },
-        ) {
-            PlatformTextField(
-                field.label,
-                { text -> onEdit { it.copy(label = text.take(PassForms.MAX_CUSTOM_FIELD_LABEL)) } },
-                placeholder = stringResource(R.string.weldpass_custom_fields_label_placeholder),
-                isError = problems?.label != null,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.tagged("$tag-label"),
-            )
-        }
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xs)) {
-            LabeledField(stringResource(R.string.weldpass_custom_fields_kind), Modifier.weight(1f)) {
-                KindSelect(
-                    kind = field.kind,
-                    onSelect = { picked -> onEdit { it.copy(kind = picked) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    tag = "$tag-kind",
+    val kind = CustomFieldKinds.shownAs(field.kind)
+    val hidden = kind == CustomFieldKinds.HIDDEN
+    val valueLabel = stringResource(R.string.weldpass_custom_fields_value)
+    var shown by remember { mutableStateOf(false) }
+    var generating by remember { mutableStateOf(false) }
+    val setValue: (String) -> Unit = { text -> onEdit { it.copy(value = text.take(PassForms.MAX_CUSTOM_FIELD_VALUE)) } }
+    FormField(
+        label = field.label.ifBlank { valueLabel },
+        value = field.value,
+        onValueChange = setValue,
+        tag = "$tag-value",
+        placeholder = when {
+            kind == CustomFieldKinds.DATE -> stringResource(R.string.weldpass_custom_fields_date_placeholder)
+            options != null -> valueLabel
+            else -> ""
+        },
+        error = (problems?.label ?: problems?.value)?.let { stringResource(problemMessage(it)) },
+        singleLine = !hidden && kind != CustomFieldKinds.MULTILINE,
+        minLines = if (kind == CustomFieldKinds.MULTILINE) 2 else 1,
+        monospace = hidden || kind == CustomFieldKinds.DATE,
+        visualTransformation = if (hidden && !shown) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = when (kind) {
+            CustomFieldKinds.HIDDEN -> typed(KeyboardType.Password)
+            CustomFieldKinds.URL -> typed(KeyboardType.Uri)
+            CustomFieldKinds.EMAIL -> typed(KeyboardType.Email)
+            CustomFieldKinds.PHONE -> typed(KeyboardType.Phone)
+            CustomFieldKinds.DATE -> typed(KeyboardType.Ascii)
+            else -> KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+        },
+        heading = options?.let {
+            { FieldName(field.label, "$tag-label") { text -> onEdit { it.copy(label = text.take(PassForms.MAX_CUSTOM_FIELD_LABEL)) } } }
+        },
+        trailing = {
+            if (hidden) {
+                ShowButton(shown, "$tag-toggle") { shown = !shown }
+                FormIconButton(
+                    R.drawable.lucide_rotate_ccw_key,
+                    stringResource(R.string.weldpass_form_generate),
+                    { generating = true },
+                    Modifier.tagged("$tag-generate"),
                 )
             }
-            // The select is 40 high; the buttons sit in a row of that height, level with it.
-            Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                CustomFieldMoveButtons(index, count, tag, onMove, onRemove)
-            }
-        }
-        LabeledField(
-            stringResource(R.string.weldpass_custom_fields_value),
-            error = problems?.value?.let { stringResource(problemMessage(it)) },
-        ) {
-            CustomFieldValueInput(
-                kind = CustomFieldKinds.shownAs(field.kind),
-                value = field.value,
-                tag = "$tag-value",
-                isError = problems?.value != null,
-                shown = shown,
-                onToggleShown = onToggleShown,
-                onToggleGenerate = onToggleGenerate,
-                onValue = { text -> onEdit { it.copy(value = text.take(PassForms.MAX_CUSTOM_FIELD_VALUE)) } },
-            )
-        }
-        if (generating) GeneratorPanel(onUse = onGenerated, onCancel = onToggleGenerate)
+            if (kind == CustomFieldKinds.DATE) DateButton(field.value, setValue)
+            if (options != null) CustomFieldMenu(options, field.kind, tag) { picked -> onEdit { it.copy(kind = picked) } }
+        },
+    )
+    if (generating) {
+        GeneratorSheet(
+            onDismiss = { generating = false },
+            onUse = { generated ->
+                setValue(generated)
+                shown = true
+            },
+        )
     }
 }
 
-/** Move a field up or down, or remove it: icon buttons, the first and last moves turned off at the ends. */
+/** The name of a field the person added, typed where the other boxes have theirs. One just added has none yet: that is typed first. */
 @Composable
-private fun CustomFieldMoveButtons(index: Int, count: Int, tag: String, onMove: (Int) -> Unit, onRemove: () -> Unit) {
-    FieldIconButton(
-        Icons.Outlined.ArrowUpward,
-        stringResource(R.string.weldpass_custom_fields_move_up),
-        onClick = { onMove(-1) },
-        enabled = index > 0,
-        modifier = Modifier.tagged("$tag-up"),
-    )
-    FieldIconButton(
-        Icons.Outlined.ArrowDownward,
-        stringResource(R.string.weldpass_custom_fields_move_down),
-        onClick = { onMove(1) },
-        enabled = index < count - 1,
-        modifier = Modifier.tagged("$tag-down"),
-    )
-    FieldIconButton(
-        Icons.Outlined.Delete,
-        stringResource(R.string.weldpass_custom_fields_remove),
-        onClick = onRemove,
-        modifier = Modifier.tagged("$tag-remove"),
+private fun FieldName(name: String, tag: String, onChange: (String) -> Unit) {
+    val focus = remember { FocusRequester() }
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(R.string.weldpass_custom_fields_label_placeholder)
+    val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp, color = colors.onSurfaceVariant)
+    LaunchedEffect(Unit) { if (name.isEmpty()) focus.requestFocus() }
+    BasicTextField(
+        name,
+        onChange,
+        Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = description }.tagged(tag),
+        textStyle = style,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        cursorBrush = SolidColor(colors.onSurface),
+        decorationBox = { inner ->
+            Box {
+                if (name.isEmpty()) Text(description, style = style, color = colors.onSurfaceVariant.copy(alpha = 0.7f), maxLines = 1)
+                inner()
+            }
+        },
     )
 }
 
-/**
- * The kind, as a select of the seven. A kind this build doesn't know shows
- * as text, and is kept as it is until another one is picked.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+/** A custom field's ⋮: its kind (a list of its own), move it up or down, remove it. */
 @Composable
-private fun KindSelect(kind: String, onSelect: (String) -> Unit, modifier: Modifier, tag: String) {
+private fun CustomFieldMenu(options: CustomFieldOptions, kind: String, tag: String, onKind: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }, modifier = modifier) {
-        SelectAnchor(
-            text = stringResource(customFieldKindLabel(kind)),
-            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).tagged(tag),
-        )
-        ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            CustomFieldKinds.all.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(customFieldKindLabel(option)), style = MaterialTheme.typography.bodyMedium) },
-                    onClick = {
-                        onSelect(option)
-                        open = false
-                    },
-                )
-            }
-        }
-    }
-}
+    var kinds by remember { mutableStateOf(false) }
 
-/**
- * A custom field's value, edited as its kind asks: a hidden one as a
- * password with show and Generate (and its line breaks, so a private key
- * pastes whole), several lines, a link, an email address or a phone number
- * on the matching keyboard, or a date from the date picker (or typed as
- * YYYY-MM-DD).
- */
-@Composable
-private fun CustomFieldValueInput(
-    kind: String,
-    value: String,
-    tag: String,
-    isError: Boolean,
-    shown: Boolean,
-    onToggleShown: () -> Unit,
-    onToggleGenerate: () -> Unit,
-    onValue: (String) -> Unit,
-) {
-    fun typed(type: KeyboardType) = KeyboardOptions(
-        capitalization = KeyboardCapitalization.None,
-        autoCorrectEnabled = false,
-        keyboardType = type,
-    )
-    when (kind) {
-        CustomFieldKinds.HIDDEN -> Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-            PlatformTextField(
-                value,
-                onValue,
-                singleLine = false,
-                monospace = true,
-                isError = isError,
-                visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = typed(KeyboardType.Password),
-                modifier = Modifier.weight(1f).tagged(tag),
-            )
-            OutlinedButton(
-                onClick = onToggleShown,
-                contentPadding = PaddingValues(0.dp),
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(
-                    if (shown) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = stringResource(if (shown) R.string.weldpass_item_hide else R.string.weldpass_item_show),
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            OutlinedButton(
-                onClick = onToggleGenerate,
-                contentPadding = PaddingValues(horizontal = Tokens.Spacing.m),
-                modifier = Modifier.heightIn(min = 40.dp),
-            ) {
-                Icon(Icons.Outlined.AutoFixHigh, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text(stringResource(R.string.weldpass_form_generate), modifier = Modifier.padding(start = 6.dp))
-            }
-        }
-        CustomFieldKinds.MULTILINE -> PlatformTextField(
-            value,
-            onValue,
-            singleLine = false,
-            minLines = 3,
-            isError = isError,
-            modifier = Modifier.tagged(tag),
+    @Composable
+    fun entry(@StringRes label: Int, @DrawableRes icon: Int, name: String, color: Color = MaterialTheme.colorScheme.onSurface, action: () -> Unit) {
+        DropdownMenuItem(
+            text = { Text(stringResource(label), color = color) },
+            onClick = {
+                open = false
+                action()
+            },
+            leadingIcon = { Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(20.dp)) },
+            modifier = Modifier.tagged("$tag-$name"),
         )
-        CustomFieldKinds.URL, CustomFieldKinds.EMAIL, CustomFieldKinds.PHONE -> PlatformTextField(
-            value,
-            onValue,
-            isError = isError,
-            keyboardOptions = typed(
-                when (kind) {
-                    CustomFieldKinds.URL -> KeyboardType.Uri
-                    CustomFieldKinds.EMAIL -> KeyboardType.Email
-                    else -> KeyboardType.Phone
+    }
+
+    Box {
+        FormIconButton(
+            R.drawable.lucide_ellipsis_vertical,
+            stringResource(R.string.weldpass_item_more_actions),
+            { open = true },
+            Modifier.tagged("$tag-actions"),
+        )
+        FormMenu(open, { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.weldpass_custom_fields_kind)) },
+                trailingIcon = { Text(stringResource(customFieldKindLabel(kind)), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                onClick = {
+                    open = false
+                    kinds = true
                 },
-            ),
-            modifier = Modifier.tagged(tag),
-        )
-        CustomFieldKinds.DATE -> DateValueInput(value, onValue, isError, Modifier.tagged(tag))
-        else -> PlatformTextField(value, onValue, isError = isError, modifier = Modifier.tagged(tag))
+                modifier = Modifier.tagged("$tag-kind"),
+            )
+            options.moveUp?.let { entry(R.string.weldpass_custom_fields_move_up, R.drawable.lucide_arrow_up, "up", action = it) }
+            options.moveDown?.let { entry(R.string.weldpass_custom_fields_move_down, R.drawable.lucide_arrow_down, "down", action = it) }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            entry(R.string.weldpass_custom_fields_remove, R.drawable.lucide_trash_2, "remove", Tokens.Status.danger.current(), options.remove)
+        }
+        FormMenu(kinds, { kinds = false }) {
+            // A kind this build doesn't know shows as text, and is kept until another one is picked.
+            CustomFieldKinds.all.forEach { option ->
+                ChoiceItem(stringResource(customFieldKindLabel(option)), chosen = option == CustomFieldKinds.shownAs(kind)) {
+                    kinds = false
+                    onKind(option)
+                }
+            }
+        }
     }
 }
 
-/** A date field: YYYY-MM-DD typed, or picked from the date picker behind the calendar button. */
+/** The calendar beside a typed date. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateValueInput(value: String, onValue: (String) -> Unit, isError: Boolean, modifier: Modifier) {
+private fun DateButton(value: String, onValue: (String) -> Unit) {
     var picking by remember { mutableStateOf(false) }
-    val dateLabel = stringResource(R.string.weldpass_custom_fields_kinds_date)
-    PlatformTextField(
-        value,
-        onValue,
-        placeholder = stringResource(R.string.weldpass_custom_fields_date_placeholder),
-        monospace = true,
-        isError = isError,
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
-        modifier = modifier,
-        trailing = { FieldIconButton(Icons.Outlined.CalendarMonth, dateLabel, onClick = { picking = true }) },
-    )
+    FormIconButton(R.drawable.lucide_calendar, stringResource(R.string.weldpass_custom_fields_kinds_date), onClick = { picking = true })
     if (picking) {
         // The picker only knows its own years; a date outside them opens on today.
         val initial = PassForms.fieldDateMillis(value)

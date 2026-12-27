@@ -1,5 +1,6 @@
 import { ChartNoAxesCombined } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
+import { isListedInStore, useAvailableApps } from '@/hooks/queries/use-settings-queries';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { isAppOffered } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
@@ -10,16 +11,20 @@ import { Link } from '@/lib/router';
  * cross-app dashboard (ADR EVT-023): "Open WeldInsights" when the workspace has
  * it and the member may open it, "See every app's numbers in WeldInsights" (to
  * its App Store page) when it is not installed. Nothing while the installed
- * apps load, so it does not flash the wrong one.
+ * apps load, so it does not flash the wrong one, nor for private people, whose
+ * App Store does not have it.
  */
 export function WeldInsightsLink() {
   const { t } = useI18n();
   const { data: apps, isLoading } = useInstalledApps();
+  const { data: storeApps } = useAvailableApps();
   const canOpen = useCan('weldinsights:dashboards:read');
 
   if (isLoading || !apps || !isAppOffered('weldinsights')) return null;
   const installed = apps.some((app) => app.appCode === 'weldinsights' && app.status === 'active');
   if (installed && !canOpen) return null;
+  const inStore = storeApps?.some((app) => app.code === 'weldinsights' && isListedInStore(app));
+  if (!installed && !inStore) return null;
 
   return (
     <p className="text-sm text-muted-foreground">

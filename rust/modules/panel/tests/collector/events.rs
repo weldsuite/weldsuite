@@ -394,16 +394,6 @@ async fn what_we_choose_not_to_count_is_accepted_and_dropped() {
             .await;
         assert_eq!(answered.status, StatusCode::NO_CONTENT);
     }
-    // A bot.
-    let mut bot = post_events(
-        "/public/panel/e",
-        &batch(&replay_blocked.token, true, &[event("1", &json!({}))]),
-    );
-    bot.headers_mut().insert(
-        "user-agent",
-        http::HeaderValue::from_static("Googlebot/2.1 (+http://www.google.com/bot.html)"),
-    );
-    assert_eq!(collector.send(bot).await.status, StatusCode::NO_CONTENT);
     assert!(collector.rows().await.is_empty());
 
     // Only recordings are blocked: events still count.

@@ -80,7 +80,9 @@ import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.PlatformPage
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.platformPagesWork
 import org.weldsuite.ui.tagged
 
 /** How the app shows a file itself; the rest opens in another app. */
@@ -101,8 +103,8 @@ enum class Viewer {
 
 data class PreviewState(val file: DriveFile? = null, val local: File? = null, val progress: Float = 0f, val error: Throwable? = null)
 
-class PreviewModel(private val repository: DriveRepository, private val files: FileCache, private val id: String) : ViewModel() {
-    private val flow = MutableStateFlow(PreviewState())
+class PreviewModel(private val repository: DriveRepository, private val files: FileCache, private val id: String, known: DriveFile?) : ViewModel() {
+    private val flow = MutableStateFlow(PreviewState(file = known))
     val state: StateFlow<PreviewState> = flow.asStateFlow()
     private var job: Job? = null
 
@@ -127,7 +129,7 @@ class PreviewModel(private val repository: DriveRepository, private val files: F
                 throw exception
             } catch (exception: Exception) {
                 // In the trash since, or offline after it was opened: what is on screen stays.
-                flow.update { if (it.local == null) it.copy(error = exception) else it }
+                flow.update { if (it.local == null && it.file?.let(DriveLogic::webPath) == null) it.copy(error = exception) else it }
             }
         }
     }
@@ -135,7 +137,7 @@ class PreviewModel(private val repository: DriveRepository, private val files: F
 
 @Composable
 fun PreviewScreen(drive: Drive, id: String) {
-    val model = viewModel { PreviewModel(drive.repository, drive.files, id) }
+    val model = viewModel { PreviewModel(drive.repository, drive.files, id, drive.opened[id]) }
     val state by model.state.collectAsStateWithLifecycle()
     val file = state.file
     Scaffold(
@@ -153,15 +155,39 @@ fun PreviewScreen(drive: Drive, id: String) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize().tagged("preview"), contentAlignment = Alignment.Center) {
             val local = state.local
+            val web = file?.let(DriveLogic::webPath)
             when {
                 state.error != null -> LoadErrorState(state.error, onRetry = model::load)
                 file == null -> CenteredProgress()
+                web != null && platformPagesWork() -> EditorPage(drive, web)
                 Viewer.of(file) == Viewer.NONE -> Unshowable(drive, file)
                 local == null -> Opening(state.progress)
                 else -> FileView(drive, file, local)
             }
         }
     }
+}
+
+/** An editor without a file of the drive at hand, from a notification. */
+@Composable
+fun EditorScreen(drive: Drive, path: String) {
+    Scaffold(topBar = { DriveBar("", drive.go.back) {} }, contentWindowInsets = WindowInsets(0, 0, 0, 0)) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) { EditorPage(drive, path) }
+    }
+}
+
+/** WeldSheets, WeldDocs, WeldSlides or WeldBoard, in the app. */
+@Composable
+private fun EditorPage(drive: Drive, path: String) {
+    PlatformPage(
+        env = drive.env,
+        person = drive.session.person,
+        workspace = drive.session.workspace,
+        path = path,
+        onLeave = drive.go.back,
+        onDownload = { drive.saving = DriveFile(id = it.path, name = it.name) to it },
+        modifier = Modifier.tagged("editor"),
+    )
 }
 
 @Composable

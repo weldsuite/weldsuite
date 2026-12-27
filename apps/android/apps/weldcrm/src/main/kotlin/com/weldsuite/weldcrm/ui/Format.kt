@@ -19,6 +19,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
+import org.weldsuite.core.WorkspaceClock
 
 /** A `#RRGGBB` (or a named colour) as a colour; [fallback] when it isn't one. */
 fun hexColor(hex: String?, fallback: Color = Color(0xFF9CA3AF)): Color = CrmLogic.argb(hex)?.let { Color(it) } ?: fallback
@@ -75,7 +76,7 @@ fun timestampText(value: String?): String = WeldDate.parse(value)?.let { WeldDat
 @Composable
 fun dueLabel(value: String?): String {
     val day = CrmLogic.dueDay(value) ?: return ""
-    val today = LocalDate.now()
+    val today = WorkspaceClock.today()
     return when (day) {
         today -> stringResource(R.string.weldcrm_common_today)
         today.plusDays(1) -> stringResource(R.string.weldcrm_common_tomorrow)

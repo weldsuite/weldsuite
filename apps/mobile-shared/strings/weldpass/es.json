@@ -180,22 +180,22 @@
     "copyPassword": "Copiar contraseña",
     "copyNumber": "Copiar número de tarjeta",
     "copyCvc": "Copiar código de seguridad",
-    "updatedMeta": "Actualizado {time} · v{version}",
-    "auditNote": "Mostrar o copiar un secreto queda registrado en la actividad de la bóveda."
+    "tabDetails": "Detalles",
+    "setField": "Establecer {label}…",
+    "moreActions": "Más acciones",
+    "tabHistory": "Historial"
   },
   "form": {
-    "editTitle": "Editar «{title}»",
     "type": "Tipo",
     "vault": "Bóveda",
     "title": "Título",
     "titleRequired": "Introduce un título.",
     "url": "Sitio web",
     "urlPlaceholder": "https://example.com",
-    "username": "Nombre de usuario",
+    "username": "Email or username",
     "password": "Contraseña",
-    "generate": "Generar",
+    "generate": "Generate password",
     "totp": "Código 2FA",
-    "totpHelp": "Pega la clave de configuración (base32) o el enlace otpauth:// del sitio.",
     "notes": "Notas",
     "content": "Nota",
     "cardholder": "Titular de la tarjeta",
@@ -203,24 +203,25 @@
     "expiry": "Caducidad",
     "cvc": "Código de seguridad",
     "apps": "Aplicaciones Android",
-    "appsHelp": "Nombres de paquete, uno por línea (p. ej., com.example.app). Tu teléfono Android ofrece este inicio de sesión en esas aplicaciones.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "No es un nombre de paquete de Android: {apps}",
     "noWritableVault": "No puedes añadir elementos a ninguna bóveda.",
     "saved": "Elemento guardado",
     "created": "Elemento añadido",
     "fromAutofill": "Guarda el inicio de sesión que acabas de usar",
-    "addTitle": "Añadir elemento",
-    "addDescription": "Elige qué guardar y dónde conservarlo.",
-    "editDescription": "Al guardar se reemplaza el elemento y la versión anterior se conserva en su historial.",
-    "typeLocked": "El tipo no se puede cambiar después de crear el elemento.",
     "sharedVaultHint": "Todos los miembros de esta bóveda podrán ver este elemento.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/AA"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/AA",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Otros",
+    "required": "Required"
   },
   "customFields": {
     "title": "Campos personalizados",
     "add": "Añadir campo",
-    "label": "Etiqueta",
     "labelPlaceholder": "Nombre del campo",
     "labelRequired": "Introduce una etiqueta.",
     "value": "Valor",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Plantilla",
-    "blank": "Sin plantilla",
-    "builtIn": "Integradas",
-    "workspace": "Tu espacio de trabajo",
-    "switchHint": "Al cambiar se conservan los campos que has rellenado."
+  "history": {
+    "loadFailed": "Could not load the history.",
+    "restoreFailed": "Could not restore that version.",
+    "restore": "Restaurar",
+    "restored": "Version restored",
+    "restoreNote": "Restoring saves the old version as a new one, so nothing is overwritten.",
+    "current": "actual",
+    "actions": {
+      "created": "Creado",
+      "updated": "Actualizado",
+      "restored": "Restaurado",
+      "deleted": "Eliminado"
+    }
+  },
+  "newItem": {
+    "card": "Tarjeta de crédito",
+    "contact": "Contact info",
+    "document": "Documento",
+    "idCard": "ID card",
+    "driversLicense": "Driver’s license",
+    "passport": "Passport",
+    "otherDocument": "Other document",
+    "address": "Dirección"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Generador",
     "length": "Longitud: {count}",
+    "lengthLabel": "Longitud",
     "uppercase": "Mayúsculas",
     "digits": "Dígitos",
     "symbols": "Símbolos",
     "regenerate": "Generar otra",
     "copy": "Copiar contraseña",
+    "copied": "Copiado",
     "use": "Usar esta contraseña",
     "hint": "Se omiten los caracteres parecidos (l, 1, I, O, 0), para que se pueda leer en voz alta o teclear desde una pantalla."
   },

@@ -9,10 +9,12 @@
 //! the time bound, the erased ids and the identity join are applied.
 
 pub mod activity;
+pub mod bots;
 pub mod breakdowns;
 pub mod cache_key;
 pub mod context;
 pub mod correlation;
+pub mod events;
 pub mod explain;
 pub mod export;
 pub mod flows;
@@ -106,6 +108,10 @@ pub async fn run_panel_query<E: PanelSqlExecutor + ?Sized>(
         PanelQuerySpec::Signal(s) => {
             PanelQueryResult::Signal(signal::run_signal(s, ctx, &runner).await?)
         }
+        PanelQuerySpec::Events(s) => {
+            PanelQueryResult::Events(events::run_events(s, ctx, &runner).await?)
+        }
+        PanelQuerySpec::Bots(s) => PanelQueryResult::Bots(bots::run_bots(s, ctx, &runner).await?),
     };
     Ok(PanelQueryOutput {
         result,

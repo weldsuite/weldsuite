@@ -35,6 +35,7 @@ const ALLOWED_TAGS = [
   'span', 'strike', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr',
   'u', 'ul',
 ];
+const TEMPLATE_TAGS = [...ALLOWED_TAGS, 'blockquote', 'code', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'pre'];
 const ALLOWED_ATTR = [
   'href', 'src', 'alt', 'title', 'width', 'height', 'style', 'color', 'face', 'size',
   'align', 'valign', 'colspan', 'rowspan', 'cellpadding', 'cellspacing', 'border',
@@ -66,8 +67,20 @@ function getPurifier() {
 }
 
 export function sanitizeSignatureHtml(html: string): string {
+  return sanitizeTo(html, ALLOWED_TAGS);
+}
+
+/**
+ * The same allowlist for an email template, which lands in the editor the same
+ * way, plus the headings and quotes a whole mail may have.
+ */
+export function sanitizeTemplateHtml(html: string): string {
+  return sanitizeTo(html, TEMPLATE_TAGS);
+}
+
+function sanitizeTo(html: string, allowedTags: string[]): string {
   return getPurifier().sanitize(html, {
-    ALLOWED_TAGS,
+    ALLOWED_TAGS: allowedTags,
     ALLOWED_ATTR,
     ALLOWED_URI_REGEXP,
     ALLOW_DATA_ATTR: false,

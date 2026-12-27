@@ -482,6 +482,9 @@ pub(crate) struct InvoiceInput {
     pub credit_note_for_invoice_id: Option<String>,
     pub template_id: Field<String>,
     pub items: Option<Vec<LineInput>>,
+    /// The WeldCRM deal the invoice is made for: set by `from-deal` and
+    /// `from-quote`, never read from a body.
+    pub opportunity_id: Option<String>,
 }
 
 /// Reads the invoice body; `partial` is the update schema.
@@ -575,6 +578,7 @@ pub(crate) fn read_invoice(
         credit_note_for_invoice_id: credit_for.into_option(),
         template_id: template,
         items: items.into_option(),
+        opportunity_id: None,
     }
 }
 

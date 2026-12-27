@@ -143,6 +143,15 @@ fn permille(part: u64, whole: u64) -> u64 {
     part.saturating_mul(1000) / whole
 }
 
+/// The policy after `current`, or `None` at `reject`.
+pub fn next_policy(current: &str) -> Option<&'static str> {
+    match current {
+        "none" => Some("quarantine"),
+        "quarantine" => Some("reject"),
+        _ => None,
+    }
+}
+
 /// The advice for a domain whose record is `inspection`.
 pub fn advise(inspection: &Inspection, window: &Window) -> Advice {
     let Some(policy) = inspection
@@ -160,18 +169,14 @@ pub fn advise(inspection: &Inspection, window: &Window) -> Advice {
             suggested_record: None,
         };
     };
-    let next = match policy.p.as_str() {
-        "none" => "quarantine",
-        "quarantine" => "reject",
-        _ => {
-            return Advice {
-                current: Some(policy.p.clone()),
-                next: None,
-                ready: false,
-                blockers: Vec::new(),
-                suggested_record: None,
-            };
-        }
+    let Some(next) = next_policy(&policy.p) else {
+        return Advice {
+            current: Some(policy.p.clone()),
+            next: None,
+            ready: false,
+            blockers: Vec::new(),
+            suggested_record: None,
+        };
     };
     let mut blockers = window_blockers(window);
     if next == "reject" && window.days_at_policy < REJECT_AFTER_DAYS {

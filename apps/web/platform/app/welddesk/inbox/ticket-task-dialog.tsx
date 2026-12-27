@@ -2,6 +2,7 @@ import { useMemo, useState, useTransition, type ComponentProps } from 'react';
 import { FolderKanban } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTaskDates } from '@/contexts/task-dates-context';
 import { TaskDialog } from '@/app/weldcrm/task-dialog';
 import { tasksApi } from '@/app/weldflow/lib/api-client';
 import { projectPickerOption } from '@/app/weldflow/my-tasks/created-projects';
@@ -55,22 +56,23 @@ function useTicketTaskBase(conversationId: string) {
 
 function FlowTicketTaskDialog({ open, onOpenChange, conversation, defaultTitle, defaultDescription }: Readonly<SharedProps>) {
   const { t } = useI18n();
+  const taskDates = useTaskDates();
   const base = useTicketTaskBase(conversation.id);
   const [isPending, startTransition] = useTransition();
-  const { data: projectsResult } = useProjects({ isActive: true, pageSize: 100 });
-  const projects = useMemo(() => projectsResult?.data ?? [], [projectsResult]);
-  const projectOptions = useMemo(() => projects.map(projectPickerOption), [projects]);
+  const [projectSearch, setProjectSearch] = useState('');
+  const { data: projectsResult } = useProjects({ isActive: true, pageSize: 100, search: projectSearch || undefined });
+  const projectOptions = useMemo(() => (projectsResult?.data ?? []).map(projectPickerOption), [projectsResult]);
 
   const save = (data: SaveData) => {
-    const projectId = projects.some((p) => p.id === data.linkedCompanyId) ? data.linkedCompanyId : undefined;
     startTransition(async () => {
       const result = await tasksApi.createGlobal({
-        projectId,
+        // The dialog's record is the project; a later search may have dropped it from the options.
+        projectId: data.linkedCompanyId || undefined,
         title: data.title,
         description: data.description,
         status: data.status,
         priority: data.priority,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: taskDates.write(data.dueDate),
         duration: data.duration,
         labels: data.labels,
         assigneeId: data.assigneeId,
@@ -99,6 +101,7 @@ function FlowTicketTaskDialog({ open, onOpenChange, conversation, defaultTitle, 
       defaultAssignee={base.userId}
       availableAssignees={base.assignees}
       availableCompanies={projectOptions}
+      onRecordSearchChange={setProjectSearch}
       recordLabel={t.projects.myTasks.selectProject}
       recordRowLabel={t.projects.myTasks.filterProject}
       recordIcon={FolderKanban}

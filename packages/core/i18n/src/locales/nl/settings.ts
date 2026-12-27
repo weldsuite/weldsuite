@@ -21,6 +21,9 @@ export const settings = {
       // Workspace section
       workspace: 'Werkruimte',
       teamMembers: 'Teamleden',
+      // The titles of private people's workspaces.
+      members: 'Leden',
+      workspaceDetails: 'Werkruimtegegevens',
       plans: 'Abonnementen',
       apiKeys: 'API-sleutels',
       webhooks: 'Webhooks',
@@ -179,6 +182,13 @@ export const settings = {
     },
 
     generalSettings: {
+      // Private people's workspaces.
+      personal: {
+        description: 'De naam, afbeelding en het adres van je werkruimte',
+        picture: 'Afbeelding',
+        pictureHint: 'Upload een nieuwe afbeelding (max. 5MB)',
+        nameDescription: 'De naam die je overal in WeldSuite ziet, net als de mensen met wie je deelt.',
+      },
       title: 'Bedrijfsinstellingen',
       description: 'Werkruimte tijdzone, bedrijfsinformatie en factuuradres',
       companyLogo: 'Bedrijfslogo',
@@ -281,6 +291,7 @@ export const settings = {
     },
 
     team: {
+      personalDescription: 'De mensen die deze werkruimte delen',
       accessDenied: 'U heeft geen toestemming om teamleden te bekijken.',
       removeTitle: 'Teamlid verwijderen',
       removeDescription: 'Weet u zeker dat u {name} wilt verwijderen? Ze verliezen onmiddellijk toegang tot deze werkruimte.',
@@ -1732,10 +1743,6 @@ export const settings = {
           linkFirst: 'Ga naar GitHub-integratie-instellingen',
           connected: 'Verbonden met',
         },
-        taskForm: {
-          alsoCreateOnGithub: 'Ook aanmaken op GitHub',
-          pickRepo: 'Kies repository...',
-        },
         taskDetail: {
           viewOnGithub: 'Bekijk op GitHub',
           lastSynced: 'Laatste synchronisatie',
@@ -2612,6 +2619,7 @@ export const settings = {
 
     weldcalendar: {
       title: 'WeldCalendar',
+      personalDescription: 'Agenda’s die je met WeldCalendar synchroniseert.',
       description: 'Hoe je agenda met ingeplande taken omgaat.',
     },
 
@@ -2689,6 +2697,7 @@ export const settings = {
         accounts: 'Accounts',
         domains: 'Domeinen',
         signatures: 'Handtekeningen',
+        templates: 'Sjablonen',
         labels: 'Labels',
         rules: 'Regels',
         groups: 'Groepen',
@@ -2825,6 +2834,34 @@ export const settings = {
         deleteTitle: 'Groep verwijderen',
         deleteDescription:
           '{name} verwijderen? Mail naar dit adres wordt niet meer bezorgd. Berichten die al zijn bezorgd blijven in de mailboxen van de leden.',
+      },
+      templates: {
+        description: 'Sjablonen zijn kant-en-klare e-mails die iedereen in de werkruimte vanuit het opstelvenster in een bericht kan zetten.',
+        newTemplate: 'Nieuw sjabloon',
+        editTemplate: 'Sjabloon bewerken',
+        noTemplates: 'Nog geen sjablonen',
+        inactive: 'Inactief',
+        name: 'Naam',
+        namePlaceholder: 'bijv. Opvolging offerte',
+        subject: 'Onderwerp',
+        subjectPlaceholder: 'bijv. Uw offerte, {{first_name}}',
+        used: 'Keer gebruikt',
+        content: 'Bericht',
+        contentPlaceholder: 'Schrijf de e-mail',
+        contentHint: 'Gebruik de variabeleknop voor de naam, het e-mailadres of het bedrijf van de ontvanger: die worden bij het verzenden ingevuld vanuit WeldCRM. Typ een eigen variabele, zoals {{due_date}}, en WeldMail vraagt om de waarde zodra iemand het sjabloon gebruikt. Variabelen werken ook in het onderwerp.',
+        deleteTitle: 'Sjabloon verwijderen?',
+        deleteDescription: '"{name}" is dan niet meer beschikbaar in het opstelvenster.',
+        messages: {
+          created: 'Sjabloon aangemaakt',
+          updated: 'Sjabloon bijgewerkt',
+          deleted: 'Sjabloon verwijderd',
+          saveFailed: 'Sjabloon opslaan mislukt',
+          deleteFailed: 'Sjabloon verwijderen mislukt',
+          loadFailed: 'Sjablonen laden mislukt',
+          nameRequired: 'Geef het sjabloon een naam',
+          subjectRequired: 'Geef het sjabloon een onderwerp',
+          contentRequired: 'Het sjabloon is leeg',
+        },
       },
       signatures: {
         description:
@@ -3067,6 +3104,29 @@ export const settings = {
             readyDescription:
               'De rapporten laten zien dat dit domein klaar is voor {policy}. Vervang uw DMARC-record door dit record. Voeg het nooit toe als tweede record.',
             notReadyTitle: 'Nog niet klaar om het beleid aan te scherpen',
+            stepName: 'Stap {number}: {name}',
+            steps: {
+              none: {
+                name: 'Meekijken',
+                badge: 'Alleen meekijken',
+                description: 'Mail die niet slaagt, wordt gewoon bezorgd. U krijgt alleen de rapporten.',
+              },
+              quarantine: {
+                name: 'Naar spam',
+                badge: 'Vervalsing naar spam',
+                description: 'Ontvangers zetten mail die niet slaagt in de spammap.',
+              },
+              reject: {
+                name: 'Geweigerd',
+                badge: 'Vervalsing geweigerd',
+                description: 'Ontvangers weigeren mail die niet slaagt, dus vervalste mail van uw domein komt niet aan.',
+              },
+            },
+            doneTitle: 'Het strengste beleid is actief',
+            doneDescription:
+              'Ontvangers weigeren mail die alleen doet alsof die van u komt. Gaat u een nieuwe dienst gebruiken die namens dit domein verstuurt, stel dan eerst de DKIM daarvan in.',
+            where:
+              'Wijzig het TXT-record {name} bij uw DNS-provider en klik daarna hier op {check}.',
             suggestedRecord: 'Voorgesteld record',
             states: {
               missing: 'afwezig',

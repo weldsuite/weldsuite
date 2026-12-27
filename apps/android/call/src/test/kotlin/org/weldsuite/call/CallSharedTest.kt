@@ -1,8 +1,11 @@
 package org.weldsuite.call
 
 import android.media.AudioDeviceInfo
+import io.livekit.android.events.DisconnectReason
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CallSharedTest {
@@ -47,5 +50,29 @@ class CallSharedTest {
         // A tablet has no earpiece.
         assertEquals(AudioRoute.SPEAKER, AudioRoutes.pick(listOf(AudioRoute.SPEAKER), chosen = null, speakerOn = false))
         assertNull(AudioRoutes.pick(emptyList(), chosen = null, speakerOn = false))
+    }
+
+    @Test
+    fun aLostConnectionIsNotTheEndOfTheCall() {
+        // LiveKit gave up reconnecting, or its server restarted.
+        assertTrue(CallRecovery.isLost(DisconnectReason.UNKNOWN_REASON))
+        assertTrue(CallRecovery.isLost(DisconnectReason.SIGNAL_CLOSE))
+        assertTrue(CallRecovery.isLost(DisconnectReason.SERVER_SHUTDOWN))
+        // Hung up, removed by the host or another device, ended for everyone.
+        assertFalse(CallRecovery.isLost(DisconnectReason.CLIENT_INITIATED))
+        assertFalse(CallRecovery.isLost(DisconnectReason.DUPLICATE_IDENTITY))
+        assertFalse(CallRecovery.isLost(DisconnectReason.PARTICIPANT_REMOVED))
+        assertFalse(CallRecovery.isLost(DisconnectReason.ROOM_DELETED))
+        assertFalse(CallRecovery.isLost(DisconnectReason.ROOM_CLOSED))
+    }
+
+    @Test
+    fun onlyARefusalStopsTheRejoin() {
+        assertTrue(CallRecovery.isFinal(400))
+        assertTrue(CallRecovery.isFinal(403))
+        assertTrue(CallRecovery.isFinal(404))
+        assertFalse(CallRecovery.isFinal(null))
+        assertFalse(CallRecovery.isFinal(429))
+        assertFalse(CallRecovery.isFinal(503))
     }
 }

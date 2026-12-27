@@ -180,22 +180,22 @@
     "copyPassword": "Kopiraj lozinku",
     "copyNumber": "Kopiraj broj kartice",
     "copyCvc": "Kopiraj sigurnosni kod",
-    "updatedMeta": "Ažurirano {time} · v{version}",
-    "auditNote": "Otkrivanje ili kopiranje tajne bilježi se u aktivnostima trezora."
+    "tabDetails": "Detalji",
+    "setField": "Postavi: {label}…",
+    "moreActions": "Više radnji",
+    "tabHistory": "Istorija"
   },
   "form": {
-    "editTitle": "Uredi „{title}”",
     "type": "Vrsta",
     "vault": "Trezor",
     "title": "Naslov",
     "titleRequired": "Unesite naslov.",
     "url": "Veb-sajt",
     "urlPlaceholder": "https://example.com",
-    "username": "Korisničko ime",
+    "username": "Email or username",
     "password": "Lozinka",
-    "generate": "Generiši",
+    "generate": "Generate password",
     "totp": "2FA kod",
-    "totpHelp": "Zalijepite ključ za podešavanje (base32) ili otpauth:// link sa sajta.",
     "notes": "Napomene",
     "content": "Bilješka",
     "cardholder": "Vlasnik kartice",
@@ -203,24 +203,25 @@
     "expiry": "Ističe",
     "cvc": "Sigurnosni kod",
     "apps": "Android aplikacije",
-    "appsHelp": "Nazivi paketa, jedan po redu (npr. com.example.app). Vaš Android telefon nudi ovu prijavu u tim aplikacijama.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nije naziv Android paketa: {apps}",
     "noWritableVault": "Ne možete dodavati stavke ni u jedan trezor.",
     "saved": "Stavka je sačuvana",
     "created": "Stavka je dodata",
     "fromAutofill": "Sačuvaj prijavu koju ste upravo koristili",
-    "addTitle": "Dodaj stavku",
-    "addDescription": "Odaberite šta želite da sačuvate i gdje.",
-    "editDescription": "Čuvanjem se stavka zamjenjuje, a prethodna verzija ostaje u njenoj istoriji.",
-    "typeLocked": "Vrsta se ne može promijeniti nakon kreiranja stavke.",
     "sharedVaultHint": "Svako u ovom trezoru moći će da vidi ovu stavku.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Ostalo",
+    "required": "Obavezno"
   },
   "customFields": {
     "title": "Prilagođena polja",
     "add": "Dodaj polje",
-    "label": "Natpis",
     "labelPlaceholder": "Naziv polja",
     "labelRequired": "Unesite natpis.",
     "value": "Vrijednost",
@@ -252,12 +253,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Šablon",
-    "blank": "Bez šablona",
-    "builtIn": "Ugrađeno",
-    "workspace": "Vaš radni prostor",
-    "switchHint": "Prebacivanjem se zadržavaju polja koja ste popunili."
+  "history": {
+    "loadFailed": "Nije moguće učitati istoriju.",
+    "restoreFailed": "Nije moguće vratiti tu verziju.",
+    "restore": "Vrati",
+    "restored": "Verzija je vraćena",
+    "restoreNote": "Vraćanjem se stara verzija čuva kao nova, pa se ništa ne prepisuje.",
+    "current": "trenutna",
+    "actions": {
+      "created": "Kreirano",
+      "updated": "Ažurirano",
+      "restored": "Vraćeno",
+      "deleted": "Izbrisano"
+    }
+  },
+  "newItem": {
+    "card": "Kreditna kartica",
+    "contact": "Kontakt podaci",
+    "document": "Dokument",
+    "idCard": "Lična karta",
+    "driversLicense": "Driver’s license",
+    "passport": "Pasoš",
+    "otherDocument": "Other document",
+    "address": "Adresa"
   },
   "builtInTemplates": {
     "server": {
@@ -344,11 +362,13 @@
   "generator": {
     "title": "Generator",
     "length": "Dužina: {count}",
+    "lengthLabel": "Dužina",
     "uppercase": "Velika slova",
     "digits": "Cifre",
     "symbols": "Simboli",
     "regenerate": "Generiši drugu",
     "copy": "Kopiraj lozinku",
+    "copied": "Kopirano",
     "use": "Koristi ovu lozinku",
     "hint": "Znakovi koji liče jedni na druge (l, 1, I, O, 0) izostavljeni su, pa se može pročitati naglas ili otkucati sa ekrana."
   },

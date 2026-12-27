@@ -177,22 +177,22 @@
     "copyPassword": "Copy password",
     "copyNumber": "Copy card number",
     "copyCvc": "Copy security code",
-    "updatedMeta": "Updated {time} · v{version}",
-    "auditNote": "Revealing or copying a secret is recorded in the vault activity."
+    "tabDetails": "Details",
+    "setField": "Set {label}…",
+    "moreActions": "More actions",
+    "tabHistory": "History"
   },
   "form": {
-    "editTitle": "Edit “{title}”",
     "type": "Type",
     "vault": "Vault",
     "title": "Title",
     "titleRequired": "Enter a title.",
     "url": "Website",
     "urlPlaceholder": "https://example.com",
-    "username": "Username",
+    "username": "Email or username",
     "password": "Password",
-    "generate": "Generate",
+    "generate": "Generate password",
     "totp": "2FA code",
-    "totpHelp": "Paste the setup key (base32) or the otpauth:// link from the site.",
     "notes": "Notes",
     "content": "Note",
     "cardholder": "Cardholder",
@@ -200,24 +200,25 @@
     "expiry": "Expiry",
     "cvc": "Security code",
     "apps": "Android apps",
-    "appsHelp": "Package names, one per line (e.g. com.example.app). Your Android phone offers this login in those apps.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Not an Android package name: {apps}",
     "noWritableVault": "You can’t add items to any vault.",
     "saved": "Item saved",
     "created": "Item added",
     "fromAutofill": "Save the login you just used",
-    "addTitle": "Add item",
-    "addDescription": "Choose what to store and where to keep it.",
-    "editDescription": "Saving replaces the item and keeps the earlier version in its history.",
-    "typeLocked": "The type can’t be changed after creating the item.",
     "sharedVaultHint": "Everyone in this vault will be able to see this item.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Other",
+    "required": "Required"
   },
   "customFields": {
     "title": "Custom fields",
     "add": "Add field",
-    "label": "Label",
     "labelPlaceholder": "Field name",
     "labelRequired": "Enter a label.",
     "value": "Value",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Template",
-    "blank": "No template",
-    "builtIn": "Built in",
-    "workspace": "Your workspace",
-    "switchHint": "Switching keeps the fields you filled in."
+  "history": {
+    "loadFailed": "Could not load the history.",
+    "restoreFailed": "Could not restore that version.",
+    "restore": "Restore",
+    "restored": "Version restored",
+    "restoreNote": "Restoring saves the old version as a new one, so nothing is overwritten.",
+    "current": "current",
+    "actions": {
+      "created": "Created",
+      "updated": "Updated",
+      "restored": "Restored",
+      "deleted": "Deleted"
+    }
+  },
+  "newItem": {
+    "card": "Credit card",
+    "contact": "Contact info",
+    "document": "Document",
+    "idCard": "ID card",
+    "driversLicense": "Driver’s license",
+    "passport": "Passport",
+    "otherDocument": "Other document",
+    "address": "Address"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Length: {count}",
+    "lengthLabel": "Password length",
     "uppercase": "Uppercase",
     "digits": "Digits",
     "symbols": "Symbols",
     "regenerate": "Generate another",
     "copy": "Copy password",
+    "copied": "Copied",
     "use": "Use this password",
     "hint": "Look-alike characters (l, 1, I, O, 0) are left out, so it can be read out or typed from a screen."
   },

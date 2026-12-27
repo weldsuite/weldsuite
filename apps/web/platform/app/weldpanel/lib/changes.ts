@@ -30,7 +30,7 @@ export function projectChanges(
 
 export function settingsChanges(
   values: PrivacyFormValues,
-  settings: Pick<PanelSettings, 'autocapture' | 'consentMode' | 'maskingLevel' | 'excludedUrls' | 'ipFilters' | 'recordingSampleRate' | 'aiEnabled'>,
+  settings: Pick<PanelSettings, 'autocapture' | 'consentMode' | 'maskingLevel' | 'excludedUrls' | 'ipFilters' | 'botFilter' | 'recordingSampleRate' | 'aiEnabled'>,
 ): UpdatePanelProjectSettingsInput {
   const changes: NonNullable<UpdatePanelProjectSettingsInput['settings']> = {};
   if (values.autocapture !== settings.autocapture) changes.autocapture = values.autocapture;
@@ -38,6 +38,7 @@ export function settingsChanges(
   if (values.maskingLevel !== settings.maskingLevel) changes.maskingLevel = values.maskingLevel;
   if (!sameList(values.excludedUrls, settings.excludedUrls)) changes.excludedUrls = values.excludedUrls;
   if (!sameList(values.ipFilters, settings.ipFilters)) changes.ipFilters = values.ipFilters;
+  if (values.botFilter !== settings.botFilter) changes.botFilter = values.botFilter;
   if (values.recordingSamplePercent !== toPercent(settings.recordingSampleRate)) changes.recordingSampleRate = values.recordingSamplePercent / 100;
   if (values.aiEnabled !== settings.aiEnabled) changes.aiEnabled = values.aiEnabled;
   return Object.keys(changes).length > 0 ? { settings: changes } : {};
@@ -55,6 +56,7 @@ export function privacyFormValues(settings: PanelSettings): PrivacyFormValues {
     maskingLevel: settings.maskingLevel,
     excludedUrls: [...settings.excludedUrls],
     ipFilters: [...settings.ipFilters],
+    botFilter: settings.botFilter,
     recordingSamplePercent: toPercent(settings.recordingSampleRate),
     aiEnabled: settings.aiEnabled,
   };

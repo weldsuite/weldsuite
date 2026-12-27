@@ -120,7 +120,12 @@
     "empty": "Aloita lähettämällä viesti",
     "creditsEmpty": "Työtilasi tekoälykrediitit ovat loppu. Lisää krediittejä verkossa jatkaaksesi keskustelua.",
     "aiUnavailable": "Tekoäly ei ole juuri nyt käytettävissä tällä palvelimella.",
-    "topUp": "Näytä krediitit"
+    "topUp": "Näytä krediitit",
+    "report": "Ilmoita tästä vastauksesta",
+    "reportMessage": "WeldSuite saa tämän vastauksen ja sen, mitä kirjoitat alle. Muuta keskustelua ei lähetetä.",
+    "reportPlaceholder": "Mikä siinä on vialla? (valinnainen)",
+    "reportSend": "Lähetä ilmoitus",
+    "reportSent": "Kiitos. Tutkimme tämän vastauksen."
   },
   "visuals": {
     "kinds": {

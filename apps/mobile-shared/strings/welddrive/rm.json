@@ -44,6 +44,8 @@
     "sortSize": "Grondezza",
     "listView": "Vista da glista",
     "gridView": "Vista da grillia",
+    "filter": "Filtrar",
+    "filterAll": "Tut",
     "empty": "Anc naginas datotecas",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Quest ordinatur è void",

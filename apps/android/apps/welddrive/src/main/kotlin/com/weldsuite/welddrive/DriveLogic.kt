@@ -113,6 +113,18 @@ object DriveLogic {
         }
     }
 
+    // The filter
+
+    /** The kinds a list can be filtered by: the ones in it, and the chosen one. */
+    fun filters(listing: Listing, chosen: FileKind?): List<FileKind> {
+        val present = listing.files.mapTo(HashSet()) { it.kind.filter }
+        return FileKind.entries.filter { it != FileKind.OTHER && (it in present || it == chosen) }
+    }
+
+    /** The files of one kind, without the folders; everything without a kind. */
+    fun filtered(listing: Listing, by: FileKind?): Listing =
+        if (by == null) listing else Listing(files = listing.files.filter { it.kind.filter == by })
+
     // The folder tree
 
     /**
@@ -154,6 +166,7 @@ object DriveLogic {
     fun isRecent(file: DriveFile, now: Instant = Instant.now()): Boolean =
         file.changedAt?.isAfter(now.minus(Duration.ofDays(RECENT_DAYS))) == true
 
+    /** Every folder matches a search without words. */
     fun matches(folder: DriveFolder, query: String): Boolean = folder.name.contains(query.trim(), ignoreCase = true)
 
     /** The days until the trash deletes an item; 0 when it's due. */
@@ -235,6 +248,44 @@ object DriveLogic {
         val inEditor = editors.any { path.startsWith(it) }
         val inProject = path.startsWith("/weldflow/project/") && ("/table/" in path || "/whiteboard/" in path || path.endsWith("/documents"))
         return path.takeIf { inEditor || inProject }
+    }
+
+    /**
+     * The picture of an upload: a CSV, an Excel file, a Word file and plain text each have
+     * their own, where the server only knows sheets and documents. Null for a whiteboard.
+     */
+    fun icon(file: DriveFile): FileIcon? {
+        val mime = file.mimeType?.lowercase().orEmpty()
+        val ending = extension(file.name)
+        return when (file.kind) {
+            FileKind.IMAGE -> FileIcon.IMAGE
+            FileKind.VIDEO -> FileIcon.VIDEO
+            FileKind.AUDIO -> FileIcon.AUDIO
+            FileKind.PDF -> FileIcon.PDF
+            FileKind.SPREADSHEET -> if ("csv" in mime || ending in setOf("csv", "tsv")) FileIcon.CSV else FileIcon.XLS
+            FileKind.PRESENTATION -> FileIcon.PPT
+            FileKind.DOCUMENT, FileKind.RICH_DOCUMENT -> when {
+                ending in codeExtensions -> FileIcon.CODE
+                "word" in mime || "document" in mime || ending in setOf("doc", "docx", "odt", "rtf") -> FileIcon.DOC
+                else -> FileIcon.TEXT
+            }
+            FileKind.RECORDING -> if (mime.startsWith("video/")) FileIcon.VIDEO else FileIcon.AUDIO
+            FileKind.ARCHIVE -> FileIcon.ZIP
+            FileKind.CODE -> FileIcon.CODE
+            FileKind.WHITEBOARD -> null
+            FileKind.OTHER -> FileIcon.OTHER
+        }
+    }
+
+    /** The app whose logo a file carries. Null for an upload, an Excel or Word file included. */
+    fun app(file: DriveFile): EditorApp? {
+        val path = webPath(file) ?: return null
+        return when {
+            path.startsWith("/weldsheets/") || "/table/" in path -> EditorApp.WELDSHEETS
+            path.startsWith("/weldboard/") || "/whiteboard/" in path -> EditorApp.WELDBOARD
+            path.startsWith("/weldslides/") -> EditorApp.WELDSLIDES
+            else -> EditorApp.WELDDOCS
+        }
     }
 
     /** The editor's page of a stored file, by its metadata (`weld_module_url`). */

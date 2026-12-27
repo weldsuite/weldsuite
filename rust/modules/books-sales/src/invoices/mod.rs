@@ -44,6 +44,10 @@ use weldsuite_schema::tenant::{invoices, parties, payment_allocations, payments}
 
 use crate::finalize::{load_invoice, load_items};
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "the route table, one route after another"
+)]
 pub(crate) fn router<S, Q>(state: BooksState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -125,6 +129,20 @@ where
         .route(
             "/from-quote/{quote_id}",
             post(crate::quotes::from_quote).route_layer(need("invoices:create")),
+        )
+        // A WeldCRM deal: its invoices and what can be invoiced, and a draft
+        // invoice made from it (ADR BOOKS-016).
+        .route(
+            "/from-deal/{deal_id}",
+            get(crate::deals::overview)
+                .route_layer(need("opportunities:read"))
+                .route_layer(need("invoices:read")),
+        )
+        .route(
+            "/from-deal/{deal_id}",
+            post(crate::deals::from_deal)
+                .route_layer(need("opportunities:read"))
+                .route_layer(need("invoices:create")),
         )
         .route(
             "/{id}/finalize",

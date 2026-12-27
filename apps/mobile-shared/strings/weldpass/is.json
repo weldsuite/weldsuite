@@ -177,22 +177,22 @@
     "copyPassword": "Afrita lykilorð",
     "copyNumber": "Afrita kortanúmer",
     "copyCvc": "Afrita öryggiskóða",
-    "updatedMeta": "Uppfært {time} · v{version}",
-    "auditNote": "Þegar leyndarmál er birt eða afritað er það skráð í virkni hvelfingarinnar."
+    "tabDetails": "Nánar",
+    "setField": "Stilla {label}…",
+    "moreActions": "Fleiri aðgerðir",
+    "tabHistory": "Saga"
   },
   "form": {
-    "editTitle": "Breyta „{title}“",
     "type": "Tegund",
     "vault": "Hvelfing",
     "title": "Titill",
     "titleRequired": "Sláðu inn titil.",
     "url": "Vefsvæði",
     "urlPlaceholder": "https://example.com",
-    "username": "Notandanafn",
+    "username": "Email or username",
     "password": "Lykilorð",
-    "generate": "Útbúa",
+    "generate": "Generate password",
     "totp": "2FA-kóði",
-    "totpHelp": "Límdu inn uppsetningarlykilinn (base32) eða otpauth://-tengilinn frá vefsvæðinu.",
     "notes": "Athugasemdir",
     "content": "Athugasemd",
     "cardholder": "Korthafi",
@@ -200,24 +200,25 @@
     "expiry": "Rennur út",
     "cvc": "Öryggiskóði",
     "apps": "Android-forrit",
-    "appsHelp": "Pakkanöfn, eitt í hverri línu (t.d. com.example.app). Android-síminn þinn býður þessa innskráningu í þeim forritum.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Ekki gilt Android-pakkanafn: {apps}",
     "noWritableVault": "Þú getur ekki bætt færslum í neina hvelfingu.",
     "saved": "Atriði vistað",
     "created": "Atriði bætt við",
     "fromAutofill": "Vista innskráninguna sem þú varst að nota",
-    "addTitle": "Bæta við lið",
-    "addDescription": "Veldu hvað á að geyma og hvar.",
-    "editDescription": "Vistun kemur í stað atriðisins og heldur fyrri útgáfu í sögu þess.",
-    "typeLocked": "Ekki er hægt að breyta tegundinni eftir að færslan er búin til.",
     "sharedVaultHint": "Allir í þessari hvelfingu munu geta séð þetta atriði.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/ÁÁ"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/ÁÁ",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Annað",
+    "required": "Nauðsynlegt"
   },
   "customFields": {
     "title": "Sérsniðnir reitir",
     "add": "Bæta við reit",
-    "label": "Merking",
     "labelPlaceholder": "Heiti reits",
     "labelRequired": "Sláðu inn merkingu.",
     "value": "Gildi",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Sniðmát",
-    "blank": "Ekkert sniðmát",
-    "builtIn": "Innbyggt",
-    "workspace": "Vinnusvæðið þitt",
-    "switchHint": "Skipti halda reitunum sem þú fylltir út."
+  "history": {
+    "loadFailed": "Ekki tókst að hlaða sögunni.",
+    "restoreFailed": "Ekki tókst að endurheimta þessa útgáfu.",
+    "restore": "Endurheimta",
+    "restored": "Útgáfa endurheimt",
+    "restoreNote": "Endurheimt vistar gömlu útgáfuna sem nýja, svo engu er skrifað yfir.",
+    "current": "núverandi",
+    "actions": {
+      "created": "Búið til",
+      "updated": "Uppfærð",
+      "restored": "Endurheimt",
+      "deleted": "Eytt"
+    }
+  },
+  "newItem": {
+    "card": "Kreditkort",
+    "contact": "Tengiliðaupplýsingar",
+    "document": "Skjal",
+    "idCard": "Skilríki",
+    "driversLicense": "Driver’s license",
+    "passport": "Vegabréf",
+    "otherDocument": "Other document",
+    "address": "Heimilisfang"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Rafall",
     "length": "Lengd: {count}",
+    "lengthLabel": "Lengd",
     "uppercase": "Hástafir",
     "digits": "Tölustafir",
     "symbols": "Tákn",
     "regenerate": "Búa til annað",
     "copy": "Afrita lykilorð",
+    "copied": "Afritað",
     "use": "Nota þetta lykilorð",
     "hint": "Stafir sem líkjast hver öðrum (l, 1, I, O, 0) eru útilokaðir svo hægt sé að lesa lykilorðið upp eða slá það inn af skjá."
   },

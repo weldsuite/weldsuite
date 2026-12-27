@@ -252,6 +252,10 @@ final class MeetingRoom {
                 if current.isDisconnected, self.phase == .inRoom {
                     // Ending it for everyone: `endForAll` finishes, as the one who ended it.
                     if self.ending { continue }
+                    if current.isLost {
+                        self.rejoin(from: current, generation: generation)
+                        return
+                    }
                     self.finish(.ended)
                     return
                 }
@@ -263,6 +267,50 @@ final class MeetingRoom {
                 }
                 self.pruneReactions()
             }
+        })
+    }
+
+    /// LiveKit gave up on the connection (a long phone call, no network, the
+    /// app asleep) while the meeting goes on: back into the same session with
+    /// a fresh token, the microphone and camera as they were.
+    private func rejoin(from old: CallRoom, generation: Int) {
+        guard let sessionID else { return finish(.ended) }
+        reconnecting = true
+        tasks.append(Task { [weak self] in
+            await old.disconnect()
+            for wait in CallRecovery.rejoinDelays {
+                try? await Task.sleep(for: wait)
+                guard let self, self.live(generation) else { return }
+                do {
+                    guard let url = await self.liveKit.url(),
+                          case let .joined(_, token) = try await self.store.joinSession(sessionID)
+                    else { continue }
+                    let next = CallRoom()
+                    try await next.connect(url: url, token: token)
+                    guard self.live(generation) else {
+                        await next.disconnect()
+                        return
+                    }
+                    self.room = next
+                    if self.micOn { await next.setMicrophone(enabled: true) }
+                    if self.cameraOn { await next.setCamera(enabled: true) }
+                    guard self.live(generation) else { return }
+                    self.reconnecting = false
+                    self.others = nil
+                    self.refresh()
+                    self.follow(next, generation: generation)
+                    return
+                } catch is MeetingLocked {
+                    break
+                } catch let error as APIError where CallRecovery.isFinal(status: error.status) {
+                    // The meeting ended meanwhile, or this person may not come back.
+                    break
+                } catch {
+                    continue
+                }
+            }
+            guard let self, self.live(generation) else { return }
+            self.finish(.ended)
         })
     }
 

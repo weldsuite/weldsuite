@@ -10,6 +10,7 @@ const env = vi.hoisted(() => ({
   isOwner: false,
   domainPurchase: true,
   searchParams: new URLSearchParams(),
+  createRecord: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -35,7 +36,7 @@ vi.mock('@/hooks/queries/use-host-queries', () => {
   const mutation = () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false });
   return {
     useToggleAutoRenew: mutation,
-    useCreateDnsRecord: mutation,
+    useCreateDnsRecord: () => ({ mutate: vi.fn(), mutateAsync: env.createRecord, isPending: false }),
     useUpdateDnsRecord: mutation,
     useDeleteDnsRecord: mutation,
   };
@@ -125,6 +126,25 @@ describe('DomainDetailContent Renew now', () => {
   it('not for a domain registered elsewhere', async () => {
     await openMenu(domain({ registrar: 'GoDaddy' }));
     expect(screen.queryByRole('menuitem', { name: td.renewNow })).not.toBeInTheDocument();
+  });
+});
+
+describe('DomainDetailContent Add Record', () => {
+  it('says what an A record needs instead of sending a hostname', async () => {
+    renderWithProviders(
+      <DomainDetailContent
+        domain={domain()}
+        dnsZone={null}
+        dnsRecords={[]}
+        dnsTemplates={[]}
+        initialUiState={{ showAddRecord: true }}
+      />,
+    );
+    await userEvent.type(screen.getByPlaceholderText('getacme.com'), '@');
+    await userEvent.type(screen.getByPlaceholderText(td.ipOrHostname), 'SMTP.GOOGLE.COM{Enter}');
+
+    expect(toast.error).toHaveBeenCalledWith(td.invalidIpv4);
+    expect(env.createRecord).not.toHaveBeenCalled();
   });
 });
 

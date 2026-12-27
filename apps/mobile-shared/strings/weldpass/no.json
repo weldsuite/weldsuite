@@ -177,22 +177,22 @@
     "copyPassword": "Kopier passord",
     "copyNumber": "Kopier kortnummer",
     "copyCvc": "Kopier sikkerhetskode",
-    "updatedMeta": "Oppdatert {time} · v{version}",
-    "auditNote": "Å vise eller kopiere en hemmelighet registreres i hvelvets aktivitet."
+    "tabDetails": "Detaljer",
+    "setField": "Angi {label}…",
+    "moreActions": "Flere handlinger",
+    "tabHistory": "Historikk"
   },
   "form": {
-    "editTitle": "Rediger «{title}»",
     "type": "Type",
     "vault": "Hvelv",
     "title": "Tittel",
     "titleRequired": "Skriv inn en tittel.",
     "url": "Nettsted",
     "urlPlaceholder": "https://example.com",
-    "username": "Brukernavn",
+    "username": "Email or username",
     "password": "Passord",
-    "generate": "Generer",
+    "generate": "Generate password",
     "totp": "2FA-kode",
-    "totpHelp": "Lim inn oppsettsnøkkelen (base32) eller otpauth://-lenken fra nettstedet.",
     "notes": "Notater",
     "content": "Notat",
     "cardholder": "Kortholder",
@@ -200,24 +200,25 @@
     "expiry": "Utløper",
     "cvc": "Sikkerhetskode",
     "apps": "Android-apper",
-    "appsHelp": "Pakkenavn, ett per linje (f.eks. com.example.app). Android-telefonen din tilbyr denne påloggingen i disse appene.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Ikke et gyldig Android-pakkenavn: {apps}",
     "noWritableVault": "Du kan ikke legge til elementer i noe hvelv.",
     "saved": "Elementet ble lagret",
     "created": "Element lagt til",
     "fromAutofill": "Lagre påloggingen du nettopp brukte",
-    "addTitle": "Legg til vare",
-    "addDescription": "Velg hva som skal lagres og hvor det skal oppbevares.",
-    "editDescription": "Lagring erstatter elementet og beholder den forrige versjonen i historikken.",
-    "typeLocked": "Typen kan ikke endres etter at elementet er opprettet.",
     "sharedVaultHint": "Alle i dette hvelvet vil kunne se dette elementet.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/ÅÅ"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/ÅÅ",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Annet",
+    "required": "Påkrevd"
   },
   "customFields": {
     "title": "Egendefinerte felt",
     "add": "Legg til felt",
-    "label": "Etikett",
     "labelPlaceholder": "Feltnavn",
     "labelRequired": "Skriv inn en etikett.",
     "value": "Verdi",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Mal",
-    "blank": "Ingen mal",
-    "builtIn": "Innebygd",
-    "workspace": "Arbeidsområdet ditt",
-    "switchHint": "Bytte beholder feltene du har fylt ut."
+  "history": {
+    "loadFailed": "Kunne ikke laste inn historikken.",
+    "restoreFailed": "Kunne ikke gjenopprette den versjonen.",
+    "restore": "Gjenopprett",
+    "restored": "Versjon gjenopprettet",
+    "restoreNote": "Gjenoppretting lagrer den gamle versjonen som en ny, så ingenting overskrives.",
+    "current": "gjeldende",
+    "actions": {
+      "created": "Opprettet",
+      "updated": "Oppdatert",
+      "restored": "Gjenopprettet",
+      "deleted": "Slettet"
+    }
+  },
+  "newItem": {
+    "card": "Kredittkort",
+    "contact": "Kontaktinformasjon",
+    "document": "Dokument",
+    "idCard": "ID-kort",
+    "driversLicense": "Driver’s license",
+    "passport": "Pass",
+    "otherDocument": "Other document",
+    "address": "Adresse"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generator",
     "length": "Lengde: {count}",
+    "lengthLabel": "Lengde",
     "uppercase": "Store bokstaver",
     "digits": "Siffer",
     "symbols": "Symboler",
     "regenerate": "Generer et nytt",
     "copy": "Kopier passord",
+    "copied": "Kopiert",
     "use": "Bruk dette passordet",
     "hint": "Tegn som ligner hverandre (l, 1, I, O, 0) er utelatt, slik at det kan leses opp eller skrives inn fra en skjerm."
   },

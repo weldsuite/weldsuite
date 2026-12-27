@@ -17,6 +17,7 @@ export function makeProject(overrides: Partial<PanelProjectDto> = {}): PanelProj
       recordingSampleRate: 1,
       excludedUrls: ['/admin/*'],
       ipFilters: [],
+      botFilter: true,
       aiEnabled: true,
     },
     createdByUserId: 'user_1',

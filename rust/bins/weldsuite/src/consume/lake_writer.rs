@@ -1,11 +1,12 @@
 //! The lakehouse writer: rows from NATS into the Iceberg tables, for two
 //! subscribers.
 //!
-//! - **`panel-writer`** (ADR EVT-019): WeldPanel's rows into its five
+//! - **`panel-writer`** (ADR EVT-019): WeldPanel's rows into its six
 //!   tables. `PANEL_EVENTS` (`panel.events.v1.<ws>`, the collector's
-//!   `events_v1` rows) feeds `events_v1`; `PANEL_STATE` feeds the other four
+//!   `events_v1` rows) feeds `events_v1`; `PANEL_STATE` feeds the other five
 //!   tables, one subject each (`panel.identities.v1`, `panel.people.v1`,
-//!   `panel.groups.v1`, `panel.replays.v1` → `replay_chunks_v1`), with a
+//!   `panel.groups.v1`, `panel.replays.v1` → `replay_chunks_v1`,
+//!   `panel.bots.v1` → `bot_events_v1`), with a
 //!   durable consumer each (`panel-writer-<table>`). Each message is its
 //!   row.
 //! - **`analytics`** (ADR EVT-023): every app's entity events from the hub
@@ -202,7 +203,7 @@ impl Feed {
     }
 }
 
-/// WeldPanel's five feeds.
+/// WeldPanel's feeds, one per table.
 pub(crate) fn feeds(streams: &PanelStreams) -> Vec<Feed> {
     let state =
         |table, prefix: &str| Feed::panel(table, streams.state.clone(), format!("{prefix}.>"));
@@ -219,6 +220,10 @@ pub(crate) fn feeds(streams: &PanelStreams) -> Vec<Feed> {
         state(
             PanelTable::ReplayChunks,
             weldsuite_adapters_oss::PANEL_REPLAYS_SUBJECT,
+        ),
+        state(
+            PanelTable::BotEvents,
+            weldsuite_adapters_oss::PANEL_BOTS_SUBJECT,
         ),
     ]
 }
@@ -977,6 +982,7 @@ mod tests {
                     "PANEL_STATE",
                     "panel.replays.v1.>"
                 ),
+                ("panel-writer-bot_events", "PANEL_STATE", "panel.bots.v1.>"),
             ]
             .map(|(a, b, c)| (a.to_owned(), b.to_owned(), c.to_owned()))
         );

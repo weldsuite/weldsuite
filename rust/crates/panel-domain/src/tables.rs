@@ -12,5 +12,7 @@ pub const IDENTITIES: &str = "identities_v1";
 pub const PEOPLE: &str = "people_v1";
 /// `groups_v1`: one row per group profile change.
 pub const GROUPS: &str = "groups_v1";
+/// `bot_events_v1`: one row per event of a bot, kept 30 days.
+pub const BOT_EVENTS: &str = "bot_events_v1";
 /// `replay_chunks_v1`: one row per recording chunk.
 pub const REPLAY_CHUNKS: &str = "replay_chunks_v1";

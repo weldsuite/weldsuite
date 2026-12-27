@@ -163,8 +163,6 @@ enum PassStrings {
     static var customFieldsKindsText: String { tr("customFields.kinds.text") }
     /// Link
     static var customFieldsKindsUrl: String { tr("customFields.kinds.url") }
-    /// Label
-    static var customFieldsLabel: String { tr("customFields.label") }
     /// Field name
     static var customFieldsLabelPlaceholder: String { tr("customFields.labelPlaceholder") }
     /// Enter a label.
@@ -201,16 +199,18 @@ enum PassStrings {
     static var errorsOffline: String { tr("errors.offline") }
     /// You can view this vault, not change it.
     static var errorsViewerOnly: String { tr("errors.viewerOnly") }
-    /// Choose what to store and where to keep it.
-    static var formAddDescription: String { tr("form.addDescription") }
-    /// Add item
-    static var formAddTitle: String { tr("form.addTitle") }
+    /// Add Android app
+    static var formAddApp: String { tr("form.addApp") }
+    /// Add 2FA code
+    static var formAddTotp: String { tr("form.addTotp") }
     /// Android apps
     static var formApps: String { tr("form.apps") }
-    /// Package names, one per line (e.g. com.example.app). Your Android phone offers this login in those apps.
-    static var formAppsHelp: String { tr("form.appsHelp") }
     /// Not an Android package name: {apps}
     static func formAppsInvalid(apps: String) -> String { tr("form.appsInvalid", apps) }
+    /// com.example.app
+    static var formAppsPlaceholder: String { tr("form.appsPlaceholder") }
+    /// Card details
+    static var formCardDetails: String { tr("form.cardDetails") }
     /// Cardholder
     static var formCardholder: String { tr("form.cardholder") }
     /// Note
@@ -219,26 +219,28 @@ enum PassStrings {
     static var formCreated: String { tr("form.created") }
     /// Security code
     static var formCvc: String { tr("form.cvc") }
-    /// Saving replaces the item and keeps the earlier version in its history.
-    static var formEditDescription: String { tr("form.editDescription") }
-    /// Edit “{title}”
-    static func formEditTitle(title: String) -> String { tr("form.editTitle", title) }
     /// Expiry
     static var formExpiry: String { tr("form.expiry") }
     /// MM/YY
     static var formExpiryPlaceholder: String { tr("form.expiryPlaceholder") }
     /// Save the login you just used
     static var formFromAutofill: String { tr("form.fromAutofill") }
-    /// Generate
+    /// Generate password
     static var formGenerate: String { tr("form.generate") }
+    /// Login details
+    static var formLoginDetails: String { tr("form.loginDetails") }
     /// You can’t add items to any vault.
     static var formNoWritableVault: String { tr("form.noWritableVault") }
     /// Notes
     static var formNotes: String { tr("form.notes") }
     /// Card number
     static var formNumber: String { tr("form.number") }
+    /// Other
+    static var formOther: String { tr("form.other") }
     /// Password
     static var formPassword: String { tr("form.password") }
+    /// Required
+    static var formRequired: String { tr("form.required") }
     /// Item saved
     static var formSaved: String { tr("form.saved") }
     /// Everyone in this vault will be able to see this item.
@@ -249,22 +251,20 @@ enum PassStrings {
     static var formTitleRequired: String { tr("form.titleRequired") }
     /// 2FA code
     static var formTotp: String { tr("form.totp") }
-    /// Paste the setup key (base32) or the otpauth:// link from the site.
-    static var formTotpHelp: String { tr("form.totpHelp") }
-    /// JBSWY3DPEHPK3PXP · otpauth://totp/…
+    /// Setup key or otpauth:// link
     static var formTotpPlaceholder: String { tr("form.totpPlaceholder") }
     /// Type
     static var formType: String { tr("form.type") }
-    /// The type can’t be changed after creating the item.
-    static var formTypeLocked: String { tr("form.typeLocked") }
     /// Website
     static var formUrl: String { tr("form.url") }
     /// https://example.com
     static var formUrlPlaceholder: String { tr("form.urlPlaceholder") }
-    /// Username
+    /// Email or username
     static var formUsername: String { tr("form.username") }
     /// Vault
     static var formVault: String { tr("form.vault") }
+    /// Copied
+    static var generatorCopied: String { tr("generator.copied") }
     /// Copy password
     static var generatorCopy: String { tr("generator.copy") }
     /// Digits
@@ -273,6 +273,8 @@ enum PassStrings {
     static var generatorHint: String { tr("generator.hint") }
     /// Length: {count}
     static func generatorLength(count: Int) -> String { tr("generator.length", count) }
+    /// Password length
+    static var generatorLengthLabel: String { tr("generator.lengthLabel") }
     /// Generate another
     static var generatorRegenerate: String { tr("generator.regenerate") }
     /// Symbols
@@ -301,10 +303,28 @@ enum PassStrings {
     static var healthTitle: String { tr("health.title") }
     /// Weak
     static var healthWeak: String { tr("health.weak") }
+    /// Created
+    static var historyActionsCreated: String { tr("history.actions.created") }
+    /// Deleted
+    static var historyActionsDeleted: String { tr("history.actions.deleted") }
+    /// Restored
+    static var historyActionsRestored: String { tr("history.actions.restored") }
+    /// Updated
+    static var historyActionsUpdated: String { tr("history.actions.updated") }
+    /// current
+    static var historyCurrent: String { tr("history.current") }
+    /// Could not load the history.
+    static var historyLoadFailed: String { tr("history.loadFailed") }
+    /// Restore
+    static var historyRestore: String { tr("history.restore") }
+    /// Could not restore that version.
+    static var historyRestoreFailed: String { tr("history.restoreFailed") }
+    /// Restoring saves the old version as a new one, so nothing is overwritten.
+    static var historyRestoreNote: String { tr("history.restoreNote") }
+    /// Version restored
+    static var historyRestored: String { tr("history.restored") }
     /// Android apps
     static var itemApps: String { tr("item.apps") }
-    /// Revealing or copying a secret is recorded in the vault activity.
-    static var itemAuditNote: String { tr("item.auditNote") }
     /// Cardholder
     static var itemCardholder: String { tr("item.cardholder") }
     /// Note
@@ -339,6 +359,8 @@ enum PassStrings {
     static var itemHidden: String { tr("item.hidden") }
     /// Hide
     static var itemHide: String { tr("item.hide") }
+    /// More actions
+    static var itemMoreActions: String { tr("item.moreActions") }
     /// This item no longer exists
     static var itemNotFound: String { tr("item.notFound") }
     /// Notes
@@ -349,10 +371,16 @@ enum PassStrings {
     static var itemOpenWebsite: String { tr("item.openWebsite") }
     /// Password
     static var itemPassword: String { tr("item.password") }
+    /// Set {label}…
+    static func itemSetField(label: String) -> String { tr("item.setField", label) }
     /// Reveal
     static var itemShow: String { tr("item.show") }
     /// Show code
     static var itemShowCode: String { tr("item.showCode") }
+    /// Details
+    static var itemTabDetails: String { tr("item.tabDetails") }
+    /// History
+    static var itemTabHistory: String { tr("item.tabHistory") }
     /// 2FA code
     static var itemTotp: String { tr("item.totp") }
     /// Code expired.
@@ -363,8 +391,6 @@ enum PassStrings {
     static var itemTotpFailed: String { tr("item.totpFailed") }
     /// Needs a connection
     static var itemTotpOffline: String { tr("item.totpOffline") }
-    /// Updated {time} · v{version}
-    static func itemUpdatedMeta(time: String, version: String) -> String { tr("item.updatedMeta", time, version) }
     /// Username
     static var itemUsername: String { tr("item.username") }
     /// Vault
@@ -501,6 +527,22 @@ enum PassStrings {
     static var lockTouchId: String { tr("lock.touchId") }
     /// Unlock
     static var lockUnlock: String { tr("lock.unlock") }
+    /// Address
+    static var newItemAddress: String { tr("newItem.address") }
+    /// Credit card
+    static var newItemCard: String { tr("newItem.card") }
+    /// Contact info
+    static var newItemContact: String { tr("newItem.contact") }
+    /// Document
+    static var newItemDocument: String { tr("newItem.document") }
+    /// Driver’s license
+    static var newItemDriversLicense: String { tr("newItem.driversLicense") }
+    /// ID card
+    static var newItemIdCard: String { tr("newItem.idCard") }
+    /// Other document
+    static var newItemOtherDocument: String { tr("newItem.otherDocument") }
+    /// Passport
+    static var newItemPassport: String { tr("newItem.passport") }
     /// Check again
     static var noWorkspaceCheck: String { tr("noWorkspace.check") }
     /// Create a workspace
@@ -619,16 +661,6 @@ enum PassStrings {
     static var tabsSettings: String { tr("tabs.settings") }
     /// Vaults
     static var tabsVaults: String { tr("tabs.vaults") }
-    /// No template
-    static var templatesBlank: String { tr("templates.blank") }
-    /// Built in
-    static var templatesBuiltIn: String { tr("templates.builtIn") }
-    /// Template
-    static var templatesStartFrom: String { tr("templates.startFrom") }
-    /// Switching keeps the fields you filled in.
-    static var templatesSwitchHint: String { tr("templates.switchHint") }
-    /// Your workspace
-    static var templatesWorkspace: String { tr("templates.workspace") }
     /// Card
     static var typesCard: String { tr("types.card") }
     /// Cards

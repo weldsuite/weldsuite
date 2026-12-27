@@ -74,6 +74,7 @@ Creates, updates and deletes are checked in this order:
 | 409 | `DNS_RECORD_MANAGED_BY_WELDREACH` | The domain is connected to WeldReach, and the record is one WeldReach keeps for its mailboxes (MX, SPF, DKIM or DMARC) or would duplicate one. Disconnect the domain in WeldReach first. |
 | 423 | `RECORD_LOCKED` | An update or delete of a locked record. The message is the first lock's reason, and `details.reasons` lists every lock's reason. |
 | 400 | `BAD_REQUEST` | An update of a record WeldSuite never matched to the DNS host: it has no `externalRecordId`. |
+| 422 | `INVALID_DNS_RECORD` | The name or value doesn't fit the record's type, such as a hostname in an `A` record. `details.field` is `name` or `value`. Nothing is sent to the DNS host. |
 | 422 | `HETZNER_DNS_ERROR` | The DNS host refused the change or could not be reached; the message is its answer. The zone is re-synced anyway. |
 
 ---
@@ -162,7 +163,7 @@ Creates, updates and deletes are checked in this order:
     ### Optional attributes
 
     <Properties>
-      <Property name="ttl" type="integer">A whole number of seconds from 1 to 86,400. Left out: `3600`. `1` uses the zone's default, and values under 60 become 60.</Property>
+      <Property name="ttl" type="integer">A whole number of seconds from 1 to 86,400. Left out: `3600`. `1` uses the zone's default, and values under 60 become 60. Next to a record with the same name and type, the new record takes that record's TTL.</Property>
       <Property name="priority" type="integer">For MX and SRV, a whole number from 0 to 65,535.</Property>
       <Property name="comment" type="string">Up to 500 characters, kept with the record at the DNS host.</Property>
     </Properties>

@@ -1,9 +1,11 @@
 import * as React from 'react';
-import { usePathname } from '@/lib/router';
+import { usePathname, useRouter } from '@/lib/router';
 import { BreadcrumbHeader } from '@/components/breadcrumb-header';
 import { ModuleContent } from '@/components/layout/module-content';
 import { FloatingSaveBarDock, FloatingSaveBarProvider } from '@weldsuite/ui/components/floating-save-bar';
 import { useI18n } from '@/lib/i18n/provider';
+import { isBusinessSettingsPath } from '@/lib/personal-settings';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { buildBreadcrumbSegments } from './breadcrumbs';
 import { DESK_SETTINGS_GRID_CLASS, getContentWrapperClassName } from './content-wrapper';
 
@@ -56,7 +58,19 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
   const ts = t.settings;
   const pathname = usePathname();
 
-  const segments = buildBreadcrumbSegments(pathname, ts.title, ts.menu, {
+  const router = useRouter();
+  const { isPersonal } = usePersonalWorkspace();
+  // A company page opened by its URL in a private person's workspace.
+  const isLeftOut = isPersonal && isBusinessSettingsPath(pathname);
+  React.useEffect(() => {
+    if (isLeftOut) router.replace('/settings');
+  }, [isLeftOut, router]);
+
+  // The same pages under the titles the menu gives them.
+  const menu = isPersonal
+    ? { ...ts.menu, teamMembers: ts.menu.members, businessSettings: ts.menu.workspaceDetails }
+    : ts.menu;
+  const segments = buildBreadcrumbSegments(pathname, ts.title, menu, {
     '/settings/apps/welddesk/chat-widget': ts.welddesk.chatWidgetTitle,
     '/settings/apps/welddesk/email': ts.welddesk.emailTitle,
     '/settings/apps/welddesk/phone': ts.welddesk.phoneTitle,
@@ -93,7 +107,7 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
           ) : undefined
         }
       >
-        <div className={getContentWrapperClassName(pathname)}>{children}</div>
+        <div className={getContentWrapperClassName(pathname)}>{isLeftOut ? null : children}</div>
         {/* A page's FloatingSaveBar shows here, at the bottom of the screen. */}
         <FloatingSaveBarDock className={getSaveBarDockClassName(pathname)} />
       </ModuleContent>

@@ -23,7 +23,7 @@ Every plan includes a number of events and recordings each month. Above that, us
 
 - Usage is counted for the whole workspace, across all projects.
 - A month runs from the first to the last day of the calendar month in UTC.
-- **Events** are all events WeldPanel accepts: pageviews, clicks, your own events, frustration signals, and events sent from your server or imported. Events from visitors who did not consent count too.
+- **Events** are all events WeldPanel accepts: pageviews, clicks, your own events, frustration signals, and events sent from your server or imported. Events from visitors who did not consent count too. Visits by [bots](/weldpanel/bots) do not count, unless you turned the bot filter off.
 - **Recordings** are recorded visits: one per visit, however long it is.
 
 ---

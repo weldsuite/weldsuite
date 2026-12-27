@@ -177,22 +177,22 @@
     "copyPassword": "Şifreyi kopyala",
     "copyNumber": "Kart numarasını kopyala",
     "copyCvc": "Güvenlik kodunu kopyala",
-    "updatedMeta": "{time} tarihinde güncellendi · v{version}",
-    "auditNote": "Bir gizli bilginin gösterilmesi veya kopyalanması kasa etkinliğine kaydedilir."
+    "tabDetails": "Ayrıntılar",
+    "setField": "{label} ayarla…",
+    "moreActions": "Diğer işlemler",
+    "tabHistory": "Geçmiş"
   },
   "form": {
-    "editTitle": "“{title}” düzenle",
     "type": "Tür",
     "vault": "Kasa",
     "title": "Başlık",
     "titleRequired": "Bir başlık girin.",
     "url": "Web sitesi",
     "urlPlaceholder": "https://example.com",
-    "username": "Kullanıcı adı",
+    "username": "Email or username",
     "password": "Parola",
-    "generate": "Oluştur",
+    "generate": "Generate password",
     "totp": "2FA kodu",
-    "totpHelp": "Sitenin kurulum anahtarını (base32) veya otpauth:// bağlantısını yapıştırın.",
     "notes": "Notlar",
     "content": "Not",
     "cardholder": "Kart sahibi",
@@ -200,24 +200,25 @@
     "expiry": "Son kullanma",
     "cvc": "Güvenlik kodu",
     "apps": "Android uygulamaları",
-    "appsHelp": "Paket adları, her satıra bir tane (örn. com.example.app). Android telefonunuz bu giriş bilgisini bu uygulamalarda sunar.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Geçerli bir Android paket adı değil: {apps}",
     "noWritableVault": "Hiçbir kasaya öğe ekleyemezsiniz.",
     "saved": "Öğe kaydedildi",
     "created": "Öğe eklendi",
     "fromAutofill": "Az önce kullandığınız giriş bilgisini kaydedin",
-    "addTitle": "Kalem ekle",
-    "addDescription": "Neyin saklanacağını ve nerede tutulacağını seçin.",
-    "editDescription": "Kaydetmek öğeyi değiştirir ve önceki sürümü geçmişinde tutar.",
-    "typeLocked": "Öğe oluşturulduktan sonra tür değiştirilemez.",
     "sharedVaultHint": "Bu kasadaki herkes bu öğeyi görebilecek.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "AA/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "AA/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Diğer",
+    "required": "Zorunlu"
   },
   "customFields": {
     "title": "Özel alanlar",
     "add": "Alan ekle",
-    "label": "Etiket",
     "labelPlaceholder": "Alan adı",
     "labelRequired": "Bir etiket girin.",
     "value": "Değer",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Şablon",
-    "blank": "Şablon yok",
-    "builtIn": "Yerleşik",
-    "workspace": "Çalışma alanınız",
-    "switchHint": "Değiştirmek, doldurduğunuz alanları korur."
+  "history": {
+    "loadFailed": "Geçmiş yüklenemedi.",
+    "restoreFailed": "Bu sürüm geri yüklenemedi.",
+    "restore": "Geri yükle",
+    "restored": "Sürüm geri yüklendi",
+    "restoreNote": "Geri yüklemek eski sürümü yeni bir sürüm olarak kaydeder, bu yüzden hiçbir şey üzerine yazılmaz.",
+    "current": "güncel",
+    "actions": {
+      "created": "Oluşturuldu",
+      "updated": "Güncellendi",
+      "restored": "Geri yüklendi",
+      "deleted": "Silindi"
+    }
+  },
+  "newItem": {
+    "card": "Kredi kartı",
+    "contact": "Bu çalıştırmada çalışan yok.",
+    "document": "Belge",
+    "idCard": "Kimlik kartı",
+    "driversLicense": "Driver’s license",
+    "passport": "Pasaport",
+    "otherDocument": "Other document",
+    "address": "Adres"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Oluşturucu",
     "length": "Uzunluk: {count}",
+    "lengthLabel": "Uzunluk",
     "uppercase": "Büyük harf",
     "digits": "Basamak",
     "symbols": "Simgeler",
     "regenerate": "Başka birini üret",
     "copy": "Şifreyi kopyala",
+    "copied": "Kopyalandı",
     "use": "Bu şifreyi kullan",
     "hint": "Karıştırılabilecek karakterler (l, 1, I, O, 0) çıkarılır; böylece ekrandan okunabilir ya da yazılabilir."
   },

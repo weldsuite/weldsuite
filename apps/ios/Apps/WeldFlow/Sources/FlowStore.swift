@@ -439,7 +439,7 @@ final class FlowStore {
             description: nonBlank(item.description),
             status: item.status,
             color: item.color,
-            endDate: FlowLogic.day(item.endDate),
+            endDate: item.endDate,
             totalTasks: item.totalTasks,
             completedTasks: item.completedTasks,
             openTasks: item.openTasks,

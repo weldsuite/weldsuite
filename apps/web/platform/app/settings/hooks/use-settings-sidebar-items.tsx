@@ -34,6 +34,8 @@ import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-lay
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useI18n } from '@/lib/i18n/provider';
 import { isRouteOffered } from '@/lib/edition-routes';
+import { isSettingsPathOffered } from '@/lib/personal-settings';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { isFeatureAvailable } from '@/lib/edition';
 import { usePermissions } from '@weldsuite/permissions/react';
 
@@ -95,6 +97,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
   const { can } = usePermissions();
   const canManageAi = can('ai:manage');
   const canManageObjects = can('weldobjects:manage');
+  const { isPersonal, hasMembers, hasAi } = usePersonalWorkspace();
 
   const installedAppCodes = React.useMemo(
     // Canonical codes, so a workspace still on a legacy code (`accounting`, `commerce`) gets its entry.
@@ -145,7 +148,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
       {
         group: ts.menu.workspace,
         items: [
-          { title: ts.menu.teamMembers, href: '/settings/team', icon: Users },
+          { title: isPersonal ? ts.menu.members : ts.menu.teamMembers, href: '/settings/team', icon: Users },
           { title: ts.roles.title, href: '/settings/roles', icon: ShieldCheck },
           { title: ts.menu.sso, href: '/settings/sso', icon: Fingerprint },
           // Kubernetes editions with AI configured (hidden elsewhere by the edition check below).
@@ -154,7 +157,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
           { title: ts.menu.outsideEu, href: '/settings/outside-eu', icon: Globe },
           { title: ts.menu.plans, href: '/settings/plans', icon: CreditCard },
           { title: ts.menu.billing, href: '/settings/billing', icon: Receipt },
-          { title: ts.menu.businessSettings, href: '/settings/business', icon: Building, isActive: pathname === '/settings/business' || pathname === '/settings/general' },
+          { title: isPersonal ? ts.menu.workspaceDetails : ts.menu.businessSettings, href: '/settings/business', icon: Building, isActive: pathname === '/settings/business' || pathname === '/settings/general' },
           { title: ts.menu.brandKit, href: '/settings/brand-kit', icon: Palette },
           // WeldBooks entities and WeldHR payroll employers.
           ...(hasEntityApps
@@ -181,9 +184,12 @@ export function useSettingsSidebarItems(enabled: boolean) {
       },
     ];
     // Edition flags (4.F3): only pages this deployment serves (no billing,
-    // SSO, integrations, … where the backend lacks them).
-    return groups.map((group) => ({ ...group, items: group.items.filter((item) => isRouteOffered(item.href)) }));
-  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi, canManageObjects]);
+    // SSO, integrations, … where the backend lacks them). Private people get no company pages.
+    return groups.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => isRouteOffered(item.href) && isSettingsPathOffered(item.href, { isPersonal, hasMembers, hasAi })),
+    }));
+  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi, canManageObjects, isPersonal, hasMembers, hasAi]);
 
   const sidebarProps = React.useMemo(
     () => ({ appName: ts.title, showBackButton: true, onBack: handleBack }),

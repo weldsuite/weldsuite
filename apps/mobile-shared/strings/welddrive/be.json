@@ -44,6 +44,8 @@
     "sortSize": "Памер",
     "listView": "Спіс",
     "gridView": "Выгляд сеткі",
+    "filter": "Фільтр",
+    "filterAll": "Усе",
     "empty": "Файлаў пакуль няма",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Гэтая папка пустая",

@@ -1810,6 +1810,7 @@
   "Refresh failed": "Endurnýjun mistókst",
   "Relationship": "Tengsl",
   "Release": "Útgáfa",
+  "Reminder": "Áminning",
   "Remove the connection to switch between OpenID Connect and SAML.": "Fjarlægðu tenginguna til að skipta á milli OpenID Connect og SAML.",
   "Remove the identity provider connection before changing the domain.": "Fjarlægðu tenginguna við auðkenningarveituna áður en þú breytir léninu.",
   "Remove the identity provider connection before removing the domain.": "Fjarlægðu tenginguna við auðkenningarveituna áður en þú fjarlægir lénið.",

@@ -21,7 +21,7 @@ class CallForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val video = intent?.getBooleanExtra(EXTRA_VIDEO, false) == true
-        val notification = CallRinging.ongoingNotification(this, intent?.getStringExtra(EXTRA_TITLE), video)
+        val notification = CallRinging.ongoingNotification(this, intent?.getStringExtra(EXTRA_TITLE), video, since ?: System.currentTimeMillis())
         try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, types(video))
         } catch (_: RuntimeException) {
@@ -47,8 +47,12 @@ class CallForegroundService : Service() {
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_VIDEO = "video"
 
+        /** When the call was joined, for the notification's clock: an update (the camera on) doesn't start it over. */
+        private var since: Long? = null
+
         /** Start (or update) the service for the joined call. */
         fun start(context: Context, title: String?, video: Boolean) {
+            if (since == null) since = System.currentTimeMillis()
             val intent = Intent(context, CallForegroundService::class.java)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_VIDEO, video)
@@ -60,6 +64,7 @@ class CallForegroundService : Service() {
         }
 
         fun stop(context: Context) {
+            since = null
             context.stopService(Intent(context, CallForegroundService::class.java))
         }
     }

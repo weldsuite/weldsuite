@@ -444,6 +444,11 @@
     "email_scheduled",
     "reply_sent"
   ],
+  "email_follow_up": [
+    "created",
+    "cancelled",
+    "due"
+  ],
   "email_forward": [
     "created",
     "updated",

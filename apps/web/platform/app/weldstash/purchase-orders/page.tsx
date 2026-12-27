@@ -17,9 +17,10 @@ import { useRouter } from '@/lib/router';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useDeletePurchaseOrder, useInfinitePurchaseOrders } from '@/hooks/queries/use-purchasing-queries';
-import { useWeldstashSuppliers, useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
+import { useAllWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate, formatMoney } from '../lib/numbers';
 import { OdooManagedBadge } from '../components/odoo-managed-badge';
+import { SupplierPicker, TOOLBAR_PICKER_CLASS, WarehousePicker } from '../components/record-pickers';
 import { PoFormDialog } from './components/po-form-dialog';
 import { PoStatusBadge } from './components/po-status-badge';
 import { isSentToOdoo, purchaseOrderActions } from './lib/po-actions';
@@ -52,8 +53,7 @@ function PurchaseOrdersContent() {
   const hasFilters = Object.keys(filters).length > 1;
 
   const orders = useInfinitePurchaseOrders(filters);
-  const suppliers = useWeldstashSuppliers({ limit: 100 });
-  const warehouses = useWeldstashWarehouses({ limit: 100 });
+  const warehouses = useAllWeldstashWarehouses();
   const deleteOrder = useDeletePurchaseOrder();
 
   const rows = useMemo(() => orders.data?.pages.flatMap((page) => page.data ?? []) ?? [], [orders.data]);
@@ -131,19 +131,19 @@ function PurchaseOrdersContent() {
           ariaLabel={t.filters.status}
           options={PURCHASE_ORDER_STATUSES.map((s) => ({ value: s, label: (t.status as Record<string, string>)[s] ?? s }))}
         />
-        <FilterSelect
+        <SupplierPicker
+          className={TOOLBAR_PICKER_CLASS}
           value={supplierId}
-          onChange={setSupplierId}
-          allLabel={t.filters.allSuppliers}
-          ariaLabel={t.filters.supplier}
-          options={(suppliers.data?.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+          onChange={(id) => setSupplierId(id || undefined)}
+          emptyLabel={t.filters.allSuppliers}
+          aria-label={t.filters.supplier}
         />
-        <FilterSelect
+        <WarehousePicker
+          className={TOOLBAR_PICKER_CLASS}
           value={warehouseId}
-          onChange={setWarehouseId}
-          allLabel={t.filters.allWarehouses}
-          ariaLabel={t.filters.warehouse}
-          options={(warehouseRows ?? []).map((w) => ({ value: w.id, label: w.name }))}
+          onChange={(id) => setWarehouseId(id || undefined)}
+          emptyLabel={t.filters.allWarehouses}
+          aria-label={t.filters.warehouse}
         />
         <div className="ml-auto">
           {canCreate && (

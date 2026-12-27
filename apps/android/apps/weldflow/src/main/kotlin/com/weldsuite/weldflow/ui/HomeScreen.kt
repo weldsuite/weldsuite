@@ -266,7 +266,7 @@ fun GroupTitle(text: String) {
 @Composable
 fun ProjectRow(project: Project, modifier: Modifier = Modifier, showEndDate: Boolean = false, onClick: () -> Unit) {
     val locale = appLocale()
-    val end = project.endDate
+    val end = FlowLogic.day(project.endDate)
     RecordRow(
         title = project.name,
         leading = { ColorSwatch(storedColor(project.color)) },

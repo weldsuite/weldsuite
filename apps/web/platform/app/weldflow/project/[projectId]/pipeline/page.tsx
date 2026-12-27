@@ -1,4 +1,6 @@
 
+import { useTaskDates } from '@/contexts/task-dates-context';
+import type { TaskDates } from '@/lib/task-dates';
 import { useParams, usePathname, useRouter, useSearchParams } from '@/lib/router';
 import { useState, useEffect, useCallback, useRef, useMemo, type ComponentProps } from 'react';
 
@@ -47,7 +49,7 @@ import {
 } from 'lucide-react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { toast } from 'sonner';
-import { TASK_DELETED_EVENT } from '@/components/objects/task/use-task-data';
+import { TASK_DELETED_EVENT, TASKS_CHANGED_EVENT } from '@/components/objects/task/use-task-data';
 import { tasksApi, membersApi, stagesApi, labelsApi } from '@/app/weldflow/lib/api-client';
 import {
   Dialog,
@@ -86,6 +88,7 @@ import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { useProjectDelivery, useUpdateProjectDelivery, useProjectSprints } from '@/hooks/queries/use-flow-agile-queries';
 import { TaskTypeBadge } from '@/components/weldflow/agile/task-type-badge';
 import { SprintBar } from './_components/sprint-bar';
+import { dueDateBounds, localDay } from '@/app/weldflow/lib/due-date';
 import { defaultSprintId } from '@/app/weldflow/lib/sprint-metrics';
 import { WIP_LIMIT_MAX } from '@weldsuite/app-api-client/schemas/flow-agile';
 import { FlowProjectBoardSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
@@ -206,9 +209,10 @@ function mapTaskToFeature(
   task: RawPipelineTask,
   statusToStageId: Map<string, string> | undefined,
   fallbacks: FeatureFallbacks,
+  taskDates: TaskDates,
 ): TaskFeature {
-  const startDate = task.startDate ? new Date(task.startDate) : new Date();
-  const endDate = task.dueDate ? new Date(task.dueDate) : new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const startDate = taskDates.read(task.startDate) ?? taskDates.now();
+  const endDate = taskDates.read(task.dueDate) ?? new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 
   const resolvedColumn =
     (task.stageId && statusToStageId?.get(task.stageId)) ||
@@ -660,7 +664,9 @@ function matchesAssigneeFilter(feature: TaskFeature, filter: ActiveFilter): bool
 }
 
 function matchesDueFilter(feature: TaskFeature, filter: ActiveFilter): boolean {
-  const dueDate = feature.endAt.toISOString().split('T')[0];
+  // Without a due date `endAt` is a placeholder, which no date filter matches.
+  if (!feature.hasDueDate) return false;
+  const dueDate = localDay(feature.endAt);
   if (filter.operator === 'is') return dueDate === filter.value;
   if (filter.operator === 'before') return dueDate < filter.value;
   if (filter.operator === 'after') return dueDate > filter.value;
@@ -790,6 +796,7 @@ function BoardSprintBar({
 
 export function PipelineView({ projectId, sprintId = null, embedded = false, onSprintChange }: Readonly<PipelineViewProps>) {
   const { t, format, plural } = useI18n();
+  const taskDates = useTaskDates();
   const stageLabel = useStageLabel();
   const { canWrite, isAdmin } = useProjectPermissions();
   const { can } = usePermissions();
@@ -909,7 +916,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
       }
       if (tasksResult.success && tasksResult.data) {
         const tasks = tasksResult.data as RawPipelineTask[];
-        setFeatures(tasks.map((task) => mapTaskToFeature(task, statusToStageId, featureFallbacks)));
+        setFeatures(tasks.map((task) => mapTaskToFeature(task, statusToStageId, featureFallbacks, taskDates)));
       } else {
         setError(tasksResult.error || t.projects.pipeline.failedToLoadData);
       }
@@ -926,7 +933,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
     // below, and keying it on the translation object would re-fetch on every
     // locale switch instead of just re-translating the (rare) error string.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, activeSprintId]);
+  }, [projectId, activeSprintId, taskDates]);
 
   useEffect(() => { void loadData(); }, [loadData]);
 
@@ -944,6 +951,25 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
   }, []);
 
   const statusToStageId = useMemo(() => buildStatusToStageId(columns), [columns]);
+
+  // A task changed in the task panel: load the cards again, without dimming the board.
+  useEffect(() => {
+    let latest = 0;
+    const onChanged = async () => {
+      const refresh = ++latest;
+      const result = await tasksApi.listAllPages(projectId, activeSprintId ? { sprintId: activeSprintId } : undefined);
+      // A newer change or another sprint has its own answer coming.
+      if (refresh !== latest || !result.success || !result.data) return;
+      const tasks = result.data as RawPipelineTask[];
+      setFeatures(tasks.map((task) => mapTaskToFeature(task, statusToStageId, featureFallbacks, taskDates)));
+    };
+    const listener = () => void onChanged();
+    window.addEventListener(TASKS_CHANGED_EVENT, listener);
+    return () => {
+      latest = -1;
+      window.removeEventListener(TASKS_CHANGED_EVENT, listener);
+    };
+  }, [projectId, activeSprintId, statusToStageId, featureFallbacks, taskDates]);
 
   // Filtered features
   const filteredFeatures = useMemo(() => {
@@ -1006,7 +1032,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
   const showNextRecurringTask = async (nextTaskId: string) => {
     const next = await tasksApi.get(projectId, nextTaskId);
     if (next.success && next.data) {
-      setFeatures(prev => [...prev, mapTaskToFeature(next.data as RawPipelineTask, statusToStageId, featureFallbacks)]);
+      setFeatures(prev => [...prev, mapTaskToFeature(next.data as RawPipelineTask, statusToStageId, featureFallbacks, taskDates)]);
       toast.success(t.projects.pipeline.nextRecurringCreated);
     }
   };
@@ -1145,12 +1171,12 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
         status: targetStage?.systemStatus ?? targetStageId,
         priority: data.priority,
         assigneeIds: resolvedIds,
-        dueDate: data.dueDate?.toISOString(),
+        dueDate: taskDates.write(data.dueDate),
         duration: data.duration,
       });
       if (result.success && result.data) {
         const newTask = result.data;
-        setFeatures(prev => [...prev, mapTaskToFeature(newTask, statusToStageId, featureFallbacks)]);
+        setFeatures(prev => [...prev, mapTaskToFeature(newTask, statusToStageId, featureFallbacks, taskDates)]);
         setShowCreateDialog(false);
         toast.success(t.projects.pipeline.taskCreated);
       } else {
@@ -1270,7 +1296,8 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
     const columnTasks = filteredFeatures.filter(f => f.column === columnId);
     const taskCount = columnTasks.length;
     const calcType = columnCalculations[columnId] || 'count';
-    const overdueTasks = columnTasks.filter(t => t.endAt < new Date()).length;
+    const { startOfToday } = dueDateBounds(taskDates.now());
+    const overdueTasks = columnTasks.filter(t => t.hasDueDate && t.endAt < startOfToday).length;
     const assigned = columnTasks.filter(t => t.owner).length;
     const unassigned = columnTasks.filter(t => !t.owner).length;
 
@@ -1542,7 +1569,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
             }
           }
           if (data.priority) updateData.priority = data.priority;
-          if (data.dueDate !== undefined) updateData.dueDate = data.dueDate ? data.dueDate.toISOString() : null;
+          if (data.dueDate !== undefined) updateData.dueDate = taskDates.write(data.dueDate ?? null);
           if (data.duration !== undefined) updateData.duration = data.duration;
           if (data.labels !== undefined) updateData.labels = data.labels;
           if (data.repeat !== undefined) updateData.repeat = data.repeat;
@@ -1561,7 +1588,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
                 ...(updateData.priority && { priority: updateData.priority }),
                 ...(updateData.dueDate !== undefined && {
                   hasDueDate: !!updateData.dueDate,
-                  ...(updateData.dueDate && { endAt: new Date(updateData.dueDate) }),
+                  ...(updateData.dueDate && { endAt: taskDates.read(updateData.dueDate) }),
                 }),
                 ...(updateData.labels !== undefined && { labels: updateData.labels }),
               });

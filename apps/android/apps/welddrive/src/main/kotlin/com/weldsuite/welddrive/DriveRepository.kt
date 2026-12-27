@@ -1,8 +1,11 @@
 package com.weldsuite.welddrive
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -75,7 +78,12 @@ class DriveRepository(private val env: AppEnvironment) {
     val changes: StateFlow<Int> = changesFlow.asStateFlow()
 
     private val membersLock = Mutex()
-    private var roster: Pair<String, List<DrivePerson>>? = null
+    private val roster = MutableStateFlow<Pair<String, List<DrivePerson>>?>(null)
+
+    /** The teammates known so far, by user id, without the person themselves: whose items a list shows. */
+    val teammates: Flow<Map<String, DrivePerson>> = roster.map { known ->
+        known?.second.orEmpty().filter { it.userId != env.session?.snapshot?.value?.person?.id }.associateBy { it.userId }
+    }
 
     private fun changed() = changesFlow.update { it + 1 }
 
@@ -90,10 +98,16 @@ class DriveRepository(private val env: AppEnvironment) {
         DriveSource.Starred -> Listing(files = files().filter { it.isStarred })
         DriveSource.Shared -> apiCall { api.listSharedWithMe() }.data.let { Listing(it.folders.map(::folder), it.files.map(::file)) }
         DriveSource.Trash -> apiCall { api.listTrash() }.data.let { Listing(it.folders.map(::folder), it.files.map(::record)) }
-        is DriveSource.Search -> Listing(
-            folders().filter { DriveLogic.matches(it, source.query) },
-            page(search = source.query.trim(), sortBy = "updatedAt", page = 1).first,
-        )
+        is DriveSource.Search -> found(source.query.trim(), source.filter)
+    }
+
+    /** The folders and files with [text] in their name that the filter lets through, the last changed first. */
+    private suspend fun found(text: String, filter: SearchFilter): Listing {
+        val folders = if (filter is SearchFilter.Kind) emptyList() else folders().filter { DriveLogic.matches(it, text) }
+        // The server filters by one type at a time; no type is every file.
+        val files = (filter.types ?: listOf(null)).flatMap { page(search = text, type = it, sortBy = "updatedAt", page = 1).first }
+        val listing = Listing(folders, files)
+        return if (filter == SearchFilter.All) listing else DriveLogic.sorted(listing, SortBy.MODIFIED)
     }
 
     /** Every file, or every file of a folder (empty: outside every folder), page after page. */
@@ -107,11 +121,18 @@ class DriveRepository(private val env: AppEnvironment) {
         return files.values.toList()
     }
 
-    private suspend fun page(folderId: String? = null, search: String? = null, sortBy: String, page: Int): Pair<List<DriveFile>, Boolean> {
+    private suspend fun page(
+        folderId: String? = null,
+        search: String? = null,
+        type: String? = null,
+        sortBy: String,
+        page: Int,
+    ): Pair<List<DriveFile>, Boolean> {
         val result = apiCall {
             api.listFiles(
                 folderId = folderId,
                 search = search,
+                type = type,
                 sortBy = sortBy,
                 sortOrder = "desc",
                 page = page,
@@ -249,7 +270,7 @@ class DriveRepository(private val env: AppEnvironment) {
     /** Active internal members; loaded once per person and workspace. */
     suspend fun members(): List<DrivePerson> = membersLock.withLock {
         val key = scopeKey()
-        roster?.takeIf { it.first == key }?.let { return@withLock it.second }
+        roster.value?.takeIf { it.first == key }?.let { return@withLock it.second }
         val members = mutableListOf<DrivePerson>()
         var cursor: String? = null
         do {
@@ -257,7 +278,19 @@ class DriveRepository(private val env: AppEnvironment) {
             page.data.mapTo(members) { DrivePerson(it.userId, it.name, it.email, it.picture) }
             cursor = page.pagination.cursor.takeIf { page.pagination.hasMore }
         } while (cursor != null && members.size < 2_000)
-        members.also { roster = key to it }
+        members.also { roster.value = key to it }
+    }
+
+    /** The team, for a list with a teammate's items in it. Without it the list just has no avatars. */
+    suspend fun loadOwners(listing: Listing) {
+        val me = env.session?.snapshot?.value?.person?.id
+        if ((listing.folders + listing.files).none { it.ownerId != null && it.ownerId != me }) return
+        try {
+            members()
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (_: Exception) {
+        }
     }
 
     // The public link
@@ -276,7 +309,7 @@ class DriveRepository(private val env: AppEnvironment) {
 
     /** Another person or workspace: nothing of the last one is kept. */
     fun clear() {
-        roster = null
+        roster.value = null
     }
 
     private fun scopeKey(): String {

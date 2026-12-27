@@ -60,6 +60,11 @@
     <string name="weldagent_chat_needs_credits">A csevegéshez kreditek kellenek, a munkaterületén pedig elfogytak. Töltsön fel kreditet a csevegés indításához.</string>
     <string name="weldagent_chat_new_title">Új csevegés</string>
     <string name="weldagent_chat_pick_agent">Kinek válaszoljon?</string>
+    <string name="weldagent_chat_report">Válasz bejelentése</string>
+    <string name="weldagent_chat_report_message">A WeldSuite megkapja ezt a választ és azt, amit lent írsz. A csevegés többi részét nem küldjük el.</string>
+    <string name="weldagent_chat_report_placeholder">Mi a baj vele? (nem kötelező)</string>
+    <string name="weldagent_chat_report_send">Bejelentés küldése</string>
+    <string name="weldagent_chat_report_sent">Köszönjük. Megnézzük ezt a választ.</string>
     <string name="weldagent_chat_title">Csevegés</string>
     <string name="weldagent_chat_top_up">Kreditek megtekintése</string>
     <string name="weldagent_chat_your_agents">Az Ön ügynökei</string>

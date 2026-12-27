@@ -3,19 +3,21 @@ import WeldCore
 
 /// A person's picture, or the first letter of their name when there is none
 /// (or it doesn't load): white on the colour the web platform gives that name,
-/// or in `tint` on a light wash of it when one is passed. The platform's shape:
+/// in `fill` when one is passed, or in `tint` on a light wash of it. The platform's shape:
 /// a rounded square with corners of about a third of the width.
 public struct AvatarView: View {
     let name: String?
     let url: URL?
     var size: CGFloat
     var tint: Color?
+    var fill: Color?
 
-    public init(name: String?, url: URL? = nil, size: CGFloat = 36, tint: Color? = nil) {
+    public init(name: String?, url: URL? = nil, size: CGFloat = 36, tint: Color? = nil, fill: Color? = nil) {
         self.name = name
         self.url = url
         self.size = size
         self.tint = tint
+        self.fill = fill
     }
 
     public var body: some View {
@@ -43,7 +45,7 @@ public struct AvatarView: View {
             .font(.inter(size: size * 0.42, weight: .semibold))
             .foregroundStyle(tint ?? .white)
             .frame(width: size, height: size)
-            .background(tint?.opacity(0.15) ?? PlatformColors.avatar(name ?? ""))
+            .background(tint?.opacity(0.15) ?? fill ?? PlatformColors.avatar(name ?? ""))
     }
 
     /// "Ann de Vries" → "AV", "ann@example.com" → "A".

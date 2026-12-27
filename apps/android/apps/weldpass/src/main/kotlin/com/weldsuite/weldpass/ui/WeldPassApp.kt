@@ -1,18 +1,14 @@
 package com.weldsuite.weldpass.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,13 +16,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -36,6 +33,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.weldsuite.weldpass.AppearancePreference
 import com.weldsuite.weldpass.ItemFormValues
+import com.weldsuite.weldpass.NewItem
 import com.weldsuite.weldpass.PassRepository
 import com.weldsuite.weldpass.R
 import com.weldsuite.weldpass.autofill.PendingSave
@@ -45,19 +43,17 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.ui.NavigationBar
 import org.weldsuite.ui.NavigationBarItem
-import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.tagged
 
 /** Shows a short message at the bottom of the screen (a copy, a failure). */
 val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }
 
-private enum class Tab(val route: String, val label: Int, val icon: ImageVector, val tag: String) {
-    // The platform sidebar's icons where Material has them: LockKeyhole, Wand2, Settings.
-    Items("items", R.string.weldpass_tabs_items, Icons.Outlined.Lock, "tab-items"),
-    Vaults("vaults", R.string.weldpass_tabs_vaults, Icons.Outlined.Inventory2, "tab-vaults"),
-    Generator("generator", R.string.weldpass_tabs_generator, Icons.Outlined.AutoFixHigh, "tab-generator"),
-    Settings("settings", R.string.weldpass_tabs_settings, Icons.Outlined.Settings, "tab-settings"),
+private enum class Tab(val route: String, val label: Int, @DrawableRes val icon: Int, val tag: String) {
+    // The platform sidebar's icons: LockKeyhole, Vault, Wand2.
+    Items("items", R.string.weldpass_tabs_items, R.drawable.lucide_lock_keyhole, "tab-items"),
+    Vaults("vaults", R.string.weldpass_tabs_vaults, R.drawable.lucide_vault, "tab-vaults"),
+    Generator("generator", R.string.weldpass_tabs_generator, R.drawable.lucide_rotate_ccw_key, "tab-generator"),
 }
 
 /** WeldPass once signed in, in a workspace and unlocked. */
@@ -78,15 +74,21 @@ fun WeldPassApp(
         if (autofillSave != null) {
             draft = autofillSave
             onAutofillSaveTaken()
-            nav.navigate("item/new?type=${Item.Type.LOGIN.value}&vaultId=")
+            nav.navigate("item/new?kind=${NewItem.LOGIN.id}&vaultId=")
         }
     }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val notify: (String) -> Unit = { message -> scope.launch { snackbar.showSnackbar(message) } }
-    // "Add item": the form, where the type is picked, as on the platform ("" = the default vault).
-    val addItem: (String) -> Unit = { vaultId -> nav.navigate("item/new?type=${Item.Type.LOGIN.value}&vaultId=$vaultId") }
+    // "Add item": the form for what was picked in the + menu ("" = the default vault).
+    val adding: (String) -> (NewItem) -> Unit = { vaultId -> { item -> nav.navigate("item/new?kind=${item.id}&vaultId=$vaultId") } }
+    val header = HeaderActions(
+        person = session.person,
+        search = { nav.navigate("search") { launchSingleTop = true } },
+        settings = { nav.navigate("settings") { launchSingleTop = true } },
+    )
     val openItem: (String, String) -> Unit = { vaultId, itemId -> nav.navigate("item/$vaultId/$itemId") }
+    val editItem: (String, String) -> Unit = { vaultId, itemId -> nav.navigate("item/$vaultId/$itemId/edit") }
 
     LaunchedEffect(session.workspace.id) {
         repository.useWorkspace(session.workspace.id)
@@ -103,33 +105,37 @@ fun WeldPassApp(
         ) { padding ->
             NavHost(nav, startDestination = Tab.Items.route, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable(Tab.Items.route) {
-                    ItemsScreen(repository, onOpen = openItem, onAdd = { addItem("") })
+                    ItemsScreen(env, repository, header, onOpen = openItem, onEdit = editItem, add = adding(""))
                 }
                 composable(Tab.Vaults.route) {
-                    VaultsScreen(repository, onOpen = { vaultId -> nav.navigate("vault/$vaultId") })
+                    VaultsScreen(repository, header, onOpen = { vaultId -> nav.navigate("vault/$vaultId") }, add = adding(""))
                 }
                 composable("vault/{vaultId}") { entry ->
+                    val vaultId = entry.arguments?.getString("vaultId").orEmpty()
                     VaultScreen(
+                        env = env,
                         repository = repository,
-                        vaultId = entry.arguments?.getString("vaultId").orEmpty(),
+                        vaultId = vaultId,
                         onBack = { nav.popBackStack() },
+                        onSearch = { nav.navigate("search?vaultId=$vaultId") { launchSingleTop = true } },
                         onOpen = openItem,
-                        onAdd = addItem,
+                        onEdit = editItem,
+                        add = adding(vaultId),
                     )
                 }
                 composable(
-                    "item/new?type={type}&vaultId={vaultId}",
+                    "item/new?kind={kind}&vaultId={vaultId}",
                     arguments = listOf(
-                        navArgument("type") { defaultValue = Item.Type.LOGIN.value },
+                        navArgument("kind") { defaultValue = NewItem.LOGIN.id },
                         navArgument("vaultId") { defaultValue = "" },
                     ),
                 ) { entry ->
-                    val typeValue = entry.arguments?.getString("type")
+                    val kind = entry.arguments?.getString("kind")
                     val saved = draft
                     ItemFormScreen(
                         env = env,
                         repository = repository,
-                        type = Item.Type.entries.firstOrNull { it.value == typeValue } ?: Item.Type.LOGIN,
+                        kind = NewItem.entries.firstOrNull { it.id == kind } ?: NewItem.LOGIN,
                         vaultId = entry.arguments?.getString("vaultId")?.ifEmpty { null },
                         itemId = null,
                         onDone = {
@@ -146,27 +152,34 @@ fun WeldPassApp(
                         vaultId = entry.arguments?.getString("vaultId").orEmpty(),
                         itemId = entry.arguments?.getString("itemId").orEmpty(),
                         onBack = { nav.popBackStack() },
-                        onEdit = { vaultId, itemId -> nav.navigate("item/$vaultId/$itemId/edit") },
+                        onEdit = editItem,
                     )
                 }
                 composable("item/{vaultId}/{itemId}/edit") { entry ->
                     val itemId = entry.arguments?.getString("itemId").orEmpty()
-                    val items by repository.items.collectAsStateWithLifecycle()
-                    val item = items.data?.firstOrNull { it.id == itemId }
                     ItemFormScreen(
                         env = env,
                         repository = repository,
-                        type = item?.type ?: Item.Type.LOGIN,
                         vaultId = entry.arguments?.getString("vaultId"),
                         itemId = itemId,
                         onDone = { nav.popBackStack() },
                     )
                 }
                 composable(Tab.Generator.route) {
-                    GeneratorScreen()
+                    GeneratorScreen(header, add = adding(""))
                 }
-                composable(Tab.Settings.route) {
-                    SettingsScreen(env, repository, session, appearance, onHealth = { nav.navigate("health") })
+                composable("search?vaultId={vaultId}", arguments = listOf(navArgument("vaultId") { defaultValue = "" })) { entry ->
+                    SearchScreen(
+                        env = env,
+                        repository = repository,
+                        vaultId = entry.arguments?.getString("vaultId")?.ifEmpty { null },
+                        onBack = { nav.popBackStack() },
+                        onOpen = openItem,
+                        onEdit = editItem,
+                    )
+                }
+                composable("settings") {
+                    SettingsScreen(env, repository, session, appearance, onBack = { nav.popBackStack() }, onHealth = { nav.navigate("health") })
                 }
                 composable("health") {
                     HealthScreen(repository, onBack = { nav.popBackStack() }, onOpen = openItem)
@@ -201,26 +214,26 @@ private fun autofillDraft(save: PendingSave.Values, context: android.content.Con
 private fun TabBar(nav: NavHostController) {
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val current = when {
-        route == null -> Tab.Items
-        route.startsWith("vault") -> Tab.Vaults
-        route.startsWith("item") -> null
-        route == "health" -> Tab.Settings
-        else -> Tab.entries.firstOrNull { it.route == route }
-    }
+    // A screen opened from a tab, such as an item or the settings, stays that tab's.
+    var last by rememberSaveable { mutableStateOf(Tab.Items) }
+    val current = Tab.entries.firstOrNull { it.route == route } ?: last
+    LaunchedEffect(current) { last = current }
     NavigationBar {
         Tab.entries.forEach { tab ->
             NavigationBarItem(
                 selected = current == tab,
                 onClick = {
-                    nav.navigate(tab.route) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                    // The tab on screen goes back to its first list.
+                    if (current != tab || !nav.popBackStack(tab.route, inclusive = false)) {
+                        nav.navigate(tab.route) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { TabLabel(stringResource(tab.label)) },
+                // The icon only: the name is what TalkBack says.
+                icon = { Icon(painterResource(tab.icon), stringResource(tab.label), Modifier.size(24.dp)) },
                 modifier = Modifier.tagged(tab.tag),
             )
         }

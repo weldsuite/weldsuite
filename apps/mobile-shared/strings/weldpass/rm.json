@@ -177,22 +177,22 @@
     "copyPassword": "Copiar il pled-clav",
     "copyNumber": "Copiar il dumber da la carta",
     "copyCvc": "Copiar il code da segirezza",
-    "updatedMeta": "Actualisà {time} · v{version}",
-    "auditNote": "Mussar u copiar in secret vegn registrà en l'activitad dal safe."
+    "tabDetails": "Detagls",
+    "setField": "Definir {label}…",
+    "moreActions": "Pli blers acziuns",
+    "tabHistory": "Cronologia"
   },
   "form": {
-    "editTitle": "Modifitgar «{title}»",
     "type": "Tip",
     "vault": "Safe",
     "title": "Titel",
     "titleRequired": "Endatai in titel.",
     "url": "Website",
     "urlPlaceholder": "https://example.com",
-    "username": "Num d'utilisader",
+    "username": "Email or username",
     "password": "Pled-clav",
-    "generate": "Generar",
+    "generate": "Generate password",
     "totp": "Code 2FA",
-    "totpHelp": "Encollai la clav da configuraziun (base32) u la colliaziun otpauth:// dal site.",
     "notes": "Notizias",
     "content": "Remartga",
     "cardholder": "Titular da la carta",
@@ -200,24 +200,25 @@
     "expiry": "Scadenza",
     "cvc": "Code da segirezza",
     "apps": "Apps Android",
-    "appsHelp": "Nums da pachets, in per lingia (p. ex. com.example.app). Voss telefonin Android porscha quest annunzia en quellas apps.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nagin num da pachet Android: {apps}",
     "noWritableVault": "Vus na pudais agiuntar nagins elements ad ina safe.",
     "saved": "Element memorisà",
     "created": "Element agiuntà",
     "fromAutofill": "Memorisar l'annunzia utilisada ussa",
-    "addTitle": "Agiuntar ina posiziun",
-    "addDescription": "Tscherni tge che Vus vulais memorisar e nua.",
-    "editDescription": "Memorisar remplazzescha l'element e tegna la versiun precedenta en la cronologia.",
-    "typeLocked": "Il tip na po betg vegnir midà suenter la creaziun da l'element.",
     "sharedVaultHint": "Mintga persuna en quest safe vegn a pudair vesair quest element.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/AA"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/AA",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Auter",
+    "required": "Obligatoric"
   },
   "customFields": {
     "title": "Champs persunalisads",
     "add": "Agiuntar in champ",
-    "label": "Etichetta",
     "labelPlaceholder": "Num dal champ",
     "labelRequired": "Endatai ina etichetta.",
     "value": "Valur",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Model",
-    "blank": "Nagin model",
-    "builtIn": "Integrads",
-    "workspace": "Voss spazi da lavur",
-    "switchHint": "Midar tegna ils champs ch'Vus avais emplenì."
+  "history": {
+    "loadFailed": "Impussibel da chargiar l'istorgia.",
+    "restoreFailed": "Impussibel da restabilir questa versiun.",
+    "restore": "Restaurar",
+    "restored": "Versiun restituida",
+    "restoreNote": "Restabilir memorisescha la vegla versiun sco nova, uschia ch'nagut na vegn surscrit.",
+    "current": "actual",
+    "actions": {
+      "created": "Creà",
+      "updated": "Actualisads",
+      "restored": "Restaurà",
+      "deleted": "Stizzà"
+    }
+  },
+  "newItem": {
+    "card": "Carta da credit",
+    "contact": "Infurmaziuns da contact",
+    "document": "Document",
+    "idCard": "Carta d'identitad",
+    "driversLicense": "Driver’s license",
+    "passport": "Pass",
+    "otherDocument": "Other document",
+    "address": "Adressa"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generatur",
     "length": "Lunghezza: {count}",
+    "lengthLabel": "Lunghezza",
     "uppercase": "Maiuscul",
     "digits": "Cifras",
     "symbols": "Segns",
     "regenerate": "Generar in auter",
     "copy": "Copiar il pled-clav",
+    "copied": "Copià",
     "use": "Utilisar quest pled-clav",
     "hint": "Segns che sumeglian in l'auter (l, 1, I, O, 0) vegnan laschads davent, uschè ch'ins po leger u scriver il pled-clav da l'ecran."
   },

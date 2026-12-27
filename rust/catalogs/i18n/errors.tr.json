@@ -1809,6 +1809,7 @@
   "Refresh failed": "Yenileme başarısız",
   "Relationship": "İlişki",
   "Release": "Sürüm",
+  "Reminder": "Hatırlatıcı",
   "Remove the connection to switch between OpenID Connect and SAML.": "OpenID Connect ile SAML arasında geçiş yapmak için bağlantıyı kaldırın.",
   "Remove the identity provider connection before changing the domain.": "Alan adını değiştirmeden önce kimlik sağlayıcı bağlantısını kaldırın.",
   "Remove the identity provider connection before removing the domain.": "Alan adını kaldırmadan önce kimlik sağlayıcı bağlantısını kaldırın.",

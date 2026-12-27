@@ -401,7 +401,8 @@ config:
     # the month the image was built, so each release brings the data of its
     # month; WeldPanel shows the attribution DB-IP asks for. Read only while
     # analytics is on (bucket above), into each server pod's memory: about
-    # 125 MB.
+    # 125 MB. The image's IP to ASN Lite, of the same release, tells the bot
+    # filter which network an address is in, for about 10 MB more.
     geoip:
       enabled: true
       # Another file in the City layout: a newer DB-IP City Lite
@@ -2633,6 +2634,12 @@ cron:
       enabled: true
       schedule: "40 3 * * *"
       activeDeadlineSeconds: 3000
+    # WeldMail: "remind me if nobody replies" reminders that came due, for the
+    # workspaces the mail_follow_up due index lists.
+    mail-follow-ups:
+      enabled: true
+      schedule: "* * * * *"
+      activeDeadlineSeconds: 55
     # WeldMail: hard-delete mail that has been in Trash or Spam, or deleted,
     # for more than 30 days, for the workspaces the mail_purge due index
     # lists. A mailbox can keep its Trash and Spam (Settings, Apps,

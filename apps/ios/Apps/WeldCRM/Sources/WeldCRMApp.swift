@@ -33,7 +33,8 @@ struct WeldCRMApp: App {
             ),
             lockRequired: false,
             optionalLock: true,
-            usesPush: true
+            usesPush: true,
+            usesWorkspaceClock: true
         )
         _env = State(initialValue: env)
         _store = State(initialValue: CRMStore(env: env))

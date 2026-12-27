@@ -284,18 +284,6 @@ export function useCreateSocialTeamMember() {
   });
 }
 
-export function useUpdateSocialTeamMember() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, ...data }: { id: string } & Record<string, unknown>) =>
-      social.team.update(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.team() });
-    },
-  });
-}
-
 export function useDeleteSocialTeamMember() {
   const { social } = useAppApi();
   const qc = useQueryClient();

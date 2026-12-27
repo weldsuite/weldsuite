@@ -140,6 +140,10 @@ use crate::panel_store::PanelStoreConfig;
 /// Days events are kept on Free, or without a plan (`eventRetentionDays` in
 /// `@weldsuite/panel-domain/query/plan-retention.ts`).
 pub(crate) const FREE_RETENTION_DAYS: i64 = 366;
+/// Days bots' events are kept, on every plan: enough to see what was
+/// filtered out and why.
+const BOT_RETENTION_DAYS: i64 = 30;
+
 /// Days events are kept on every other plan (`MAX_RETENTION_DAYS`).
 pub(crate) const MAX_RETENTION_DAYS: i64 = 762;
 
@@ -438,6 +442,7 @@ pub(crate) async fn run(
                         erased.identities += counts.identities;
                         erased.people += counts.people;
                         erased.replay_chunks += counts.replay_chunks;
+                        erased.bot_events += counts.bot_events;
                         match mark_applied(master, &erasure, cutoff).await {
                             Ok(covered) => {
                                 applied_ids += covered
@@ -505,6 +510,20 @@ pub(crate) async fn run(
             }
         }
         Err(error) => errors.push(format!("reading the plans: {error}")),
+    }
+    // Bots' events, 30 days on every plan (ADR PANEL-018).
+    let bots_from = first_kept_day(now, BOT_RETENTION_DAYS);
+    match lake
+        .drop_expired_days(PanelTable::BotEvents, &|_: &str| Some(bots_from))
+        .await
+    {
+        Ok(dropped) => {
+            expired_rows.insert(
+                PanelTable::BotEvents.name(),
+                dropped.map_or(0, |(_, rows)| rows),
+            );
+        }
+        Err(error) => errors.push(format!("retention of bot events: {error}")),
     }
     // The replays bucket's objects past their prefix's age (Global's R2
     // lifecycle rules).
@@ -608,12 +627,14 @@ pub(crate) async fn run(
             "identities": erased.identities,
             "people": erased.people,
             "replayChunks": erased.replay_chunks,
+            "botEvents": erased.bot_events,
         },
         "deletedWorkspaceRows": deleted_rows,
         "expired": {
             "events": expired_rows.get("events_v1").copied().unwrap_or(0),
             "replayChunks": expired_rows.get("replay_chunks_v1").copied().unwrap_or(0),
             "replayObjects": expired_objects,
+            "botEvents": expired_rows.get("bot_events_v1").copied().unwrap_or(0),
         },
         "compactedPartitions": compacted,
         "expiredSnapshots": expired_snapshots,
@@ -1218,6 +1239,24 @@ mod tests {
                 }
             }
         }
+        // Bots' events: one inside their 30 days and one past them, on a plan
+        // that keeps people's events a year.
+        for days in [10, 40] {
+            let mut row = event(
+                "ws_biz",
+                "pnp_ws_biz",
+                &format!("bot-{days}"),
+                "bot-1",
+                "s-bot",
+                &at(days),
+            );
+            row["reason"] = json!("crawler");
+            scratch
+                .lake
+                .append_rows(PanelTable::BotEvents, &[row], None)
+                .await
+                .expect("an append");
+        }
         // u-1 is erased in ws_biz; a request the writer may not have
         // committed the rows of yet (five minutes old), and one that comes
         // after the run starts, wait for a later one.
@@ -1275,6 +1314,8 @@ mod tests {
         // Then retention: Free loses its 400- and 800-day rows (4), business
         // its 800-day one (u-2's), the unknown workspace its 800-day ones (2).
         assert_eq!(report["expired"]["events"], 4 + 1 + 2, "{report}");
+        assert_eq!(report["expired"]["botEvents"], 1, "{report}");
+        assert_eq!(scratch.rows(PanelTable::BotEvents).await, 1);
         // The 10-day partitions of all three, ws_gone's 400-day one, and the
         // 10-day ones of ws_fresh and ws_dele.
         assert_eq!(report["compactedPartitions"], 4 + 2, "{report}");

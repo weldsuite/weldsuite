@@ -1811,6 +1811,7 @@
   "Refresh failed": "Обновяването не успя",
   "Relationship": "Връзка",
   "Release": "Издание",
+  "Reminder": "Напомняне",
   "Remove the connection to switch between OpenID Connect and SAML.": "Премахнете връзката, за да превключвате между OpenID Connect и SAML.",
   "Remove the identity provider connection before changing the domain.": "Премахнете връзката с доставчика на самоличност, преди да смените домейна.",
   "Remove the identity provider connection before removing the domain.": "Премахнете връзката с доставчика на самоличност, преди да премахнете домейна.",

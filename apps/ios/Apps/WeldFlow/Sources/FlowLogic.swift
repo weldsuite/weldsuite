@@ -1,4 +1,5 @@
 import Foundation
+import WeldCore
 
 /// A day on the calendar, without a time or a zone: a due date, a time entry's day.
 struct Day: Hashable, Comparable, CustomStringConvertible {
@@ -102,27 +103,21 @@ enum FlowLogic {
         return plain.date(from: value)
     }
 
-    /// A task's or project's date as a day on the phone's calendar: a bare
-    /// `yyyy-MM-dd` as it is, a timestamp at UTC midnight (a day the web
-    /// stored as an instant) as that day, any other timestamp on the phone's
-    /// own calendar. Nil for nil, empty or anything else.
-    static func day(_ text: String?, calendar: Calendar = .current) -> Day? {
+    /// A task's or project's date as a day in the workspace's time zone: a
+    /// bare `yyyy-MM-dd` as it is, a timestamp at UTC midnight (a day sent
+    /// without a time) as that day, any other timestamp in `calendar`. Nil
+    /// for nil, empty or anything else.
+    static func day(_ text: String?, calendar: Calendar = .workspace) -> Day? {
         guard let value = text?.trimmingCharacters(in: .whitespaces), !value.isEmpty else { return nil }
         if value.count == 10 { return Day(iso: value) }
         guard let instant = instant(value) else { return Day(iso: String(value.prefix(10))) }
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(identifier: "UTC") ?? .current
-        let time = utc.dateComponents([.hour, .minute, .second, .nanosecond], from: instant)
-        if time.hour == 0, time.minute == 0, time.second == 0, (time.nanosecond ?? 0) < 1_000_000 {
-            return Day(instant, calendar: utc)
-        }
-        return Day(instant, calendar: calendar)
+        return Day(instant, calendar: WorkspaceClock.calendar(forDayOf: instant, otherwise: calendar))
     }
 
     /// Whether a task is overdue: its due day has passed, and it isn't done or
     /// cancelled. The server's `dueDateBucket=overdue` rule, so a row and the
     /// Overdue count agree.
-    static func isOverdue(_ dueDate: String?, status: String?, today: Day = Day(Date())) -> Bool {
+    static func isOverdue(_ dueDate: String?, status: String?, today: Day = Day(Date(), calendar: .workspace)) -> Bool {
         if status == "done" || status == "cancelled" { return false }
         guard let due = day(dueDate) else { return false }
         return due < today

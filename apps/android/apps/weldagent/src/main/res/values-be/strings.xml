@@ -62,6 +62,11 @@
     <string name="weldagent_chat_needs_credits">Для чатаў патрэбны крэдыты, а ў вашай працоўнай прасторы іх не засталося. Папоўніце баланс, каб пачаць чат.</string>
     <string name="weldagent_chat_new_title">Новы чат</string>
     <string name="weldagent_chat_pick_agent">Хто павінен адказаць?</string>
+    <string name="weldagent_chat_report">Паскардзіцца на гэты адказ</string>
+    <string name="weldagent_chat_report_message">WeldSuite атрымае гэты адказ і тое, што вы напішаце ніжэй. Астатняя частка чата не адпраўляецца.</string>
+    <string name="weldagent_chat_report_placeholder">Што з ім не так? (неабавязкова)</string>
+    <string name="weldagent_chat_report_send">Адправіць скаргу</string>
+    <string name="weldagent_chat_report_sent">Дзякуй. Мы разгледзім гэты адказ.</string>
     <string name="weldagent_chat_title">Чат</string>
     <string name="weldagent_chat_top_up">Паглядзець крэдыты</string>
     <string name="weldagent_chat_your_agents">Вашы агенты</string>

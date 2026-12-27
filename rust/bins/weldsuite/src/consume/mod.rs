@@ -47,7 +47,7 @@
 //!   MAIL-011). Dead letters go to `MAIL_SENDING_EVENTS_DLQ`.
 //!
 //! - **WeldPanel's rows** `PANEL_EVENTS` (`panel.events.v1.<ws>`) and
-//!   `PANEL_STATE` (`panel.{identities,people,groups,replays}.v1.<ws>`),
+//!   `PANEL_STATE` (`panel.{identities,people,groups,replays,bots}.v1.<ws>`),
 //!   which the collector publishes to, when `S3_BUCKET_PANEL` is set: the
 //!   `panel-writer` subscriber commits them to WeldPanel's Iceberg tables
 //!   (`lake_writer`, ADR EVT-019), one replica per table under a Valkey

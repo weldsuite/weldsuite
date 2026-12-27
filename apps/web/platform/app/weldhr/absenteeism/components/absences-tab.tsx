@@ -12,7 +12,8 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrAbsence, HrAbsenceStatus } from '@weldsuite/app-api-client/domains/weldhr';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
-import { useDeleteHrAbsence, useHrAbsences, useHrDepartments, useHrEmployees } from '@/hooks/queries/use-weldhr-queries';
+import { useDeleteHrAbsence, useHrDepartments, useInfiniteHrAbsences } from '@/hooks/queries/use-weldhr-queries';
+import { useEmployeeFilterOptions } from '../../components/filter-options';
 import { emptyIcon } from '../../components/page-kit';
 import { DayCount, errorMessage, formatDate } from '../../components/shared';
 import { AbsenceDialog } from './absence-dialog';
@@ -31,20 +32,19 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
   const canPickEmployees = can('employees:read');
 
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
-  const [limit, setLimit] = useState(PAGE_SIZE);
   const [dialogState, setDialogState] = useState<'create' | HrAbsence | null>(null);
   const [recoverTarget, setRecoverTarget] = useState<HrAbsence | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HrAbsence | null>(null);
 
-  const { data: employeesData } = useHrEmployees({ limit: 100 }, { enabled: canPickEmployees });
+  const employeeOptions = useEmployeeFilterOptions({ enabled: canPickEmployees });
   const { data: departments } = useHrDepartments({ enabled: canPickEmployees });
 
   const filterValue = (field: string) => activeFilters.find((f) => f.field === field)?.value || undefined;
-  const { data, isLoading, isFetching, error } = useHrAbsences({
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, error } = useInfiniteHrAbsences({
     status,
     employeeId: filterValue('employeeId'),
     departmentId: filterValue('departmentId'),
-    limit,
+    limit: PAGE_SIZE,
   });
   const deleteAbsence = useDeleteHrAbsence();
 
@@ -53,8 +53,7 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
         {
           field: 'employeeId',
           label: t('weldhr.absenteeism.list.filters.employee'),
-          searchable: true,
-          options: (employeesData?.data ?? []).map((e) => ({ value: e.id, label: e.displayName })),
+          ...employeeOptions,
         },
         {
           field: 'departmentId',
@@ -163,7 +162,7 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
   return (
     <>
       <PanelEntityList<HrAbsence>
-        items={data?.data ?? []}
+        items={data?.pages.flatMap((page) => page.data) ?? []}
         isLoading={isLoading}
         error={error}
         columns={columns}
@@ -174,9 +173,9 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
         searchPlaceholder={t('weldhr.absenteeism.list.searchPlaceholder')}
         onEdit={canUpdate ? (r) => setDialogState(r) : undefined}
         onDelete={canDelete ? (r) => setDeleteTarget(r) : undefined}
-        hasMore={data?.pagination.hasMore}
-        isLoadingMore={isFetching && !isLoading}
-        onLoadMore={() => setLimit((l) => l + PAGE_SIZE)}
+        hasMore={hasNextPage}
+        isLoadingMore={isFetchingNextPage}
+        onLoadMore={() => void fetchNextPage()}
         createButton={canCreate ? { label: t('weldhr.absenteeism.reportSick'), onClick: () => setDialogState('create') } : undefined}
         emptyState={{
           icon: emptyIcon(HeartPulse),

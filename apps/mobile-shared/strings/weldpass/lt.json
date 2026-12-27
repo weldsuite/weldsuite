@@ -183,22 +183,22 @@
     "copyPassword": "Kopijuoti slaptažodį",
     "copyNumber": "Kopijuoti kortelės numerį",
     "copyCvc": "Kopijuoti saugos kodą",
-    "updatedMeta": "Atnaujinta {time} · v{version}",
-    "auditNote": "Paslapties parodymas ar kopijavimas įrašomas saugyklos veikloje."
+    "tabDetails": "Išsami informacija",
+    "setField": "Nustatyti: {label}…",
+    "moreActions": "Daugiau veiksmų",
+    "tabHistory": "Istorija"
   },
   "form": {
-    "editTitle": "Redaguoti „{title}“",
     "type": "Tipas",
     "vault": "Saugykla",
     "title": "Pavadinimas",
     "titleRequired": "Įveskite pavadinimą.",
     "url": "Svetainė",
     "urlPlaceholder": "https://example.com",
-    "username": "Naudotojo vardas",
+    "username": "Email or username",
     "password": "Slaptažodis",
-    "generate": "Sugeneruoti",
+    "generate": "Generate password",
     "totp": "2FA kodas",
-    "totpHelp": "Įklijuokite sąrankos raktą (base32) arba otpauth:// nuorodą iš svetainės.",
     "notes": "Pastabos",
     "content": "Pastaba",
     "cardholder": "Kortelės savininkas",
@@ -206,24 +206,25 @@
     "expiry": "Galiojimo pabaiga",
     "cvc": "Saugos kodas",
     "apps": "„Android“ programėlės",
-    "appsHelp": "Paketų pavadinimai, po vieną eilutėje (pvz., com.example.app). Jūsų „Android“ telefonas siūlo šį prisijungimą tose programėlėse.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Tai nėra „Android“ paketo pavadinimas: {apps}",
     "noWritableVault": "Negalite pridėti elementų į jokią saugyklą.",
     "saved": "Elementas išsaugotas",
     "created": "Elementas pridėtas",
     "fromAutofill": "Išsaugoti ką tik naudotą prisijungimą",
-    "addTitle": "Pridėti prekę",
-    "addDescription": "Pasirinkite, ką saugoti ir kur tai laikyti.",
-    "editDescription": "Išsaugojus elementas pakeičiamas, o ankstesnė versija lieka jo istorijoje.",
-    "typeLocked": "Elemento tipo sukūrus pakeisti negalima.",
     "sharedVaultHint": "Visi šios saugyklos nariai galės matyti šį elementą.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Kita",
+    "required": "Privaloma"
   },
   "customFields": {
     "title": "Pasirinktiniai laukai",
     "add": "Pridėti lauką",
-    "label": "Etiketė",
     "labelPlaceholder": "Lauko pavadinimas",
     "labelRequired": "Įveskite etiketę.",
     "value": "Reikšmė",
@@ -255,12 +256,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Šablonas",
-    "blank": "Be šablono",
-    "builtIn": "Integruoti",
-    "workspace": "Jūsų darbo erdvė",
-    "switchHint": "Perjungus užpildyti laukai išsaugomi."
+  "history": {
+    "loadFailed": "Nepavyko įkelti istorijos.",
+    "restoreFailed": "Nepavyko atkurti tos versijos.",
+    "restore": "Atkurti",
+    "restored": "Versija atkurta",
+    "restoreNote": "Atkūrimas išsaugo seną versiją kaip naują, todėl nieko neperrašoma.",
+    "current": "dabartinė",
+    "actions": {
+      "created": "Sukurta",
+      "updated": "Atnaujinta",
+      "restored": "Atkurta",
+      "deleted": "Ištrinta"
+    }
+  },
+  "newItem": {
+    "card": "Kredito kortelė",
+    "contact": "Kontaktinė informacija",
+    "document": "Dokumentas",
+    "idCard": "Asmens tapatybės kortelė",
+    "driversLicense": "Driver’s license",
+    "passport": "Pasas",
+    "otherDocument": "Other document",
+    "address": "Adresas"
   },
   "builtInTemplates": {
     "server": {
@@ -347,11 +365,13 @@
   "generator": {
     "title": "Generatorius",
     "length": "Ilgis: {count}",
+    "lengthLabel": "Ilgis",
     "uppercase": "Didžiosios raidės",
     "digits": "Skaitmenys",
     "symbols": "Simboliai",
     "regenerate": "Generuoti kitą",
     "copy": "Kopijuoti slaptažodį",
+    "copied": "Nukopijuota",
     "use": "Naudoti šį slaptažodį",
     "hint": "Panašiai atrodantys simboliai (l, 1, I, O, 0) praleidžiami, kad slaptažodį būtų galima perskaityti garsiai arba nusirašyti iš ekrano."
   },

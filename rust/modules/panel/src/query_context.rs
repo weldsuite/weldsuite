@@ -254,6 +254,9 @@ pub(crate) async fn build_query_context(
         .erased_ids(project)
         .await
         .map_err(QueryFailure::upstream)?;
+    let bot_ids = crate::bot_marks::load_bot_ids(tenant, project_id)
+        .await
+        .map_err(QueryFailure::upstream)?;
     let has_identified_users = state
         .has_identified_users(project)
         .await
@@ -311,6 +314,7 @@ pub(crate) async fn build_query_context(
         ),
         has_identified_users,
         erased_ids,
+        bot_ids,
         cohorts: Some(cohorts),
         page_groups: Some(page_groups),
         favorite_session_ids: Some(favourites),

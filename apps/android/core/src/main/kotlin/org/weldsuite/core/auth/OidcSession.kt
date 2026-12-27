@@ -139,6 +139,17 @@ class OidcSession internal constructor(
     }
 
     /**
+     * The access token for a page of the platform inside the app
+     * (`PlatformPage`), good for a while: the page asks for the next one a
+     * minute before this one ends. Null when signed out or offline.
+     */
+    suspend fun webToken(): WebToken? = tokenLock.withLock {
+        val session = stored ?: return@withLock null
+        if ((access?.expiresAt ?: 0L) - WEB_TOKEN_MINIMUM_MS <= now()) refresh(session)
+        access?.takeIf { it.expiresAt > now() }?.let { WebToken(it.token, it.expiresAt) }
+    }
+
+    /**
      * The Custom Tab intent for WeldID's sign-in page. Start it for a result
      * and hand the result to [completeSignIn].
      */
@@ -441,6 +452,9 @@ class OidcSession internal constructor(
 
     private companion object {
         const val EXPIRY_MARGIN_MS = 30_000L
+
+        /** The least a page gets: more than the minute it renews ahead. */
+        const val WEB_TOKEN_MINIMUM_MS = 120_000L
         const val DEFAULT_EXPIRES_MS = 300_000L
         val DIRECTORY_RETRY_MS = listOf(1_000L, 3_000L, 9_000L)
     }

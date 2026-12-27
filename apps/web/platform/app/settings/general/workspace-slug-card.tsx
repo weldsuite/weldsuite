@@ -30,6 +30,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useCurrentMember } from '@/hooks/use-current-member';
 import { SLUG_REGEX, isReservedWorkspaceSlug } from '@weldsuite/app-api-client/schemas/workspace-slug';
 import { useI18n } from '@/lib/i18n/provider';
@@ -48,6 +49,8 @@ export function WorkspaceSlugCard() {
   const { organization } = useOrganization();
   const { workspaceSettings } = useAppApi();
   const { data: member } = useCurrentMember();
+
+  const { isPersonal } = usePersonalWorkspace();
 
   const isOwner = member?.role === 'OWNER';
   const currentSlug = organization?.slug ?? '';
@@ -141,7 +144,9 @@ export function WorkspaceSlugCard() {
                 <p>{ts.warningIntro}</p>
                 <ul className="list-disc pl-5 space-y-1.5 text-muted-foreground">
                   <li>{formatTemplate(ts.impactBookingPages, { currentSlug, newSlug: trimmedNew || '…' })}</li>
-                  <li>{formatTemplate(ts.impactHelpcenter, { currentSlug, newSlug: trimmedNew || '…' })}</li>
+                  {!isPersonal && (
+                    <li>{formatTemplate(ts.impactHelpcenter, { currentSlug, newSlug: trimmedNew || '…' })}</li>
+                  )}
                   <li>{formatTemplate(ts.impactWeldmail, { currentSlug, newSlug: trimmedNew || '…' })}</li>
                   <li>{formatTemplate(ts.impactPlatformLinks, { currentSlug })}</li>
                   <li>{ts.impactExternal}</li>

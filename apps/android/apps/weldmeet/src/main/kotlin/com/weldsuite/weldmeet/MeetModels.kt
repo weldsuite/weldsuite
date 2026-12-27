@@ -1,6 +1,9 @@
 package com.weldsuite.weldmeet
 
+import java.math.BigDecimal
 import java.time.Instant
+import java.time.LocalDate
+import org.weldsuite.core.WorkspaceClock
 
 /** Where a meeting is. The server's value set is open: what this app doesn't know is [OTHER]. */
 enum class MeetingStatus {
@@ -63,15 +66,106 @@ data class Meeting(
 
 data class MeetingPage(val meetings: List<Meeting>, val hasMore: Boolean, val cursor: String?)
 
-/** A contact of the workspace (WeldCRM), on the People tab. */
+/** A contact of the workspace (WeldCRM), with every field the platform's person panel shows (`person-panel.tsx`). */
 data class Contact(
     val id: String,
     val name: String,
     val email: String?,
+    /** The number to call them on: the mobile, else the direct line. */
     val phone: String?,
     val jobTitle: String?,
     val avatar: String?,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val department: String? = null,
+    val notes: String? = null,
+    val directPhone: String? = null,
+    val mobilePhone: String? = null,
+    val linkedinUrl: String? = null,
+    val address: PostalAddress? = null,
+    /** Member user ids. */
+    val ownerId: String? = null,
+    val accountManagerId: String? = null,
+    /** A built-in status, or the slug of one of the workspace's own. */
+    val status: String? = null,
+    val lifecycleStage: String? = null,
+    /** A language code (nl, en, …). */
+    val language: String? = null,
+    val tags: List<String> = emptyList(),
 )
+
+data class PostalAddress(
+    val line1: String? = null,
+    val line2: String? = null,
+    val street: String? = null,
+    val houseNumber: String? = null,
+    val postalCode: String? = null,
+    val city: String? = null,
+    val state: String? = null,
+    val country: String? = null,
+)
+
+/** One of the workspace's own contact statuses. */
+data class ContactStatus(val slug: String, val name: String, val color: String?)
+
+data class WorkspaceMember(val userId: String, val name: String, val picture: String?)
+
+/** A company a contact works for. */
+data class PersonCompany(
+    val id: String,
+    val companyId: String,
+    val name: String,
+    val industry: String?,
+    val role: String?,
+    val isPrimary: Boolean,
+    val avatar: String?,
+)
+
+/** An activity or a note about a contact. */
+data class PersonActivity(val id: String, val type: String, val subject: String, val detail: String?, val date: Instant?)
+
+data class PersonDeal(
+    val id: String,
+    val name: String,
+    val company: String?,
+    val amount: BigDecimal?,
+    val currency: String?,
+    val stage: String?,
+    val status: String?,
+)
+
+data class PersonTask(
+    val id: String,
+    val title: String,
+    val status: String,
+    val priority: String?,
+    /** As the server sent it; its day is in the workspace's time zone ([due]). */
+    val dueDate: String?,
+    /** The company it's about, when it isn't only about the contact. */
+    val company: String?,
+) {
+    val completed: Boolean get() = status == "done"
+    val due: LocalDate? get() = WorkspaceClock.day(dueDate)
+
+    /** Its day has passed; a task due today isn't late yet. */
+    fun isOverdue(today: LocalDate): Boolean = !completed && status != "cancelled" && due?.isBefore(today) == true
+}
+
+data class PersonEmail(
+    val id: String,
+    val from: String,
+    val subject: String?,
+    val preview: String?,
+    val date: Instant?,
+    val unread: Boolean,
+)
+
+data class PersonCall(val id: String, val inbound: Boolean, val number: String?, val date: Instant?, val durationSeconds: Int?)
+
+data class PersonFile(val id: String, val name: String, val size: Long?, val mimeType: String?, val url: String?, val date: Instant?)
+
+/** One change to a contact, in the audit log's words. */
+data class HistoryEntry(val id: String, val text: String, val by: String?, val date: Instant?)
 
 data class ContactPage(val contacts: List<Contact>, val hasMore: Boolean, val cursor: String?)
 

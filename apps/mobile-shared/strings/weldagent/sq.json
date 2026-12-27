@@ -120,7 +120,12 @@
     "empty": "Dërgoni një mesazh për të filluar",
     "creditsEmpty": "Hapësira juaj e punës ka mbaruar kreditet AI. Rimbushni në web për të vazhduar bisedën.",
     "aiUnavailable": "AI nuk është i disponueshëm në këtë server tani.",
-    "topUp": "Shiko kreditet"
+    "topUp": "Shiko kreditet",
+    "report": "Raporto këtë përgjigje",
+    "reportMessage": "WeldSuite merr këtë përgjigje dhe atë që shkruan më poshtë. Pjesa tjetër e bisedës nuk dërgohet.",
+    "reportPlaceholder": "Çfarë nuk shkon me të? (opsionale)",
+    "reportSend": "Dërgo raportin",
+    "reportSent": "Faleminderit. Do ta shqyrtojmë këtë përgjigje."
   },
   "visuals": {
     "kinds": {

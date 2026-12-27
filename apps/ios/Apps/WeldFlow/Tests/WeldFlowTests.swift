@@ -320,7 +320,7 @@ final class FlowStoreMappingTests: XCTestCase {
         let project = FlowStore.project(page.data[0])
         XCTAssertEqual(project.code, "LCH")
         XCTAssertNil(project.description)
-        XCTAssertEqual(project.endDate, Day(year: 2026, month: 12, day: 20))
+        XCTAssertEqual(FlowLogic.day(project.endDate), Day(year: 2026, month: 12, day: 20))
         XCTAssertEqual(project.progress, 25)
         XCTAssertEqual(project.openTasks, 3)
         XCTAssertNil(page.pagination.cursor)

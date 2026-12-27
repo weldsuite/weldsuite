@@ -183,22 +183,22 @@
     "copyPassword": "Копировать пароль",
     "copyNumber": "Копировать номер карты",
     "copyCvc": "Копировать код безопасности",
-    "updatedMeta": "Обновлено {time} · v{version}",
-    "auditNote": "Показ или копирование секрета записываются в журнал активности хранилища."
+    "tabDetails": "Подробности",
+    "setField": "Укажите {label}…",
+    "moreActions": "Другие действия",
+    "tabHistory": "История"
   },
   "form": {
-    "editTitle": "Изменить «{title}»",
     "type": "Тип",
     "vault": "Хранилище",
     "title": "Заголовок",
     "titleRequired": "Введите заголовок.",
     "url": "Сайт",
     "urlPlaceholder": "https://example.com",
-    "username": "Имя пользователя",
+    "username": "Email or username",
     "password": "Пароль",
-    "generate": "Сформировать",
+    "generate": "Generate password",
     "totp": "Код 2FA",
-    "totpHelp": "Вставьте ключ настройки (base32) или ссылку otpauth:// с сайта.",
     "notes": "Примечания",
     "content": "Заметка",
     "cardholder": "Держатель карты",
@@ -206,24 +206,25 @@
     "expiry": "Срок действия",
     "cvc": "Код безопасности",
     "apps": "Приложения Android",
-    "appsHelp": "Названия пакетов, по одному на строку (например, com.example.app). Ваш телефон Android предлагает этот логин в этих приложениях.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Не название пакета Android: {apps}",
     "noWritableVault": "Вы не можете добавлять элементы ни в одно хранилище.",
     "saved": "Позиция сохранена",
     "created": "Элемент добавлен",
     "fromAutofill": "Сохранить логин, который вы только что использовали",
-    "addTitle": "Добавить позицию",
-    "addDescription": "Выберите, что хранить и где.",
-    "editDescription": "При сохранении запись заменяется, а предыдущая версия остаётся в истории.",
-    "typeLocked": "Тип нельзя изменить после создания элемента.",
     "sharedVaultHint": "Все в этом хранилище смогут видеть эту запись.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "MM/YY"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "MM/YY",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Прочее",
+    "required": "Обязательно"
   },
   "customFields": {
     "title": "Пользовательские поля",
     "add": "Добавить поле",
-    "label": "Надпись",
     "labelPlaceholder": "Название поля",
     "labelRequired": "Введите надпись.",
     "value": "Значение",
@@ -255,12 +256,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Шаблон",
-    "blank": "Без шаблона",
-    "builtIn": "Встроенные",
-    "workspace": "Ваше рабочее пространство",
-    "switchHint": "При смене шаблона заполненные поля сохраняются."
+  "history": {
+    "loadFailed": "Не удалось загрузить историю.",
+    "restoreFailed": "Не удалось восстановить эту версию.",
+    "restore": "Восстановить",
+    "restored": "Версия восстановлена",
+    "restoreNote": "Восстановление сохраняет старую версию как новую, поэтому ничего не перезаписывается.",
+    "current": "текущая",
+    "actions": {
+      "created": "Создано",
+      "updated": "Обновлено",
+      "restored": "Восстановлено",
+      "deleted": "Удалено"
+    }
+  },
+  "newItem": {
+    "card": "Кредитная карта",
+    "contact": "Контактные данные",
+    "document": "Документ",
+    "idCard": "Удостоверение",
+    "driversLicense": "Driver’s license",
+    "passport": "Паспорт",
+    "otherDocument": "Other document",
+    "address": "Адрес"
   },
   "builtInTemplates": {
     "server": {
@@ -347,11 +365,13 @@
   "generator": {
     "title": "Генератор",
     "length": "Длина: {count}",
+    "lengthLabel": "Длина",
     "uppercase": "Заглавные",
     "digits": "Количество цифр",
     "symbols": "Символы",
     "regenerate": "Сгенерировать другой",
     "copy": "Копировать пароль",
+    "copied": "Скопировано",
     "use": "Использовать этот пароль",
     "hint": "Похожие символы (l, 1, I, O, 0) не используются, чтобы их можно было прочитать и ввести с экрана."
   },

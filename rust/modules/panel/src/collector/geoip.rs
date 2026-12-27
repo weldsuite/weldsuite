@@ -28,6 +28,70 @@ pub(crate) trait GeoLookup: Send + Sync {
     fn lookup(&self, address: IpAddr) -> Option<Geo>;
 }
 
+/// Which network an address belongs to.
+pub(crate) trait AsnLookup: Send + Sync {
+    /// The address's autonomous system number; `None` when the database
+    /// has no record of it.
+    fn asn(&self, address: IpAddr) -> Option<u32>;
+}
+
+/// A network database, read into memory (about 10 MB for DB-IP's ASN Lite,
+/// which the image ships beside City Lite; `MaxMind`'s GeoLite2 ASN has the
+/// same layout). The bot filter asks it whether a visitor comes from a data
+/// centre; the address is never kept.
+#[derive(Debug)]
+pub struct AsnDatabase {
+    reader: Reader<Vec<u8>>,
+}
+
+impl AsnDatabase {
+    /// Reads the file at `path`.
+    ///
+    /// # Errors
+    ///
+    /// When the file can't be read or is no MaxMind DB.
+    pub fn open(path: impl AsRef<Path>) -> Result<Self, MaxMindDbError> {
+        Ok(Self {
+            reader: Reader::open_readfile(path)?,
+        })
+    }
+
+    /// A database from the bytes of its file.
+    ///
+    /// # Errors
+    ///
+    /// When the bytes are no MaxMind DB.
+    pub fn from_bytes(bytes: Vec<u8>) -> Result<Self, MaxMindDbError> {
+        Ok(Self {
+            reader: Reader::from_source(bytes)?,
+        })
+    }
+}
+
+#[derive(Deserialize)]
+struct AsnRecord {
+    autonomous_system_number: Option<u32>,
+}
+
+impl AsnLookup for AsnDatabase {
+    fn asn(&self, address: IpAddr) -> Option<u32> {
+        self.reader
+            .lookup(unmapped(address))
+            .ok()?
+            .decode::<AsnRecord>()
+            .ok()??
+            .autonomous_system_number
+    }
+}
+
+/// `::ffff:198.51.100.9` is an IPv4 visitor seen through a dual-stack socket.
+fn unmapped(address: IpAddr) -> IpAddr {
+    match address {
+        IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(address, IpAddr::V4),
+        IpAddr::V4(_) => address,
+    }
+}
+
 /// A geo database, read into memory (about 125 MB for DB-IP's City Lite;
 /// mapping the file instead would take `unsafe`).
 #[derive(Debug)]
@@ -74,16 +138,11 @@ impl GeoDatabase {
 
 impl GeoLookup for GeoDatabase {
     fn lookup(&self, address: IpAddr) -> Option<Geo> {
-        // `::ffff:198.51.100.9` is an IPv4 visitor seen through a dual-stack socket.
-        let address = match address {
-            IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(address, IpAddr::V4),
-            IpAddr::V4(_) => address,
-        };
         // An IPv6 address in an IPv4-only file, or a record that doesn't
         // decode, has no geo either.
         let record = self
             .reader
-            .lookup(address)
+            .lookup(unmapped(address))
             .ok()?
             .decode::<CityRecord<'_>>()
             .ok()??;
@@ -165,17 +224,20 @@ pub(crate) mod test_database {
 
     /// A control byte: the type in the top three bits (an extended type,
     /// above 7, as 0 with the type less 7 in the next byte) and a size
-    /// below 29 in the rest.
+    /// below 29 in the rest, or 29 and the remainder in a byte of its own.
     fn control(out: &mut Vec<u8>, kind: u8, size: usize) {
-        let size = u8::try_from(size)
-            .ok()
-            .filter(|size| *size < 29)
-            .expect("a small value");
+        let size = u8::try_from(size).expect("a small value");
+        let (size, more) = if size < 29 {
+            (size, None)
+        } else {
+            (29, Some(size - 29))
+        };
         if kind > 7 {
             out.extend([size, kind - 7]);
         } else {
             out.push((kind << 5) | size);
         }
+        out.extend(more);
     }
 
     fn encode(out: &mut Vec<u8>, value: &Value) {
@@ -374,6 +436,23 @@ mod tests {
         assert_eq!(lookup(&database, "198.51.100.9"), None);
         // An IPv4-only file can't look IPv6 up.
         assert_eq!(lookup(&database, "2001:db8::1"), None);
+    }
+
+    #[test]
+    fn finds_the_network_of_an_address() {
+        let networks = AsnDatabase::from_bytes(build(vec![(
+            [198, 51, 100, 0],
+            24,
+            Value::Map(vec![
+                ("autonomous_system_number", Value::U32(16_509)),
+                ("autonomous_system_organization", Value::Text("Amazon")),
+            ]),
+        )]))
+        .expect("a database");
+        let asn = |address: &str| networks.asn(address.parse().expect("an address"));
+        assert_eq!(asn("198.51.100.9"), Some(16_509));
+        assert_eq!(asn("::ffff:198.51.100.9"), Some(16_509));
+        assert_eq!(asn("203.0.113.7"), None);
     }
 
     #[test]

@@ -13,6 +13,8 @@ WeldPanel shows how people use your website or web app. Add one script tag, and 
 
 - **Count traffic**: visitors, visits, pageviews, bounce rate, sources, countries and devices on the **Overview**.
 - **See who is on your site now** in the **Live** view.
+- **Read every event** as it came in, with its properties, under **Events**.
+- **Keep bots out of your numbers**, and see which ones came by under **Bots**.
 - **Analyse events** with **Trends**, **Funnels**, **Retention** and **Flows**, and keep the results as reports and dashboards.
 - **Recognise the users** of your app with `identify()`, and see each person's profile, activity and recordings under **Users**.
 - **Watch recordings** of visits, with rage clicks and errors marked on the timeline, and let AI summarise what happened.
@@ -29,7 +31,7 @@ Charts lead to the recordings behind them. A funnel step with a big drop-off lin
 | Sidebar group | Pages |
 | --- | --- |
 | **Analyse** | **Overview**, **Reports**, **Dashboards**, **Metric trees**, **Performance** |
-| **Behaviour** | **Live**, **Users**, **Groups**, **Recordings**, **Heatmaps**, **Frustration** |
+| **Behaviour** | **Live**, **Events**, **Bots**, **Users**, **Groups**, **Recordings**, **Heatmaps**, **Frustration** |
 | **Saved** | **Cohorts**, **Alerts**, **Scheduled reports** |
 | **Setup** | **Projects**, **Lexicon**, **Data** |
 
@@ -69,6 +71,8 @@ Watching recordings (**Watch session recordings**) and seeing profiles (**View t
 | [Consent and cookieless counting](/weldpanel/consent) | What is collected before consent, Global Privacy Control, consent mode |
 | [Track events and identify users](/weldpanel/track-events) | `track`, `identify`, `reset`, `people.*` and the lexicon |
 | [Traffic overview and live view](/weldpanel/overview-and-live) | Traffic numbers, filters, data freshness, who is online now |
+| [Events](/weldpanel/events) | Every event with its properties, filters, following new events |
+| [Bots](/weldpanel/bots) | Which automated visits are left out and why, marking visitors by hand |
 | [Trends, funnels, retention and flows](/weldpanel/analyse) | Building analyses from your events |
 | [Reports, dashboards and cohorts](/weldpanel/reports-and-dashboards) | Saving, sharing and grouping |
 | [Users and profiles](/weldpanel/users) | Profiles, the WeldCRM card, erasing a person |

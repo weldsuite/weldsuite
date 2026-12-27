@@ -177,22 +177,22 @@
     "copyPassword": "Jelszó másolása",
     "copyNumber": "Kártyaszám másolása",
     "copyCvc": "Biztonsági kód másolása",
-    "updatedMeta": "Frissítve: {time} · v{version}",
-    "auditNote": "Egy titok felfedése vagy másolása rögzítésre kerül a széf tevékenységei között."
+    "tabDetails": "Részletek",
+    "setField": "{label} megadása…",
+    "moreActions": "További műveletek",
+    "tabHistory": "Előzmények"
   },
   "form": {
-    "editTitle": "„{title}” szerkesztése",
     "type": "Típus",
     "vault": "Széf",
     "title": "Cím",
     "titleRequired": "Adjon meg egy címet.",
     "url": "Weboldal",
     "urlPlaceholder": "https://example.com",
-    "username": "Felhasználónév",
+    "username": "Email or username",
     "password": "Jelszó",
-    "generate": "Létrehozás",
+    "generate": "Generate password",
     "totp": "2FA-kód",
-    "totpHelp": "Illessze be a beállítási kulcsot (base32) vagy az otpauth:// hivatkozást az oldalról.",
     "notes": "Megjegyzések",
     "content": "Jegyzet",
     "cardholder": "Kártyatulajdonos",
@@ -200,24 +200,25 @@
     "expiry": "Lejárat",
     "cvc": "Biztonsági kód",
     "apps": "Android-alkalmazások",
-    "appsHelp": "Csomagnevek soronként egy (pl. com.example.app). Android-telefonja ezekben az alkalmazásokban kínálja fel ezt a bejelentkezést.",
+    "appsPlaceholder": "com.example.app",
     "appsInvalid": "Nem Android-csomagnév: {apps}",
     "noWritableVault": "Egyetlen széfhez sem adhat hozzá elemeket.",
     "saved": "Elem mentve",
     "created": "Elem hozzáadva",
     "fromAutofill": "Az imént használt bejelentkezés mentése",
-    "addTitle": "Tétel hozzáadása",
-    "addDescription": "Válassza ki, mit tárol, és hol.",
-    "editDescription": "A mentés lecseréli az elemet, a korábbi verziót pedig megtartja az előzményekben.",
-    "typeLocked": "A típus az elem létrehozása után nem módosítható.",
     "sharedVaultHint": "A széf minden tagja láthatja ezt az elemet.",
-    "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
-    "expiryPlaceholder": "HH/ÉÉ"
+    "totpPlaceholder": "Setup key or otpauth:// link",
+    "expiryPlaceholder": "HH/ÉÉ",
+    "loginDetails": "Login details",
+    "cardDetails": "Card details",
+    "addTotp": "Add 2FA code",
+    "addApp": "Add Android app",
+    "other": "Egyéb",
+    "required": "Kötelező"
   },
   "customFields": {
     "title": "Egyéni mezők",
     "add": "Mező hozzáadása",
-    "label": "Felirat",
     "labelPlaceholder": "Mező neve",
     "labelRequired": "Adjon meg egy feliratot.",
     "value": "Érték",
@@ -249,12 +250,29 @@
     "revealHint": "This login has a passkey. Reveal the item to see it.",
     "note": "Passkeys sign in through the WeldPass browser extension."
   },
-  "templates": {
-    "startFrom": "Sablon",
-    "blank": "Nincs sablon",
-    "builtIn": "Beépített",
-    "workspace": "Az Ön munkaterülete",
-    "switchHint": "Váltáskor a kitöltött mezők megmaradnak."
+  "history": {
+    "loadFailed": "Az előzményeket nem sikerült betölteni.",
+    "restoreFailed": "Nem sikerült visszaállítani a verziót.",
+    "restore": "Visszaállítás",
+    "restored": "Verzió visszaállítva",
+    "restoreNote": "A visszaállítás a régi verziót új verzióként menti, így semmi sem íródik felül.",
+    "current": "jelenlegi",
+    "actions": {
+      "created": "Létrehozva",
+      "updated": "Frissítve",
+      "restored": "Visszaállítva",
+      "deleted": "Törölve"
+    }
+  },
+  "newItem": {
+    "card": "Hitelkártya",
+    "contact": "Elérhetőségi adatok",
+    "document": "Dokumentum",
+    "idCard": "Személyi igazolvány",
+    "driversLicense": "Driver’s license",
+    "passport": "Útlevél",
+    "otherDocument": "Other document",
+    "address": "Cím"
   },
   "builtInTemplates": {
     "server": {
@@ -341,11 +359,13 @@
   "generator": {
     "title": "Generátor",
     "length": "Hossz: {count}",
+    "lengthLabel": "Hossz",
     "uppercase": "Nagybetűs",
     "digits": "Számjegyek",
     "symbols": "Szimbólumok",
     "regenerate": "Új generálása",
     "copy": "Jelszó másolása",
+    "copied": "Másolva",
     "use": "Jelszó használata",
     "hint": "A hasonló karaktereket (l, 1, I, O, 0) kihagyjuk, így felolvasható vagy képernyőről begépelhető."
   },

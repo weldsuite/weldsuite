@@ -226,7 +226,7 @@ struct EnrollmentView: View {
             HStack(spacing: Tokens.Spacing.s) {
                 TableAvatar(initials: AvatarView.initials(of: item.name), size: 30, extraRounding: 3, letterScale: 0.42)
                     .frame(width: 44, height: 44)
-                    .avatarGlass()
+                    .recordAvatarGlass()
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.name)
                         .font(.inter(size: 15, weight: .semibold))

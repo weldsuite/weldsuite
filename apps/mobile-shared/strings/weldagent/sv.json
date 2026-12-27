@@ -120,7 +120,12 @@
     "empty": "Skicka ett meddelande för att börja",
     "creditsEmpty": "Din arbetsyta har slut på AI-krediter. Fyll på på webben för att fortsätta chatta.",
     "aiUnavailable": "AI är inte tillgängligt på den här servern just nu.",
-    "topUp": "Visa krediter"
+    "topUp": "Visa krediter",
+    "report": "Rapportera det här svaret",
+    "reportMessage": "WeldSuite får det här svaret och det du skriver nedan. Resten av chatten skickas inte.",
+    "reportPlaceholder": "Vad är det för fel på det? (valfritt)",
+    "reportSend": "Skicka anmälan",
+    "reportSent": "Tack. Vi tittar på det här svaret."
   },
   "visuals": {
     "kinds": {

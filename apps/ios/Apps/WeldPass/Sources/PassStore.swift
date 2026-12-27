@@ -100,30 +100,19 @@ struct PassFields: Equatable {
     var passkeys: [PassPasskey] = []
 }
 
-/// A template the "Template" picker offers: a base type and the custom
-/// fields a new item starts with, without values. Built in (shipped with the
-/// app, `PassTemplates`) or the workspace's own (`GET /api/weldpass/templates`).
-struct PassTemplate: Identifiable, Equatable {
-    struct Field: Equatable {
-        let id: String
-        let label: String
-        /// As `PassCustomField.kind`.
-        let kind: String
-    }
-
-    /// What an item made from it keeps in `templateId`.
-    let id: String
-    let name: String
-    let kind: PassItem.Kind
-    let fields: [Field]
-    let builtIn: Bool
-}
-
 struct PassTotp: Equatable {
     let code: String
     let expiresAt: String
     /// How long a code lasts, in seconds, for the countdown bar.
     var period: Int = 30
+}
+
+/// A saved version of an item: what was done and when, never its contents.
+struct PassItemVersion: Identifiable, Equatable {
+    let id: String
+    let version: Int
+    let action: String
+    let createdAt: String
 }
 
 /// A login with something to fix, from the password health report.
@@ -262,6 +251,36 @@ final class PassStore {
         }
     }
 
+    /// The item's saved versions, newest first. The offline copy has none: this needs the server.
+    func versions(vaultID: String, itemID: String) async throws -> [PassItemVersion] {
+        do {
+            switch try await client().listItemVersions(path: .init(vaultId: vaultID, itemId: itemID)) {
+            case let .ok(ok):
+                return try ok.body.json.data.map {
+                    PassItemVersion(id: $0.id, version: $0.version, action: $0.action, createdAt: $0.createdAt)
+                }
+            case let .default(status, response):
+                throw APIError(status: status, code: try? response.body.json.error.code)
+            }
+        } catch {
+            throw APIError.from(error)
+        }
+    }
+
+    /// Bring an earlier version back (saved as a new one), then reload the lists.
+    func restore(vaultID: String, itemID: String, version: Int) async throws {
+        do {
+            switch try await client().restoreItemVersion(path: .init(vaultId: vaultID, itemId: itemID), body: .json(.init(version: version))) {
+            case .ok:
+                await refresh()
+            case let .default(status, response):
+                throw APIError(status: status, code: try? response.body.json.error.code)
+            }
+        } catch {
+            throw APIError.from(error)
+        }
+    }
+
     /// Add an item, then reload the lists.
     func create(vaultID: String, input: PassItemInput) async throws {
         do {
@@ -323,23 +342,6 @@ final class PassStore {
                         )
                     }
                 )
-            case let .default(status, response):
-                throw APIError(status: status, code: try? response.body.json.error.code)
-            }
-        } catch {
-            throw APIError.from(error)
-        }
-    }
-
-    /// The workspace's own templates, by name. The built-in ones ship with
-    /// the app (`PassTemplates`) and aren't listed.
-    func workspaceTemplates() async throws -> [PassTemplate] {
-        do {
-            switch try await client().listTemplates() {
-            case let .ok(ok):
-                return try ok.body.json.data
-                    .map(Self.template)
-                    .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             case let .default(status, response):
                 throw APIError(status: status, code: try? response.body.json.error.code)
             }
@@ -411,23 +413,6 @@ final class PassStore {
             templateId: item.templateId,
             // A server older than passkeys leaves it out.
             hasPasskey: item.hasPasskey ?? false
-        )
-    }
-
-    /// A workspace template. Field kinds come through as they are.
-    nonisolated static func template(_ template: Components.Schemas.Template) -> PassTemplate {
-        PassTemplate(
-            id: template.id,
-            name: template.name,
-            kind: {
-                switch template._type {
-                case .login: return .login
-                case .note: return .note
-                case .card: return .card
-                }
-            }(),
-            fields: template.fields.map { PassTemplate.Field(id: $0.id, label: $0.label, kind: $0.kind) },
-            builtIn: false
         )
     }
 

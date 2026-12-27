@@ -2,76 +2,78 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
-/// A searchable list of items: all of them grouped by vault, as the
-/// platform's Passwords page, or one vault's. Search and the type filter run
-/// on the phone over what a list carries (titles, usernames, sites), never a
-/// secret, so a keystroke costs no request.
+/// A list of items: all of them grouped by vault, as the platform's Passwords
+/// page, one vault's, or what a search finds. The words and the type filter
+/// run on the phone over what a list carries (titles, usernames, sites),
+/// never a secret, so a keystroke costs no request.
 struct ItemListView: View {
+    let env: AppEnvironment
     let store: PassStore
     let vaultID: String?
-    let emptyTitle: String
-    let emptyDescription: String
+    /// The type shown; nil for everything.
+    let kind: PassItem.Kind?
+    /// The words looked for; nil outside the search.
+    var query: String?
+    var emptyTitle = PassStrings.itemsEmpty
+    var emptyDescription = PassStrings.itemsEmptyDescription
     var note: String?
     /// "Add item" in the empty state, where the person may add one.
-    var onAdd: (() -> Void)?
+    var onAdd: ((NewItem) -> Void)?
+    let onEdit: (ItemRoute) -> Void
 
-    @State private var query = ""
-    @State private var kind: PassItem.Kind?
+    @Environment(ToastCenter.self) private var toast
+    /// The item a held row's menu asks to delete.
+    @State private var doomed: PassItem?
+    @State private var confirmDelete = false
 
     var body: some View {
         let state = store.items
-        let visible = PassLogic.filterItems(state.data ?? [], query: query, kind: kind, vaultID: vaultID)
+        let visible = PassLogic.filterItems(state.data ?? [], query: query ?? "", kind: kind, vaultID: vaultID)
         // All items are grouped by vault, as on the platform; inside a vault they aren't.
         let groups: [PassLogic.VaultGroup] = {
             guard vaultID == nil, let vaults = store.vaults.data else { return [PassLogic.VaultGroup(vault: nil, items: visible)] }
             return PassLogic.groupByVault(visible, vaults: vaults)
         }()
         List {
-            Section {
-                if vaultID == nil, store.offline.isOffline, let copy = store.offline.readable {
-                    Label(PassStrings.itemsOfflineBanner(time: formatWhen(copy.syncedAt)), systemImage: "icloud.slash")
-                        .font(.inter(.footnote))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .plainListRow()
-                        .accessibilityIdentifier("offline-banner")
+            if query == nil, vaultID == nil, store.offline.isOffline, let copy = store.offline.readable {
+                Label {
+                    Text(PassStrings.itemsOfflineBanner(time: formatWhen(copy.syncedAt)))
+                } icon: {
+                    LucideIcon(name: "lucide-cloud-off")
                 }
-                if let note {
-                    Text(note)
-                        .font(.inter(.footnote))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .plainListRow()
-                }
-                Picker(PassStrings.formType, selection: $kind) {
-                    Text(PassStrings.itemsAll).tag(PassItem.Kind?.none)
-                    Text(PassStrings.typesLoginPlural).tag(PassItem.Kind?.some(.login))
-                    Text(PassStrings.typesNotePlural).tag(PassItem.Kind?.some(.note))
-                    Text(PassStrings.typesCardPlural).tag(PassItem.Kind?.some(.card))
-                }
-                .pickerStyle(.segmented)
+                .font(.inter(.footnote))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
                 .plainListRow()
+                .accessibilityIdentifier("offline-banner")
+            }
+            if let note {
+                Text(note)
+                    .font(.inter(.footnote))
+                    .foregroundStyle(Tokens.Palette.mutedForeground)
+                    .plainListRow()
             }
 
             if state.data == nil, state.error == nil {
                 ProgressView().frame(maxWidth: .infinity).plainListRow()
             } else if state.data == nil {
                 EmptyMessage(
-                    systemImage: "exclamationmark.triangle",
+                    icon: "lucide-triangle-alert",
                     title: passErrorMessage(state.error),
                     action: (label: PassStrings.commonTryAgain, id: "retry", run: { Task { await store.refresh() } })
                 )
                 .plainListRow()
             } else if visible.isEmpty {
                 Group {
-                    if query.isEmpty, kind == nil {
+                    if query == nil, kind == nil {
                         EmptyMessage(
-                            systemImage: "lock",
+                            icon: "lucide-lock-keyhole",
                             title: emptyTitle,
                             description: emptyDescription,
-                            action: onAdd.map { add in (label: PassStrings.itemsAdd, id: "empty-add-item", run: add) }
+                            add: onAdd
                         )
                     } else {
                         EmptyMessage(
-                            systemImage: "magnifyingglass",
+                            icon: "lucide-search-x",
                             title: PassStrings.itemsNoMatches,
                             description: PassStrings.itemsNoMatchesDescription
                         )
@@ -84,7 +86,7 @@ struct ItemListView: View {
                         Section {
                             rows(group.items)
                         } header: {
-                            GroupHeader(label: vaultLabel(vault), count: group.items.count)
+                            GroupHeader(vault: vault, label: vaultLabel(vault), count: group.items.count)
                         }
                     } else {
                         Section { rows(group.items) }
@@ -95,41 +97,67 @@ struct ItemListView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Tokens.Palette.background)
-        .searchable(text: $query, prompt: PassStrings.itemsSearch)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
         .refreshable { await store.refresh() }
+        .deleteItemAlert(doomed, vault: doomed.flatMap(vault(of:)), isPresented: $confirmDelete) {
+            if let doomed { delete(doomed) }
+        }
     }
 
+    private func vault(of item: PassItem) -> PassVault? {
+        store.vaults.data?.first { $0.id == item.vaultID }
+    }
+
+    private func delete(_ item: PassItem) {
+        Task {
+            do {
+                try await store.delete(vaultID: item.vaultID, itemID: item.id)
+                toast.show(PassStrings.itemDeleted)
+            } catch {
+                toast.show(passErrorMessage(error as? APIError))
+            }
+        }
+    }
+
+    /// A tap opens the item; holding its row shows what the ⋮ menu on its page has.
     private func rows(_ items: [PassItem]) -> some View {
         ForEach(items) { item in
-            NavigationLink(value: ItemRoute(vaultID: item.vaultID, itemID: item.id)) {
+            NavigationLink(value: PassScreen.item(ItemRoute(vaultID: item.vaultID, itemID: item.id))) {
                 ItemRow(item: item)
             }
-            .platformRow()
+            .contextMenu {
+                ItemMenuActions(
+                    item: item, vault: vault(of: item), copier: ItemCopier(env: env, store: store, toast: toast),
+                    onEdit: { onEdit(ItemRoute(vaultID: item.vaultID, itemID: item.id)) },
+                    onDelete: {
+                        doomed = item
+                        confirmDelete = true
+                    }
+                )
+            }
+            .platformRow(last: item.id == items.last?.id)
             .accessibilityIdentifier("item-\(item.title)")
         }
     }
 }
 
-/// One item, as the platform's list row: the type's icon, the title with a
-/// shield when it has a 2FA code, and the username and site under it.
+/// One item: its logo or coloured tile, the title with a green shield when it
+/// has a 2FA code, and the username and site under it.
 private struct ItemRow: View {
     let item: PassItem
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.m) {
-            TypeIcon(kind: item.kind)
+            ItemMark(item: item)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(item.title)
-                        .font(.inter(.subheadline, weight: .medium))
+                        .font(.inter(.callout, weight: .medium))
                         .foregroundStyle(Tokens.Palette.foreground)
                         .lineLimit(1)
                     if item.hasTotp {
-                        Image(systemName: "checkmark.shield")
-                            .font(.system(size: 12))
-                            .foregroundStyle(Tokens.Palette.mutedForeground)
+                        LucideIcon(name: "lucide-shield-check", size: 14)
+                            .foregroundStyle(Tokens.Status.success)
+                            .accessibilityHidden(false)
                             .accessibilityLabel(PassStrings.itemsHasTotp)
                     }
                 }
@@ -158,24 +186,24 @@ struct VaultsView: View {
                 ProgressView().frame(maxWidth: .infinity).plainListRow()
             } else if state.data == nil {
                 EmptyMessage(
-                    systemImage: "exclamationmark.triangle",
+                    icon: "lucide-triangle-alert",
                     title: passErrorMessage(state.error),
                     action: (label: PassStrings.commonTryAgain, id: "retry", run: { Task { await store.refresh() } })
                 )
                 .plainListRow()
             } else if sorted.isEmpty {
                 EmptyMessage(
-                    systemImage: "lock",
+                    icon: "lucide-lock-keyhole",
                     title: PassStrings.vaultsEmpty,
                     description: PassStrings.vaultsEmptyDescription
                 )
                 .plainListRow()
             } else {
                 ForEach(sorted) { vault in
-                    NavigationLink(value: VaultRoute(vaultID: vault.id)) {
+                    NavigationLink(value: PassScreen.vault(vault.id)) {
                         VaultRow(vault: vault)
                     }
-                    .platformRow()
+                    .platformRow(last: vault.id == sorted.last?.id)
                     .accessibilityIdentifier("vault-\(vault.kind == .personal ? "personal" : vault.name)")
                 }
             }
@@ -187,24 +215,19 @@ struct VaultsView: View {
     }
 }
 
-/// One vault, as the platform's vault list shows it: the name with its
-/// description under it, your role as a badge, and the item and member counts.
+/// One vault: its tile, the name with the item and member counts under it, and
+/// your role as a badge. Its description is on the platform only.
 private struct VaultRow: View {
     let vault: PassVault
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.m) {
+            VaultMark(vault: vault)
             VStack(alignment: .leading, spacing: 2) {
                 Text(vaultLabel(vault))
-                    .font(.inter(.subheadline, weight: .medium))
+                    .font(.inter(.callout, weight: .medium))
                     .foregroundStyle(Tokens.Palette.foreground)
                     .lineLimit(1)
-                if let description {
-                    Text(description)
-                        .font(.inter(.footnote))
-                        .foregroundStyle(Tokens.Palette.mutedForeground)
-                        .lineLimit(1)
-                }
                 if !counts.isEmpty {
                     Text(counts)
                         .font(.inter(.caption))
@@ -215,11 +238,6 @@ private struct VaultRow: View {
             roleBadge
         }
         .padding(.vertical, 2)
-    }
-
-    private var description: String? {
-        if let text = vault.description, !text.isEmpty { return text }
-        return vault.kind == .personal ? PassStrings.vaultsPersonalDescription : nil
     }
 
     /// "Your role": a neutral badge, or an amber "Not a member" for an admin outside the vault.
@@ -245,9 +263,15 @@ private struct VaultRow: View {
 
 /// One vault's items: the platform's vault page. Adding is offered where the person may write.
 struct VaultView: View {
+    let env: AppEnvironment
     let store: PassStore
     let vaultID: String
-    let onAdd: () -> Void
+    let onSearch: () -> Void
+    let onAdd: (NewItem) -> Void
+    let onEdit: (ItemRoute) -> Void
+
+    /// The type shown; nil for everything.
+    @State private var kind: PassItem.Kind?
 
     var body: some View {
         let vault = store.vaults.data?.first { $0.id == vaultID }
@@ -256,22 +280,25 @@ struct VaultView: View {
             if PassLogic.isNonMemberView(vault) {
                 ScrollView {
                     EmptyMessage(
-                        systemImage: "lock",
+                        icon: "lucide-lock-keyhole",
                         title: PassStrings.vaultsNotMemberTitle,
                         description: PassStrings.vaultsNotMember
                     )
                 }
             } else {
                 ItemListView(
+                    env: env,
                     store: store,
                     vaultID: vaultID,
+                    kind: kind,
                     emptyTitle: PassStrings.vaultsNoItems,
                     // A personal vault isn't shared: its note says "Only you can see this vault".
                     emptyDescription: vault?.kind == .personal
                         ? PassStrings.vaultsNoItemsPersonalDescription
                         : PassStrings.vaultsNoItemsDescription,
                     note: note(vault),
-                    onAdd: canAdd ? onAdd : nil
+                    onAdd: canAdd ? onAdd : nil,
+                    onEdit: onEdit
                 )
             }
         }
@@ -279,7 +306,12 @@ struct VaultView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if canAdd {
-                ToolbarItem(placement: .primaryAction) { AddItemButton(id: "add-item-in-vault", action: onAdd) }
+                ToolbarItem(placement: .topBarLeading) { AddItemMenu(id: "add-item-in-vault", add: onAdd) }
+            }
+            if !PassLogic.isNonMemberView(vault) {
+                ToolbarItem(placement: .topBarTrailing) { TypeFilterMenu(kind: $kind) }
+                HeaderGap()
+                ToolbarItem(placement: .topBarTrailing) { SearchButton(action: onSearch) }
             }
         }
     }
