@@ -1,5 +1,5 @@
 //! What a CRM list holds for the person asking (`GET /api/lists/:id/records`,
-//! the live CRM list block) through the CRM router, with the session, tenant
+//! the live CRM list block, and `GET /api/lists/:id/members`) through the CRM router, with the session, tenant
 //! and permission layers a request carries: a reader only gets the records
 //! the Companies and People tables would show them.
 //!
@@ -278,4 +278,52 @@ async fn a_smart_list_shows_what_its_rules_select_within_the_scope() {
     let (status, body) = get(&all, &format!("/api/lists/{broken}/records")).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(names(&body), [] as [&str; 0]);
+}
+
+#[tokio::test]
+async fn the_members_of_a_person_list_need_people_read() {
+    let Some(db) = tenant() else { return };
+    let me = fresh("user_me");
+    let people = list(&db, "person", None).await;
+    let ada = record(&db, "person", "Ada", &me, Some(&people)).await;
+    // An address of this run's own, so the rule matches Ada alone.
+    let email = format!("{me}@list-records.test");
+    sqlx::query("update people set email = $2 where id = $1")
+        .bind(&ada)
+        .bind(&email)
+        .execute(&db)
+        .await
+        .expect("an address");
+    let rules = json!({
+        "match": "all",
+        "rules": [{ "field": "email", "op": "eq", "value": email }],
+    });
+    let smart = list(&db, "person", Some(&rules)).await;
+    let companies = list(&db, "company", None).await;
+    let acme = record(&db, "company", "Acme", &me, Some(&companies)).await;
+
+    let companies_only = app(db.clone(), &me, &[COMPANIES_READ, COMPANIES_SCOPE_ALL]);
+    let both = app(
+        db.clone(),
+        &me,
+        &[COMPANIES_READ, PEOPLE_READ, PEOPLE_SCOPE_ALL],
+    );
+    for id in [&people, &smart] {
+        let uri = format!("/api/lists/{id}/members");
+        let (status, body) = get(&companies_only, &uri).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
+        assert!(!body.to_string().contains("Ada"), "{body}");
+
+        let (status, body) = get(&both, &uri).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["data"].as_array().map(Vec::len), Some(1), "{body}");
+        assert_eq!(body["data"][0]["entityId"], json!(ada));
+    }
+
+    // The list itself and the companies on a company list stay open.
+    let (status, _) = get(&companies_only, &format!("/api/lists/{people}")).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, body) = get(&companies_only, &format!("/api/lists/{companies}/members")).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"][0]["entityId"], json!(acme));
 }
