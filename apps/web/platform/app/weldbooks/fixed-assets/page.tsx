@@ -90,7 +90,8 @@ export default function FixedAssetsPage() {
     {
       id: 'name',
       header: tl.columns.name,
-      width: 'min-w-[200px] flex-1 gap-2',
+      // Narrow list (a phone, a panel open beside it): the name, the book value and the status stay, the rest follows as there is room.
+      width: 'min-w-0 flex-1 gap-2 @3xl/list:min-w-[200px]',
       render: (asset) => (
         <>
           {asset.assetNumber ? <RowNumberChip>{asset.assetNumber}</RowNumberChip> : null}
@@ -103,7 +104,7 @@ export default function FixedAssetsPage() {
           {
             id: 'class',
             header: tl.columns.class,
-            width: 'w-[170px]',
+            width: 'hidden shrink-0 @7xl/list:flex w-[170px]',
             render: (asset: FixedAssetListItem) => (
               <RowText>
                 {asset.assetClass ? ((fa.classes as Record<string, string>)[asset.assetClass] ?? asset.assetClass) : null}
@@ -115,31 +116,31 @@ export default function FixedAssetsPage() {
     {
       id: 'placedInService',
       header: tl.columns.placedInService,
-      width: 'w-[120px]',
+      width: 'hidden shrink-0 @5xl/list:flex w-[120px]',
       render: (asset) => <RowDate>{formatDate(asset.placedInServiceDate)}</RowDate>,
     },
     {
       id: 'cost',
       header: tl.columns.cost,
-      width: 'w-[130px]',
+      width: 'hidden shrink-0 @4xl/list:flex w-[130px]',
       render: (asset) => <RowAmount>{formatMoney(asset.cost)}</RowAmount>,
     },
     {
       id: 'accumulated',
       header: tl.columns.accumulated,
-      width: 'w-[130px]',
+      width: 'hidden shrink-0 @6xl/list:flex w-[130px]',
       render: (asset) => <RowAmount>{formatMoney(asset.accumulatedPosted)}</RowAmount>,
     },
     {
       id: 'netBookValue',
       header: tl.columns.netBookValue,
-      width: 'w-[130px]',
+      width: 'shrink-0 w-[130px]',
       render: (asset) => <RowAmount className="font-medium">{formatMoney(asset.netBookValuePosted)}</RowAmount>,
     },
     {
       id: 'status',
       header: tl.columns.status,
-      width: 'w-[130px]',
+      width: 'shrink-0 w-[130px]',
       render: (asset) => (
         <StatusChip tone={STATUS_TONE[asset.status] ?? 'gray'}>{fa.statuses[asset.status] ?? asset.status}</StatusChip>
       ),

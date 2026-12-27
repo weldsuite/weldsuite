@@ -22,14 +22,17 @@ import { mergeQueue, nextLineId, type RetainedLine } from './process-model';
 
 /** The bank accounts and the one the queue is for. */
 export function useProcessAccount(search: ProcessSearch, entityCurrency: string) {
-  const { data, isLoading: accountsLoading } = useBankAccounts();
+  const accountsQuery = useBankAccounts();
+  const { data, isLoading: accountsLoading } = accountsQuery;
   const bankAccounts = useMemo(() => data?.data ?? [], [data]);
   const [accountChoice, setAccountChoice] = useState(search.accountId ?? '');
   const defaultId = bankAccounts.find((account) => account.isDefault)?.id ?? bankAccounts[0]?.id ?? '';
   const selectedAccountId = accountChoice || defaultId;
   const selectedAccount = bankAccounts.find((account) => account.id === selectedAccountId);
   const currency = selectedAccount?.currency || entityCurrency;
-  return { bankAccounts, accountsLoading, accountChoice, setAccountChoice, selectedAccountId, selectedAccount, currency };
+  const accountsFailed = accountsQuery.isError && !data;
+  const retryAccounts = () => void accountsQuery.refetch();
+  return { bankAccounts, accountsLoading, accountsFailed, retryAccounts, accountChoice, setAccountChoice, selectedAccountId, selectedAccount, currency };
 }
 
 /** The chart of accounts and tax rates the forms pick from. */

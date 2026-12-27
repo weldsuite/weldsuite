@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -37,6 +37,7 @@ import { toCalendarDate } from '@/lib/weldbooks/format';
 import { NO_TAX_RATE } from '@/lib/weldbooks/document-tax';
 import { EMPTY_SALES_TAX_LINE, salesTaxLineFields, type SalesTaxLineValues } from '@/lib/weldbooks/document-tax-form';
 import { productTaxCode } from '@/lib/weldbooks/tax-codes';
+import { useLeaveGuard, type LeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { InvoiceLineExtras } from '@/app/weldbooks/invoices/components/invoice-line-extras';
 import { ProductPicker } from '@/app/weldbooks/invoices/components/product-picker';
 import { useDescribeError } from '@/app/weldbooks/invoices/components/sales-tax-error-notice';
@@ -136,6 +137,8 @@ interface RecurringInvoiceFormProps {
   /** Called with the saved recurring invoice's id. */
   onSaved: (id: string) => void;
   onCancel?: () => void;
+  /** For the panel this form is edited in: closing it asks first when there is unsaved work. */
+  leaveGuardRef?: Ref<Pick<LeaveGuard, 'confirmLeave'>>;
 }
 
 /**
@@ -145,7 +148,7 @@ interface RecurringInvoiceFormProps {
  * No tax is calculated here: each generated invoice is taxed by the server
  * from the customer's address on the day it is made.
  */
-export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Readonly<RecurringInvoiceFormProps>) {
+export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel, leaveGuardRef }: Readonly<RecurringInvoiceFormProps>) {
   const td = useDocumentTexts();
   const tr = td.recurring;
   const { labels, features } = useJurisdictionLabels();
@@ -237,6 +240,9 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Rea
     },
   });
 
+  const { allowLeave, confirmLeave, leaveDialog } = useLeaveGuard(() => form.getValues());
+  useImperativeHandle(leaveGuardRef, () => ({ confirmLeave }), [confirmLeave]);
+
   const { fields, append, remove, update } = useFieldArray({ control: form.control, name: 'items' });
   const watched = form.watch();
 
@@ -287,10 +293,12 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Rea
     try {
       if (mode === 'edit' && recurring) {
         await updateMutation.mutateAsync({ id: recurring.id, data: payload });
+        allowLeave();
         toast.success(tr.updated);
         onSaved(recurring.id);
       } else {
         const res = await createMutation.mutateAsync(payload);
+        allowLeave();
         toast.success(tr.created);
         onSaved(res.data.id);
       }
@@ -590,6 +598,7 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Rea
         </Button>
       </div>
     </form>
+    {leaveDialog}
     {/* Outside the form: a submit inside the popup must not bubble into the template's own. */}
     <QuickAddContactDialog
       open={addCustomerOpen}

@@ -76,7 +76,9 @@ function templateItem(item: RecurringLineValues, salesTax: boolean, br: boolean)
  * customer's address on that day.
  */
 export function buildRecurringPayload(values: RecurringFormShape, options: RecurringPayloadOptions): Record<string, unknown> {
-  const { salesTax, existing } = options;
+  const { mode, salesTax, existing } = options;
+  // The API keeps what is left out, so on edit an emptied name or end date goes as null.
+  const emptied = mode === 'edit' ? null : undefined;
   const shipFrom = values.shipFromDifferent ? cleanPostalAddress(values.shipFromAddress) : undefined;
   const terms = Number(values.paymentTermsDays);
 
@@ -92,11 +94,11 @@ export function buildRecurringPayload(values: RecurringFormShape, options: Recur
   };
 
   return {
-    name: values.name || undefined,
+    name: values.name || emptied,
     contactId: values.contactId,
     frequency: values.frequency,
     nextIssueDate: values.nextIssueDate,
-    endDate: values.endDate || undefined,
+    endDate: values.endDate || emptied,
     autoFinalize: values.autoFinalize,
     // An invoice is sent only once it is finalized.
     autoSend: values.autoSend && values.autoFinalize,

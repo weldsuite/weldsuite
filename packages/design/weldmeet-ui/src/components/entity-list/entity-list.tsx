@@ -167,6 +167,7 @@ export function EntityList<T extends { id: string }>({
 
   // Styling
   topBarClassName,
+  mobileToolbarClassName,
   listClassName,
   hideTopBar,
   emptyStateClassName,
@@ -349,7 +350,7 @@ export function EntityList<T extends { id: string }>({
       className={cn(
         'flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-b border-border/70 sticky top-(--list-top) z-[9]',
         // Under the column headings, which phones and lists without columns don't have.
-        hasColumnHeadings && 'md:top-[calc(35px+var(--list-top))]',
+        hasColumnHeadings && 'md:top-[calc(35px+var(--list-top))] @max-md/list:top-(--list-top)',
       )}
       style={{ '--list-top': `${stickyOffset}px` } as React.CSSProperties}
     >
@@ -559,7 +560,12 @@ export function EntityList<T extends { id: string }>({
           get their own row under the search, instead of disappearing below md.
           It scrolls sideways when they don't fit. */}
       {isMobile && mobileToolbarRow && !hideTopBar && ((!hideFilter && filterConfigs.length > 0) || leftActionButtons) && (
-        <div className="md:hidden flex items-center gap-2 overflow-x-auto px-3 py-2 border-b border-border [&>*]:shrink-0">
+        <div
+          className={cn(
+            'md:hidden flex items-center gap-2 overflow-x-auto px-3 py-2 border-b border-border [&>*]:shrink-0',
+            mobileToolbarClassName,
+          )}
+        >
           {!hideFilter && filterConfigs.length > 0 && (
             <FilterPills
               filters={activeFilters}
@@ -573,9 +579,10 @@ export function EntityList<T extends { id: string }>({
       )}
 
       <ListFrame className={listClassName}>
-        {/* Table Header - hidden on mobile */}
+        {/* Table Header - hidden on mobile, and in a list that is a phone's width because panels
+            are open beside it (a `@container/list` wrapper) */}
         {hasColumnHeadings && (
-          <div className={cn("hidden md:flex items-center px-4 h-[35px] border-b border-border/70 sticky bg-background z-10", columnGap ?? 'gap-4')} style={{ top: stickyOffset }}>
+          <div className={cn("hidden md:flex @max-md/list:hidden items-center px-4 h-[35px] border-b border-border/70 sticky bg-background z-10", columnGap ?? 'gap-4')} style={{ top: stickyOffset }}>
             {(headerColumns || columns || []).map((column) => {
               const isSortable = 'sortable' in column && column.sortable && onSort;
               const isActive = sortState?.columnId === column.id;

@@ -294,6 +294,7 @@ export const weldbooksSales = {
     numberInvalid: 'Vul een getal in, nul of meer.',
     discountInvalid: 'Vul een korting tussen 0 en 100 in.',
     linesRequired: 'Voeg minstens één regel toe.',
+    dateRequired: 'Kies een datum.',
     who: 'Voor wie is het',
     name: 'Naam van de offerte',
     namePlaceholder: 'Bijvoorbeeld: Nieuwe website',

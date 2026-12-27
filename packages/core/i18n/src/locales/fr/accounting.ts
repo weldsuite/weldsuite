@@ -1582,6 +1582,7 @@ export const accounting = {
     titleOut: 'Rapprocher des factures fournisseur ou des avoirs',
     hintIn: 'Sélectionnez une ou plusieurs factures ouvertes réglées par cette transaction. Recherchez par numéro, client ou référence.',
     hintOut: "Sélectionnez une ou plusieurs factures fournisseur ouvertes, ou des avoirs qu'elle rembourse. Recherchez par numéro, fournisseur ou référence.",
+    currencyHint: 'Seuls les documents en {currency} sont proposés, la devise de cette transaction.',
     searchLabel: 'Rechercher des documents ouverts',
     searchPlaceholder: 'Numéro, contact ou référence',
     noDocuments: 'Aucun document ouvert trouvé.',
@@ -2243,6 +2244,7 @@ export const accounting = {
     sendFailed: 'Impossible de marquer la facture comme envoyée',
   },
   invoiceForm: {
+    loadFailed: "Cette facture n'a pas pu être chargée.",
     preview: 'Aperçu de la facture',
     numberOnSave: "Attribué à l'enregistrement",
     createDraft: 'Créer un brouillon',
@@ -2313,6 +2315,13 @@ export const accounting = {
     colStatus: 'Statut',
     noInvoices: 'Aucune facture trouvée',
     emptyDescription: 'Créez votre première facture pour commencer',
+  },
+  /** Leaving a WeldBooks form with something filled in that was not saved. */
+  leaveGuard: {
+    title: 'Quitter sans enregistrer ?',
+    description: "Ce que vous avez saisi n'a pas été enregistré. Si vous quittez maintenant, ce sera perdu.",
+    leave: 'Quitter',
+    stay: 'Continuer à modifier',
   },
   journalEntry: {
     newEntry: 'Nouvelle écriture comptable',

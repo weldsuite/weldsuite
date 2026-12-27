@@ -53,6 +53,7 @@ import {
   toTaxFormLine,
   type SalesTaxLineValues,
 } from '@/lib/weldbooks/document-tax-form';
+import { storedLineRate } from '@/lib/weldbooks/document-tax';
 import { isEuCountry } from '@/lib/weldbooks/contact-id-labels';
 import { ContactPicker } from '@/components/accounting/contact-picker';
 import { DocumentCurrencyFields } from '@/components/accounting/document-currency-fields';
@@ -75,6 +76,7 @@ import {
 } from '@/lib/weldbooks/br-fiscal';
 import { productTaxCode } from '@/lib/weldbooks/tax-codes';
 import type { ProductOption } from '@/hooks/queries/use-weldbooks-tax-preview';
+import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { InvoiceAddressSection } from './invoice-address-section';
 import { InvoiceEditorLayout } from './invoice-editor-layout';
 import { KorNotice } from './kor-notice';
@@ -497,7 +499,7 @@ function storedLineValues(item: StoredInvoiceItem) {
     description: item.description ?? '',
     quantity: Number.parseFloat(item.quantity ?? '1') || 1,
     unitPrice: Number.parseFloat(item.unitPrice) || 0,
-    taxRateId: item.taxRateId ?? null,
+    taxRateId: storedLineRate(item),
     accountId: item.accountId ?? null,
     unit: item.unit ?? '',
     hsnSac: item.hsnSac ?? '',
@@ -657,6 +659,8 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     defaultValues,
   });
 
+  const { allowLeave, leaveDialog } = useLeaveGuard(() => form.getValues());
+
   const { fields, append, remove, update } = useFieldArray({
     control: form.control,
     name: 'items',
@@ -780,6 +784,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     } else {
       toast.success(tf.invoiceCreated);
     }
+    allowLeave();
     router.push(createdId ? `/weldbooks/invoices?stack=invoice:${createdId}` : '/weldbooks/invoices');
   };
 
@@ -806,6 +811,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
           return;
         }
         await updateMutation.mutateAsync({ id: invoice.id, data: payload });
+        allowLeave();
         toast.success(updatedInvoiceText(isCreditMemo, td.form.creditMemoUpdated, tf.invoiceUpdated));
 
         setTimeout(() => {
@@ -1282,6 +1288,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
         ) : undefined
       }
     />
+    {leaveDialog}
     {/* Outside the editor's form: a submit inside the popup must not bubble into the invoice's own. */}
     <QuickAddContactDialog
       open={addCustomerOpen}

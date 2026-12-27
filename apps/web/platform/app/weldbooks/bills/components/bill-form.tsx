@@ -48,12 +48,13 @@ import { useJurisdictionLabels } from '@/lib/weldbooks/use-jurisdiction';
 import { normalizeAccountingAddress } from '@/lib/weldbooks/address';
 import { addDaysToIsoDate, toCalendarDate } from '@/lib/weldbooks/format';
 import { FORM_1099_ACCOUNT_BOXES, FORM_1099_OMIT, form1099BoxName } from '@/lib/weldbooks/form-1099';
-import { NO_TAX_RATE } from '@/lib/weldbooks/document-tax';
-import { defaultTaxRateId, taxRateLabel, taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
+import { barePercentageOptions, NO_TAX_RATE, storedLineRate } from '@/lib/weldbooks/document-tax';
+import { defaultTaxRateId, taxRateLabel, taxRatesFor, type TaxRateOption } from '@/lib/weldbooks/tax-rate-options';
 import { isForeignCurrency } from '@/lib/weldbooks/currencies';
 import { ContactPicker } from '@/components/accounting/contact-picker';
 import { DocumentCurrencyFields } from '@/components/accounting/document-currency-fields';
 import { WELD_TAX_CODES } from '@/lib/weldbooks/tax-codes';
+import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { DimensionSelects } from '@/app/weldbooks/invoices/components/dimension-selects';
 import { QuickAddContactDialog } from '@/app/weldbooks/customers/components/quick-add-contact-dialog';
 import { AccountCombobox } from '@/app/weldbooks/journal/components/account-combobox';
@@ -172,7 +173,8 @@ interface BillFormProps {
   prefill?: BillPrefill;
   /** A new bill starts with this supplier picked (the contact panel's "New bill"). */
   initialContactId?: string;
-  onSubmit: (data: BillPayload) => void;
+  /** `allowLeave` is called before leaving the page for the saved bill, so nothing asks about unsaved work. */
+  onSubmit: (data: BillPayload, allowLeave: () => void) => void;
   isSubmitting?: boolean;
 }
 
@@ -260,7 +262,7 @@ function storedItemValues(item: StoredBillItem) {
     unitPrice: Number(item.unitPrice ?? 0),
     unit: item.unit ?? '',
     discountPercent: Number(item.discountPercent ?? 0),
-    taxRateId: item.taxRateId ?? '',
+    taxRateId: storedLineRate(item) ?? '',
     // A US bill keeps the vendor's tax as a plain rate on the line.
     vendorTaxRate: !item.taxRateId && Number(item.taxRate ?? 0) > 0 ? String(Number(item.taxRate)) : '',
     accountId: item.accountId ?? '',
@@ -304,7 +306,13 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
   const [addSupplierOpen, setAddSupplierOpen] = useState(false);
   // A bill takes purchase (and both) rates only.
   const taxRates = useMemo(
-    () => taxRatesFor(taxRatesData?.data ?? [], 'purchase', (bill as BillWithTax | undefined)?.items?.map((item) => item.taxRateId)),
+    (): TaxRateOption[] => {
+      const items = (bill as BillWithTax | undefined)?.items;
+      return [
+        ...taxRatesFor(taxRatesData?.data ?? [], 'purchase', items?.map((item) => item.taxRateId)),
+        ...barePercentageOptions(items),
+      ];
+    },
     [taxRatesData, bill],
   );
   // New lines start with the workspace's default rate (a purchase twin of it), except on US sales tax.
@@ -343,6 +351,8 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
         : prefilledItems ?? [{ ...emptyItem }],
     },
   });
+
+  const { allowLeave, leaveDialog } = useLeaveGuard(() => form.getValues());
 
   const { fields, append, remove, update } = useFieldArray({
     control: form.control,
@@ -431,6 +441,7 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
         // An emptied rate field on a foreign bill: back to the rate of the issue date.
         resetExchangeRate: mode === 'edit' && rateEdited.current,
       }),
+      allowLeave,
     );
   };
 
@@ -936,6 +947,7 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
         </Button>
       </div>
     </form>
+    {leaveDialog}
     {/* Outside the form: a submit inside the popup must not bubble into the bill's own. */}
     <QuickAddContactDialog
       open={addSupplierOpen}

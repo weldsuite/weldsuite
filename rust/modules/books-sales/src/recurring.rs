@@ -299,10 +299,8 @@ fn read_recurring(
         Presence::Required
     };
     let mut out = Map::new();
-    let name = issues
-        .text(body, "name", Presence::Optional, None, Some(255))
-        .into_option();
-    put(&mut out, "name", name.map(Value::String));
+    let name = issues.text(body, "name", Presence::Nullish, None, Some(255));
+    put(&mut out, "name", field_json(name.map_string()));
     let contact = issues
         .text(body, "contactId", required, Some(1), None)
         .into_option();
@@ -328,10 +326,8 @@ fn read_recurring(
         .text(body, "nextIssueDate", required, None, None)
         .into_option();
     put(&mut out, "nextIssueDate", next.map(Value::String));
-    let end = issues
-        .text(body, "endDate", Presence::Optional, None, None)
-        .into_option();
-    put(&mut out, "endDate", end.map(Value::String));
+    let end = issues.text(body, "endDate", Presence::Nullish, None, None);
+    put(&mut out, "endDate", field_json(end.map_string()));
     for key in ["autoSend", "autoFinalize"] {
         let flag = issues.boolean(body, key, Presence::Optional).into_option();
         put(&mut out, key, flag.map(Value::Bool));
@@ -546,7 +542,12 @@ async fn update(
             // is checked against the other.
             if let Some(refusal) = recurring_dates_error(
                 filled(&data, "nextIssueDate").or_else(|| text(&rec, "nextIssueDate")),
-                filled(&data, "endDate").or_else(|| text(&rec, "endDate")),
+                // `null` takes the end date off.
+                if data.contains_key("endDate") {
+                    filled(&data, "endDate")
+                } else {
+                    text(&rec, "endDate")
+                },
             ) {
                 return Err(refusal);
             }
@@ -575,6 +576,8 @@ async fn update(
                 .filter(|e| !e.is_empty())
             {
                 update.insert("endDate".into(), json!(js_date(end)?));
+            } else if data.contains_key("endDate") {
+                update.insert("endDate".into(), Value::Null);
             }
             RECURRING_INVOICES
                 .patch_raw(db, &id, RECURRING_INVOICES.values(&update), false)
@@ -1472,6 +1475,22 @@ mod tests {
             day_of(Some("2026-11-01T00:00:00.000Z")).as_deref(),
             Some("2026-11-01")
         );
+    }
+
+    #[test]
+    fn an_edit_can_take_the_name_and_the_end_date_off() {
+        let read = |body: &Value| {
+            let mut issues = Issues::default();
+            let out = read_recurring(&mut issues, body.as_object().expect("object"), true);
+            assert!(issues.is_empty());
+            out
+        };
+        let emptied = read(&json!({ "name": null, "endDate": null }));
+        assert_eq!(emptied.get("name"), Some(&Value::Null));
+        assert_eq!(emptied.get("endDate"), Some(&Value::Null));
+        // Left out: what is stored stays.
+        let other = read(&json!({ "frequency": "monthly" }));
+        assert!(!other.contains_key("name") && !other.contains_key("endDate"));
     }
 
     #[test]

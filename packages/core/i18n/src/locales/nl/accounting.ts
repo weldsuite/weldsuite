@@ -1898,6 +1898,7 @@ export const accounting = {
       hintIn: 'Kies een of meer openstaande facturen die deze transactie betaalt. Zoek op nummer, klant of referentie.',
       hintOut:
         'Kies een of meer openstaande inkoopfacturen, of creditnota’s die ermee zijn terugbetaald. Zoek op nummer, leverancier of referentie.',
+      currencyHint: 'Alleen documenten in {currency} staan in de lijst, de valuta van deze transactie.',
       searchLabel: 'Openstaande documenten zoeken',
       searchPlaceholder: 'Nummer, contact of referentie',
       noDocuments: 'Geen openstaande documenten gevonden.',
@@ -2616,6 +2617,7 @@ export const accounting = {
 
     // Invoice form (edit)
     invoiceForm: {
+      loadFailed: 'Deze factuur kon niet worden geladen.',
       preview: 'Voorbeeld van de factuur',
       numberOnSave: 'Volgt bij opslaan',
       createDraft: 'Concept aanmaken',
@@ -2692,6 +2694,13 @@ export const accounting = {
     },
 
     // Journal entry pages
+    /** Leaving a WeldBooks form with something filled in that was not saved. */
+    leaveGuard: {
+      title: 'Verlaten zonder op te slaan?',
+      description: 'Wat je hebt ingevuld is nog niet opgeslagen. Als je nu weggaat, gaat het verloren.',
+      leave: 'Verlaten',
+      stay: 'Verder bewerken',
+    },
     journalEntry: {
       newEntry: 'Nieuwe journaalpost',
       entryDetails: 'Postgegevens',

@@ -14,7 +14,7 @@ const env = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: env.toast }));
 vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('@/app/weldbooks/invoices/components/test-utils');
-  return { Link: RouteLink };
+  return { Link: RouteLink, useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }) };
 });
 vi.mock('@/lib/router', async () => {
   const { HrefLink } = await import('@/app/weldbooks/invoices/components/test-utils');

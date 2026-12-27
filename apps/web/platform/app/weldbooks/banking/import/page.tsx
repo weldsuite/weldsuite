@@ -6,6 +6,7 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Label } from '@weldsuite/ui/components/label';
 import {
   Select,
@@ -56,6 +57,12 @@ interface PickedFile {
 
 type Mismatch = Pick<ImportProblem, 'code' | 'message' | 'details'>;
 
+/** No bank account to import into: there is none, or they could not be loaded. */
+function NoAccounts({ query, text }: Readonly<{ query: { isError: boolean; refetch: () => unknown }; text: string }>) {
+  if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
+  return <p className="text-sm text-muted-foreground">{text}</p>;
+}
+
 export default function BankImportPage() {
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { accountId?: string };
@@ -68,7 +75,8 @@ export default function BankImportPage() {
   const isUs = isUsJurisdictionCode(jurisdictionCode);
   const { formatMoney, formatDate } = useWeldbooksFormat();
 
-  const { data: accountsRes, isLoading: accountsLoading } = useBankAccounts();
+  const accountsQuery = useBankAccounts();
+  const { data: accountsRes, isLoading: accountsLoading } = accountsQuery;
   const accounts = useMemo(() => (accountsRes?.data ?? []).filter((a) => a.isActive !== false), [accountsRes]);
 
   const [accountId, setAccountId] = useState(search.accountId ?? '');
@@ -265,7 +273,7 @@ export default function BankImportPage() {
                 </SelectContent>
               </Select>
               {!accountsLoading && accounts.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{ti.noAccounts}</p>
+                <NoAccounts query={accountsQuery} text={ti.noAccounts} />
               ) : null}
             </CardContent>
           </Card>

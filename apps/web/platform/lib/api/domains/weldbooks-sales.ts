@@ -215,9 +215,10 @@ export interface QuoteInput {
   validFrom?: string;
   validUntil?: string;
   lines: QuoteLineInput[];
-  notes?: string;
-  paymentTerms?: string;
-  termsAndConditions?: string;
+  /** `null` clears it on an update, as for the next two; left out, it stays. */
+  notes?: string | null;
+  paymentTerms?: string | null;
+  termsAndConditions?: string | null;
   opportunityId?: string;
 }
 

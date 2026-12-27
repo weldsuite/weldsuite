@@ -45,7 +45,7 @@ vi.mock('@/lib/router', async () => {
 });
 vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('./test-utils');
-  return { Link: RouteLink };
+  return { Link: RouteLink, useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }) };
 });
 vi.mock('@/hooks/queries/use-weldbooks-sales-queries', () => ({
   useKorStatus: (params: { date?: string }, options: { enabled?: boolean }) => {
@@ -440,6 +440,19 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       expect(data.items[0]).not.toHaveProperty('taxCode');
       expect(data).not.toHaveProperty('marketplaceFacilitated');
       expect(data).not.toHaveProperty('shipFromAddress');
+    });
+
+    it('keeps the VAT of a line that has a percentage without a rate of the list', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <InvoiceForm mode="edit" invoice={invoice({ items: [{ ...invoice().items[0], taxRateId: null, taxRate: '21.0000', taxCode: null }] })} />,
+      );
+      expect(screen.getByLabelText('Tax rate')).toHaveTextContent('21%');
+      expect(lastRequest()).toMatchObject({ items: [{ taxRateId: null, taxRate: '21' }] });
+
+      await submit(user);
+      await waitFor(() => expect(env.updateMutate).toHaveBeenCalledTimes(1));
+      expect(env.updateMutate.mock.calls[0][0].data.items[0]).toMatchObject({ taxRateId: null, taxRate: '21' });
     });
 
     describe('under the small-business scheme (KOR)', () => {

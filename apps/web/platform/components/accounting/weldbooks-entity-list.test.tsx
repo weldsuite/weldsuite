@@ -128,3 +128,26 @@ describe('WeldbooksEntityList create menu', () => {
     expect(onCreate).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('WeldbooksEntityList that could not be loaded', () => {
+  const list = (items: Row[], load: { isError: boolean; refetch: () => unknown }) => (
+    <WeldbooksEntityList<Row> items={items} isLoading={false} load={load} columns={COLUMNS} emptyState={{ title: 'Nothing', description: 'Empty' }} />
+  );
+
+  it('says so and tries again, instead of looking like an empty list', async () => {
+    const user = userEvent.setup();
+    const refetch = vi.fn();
+    renderWithProviders(list([], { isError: true, refetch }));
+    expect(screen.queryByText('Nothing')).not.toBeInTheDocument();
+    await user.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the rows it has when only a refresh failed, and shows an empty list as empty', () => {
+    const { unmount } = renderWithProviders(list(ROWS, { isError: true, refetch: vi.fn() }));
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
+    unmount();
+    renderWithProviders(list([], { isError: false, refetch: vi.fn() }));
+    expect(screen.getByText('Nothing')).toBeInTheDocument();
+  });
+});

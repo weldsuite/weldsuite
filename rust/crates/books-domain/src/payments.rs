@@ -825,11 +825,11 @@ pub async fn record_payment(
     for a in &allocations {
         let id = document_id_of(a.invoice_id.as_deref(), a.bill_id.as_deref());
         if let Some(doc) = doc_of(&id) {
-            let doc_currency = text(&doc.row, "currency");
-            if is_foreign_currency(&base_currency, doc_currency)
-                && doc_currency != Some(currency.as_str())
-            {
-                let doc_currency = doc_currency.unwrap_or_default();
+            // One without a currency is in the entity's own.
+            let doc_currency = text(&doc.row, "currency")
+                .filter(|c| !c.is_empty())
+                .unwrap_or(&base_currency);
+            if is_foreign_currency(&currency, Some(doc_currency)) {
                 return Err(posting(format!(
                     "{} is in {doc_currency}, so the payment has to be in {doc_currency} too (it is in {currency}).",
                     doc.number_or_id()

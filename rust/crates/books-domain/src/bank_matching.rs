@@ -25,6 +25,8 @@ use weldsuite_schema::tenant::{
 
 use crate::bank_categorize::{Categorize, categorize};
 use crate::document_posting::{owned, text, update_with_entry};
+use crate::entity_context::resolve_entity_base_currency;
+use crate::fx::is_foreign_currency;
 use crate::js::{
     js_date_millis, math_round, millis_of, number_text, parse_float, round_money, to_fixed,
 };
@@ -309,9 +311,31 @@ pub struct Candidates {
     pub contacts: Vec<(String, Option<String>, Option<String>)>,
     /// Active reconciliation rules, highest priority first.
     pub rules: Vec<Value>,
+    /// The entity's bank accounts: `(id, currency)`.
+    pub account_currencies: Vec<(String, Option<String>)>,
+    /// The entity's own currency, which rows without one are in.
+    pub base_currency: Option<String>,
 }
 
 impl Candidates {
+    /// Whether an amount of `row` (a document or a payment) can be compared
+    /// with the line's: both are in one currency. £3,750 is not €3,750.
+    fn in_line_currency(&self, line: &Line<'_>, row: &Value) -> bool {
+        let Some(base) = self.base_currency.as_deref() else {
+            return true;
+        };
+        let of_line = line
+            .filled("bankAccountId")
+            .and_then(|id| self.account_currencies.iter().find(|(a, _)| a == id))
+            .and_then(|(_, currency)| currency.as_deref())
+            .filter(|c| !c.is_empty())
+            .unwrap_or(base);
+        let of_row = text(row, "currency")
+            .filter(|c| !c.is_empty())
+            .unwrap_or(base);
+        !is_foreign_currency(of_line, Some(of_row))
+    }
+
     fn contact(&self, id: Option<&str>) -> Option<&(String, Option<String>, Option<String>)> {
         let id = id?;
         self.contacts.iter().find(|(c, _, _)| c == id)
@@ -432,6 +456,20 @@ pub async fn load_candidates(
         None => Vec::new(),
     };
 
+    let (account_currencies, base_currency) = match entity_id {
+        Some(entity) => (
+            bank_accounts::Entity::find()
+                .select_only()
+                .columns([bank_accounts::Column::Id, bank_accounts::Column::Currency])
+                .filter(bank_accounts::Column::EntityId.eq(entity))
+                .into_tuple()
+                .all(&orm(db))
+                .await?,
+            Some(resolve_entity_base_currency(db, entity).await?),
+        ),
+        None => (Vec::new(), None),
+    };
+
     let mut contact_ids: Vec<String> = Vec::new();
     for row in invoices.iter().chain(&bills).chain(&payments) {
         if let Some(id) = text(row, "contactId").filter(|id| !id.is_empty())
@@ -462,6 +500,8 @@ pub async fn load_candidates(
         deposits,
         contacts,
         rules,
+        account_currencies,
+        base_currency,
     })
 }
 
@@ -580,6 +620,9 @@ fn match_documents(
     let mut out = Vec::new();
     for doc in rows {
         if entity.is_some() && text(doc, "entityId") != entity {
+            continue;
+        }
+        if !pool.in_line_currency(line, doc) {
             continue;
         }
         let balance = parse_amount(doc, "balanceDue");
@@ -707,6 +750,9 @@ fn match_payments(
     let mut out = Vec::new();
     for payment in &pool.payments {
         if text(payment, "type") != Some(direction) || text(payment, "entityId") != Some(entity) {
+            continue;
+        }
+        if !pool.in_line_currency(line, payment) {
             continue;
         }
         let bank_amount = payment_net_amount(payment);
@@ -955,6 +1001,24 @@ async fn line_bank(
     })
 }
 
+/// The currency a bank line's amount is in: its bank account's, else the
+/// entity's own.
+pub async fn line_currency(db: &PgPool, txn: &Value) -> Result<String, DbErr> {
+    let (currency, _) = line_bank(db, txn).await?;
+    currency_or_base(db, txn, currency.flatten()).await
+}
+
+async fn currency_or_base(
+    db: &PgPool,
+    txn: &Value,
+    account: Option<String>,
+) -> Result<String, DbErr> {
+    match account.filter(|c| !c.is_empty()) {
+        Some(currency) => Ok(currency),
+        None => resolve_entity_base_currency(db, text(txn, "entityId").unwrap_or_default()).await,
+    }
+}
+
 /// `findUnlinkedBankPayment`: a payment recorded by hand for the document that
 /// this bank line is the proof of: not linked to a line or a deposit yet, not
 /// a voided check, the same net amount, and the money went through this
@@ -1063,6 +1127,7 @@ pub async fn reconcile_to_document(
         )));
     }
     let (currency, ledger_account_id) = line_bank(db, txn).await?;
+    let currency = currency_or_base(db, txn, currency.flatten()).await?;
     let paid = round_money(amount.abs());
 
     // The document may already be paid by a payment recorded by hand before
@@ -1096,7 +1161,7 @@ pub async fn reconcile_to_document(
             entity_id: text(txn, "entityId").unwrap_or_default().to_owned(),
             received: invoice,
             amount: paid,
-            currency: currency.flatten(),
+            currency: Some(currency),
             date: text(txn, "date").unwrap_or_default().to_owned(),
             payment_method: Some(if has_check { "check" } else { "bank_transfer" }.to_owned()),
             check_number: check_number.clone(),
@@ -1479,6 +1544,7 @@ pub async fn reconcile_to_documents(
         )));
     }
     let (currency, ledger_account_id) = line_bank(db, txn).await?;
+    let currency = currency_or_base(db, txn, currency.flatten()).await?;
     // A payment recorded by hand for exactly this line is linked, not booked twice.
     if let [share] = documents
         && difference.is_none()
@@ -1504,7 +1570,7 @@ pub async fn reconcile_to_documents(
             entity_id: text(txn, "entityId").unwrap_or_default().to_owned(),
             received,
             amount: paid,
-            currency: currency.flatten(),
+            currency: Some(currency),
             date: text(txn, "date").unwrap_or_default().to_owned(),
             payment_method: Some(if has_check { "check" } else { "bank_transfer" }.to_owned()),
             check_number: check_number.clone(),

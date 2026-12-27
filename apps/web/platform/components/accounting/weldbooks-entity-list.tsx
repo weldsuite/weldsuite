@@ -21,6 +21,7 @@ import { ChevronRight } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
@@ -50,6 +51,11 @@ interface WeldbooksEntityListProps<T extends { id: string }> {
   items: T[];
   isLoading: boolean;
   error?: Error | null;
+  /**
+   * The query behind `items`. When it failed and there is nothing to show, the list says so and
+   * offers to try again: empty books and books that could not be read must not look the same.
+   */
+  load?: { isError: boolean; refetch: () => unknown };
   columns: ColumnDef<T>[];
   onRowClick?: (item: T) => void;
   /** Accessible name of a row's click target; defaults to "View". */
@@ -97,6 +103,8 @@ interface WeldbooksEntityListProps<T extends { id: string }> {
   noResultsState?: { icon?: ReactNode; title: string; description: string };
   /** Classes of the empty state's box, e.g. a compact one for a list that shares its page with another. */
   emptyStateClassName?: string;
+  /** The toolbar holds more than one line takes on a phone or tablet: let it wrap instead of running off the screen. */
+  wrapToolbar?: boolean;
   /** Checkboxes and a bulk-action bar. */
   selection?: WeldbooksListSelection<T>;
 }
@@ -186,6 +194,12 @@ export function WeldbooksListHeader<T>({ columns }: Readonly<{ columns: ColumnDe
 }
 
 /**
+ * In a list of a phone's width the columns are as wide as what they hold, so the name gets the rest;
+ * their fixed widths only line up with the column headings, which such a list does not have.
+ */
+const NARROW_CELL = '@max-md/list:w-auto @max-md/list:min-w-0';
+
+/**
  * One WeldBooks list row: the WeldFlow task row's spacing, divider, hover and
  * fixed 53px height, a stretched click target when `onRowClick` is given, and
  * a trailing row menu or chevron. `WeldbooksEntityList` draws every row with
@@ -219,7 +233,7 @@ export function WeldbooksListRow<T extends { id: string }>({
         <RowOverlayButton label={getRowLabel?.(item) ?? t('common.actions.view')} onClick={() => onRowClick(item)} />
       ) : null}
       {columns.map((column) => (
-        <div key={column.id} className={cn('flex min-w-0 items-center overflow-hidden', column.width, onRowClick && ROW_CELL_PASSTHROUGH)}>
+        <div key={column.id} className={cn('flex min-w-0 items-center overflow-hidden', column.width, NARROW_CELL, onRowClick && ROW_CELL_PASSTHROUGH)}>
           {column.render(item, {
             onEdit: () => {},
             onDelete: () => {},
@@ -229,7 +243,7 @@ export function WeldbooksListRow<T extends { id: string }>({
         </div>
       ))}
       {/* h-7 matches the task row's menu button, so rows share its fixed 53px height. */}
-      <div className={cn('w-[40px] h-7 flex items-center justify-end', renderRowMenu && 'relative z-[1]')}>
+      <div className={cn('w-[40px] shrink-0 h-7 flex items-center justify-end', renderRowMenu ? 'relative z-[1] @max-md/list:w-7' : '@max-md/list:hidden')}>
         {renderRowMenu ? renderRowMenu(item) : <RowChevron visible={Boolean(onRowClick)} />}
       </div>
     </div>
@@ -246,6 +260,7 @@ export function WeldbooksEntityList<T extends { id: string }>({
   items,
   isLoading,
   error,
+  load,
   columns,
   onRowClick,
   getRowLabel,
@@ -271,6 +286,7 @@ export function WeldbooksEntityList<T extends { id: string }>({
   emptyState,
   noResultsState,
   emptyStateClassName,
+  wrapToolbar = false,
   selection,
 }: Readonly<WeldbooksEntityListProps<T>>) {
   const { t } = useI18n();
@@ -285,6 +301,9 @@ export function WeldbooksEntityList<T extends { id: string }>({
   const shownColumns = selection
     ? [selectColumn(selection, checkboxProps, (item) => getRowLabel?.(item) ?? item.id, t.weldbooksSales.selection.selectRow), ...columns]
     : columns;
+  if (load?.isError && !isLoading && items.length === 0) {
+    return <ErrorState className="m-4 sm:m-6" onRetry={() => void load.refetch()} />;
+  }
   return (
     // Container for the `@…/list` column breakpoints: columns hide by the width the
     // list really has, not the viewport (which stays wide while a panel is open).
@@ -318,6 +337,8 @@ export function WeldbooksEntityList<T extends { id: string }>({
       emptyState={emptyState}
       noResultsState={noResultsState}
       emptyStateClassName={emptyStateClassName}
+      topBarClassName={wrapToolbar ? 'h-auto min-h-[53px] gap-y-2 py-2 md:flex-wrap' : undefined}
+      mobileToolbarClassName={wrapToolbar ? 'flex-wrap gap-y-3' : undefined}
       renderRow={(item) => (
         <WeldbooksListRow
           key={item.id}

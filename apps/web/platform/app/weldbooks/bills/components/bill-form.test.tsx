@@ -29,7 +29,7 @@ vi.mock('@/lib/router', async () => {
 });
 vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('@/app/weldbooks/invoices/components/test-utils');
-  return { Link: RouteLink };
+  return { Link: RouteLink, useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }) };
 });
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useAccountingCustomer: () => ({ data: { data: { id: 'sup_1', name: 'Dell', billingAddress: null, paymentTermsDays: env.supplierTerms } } }),

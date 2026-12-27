@@ -1,5 +1,6 @@
 import { WeldbooksDashboardSkeleton } from '@/app/weldbooks/skeletons';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useAccountingDashboard } from '@/hooks/queries/use-accounting-queries';
 import { UndepositedFundsCallout } from '@/app/weldbooks/banking/components/undeposited-funds-callout';
 import { useI18n } from '@/lib/i18n/provider';
@@ -19,10 +20,11 @@ import { TodoCallout } from './components/todo-callout';
 export default function AccountingDashboardPage() {
   const { t } = useI18n();
   const td = t.accounting.dashboard;
-  const { data, isLoading } = useAccountingDashboard();
+  const { data, isLoading, isError, refetch } = useAccountingDashboard();
   const overview = useOverviewControls();
   if (isLoading) return <WeldbooksDashboardSkeleton />;
   const dashboard = data?.data;
+  if (isError && !dashboard) return <ErrorState className="m-6" onRetry={() => void refetch()} />;
   if (!dashboard)
     return (
       <PageColumn className="py-6 text-muted-foreground">

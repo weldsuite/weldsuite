@@ -30,9 +30,10 @@ export default function EditContactPage() {
     );
   }
 
-  const onSubmit = async (payload: ContactPayload) => {
+  const onSubmit = async (payload: ContactPayload, allowLeave: () => void) => {
     try {
       await updateContact.mutateAsync({ id, data: { ...payload } });
+      allowLeave();
       toast.success(tc.contactUpdated);
       navigate({ to: '/weldbooks/customers/$id', params: { id } });
     } catch (err) {

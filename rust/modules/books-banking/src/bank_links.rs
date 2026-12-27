@@ -25,10 +25,12 @@ use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrde
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use weldsuite_books_domain::bank_matching::{
-    DifferenceAccount, DocumentShare, reconcile_to_documents, score_line_for_document,
+    DifferenceAccount, DocumentShare, line_currency, reconcile_to_documents,
+    score_line_for_document,
 };
 use weldsuite_books_domain::differences;
 use weldsuite_books_domain::entity_context::{records_in_entity, resolve_entity_base_currency};
+use weldsuite_books_domain::fx::is_foreign_currency;
 use weldsuite_books_domain::guards::{AuditInput, write_accounting_audit};
 use weldsuite_books_domain::http::{BooksState, Caller, Refusal, Reply, ok, reply, validate};
 use weldsuite_books_domain::js::{parse_float, round_money, to_fixed};
@@ -174,12 +176,25 @@ fn document_view(
     })
 }
 
+/// The documents in `currency`, the one the bank line is in. One without a
+/// currency is in the entity's own (`is_base`). Another currency's open amount
+/// can't be set against the line, so those documents are not offered.
+fn in_currency(column: impl ColumnTrait, currency: &str, is_base: bool) -> Condition {
+    let same = Condition::any().add(column.eq(currency.to_uppercase()));
+    if is_base {
+        same.add(column.is_null()).add(column.eq(""))
+    } else {
+        same
+    }
+}
+
 /// The open invoices (`credit_notes`: the credit notes) of an entity that
 /// pass the search.
 async fn open_invoices(
     db: &PgPool,
     entity_id: &str,
     credit_notes: bool,
+    currency: (&str, bool),
     search: Option<(&str, &[String])>,
 ) -> Result<Vec<Value>, DbErr> {
     use invoices::Column;
@@ -194,6 +209,7 @@ async fn open_invoices(
         .filter(Column::DeletedAt.is_null())
         .filter(Column::Status.is_in(OPEN_INVOICE))
         .filter(kind)
+        .filter(in_currency(Column::Currency, currency.0, currency.1))
         .filter(
             Expr::col(Column::BalanceDue)
                 .cast_as("numeric")
@@ -224,6 +240,7 @@ async fn open_invoices(
 async fn open_bills(
     db: &PgPool,
     entity_id: &str,
+    currency: (&str, bool),
     search: Option<(&str, &[String])>,
 ) -> Result<Vec<Value>, DbErr> {
     use bills::Column;
@@ -233,6 +250,7 @@ async fn open_bills(
         .filter(Column::DeletedAt.is_null())
         .filter(Column::Status.is_in(OPEN_BILL))
         .filter(Column::Type.ne("credit_note"))
+        .filter(in_currency(Column::Currency, currency.0, currency.1))
         .filter(
             Expr::col(Column::BalanceDue)
                 .cast_as("numeric")
@@ -281,24 +299,30 @@ async fn list_open_documents(caller: &Caller, id: &str) -> Reply {
     let filter = search
         .as_deref()
         .map(|pattern| (pattern, contacts.as_slice()));
+    let of_line = line_currency(db, &txn).await?;
+    let base = resolve_entity_base_currency(db, &entity_id).await?;
+    let currency = (
+        of_line.as_str(),
+        !is_foreign_currency(&base, Some(&of_line)),
+    );
     // (row, is an invoice)
     let mut rows: Vec<(Value, bool)> = Vec::new();
     if money_in {
         rows.extend(
-            open_invoices(db, &entity_id, false, filter)
+            open_invoices(db, &entity_id, false, currency, filter)
                 .await?
                 .into_iter()
                 .map(|r| (r, true)),
         );
     } else {
         rows.extend(
-            open_bills(db, &entity_id, filter)
+            open_bills(db, &entity_id, currency, filter)
                 .await?
                 .into_iter()
                 .map(|r| (r, false)),
         );
         rows.extend(
-            open_invoices(db, &entity_id, true, filter)
+            open_invoices(db, &entity_id, true, currency, filter)
                 .await?
                 .into_iter()
                 .map(|r| (r, true)),
@@ -671,6 +695,34 @@ async fn lines_for_document(caller: &Caller) -> Reply {
     // Money in pays an invoice; money out pays a bill or refunds a credit note.
     let money_in = invoice && text(&doc, "type") != Some("credit_note");
     let search = search_term(caller).map(|term| like_pattern(&term));
+    let accounts: HashMap<String, (String, Option<String>)> = bank_accounts::Entity::find()
+        .select_only()
+        .columns([
+            bank_accounts::Column::Id,
+            bank_accounts::Column::Name,
+            bank_accounts::Column::Currency,
+        ])
+        .filter(bank_accounts::Column::EntityId.eq(entity_id.as_str()))
+        .into_tuple::<(String, String, Option<String>)>()
+        .all(&orm(db))
+        .await?
+        .into_iter()
+        .map(|(id, name, currency)| (id, (name, currency)))
+        .collect();
+    // Only lines in the document's currency: another one's amount can't be
+    // set against what is open.
+    let base = resolve_entity_base_currency(db, &entity_id).await?;
+    let of_document = text(&doc, "currency")
+        .filter(|c| !c.is_empty())
+        .unwrap_or(&base);
+    let in_currency: Vec<&str> = accounts
+        .iter()
+        .filter(|(_, (_, currency))| {
+            let currency = currency.as_deref().filter(|c| !c.is_empty());
+            !is_foreign_currency(of_document, Some(currency.unwrap_or(&base)))
+        })
+        .map(|(id, _)| id.as_str())
+        .collect();
     let lines: Vec<Value> = {
         use bank_transactions::Column;
         use sea_orm::ExprTrait as _;
@@ -679,6 +731,7 @@ async fn lines_for_document(caller: &Caller) -> Reply {
             .filter(Column::EntityId.eq(entity_id.as_str()))
             .filter(Column::DeletedAt.is_null())
             .filter(Column::Status.eq("unreconciled"))
+            .filter(Column::BankAccountId.is_in(in_currency))
             .filter(if money_in {
                 amount.gt(Expr::val(0))
             } else {
@@ -704,20 +757,6 @@ async fn lines_for_document(caller: &Caller) -> Reply {
     };
     let names = contacts_of(db, std::slice::from_ref(&doc)).await?;
     let contact = text(&doc, "contactId").and_then(|c| names.get(c));
-    let accounts: HashMap<String, (String, Option<String>)> = bank_accounts::Entity::find()
-        .select_only()
-        .columns([
-            bank_accounts::Column::Id,
-            bank_accounts::Column::Name,
-            bank_accounts::Column::Currency,
-        ])
-        .filter(bank_accounts::Column::EntityId.eq(entity_id.as_str()))
-        .into_tuple::<(String, String, Option<String>)>()
-        .all(&orm(db))
-        .await?
-        .into_iter()
-        .map(|(id, name, currency)| (id, (name, currency)))
-        .collect();
     let mut scored: Vec<(f64, Value)> = lines
         .iter()
         .map(|line| {

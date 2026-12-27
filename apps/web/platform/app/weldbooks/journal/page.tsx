@@ -75,7 +75,7 @@ export default function JournalEntriesPage() {
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
   const [search, setSearch] = useState('');
   // The server filters on the status and searches number, reference and description, a page at a time.
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingJournalEntries({
+  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingJournalEntries({
     status: pillValue(activeFilters, 'status'),
     search,
   });
@@ -156,6 +156,7 @@ export default function JournalEntriesPage() {
     <WeldbooksEntityList<JournalEntryRow>
       items={entries}
       isLoading={isLoading}
+      load={{ isError, refetch }}
       columns={columns}
       groups={buildMonthGroups(entries, tjp.ungrouped, formatMonth)}
       onRowClick={(e) => openPanel({ type: 'journal_entry', id: e.id })}

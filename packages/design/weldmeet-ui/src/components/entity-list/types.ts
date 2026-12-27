@@ -217,6 +217,8 @@ export interface EntityListProps<T extends { id: string }> {
 
   // Styling
   topBarClassName?: string;
+  /** Classes of the phone row with the filter and `leftActionButtons`; it scrolls sideways unless these make it wrap. */
+  mobileToolbarClassName?: string;
   /**
    * Wraps the column header and the rows in a box with these classes, e.g. a
    * border for a list that sits on a page rather than filling a panel. The

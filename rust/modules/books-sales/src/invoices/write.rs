@@ -545,14 +545,18 @@ fn field_updates(data: &InvoiceInput) -> Result<Map<String, Value>, Refusal> {
     if let Some(days) = data.payment_terms_days {
         update.insert("paymentTermsDays".into(), js::number_value(days));
     }
-    if let Some(reference) = &data.reference {
-        update.insert("reference".into(), json!(reference));
+    // An emptied text clears what was stored.
+    if data.reference.is_some() {
+        update.insert("reference".into(), or_null(data.reference.as_ref()));
     }
-    if let Some(notes) = &data.notes {
-        update.insert("notes".into(), json!(notes));
+    if data.notes.is_some() {
+        update.insert("notes".into(), or_null(data.notes.as_ref()));
     }
-    if let Some(notes) = &data.internal_notes {
-        update.insert("internalNotes".into(), json!(notes));
+    if data.internal_notes.is_some() {
+        update.insert(
+            "internalNotes".into(),
+            or_null(data.internal_notes.as_ref()),
+        );
     }
     for (key, field) in [
         ("billingAddress", &data.billing_address),
@@ -1071,4 +1075,28 @@ async fn delete_invoice(caller: &Caller, state: &BooksState, id: &str) -> Reply 
         }),
     );
     Ok(ok(json!({ "message": "Invoice deleted" })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_emptied_text_is_cleared_and_one_left_out_is_kept() {
+        let body = json!({ "reference": "", "notes": "", "internalNotes": "Call first" });
+        let mut issues = weldsuite_kit::validation::Issues::default();
+        let data = read_invoice(&mut issues, body.as_object().expect("object"), true);
+        assert!(issues.is_empty());
+        let Ok(update) = field_updates(&data) else {
+            panic!("the update was refused");
+        };
+        assert_eq!(update.get("reference"), Some(&Value::Null));
+        assert_eq!(update.get("notes"), Some(&Value::Null));
+        assert_eq!(update["internalNotes"], "Call first");
+
+        let Ok(update) = field_updates(&InvoiceInput::default()) else {
+            panic!("the update was refused");
+        };
+        assert!(!update.contains_key("notes"));
+    }
 }

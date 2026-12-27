@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAccountingTaxRates } from '@/hooks/queries/use-accounting-queries';
 import { useKorStatus, useOssStatus } from '@/hooks/queries/use-weldbooks-sales-queries';
 import type { OssRateOption } from '@/lib/api/domains/weldbooks-sales';
+import { barePercentage, barePercentageOptions } from '@/lib/weldbooks/document-tax';
 import { euKorExempt } from '@/lib/weldbooks/eu-kor';
 import { isOssRateId, matchingOssRate, parseOssRateId } from '@/lib/weldbooks/oss';
 import { defaultTaxRateId, taxRatesFor, type TaxRateOption } from '@/lib/weldbooks/tax-rate-options';
@@ -74,7 +75,10 @@ export function useLineTaxRates(args: Readonly<LineTaxRatesArgs>) {
 
   // An invoice takes sales (and both) rates only.
   const taxRates = useMemo<TaxRateOption[]>(() => {
-    const rates = taxRatesFor(allRates ?? [], 'sales', usedRates?.map((line) => line.taxRateId));
+    const rates: TaxRateOption[] = [
+      ...taxRatesFor(allRates ?? [], 'sales', usedRates?.map((line) => line.taxRateId)),
+      ...barePercentageOptions(usedRates),
+    ];
     return korActive ? rates.filter((rate) => Number(rate.rate) === 0) : rates;
   }, [allRates, usedRates, korActive]);
   const otherCountryRates = useMemo(() => [...ossRates, ...storedOssRates(usedRates, ossRates)], [ossRates, usedRates]);
@@ -92,7 +96,7 @@ export function useLineTaxRates(args: Readonly<LineTaxRatesArgs>) {
     if (!korActive || !allRates) return;
     const charging = new Set(allRates.filter((rate) => Number(rate.rate) > 0).map((rate) => rate.id));
     lineRateIds().forEach((id, index) => {
-      if (id && charging.has(id)) setLineRate(index, null);
+      if (id && (charging.has(id) || barePercentage(id))) setLineRate(index, null);
     });
     // Off again (another date, or the scheme ended): the lines take the default rate once more.
     defaultRateApplied.current = false;

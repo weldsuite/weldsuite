@@ -1,6 +1,6 @@
 import { cleanPostalAddress, type PostalAddress } from '@/components/address/postal-address';
 import type { TaxDocumentKind } from '@/lib/api/domains/weldbooks-sales-tax-preview';
-import { cleanTaxRateId } from '@/lib/weldbooks/document-tax';
+import { lineRatePayload } from '@/lib/weldbooks/document-tax';
 import {
   amountOrUndefined,
   amountString,
@@ -69,25 +69,27 @@ export interface InvoicePayloadOptions {
  * strings (what the API validates); a VAT / GST entity sends its rate ids as
  * before, a US entity the sales tax fields of each line and the origin of the
  * sale. "No tax" is null: the API rejects placeholder ids such as `none`. On
- * edit an emptied address is sent so the stored one is cleared.
+ * edit an emptied address or text is sent so the stored one is cleared.
  */
 export function buildInvoicePayload(values: InvoiceFormShape, options: InvoicePayloadOptions): Record<string, unknown> {
   const { mode, kind, salesTax } = options;
+  // The API keeps a text that is left out, so on edit an emptied one goes as ''.
+  const emptied = mode === 'edit' ? '' : undefined;
 
   const payload: Record<string, unknown> = {
     contactId: values.contactId,
     issueDate: values.issueDate,
     dueDate: values.dueDate,
-    reference: values.reference || undefined,
-    notes: values.notes || undefined,
-    internalNotes: values.internalNotes || undefined,
+    reference: values.reference || emptied,
+    notes: values.notes || emptied,
+    internalNotes: values.internalNotes || emptied,
     ...invoiceAddressPayload(values, mode),
     items: values.items.map((item) => ({
       ...(mode === 'edit' && item.id ? { id: item.id } : {}),
       description: item.description,
       quantity: amountString(item.quantity, '1'),
       unitPrice: amountString(item.unitPrice, '0'),
-      taxRateId: salesTax ? null : cleanTaxRateId(item.taxRateId),
+      ...(salesTax ? { taxRateId: null } : lineRatePayload(item.taxRateId)),
       accountId: item.accountId || undefined,
       unit: item.unit || undefined,
       discountPercent: amountOrUndefined(item.discountPercent),

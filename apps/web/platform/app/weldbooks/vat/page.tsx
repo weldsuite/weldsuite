@@ -83,7 +83,8 @@ function periodErrorText(
 export default function VatReturnsPage() {
   const { formatMoney: fmt, formatDate, today, entity } = useWeldbooksFormat();
   const { features, isResolved, isError: jurisdictionError } = useCurrentJurisdiction();
-  const { data, isLoading } = useAccountingVatReturns();
+  const returnsQuery = useAccountingVatReturns();
+  const { data, isLoading } = returnsQuery;
   const calculateMutation = useCalculateVatReturn();
   // Each return opens in the shared object panel (type 'vat_return'), the
   // same panel/fullscreen shell as WeldCRM companies, synced to `?stack=`.
@@ -118,11 +119,12 @@ export default function VatReturnsPage() {
     }
   }, [showIcp, dialogMode]);
 
-  const { data: icpData } = useQuery({
+  const icpQuery = useQuery({
     queryKey: ['accounting', 'icp-declarations', entityId],
     enabled: showIcp && Boolean(entityId),
     queryFn: () => accountingApi.listIcpDeclarations(),
   });
+  const icpData = icpQuery.data;
 
   const calculateIcp = useMutation({
     mutationFn: (payload: Record<string, unknown>) => accountingApi.calculateIcpDeclaration(payload),
@@ -423,6 +425,7 @@ export default function VatReturnsPage() {
         emptyStateClassName="min-h-0 py-10"
         items={returns}
         isLoading={false}
+        load={returnsQuery}
         columns={returnColumns}
         onRowClick={(vr) => openPanel({ type: 'vat_return', id: vr.id })}
         getRowLabel={(vr) => vr.periodLabel || periodRange(vr.periodStart, vr.periodEnd)}
@@ -457,6 +460,7 @@ export default function VatReturnsPage() {
             emptyStateClassName="min-h-0 py-10"
             items={icpDeclarations}
             isLoading={false}
+            load={icpQuery}
             columns={icpColumns}
             filters={icpFilters}
             applyFilters={(rows, active) => applyPillFilters(rows, active, { status: (d) => d.status })}
