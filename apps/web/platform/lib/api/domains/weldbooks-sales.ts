@@ -398,6 +398,21 @@ export interface EuKorPatch {
   countries?: { country: string; limit: number | null }[];
 }
 
+/** Why the VAT of a booked webshop document can't be added to the return. */
+export type OrderVatReason = 'filed' | 'invoice' | 'written_off' | 'no_rate';
+
+/** A booked webshop invoice or credit note whose VAT is missing from the VAT return; amounts in the base currency. */
+export interface MissingOrderVat {
+  id: string;
+  number: string | null;
+  type: 'invoice' | 'credit_note';
+  date: string;
+  taxableAmount: number;
+  taxAmount: number;
+  /** Null: it can be added. */
+  reason: OrderVatReason | null;
+}
+
 /** The EU-KOR's turnover statement of a quarter; the company's own country comes first. */
 export interface EuKorStatement {
   entityId: string;
@@ -552,6 +567,9 @@ export const salesApi = {
   getKor: (params: KorStatusParams = {}) =>
     weldbooksApi.get<DataEnvelope<KorStatus>>(`/accounting-settings/kor${buildQuery({ ...params })}`),
   updateKor: (patch: KorPatch) => weldbooksApi.patch<DataEnvelope<KorStatus>>('/accounting-settings/kor', patch),
+  getMissingOrderVat: () => weldbooksApi.get<DataEnvelope<{ documents: MissingOrderVat[] }>>('/vat-returns/order-vat'),
+  addMissingOrderVat: () =>
+    weldbooksApi.post<DataEnvelope<{ added: number; documents: MissingOrderVat[] }>>('/vat-returns/order-vat', {}),
   getEuKor: () => weldbooksApi.get<DataEnvelope<EuKorStatus>>('/accounting-settings/eu-kor'),
   updateEuKor: (patch: EuKorPatch) => weldbooksApi.patch<DataEnvelope<EuKorStatus>>('/accounting-settings/eu-kor', patch),
   getEuKorStatement: (year: number, quarter: number) =>

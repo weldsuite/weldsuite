@@ -66,6 +66,8 @@ export const salesKeys = {
   emailTemplates: () => [...accountingKeys.settings(), 'email-templates'] as const,
   oss: () => [...accountingKeys.all, 'oss'] as const,
   euKor: () => [...accountingKeys.all, 'eu-kor'] as const,
+  /** Under the VAT returns: filing one changes what can still be added. */
+  orderVat: () => [...accountingKeys.vatReturns.all, 'order-vat'] as const,
   kor: () => [...accountingKeys.settings(), 'kor'] as const,
   reminderSettings: () => [...accountingKeys.settings(), 'reminders'] as const,
   /**
@@ -330,6 +332,25 @@ export function useKorStatus(params: KorStatusParams = {}, options: { enabled?: 
     enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
+  });
+}
+
+/** Booked webshop invoices whose VAT is missing from the VAT return. */
+export function useMissingOrderVat() {
+  return useQuery({
+    queryKey: salesKeys.orderVat(),
+    queryFn: async () => (await salesApi.getMissingOrderVat()).data.documents,
+  });
+}
+
+export function useAddMissingOrderVat() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await salesApi.addMissingOrderVat()).data,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: accountingKeys.vatReturns.all });
+      void qc.invalidateQueries({ queryKey: accountingKeys.invoices.all });
+    },
   });
 }
 
