@@ -1171,6 +1171,16 @@ const BLANK_DRAFT: DraftFields = { subject: '', to: [], cc: [], bcc: [], body: '
 
 type ReplyMode = 'reply' | 'replyAll' | 'forward';
 
+function replyModeOf(isForwarding: boolean, isReplyingAll: boolean): ReplyMode {
+  if (isForwarding) return 'forward';
+  return isReplyingAll ? 'replyAll' : 'reply';
+}
+
+/** What the reply box forwards; nothing when it answers. */
+function forwardIn(mode: ReplyMode, original: ForwardedOriginal): ForwardedOriginal | null {
+  return mode === 'forward' ? original : null;
+}
+
 const MAIL_ACTION_MODES: Record<string, ReplyMode | undefined> = {
   reply: 'reply',
   replyAll: 'replyAll',
@@ -1591,11 +1601,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const [replyHasContent, setReplyHasContent] = useState(false);
   const isKeepingReplyRef = useRef(false);
   const isReplyBoxOpen = (isReplying || isForwarding) && replyToMessageId !== null;
-  let replyMode: ReplyMode = isReplyingAll ? 'replyAll' : 'reply';
-  if (isForwarding) replyMode = 'forward';
-  const composeForward: ForwardedOriginal | null = isForwarding
-    ? { messageId: answeredMessage.id, asAttachment: forwardAsAttachment, excludedAttachmentIds: excludedForwardAttachmentIds }
-    : null;
+  const replyMode = replyModeOf(isForwarding, isReplyingAll);
+  const composeForward = forwardIn(replyMode, {
+    messageId: answeredMessage.id,
+    asAttachment: forwardAsAttachment,
+    excludedAttachmentIds: excludedForwardAttachmentIds,
+  });
   // The draft of the open box is the box itself, so it has no card next to it.
   const draftReplies = drafts.filter((d) => !isReplyBoxOpen || d.id !== replyDraft.draftId);
 
