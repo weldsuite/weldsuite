@@ -15,6 +15,7 @@ import {
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { calendarDayInputValue } from '@/lib/calendar-day';
 import type { CustomFieldDefinition } from '@/hooks/use-custom-fields';
 import { asText } from '@weldsuite/text';
 
@@ -99,9 +100,8 @@ export function FieldInput({ field, value, onChange, disabled }: Readonly<FieldI
       return (
         <Input
           type="date"
-          // Values arrive as ISO timestamps; <input type="date"> wants the date
-          // part only.
-          value={typeof value === 'string' ? value.slice(0, 10) : ''}
+          // Values can arrive as ISO timestamps; <input type="date"> wants the day.
+          value={calendarDayInputValue(value)}
           onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)}
           disabled={disabled}
         />

@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
 import { cn } from '@/lib/utils';
+import { parseCalendarDay } from '@/lib/calendar-day';
 import { DateEditorProps } from '../types';
 import { formatDate } from '../utils/calculations';
 
@@ -16,13 +17,7 @@ export function DateEditor({
   onChange,
   onCommit,
 }: Readonly<DateEditorProps>) {
-  let dateValue: Date | undefined;
-  if (value instanceof Date) {
-    dateValue = value;
-  } else if (value) {
-    dateValue = new Date(value);
-  }
-  const isValidDate = dateValue && !Number.isNaN(dateValue.getTime());
+  const dateValue = parseCalendarDay(value);
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -32,19 +27,19 @@ export function DateEditor({
           <span
             className={cn(
               'text-[14px] tabular-nums',
-              isValidDate
+              dateValue
                 ? 'text-foreground'
                 : 'text-muted-foreground'
             )}
           >
-            {isValidDate ? formatDate(dateValue) : null}
+            {dateValue ? formatDate(dateValue) : null}
           </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto overflow-hidden p-0" align="start" sideOffset={9} alignOffset={-12} collisionPadding={12}>
         <CalendarPicker
           mode="single"
-          selected={isValidDate ? dateValue : undefined}
+          selected={dateValue}
           captionLayout="dropdown"
           onSelect={(date) => {
             onChange?.(date || null);

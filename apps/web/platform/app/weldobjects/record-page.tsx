@@ -17,9 +17,14 @@ import {
   useDeleteCustomObjectRecord,
   useRecordRelatedPanels,
   useDetachRelated,
+  type RelatedPanel,
+  type RelatedEntry,
 } from '@/hooks/queries/use-custom-objects-queries';
 import { RecordFormDialog } from './record-form-dialog';
 import { groupFields } from './field-input';
+import { LinkRecordButton, canLinkMore } from './link-record-button';
+import { usePermissions } from '@weldsuite/permissions/react';
+import { parseCalendarDay } from '@/lib/calendar-day';
 import { asText } from '@weldsuite/text';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
@@ -33,7 +38,7 @@ function displayValue(fieldType: string, value: unknown): React.ReactNode {
     case 'boolean':
       return value ? '✓' : '—';
     case 'date':
-      return typeof value === 'string' ? <span className="tabular-nums">{new Date(value).toLocaleDateString(getIntlLocale(getLocale()))}</span> : asText(value);
+      return typeof value === 'string' ? <span className="tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale())) ?? value}</span> : asText(value);
     case 'multi_select':
       return Array.isArray(value) ? (
         <div className="flex flex-wrap gap-1">
@@ -117,6 +122,9 @@ export default function CustomObjectRecordPage() {
 
   const [editOpen, setEditOpen] = React.useState(false);
   const [confirmDelete, setConfirmDelete] = React.useState(false);
+  const [toUnlink, setToUnlink] = React.useState<{ panel: RelatedPanel; related: RelatedEntry } | null>(null);
+  const { can } = usePermissions();
+  const canUpdate = can(`weldobjects:${slug}:update`);
 
   const grouped = React.useMemo(() => groupFields(fieldDefs ?? []), [fieldDefs]);
 
@@ -182,55 +190,46 @@ export default function CustomObjectRecordPage() {
         </div>
 
         <div className="space-y-6">
-          {(panels ?? [])
-            // A panel with no records and no way to add one is noise; keep
-            // empty panels only so the user can see the relationship exists.
-            .map((panel) => (
-              <Card key={panel.linkId}>
-                <CardHeader>
-                  <CardTitle className="text-base">{panel.label}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {panel.records.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{t.detail.noRelated}</p>
-                  ) : (
-                    panel.records.map((related) => (
-                      <div
-                        key={related.relationId}
-                        className="flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+          {(panels ?? []).map((panel) => (
+            <Card key={panel.linkId}>
+              <CardHeader>
+                <CardTitle className="text-base">{panel.label}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {panel.records.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{t.detail.noRelated}</p>
+                ) : (
+                  panel.records.map((related) => (
+                    <div
+                      key={related.relationId}
+                      className="flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+                    >
+                      <Link
+                        href={related.href}
+                        className="truncate text-sm text-primary hover:underline"
                       >
-                        <Link
-                          href={related.href}
-                          className="truncate text-sm text-primary hover:underline"
-                        >
-                          {related.title}
-                        </Link>
+                        {related.title}
+                      </Link>
+                      {canUpdate && (
                         <Button
                           variant="ghost"
                           size="icon"
                           title={t.detail.unlink}
-                          onClick={async () => {
-                            try {
-                              await detach.mutateAsync({
-                                recordId,
-                                linkSlug: panel.linkSlug,
-                                targetId: related.id,
-                              });
-                            } catch (err) {
-                              toast.error(
-                                err instanceof Error ? err.message : t.errors.unlinkFailed,
-                              );
-                            }
-                          }}
+                          aria-label={t.detail.unlinkRecord.replace('{record}', related.title)}
+                          onClick={() => setToUnlink({ panel, related })}
                         >
                           <Unlink className="h-3.5 w-3.5" />
                         </Button>
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                      )}
+                    </div>
+                  ))
+                )}
+                {canUpdate && canLinkMore(panel) && (
+                  <LinkRecordButton slug={slug} recordId={recordId} panel={panel} />
+                )}
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
 
@@ -243,6 +242,30 @@ export default function CustomObjectRecordPage() {
         onSubmit={async (values) => {
           await updateRecord.mutateAsync({ id: recordId, fields: values });
           toast.success(t.detail.saved);
+        }}
+      />
+
+      <ConfirmDialog
+        open={toUnlink !== null}
+        onOpenChange={(open) => {
+          if (!open) setToUnlink(null);
+        }}
+        title={t.detail.unlinkTitle.replace('{record}', toUnlink?.related.title ?? '')}
+        description={t.detail.unlinkBody}
+        confirmLabel={t.detail.unlink}
+        variant="destructive"
+        onConfirm={async () => {
+          if (!toUnlink) return;
+          try {
+            await detach.mutateAsync({
+              recordId,
+              linkSlug: toUnlink.panel.linkSlug,
+              targetId: toUnlink.related.id,
+            });
+            setToUnlink(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : t.errors.unlinkFailed);
+          }
         }}
       />
 

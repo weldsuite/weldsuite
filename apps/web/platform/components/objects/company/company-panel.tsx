@@ -453,6 +453,7 @@ function CompanyDetailsTab({
       />
 
       <CustomFieldsSidebarSection
+        key={company.id}
         entityType="company"
         values={company.customFields as Record<string, unknown> | null | undefined}
         onSave={(next) => onUpdateFieldAsync({ customFields: next })}

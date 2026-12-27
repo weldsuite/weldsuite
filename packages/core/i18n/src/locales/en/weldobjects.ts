@@ -22,6 +22,8 @@ export const weldobjects = {
     noFieldsTitle: 'No fields yet',
     noFieldsBody: 'Add at least one field before creating a {object}.',
     addFields: 'Add fields',
+    open: 'Open',
+    deletedMany: '{count} records deleted',
   },
 
   // Record detail (/objects/:slug/:recordId)
@@ -37,6 +39,15 @@ export const weldobjects = {
     backToList: 'Back to {objects}',
     noRelated: 'Nothing linked yet',
     unlink: 'Unlink',
+    unlinkRecord: 'Unlink {record}',
+    unlinkTitle: 'Unlink {record}?',
+    unlinkBody: 'This only removes the link. The other record is not deleted.',
+    linkRecord: 'Link a record',
+    linkRecordTo: 'Link a record: {relationship}',
+    linkSearch: 'Search records…',
+    linkSearching: 'Searching…',
+    linkTypeToSearch: 'Type to search',
+    linkNoResults: 'No records found',
   },
 
   // Create / edit record form
@@ -172,6 +183,8 @@ export const weldobjects = {
     deleteFailed: 'Could not delete',
     updateFailed: 'Could not update record',
     unlinkFailed: 'Could not unlink record',
+    linkFailed: 'Could not link record',
+    deletePartial: '{deleted} deleted, {failed} could not be deleted',
     createObjectFailed: 'Could not create object',
   },
 };

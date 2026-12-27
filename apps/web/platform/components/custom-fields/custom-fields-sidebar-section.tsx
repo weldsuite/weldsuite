@@ -42,6 +42,7 @@ import type { CustomFieldDefinition } from '@/lib/api/domains/settings';
 import { asText } from '@weldsuite/text';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { calendarDayInputValue, parseCalendarDay } from '@/lib/calendar-day';
 
 interface CustomFieldsSidebarSectionProps {
   entityType: string;
@@ -49,7 +50,8 @@ interface CustomFieldsSidebarSectionProps {
   /**
    * Persist the full updated customFields blob. The component owns the merge
    * (`{ ...values, [slug]: newValue }`) and hands the result back to the
-   * parent, which is responsible for the actual mutation.
+   * parent, which is responsible for the actual mutation. Give the section the
+   * record's id as `key`: it remembers edits that are still being saved.
    */
   onSave: (next: Record<string, unknown>) => Promise<void>;
   /** Optional post-save hook (cache invalidation, toasts). */
@@ -86,13 +88,33 @@ export function CustomFieldsSidebarSection({
   const { data: fieldDefsData, isLoading } = useCustomFields(entityType, !!entityType);
   const fieldDefs: CustomFieldDefinition[] = fieldDefsData ?? [];
 
-  const handleUpdateField = useCallback(async (slug: string, newValue: unknown) => {
+  // Fields `values` does not hold yet. Leaving one field saves it while the next
+  // is already being edited; as every save sends all fields, the second would
+  // otherwise put the first one's old value back.
+  const pendingRef = useRef(new Map<string, { value: unknown; saved: boolean }>());
+  useEffect(() => {
+    for (const [slug, edit] of pendingRef.current) {
+      if (edit.saved) pendingRef.current.delete(slug);
+    }
+  }, [values]);
+
+  /** False when the value could not be saved. */
+  const handleUpdateField = useCallback(async (slug: string, newValue: unknown): Promise<boolean> => {
+    const pending = pendingRef.current;
+    const edit = { value: newValue, saved: false };
+    pending.set(slug, edit);
     try {
-      const updatedFields = { ...values, [slug]: newValue };
-      await onSave(updatedFields);
+      await onSave({
+        ...values,
+        ...Object.fromEntries([...pending].map(([field, { value }]) => [field, value])),
+      });
+      edit.saved = true;
       onSaved?.();
+      return true;
     } catch {
+      if (pending.get(slug) === edit) pending.delete(slug);
       toast.error(t('sweep.entities.updateFieldFailed'));
+      return false;
     }
   }, [values, onSave, onSaved, t]);
 
@@ -210,7 +232,7 @@ function EditableCustomField({
 }: Readonly<{
   def: CustomFieldDefinition;
   value: unknown;
-  onUpdate: (slug: string, value: unknown) => Promise<void>;
+  onUpdate: (slug: string, value: unknown) => Promise<boolean>;
   layout?: 'stacked' | 'row';
   readOnly?: boolean;
 }>) {
@@ -219,6 +241,9 @@ function EditableCustomField({
   const [editValue, setEditValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Enter, the buttons and leaving the field can follow each other before the
+  // next render: only the first one counts.
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -227,12 +252,28 @@ function EditableCustomField({
     }
   }, [isEditing]);
 
+  const storedText = def.fieldType === 'date' ? calendarDayInputValue(value) : asText(value ?? '');
+
   const handleStartEdit = () => {
-    setEditValue(value != null ? asText(value) : '');
+    busyRef.current = false;
+    setEditValue(storedText);
     setIsEditing(true);
   };
 
+  const closeEditor = () => {
+    busyRef.current = true;
+    setIsEditing(false);
+  };
+
   const handleSave = async () => {
+    // Half a date, or no number at all: the input reads as empty, and saving
+    // that would clear the field.
+    if (busyRef.current || inputRef.current?.validity.badInput) return;
+    if (editValue.trim() === storedText.trim()) {
+      closeEditor();
+      return;
+    }
+    busyRef.current = true;
     setIsSaving(true);
     try {
       let parsedValue: unknown = editValue.trim();
@@ -241,24 +282,25 @@ function EditableCustomField({
         const rangeError = typeof parsedValue === 'number' ? numberRangeError(parsedValue, numberRangeOf(def), t) : null;
         if (rangeError) {
           // Stay in the editor so the value can be corrected.
+          busyRef.current = false;
           toast.error(rangeError);
           return;
         }
       }
-      if (parsedValue === '' && value == null) {
-        setIsEditing(false);
-        return;
+      if (await onUpdate(def.slug, parsedValue === '' ? null : parsedValue)) {
+        closeEditor();
+      } else {
+        // Not saved: keep what was typed.
+        busyRef.current = false;
       }
-      await onUpdate(def.slug, parsedValue === '' ? null : parsedValue);
-      setIsEditing(false);
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleCancel = () => {
+    closeEditor();
     setEditValue('');
-    setIsEditing(false);
   };
 
   const handleImmediateSave = async (newValue: unknown) => {
@@ -280,7 +322,7 @@ function EditableCustomField({
     editValue,
     inputRef,
     onEditValueChange: setEditValue,
-    onSave: handleSave,
+    onSave: () => void handleSave(),
     onCancel: handleCancel,
     onStartEdit: readOnly ? () => {} : handleStartEdit,
     onImmediateSave: handleImmediateSave,
@@ -323,7 +365,7 @@ function EditActions({
 
 /** Inline input + save/cancel buttons for the date and text-like field types. */
 function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; className: string }>) {
-  const { def, value, isSaving, editValue, inputRef, onEditValueChange, onSave, onCancel } = ctx;
+  const { def, isSaving, editValue, inputRef, onEditValueChange, onSave, onCancel } = ctx;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') onSave();
@@ -336,9 +378,10 @@ function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; classNam
       <input
         ref={inputRef}
         type="date"
-        defaultValue={value ? new Date(asText(value)).toISOString().split('T')[0] : ''}
+        defaultValue={editValue}
         onChange={(e) => onEditValueChange(e.target.value)}
         onKeyDown={handleKeyDown}
+        onBlur={onSave}
         disabled={isSaving}
         className={INLINE_INPUT_CLASS}
       />
@@ -352,7 +395,8 @@ function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; classNam
         value={editValue}
         onChange={(e) => onEditValueChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        onBlur={onCancel}
+        // Leaving the field saves it, as in every other field of a record.
+        onBlur={onSave}
         disabled={isSaving}
         step={def.fieldType === 'currency' ? '0.01' : undefined}
         min={numberRangeOf(def).min}
@@ -522,7 +566,7 @@ function RowDisplayContent({
 }: Readonly<{ ctx: FieldContext; placeholder: string }>) {
   const { def, value, hasValue } = ctx;
   if (!hasValue) return <span className="text-muted-foreground/70">{placeholder}</span>;
-  if (def.fieldType === 'date') return <span className="tabular-nums">{new Date(String(value)).toLocaleDateString(getIntlLocale(getLocale()))}</span>;
+  if (def.fieldType === 'date') return <span className="tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale()))}</span>;
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
 
@@ -621,7 +665,7 @@ function LabeledField({ name, children }: Readonly<{ name: string; children: Rea
 function StackedDisplayContent({ ctx }: Readonly<{ ctx: FieldContext }>) {
   const { def, value, hasValue } = ctx;
   if (hasValue && def.fieldType === 'date') {
-    return <span className="text-sm tabular-nums">{new Date(String(value)).toLocaleDateString(getIntlLocale(getLocale()))}</span>;
+    return <span className="text-sm tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale()))}</span>;
   }
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }

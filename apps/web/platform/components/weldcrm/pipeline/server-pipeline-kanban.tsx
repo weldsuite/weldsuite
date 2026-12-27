@@ -8,7 +8,6 @@ import { usePeople } from '@/components/objects/person/use-person-data';
 import { DEFAULT_PIPELINE_SETTINGS, type PipelineViewSettings } from '@/app/weldcrm/pipeline/pipeline-settings-types';
 import { CrmPipelineSkeleton } from '@/app/weldcrm/skeletons';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { toast } from 'sonner';
 import { resolveDealCurrency } from '@/lib/crm/deal-format';
 
 interface ServerPipelineKanbanProps {
@@ -99,27 +98,19 @@ export function ServerPipelineKanban({ pipelineId }: ServerPipelineKanbanProps =
     };
   });
 
+  // Both reject when saving fails: the board tells the user, puts the deal back
+  // in its column and keeps the new-deal form open.
   async function handleDealMove(dealId: string, fromStage: string, toStage: string) {
-    try {
-      // The board places a deal by `stageId`; write it alongside the legacy
-      // `stage` text so a drag survives a reload.
-      await updateStageMutation.mutateAsync({ id: dealId, stage: toStage, stageId: toStage });
-    } catch (error) {
-      console.error('Failed to update deal stage:', error);
-      toast.error(t('sweep.weldcrm.serverPipelineKanban.failedToMoveDeal'));
-    }
+    // The board places a deal by `stageId`; write it alongside the legacy
+    // `stage` text so a drag survives a reload.
+    await updateStageMutation.mutateAsync({ id: dealId, stage: toStage, stageId: toStage });
   }
 
   async function handleDealCreate(data: Record<string, unknown>) {
-    try {
-      await createOpportunityMutation.mutateAsync({
-        ...data,
-        pipeline: pipelineId,
-      });
-    } catch (error) {
-      console.error('Failed to create deal:', error);
-      toast.error(t('sweep.weldcrm.serverPipelineKanban.failedToCreateDeal'));
-    }
+    await createOpportunityMutation.mutateAsync({
+      ...data,
+      pipeline: pipelineId,
+    });
   }
 
   return (

@@ -11,6 +11,8 @@ export const weldobjects = {
     noFieldsTitle: 'Aún no hay campos',
     noFieldsBody: 'Añade al menos un campo antes de crear un {object}.',
     addFields: 'Añadir campos',
+    open: 'Abrir',
+    deletedMany: '{count} registros eliminados',
   },
   detail: {
     details: 'Detalles',
@@ -24,6 +26,15 @@ export const weldobjects = {
     backToList: 'Volver a {objects}',
     noRelated: 'Aún no hay nada vinculado',
     unlink: 'Desvincular',
+    unlinkRecord: 'Desvincular {record}',
+    unlinkTitle: '¿Desvincular {record}?',
+    unlinkBody: 'Solo se elimina el vínculo. El otro registro no se elimina.',
+    linkRecord: 'Vincular un registro',
+    linkRecordTo: 'Vincular un registro: {relationship}',
+    linkSearch: 'Buscar registros…',
+    linkSearching: 'Buscando…',
+    linkTypeToSearch: 'Escribe para buscar',
+    linkNoResults: 'No se encontraron registros',
   },
   form: {
     createTitle: 'Nuevo {object}',
@@ -145,6 +156,8 @@ export const weldobjects = {
     deleteFailed: 'No se pudo eliminar',
     updateFailed: 'No se pudo actualizar el registro',
     unlinkFailed: 'No se pudo desvincular el registro',
+    linkFailed: 'No se pudo vincular el registro',
+    deletePartial: '{deleted} eliminados, {failed} no se pudieron eliminar',
     createObjectFailed: 'No se pudo crear el objeto',
   },
 };

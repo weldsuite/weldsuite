@@ -331,6 +331,7 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
           <div className="space-y-2">
             <Label className="text-[13px]">{t.projects.settings.customFieldsLabel}</Label>
             <CustomFieldsSidebarSection
+              key={projectId}
               entityType="project"
               values={customFields}
               onSave={handleSaveCustomFields}

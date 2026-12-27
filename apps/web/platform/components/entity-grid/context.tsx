@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useMemo, useCallback, useEf
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { idsInRange, withRangeSelected } from '@/lib/range-selection';
+import { parseCalendarDay } from '@/lib/calendar-day';
 import {
   GridContextValue,
   GridRowContextValue,
@@ -32,6 +33,7 @@ import { gridViewQueryKey } from '@/hooks/queries/use-settings-queries';
 import { useGridViewPersistence, type GridViewPayload } from './use-grid-view-persistence';
 import { reconcileSavedVisibility, reconcileSavedWidths, sameRecord } from './saved-view';
 import { matchesFilter } from './utils/grid-filter';
+import { caughtUpFields, dropFields, pickFields, type SavedUpdate } from './utils/optimistic-updates';
 
 // Create the context with a generic type
 const GridContext = createContext<GridContextValue<unknown> | null>(null);
@@ -86,9 +88,8 @@ function formatCalcNumber(v: number, fieldType: FieldType, currencyCode?: string
 const numericValues = (values: unknown[]) => values.filter((v) => typeof v === 'number') as number[];
 const parseDateValues = (values: unknown[]) =>
   values
-    .filter(Boolean)
-    .map((v) => new Date(v as string))
-    .filter((d) => !Number.isNaN(d.getTime()));
+    .map((v) => parseCalendarDay(v))
+    .filter((d) => d !== undefined);
 
 function countUnique(values: unknown[]): number {
   return new Set(values.map(String)).size;
@@ -241,7 +242,7 @@ export function GridProvider<TEntity>({
   // State — apply saved visibility from server on first render
   const [columns, setColumns] = useState<GridColumnDef<TEntity>[]>(() => applyInitialVisibility(config.columns));
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(initialColumnWidths);
-  const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+  const [tickedRows, setSelectedRows] = useState<Set<string>>(new Set());
   // editingCell lives in an external store (editing-store.ts) so that only the
   // specific cell subscribing via useIsCellEditing() re-renders on change.
   const setEditingCell = useCallback(
@@ -393,6 +394,18 @@ export function GridProvider<TEntity>({
     });
   }, [entities, filters, columns]);
 
+  // The ticked rows that are shown. Every action on the selection takes these,
+  // so it never reaches a row that a search or filter hides.
+  const selectedRows = useMemo(() => {
+    if (tickedRows.size === 0) return tickedRows;
+    const shown = new Set<string>();
+    for (const entity of filteredEntities) {
+      const id = config.getEntityId(entity);
+      if (tickedRows.has(id)) shown.add(id);
+    }
+    return shown.size === tickedRows.size ? tickedRows : shown;
+  }, [tickedRows, filteredEntities, config]);
+
   // Get entity with optimistic updates applied
   const getEntityWithOptimisticUpdates = useCallback(
     (entity: TEntity): TEntity => {
@@ -407,10 +420,60 @@ export function GridProvider<TEntity>({
   // This render's values, for the callbacks below that keep one identity (so
   // the row context does not change with them) but must act on the current
   // columns, rows and actions when they run.
-  const latestRef = useRef({ columns, entities, filteredEntities, config, actions, editValue, t });
+  const latestRef = useRef({ columns, entities, filteredEntities, config, actions, editValue, optimisticUpdates, t });
   useLayoutEffect(() => {
-    latestRef.current = { columns, entities, filteredEntities, config, actions, editValue, t };
+    latestRef.current = { columns, entities, filteredEntities, config, actions, editValue, optimisticUpdates, t };
   });
+
+  // An edit stays on top of its row only until the row's own data has it.
+  // After that it would hide what the record panel or a colleague changes.
+  const savedUpdatesRef = useRef<SavedUpdate[]>([]);
+  const settleSavedUpdates = useCallback(() => {
+    if (savedUpdatesRef.current.length === 0) return;
+    const { entities: rows, config: latestConfig } = latestRef.current;
+    const rowsById = new Map(rows.map((row) => [latestConfig.getEntityId(row), row]));
+    const waiting: SavedUpdate[] = [];
+    for (const update of savedUpdatesRef.current) {
+      const row = rowsById.get(update.entityId);
+      const all = Object.keys(update.patch);
+      const settled = row ? caughtUpFields(update, row) : all;
+      setOptimisticUpdates((prev) => dropFields(prev, update.entityId, update.patch, settled));
+      const left = all.filter((field) => !settled.includes(field));
+      if (left.length > 0) {
+        waiting.push({ ...update, patch: Object.fromEntries(left.map((field) => [field, update.patch[field]])) });
+      }
+    }
+    savedUpdatesRef.current = waiting;
+  }, []);
+  useEffect(() => settleSavedUpdates(), [entities, settleSavedUpdates]);
+
+  /** Shows `patch` on the row right away, saves it, and takes it back when that fails. */
+  const updateRow = useCallback(
+    async (entityId: string, patch: Partial<TEntity>) => {
+      const latest = latestRef.current;
+      const entity = latest.entities.find((e) => latest.config.getEntityId(e) === entityId);
+      if (!entity) return;
+      const fields = patch as Record<string, unknown>;
+      const base = pickFields(entity, fields);
+
+      setOptimisticUpdates((prev) => ({
+        ...prev,
+        [entityId]: { ...prev[entityId], ...patch } as Partial<TEntity>,
+      }));
+
+      const result = await latest.actions
+        .onUpdateEntity(entityId, fields)
+        .catch((): { success: boolean; error?: string } => ({ success: false }));
+      if (result.success) {
+        savedUpdatesRef.current.push({ entityId, patch: fields, base });
+        settleSavedUpdates();
+      } else {
+        setOptimisticUpdates((prev) => dropFields(prev, entityId, fields, Object.keys(fields)));
+        toast.error(result.error || latest.t('sweep.entities.updateFailed'));
+      }
+    },
+    [settleSavedUpdates],
+  );
 
   // Update entity field
   const updateEntityField = useCallback(
@@ -430,25 +493,12 @@ export function GridProvider<TEntity>({
       const entity = latest.entities.find((e) => latest.config.getEntityId(e) === entityId);
       if (!entity) return;
 
-      const updateData = column.setValue(entity, value);
-
-      // Apply optimistic update
-      setOptimisticUpdates((prev) => ({
-        ...prev,
-        [entityId]: { ...prev[entityId], ...updateData } as Partial<TEntity>,
-      }));
-
-      const result = await latest.actions.onUpdateEntity(entityId, updateData);
-      if (!result.success) {
-        // Revert optimistic update on failure
-        setOptimisticUpdates((prev) => {
-          const { [entityId]: _, ...rest } = prev;
-          return rest;
-        });
-        toast.error(result.error || latest.t('sweep.entities.updateFailed'));
-      }
+      // From the row as shown: custom fields are saved as one map, so a second
+      // quick edit must include the first one, which is still being saved.
+      const shown = { ...entity, ...latest.optimisticUpdates[entityId] };
+      await updateRow(entityId, column.setValue(shown, value) as Partial<TEntity>);
     },
-    []
+    [updateRow]
   );
 
   // Update custom field value
@@ -585,7 +635,11 @@ export function GridProvider<TEntity>({
       const currentIndex = prev.findIndex((c) => c.id === fieldId);
       if (currentIndex === -1) return prev;
 
-      const newIndex = direction === 'left' ? currentIndex - 1 : currentIndex + 1;
+      // The next column that is shown: changing places with a hidden one would
+      // look as if nothing happened.
+      const step = direction === 'left' ? -1 : 1;
+      let newIndex = currentIndex + step;
+      while (prev[newIndex]?.visible === false) newIndex += step;
       if (newIndex < 0 || newIndex >= prev.length) return prev;
 
       const newColumns = [...prev];
@@ -745,17 +799,6 @@ export function GridProvider<TEntity>({
     return true;
   }, []);
 
-  const patchOptimisticUpdate = useCallback((entityId: string, patch: Partial<TEntity>) => {
-    setOptimisticUpdates((prev) => ({
-      ...prev,
-      [entityId]: { ...prev[entityId], ...patch } as Partial<TEntity>,
-    }));
-  }, []);
-
-  const updateEntity = useCallback<GridRowContextValue<TEntity>['updateEntity']>(
-    (id, updates) => latestRef.current.actions.onUpdateEntity(id, updates),
-    [],
-  );
   const openRow = useCallback((entity: TEntity) => latestRef.current.actions.onRowClick?.(entity), []);
   const getEditValue = useCallback(() => latestRef.current.editValue, []);
 
@@ -764,14 +807,13 @@ export function GridProvider<TEntity>({
     setOpenPopover,
     setRowSelected,
     selectRowRange,
-    patchOptimisticUpdate,
-    updateEntity,
+    updateRow,
     openRow,
     updateEntityField,
     updateCustomFieldValue,
     getEditValue,
   }), [
-    rowConfig, setOpenPopover, setRowSelected, selectRowRange, patchOptimisticUpdate, updateEntity, openRow,
+    rowConfig, setOpenPopover, setRowSelected, selectRowRange, updateRow, openRow,
     updateEntityField, updateCustomFieldValue, getEditValue,
   ]);
 

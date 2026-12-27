@@ -1747,6 +1747,7 @@ export function TaskDetailContent({
 
           {onSaveCustomFields && (
             <CustomFieldsSidebarSection
+              key={task.id}
               entityType="task"
               values={(task as { customFields?: Record<string, unknown> }).customFields}
               onSave={onSaveCustomFields}
