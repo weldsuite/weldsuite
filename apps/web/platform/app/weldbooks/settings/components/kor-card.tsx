@@ -41,9 +41,17 @@ type Problem = 'startMissing' | 'endBeforeStart' | 'limitInvalid';
 export function korProblem(draft: Draft): Problem | null {
   if (draft.enabled && !draft.startDate) return 'startMissing';
   if (draft.startDate && draft.endDate && draft.endDate < draft.startDate) return 'endBeforeStart';
-  if (draft.limit.trim() && !(Number(draft.limit) > 0)) return 'limitInvalid';
+  const limit = draft.limit.trim() ? Number(draft.limit) : null;
+  if (limit !== null && (Number.isNaN(limit) || limit <= 0)) return 'limitInvalid';
   return null;
 }
+
+/** The bar's colour when the turnover is close to the limit or over it. */
+const LEVEL_COLOR: Record<KorStatus['level'], string | undefined> = {
+  ok: undefined,
+  near: 'bg-amber-500',
+  over: 'bg-destructive',
+};
 
 /** The year's turnover against the limit, and what to do when it is close or passed. */
 function KorTurnover({ kor }: Readonly<{ kor: KorStatus }>) {
@@ -65,7 +73,7 @@ function KorTurnover({ kor }: Readonly<{ kor: KorStatus }>) {
         value={share}
         aria-labelledby={labelId}
         getValueLabel={() => amount}
-        indicatorClassName={kor.level === 'ok' ? undefined : kor.level === 'near' ? 'bg-amber-500' : 'bg-destructive'}
+        indicatorClassName={LEVEL_COLOR[kor.level]}
       />
       <p className="text-xs text-muted-foreground">{copy.turnoverHint}</p>
       {kor.active && kor.level === 'near' ? <InfoBanner variant="warning">{copy.near}</InfoBanner> : null}
