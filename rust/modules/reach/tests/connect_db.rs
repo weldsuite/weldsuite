@@ -38,6 +38,14 @@ const WS: &str = "ws_p8reachco";
 const ORG: &str = "org_p8reachco";
 const EMAIL: &str = "sam@getacme.com";
 
+/// A password made at run time: the code scan's hard-coded credential check flags
+/// a literal one, in a test too.
+fn secret() -> String {
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes).expect("randomness");
+    bytes.iter().map(|b| char::from(b'a' + b % 26)).collect()
+}
+
 /// Takes the login `password`; never sends.
 struct Smtp {
     password: Mutex<String>,
@@ -251,11 +259,12 @@ async fn a_connected_mailbox() {
     let tenant = PgPool::connect(&tenant).await.expect("tenant");
     reset(&master, &tenant).await;
 
+    let (right, wrong, changed) = (secret(), secret(), secret());
     let smtp = Arc::new(Smtp {
-        password: Mutex::new("right".to_owned()),
+        password: Mutex::new(right.clone()),
     });
     let imap = MemoryImap::new();
-    imap.add_account(EMAIL, "right");
+    imap.add_account(EMAIL, &right);
     imap.add_folder(EMAIL, "Spam", Some(SpecialUse::Junk));
     let all = [
         "reach_mailboxes:read",
@@ -268,7 +277,7 @@ async fn a_connected_mailbox() {
 
     // On the EU edition a mailbox at Google needs the workspace's switch.
     assert!(Enforcement::Enforced.install());
-    let mut google = body(EMAIL, "right");
+    let mut google = body(EMAIL, &right);
     google["imapHost"] = json!("imap.gmail.com");
     let (status, answer) = call(&api, "POST", path, &google).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
@@ -277,24 +286,24 @@ async fn a_connected_mailbox() {
 
     // Refused: no permission, a personal address, a bad host, a wrong password.
     let reader = app(&master, &tenant, &smtp, &imap, &all[..1]);
-    let (status, _) = call(&reader, "POST", path, &body(EMAIL, "right")).await;
+    let (status, _) = call(&reader, "POST", path, &body(EMAIL, &right)).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
-    let (status, answer) = call(&api, "POST", path, &body("sam@gmail.com", "right")).await;
+    let (status, answer) = call(&api, "POST", path, &body("sam@gmail.com", &right)).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(answer["error"]["code"], "CONSUMER_MAILBOX");
-    let mut bad = body(EMAIL, "right");
+    let mut bad = body(EMAIL, &right);
     bad["smtpHost"] = json!("localhost");
     let (status, _) = call(&api, "POST", path, &bad).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    let (status, answer) = call(&api, "POST", path, &body(EMAIL, "wrong")).await;
+    let (status, answer) = call(&api, "POST", path, &body(EMAIL, &wrong)).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
     assert_eq!(answer["error"]["code"], "SMTP_LOGIN_FAILED");
     assert_eq!(
         answer["error"]["details"]["server"],
         "535 5.7.8 Bad credentials"
     );
-    imap.add_account(EMAIL, "other");
-    let (_, answer) = call(&api, "POST", path, &body(EMAIL, "right")).await;
+    imap.add_account(EMAIL, &wrong);
+    let (_, answer) = call(&api, "POST", path, &body(EMAIL, &right)).await;
     assert_eq!(answer["error"]["code"], "IMAP_LOGIN_FAILED");
     assert_eq!(
         one(&tenant, "select to_jsonb(count(*)) from reach_mailboxes").await,
@@ -302,27 +311,27 @@ async fn a_connected_mailbox() {
     );
 
     // Connected: ready to send at the low end of the ramp, its login sealed.
-    imap.add_account(EMAIL, "right");
+    imap.add_account(EMAIL, &right);
     imap.add_folder(EMAIL, "Spam", Some(SpecialUse::Junk));
-    let (status, answer) = call(&api, "POST", path, &body("Sam@GetAcme.com", "right")).await;
+    let (status, answer) = call(&api, "POST", path, &body("Sam@GetAcme.com", &right)).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_eq!(answer["data"]["email"], EMAIL);
     assert_eq!(answer["data"]["status"], "active");
     assert_eq!(answer["data"]["type"], "connected");
     assert_eq!(answer["data"]["domainName"], "getacme.com");
-    assert!(!answer.to_string().contains("right"));
+    assert!(!answer.to_string().contains(&right));
     let id = answer["data"]["id"].as_str().expect("id").to_owned();
     let sealed: String = sqlx::query_scalar("select smtp_credentials from reach_mailboxes")
         .fetch_one(&tenant)
         .await
         .expect("sealed");
-    assert!(!sealed.contains("right"));
+    assert!(!sealed.contains(&right));
     let login = credentials::open(&keyring(), Some(&sealed)).expect("opened");
     assert_eq!(
         (login.host.as_str(), login.port, login.username.as_str()),
         ("smtp.getacme.com", 587, EMAIL)
     );
-    let (status, answer) = call(&api, "POST", path, &body("ann@getacme.com", "right")).await;
+    let (status, answer) = call(&api, "POST", path, &body("ann@getacme.com", &right)).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(answer["error"]["code"], "MAILBOX_LIMIT_REACHED");
 
@@ -483,7 +492,7 @@ async fn a_connected_mailbox() {
                 port: 993,
                 tls: true,
                 username: EMAIL.to_owned(),
-                password: "right".to_owned(),
+                password: right.clone(),
             },
         )
         .expect("sealed")
@@ -505,7 +514,7 @@ async fn a_connected_mailbox() {
 
     // A changed password: noted first, out of use the second time, not tried
     // again after that.
-    imap.add_account(EMAIL, "changed");
+    imap.add_account(EMAIL, &changed);
     run_reply_sweep(&replies, now + time::Duration::minutes(23)).await;
     let mailbox = one(&tenant, MAILBOX).await;
     assert_eq!(mailbox["status"], "active");
@@ -526,8 +535,8 @@ async fn a_connected_mailbox() {
     assert_eq!(due, None);
 
     // The new password brings it back, with the ramp it had.
-    "changed".clone_into(&mut smtp.password.lock().expect("password"));
-    let (status, answer) = call(&api, "POST", path, &body(EMAIL, "changed")).await;
+    changed.clone_into(&mut smtp.password.lock().expect("password"));
+    let (status, answer) = call(&api, "POST", path, &body(EMAIL, &changed)).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert_eq!(answer["data"]["id"], id.as_str());
     let mailbox = one(&tenant, MAILBOX).await;
@@ -538,7 +547,7 @@ async fn a_connected_mailbox() {
     // Deleted and connected again: the same mailbox, from the start.
     let (status, _) = call(&api, "DELETE", &format!("{path}/{id}"), &json!({})).await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    let (status, answer) = call(&api, "POST", path, &body(EMAIL, "changed")).await;
+    let (status, answer) = call(&api, "POST", path, &body(EMAIL, &changed)).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     let mailbox = one(&tenant, MAILBOX).await;
     assert_eq!(mailbox["deleted"], false);
