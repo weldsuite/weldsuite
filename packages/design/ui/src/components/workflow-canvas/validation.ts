@@ -82,7 +82,7 @@ export const ACTION_REQUIRED_FIELDS: Record<string, RequiredRule[]> = {
   // when none is stored, so a step without one is complete.
   http_request: [{ labelKey: 'url', isMissing: (c) => isBlank(c.url) }],
 
-  read_web_pages: [{ labelKey: 'webPages', isMissing: (c) => isBlank(c.urls) && isEmptyArray(c.urls) }],
+  read_web_pages: [{ labelKey: 'webPages', isMissing: (c) => (Array.isArray(c.urls) ? c.urls.length === 0 : isBlank(c.urls)) }],
 
   // --- Data ----------------------------------------------------------------
   create_customer: [{ labelKey: 'customerName', isMissing: (c) => isBlank(c.name) }],
