@@ -100,6 +100,19 @@ function useDateRows() {
         },
       };
     }
+    if (item.kind === 'eu_kor_return') {
+      return {
+        day: item.dueDate,
+        isInvoice: false,
+        row: {
+          id: `eu-kor-${item.periodStart}`,
+          title: format(cards.dates.euKorReturn, { period: vatPeriod(item) }),
+          subtitle: cards.dates.toSend,
+          status,
+          href: '/weldbooks/vat/eu-kor',
+        },
+      };
+    }
     if (item.kind === 'oss_return') {
       return {
         day: item.dueDate,

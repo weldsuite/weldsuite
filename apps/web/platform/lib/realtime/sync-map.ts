@@ -614,6 +614,7 @@ export const platformSyncMap: EntitySyncMap = {
   // hostKeys: domains / dashboard / nested dns under domains/:id/dns.
   // VoIP uses phoneNumberKeys + portingKeys (not under hostKeys).
   domain: inv(['host', 'domains'], ['host', 'dashboard']),
+  domain_forward: inv(['host', 'domains']),
   domain_transfer: inv(['host']),
   dns_record: inv(['host']),
   dns_zone: inv(['host']),

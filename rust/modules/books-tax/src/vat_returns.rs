@@ -70,6 +70,15 @@ where
             "/oss/mark-filed",
             post(crate::oss::mark_filed).route_layer(need("reports:update")),
         )
+        // The quarterly turnover statement of the EU-KOR, likewise.
+        .route(
+            "/eu-kor",
+            get(crate::eu_kor::read).route_layer(need("reports:read")),
+        )
+        .route(
+            "/eu-kor/mark-filed",
+            post(crate::eu_kor::mark_filed).route_layer(need("reports:update")),
+        )
         .route("/{id}", get(detail).route_layer(need("reports:read")))
         .route(
             "/calculate",

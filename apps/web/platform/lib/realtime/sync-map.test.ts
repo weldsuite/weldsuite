@@ -413,12 +413,13 @@ describe('platformSyncMap — WeldHost', () => {
     'domain_transfer',
     'dns_record',
     'dns_zone',
+    'domain_forward',
     'email_forward',
     'voip_phone_number',
     'voip_porting_order',
   ] as const;
 
-  it('covers all 7 host catalog entity types', () => {
+  it('covers all 8 host catalog entity types', () => {
     for (const topic of HOST_CATALOG) {
       expect(platformSyncMap[topic]?.invalidate?.length, topic).toBeGreaterThan(0);
     }

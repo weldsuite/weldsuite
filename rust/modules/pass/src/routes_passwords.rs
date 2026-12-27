@@ -15,10 +15,13 @@ use http::HeaderMap;
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 use weldsuite_catalogs::permission_keys::PASSWORDS_MANAGE;
+use weldsuite_db::due_index::insert_due;
 use weldsuite_kit::validation::{Field, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, NoContent};
+use weldsuite_outside_eu::PASS_LEAK_CHECK_KIND;
 
 use crate::audit::{VaultEvent, list_vault_events, record_vault_event, require_vault_event};
+use crate::breaches::{self, Leaks};
 use crate::health::build_health_report;
 use crate::import::parse_import;
 use crate::js::clamped_limit;
@@ -31,7 +34,7 @@ use crate::password_vaults::{
 use crate::routes_projects::{cursor_before, page};
 use crate::schemas::{IMPORT_FORMATS, ITEM_TYPES, VAULT_ROLES, host_of, read_item};
 use crate::{
-    Caller, PassError, PassResult, PassState, answer, created, json_value, merge, ok,
+    Caller, PassError, PassResult, PassState, answer, breach_sweep, created, json_value, merge, ok,
     ok_or_created, param, validate,
 };
 
@@ -492,7 +495,15 @@ pub(crate) async fn match_items(caller: Caller, RawQuery(raw): RawQuery) -> Resp
 }
 
 /// Weak, reused and old passwords across the caller's vaults; verdicts only.
-pub(crate) async fn password_health(caller: Caller, State(state): State<PassState>) -> Response {
+/// With `?leaks=true` leaked ones too, and `leakCheck`: `on`, `off` (the
+/// workspace doesn't use the service) or `incomplete` (it didn't answer for
+/// every password). Asked for by name, since the phone apps can't read an
+/// issue they don't know.
+pub(crate) async fn password_health(
+    caller: Caller,
+    State(state): State<PassState>,
+    RawQuery(raw): RawQuery,
+) -> Response {
     answer(
         async {
             let keyring = caller.keyring(&state);
@@ -502,7 +513,84 @@ pub(crate) async fn password_health(caller: Caller, State(state): State<PassStat
                 keys.push((vault, kek));
             }
             let logins = items::open_logins(&caller.db, &keys).await?;
-            Ok(ok(build_health_report(logins, OffsetDateTime::now_utc())))
+            let now = OffsetDateTime::now_utc();
+            if query(raw.as_deref(), "leaks").as_deref() != Some("true") {
+                return Ok(ok(build_health_report(logins, now, None)));
+            }
+            if !breaches::allowed(&state, &caller.db).await? {
+                let mut report = build_health_report(logins, now, Some(&Leaks::default()));
+                report["leakCheck"] = json!("off");
+                return Ok(ok(report));
+            }
+            schedule_leak_check(&caller, now).await;
+            let hashes = logins
+                .iter()
+                .filter(|(_, password)| !password.is_empty())
+                .map(|(_, password)| breaches::hash_of(password))
+                .collect();
+            let leaks =
+                breaches::check(&caller.http(&state), &hashes, breaches::REQUEST_BUDGET).await;
+            let mut report = build_health_report(logins, now, Some(&leaks));
+            report["leakCheck"] = json!(leak_check(leaks.complete));
+            Ok(ok(report))
+        }
+        .await,
+    )
+}
+
+fn leak_check(complete: bool) -> &'static str {
+    if complete { "on" } else { "incomplete" }
+}
+
+/// Make sure the workspace has its weekly check. A row that is there keeps
+/// its time. Best effort: the report doesn't depend on it.
+async fn schedule_leak_check(caller: &Caller, now: OffsetDateTime) {
+    let Some(master) = &caller.master else {
+        return;
+    };
+    if let Err(error) = insert_due(
+        master,
+        PASS_LEAK_CHECK_KIND,
+        &caller.workspace_id,
+        now + breach_sweep::EVERY,
+    )
+    .await
+    {
+        tracing::warn!(%error, "[weldpass] could not schedule the leak check");
+    }
+}
+
+/// How many teammates can open a login with a leaked password, over every
+/// vault of the workspace, personal ones included: counts only, never which
+/// login or whose (ADR PASS-014).
+pub(crate) async fn workspace_leaks(caller: Caller, State(state): State<PassState>) -> Response {
+    answer(
+        async {
+            if !breaches::allowed(&state, &caller.db).await? {
+                return Ok(ok(json!({
+                    "leakCheck": "off",
+                    "members": 0,
+                    "affectedMembers": 0,
+                    "checked": 0,
+                    "leaked": 0,
+                })));
+            }
+            schedule_leak_check(&caller, OffsetDateTime::now_utc()).await;
+            let leaks = breaches::check_workspace(
+                &caller.db,
+                caller.org(),
+                &caller.keyring(&state),
+                &caller.http(&state),
+                breaches::REQUEST_BUDGET,
+            )
+            .await?;
+            Ok(ok(json!({
+                "leakCheck": leak_check(leaks.complete),
+                "members": leaks.by_member.len(),
+                "affectedMembers": leaks.affected(),
+                "checked": leaks.checked,
+                "leaked": leaks.leaked,
+            })))
         }
         .await,
     )

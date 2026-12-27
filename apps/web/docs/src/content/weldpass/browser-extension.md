@@ -76,6 +76,7 @@ Under **Tools** in the extension:
 
 - **Password generator**: make a strong password with the length and characters you choose, then **Copy** it or **Fill into page**.
 - **Password health**: the counts of weak, reused and old passwords, and the logins that need attention. See [Password health](/weldpass/password-health).
+- **Data breach scanner**: the logins whose password appears in a known data breach, when your workspace allows the check. See [Leaked passwords](/weldpass/password-health#leaked-passwords).
 
 ---
 

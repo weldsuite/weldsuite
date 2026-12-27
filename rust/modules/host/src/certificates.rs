@@ -1,9 +1,9 @@
 //! The free SSL certificates of customers' own host names, read across apps:
-//! WeldForms' form domains, WeldCommerce's shop domains and WeldPanel's
-//! collection domains. Each app connects its own host names and has
+//! WeldForms' form domains, WeldCommerce's shop domains, WeldPanel's
+//! collection domains and WeldHost's own forwards. Each app connects its own host names and has
 //! cert-manager issue a Let's Encrypt certificate for each
-//! (`weldsuite-custom-domains`, ADR PANEL-014); WeldHost only reads where
-//! they stand.
+//! (`weldsuite-custom-domains`, ADR PANEL-014); this only reads where they
+//! stand.
 //!
 //! - `GET /api/domains/{id}/certificates` ([`list`]): the workspace's
 //!   connected host names at or under a domain, each with its certificate's
@@ -33,7 +33,9 @@ use weldsuite_events::iso_timestamp;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_notifications::NewNotification;
 use weldsuite_ports::BoxFuture;
-use weldsuite_schema::master::{forms_custom_domains, panel_custom_domains, storefront_hosts};
+use weldsuite_schema::master::{
+    domain_forwards, forms_custom_domains, panel_custom_domains, storefront_hosts,
+};
 use weldsuite_schema::tenant::{domains, notifications};
 
 use crate::domains::{notify_admins, workspace_locale};
@@ -55,6 +57,8 @@ pub enum CertificateApp {
     Forms,
     Commerce,
     Panel,
+    /// A forwarded host name ([`crate::forwards`]).
+    Forward,
 }
 
 impl CertificateApp {
@@ -64,6 +68,7 @@ impl CertificateApp {
             Self::Forms => "weldforms",
             Self::Commerce => "weldcommerce",
             Self::Panel => "weldpanel",
+            Self::Forward => "weldhost",
         }
     }
 }
@@ -87,15 +92,17 @@ struct ConnectedHost {
     status: String,
     ssl_status: Option<String>,
     last_error: Option<String>,
-    /// The WeldPanel project it collects for.
-    project_id: Option<String>,
+    /// The WeldPanel project it collects for, or the WeldHost domain it
+    /// forwards.
+    parent_id: Option<String>,
 }
 
 impl ConnectedHost {
     /// Where its app manages it.
     fn manage_path(&self) -> String {
-        match (self.app, &self.project_id) {
+        match (self.app, &self.parent_id) {
             (CertificateApp::Panel, Some(project)) => format!("/weldpanel/projects/{project}"),
+            (CertificateApp::Forward, Some(domain)) => format!("/weldhost/domains/{domain}"),
             (app, _) => format!("/settings/apps/{}", app.code()),
         }
     }
@@ -111,7 +118,7 @@ impl From<forms_custom_domains::Model> for ConnectedHost {
             status: row.status,
             ssl_status: row.ssl_status,
             last_error: row.last_error,
-            project_id: None,
+            parent_id: None,
         }
     }
 }
@@ -126,7 +133,7 @@ impl From<storefront_hosts::Model> for ConnectedHost {
             status: row.status,
             ssl_status: row.ssl_status,
             last_error: row.last_error,
-            project_id: None,
+            parent_id: None,
         }
     }
 }
@@ -141,7 +148,22 @@ impl From<panel_custom_domains::Model> for ConnectedHost {
             status: row.status,
             ssl_status: row.ssl_status,
             last_error: row.last_error,
-            project_id: Some(row.project_id),
+            parent_id: Some(row.project_id),
+        }
+    }
+}
+
+impl From<domain_forwards::Model> for ConnectedHost {
+    fn from(row: domain_forwards::Model) -> Self {
+        Self {
+            app: CertificateApp::Forward,
+            id: row.id,
+            workspace_id: row.workspace_id,
+            hostname: row.hostname,
+            status: row.status,
+            ssl_status: row.ssl_status,
+            last_error: row.last_error,
+            parent_id: Some(row.domain_id),
         }
     }
 }
@@ -178,11 +200,17 @@ async fn connected_hosts(
         .filter(at_or_under(panel_custom_domains::Column::Hostname, domain))
         .all(&db)
         .await?;
+    let forwards = domain_forwards::Entity::find()
+        .filter(domain_forwards::Column::WorkspaceId.eq(workspace_id))
+        .filter(at_or_under(domain_forwards::Column::Hostname, domain))
+        .all(&db)
+        .await?;
     let mut hosts: Vec<ConnectedHost> = forms
         .into_iter()
         .map(ConnectedHost::from)
         .chain(shops.into_iter().map(ConnectedHost::from))
         .chain(panel.into_iter().map(ConnectedHost::from))
+        .chain(forwards.into_iter().map(ConnectedHost::from))
         .collect();
     hosts.sort_by(|a, b| a.hostname.cmp(&b.hostname));
     Ok(hosts)
@@ -359,11 +387,17 @@ async fn live_hosts(master: &PgPool) -> Result<Vec<ConnectedHost>, DbErr> {
         .order_by_asc(panel_custom_domains::Column::Hostname)
         .all(&db)
         .await?;
+    let forwards = domain_forwards::Entity::find()
+        .filter(domain_forwards::Column::Status.eq("active"))
+        .order_by_asc(domain_forwards::Column::Hostname)
+        .all(&db)
+        .await?;
     Ok(forms
         .into_iter()
         .map(ConnectedHost::from)
         .chain(shops.into_iter().map(ConnectedHost::from))
         .chain(panel.into_iter().map(ConnectedHost::from))
+        .chain(forwards.into_iter().map(ConnectedHost::from))
         .collect())
 }
 
@@ -479,7 +513,7 @@ mod tests {
             status: status.to_owned(),
             ssl_status: ssl.map(str::to_owned),
             last_error: Some("Add the TXT record".to_owned()),
-            project_id: None,
+            parent_id: None,
         }
     }
 
@@ -581,6 +615,45 @@ mod tests {
         }
 
         #[tokio::test]
+        async fn lists_forwarded_hosts_with_the_domain_that_manages_them() {
+            let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
+                eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
+                return;
+            };
+            let master = master_pool(&url, 2).expect("master pool");
+            let domain = format!("{}.test", generate_id("d").replace('_', "-"));
+            let workspace = generate_id("ws");
+            let now = utc_now();
+            domain_forwards::Entity::insert(domain_forwards::ActiveModel {
+                id: Set(generate_id("dfwh")),
+                created_at: Set(now),
+                updated_at: Set(now),
+                forward_id: Set(generate_id("dfwd")),
+                workspace_id: Set(workspace.clone()),
+                domain_id: Set("dom_1".to_owned()),
+                hostname: Set(format!("www.{domain}")),
+                target_url: Set("https://new.test/".to_owned()),
+                status_code: Set(301),
+                keep_path: Set(true),
+                status: Set("pending".to_owned()),
+                ssl_status: Set(Some("issuing".to_owned())),
+                ..Default::default()
+            })
+            .exec_without_returning(&orm(&master))
+            .await
+            .expect("insert a forward");
+            let found = connected_hosts(&master, &workspace, &domain)
+                .await
+                .expect("hosts");
+            assert_eq!(found.len(), 1);
+            let row = present(&found[0], None, NOW);
+            assert_eq!(row["hostname"], format!("www.{domain}"));
+            assert_eq!(row["app"], "weldhost");
+            assert_eq!(row["managePath"], "/weldhost/domains/dom_1");
+            assert_eq!(row["status"], "issuing");
+        }
+
+        #[tokio::test]
         async fn lists_only_the_workspaces_hosts_under_the_domain() {
             let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
                 eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
@@ -645,6 +718,7 @@ mod tests {
                     Box::pin(async move { Ok(answer) })
                 })),
                 billing: None,
+                forwarding: None,
                 notifier: weldsuite_notifications::Notifier::default(),
                 certificates: Some(Arc::new(move |_, hostname| {
                     let error = (hostname == host && is_broken.load(Ordering::SeqCst))

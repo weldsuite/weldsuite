@@ -105,6 +105,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch lesson": "Les ophalen mislukt",
   "Failed to fetch list": "Lijst ophalen mislukt",
   "Failed to fetch list members": "Lijstleden ophalen mislukt",
+  "Failed to fetch list records": "Records van de lijst ophalen mislukt",
   "Failed to fetch mail account": "Mailaccount ophalen mislukt",
   "Failed to fetch mail account labels": "Labels van mailaccount ophalen mislukt",
   "Failed to fetch mail account stats": "Statistieken van mailaccount ophalen mislukt",

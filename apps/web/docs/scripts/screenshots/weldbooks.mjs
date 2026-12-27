@@ -250,10 +250,23 @@ const invoiceRoutes = fixtures([
 // The One-Stop Shop return of the last quarter that ended
 // ---------------------------------------------------------------------------
 
-function ossReturn({ url }) {
+/** The quarter a report was asked for, as both quarterly reports answer it. */
+function askedQuarter(url) {
   const year = Number(url.searchParams.get('year'))
   const quarter = Number(url.searchParams.get('quarter'))
   const lastDay = (month) => new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
+  return {
+    year,
+    quarter,
+    periodStart: `${year}-${String(quarter * 3 - 2).padStart(2, '0')}-01`,
+    periodEnd: lastDay(quarter * 3),
+    dueDate: lastDay(quarter * 3 + 1),
+  }
+}
+
+function ossReturn({ url }) {
+  const asked = askedQuarter(url)
+  const { year, quarter } = asked
   const line = (country, supply, rate, taxable) => ({ country, supply, rate, taxable, tax: Math.round(taxable * rate) / 100 })
   const lines = [
     line('BE', 'goods', 21, 2140),
@@ -266,11 +279,7 @@ function ossReturn({ url }) {
   return {
     data: {
       entityId: ENTITY_ID,
-      year,
-      quarter,
-      periodStart: `${year}-${String(quarter * 3 - 2).padStart(2, '0')}-01`,
-      periodEnd: lastDay(quarter * 3),
-      dueDate: lastDay(quarter * 3 + 1),
+      ...asked,
       currency: 'EUR',
       registered: true,
       filed: false,
@@ -307,6 +316,29 @@ const ossRoutes = fixtures([
   ],
 ])
 
+const euKorRoutes = fixtures([
+  ...shellRoutes,
+  [
+    'GET /api/vat-returns/eu-kor',
+    ({ url }) => ({
+      data: {
+        entityId: ENTITY_ID,
+        ...askedQuarter(url),
+        currency: 'EUR',
+        registered: true,
+        filed: false,
+        lines: [
+          { country: 'NL', turnover: 9800 },
+          { country: 'DE', turnover: 5400 },
+          { country: 'FR', turnover: 1200 },
+        ],
+        total: 16400,
+        foreignCurrencies: [],
+      },
+    }),
+  ],
+])
+
 export default [
   moduleShot('weldbooks-dashboard.png', '/weldbooks/dashboard', 'text=Latest payments', { mockRoutes: dashboardRoutes }),
   // The list's full column set (up to Status) needs more width than 1480 px leaves next to the sidebar.
@@ -315,4 +347,5 @@ export default [
     viewport: { width: 1680, height: 960 },
   }),
   moduleShot('weldbooks-oss-return.png', '/weldbooks/vat/oss', 'text=Changes to earlier quarters', { mockRoutes: ossRoutes }),
+  moduleShot('weldbooks-eu-kor-statement.png', '/weldbooks/vat/eu-kor', 'text=Turnover without VAT', { mockRoutes: euKorRoutes }),
 ]

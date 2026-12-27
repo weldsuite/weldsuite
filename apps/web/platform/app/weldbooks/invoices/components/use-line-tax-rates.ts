@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useAccountingTaxRates } from '@/hooks/queries/use-accounting-queries';
 import { useKorStatus, useOssStatus } from '@/hooks/queries/use-weldbooks-sales-queries';
 import type { OssRateOption } from '@/lib/api/domains/weldbooks-sales';
+import { euKorExempt } from '@/lib/weldbooks/eu-kor';
 import { isOssRateId, matchingOssRate, parseOssRateId } from '@/lib/weldbooks/oss';
 import { defaultTaxRateId, taxRatesFor, type TaxRateOption } from '@/lib/weldbooks/tax-rate-options';
 
@@ -19,6 +20,8 @@ interface LineTaxRatesArgs {
   buyerCountry: string | undefined;
   /** The customer is a consumer in another EU country (One-Stop Shop). */
   consumerAbroad: boolean;
+  /** The company: its small-business scheme in other EU countries (EU-KOR) takes the VAT off for consumers there. */
+  entity: Parameters<typeof euKorExempt>[0];
   /** A credit note keeps the rates of its invoice. */
   isCreditMemo: boolean;
   /** Rates the document already uses, with their percentage: they stay in the list. */
@@ -44,7 +47,7 @@ function storedOssRates(used: LineTaxRatesArgs['usedRates'], rates: readonly Oss
 
 /** The VAT rates a sales invoice's lines choose from, the one a new line starts with, and the KOR's state. */
 export function useLineTaxRates(args: Readonly<LineTaxRatesArgs>) {
-  const { isNew, invoiceId, issueDate, smallBusinessScheme, salesTax, buyerCountry, consumerAbroad } = args;
+  const { isNew, invoiceId, issueDate, smallBusinessScheme, salesTax, buyerCountry, consumerAbroad, entity } = args;
   const { isCreditMemo, usedRates, lineRateIds, setLineRate } = args;
   const { data: taxRatesData } = useAccountingTaxRates();
   const allRates = taxRatesData?.data;
@@ -58,7 +61,9 @@ export function useLineTaxRates(args: Readonly<LineTaxRatesArgs>) {
   const korPending = usesKor && korQuery.isPending;
 
   // A consumer in another EU country: the VAT of their country when the company is registered for the One-Stop Shop.
-  const usesOss = !isCreditMemo && consumerAbroad && ISO_DAY.test(issueDate);
+  // In a country where it uses the EU-KOR: no VAT at all.
+  const noVatAbroad = !isCreditMemo && consumerAbroad && euKorExempt(entity, buyerCountry, issueDate);
+  const usesOss = !isCreditMemo && consumerAbroad && !noVatAbroad && ISO_DAY.test(issueDate);
   const ossQuery = useOssStatus(
     { date: issueDate, exceptInvoiceId: invoiceId, country: buyerCountry },
     { enabled: usesOss },
@@ -77,8 +82,8 @@ export function useLineTaxRates(args: Readonly<LineTaxRatesArgs>) {
   // New lines start with the workspace's default rate, except on US sales tax (the server works the tax out there)
   // and under the small-business scheme (no VAT). Under the One-Stop Shop: the usual rate of the customer's country.
   const ownDefaultRateId = useMemo(
-    () => (salesTax || korActive || korPending ? null : defaultTaxRateId(allRates, 'sales')),
-    [salesTax, korActive, korPending, allRates],
+    () => (salesTax || korActive || korPending || noVatAbroad ? null : defaultTaxRateId(allRates, 'sales')),
+    [salesTax, korActive, korPending, noVatAbroad, allRates],
   );
   const defaultRateId = ossRates[0]?.id ?? ownDefaultRateId;
 
@@ -121,5 +126,5 @@ export function useLineTaxRates(args: Readonly<LineTaxRatesArgs>) {
     });
   }, [isCreditMemo, buyerCountry, ossPending, allRates, isNew, defaultRateId, ownDefaultRateId, ossRates, lineRateIds, setLineRate]);
 
-  return { taxRates, otherCountryRates, defaultRateId, kor, oss };
+  return { taxRates, otherCountryRates, defaultRateId, kor, oss, noVatAbroad };
 }

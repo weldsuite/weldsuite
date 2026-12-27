@@ -15,17 +15,22 @@ import { ossLevelWith } from '@/lib/weldbooks/oss';
 interface OssNoticeProps {
   /** The company's state on the invoice's date, this invoice left out; undefined when the customer is no consumer abroad. */
   oss: OssStatus | undefined;
+  /** The company uses the small-business scheme in the customer's country (EU-KOR): no VAT there either. */
+  exempt: boolean;
   /** The customer's country. */
   country: string;
   /** The invoice's amount without VAT in euros; null when it is in another currency. */
   subtotal: number | null;
 }
 
-export function OssNotice({ oss, country, subtotal }: Readonly<OssNoticeProps>) {
+export function OssNotice({ oss, exempt, country, subtotal }: Readonly<OssNoticeProps>) {
   const { t } = useI18n();
   const copy = t.weldbooksNl.oss.invoice;
   const countryLabel = useCountryLabel();
   const { formatMoney } = useWeldbooksFormat();
+  if (exempt) {
+    return <InfoBanner variant="info">{t.weldbooksNl.euKor.invoice.replace('{country}', countryLabel(country))}</InfoBanner>;
+  }
   if (!oss?.available) return null;
 
   const turnover = oss.turnover + (subtotal ?? 0);
@@ -34,7 +39,7 @@ export function OssNotice({ oss, country, subtotal }: Readonly<OssNoticeProps>) 
       .replaceAll('{country}', countryLabel(country))
       .replace('{year}', String(oss.year))
       .replace('{turnover}', formatMoney(turnover, 'EUR'))
-      .replace('{limit}', formatMoney(oss.limit, 'EUR'));
+      .replace('{limit}', formatMoney(oss.limit ?? 0, 'EUR'));
 
   if (oss.registered) return <InfoBanner variant="info">{fill(copy.applies)}</InfoBanner>;
 

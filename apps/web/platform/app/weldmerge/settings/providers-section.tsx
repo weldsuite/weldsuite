@@ -397,7 +397,8 @@ export function ProvidersSection({
               connections={all.filter((connection) => connection.provider === provider)}
               canManage={canManage}
               busy={starting === provider}
-              onConnect={(target) => void start(target)}
+              // With GitHub connected already, this adds another organisation: straight to GitHub's install page.
+              onConnect={(target) => void start(target, { reconnect: all.some((connection) => connection.provider === target) })}
               onConnectSelfManaged={() => setGitlabDialog({ open: true, host: null })}
               onReconnect={reconnect}
               onDisconnect={setDisconnecting}

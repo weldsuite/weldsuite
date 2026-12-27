@@ -42,6 +42,7 @@ import { welddata } from './welddata';
 import { weldpass } from './weldpass';
 import { weldsheets } from './weldsheets';
 import { sheetData } from './sheet-data';
+import { liveBlocks } from './live-blocks';
 import { weldsign } from './weldsign';
 import { weldpanel } from './weldpanel';
 import { weldmerge } from './weldmerge';
@@ -152,6 +153,7 @@ export const nl = {
   weldpass,
   weldsheets,
   sheetData,
+  liveBlocks,
   weldsign,
   weldpanel,
   weldmerge,

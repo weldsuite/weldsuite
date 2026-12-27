@@ -2429,6 +2429,18 @@ export const settings = {
     tabs: {
       offline: 'Copies hors ligne',
       templates: 'Modèles',
+      leaks: 'Mots de passe divulgués',
+    },
+    leaks: {
+      title: 'Mots de passe divulgués',
+      description: 'Combien de coéquipiers ont un identifiant dont le mot de passe figure dans une fuite de données connue, dans tous les coffres, y compris personnels. Vous voyez des nombres, jamais quel identifiant ni à qui.',
+      loadFailed: 'Impossible de vérifier les mots de passe divulgués.',
+      off: 'Les mots de passe ne sont pas vérifiés dans cet espace de travail.',
+      incomplete: 'Certains mots de passe n’ont pas pu être vérifiés. Les chiffres réels peuvent être plus élevés.',
+      members: 'Personnes concernées',
+      ofMembers: 'sur {count} avec un mot de passe enregistré',
+      logins: 'Identifiants divulgués',
+      ofLogins: 'sur {count} vérifiés',
     },
     offline: {
       title: 'Copies hors ligne',
@@ -4349,6 +4361,7 @@ export const settings = {
       developerTools: 'Outils de développement',
       ecommerce: 'E-commerce',
       domains: 'Domaines',
+      security: 'Sécurité',
       other: 'Autres',
     },
     noMatchTitle: 'Aucun service ne correspond',
@@ -4405,6 +4418,7 @@ export const settings = {
     data: {
       telnyx: 'Numéros de téléphone, appels et leurs enregistrements, SMS et informations sur les appelants',
       cloudflare: 'Noms des domaines qui y sont enregistrés, et leurs réglages de renouvellement automatique et de verrouillage de transfert',
+      haveibeenpwned: 'Les 5 premiers caractères d’un hachage de chaque mot de passe enregistré, jamais le mot de passe ni son propriétaire',
       google: 'Événements de calendrier, e-mails envoyés et réponses lues via Gmail, et lignes de feuilles de calcul',
       microsoft: 'Appareils gérés, dépôts et pull requests, et messages Teams',
       slack: 'Messages, canaux et personnes qui y participent',
@@ -4425,6 +4439,7 @@ export const settings = {
       'call-telephony': 'Numéros de téléphone, appels et enregistrements WeldCall',
       'desk-phone': 'Le canal téléphonique WeldDesk',
       'connect-sms': 'L’étape « Envoyer un SMS » dans WeldConnect',
+      'pass-leaks': 'La vérification des mots de passe divulgués de WeldPass',
       'host-registrar': 'Domaines WeldHost enregistrés chez Cloudflare Registrar',
       'calendar-google': 'Synchronisation Google Calendar',
       'connect-google': 'Les étapes Gmail, Google Sheets et Google Calendar dans WeldConnect',

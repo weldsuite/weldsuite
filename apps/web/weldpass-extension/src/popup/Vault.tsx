@@ -18,7 +18,7 @@ import { LoginsView } from './LoginsView';
 import { AccountMenu } from './AccountMenu';
 import { NotificationsView } from './Notifications';
 import { SaveLoginForm } from './SaveLoginForm';
-import { HealthView, ToolsList, type ToolView } from './Tools';
+import { BreachView, HealthView, ToolsList, type ToolView } from './Tools';
 import { StatusBar } from './ui';
 
 type View = 'logins' | 'save' | 'tools' | 'notifications' | ToolView;
@@ -33,6 +33,7 @@ const PAGES: Record<Exclude<View, 'logins'>, { title: MessageKey; back: 'logins'
   notifications: { title: 'notificationsTitle', back: 'logins' },
   generator: { title: 'toolGenerator', back: 'tools' },
   health: { title: 'toolHealth', back: 'tools' },
+  breach: { title: 'toolBreach', back: 'tools' },
 };
 
 /** An icon button in the top bar (Save, Tools, Notifications), opening its page. */
@@ -201,6 +202,7 @@ export function Vault({ state, onState }: Readonly<{ state: ExtensionState; onSt
         )}
         {view === 'generator' && <Generator tab={tab ?? null} notify={notify} />}
         {view === 'health' && <HealthView api={popupApi} serverOrigin={state.server.origin} />}
+        {view === 'breach' && <BreachView api={popupApi} serverOrigin={state.server.origin} />}
       </main>
 
       <StatusBar status={status} />

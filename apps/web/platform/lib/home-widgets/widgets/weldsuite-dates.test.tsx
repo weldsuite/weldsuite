@@ -140,9 +140,10 @@ describe('Important dates', () => {
   });
 
   it('lists the One-Stop Shop return next to the VAT return', () => {
-    m.books = { data: dates([vat(), vat({ kind: 'oss_return' })]) };
+    m.books = { data: dates([vat(), vat({ kind: 'oss_return' }), vat({ kind: 'eu_kor_return' })]) };
     const rows = show();
-    expect(rows.map(([, href]) => href)).toEqual(['/weldbooks/vat', '/weldbooks/vat/oss']);
+    expect(rows.map(([, href]) => href)).toEqual(['/weldbooks/vat', '/weldbooks/vat/oss', '/weldbooks/vat/eu-kor']);
+    expect(rows[2][0]).toMatch(/^EU-KOR statement Q4 2026Send by this date.*31/);
     expect(rows[1][0]).toMatch(/^OSS return Q4 2026File and pay by this date.*31/);
   });
 

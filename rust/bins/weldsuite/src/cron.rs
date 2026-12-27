@@ -44,6 +44,9 @@
 //! - `mail-follow-ups` (every minute): `WeldMail`'s "remind me if nobody
 //!   replies" reminders that came due, for the workspaces the
 //!   `mail_follow_up` due index lists (`weldsuite_mail::cron::follow_ups`).
+//! - `pass-leak-check` (daily, 04:25 UTC): `WeldPass`'s weekly check for
+//!   leaked passwords, for the workspaces the `pass_leak_check` due index
+//!   lists (`weldsuite_pass::breach_sweep`).
 //! - `forms-reminders` and `forms-digest` (every 15 minutes): WeldForms'
 //!   automatic invitation reminders and the daily response digest, for the
 //!   workspaces the `forms_reminders` / `forms_digest` due index lists
@@ -185,6 +188,10 @@
 //!   still pending (ownership record, routing, certificate), from the master
 //!   `forms_custom_domains` alone (`crate::forms_domains`). Nothing while
 //!   custom form domains are off.
+//! - `domain-forwards` (every 10 minutes): WeldHost's forwarded host names
+//!   still pending (DNS, certificate), from the master `domain_forwards`
+//!   alone (`crate::domain_forwards`). Nothing while domain forwarding is
+//!   off.
 //! - `certificate-renewals` (daily, 06:30 UTC): warns a workspace's admins
 //!   when cert-manager can't renew the certificate of one of its own host
 //!   names (forms, shops, WeldPanel collection), from the master tables and
@@ -285,10 +292,11 @@ const JOBS: &[&str] = &[
     "mail-outbound-ledgers",
     "calendar-replan",
     "flow-file-purge",
+    "crm-signals-sweep",
     "drive-trash-purge",
     "mail-trash-purge",
     "mail-follow-ups",
-    "crm-signals-sweep",
+    "pass-leak-check",
     "flow-approval-due",
     "flow-benefit-measure",
     "flow-status-reports",
@@ -330,6 +338,7 @@ const JOBS: &[&str] = &[
     "stash-parcel-tracking",
     "storefront-hosts",
     "forms-domains",
+    "domain-forwards",
     "certificate-renewals",
     "mail-attachment-scan",
     "mail-threat-feeds",
@@ -374,6 +383,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "mail-trash-purge" => Box::pin(mail_trash_purge(config)).await,
             "crm-signals-sweep" => Box::pin(crm_signals_sweep(config)).await,
             "mail-follow-ups" => Box::pin(mail_follow_ups(config)).await,
+            "pass-leak-check" => Box::pin(pass_leak_check(config)).await,
             "flow-approval-due" => flow_approval_due(config).await,
             "flow-benefit-measure" => flow_benefit_measure(config).await,
             "flow-status-reports" => flow_status_reports(config).await,
@@ -413,6 +423,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "stash-parcel-tracking" => Box::pin(stash_parcel_tracking(config)).await,
             "storefront-hosts" => Box::pin(crate::storefront::sweep(config)).await,
             "forms-domains" => Box::pin(crate::forms_domains::sweep(config)).await,
+            "domain-forwards" => Box::pin(crate::domain_forwards::sweep(config)).await,
             "certificate-renewals" => Box::pin(certificate_renewals(config)).await,
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
@@ -1540,6 +1551,8 @@ async fn certificate_renewals(config: Config) -> Result<(), Box<dyn std::error::
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        // Only reads the certificates.
+        forwarding: None,
         certificates: Some(certificates),
     };
     let result =
@@ -1625,6 +1638,8 @@ async fn domain_auto_renew(config: Config) -> Result<(), Box<dyn std::error::Err
             realtime: infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        // Renewing a domain never touches its forwards.
+        forwarding: None,
         certificates: None,
     };
     let result =
@@ -2093,6 +2108,66 @@ async fn mail_follow_ups(config: Config) -> Result<(), Box<dyn std::error::Error
         })
     );
     // Entity events go out in the background: let them finish.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `pass-leak-check`: the due workspaces' weekly check for leaked passwords.
+async fn pass_leak_check(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_pass::breach_sweep::SweepTenants = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            let tenant = workspaces
+                .tenant(&reference)
+                .await
+                .map_err(|error| error.to_string())?;
+            let org = tenant.clerk_org_id.clone().unwrap_or(reference);
+            Ok((tenant.db, org))
+        })
+    });
+    let notifier = weldsuite_notifications::Notifier {
+        realtime: infra.realtime.clone(),
+        http: crate::routes::shared_outbound(),
+        ..weldsuite_notifications::Notifier::default()
+    };
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_pass::breach_sweep::run_leak_check(
+        &master,
+        &tenants,
+        &weldsuite_pass::PassState::from_env(),
+        &notifier,
+        now,
+    )
+    .await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "pass-leak-check",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "notified": tick.notified,
+            },
+        })
+    );
+    // Pushes and realtime messages go out in the background: let them finish.
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
         .await

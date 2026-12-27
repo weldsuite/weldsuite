@@ -25,6 +25,7 @@ const env = vi.hoisted(() => ({
   korMutate: vi.fn(),
   /** The One-Stop Shop: the company's country, what is different about the customer, and the server's answer. */
   jurisdictionCode: undefined as string | undefined,
+  jurisdictionSettings: undefined as Record<string, unknown> | undefined,
   customer: {} as Record<string, unknown>,
   oss: null as unknown,
   ossRequests: [] as unknown[],
@@ -110,7 +111,7 @@ vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
     formatMoney: (value: number | string) => `$${Number(value).toFixed(2)}`,
     formatDate: (value: string) => value,
     today: () => '2026-03-01',
-    entity: { jurisdictionCode: env.jurisdictionCode, address: { line1: '1 Main St', city: 'Austin', state: 'TX', postalCode: '78701', country: 'US' } },
+    entity: { jurisdictionCode: env.jurisdictionCode, jurisdictionSettings: env.jurisdictionSettings, address: { line1: '1 Main St', city: 'Austin', state: 'TX', postalCode: '78701', country: 'US' } },
   }),
 }));
 vi.mock('@/hooks/queries/use-weldbooks-tax-preview', () => ({
@@ -531,6 +532,7 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       });
       afterEach(() => {
         env.jurisdictionCode = undefined;
+        env.jurisdictionSettings = undefined;
         env.customer = {};
         env.taxRates = env.taxRates.map((row) => ({ ...row, isDefault: false }));
       });
@@ -569,6 +571,14 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
         renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
         expect(env.ossRequests).toEqual([]);
         expect(screen.getByLabelText('Tax rate')).toHaveTextContent('BTW 21%');
+      });
+
+      it('has no VAT in a country of the EU-KOR', async () => {
+        env.jurisdictionSettings = { euKor: { startDate: '2026-01-01', countries: [{ country: 'DE', limit: 25000 }] } };
+        renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
+        expect(screen.getByText(/You use the EU-KOR in Germany/)).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByLabelText('Tax rate')).toHaveTextContent('No tax'));
+        expect(env.ossRequests).toEqual([]);
       });
 
       it('warns over the threshold without a registration, and links to it', () => {

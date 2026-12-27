@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LayoutTemplate, Smartphone } from 'lucide-react';
+import { LayoutTemplate, ShieldAlert, Smartphone } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
@@ -21,9 +21,10 @@ import {
 } from '@/hooks/queries/use-weldpass-devices-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { TimeAgo, errorMessage } from '@/app/weldpass/components/shared';
+import { LeaksTab } from './leaks-tab';
 import { TemplatesTab } from './templates-tab';
 
-const TABS = ['offline', 'templates'] as const;
+const TABS = ['offline', 'templates', 'leaks'] as const;
 type SettingsTab = (typeof TABS)[number];
 const DEFAULT_TAB: SettingsTab = 'offline';
 
@@ -185,17 +186,22 @@ function DevicesSection() {
 }
 
 /**
- * Settings → Apps → WeldPass, in two tabs (`?tab=`):
+ * Settings → Apps → WeldPass, in three tabs (`?tab=`):
  * - Offline copies: whether phones may keep an encrypted offline copy of the
  *   vaults, and the phones that do (ADR PASS-010).
  * - Templates: the workspace's item templates (ADR PASS-012).
+ * - Leaked passwords: how many teammates have one, for people who manage
+ *   passwords (ADR PASS-014).
  */
 export default function WeldPassSettingsPage() {
   const { t } = useI18n();
   const ts = t.settings.weldpass;
   const search = useSearch({ from: '/settings/apps/weldpass' });
   const navigate = useNavigate();
-  const activeTab: SettingsTab = isSettingsTab(search.tab) ? search.tab : DEFAULT_TAB;
+  const { can } = usePermissions();
+  const canManage = can('passwords:manage');
+  const wanted: SettingsTab = isSettingsTab(search.tab) ? search.tab : DEFAULT_TAB;
+  const activeTab = wanted === 'leaks' && !canManage ? DEFAULT_TAB : wanted;
 
   function setTab(tab: string) {
     void navigate({
@@ -207,6 +213,7 @@ export default function WeldPassSettingsPage() {
   const tabs: PageTab[] = [
     { id: 'offline', label: ts.tabs.offline, icon: Smartphone },
     { id: 'templates', label: ts.tabs.templates, icon: LayoutTemplate },
+    ...(canManage ? [{ id: 'leaks', label: ts.tabs.leaks, icon: ShieldAlert }] : []),
   ];
 
   return (
@@ -224,6 +231,7 @@ export default function WeldPassSettingsPage() {
         </div>
       )}
       {activeTab === 'templates' && <TemplatesTab />}
+      {activeTab === 'leaks' && <LeaksTab />}
     </div>
   );
 }

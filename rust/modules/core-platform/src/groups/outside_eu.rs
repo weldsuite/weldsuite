@@ -34,11 +34,14 @@ use http::{HeaderMap, StatusCode};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::WORKSPACE_SETTINGS_UPDATED;
+use weldsuite_db::due_index::mark_due;
 use weldsuite_db::orm;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_outside_eu::catalog::INTEGRATION_CODES;
 use weldsuite_outside_eu::store::{self, Change, OptIn, OptIns, Via};
-use weldsuite_outside_eu::{Enforcement, NOT_ACKNOWLEDGED_CODE, SERVICES, Service, ServiceId};
+use weldsuite_outside_eu::{
+    Enforcement, NOT_ACKNOWLEDGED_CODE, PASS_LEAK_CHECK_KIND, SERVICES, Service, ServiceId,
+};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::workspace_members as members;
 
@@ -223,6 +226,17 @@ async fn switch(
             .await
             .map_err(|error| PlatformError::internal("Failed to switch the service", error))?;
             if before != after {
+                // WeldPass's first leak check runs with the next daily sweep,
+                // which also drops the row once the service is off.
+                if service == ServiceId::HaveIBeenPwned && after.enabled {
+                    mark_due(
+                        &state.master,
+                        PASS_LEAK_CHECK_KIND,
+                        &caller.workspace_id,
+                        time::OffsetDateTime::now_utc(),
+                    )
+                    .await;
+                }
                 caller.publish(
                     &state,
                     WORKSPACE_SETTINGS_UPDATED,

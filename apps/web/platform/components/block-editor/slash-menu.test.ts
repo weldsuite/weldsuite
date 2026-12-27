@@ -57,6 +57,17 @@ describe('getSlashMenuItems', () => {
     expect(byGroup.get('Inline')).toEqual(['date', 'emoji']);
   });
 
+  it('offers only the live blocks the host allows, and inserts one without a source', () => {
+    const editor = createEditor();
+    expect(getSlashMenuItems(editor, { strings, locale: 'en' }).some((item) => item.group === strings.slashMenu.groups.live)).toBe(false);
+
+    const items = getSlashMenuItems(editor, { strings, locale: 'en', liveBlocks: ['crmList', 'liveTable'] });
+    expect(items.filter((item) => item.group === strings.slashMenu.groups.live).map((item) => item.key)).toEqual(['crmList', 'liveTable']);
+
+    items.find((item) => item.key === 'crmList')!.onItemClick();
+    expect(editor.document[0]).toMatchObject({ type: 'live', props: { type: 'crmList', source: '' } });
+  });
+
   it('only inserts: no formatting, duplicate or delete commands', () => {
     const keys = setup().items.map((item) => item.key);
 

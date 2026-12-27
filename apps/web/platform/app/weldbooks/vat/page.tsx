@@ -40,6 +40,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
+import { usesEuKor } from '@/lib/weldbooks/eu-kor';
 import { korActiveOn, type KorSettings } from '@/lib/weldbooks/nl-invoice';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
@@ -404,6 +405,13 @@ export default function VatReturnsPage() {
           {t.weldbooksNl.oss.open}
         </Link>
       </p>
+      {usesEuKor(entity) ? (
+        <p className="px-4 pt-2 text-sm sm:px-6">
+          <Link href="/weldbooks/vat/eu-kor" className="font-medium underline underline-offset-2">
+            {t.weldbooksNl.euKor.statement.open}
+          </Link>
+        </p>
+      ) : null}
       {/* BTW-aangiftes */}
       <div className="flex-none shrink-0">
       {showIcp ? <h2 className="px-4 pt-4 text-sm font-semibold sm:px-6">{tv.returnsTitle}</h2> : null}

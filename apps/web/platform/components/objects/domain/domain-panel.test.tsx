@@ -51,6 +51,7 @@ vi.mock('./domain-verification-card', () => ({ DomainVerificationCard: () => nul
 vi.mock('./use-domain-data', () => ({ useDeleteDomain: () => ({ mutateAsync: vi.fn(), isPending: false }) }));
 vi.mock('@/hooks/queries/use-host-queries', () => ({
   useDomain: () => ({ data: env.domain ? { data: env.domain } : undefined, isLoading: false, isError: false }),
+  useDomainForwardingAvailable: () => false,
   useDnsZones: () => ({ data: { data: null }, isLoading: false }),
   useDnsRecords: () => ({ data: undefined, isLoading: false }),
   useRefreshZoneStatus: () => undefined,

@@ -26,6 +26,8 @@ describe('ossLevelWith', () => {
     expect(ossLevelWith(at(9500), 500)).toBe('near');
     expect(ossLevelWith(at(9500), 501)).toBe('over');
     expect(ossLevelWith(at(0, 10001), 0)).toBe('over');
+    // Books in another currency: the euro threshold says nothing.
+    expect(ossLevelWith({ turnover: 0, previousTurnover: 0, limit: null }, 50000)).toBe('ok');
   });
 });
 

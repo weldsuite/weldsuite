@@ -543,16 +543,36 @@ export const weldpassItemImportResultSchema = z.object({
   warnings: z.array(importNoteSchema),
 });
 
+/**
+ * Whether passwords were checked against known breaches: `off` when the
+ * workspace doesn't use the service, `incomplete` when it didn't answer for
+ * every password.
+ */
+export const weldpassLeakCheckSchema = z.enum(['on', 'off', 'incomplete']);
+
 export const weldpassHealthReportSchema = z.object({
   checked: z.number().int(),
   healthy: z.number().int(),
   weak: z.number().int(),
   reused: z.number().int(),
   old: z.number().int(),
+  /** With `leaks: true` only, as are the issue `leaked` and `leakCount`. */
+  leaked: z.number().int().optional(),
+  leakCheck: weldpassLeakCheckSchema.optional(),
   items: z.array(
     weldpassItemSchema.extend({
-      issues: z.array(z.enum(['weak', 'reused', 'old'])),
+      issues: z.array(z.enum(['leaked', 'weak', 'reused', 'old'])),
       reuseCount: z.number().int(),
+      leakCount: z.number().int().optional(),
     }),
   ),
+});
+
+/** Counts over the whole workspace; never which login, or whose. */
+export const weldpassWorkspaceLeaksSchema = z.object({
+  leakCheck: weldpassLeakCheckSchema,
+  members: z.number().int(),
+  affectedMembers: z.number().int(),
+  checked: z.number().int(),
+  leaked: z.number().int(),
 });

@@ -2504,6 +2504,18 @@ export const settings = {
       tabs: {
         offline: 'Offline copies',
         templates: 'Templates',
+        leaks: 'Leaked passwords',
+      },
+      leaks: {
+        title: 'Leaked passwords',
+        description: 'How many teammates have a login with a password from a known data breach, over every vault, personal ones included. You see counts, never which login or whose.',
+        loadFailed: 'Could not check for leaked passwords.',
+        off: 'Passwords are not checked for leaks in this workspace.',
+        incomplete: 'Not every password could be checked. The real numbers can be higher.',
+        members: 'People affected',
+        ofMembers: 'of {count} with a saved password',
+        logins: 'Leaked logins',
+        ofLogins: 'of {count} checked',
       },
       offline: {
         title: 'Offline copies',
@@ -4480,6 +4492,7 @@ export const settings = {
         developerTools: 'Developer tools',
         ecommerce: 'E-commerce',
         domains: 'Domains',
+        security: 'Security',
         other: 'Other',
       },
       noMatchTitle: 'No services match',
@@ -4537,6 +4550,7 @@ export const settings = {
       data: {
         telnyx: 'Phone numbers, calls and their recordings, text messages and caller details',
         cloudflare: 'Names of the domains registered there, and their auto-renew and transfer-lock settings',
+        haveibeenpwned: 'The first 5 characters of a hash of each saved password, never the password or whose it is',
         google: 'Calendar events, email sent and replies read through Gmail, and spreadsheet rows',
         microsoft: 'Managed devices, repositories and pull requests, and Teams messages',
         slack: 'Messages, channels and the people in them',
@@ -4557,6 +4571,7 @@ export const settings = {
         'call-telephony': 'WeldCall phone numbers, calls and recordings',
         'desk-phone': 'The WeldDesk phone channel',
         'connect-sms': 'The "Send SMS" step in WeldConnect',
+        'pass-leaks': "WeldPass's check for leaked passwords",
         'host-registrar': 'WeldHost domains registered at Cloudflare Registrar',
         'calendar-google': 'Google Calendar sync',
         'connect-google': 'The Gmail, Google Sheets and Google Calendar steps in WeldConnect',

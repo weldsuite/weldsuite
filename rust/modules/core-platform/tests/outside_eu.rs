@@ -7,8 +7,8 @@
 //! A member is refused before any query. The rest runs on the real tenant
 //! schema (built from the journaled migrations by `scripts/rust-test-db.ts`)
 //! when `WELDSUITE_TEST_MASTER_URL` and `WELDSUITE_TEST_TENANT_URL` are set,
-//! and returns early otherwise. It only ever switches `discord` and
-//! `gitlab`, and puts `workspace_settings` back as it found it
+//! and returns early otherwise. It only ever switches `discord`,
+//! `gitlab` and `haveibeenpwned`, and puts `workspace_settings` back as it found it
 //! (`SettingsSnapshot`), so tests of other crates on the same database never
 //! see its rows.
 
@@ -363,6 +363,38 @@ async fn an_admin_switches_a_service_on_and_off_and_the_backend_follows(
     );
 }
 
+/// Switching the leaked-password service on makes the workspace due for
+/// WeldPass's check; no other service does.
+async fn the_leak_check_is_due_once_its_service_is_on(master: PgPool, tenant: PgPool) {
+    let due = || async {
+        sqlx::query_scalar::<_, i64>(
+            "select count(*) from workspace_due_index where kind = $1 and workspace_id = $2",
+        )
+        .bind(weldsuite_outside_eu::PASS_LEAK_CHECK_KIND)
+        .bind(WORKSPACE)
+        .fetch_one(&master)
+        .await
+        .expect("count")
+    };
+    let admin = harness(
+        tenant.clone(),
+        master.clone(),
+        "user_admin",
+        &["settings:manage"],
+    );
+    for (path, rows) in [("/discord", 0), ("/haveibeenpwned", 1)] {
+        let on = json!({ "enabled": true, "acknowledgedOutsideEu": true });
+        let (status, _) = call(&admin.app, "PUT", path, Some(on)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(due().await, rows, "{path}");
+    }
+    sqlx::query("delete from workspace_due_index where workspace_id = $1")
+        .bind(WORKSPACE)
+        .execute(&master)
+        .await
+        .expect("clean up");
+}
+
 async fn the_move_from_global_records_an_opt_in(tenant: PgPool) {
     let rows = || async {
         sqlx::query_scalar::<_, i64>(
@@ -451,7 +483,8 @@ async fn switches_on_the_tenant_database() {
     };
     let (m, t) = (master.clone(), tenant.clone());
     on_shared_settings(&tenant, async move {
-        an_admin_switches_a_service_on_and_off_and_the_backend_follows(m, t.clone()).await;
+        an_admin_switches_a_service_on_and_off_and_the_backend_follows(m.clone(), t.clone()).await;
+        the_leak_check_is_due_once_its_service_is_on(m, t.clone()).await;
         the_move_from_global_records_an_opt_in(t).await;
     })
     .await;

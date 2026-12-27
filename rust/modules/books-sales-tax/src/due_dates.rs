@@ -14,6 +14,8 @@
 //!   them. An entity that never calculated a return has none.
 //! - `oss_return`: the quarterly One-Stop Shop return of an entity registered
 //!   for it, until it is marked as filed.
+//! - `eu_kor_return`: the quarterly turnover statement of an entity in the
+//!   small-business scheme in other EU countries, likewise.
 //! - `tax`: a US entity's tax calendar, what is not done yet.
 //!
 //! A kind is only included when the caller may read what it lists.
@@ -30,6 +32,7 @@ use serde_json::{Value, json};
 use time::{PrimitiveDateTime, Time};
 use weldsuite_books_domain::dates::{add_days, add_months, end_of_month, is_iso_date};
 use weldsuite_books_domain::entity_context::resolve_entity_id;
+use weldsuite_books_domain::eu_kor::EuKorSettings;
 use weldsuite_books_domain::guards::is_kor_active;
 use weldsuite_books_domain::http::{BooksState, Caller, Query, Refusal, Reply, ok, reply};
 use weldsuite_books_domain::js::{js_date_millis, parse_int};
@@ -114,6 +117,7 @@ async fn build(caller: &Caller, state: &BooksState, q: &Query) -> Reply {
     }
     if caller.can("reports:read") {
         items.extend(vat_items(&caller.db, &entity, &today, &until).await?);
+        items.extend(eu_kor_items(&entity, &today, &until)?);
         items.extend(oss_items(&caller.db, &entity, &today, &until).await?);
     }
     if caller.can("taxes:read") {
@@ -354,32 +358,60 @@ async fn oss_items(
     let Some(entity_id) = text(entity, "id") else {
         return Ok(Vec::new());
     };
-    let earliest = add_days(today, -MISSED_DAYS).unwrap_or_default();
     let filed = oss::filed_quarters(entity.get("jurisdictionSettings"));
+    let mut out = Vec::new();
+    for quarter in quarters_due(today, until)? {
+        if !filed.contains(&quarter.key())
+            && oss::registered_in(&orm(db), entity_id, quarter).await?
+        {
+            out.push(quarter_item("oss_return", quarter, today));
+        }
+    }
+    Ok(out)
+}
+
+/// The turnover statements of the small-business scheme in other EU countries
+/// (EU-KOR), as [`oss_items`].
+fn eu_kor_items(entity: &Value, today: &str, until: &str) -> Result<Vec<Value>, DbErr> {
+    if text(entity, "jurisdictionCode") != Some("NL") {
+        return Ok(Vec::new());
+    }
+    let scheme = EuKorSettings::of(entity.get("jurisdictionSettings"));
+    Ok(quarters_due(today, until)?
+        .into_iter()
+        .filter(|q| scheme.runs_in(&q.start(), &q.end()) && !scheme.filed.contains(&q.key()))
+        .map(|quarter| quarter_item("eu_kor_return", quarter, today))
+        .collect())
+}
+
+/// The quarters whose return is due through `until`, or was in the last
+/// [`MISSED_DAYS`] days.
+fn quarters_due(today: &str, until: &str) -> Result<Vec<Quarter>, DbErr> {
+    let earliest = add_days(today, -MISSED_DAYS).unwrap_or_default();
     // A return is due in the month after its quarter, so none of an earlier quarter can still be listed.
     let from = add_months(today, -6).unwrap_or_else(|| today.to_owned());
     let mut quarter = Quarter::of(parse_day(&from)?);
     let mut out = Vec::new();
     while quarter.due().as_str() <= until {
-        let due = quarter.due();
-        if due >= earliest
-            && !filed.contains(&quarter.key())
-            && oss::registered_in(&orm(db), entity_id, quarter).await?
-        {
-            out.push(item(
-                "oss_return",
-                &due,
-                today,
-                json!({
-                    "periodType": "quarterly",
-                    "periodStart": quarter.start(),
-                    "periodEnd": quarter.end(),
-                }),
-            ));
+        if quarter.due() >= earliest {
+            out.push(quarter);
         }
         quarter = quarter.next();
     }
     Ok(out)
+}
+
+fn quarter_item(kind: &str, quarter: Quarter, today: &str) -> Value {
+    item(
+        kind,
+        &quarter.due(),
+        today,
+        json!({
+            "periodType": "quarterly",
+            "periodStart": quarter.start(),
+            "periodEnd": quarter.end(),
+        }),
+    )
 }
 
 /// The periods after `last_end` whose deadline is by `until`: first day, last
@@ -748,6 +780,26 @@ mod db_tests {
         assert_eq!(answer(&later).await, Vec::<String>::new());
         let hidden = dates(&db, &open, &["invoices:read"], "days=40").await;
         assert_eq!(hidden.expect("answer")["items"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn an_eu_kor_statement_is_due_each_quarter_too() {
+        let Some(db) = pool() else { return };
+        let answer = async |code: &str, settings: Value| {
+            let id = entity(&db, code, json!({ "euKor": settings })).await;
+            lines(&dates(&db, &id, &ALL, "days=40").await.expect("ok"))
+        };
+        let countries = json!([{ "country": "DE", "limit": 25000 }]);
+        let from = |start: &str| json!({ "startDate": start, "countries": countries });
+        assert_eq!(
+            answer("NL", from("2026-11-15")).await,
+            ["eu_kor_return 2026-12-31 2027-01-31"]
+        );
+        assert_eq!(answer("NL", from("2027-01-01")).await, Vec::<String>::new());
+        assert_eq!(answer("BE", from("2026-01-01")).await, Vec::<String>::new());
+        let mut filed = from("2026-01-01");
+        filed["filed"] = json!(["2026-Q4"]);
+        assert_eq!(answer("NL", filed).await, Vec::<String>::new());
     }
 
     #[tokio::test]

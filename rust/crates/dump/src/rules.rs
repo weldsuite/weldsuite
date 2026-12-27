@@ -140,6 +140,7 @@ pub(crate) const MASTER: &[MasterTable] = &[
     rows("credit_transactions", Workspace),
     skip("database_pool", INSTALL),
     rows("digest_schedules", Workspace),
+    rows("domain_forwards", Workspace),
     skip("domain_pricing", PRICES),
     rows("drive_link_registry", Workspace),
     skip("enterprise_inquiries", "WeldSuite's own sales inquiries"),

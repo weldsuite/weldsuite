@@ -550,6 +550,10 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     ("time_entry", Skip::AliasOf("project_time_entry")),
     // weldforms
     (
+        "domain_forward",
+        Skip::NotInTheTenant("the master domain_forwards"),
+    ),
+    (
         "form_domain",
         Skip::NotInTheTenant("the master forms_custom_domains"),
     ),

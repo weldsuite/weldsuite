@@ -2233,7 +2233,7 @@
     },
     {
       "app": "WeldBooks",
-      "description": "Calculate and file the Dutch VAT return and ICP declaration, use the small business scheme and the One-Stop Shop, download the XAF audit file and prepare the annual report for the KvK.",
+      "description": "Calculate and file the Dutch VAT return and ICP declaration, use the small business schemes and the One-Stop Shop, download the XAF audit file and prepare the annual report for the KvK.",
       "path": "/weldbooks/netherlands",
       "sections": [
         {
@@ -2265,6 +2265,11 @@
           "id": "small-business-scheme-kor",
           "text": "If your business uses the small business scheme (kleineondernemersregeling):\n\n1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.\n2. Under **Small business scheme (KOR)**, turn on **This business uses the KOR**.\n3. Enter the **Start date** from the letter of the Belastingdienst and click **Save**.\n\nYou can also switch the scheme on or off as of today with the **KOR** switch in the list of entities.\n\nWhile the scheme is on:\n\n- New invoices carry no VAT, whatever rate the product, template or hours came with. The exemption note is printed on the invoice, also on the PDF you e-mail.\n- The VAT on your purchases is part of the cost.\n- You don't calculate a VAT return, and **VAT Returns** says so. A period that is only partly under the scheme still has one.\n\nA credit note for an invoice from before the scheme keeps its VAT.\n\n### The turnover limit\n\nThe scheme has a turnover limit of €20,000 per calendar year. The same card shows this year's turnover against it. The turnover comes from the invoices and credit notes booked in WeldBooks, without VAT. Sales you keep elsewhere count too, and the sale of business assets does not, so correct for those yourself. If the limit changes, or another one applies to you, enter it under **Turnover limit per calendar year**.\n\nFrom 80% of the limit on, WeldBooks warns you on the card and on new invoices. The KOR ends with the invoice that passes the limit, so that invoice already carries VAT. The invoice form tells you when it happens: click **Charge VAT from** (the invoice date), choose the VAT rate of each line, and save. WeldBooks does not end the scheme by itself, and does not tell the Belastingdienst: report it there yourself.",
           "title": "Small business scheme (KOR)"
+        },
+        {
+          "id": "small-business-scheme-in-other-eu-countries-eu-kor",
+          "text": "With the EU-KOR you charge no VAT to consumers in the EU countries you registered for, as long as your turnover stays below each country's own limit and below €100,000 per calendar year in the whole EU. Every quarter you report your turnover per country to the Belastingdienst.\n\n1. Register for the EU-KOR with the Belastingdienst.\n2. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.\n3. Under **Small business scheme in other EU countries (EU-KOR)**, enter the **Start date**.\n4. Choose each country under **Add a country**, and enter its **Turnover limit** in euros. WeldBooks does not know these limits: they differ per country and can change.\n5. Click **Save**.\n\nFrom the start date, new invoices to customers without a VAT number in those countries start without VAT. The same card shows this year's turnover in the whole EU and per country, and warns from 80% of a limit on. Sales to consumers in other EU countries count as Dutch turnover until they pass €10,000 in a year. When you pass €100,000, the scheme ends at once: sign off with the Belastingdienst and enter the date under **Ended on**.\n\nTo send the quarterly statement, go to **Reports** → **VAT Returns** → **EU-KOR turnover statement**, choose the quarter, and copy the turnover per country to the form of the Belastingdienst. It is due on the last day of the month after the quarter, also without turnover. It stays under **Important dates** on your home page until you click **Mark as filed**.",
+          "title": "Small business scheme in other EU countries (EU-KOR)"
         },
         {
           "id": "one-stop-shop-oss-for-sales-to-consumers-in-the-eu",
@@ -7096,6 +7101,44 @@
     },
     {
       "app": "WeldHost",
+      "description": "Send the visitors of a domain or subdomain on to another website with WeldHost.",
+      "path": "/weldhost/forward-domain",
+      "sections": [
+        {
+          "id": null,
+          "text": "Forward an old domain, a spelling variant or a subdomain to the website you want people to see. WeldHost sets the DNS records and the certificate for you.\n\n**Before you start**\nWeldHost must manage the domain's DNS: its nameservers point at WeldHost. See [Connect external domain](/weldhost/connect-external-domain) if you registered the domain elsewhere. If a domain has no **Forwarding** tab, forwarding is not available on your WeldSuite server.",
+          "title": null
+        },
+        {
+          "id": "add-a-forward",
+          "text": "1. Open **WeldHost**, go to **My Domains** and click the domain.\n2. Open the **Forwarding** tab and click **Add forward**.\n3. Under **Forward from**, leave the field empty to forward the domain itself, or enter a name such as `shop` for `shop.example.com`.\n4. For the domain itself, keep **Also forward www** ticked to forward both addresses.\n5. Under **Forward to**, enter the address visitors should end up at.\n6. Choose the **Type**, and whether to **Keep the path**.\n7. Click **Add forward**.\n\nTo send several domains to the same website, add a forward on each of them.\n\n### Permanent or temporary\n\n| Type | Use it when |\n| --- | --- |\n| **Permanent (301)** | The address has moved for good. Search engines move on to the new address. |\n| **Temporary (302)** | You will use the address again later. Search engines keep the old address. |\n\nBrowsers remember a permanent forward for up to an hour. If you change it, someone who visited just before may still see the old target until then.\n\n### Keep the path\n\nWith **Keep the path** on, a visit to `example.com/about?ref=mail` goes to `/about?ref=mail` on the new address. With it off, every page goes to exactly the address you entered.",
+          "title": "Add a forward"
+        },
+        {
+          "id": "if-the-address-already-points-somewhere",
+          "text": "When DNS records already point the address at a website or service, WeldHost shows those records first. Click **Replace and forward** to replace them. The website or service at that address stops working there. Your email records are not changed.",
+          "title": "If the address already points somewhere"
+        },
+        {
+          "id": "check-the-status",
+          "text": "| Status | Meaning |\n| --- | --- |\n| **Setting up** | The DNS records are spreading or the certificate is being issued. This usually takes a few minutes, sometimes up to an hour. |\n| **Active** | Visitors are forwarded, over `http` and `https`. |\n| **Needs attention** | The certificate could not be issued. The reason is shown below the address. |\n\n**Changed elsewhere** next to **DNS** means that the forwarding records were changed or removed on the **DNS Records** tab. Click **Check again** to put them back and check the forward now.",
+          "title": "Check the status"
+        },
+        {
+          "id": "change-or-remove-a-forward",
+          "text": "- **Edit** changes the target, the type or the path setting. It applies to new visits right away.\n- **Remove** ends the forward and removes its DNS records. The address stops working until you point it somewhere else.\n\nYou need permission to change DNS records for this. Ask a workspace admin if the buttons are missing.",
+          "title": "Change or remove a forward"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Add DNS records](/weldhost/manage-dns-records)\n- [WeldHost overview](/weldhost)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Forward a domain"
+    },
+    {
+      "app": "WeldHost",
       "description": "Connect your domains to WeldSuite and manage their DNS records in WeldHost.",
       "path": "/weldhost",
       "sections": [
@@ -7106,12 +7149,12 @@
         },
         {
           "id": "what-weld-host-does",
-          "text": "With WeldHost you can:\n\n- Register and buy new domains, paid with Mollie\n- Connect a domain you registered elsewhere, after you prove you own it\n- Copy its existing DNS records into WeldHost before you switch\n- Manage its DNS records from inside WeldSuite\n- See a domain's status, expiry date and nameservers in one place\n\nOnce the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.\n\n**Buying domains**\nSearch a name under **Register Domain** and pay for it with Mollie. The prices in the search are before VAT, or including VAT on a plan for private use. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).",
+          "text": "With WeldHost you can:\n\n- Register and buy new domains, paid with Mollie\n- Connect a domain you registered elsewhere, after you prove you own it\n- Copy its existing DNS records into WeldHost before you switch\n- Manage its DNS records from inside WeldSuite\n- Forward a domain or a subdomain to another website\n- See a domain's status, expiry date and nameservers in one place\n\nOnce the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.\n\n**Buying domains**\nSearch a name under **Register Domain** and pay for it with Mollie. The prices in the search are before VAT, or including VAT on a plan for private use. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).",
           "title": "What WeldHost does"
         },
         {
           "id": "your-domains",
-          "text": "Open **WeldHost** from the app rail. **My Domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.\n\nClick a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.\n\n### SSL certificates\n\nAn address on your domain that you connect to WeldForms, WeldCommerce or WeldPanel, such as `forms.example.com`, gets a free SSL certificate from Let's Encrypt. You don't request it: it is issued once the DNS records the app shows are in place, and renewed automatically.\n\nThe domain's **SSL certificates** tab lists these addresses with the app, the status and the expiry date. **Waiting for DNS** means a record is still missing; the line below it says which. **Renewal failing** means the certificate still works but couldn't be renewed, usually because the address no longer points at WeldSuite. Owners and admins then get a notification before it expires.\n\n### Remove a domain\n\nChoose **Remove domain** in the row menu or in the menu of the domain's full page (**Delete domain** in its panel). You can remove a domain you connected from elsewhere at any time. The domain is removed from the workspace together with its DNS zone in WeldHost. Nothing is cancelled at the registrar where you registered it. Point the nameservers elsewhere first if the domain must keep working.\n\nA domain connected to WeldReach shows **Used by WeldReach**. Disconnect it in WeldReach before you remove it or change its nameservers.",
+          "text": "Open **WeldHost** from the app rail. **My Domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.\n\nClick a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **Forwarding**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.\n\n### SSL certificates\n\nAn address on your domain that you connect to WeldForms, WeldCommerce or WeldPanel, such as `forms.example.com`, or that you [forward](/weldhost/forward-domain), gets a free SSL certificate from Let's Encrypt. You don't request it: it is issued once the DNS records the app shows are in place, and renewed automatically.\n\nThe domain's **SSL certificates** tab lists these addresses with the app, the status and the expiry date. **Waiting for DNS** means a record is still missing; the line below it says which. **Renewal failing** means the certificate still works but couldn't be renewed, usually because the address no longer points at WeldSuite. Owners and admins then get a notification before it expires.\n\n### Remove a domain\n\nChoose **Remove domain** in the row menu or in the menu of the domain's full page (**Delete domain** in its panel). You can remove a domain you connected from elsewhere at any time. The domain is removed from the workspace together with its DNS zone in WeldHost. Nothing is cancelled at the registrar where you registered it. Point the nameservers elsewhere first if the domain must keep working.\n\nA domain connected to WeldReach shows **Used by WeldReach**. Disconnect it in WeldReach before you remove it or change its nameservers.",
           "title": "Your domains"
         },
         {
@@ -7121,7 +7164,7 @@
         },
         {
           "id": "next-steps",
-          "text": "- [Connect external domain](/weldhost/connect-external-domain): use a domain you already own\n- [Add DNS records](/weldhost/manage-dns-records): point a website, email or verification record at a service\n- [Register a domain](/weldhost/register-domain): buy and renew a domain",
+          "text": "- [Connect external domain](/weldhost/connect-external-domain): use a domain you already own\n- [Add DNS records](/weldhost/manage-dns-records): point a website, email or verification record at a service\n- [Forward a domain](/weldhost/forward-domain): send its visitors on to another website\n- [Register a domain](/weldhost/register-domain): buy and renew a domain",
           "title": "Next steps"
         }
       ],
@@ -7769,7 +7812,7 @@
     },
     {
       "app": "WeldKnow",
-      "description": "Create pages and sub-pages, use the block editor, edit together, and rename, move, favorite or delete and restore pages.",
+      "description": "Create pages and sub-pages, use the block editor, show live data, edit together, export, and rename, move, favorite or delete and restore pages.",
       "path": "/weldknow/write-pages",
       "sections": [
         {
@@ -7784,7 +7827,7 @@
         },
         {
           "id": "write-with-blocks",
-          "text": "Type `/` anywhere in the body to open the block menu, then type a few letters to filter it.\n\n| Group | Blocks |\n| --- | --- |\n| **Basic blocks** | Paragraph, sub-page (**Page**), check list, headings, table, bulleted and numbered lists, toggle list, quote, divider, **Link to page**, **Callout** |\n| **Media** | Image, video, audio, code block, file, **Web bookmark** |\n| **Embeds** | **Embed** (any website by its link), **YouTube**, **Vimeo**, **Loom**, **Figma**, **Google Drive**, **Google Maps**, **CodePen**, **Miro** |\n| **Advanced** | **Table of contents**, toggle headings |\n| **Inline** | **Date** (today's date), emoji |\n\nAn embed or bookmark asks for its link; it has to start with `https://`.\n\nImages can be up to 10 MB (JPEG, PNG, GIF or WebP). Video, audio and file blocks take files up to 50 MB, such as MP4, MP3, PDF, ZIP, CSV and Word, Excel or PowerPoint files.\n\n### Shortcuts while you type\n\n- `@` opens a list of pages. Pick one to link to it.\n- `:` followed by at least two letters opens the emoji picker, for example `:smile`.\n- In the title, Enter moves the cursor to the body.\n\n### Format text\n\nSelect text to show a formatting bar above it. From there you can change the block type, set the text colour or highlight, add a link, and make text bold, italic or struck through.\n\n**Ask Agent** on the same bar opens WeldAgent with the selected text, so you can ask about it or have it rewritten. See [Chat with WeldAgent](/weldagent/chat-with-weldagent).\n\n### Find your way in a long page\n\nOn a wide screen, a thin outline of the page's headings runs down the left edge. The heading you are reading is highlighted. Point at a line to see the heading and the start of its text, and click it to jump there.",
+          "text": "Type `/` anywhere in the body to open the block menu, then type a few letters to filter it.\n\n| Group | Blocks |\n| --- | --- |\n| **Basic blocks** | Paragraph, sub-page (**Page**), check list, headings, table, bulleted and numbered lists, toggle list, quote, divider, **Link to page**, **Callout** |\n| **Media** | Image, video, audio, code block, file, **Web bookmark** |\n| **Embeds** | **Embed** (any website by its link), **YouTube**, **Vimeo**, **Loom**, **Figma**, **Google Drive**, **Google Maps**, **CodePen**, **Miro** |\n| **Live data** | **CRM list**, **WeldPanel chart**, **Live table** (see [Show live data](#show-live-data)) |\n| **Advanced** | **Table of contents**, toggle headings |\n| **Inline** | **Date** (today's date), emoji |\n\nAn embed or bookmark asks for its link; it has to start with `https://`.\n\nImages can be up to 10 MB (JPEG, PNG, GIF or WebP). Video, audio and file blocks take files up to 50 MB, such as MP4, MP3, PDF, ZIP, CSV and Word, Excel or PowerPoint files.\n\n### Show live data\n\nA live block shows data from another WeldSuite app inside the page. It is always up to date, so you never paste a table again.\n\n| Block | Shows |\n| --- | --- |\n| **CRM list** | A list of companies or people from WeldCRM |\n| **WeldPanel chart** | A saved insight from WeldPanel |\n| **Live table** | A connected table from a WeldSheets spreadsheet, or the records of one of your own objects |\n\n1. Type `/` and pick the block.\n2. Search for the list, insight or table and click it. For a spreadsheet, pick the spreadsheet first and then one of its connected tables.\n\nThe block loads when you open the page and again when the records change. Use the buttons at its top right to refresh it, open the source in a new tab, or choose another source. It shows the first 50 rows. A chart gets new numbers when you open the page or refresh it.\n\nYou only see the blocks for apps your workspace uses and data you can read.\n\n**Everyone sees the data with their own access**\nThe page stores where the data comes from, not the data itself. A reader who can't see the source in its own app sees **No access** in its place, and two readers can see different rows.\n\n### Shortcuts while you type\n\n- `@` opens a list of pages. Pick one to link to it.\n- `:` followed by at least two letters opens the emoji picker, for example `:smile`.\n- In the title, Enter moves the cursor to the body.\n\n### Format text\n\nSelect text to show a formatting bar above it. From there you can change the block type, set the text colour or highlight, add a link, and make text bold, italic or struck through.\n\n**Ask Agent** on the same bar opens WeldAgent with the selected text, so you can ask about it or have it rewritten. See [Chat with WeldAgent](/weldagent/chat-with-weldagent).\n\n### Find your way in a long page\n\nOn a wide screen, a thin outline of the page's headings runs down the left edge. The heading you are reading is highlighted. Point at a line to see the heading and the start of its text, and click it to jump there.",
           "title": "Write with blocks"
         },
         {
@@ -7796,6 +7839,11 @@
           "id": "version-history",
           "text": "WeldKnow keeps earlier versions of a page: it takes one automatically while you write, at most every 10 minutes. To see them, open the three-dot menu at the top right of the page and pick **Version history**.\n\n- To name a version yourself, type a **Version name** and click **Save version**.\n- To go back, click **Restore** next to a version and confirm. The content you replace is kept as a version called **Before restore**. A restore changes the body of the page, not its title.\n\nYou can save and restore versions where you can write. On a page you can only read, and on a locked page, the list is there to look at.",
           "title": "Version history"
+        },
+        {
+          "id": "export-a-page",
+          "text": "Open the three-dot menu at the top right of the page:\n\n- **Export as Markdown** downloads the page as a `.md` file.\n- **Export as PDF** opens your browser's print dialog. Choose **Save as PDF** there.\n\nA live block is exported as a table with the date and a link to its source. The file holds what you can see at that moment, so check it before you share it. A chart is exported as its numbers. Embeds and bookmarks become links.",
+          "title": "Export a page"
         },
         {
           "id": "rename-move-and-delete",
@@ -9584,7 +9632,7 @@
         },
         {
           "id": "tools",
-          "text": "Under **Tools** in the extension:\n\n- **Password generator**: make a strong password with the length and characters you choose, then **Copy** it or **Fill into page**.\n- **Password health**: the counts of weak, reused and old passwords, and the logins that need attention. See [Password health](/weldpass/password-health).",
+          "text": "Under **Tools** in the extension:\n\n- **Password generator**: make a strong password with the length and characters you choose, then **Copy** it or **Fill into page**.\n- **Password health**: the counts of weak, reused and old passwords, and the logins that need attention. See [Password health](/weldpass/password-health).\n- **Data breach scanner**: the logins whose password appears in a known data breach, when your workspace allows the check. See [Leaked passwords](/weldpass/password-health#leaked-passwords).",
           "title": "Tools"
         },
         {
@@ -9627,12 +9675,12 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Passwords** | Every item you can open, from all your vaults. This is where WeldPass opens. |\n| **Vaults** | Your personal vault and the shared vaults you are in. |\n| **Password health** | Weak, reused and old passwords. |\n| **Projects** | The secrets of your apps, for people allowed to read them. |\n\nYou only see the pages your role allows. Someone who can use the password manager starts on **Passwords**; someone who only works with app secrets starts on **Projects**.",
+          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Passwords** | Every item you can open, from all your vaults. This is where WeldPass opens. |\n| **Vaults** | Your personal vault and the shared vaults you are in. |\n| **Password health** | Leaked, weak, reused and old passwords. |\n| **Projects** | The secrets of your apps, for people allowed to read them. |\n\nYou only see the pages your role allows. Someone who can use the password manager starts on **Passwords**; someone who only works with app secrets starts on **Projects**.",
           "title": "Where things are"
         },
         {
           "id": "how-weld-pass-protects-your-passwords",
-          "text": "- **One sign-in.** WeldPass opens with your WeldSuite account. There is no separate master password to remember or lose.\n- **Encrypted at rest.** Every item is stored encrypted. Lists show only titles and websites. A password is decrypted at the moment you reveal, copy, edit or fill it.\n- **Every look is recorded.** Revealing an item, copying a password, showing a 2FA code and filling a login are all written to the vault's activity.\n- **Personal means personal.** Nobody else can open your personal vault, workspace admins included.\n- **No password fingerprints.** The health report is worked out when you open it. WeldPass keeps no hash or hint of your passwords.",
+          "text": "- **One sign-in.** WeldPass opens with your WeldSuite account. There is no separate master password to remember or lose.\n- **Encrypted at rest.** Every item is stored encrypted. Lists show only titles and websites. A password is decrypted at the moment you reveal, copy, edit or fill it.\n- **Every look is recorded.** Revealing an item, copying a password, showing a 2FA code and filling a login are all written to the vault's activity.\n- **Personal means personal.** Nobody else can open your personal vault, workspace admins included.\n- **No password fingerprints.** The health report is worked out when you open it. WeldPass keeps no hash or hint of your passwords. A check for leaked passwords is off until an admin allows it, and [sends only a small part of a code](/weldpass/password-health#leaked-passwords), never a password.",
           "title": "How WeldPass protects your passwords"
         },
         {
@@ -9642,7 +9690,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Store and use passwords](/weldpass/passwords) | Add logins, notes and cards, the generator, 2FA codes, history, import |\n| [Share passwords with vaults](/weldpass/vaults) | Shared vaults, members and roles, moving items, activity |\n| [Password health](/weldpass/password-health) | Find and fix weak, reused and old passwords |\n| [Browser extension](/weldpass/browser-extension) | Install, sign in, fill and save logins, passkeys |\n| [App secrets](/weldpass/projects) | Projects, environments, .env import and export, audit log |\n| [WeldPass settings](/weldpass/settings) | Offline copies on phones, and item templates |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Store and use passwords](/weldpass/passwords) | Add logins, notes and cards, the generator, 2FA codes, history, import |\n| [Share passwords with vaults](/weldpass/vaults) | Shared vaults, members and roles, moving items, activity |\n| [Password health](/weldpass/password-health) | Find and fix leaked, weak, reused and old passwords |\n| [Browser extension](/weldpass/browser-extension) | Install, sign in, fill and save logins, passkeys |\n| [App secrets](/weldpass/projects) | Projects, environments, .env import and export, audit log |\n| [WeldPass settings](/weldpass/settings) | Offline copies on phones, item templates, and how many people have a leaked password |",
           "title": "Guides"
         },
         {
@@ -9655,7 +9703,7 @@
     },
     {
       "app": "WeldPass",
-      "description": "Find the weak, reused and old passwords in your WeldPass vaults and change them.",
+      "description": "Find the leaked, weak, reused and old passwords in your WeldPass vaults and change them.",
       "path": "/weldpass/password-health",
       "sections": [
         {
@@ -9665,17 +9713,22 @@
         },
         {
           "id": "what-is-checked",
-          "text": "| Issue | Meaning |\n| --- | --- |\n| **Weak** | The password is short or predictable, so it is easy to guess. |\n| **Reused** | The same password is used for more than one login. The list says on how many. |\n| **Old** | The password has not changed for more than a year. |\n\nOnly logins that have a password are checked. Reuse is counted across the vaults you can open, so a password a teammate also uses in a vault you are not in doesn't count.\n\nWeldPass works the report out each time you open it. It keeps no fingerprint or hint of your passwords to do this.",
+          "text": "| Issue | Meaning |\n| --- | --- |\n| **Leaked** | The password appears in a known data breach, so others can guess it. Checked only when your workspace allows it, see [Leaked passwords](#leaked-passwords). |\n| **Weak** | The password is short or predictable, so it is easy to guess. |\n| **Reused** | The same password is used for more than one login. The list says on how many. |\n| **Old** | The password has not changed for more than a year. |\n\nOnly logins that have a password are checked. Reuse is counted across the vaults you can open, so a password a teammate also uses in a vault you are not in doesn't count.\n\nWeldPass works the report out each time you open it. It keeps no fingerprint or hint of your passwords to do this.",
           "title": "What is checked"
         },
         {
+          "id": "leaked-passwords",
+          "text": "WeldPass can check whether a saved password appears in a known data breach. It asks **Have I Been Pwned**, a service in Australia that lists hundreds of millions of leaked passwords.\n\nThe check is off until an owner or admin allows it:\n\n1. Go to **Settings → Services outside the EU**.\n2. Switch on **Have I Been Pwned** and confirm that data leaves the EU.\n\nYour passwords never leave WeldPass. It turns each one into a code (a SHA-1 hash) and sends only the first five characters of it, which hundreds of other passwords share. It compares the rest itself, and stores neither the code nor the result. Email addresses are not checked.\n\nWhen a password has leaked:\n\n- **Password health** counts the login under **Leaked**.\n- The login has a red shield in the **Passwords** list. When you open it, it says **This password has leaked**, with a **Change password** button.\n- WeldPass checks again every week and sends you a notification when more of the logins you can open have a leaked password, with a reminder once a month.\n\nIf the service doesn't answer for every password, the page says that not every password could be checked. A login without a warning may then still have leaked.\n\nPeople who can **Administer shared vaults** also see how many teammates are affected, see [WeldPass settings](/weldpass/settings#leaked-passwords).",
+          "title": "Leaked passwords"
+        },
+        {
           "id": "work-through-the-list",
-          "text": "1. Click **Password health** in the sidebar.\n2. Under **Needs attention**, the logins are grouped under **Weak**, **Reused** and **Old**, by their most serious issue. Each row shows the issues, the site, the vault and when the password last changed.\n3. Click a login to open it, then **Edit** to set a new password. Use **Generate** for a strong one, see [Store and use passwords](/weldpass/passwords#generate-a-password).\n4. Change the password on the website itself too, then save the item in WeldPass.\n\nWhen nothing needs attention, the page says that all passwords look healthy.\n\n**Shared logins**\nTo change a password in a shared vault you need the **Editor** or **Manager** role in that vault. Viewers can open the login but not edit it.",
+          "text": "1. Click **Password health** in the sidebar.\n2. Under **Needs attention**, the logins are grouped under **Leaked**, **Weak**, **Reused** and **Old**, by their most serious issue. Each row shows the issues, the site, the vault and when the password last changed.\n3. Click a login to open it, then **Edit** (or **Change password** on a leaked one) to set a new password. Use **Generate** for a strong one, see [Store and use passwords](/weldpass/passwords#generate-a-password).\n4. Change the password on the website itself too, then save the item in WeldPass.\n\nWhen nothing needs attention, the page says that all passwords look healthy.\n\n**Shared logins**\nTo change a password in a shared vault you need the **Editor** or **Manager** role in that vault. Viewers can open the login but not edit it.",
           "title": "Work through the list"
         },
         {
           "id": "in-the-browser-extension",
-          "text": "The WeldPass browser extension shows the same report under its tools, with the number of logins checked, healthy, weak, reused and old. **Fix in WeldSuite** opens this page in WeldSuite. See [Browser extension](/weldpass/browser-extension).",
+          "text": "The WeldPass browser extension shows the same report under its tools, with the number of logins checked, healthy, weak, reused and old. **Data breach scanner**, also under its tools, lists the logins with a leaked password. **Fix in WeldSuite** opens this page in WeldSuite. See [Browser extension](/weldpass/browser-extension).",
           "title": "In the browser extension"
         },
         {
@@ -9784,17 +9837,17 @@
     },
     {
       "app": "WeldPass",
-      "description": "Decide whether phones keep an offline copy of the vaults, revoke phones, and manage the templates people start items from.",
+      "description": "Decide whether phones keep an offline copy of the vaults, revoke phones, manage the templates people start items from, and see how many people have a leaked password.",
       "path": "/weldpass/settings",
       "sections": [
         {
           "id": null,
-          "text": "WeldPass's settings are in **Settings → Apps → WeldPass**. They cover offline copies on phones and the templates for new items.",
+          "text": "WeldPass's settings are in **Settings → Apps → WeldPass**. They cover offline copies on phones and the templates for new items, and show how many people have a leaked password.",
           "title": null
         },
         {
           "id": "who-can-change-them",
-          "text": "Everyone who uses WeldPass can open the page. Only people who can **Administer shared vaults** (owners and admins, by default) can change the offline setting and the templates, and see every phone in the workspace. Everyone else sees the settings read-only, with only their own phones.",
+          "text": "Everyone who uses WeldPass can open the page. Only people who can **Administer shared vaults** (owners and admins, by default) can change the offline setting and the templates, and see every phone in the workspace. Everyone else sees the settings read-only, with only their own phones and without the **Leaked passwords** tab.",
           "title": "Who can change them"
         },
         {
@@ -9806,6 +9859,11 @@
           "id": "templates",
           "text": "A template gives a new item a ready set of custom fields, such as host, port and user for a server. People pick one under **Template** when they add an item, see [Store and use passwords](/weldpass/passwords#templates).\n\nThe **Templates** tab has two lists:\n\n- **Your templates**: the ones made for this workspace. Everyone who uses WeldPass can pick them.\n- **Built in**: the ones every workspace has. They can't be changed, but **Duplicate** makes a copy of your own.\n\n### Add a template\n\n1. Click **New template**, or **Duplicate** on an existing one.\n2. Enter a **Name** and choose an **Icon** and the **Item type**: **Login**, **Secure note** or **Card**.\n3. Under **Fields**, add the fields an item made from this template starts with. Each field has a label and a kind, like a custom field on an item.\n4. Click **Save**.\n\nUse **Edit**, **Duplicate** and **Delete** on a template's row to manage it. A workspace can have up to 100 templates of its own.\n\nItems keep their own copy of the fields. Changing or deleting a template changes no item that was made from it; a deleted template is just no longer offered.",
           "title": "Templates"
+        },
+        {
+          "id": "leaked-passwords",
+          "text": "The **Leaked passwords** tab shows how many people in the workspace have a login with a password from a known data breach, and how many logins that is. It covers every vault, personal ones included, but shows only counts: never which login it is, or whose. Everyone affected sees their own logins in [Password health](/weldpass/password-health#leaked-passwords) and gets a notification.\n\nThe numbers appear once **Have I Been Pwned** is switched on in **Settings → Services outside the EU**.",
+          "title": "Leaked passwords"
         },
         {
           "id": "next-steps",

@@ -2499,6 +2499,18 @@ export const settings = {
       tabs: {
         offline: 'Offline kopieën',
         templates: 'Sjablonen',
+        leaks: 'Gelekte wachtwoorden',
+      },
+      leaks: {
+        title: 'Gelekte wachtwoorden',
+        description: 'Hoeveel teamgenoten een login hebben met een wachtwoord uit een bekend datalek, over alle kluizen, ook persoonlijke. Je ziet aantallen, nooit welke login of van wie.',
+        loadFailed: 'De controle op gelekte wachtwoorden is mislukt.',
+        off: 'Wachtwoorden worden in deze werkruimte niet op lekken gecontroleerd.',
+        incomplete: 'Niet elk wachtwoord kon worden gecontroleerd. De echte aantallen kunnen hoger zijn.',
+        members: 'Getroffen personen',
+        ofMembers: 'van {count} met een opgeslagen wachtwoord',
+        logins: 'Gelekte logins',
+        ofLogins: 'van {count} gecontroleerd',
       },
       offline: {
         title: 'Offline kopieën',
@@ -4476,6 +4488,7 @@ export const settings = {
         developerTools: 'Ontwikkeltools',
         ecommerce: 'E-commerce',
         domains: 'Domeinen',
+        security: 'Beveiliging',
         other: 'Overig',
       },
       noMatchTitle: 'Geen diensten gevonden',
@@ -4533,6 +4546,7 @@ export const settings = {
       data: {
         telnyx: 'Telefoonnummers, gesprekken en hun opnames, sms-berichten en bellergegevens',
         cloudflare: 'Namen van de domeinen die daar zijn geregistreerd, en hun instellingen voor automatisch verlengen en transfervergrendeling',
+        haveibeenpwned: 'De eerste 5 tekens van een hash van elk opgeslagen wachtwoord, nooit het wachtwoord of van wie het is',
         google: 'Agenda-afspraken, e-mail verstuurd en antwoorden gelezen via Gmail, en rijen in spreadsheets',
         microsoft: 'Beheerde apparaten, repositories en pull requests, en Teams-berichten',
         slack: 'Berichten, kanalen en de mensen daarin',
@@ -4553,6 +4567,7 @@ export const settings = {
         'call-telephony': 'Telefoonnummers, gesprekken en opnames van WeldCall',
         'desk-phone': 'Het telefoonkanaal van WeldDesk',
         'connect-sms': 'De stap "Sms versturen" in WeldConnect',
+        'pass-leaks': 'De controle op gelekte wachtwoorden in WeldPass',
         'host-registrar': 'WeldHost-domeinen die bij Cloudflare Registrar zijn geregistreerd',
         'calendar-google': 'Synchronisatie met Google Agenda',
         'connect-google': 'De stappen voor Gmail, Google Sheets en Google Agenda in WeldConnect',

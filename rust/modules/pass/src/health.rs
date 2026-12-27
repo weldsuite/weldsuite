@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
+use crate::breaches::{Leaks, hash_of};
 use crate::password_items::Item;
 use crate::schemas::password_strength;
 
@@ -30,8 +31,15 @@ pub(crate) fn locale_compare(a: &str, b: &str) -> Ordering {
         .map_or_else(|| a.cmp(b), |collator| collator.compare(a, b))
 }
 
-/// `buildHealthReport(logins, now)`.
-pub(crate) fn build_health_report(logins: Vec<(Item, String)>, now: OffsetDateTime) -> Value {
+/// `buildHealthReport(logins, now)`. With `leaks`, a login whose password is
+/// in a known breach has the issue `leaked` and a `leakCount`, and the
+/// report counts them; without, the report has neither (the phone apps can't
+/// read an issue they don't know).
+pub(crate) fn build_health_report(
+    logins: Vec<(Item, String)>,
+    now: OffsetDateTime,
+    leaks: Option<&Leaks>,
+) -> Value {
     let with_password: Vec<(Item, String)> = logins
         .into_iter()
         .filter(|(_, password)| !password.is_empty())
@@ -44,11 +52,16 @@ pub(crate) fn build_health_report(logins: Vec<(Item, String)>, now: OffsetDateTi
     };
     let stale_before = now - time::Duration::days(OLD_PASSWORD_DAYS);
 
-    let (mut healthy, mut weak, mut reused, mut old) = (0, 0, 0, 0);
+    let (mut healthy, mut weak, mut reused, mut old, mut leaked) = (0, 0, 0, 0, 0);
     let mut items: Vec<(usize, String, Value)> = Vec::new();
     for (item, password) in &with_password {
         let mut issues = Vec::new();
         let reuse_count = uses(password);
+        let leak_count = leaks.and_then(|leaks| leaks.seen.get(&hash_of(password)));
+        if leak_count.is_some() {
+            issues.push("leaked");
+            leaked += 1;
+        }
         if password_strength(password) == "weak" {
             issues.push("weak");
             weak += 1;
@@ -72,17 +85,26 @@ pub(crate) fn build_health_report(logins: Vec<(Item, String)>, now: OffsetDateTi
         let mut entry = item.json.clone();
         entry["issues"] = json!(issues);
         entry["reuseCount"] = json!(reuse_count);
-        items.push((issues.len(), item.title.clone(), entry));
+        if let Some(count) = leak_count {
+            entry["leakCount"] = json!(count);
+        }
+        // A leaked password is the first to change, however few its issues.
+        let rank = issues.len() + if leak_count.is_some() { 10 } else { 0 };
+        items.push((rank, item.title.clone(), entry));
     }
     // Worst first, then by title (a stable sort, as `Array#sort`).
     items.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| locale_compare(&a.1, &b.1)));
 
-    json!({
+    let mut report = json!({
         "checked": with_password.len(),
         "healthy": healthy,
         "weak": weak,
         "reused": reused,
         "old": old,
         "items": items.into_iter().map(|(_, _, entry)| entry).collect::<Vec<_>>(),
-    })
+    });
+    if leaks.is_some() {
+        report["leaked"] = json!(leaked);
+    }
+    report
 }

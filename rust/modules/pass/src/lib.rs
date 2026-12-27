@@ -23,6 +23,8 @@
 //! `weldpass_vault_events`), reveals and 2FA codes included.
 
 mod audit;
+pub mod breach_sweep;
+mod breaches;
 #[cfg(test)]
 mod cases;
 mod credentials;
@@ -96,6 +98,10 @@ pub struct PassState {
     /// provider token or call a provider answer 403 `SYNC_UNAVAILABLE`, and
     /// writes skip auto-sync. Lists and deletes still work.
     pub sync: bool,
+    /// Whether a self-hosted install checks passwords for leaks at Have I
+    /// Been Pwned (`WELDPASS_BREACH_CHECK=true`, off by default). On the EU
+    /// edition the workspace's own switch decides instead ([`breaches`]).
+    pub breach_check: bool,
     /// `TRUSTED_PROXIES`: where the caller's address sits in
     /// `X-Forwarded-For`, counted from the right, for the trails.
     pub trusted_proxies: usize,
@@ -106,6 +112,7 @@ impl std::fmt::Debug for PassState {
         f.debug_struct("PassState")
             .field("root_keys", &self.root_keys)
             .field("sync", &self.sync)
+            .field("breach_check", &self.breach_check)
             .field("trusted_proxies", &self.trusted_proxies)
             .finish_non_exhaustive()
     }
@@ -136,6 +143,7 @@ impl PassState {
             root_keys,
             http: Arc::new(ReqwestTransport::new()),
             sync: true,
+            breach_check: read("WELDPASS_BREACH_CHECK").is_some_and(|v| v.trim() == "true"),
             trusted_proxies: 1,
         }
     }
@@ -340,6 +348,10 @@ where
         .route(
             "/password-health",
             get(pw::password_health).route_layer(need(&[PASSWORDS_USE])),
+        )
+        .route(
+            "/password-health/workspace",
+            get(pw::workspace_leaks).route_layer(need(&[PASSWORDS_MANAGE])),
         )
         .route(
             const_format(VAULT, "/items"),

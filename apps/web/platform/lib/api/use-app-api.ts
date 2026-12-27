@@ -36,6 +36,7 @@ import { createDomainsApi } from '@weldsuite/core-api-client/domains/domains';
 import { createDnsZonesApi } from '@weldsuite/core-api-client/domains/dns-zones';
 import { createDnsRecordsApi } from '@weldsuite/core-api-client/domains/dns-records';
 import { createDomainTransfersApi } from '@weldsuite/core-api-client/domains/domain-transfers';
+import { createDomainForwardsApi } from '@weldsuite/core-api-client/domains/domain-forwards';
 import { createEmailForwardsApi } from '@weldsuite/core-api-client/domains/email-forwards';
 import { createFilesApi } from '@weldsuite/core-api-client/domains/files';
 import { createFoldersApi } from '@weldsuite/core-api-client/domains/folders';
@@ -92,6 +93,7 @@ import { createWeldHrApi } from '@weldsuite/app-api-client/domains/weldhr';
 import { createBoundApi } from '@weldsuite/app-api-client/domains/bound';
 import { createReachApi } from '@weldsuite/app-api-client/domains/reach';
 import { createSheetsApi } from '@weldsuite/app-api-client/domains/sheets';
+import { createLiveBlocksApi } from '@weldsuite/app-api-client/domains/live-blocks';
 import { createDocsApi } from '@weldsuite/app-api-client/domains/docs';
 import { createBoardsApi } from '@weldsuite/app-api-client/domains/boards';
 import { createPhotosApi } from '@weldsuite/app-api-client/domains/photos';
@@ -222,6 +224,7 @@ export function useAppApi() {
       dnsZones: createDnsZonesApi(lazyClient),
       dnsRecords: createDnsRecordsApi(lazyClient),
       domainTransfers: createDomainTransfersApi(lazyClient),
+      domainForwards: createDomainForwardsApi(lazyClient),
       emailForwards: createEmailForwardsApi(lazyClient),
       files: createFilesApi(lazyClient),
       folders: createFoldersApi(lazyClient),
@@ -302,6 +305,8 @@ export function useAppApi() {
       reach: createReachApi(lazyClient),
       // WeldSheets records (sheets-api); a sheet's content goes over its room socket.
       sheets: createSheetsApi(lazyClient),
+      // Rows for the live blocks in documents: a CRM list, a sheet's connected table.
+      liveBlocks: createLiveBlocksApi(lazyClient),
       // WeldDocs records (docs-api); a document's content goes over its room socket.
       docs: createDocsApi(lazyClient),
       // WeldBoard records (board-api); a board's content goes over its room socket.

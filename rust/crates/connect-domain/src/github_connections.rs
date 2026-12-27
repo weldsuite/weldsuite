@@ -13,8 +13,8 @@
 //! the core integration routes (`weldsuite-core-integrations`), which serve
 //! `/api/github-connections`.
 
-use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
+use sea_orm::sea_query::{Expr, Func};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::js_number;
@@ -94,6 +94,30 @@ pub async fn connection_by_workspace(
         .one(&orm(db))
         .await?;
     Ok(row.map(|row| connection_view(&js(row), workspace_id)))
+}
+
+/// The installation on the GitHub organisation or account `owner`, when the
+/// workspace connected it: a workspace can connect several, and an
+/// installation only reaches its own account's repositories.
+///
+/// # Errors
+///
+/// The tenant database fails.
+pub async fn installation_of_owner(db: &PgPool, owner: &str) -> Result<Option<i64>, DbErr> {
+    let login = Expr::expr(Func::lower(Expr::col(Column::AccountLogin)));
+    let installation: Option<String> = merge_connections::Entity::find()
+        .select_only()
+        .column(Column::ExternalAccountId)
+        .filter(Column::Provider.eq("github"))
+        .filter(Column::Status.eq("active"))
+        .filter(Column::DeletedAt.is_null())
+        .filter(sea_orm::ExprTrait::eq(login, owner.to_lowercase()))
+        .order_by_desc(Column::CreatedAt)
+        .order_by_desc(Column::Id)
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(installation.and_then(|id| id.parse().ok()))
 }
 
 /// A row as Drizzle returned it.

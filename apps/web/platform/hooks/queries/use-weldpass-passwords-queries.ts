@@ -29,6 +29,7 @@ export const weldpassPasswordKeys = {
   activity: (vaultId: string) => [...weldpassPasswordKeys.all, 'activity', vaultId] as const,
   versions: (itemId: string) => [...weldpassPasswordKeys.all, 'versions', itemId] as const,
   health: () => [...weldpassPasswordKeys.all, 'health'] as const,
+  workspaceLeaks: () => [...weldpassPasswordKeys.health(), 'workspace'] as const,
   templates: () => [...weldpassPasswordKeys.all, 'templates'] as const,
 };
 
@@ -343,14 +344,34 @@ export function useImportWeldPassItems() {
 // Health
 // ---------------------------------------------------------------------------
 
-/** Weak, reused and old passwords across the caller's vaults. Verdicts only. */
-export function useWeldPassHealth() {
+/** The report opens every login and asks an outside service, so it isn't refetched on every mount. */
+const HEALTH_STALE_TIME = 5 * 60_000;
+
+/**
+ * Leaked, weak, reused and old passwords across the caller's vaults. Verdicts
+ * only. The list, an opened login and the health page share one report.
+ */
+export function useWeldPassHealth(enabled = true) {
   const { weldpassPasswords } = useAppApi();
 
   return useQuery({
     queryKey: weldpassPasswordKeys.health(),
-    queryFn: () => weldpassPasswords.passwordHealth(),
+    queryFn: () => weldpassPasswords.passwordHealth({ leaks: true }),
     select: (res) => res.data,
+    enabled,
+    staleTime: HEALTH_STALE_TIME,
+  });
+}
+
+/** How many teammates have a login with a leaked password (`passwords:manage`). */
+export function useWeldPassWorkspaceLeaks() {
+  const { weldpassPasswords } = useAppApi();
+
+  return useQuery({
+    queryKey: weldpassPasswordKeys.workspaceLeaks(),
+    queryFn: () => weldpassPasswords.workspaceLeaks(),
+    select: (res) => res.data,
+    staleTime: HEALTH_STALE_TIME,
   });
 }
 

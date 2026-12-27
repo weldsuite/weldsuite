@@ -392,6 +392,10 @@ where
             delete(lists::remove).route_layer(need(keys::COMPANIES_DELETE)),
         )
         .route(
+            "/lists/{id}/records",
+            get(lists::live_records).route_layer(need(keys::COMPANIES_READ)),
+        )
+        .route(
             "/lists/{id}/members",
             get(lists::members).route_layer(need(keys::COMPANIES_READ)),
         )

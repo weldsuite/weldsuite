@@ -86,6 +86,10 @@ data:
   # domains.
   FORMS_CUSTOM_DOMAINS: "false"
   FORMS_APEX_ADDRESSES: "[]"
+  # WeldHost's domain forwarding (apps/eu/values/weldsuite.yaml,
+  # config.host.forwarding). FORWARD_ADDRESSES the load balancer's addresses.
+  FORWARD_ENABLED: "false"
+  FORWARD_ADDRESSES: "[]"
   # Zitadel (auth.${DOMAIN}): the WeldSuite project's id (the tokens'
   # audience) and the platform's web application's client id (PKCE). Made in
   # Zitadel's console after its first start (README, step 7).

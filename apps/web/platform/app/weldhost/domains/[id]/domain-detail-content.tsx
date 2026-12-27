@@ -21,6 +21,7 @@ import {
   Shield,
   Mail,
   CircleDot,
+  CornerUpRight,
   EllipsisVertical,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -45,6 +46,7 @@ import {
   useCreateDnsRecord,
   useUpdateDnsRecord,
   useDeleteDnsRecord,
+  useDomainForwardingAvailable,
   useDomainCertificates,
   isDnsRecordLocked,
   getDnsRecordLocks,
@@ -78,6 +80,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { DomainForwards } from '@/app/weldhost/components/domain-forwards';
 import { RemoveDomainDialog } from '@/app/weldhost/components/remove-domain-dialog';
 import { canRemoveDomain } from '@/app/weldhost/lib/domain-removal';
 import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
@@ -86,7 +89,7 @@ import { isFeatureAvailable } from '@/lib/edition';
 
 type DomainContact = Partial<ContactInput>;
 
-type DetailTab = 'dns' | 'certificates' | 'nameservers' | 'settings';
+type DetailTab = 'dns' | 'forwarding' | 'certificates' | 'nameservers' | 'settings';
 
 interface DomainDetailContentProps {
   domain: Domain;
@@ -148,6 +151,11 @@ function parseRecordForm(form: FormData, td: ReturnType<typeof useI18n>['t']['ho
   return problem ? { error: problem.message } : data;
 }
 
+/** The Forwarding tab, on an install that forwards domains. */
+function forwardingTabs(available: boolean, label: string): PageTab[] {
+  return available ? [{ id: 'forwarding', label, icon: CornerUpRight }] : [];
+}
+
 export function DomainDetailContent({
   domain,
   dnsZone,
@@ -184,6 +192,7 @@ export function DomainDetailContent({
   // Whether the zone is editable. Internally this is gated on having a
   // configured DNS provider; the UI never surfaces the provider name.
   const canManageDns = isManagedDnsZone(dnsZone);
+  const forwardingAvailable = useDomainForwardingAvailable();
 
   const isExternalDomain = isExternalDomainRegistrar(domain.registrar);
   const { can, isOwner } = usePermissions();
@@ -272,6 +281,7 @@ export function DomainDetailContent({
 
   const tabs: PageTab[] = [
     { id: 'dns', label: td.dnsRecords, icon: ListCollapse, count: dnsRecords.length },
+    ...forwardingTabs(forwardingAvailable, t.host.domainForwards.tab),
     { id: 'certificates', label: td.certificates.tab, icon: ShieldCheck },
     { id: 'nameservers', label: td.nameservers, icon: Server },
     { id: 'settings', label: td.settings, icon: SettingsIcon },
@@ -704,6 +714,10 @@ export function DomainDetailContent({
                 </div>
               )}
 
+              {/* Forwarding Tab */}
+              {activeTab === 'forwarding' && (
+                <DomainForwards domainId={domain.id} domainName={domainName} hasZone={canManageDns} />
+              )}
               {activeTab === 'certificates' && <DomainCertificates domainId={domain.id} />}
 
               {/* Nameservers Tab */}
