@@ -80,6 +80,8 @@ pub mod jurisdictions;
 pub mod kor;
 pub mod nacha;
 pub mod nexus;
+pub mod order_vat;
+pub mod order_vat_repair;
 pub mod oss;
 pub mod payment_refs;
 pub mod payments;

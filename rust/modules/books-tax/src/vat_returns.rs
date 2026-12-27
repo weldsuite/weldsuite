@@ -79,6 +79,15 @@ where
             "/eu-kor/mark-filed",
             post(crate::eu_kor::mark_filed).route_layer(need("reports:update")),
         )
+        // Booked webshop VAT that is missing from the return.
+        .route(
+            "/order-vat",
+            get(crate::order_vat::read).route_layer(need("reports:read")),
+        )
+        .route(
+            "/order-vat",
+            post(crate::order_vat::add).route_layer(need("reports:update")),
+        )
         .route("/{id}", get(detail).route_layer(need("reports:read")))
         .route(
             "/calculate",

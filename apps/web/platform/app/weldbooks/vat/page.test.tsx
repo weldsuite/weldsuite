@@ -43,6 +43,7 @@ vi.mock('@/lib/router', async () => {
   const { HrefLink } = await import('../invoices/components/test-utils');
   return { Link: HrefLink };
 });
+vi.mock('./components/missing-order-vat', () => ({ MissingOrderVat: () => <div data-testid="missing-order-vat" /> }));
 vi.mock('./gst-return-page', () => ({ default: () => null }));
 vi.mock('./br-apuracao-page', () => ({ default: () => null }));
 

@@ -91,6 +91,16 @@ File the correction the same way as the return itself: click **File**, or enter 
 
 To keep filed periods from changing by accident, set the **Tax lock date** on the entity. See [Ledger and closing](/weldbooks/ledger#lock-dates).
 
+### VAT of webshop orders that is missing
+
+Invoices for webshop orders that were booked from 21 November 2026 until WeldBooks was corrected can be missing from the VAT return, although their VAT is in your ledger. **Reports** → **VAT Returns** then shows **Webshop VAT missing from your return**.
+
+1. If you filed one of these periods outside WeldBooks, first set the **Tax lock date** on the entity to the end of that period.
+2. Click **Add to the VAT return** and confirm. The VAT goes into the period each invoice or credit note is dated in. Your ledger stays the same.
+3. If you had already calculated the return of such a period, open it and click **Recalculate** in the **More actions** menu.
+
+WeldBooks does not change periods that are filed or locked. It lists those documents below the message, so you can check whether the Belastingdienst needs a correction.
+
 ### Delete a return
 
 A return that is not filed can be removed with **Delete** in the **More actions** menu. Only the calculation goes: your bookkeeping stays as it is, and you can calculate the period again.

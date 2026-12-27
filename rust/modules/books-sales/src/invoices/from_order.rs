@@ -22,6 +22,7 @@ use weldsuite_books_domain::fx::{RateQuery, draft_rate};
 use weldsuite_books_domain::guards::{AuditInput, change, write_accounting_audit};
 use weldsuite_books_domain::http::{BooksState, Caller, Refusal, created, now, reply};
 use weldsuite_books_domain::js;
+use weldsuite_books_domain::order_vat::SalesRates;
 use weldsuite_books_domain::roles::{PromoteTo, promote_accounting_role};
 use weldsuite_books_domain::sales_tax::document_tax::{
     DocumentContext, DocumentKind, IssueDate, load_sales_tax_entity, uses_sales_tax,
@@ -43,7 +44,7 @@ use weldsuite_schema::tenant::{entities, order_items, orders, parties, products,
 use super::write::{runtime, tax_address};
 use super::{numeric_text, row_json};
 use crate::errors::SalesError;
-use crate::order_vat::{SalesRates, link};
+use crate::order_vat::link;
 use crate::persist::{
     calculate_draft_tax, engine_unavailable_warning, invoice_tax_columns, item_tax_columns, text,
 };
