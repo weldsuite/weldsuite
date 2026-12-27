@@ -39,6 +39,11 @@ const cases: DomainCase<Client>[] = [
     expected: { method: 'GET', path: '/panel/crm-links/people/per%2F1', body: undefined },
   },
   {
+    name: "reads a person's usage in the viewer's time zone",
+    call: (c) => c.personUsage('per/1', { timezone: 'Europe/Amsterdam' }),
+    expected: { method: 'GET', path: '/panel/crm-links/people/per%2F1/usage?timezone=Europe%2FAmsterdam', body: undefined },
+  },
+  {
     name: "reads a company's groups over the days asked for",
     call: (c) => c.companyActivity('cmp_1', { days: 90 }),
     expected: { method: 'GET', path: '/panel/crm-links/companies/cmp_1?days=90', body: undefined },

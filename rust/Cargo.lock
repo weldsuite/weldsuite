@@ -12056,6 +12056,7 @@ dependencies = [
  "tracing",
  "typetag",
  "uuid",
+ "weldsuite-panel-domain",
 ]
 
 [[package]]

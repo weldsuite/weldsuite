@@ -27,6 +27,7 @@ import {
   ListMinus,
   RefreshCw,
   ChevronDown,
+  Globe,
 } from 'lucide-react';
 import {
   isToday,
@@ -38,7 +39,9 @@ import {
   format,
 } from 'date-fns';
 import { cn, stripTags } from '@/lib/utils';
-import type { ActivitySectionProps, Activity as ActivityType } from '../types';
+import type { ActivitySectionProps, Activity as ActivityType, TimelineVisit } from '../types';
+import { formatDuration } from '@/app/weldpanel/lib/format';
+import { Link } from '@/lib/router';
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -209,11 +212,15 @@ interface DayBucket {
   key: string;
   label: string;
   date: Date;
-  entries: ActivityItem[];
+  entries: TimelineEntry[];
 }
+
+/** An activity, or a visit to the product with who made it. */
+type TimelineEntry = ActivityItem | (TimelineVisit & { visitor: string });
 
 export function ActivitySection({
   activities,
+  visits,
   emptyDescription,
 }: Readonly<ActivitySectionProps & {
   /** Replaces the default empty-state copy (which speaks of "this customer"). */
@@ -232,10 +239,13 @@ export function ActivitySection({
     return map;
   }, [membersResult]);
 
-  const items: ActivityItem[] = useMemo(
-    () => activities.map((a, i) => ({ ...a, id: a.id || `activity-${i}` })),
-    [activities],
-  );
+  const items: TimelineEntry[] = useMemo(() => {
+    const own: TimelineEntry[] = activities.map((a, i) => ({ ...a, id: a.id || `activity-${i}` }));
+    if (!visits || visits.items.length === 0) return own;
+    return [...own, ...visits.items.map((visit) => ({ ...visit, visitor: visits.by }))].sort(
+      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+    );
+  }, [activities, visits]);
 
   const grouped = useMemo<DayBucket[]>(() => {
     const map = new Map<string, DayBucket>();
@@ -290,11 +300,68 @@ function DaySection({ bucket, isFirst, userMap }: Readonly<{ bucket: DayBucket; 
       <ol className="relative">
         {/* Timeline rail */}
         <div className="pointer-events-none absolute left-[8px] top-1 bottom-1 w-px bg-border" aria-hidden />
-        {bucket.entries.map((entry, i) => (
-          <ActivityRow key={entry.id} activity={entry} userMap={userMap} isFirst={isFirst && i === 0} />
-        ))}
+        {bucket.entries.map((entry, i) =>
+          'visitor' in entry ? (
+            <VisitRow key={entry.id} visit={entry} visitor={entry.visitor} isFirst={isFirst && i === 0} />
+          ) : (
+            <ActivityRow key={entry.id} activity={entry} userMap={userMap} isFirst={isFirst && i === 0} />
+          ),
+        )}
       </ol>
     </section>
+  );
+}
+
+/** The icon on the timeline's rail. */
+function TimelineDot({ icon: Icon, tones, isFirst }: Readonly<{ icon: ActivityMeta['icon']; tones: (typeof TONE_CSS)[Tone]; isFirst?: boolean }>) {
+  return (
+    <span
+      className={cn(
+        'absolute left-0 z-10 flex items-center justify-center',
+        isFirst ? 'top-0' : 'top-[10px]',
+        'h-[18px] w-[18px] rounded-[6px] ring-[3px] ring-background',
+        tones.dotFill,
+      )}
+      aria-hidden
+    >
+      <Icon className={cn('h-[10px] w-[10px]', tones.dotIcon)} strokeWidth={2.75} />
+    </span>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────
+// Visit row — a visit to the product, summed up in one line
+
+function VisitRow({ visit, visitor, isFirst }: Readonly<{ visit: TimelineVisit; visitor: string; isFirst?: boolean }>) {
+  const tu = getTranslations('crm').personUsage;
+  const locale = getLocale();
+  const startedAt = new Date(visit.createdAt);
+  const details = [
+    formatDuration(visit.durationSeconds),
+    visit.entryPage ? interpolate(tu.fromPage, { page: visit.entryPage }) : null,
+  ].filter(Boolean);
+  return (
+    <li className="relative">
+      <TimelineDot icon={Globe} tones={TONE_CSS.cyan} isFirst={isFirst} />
+      <div className={cn('min-w-0 py-2.5 pl-7', isFirst && 'pt-0')}>
+        <p className="break-words text-[13px] leading-snug text-foreground">
+          <span className="font-medium">{visitor}</span>{' '}
+          {visit.pageviews > 0 ? pluralize(visit.pageviews, tu.visitedPages, locale) : tu.usedProduct}
+        </p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-[12px] text-muted-foreground">
+          <time dateTime={visit.createdAt} title={format(startedAt, 'PPpp', { locale: getDateFnsLocale(locale) })}>
+            {smartTime(startedAt)}
+          </time>
+          <span aria-hidden>·</span>
+          <span className="min-w-0 break-words">{details.join(' · ')}</span>
+          {visit.recordingHref && (
+            <Link href={visit.recordingHref} className="font-sans text-foreground underline underline-offset-4">
+              {tu.watchRecording}
+            </Link>
+          )}
+        </div>
+      </div>
+    </li>
   );
 }
 
@@ -305,7 +372,6 @@ function ActivityRow({ activity, userMap, isFirst }: Readonly<{ activity: Activi
   const t = useTranslations();
   const [expanded, setExpanded] = React.useState(false);
   const meta = getMeta(activity.type);
-  const Icon = meta.icon;
   const changes = extractChanges(activity);
   const hasChanges = changes.length > 0;
   const createdAt = new Date(activity.createdAt);
@@ -317,17 +383,7 @@ function ActivityRow({ activity, userMap, isFirst }: Readonly<{ activity: Activi
 
   return (
     <li className="group relative">
-      <span
-        className={cn(
-          'absolute left-0 z-10 flex items-center justify-center',
-          isFirst ? 'top-0' : 'top-[10px]',
-          'h-[18px] w-[18px] rounded-[6px] ring-[3px] ring-background',
-          meta.tones.dotFill,
-        )}
-        aria-hidden
-      >
-        <Icon className={cn('h-[10px] w-[10px]', meta.tones.dotIcon)} strokeWidth={2.75} />
-      </span>
+      <TimelineDot icon={meta.icon} tones={meta.tones} isFirst={isFirst} />
 
       <div
         className={cn(

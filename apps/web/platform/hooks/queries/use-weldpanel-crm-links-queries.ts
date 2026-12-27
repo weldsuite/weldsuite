@@ -13,6 +13,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PanelCrmLinkInput, PanelCrmProfileParams } from '@weldsuite/app-api-client/schemas/weldpanel-crm-links';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { getBrowserTimezone } from '@/lib/timezones';
 import { weldpanelAnalysisKeys } from './use-weldpanel-analysis-queries';
 import { QUERY_STALE_MS, weldpanelKeys } from './use-weldpanel-queries';
 
@@ -21,6 +22,7 @@ export const weldpanelCrmLinkKeys = {
   profile: (params: PanelCrmProfileParams) =>
     [...weldpanelCrmLinkKeys.all(), 'profile', params.projectId, params.kind, params.groupType ?? '', params.key] as const,
   person: (crmPersonId: string) => [...weldpanelCrmLinkKeys.all(), 'person', crmPersonId] as const,
+  personUsage: (crmPersonId: string, timezone: string) => [...weldpanelCrmLinkKeys.all(), 'person-usage', crmPersonId, timezone] as const,
   company: (crmCompanyId: string, days: number) => [...weldpanelCrmLinkKeys.all(), 'company', crmCompanyId, days] as const,
 };
 
@@ -82,6 +84,20 @@ export function useWeldPanelCrmPersonActivity(crmPersonId: string, enabled = tru
   return useQuery({
     queryKey: weldpanelCrmLinkKeys.person(crmPersonId),
     queryFn: () => weldpanelCrmLinks.personActivity(crmPersonId),
+    select: (res) => res.data,
+    enabled: enabled && crmPersonId !== '',
+    staleTime: QUERY_STALE_MS,
+    meta: { persist: false },
+  });
+}
+
+/** What a WeldCRM person's tracked users did per day, in the viewer's time zone. */
+export function useWeldPanelCrmPersonUsage(crmPersonId: string, enabled = true) {
+  const { weldpanelCrmLinks } = useAppApi();
+  const timezone = getBrowserTimezone();
+  return useQuery({
+    queryKey: weldpanelCrmLinkKeys.personUsage(crmPersonId, timezone),
+    queryFn: () => weldpanelCrmLinks.personUsage(crmPersonId, { timezone }),
     select: (res) => res.data,
     enabled: enabled && crmPersonId !== '',
     staleTime: QUERY_STALE_MS,

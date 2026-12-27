@@ -10,6 +10,7 @@ use http::StatusCode;
 use serde_json::{Value, json};
 use weldsuite_db::PgPool;
 
+use crate::canned::session_row;
 use crate::common::{
     ALL, TestApp, assert_error, assert_invalid, databases, fresh, keys, lazy_pool, panel, person,
     read,
@@ -129,7 +130,7 @@ async fn link_events(app: &TestApp, action: &str, secret: &str) -> Vec<Value> {
 #[tokio::test]
 async fn each_route_checks_its_permission() {
     let body = json!({ "projectId": "pnp_1", "kind": "person", "key": "u-1", "crmId": "per_1" });
-    let cases: [(&str, &str, Option<&Value>, Vec<&str>); 6] = [
+    let cases: [(&str, &str, Option<&Value>, Vec<&str>); 7] = [
         (
             "GET",
             "/panel/crm-links/profile?projectId=pnp_1&kind=person&key=u-1",
@@ -159,6 +160,12 @@ async fn each_route_checks_its_permission() {
         (
             "GET",
             "/panel/crm-links/people/per_1",
+            None,
+            vec![keys::PANEL_PEOPLE_READ, keys::PEOPLE_READ],
+        ),
+        (
+            "GET",
+            "/panel/crm-links/people/per_1/usage",
             None,
             vec![keys::PANEL_PEOPLE_READ, keys::PEOPLE_READ],
         ),
@@ -448,4 +455,111 @@ async fn a_company_finds_its_groups_by_the_match_property_and_by_hand() {
         rows,
         vec![("acme-1".to_owned(), acme.clone(), "rejected".to_owned())]
     );
+}
+
+/// The usage statements' canned rows, and one recorded visit.
+fn usage_rows(app: &TestApp) {
+    app.engine.answer_with(|query| {
+        Ok(match query.name.as_str() {
+            "usage.days" => vec![
+                json!({ "day": "2026-11-26T00:00:00", "n": 4 }),
+                json!({ "day": "2026-11-27T00:00:00", "n": 12 }),
+            ],
+            "usage.totals" => vec![json!({ "n": 16, "sessions": 3 })],
+            "usage.pages" => vec![json!({ "name": "/pricing", "n": 7 })],
+            "usage.events" => vec![json!({ "name": "Invoice sent", "n": 2 })],
+            "sessions.list" => vec![session_row("s-1", "u-ada", Some("u-ada"))],
+            "sessions.chunks" => vec![json!({ "session_id": "s-1", "chunks": 2 })],
+            _ => Vec::new(),
+        })
+    });
+}
+
+#[tokio::test]
+async fn a_persons_usage_has_their_days_totals_and_visits() {
+    let Some((db, master)) = databases() else {
+        return;
+    };
+    let permissions: Vec<&str> = ALL.iter().chain(LINK_PEOPLE).copied().collect();
+    let app = panel(db.clone())
+        .master(master)
+        .permissions(&permissions)
+        .build();
+    let (project_id, _) = app.website(&fresh("Usage ")).await;
+    make_oldest(&db, &project_id).await;
+    let email = format!("{}@example.com", fresh("ada"));
+    let ada = crm_person(&db, "Ada", &email, None).await;
+    app.project_state.with(|data| {
+        data.people = vec![person("u-ada", Some(&email), &["a-1"])];
+    });
+    usage_rows(&app);
+
+    let path = format!("/panel/crm-links/people/{ada}/usage?timezone=Europe/Amsterdam");
+    let usage = read(&app, &path).await;
+    let found = in_project(&usage, &project_id);
+    assert_eq!(found.len(), 1, "{usage}");
+    let entry = found[0];
+    assert_eq!(entry["source"], "email");
+    assert_eq!(entry["person"]["userId"], "u-ada");
+    assert_eq!(
+        entry["days"],
+        json!([{ "day": "2026-11-26", "events": 4 }, { "day": "2026-11-27", "events": 12 }])
+    );
+    assert_eq!(entry["eventCount"], 16);
+    assert_eq!(entry["sessionCount"], 3);
+    assert_eq!(
+        entry["topPages"],
+        json!([{ "path": "/pricing", "count": 7 }])
+    );
+    assert_eq!(
+        entry["topEvents"],
+        json!([{ "name": "Invoice sent", "count": 2 }])
+    );
+    assert_eq!(
+        entry["visits"],
+        json!([{
+            "sessionId": "s-1",
+            "startedAt": "2026-11-27T10:00:00.000Z",
+            "durationSeconds": 330,
+            "pageviews": 3,
+            "entryPage": "/",
+            "hasRecording": true,
+        }])
+    );
+
+    // Without the recordings permission the visit stays, its recording is not told.
+    let own = panel(db.clone())
+        .like(&app)
+        .permissions(&[keys::PEOPLE_READ, keys::PEOPLE_SCOPE_ALL])
+        .build();
+    usage_rows(&own);
+    let usage = read(&own, &path).await;
+    let found = in_project(&usage, &project_id);
+    assert_eq!(found[0]["visits"][0]["sessionId"], "s-1", "{usage}");
+    assert_eq!(found[0]["visits"][0]["hasRecording"], false, "{usage}");
+
+    // A time zone that doesn't exist is the caller's mistake.
+    let (status, body) = app
+        .get(&format!(
+            "/panel/crm-links/people/{ada}/usage?timezone=Mars/Base"
+        ))
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+
+    // An engine that fails is an error, never an empty chart.
+    app.engine
+        .answer_with(|_| Err("the engine is down".to_owned()));
+    let (status, body) = app.get(&path).await;
+    assert_eq!(status, StatusCode::BAD_GATEWAY, "{body}");
+
+    // Someone else's person is not found.
+    let hidden = crm_person(&db, "Hidden", &fresh("h@example.com"), Some("someone_else")).await;
+    let limited = panel(db.clone())
+        .like(&app)
+        .permissions(&[keys::PANEL_PEOPLE_READ, keys::PEOPLE_READ])
+        .build();
+    let (status, body) = limited
+        .get(&format!("/panel/crm-links/people/{hidden}/usage"))
+        .await;
+    assert_error(status, &body, StatusCode::NOT_FOUND, "NOT_FOUND");
 }
