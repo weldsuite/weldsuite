@@ -47,8 +47,12 @@ pub fn notice(name: &str) -> &'static str {
 }
 
 /// `buildComplianceNotices(entity, categories)`: the statements the law
-/// wants printed (`entity` a row as Drizzle returns it).
-pub fn build_compliance_notices(entity: &Value, categories: &BTreeSet<String>) -> Vec<String> {
+/// wants printed on `invoice` (both rows as Drizzle returns them).
+pub fn build_compliance_notices(
+    entity: &Value,
+    invoice: &Value,
+    categories: &BTreeSet<String>,
+) -> Vec<String> {
     let code = entity["jurisdictionCode"].as_str().unwrap_or_default();
     let has = |c: &str| categories.contains(c);
     let mut notices = Vec::new();
@@ -75,11 +79,8 @@ pub fn build_compliance_notices(entity: &Value, categories: &BTreeSet<String>) -
             notices.push(notice("BR_NOTICE_NOT_FISCAL"));
         }
         "NL" => {
-            if crate::guards::is_kor_active(
-                code,
-                entity.get("jurisdictionSettings"),
-                crate::http::now_ms(),
-            ) {
+            // A credit note for an invoice from before the scheme keeps its VAT.
+            if kor_applies(entity, invoice) && !charges_tax(invoice) {
                 notices.push(notice("NL_NOTICE_KOR"));
             }
             if has("eu_b2b_goods") {
@@ -94,6 +95,23 @@ pub fn build_compliance_notices(entity: &Value, categories: &BTreeSet<String>) -
         _ => {}
     }
     notices.into_iter().map(str::to_owned).collect()
+}
+
+/// Whether the entity is in the KOR on the invoice's own date.
+pub fn kor_applies(entity: &Value, invoice: &Value) -> bool {
+    let issued = invoice["issueDate"]
+        .as_str()
+        .and_then(crate::js::js_date_millis)
+        .unwrap_or_else(crate::http::now_ms);
+    crate::guards::is_kor_active(
+        entity["jurisdictionCode"].as_str().unwrap_or_default(),
+        entity.get("jurisdictionSettings"),
+        issued,
+    )
+}
+
+fn charges_tax(invoice: &Value) -> bool {
+    crate::js::parse_float(invoice["taxTotal"].as_str().unwrap_or("0")).abs() > 0.0
 }
 
 /// `entityHasInvoiceAddress(entity)`: a street line and a city at least.
@@ -238,15 +256,9 @@ pub async fn validate_invoice_for_finalize(
         check.errors.push("The invoice has no customer name. Choose a customer (or enter the customer name) on the invoice before finalizing.".to_owned());
     }
 
-    let tax_total = invoice["taxTotal"]
-        .as_str()
-        .filter(|t| !t.is_empty())
-        .unwrap_or("0");
-    if crate::guards::is_kor_active(
-        code,
-        entity.get("jurisdictionSettings"),
-        crate::http::now_ms(),
-    ) && crate::js::parse_float(tax_total) > 0.0
+    if kor_applies(entity, invoice)
+        && charges_tax(invoice)
+        && invoice["type"].as_str() != Some("credit_note")
     {
         check.errors.push("This entity uses the kleineondernemersregeling (KOR) — invoices must not charge BTW. Use the exempt tax rate on all lines.".to_owned());
     }

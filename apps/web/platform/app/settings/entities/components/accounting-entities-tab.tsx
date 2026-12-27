@@ -14,6 +14,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { useAccountingJurisdictions } from '@/hooks/queries/use-accounting-queries';
 import { localToday } from '@/lib/weldbooks/format';
+import { korActiveOn, switchedKor, type KorSettings } from '@/lib/weldbooks/nl-invoice';
 import { DEFAULT_TERMINOLOGY } from '@/lib/weldbooks/jurisdiction';
 import { RowChip, RowText, RowTitle } from '@/components/accounting/weldbooks-row-cells';
 import { weldbooksApi } from '@/lib/api/weldbooks-client';
@@ -34,7 +35,7 @@ interface EntityRow {
     registrationNumber?: string;
   } | null;
   jurisdictionSettings?: {
-    kor?: { enabled?: boolean; startDate?: string };
+    kor?: KorSettings;
     [key: string]: unknown;
   } | null;
 }
@@ -69,9 +70,7 @@ export function AccountingEntitiesTab() {
     mutationFn: async ({ entity, enabled }: { entity: EntityRow; enabled: boolean }) => {
       const jurisdictionSettings = {
         ...entity.jurisdictionSettings,
-        kor: enabled
-          ? { enabled: true, startDate: localToday() }
-          : { enabled: false },
+        kor: switchedKor(entity.jurisdictionSettings?.kor, enabled, localToday()),
       };
       await weldbooksApi.patch(`/accounting-entities/${entity.id}`, { jurisdictionSettings });
       return enabled;
@@ -148,11 +147,11 @@ export function AccountingEntitiesTab() {
             width: 'w-[110px]',
             cell: (e: EntityRow) =>
               jurisdictionOf(e)?.features.smallBusinessScheme ? (
-                <div title={e.jurisdictionSettings?.kor?.enabled ? te.korEnabled : te.korDisabled}>
+                <div title={korActiveOn(e.jurisdictionSettings?.kor, localToday()) ? te.korEnabled : te.korDisabled}>
                   <Switch
                     aria-label={te.colKor}
                     onClick={(ev) => ev.stopPropagation()}
-                    checked={e.jurisdictionSettings?.kor?.enabled ?? false}
+                    checked={korActiveOn(e.jurisdictionSettings?.kor, localToday())}
                     disabled={!canUpdate || korMutation.isPending}
                     onCheckedChange={(enabled) => korMutation.mutate({ entity: e, enabled })}
                   />

@@ -31,7 +31,6 @@ import {
   useUpdateInvoice,
   useAccountingCustomer,
   useAccountingCustomers,
-  useAccountingTaxRates,
 } from '@/hooks/queries/use-accounting-queries';
 import { QuickAddContactDialog } from '@/app/weldbooks/customers/components/quick-add-contact-dialog';
 import { useInvoiceTemplates } from '@/hooks/queries/use-invoice-template-queries';
@@ -55,7 +54,7 @@ import {
   type SalesTaxLineValues,
 } from '@/lib/weldbooks/document-tax-form';
 import { NO_TAX_RATE } from '@/lib/weldbooks/document-tax';
-import { defaultTaxRateId, taxRateLabel, taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
+import { taxRateLabel, type taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
 import { ContactPicker } from '@/components/accounting/contact-picker';
 import { DocumentCurrencyFields } from '@/components/accounting/document-currency-fields';
 import { isValidHsnSac } from '@/lib/weldbooks/gst';
@@ -79,6 +78,8 @@ import { productTaxCode } from '@/lib/weldbooks/tax-codes';
 import type { ProductOption } from '@/hooks/queries/use-weldbooks-tax-preview';
 import { InvoiceAddressSection } from './invoice-address-section';
 import { InvoiceEditorLayout } from './invoice-editor-layout';
+import { KorNotice } from './kor-notice';
+import { useLineTaxRates } from './use-line-tax-rates';
 import { InvoicePreview } from './invoice-preview';
 import { AddressNeededNotice, DocumentTaxPanel } from './document-tax-panel';
 import { InvoiceLineExtras } from './invoice-line-extras';
@@ -652,21 +653,10 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   // role=customer to include "both"-role contacts, so dual-role parties qualify.
   // The picker searches the server as you type; this one row only tells whether there is any customer at all.
   const { data: contactsData, isLoading: contactsLoading } = useAccountingCustomers({ role: 'customer', pageSize: 1 });
-  const { data: taxRatesData } = useAccountingTaxRates();
 
   // Customers have loaded and there are none: the picker offers to add the first one instead.
   const noCustomers = !contactsLoading && !!contactsData && (contactsData.data ?? []).length === 0;
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
-  // An invoice takes sales (and both) rates only.
-  const taxRates = useMemo(
-    () => taxRatesFor(taxRatesData?.data ?? [], 'sales', (invoice as InvoiceWithTax | undefined)?.items?.map((item) => item.taxRateId)),
-    [taxRatesData, invoice],
-  );
-  // New lines start with the workspace's default rate, except on US sales tax (the server works the tax out there).
-  const defaultRateId = useMemo(
-    () => (features.salesTax ? null : defaultTaxRateId(taxRatesData?.data, 'sales')),
-    [features.salesTax, taxRatesData],
-  );
 
   const stored = invoice as unknown as InvoiceWithTax | undefined;
   const kind = documentKind(invoice);
@@ -688,18 +678,29 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
     name: 'items',
   });
 
+  const issueDate = form.watch('issueDate');
+  const usedRateIds = useMemo(
+    () => (invoice as InvoiceWithTax | undefined)?.items?.map((item) => item.taxRateId),
+    [invoice],
+  );
+  const lineRateIds = useCallback(() => form.getValues('items').map((item) => item.taxRateId), [form]);
+  const setLineRate = useCallback(
+    (index: number, taxRateId: string | null) => update(index, { ...form.getValues(`items.${index}`), taxRateId }),
+    [form, update],
+  );
+  const { taxRates, defaultRateId, kor } = useLineTaxRates({
+    isNew: mode === 'add',
+    invoiceId: invoice?.id,
+    issueDate,
+    smallBusinessScheme: features.smallBusinessScheme && !isCreditMemo,
+    salesTax: features.salesTax,
+    usedRateIds,
+    lineRateIds,
+    setLineRate,
+  });
+
   /** The user typed in (or emptied) the exchange rate: an emptied one resets it to the rate of the issue date. */
   const rateEdited = useRef(false);
-
-  // A new invoice's untouched lines take the default rate once the rates have loaded.
-  const defaultRateApplied = useRef(false);
-  useEffect(() => {
-    if (mode !== 'add' || !defaultRateId || defaultRateApplied.current) return;
-    defaultRateApplied.current = true;
-    form.getValues('items').forEach((item, index) => {
-      if (!item.taxRateId) update(index, { ...item, taxRateId: defaultRateId });
-    });
-  }, [mode, defaultRateId, form, update]);
 
   const watched = form.watch();
   const watchedItems = watched.items;
@@ -859,6 +860,11 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
             context={detailsGate.noticeContext}
           />
           {isCreditMemo && <InfoBanner variant="info">{td.form.creditMemoNote}</InfoBanner>}
+          <KorNotice
+            kor={kor}
+            issueDate={issueDate}
+            subtotal={displayCurrency === entityCurrency ? Number(totals.subtotal) || 0 : null}
+          />
           <CustomerSelectField
             noCustomers={noCustomers}
             value={form.watch('contactId')}

@@ -543,13 +543,59 @@ fn line_fiscal_data(item: &DocumentTaxItem) -> Option<Value> {
     Some(Value::Object(out))
 }
 
+/// Under the Dutch small-business scheme (KOR) an invoice carries no VAT,
+/// whatever rate its template, order or product came with: on its date the
+/// lines that charge VAT lose it. Says whether it did. A credit note keeps
+/// its invoice's rates, and the date is needed, so a calculation without a
+/// document stays as it is.
+async fn drop_kor_rates(
+    db: &PgPool,
+    args: &TaxArgs<'_>,
+    rates: &[RateTableRate],
+    rate_ids: &mut [Option<String>],
+) -> Result<bool, TaxError> {
+    let positive = |rate: Option<&str>| js::numeric_text(rate) > 0.0;
+    let charges = |id: &str| rates.iter().any(|r| r.id == id && positive(Some(&r.rate)));
+    let taxed = rate_ids.iter().zip(args.items).any(|(id, item)| match id {
+        Some(id) => charges(id),
+        None => positive(item.tax_rate.as_deref()),
+    });
+    let Some(doc) = args
+        .document
+        .filter(|d| taxed && d.kind != DocumentKind::CreditMemo)
+    else {
+        return Ok(false);
+    };
+    if args.direction != Direction::Sales
+        || !crate::kor::active_on(&orm(db), args.entity_id, &doc.issue_date.day()).await?
+    {
+        return Ok(false);
+    }
+    for id in rate_ids {
+        if id.as_deref().is_some_and(charges) {
+            *id = None;
+        }
+    }
+    Ok(true)
+}
+
+/// A line's percentage: its rate's, else what it says itself; none when the
+/// KOR takes the VAT off.
+fn line_rate(item: &DocumentTaxItem, rate: Option<&RateTableRate>, kor: bool) -> String {
+    match rate {
+        Some(rate) => rate.rate.clone(),
+        None if kor => "0".into(),
+        None => item.tax_rate.clone().unwrap_or_else(|| "0".into()),
+    }
+}
+
 /// `calculateRateTableTax(db, args)`: VAT / GST, and the vendor-charged tax
 /// of a US bill.
 async fn calculate_rate_table_tax(
     db: &PgPool,
     args: &TaxArgs<'_>,
 ) -> Result<CalculatedDocumentTax, TaxError> {
-    let rate_ids_of: Vec<Option<String>> = args
+    let mut rate_ids_of: Vec<Option<String>> = args
         .items
         .iter()
         .map(|item| sanitize_tax_rate_id(item.tax_rate_id.as_deref()))
@@ -563,6 +609,7 @@ async fn calculate_rate_table_tax(
     let rates = load_entity_rates(db, args.entity_id, &rate_ids).await?;
     assert_rate_direction(&rates, args.direction)?;
     let rate_of = |id: &str| rates.iter().find(|r| r.id == id);
+    let kor = drop_kor_rates(db, args, &rates, &mut rate_ids_of).await?;
 
     let enriched: Vec<TaxTotalsItem> = args
         .items
@@ -582,10 +629,7 @@ async fn calculate_rate_table_tax(
                     .clone()
                     .filter(|d| !d.is_empty())
                     .unwrap_or_else(|| "0".into()),
-                tax_rate: Some(match rate_row {
-                    Some(row) => row.rate.clone(),
-                    None => item.tax_rate.clone().unwrap_or_else(|| "0".into()),
-                }),
+                tax_rate: Some(line_rate(item, rate_row, kor)),
                 tax_rate_id: rate_id.clone(),
                 tax_rate_name: rate_row.map(|r| r.name.clone()),
                 tax_category_code: rate_row.and_then(|r| r.tax_category_code.clone()),

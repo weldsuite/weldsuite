@@ -75,6 +75,7 @@ pub mod identifiers;
 pub mod invoice_html;
 pub mod js;
 pub mod jurisdictions;
+pub mod kor;
 pub mod nacha;
 pub mod nexus;
 pub mod payment_refs;

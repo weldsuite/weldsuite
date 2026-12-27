@@ -256,24 +256,9 @@ pub async fn assert_posting_allowed(
 }
 
 /// `isKorActive(entity, atDate)`: the Dutch small-business scheme
-/// (`jurisdictionSettings.kor`) is on at `at` (an ISO timestamp).
+/// ([`crate::kor`]) is on at `at_millis`: the document's own date, not today.
 pub fn is_kor_active(jurisdiction_code: &str, settings: Option<&Value>, at_millis: i64) -> bool {
-    if jurisdiction_code != "NL" {
-        return false;
-    }
-    let Some(kor) = settings.and_then(|s| s.get("kor")).filter(|k| !k.is_null()) else {
-        return false;
-    };
-    if !crate::js::truthy(kor.get("enabled")) {
-        return false;
-    }
-    if let Some(start) = kor.get("startDate").filter(|s| crate::js::truthy(Some(s)))
-        && let Some(start) = start.as_str().and_then(crate::js::js_date_millis)
-        && start > at_millis
-    {
-        return false;
-    }
-    true
+    jurisdiction_code == "NL" && crate::kor::KorSettings::of(settings).active_at(at_millis)
 }
 
 /// One row of the accounting audit trail (`AccountingAuditInput`).

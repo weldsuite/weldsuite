@@ -16,9 +16,10 @@ use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::tenant::{entities, legal_entity_registrations as registrations};
 
 use super::decide::{
-    self, BuyerVat, DestinationInput, DestinationLine, EuVatResult, SupplyKind, ZeroRatedGross,
+    self, BuyerVat, DestinationInput, DestinationLine, EuTreatment, EuVatResult, SupplyKind,
+    ZeroRatedGross,
 };
-use super::rates::{self, RateError};
+use super::rates::{self, RateError, VatCategory};
 use crate::tax::{CalculatedDocumentTax, CalculatedLine, TaxError};
 
 /// Why an EU destination calculation failed. Every variant is an error the
@@ -220,6 +221,27 @@ pub async fn calculate_eu_destination_tax_on(
     let territory = rates::territory(buyer_country);
     let vat = buyer_vat(conn, http, &seller, &territory, args.buyer_vat_number).await?;
     let oss = oss_registered(conn, args.entity_id, date).await?;
+    // Under the Dutch small-business scheme the seller's own VAT is not charged.
+    let (treatment, _) = decide::decide_treatment(&seller, buyer_country, vat, oss);
+    let own_vat = matches!(
+        treatment,
+        EuTreatment::Domestic | EuTreatment::SellerRateCrossBorder
+    );
+    let exempt: Vec<DestinationLine>;
+    let lines =
+        if own_vat && crate::kor::active_on(&OrmConn::new(conn), args.entity_id, date).await? {
+            exempt = args
+                .lines
+                .iter()
+                .map(|line| DestinationLine {
+                    category: VatCategory::Exempt,
+                    ..*line
+                })
+                .collect();
+            &exempt
+        } else {
+            args.lines
+        };
     Ok(decide::calculate(&DestinationInput {
         seller_country: &seller,
         buyer_country,
@@ -229,7 +251,7 @@ pub async fn calculate_eu_destination_tax_on(
         prices_include_vat: args.prices_include_vat,
         supply: args.supply,
         zero_rated_gross: args.zero_rated_gross,
-        lines: args.lines,
+        lines,
     })?)
 }
 
