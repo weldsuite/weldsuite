@@ -44,6 +44,7 @@ use weldsuite_schema::tenant::{
     companies, parties, people, project_members, projects, tasks, time_entries, workspace_members,
 };
 
+use crate::installments::release_installments;
 use crate::project_costs::{ProjectCost, release_costs};
 
 /// The statuses of a time entry that is not up for invoicing.
@@ -620,7 +621,7 @@ pub async fn contact_unbilled(
         }))
 }
 
-/// Free the time entries and costs an invoice (or some of its lines) had billed.
+/// Free the time entries, costs and installments an invoice (or some of its lines) had billed.
 ///
 /// # Errors
 ///
@@ -648,6 +649,7 @@ pub async fn release_billed<C: sea_orm::ConnectionTrait>(
         update = update.filter(time_entries::Column::InvoiceItemId.is_in(items.to_vec()));
     }
     update.exec(conn).await?;
+    release_installments(conn, invoice_id, item_ids).await?;
     release_costs(conn, invoice_id, item_ids).await
 }
 

@@ -170,7 +170,9 @@ export const platformSyncMap: EntitySyncMap = {
   project_message: { invalidate: [projectKeys.all] },
   project_whiteboard: { invalidate: [projectKeys.all] },
   // A milestone's name and status show on the RAID items linked to it.
-  project_milestone: inv(projectKeys.all, raidKeys.all), // replaces the stale 'milestone' topic
+  // Completing one also makes the installments planned at it due.
+  project_milestone: inv(projectKeys.all, raidKeys.all, ['accounting', 'time-billing']), // replaces the stale 'milestone' topic
+  project_installment: inv(['accounting', 'time-billing']),
   // RAID log (project control): items, the matrix and the links between items,
   // tasks and milestones all live under the RAID query root.
   project_raid_item: inv(raidKeys.all),

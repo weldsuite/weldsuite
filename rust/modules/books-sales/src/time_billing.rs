@@ -39,6 +39,7 @@ use weldsuite_books_domain::entity_context::{
 use weldsuite_books_domain::http::{
     BooksState, Caller, Refusal, Reply, created, json_of, ok, reply,
 };
+use weldsuite_books_domain::installments::{claim_installment, move_installment};
 use weldsuite_books_domain::project_costs::{
     COUNTED_BILLS, CostFilter, CostRef, CostSource, ProjectCost, cents_of as cents, claim_costs,
     costs_by_refs, move_costs, unbilled_costs,
@@ -93,19 +94,22 @@ where
             "/{project_id}/finance",
             get(project_finance).route_layer(need("invoices:read")),
         )
-        .with_state(state)
+        .with_state(state.clone())
+        .merge(crate::installments::router(state, gate))
 }
 
 // ── What is linked to an invoice line ───────────────────────────────────────
 
 /// The entries and costs an invoice line bills, and its project.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct LineLink {
     /// The line's position in the items the invoice is written with.
     pub index: usize,
     pub project_id: String,
     pub entry_ids: Vec<String>,
     pub costs: Vec<CostRef>,
+    /// The installment it bills and what that comes to, in cents.
+    pub installment: Option<(String, i64)>,
 }
 
 /// What a write of an invoice links to its new lines.
@@ -168,6 +172,11 @@ pub(crate) async fn link_lines(
         let costs = claim_costs(conn, invoice_id, item_id, &link.costs).await?;
         if usize::try_from(costs).unwrap_or(0) != link.costs.len() {
             return Err(Refusal::conflict("One or more costs are already invoiced"));
+        }
+        if let Some((installment, cents)) = &link.installment
+            && !claim_installment(conn, invoice_id, item_id, installment, *cents).await?
+        {
+            return Err(Refusal::conflict("This installment is already invoiced"));
         }
         if link.entry_ids.is_empty() {
             continue;
@@ -325,6 +334,7 @@ pub(crate) async fn apply_carry(
             .exec(conn)
             .await?;
         move_costs(conn, invoice_id, &old.id, new_id).await?;
+        move_installment(conn, invoice_id, &old.id, new_id).await?;
     }
     if !carry.release.is_empty() {
         domain::release_billed(conn, invoice_id, Some(&carry.release)).await?;
@@ -368,7 +378,7 @@ pub(crate) async fn release_credited(db: &PgPool, credit_note: &Value) -> Result
 
 // ── GET /api/accounting-time/unbilled ───────────────────────────────────────
 
-async fn base_currency(caller: &Caller) -> Result<String, DbErr> {
+pub(crate) async fn base_currency(caller: &Caller) -> Result<String, DbErr> {
     Ok(match resolve_entity_id(caller).await? {
         Some(entity) => resolve_entity_base_currency(&caller.db, &entity)
             .await
@@ -749,7 +759,7 @@ async fn checked_costs(
     Ok(costs)
 }
 
-fn terms_days(terms: Option<&str>) -> i64 {
+pub(crate) fn terms_days(terms: Option<&str>) -> i64 {
     terms
         .map(|t| t.chars().filter(char::is_ascii_digit).collect::<String>())
         .and_then(|d| d.parse::<i64>().ok())
@@ -807,7 +817,7 @@ pub(crate) async fn line_tax_rate(
         .map(|rate| rate.id))
 }
 
-async fn entity_locale(db: &PgPool, entity_id: &str) -> Result<&'static str, DbErr> {
+pub(crate) async fn entity_locale(db: &PgPool, entity_id: &str) -> Result<&'static str, DbErr> {
     let locale: Option<String> = entities::Entity::find_by_id(entity_id.to_owned())
         .select_only()
         .column(entities::Column::Locale)
@@ -1004,6 +1014,7 @@ pub(crate) async fn invoice_from_time(
                     project_id: line.project_id.clone(),
                     entry_ids: line.entry_ids.clone(),
                     costs: line.costs.clone(),
+                    ..LineLink::default()
                 })
                 .collect(),
         };
@@ -1027,6 +1038,7 @@ pub(crate) async fn invoice_from_time(
                     project_id: line.project_id.clone(),
                     entry_ids: line.entry_ids.clone(),
                     costs: line.costs.clone(),
+                    ..LineLink::default()
                 })
                 .collect(),
         };
@@ -1085,7 +1097,7 @@ pub(crate) async fn invoice_from_time(
 
 // ── GET /api/accounting-projects/:projectId/finance ─────────────────────────
 
-async fn entity_scope(caller: &Caller) -> Result<EntityScopeCondition, DbErr> {
+pub(crate) async fn entity_scope(caller: &Caller) -> Result<EntityScopeCondition, DbErr> {
     let request = request_entity(caller).await?;
     Ok(entity_scope_condition(
         request_entity_scope(&request).as_deref(),

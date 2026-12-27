@@ -72,6 +72,10 @@ pub(crate) const HR_TASKS: &str = weldsuite_hr::HR_TASKS_CONSUMER;
 /// for `accounting_document:created`, when the Rust backend serves WeldBooks.
 pub(crate) const BOOKS_OCR: &str = "books-ocr";
 
+/// The durable that drafts the installments of a completed milestone
+/// (WeldBooks, Rust only, ADR BOOKS-018).
+pub(crate) const BOOKS_INSTALLMENTS: &str = "books-installments";
+
 /// The inbound mail subscriber (MAIL-010): not on the hub but on its own
 /// stream, which Haraka publishes to.
 pub(crate) const MAIL_INBOUND: &str = "mail-inbound";
@@ -640,6 +644,7 @@ impl ConsumeConfig {
                 .chain(core_served().then_some(BOL_SYNC))
                 .chain(hr_served().then_some(HR_TASKS))
                 .chain(books_served().then_some(BOOKS_OCR))
+                .chain(books_served().then_some(BOOKS_INSTALLMENTS))
                 .chain(reach_send.then_some(REACH_SEND))
                 .chain(bound_send.then_some(BOUND_SEND))
                 .chain(reach_warmup.then_some(REACH_WARMUP_SEND))
@@ -680,6 +685,7 @@ impl ConsumeConfig {
                 || id == BOL_SYNC
                 || id == HR_TASKS
                 || id == BOOKS_OCR
+                || id == BOOKS_INSTALLMENTS
                 || id == REACH_SEND
                 || id == BOUND_SEND
                 || id == REACH_WARMUP_SEND
@@ -881,6 +887,7 @@ mod tests {
         }
         if books_served() {
             expected.push(BOOKS_OCR);
+            expected.push(BOOKS_INSTALLMENTS);
         }
         assert_eq!(config.subscribers, expected);
         assert_eq!(config.stream, "ENTITY_EVENTS");

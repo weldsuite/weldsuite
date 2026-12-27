@@ -6056,7 +6056,7 @@
     },
     {
       "app": "WeldFlow",
-      "description": "Follow what a project costs, compare it with what is done, forecast the final cost and invoice the billable hours.",
+      "description": "Follow what a project costs, compare it with what is done, forecast the final cost, and invoice the billable hours or a fixed price in installments.",
       "path": "/weldflow/finance",
       "sections": [
         {
@@ -6091,7 +6091,7 @@
         },
         {
           "id": "invoicing",
-          "text": "**Invoicing** shows what of the project is **Invoiced**, **In draft** and still to invoice: the **Unbilled hours** and their value. You need access to WeldBooks to see it.\n\nBefore you can invoice, set the project's **Customer** and **Hourly rate** under **Settings → General → Billing**.\n\nClick **Create invoice** to open the project's billable hours in WeldBooks and put them on an invoice. Supplier bills and approved expense claims that are booked to the project can go on the same invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).\n\nHours that are on an invoice are marked **Invoiced** in the timesheet and can't be changed there. To change them, credit the whole invoice first.",
+          "text": "**Invoicing** shows what of the project is **Invoiced**, **In draft** and still to invoice: the **Unbilled hours** and their value. You need access to WeldBooks to see it.\n\nBefore you can invoice, set the project's **Customer** and **Hourly rate** under **Settings → General → Billing**.\n\nClick **Create invoice** to open the project's billable hours in WeldBooks and put them on an invoice. Supplier bills and approved expense claims that are booked to the project can go on the same invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).\n\nHours that are on an invoice are marked **Invoiced** in the timesheet and can't be changed there. To change them, credit the whole invoice first.\n\n### Bill a fixed price in installments\n\nUnder **Installments** you invoice a fixed price in parts, for example 30% at the start and 70% on delivery.\n\n1. Fill in the **Project price**, excluding tax, and click **Save price**. You only need it for percentages.\n2. Click **Add installment** and give it a name.\n3. Choose **Percentage** or **Amount** and fill it in.\n4. Choose **On a date** and pick the date, or **At a milestone** and pick one of the project's [milestones](/weldflow/gantt).\n5. Click **Save**.\n\nWhen the date arrives, or when someone marks the milestone as completed in the **Gantt**, WeldBooks makes a draft invoice for the project's customer and notifies the project manager. Dates are checked once a day, at night. Nothing is sent to your customer: open the draft, check it and send it yourself. Click **Create invoice** to make the draft earlier.\n\n| Status | Meaning |\n| --- | --- |\n| **Planned** | Not due yet |\n| **Due** | The date has passed or the milestone is completed, and there is no invoice yet |\n| **In draft** | The draft invoice is ready to check and send |\n| **Invoiced** | The invoice is final |\n\nIf something is missing, such as the project's customer, the installment says what to set. An installment that is on an invoice can't be changed. Delete the draft invoice first; WeldBooks doesn't make that draft again by itself, so click **Create invoice** when you want a new one.\n\n**Hours on a fixed-price project**\nLogged hours still show under **Unbilled hours**. If the fixed price covers them, mark them as non-billable so they aren't invoiced as well.",
           "title": "Invoicing"
         },
         {
@@ -6114,7 +6114,7 @@
         },
         {
           "id": "plan-on-the-timeline",
-          "text": "**Baseline** opens the timeline: tasks on the left, bars on the right.\n\n- Choose **Day**, **Week**, **Month** or **Quarter**, and click **Today** to jump back to today.\n- Drag a bar to move a task, or drag its ends to change the start and due date.\n- Click **Add Task** to add a task.\n- Filter on **Status**, **Assignee** or **Priority**, or type in **Search tasks...**.\n\nRight-click a task bar for **View task**, **Rename**, **Copy link**, **Add subtask**, **Add Milestone** (a milestone on that task's date) and **Remove from roadmap**, which deletes the task. Click a milestone to rename it, change its date or remove it.\n\nOnly tasks with dates show as bars.",
+          "text": "**Baseline** opens the timeline: tasks on the left, bars on the right.\n\n- Choose **Day**, **Week**, **Month** or **Quarter**, and click **Today** to jump back to today.\n- Drag a bar to move a task, or drag its ends to change the start and due date.\n- Click **Add Task** to add a task.\n- Filter on **Status**, **Assignee** or **Priority**, or type in **Search tasks...**.\n\nRight-click a task bar for **View task**, **Rename**, **Copy link**, **Add subtask**, **Add Milestone** (a milestone on that task's date) and **Remove from roadmap**, which deletes the task. Click a milestone to mark it as completed, rename it, change its date or remove it.\n\nOnly tasks with dates show as bars.",
           "title": "Plan on the timeline"
         },
         {

@@ -137,6 +137,50 @@ export interface ProjectFinance {
   costs?: FinanceAmount[];
 }
 
+/** Why an installment that is due could not be drafted. */
+export type InstallmentBlock = 'noCustomer' | 'notBillable' | 'noPrice' | 'noEntity';
+
+/** One part of a project's fixed price; shapes mirror `rust/modules/books-sales/src/installments.rs`. */
+export interface Installment {
+  id: string;
+  name: string;
+  /** Decimal text; null for a percentage. */
+  amount: string | null;
+  percentage: string | null;
+  /** What it invoices; null for a percentage while the project has no price. */
+  total: string | null;
+  /** `YYYY-MM-DD`; null when a milestone makes it due. */
+  dueOn: string | null;
+  milestoneId: string | null;
+  /** Null for a date, and when the milestone was removed. */
+  milestone: { id: string; name: string; dueOn: string | null; completed: boolean } | null;
+  status: 'planned' | 'due' | 'invoiced';
+  invoice: { id: string; invoiceNumber: string | null; status: string } | null;
+  blockedReason: InstallmentBlock | null;
+}
+
+export interface InstallmentSchedule {
+  projectId: string;
+  /** The fixed price percentages are of; null when none is set. */
+  price: string | null;
+  currency: string;
+  customer: { contactId: string; name: string } | null;
+  isBillable: boolean;
+  /** Soonest first. */
+  installments: Installment[];
+}
+
+/** An `amount` or a `percentage`, due on `dueOn` or at `milestoneId`. */
+export interface InstallmentInput {
+  name: string;
+  amount?: string;
+  percentage?: string;
+  dueOn?: string;
+  milestoneId?: string;
+}
+
+const installmentsPath = (projectId: string) => `/accounting-projects/${encodeURIComponent(projectId)}/installments`;
+
 export const timeBillingApi = {
   unbilled: (params: UnbilledParams = {}) =>
     weldbooksApi.get<DataEnvelope<UnbilledCustomer[]>>(`/accounting-time/unbilled${buildQuery({ ...params })}`),
@@ -144,4 +188,16 @@ export const timeBillingApi = {
     weldbooksApi.post<DataEnvelope<InvoiceFromTime>>('/invoices/from-time', input),
   projectFinance: (projectId: string) =>
     weldbooksApi.get<DataEnvelope<ProjectFinance>>(`/accounting-projects/${encodeURIComponent(projectId)}/finance`),
+  installments: (projectId: string) =>
+    weldbooksApi.get<DataEnvelope<InstallmentSchedule>>(installmentsPath(projectId)),
+  setProjectPrice: (projectId: string, price: string | null) =>
+    weldbooksApi.put<DataEnvelope<InstallmentSchedule>>(installmentsPath(projectId), { price }),
+  addInstallment: (projectId: string, input: InstallmentInput) =>
+    weldbooksApi.post<DataEnvelope<{ id: string }>>(installmentsPath(projectId), input),
+  updateInstallment: (projectId: string, id: string, input: InstallmentInput) =>
+    weldbooksApi.put<DataEnvelope<{ id: string }>>(`${installmentsPath(projectId)}/${encodeURIComponent(id)}`, input),
+  removeInstallment: (projectId: string, id: string) =>
+    weldbooksApi.delete<void>(`${installmentsPath(projectId)}/${encodeURIComponent(id)}`),
+  invoiceInstallment: (projectId: string, id: string) =>
+    weldbooksApi.post<DataEnvelope<Invoice>>(`${installmentsPath(projectId)}/${encodeURIComponent(id)}/invoice`, {}),
 };

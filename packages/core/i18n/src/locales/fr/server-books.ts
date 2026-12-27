@@ -19,6 +19,23 @@ export const serverStrings = {
       body: "La facture récurrente a créé la facture {number}, mais elle n’a pas pu être envoyée par e-mail au client. {reason}"
     }
   },
+  /** What the project's manager is told about an installment that is due ("ready" or "waiting"). */
+  installments: {
+    ready: {
+      title: "Brouillon de facture prêt : {name}",
+      body: "L’échéance {name} de {project} est arrivée. Vérifiez le brouillon de facture et envoyez-le."
+    },
+    waiting: {
+      title: "L’échéance {name} ne peut pas encore être facturée",
+      body: "Elle est arrivée pour {project}, mais il n’y a pas de brouillon de facture. {reason}"
+    },
+    blocked: {
+      noCustomer: "Définissez d’abord le client du projet.",
+      notBillable: "Le projet n’est pas facturable.",
+      noPrice: "Définissez d’abord le prix du projet.",
+      noEntity: "Son entité juridique n’existe plus."
+    }
+  },
   statement: {
     title: 'Relevé des postes ouverts',
     invoice: 'Facture',

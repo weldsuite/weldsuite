@@ -99,7 +99,11 @@ pub(crate) async fn create_contact(
         company_id: Set(customer.company.then(|| customer.id.clone())),
         person_id: Set((!customer.company).then(|| customer.id.clone())),
         billing_address: Set(customer.address),
-        owner_id: Set(caller.user().map(str::to_owned)),
+        // A contact the daily run made for an installment has no owner.
+        owner_id: Set(caller
+            .user()
+            .filter(|user| *user != crate::installments::SYSTEM_USER)
+            .map(str::to_owned)),
         created_at: Set(now),
         updated_at: Set(now),
         ..Default::default()

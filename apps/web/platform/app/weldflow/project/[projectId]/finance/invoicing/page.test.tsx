@@ -20,6 +20,11 @@ vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   }),
 }));
 
+// The installments have their own tests; here only that the page shows them.
+vi.mock('./_components/installments-section', () => ({
+  InstallmentsSection: ({ projectId }: { projectId: string }) => <div data-testid="installments">{projectId}</div>,
+}));
+
 import ProjectInvoicingPage from './page';
 import { renderWithProviders } from '@/app/weldbooks/invoices/components/test-utils';
 
@@ -59,6 +64,7 @@ describe('a project’s invoicing figures', () => {
     expect(screen.getByText(copy.unbilledCosts).closest('[data-slot="card"]')).toHaveTextContent('EUR 120.00');
     expect(screen.getByText(copy.costs).closest('[data-slot="card"]')).toHaveTextContent('EUR 320.00');
     expect(api.get).toHaveBeenCalledWith('/accounting-projects/prj_1/finance');
+    expect(screen.getByTestId('installments')).toHaveTextContent('prj_1');
   });
 
   it('opens the Unbilled time page filtered to this project from "Create invoice"', async () => {
