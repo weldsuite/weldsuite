@@ -6,8 +6,9 @@
 //! An order WeldCommerce priced with the EU VAT engine (`vat_treatment` set,
 //! ADR COM-014) is invoiced from its own lines, rates and treatment, not
 //! calculated again: the invoice cannot disagree with the order. Its VAT is
-//! linked to the entity's own rate ([`crate::order_vat`]). A
-//! reverse-charge order carries the reverse-charge tax category.
+//! linked to the entity's own rate ([`crate::order_vat`]). The invoice of a
+//! reverse-charge order carries the tax category of goods to a business in
+//! another EU country, and the VAT number the buyer ordered with.
 
 use axum::extract::{Path, State};
 use axum::response::Response;
@@ -44,7 +45,7 @@ use weldsuite_schema::tenant::{entities, order_items, orders, parties, products,
 use super::write::{runtime, tax_address};
 use super::{numeric_text, row_json};
 use crate::errors::SalesError;
-use crate::order_vat::link;
+use crate::order_vat::{link, reverse_charge_number};
 use crate::persist::{
     calculate_draft_tax, engine_unavailable_warning, invoice_tax_columns, item_tax_columns, text,
 };
@@ -316,6 +317,14 @@ struct StoredEuInvoice {
     treatment: EuTreatment,
     lines: Vec<OrderLine>,
     calc: CalculatedDocumentTax,
+}
+
+/// The buyer's VAT number of a reverse-charge order. Of another order it can be
+/// one VIES rejected, and then the buyer was charged as a consumer.
+fn buyer_number(order: &Value) -> Option<&str> {
+    (text(order, "vatTreatment").and_then(EuTreatment::parse) == Some(EuTreatment::ReverseCharge))
+        .then(|| reverse_charge_number(text(order, "buyerVatNumber")))
+        .flatten()
 }
 
 /// `"21.00"` as 2100.
@@ -626,7 +635,9 @@ pub(crate) async fn from_order(
         stored_eu_invoice(&order, &items, seller_country.as_deref().unwrap_or(""))
     {
         let rates = SalesRates::load(db, &entity_id).await?;
-        link(&mut stored.calc, stored.treatment, &rates);
+        if stored.treatment != EuTreatment::ReverseCharge || buyer_number(&order).is_some() {
+            link(&mut stored.calc, stored.treatment, &rates);
+        }
         let number = next_entity_number(db, &entity_id, SequenceType::Invoice)
             .await?
             .formatted;
@@ -841,6 +852,7 @@ async fn finish(
     invoice.insert("contactId".into(), json!(contact_id));
     invoice.insert("contactName".into(), or_null("customerName"));
     invoice.insert("contactEmail".into(), or_null("customerEmail"));
+    invoice.insert("contactTaxNumber".into(), json!(buyer_number(order)));
     invoice.insert("issueDate".into(), json!(at));
     invoice.insert("dueDate".into(), json!(due));
     invoice.insert("currency".into(), json!(currency));

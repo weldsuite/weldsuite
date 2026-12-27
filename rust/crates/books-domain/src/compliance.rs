@@ -269,12 +269,20 @@ pub async fn validate_invoice_for_finalize(
     }
 
     if invoice_uses_reverse_charge(categories) {
-        let buyer = get_contact_vat_number(db, invoice["contactId"].as_str()).await?;
+        let ordered = crate::order_vat::buyer_vat_number(invoice).map(str::to_owned);
+        let from_order = ordered.is_some();
+        let buyer = match ordered {
+            Some(number) => Some(number),
+            None => get_contact_vat_number(db, invoice["contactId"].as_str()).await?,
+        };
         match buyer.as_deref().filter(|v| !v.is_empty()) {
             None => check.errors.push("Reverse-charge / intracommunautaire invoices require the customer's VAT number on their company record.".to_owned()),
             Some(vat) => {
                 let vies = check_vat_number(db, http, vat).await?;
-                if vies.available && !vies.valid {
+                if vies.available && !vies.valid && from_order {
+                    // It was valid when the order was placed, which decides the VAT.
+                    check.warnings.push(format!("Customer VAT number {vat} was valid when the order was placed, but VIES no longer accepts it. The invoice was finalized without VAT, as ordered; check the number with the customer."));
+                } else if vies.available && !vies.valid {
                     check.errors.push(format!("Customer VAT number {vat} failed VIES validation — the 0% reverse-charge treatment is not allowed with an invalid number."));
                 } else if !vies.available {
                     check.warnings.push(format!("VIES is currently unavailable — could not verify customer VAT number {vat}. The invoice was finalized; re-validate later."));

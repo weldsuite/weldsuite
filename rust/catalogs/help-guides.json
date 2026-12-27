@@ -2258,7 +2258,7 @@
         },
         {
           "id": "icp-declaration",
-          "text": "When you made 0%-rated supplies to businesses in other EU countries, you also file the ICP declaration (EC sales list).\n\n1. On **Reports** → **VAT Returns**, find **EC sales list (ICP)**.\n2. Click **Calculate ICP** and choose the period.\n3. Check the customers and their totals.\n\nCustomers without a VAT number are left out, and WeldBooks tells you how many. Add their VAT number to the contact and calculate again.\n\nWhen your WeldSuite files through Digipoort, click **File** next to the declaration, and **Check status** later. Otherwise, enter the figures in Mijn Belastingdienst Zakelijk yourself. An ICP declaration that is not filed can be deleted.",
+          "text": "When you made 0%-rated supplies to businesses in other EU countries, you also file the ICP declaration (EC sales list).\n\n1. On **Reports** → **VAT Returns**, find **EC sales list (ICP)**.\n2. Click **Calculate ICP** and choose the period.\n3. Check the customers and their totals.\n\nCustomers without a VAT number are left out, and WeldBooks tells you how many. Add their VAT number to the contact and calculate again.\n\nSales from your webshop to businesses in other EU countries are included too. WeldBooks uses the VAT number the customer ordered with, so you don't have to add it to the contact.\n\nWhen your WeldSuite files through Digipoort, click **File** next to the declaration, and **Check status** later. Otherwise, enter the figures in Mijn Belastingdienst Zakelijk yourself. An ICP declaration that is not filed can be deleted.",
           "title": "ICP declaration"
         },
         {

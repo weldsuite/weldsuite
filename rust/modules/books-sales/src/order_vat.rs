@@ -25,6 +25,12 @@ fn filled<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
     text(row, key).filter(|v| !v.is_empty())
 }
 
+/// The VAT number a reverse-charge order was placed with. Without one its
+/// invoice stays unlinked: linked, it could not be finalised.
+pub(crate) fn reverse_charge_number(stored: Option<&str>) -> Option<&str> {
+    stored.map(str::trim).filter(|number| !number.is_empty())
+}
+
 /// Link the lines and the VAT breakdown of an invoice being made to `rates`.
 pub(crate) fn link(calc: &mut CalculatedDocumentTax, treatment: EuTreatment, rates: &SalesRates) {
     for line in &mut calc.processed_items {
@@ -55,15 +61,26 @@ pub(crate) async fn link_draft(
     if !unlinked || text(invoice, "type") == Some("credit_note") {
         return Ok(());
     }
-    let treatment: Option<Option<String>> = orders::Entity::find_by_id(order_id.to_owned())
-        .select_only()
-        .column(orders::Column::VatTreatment)
-        .into_tuple()
-        .one(&orm(db))
-        .await?;
-    let Some(treatment) = treatment.flatten().as_deref().and_then(EuTreatment::parse) else {
+    let order: Option<(Option<String>, Option<String>)> =
+        orders::Entity::find_by_id(order_id.to_owned())
+            .select_only()
+            .column(orders::Column::VatTreatment)
+            .column(orders::Column::BuyerVatNumber)
+            .into_tuple()
+            .one(&orm(db))
+            .await?;
+    let (treatment, vat_number) = order.unwrap_or_default();
+    let Some(treatment) = treatment.as_deref().and_then(EuTreatment::parse) else {
         return Ok(());
     };
+    let mut header = Map::new();
+    if treatment == EuTreatment::ReverseCharge {
+        let Some(number) = reverse_charge_number(vat_number.as_deref()) else {
+            return Ok(());
+        };
+        invoice["contactTaxNumber"] = json!(number);
+        header.insert("contactTaxNumber".to_owned(), json!(number));
+    }
     let rates = SalesRates::load(db, text(invoice, "entityId").unwrap_or_default()).await?;
     let mut linked = false;
     if let Some(rows) = invoice["taxBreakdown"].as_array_mut() {
@@ -75,7 +92,6 @@ pub(crate) async fn link_draft(
         return Ok(());
     }
     let mut tx = db.begin().await.map_err(weldsuite_db::orm_error)?;
-    let mut header = Map::new();
     header.insert("taxBreakdown".to_owned(), invoice["taxBreakdown"].clone());
     INVOICES
         .patch_raw(
