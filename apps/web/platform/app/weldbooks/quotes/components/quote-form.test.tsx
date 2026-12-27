@@ -8,6 +8,10 @@ const env = vi.hoisted(() => ({
   salesApi: { createQuote: vi.fn(), updateQuote: vi.fn() },
 }));
 
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }),
+}));
 vi.mock('sonner', () => ({ toast: env.toast }));
 vi.mock('@/lib/api/domains/weldbooks-sales', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/domains/weldbooks-sales')>()),
@@ -193,8 +197,25 @@ describe('QuoteForm', () => {
         lines: [{ description: 'Ontwerp', quantity: 2, unitPrice: 300, discountPercent: 10, taxRateId: 'tr_0', taxRate: 0 }],
         notes: 'Let op',
         paymentTerms: '14 dagen',
+        termsAndConditions: null,
       });
       await waitFor(() => expect(env.push).toHaveBeenCalledWith('/weldbooks/quotes?stack=quote:q_1'));
+    });
+
+    it('clears a text that was emptied, and asks for a date that was', async () => {
+      const user = userEvent.setup();
+      env.salesApi.updateQuote.mockResolvedValue({ data: { id: 'q_1' } });
+      renderWithProviders(<QuoteForm mode="edit" quote={quote} />);
+      await user.clear(screen.getByDisplayValue('Let op'));
+      await user.clear(screen.getByLabelText('Valid until'));
+      await user.click(screen.getByRole('button', { name: 'Save quote' }));
+      expect(await screen.findByText('Choose a date.')).toBeInTheDocument();
+      expect(env.salesApi.updateQuote).not.toHaveBeenCalled();
+
+      await user.type(screen.getByLabelText('Valid until'), '2026-12-15');
+      await user.click(screen.getByRole('button', { name: 'Save quote' }));
+      await waitFor(() => expect(env.salesApi.updateQuote).toHaveBeenCalledTimes(1));
+      expect(env.salesApi.updateQuote.mock.calls[0][1]).toMatchObject({ notes: null, validUntil: '2026-12-15' });
     });
 
     it('says an accepted quote can no longer change when the server refuses with 409', async () => {

@@ -17,6 +17,7 @@ import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { ContactPicker } from '@/components/accounting/contact-picker';
 import { useAccountingTaxRates } from '@/hooks/queries/use-accounting-queries';
 import { useCreateQuote, useUpdateQuote } from '@/hooks/queries/use-weldbooks-sales-queries';
@@ -25,11 +26,11 @@ import type { QuoteDetail, QuoteInput } from '@/lib/api/domains/weldbooks-sales'
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { addDaysToIsoDate } from '@/lib/weldbooks/format';
-import { defaultTaxRateId, taxRateLabel, taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
+import { defaultTaxRateId, taxRateLabel, taxRatesFor, type TaxRateOption } from '@/lib/weldbooks/tax-rate-options';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { InvoiceEditorLayout } from '../../invoices/components/invoice-editor-layout';
 import { ProductPicker } from '../../invoices/components/product-picker';
-import { NO_TAX_RATE } from '@/lib/weldbooks/document-tax';
+import { barePercentageOptions, lineRatePayload, NO_TAX_RATE, storedLineRate } from '@/lib/weldbooks/document-tax';
 
 const DEFAULT_VALID_DAYS = 30;
 
@@ -61,6 +62,12 @@ const emptyLine = (taxRateId: string): LineValues => ({
   taxRateId,
   productId: '',
 });
+
+/** The rate's id, unless the line only has a percentage. */
+function rateIdOf(value: string): { taxRateId?: string } {
+  const { taxRateId } = lineRatePayload(value);
+  return taxRateId ? { taxRateId } : {};
+}
 
 /** A number typed in a field: empty is allowed where `required` is false. */
 function numberOf(text: string): number {
@@ -106,7 +113,7 @@ function buildDefaults(
             quantity: String(line.quantity ?? 1),
             unitPrice: String(line.unitPrice),
             discountPercent: Number(line.discountPercent ?? 0) > 0 ? String(line.discountPercent) : '',
-            taxRateId: line.taxRateId ?? taxRateId,
+            taxRateId: storedLineRate(line) ?? NO_TAX_RATE,
             productId: line.productId ?? '',
           }))
         : [emptyLine(taxRateId)],
@@ -140,7 +147,10 @@ export function QuoteForm({
   const { formatMoney, formatDate, today } = useWeldbooksFormat();
   const { data: taxRatesData } = useAccountingTaxRates();
   const taxRates = useMemo(
-    () => taxRatesFor(taxRatesData?.data ?? [], 'sales', quote?.lines.map((line) => line.taxRateId)),
+    (): TaxRateOption[] => [
+      ...taxRatesFor(taxRatesData?.data ?? [], 'sales', quote?.lines.map((line) => line.taxRateId)),
+      ...barePercentageOptions(quote?.lines),
+    ],
     [taxRatesData, quote],
   );
   const defaultRateId = defaultTaxRateId(taxRatesData?.data, 'sales') ?? NO_TAX_RATE;
@@ -152,8 +162,9 @@ export function QuoteForm({
       z.object({
         contactId: z.string().min(1, copy.contactRequired),
         name: z.string().trim().min(1, copy.nameRequired).max(200),
-        validFrom: z.string(),
-        validUntil: z.string(),
+        // A quote always has both dates: an emptied one would keep the old date without a word.
+        validFrom: z.string().min(1, copy.dateRequired),
+        validUntil: z.string().min(1, copy.dateRequired),
         notes: z.string().max(5000),
         paymentTerms: z.string().max(500),
         termsAndConditions: z.string().max(10_000),
@@ -179,6 +190,7 @@ export function QuoteForm({
     // The submit handler below moves the focus itself: the customer picker is not a plain field.
     shouldFocusError: false,
   });
+  const { allowLeave, leaveDialog } = useLeaveGuard(() => form.getValues());
   const { fields, append, remove } = useFieldArray({ control: form.control, name: 'lines' });
   const errors = form.formState.errors;
   const watchedLines = useWatch({ control: form.control, name: 'lines' });
@@ -216,12 +228,18 @@ export function QuoteForm({
     }
   };
 
+  /** The API keeps a text that is left out, so on edit an emptied one goes as null. */
+  const optionalText = (key: 'notes' | 'paymentTerms' | 'termsAndConditions', value: string) => {
+    if (value.trim()) return { [key]: value };
+    return mode === 'edit' ? { [key]: null } : {};
+  };
+
   const payloadOf = (values: QuoteFormValues): QuoteInput => ({
     contactId: values.contactId,
     name: values.name.trim(),
     ...(currency ? { currency } : {}),
-    ...(values.validFrom ? { validFrom: values.validFrom } : {}),
-    ...(values.validUntil ? { validUntil: values.validUntil } : {}),
+    validFrom: values.validFrom,
+    validUntil: values.validUntil,
     lines: values.lines.map((line) => {
       const rate = taxRates.find((candidate) => candidate.id === line.taxRateId);
       const discount = numberOf(line.discountPercent);
@@ -230,13 +248,13 @@ export function QuoteForm({
         quantity: numberOf(line.quantity),
         unitPrice: numberOf(line.unitPrice),
         ...(discount > 0 ? { discountPercent: discount } : {}),
-        ...(rate ? { taxRateId: rate.id, taxRate: Number(rate.rate ?? 0) } : {}),
+        ...(rate ? { ...rateIdOf(rate.id), taxRate: Number(rate.rate ?? 0) } : {}),
         ...(line.productId ? { productId: line.productId } : {}),
       };
     }),
-    ...(values.notes.trim() ? { notes: values.notes } : {}),
-    ...(values.paymentTerms.trim() ? { paymentTerms: values.paymentTerms.trim() } : {}),
-    ...(values.termsAndConditions.trim() ? { termsAndConditions: values.termsAndConditions } : {}),
+    ...optionalText('notes', values.notes),
+    ...optionalText('paymentTerms', values.paymentTerms.trim()),
+    ...optionalText('termsAndConditions', values.termsAndConditions),
   });
 
   const submit = form.handleSubmit(
@@ -251,6 +269,7 @@ export function QuoteForm({
           { id: quote.id, input },
           {
             onSuccess: () => {
+              allowLeave();
               toast.success(copy.updated);
               router.push(`/weldbooks/quotes?stack=quote:${encodeURIComponent(quote.id)}`);
             },
@@ -261,6 +280,7 @@ export function QuoteForm({
       }
       create.mutate(input, {
         onSuccess: (res) => {
+          allowLeave();
           toast.success(copy.created);
           router.push(`/weldbooks/quotes?stack=quote:${encodeURIComponent(res.data.id)}`);
         },
@@ -271,6 +291,8 @@ export function QuoteForm({
     (invalid) => {
       if (invalid.contactId) document.getElementById('quote-contact')?.focus();
       else if (invalid.name) form.setFocus('name');
+      else if (invalid.validFrom) form.setFocus('validFrom');
+      else if (invalid.validUntil) form.setFocus('validUntil');
     },
   );
 
@@ -321,11 +343,25 @@ export function QuoteForm({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="quote-valid-from">{copy.validFrom}</Label>
-            <Input id="quote-valid-from" type="date" {...form.register('validFrom')} />
+            <Input
+              id="quote-valid-from"
+              type="date"
+              aria-invalid={errors.validFrom ? true : undefined}
+              aria-describedby={errors.validFrom ? 'quote-valid-from-error' : undefined}
+              {...form.register('validFrom')}
+            />
+            <FieldError id="quote-valid-from-error" message={errors.validFrom?.message} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="quote-valid-until">{copy.validUntil}</Label>
-            <Input id="quote-valid-until" type="date" {...form.register('validUntil')} />
+            <Input
+              id="quote-valid-until"
+              type="date"
+              aria-invalid={errors.validUntil ? true : undefined}
+              aria-describedby={errors.validUntil ? 'quote-valid-until-error' : undefined}
+              {...form.register('validUntil')}
+            />
+            <FieldError id="quote-valid-until-error" message={errors.validUntil?.message} />
           </div>
         </div>
       ),
@@ -466,6 +502,7 @@ export function QuoteForm({
   ];
 
   return (
+    <>
     <InvoiceEditorLayout
       title={mode === 'edit' ? copy.editTitle : copy.newTitle}
       sections={sections}
@@ -498,5 +535,7 @@ export function QuoteForm({
       backLink="/weldbooks/quotes"
       backText={copy.back}
     />
+    {leaveDialog}
+    </>
   );
 }

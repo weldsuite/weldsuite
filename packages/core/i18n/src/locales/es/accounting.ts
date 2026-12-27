@@ -1582,6 +1582,7 @@ export const accounting = {
     titleOut: 'Conciliar con facturas de compra o notas de crédito',
     hintIn: 'Elige una o varias facturas abiertas que paga esta transacción. Busca por número, cliente o referencia.',
     hintOut: 'Elige una o varias facturas de compra abiertas, o notas de crédito que reembolsa. Busca por número, proveedor o referencia.',
+    currencyHint: 'Solo aparecen documentos en {currency}, la moneda de esta transacción.',
     searchLabel: 'Buscar documentos abiertos',
     searchPlaceholder: 'Número, contacto o referencia',
     noDocuments: 'No se encontraron documentos abiertos.',
@@ -2243,6 +2244,7 @@ export const accounting = {
     sendFailed: 'No se pudo marcar la factura como enviada',
   },
   invoiceForm: {
+    loadFailed: 'No se ha podido cargar esta factura.',
     preview: 'Vista previa de la factura',
     numberOnSave: 'Se asigna al guardar',
     createDraft: 'Crear borrador',
@@ -2313,6 +2315,13 @@ export const accounting = {
     colStatus: 'Estado',
     noInvoices: 'No se encontraron facturas',
     emptyDescription: 'Crea tu primera factura para empezar',
+  },
+  /** Leaving a WeldBooks form with something filled in that was not saved. */
+  leaveGuard: {
+    title: '¿Salir sin guardar?',
+    description: 'Lo que has rellenado no se ha guardado. Si sales ahora, se perderá.',
+    leave: 'Salir',
+    stay: 'Seguir editando',
   },
   journalEntry: {
     newEntry: 'Nuevo Asiento Contable',

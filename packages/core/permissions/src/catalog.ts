@@ -272,7 +272,19 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
   objectPermissions('journal',       'Journal Entries',      ['read', 'create', 'update', 'delete', 'manage']),
   objectPermissions('accounts',      'Accounts',             ['read', 'create', 'update', 'delete', 'manage']),
   objectPermissions('banking',       'Banking',              ['read', 'create', 'update', 'delete', 'manage']),
-  objectPermissions('reports',       'Reports',              ['read', 'manage']),
+  // Fiscal periods, annual reports, VAT returns, ICP declarations and exchange
+  // rates are gated on these too, so the labels name them.
+  {
+    key: 'reports',
+    label: 'Reports',
+    permissions: [
+      { key: 'reports:read', label: 'View reports, fiscal periods and VAT returns' },
+      { key: 'reports:create', label: 'Create fiscal periods, annual reports and VAT returns' },
+      { key: 'reports:update', label: 'Close periods and file annual reports and VAT returns' },
+      { key: 'reports:delete', label: 'Delete fiscal periods, annual reports and VAT returns' },
+      { key: 'reports:manage', label: 'Manage reports' },
+    ],
+  },
   // Sales tax agencies, rates, returns, exemption certificates and 1099s.
   {
     key: 'taxes',

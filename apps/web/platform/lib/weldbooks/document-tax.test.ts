@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { TaxBreakdownRow } from '@/lib/api/domains/weldbooks-sales-tax-preview';
 import {
+  barePercentage,
+  barePercentageOptions,
   buildTaxPreviewRequest,
   exemptCertificateIdsOf,
   exemptNoticeText,
@@ -8,6 +10,8 @@ import {
   hasCompleteOverride,
   hasEngineUnavailableWarning,
   hasProviderSyncWarning,
+  lineRatePayload,
+  storedLineRate,
   taxWarningText,
   type TaxFormLine,
   type TaxPreviewInput,
@@ -311,5 +315,27 @@ describe('product tax codes', () => {
     expect(productTaxCode(null)).toBeNull();
     expect(isWeldTaxCode('shipping')).toBe(true);
     expect(isWeldTaxCode('txcd_10103001')).toBe(false);
+  });
+});
+
+describe('a line with a percentage but no rate of the list', () => {
+  it('keeps the percentage from the stored line to what is saved', () => {
+    const picked = storedLineRate({ taxRateId: null, taxRate: '21.0000' });
+    expect(barePercentage(picked)).toBe('21');
+    expect(lineRatePayload(picked)).toEqual({ taxRateId: null, taxRate: '21' });
+  });
+
+  it('prefers the rate of the list, and is no tax at zero or nothing', () => {
+    expect(storedLineRate({ taxRateId: 'tr_1', taxRate: '21' })).toBe('tr_1');
+    expect(lineRatePayload('tr_1')).toEqual({ taxRateId: 'tr_1' });
+    expect(storedLineRate({ taxRateId: null, taxRate: '0.0000' })).toBeNull();
+    expect(storedLineRate({})).toBeNull();
+    expect(lineRatePayload(null)).toEqual({ taxRateId: null });
+  });
+
+  it('offers each percentage once', () => {
+    const lines = [{ taxRate: '21' }, { taxRate: '21.00' }, { taxRate: '9' }, { taxRateId: 'tr_1', taxRate: '6' }, { taxRate: '0' }];
+    expect(barePercentageOptions(lines).map((option) => option.rate)).toEqual(['21', '9']);
+    expect(barePercentageOptions(undefined)).toEqual([]);
   });
 });

@@ -44,7 +44,7 @@ export default function BillsPage() {
   // overview opens the list already filtered and the filter survives navigation.
   const { activeFilters, onFiltersChange } = useUrlPillFilters(URL_FILTER_FIELDS, URL_FILTER_VALUES);
   const show = pillValue(activeFilters, 'show');
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingBills({
+  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteAccountingBills({
     search,
     status: pillValue(activeFilters, 'status'),
   });
@@ -147,6 +147,7 @@ export default function BillsPage() {
     <WeldbooksEntityList<BillRow>
       items={bills}
       isLoading={isLoading}
+      load={{ isError, refetch }}
       columns={columns}
       groups={groups}
       hasMore={hasNextPage}

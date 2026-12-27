@@ -24,8 +24,8 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
 }));
 // The form itself is covered by contact-form.test.tsx: here it only hands over a payload.
 vi.mock('../components/contact-form', () => ({
-  ContactForm: ({ onSubmit }: { onSubmit: (payload: Record<string, unknown>) => void }) => (
-    <button onClick={() => onSubmit({ name: 'Dave Different', firstName: 'Dave', lastName: 'Different', email: 'other@example.com', role: 'supplier' })}>
+  ContactForm: ({ onSubmit }: { onSubmit: (payload: Record<string, unknown>, allowLeave: () => void) => void }) => (
+    <button onClick={() => onSubmit({ name: 'Dave Different', firstName: 'Dave', lastName: 'Different', email: 'other@example.com', role: 'supplier' }, vi.fn())}>
       submit-form
     </button>
   ),

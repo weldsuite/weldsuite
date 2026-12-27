@@ -307,7 +307,9 @@ export function MatchDocumentsPanel({
         <h3 id={`${ids}-title`} className="text-sm font-medium">
           {heading.title}
         </h3>
-        <p className="text-xs text-muted-foreground">{heading.hint}</p>
+        <p className="text-xs text-muted-foreground">
+          {heading.hint} {tl.currencyHint.replace('{currency}', currency)}
+        </p>
       </div>
 
       <search className="space-y-1">

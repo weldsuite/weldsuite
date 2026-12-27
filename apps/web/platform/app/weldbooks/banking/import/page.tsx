@@ -6,6 +6,7 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Label } from '@weldsuite/ui/components/label';
 import {
   Select,
@@ -68,7 +69,9 @@ export default function BankImportPage() {
   const isUs = isUsJurisdictionCode(jurisdictionCode);
   const { formatMoney, formatDate } = useWeldbooksFormat();
 
-  const { data: accountsRes, isLoading: accountsLoading } = useBankAccounts();
+  const accountsQuery = useBankAccounts();
+  const { data: accountsRes, isLoading: accountsLoading } = accountsQuery;
+  const accountsFailed = accountsQuery.isError && !accountsRes;
   const accounts = useMemo(() => (accountsRes?.data ?? []).filter((a) => a.isActive !== false), [accountsRes]);
 
   const [accountId, setAccountId] = useState(search.accountId ?? '');
@@ -264,7 +267,8 @@ export default function BankImportPage() {
                   ))}
                 </SelectContent>
               </Select>
-              {!accountsLoading && accounts.length === 0 ? (
+              {accountsFailed ? <ErrorState onRetry={() => void accountsQuery.refetch()} /> : null}
+              {!accountsLoading && !accountsFailed && accounts.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{ti.noAccounts}</p>
               ) : null}
             </CardContent>

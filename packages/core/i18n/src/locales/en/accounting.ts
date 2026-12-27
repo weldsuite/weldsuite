@@ -1901,6 +1901,7 @@ export const accounting = {
       titleOut: 'Match to bills or credit notes',
       hintIn: 'Pick one or more open invoices this transaction pays. Search by number, customer or reference.',
       hintOut: 'Pick one or more open bills, or credit notes it refunds. Search by number, supplier or reference.',
+      currencyHint: 'Only documents in {currency} are listed, the currency of this transaction.',
       searchLabel: 'Search open documents',
       searchPlaceholder: 'Number, contact or reference',
       noDocuments: 'No open documents found.',
@@ -2618,6 +2619,7 @@ export const accounting = {
 
     // Invoice form (edit)
     invoiceForm: {
+      loadFailed: 'This invoice could not be loaded.',
       preview: 'Invoice preview',
       numberOnSave: 'Assigned on save',
       createDraft: 'Create draft',
@@ -2694,6 +2696,13 @@ export const accounting = {
     },
 
     // Journal entry pages
+    /** Leaving a WeldBooks form with something filled in that was not saved. */
+    leaveGuard: {
+      title: 'Leave without saving?',
+      description: 'What you filled in has not been saved. If you leave now, it is lost.',
+      leave: 'Leave',
+      stay: 'Keep editing',
+    },
     journalEntry: {
       newEntry: 'New journal entry',
       entryDetails: 'Entry details',

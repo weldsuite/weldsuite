@@ -21,6 +21,7 @@ import {
 } from '@/hooks/queries/use-accounting-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { DimensionSelects } from '@/app/weldbooks/invoices/components/dimension-selects';
 import { ProjectSelect } from '@/components/weldflow/project-select';
 import { useDescribeError } from '@/app/weldbooks/invoices/components/sales-tax-error-notice';
@@ -72,6 +73,8 @@ export default function AddJournalEntryPage() {
   /** Why the lines can not be submitted yet, after a submit. */
   const [linesProblem, setLinesProblem] = useState<string | null>(null);
 
+  const { allowLeave, leaveDialog } = useLeaveGuard(() => ({ date, description, reference, lines }));
+
   const totalDebit = lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
   const totalCredit = lines.reduce((s, l) => s + (Number(l.credit) || 0), 0);
   const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01;
@@ -121,6 +124,7 @@ export default function AddJournalEntryPage() {
       toast.error(tj.createFailed, { description: describeError(err) });
       return;
     }
+    allowLeave();
     toast.success(tj.created);
     navigate({ to: '/weldbooks/journal' });
   };
@@ -310,6 +314,7 @@ export default function AddJournalEntryPage() {
           </Button>
         </div>
       </form>
+      {leaveDialog}
     </div>
   );
 }

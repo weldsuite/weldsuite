@@ -8,6 +8,7 @@
 
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KeyboardHelp } from '@weldsuite/ui/components/keyboard-help';
 import { ReconciliationRuleFormDialog } from '@/components/accounting/reconciliation-rule-form-dialog';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
@@ -87,6 +88,7 @@ export function ProcessView() {
     state.setLastDoneId(null);
   };
 
+  if (account.accountsFailed) return <ErrorState className="m-6" onRetry={account.retryAccounts} />;
   if (!account.accountsLoading && bankAccounts.length === 0) return <NoAccounts />;
 
   return (

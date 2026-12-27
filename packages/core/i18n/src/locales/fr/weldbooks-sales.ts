@@ -306,6 +306,7 @@ export const weldbooksSales = {
     numberInvalid: 'Saisissez un nombre supérieur ou égal à zéro.',
     discountInvalid: 'Saisissez une remise comprise entre 0 et 100.',
     linesRequired: 'Ajoutez au moins une ligne.',
+    dateRequired: 'Choisissez une date.',
     who: 'Destinataire',
     name: 'Nom du devis',
     namePlaceholder: 'Par exemple : Refonte du site web',

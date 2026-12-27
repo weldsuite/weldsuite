@@ -32,11 +32,12 @@ export default function EditBillPage() {
     );
   }
 
-  const handleSubmit = (formData: BillPayload) => {
+  const handleSubmit = (formData: BillPayload, allowLeave: () => void) => {
     updateBill.mutate(
       { id, data: { ...formData } },
       {
         onSuccess: () => {
+          allowLeave();
           toast.success(tb.billUpdated);
           navigate({ to: '/weldbooks/bills/$id', params: { id } });
         },

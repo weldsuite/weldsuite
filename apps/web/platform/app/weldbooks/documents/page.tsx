@@ -490,31 +490,32 @@ export default function DocumentInboxPage() {
     {
       id: 'fileName',
       header: td.colFileName,
-      width: 'min-w-[200px] flex-1 gap-2',
+      // Narrow list (a phone, a panel open beside it): the name, the amount and the status stay, the rest follows as there is room.
+      width: 'min-w-0 flex-1 gap-2 @3xl/list:min-w-[180px]',
       render: (doc) => <RowTitle>{doc.fileName}</RowTitle>,
     },
     {
       id: 'type',
       header: td.colType,
-      width: 'w-[120px]',
+      width: 'hidden shrink-0 @5xl/list:flex w-[120px]',
       render: (doc) => <RowText>{documentCodeLabel(doc.type, td.typeLabels)}</RowText>,
     },
     {
       id: 'source',
       header: td.colSource,
-      width: 'w-[100px]',
+      width: 'hidden shrink-0 @6xl/list:flex w-[100px]',
       render: (doc) => <RowText>{documentCodeLabel(doc.source, td.sourceLabels)}</RowText>,
     },
     {
       id: 'vendor',
       header: td.colSupplierDetected,
-      width: 'w-[200px]',
+      width: 'hidden shrink-0 @5xl/list:flex w-[200px]',
       render: (doc) => <ContactCell name={doc.ocrResult?.vendor?.name} />,
     },
     {
       id: 'amount',
       header: td.colAmountDetected,
-      width: 'w-[120px]',
+      width: 'shrink-0 w-[120px]',
       render: (doc) => {
         const total = doc.ocrResult?.total;
         return <RowAmount>{total != null ? fmt(total) : null}</RowAmount>;
@@ -523,13 +524,13 @@ export default function DocumentInboxPage() {
     {
       id: 'status',
       header: td.colStatus,
-      width: 'w-[120px]',
+      width: 'shrink-0 w-[120px]',
       render: (doc) => statusChip(doc.status),
     },
     {
       id: 'actions',
       header: '',
-      width: 'w-[112px] justify-end gap-1',
+      width: 'hidden shrink-0 @2xl/list:flex w-[112px] justify-end gap-1',
       render: (doc) => (
         <>
           {RESCANNABLE_STATUSES.has(doc.status) && isFeatureAvailable('books-ocr') && (
@@ -641,6 +642,7 @@ export default function DocumentInboxPage() {
       <WeldbooksEntityList<DocumentRow>
         items={documents}
         isLoading={isLoading}
+        load={receipts ? pagedDocuments : documentsQuery}
         columns={columns}
         searchFields={['fileName']}
         searchPlaceholder={td.searchPlaceholder}

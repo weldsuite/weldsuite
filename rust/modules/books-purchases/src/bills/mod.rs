@@ -425,6 +425,7 @@ async fn record_bill_payment(
                 received: false,
                 amount,
                 currency: text(&bill, "currency").map(str::to_owned),
+                exchange_rate: data.exchange_rate.clone(),
                 date: paid_on,
                 payment_method: data.payment_method.clone(),
                 reference: data.reference.clone(),
@@ -1345,8 +1346,9 @@ async fn header_patch(
         ("notes", &data.notes),
         ("internalNotes", &data.internal_notes),
     ] {
-        if let Some(value) = value {
-            set.insert(key.into(), json!(value));
+        // An emptied text clears what was stored.
+        if value.is_some() {
+            set.insert(key.into(), some_text(value.as_ref()));
         }
     }
     if let Some(account) = &data.expense_account_id {

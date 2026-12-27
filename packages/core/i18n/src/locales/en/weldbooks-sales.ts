@@ -295,6 +295,7 @@ export const weldbooksSales = {
     numberInvalid: 'Enter a number, zero or more.',
     discountInvalid: 'Enter a discount between 0 and 100.',
     linesRequired: 'Add at least one line.',
+    dateRequired: 'Choose a date.',
     who: 'Who is it for',
     name: 'Name of the quote',
     namePlaceholder: 'For example: Website redesign',

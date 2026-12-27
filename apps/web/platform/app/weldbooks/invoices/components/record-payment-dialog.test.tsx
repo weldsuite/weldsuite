@@ -15,7 +15,7 @@ vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
   useCurrentJurisdiction: () => ({ code: jurisdiction.code }),
 }));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
-  useWeldbooksFormat: () => ({ today }),
+  useWeldbooksFormat: () => ({ today, entityCurrency: 'USD' }),
 }));
 vi.mock('@/lib/router', async () => {
   const { HrefLink } = await import('@/app/weldbooks/invoices/components/test-utils');
@@ -148,6 +148,16 @@ describe('RecordPaymentDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'Record payment' }));
     expect(recordMutate.mock.calls[0][0].data.bankAccountId).toBeUndefined();
+  });
+
+  it('pays a foreign-currency bill at the rate that was typed', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <RecordPaymentDialog target={{ type: 'bill', id: 'bil_1' }} balanceDue="500.00" currency="GBP" open onOpenChange={vi.fn()} />,
+    );
+    await user.type(screen.getByLabelText('Exchange rate'), '1.25');
+    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    expect(recordBillMutate.mock.calls[0][0].data).toMatchObject({ amount: '500.00', exchangeRate: '1.25' });
   });
 
   it('records a payment against a bill with the bill endpoint, paid from a bank account', async () => {

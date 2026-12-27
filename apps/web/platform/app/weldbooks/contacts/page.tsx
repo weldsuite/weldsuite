@@ -108,7 +108,7 @@ export default function ContactsPage() {
   const form1099Filter = show1099 ? filters.find((f) => f.field === 'form1099' && f.value)?.value : undefined;
   const archivedFilter = filters.find((f) => f.field === 'archived' && f.value)?.value as 'include' | 'only' | undefined;
 
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteContacts({
+  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteContacts({
     search,
     role: bothOnly ? 'both' : role,
     kind: readKindFilter(filters),
@@ -211,6 +211,7 @@ export default function ContactsPage() {
       <WeldbooksEntityList<ContactRow>
         items={contacts}
         isLoading={isLoading}
+        load={{ isError, refetch }}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
         onLoadMore={() => void fetchNextPage()}

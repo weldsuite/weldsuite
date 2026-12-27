@@ -53,7 +53,7 @@ function createPaymentSchema(st: (key: string) => string) {
     reference: z.string().optional(),
     /** `undeposited` (US Undeposited Funds) or the id of the bank account; empty = the default one. */
     depositTo: z.string().optional(),
-    /** Foreign-currency invoice: the rate of the payment; empty = the rate of the payment date. */
+    /** Foreign-currency document: the rate of the payment; empty = the rate of the payment date. */
     exchangeRate: z.string().optional(),
   });
 }
@@ -143,7 +143,7 @@ export interface RecordPaymentTarget {
 interface RecordPaymentDialogProps {
   target: RecordPaymentTarget;
   balanceDue: string;
-  /** The invoice's currency: a foreign one can be paid at a rate of its own. */
+  /** The document's currency: a foreign one can be paid at a rate of its own. */
   currency?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -228,6 +228,7 @@ export function RecordPaymentDialog({
     }
     const bankAccountId = depositTo && depositTo !== UNDEPOSITED ? depositTo : undefined;
     const reference = data.reference?.trim() ? data.reference.trim() : undefined;
+    const exchangeRate = rate ? String(rate) : undefined;
     const callbacks = {
       onSuccess: () => {
         toast.success(refund ? tr.refundRecorded : tr.recorded);
@@ -239,7 +240,17 @@ export function RecordPaymentDialog({
     };
     if (isBill) {
       recordBillPayment.mutate(
-        { id: target.id, data: { amount: data.amount, date: data.date, paymentMethod: data.paymentMethod, reference, bankAccountId } },
+        {
+          id: target.id,
+          data: {
+            amount: data.amount,
+            date: data.date,
+            paymentMethod: data.paymentMethod,
+            reference,
+            exchangeRate,
+            bankAccountId,
+          },
+        },
         callbacks,
       );
       return;
@@ -253,7 +264,7 @@ export function RecordPaymentDialog({
           paymentMethod: data.paymentMethod,
           checkNumber: data.paymentMethod === 'check' && data.checkNumber?.trim() ? data.checkNumber.trim() : undefined,
           reference,
-          exchangeRate: rate ? String(rate) : undefined,
+          exchangeRate,
           bankAccountId,
         },
       },

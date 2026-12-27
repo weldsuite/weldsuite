@@ -8,6 +8,10 @@ vi.mock('@/lib/api/weldbooks-client', () => ({
   weldbooksApi: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn(), put: vi.fn() },
   setWeldbooksEntityId: vi.fn(),
 }));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }),
+}));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => false }) }));
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
   useJurisdictionLabels: () => ({

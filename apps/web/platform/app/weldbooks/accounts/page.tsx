@@ -80,7 +80,7 @@ export default function ChartOfAccountsPage() {
     [filters, isUs],
   );
 
-  const { data, isLoading } = useAccountingAccounts({
+  const { data, isLoading, isError, refetch } = useAccountingAccounts({
     type: typeFilter,
     taxLine: taxLineFilter,
     includeInactive: true,
@@ -162,6 +162,7 @@ export default function ChartOfAccountsPage() {
     <WeldbooksEntityList<AccountRow>
       items={accounts}
       isLoading={isLoading}
+      load={{ isError, refetch }}
       columns={columns}
       searchFields={['code', 'name']}
       searchPlaceholder={tap.searchPlaceholder}

@@ -306,6 +306,7 @@ export const weldbooksSales = {
     numberInvalid: 'Introduce un número, cero o más.',
     discountInvalid: 'Introduce un descuento entre 0 y 100.',
     linesRequired: 'Añade al menos una línea.',
+    dateRequired: 'Elige una fecha.',
     who: 'Para quién es',
     name: 'Nombre del presupuesto',
     namePlaceholder: 'Por ejemplo: Rediseño del sitio web',

@@ -18,7 +18,7 @@ vi.mock('@/lib/router', async () => {
 });
 vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('./test-utils');
-  return { Link: RouteLink };
+  return { Link: RouteLink, useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }) };
 });
 vi.mock('@/hooks/queries/use-weldbooks-sales-queries', () => ({
   useKorStatus: () => ({ data: undefined, isPending: true }),
