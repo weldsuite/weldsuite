@@ -350,6 +350,7 @@ fn app(db: &Databases, world: &Arc<World>, forwarding: Option<Arc<CertManagerHos
         tenants: None,
         billing: None,
         notifier: Notifier::default(),
+        certificates: None,
         forwarding,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));

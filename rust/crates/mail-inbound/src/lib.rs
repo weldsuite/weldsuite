@@ -47,6 +47,7 @@ pub mod fanout;
 pub mod keyword_label;
 pub mod mime;
 pub mod parsed;
+pub mod phishing;
 pub mod promotion;
 pub mod push;
 pub mod rcpt;

@@ -27,6 +27,7 @@ axum = { workspace = true, features = ["json", "tokio"] }
 encoding_rs = { workspace = true }
 flate2 = { workspace = true }
 metrics = { workspace = true }
+psl = { workspace = true }
 regex = { workspace = true, features = ["unicode"] }
 sea-orm = { workspace = true }
 serde = { workspace = true }
@@ -36,6 +37,7 @@ sqlx = { workspace = true }
 time = { workspace = true, features = ["formatting", "parsing"] }
 tokio = { workspace = true, features = ["macros", "time"] }
 tracing = { workspace = true }
+unicode-normalization = { workspace = true }
 url = { workspace = true }
 
 [dev-dependencies]

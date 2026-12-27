@@ -916,6 +916,9 @@
     "updated",
     "deleted"
   ],
+  "mail_security_settings": [
+    "updated"
+  ],
   "mail_signature": [
     "created",
     "updated",
@@ -950,6 +953,9 @@
     "deleted",
     "started",
     "completed"
+  ],
+  "meeting_settings": [
+    "updated"
   ],
   "meeting_waitlist": [
     "created",

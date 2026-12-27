@@ -47,6 +47,7 @@ import {
   useUpdateDnsRecord,
   useDeleteDnsRecord,
   useDomainForwardingAvailable,
+  useDomainCertificates,
   isDnsRecordLocked,
   getDnsRecordLocks,
   type HostDnsRecord,
@@ -63,6 +64,8 @@ import {
 } from '@weldsuite/core-api-client/schemas/domains';
 import type { DnsZone } from '@weldsuite/core-api-client/schemas/dns-zones';
 import { copyText } from '@/lib/clipboard';
+import { DomainCertificates } from '@/app/weldhost/components/domain-certificates';
+import { hasValidCertificate } from '@/app/weldhost/lib/certificates';
 import { UsedByWeldReachBadge } from '@/app/weldhost/components/used-by-weldreach-badge';
 import { DomainVerificationCard } from '@/components/objects/domain/domain-verification-card';
 import { dnsRecordProblems } from '@/app/weldhost/lib/dns-record-check';
@@ -86,6 +89,8 @@ import { isFeatureAvailable } from '@/lib/edition';
 
 type DomainContact = Partial<ContactInput>;
 
+type DetailTab = 'dns' | 'forwarding' | 'certificates' | 'nameservers' | 'settings';
+
 interface DomainDetailContentProps {
   domain: Domain;
   dnsZone?: DnsZone | null;
@@ -95,7 +100,7 @@ interface DomainDetailContentProps {
   onClose?: () => void;
   /** Help-docs preview only — initial tab / add-record form state for screenshots. */
   initialUiState?: {
-    activeTab?: 'dns' | 'forwarding' | 'nameservers' | 'settings';
+    activeTab?: DetailTab;
     showAddRecord?: boolean;
   };
 }
@@ -177,9 +182,7 @@ export function DomainDetailContent({
 
   const searchParams = useSearchParams();
   const [autoRenew, setAutoRenew] = useState(!!domain.autoRenew);
-  const [activeTab, setActiveTab] = useState<'dns' | 'forwarding' | 'nameservers' | 'settings'>(
-    initialUiState?.activeTab ?? 'dns',
-  );
+  const [activeTab, setActiveTab] = useState<DetailTab>(initialUiState?.activeTab ?? 'dns');
   const toggleAutoRenewMutation = useToggleAutoRenew();
   const [showAddRecord, setShowAddRecord] = useState(initialUiState?.showAddRecord ?? false);
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
@@ -279,6 +282,7 @@ export function DomainDetailContent({
   const tabs: PageTab[] = [
     { id: 'dns', label: td.dnsRecords, icon: ListCollapse, count: dnsRecords.length },
     ...forwardingTabs(forwardingAvailable, t.host.domainForwards.tab),
+    { id: 'certificates', label: td.certificates.tab, icon: ShieldCheck },
     { id: 'nameservers', label: td.nameservers, icon: Server },
     { id: 'settings', label: td.settings, icon: SettingsIcon },
   ];
@@ -714,6 +718,7 @@ export function DomainDetailContent({
               {activeTab === 'forwarding' && (
                 <DomainForwards domainId={domain.id} domainName={domainName} hasZone={canManageDns} />
               )}
+              {activeTab === 'certificates' && <DomainCertificates domainId={domain.id} />}
 
               {/* Nameservers Tab */}
               {activeTab === 'nameservers' && (
@@ -922,6 +927,7 @@ function DomainSidebarDetails({
 }>) {
   const { t } = useI18n();
   const tc = t.host.common;
+  const { data: certificates } = useDomainCertificates(domain.id);
 
   const fullDomain = domain.fullDomain || `${domain.name}.${domain.tld}`;
   const days = daysUntil(domain.expiresAt);
@@ -1051,7 +1057,7 @@ function DomainSidebarDetails({
         <div className="flex items-center gap-3">
           <ShieldCheck className="h-4 w-4 text-muted-foreground" />
           <span className="text-sm text-muted-foreground w-32">{td.ssl}</span>
-          <YesNo enabled={!!domain.sslEnabled} td={tc} />
+          <YesNo enabled={hasValidCertificate(certificates)} td={tc} />
         </div>
         <div className="flex items-center gap-3">
           <Mail className="h-4 w-4 text-muted-foreground" />

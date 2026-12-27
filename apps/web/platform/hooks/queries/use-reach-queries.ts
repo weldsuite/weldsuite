@@ -14,6 +14,7 @@ import { useAppApi } from '@/lib/api/use-app-api';
 import { isAppAccessRequiredError } from '@/lib/reach/errors';
 import type {
   ReachBillingSetupInput,
+  ConnectReachMailboxInput,
   ReachMailboxStatus,
   UpdateReachSettingsInput,
 } from '@weldsuite/app-api-client/schemas/reach';
@@ -179,6 +180,15 @@ function useInvalidateAfterMailboxChange() {
     void qc.invalidateQueries({ queryKey: reachKeys.access() });
     void qc.invalidateQueries({ queryKey: reachKeys.billing() });
   };
+}
+
+export function useConnectReachMailbox() {
+  const { reach } = useAppApi();
+  const invalidate = useInvalidateAfterMailboxChange();
+  return useMutation({
+    mutationFn: (input: ConnectReachMailboxInput) => reach.connectMailbox(input),
+    onSuccess: invalidate,
+  });
 }
 
 export function useDeleteReachMailbox() {

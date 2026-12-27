@@ -37,6 +37,17 @@ Under **Meeting access**, turn on **Host must join first** to keep a meeting fro
 
 ---
 
+## Block words in guest names
+
+Guests who join from the meeting link type their own name. To keep out names such as "Admin" or offensive words, a workspace admin can block words for every meeting in the workspace:
+
+1. Open **Settings**, then **WeldMeet** under **Apps**.
+2. Under **Blocked words in guest names**, type a word or phrase and click **Add**. Separate several with commas.
+
+A guest whose name contains a blocked word is asked to enter another name before they can join. Only whole words count, so blocking "art" doesn't stop "Martin", and capitals and accents make no difference. The names of people in your workspace aren't checked.
+
+---
+
 ## Manage people during a meeting
 
 Open **People** at the top of the meeting, or hover a person's tile and open **More options** on it. As the host you can:

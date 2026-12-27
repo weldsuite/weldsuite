@@ -142,6 +142,13 @@ export const reachEngage = {
       title: 'Lancer cette campagne ?',
       description: 'Les e-mails commencent à partir dans la plage d’envoi, depuis vos boîtes mail actives. Prospects : {prospects}, étapes : {steps}. Vous pouvez mettre la campagne en pause à tout moment.',
     },
+    launchProblems: {
+      title: 'Cette campagne n’est pas encore prête à être lancée',
+      no_steps: 'Rédigez au moins un e-mail dans la séquence.',
+      no_prospects: 'Ajoutez des prospects à la campagne.',
+      no_active_mailbox: 'Choisissez une boîte mail active pour l’envoi.',
+      no_sender_identity: 'Indiquez le nom et l’adresse postale de votre entreprise, qui doivent figurer dans chaque e-mail.',
+    },
     pausedTitle: 'Cette campagne a été mise en pause automatiquement',
     pausedOther: 'Motif : {reason}. Reprenez la campagne une fois le problème résolu.',
     pausedReasons: {

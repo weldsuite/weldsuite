@@ -49,6 +49,14 @@ import { withRangeSelected } from '@/lib/range-selection';
 import { plural } from '@weldsuite/i18n/plural';
 import { getLocale } from '@weldsuite/i18n';
 
+/** Shared by the header and the rows. A phone keeps the columns that tell the records apart. */
+const COLUMN_WIDTHS = {
+  name: 'flex-1 min-w-0 md:min-w-[250px]',
+  trigger: 'w-[150px] max-md:hidden',
+  status: 'w-[110px] shrink-0',
+  lastModified: 'w-[120px] max-md:hidden',
+} as const;
+
 interface Workflow {
   id: string;
   name: string;
@@ -192,16 +200,16 @@ function WorkflowRow({
           className="h-4 w-4"
         />
       </div>
-      <ConnectRowCell width="min-w-[250px] flex-1">
+      <ConnectRowCell width={COLUMN_WIDTHS.name}>
         <RowTitle>{name}</RowTitle>
       </ConnectRowCell>
-      <ConnectRowCell width="w-[150px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.trigger}>
         <StatusChip tone={triggerTone}>{triggerLabel}</StatusChip>
       </ConnectRowCell>
-      <ConnectRowCell width="w-[110px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.status}>
         <StatusChip status={status}>{statusLabel}</StatusChip>
       </ConnectRowCell>
-      <ConnectRowCell width="w-[120px]">
+      <ConnectRowCell width={COLUMN_WIDTHS.lastModified}>
         <RowDate>{lastModified}</RowDate>
       </ConnectRowCell>
     </ConnectListRow>
@@ -296,7 +304,7 @@ function TriggerOptionButton({
       disabled={!!taken}
       onClick={() => onSelect(isSelected ? null : option)}
       className={cn(
-        'flex items-start gap-2.5 w-full py-2 px-2.5 rounded-lg transition-all text-left',
+        'h-auto w-full items-start justify-start gap-2.5 py-2 px-2.5 rounded-lg text-left whitespace-normal',
         stateClass,
       )}
     >
@@ -724,10 +732,10 @@ export function WorkflowsClient({
   // Header columns. Like the task list, the first header starts at the left
   // edge, above the row checkbox; the flex column absorbs the checkbox width.
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: entityLabel, width: 'flex-1 min-w-[250px]' },
-    { id: 'trigger', header: t.weldconnect.workflows.columns.trigger, width: 'w-[150px]' },
-    { id: 'status', header: t.weldconnect.workflows.columns.status, width: 'w-[110px]' },
-    { id: 'lastModified', header: t.weldconnect.workflows.columns.lastModified, width: 'w-[120px]' },
+    { id: 'name', header: entityLabel, width: COLUMN_WIDTHS.name },
+    { id: 'trigger', header: t.weldconnect.workflows.columns.trigger, width: COLUMN_WIDTHS.trigger },
+    { id: 'status', header: t.weldconnect.workflows.columns.status, width: COLUMN_WIDTHS.status },
+    { id: 'lastModified', header: t.weldconnect.workflows.columns.lastModified, width: COLUMN_WIDTHS.lastModified },
   ], [entityLabel, t]);
 
   const rowOpenPath = useCallback((id: string) => `${basePath}/${id}/edit`, [basePath]);

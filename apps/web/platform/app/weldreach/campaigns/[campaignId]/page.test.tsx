@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '@weldsuite/api-client';
 import {
   campaignFixture,
   page,
@@ -93,6 +94,36 @@ describe('Campaign detail', () => {
 
     expect(await screen.findByText('Connect an active mailbox before launching.')).toBeInTheDocument();
     expect(screen.getByText('Draft')).toBeInTheDocument();
+  });
+
+  it('lists what is missing when a launch is refused, each with a link to fix it', async () => {
+    const user = userEvent.setup();
+    reach.getCampaign.mockResolvedValue({ data: campaignFixture() });
+    reach.launch.mockRejectedValue(
+      new ApiError('This campaign cannot be launched yet', 400, {
+        error: {
+          code: 'BAD_REQUEST',
+          message: 'This campaign cannot be launched yet',
+          details: { problems: ['no_active_mailbox', 'no_sender_identity'] },
+        },
+      }),
+    );
+    renderWithApp(<ReachCampaignPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Launch' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Launch' }));
+
+    expect(await screen.findByText('This campaign is not ready to launch')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Choose an active mailbox/ })).toHaveAttribute(
+      'href',
+      '/weldreach/campaigns/cmp_1?tab=mailboxes',
+    );
+    expect(screen.getByRole('link', { name: /company name and postal address/ })).toHaveAttribute(
+      'href',
+      '/settings/apps/weldreach',
+    );
+    expect(screen.queryByRole('link', { name: /Write at least one email/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('This campaign cannot be launched yet')).not.toBeInTheDocument();
   });
 
   it('pauses an active campaign', async () => {

@@ -627,6 +627,23 @@ export const host = {
 
     // Domain detail
     domainDetail: {
+      certificates: {
+        tab: 'SSL certificates',
+        description: 'Free certificates for the addresses your apps use on this domain. They renew automatically.',
+        emptyTitle: 'No SSL certificates yet',
+        emptyDescription: 'When you connect an address on this domain to WeldForms, WeldCommerce or WeldPanel, it gets a free SSL certificate automatically.',
+        failedToLoad: 'Could not load the SSL certificates',
+        expiresOn: 'Expires {date}',
+        expiredOn: 'Expired {date}',
+        status: {
+          pending: 'Waiting for DNS',
+          issuing: 'Being issued',
+          active: 'Active',
+          renewal_failed: 'Renewal failing',
+          expired: 'Expired',
+          failed: 'Failed',
+        },
+      },
       backToList: 'Back to list',
       copyDomain: 'Copy domain',
       visitDomain: 'Visit domain',

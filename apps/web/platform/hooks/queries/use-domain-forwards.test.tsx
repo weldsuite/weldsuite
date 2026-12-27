@@ -79,9 +79,10 @@ describe('changing a forward', () => {
     ['update', useUpdateDomainForward, { id: 'fwd_1', data: { statusCode: 302 } }, () => http.patch, ['/domain-forwards/fwd_1', { statusCode: 302 }]],
     ['refresh', useRefreshDomainForward, { id: 'fwd_1', replaceRecords: true }, () => http.post, ['/domain-forwards/fwd_1/refresh', { replaceRecords: true }]],
     ['delete', useDeleteDomainForward, 'fwd_1', () => http.delete, ['/domain-forwards/fwd_1']],
-  ])('%s sends the request and refetches the forwards and DNS records', async (_name, useChange, input, method, sent) => {
+  ])('%s sends the request and refetches the forwards, DNS records and certificates', async (_name, useChange, input, method, sent) => {
     client.setQueryData(hostKeys.domainForwards('dom_1'), []);
     client.setQueryData(hostKeys.dnsRecords('dom_1'), []);
+    client.setQueryData(hostKeys.domainCertificates('dom_1'), []);
     const { result } = renderHook(() => useChange('dom_1'), { wrapper });
 
     await act(() => result.current.mutateAsync(input as never));
@@ -89,6 +90,7 @@ describe('changing a forward', () => {
     expect(method()).toHaveBeenCalledWith(...sent);
     expect(client.getQueryState(hostKeys.domainForwards('dom_1'))?.isInvalidated).toBe(true);
     expect(client.getQueryState(hostKeys.dnsRecords('dom_1'))?.isInvalidated).toBe(true);
+    expect(client.getQueryState(hostKeys.domainCertificates('dom_1'))?.isInvalidated).toBe(true);
   });
 
   it('refetches after a refusal too', async () => {

@@ -18,6 +18,7 @@ use weldsuite_schema::tenant::{mail_attachments, mail_messages, mail_subscriptio
 
 use crate::context::InboundContext;
 use crate::parsed::{ParsedAttachment, ParsedEmail};
+use crate::phishing::{Findings, Signal, detect, load_workspace};
 use crate::promotion::{PromotionInput, classify_promotion};
 use crate::recipients::{RecipientAccount, collect_recipient_emails};
 use crate::spam::{SpamInput, SpamOptions, score_inbound_spam};
@@ -697,6 +698,34 @@ async fn allowed_sender(db: &PgPool, account_id: &str, email: &ParsedEmail) -> b
     }
 }
 
+/// The workspace's phishing checks ([`crate::phishing`]) for one mailbox.
+/// A workspace that can't be read finds nothing: delivery never waits on it.
+async fn phishing_signs(
+    db: &PgPool,
+    account_id: &str,
+    email: &ParsedEmail,
+    attachment_names: &[String],
+    is_existing_ham_thread: bool,
+) -> Findings {
+    let checked = async {
+        let mut workspace = load_workspace(db, email, is_existing_ham_thread).await?;
+        let mut found = detect(email, attachment_names, &workspace);
+        // Only a finding needs the mailbox's allow rules ("Not spam").
+        if !found.signals.is_empty()
+            && !workspace.trusted
+            && allowed_sender(db, account_id, email).await
+        {
+            workspace.trusted = true;
+            found = detect(email, attachment_names, &workspace);
+        }
+        Ok::<_, DbErr>(found)
+    };
+    checked.await.unwrap_or_else(|error| {
+        tracing::warn!(%error, account = %account_id, "[Phishing] could not check the message");
+        Findings::default()
+    })
+}
+
 #[allow(clippy::too_many_lines)] // `storeEmail`, step by step
 async fn store(
     ctx: &InboundContext,
@@ -762,7 +791,19 @@ async fn store(
     if dangerous && !spam.is_spam {
         tracing::info!(message_id, reasons = %threats.reasons().join(", "), "[Threats] moved to Spam");
     }
-    let is_spam = spam.is_spam || dangerous;
+    let phishing = phishing_signs(
+        db,
+        &account.account_id,
+        email,
+        attachment_names,
+        resolved.is_existing_ham_thread,
+    )
+    .await;
+    if !phishing.signals.is_empty() {
+        let signs: Vec<&str> = phishing.signals.iter().map(Signal::code).collect();
+        tracing::info!(message_id, is_phishing = phishing.is_phishing, signs = %signs.join(", "), "[Phishing] checked");
+    }
+    let is_spam = spam.is_spam || dangerous || phishing.is_phishing;
     let is_promotion = if is_spam {
         false
     } else {
@@ -801,7 +842,11 @@ async fn store(
             *slot = Some(input.id.clone());
         }
     }
-    let threats_json = threats.to_json(attachments, &ids);
+    let mut entries = phishing.to_json();
+    if let Some(Value::Array(found)) = threats.to_json(attachments, &ids) {
+        entries.extend(found);
+    }
+    let threats_json = (!entries.is_empty()).then_some(Value::Array(entries));
     let labels = inbound_labels(is_spam, is_promotion);
     let subscription = if is_spam {
         None

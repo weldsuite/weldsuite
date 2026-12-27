@@ -3,13 +3,15 @@
  *
  * Every route is refused (403 APP_ACCESS_REQUIRED) until WeldSuite staff have
  * approved the workspace; the access request itself goes through
- * `createAppAccessApi` (app-api). Mailbox credentials never travel here.
+ * `createAppAccessApi` (app-api). A mailbox login goes in with
+ * `connectMailbox` and never comes back.
  * See weldsuite-documentation/plans/weldreach.md.
  */
 
 import type { ClientApi, DataResponse, ListResponse } from '../types';
 import { buildQueryString } from '../types';
 import type {
+  ConnectReachMailboxInput,
   AddReachCampaignProspectsInput,
   CreateReachCampaignInput,
   ImportReachProspectsInput,
@@ -101,6 +103,13 @@ export function createReachApi(api: ClientApi) {
     },
     getMailbox(id: string): Promise<DataResponse<ReachMailbox>> {
       return api.get(`${base}/mailboxes/${id}`);
+    },
+    /**
+     * Connects a mailbox the workspace already has, after checking its login.
+     * The same address again replaces the login.
+     */
+    connectMailbox(input: ConnectReachMailboxInput): Promise<DataResponse<ReachMailbox>> {
+      return api.post(`${base}/mailboxes`, input);
     },
     updateMailbox(id: string, input: UpdateReachMailboxInput): Promise<DataResponse<ReachMailbox>> {
       return api.patch(`${base}/mailboxes/${id}`, input);

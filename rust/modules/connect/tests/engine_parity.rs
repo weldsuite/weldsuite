@@ -9,7 +9,8 @@
 //! It needs `WELDSUITE_TEST_TENANT_URL` (a tenant database built by
 //! `scripts/rust-test-db.ts`) and skips without it. The worker is gone, so
 //! the fixtures are edited by hand now: a deal's `created` event carries its
-//! `stageId`, which the worker's never did.
+//! `stageId`, which the worker's never did, and a chat message's preview names
+//! the people it mentions.
 
 #![allow(
     clippy::disallowed_methods,
@@ -392,6 +393,7 @@ async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_doma
             transport: Some(Arc::clone(&mail) as Arc<dyn weldsuite_ports::MailTransport>),
             ..weldsuite_mail_domain::outbound::OutboundBindings::default()
         },
+        doh: None,
         assignment: None,
         merge: None,
         ai: None,

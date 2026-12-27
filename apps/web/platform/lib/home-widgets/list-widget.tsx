@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { LucideIcon } from 'lucide-react';
+import { InlineError } from '@weldsuite/ui/components/error-banner';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { RecordListCard, type RecordRow } from '@/components/home/app-cards';
@@ -55,6 +56,11 @@ export function shortDate(iso: DateInput): string {
   return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
+/** A calendar day (`YYYY-MM-DD`) like `shortDate`, the same day in every time zone. */
+export function shortDay(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
 /** Newest first by a date field (ISO string or epoch ms); rows without one go last. */
 export function byNewest<T>(rows: readonly T[], date: (row: T) => DateInput): T[] {
   const time = (row: T) => {
@@ -87,11 +93,13 @@ export function money(amount: number | string | null | undefined, currency: stri
 /**
  * A widget that lists records of one app in `RecordListCard`, with a row
  * count as its only setting. `useRows` is a hook: it reads the app's query and
- * maps its records to rows.
+ * maps its records to rows. With `isError` the card says that it could not
+ * load everything, instead of looking complete.
  */
 export function listWidget({
   id,
   module,
+  apps,
   icon,
   emptyKind,
   columns,
@@ -99,15 +107,16 @@ export function listWidget({
 }: Readonly<{
   id: WidgetId;
   module: WidgetModule;
+  apps?: readonly WidgetModule[];
   icon: LucideIcon;
   emptyKind: string;
   columns: (headers: Headers) => { title: string; status?: string; meta?: string };
-  useRows: (maxCount: number) => { rows: RecordRow[]; isLoading: boolean };
+  useRows: (maxCount: number) => { rows: RecordRow[]; isLoading: boolean; isError?: boolean };
 }>): HomeWidgetDefinition<ListWidgetSettings> {
   function Render({ settings }: Readonly<{ settings: ListWidgetSettings }>) {
     const { t } = useI18n();
-    const { rows, isLoading } = useRows(settings.maxCount);
-    return (
+    const { rows, isLoading, isError } = useRows(settings.maxCount);
+    const card = (
       <RecordListCard
         rows={rows.slice(0, settings.maxCount)}
         isLoading={isLoading}
@@ -116,10 +125,18 @@ export function listWidget({
         columns={columns(t.weldsuiteHome.cards.headers)}
       />
     );
+    if (!isError) return card;
+    return (
+      <div role="alert" className="space-y-2">
+        <InlineError>{t.weldsuiteHome.runtime.loadFailed}</InlineError>
+        {rows.length > 0 && card}
+      </div>
+    );
   }
   return {
     id,
     module,
+    apps,
     icon,
     schema: listWidgetSchema,
     defaultSettings: listWidgetSchema.parse({}),

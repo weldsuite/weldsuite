@@ -2617,6 +2617,27 @@ export const settings = {
       description: 'Hoe WeldFlow-taken in je agenda terechtkomen.',
     },
 
+    weldmeet: {
+      title: 'WeldMeet',
+      description: 'Regels voor de gasten die aan je vergaderingen deelnemen.',
+      blockedNames: {
+        title: 'Geblokkeerde woorden in gastnamen',
+        description: 'Een gast met een van deze woorden in de naam moet eerst een andere naam invullen om te kunnen deelnemen.',
+        label: 'Woord of woordgroep',
+        hint: 'Alleen hele woorden tellen. Hoofdletters en accenten maken niet uit. Scheid meerdere woorden met komma’s.',
+        add: 'Toevoegen',
+        remove: '{word} verwijderen',
+        listLabel: 'Geblokkeerde woorden',
+        empty: 'Nog geen geblokkeerde woorden. Gasten kunnen elke naam gebruiken.',
+        saved: 'Geblokkeerde woorden opgeslagen',
+        saveFailed: 'De geblokkeerde woorden konden niet worden opgeslagen. Probeer het opnieuw.',
+        loadFailed: 'De geblokkeerde woorden konden niet worden geladen.',
+        invalid: 'Vul een woord in met minstens één letter of cijfer.',
+        tooLong: 'Een woord mag maximaal {count} tekens lang zijn.',
+        duplicate: 'Dit woord staat al in de lijst.',
+        tooMany: 'De lijst kan maximaal {count} woorden bevatten.',
+      },
+    },
     weldcalendar: {
       title: 'WeldCalendar',
       personalDescription: 'Agenda’s die je met WeldCalendar synchroniseert.',
@@ -2700,8 +2721,33 @@ export const settings = {
         templates: 'Sjablonen',
         labels: 'Labels',
         rules: 'Regels',
+        security: 'Beveiliging',
         groups: 'Groepen',
         limits: 'Verzendlimieten',
+      },
+      security: {
+        title: 'Bescherming tegen phishing',
+        description:
+          'WeldMail controleert inkomende e-mail op tekenen van phishing, zoals de naam van een collega op een extern adres, een domein dat op dat van jou lijkt, of een link die een andere site opent dan hij toont.',
+        levels: {
+          relaxed: {
+            label: 'Soepel',
+            hint: 'Toont een waarschuwing bij verdachte e-mail, maar verplaatst die nooit om deze tekenen naar Spam.',
+          },
+          standard: {
+            label: 'Standaard',
+            hint: 'Toont een waarschuwing bij verdachte e-mail en verplaatst die naar Spam als het vrijwel zeker phishing is.',
+          },
+          strict: {
+            label: 'Streng',
+            hint: 'Verplaatst e-mail al bij het eerste sterke teken naar Spam. Wijst ook op zwakkere tekenen, zoals een ander antwoordadres, en op afzenders die je nog nooit schreven.',
+          },
+        },
+        save: 'Opslaan',
+        saved: 'Bescherming tegen phishing bijgewerkt',
+        saveFailed: 'Bijwerken van bescherming tegen phishing mislukt',
+        loadFailed: 'Laden van bescherming tegen phishing mislukt',
+        adminOnly: 'Alleen een eigenaar of beheerder kan dit wijzigen.',
       },
       limits: {
         title: 'Verzendlimieten',
@@ -4487,7 +4533,7 @@ export const settings = {
       data: {
         telnyx: 'Telefoonnummers, gesprekken en hun opnames, sms-berichten en bellergegevens',
         cloudflare: 'Namen van de domeinen die daar zijn geregistreerd, en hun instellingen voor automatisch verlengen en transfervergrendeling',
-        google: 'Agenda-afspraken, e-mail verstuurd via Gmail en rijen in spreadsheets',
+        google: 'Agenda-afspraken, e-mail verstuurd en antwoorden gelezen via Gmail, en rijen in spreadsheets',
         microsoft: 'Beheerde apparaten, repositories en pull requests, en Teams-berichten',
         slack: 'Berichten, kanalen en de mensen daarin',
         discord: 'Berichten, kanalen en de mensen daarin',
@@ -4510,6 +4556,7 @@ export const settings = {
         'host-registrar': 'WeldHost-domeinen die bij Cloudflare Registrar zijn geregistreerd',
         'calendar-google': 'Synchronisatie met Google Agenda',
         'connect-google': 'De stappen voor Gmail, Google Sheets en Google Agenda in WeldConnect',
+        'reach-google': 'WeldReach-mailboxen bij Google Workspace',
         'assets-intune': 'De Microsoft Intune-import van het assetregister',
         'merge-azure-devops': 'WeldMerge met Azure DevOps',
         'connect-teams': 'De Microsoft Teams-stap in WeldConnect',

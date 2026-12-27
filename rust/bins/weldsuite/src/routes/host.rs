@@ -62,7 +62,46 @@ pub(crate) fn host_state(state: &AppState) -> weldsuite_host::HostState {
             ..weldsuite_notifications::Notifier::default()
         },
         forwarding: crate::domain_forwards::forwarding(),
+        certificates: certificates(),
     }
+}
+
+/// The certificates of the host names WeldForms, WeldCommerce and WeldPanel
+/// connected and WeldHost forwards, read through each one's cert-manager
+/// adapter. `None` where all of them are off.
+pub(crate) fn certificates() -> Option<weldsuite_host::CertificateLookup> {
+    use weldsuite_host::CertificateApp;
+
+    let forms = crate::forms_domains::custom_domains();
+    let shops = crate::storefront::custom_domains();
+    let panel = crate::panel_monitor::cert_manager_domains();
+    let forwards = crate::domain_forwards::forwarding();
+    if forms.is_none() && shops.is_none() && panel.is_none() && forwards.is_none() {
+        return None;
+    }
+    Some(Arc::new(move |app, hostname: String| {
+        let (forms, shops) = (forms.clone(), shops.clone());
+        let (panel, forwards) = (panel.clone(), forwards.clone());
+        Box::pin(async move {
+            let hosts = match app {
+                CertificateApp::Panel => {
+                    return match panel {
+                        Some(panel) => panel.inspect(&hostname).await,
+                        None => Ok(None),
+                    }
+                    .map_err(|error| error.message);
+                }
+                CertificateApp::Forms => forms,
+                CertificateApp::Commerce => shops,
+                CertificateApp::Forward => forwards,
+            };
+            match hosts {
+                Some(hosts) => hosts.inspect(&hostname).await,
+                None => Ok(None),
+            }
+            .map_err(|error| error.message)
+        })
+    }))
 }
 
 /// WeldHost's outbound HTTP client, which the public API's DNS record

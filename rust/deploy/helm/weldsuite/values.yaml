@@ -1900,7 +1900,8 @@ consume:
   replicaCount: 2
   # The subscribers to run; empty runs every ported one (audit, search-index,
   # webhooks, realtime, moneybird-sync: WeldBooks changes on to Moneybird,
-  # ADR INT-013, bol-sync: stock and shipments on to bol, and reach-send: WeldReach's sends, which the
+  # ADR INT-013, bol-sync: stock and shipments on to bol, hr-tasks: WeldFlow tasks
+  # completed on to their WeldHR checklists, and reach-send: WeldReach's sends, which the
   # reach-send-sweep cron then queues on NATS; and reach-warmup-send and
   # reach-warmup-engage, which reach-warmup-dispatch queues; and bound-send:
   # WeldBound's campaign sends, which the bound-send-sweep cron queues).
@@ -2352,6 +2353,13 @@ cron:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 290
+    # WeldReach: reads the replies in the mailboxes workspaces connected, over
+    # IMAP (port 993 of their mail servers), for the workspaces the due index
+    # lists.
+    reach-reply-sweep:
+      enabled: true
+      schedule: "*/5 * * * *"
+      activeDeadlineSeconds: 1500
     # WeldReach: warmup progress of the mailboxes (warming, active, the daily
     # cap ramp, lapsed domains), for the workspaces the due index lists.
     reach-warmup-sweep:
@@ -2549,6 +2557,14 @@ cron:
       enabled: false
       schedule: "*/10 * * * *"
       activeDeadlineSeconds: 540
+    # WeldHost: warns a workspace's admins when cert-manager can't renew the
+    # certificate of one of its own host names (forms, shops, WeldPanel
+    # collection, forwards), from the master tables and the Certificates alone. Runs
+    # whenever custom domains of any kind are on, whatever this says.
+    certificate-renewals:
+      enabled: false
+      schedule: "30 6 * * *"
+      activeDeadlineSeconds: 840
     # WeldForms: the automatic invitation reminders and the daily response
     # digest, for the workspaces the forms_reminders / forms_digest due index
     # lists. Do nothing while forms is not served.

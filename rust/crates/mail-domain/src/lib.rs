@@ -28,6 +28,8 @@
 //!   advice on a stricter policy (MAIL-015).
 //! - [`sender_rules`]: Block sender's and Not spam's rules for one address;
 //!   "Not spam" makes the allow rule the inbound spam scorer honours.
+//! - [`phishing`]: how strict a workspace's phishing checks are, and the senders
+//!   its people reported (MAIL-021).
 //! - [`threats`], [`threat_feeds`]: the link checks behind WeldMail's threat
 //!   protection (EU and self-hosted only) and the feeds they read.
 //!
@@ -53,6 +55,7 @@ pub mod messages;
 pub mod mta_domains;
 pub mod outbound;
 pub mod personal_mailbox;
+pub mod phishing;
 pub mod purge;
 pub mod recipients;
 pub mod send;

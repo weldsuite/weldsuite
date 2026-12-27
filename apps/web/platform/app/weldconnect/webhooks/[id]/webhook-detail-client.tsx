@@ -117,19 +117,19 @@ export function WebhookDetailClient({ webhook, initialEvents }: Readonly<Webhook
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto p-8 max-w-[1600px] space-y-8">
+      <div className="container mx-auto p-4 md:p-8 max-w-[1600px] space-y-8">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/weldconnect/webhooks">
-              <Button variant="ghost" size="icon">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-2 md:gap-4">
+            <Button variant="ghost" size="icon" asChild>
+              <Link href="/weldconnect/webhooks" aria-label={wd.back} title={wd.back}>
                 <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
-            <div>
-              <div className="flex items-center gap-3">
-                <Globe className="h-8 w-8 text-primary" />
-                <h1 className="text-3xl font-bold tracking-tight">{displayName}</h1>
+              </Link>
+            </Button>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <Globe className="hidden h-8 w-8 shrink-0 text-primary md:block" />
+                <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight md:text-3xl">{displayName}</h1>
                 <WebhookStatusBadge status={deriveWebhookStatus(webhook)} />
               </div>
               <p className="text-muted-foreground mt-2">
@@ -168,7 +168,7 @@ export function WebhookDetailClient({ webhook, initialEvents }: Readonly<Webhook
         </div>
 
         {/* Stats Cards */}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 grid-cols-2 xl:grid-cols-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
@@ -233,7 +233,7 @@ export function WebhookDetailClient({ webhook, initialEvents }: Readonly<Webhook
               </Label>
               <div className="flex gap-2">
                 <Input value={webhook.externalUrl} readOnly className="font-mono text-xs" />
-                <Button variant="outline" size="icon" onClick={handleCopyUrl}>
+                <Button variant="outline" size="icon" onClick={handleCopyUrl} aria-label={wd.copyUrl} title={wd.copyUrl}>
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
@@ -268,6 +268,8 @@ export function WebhookDetailClient({ webhook, initialEvents }: Readonly<Webhook
                   size="sm"
                   className="absolute top-2 right-2"
                   onClick={handleCopyCurl}
+                  aria-label={wd.copyCurl}
+                  title={wd.copyCurl}
                 >
                   <Copy className="h-4 w-4" />
                 </Button>

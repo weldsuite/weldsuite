@@ -323,21 +323,8 @@ fn bills_due_cond(ctx: &Ctx) -> Result<Condition, DbErr> {
 
 /// Posted invoices past their due date with a balance; `partial` counts.
 fn invoices_overdue_cond(ctx: &Ctx) -> Result<Condition, DbErr> {
-    use invoices::Column as C;
-    Ok(Condition::all()
-        .add(C::EntityId.eq(ctx.entity_id.as_str()))
-        .add(C::DeletedAt.is_null())
-        .add(C::BalanceDue.gt(0))
-        .add(C::Status.is_not_in([
-            "draft",
-            "cancelled",
-            "void",
-            "paid",
-            "uncollectible",
-            "written_off",
-        ]))
-        .add(C::Type.is_not_in(["credit_note", "proforma"]))
-        .add(C::DueDate.lt(timestamp_of_millis(ctx.today_ms)?)))
+    Ok(process_queries::open_invoices(&ctx.entity_id)
+        .add(invoices::Column::DueDate.lt(timestamp_of_millis(ctx.today_ms)?)))
 }
 
 /// Sent invoices whose last e-mail failed (`email_history`'s last send or

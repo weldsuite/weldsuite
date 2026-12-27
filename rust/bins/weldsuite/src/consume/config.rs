@@ -64,6 +64,10 @@ pub(crate) const MONEYBIRD_SYNC: &str = "moneybird-sync";
 /// hub.
 pub(crate) const BOL_SYNC: &str = "bol-sync";
 
+/// The subscriber that completes a WeldHR checklist task along with its
+/// WeldFlow task.
+pub(crate) const HR_TASKS: &str = weldsuite_hr::HR_TASKS_CONSUMER;
+
 /// OCR on arrival (WeldBooks, Rust only): a consumer of its own on the hub
 /// for `accounting_document:created`, when the Rust backend serves WeldBooks.
 pub(crate) const BOOKS_OCR: &str = "books-ocr";
@@ -374,6 +378,15 @@ fn core_served() -> bool {
         .any(|m| m.id == "core" && m.rust)
 }
 
+/// Whether the Rust backend serves WeldHR (`api-modules.json`), whose
+/// checklist tasks are completed from WeldFlow by the `hr-tasks` consumer
+/// here.
+fn hr_served() -> bool {
+    weldsuite_catalogs::api_modules()
+        .iter()
+        .any(|m| m.id == "hr" && m.rust)
+}
+
 /// Whether the Rust backend serves WeldBooks (`api-modules.json`), whose
 /// documents are read on arrival by the `books-ocr` consumer here.
 fn books_served() -> bool {
@@ -625,6 +638,7 @@ impl ConsumeConfig {
                 .chain(mail_served().then_some(MAIL_SENDING_EVENTS))
                 .chain(core_served().then_some(MONEYBIRD_SYNC))
                 .chain(core_served().then_some(BOL_SYNC))
+                .chain(hr_served().then_some(HR_TASKS))
                 .chain(books_served().then_some(BOOKS_OCR))
                 .chain(reach_send.then_some(REACH_SEND))
                 .chain(bound_send.then_some(BOUND_SEND))
@@ -664,6 +678,7 @@ impl ConsumeConfig {
             if id == MAIL_SENDING_EVENTS
                 || id == MONEYBIRD_SYNC
                 || id == BOL_SYNC
+                || id == HR_TASKS
                 || id == BOOKS_OCR
                 || id == REACH_SEND
                 || id == BOUND_SEND
@@ -860,6 +875,9 @@ mod tests {
         if core_served() {
             expected.push(MONEYBIRD_SYNC);
             expected.push(BOL_SYNC);
+        }
+        if hr_served() {
+            expected.push(HR_TASKS);
         }
         if books_served() {
             expected.push(BOOKS_OCR);
