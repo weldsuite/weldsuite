@@ -142,6 +142,11 @@ async fn lists_the_open_requests_that_expire_first() {
     assert_eq!(titles, ["soon", "later"]);
     assert_eq!(body["pagination"]["totalCount"], 2);
 
+    // A moment without seconds is valid too, and filters the same.
+    let short = format!("{}Z", &before[..16]);
+    let (_, body) = list(&app, &format!("folder=in_progress&expiresBefore={short}")).await;
+    assert_eq!(body["pagination"]["totalCount"], 2, "{short}");
+
     // Without it the folder lists every open request, as before.
     let (_, body) = list(&app, "folder=in_progress").await;
     assert_eq!(body["pagination"]["totalCount"], 5);

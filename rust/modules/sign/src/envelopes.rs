@@ -645,7 +645,7 @@ async fn list_envelopes(caller: &Caller, query: Option<&str>) -> SignResult<Resp
     };
     let expires_before = expires_before
         .into_option()
-        .and_then(|at| OffsetDateTime::parse(&at, &Rfc3339).ok());
+        .and_then(|at| offset_datetime(&at));
     let db = &orm(&caller.db);
     let mut rows = sign_envelopes::Entity::find();
     let condition = match expires_before {
