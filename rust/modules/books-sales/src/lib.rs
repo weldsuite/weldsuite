@@ -15,6 +15,7 @@ mod deals;
 mod delivery;
 mod errors;
 mod finalize;
+mod installments;
 mod invoices;
 mod online_payments;
 mod payments;
@@ -36,6 +37,9 @@ use std::sync::Arc;
 use axum::Router;
 pub use commerce::CommerceInvoicing;
 pub use delivery::public_router;
+pub use installments::{
+    INSTALLMENT_TOPICS, InstallmentDrafts, InstallmentsSubscriber, draft_due_installments,
+};
 pub use invoices::pdf::render_invoice_html_as_system;
 pub use online_payments::settlements::{
     SweepSettlements, sync_workspace as sync_mollie_settlements,

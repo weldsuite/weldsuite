@@ -143,6 +143,11 @@ pub(crate) struct TenantSweep {
     pub(crate) payment_reminders_sent: u64,
     /// Payment reminders that could not be sent.
     pub(crate) payment_reminders_failed: u64,
+    /// Draft invoices made of project installments that are due (ADR BOOKS-018).
+    pub(crate) installments_drafted: usize,
+    /// Installments that wait for a customer, a price or the like.
+    pub(crate) installments_blocked: usize,
+    pub(crate) installments_failed: usize,
     /// Mollie settlements read and booked (edition feature `books-online-payments`).
     pub(crate) mollie_settlements: usize,
 }
@@ -161,6 +166,9 @@ impl TenantSweep {
             "billsOverdue": self.bills_overdue,
             "paymentRemindersSent": self.payment_reminders_sent,
             "paymentRemindersFailed": self.payment_reminders_failed,
+            "installmentsDrafted": self.installments_drafted,
+            "installmentsBlocked": self.installments_blocked,
+            "installmentsFailed": self.installments_failed,
             "mollieSettlements": self.mollie_settlements,
         })
     }
@@ -249,6 +257,16 @@ pub(crate) async fn sweep_tenant(
                 tracing::error!(recurring = id, %error, "books-sweep: recurring invoice failed");
             }
         }
+    }
+
+    // Project installments that are due become draft invoices.
+    match weldsuite_books_sales::draft_due_installments(&system, books, now.date(), None).await {
+        Ok(run) => {
+            result.installments_drafted = run.drafted;
+            result.installments_blocked = run.blocked;
+            result.installments_failed = run.failed;
+        }
+        Err(error) => tracing::error!(%error, "books-sweep: installments failed"),
     }
 
     let any_entity: Option<String> = entities::Entity::find()

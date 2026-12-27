@@ -10518,9 +10518,11 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-legal-entities",
  "weldsuite-mollie",
+ "weldsuite-notifications",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-subscribers",
 ]
 
 [[package]]

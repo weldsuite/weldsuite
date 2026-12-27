@@ -1358,6 +1358,11 @@
     "updated",
     "deleted"
   ],
+  "project_installment": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "project_label": [
     "created",
     "updated",

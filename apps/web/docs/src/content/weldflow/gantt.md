@@ -18,7 +18,7 @@ The tab has three parts, switched with the buttons at the top: **Baseline**, **D
 - Click **Add Task** to add a task.
 - Filter on **Status**, **Assignee** or **Priority**, or type in **Search tasks...**.
 
-Right-click a task bar for **View task**, **Rename**, **Copy link**, **Add subtask**, **Add Milestone** (a milestone on that task's date) and **Remove from roadmap**, which deletes the task. Click a milestone to rename it, change its date or remove it.
+Right-click a task bar for **View task**, **Rename**, **Copy link**, **Add subtask**, **Add Milestone** (a milestone on that task's date) and **Remove from roadmap**, which deletes the task. Click a milestone to mark it as completed, rename it, change its date or remove it.
 
 Only tasks with dates show as bars.
 

@@ -11,7 +11,7 @@ import {
   GanttToday,
   GanttTreeView,
 } from '@weldsuite/ui/components/gantt';
-import { CalendarIcon, Check, ChevronDown, EyeIcon, LinkIcon, Milestone, MinusIcon, PencilIcon, PlusIcon, Search, SquarePen, TrashIcon, Trash2 } from 'lucide-react';
+import { CalendarIcon, Check, ChevronDown, CircleCheck, EyeIcon, LinkIcon, Milestone, MinusIcon, PencilIcon, PlusIcon, RotateCcw, Search, SquarePen, TrashIcon, Trash2 } from 'lucide-react';
 import { Separator } from '@weldsuite/ui/components/separator';
 import { Calendar as CalendarPicker } from '@weldsuite/ui/components/calendar';
 import { toast } from 'sonner';
@@ -875,6 +875,21 @@ const GanttPage = () => {
     }
   };
 
+  /** Completing a milestone also makes what is planned at it due, such as a WeldBooks installment. */
+  const handleToggleMarkerCompleted = async (marker: GanttMarkerType) => {
+    const completed = marker.originalMilestone?.status === 'completed';
+    setViewMarkerPopoverOpen(false);
+    setSelectedMarker(null);
+    setMarkerPopoverPosition(null);
+    const result = await ganttApi.updateMilestone(projectId, marker.id, { status: completed ? 'pending' : 'completed' });
+    if (result.success) {
+      toast.success(completed ? t.projects.gantt.milestoneReopened : t.projects.gantt.milestoneCompleted);
+    } else {
+      toast.error(t.projects.gantt.milestoneStatusFailed);
+    }
+    void loadData();
+  };
+
   const handleChangeMarkerColor = (markerId: string, colorClassName: string) => {
     setMarkers((prev) =>
       prev.map((marker) =>
@@ -1572,6 +1587,16 @@ const GanttPage = () => {
                   <Separator className="my-1" />
 
                   {/* Menu items */}
+                  <div
+                    role="menuitem"
+                    tabIndex={0}
+                    className="relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground transition-colors"
+                    onClick={() => void handleToggleMarkerCompleted(selectedMarker)}
+                    onKeyDown={onActivateKey(() => void handleToggleMarkerCompleted(selectedMarker))}
+                  >
+                    {selectedMarker.originalMilestone?.status === 'completed' ? <RotateCcw className="h-4 w-4" /> : <CircleCheck className="h-4 w-4" />}
+                    {selectedMarker.originalMilestone?.status === 'completed' ? t.projects.gantt.reopenMilestone : t.projects.gantt.completeMilestone}
+                  </div>
                   <div
                     role="menuitem"
                     tabIndex={0}

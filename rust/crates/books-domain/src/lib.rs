@@ -72,6 +72,7 @@ pub mod fx;
 pub mod guards;
 pub mod http;
 pub mod identifiers;
+pub mod installments;
 pub mod invoice_html;
 pub mod js;
 pub mod jurisdictions;
