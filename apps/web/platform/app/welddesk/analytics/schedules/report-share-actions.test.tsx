@@ -1,7 +1,7 @@
 /**
  * Export CSV and Schedule on a report header: the overview exports the
  * selected range, a saved report exports itself, a failure toasts, and
- * scheduling needs settings:create.
+ * scheduling needs settings:manage.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -85,7 +85,7 @@ describe('ReportShareActions', () => {
     expect(JSON.parse(screen.getByTestId('dialog').textContent ?? '')).toEqual({ reportId: 'rpt_1' });
   });
 
-  it('leaves the schedule button out without settings:create', () => {
+  it('leaves the schedule button out without settings:manage', () => {
     state.canCreate = false;
     render(<ReportShareActions range="last_30_days" />);
     expect(screen.queryByRole('button', { name: 'Schedule' })).toBeNull();

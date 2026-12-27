@@ -1971,6 +1971,12 @@ export const helpdesk = {
     reportDuplicated: 'Informe duplicado',
     failedToDeleteReport: 'No se pudo eliminar el informe',
     failedToDuplicateReport: 'No se pudo duplicar el informe',
+    failedToCreateReport: 'No se pudo crear el informe',
+    failedToSaveReport: 'No se pudo guardar el informe',
+    failedToAddChart: 'No se pudo añadir el gráfico',
+    failedToDeleteChart: 'No se pudo eliminar el gráfico',
+    changesNotAllowed: 'Tu rol no permite cambiar informes. Pregunta a un administrador del espacio de trabajo.',
+    failedToLoadReport: 'No se pudo cargar el informe.',
     chart: 'gráfico',
     chartCountForms: {
       one: '{count} gráfico',

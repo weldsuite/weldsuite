@@ -1,5 +1,5 @@
 
-import { useState, useTransition, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useRouter } from '@/lib/router';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
@@ -28,16 +28,15 @@ import { EntityList, EmptyStateIllustration, type HeaderColumn, type RowHandlers
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 import { plural } from '@/lib/i18n/plural';
+import { reportErrorMessage } from '../lib/report-errors';
 
 interface AnalyticsListClientProps {
-  initialReports: AnalyticsReport[];
+  reports: AnalyticsReport[];
 }
 
-export function AnalyticsListClient({ initialReports }: Readonly<AnalyticsListClientProps>) {
+export function AnalyticsListClient({ reports }: Readonly<AnalyticsListClientProps>) {
   const router = useRouter();
-  const [isPending] = useTransition();
   const { t } = useI18n();
-  const [reports, setReports] = useState<AnalyticsReport[]>(initialReports);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newReportTitle, setNewReportTitle] = useState('');
   const [newReportDescription, setNewReportDescription] = useState('');
@@ -59,29 +58,21 @@ export function AnalyticsListClient({ initialReports }: Readonly<AnalyticsListCl
     setCreateDialogOpen(true);
   };
 
-  const handleCreateReport = () => {
-    if (!newReportTitle.trim()) return;
+  const showError = (error: unknown, failed: string) =>
+    toast.error(reportErrorMessage(error, failed, t.helpdesk.analyticsReports.changesNotAllowed));
 
+  const handleCreateReport = () => {
     const title = newReportTitle.trim();
-    const description = newReportDescription.trim() || 'Analytics report';
+    if (!title || createReportMutation.isPending) return;
+
     createReportMutation.mutate(
-      { title, description },
+      { title, description: newReportDescription.trim() },
       {
-        onSuccess: (result) => {
-          if (result.success && result.data) {
-            const newReport: AnalyticsReport = {
-              id: result.data.id,
-              title,
-              description,
-              chartCount: 0,
-              createdAt: new Date(),
-              updatedAt: new Date(),
-            };
-            setReports((prev) => [...prev, newReport]);
-            setCreateDialogOpen(false);
-            router.push(`/welddesk/reports/custom/${newReport.id}`);
-          }
+        onSuccess: ({ data }) => {
+          setCreateDialogOpen(false);
+          if (data) router.push(`/welddesk/reports/custom/${data.id}`);
         },
+        onError: (error) => showError(error, t.helpdesk.analyticsReports.failedToCreateReport),
       }
     );
   };
@@ -93,35 +84,19 @@ export function AnalyticsListClient({ initialReports }: Readonly<AnalyticsListCl
 
   const handleDeleteReport = () => {
     if (!deleteTarget) return;
-    const reportId = deleteTarget.id;
-    deleteReportMutation.mutate(reportId, {
-      onSuccess: (result) => {
-        if (result.success) {
-          setReports((prev) => prev.filter((r) => r.id !== reportId));
-          setDeleteTarget(null);
-          toast.success(t.helpdesk.analyticsReports.reportDeleted);
-        } else {
-          toast.error(t.helpdesk.analyticsReports.failedToDeleteReport);
-        }
+    deleteReportMutation.mutate(deleteTarget.id, {
+      onSuccess: () => {
+        setDeleteTarget(null);
+        toast.success(t.helpdesk.analyticsReports.reportDeleted);
       },
-      onError: () => toast.error(t.helpdesk.analyticsReports.failedToDeleteReport),
+      onError: (error) => showError(error, t.helpdesk.analyticsReports.failedToDeleteReport),
     });
   };
 
   const handleDuplicateReport = (item: AnalyticsReport) => {
     duplicateReportMutation.mutate(item.id, {
-      onSuccess: (result) => {
-        if (result.success && result.data) {
-          const duplicated: AnalyticsReport = {
-            ...item,
-            id: result.data.id,
-          };
-          setReports((prev) => [...prev, duplicated]);
-          toast.success(t.helpdesk.analyticsReports.reportDuplicated);
-        } else {
-          toast.error(t.helpdesk.analyticsReports.failedToDuplicateReport);
-        }
-      },
+      onSuccess: () => toast.success(t.helpdesk.analyticsReports.reportDuplicated),
+      onError: (error) => showError(error, t.helpdesk.analyticsReports.failedToDuplicateReport),
     });
   };
 
@@ -286,8 +261,8 @@ export function AnalyticsListClient({ initialReports }: Readonly<AnalyticsListCl
             <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
               {t.helpdesk.analyticsReports.cancel}
             </Button>
-            <Button onClick={handleCreateReport} disabled={!newReportTitle.trim() || isPending}>
-              {isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
+            <Button onClick={handleCreateReport} disabled={!newReportTitle.trim() || createReportMutation.isPending}>
+              {createReportMutation.isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
             </Button>
           </DialogFooter>
         </DialogContent>

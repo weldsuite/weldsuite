@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef, useTransition, type ComponentProps, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { Plus, Edit2, GripVertical, MoreVertical, Trash2, Copy, Unlock, Check, ChevronDown, ChevronsUpDown } from 'lucide-react';
@@ -69,9 +69,17 @@ import {
   ChartTooltipContent,
 } from '@weldsuite/ui/components/chart';
 import {
+  useCreateAnalyticsChart,
+  useCreateAnalyticsReport,
+  useDeleteAnalyticsChart,
+  useDeleteAnalyticsReport,
+  useUpdateAnalyticsChartLayouts,
+  useUpdateAnalyticsReport,
   type AnalyticsReport,
   type AnalyticsChart,
 } from '@/hooks/queries/use-helpdesk-queries';
+import { toast } from 'sonner';
+import { reportErrorMessage } from '../../lib/report-errors';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { ChartLayout } from '@/lib/db/schema/helpdesk-analytics-charts';
 import { reportDimensionOf, reportLabel } from '../../lib/report-labels';
@@ -91,18 +99,70 @@ export interface ChartDataPoint {
 
 interface ReportViewClientProps {
   report: AnalyticsReport;
-  initialCharts: AnalyticsChart[];
-  allReports: AnalyticsReport[];
+  charts: AnalyticsChart[];
+  reports: AnalyticsReport[];
 }
 
 /** Ref callback for inline-edit inputs: focus once when the input mounts. */
 const focusOnMount = (el: HTMLInputElement | null) => el?.focus();
 
-export function ReportViewClient({ report, initialCharts, allReports }: Readonly<ReportViewClientProps>) {
+/** A new chart with the settings of `source`; the API takes no nulls, so an empty setting is left out. */
+function copyOf(source: AnalyticsChart, title: string) {
+  const { reportId, chartType, entity, metric, color, smoothCurve, fillArea, showDataLabels, showLegend, layout } = source;
+  return {
+    reportId,
+    title,
+    chartType,
+    entity,
+    metric,
+    color,
+    smoothCurve,
+    fillArea,
+    showDataLabels,
+    showLegend,
+    layout,
+    description: source.description || undefined,
+    timeRange: source.timeRange || undefined,
+    groupBy: source.groupBy || undefined,
+    aggregation: source.aggregation || undefined,
+    sortOrder: source.sortOrder || undefined,
+    limit: source.limit ?? undefined,
+    compareWith: source.compareWith || undefined,
+  };
+}
+
+const STANDARD_CHART_HEIGHT = 8;
+
+/** Where a chart is on the grid, as it is stored. */
+function boxOf({ id, layout }: AnalyticsChart): Layout {
+  return {
+    i: id,
+    x: layout?.x ?? 0,
+    y: layout?.y ?? 0,
+    w: layout?.w ?? 6,
+    h: layout?.h ?? STANDARD_CHART_HEIGHT,
+    minW: layout?.minW ?? 4,
+    minH: layout?.minH ?? 4,
+  };
+}
+
+/** One report. Render it with the report's id as `key`: what is being edited belongs to that report. */
+export function ReportViewClient({ report, charts, reports }: Readonly<ReportViewClientProps>) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const { getClient } = useAppApiClient();
   const { t } = useI18n();
+  const createReport = useCreateAnalyticsReport();
+  const updateReport = useUpdateAnalyticsReport();
+  const deleteReport = useDeleteAnalyticsReport();
+  const createChart = useCreateAnalyticsChart();
+  const updateLayouts = useUpdateAnalyticsChartLayouts();
+  const deleteChart = useDeleteAnalyticsChart();
+  const isSaving = updateReport.isPending || updateLayouts.isPending;
+
+  const showError = (error: unknown, failed: string) => {
+    console.error('Failed to change the report:', error);
+    toast.error(reportErrorMessage(error, failed, t.helpdesk.analyticsReports.changesNotAllowed));
+  };
 
   const periodOptions = [
     { value: 'today', label: t.helpdesk.analyticsReports.today },
@@ -117,26 +177,23 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
   ];
   const reportId = report.id;
 
-  const [charts, setCharts] = useState<AnalyticsChart[]>(initialCharts);
-  useEffect(() => {
-    setCharts(initialCharts);
-  }, [initialCharts]);
   const [isEditMode, setIsEditMode] = useState(false);
   const [widgetPeriods, setWidgetPeriods] = useState<Record<string, string>>({});
   const [openPopovers, setOpenPopovers] = useState<Record<string, boolean>>({});
   const [chartData, setChartData] = useState<Record<string, ChartDataPoint[]>>({});
   const [isLoadingData, setIsLoadingData] = useState(true);
   const chartArrangement = useChartArrangement();
-  const { layouts, setLayouts, resetLayouts, changeLayouts } = chartArrangement;
+  const { layouts, resetLayouts, changeLayouts } = chartArrangement;
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(1500);
-  const [pageTitle, setPageTitle] = useState(report.title);
-  const [pageDescription, setPageDescription] = useState(report.description || '');
+  // What the title and description are changed to; the saved ones show outside edit mode.
+  const [draft, setDraft] = useState({ title: '', description: '' });
+  const { title: pageTitle, description } = isEditMode ? draft : report;
+  const pageDescription = description ?? '';
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
-  const [reports, setReports] = useState<AnalyticsReport[]>(allReports);
   const [reportSelectorOpen, setReportSelectorOpen] = useState(false);
   const [createReportDialogOpen, setCreateReportDialogOpen] = useState(false);
   const [newReportTitle, setNewReportTitle] = useState('');
@@ -146,20 +203,10 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
     { kind: 'report' } | { kind: 'chart'; chartId: string; title: string } | null
   >(null);
 
-  const STANDARD_CHART_HEIGHT = 8;
-
   // Initialize layouts from charts
   useEffect(() => {
     if (charts.length > 0) {
-      const chartLayouts = charts.map((chart) => ({
-        i: chart.id,
-        x: chart.layout?.x ?? 0,
-        y: chart.layout?.y ?? 0,
-        w: chart.layout?.w ?? 6,
-        h: chart.layout?.h ?? STANDARD_CHART_HEIGHT,
-        minW: chart.layout?.minW ?? 4,
-        minH: chart.layout?.minH ?? 4,
-      }));
+      const chartLayouts = charts.map(boxOf);
       resetLayouts(chartLayouts);
     }
   }, [charts, resetLayouts]);
@@ -231,129 +278,64 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
     setHasUnsavedChanges(true);
   };
 
-  // Save layout changes
-  const saveLayoutChanges = () => {
-    startTransition(async () => {
-      // Update report title/description
-      const client = await getClient();
-      // Report update is PATCH /helpdesk-analytics/:id on app-api (the legacy
-      // PUT /analytics/reports/:id shape does not exist there).
-      await client.patch(`/helpdesk-analytics/${reportId}`, {
-        title: pageTitle,
-        description: pageDescription,
-      });
+  const startEditing = () => {
+    setDraft({ title: report.title, description: pageDescription });
+    setIsEditMode(true);
+  };
 
-      // Update chart layouts
-      const layoutUpdates = layouts.map((layout) => ({
-        chartId: layout.i,
-        layout: {
-          x: layout.x,
-          y: layout.y,
-          w: layout.w,
-          h: layout.h,
-          minW: layout.minW,
-          minH: layout.minH,
-        } as ChartLayout,
-      }));
-
-      await client.patch(`/helpdesk-analytics/reports/${reportId}/layouts`, { layouts: layoutUpdates });
-
+  // Save the title, the description and where the charts are. When it fails,
+  // everything stays as it is on screen, so it can be tried again.
+  const saveLayoutChanges = async () => {
+    const chartLayouts = layouts.map((layout) => ({
+      chartId: layout.i,
+      layout: {
+        x: layout.x,
+        y: layout.y,
+        w: layout.w,
+        h: layout.h,
+        minW: layout.minW,
+        minH: layout.minH,
+      } as ChartLayout,
+    }));
+    try {
+      await updateReport.mutateAsync({ reportId, title: pageTitle, description: pageDescription });
+      await updateLayouts.mutateAsync({ reportId, layouts: chartLayouts });
       setHasUnsavedChanges(false);
       setIsEditMode(false);
-    });
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToSaveReport);
+    }
   };
 
   // Cancel layout changes
   const cancelLayoutChanges = () => {
     // Reset layouts from charts
-    const originalLayouts = charts.map((chart) => ({
-      i: chart.id,
-      x: chart.layout?.x ?? 0,
-      y: chart.layout?.y ?? 0,
-      w: chart.layout?.w ?? 6,
-      h: chart.layout?.h ?? STANDARD_CHART_HEIGHT,
-      minW: chart.layout?.minW ?? 4,
-      minH: chart.layout?.minH ?? 4,
-    }));
+    const originalLayouts = charts.map(boxOf);
     resetLayouts(originalLayouts);
-    setPageTitle(report.title);
-    setPageDescription(report.description || '');
     setHasUnsavedChanges(false);
     setIsEditMode(false);
   };
 
   // Remove a widget
-  const removeWidget = (chartId: string) => {
-    startTransition(async () => {
-      const client = await getClient();
-      // Non-2xx throws on the app-api client, so reaching the next line means
-      // the delete succeeded (there is no {success} flag to gate on).
-      await client.delete<{ data: { id: string } }>(`/helpdesk-analytics/charts/${chartId}`);
-      setCharts((prev) => prev.filter((w) => w.id !== chartId));
-      setLayouts((prev) => prev.filter((l) => l.i !== chartId));
-    });
+  const removeWidget = async (chartId: string) => {
+    try {
+      await deleteChart.mutateAsync({ reportId, chartId });
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToDeleteChart);
+    }
   };
 
-  // Duplicate a widget.
-  //
-  // Was POST `/helpdesk/analytics/charts/:chartId/duplicate` on api-worker, which
-  // does not exist there either (only `/analytics/reports/:id/duplicate` does), so
-  // duplication has always 404'd. Neither worker has a chart-duplicate verb.
-  //
-  // It doesn't need one: the source chart is already in local state, so a
-  // duplicate is just a create. Re-POST its config through app-api's existing
-  // `POST /helpdesk-analytics/charts`, which assigns the new id and sortIndex.
-  // That endpoint answers `{ data: { id } }` rather than the full row, so the
-  // local copy is built from the source chart plus the returned id.
-  const handleDuplicateChart = (chartId: string) => {
+  // The API has no route that duplicates a chart, so a duplicate is a new chart
+  // with the settings of this one.
+  const handleDuplicateChart = async (chartId: string) => {
     const source = charts.find((c) => c.id === chartId);
     if (!source) return;
 
-    startTransition(async () => {
-      const client = await getClient();
-      const result = await client.post<{ data: { id: string } }>('/helpdesk-analytics/charts', {
-        reportId: source.reportId,
-        title: t.helpdesk.sweep.copyTitle.replace('{title}', source.title),
-        ...(source.description ? { description: source.description } : {}),
-        chartType: source.chartType,
-        entity: source.entity,
-        metric: source.metric,
-        color: source.color,
-        smoothCurve: source.smoothCurve,
-        fillArea: source.fillArea,
-        showDataLabels: source.showDataLabels,
-        showLegend: source.showLegend,
-        ...(source.timeRange ? { timeRange: source.timeRange } : {}),
-        ...(source.groupBy ? { groupBy: source.groupBy } : {}),
-        ...(source.aggregation ? { aggregation: source.aggregation } : {}),
-        ...(source.sortOrder ? { sortOrder: source.sortOrder } : {}),
-        ...(source.limit != null ? { limit: source.limit } : {}),
-        ...(source.compareWith ? { compareWith: source.compareWith } : {}),
-        layout: source.layout,
-      });
-
-      const newId = result.data?.id;
-      if (!newId) return;
-
-      const duplicated: AnalyticsChart = {
-        ...source,
-        id: newId,
-        title: t.helpdesk.sweep.copyTitle.replace('{title}', source.title),
-      };
-      setCharts((prev) => [...prev, duplicated]);
-      setLayouts((prev) => [
-        ...prev,
-        {
-          i: newId,
-          x: source.layout?.x ?? 0,
-          y: source.layout?.y ?? 0,
-          w: source.layout?.w ?? 6,
-          h: source.layout?.h ?? STANDARD_CHART_HEIGHT,
-          minW: source.layout?.minW ?? 4,
-          minH: source.layout?.minH ?? 4,
-        },
-      ]);
-    });
+    try {
+      await createChart.mutateAsync(copyOf(source, t.helpdesk.sweep.copyTitle.replace('{title}', source.title)));
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToAddChart);
+    }
   };
 
   // Open create report dialog
@@ -365,49 +347,31 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
   };
 
   // Create a new report
-  const handleCreateNewReport = () => {
-    if (!newReportTitle.trim()) return;
+  const handleCreateNewReport = async () => {
+    const title = newReportTitle.trim();
+    if (!title || createReport.isPending) return;
 
-    startTransition(async () => {
-      const client = await getClient();
-      const title = newReportTitle.trim();
-      const description = newReportDescription.trim() || 'Analytics report';
-      // app-api create returns only { data: { id } }, not the full row that the
-      // legacy route echoed back — so build the optimistic entry locally.
-      const result = await client.post<{ data: { id: string } }>('/helpdesk-analytics', {
+    try {
+      const { data } = await createReport.mutateAsync({
         title,
-        description,
+        description: newReportDescription.trim(),
       });
-
-      const newReport: AnalyticsReport = {
-        id: result.data.id,
-        title,
-        description,
-        chartCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      setReports((prev) => [...prev, newReport]);
       setCreateReportDialogOpen(false);
-      router.push(`/welddesk/reports/custom/${newReport.id}`);
-    });
+      if (data) router.push(`/welddesk/reports/custom/${data.id}`);
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToCreateReport);
+    }
   };
 
   // Delete current report
-  const deleteCurrentReport = () => {
-    startTransition(async () => {
-      const client = await getClient();
-      // Report delete is DELETE /helpdesk-analytics/:id on app-api; non-2xx
-      // throws, so reaching the next line means it succeeded.
-      await client.delete<{ data: { id: string } }>(`/helpdesk-analytics/${reportId}`);
-      setReportSelectorOpen(false);
-      const remainingReports = reports.filter((r) => r.id !== reportId);
-      if (remainingReports.length > 0) {
-        router.push(`/welddesk/reports/custom/${remainingReports[0].id}`);
-      } else {
-        router.push('/welddesk/reports/custom');
-      }
-    });
+  const deleteCurrentReport = async () => {
+    try {
+      await deleteReport.mutateAsync(reportId);
+      const next = reports.find((r) => r.id !== reportId);
+      router.push(next ? `/welddesk/reports/custom/${next.id}` : '/welddesk/reports/custom');
+    } catch (error) {
+      showError(error, t.helpdesk.analyticsReports.failedToDeleteReport);
+    }
   };
 
   const askDeleteReport = () => {
@@ -434,8 +398,8 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
       onConfirm={() => {
         const target = confirmDelete;
         setConfirmDelete(null);
-        if (target?.kind === 'chart') removeWidget(target.chartId);
-        else if (target?.kind === 'report') deleteCurrentReport();
+        if (target?.kind === 'chart') void removeWidget(target.chartId);
+        else if (target?.kind === 'report') void deleteCurrentReport();
       }}
     />
   );
@@ -561,7 +525,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   placeholder={t.helpdesk.analyticsReports.reportTitlePlaceholder}
                   value={newReportTitle}
                   onChange={(e) => setNewReportTitle(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                  onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
                 />
               </div>
               <div className="grid gap-2">
@@ -571,7 +535,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   placeholder={t.helpdesk.analyticsReports.reportDescriptionPlaceholder}
                   value={newReportDescription}
                   onChange={(e) => setNewReportDescription(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                  onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
                 />
               </div>
             </div>
@@ -579,8 +543,8 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
               <Button variant="outline" onClick={() => setCreateReportDialogOpen(false)}>
                 {t.helpdesk.analyticsReports.cancel}
               </Button>
-              <Button onClick={handleCreateNewReport} disabled={!newReportTitle.trim() || isPending}>
-                {isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
+              <Button onClick={() => void handleCreateNewReport()} disabled={!newReportTitle.trim() || createReport.isPending}>
+                {createReport.isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -616,7 +580,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                     type="text"
                     value={pageTitle}
                     onChange={(e) => {
-                      setPageTitle(e.target.value);
+                      setDraft({ ...draft, title: e.target.value });
                       setHasUnsavedChanges(true);
                     }}
                     onBlur={() => setIsEditingTitle(false)}
@@ -649,7 +613,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                     type="text"
                     value={pageDescription}
                     onChange={(e) => {
-                      setPageDescription(e.target.value);
+                      setDraft({ ...draft, description: e.target.value });
                       setHasUnsavedChanges(true);
                     }}
                     onBlur={() => setIsEditingDescription(false)}
@@ -682,16 +646,16 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   variant="outline"
                   size="sm"
                   onClick={cancelLayoutChanges}
-                  disabled={isPending}
+                  disabled={isSaving}
                 >
                   {t.helpdesk.analyticsReports.cancel}
                 </Button>
                 <Button
                   size="sm"
-                  onClick={saveLayoutChanges}
-                  disabled={!hasUnsavedChanges || isPending}
+                  onClick={() => void saveLayoutChanges()}
+                  disabled={!hasUnsavedChanges || !pageTitle.trim() || isSaving}
                 >
-                  {isPending ? t.helpdesk.analyticsReports.saving : t.helpdesk.analyticsReports.saveLayout}
+                  {isSaving ? t.helpdesk.analyticsReports.saving : t.helpdesk.analyticsReports.saveLayout}
                 </Button>
               </>
             ) : (
@@ -756,7 +720,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                   variant="outline"
                   size="sm"
                   className="shadow-none"
-                  onClick={() => setIsEditMode(true)}
+                  onClick={startEditing}
                 >
                   {t.helpdesk.analyticsReports.edit}
                 </Button>
@@ -855,7 +819,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">
                             <DropdownMenuItem
-                              onClick={() => handleDuplicateChart(chart.id)}
+                              onClick={() => void handleDuplicateChart(chart.id)}
                               className="flex items-center gap-2 text-sm"
                             >
                               <Copy className="h-3.5 w-3.5" />
@@ -959,7 +923,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                 placeholder={t.helpdesk.analyticsReports.reportTitlePlaceholder}
                 value={newReportTitle}
                 onChange={(e) => setNewReportTitle(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
               />
             </div>
             <div className="grid gap-2">
@@ -969,7 +933,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
                 placeholder={t.helpdesk.analyticsReports.reportDescriptionPlaceholder}
                 value={newReportDescription}
                 onChange={(e) => setNewReportDescription(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleCreateNewReport()}
+                onKeyDown={(e) => e.key === 'Enter' && void handleCreateNewReport()}
               />
             </div>
           </div>
@@ -977,8 +941,8 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
             <Button variant="outline" onClick={() => setCreateReportDialogOpen(false)}>
               {t.helpdesk.analyticsReports.cancel}
             </Button>
-            <Button onClick={handleCreateNewReport} disabled={!newReportTitle.trim() || isPending}>
-              {isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
+            <Button onClick={() => void handleCreateNewReport()} disabled={!newReportTitle.trim() || createReport.isPending}>
+              {createReport.isPending ? t.helpdesk.analyticsReports.creating : t.helpdesk.analyticsReports.createReport}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1971,6 +1971,12 @@ export const helpdesk = {
     reportDuplicated: 'Rapport dupliqué',
     failedToDeleteReport: 'Échec de la suppression du rapport',
     failedToDuplicateReport: 'Échec de la duplication du rapport',
+    failedToCreateReport: 'Échec de la création du rapport',
+    failedToSaveReport: 'Échec de l’enregistrement du rapport',
+    failedToAddChart: 'Échec de l’ajout du graphique',
+    failedToDeleteChart: 'Échec de la suppression du graphique',
+    changesNotAllowed: 'Votre rôle ne permet pas de modifier les rapports. Demandez à un administrateur de l’espace de travail.',
+    failedToLoadReport: 'Le rapport n’a pas pu être chargé.',
     chart: 'graphique',
     chartCountForms: {
       one: '{count} graphique',
