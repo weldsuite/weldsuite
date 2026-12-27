@@ -153,4 +153,122 @@ describe('a custom report', () => {
     await rename(user, 'Weekly', 'Every Monday');
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Your role does not let you change reports')));
   });
+
+  it('puts the saved title back when the edits are cancelled', async () => {
+    const { user } = open();
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    await user.click(within(screen.getByRole('heading', { level: 1, name: 'Weekly' }).parentElement!).getByRole('button'));
+    await user.type(screen.getByDisplayValue('Weekly'), ' and more{Enter}');
+    await user.click(within(screen.getByText('Every week').parentElement!).getByRole('button'));
+    await user.type(screen.getByDisplayValue('Every week'), '!{Enter}');
+    await screen.findByText('Every week!');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await heading('Weekly');
+    expect(screen.getByText('Every week')).toBeInTheDocument();
+    expect(mocks.client.patch).not.toHaveBeenCalled();
+  });
+
+  describe('its charts', () => {
+    async function pickFromChartMenu(user: ReturnType<typeof userEvent.setup>, item: string) {
+      await user.click(await screen.findByRole('button', { name: 'Edit' }));
+      await user.click(document.querySelector('.drag-handle + [aria-haspopup="menu"]')!);
+      await user.click(await screen.findByRole('menuitem', { name: item }));
+    }
+
+    it('shows a copy once it is made', async () => {
+      mocks.client.post.mockImplementation(async (path: string, body: { title: string }) => {
+        if (path === '/helpdesk-analytics/charts') charts.rep_a.push({ id: 'ch_copy', title: body.title });
+        return { data: { id: 'ch_copy' } };
+      });
+      const { user } = open();
+      await pickFromChartMenu(user, 'Duplicate Chart');
+      await screen.findByText(/^Tickets created.+/);
+      expect(mocks.client.post).toHaveBeenCalledWith(
+        '/helpdesk-analytics/charts',
+        expect.objectContaining({ reportId: 'rep_a', entity: 'tickets', metric: 'tickets_created' }),
+      );
+    });
+
+    it('stay when copying or deleting fails', async () => {
+      const { user } = open();
+      await heading('Weekly');
+      mocks.client.post.mockRejectedValue(new ApiError('Server error', 500));
+      await pickFromChartMenu(user, 'Duplicate Chart');
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to add chart'));
+      mocks.client.delete.mockRejectedValue(new ApiError('Server error', 500));
+      await user.click(document.querySelector('.drag-handle + [aria-haspopup="menu"]')!);
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete Chart' }));
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to delete chart'));
+      expect(screen.getByText('Tickets created')).toBeInTheDocument();
+    });
+
+    it('are gone once deleted', async () => {
+      mocks.client.delete.mockImplementation(async () => {
+        charts.rep_a = [];
+        return { data: { id: 'ch_a' } };
+      });
+      const { user } = open();
+      await pickFromChartMenu(user, 'Delete Chart');
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+      await screen.findByText('Add your first chart to start visualizing your data');
+      expect(mocks.client.delete).toHaveBeenCalledWith('/helpdesk-analytics/charts/ch_a');
+    });
+  });
+
+  describe.each([
+    ['with charts', false],
+    ['without charts', true],
+  ])('the report picker %s', (_name, empty) => {
+    beforeEach(() => {
+      if (empty) charts.rep_a = [];
+    });
+
+    async function pick(user: ReturnType<typeof userEvent.setup>, item: string) {
+      await user.click((await screen.findAllByRole('combobox'))[0]);
+      await user.click(await screen.findByRole('option', { name: item }));
+    }
+
+    async function create(user: ReturnType<typeof userEvent.setup>) {
+      await pick(user, 'New Report');
+      const dialog = within(await screen.findByRole('dialog'));
+      await user.type(dialog.getByLabelText('Title'), 'Yearly{Enter}');
+    }
+
+    it('opens another report', async () => {
+      const { user } = open();
+      await pick(user, 'Monthly');
+      expect(mocks.router.push).toHaveBeenCalledWith(`${LIST}/rep_b`);
+    });
+
+    it('opens a new report', async () => {
+      mocks.client.post.mockResolvedValue({ data: { id: 'rep_new' } });
+      const { user } = open();
+      await create(user);
+      await waitFor(() => expect(mocks.router.push).toHaveBeenCalledWith(`${LIST}/rep_new`));
+    });
+
+    it('keeps the dialog when creating fails', async () => {
+      mocks.client.post.mockRejectedValue(new ApiError('Server error', 500));
+      const { user } = open();
+      await create(user);
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to create report'));
+      expect(screen.getByLabelText('Title')).toHaveValue('Yearly');
+    });
+
+    it('goes to the next report after deleting this one, and stays when that fails', async () => {
+      const { user } = open();
+      const confirmDelete = async () => {
+        await pick(user, 'Delete');
+        await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+      };
+      mocks.client.delete.mockRejectedValueOnce(new ApiError('Server error', 500));
+      await confirmDelete();
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to delete report'));
+      expect(mocks.router.push).not.toHaveBeenCalled();
+      mocks.client.delete.mockResolvedValue({ data: { id: 'rep_a' } });
+      await confirmDelete();
+      await waitFor(() => expect(mocks.router.push).toHaveBeenCalledWith(`${LIST}/rep_b`));
+    });
+  });
 });
