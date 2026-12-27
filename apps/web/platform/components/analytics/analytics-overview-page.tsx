@@ -15,7 +15,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { KpiRow, type KpiRowItem } from '@weldsuite/ui/components/kpi-row';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
-import { useAnalyticsOverview } from '@/hooks/queries/use-analytics-queries';
+import { useAnalyticsOverview, type AnalyticsFilters } from '@/hooks/queries/use-analytics-queries';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { AnalyticsBreakdownCard } from './analytics-breakdown-card';
@@ -52,9 +52,13 @@ export interface AnalyticsOverviewPageProps {
   icons?: Readonly<Record<string, ComponentType<{ className?: string }>>>;
   /** A line under a KPI's value, per metric id, after the change and the other currencies. */
   kpiHints?: Readonly<Record<string, ReactNode>>;
-  /** Draws a series its own way; return `undefined` for the standard line chart. */
+  /** Narrows every number, by the name the app's route reads (`{ ownerId }`). */
+  filters?: AnalyticsFilters;
+  /** The controls of `filters`, before the range picker. */
+  filterControls?: ReactNode;
+  /** Draws a series its own way; return `undefined` for the standard line chart, `null` to leave it out. */
   renderSeries?: (series: AnalyticsSeries, context: AnalyticsRenderContext) => ReactNode | undefined;
-  /** Draws a breakdown its own way; return `undefined` for the standard ranked bars. */
+  /** Draws a breakdown its own way; return `undefined` for the standard ranked bars, `null` to leave it out. */
   renderBreakdown?: (breakdown: AnalyticsBreakdown, context: AnalyticsRenderContext) => ReactNode | undefined;
 }
 
@@ -81,6 +85,8 @@ export function AnalyticsOverviewPage({
   title,
   icons,
   kpiHints,
+  filters,
+  filterControls,
   renderSeries,
   renderBreakdown,
 }: Readonly<AnalyticsOverviewPageProps>) {
@@ -88,7 +94,7 @@ export function AnalyticsOverviewPage({
   const { intlLocale: locale } = useDateLocale();
   const ta = t.analytics;
   const { range, compare, setRange, setCompare } = useAnalyticsRangeState();
-  const { data, isPending, isFetching, refetch } = useAnalyticsOverview(apiPrefix, { range, compare });
+  const { data, isPending, isFetching, refetch } = useAnalyticsOverview(apiPrefix, { range, compare, filters });
 
   const presets = useMemo(
     () => ANALYTICS_RANGE_PRESETS.map((value) => ({ value, label: ta.ranges[value] })),
@@ -96,13 +102,16 @@ export function AnalyticsOverviewPage({
   );
 
   const controls = (
-    <AnalyticsRangePicker
-      value={range}
-      onValueChange={setRange}
-      presets={presets}
-      compare={compare}
-      onCompareChange={setCompare}
-    />
+    <>
+      {filterControls}
+      <AnalyticsRangePicker
+        value={range}
+        onValueChange={setRange}
+        presets={presets}
+        compare={compare}
+        onCompareChange={setCompare}
+      />
+    </>
   );
 
   const shell = (body: Partial<Parameters<typeof AnalyticsOverview>[0]>) => (
@@ -169,6 +178,7 @@ export function AnalyticsOverviewPage({
 
   const seriesCards = data.series.map((series) => {
     const custom = renderSeries?.(series, context(series.metric));
+    if (custom === null) return null;
     if (custom !== undefined) return <div key={`s:${series.metric}`}>{custom}</div>;
     const metric = metricFor(series.metric);
     return (
@@ -187,6 +197,7 @@ export function AnalyticsOverviewPage({
   const breakdownCards = data.breakdowns.map((breakdown) => {
     const key = `b:${breakdown.metric}:${breakdown.dimension}`;
     const custom = renderBreakdown?.(breakdown, context(breakdown.metric));
+    if (custom === null) return null;
     if (custom !== undefined) return <div key={key}>{custom}</div>;
     return (
       <AnalyticsBreakdownCard

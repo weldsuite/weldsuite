@@ -7,8 +7,9 @@
 //! runs the Rust engine on the same input and compares.
 //!
 //! It needs `WELDSUITE_TEST_TENANT_URL` (a tenant database built by
-//! `scripts/rust-test-db.ts`) and skips without it. Regenerate the fixtures
-//! with `pnpm rust:connect-engine-fixtures`.
+//! `scripts/rust-test-db.ts`) and skips without it. The worker is gone, so
+//! the fixtures are edited by hand now: a deal's `created` event carries its
+//! `stageId`, which the worker's never did.
 
 #![allow(
     clippy::disallowed_methods,

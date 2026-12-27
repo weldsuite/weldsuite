@@ -2,8 +2,8 @@
 //! EVT-023), and the CRM's saved analytics reports and their charts
 //! (`app = 'crm'`, `routes/crm-analytics/index.ts`) with the charts' data.
 //!
-//! - `GET /overview?range=&compare=`: the overview page at
-//!   `/weldcrm/analytics` in one answer;
+//! - `GET /overview?range=&compare=&ownerId=`: the overview page at
+//!   `/weldcrm/analytics` in one answer, of one owner's records when asked;
 //! - `POST /metrics`: values of the catalogue's metrics, for WeldInsights.
 //!
 //! Both need `weldcrm:analytics:read` and count only the deals, leads and
@@ -13,6 +13,8 @@
 //! The charts' data (`POST /chart-data`) is counted from the tenant tables
 //! too (`weldsuite_crm_domain::analytics::charts`); on Global it came from
 //! Cloudflare's analytics store, which the Kubernetes editions don't have.
+
+use std::collections::BTreeMap;
 
 use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
@@ -803,16 +805,38 @@ fn data(value: &impl serde::Serialize) -> Answer {
     Ok(Data(value).into_response())
 }
 
-/// `GET /api/crm-analytics/overview?range=&compare=`.
+/// The overview's own filter, next to [`OverviewParams`].
+#[derive(Debug, Default, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct OverviewFilter {
+    owner_id: Option<String>,
+}
+
+impl OverviewFilter {
+    /// The metrics' filters: none for an empty `ownerId`.
+    fn filters(self) -> BTreeMap<String, String> {
+        self.owner_id
+            .map(|owner| owner.trim().to_owned())
+            .filter(|owner| !owner.is_empty())
+            .map(|owner| (domain::OWNER_FILTER.to_owned(), owner))
+            .into_iter()
+            .collect()
+    }
+}
+
+/// `GET /api/crm-analytics/overview?range=&compare=&ownerId=`. The owner
+/// narrows what the caller sees, never widens it: someone else's id gives a
+/// member with only their own records nothing.
 pub(crate) async fn overview(
     caller: Caller,
     State(state): State<CrmState>,
     Query(params): Query<OverviewParams>,
+    Query(filter): Query<OverviewFilter>,
 ) -> Response {
     let result = async {
         let asked = ask(&caller, &state, params.range.as_deref(), params.compare()).await?;
         let overview = domain::catalogue()
-            .overview(&asked.run(), &domain::LAYOUT)
+            .filtered_overview(&asked.run(), &domain::LAYOUT, &filter.filters())
             .await
             .map_err(refused)?;
         data(&overview)

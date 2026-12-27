@@ -51,6 +51,17 @@ export const analytics = {
   notSet: 'Not set',
   /** Under a KPI that counts what is open now, not what happened in the range. */
   nowHint: 'Right now, whatever the range',
+  /** WeldCRM's own parts of its overview. */
+  weldcrm: {
+    wonAndLost: 'Won and lost deals',
+    won: 'Won',
+    lost: 'Lost',
+    owner: 'Owner',
+    allOwners: 'All owners',
+    formerMember: 'Former member',
+    stageConversionHint: 'Deals that entered each stage in this range and moved on since.',
+    movedOn: '{count} of {total}',
+  },
   dimensions: {
     owner: 'owner',
     stage: 'stage',
@@ -75,9 +86,11 @@ export const analytics = {
     crm: {
       wonValue: 'Won value',
       dealsWon: 'Deals won',
+      dealsLost: 'Deals lost',
       winRate: 'Win rate',
       averageDealSize: 'Average deal size',
       salesCycle: 'Sales cycle',
+      stageConversion: 'Stage conversion',
       openPipelineValue: 'Open pipeline',
       newLeads: 'New leads',
       leadConversionRate: 'Lead conversion',

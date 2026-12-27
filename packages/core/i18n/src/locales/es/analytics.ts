@@ -46,6 +46,16 @@ export const analytics: typeof en = {
   other: 'Otros',
   notSet: 'Sin indicar',
   nowHint: 'Ahora mismo, sea cual sea el intervalo',
+  weldcrm: {
+    wonAndLost: 'Oportunidades ganadas y perdidas',
+    won: 'Ganadas',
+    lost: 'Perdidas',
+    owner: 'Propietario',
+    allOwners: 'Todos los propietarios',
+    formerMember: 'Antiguo miembro',
+    stageConversionHint: 'Oportunidades que entraron en cada etapa en este intervalo y han avanzado desde entonces.',
+    movedOn: '{count} de {total}',
+  },
   dimensions: {
     owner: 'propietario',
     stage: 'etapa',
@@ -69,9 +79,11 @@ export const analytics: typeof en = {
     crm: {
       wonValue: 'Valor ganado',
       dealsWon: 'Oportunidades ganadas',
+      dealsLost: 'Oportunidades perdidas',
       winRate: 'Tasa de éxito',
       averageDealSize: 'Valor medio por oportunidad',
       salesCycle: 'Ciclo de venta',
+      stageConversion: 'Conversión por etapa',
       openPipelineValue: 'Embudo abierto',
       newLeads: 'Nuevos leads',
       leadConversionRate: 'Conversión de leads',

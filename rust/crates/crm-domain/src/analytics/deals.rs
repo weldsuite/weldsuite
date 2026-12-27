@@ -1,6 +1,7 @@
-//! The deal metrics (`crm_opportunities`): won value and count, win rate,
-//! average deal size and sales cycle over the deals closed in the range,
-//! and the open pipeline right now.
+//! The deal metrics (`crm_opportunities`): won value and count, lost count,
+//! win rate, average deal size and sales cycle over the deals closed in the
+//! range, and the open pipeline right now. Stage conversion is in
+//! [`stages`](super::stages).
 
 use async_trait::async_trait;
 use sea_orm::prelude::BigDecimal;
@@ -32,7 +33,7 @@ const CLOSED_BUCKETS: &[Bucket] = &[
 const DIMENSIONS: &[&str] = &["owner", "pipeline"];
 
 /// A deal metric's filters: one pipeline, one owner.
-const FILTERS: &[&str] = &["pipelineId", "ownerId"];
+pub(super) const FILTERS: &[&str] = &["pipelineId", "ownerId"];
 
 pub(crate) const WON_VALUE: MetricSpec = MetricSpec {
     buckets: CLOSED_BUCKETS,
@@ -55,6 +56,18 @@ pub(crate) const DEALS_WON: MetricSpec = MetricSpec {
         "crm.deals_won",
         "crm.dealsWon",
         "How many deals were won in the range, by the day each closed.",
+    )
+};
+
+pub(crate) const DEALS_LOST: MetricSpec = MetricSpec {
+    polarity: Polarity::LowerIsBetter,
+    buckets: CLOSED_BUCKETS,
+    dimensions: DIMENSIONS,
+    filters: FILTERS,
+    ..MetricSpec::count(
+        "crm.deals_lost",
+        "crm.dealsLost",
+        "How many deals were lost in the range, by the day each closed.",
     )
 };
 
@@ -221,15 +234,16 @@ async fn closed(
     Ok(Some(deals))
 }
 
-/// The answer of a metric over the deals won in the period, each adding
-/// `tally`.
-async fn over_won<T: super::Tally>(
+/// The answer of a metric over the deals with `status` that closed in the
+/// period, each adding `tally`.
+async fn over_closed<T: super::Tally>(
     ctx: &CrmAnalytics,
     query: &MetricQuery<'_>,
     spec: &MetricSpec,
+    status: &str,
     tally: impl Fn(&Deal) -> T,
 ) -> Result<MetricAnswer, AnalyticsError> {
-    let Some(deals) = closed(ctx, query, &["won"]).await? else {
+    let Some(deals) = closed(ctx, query, &[status]).await? else {
         return Ok(empty(spec, query));
     };
     let dimension = query.dimension();
@@ -257,7 +271,7 @@ impl Metric<CrmAnalytics> for WonValue {
         ctx: &CrmAnalytics,
         query: &MetricQuery<'_>,
     ) -> Result<MetricAnswer, AnalyticsError> {
-        over_won(ctx, query, &WON_VALUE, Deal::money).await
+        over_closed(ctx, query, &WON_VALUE, "won", Deal::money).await
     }
 }
 
@@ -274,7 +288,24 @@ impl Metric<CrmAnalytics> for DealsWon {
         ctx: &CrmAnalytics,
         query: &MetricQuery<'_>,
     ) -> Result<MetricAnswer, AnalyticsError> {
-        over_won(ctx, query, &DEALS_WON, |_| CountTally(1)).await
+        over_closed(ctx, query, &DEALS_WON, "won", |_| CountTally(1)).await
+    }
+}
+
+pub(crate) struct DealsLost;
+
+#[async_trait]
+impl Metric<CrmAnalytics> for DealsLost {
+    fn spec(&self) -> &'static MetricSpec {
+        &DEALS_LOST
+    }
+
+    async fn compute(
+        &self,
+        ctx: &CrmAnalytics,
+        query: &MetricQuery<'_>,
+    ) -> Result<MetricAnswer, AnalyticsError> {
+        over_closed(ctx, query, &DEALS_LOST, "lost", |_| CountTally(1)).await
     }
 }
 
@@ -291,7 +322,7 @@ impl Metric<CrmAnalytics> for AverageDealSize {
         ctx: &CrmAnalytics,
         query: &MetricQuery<'_>,
     ) -> Result<MetricAnswer, AnalyticsError> {
-        over_won(ctx, query, &AVERAGE_DEAL_SIZE, |deal| {
+        over_closed(ctx, query, &AVERAGE_DEAL_SIZE, "won", |deal| {
             let mut tally = MeanTally::default();
             tally.add(&deal.currency(), deal.minor());
             tally
@@ -313,7 +344,7 @@ impl Metric<CrmAnalytics> for SalesCycle {
         ctx: &CrmAnalytics,
         query: &MetricQuery<'_>,
     ) -> Result<MetricAnswer, AnalyticsError> {
-        over_won(ctx, query, &SALES_CYCLE, |deal| {
+        over_closed(ctx, query, &SALES_CYCLE, "won", |deal| {
             DurationTally(vec![deal.cycle_seconds()])
         })
         .await
@@ -454,6 +485,7 @@ mod tests {
         for spec in [
             &WON_VALUE,
             &DEALS_WON,
+            &DEALS_LOST,
             &WIN_RATE,
             &AVERAGE_DEAL_SIZE,
             &SALES_CYCLE,

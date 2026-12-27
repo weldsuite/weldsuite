@@ -1,6 +1,6 @@
 ---
 title: Analytics
-description: See how your sales are going, with deals won, win rate, deal size, sales cycle, the open pipeline, new leads and completed activities.
+description: See how your sales are going, with deals won and lost, win rate, deal size, sales cycle, the open pipeline, stage conversion, new leads and completed activities.
 ---
 
 **Analytics** in the WeldCRM sidebar shows how your sales are going, on one page: what you won, how fast, what is still open, and how many new leads came in. {% .lead %}
@@ -15,6 +15,7 @@ Click **Analytics** in the WeldCRM sidebar. The page opens on the last 30 days, 
 
 - **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.
 - **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.
+- **Pick an owner** next to the date button to see one person's numbers: their deals and leads, and the activities assigned to them. You see this filter when you can see other people's records.
 - Days follow your workspace's time zone, which the page shows under its title.
 
 The numbers are read when you open the page. **Refresh** reads them again.
@@ -36,7 +37,14 @@ The numbers are read when you open the page. **Refresh** reads them again.
 
 A deal counts on the day it closed: its actual close date, set when it moves to a won or lost stage, or else its expected close date.
 
-Below the numbers, charts show the won value and the new leads day by day, and bars show the open pipeline per stage and per owner, the won value per owner, and the activities each person completed. Records without an owner show as **Not set**.
+Below the numbers, charts show the won value, the deals won and lost, and the new leads over time. Bars show the open pipeline per stage and per owner, the won value per owner, and the activities each person completed. Records without an owner show as **Not set**.
+
+### Stage conversion
+
+**Stage conversion** shows, for each stage of your pipeline, how many of the deals that entered it in the range have moved on since: to a later stage, or straight to won. "30% · 3 of 10" means ten deals entered the stage and three moved on. A stage with a low share is where deals get stuck or are lost.
+
+- A deal that is still in the stage, was lost from it or went back counts as not moved on. A recent range reads low until its deals have had time to move.
+- A deal that enters the same stage twice in the range counts once.
 
 ---
 

@@ -24,6 +24,17 @@ describe('app analytics client (ADR EVT-023)', () => {
     expect(calls[0]?.path).toBe('/crm-analytics/overview?range=last_7_days&compare=false');
   });
 
+  it('sends the filters next to the range, without the ones left empty', async () => {
+    const { api, calls } = recordingApi();
+    const analytics = createAnalyticsApi(api);
+    await analytics.overview('/api/crm-analytics', { range: 'last_7_days', filters: { ownerId: 'user_1' } }).catch(() => undefined);
+    await analytics.overview('/api/crm-analytics', { range: 'last_7_days', filters: { ownerId: undefined } }).catch(() => undefined);
+    expect(calls.map((call) => call.path)).toEqual([
+      '/crm-analytics/overview?range=last_7_days&ownerId=user_1',
+      '/crm-analytics/overview?range=last_7_days',
+    ]);
+  });
+
   it('refuses an answer that does not match the contract', async () => {
     const { api, calls } = recordingApi();
     const body = { range: 'last_30_days', compare: true, metrics: [{ id: 'crm.won_value' }] };

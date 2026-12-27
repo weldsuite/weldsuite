@@ -5,10 +5,12 @@
 //! | Metric | What it counts |
 //! |---|---|
 //! | `crm.won_value`, `crm.deals_won` | Deals won, closed in the range |
+//! | `crm.deals_lost` | Deals lost, closed in the range |
 //! | `crm.win_rate` | Won out of won and lost, closed in the range |
 //! | `crm.average_deal_size` | The mean value of the deals won, per currency |
 //! | `crm.sales_cycle` | From a won deal's creation to its close |
 //! | `crm.open_pipeline_value` | The open deals right now, whatever the range |
+//! | `crm.stage_conversion` | Of the deals that entered a stage in the range, the share that moved on by now |
 //! | `crm.new_leads` | Leads created in the range |
 //! | `crm.lead_conversion_rate` | Of the leads created in the range, the share converted by now |
 //! | `crm.activities_completed` | Completed activities, placed on their date |
@@ -35,6 +37,7 @@ pub mod charts;
 mod deals;
 mod labels;
 mod leads;
+mod stages;
 
 use std::sync::LazyLock;
 
@@ -69,15 +72,26 @@ pub const LAYOUT: OverviewLayout = OverviewLayout {
         leads::NEW_LEADS.id,
         leads::LEAD_CONVERSION_RATE.id,
     ],
-    series: &[deals::WON_VALUE.id, leads::NEW_LEADS.id],
+    // The page draws the deals won and lost in one chart.
+    series: &[
+        deals::WON_VALUE.id,
+        deals::DEALS_WON.id,
+        deals::DEALS_LOST.id,
+        leads::NEW_LEADS.id,
+    ],
     breakdowns: &[
         (deals::OPEN_PIPELINE_VALUE.id, "stage"),
+        (stages::STAGE_CONVERSION.id, "stage"),
         (deals::OPEN_PIPELINE_VALUE.id, "owner"),
         (deals::WON_VALUE.id, "owner"),
         (activities::ACTIVITIES_COMPLETED.id, "owner"),
     ],
     breakdown_limit: 10,
 };
+
+/// The filter every metric on the overview takes: one owner's records (an
+/// activity's assignee).
+pub const OWNER_FILTER: &str = "ownerId";
 
 /// The record types a CRM number counts, each with its own `scope:all`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -163,10 +177,12 @@ static CATALOGUE: LazyLock<Catalogue<CrmAnalytics>> = LazyLock::new(|| {
         vec![
             Box::new(deals::WonValue),
             Box::new(deals::DealsWon),
+            Box::new(deals::DealsLost),
             Box::new(deals::WinRate),
             Box::new(deals::AverageDealSize),
             Box::new(deals::OpenPipelineValue),
             Box::new(deals::SalesCycle),
+            Box::new(stages::StageConversion),
             Box::new(leads::NewLeads),
             Box::new(leads::LeadConversionRate),
             Box::new(activities::ActivitiesCompleted),
@@ -273,7 +289,7 @@ mod tests {
     #[test]
     fn the_catalogue_and_its_layout_are_valid() {
         let catalogue = catalogue();
-        assert_eq!(catalogue.len(), 9);
+        assert_eq!(catalogue.len(), 11);
         catalogue.check_layout(&LAYOUT).expect("a valid layout");
         let headlines: Vec<&str> = catalogue.headlines().map(|spec| spec.id).collect();
         assert_eq!(
@@ -285,6 +301,16 @@ mod tests {
                 "crm.new_leads"
             ]
         );
+        // The page's owner filter narrows every number on it.
+        let shown = LAYOUT
+            .kpis
+            .iter()
+            .chain(LAYOUT.series)
+            .chain(LAYOUT.breakdowns.iter().map(|(id, _)| id));
+        for id in shown {
+            let spec = catalogue.get(id).expect("a metric").spec();
+            assert!(spec.takes_filter(OWNER_FILTER), "{id}");
+        }
         // The open pipeline is now, whatever the range: never compared.
         let open = catalogue
             .get("crm.open_pipeline_value")

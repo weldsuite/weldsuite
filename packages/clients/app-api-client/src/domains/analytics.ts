@@ -20,6 +20,8 @@ export interface AnalyticsOverviewParams {
   range?: string;
   /** Compare with the previous period (the server's default is true). */
   compare?: boolean;
+  /** Narrows every number of the page (`{ ownerId: "user_1" }`); each app's route says which it reads. */
+  filters?: Readonly<Record<string, string | undefined>>;
 }
 
 /** The client adds `/api` itself, so `/api/crm-analytics` and `/crm-analytics` mean the same. */
@@ -37,6 +39,7 @@ export function createAnalyticsApi(api: ClientApi) {
       const query = buildQueryString({
         range: params.range,
         compare: params.compare === undefined ? undefined : String(params.compare),
+        ...params.filters,
       });
       const response = await api.get<{ data: unknown }>(`${appPath(prefix)}/overview${query}`);
       return analyticsOverviewSchema.parse(response.data);

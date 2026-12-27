@@ -3,7 +3,7 @@
 /**
  * The layout of an app's analytics overview: the same in every app. A title
  * row with the controls (`AnalyticsRangePicker`) and the "as of" stamp, a
- * notice, a row of KPI tiles, the series (one or two charts side by side on a
+ * notice, a row of KPI tiles, the series (charts two by two on a
  * wide page, stacked on a narrow one, by the space the page gets) and the
  * breakdowns in a grid. Each part comes in as a slot, so the page decides what
  * fills them (`KpiRow`, `SectionCard` + chart, `SectionCard` + `RankedBars`).
@@ -29,7 +29,7 @@ export interface AnalyticsOverviewProps {
   notice?: ReactNode;
   /** A `KpiRow`. */
   kpis?: ReactNode;
-  /** One or two series cards (a `SectionCard` around a chart each). */
+  /** The series cards (a `SectionCard` around a chart each). */
   series?: ReactNode;
   /** Breakdown cards (a `SectionCard` around `RankedBars` each). */
   breakdowns?: ReactNode;
@@ -40,8 +40,8 @@ export interface AnalyticsOverviewProps {
   className?: string;
 }
 
-/** Children of the series row: side by side once the page is wide enough for two charts. */
-const SERIES_GRID = 'grid gap-6 @3xl:grid-cols-2 *:only-child:col-span-full';
+/** Children of the series row: side by side once the page is wide enough for two charts; an odd last one takes the row. */
+const SERIES_GRID = 'grid gap-6 @3xl:grid-cols-2 [&>*:last-child:nth-child(odd)]:col-span-full';
 /** Breakdowns: as many columns as fit, two at the least width that fits them. */
 const BREAKDOWN_GRID = 'grid gap-6 @2xl:grid-cols-2 @6xl:grid-cols-3';
 

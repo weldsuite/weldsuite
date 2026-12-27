@@ -52,7 +52,7 @@ const SOURCES = [
   { key: 'mail', label: 'Email', value: 120, display: '120' },
 ];
 
-function Page({ notice = false, footer }: Readonly<{ notice?: boolean; footer?: ReactNode }>) {
+function Page({ notice = false, footer, extraSeries = false }: Readonly<{ notice?: boolean; footer?: ReactNode; extraSeries?: boolean }>) {
   const [range, setRange] = useState('last_30_days');
   const [compare, setCompare] = useState(true);
   return (
@@ -91,6 +91,11 @@ function Page({ notice = false, footer }: Readonly<{ notice?: boolean; footer?: 
             <SectionCard title="Won deals">
               <Chart />
             </SectionCard>
+            {extraSeries ? (
+              <SectionCard title="Lost deals">
+                <Chart />
+              </SectionCard>
+            ) : null}
           </>
         }
         breakdowns={
@@ -122,6 +127,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { render: () => <Page /> };
+
+/** An odd number of charts over time: the last one takes the whole row. */
+export const OddSeries: Story = { render: () => <Page extraSeries /> };
 
 /** The plan's history window cut the start of the range. */
 export const WithNotice: Story = { render: () => <Page notice /> };
