@@ -2,7 +2,7 @@
 //! workspace's singleton `helpdesk_settings` row (one JSON blob per
 //! section) and the legacy `helpdesk_widget_settings` widgets, which are
 //! also registered in the master `widget_registry`.
-//! Permissions `settings:read|update`.
+//! Permissions `settings:read|create|update|delete`.
 
 use std::sync::Arc;
 
@@ -34,8 +34,6 @@ where
     Q: PermissionQueries + 'static,
 {
     let need = |key: &str| gate.require([key.to_owned()]);
-    // `settings:update` for every write: no system role but the owner holds
-    // `settings:create` or `settings:delete`.
     Router::new()
         .route("/", get(overview).route_layer(need("settings:read")))
         .route(
@@ -72,7 +70,7 @@ where
         )
         .route(
             "/widgets",
-            post(create_widget).route_layer(need("settings:update")),
+            post(create_widget).route_layer(need("settings:create")),
         )
         .route(
             "/widgets/{widget_id}",
@@ -84,7 +82,7 @@ where
         )
         .route(
             "/widgets/{widget_id}",
-            delete(delete_widget).route_layer(need("settings:update")),
+            delete(delete_widget).route_layer(need("settings:delete")),
         )
         .merge(super::priority_matrix::routes(gate))
         .merge(super::business_hours::routes(gate))

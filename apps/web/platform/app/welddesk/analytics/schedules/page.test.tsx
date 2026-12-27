@@ -104,7 +104,7 @@ function loaded(rows: HelpdeskReportScheduleDto[]) {
   state.query = { data: rows, isLoading: false, isError: false, refetch: () => Promise.resolve() };
 }
 
-const ALL = ['settings:update'];
+const ALL = ['settings:create', 'settings:update', 'settings:delete'];
 
 beforeEach(() => {
   state.permissions = new Set(ALL);
@@ -245,6 +245,15 @@ describe('DeskReportSchedulesPage actions', () => {
     expect(state.remove.mutateAsync).toHaveBeenCalledWith('sched_1');
   });
 
+  it('hides the actions the member may not use', () => {
+    state.permissions = new Set(['settings:update']);
+    render(<DeskReportSchedulesPage />);
+    expect(screen.queryByRole('button', { name: 'New schedule' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete: Weekly overview' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Edit: Weekly overview' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Send now: Weekly overview' })).toBeTruthy();
+  });
+
   it('shows no write actions to a read-only member, and a locked switch', () => {
     state.permissions = new Set();
     render(<DeskReportSchedulesPage />);
@@ -255,7 +264,7 @@ describe('DeskReportSchedulesPage actions', () => {
     expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('hides the create action in the empty state without settings:update', () => {
+  it('hides the create action in the empty state without settings:create', () => {
     state.permissions = new Set();
     loaded([]);
     render(<DeskReportSchedulesPage />);

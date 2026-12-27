@@ -41,7 +41,9 @@ export default function DeskReportSchedulesPage() {
   const { t } = useI18n();
   const ts = t.helpdesk.reportSchedules;
   const tr = t.helpdesk.reports;
+  const canCreate = useCan('settings:create');
   const canUpdate = useCan('settings:update');
+  const canDelete = useCan('settings:delete');
   const { data, isLoading, isError, refetch } = useDeskReportSchedules();
   const update = useUpdateDeskReportSchedule();
   const send = useSendDeskReportSchedule();
@@ -148,40 +150,42 @@ export default function DeskReportSchedulesPage() {
       cell: (row) => (
         <div className="flex justify-end gap-1">
           {canUpdate && (
-            <>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`${ts.actions.edit}: ${row.name}`}
-                onClick={() => setEditing({ schedule: row })}
-              >
-                <Pencil className="h-4 w-4" aria-hidden />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`${sendingId === row.id ? ts.actions.sending : ts.actions.sendNow}: ${row.name}`}
-                disabled={sendingId === row.id}
-                onClick={() => sendNow(row)}
-              >
-                <Send className="h-4 w-4" aria-hidden />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`${ts.actions.delete}: ${row.name}`}
-                onClick={() => setDeleting(row)}
-              >
-                <Trash2 className="h-4 w-4 text-destructive" aria-hidden />
-              </Button>
-            </>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`${ts.actions.edit}: ${row.name}`}
+              onClick={() => setEditing({ schedule: row })}
+            >
+              <Pencil className="h-4 w-4" aria-hidden />
+            </Button>
+          )}
+          {canUpdate && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`${sendingId === row.id ? ts.actions.sending : ts.actions.sendNow}: ${row.name}`}
+              disabled={sendingId === row.id}
+              onClick={() => sendNow(row)}
+            >
+              <Send className="h-4 w-4" aria-hidden />
+            </Button>
+          )}
+          {canDelete && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`${ts.actions.delete}: ${row.name}`}
+              onClick={() => setDeleting(row)}
+            >
+              <Trash2 className="h-4 w-4 text-destructive" aria-hidden />
+            </Button>
           )}
         </div>
       ),
     },
   ];
 
-  const createButton = canUpdate ? (
+  const createButton = canCreate ? (
     <Button size="sm" onClick={() => setEditing({ schedule: null })}>
       <Plus className="mr-2 h-4 w-4" aria-hidden />
       {ts.create}
