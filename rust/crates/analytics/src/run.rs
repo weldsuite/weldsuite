@@ -321,7 +321,18 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
         run: &Run<'_, Ctx>,
         layout: &OverviewLayout,
     ) -> Result<OverviewResponse, AnalyticsError> {
-        let no_filters = BTreeMap::new();
+        self.filtered_overview(run, layout, &BTreeMap::new()).await
+    }
+
+    /// [`Catalogue::overview`] with every number narrowed by `filters`
+    /// (`ownerId`). Each metric of the layout must take each filter, so no
+    /// number of the page stays unfiltered unnoticed.
+    pub async fn filtered_overview(
+        &self,
+        run: &Run<'_, Ctx>,
+        layout: &OverviewLayout,
+        filters: &BTreeMap<String, String>,
+    ) -> Result<OverviewResponse, AnalyticsError> {
         let mut charted: BTreeMap<&str, Computed> = BTreeMap::new();
         let mut series = Vec::with_capacity(layout.series.len());
         for id in layout.series {
@@ -338,7 +349,7 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
                     metric,
                     &Grouping::Bucket(bucket),
                     DEFAULT_LIMIT,
-                    &no_filters,
+                    filters,
                 )
                 .await?;
             series.extend(computed.series());
@@ -357,7 +368,7 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
                     self.metric(id)?,
                     &Grouping::Total,
                     DEFAULT_LIMIT,
-                    &no_filters,
+                    filters,
                 )
                 .await?;
             kpis.push(computed.kpi());
@@ -370,7 +381,7 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
                     self.metric(id)?,
                     &Grouping::Dimension((*dimension).to_owned()),
                     layout.breakdown_limit.clamp(1, MAX_LIMIT),
-                    &no_filters,
+                    filters,
                 )
                 .await?;
             breakdowns.push(computed.breakdown(dimension));
@@ -848,6 +859,39 @@ mod tests {
             answer.results[0].error.as_ref().map(|e| e.code),
             Some("PLAN_REQUIRED")
         );
+    }
+
+    #[test]
+    fn a_filtered_overview_narrows_its_numbers_or_is_refused() {
+        let catalogue = catalogue();
+        let window = window_of("last_7_days");
+        let (plan, scope) = (plan(None), scope(RowAccess::All));
+        let deals = Deals {
+            asked: Mutex::new(Vec::new()),
+        };
+        let run = Run {
+            ctx: &deals,
+            scope: &scope,
+            window: &window,
+            plan: &plan,
+        };
+        let filters = BTreeMap::from([("pipelineId".to_owned(), "pl_1".to_owned())]);
+        let value_only = OverviewLayout {
+            kpis: &["crm.won_value"],
+            series: &[],
+            breakdowns: &[],
+            breakdown_limit: 2,
+        };
+        let overview = block_on(catalogue.filtered_overview(&run, &value_only, &filters))
+            .expect("an overview");
+        assert_eq!(
+            overview.kpis[0].value,
+            MetricValue::money(MoneyTotals::single("EUR", 100))
+        );
+        // `crm.deals_won` doesn't take the filter.
+        let refused = block_on(catalogue.filtered_overview(&run, &LAYOUT, &filters))
+            .expect_err("a filter one metric doesn't take");
+        assert_eq!(refused.code(), "BAD_FILTER");
     }
 
     #[test]

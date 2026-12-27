@@ -186,6 +186,7 @@ const pipelineRoutes = extend(pipelineVideo.mockRoutes, [...shared, ['GET /api/o
 const isoDay = (d) => daysAgo(d).slice(0, 10)
 const eur = (euros) => ({ kind: 'money', totals: euros ? [{ currency: 'EUR', minor: Math.round(euros * 100) }] : [] })
 const count = (value) => ({ kind: 'count', value })
+const share = (numerator, denominator) => ({ kind: 'ratio', numerator, denominator, value: numerator / denominator })
 const change = (direction, percent, good) => ({ direction, percent, good })
 
 /** A catalogue entry, as the overview lists it. */
@@ -201,6 +202,8 @@ const wonByDay = [0, 0, 4800, 0, 0, 0, 0, 9800, 0, 0, 0, 0, 0, 0, 6200, 0, 0, 0,
 const wonBefore = [0, 0, 0, 5600, 0, 0, 0, 0, 0, 7900, 0, 0, 0, 0, 0, 0, 11800, 0, 0, 0, 0, 0, 6400, 0, 0, 0, 0, 9500, 0, 0]
 const leadsByDay = [2, 3, 1, 0, 0, 4, 2, 3, 2, 1, 0, 0, 3, 2, 4, 3, 2, 0, 0, 3, 2, 3, 4, 2, 0, 0, 3, 4, 3, 5]
 const leadsBefore = [1, 2, 2, 0, 0, 3, 2, 1, 2, 2, 0, 0, 2, 3, 1, 2, 2, 0, 0, 2, 3, 2, 1, 2, 0, 0, 2, 3, 2, 3]
+const dealsWonByDay = wonByDay.map((v) => (v ? 1 : 0)).map((v, i) => ([7, 14, 24].includes(i) ? v + 1 : v))
+const dealsLostByDay = wonByDay.map((_, i) => ([4, 11, 17, 24, 27].includes(i) ? 1 : 0))
 const day = (i) => isoDay(29 - i)
 const dayBefore = (i) => isoDay(59 - i)
 const points = (values, at, value) => values.map((v, i) => ({ start: at(i), value: value(v) }))
@@ -221,6 +224,8 @@ const analyticsOverview = {
   metrics: [
     metric('crm.won_value', 'crm.wonValue', 'money', { buckets: ['day', 'week', 'month'], dimensions: ['owner', 'pipeline'], headline: true }),
     metric('crm.deals_won', 'crm.dealsWon', 'count', { buckets: ['day', 'week', 'month'], headline: true }),
+    metric('crm.deals_lost', 'crm.dealsLost', 'count', { polarity: 'lower_is_better', buckets: ['day', 'week', 'month'] }),
+    metric('crm.stage_conversion', 'crm.stageConversion', 'ratio', { dimensions: ['stage'] }),
     metric('crm.win_rate', 'crm.winRate', 'ratio', { headline: true }),
     metric('crm.average_deal_size', 'crm.averageDealSize', 'money'),
     metric('crm.open_pipeline_value', 'crm.openPipelineValue', 'money', { dimensions: ['stage', 'owner', 'pipeline'], compare: false }),
@@ -256,6 +261,8 @@ const analyticsOverview = {
   ],
   series: [
     { metric: 'crm.won_value', bucket: 'day', points: points(wonByDay, day, eur), previous: points(wonBefore, dayBefore, eur) },
+    { metric: 'crm.deals_won', bucket: 'day', points: points(dealsWonByDay, day, count), previous: null },
+    { metric: 'crm.deals_lost', bucket: 'day', points: points(dealsLostByDay, day, count), previous: null },
     { metric: 'crm.new_leads', bucket: 'day', points: points(leadsByDay, day, count), previous: points(leadsBefore, dayBefore, count) },
   ],
   breakdowns: [
@@ -268,6 +275,17 @@ const analyticsOverview = {
         row('stg_lead', 'Lead', eur(36000)),
         row('stg_proposal', 'Proposal', eur(24950)),
       ].sort((a, b) => b.value.totals[0].minor - a.value.totals[0].minor),
+      other: null,
+    },
+    {
+      metric: 'crm.stage_conversion',
+      dimension: 'stage',
+      rows: [
+        row('stg_lead', 'Lead', share(21, 34)),
+        row('stg_qualified', 'Qualified', share(16, 24)),
+        row('stg_proposal', 'Proposal', share(11, 19)),
+        row('stg_negotiation', 'Negotiation', share(9, 12)),
+      ],
       other: null,
     },
     {

@@ -199,7 +199,7 @@ export const analyticsBreakdownSchema = z.object({
 });
 export type AnalyticsBreakdown = z.infer<typeof analyticsBreakdownSchema>;
 
-/** `GET /api/<app>-analytics/overview?range=&compare=`: the whole overview page in one answer. */
+/** `GET /api/<app>-analytics/overview?range=&compare=` (WeldCRM's also `&ownerId=`): the whole overview page in one answer. */
 export const analyticsOverviewSchema = z.object({
   app: z.string(),
   /** When the numbers were read (ISO 8601). */

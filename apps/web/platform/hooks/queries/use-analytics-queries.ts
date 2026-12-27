@@ -12,11 +12,14 @@ import type { AnalyticsMetricsRequest } from '@weldsuite/app-api-client/schemas/
 import { createAnalyticsApi } from '@weldsuite/app-api-client/domains/analytics';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 
+/** What narrows an overview's numbers, by the name its route reads (`ownerId`). */
+export type AnalyticsFilters = Readonly<Record<string, string | undefined>>;
+
 export const analyticsKeys = {
   all: ['analytics'] as const,
   overviews: (prefix: string) => [...analyticsKeys.all, prefix, 'overview'] as const,
-  overview: (prefix: string, range: string, compare: boolean) =>
-    [...analyticsKeys.overviews(prefix), range, compare] as const,
+  overview: (prefix: string, range: string, compare: boolean, filters: AnalyticsFilters = {}) =>
+    [...analyticsKeys.overviews(prefix), range, compare, filters] as const,
   metrics: (prefix: string, request: AnalyticsMetricsRequest) =>
     [...analyticsKeys.all, prefix, 'metrics', request] as const,
 };
@@ -25,15 +28,15 @@ interface AnalyticsQueryOptions {
   enabled?: boolean;
 }
 
-/** `GET <prefix>/overview?range=&compare=`: the whole overview page. */
+/** `GET <prefix>/overview?range=&compare=`, with an app's own filters: the whole overview page. */
 export function useAnalyticsOverview(
   prefix: string,
-  params: { range: string; compare: boolean },
+  params: { range: string; compare: boolean; filters?: AnalyticsFilters },
   options: AnalyticsQueryOptions = {},
 ) {
   const { getClient } = useAppApiClient();
   return useQuery({
-    queryKey: analyticsKeys.overview(prefix, params.range, params.compare),
+    queryKey: analyticsKeys.overview(prefix, params.range, params.compare, params.filters),
     queryFn: async () => createAnalyticsApi(await getClient()).overview(prefix, params),
     enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,

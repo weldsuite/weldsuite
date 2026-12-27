@@ -46,6 +46,16 @@ export const analytics: typeof en = {
   other: 'Overig',
   notSet: 'Niet ingevuld',
   nowHint: 'Op dit moment, los van de periode',
+  weldcrm: {
+    wonAndLost: 'Gewonnen en verloren deals',
+    won: 'Gewonnen',
+    lost: 'Verloren',
+    owner: 'Eigenaar',
+    allOwners: 'Alle eigenaren',
+    formerMember: 'Voormalig lid',
+    stageConversionHint: 'Deals die in deze periode in een fase kwamen en sindsdien zijn doorgegaan.',
+    movedOn: '{count} van {total}',
+  },
   dimensions: {
     owner: 'eigenaar',
     stage: 'fase',
@@ -69,9 +79,11 @@ export const analytics: typeof en = {
     crm: {
       wonValue: 'Gewonnen waarde',
       dealsWon: 'Gewonnen deals',
+      dealsLost: 'Verloren deals',
       winRate: 'Winstpercentage',
       averageDealSize: 'Gemiddelde dealwaarde',
       salesCycle: 'Verkoopcyclus',
+      stageConversion: 'Conversie per fase',
       openPipelineValue: 'Open pijplijn',
       newLeads: 'Nieuwe leads',
       leadConversionRate: 'Leadconversie',
