@@ -25,6 +25,7 @@ import type { TenantDb } from '@weldsuite/db/lib/any-db';
 import { newTabId } from './room/people';
 import { exportEngine } from './room/sheet-room';
 import { convertLegacyModel, readLegacyModel } from './services/legacy-project-sheet';
+import { listForViewer, type LiveRecordsResult } from './services/data-sources/live';
 import { buildRefresh, type RefreshResult } from './services/data-sources/refresh';
 import type { DataSourceRecord } from './services/data-sources/sources';
 
@@ -130,11 +131,27 @@ async function listDataTable(tenantDb: OpenTenantDb, workspaceId: string, source
   return buildRefresh(db, source as DataSourceRecord, file);
 }
 
+/**
+ * `GET /api/sheets/:id/data-sources/:sourceId/records`'s listing: what a
+ * connected table's definition lists for `viewerId`, with their own access.
+ */
+async function listDataRecords(
+  tenantDb: OpenTenantDb,
+  workspaceId: string,
+  source: Pick<DataTableSource, 'objectType' | 'definition'>,
+  viewerId: string,
+  limit: number,
+): Promise<LiveRecordsResult> {
+  return listForViewer(await tenantDb(workspaceId), source, viewerId, limit);
+}
+
 /** `sheetEngine` with the functions that read the workspace's database, opened by `tenantDb`. */
 export function sheetEngineFor(tenantDb: OpenTenantDb) {
   return {
     ...sheetEngine,
     listDataTable: (workspaceId: string, source: DataTableSource, file: DriveFileRef) => listDataTable(tenantDb, workspaceId, source, file),
+    listDataRecords: (workspaceId: string, source: Pick<DataTableSource, 'objectType' | 'definition'>, viewerId: string, limit: number) =>
+      listDataRecords(tenantDb, workspaceId, source, viewerId, limit),
   };
 }
 

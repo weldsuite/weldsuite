@@ -12821,6 +12821,8 @@ dependencies = [
  "serde_json",
  "sqlx",
  "time",
+ "tokio",
+ "tower",
  "tracing",
  "weldsuite-auth",
  "weldsuite-catalogs",

@@ -46,6 +46,11 @@ export function toSerial(ms: number, withTime: boolean): number {
   return (withTime ? days : Math.floor(days)) + SERIAL_EPOCH_OFFSET;
 }
 
+/** The Unix time in ms of a spreadsheet serial: `toSerial` back, to the millisecond. */
+export function fromSerial(serial: number): number {
+  return Math.round((serial - SERIAL_EPOCH_OFFSET) * DAY_MS);
+}
+
 /**
  * The records of `objectType` that `viewer` may see, as rows of cells in
  * `def.columns` order (no header row).

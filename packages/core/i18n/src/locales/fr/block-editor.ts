@@ -4,6 +4,7 @@ export const blockEditor = {
       basic: 'Blocs de base',
       media: 'Médias',
       embeds: 'Intégrations',
+      live: 'Données en direct',
       advanced: 'Avancé',
       inline: 'En ligne',
     },
@@ -60,6 +61,9 @@ export const blockEditor = {
         title: 'Miro',
         subtext: 'Intégrer un tableau Miro',
       },
+      crmList: { title: 'Liste CRM', subtext: 'Afficher une liste d’entreprises ou de personnes, toujours à jour' },
+      panelChart: { title: 'Graphique WeldPanel', subtext: 'Afficher une analyse enregistrée, toujours à jour' },
+      liveTable: { title: 'Tableau en direct', subtext: 'Afficher un tableau connecté ou un objet, toujours à jour' },
       tableOfContents: {
         title: 'Table des matières',
         subtext: 'Afficher le plan de cette page',

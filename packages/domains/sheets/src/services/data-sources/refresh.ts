@@ -53,7 +53,7 @@ export async function refreshAccess(
 }
 
 /** Whether `userId` holds a permission now (member denies win). */
-async function permissionsOf(db: Database, userId: string): Promise<(key: string) => boolean> {
+export async function permissionsOf(db: Database, userId: string): Promise<(key: string) => boolean> {
   const resolved = await resolveEffectivePermissions(createDrizzlePermissionQueries(db, schema, { eq, and, isNull }), userId);
   const denies = resolved.denies ?? [];
   return (key) => hasPermission(resolved.permissions, key) && !hasPermission(denies, key);

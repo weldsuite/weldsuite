@@ -28,6 +28,7 @@ import {
 } from '@blocknote/core/locales';
 import { undoDepth, redoDepth } from 'prosemirror-history';
 import '@blocknote/shadcn/style.css';
+import type { LiveBlockType } from '@weldsuite/app-api-client/schemas/live-blocks';
 import { cn } from '@/lib/utils';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { useI18n } from '@/lib/i18n/provider';
@@ -159,6 +160,12 @@ export interface BlockEditorProps {
    */
   pageLinks?: PageLinkSource;
   /**
+   * Live blocks (a CRM list, a chart, a live table) this person can insert.
+   * Unset leaves their slash commands out; blocks already in the content
+   * always show.
+   */
+  liveBlocks?: readonly LiveBlockType[];
+  /**
    * Show a formatting bar above selected text (block type, colours, link,
    * bold / italic / strikethrough). `onAskAgent` adds an "Ask Agent"
    * button that hands the selected text over.
@@ -221,6 +228,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(funct
   collaboration,
   comments,
   pageLinks,
+  liveBlocks,
   selectionToolbar,
 }, ref) {
   const { language } = useI18n();
@@ -403,7 +411,10 @@ export const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(funct
           suggestionMenuComponent={SuggestionMenu}
           getItems={(query) =>
             Promise.resolve(
-              filterSlashMenuItems(getSlashMenuItems(editor, { strings, locale: language, pageLinks }), query),
+              filterSlashMenuItems(
+                getSlashMenuItems(editor, { strings, locale: language, pageLinks, liveBlocks }),
+                query,
+              ),
             )
           }
         />

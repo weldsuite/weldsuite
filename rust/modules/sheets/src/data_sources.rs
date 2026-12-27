@@ -5,14 +5,14 @@
 //! edit everyone sees. Scheduled refreshes run on the room's alarm.
 
 use axum::body::Bytes;
-use axum::extract::{Path, State};
+use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{
     SHEET_DATA_SOURCE_CREATED, SHEET_DATA_SOURCE_DELETED, SHEET_DATA_SOURCE_UPDATED,
 };
-use weldsuite_kit::validation::{Field, Issues, Presence, Text};
+use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
 
 use crate::records::{
@@ -21,7 +21,7 @@ use crate::records::{
 };
 use crate::routes::{editable_sheet, find_sheet};
 use crate::sheet_data::{self, REFRESH, aborts};
-use crate::{Caller, Refusal, SheetsState, answer, validate};
+use crate::{Caller, Refusal, SheetsState, answer, validate, validate_query};
 
 const NO_READ: &str = "You cannot read this kind of record";
 
@@ -305,6 +305,86 @@ pub(crate) async fn refresh(
             let result = refresh_now(&state, &caller, &org, &sheet, &source, None).await?;
             reschedule(&state, &caller, &org, &sheet).await?;
             Ok(Data(result).into_response())
+        }
+        .await,
+    )
+}
+
+// ── GET /:sourceId/records ──────────────────────────────────────────────────
+
+/// Most records one call lists.
+const MAX_LIVE_RECORDS: f64 = 200.0;
+
+/// What a connected table lists for the caller, with their own access: the
+/// live table block of a WeldKnow page (`LiveTable` in the app-api client). The sheet must be
+/// open to them, and so must the kind of record; which records they see is
+/// the object's own rule (`listForViewer`). Not the access of the person who
+/// connected the table, which only fills the sheet's cells.
+pub(crate) async fn live_records(
+    State(state): State<SheetsState>,
+    caller: Caller,
+    Path((id, source_id)): Path<(String, String)>,
+    RawQuery(raw): RawQuery,
+) -> Response {
+    answer(
+        async {
+            let limit = validate_query(raw.as_deref(), |issues, query| {
+                issues
+                    .whole_number(
+                        query,
+                        "limit",
+                        Presence::Optional,
+                        Number {
+                            coerce: true,
+                            min: Some(1.0),
+                            max: Some(MAX_LIVE_RECORDS),
+                            ..Number::default()
+                        },
+                    )
+                    .into_option()
+            })?
+            .unwrap_or(50);
+            let org = caller.org()?.to_owned();
+            let (sheet, _) = find_sheet(&caller, &id).await?;
+            let Some(source) = records::get_data_source(&caller.db, &sheet.id, &source_id).await?
+            else {
+                return Err(Refusal::not_found("Data source", &source_id));
+            };
+            let object_type = source["objectType"].as_str().unwrap_or_default();
+            let Some(permission) = sheet_data::permission_of(object_type) else {
+                return Err(Refusal::not_found("Data source", &source_id));
+            };
+            if !caller.can(permission) {
+                return Err(Refusal::forbidden(NO_READ));
+            }
+            let mut listed = caller
+                .engine(
+                    &state,
+                    "listDataRecords",
+                    json!([
+                        org,
+                        { "objectType": object_type, "definition": source["definition"] },
+                        caller.user_id,
+                        limit,
+                    ]),
+                )
+                .await?;
+            if listed["ok"] != Value::Bool(true) {
+                return Err(if listed["error"] == "no_permission" {
+                    Refusal::forbidden(NO_READ)
+                } else {
+                    Refusal::not_found("Data source", &source_id)
+                });
+            }
+            Ok(Data(json!({
+                "title": sheet.name,
+                "objectType": object_type,
+                "columns": listed["columns"].take(),
+                "rows": listed["rows"].take(),
+                "totalCount": Value::Null,
+                "hasMore": listed["hasMore"].take(),
+            }))
+            .into_response())
         }
         .await,
     )

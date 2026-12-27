@@ -4,6 +4,7 @@ export const blockEditor = {
       basic: 'Bloques básicos',
       media: 'Multimedia',
       embeds: 'Insertados',
+      live: 'Datos en vivo',
       advanced: 'Avanzado',
       inline: 'En línea',
     },
@@ -60,6 +61,9 @@ export const blockEditor = {
         title: 'Miro',
         subtext: 'Inserta un tablero de Miro',
       },
+      crmList: { title: 'Lista de CRM', subtext: 'Muestra una lista de empresas o personas, siempre actualizada' },
+      panelChart: { title: 'Gráfico de WeldPanel', subtext: 'Muestra un análisis guardado, siempre actualizado' },
+      liveTable: { title: 'Tabla en vivo', subtext: 'Muestra una tabla conectada o un objeto, siempre actualizados' },
       tableOfContents: {
         title: 'Tabla de contenidos',
         subtext: 'Muestra un esquema de esta página',

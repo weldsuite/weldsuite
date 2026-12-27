@@ -128,10 +128,11 @@ tenant database:
   routes do without a room is `SHEET_ENGINE`
   (`packages/domains/sheets/src/engine-ops.ts`): `newSheet` (an empty
   workbook, or a copy of another sheet's live JSON without its connected
-  tables), `importFile`, `convertLegacy`, `exportWorkbook` and
+  tables), `importFile`, `convertLegacy`, `exportWorkbook`,
   `listDataTable` (a connected table's listing, the package's
   `buildRefresh` with the workspace's database; scheduled refreshes run on
-  the room's alarm). In conformance `review.test.ts` drives real rooms:
+  the room's alarm) and `listDataRecords` (the same table listed for the
+  person looking at it, `listForViewer`, for live blocks in WeldKnow pages). In conformance `review.test.ts` drives real rooms:
   its namespace forks (`fork(env)`: each room rebuilt from a copy of its
   storage over the TypeScript run's isolated buckets), and the rooms' and
   the engine's database is `conformanceTenantDb`. Not ported:
