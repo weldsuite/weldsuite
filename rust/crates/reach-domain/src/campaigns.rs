@@ -33,6 +33,7 @@ use crate::render::{
     RenderProspect, RenderSender, compose_body, email_footer, render_step, template_values,
 };
 use crate::send_window::{SendSchedule, is_valid_time_zone, parse_hhmm, spread_send_times};
+use crate::unsubscribe::LinkDomain;
 use crate::{
     DuePort, EventSink, ReachError, ReachEvent, ReachResult, epoch_ms, field, int, js, js_all, now,
     stamp, text,
@@ -1081,7 +1082,12 @@ pub struct PreviewInput {
 }
 
 /// `previewCampaignStep(db, id, input)`.
-pub async fn preview(db: &PgPool, id: &str, input: &PreviewInput) -> ReachResult<Value> {
+pub async fn preview(
+    db: &PgPool,
+    id: &str,
+    input: &PreviewInput,
+    links: Option<&LinkDomain>,
+) -> ReachResult<Value> {
     require_campaign(db, id).await?;
     let (subject, body) = if input.subject.is_some() || input.body.is_some() {
         (
@@ -1176,9 +1182,11 @@ pub async fn preview(db: &PgPool, id: &str, input: &PreviewInput) -> ReachResult
     let rendered = render_step(&subject, &body, &values);
     let settings = load_settings(db).await?;
     let signature = mailbox.as_ref().and_then(|(_, _, s)| s.as_deref());
+    // Every email has its own link; the preview shows where it goes.
+    let unsubscribe_url = links.map(|domain| domain.url("…"));
     Ok(json!({
         "subject": rendered.subject,
-        "body": format!("{}{}", compose_body(&rendered.body, signature), email_footer(settings.as_ref())),
+        "body": format!("{}{}", compose_body(&rendered.body, signature), email_footer(settings.as_ref(), unsubscribe_url.as_deref())),
         "missingVariables": rendered.missing,
     }))
 }

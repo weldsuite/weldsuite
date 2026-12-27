@@ -171,8 +171,9 @@ pub fn compose_body(body: &str, signature: Option<&str>) -> String {
     format!("{trimmed}\n\n{sig}")
 }
 
-/// The footer settings (`FooterSettings`), from a `reach_settings` row.
-pub fn email_footer(settings: Option<&Value>) -> String {
+/// The footer settings (`FooterSettings`), from a `reach_settings` row, and
+/// the email's unsubscribe link, on its own line under the opt-out text.
+pub fn email_footer(settings: Option<&Value>, unsubscribe_url: Option<&str>) -> String {
     let field = |key: &str| {
         settings
             .and_then(|s| s.get(key))
@@ -184,6 +185,7 @@ pub fn email_footer(settings: Option<&Value>) -> String {
         .unwrap_or(DEFAULT_OPT_OUT_TEXT);
     let lines: Vec<&str> = [
         opt_out,
+        unsubscribe_url.unwrap_or_default(),
         field("senderCompanyName").unwrap_or_default(),
         field("senderAddress").unwrap_or_default(),
     ]

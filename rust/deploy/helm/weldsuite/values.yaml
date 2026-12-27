@@ -1546,6 +1546,23 @@ boundPortal:
     # hosts default to it: [{ secretName: weldsuite-bound-tls }].
     tls: []
 
+# WeldReach's unsubscribe links: the host cold emails link to
+# (links.example.org), which the server gets as REACH_LINK_DOMAIN. Each email
+# then ends with an unsubscribe link and carries the RFC 8058 one-click header;
+# the server itself answers both at /public/reach/unsubscribe/<token>. Without
+# it, people unsubscribe by replying and no link is sent. The host appears in
+# every cold email, so give it a domain apart from the platform's and from
+# boundPortal's: a blocklist that names it should not drag those along.
+reach:
+  linkDomain: ""
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    # Its host is reach.linkDomain, and only /public/reach reaches the server.
+    # A tls entry's hosts default to it: [{ secretName: weldsuite-reach-tls }].
+    tls: []
+
 # The help site (apps/web/docs): the Markdoc guides with their screenshots and
 # videos, a Node container (ghcr.io/weldsuite/weldsuite-docs, `--target docs`
 # of rust/Dockerfile) released with the server's image. It calls nothing and

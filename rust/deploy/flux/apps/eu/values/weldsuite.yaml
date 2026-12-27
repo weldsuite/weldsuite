@@ -538,6 +538,21 @@ boundPortal:
     tls:
       - secretName: weldsuite-bound-tls
 
+# WeldReach's link domain: the host of the unsubscribe link and the one-click
+# header in cold emails, answered by the server at /public/reach/*. A host of
+# its own, apart from ${DOMAIN} and from WeldBound's. Empty until the operator
+# has pointed it at the ingress load balancer (REACH_LINK_DOMAIN, cluster
+# settings): then there is no Ingress, and people unsubscribe by replying.
+reach:
+  linkDomain: "${REACH_LINK_DOMAIN:=}"
+  ingress:
+    enabled: true
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+    tls:
+      - secretName: weldsuite-reach-tls
+
 # The help site at help.${DOMAIN} (apps/web/docs): the guides, their
 # screenshots and videos. Its image is the `docs` target of rust/Dockerfile,
 # released with the server's. It calls nothing and needs no secret. Off until

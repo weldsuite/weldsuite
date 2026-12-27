@@ -646,7 +646,8 @@
     "devPort": 8821,
     "id": "reach",
     "prefixes": [
-      "/api/reach"
+      "/api/reach",
+      "/public/reach"
     ],
     "rust": true,
     "rustOnly": false,

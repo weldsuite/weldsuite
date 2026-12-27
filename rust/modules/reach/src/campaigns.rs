@@ -438,6 +438,7 @@ async fn resume(
 }
 
 async fn preview(
+    State(state): State<ReachState>,
     caller: Caller,
     Path(id): Path<String>,
     headers: HeaderMap,
@@ -481,7 +482,7 @@ async fn preview(
         Err(response) => return response,
     };
     respond(
-        campaigns::preview(&caller.db, &id, &input)
+        campaigns::preview(&caller.db, &id, &input, state.link_domain.as_ref())
             .await
             .map(|p| Data(p).into_response()),
     )

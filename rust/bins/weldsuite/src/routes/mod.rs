@@ -1391,6 +1391,29 @@ fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     )
 }
 
+/// WeldReach's unsubscribe page (`/public/reach/unsubscribe/{token}`), ahead
+/// of the session: the signed token in the email is the credential.
+fn reach_public(state: &AppState) -> Router<AppState> {
+    if !mounts("reach") {
+        return Router::new();
+    }
+    weldsuite_reach::public_router(weldsuite_reach::UnsubscribePages {
+        keyring: reach_keyring(),
+        tenants: crate::reach::send_tenants(&state.workspaces),
+        events: state.infra.events.clone(),
+    })
+}
+
+/// The field keys: the mailbox logins, and the signature of the unsubscribe
+/// links.
+fn reach_keyring() -> weldsuite_db::Keyring {
+    let key = |name: &str| std::env::var(name).ok().filter(|k| !k.is_empty());
+    weldsuite_db::Keyring {
+        v1: key("DATABASE_ENCRYPTION_KEY"),
+        v2: key("DATABASE_ENCRYPTION_KEY_V2"),
+    }
+}
+
 /// WeldReach's handle on the app: events, the master database (app access,
 /// routes, the warmup pool, the due index), DNS-over-HTTPS, the files (raw
 /// replies) and the field keys.
@@ -1401,14 +1424,8 @@ fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
         master: Some(master.clone()),
         http: shared_outbound(),
         files: file_stores(state),
-        keyring: weldsuite_db::Keyring {
-            v1: std::env::var("DATABASE_ENCRYPTION_KEY")
-                .ok()
-                .filter(|k| !k.is_empty()),
-            v2: std::env::var("DATABASE_ENCRYPTION_KEY_V2")
-                .ok()
-                .filter(|k| !k.is_empty()),
-        },
+        keyring: reach_keyring(),
+        link_domain: weldsuite_reach::weldsuite_reach_domain::unsubscribe::LinkDomain::from_env(),
         smtp: Some(Arc::new(weldsuite_reach::LettreSmtp)),
         access_gate: Some({
             Arc::new(weldsuite_pipeline::AppAccessGate::new(
@@ -2335,6 +2352,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(calendar_public(state))
         .merge(chat_public(state))
         .merge(bound_public(state))
+        .merge(reach_public(state))
         .merge(books::public(state))
         .merge(commerce_public(state))
         .merge(host::public(state))

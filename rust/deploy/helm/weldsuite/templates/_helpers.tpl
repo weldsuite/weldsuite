@@ -614,6 +614,11 @@ exists, and needs only the databases.
   valueFrom:
     {{- include "weldsuite.secretKeyRef" (dict "root" . "key" "BOUND_LINK_KEY" "optional" true) | nindent 4 }}
 {{- end }}
+{{- /* WeldReach's link domain: with it, cold emails carry an unsubscribe link and the one-click header. */}}
+{{- with .Values.reach.linkDomain }}
+- name: REACH_LINK_DOMAIN
+  value: {{ . | quote }}
+{{- end }}
 {{- end }}
 
 {{- /*

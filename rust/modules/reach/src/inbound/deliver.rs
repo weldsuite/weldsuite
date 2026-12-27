@@ -740,7 +740,7 @@ pub async fn deliver_inbound(mut input: DeliverInput<'_>) -> ReachResult<Deliver
 
 /// `completeCampaignIfFinished`: `reach_campaign:completed` with
 /// `{ id, name, status }`.
-async fn complete_campaign_if_finished(
+pub(crate) async fn complete_campaign_if_finished(
     db: &PgPool,
     events: &dyn EventSink,
     campaign_id: Option<&str>,

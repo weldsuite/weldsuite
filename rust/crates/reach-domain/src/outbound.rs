@@ -18,6 +18,7 @@ use crate::smtp::{
     MailAddress, OutgoingMessage, SmtpConfig, SmtpEnvelope, SmtpTransport, build_mime_message,
     generate_message_id,
 };
+use crate::unsubscribe::WorkspaceLinks;
 use crate::{ReachResult, js, stamp, text};
 
 /// `MAILBOX_NOT_FOUND`, `MAILBOX_NOT_USABLE`, `CREDENTIALS_UNAVAILABLE`.
@@ -73,6 +74,25 @@ pub struct OutboundDeps<'a> {
     pub keyring: &'a Keyring,
     pub transport: &'a dyn SmtpTransport,
     pub now: &'a (dyn Fn() -> OffsetDateTime + Send + Sync),
+    /// The unsubscribe links of campaign emails (`append_footer`); without a
+    /// link domain only the `mailto:` header offers a way out.
+    pub links: Option<WorkspaceLinks<'a>>,
+}
+
+/// `List-Unsubscribe` by mail, and with a link also in one click (RFC 8058:
+/// the https address first, with `List-Unsubscribe-Post`).
+fn unsubscribe_headers(mailbox_email: &str, url: Option<&str>) -> Vec<(String, String)> {
+    let mailto = format!("<mailto:{mailbox_email}?subject=unsubscribe>");
+    let Some(url) = url else {
+        return vec![("List-Unsubscribe".to_owned(), mailto)];
+    };
+    vec![
+        ("List-Unsubscribe".to_owned(), format!("<{url}>, {mailto}")),
+        (
+            "List-Unsubscribe-Post".to_owned(),
+            "List-Unsubscribe=One-Click".to_owned(),
+        ),
+    ]
 }
 
 fn mailbox_problem(status: &str, sent_by: Option<&str>) -> Option<String> {
@@ -142,10 +162,16 @@ pub async fn send_from_mailbox(
     let Some(credentials) = open(deps.keyring, text(&mailbox, "smtpCredentials")) else {
         return Ok(not_sent(CREDENTIALS_UNAVAILABLE));
     };
+    // The row's id is chosen here: the unsubscribe link names it.
+    let row_id = generate_id("rmsg");
+    let unsubscribe_url = deps
+        .links
+        .filter(|_| input.append_footer)
+        .and_then(|links| links.url(deps.keyring, &row_id));
     let mut body = input.text.clone();
     if input.append_footer {
         let settings = crate::campaigns::load_settings(deps.db).await?;
-        body.push_str(&email_footer(settings.as_ref()));
+        body.push_str(&email_footer(settings.as_ref(), unsubscribe_url.as_deref()));
     }
     let mailbox_email = text(&mailbox, "email").unwrap_or_default().to_owned();
     let message_id = match generate_message_id(&email_domain(&mailbox_email)) {
@@ -174,10 +200,7 @@ pub async fn send_from_mailbox(
         message_id: message_id.clone(),
         in_reply_to: input.in_reply_to.clone(),
         references: input.references.clone(),
-        headers: vec![(
-            "List-Unsubscribe".to_owned(),
-            format!("<mailto:{mailbox_email}?subject=unsubscribe>"),
-        )],
+        headers: unsubscribe_headers(&mailbox_email, unsubscribe_url.as_deref()),
         date: (deps.now)(),
     }) {
         Ok(raw) => raw,
@@ -185,7 +208,7 @@ pub async fn send_from_mailbox(
     };
     let references = (!input.references.is_empty()).then(|| input.references.join(" "));
     let row = messages::Entity::insert(messages::ActiveModel {
-        id: Set(generate_id("rmsg")),
+        id: Set(row_id),
         direction: Set("out".to_owned()),
         campaign_id: Set(input.campaign_id.clone()),
         enrollment_id: Set(input.enrollment_id.clone()),
