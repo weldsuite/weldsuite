@@ -353,7 +353,9 @@ fn crossed_by(sales: &[Sale]) -> Value {
 }
 
 /// Where the entity stands on `day`: the settings, the year's turnover in the
-/// whole EU against its limit, and per country against that country's.
+/// whole EU against its limit, and per country against that country's. The
+/// limits are in euros: with books in another currency nothing is counted and
+/// `limit` is null.
 ///
 /// # Errors
 ///
@@ -363,8 +365,9 @@ pub async fn status(db: &PgPool, entity: &Value, day: &str) -> Result<Value, DbE
     let settings = EuKorSettings::of(entity.get("jurisdictionSettings"));
     let available = seller.country == "NL";
     let year: i64 = day.get(..4).and_then(|y| y.parse().ok()).unwrap_or(0);
+    let euros = seller.base == "EUR";
     // The turnover only matters in the scheme.
-    let sales = if available && settings.start_date.is_some() {
+    let sales = if available && euros && settings.start_date.is_some() {
         sales(db, &seller, year, None).await?
     } else {
         Vec::new()
@@ -401,7 +404,7 @@ pub async fn status(db: &PgPool, entity: &Value, day: &str) -> Result<Value, DbE
         "endDate": settings.end_date,
         "year": year,
         "turnover": js::number_value(total),
-        "limit": js::number_value(EU_LIMIT),
+        "limit": euros.then(|| js::number_value(EU_LIMIT)),
         "level": level_of(total, Some(EU_LIMIT)),
         "crossedBy": crossed_by(&sales),
         "countries": countries,

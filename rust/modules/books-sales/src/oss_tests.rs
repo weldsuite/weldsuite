@@ -324,6 +324,18 @@ async fn the_eu_kor_counts_turnover_per_country_and_in_the_whole_eu() {
             "\"NL\" false \"ok\""
         ]
     );
+
+    // The limits are in euros: they say nothing about books in another currency.
+    let mut other = row.clone();
+    other["baseCurrency"] = json!("USD");
+    let other = eu_kor::status(&world.db, &other, "2026-12-01")
+        .await
+        .unwrap();
+    assert_eq!(
+        (&other["level"], &other["limit"]),
+        (&json!("ok"), &Value::Null)
+    );
+    assert_eq!(other["active"], true);
 }
 
 #[tokio::test]
