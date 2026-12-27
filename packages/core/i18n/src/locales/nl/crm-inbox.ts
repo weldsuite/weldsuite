@@ -28,7 +28,7 @@ export const crmInbox = {
     expired: '“{title}” verliep voordat {name} tekende.',
     interested: '{name} reageerde op je mail en heeft interesse.',
     meeting: '{name} vroeg om een afspraak als reactie op je mail.',
-    support_unhappy: '{name} gaf supportgesprek #{number} een {rating} van de 5.',
+    support_unhappy: '{name} gaf een {rating} op 5 aan supportgesprek #{number}.',
     support_late: '{name} wacht te lang op antwoord in supportgesprek #{number}.',
   },
   next: {

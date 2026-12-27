@@ -1,5 +1,5 @@
 // WeldCRM: the People table (weldcrm/index.md), the Add person dialog
-// (weldcrm/manage-contacts.md), a pipeline board (weldcrm/sales-pipeline.md)
+// (weldcrm/manage-contacts.md), the Inbox (weldcrm/inbox.md), a pipeline board (weldcrm/sales-pipeline.md)
 // and the Analytics overview (weldcrm/analytics.md).
 // The fixtures come from the support videos (`../videos/weldcrm-*.mjs`);
 // `extend` adds more people and deals, in euros and with EU phone numbers.
@@ -327,7 +327,69 @@ const analyticsRoutes = extend(pipelineVideo.mockRoutes, [
   ['GET /api/crm-analytics/overview', () => ({ data: analyticsOverview })],
 ])
 
+// The Inbox (weldcrm/inbox.md), in the shape `GET /api/crm-signals` answers.
+function signal(n, kind, suggestedAction, days, about, company, source, facts = {}) {
+  const contact = (record) => record && {
+    id: record.id,
+    name: record.displayName,
+    firstName: record.firstName,
+    avatarUrl: null,
+    email: record.email,
+    phone: record.directPhone,
+    doNotCall: false,
+  }
+  return {
+    id: `csig_${n}`,
+    kind,
+    status: 'open',
+    facts,
+    suggestedAction,
+    action: null,
+    handledBy: null,
+    handledAt: null,
+    snoozedUntil: null,
+    raisedAt: daysAgo(days),
+    company: { id: `cmp_${n}`, name: company, avatarUrl: null, email: null, phone: null, doNotCall: false },
+    person: contact(about),
+    source,
+    canAct: true,
+  }
+}
+
+const signals = [
+  signal(1, 'reply_interested', 'open', 0, people[7], 'Laurent & Fils', {
+    type: 'reach_message', id: 'msg_1', details: { threadKey: 'thread-1' },
+  }, { label: 'meeting_request' }),
+  signal(2, 'invoice_overdue', 'email', 1, people[4], 'Marino Foods', {
+    type: 'invoice',
+    id: 'inv_1',
+    details: { number: '2026-0187', balanceDue: '2480.50', currency: 'EUR', dueDate: daysAgo(8) },
+  }),
+  signal(3, 'support_unhappy', 'task', 1, people[5], 'Vermeulen Retail', {
+    type: 'desk_conversation', id: 'conv_1', details: { number: 1204 },
+  }, { rating: 2 }),
+  signal(4, 'sign_stalled', 'call', 2, people[0], 'Northfield Studio', {
+    type: 'sign_envelope', id: 'env_1', details: { title: 'Annual support plan' },
+  }, { outcome: 'expired' }),
+  signal(5, 'support_late', 'open', 3, people[6], 'Petrova Trading', {
+    type: 'desk_conversation', id: 'conv_2', details: { number: 1198 },
+  }),
+]
+
+const inboxRoutes = extend(contactsVideo.mockRoutes, [
+  ...shared,
+  ['GET /api/crm-signals', () => list(signals)],
+  ['GET /api/crm-signals/count', () => ({ data: { open: signals.length } })],
+])
+
 export default [
+  moduleShot('weldcrm-inbox.png', '/weldcrm/inbox', 'text=Petrova Trading', {
+    selector: '[data-video-frame]',
+    mockRoutes: inboxRoutes,
+    steps: async (page) => {
+      await page.mouse.move(160, 800)
+    },
+  }),
   moduleShot('weldcrm-people.png', '/weldcrm/people', 'text=Hannah Whitfield', {
     selector: '[data-video-frame]',
     mockRoutes: peopleRoutes,

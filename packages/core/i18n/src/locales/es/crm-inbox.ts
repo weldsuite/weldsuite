@@ -28,7 +28,7 @@ export const crmInbox = {
     expired: '«{title}» caducó antes de que {name} firmara.',
     interested: '{name} respondió a tu correo y tiene interés.',
     meeting: '{name} pidió una reunión en respuesta a tu correo.',
-    support_unhappy: '{name} valoró la conversación de soporte n.º {number} con un {rating} de 5.',
+    support_unhappy: '{name} dio un {rating} de 5 a la conversación de soporte n.º {number}.',
     support_late: '{name} lleva demasiado tiempo esperando respuesta en la conversación de soporte n.º {number}.',
   },
   next: {

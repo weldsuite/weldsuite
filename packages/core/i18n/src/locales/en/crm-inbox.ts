@@ -30,7 +30,7 @@ export const crmInbox = {
     expired: '“{title}” expired before {name} signed it.',
     interested: '{name} replied to your outreach and is interested.',
     meeting: '{name} asked for a meeting in reply to your outreach.',
-    support_unhappy: '{name} rated support conversation #{number} {rating} out of 5.',
+    support_unhappy: '{name} gave {rating} out of 5 to support conversation #{number}.',
     support_late: '{name} has waited too long for an answer in support conversation #{number}.',
   },
   /** The question after what happened. */

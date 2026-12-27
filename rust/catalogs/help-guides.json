@@ -4466,6 +4466,44 @@
     },
     {
       "app": "WeldCRM",
+      "description": "See which customers need attention today, such as an overdue invoice or an unhappy support rating, and follow up by email, task or call.",
+      "path": "/weldcrm/inbox",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Inbox** in the WeldCRM sidebar lists what happened around your customers, each with a next step. You decide what to do: WeldCRM never emails or calls a customer by itself.",
+          "title": null
+        },
+        {
+          "id": "what-shows-up",
+          "text": "| Signal | When | First suggestion |\n| --- | --- | --- |\n| **Overdue invoice** | An invoice in WeldBooks is past its due date and not paid | Send an email |\n| **Signature request stalled** | Someone declined a WeldSign request, or it expired before they signed | Call |\n| **Interested reply** | A prospect answers a WeldReach email with interest or asks for a meeting | Open the reply |\n| **Unhappy customer** | A customer rates a WeldDesk conversation 1 or 2 out of 5 | Create a task |\n| **Support is late** | A WeldDesk conversation has missed its response target | Open the conversation |\n\nA signal is about a person or company in WeldCRM. If the customer is not in WeldCRM, nothing shows up.\n\nThe number next to **Inbox** in the sidebar is how many signals you can still follow up.",
+          "title": "What shows up"
+        },
+        {
+          "id": "follow-up",
+          "text": "Click the button on a row, or open the menu next to it for the other steps:\n\n- **Send email** opens a draft you can edit. The signal moves to **Done** when you send the email, not before.\n- **Create task** opens a task with a title, the customer and tomorrow as the due date already filled in. The signal moves to **Done** when you save the task.\n- **Call** calls the customer. You don't see it for someone marked **Do not call**, or without a phone number.\n- **Snooze** hides the signal until tomorrow, for three days or for a week. Find it under **Snoozed**.\n- **Mark as done** is for when you handled it another way.\n- **Dismiss** removes it. Click **Undo** in the message to bring it back. The same thing stays quiet for 30 days.\n\nSome signals go away by themselves: when the invoice is paid, the reply is answered or the conversation is resolved. A signal nobody handles disappears after 30 days, and one about an unhappy customer after 14.\n\n**Done** shows who handled what. Click **Put back** to reopen a signal. Handled signals are kept for 90 days.",
+          "title": "Follow up"
+        },
+        {
+          "id": "who-sees-what",
+          "text": "You see a signal only when you can open both the customer and what it is about. Someone without access to invoices doesn't see overdue invoices, and someone who sees only their own customers sees only signals about those.\n\nTurn on **Only my customers** to see just the people and companies you own.",
+          "title": "Who sees what"
+        },
+        {
+          "id": "choose-what-the-inbox-shows",
+          "text": "Go to **Settings → Apps → WeldCRM → Inbox** and turn a kind of signal off to hide it for everyone. You need permission to manage settings.",
+          "title": "Choose what the Inbox shows"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Companies and people](/weldcrm/manage-contacts)\n- [Tasks and notes](/weldcrm/tasks-and-notes)\n- [WeldCRM settings](/weldcrm/settings)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Inbox"
+    },
+    {
+      "app": "WeldCRM",
       "description": "Keep your companies, people and deals in one place, and follow up on every customer from their record.",
       "path": "/weldcrm",
       "sections": [
@@ -4486,7 +4524,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Companies and people](/weldcrm/manage-contacts) | Add records one by one, by import or automatically, and mark leads |\n| [Record pages](/weldcrm/record-pages) | The record panel, its tabs, the timeline and record chat |\n| [Lists, filters and views](/weldcrm/lists-and-views) | Filter, sort, columns, custom attributes, lists and export |\n| [Pipelines and deals](/weldcrm/sales-pipeline) | Create pipelines, set up stages and move deals to won or lost |\n| [Tasks and notes](/weldcrm/tasks-and-notes) | My Tasks, notes and follow-ups on a record |\n| [Sequences](/weldcrm/sequences) | Automated email series for the people you enrol |\n| [Analytics](/weldcrm/analytics) | Won deals, win rate, sales cycle, open pipeline and new leads over a range |\n| [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add and task scheduling |\n\n**Quotes are made in WeldBooks**\nWeldCRM has no quotes of its own. Make quotes in [WeldBooks](/weldbooks); they use the same companies and people.",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Companies and people](/weldcrm/manage-contacts) | Add records one by one, by import or automatically, and mark leads |\n| [Record pages](/weldcrm/record-pages) | The record panel, its tabs, the timeline and record chat |\n| [Lists, filters and views](/weldcrm/lists-and-views) | Filter, sort, columns, custom attributes, lists and export |\n| [Pipelines and deals](/weldcrm/sales-pipeline) | Create pipelines, set up stages and move deals to won or lost |\n| [Tasks and notes](/weldcrm/tasks-and-notes) | My Tasks, notes and follow-ups on a record |\n| [Sequences](/weldcrm/sequences) | Automated email series for the people you enrol |\n| [Inbox](/weldcrm/inbox) | Customers that need attention, each with a suggested next step |\n| [Analytics](/weldcrm/analytics) | Won deals, win rate, sales cycle, open pipeline and new leads over a range |\n| [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add, the Inbox and task scheduling |\n\n**Quotes are made in WeldBooks**\nWeldCRM has no quotes of its own. Make quotes in [WeldBooks](/weldbooks); they use the same companies and people.",
           "title": "Guides"
         },
         {
@@ -4744,7 +4782,7 @@
       "sections": [
         {
           "id": null,
-          "text": "WeldCRM's settings are in **Settings → Apps → WeldCRM**. They have three tabs: **Customer statuses**, **Auto-add** and **Tasks**.",
+          "text": "WeldCRM's settings are in **Settings → Apps → WeldCRM**. They have four tabs: **Customer statuses**, **Auto-add**, **Inbox** and **Tasks**.",
           "title": null
         },
         {
@@ -4756,6 +4794,11 @@
           "id": "auto-add",
           "text": "**Add people to WeldCRM automatically** puts the people your team has really been in touch with into WeldCRM. Choose the sources under **Add people from**:\n\n| Source | Who is added |\n| --- | --- |\n| **WeldMail** | People you email, and people who reply to an email you sent |\n| **WeldMeet** | People outside your workspace you invite to a meeting |\n| **WeldDesk** | Customers an agent has replied to |\n\nTurn on **Also add their company** to link each person to the company of their email domain. The company is created if it is not in WeldCRM yet. Free email addresses such as gmail.com never become a company.\n\nColleagues, your own domains and automated senders such as `noreply@` are never added.",
           "title": "Auto-add"
+        },
+        {
+          "id": "inbox",
+          "text": "Choose which signals the [Inbox](/weldcrm/inbox) shows: overdue invoices, stalled signature requests, interested replies, unhappy customers and late support. All are on by default. A kind you turn off disappears from the Inbox for everyone.",
+          "title": "Inbox"
         },
         {
           "id": "tasks",
