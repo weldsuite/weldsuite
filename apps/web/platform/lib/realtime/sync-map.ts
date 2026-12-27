@@ -567,6 +567,8 @@ export const platformSyncMap: EntitySyncMap = {
   meeting: { invalidate: [weldmeetKeys.all] },
   meeting_session: { invalidate: [weldmeetKeys.all] },
   meeting_message: inv(['meeting-chat']),
+  // WeldMeet's settings: `meetingSettingsKeys.all` in use-meeting-settings-queries.
+  meeting_settings: inv(['meeting-settings']),
   // DB waitlist CRUD (portal / admin). Live admit UI is RealtimeKit
   // participants.waitlisted — provisional weldmeet root for catalog completeness.
   meeting_waitlist: inv(weldmeetKeys.all),

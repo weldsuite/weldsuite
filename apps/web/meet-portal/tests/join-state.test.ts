@@ -62,6 +62,7 @@ describe('joining', () => {
   it('shows a refused join on the form, and a closed meeting as unavailable', () => {
     expect(run(landing, submit, { type: 'joinFailed', code: 'INVITE_ONLY' })).toEqual({ phase: 'landing', info, error: 'inviteOnly', submitting: false })
     expect(run(landing, submit, { type: 'joinFailed', code: 'MEETING_LOCKED' })).toMatchObject({ error: 'locked' })
+    expect(run(landing, submit, { type: 'joinFailed', code: 'NAME_NOT_ALLOWED' })).toMatchObject({ phase: 'landing', error: 'nameNotAllowed' })
     expect(run(landing, submit, { type: 'joinFailed', code: 'RATE_LIMITED' })).toMatchObject({ error: 'rateLimited' })
     expect(run(landing, submit, { type: 'joinFailed', code: 'VALIDATION_ERROR' })).toMatchObject({ error: 'invalid' })
     expect(run(landing, submit, { type: 'joinFailed', code: 'BAD_GATEWAY' })).toMatchObject({ error: 'unreachable' })

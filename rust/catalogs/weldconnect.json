@@ -4726,6 +4726,7 @@
     "meeting_message.created",
     "meeting_message.updated",
     "meeting_message.deleted",
+    "meeting_settings.updated",
     "meeting_waitlist.created",
     "meeting_waitlist.updated",
     "meeting_waitlist.deleted",

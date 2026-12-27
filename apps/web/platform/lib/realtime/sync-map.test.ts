@@ -18,6 +18,7 @@ import { portfolioKeys } from '@/hooks/queries/use-flow-portfolio-queries';
 import { scheduleKeys } from '@/hooks/queries/use-project-schedule-queries';
 import { governanceKeys } from '@/hooks/queries/use-project-governance-queries';
 import { crmSettingsKeys } from '@/hooks/queries/use-crm-settings-queries';
+import { meetingSettingsKeys } from '@/hooks/queries/use-meeting-settings-queries';
 import {
   PLATFORM_SYNC_MAP_INTENTIONAL_OMITS,
   PLATFORM_SYNC_MAP_PERSONAL_ONLY,
@@ -110,6 +111,10 @@ describe('platformSyncMap — WeldCRM', () => {
 
   it('crm_settings refreshes the auto-add settings query', () => {
     expect(platformSyncMap.crm_settings?.invalidate).toEqual([crmSettingsKeys.all]);
+  });
+
+  it('meeting_settings refreshes the WeldMeet settings query', () => {
+    expect(platformSyncMap.meeting_settings?.invalidate).toEqual([meetingSettingsKeys.all]);
   });
 
   it('customer aliases companies; contact aliases people', () => {
