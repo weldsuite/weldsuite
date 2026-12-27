@@ -275,7 +275,7 @@ const summary = extend(replyVideo.mockRoutes, [
     () => ({
       success: true,
       data: {
-        summary: 'Elena moves the deliveries to Tuesdays from next month, and Alex agreed as long as the truck arrives before 10:00. Elena confirmed that time. Alex still has to send the address of the loading dock by Friday, so the first route can be planned.',
+        summary: 'Elena moves the deliveries to Tuesdays from next month.\n- Alex agreed, and Elena confirmed the truck arrives before 10:00.\n- Alex still has to send the address of the loading dock by Friday.',
         messageCount: 4,
         createdAt: minutesAgo(20),
       },
@@ -299,7 +299,7 @@ export default [
     mockRoutes: summary,
     steps: async (page) => {
       await page.getByText(DELIVERY).first().click()
-      await page.getByRole('region', { name: 'Summary' }).getByText('Elena moves the deliveries').waitFor({ state: 'visible' })
+      await page.getByRole('region', { name: 'Summary' }).getByRole('paragraph').waitFor({ state: 'visible' })
       await page.mouse.move(1200, 900)
     },
   }),

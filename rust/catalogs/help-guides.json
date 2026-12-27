@@ -7779,7 +7779,7 @@
         },
         {
           "id": "read-the-summary-of-a-long-conversation",
-          "text": "When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: what it is about, what was agreed and what is still open. Click **Summary** to fold it away, or the arrows next to it to **Summarize again**.\n\nThe summary is made the first time someone opens the conversation and kept for everyone in the mailbox. After a new message, the next person to open the conversation gets a new one. Drafts and mail in the trash or in spam are left out.\n\nSummaries are on for every mailbox. To stop them, switch off **Summarize long conversations** in the mailbox's AI settings, see below.",
+          "text": "When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: one sentence on what it is about, then a few points on what was agreed and what is still open. Click **Summary** to fold it down to one line, or the arrows on the right to **Summarize again**.\n\nThe summary is made the first time someone opens the conversation and kept for everyone in the mailbox. After a new message, the next person to open the conversation gets a new one. Drafts and mail in the trash or in spam are left out.\n\nSummaries are on for every mailbox. To stop them, switch off **Summarize long conversations** in the mailbox's AI settings, see below.",
           "title": "Read the summary of a long conversation"
         },
         {

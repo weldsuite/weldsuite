@@ -48,7 +48,7 @@ You can also open a normal reply and use **Write with AI** in it, as for a new e
 
 ## Read the summary of a long conversation
 
-When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: what it is about, what was agreed and what is still open. Click **Summary** to fold it away, or the arrows next to it to **Summarize again**.
+When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: one sentence on what it is about, then a few points on what was agreed and what is still open. Click **Summary** to fold it down to one line, or the arrows on the right to **Summarize again**.
 
 {% figure src="/images/help/weldmail-summary.png" alt="A WeldMail conversation of four messages about a delivery schedule, with an AI summary above it that says what was agreed and what is still open" caption="The summary sits above the conversation." /%}
 
