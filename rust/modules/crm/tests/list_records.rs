@@ -383,20 +383,23 @@ async fn list_members_follow_the_owner_scope() {
 }
 
 #[tokio::test]
-async fn the_people_of_a_company_need_people_read() {
+async fn the_people_of_a_company_need_people_read_and_follow_its_scope() {
     let Some(db) = tenant() else { return };
-    let me = fresh("user_me");
+    let (me, other) = (fresh("user_me"), fresh("user_ot"));
     let acme = record(&db, "company", "Acme", &me, None).await;
     let ada = record(&db, "person", "Ada", &me, None).await;
-    sqlx::query("insert into person_companies (id, person_id, company_id) values ($1, $2, $3)")
-        .bind(fresh("pc_lr"))
-        .bind(&ada)
-        .bind(&acme)
-        .execute(&db)
-        .await
-        .expect("a link");
+    let grace = record(&db, "person", "Grace", &other, None).await;
+    for person in [&ada, &grace] {
+        sqlx::query("insert into person_companies (id, person_id, company_id) values ($1, $2, $3)")
+            .bind(fresh("pc_lr"))
+            .bind(person)
+            .bind(&acme)
+            .execute(&db)
+            .await
+            .expect("a link");
+    }
     let companies_only = app(db.clone(), &me, &[COMPANIES_READ, COMPANIES_SCOPE_ALL]);
-    let both = app(
+    let own = app(
         db.clone(),
         &me,
         &[COMPANIES_READ, COMPANIES_SCOPE_ALL, PEOPLE_READ],
@@ -413,13 +416,25 @@ async fn the_people_of_a_company_need_people_read() {
     assert_eq!(body["data"]["people"], json!([]));
     assert_eq!(body["data"]["counts"]["people"], 0);
 
-    let (_, body) = get(&both, &people).await;
+    let (_, body) = get(&own, &people).await;
     assert_eq!(body["data"].as_array().map(Vec::len), Some(1), "{body}");
-    let (_, body) = get(&both, &aggregate).await;
-    assert_eq!(
-        body["data"]["people"].as_array().map(Vec::len),
-        Some(1),
-        "{body}"
-    );
+    assert_eq!(body["data"][0]["personId"], json!(ada));
+    let (_, body) = get(&own, &aggregate).await;
+    assert_eq!(body["data"]["people"][0]["personId"], json!(ada));
     assert_eq!(body["data"]["counts"]["people"], 1);
+
+    let all = app(
+        db.clone(),
+        &me,
+        &[
+            COMPANIES_READ,
+            COMPANIES_SCOPE_ALL,
+            PEOPLE_READ,
+            PEOPLE_SCOPE_ALL,
+        ],
+    );
+    let (_, body) = get(&all, &people).await;
+    assert_eq!(body["data"].as_array().map(Vec::len), Some(2), "{body}");
+    let (_, body) = get(&all, &aggregate).await;
+    assert_eq!(body["data"]["counts"]["people"], 2);
 }
