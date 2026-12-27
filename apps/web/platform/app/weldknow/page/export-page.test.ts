@@ -1,7 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@weldsuite/api-client';
 import type { LiveSourceApi } from '@/components/live-blocks/sources';
-import { exportFileName, pageHtml, pageMarkdown, type ExportContext } from './export-page';
+import {
+  exportFileName,
+  exportPageAsMarkdown,
+  exportPageAsPdf,
+  pageHtml,
+  pageMarkdown,
+  type ExportContext,
+} from './export-page';
+
+const downloadBlob = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/weldbooks/download', () => ({ downloadBlob }));
 
 const crmList = vi.fn();
 const reportGet = vi.fn();
@@ -108,5 +118,38 @@ describe('exportFileName', () => {
   it('drops what a file system refuses', () => {
     expect(exportFileName('Q4: plan / "draft"', 'md')).toBe('Q4 plan draft.md');
     expect(exportFileName('??', 'md')).toBe('page.md');
+  });
+});
+
+describe('exportPageAsMarkdown', () => {
+  it('downloads the page under its title', async () => {
+    await exportPageAsMarkdown('Q4: plan', [{ type: 'paragraph', content: 'Text' }], context);
+    const [blob, name] = downloadBlob.mock.calls[0] as [Blob, string];
+    expect(name).toBe('Q4 plan.md');
+    expect(blob.type).toBe('text/markdown;charset=utf-8');
+  });
+});
+
+describe('exportPageAsPdf', () => {
+  it('prints the page in a frame that runs no scripts, and removes it afterwards', async () => {
+    const view = Object.assign(new EventTarget(), { focus: vi.fn(), print: vi.fn() });
+    const contentWindow = vi
+      .spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get')
+      .mockReturnValue(view as unknown as Window);
+    const printing = exportPageAsPdf('Plan', [{ type: 'paragraph', content: 'Text' }], context);
+    const frame = await vi.waitFor(() => {
+      const found = document.querySelector('iframe');
+      if (!found) throw new Error('no frame yet');
+      return found;
+    });
+    frame.dispatchEvent(new Event('load'));
+    await printing;
+
+    expect(frame.getAttribute('sandbox')).toBe('allow-same-origin allow-modals');
+    expect(frame.srcdoc).toContain('<h1>Plan</h1>');
+    expect(view.print).toHaveBeenCalledOnce();
+    view.dispatchEvent(new Event('afterprint'));
+    await vi.waitFor(() => expect(document.querySelector('iframe')).toBeNull());
+    contentWindow.mockRestore();
   });
 });
