@@ -68,6 +68,10 @@ export interface ConversationListProps {
    * data set, not just the page that is loaded).
    */
   onSearchChange?: (query: string) => void;
+  /** The search text, when the caller keeps it (with `onSearchChange`): still there when the list is drawn anew. */
+  searchValue?: string;
+  /** Start with the selected row in view: for a list that is drawn anew when a row is opened. */
+  startAtSelected?: boolean;
   /** Leave out the "N unread" chip under a multi-message row (the unread dot stays). */
   hideUnreadCount?: boolean;
   /** How many letters a row's avatar shows at most (2 by default; WeldMail shows 1). */

@@ -32,14 +32,14 @@ afterEach(() => {
 
 describe('ConversationHeader', () => {
   it('closes an open conversation with its Close button', () => {
-    render(<ConversationHeader conversation={conversation()} />);
+    render(<ConversationHeader onBack={vi.fn()} conversation={conversation()} />);
 
     fireEvent.click(screen.getByRole('button', { name: th.close }));
     expect(manage.mutateAsync).toHaveBeenCalledWith({ id: 'dconv_1', data: { action: 'close' } });
   });
 
   it('offers to reopen a closed conversation, and has no Assign button of its own', () => {
-    render(<ConversationHeader conversation={conversation({ state: 'closed', assigneeId: 'user_ann' })} />);
+    render(<ConversationHeader onBack={vi.fn()} conversation={conversation({ state: 'closed', assigneeId: 'user_ann' })} />);
 
     fireEvent.click(screen.getByRole('button', { name: th.reopen }));
     expect(manage.mutateAsync).toHaveBeenCalledWith({ id: 'dconv_1', data: { action: 'open' } });
@@ -48,7 +48,7 @@ describe('ConversationHeader', () => {
   });
 
   it('shows no details toggle unless the pane offers one', () => {
-    render(<ConversationHeader conversation={conversation()} />);
+    render(<ConversationHeader onBack={vi.fn()} conversation={conversation()} />);
 
     expect(screen.queryByRole('button', { name: th.showDetails })).toBeNull();
     expect(screen.queryByRole('button', { name: th.hideDetails })).toBeNull();
@@ -56,14 +56,14 @@ describe('ConversationHeader', () => {
 
   it('labels the details toggle by its state and calls it on click', () => {
     const onToggleDetails = vi.fn();
-    const { rerender } = render(<ConversationHeader conversation={conversation()} onToggleDetails={onToggleDetails} />);
+    const { rerender } = render(<ConversationHeader onBack={vi.fn()} conversation={conversation()} onToggleDetails={onToggleDetails} />);
 
     const show = screen.getByRole('button', { name: th.showDetails });
     expect(show.getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(show);
     expect(onToggleDetails).toHaveBeenCalledTimes(1);
 
-    rerender(<ConversationHeader conversation={conversation()} detailsOpen onToggleDetails={onToggleDetails} />);
+    rerender(<ConversationHeader onBack={vi.fn()} conversation={conversation()} detailsOpen onToggleDetails={onToggleDetails} />);
     expect(screen.getByRole('button', { name: th.hideDetails }).getAttribute('aria-pressed')).toBe('true');
   });
 });

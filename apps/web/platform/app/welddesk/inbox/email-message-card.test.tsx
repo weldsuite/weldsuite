@@ -44,7 +44,7 @@ function message(overrides: Partial<DeskMessage>): DeskMessage {
   };
 }
 
-function renderCard(msg: DeskMessage, props: { expanded?: boolean; onToggle?: () => void; onRetry?: () => void } = {}) {
+function renderCard(msg: DeskMessage, props: { expanded?: boolean; onToggle?: () => void; onRetry?: () => void; onDiscard?: () => void } = {}) {
   render(
     <EmailMessageCard
       conversation={conversation}
@@ -55,6 +55,7 @@ function renderCard(msg: DeskMessage, props: { expanded?: boolean; onToggle?: ()
       newest={false}
       onToggle={props.onToggle ?? vi.fn()}
       onRetry={props.onRetry ?? vi.fn()}
+      onDiscard={props.onDiscard ?? vi.fn()}
     />,
   );
 }
@@ -119,10 +120,13 @@ describe('EmailMessageCard', () => {
 
   it('offers to send a reply again when it failed', () => {
     const onRetry = vi.fn();
+    const onDiscard = vi.fn();
     const msg = message({ authorType: 'agent', authorId: 'user_1', pending: 'failed' });
-    renderCard(msg, { onRetry });
+    renderCard(msg, { onRetry, onDiscard });
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledWith(msg);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onDiscard).toHaveBeenCalledWith(msg);
   });
 });

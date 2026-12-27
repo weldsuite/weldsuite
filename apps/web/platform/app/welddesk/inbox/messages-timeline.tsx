@@ -33,6 +33,7 @@ interface MessagesTimelineProps {
   /** The customer has the widget open: a green dot on their avatar beside their latest message. */
   visitorOnline?: boolean;
   onRetry: (message: DeskMessage) => void;
+  onDiscard: (message: DeskMessage) => void;
   /** Shown after the last message, inside the scrolling thread (email's reply bar). */
   footer?: ReactNode;
 }
@@ -331,6 +332,7 @@ function ChatMessageRow({
   showDay,
   now,
   onRetry,
+  onDiscard,
 }: Readonly<{
   conversation: DeskConversation;
   messages: DeskMessage[];
@@ -342,6 +344,7 @@ function ChatMessageRow({
   showDay: boolean;
   now: number;
   onRetry: (message: DeskMessage) => void;
+  onDiscard: (message: DeskMessage) => void;
 }>) {
   const t = getTranslations('deskInbox2');
   const created = new Date(message.createdAt);
@@ -412,6 +415,10 @@ function ChatMessageRow({
               <button type="button" className="underline underline-offset-2" onClick={() => onRetry(message)}>
                 {t.pane.retry}
               </button>
+              {' · '}
+              <button type="button" className="underline underline-offset-2" onClick={() => onDiscard(message)}>
+                {t.pane.discard}
+              </button>
             </span>
           )}
         </div>
@@ -420,7 +427,7 @@ function ChatMessageRow({
   );
 }
 
-export function MessagesTimeline({ conversation, messages, members, typing, visitorOnline = false, onRetry, footer }: Readonly<MessagesTimelineProps>) {
+export function MessagesTimeline({ conversation, messages, members, typing, visitorOnline = false, onRetry, onDiscard, footer }: Readonly<MessagesTimelineProps>) {
   const t = getTranslations('deskInbox2');
   // Email conversations read as WeldMail's thread: messages as rows that open and close, no bubbles or day lines.
   const isEmail = conversation.channel === 'email';
@@ -532,6 +539,7 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
                 newest={message.id === newestEmailId}
                 onToggle={() => setEmailToggled((current) => ({ ...current, [key]: !expanded }))}
                 onRetry={onRetry}
+                onDiscard={onDiscard}
               />
             );
           }
@@ -548,6 +556,7 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
               showDay={showDay}
               now={now}
               onRetry={onRetry}
+              onDiscard={onDiscard}
             />
           );
         })}
