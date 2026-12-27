@@ -395,3 +395,29 @@ describe('draft handoff', () => {
     expect(takeDraftHandoff('acct_1')).toBeNull();
   });
 });
+
+describe('files', () => {
+  const file = { name: 'a.pdf', type: 'application/pdf', size: 1, fileKey: 'k1' };
+
+  it('make a mail with nothing else in it worth keeping', async () => {
+    expect(isDraftBlank(fields({ attachments: [file] }))).toBe(false);
+    const { saver, persistence } = setup();
+    saver.schedule(fields());
+    saver.schedule(fields({ attachments: [file] }));
+    await vi.advanceTimersByTimeAsync(DEBOUNCE);
+    expect(persistence.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('that cannot be stored leave the text saved, but not the draft as a whole', async () => {
+    const storeFiles = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+    const { persistence } = setup();
+    const saver = new DraftAutosaver({ persistence: { ...persistence, storeFiles }, getAccountId: () => 'acct_1' });
+    const mail = { ...typed('hello'), attachments: [file] };
+    expect(await saver.save(mail)).toBe(false);
+    expect(persistence.create).toHaveBeenCalledTimes(1);
+    // Trying again completes the same draft.
+    expect(await saver.save(mail)).toBe(true);
+    expect(persistence.create).toHaveBeenCalledTimes(1);
+    expect(persistence.update).toHaveBeenCalledTimes(1);
+  });
+});

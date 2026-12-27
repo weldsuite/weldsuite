@@ -13,6 +13,7 @@ import { useMailAccounts ,
 } from '@/hooks/queries/use-mail-queries';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { MailSetupSkeleton } from '../skeletons';
+import { MailLoadError } from '../components/mail-load-error';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -504,7 +505,7 @@ export default function MailSetupPage() {
   const { t } = useI18n();
   const router = useRouter();
 
-  const { data: accountsData, isLoading } = useMailAccounts();
+  const { data: accountsData, isLoading, isError, refetch } = useMailAccounts();
   const emailAccounts = useMemo(() => accountsData?.data ?? [], [accountsData]);
 
   const [method, setMethod] = useState<SetupMethod>('select');
@@ -517,6 +518,9 @@ export default function MailSetupPage() {
   }, [isLoading, emailAccounts, router]);
 
   if (isLoading) return <MailSetupSkeleton />;
+
+  // Unknown whether there is a mailbox: don't ask for a new one.
+  if (isError && !accountsData) return <MailLoadError onRetry={() => void refetch()} />;
 
   if (emailAccounts.length > 0) {
     return <PageLoader fullScreen={false} />;

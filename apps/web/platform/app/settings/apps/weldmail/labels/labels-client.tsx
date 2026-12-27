@@ -192,7 +192,7 @@ export function LabelsClient({ initialLabels, accountId }: Readonly<LabelsClient
         color: editDialogColor,
         aiEnabled: editDialogAiEnabled,
         aiKeywords: keywords,
-        aiDescription: editDialogAiDescription.trim() || undefined,
+        aiDescription: editDialogAiDescription.trim(),
         aiConfidence: editDialogAiEnabled ? editDialogAiConfidence : undefined,
       },
       {

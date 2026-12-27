@@ -3,6 +3,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Link } from '@/lib/router';
 import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
 import { ListSkeleton, ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import type { ConversationListProps } from './types';
@@ -44,6 +45,7 @@ export function ConversationList({
   contextMenuItems,
   onLabelDrop,
   error,
+  onRetry,
   currentPage = 1,
   totalPages = 1,
   totalCount = 0,
@@ -113,6 +115,11 @@ export function ConversationList({
         </div>
         <p className="text-sm font-medium text-red-600 mb-1">{t('sweep.shared.failedToLoadMessages')}</p>
         <p className="text-xs text-gray-500 dark:text-muted-foreground max-w-xs text-center">{error}</p>
+        {onRetry && (
+          <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+            {t('common.actions.retry')}
+          </Button>
+        )}
       </div>
     );
   } else if (isLoading && isEmpty) {

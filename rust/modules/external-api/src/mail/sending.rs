@@ -584,6 +584,7 @@ pub(super) async fn reply(
                 .get("replyAll")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            recipients: None,
             attachments,
             idempotency_key: key.clone(),
             from_address: None,
@@ -634,6 +635,9 @@ pub(super) async fn forward(
         let attachments = uploads(&state, &mail, &org, &strings(&parsed, "attachmentIds")).await?;
         let input = ForwardInput {
             to: to.clone(),
+            cc: None,
+            bcc: None,
+            subject: None,
             body: opt_text(&parsed, "body"),
             html_body: opt_text(&parsed, "htmlBody"),
             attachments,

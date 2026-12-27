@@ -326,6 +326,7 @@ export const apiErrors: Record<string, string> = {
   'Message': 'Bericht',
   'Message content is required.': 'Berichtinhoud is verplicht.',
   'Message is not in scheduled state': 'Bericht is niet ingepland',
+  'This email is already being sent': 'Deze e-mail wordt al verzonden',
   'Message is not snoozed': 'Bericht is niet uitgesteld',
   'Message not found': 'Bericht niet gevonden',
   'Method {0} is not supported by the app gateway': 'Methode {0} wordt niet ondersteund door de app-gateway',

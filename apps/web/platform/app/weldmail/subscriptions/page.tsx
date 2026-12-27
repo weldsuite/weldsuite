@@ -17,6 +17,7 @@ import {
 import type { MailSubscription } from '@weldsuite/app-api-client';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { MailSubscriptionsSkeleton } from '../skeletons';
+import { MailLoadError } from '../components/mail-load-error';
 import {
   EntityList,
   EmptyStateIllustration,
@@ -276,7 +277,12 @@ export default function SubscriptionsPage() {
     { label: ts.title },
   ]);
 
-  const { data: accountsData, isLoading: accountsLoading } = useMailAccounts();
+  const {
+    data: accountsData,
+    isLoading: accountsLoading,
+    isError: accountsFailed,
+    refetch: refetchAccounts,
+  } = useMailAccounts();
   const accounts = accountsData?.data ?? [];
   const [selectedAccountId, setSelectedAccountId] = useState<string>();
   const accountId = selectedAccountId ?? (accounts.find((a) => a.isDefault) ?? accounts[0])?.id;
@@ -359,6 +365,8 @@ export default function SubscriptionsPage() {
   };
 
   if (accountsLoading) return <MailSubscriptionsSkeleton />;
+
+  if (accountsFailed && !accountsData) return <MailLoadError onRetry={() => void refetchAccounts()} />;
 
   if (!accountId) {
     return (

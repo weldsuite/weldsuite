@@ -385,6 +385,8 @@ interface MessageListProps {
   folder: string;
   selectedMessageId?: string;
   error?: string | null;
+  /** Loads the list again after `error`. */
+  onRetry?: () => void;
   totalCount?: number;
   /** When set, the list loads more threads as the sentinel scrolls into view. */
   hasNextPage?: boolean;
@@ -408,6 +410,7 @@ export function MessageList({
   folder,
   selectedMessageId: propSelectedMessageId,
   error,
+  onRetry,
   totalCount = 0,
   hasNextPage = false,
   isFetchingNextPage = false,
@@ -1410,6 +1413,7 @@ export function MessageList({
       contextMenuItems={displayMode === 'threads' ? getThreadContextMenu : getMessageContextMenu}
       onLabelDrop={handleLabelDrop}
       error={error}
+      onRetry={onRetry}
       totalCount={totalCount}
       isLoading={isLoading}
       footer={

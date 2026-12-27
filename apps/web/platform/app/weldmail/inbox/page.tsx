@@ -2,23 +2,34 @@
 import { useMailAccounts, useMailMessages } from '@/hooks/queries/use-mail-queries';
 import { InboxClient } from './inbox-client';
 import { MailInboxSkeleton } from '../skeletons';
+import { MailLoadError } from '../components/mail-load-error';
 import { useI18n } from '@/lib/i18n/provider';
 import type { Mail as MailTypes } from '@/lib/api/types/apps/mail.types';
 import { hasLabel } from '../lib/message-labels';
 
 export default function InboxPage() {
   const { t } = useI18n();
-  const { data: accountsData, isLoading: accountsLoading } = useMailAccounts();
+  const accountsQuery = useMailAccounts();
+  const { data: accountsData, isLoading: accountsLoading } = accountsQuery;
   const accounts = accountsData?.data || [];
   const activeAccount = accounts.find((a) => a.isDefault) || accounts[0];
 
-  const { data: messagesData, isLoading: messagesLoading } = useMailMessages(
+  const messagesQuery = useMailMessages(
     activeAccount?.id,
     { page: 1, pageSize: 50, label: 'INBOX' },
     !!activeAccount,
   );
+  const { data: messagesData, isLoading: messagesLoading } = messagesQuery;
 
   if (accountsLoading || messagesLoading) return <MailInboxSkeleton />;
+
+  if (accountsQuery.isError && !accountsData) {
+    return <MailLoadError onRetry={() => void accountsQuery.refetch()} />;
+  }
+
+  if (messagesQuery.isError && !messagesData) {
+    return <MailLoadError onRetry={() => void messagesQuery.refetch()} />;
+  }
 
   if (!activeAccount) {
     return (

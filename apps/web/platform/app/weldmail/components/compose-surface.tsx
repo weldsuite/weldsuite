@@ -87,15 +87,16 @@ import {
   unfilledPlaceholders,
   type PlaceholderWarning,
 } from '@/app/weldmail/lib/compose-placeholders';
+import { composeFileKey, isStoredFile, type ComposeFile } from '@/app/weldmail/lib/compose-file';
 
 /**
  * Pairs each attachment with a stable content-based React key. The same file can
  * be attached twice, so an occurrence counter disambiguates identical keys.
  */
-function keyAttachedFiles(files: File[]): Array<{ file: File; key: string }> {
+function keyAttachedFiles(files: ComposeFile[]): Array<{ file: ComposeFile; key: string }> {
   const seen = new Map<string, number>();
   return files.map((file) => {
-    const base = `${file.name}:${file.size}:${file.lastModified}`;
+    const base = composeFileKey(file);
     const occurrence = seen.get(base) ?? 0;
     seen.set(base, occurrence + 1);
     return { file, key: `${base}:${occurrence}` };
@@ -281,8 +282,8 @@ export interface ComposeSurfaceProps {
    */
   signatureMode: SignatureMode | null;
 
-  attachedFiles: File[];
-  onAttachedFilesChange: React.Dispatch<React.SetStateAction<File[]>>;
+  attachedFiles: ComposeFile[];
+  onAttachedFilesChange: React.Dispatch<React.SetStateAction<ComposeFile[]>>;
 
   scheduledTime: Date | null;
   onScheduledTimeChange: (date: Date | null) => void;
@@ -832,7 +833,8 @@ export function ComposeSurface({
                 </div>
                 <div className="flex items-start gap-3 flex-wrap">
                   {keyAttachedFiles(attachedFiles).map(({ file, key }, index) => {
-                    const isImage = file.type.startsWith('image/');
+                    // A file from a saved draft is in storage, so there is nothing local to preview.
+                    const isImage = !isStoredFile(file) && file.type.startsWith('image/');
                     const fileExtension = file.name.split('.').pop()?.toUpperCase() || 'FILE';
                     const fileName = file.name.split('.').slice(0, -1).join('.') || file.name;
                     return (

@@ -169,6 +169,30 @@ async fn find_upload(
     Ok(head.map(|info| (key, info)))
 }
 
+/// A file the web app keeps with a draft: its `attachmentIds` entry is the key
+/// of the compose upload, with the file's own name, type and size as a query
+/// (`workspaces/…/a_b.pdf?name=a%20b.pdf&type=…&size=…`; written by
+/// `app/weldmail/lib/compose-file.ts`). `None` for anything else, a file
+/// outside the workspace's compose uploads included.
+fn draft_file(org: &str, id: &str) -> Option<SendAttachmentInput> {
+    let (key, query) = id.rsplit_once('?')?;
+    if !key.starts_with(&format!("workspaces/{org}/mail-attachments/")) || key.contains("..") {
+        return None;
+    }
+    let field = |name: &str| {
+        url::form_urlencoded::parse(query.as_bytes())
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.into_owned())
+            .filter(|value| !value.is_empty())
+    };
+    Some(SendAttachmentInput {
+        filename: field("name")?,
+        content_type: field("type"),
+        size: field("size")?.parse().ok()?,
+        file_key: key.to_owned(),
+    })
+}
+
 /// `resolveMailUploads(env, orgId, ids)`: upload ids as the attachments the
 /// send path takes. `ATTACHMENT_NOT_IN_STORAGE` names the first id that is
 /// no upload of this workspace (another workspace's id resolves to nothing,
@@ -181,12 +205,6 @@ pub async fn resolve_mail_uploads(
     if ids.is_empty() {
         return Ok(Vec::new());
     }
-    let Some(store) = store else {
-        return Err(SendError::mail(
-            "STORAGE_BINDING_MISSING",
-            "Storage binding not configured",
-        ));
-    };
     let mut seen: Vec<&str> = Vec::new();
     let mut resolved = Vec::new();
     for id in ids {
@@ -194,6 +212,16 @@ pub async fn resolve_mail_uploads(
             continue;
         }
         seen.push(id);
+        if let Some(file) = draft_file(org, id) {
+            resolved.push(file);
+            continue;
+        }
+        let Some(store) = store else {
+            return Err(SendError::mail(
+                "STORAGE_BINDING_MISSING",
+                "Storage binding not configured",
+            ));
+        };
         let Some((key, info)) = find_upload(store, org, id).await? else {
             return Err(SendError::Mail {
                 code: "ATTACHMENT_NOT_IN_STORAGE".to_owned(),
@@ -227,6 +255,19 @@ mod tests {
         assert_eq!(safe_filename("résumé 2026.pdf"), "r_sum_ 2026.pdf");
         assert_eq!(safe_filename("  ///  "), "_");
         assert_eq!(safe_filename(""), "attachment");
+    }
+
+    #[test]
+    fn a_file_kept_with_a_draft_resolves_in_its_own_workspace_only() {
+        let key = "workspaces/org_1/mail-attachments/mail-attachment/acc/1_ab/r_sum_.pdf";
+        let id = format!("{key}?name=r%C3%A9sum%C3%A9+1.pdf&type=application%2Fpdf&size=12");
+        let file = draft_file("org_1", &id).expect("the file");
+        assert_eq!(file.filename, "résumé 1.pdf");
+        assert_eq!(file.content_type.as_deref(), Some("application/pdf"));
+        assert_eq!((file.size, file.file_key.as_str()), (12, key));
+        assert!(draft_file("org_2", &id).is_none());
+        assert!(draft_file("org_1", "workspaces/org_1/files/a.pdf?name=a.pdf&size=1").is_none());
+        assert!(draft_file("org_1", "mupl_abc12345").is_none());
     }
 
     #[test]

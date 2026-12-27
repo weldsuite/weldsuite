@@ -21,13 +21,13 @@ use weldsuite_db::orm;
 use weldsuite_kit::validation::{Issues, Presence, json_body};
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_mail_domain::access::check_account_access;
-use weldsuite_mail_domain::send::{ReplyInput, SendOptions, reply_and_persist};
+use weldsuite_mail_domain::send::{ReplyInput, ReplyRecipients, SendOptions, reply_and_persist};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::mail_messages;
 
 use crate::routes::mail_accounts::email_event_data;
 use crate::send::{
-    EMAIL, RequestDoh, SendContext, attachments, optional_text, send_error_response,
+    EMAIL, RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
 };
 use crate::{Caller, MailState};
 
@@ -109,6 +109,10 @@ fn read_reply_body(headers: &HeaderMap, body: &Bytes) -> Result<ReplyInput, Resp
     let text = issues.text(object, "body", Presence::Optional, None, None);
     let html = issues.text(object, "htmlBody", Presence::Optional, None, None);
     let reply_all = issues.boolean(object, "replyAll", Presence::Optional);
+    // The recipients as the sender left them; without `to` they follow from
+    // the message and `replyAll`.
+    let to = emails(&mut issues, object, "to", Presence::Optional, Some(1));
+    let cc = emails(&mut issues, object, "cc", Presence::Optional, None);
     let files = attachments(&mut issues, object);
     let from_address = issues.text_with(object, "fromAddress", Presence::Nullish, EMAIL);
     issues.finish().map_err(IntoResponse::into_response)?;
@@ -116,6 +120,10 @@ fn read_reply_body(headers: &HeaderMap, body: &Bytes) -> Result<ReplyInput, Resp
         body: optional_text(text),
         html_body: optional_text(html),
         reply_all: reply_all.into_option().unwrap_or(false),
+        recipients: to.map(|to| ReplyRecipients {
+            to,
+            cc: cc.unwrap_or_default(),
+        }),
         attachments: files,
         idempotency_key: None,
         from_address: optional_text(from_address),

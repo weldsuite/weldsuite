@@ -13,6 +13,9 @@
  *   for the in-flight save and deletes the draft, and nothing saves afterwards.
  */
 
+import { composeFileKey, type ComposeFile } from './compose-file';
+import type { ForwardedOriginal } from './forwarded-original';
+
 /** What a draft stores. Empty values are sent as-is so clearing a field persists. */
 export interface DraftFields {
   subject: string;
@@ -26,6 +29,9 @@ export interface DraftFields {
   inReplyTo?: string;
   /** The group address the mail is sent as; empty = the mailbox itself. */
   fromAddress?: string | null;
+  attachments?: ComposeFile[];
+  /** The message this mail forwards. */
+  forward?: ForwardedOriginal | null;
   /**
    * The text the user wrote, without the signature compose put in. Only decides
    * blankness: a form that holds nothing but a signature makes no draft. Not saved.
@@ -38,6 +44,12 @@ export interface DraftPersistence {
   create(accountId: string, fields: DraftFields): Promise<string>;
   update(draftId: string, fields: DraftFields): Promise<void>;
   remove(draftId: string): Promise<void>;
+  /**
+   * Puts the attached files where the draft can keep them, before it is saved.
+   * Resolves to false when one failed: the rest of the draft is saved, but it
+   * doesn't count as saved.
+   */
+  storeFiles?(fields: DraftFields): Promise<boolean>;
 }
 
 export type DraftChange = 'created' | 'updated' | 'deleted';
@@ -65,6 +77,7 @@ export function isDraftBlank(fields: DraftFields): boolean {
     fields.to.length === 0 &&
     fields.cc.length === 0 &&
     fields.bcc.length === 0 &&
+    !fields.attachments?.length &&
     !(fields.contentText ?? fields.body).trim()
   );
 }
@@ -72,7 +85,17 @@ export function isDraftBlank(fields: DraftFields): boolean {
 // What counts as a change. `inReplyTo` is left out on purpose: compose fills it
 // in after mounting for a reply, and that alone must not create a draft.
 const fieldsKey = (fields: DraftFields): string =>
-  JSON.stringify([fields.subject, fields.to, fields.cc, fields.bcc, fields.body, fields.htmlBody, fields.fromAddress ?? null]);
+  JSON.stringify([
+    fields.subject,
+    fields.to,
+    fields.cc,
+    fields.bcc,
+    fields.body,
+    fields.htmlBody,
+    fields.fromAddress ?? null,
+    (fields.attachments ?? []).map(composeFileKey),
+    fields.forward ?? null,
+  ]);
 
 export class DraftAutosaver {
   private readonly persistence: DraftPersistence;
@@ -218,6 +241,7 @@ export class DraftAutosaver {
     }
 
     try {
+      const filesStored = (await this.persistence.storeFiles?.(fields)) ?? true;
       if (id) {
         await this.persistence.update(id, fields);
         this.onChange?.('updated');
@@ -227,6 +251,7 @@ export class DraftAutosaver {
         this.id = await this.persistence.create(accountId, fields);
         this.onChange?.('created');
       }
+      if (!filesStored) return false;
       this.savedKey = key;
       this.dirty = false;
       // Changes that arrived while this save was in flight still need saving.

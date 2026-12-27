@@ -36,6 +36,9 @@ import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
 import { fromAddressFor } from '@/app/weldmail/lib/send-as';
 import { useFollowUpAfterSend } from '@/app/weldmail/lib/use-follow-up-after-send';
 import { useNotifySendError } from '@/app/weldmail/lib/use-notify-send-error';
+import type { ComposeFile } from '@/app/weldmail/lib/compose-file';
+import { forwardRequest, type ForwardedOriginal } from '@/app/weldmail/lib/forwarded-original';
+import { ForwardedOriginalNote } from '@/app/weldmail/components/forwarded-original';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 
 const getAgentRight = minimizedDockRight;
@@ -43,6 +46,7 @@ const getAgentRight = minimizedDockRight;
 function hasComposeContent(
   composeData: { to: string; subject: string; body: string },
   editorHtml: string | undefined,
+  attachedFiles: ComposeFile[],
   openedTo = '',
 ) {
   // A body holding only the signature compose put in is not content, and
@@ -50,7 +54,7 @@ function hasComposeContent(
   // record fills in its email): closing that untouched saved an empty
   // draft (TASK-1463).
   const typedTo = composeData.to.trim() !== openedTo.trim() ? composeData.to : '';
-  return typedTo || composeData.subject || userWrittenText(editorHtml ?? composeData.body);
+  return typedTo || composeData.subject || attachedFiles.length > 0 || userWrittenText(editorHtml ?? composeData.body);
 }
 
 function parseRecipients(str: string): string[] {
@@ -65,6 +69,8 @@ interface PanelDraftForm {
   cc: string;
   bcc: string;
   fromAddress?: string | null;
+  attachedFiles?: ComposeFile[];
+  forward?: ForwardedOriginal | null;
 }
 
 // `editorHtml` is the live editor content; `form.body` only follows it on blur.
@@ -80,6 +86,8 @@ function buildPanelDraftFields(form: PanelDraftForm, editorHtml: string | undefi
     htmlBody,
     inReplyTo: form.inReplyTo || undefined,
     fromAddress: form.fromAddress ?? null,
+    attachments: form.attachedFiles ?? [],
+    forward: form.forward ?? null,
     contentText: userWrittenText(html),
   };
 }
@@ -218,12 +226,13 @@ function FloatingComposeOpen({
   const bodyInitializedRef = useRef(false);
 
   const [isSending, setIsSending] = useState(false);
+  const isSavingRef = useRef(false);
   const [showCc, setShowCc] = useState(false);
   const [showBcc, setShowBcc] = useState(false);
   const [ccRecipients, setCcRecipients] = useState('');
   const [bccRecipients, setBccRecipients] = useState('');
   const [scheduledTime, setScheduledTime] = useState<Date | null>(null);
-  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const [attachedFiles, setAttachedFiles] = useState<ComposeFile[]>([]);
   const attachmentsInitializedRef = useRef(false);
 
   // To field, shared with the full-page compose: the committed recipients live
@@ -300,15 +309,16 @@ function FloatingComposeOpen({
   const draftBody = composeContext?.composeData.body ?? '';
   const draftInReplyTo = composeContext?.composeData.inReplyTo;
   const draftFromAddress = composeContext?.composeData.fromAddress;
+  const draftForward = composeContext?.composeData.forward;
   useEffect(() => {
     if (!isComposeOpen || !ccHydrated) return;
     scheduleDraftSave(
       buildPanelDraftFields(
-        { to: draftTo, subject: draftSubject, body: draftBody, inReplyTo: draftInReplyTo, fromAddress: draftFromAddress, cc: ccRecipients, bcc: bccRecipients },
+        { to: draftTo, subject: draftSubject, body: draftBody, inReplyTo: draftInReplyTo, fromAddress: draftFromAddress, cc: ccRecipients, bcc: bccRecipients, attachedFiles, forward: draftForward },
         textareaRef.current?.innerHTML,
       ),
     );
-  }, [isComposeOpen, ccHydrated, scheduleDraftSave, draftTo, draftSubject, draftBody, draftInReplyTo, draftFromAddress, ccRecipients, bccRecipients]);
+  }, [isComposeOpen, ccHydrated, scheduleDraftSave, draftTo, draftSubject, draftBody, draftInReplyTo, draftFromAddress, ccRecipients, bccRecipients, attachedFiles, draftForward]);
 
   const applyGeneratedBody = (body: string) => {
     if (!textareaRef.current) return;
@@ -372,11 +382,11 @@ function FloatingComposeOpen({
   const minimizeSelf = () => {
     if (!composeContext) return;
     const editorHtml = textareaRef.current?.innerHTML;
-    const form = { ...composeContext.composeData, to: toWithPending, cc: ccRecipients, bcc: bccRecipients };
+    const form = { ...composeContext.composeData, to: toWithPending, cc: ccRecipients, bcc: bccRecipients, attachedFiles };
     // The draft gets the latest text before it is put aside.
     scheduleDraftSave(buildPanelDraftFields(form, editorHtml));
     composeContext.minimizeCompose(
-      { ...form, body: editorHtml ?? form.body, attachedFiles, scheduledTime, accountId },
+      { ...form, body: editorHtml ?? form.body, scheduledTime, accountId },
       autosave.detach(),
     );
     composeContext.closeCompose();
@@ -403,9 +413,9 @@ function FloatingComposeOpen({
     autosave.switchAccount(nextAccountId);
     const editorHtml = textareaRef.current?.innerHTML;
     // What is written so far is saved again, now under the new account.
-    if (hasComposeContent({ ...composeData, to: toWithPending }, editorHtml, openedTo)) {
+    if (hasComposeContent({ ...composeData, to: toWithPending }, editorHtml, attachedFiles, openedTo)) {
       void autosave.saveNow(
-        buildPanelDraftFields({ ...composeData, fromAddress: null, to: toWithPending, cc: ccRecipients, bcc: bccRecipients }, editorHtml),
+        buildPanelDraftFields({ ...composeData, fromAddress: null, to: toWithPending, cc: ccRecipients, bcc: bccRecipients, attachedFiles }, editorHtml),
       );
     }
   };
@@ -432,6 +442,13 @@ function FloatingComposeOpen({
     // The full-page compose keeps updating the draft this panel already made.
     autosave.handOff();
     router.push(`/weldmail/${accountId}/inbox/compose`);
+  };
+
+  const excludeForwardedAttachment = (forward: ForwardedOriginal | null | undefined, attachmentId: string) => {
+    if (!forward) return;
+    updateComposeData({
+      forward: { ...forward, excludedAttachmentIds: [...forward.excludedAttachmentIds, attachmentId] },
+    });
   };
 
   const handleClose = () => {
@@ -537,7 +554,7 @@ function FloatingComposeOpen({
         uploadedAttachments = uploaded;
       }
 
-      const result = await mailApi.messages.send(targetAccountId, {
+      const message = {
         fromAddress: sendAsAddress(targetAccountId),
         to: toAddresses,
         cc: ccRecipients ? parseRecipients(ccRecipients) : undefined,
@@ -545,9 +562,12 @@ function FloatingComposeOpen({
         subject: composeData.subject.trim() || t.mail.composePage.noSubject,
         body,
         htmlBody,
-        inReplyTo: composeData.inReplyTo || undefined,
         attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
-      });
+      };
+      const { forward } = composeData;
+      const result = forward
+        ? await mailApi.messages.forward(targetAccountId, forward.messageId, { ...message, ...forwardRequest(forward) })
+        : await mailApi.messages.send(targetAccountId, { ...message, inReplyTo: composeData.inReplyTo || undefined });
 
       if (result.success) {
         toast.success(t.mail.floatingCompose.emailSentSuccessfully);
@@ -577,39 +597,44 @@ function FloatingComposeOpen({
       toast.error(t.mail.composePage.noAccountSelected);
       return;
     }
-    if (!userWrittenText(editorHtml)) {
+    // A forward has the original to send, so it needs no text of its own.
+    if (!composeData.forward && !userWrittenText(editorHtml)) {
       toast.error(t.mail.composePage.enterMessage);
       return;
     }
 
     const toAddresses = parseRecipients(toWithPending);
 
-    if (scheduledTime) {
+    if (scheduledTime && !composeData.forward) {
       await sendScheduledEmail(accountId, bodies, toAddresses, scheduledTime);
       return;
     }
     await sendEmailNow(accountId, bodies, toAddresses);
   };
 
-  // Creates the draft, or updates the one autosave already made.
+  // Creates the draft, or updates the one autosave already made. The panel only
+  // closes once the draft is saved: closing on a failure would lose the mail.
   const handleSaveDraft = async () => {
     // No mail account to keep a draft in: closing still closes.
     if (!accountId) {
       handleClose();
       return;
     }
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
     const saved = await autosave.saveNow(
-      buildPanelDraftFields({ ...composeData, to: toWithPending, cc: ccRecipients, bcc: bccRecipients }, textareaRef.current?.innerHTML),
+      buildPanelDraftFields({ ...composeData, to: toWithPending, cc: ccRecipients, bcc: bccRecipients, attachedFiles }, textareaRef.current?.innerHTML),
     );
-    if (saved) {
-      toast.success(t.mail.floatingCompose.draftSaved);
-    } else {
+    isSavingRef.current = false;
+    if (!saved) {
       toast.error(t.mail.floatingCompose.failedToSaveDraft);
+      return;
     }
+    toast.success(t.mail.floatingCompose.draftSaved);
     handleClose();
   };
 
-  const hasContent = hasComposeContent({ ...composeData, to: toWithPending }, textareaRef.current?.innerHTML, openedTo);
+  const hasContent = hasComposeContent({ ...composeData, to: toWithPending }, textareaRef.current?.innerHTML, attachedFiles, openedTo);
 
   // Deletes the mail and the draft saved from it, then leaves.
   const handleDiscard = async () => {
@@ -634,7 +659,8 @@ function FloatingComposeOpen({
         style={{ right: panelRight, maxWidth: `calc(100vw - ${panelRight} - 12px)` }}
         testIdPrefix="floating-compose"
         accountId={accountId}
-        onAccountChange={handleAccountChange}
+        // The original belongs to the mailbox it was received in.
+        onAccountChange={composeData.forward ? undefined : handleAccountChange}
         fromAddress={composeData.fromAddress}
         onFromAddressChange={handleFromAddressChange}
         onMinimize={minimizeSelf}
@@ -661,11 +687,11 @@ function FloatingComposeOpen({
         editorRef={textareaRef}
         onBodyInput={(html) =>
           scheduleDraftSave(
-            buildPanelDraftFields({ ...composeData, to: toWithPending, cc: ccRecipients, bcc: bccRecipients }, html),
+            buildPanelDraftFields({ ...composeData, to: toWithPending, cc: ccRecipients, bcc: bccRecipients, attachedFiles }, html),
           )
         }
         onBodyBlur={(body) => updateComposeData({ body })}
-        signatureMode={composeData.inReplyTo ? 'reply' : 'new'}
+        signatureMode={composeData.inReplyTo || composeData.forward ? 'reply' : 'new'}
         isReply={!!composeData.inReplyTo}
         attachedFiles={attachedFiles}
         onAttachedFilesChange={setAttachedFiles}
@@ -673,6 +699,16 @@ function FloatingComposeOpen({
         onScheduledTimeChange={setScheduledTime}
         followUpDays={composeData.followUpDays ?? null}
         onFollowUpDaysChange={(followUpDays) => updateComposeData({ followUpDays })}
+        allowSchedule={!composeData.forward}
+        bodyExtras={
+          composeData.forward && (
+            <ForwardedOriginalNote
+              forward={composeData.forward}
+              showOriginalNote
+              onExcludeAttachment={(id) => excludeForwardedAttachment(composeData.forward, id)}
+            />
+          )
+        }
         onAiGenerate={handleAiGenerate}
         onSend={() => void handleSend()}
         isSending={isSending}

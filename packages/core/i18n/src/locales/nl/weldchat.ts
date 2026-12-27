@@ -229,6 +229,7 @@ export const weldchat = {
       rename: 'Hernoemen',
     },
     channelHeader: {
+      backToList: 'Terug naar chats',
       showMemberDetails: 'Ledengegevens tonen',
       showMembers: 'Leden tonen',
       bookmarks: 'Bladwijzers',

@@ -395,6 +395,9 @@ export const mailApi = {
         body: string;
         htmlBody?: string;
         replyAll?: boolean;
+        /** Exactly who it goes to, when the sender changed that; else the server derives it. */
+        to?: string[];
+        cc?: string[];
         /** A group address the mailbox may send as. */
         fromAddress?: string | null;
         attachments?: Array<{
@@ -417,6 +420,10 @@ export const mailApi = {
       messageId: string,
       data: {
         to: string[];
+        cc?: string[];
+        bcc?: string[];
+        /** Left out: `Fwd: ` and the original's subject. */
+        subject?: string;
         body?: string;
         htmlBody?: string;
         /** A group address the mailbox may send as. */

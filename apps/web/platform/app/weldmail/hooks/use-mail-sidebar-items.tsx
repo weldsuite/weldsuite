@@ -206,6 +206,7 @@ function sidebarLabelsFromRows(rows: MailLabel[]): MailTypes.Label[] {
       aiEnabled: l.aiEnabled ?? undefined,
       aiKeywords: l.aiKeywords ?? undefined,
       aiDescription: l.aiDescription,
+      aiConfidence: l.aiConfidence ?? undefined,
     }));
 }
 
@@ -443,18 +444,17 @@ export function useMailSidebarItems(isActive: boolean): {
     }
 
     setIsUpdatingLabel(true);
-    const keywordsArray = editAiEnabled && editAiKeywords.trim()
-      ? editAiKeywords.split(',').map((k) => k.trim()).filter(Boolean)
-      : undefined;
+    // Everything goes along, off and empty included: a field left out keeps its old value.
+    const aiKeywords = editAiKeywords.split(',').map((k) => k.trim()).filter(Boolean);
 
     try {
       const result = await mailLabels.update(editingLabel.id, {
         name,
         color: editLabelColor,
-        aiEnabled: editAiEnabled || undefined,
-        aiKeywords: keywordsArray,
-        aiDescription: editAiEnabled && editAiDescription.trim() ? editAiDescription.trim() : undefined,
-        aiConfidence: editAiEnabled ? editAiConfidence : undefined,
+        aiEnabled: editAiEnabled,
+        aiKeywords,
+        aiDescription: editAiDescription.trim(),
+        aiConfidence: editAiConfidence,
       });
 
       const updated = result.data;
@@ -576,6 +576,16 @@ export function useMailSidebarItems(isActive: boolean): {
               <Skeleton className="h-4 flex-1" />
             </div>
           ))}
+        </div>
+      );
+    }
+    if (accountsQuery.isError && !accountsQuery.data) {
+      return (
+        <div role="alert" className="px-3 py-4 space-y-3">
+          <p className="text-sm text-muted-foreground">{t.mail.shared.failedToLoadMail}</p>
+          <Button variant="outline" size="sm" onClick={() => void accountsQuery.refetch()}>
+            {t.common.actions.retry}
+          </Button>
         </div>
       );
     }

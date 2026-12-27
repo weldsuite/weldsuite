@@ -36,6 +36,9 @@ export const replyMailMessageSchema = z.object({
   body: z.string().optional(),
   htmlBody: z.string().optional(),
   replyAll: z.boolean().default(false),
+  /** Exactly who the reply goes to, when the sender changed the recipients; absent = derived from the message and `replyAll`. */
+  to: z.array(z.string().email()).min(1).optional(),
+  cc: z.array(z.string().email()).optional(),
   attachments: z
     .array(
       z.object({
@@ -52,6 +55,10 @@ export const forwardMailMessageSchema = z.object({
   /** Send as a group address the mailbox is a member of; absent or the mailbox own address = send as the mailbox. */
   fromAddress: z.string().email().nullish(),
   to: z.array(z.string().email()).min(1),
+  cc: z.array(z.string().email()).optional(),
+  bcc: z.array(z.string().email()).optional(),
+  /** Absent = `Fwd: ` and the original's subject. */
+  subject: z.string().max(998).optional(),
   body: z.string().optional(),
   htmlBody: z.string().optional(),
   /** Ids of the original's attachments to leave out; the rest are forwarded. */
