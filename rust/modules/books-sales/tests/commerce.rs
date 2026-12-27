@@ -765,9 +765,6 @@ async fn a_sale_to_an_eu_business_is_in_box_3b() {
     let booked = invoiced(&db, &old, &entity).await;
     assert_eq!(ledger(&db, &booked).await, vec![]);
     dutch_rates(&db, &entity).await;
-    // The repair of missing VAT leaves it alone: there is no VAT to add.
-    assert!(find(&db, &entity).await.expect("found").is_empty());
-
     let order = business_order(&db).await;
     let invoice = invoiced(&db, &order, &entity).await;
     assert_eq!(
@@ -826,4 +823,94 @@ async fn a_rejected_vat_number_stays_off_the_invoice() {
         .expect("order");
     let invoice = invoiced(&db, &order, &entity).await;
     assert_eq!(tax_number(&db, &invoice).await, None);
+}
+
+/// Booked sales to EU businesses are added where neither the VAT return nor
+/// the ICP is filed; a filed ICP says nothing about a sale with VAT.
+#[tokio::test]
+async fn booked_sales_to_eu_businesses_are_added_unless_the_icp_is_filed() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("pool");
+    let entity = seller(&db).await;
+    let mut booked = Vec::new();
+    for _ in 0..3 {
+        let order = business_order(&db).await;
+        booked.push((order.clone(), invoiced(&db, &order, &entity).await));
+    }
+    let domestic = invoiced(&db, &order(&db).await, &entity).await;
+    let [(_, filed), (nameless_order, nameless), (sold, open)] = booked.as_slice() else {
+        panic!("three invoices");
+    };
+    let credit = refunded(&db, sold, open, &entity).await;
+    // As booked before the number of the order was copied.
+    sqlx::query("update invoices set contact_tax_number = null where entity_id = $1")
+        .bind(&entity)
+        .execute(&db)
+        .await
+        .expect("numbers");
+    sqlx::query("update orders set buyer_vat_number = null where id = $1")
+        .bind(nameless_order)
+        .execute(&db)
+        .await
+        .expect("number");
+    for (invoice, day) in [
+        (&domestic, "2026-11-24"),
+        (filed, "2026-11-25"),
+        (nameless, "2026-12-01"),
+    ] {
+        sqlx::query("update invoices set issue_date = $2::date where id = $1")
+            .bind(invoice)
+            .bind(day)
+            .execute(&db)
+            .await
+            .expect("date");
+    }
+    // Written off: the sale still belongs in box 3b.
+    sqlx::query("update invoices set status = 'uncollectible' where id = $1")
+        .bind(open)
+        .execute(&db)
+        .await
+        .expect("status");
+    let unrated = find(&db, &entity).await.expect("found");
+    assert_eq!(unrated.len(), 5);
+    dutch_rates(&db, &entity).await;
+    sqlx::query(
+        "insert into icp_declarations (id, entity_id, period_type, period_start, period_end, status) \
+         values ($1, $2, 'monthly', '2026-11-01', '2026-11-30', 'filed')",
+    )
+    .bind(fresh("icp_"))
+    .bind(&entity)
+    .execute(&db)
+    .await
+    .expect("icp");
+
+    let found = find(&db, &entity).await.expect("found");
+    assert_eq!(
+        reasons(&found),
+        [
+            (domestic.as_str(), None),
+            (filed.as_str(), Some(Reason::Filed)),
+            (nameless.as_str(), Some(Reason::NoVatNumber)),
+            (open.as_str(), None),
+            (credit.as_str(), None),
+        ]
+    );
+    let done = repair(&db, &entity, &found).await.expect("repaired");
+    assert_eq!(done, [domestic.clone(), open.clone(), credit.clone()]);
+    assert_eq!(
+        ledger(&db, open).await,
+        vec![row("invoice", "3b", "24.20", "0.00")]
+    );
+    assert_eq!(
+        ledger(&db, &credit).await,
+        vec![row("credit_note", "3b", "-10.00", "0.00")]
+    );
+    for id in [open, &credit] {
+        assert_eq!(tax_number(&db, id).await.as_deref(), Some("DE123456789"));
+    }
+    assert_eq!(ledger(&db, filed).await, vec![]);
+    assert_eq!(tax_number(&db, filed).await, None);
 }

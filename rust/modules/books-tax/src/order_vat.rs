@@ -1,5 +1,6 @@
 //! `/api/vat-returns/order-vat`: the VAT of webshop orders that was booked
-//! but is missing from the VAT return
+//! but is missing from the VAT return, and sales to EU businesses missing from
+//! box 3b and the ICP
 //! ([`weldsuite_books_domain::order_vat_repair`]).
 //!
 //! - `GET /`: the invoices and credit notes, with why one can't be added.
@@ -73,11 +74,22 @@ async fn add_missing(caller: &Caller, state: &BooksState) -> Reply {
         .await
         .map_err(|error| refusal(&error))?;
     for missing in found.iter().filter(|m| done.contains(&m.id)) {
+        let amounts = missing.to_json();
         let mut changes = Map::new();
         changes.insert(
-            "vatReturnTaxAmount".into(),
-            change(Value::Null, missing.to_json()["taxAmount"].clone()),
+            "vatReturnTaxableAmount".into(),
+            change(Value::Null, amounts["taxableAmount"].clone()),
         );
+        changes.insert(
+            "vatReturnTaxAmount".into(),
+            change(Value::Null, amounts["taxAmount"].clone()),
+        );
+        if let Some(number) = &missing.vat_number {
+            changes.insert(
+                "contactTaxNumber".into(),
+                change(Value::Null, json!(number)),
+            );
+        }
         write_accounting_audit(
             caller,
             &caller.db,

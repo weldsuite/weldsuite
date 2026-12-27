@@ -25,7 +25,11 @@ function DocumentList({ documents }: Readonly<{ documents: MissingDocument[] }>)
           </Link>
           <span>{formatDate(row.date)}</span>
           {row.reason ? <span>{copy.reasons[row.reason]}</span> : null}
-          <span className="ml-auto tabular-nums">{copy.tax.replace('{amount}', formatMoney(row.taxAmount))}</span>
+          <span className="ml-auto tabular-nums">
+            {row.reverseCharge
+              ? copy.euBusiness.replace('{amount}', formatMoney(row.taxableAmount))
+              : copy.tax.replace('{amount}', formatMoney(row.taxAmount))}
+          </span>
         </li>
       ))}
     </ul>
@@ -33,8 +37,8 @@ function DocumentList({ documents }: Readonly<{ documents: MissingDocument[] }>)
 }
 
 /**
- * Webshop invoices that were booked without a VAT rate, so their VAT never
- * reached the return: added on request in periods that are not filed, listed otherwise.
+ * Webshop invoices that were booked without a VAT rate, so their VAT, or their
+ * place in box 3b and the ICP, never reached the return: added on request in periods that are not filed, listed otherwise.
  */
 export function MissingOrderVat() {
   const { t } = useI18n();
@@ -47,6 +51,7 @@ export function MissingOrderVat() {
 
   const documents = data ?? [];
   const open = documents.filter((row) => row.reason === null);
+  const euBusiness = open.filter((row) => row.reverseCharge);
   const blocked = documents.filter((row) => row.reason !== null);
   const fill = (text: string) =>
     text
@@ -69,6 +74,13 @@ export function MissingOrderVat() {
         <div className="px-4 pt-4 sm:px-6">
           <InfoBanner variant="warning" title={copy.title} data-testid="missing-order-vat">
             <p>{fill(copy.open)}</p>
+            {euBusiness.length > 0 ? (
+              <p className="mt-1">
+                {copy.openEuBusiness
+                  .replace('{count}', String(euBusiness.length))
+                  .replace('{amount}', formatMoney(euBusiness.reduce((sum, row) => sum + row.taxableAmount, 0)))}
+              </p>
+            ) : null}
             <details className="mt-2">
               <summary className={SUMMARY}>{copy.list}</summary>
               <DocumentList documents={open} />

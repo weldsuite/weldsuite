@@ -91,15 +91,15 @@ File the correction the same way as the return itself: click **File**, or enter 
 
 To keep filed periods from changing by accident, set the **Tax lock date** on the entity. See [Ledger and closing](/weldbooks/ledger#lock-dates).
 
-### VAT of webshop orders that is missing
+### Webshop sales missing from a return
 
-Invoices for webshop orders that were booked from 21 November 2026 until WeldBooks was corrected can be missing from the VAT return, although their VAT is in your ledger. **Reports** → **VAT Returns** then shows **Webshop VAT missing from your return**.
+Invoices for webshop orders that were booked from 21 November 2026 until WeldBooks was corrected can be missing from the VAT return, although they are in your ledger. Sales to businesses in other EU countries can be missing from box 3b and the ICP declaration too. **Reports** → **VAT Returns** then shows **Webshop sales missing from your VAT return**.
 
 1. If you filed one of these periods outside WeldBooks, first set the **Tax lock date** on the entity to the end of that period.
-2. Click **Add to the VAT return** and confirm. The VAT goes into the period each invoice or credit note is dated in. Your ledger stays the same.
-3. If you had already calculated the return of such a period, open it and click **Recalculate** in the **More actions** menu.
+2. Click **Add to the VAT return** and confirm. Each invoice or credit note goes into the period it is dated in. Your ledger stays the same. An invoice to an EU business without a VAT number gets the number the customer ordered with.
+3. If you had already calculated the return of such a period, open it and click **Recalculate** in the **More actions** menu. For an ICP declaration, click **Calculate ICP** again.
 
-WeldBooks does not change periods that are filed or locked. It lists those documents below the message, so you can check whether the Belastingdienst needs a correction.
+WeldBooks does not change periods that are filed or locked. A sale to an EU business is also left out when the ICP declaration of its period is filed. It lists those documents below the message, so you can check whether the Belastingdienst needs a correction.
 
 ### Delete a return
 
