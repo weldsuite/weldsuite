@@ -106,6 +106,46 @@ interface ReportViewClientProps {
 /** Ref callback for inline-edit inputs: focus once when the input mounts. */
 const focusOnMount = (el: HTMLInputElement | null) => el?.focus();
 
+/** A new chart with the settings of `source`; the API takes no nulls, so an empty setting is left out. */
+function copyOf(source: AnalyticsChart, title: string) {
+  const { reportId, chartType, entity, metric, color, smoothCurve, fillArea, showDataLabels, showLegend, layout } = source;
+  return {
+    reportId,
+    title,
+    chartType,
+    entity,
+    metric,
+    color,
+    smoothCurve,
+    fillArea,
+    showDataLabels,
+    showLegend,
+    layout,
+    description: source.description || undefined,
+    timeRange: source.timeRange || undefined,
+    groupBy: source.groupBy || undefined,
+    aggregation: source.aggregation || undefined,
+    sortOrder: source.sortOrder || undefined,
+    limit: source.limit ?? undefined,
+    compareWith: source.compareWith || undefined,
+  };
+}
+
+const STANDARD_CHART_HEIGHT = 8;
+
+/** Where a chart is on the grid, as it is stored. */
+function boxOf({ id, layout }: AnalyticsChart): Layout {
+  return {
+    i: id,
+    x: layout?.x ?? 0,
+    y: layout?.y ?? 0,
+    w: layout?.w ?? 6,
+    h: layout?.h ?? STANDARD_CHART_HEIGHT,
+    minW: layout?.minW ?? 4,
+    minH: layout?.minH ?? 4,
+  };
+}
+
 /** One report. Render it with the report's id as `key`: what is being edited belongs to that report. */
 export function ReportViewClient({ report, charts, reports }: Readonly<ReportViewClientProps>) {
   const router = useRouter();
@@ -149,10 +189,9 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(1500);
   // What the title and description are changed to; the saved ones show outside edit mode.
-  const [draftTitle, setPageTitle] = useState('');
-  const [draftDescription, setPageDescription] = useState('');
-  const pageTitle = isEditMode ? draftTitle : report.title;
-  const pageDescription = isEditMode ? draftDescription : report.description || '';
+  const [draft, setDraft] = useState({ title: '', description: '' });
+  const { title: pageTitle, description } = isEditMode ? draft : report;
+  const pageDescription = description ?? '';
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [reportSelectorOpen, setReportSelectorOpen] = useState(false);
@@ -164,20 +203,10 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
     { kind: 'report' } | { kind: 'chart'; chartId: string; title: string } | null
   >(null);
 
-  const STANDARD_CHART_HEIGHT = 8;
-
   // Initialize layouts from charts
   useEffect(() => {
     if (charts.length > 0) {
-      const chartLayouts = charts.map((chart) => ({
-        i: chart.id,
-        x: chart.layout?.x ?? 0,
-        y: chart.layout?.y ?? 0,
-        w: chart.layout?.w ?? 6,
-        h: chart.layout?.h ?? STANDARD_CHART_HEIGHT,
-        minW: chart.layout?.minW ?? 4,
-        minH: chart.layout?.minH ?? 4,
-      }));
+      const chartLayouts = charts.map(boxOf);
       resetLayouts(chartLayouts);
     }
   }, [charts, resetLayouts]);
@@ -250,8 +279,7 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
   };
 
   const startEditing = () => {
-    setPageTitle(report.title);
-    setPageDescription(report.description || '');
+    setDraft({ title: report.title, description: pageDescription });
     setIsEditMode(true);
   };
 
@@ -282,15 +310,7 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
   // Cancel layout changes
   const cancelLayoutChanges = () => {
     // Reset layouts from charts
-    const originalLayouts = charts.map((chart) => ({
-      i: chart.id,
-      x: chart.layout?.x ?? 0,
-      y: chart.layout?.y ?? 0,
-      w: chart.layout?.w ?? 6,
-      h: chart.layout?.h ?? STANDARD_CHART_HEIGHT,
-      minW: chart.layout?.minW ?? 4,
-      minH: chart.layout?.minH ?? 4,
-    }));
+    const originalLayouts = charts.map(boxOf);
     resetLayouts(originalLayouts);
     setHasUnsavedChanges(false);
     setIsEditMode(false);
@@ -312,26 +332,7 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
     if (!source) return;
 
     try {
-      await createChart.mutateAsync({
-        reportId: source.reportId,
-        title: t.helpdesk.sweep.copyTitle.replace('{title}', source.title),
-        ...(source.description ? { description: source.description } : {}),
-        chartType: source.chartType,
-        entity: source.entity,
-        metric: source.metric,
-        color: source.color,
-        smoothCurve: source.smoothCurve,
-        fillArea: source.fillArea,
-        showDataLabels: source.showDataLabels,
-        showLegend: source.showLegend,
-        ...(source.timeRange ? { timeRange: source.timeRange } : {}),
-        ...(source.groupBy ? { groupBy: source.groupBy } : {}),
-        ...(source.aggregation ? { aggregation: source.aggregation } : {}),
-        ...(source.sortOrder ? { sortOrder: source.sortOrder } : {}),
-        ...(source.limit != null ? { limit: source.limit } : {}),
-        ...(source.compareWith ? { compareWith: source.compareWith } : {}),
-        layout: source.layout,
-      });
+      await createChart.mutateAsync(copyOf(source, t.helpdesk.sweep.copyTitle.replace('{title}', source.title)));
     } catch (error) {
       showError(error, t.helpdesk.analyticsReports.failedToAddChart);
     }
@@ -353,7 +354,7 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
     try {
       const { data } = await createReport.mutateAsync({
         title,
-        description: newReportDescription.trim() || 'Analytics report',
+        description: newReportDescription.trim(),
       });
       setCreateReportDialogOpen(false);
       if (data) router.push(`/welddesk/reports/custom/${data.id}`);
@@ -579,7 +580,7 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
                     type="text"
                     value={pageTitle}
                     onChange={(e) => {
-                      setPageTitle(e.target.value);
+                      setDraft({ ...draft, title: e.target.value });
                       setHasUnsavedChanges(true);
                     }}
                     onBlur={() => setIsEditingTitle(false)}
@@ -612,7 +613,7 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
                     type="text"
                     value={pageDescription}
                     onChange={(e) => {
-                      setPageDescription(e.target.value);
+                      setDraft({ ...draft, description: e.target.value });
                       setHasUnsavedChanges(true);
                     }}
                     onBlur={() => setIsEditingDescription(false)}

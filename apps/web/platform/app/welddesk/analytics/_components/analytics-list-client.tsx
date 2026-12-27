@@ -66,7 +66,7 @@ export function AnalyticsListClient({ reports }: Readonly<AnalyticsListClientPro
     if (!title || createReportMutation.isPending) return;
 
     createReportMutation.mutate(
-      { title, description: newReportDescription.trim() || 'Analytics report' },
+      { title, description: newReportDescription.trim() },
       {
         onSuccess: ({ data }) => {
           setCreateDialogOpen(false);
