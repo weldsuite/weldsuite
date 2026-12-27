@@ -761,6 +761,9 @@ pub(crate) async fn live_records(
 
 // ── GET /:id/members ────────────────────────────────────────────────────────
 
+/// The list's members with their records. A list of people needs
+/// `people:read` too: `companies:read` alone opens the list, not the people
+/// on it.
 pub(crate) async fn members(caller: Caller, Path(id): Path<String>) -> Response {
     let result = async {
         let Some(list) = lists::Entity::find_by_id(id.clone())
@@ -770,6 +773,9 @@ pub(crate) async fn members(caller: Caller, Path(id): Path<String>) -> Response 
         else {
             return Ok(ApiError::not_found("List", Some(&id)).into_response());
         };
+        if list.kind != "company" && !caller.can(PEOPLE_READ) {
+            return Ok(ApiError::forbidden().into_response());
+        }
         let db = orm(&caller.db);
         let rows = if list.type_ == "smart" {
             smart_members(&db, &list).await?
