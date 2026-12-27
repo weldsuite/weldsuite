@@ -121,6 +121,7 @@ WeldMail moves likely spam and phishing to **Spam** on its own (see [Phishing an
 
 - **Mark as spam** moves the conversation to **Spam**. In **Spam**, **Not spam** moves it back and remembers the sender for that mailbox, so later mail from that address stays out of **Spam**, and a block on the address is lifted. Moving a message from **Spam** to the inbox does the same. Mail that fails DMARC or poses as a well-known company can still land in **Spam** (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)).
 - **Block sender** sends all future mail from that address straight to **Spam**.
+- **Report phishing** moves the message to **Spam**, blocks its sender and warns your colleagues about them (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)).
 - **Report spam and unsubscribe** marks it as spam and asks the sender to stop, for newsletters that offer an unsubscribe.
 
 ### When mail is deleted for good

@@ -236,6 +236,34 @@ async fn engage(session: &mut dyn ImapSession, junk_id: &str) {
     session.select("INBOX").await.expect("inbox");
 }
 
+/// Replies are read without marking anything as read.
+async fn read(session: &mut dyn ImapSession, inbox_id: &str) {
+    session.select("INBOX").await.expect("inbox");
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    let recent = session.search_since(now).await.expect("recent");
+    let uid = session.search_by_message_id(inbox_id).await.expect("one")[0];
+    assert!(recent.contains(&uid), "{recent:?}");
+    let heads = session.fetch_heads(&[uid]).await.expect("heads");
+    assert_eq!(heads.len(), 1);
+    assert_eq!(heads[0].uid, uid);
+    assert!(
+        heads[0]
+            .received_at
+            .is_some_and(|at| (now - at).abs() < 86_400)
+    );
+    let headers = String::from_utf8_lossy(&heads[0].headers).into_owned();
+    assert!(headers.contains(inbox_id), "{headers}");
+    assert!(!headers.contains("Hi there."), "{headers}");
+    let whole = session
+        .fetch_message(uid)
+        .await
+        .expect("fetched")
+        .expect("there");
+    assert!(String::from_utf8_lossy(&whole).contains("Hi there."));
+    assert_eq!(whole.len(), heads[0].size as usize);
+    assert_eq!(session.fetch_message(4_000_000).await.expect("gone"), None);
+}
+
 /// Cleanup: move to Trash, then delete it there.
 async fn clean_up(session: &mut dyn ImapSession, inbox_id: &str) {
     let trash = session
@@ -288,7 +316,11 @@ async fn a_warmup_engagement_against_a_real_server() {
         .expect("session");
     let junk_id = format!("junk-{run}@beta.test");
     engage(session.as_mut(), &junk_id).await;
-    clean_up(session.as_mut(), &format!("inbox-{run}@beta.test")).await;
+    let inbox_id = format!("inbox-{run}@beta.test");
+    read(session.as_mut(), &inbox_id).await;
+    let unread = flags_of(&plain, "INBOX", &inbox_id).await;
+    assert!(!unread.iter().any(|f| f == "Seen"), "{unread:?}");
+    clean_up(session.as_mut(), &inbox_id).await;
     session.logout().await;
 
     let flags = flags_of(&plain, "INBOX", &junk_id).await;

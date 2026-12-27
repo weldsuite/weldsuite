@@ -1,9 +1,8 @@
 /**
- * Mailboxes & domains: the WeldHost domains connected to WeldReach, with their
- * DNS health, and the mailboxes on them, with warmup progress and today's
- * sends against the current limit. No mailbox provider is available, so the
- * page creates nothing: it lists what the workspace has, deletes a mailbox
- * and disconnects a domain without mailboxes (`reach_mailboxes:delete`).
+ * Mailboxes & domains: the mailboxes the workspace connected with their own
+ * login, and the domains they are on, with today's sends against the current
+ * limit. Connects a mailbox (`reach_mailboxes:create`), deletes one and
+ * disconnects a domain without mailboxes (`reach_mailboxes:delete`).
  */
 
 import { useTranslations } from '@weldsuite/i18n/client';

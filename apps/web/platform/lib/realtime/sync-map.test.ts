@@ -19,6 +19,7 @@ import { scheduleKeys } from '@/hooks/queries/use-project-schedule-queries';
 import { governanceKeys } from '@/hooks/queries/use-project-governance-queries';
 import { crmSettingsKeys } from '@/hooks/queries/use-crm-settings-queries';
 import { crmSignalKeys } from '@/hooks/queries/use-crm-signals-queries';
+import { meetingSettingsKeys } from '@/hooks/queries/use-meeting-settings-queries';
 import {
   PLATFORM_SYNC_MAP_INTENTIONAL_OMITS,
   PLATFORM_SYNC_MAP_PERSONAL_ONLY,
@@ -112,6 +113,10 @@ describe('platformSyncMap — WeldCRM', () => {
   it('crm_settings refreshes the settings and the Inbox, crm_signal the Inbox', () => {
     expect(platformSyncMap.crm_settings?.invalidate).toEqual([crmSettingsKeys.all, crmSignalKeys.all]);
     expect(platformSyncMap.crm_signal?.invalidate).toEqual([crmSignalKeys.all]);
+  });
+
+  it('meeting_settings refreshes the WeldMeet settings query', () => {
+    expect(platformSyncMap.meeting_settings?.invalidate).toEqual([meetingSettingsKeys.all]);
   });
 
   it('customer aliases companies; contact aliases people', () => {
@@ -234,6 +239,7 @@ describe('platformSyncMap — WeldBooks', () => {
       ['accounting', 'reports'],
       ['accounting', 'customers', 'detail'],
       ['accounting', 'time-billing'],
+      ['accounting', 'due-dates'],
     ]);
     expect(platformSyncMap.bill?.invalidate).toEqual([
       ['accounting', 'bills'],
@@ -248,6 +254,7 @@ describe('platformSyncMap — WeldBooks', () => {
       ['accounting', 'bills'],
       ['accounting', 'dashboard'],
       ['accounting', 'customers', 'detail'],
+      ['accounting', 'due-dates'],
     ]);
     for (const topic of ['invoice', 'bill', 'payment'] as const) {
       const keys = platformSyncMap[topic]?.invalidate ?? [];

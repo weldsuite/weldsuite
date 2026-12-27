@@ -842,6 +842,7 @@ pub(crate) async fn link_invited_employees(
         linked.push((candidate_employee, candidate_user));
     }
     for (employee, user) in &linked {
+        crate::flow_tasks::follow_employee(state, caller, employee).await;
         caller.emit(state, HR_EMPLOYEE_UPDATED, employee, &[]);
         caller
             .audit(
@@ -1929,6 +1930,9 @@ async fn update_route(
     if has_custom {
         custom_fields::sync_values_for_entity(db, EMPLOYEE_CUSTOM_FIELD_ENTITY, &id, custom).await;
     }
+    if row["userId"] != existing["userId"] {
+        crate::flow_tasks::employee_relinked(&state, &caller, &existing, &row).await;
+    }
     caller.emit(
         &state,
         HR_EMPLOYEE_UPDATED,
@@ -1954,6 +1958,7 @@ async fn delete_route(
     caller
         .audit("employee.deleted", Some(&id), json!({}))
         .await?;
+    crate::flow_tasks::follow_employee(&state, &caller, &id).await;
     caller.emit(&state, HR_EMPLOYEE_DELETED, &id, &[]);
     Ok(NoContent.into_response())
 }

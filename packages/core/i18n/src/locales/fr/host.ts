@@ -511,6 +511,23 @@ export const host = {
     },
   },
   domainDetail: {
+    certificates: {
+      tab: 'Certificats SSL',
+      description: 'Des certificats gratuits pour les adresses que vos applications utilisent sur ce domaine. Ils se renouvellent automatiquement.',
+      emptyTitle: 'Pas encore de certificat SSL',
+      emptyDescription: 'Lorsque vous connectez une adresse de ce domaine à WeldForms, WeldCommerce ou WeldPanel, elle reçoit automatiquement un certificat SSL gratuit.',
+      failedToLoad: 'Impossible de charger les certificats SSL',
+      expiresOn: 'Expire le {date}',
+      expiredOn: 'Expiré le {date}',
+      status: {
+        pending: 'En attente du DNS',
+        issuing: 'En cours d’émission',
+        active: 'Actif',
+        renewal_failed: 'Échec du renouvellement',
+        expired: 'Expiré',
+        failed: 'Échec',
+      },
+    },
     backToList: 'Retour à la liste',
     copyDomain: 'Copier le domaine',
     visitDomain: 'Visiter le domaine',

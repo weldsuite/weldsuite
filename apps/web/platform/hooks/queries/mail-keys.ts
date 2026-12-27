@@ -63,5 +63,6 @@ export const mailKeys = {
   search: (query: string) => [...mailKeys.all, 'search', query] as const,
   contacts: (query?: string) => [...mailKeys.all, 'contacts', query] as const,
   recentContacts: () => [...mailKeys.all, 'contacts', 'recent'] as const,
+  security: () => [...mailKeys.all, 'security'] as const,
   settings: () => [...mailKeys.all, 'settings'] as const,
 };

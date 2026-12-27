@@ -1315,6 +1315,9 @@ export function getActionIcon(actionType: string): string {
     post_chat_message: 'MessageCircle',
     create_task: 'ClipboardList',
     create_conversation: 'Inbox',
+    read_email: 'MailOpen',
+    reply_email: 'Reply',
+    read_web_pages: 'BookOpen',
     parse_alert: 'Siren',
     run_script: 'Code',
     ai_generate: 'Sparkles',
@@ -1334,6 +1337,9 @@ export function getActionIcon(actionType: string): string {
 export function getActionColor(actionType: string): string {
   const categoryColors: Record<string, string> = {
     send_email: 'bg-blue-500',
+    read_email: 'bg-blue-500',
+    reply_email: 'bg-blue-500',
+    read_web_pages: 'bg-orange-500',
     send_notification: 'bg-indigo-500',
     post_chat_message: 'bg-cyan-500',
     create_record: 'bg-green-500',

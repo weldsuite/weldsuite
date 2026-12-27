@@ -176,7 +176,7 @@
         },
         {
           "id": "your-home-page",
-          "text": "Click the WeldSuite logo at the top of the app rail to go home. Your home page has:\n\n- A greeting and a box where you can ask WeldAgent something. Suggestions above the box help you get started.\n- Two **widgets** of your choice, for example **My tasks**, **Open tickets**, **WeldMail inbox** or **Upcoming meetings**.\n\nTo choose the widgets, click **Customize widgets** (or **Set up home widgets** when your home is still empty). This opens **Settings** → **Apps** → **WeldSuite**, where you pick a widget for **Widget 1** and **Widget 2**, adjust its settings and select **Save**. Your widgets are personal; your teammates choose their own.",
+          "text": "Click the WeldSuite logo at the top of the app rail to go home. Your home page has:\n\n- A greeting and a box where you can ask WeldAgent something. Suggestions above the box help you get started.\n- Two **widgets** of your choice, for example **My tasks**, **Open tickets**, **WeldMail inbox**, **Upcoming meetings** or **Important dates** (invoices due, VAT returns and signature requests about to expire in the next 30 days).\n\nTo choose the widgets, click **Customize widgets** (or **Set up home widgets** when your home is still empty). This opens **Settings** → **Apps** → **WeldSuite**, where you pick a widget for **Widget 1** and **Widget 2**, adjust its settings and select **Save**. Your widgets are personal; your teammates choose their own.",
           "title": "Your home page"
         },
         {
@@ -6300,6 +6300,11 @@
           "title": "Mark a task as complete"
         },
         {
+          "id": "tasks-from-weld-hr",
+          "text": "A task from an onboarding or offboarding checklist in WeldHR also appears in **My Tasks** of the person who has to do it. The task's details show which checklist it is from. Mark it as complete here or in WeldHR; the other follows. Only you and the person who started the checklist can see it.",
+          "title": "Tasks from WeldHR"
+        },
+        {
           "id": "tasks-in-your-calendar",
           "text": "New WeldFlow tasks are placed in a free slot of your WeldCalendar, within your working hours. You can turn this off for yourself in **Settings → Apps → WeldFlow**. See [WeldFlow settings](/weldflow/settings).",
           "title": "Tasks in your calendar"
@@ -7101,7 +7106,7 @@
         },
         {
           "id": "your-domains",
-          "text": "Open **WeldHost** from the app rail. **My Domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.\n\nClick a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **Nameservers** and **Settings**, and the details of the domain.\n\n### Remove a domain\n\nChoose **Remove domain** in the row menu or in the menu of the domain's full page (**Delete domain** in its panel). You can remove a domain you connected from elsewhere at any time. The domain is removed from the workspace together with its DNS zone in WeldHost. Nothing is cancelled at the registrar where you registered it. Point the nameservers elsewhere first if the domain must keep working.\n\nA domain connected to WeldReach shows **Used by WeldReach**. Disconnect it in WeldReach before you remove it or change its nameservers.",
+          "text": "Open **WeldHost** from the app rail. **My Domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.\n\nClick a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.\n\n### SSL certificates\n\nAn address on your domain that you connect to WeldForms, WeldCommerce or WeldPanel, such as `forms.example.com`, gets a free SSL certificate from Let's Encrypt. You don't request it: it is issued once the DNS records the app shows are in place, and renewed automatically.\n\nThe domain's **SSL certificates** tab lists these addresses with the app, the status and the expiry date. **Waiting for DNS** means a record is still missing; the line below it says which. **Renewal failing** means the certificate still works but couldn't be renewed, usually because the address no longer points at WeldSuite. Owners and admins then get a notification before it expires.\n\n### Remove a domain\n\nChoose **Remove domain** in the row menu or in the menu of the domain's full page (**Delete domain** in its panel). You can remove a domain you connected from elsewhere at any time. The domain is removed from the workspace together with its DNS zone in WeldHost. Nothing is cancelled at the registrar where you registered it. Point the nameservers elsewhere first if the domain must keep working.\n\nA domain connected to WeldReach shows **Used by WeldReach**. Disconnect it in WeldReach before you remove it or change its nameservers.",
           "title": "Your domains"
         },
         {
@@ -7483,7 +7488,7 @@
         },
         {
           "id": "the-my-hr-pages",
-          "text": "| Page | What employees do there |\n| --- | --- |\n| **Time off** | On **Leave**, click **Request leave**, choose the leave type and dates, and submit. The form says whether the type needs approval or is approved automatically. A request can be cancelled. **Balances** shows what is left per leave type. On **Sick reports**, click **Report sick**, and **Report recovered** when back. |\n| **Expenses** | On **Declarations**, click **New declaration** to claim an expense with a receipt, or withdraw one that hasn't been decided yet. **Payouts** shows what is still to come and what was paid out. |\n| **Schedule** | **Shifts** shows planned shifts, as a list or a calendar. **Open shifts** lists shifts that still need people: click **Sign up**, or **Withdraw** a sign-up. **Hours** shows their clock-in records. Use **Period** to look further back. |\n| **Payroll** | Appears once the employee is on payroll. **To do** lists what payroll still needs, such as a bank account or a signed tax form. **Payslips** has every payslip as a PDF, with new ones marked **New**. Also **Annual statements**, **Payroll details** (numbers masked) and **Tax forms** to **Sign** or **Change**. |\n| **Tasks** | Their onboarding and offboarding checklist tasks. Tick a task to mark it done. |\n| **Performance** | Coaching notes, evaluations, KPIs and milestones. Click **Acknowledge** to let HR know they have read a coaching note or evaluation, with an optional comment. |\n| **Announcements** | News from HR, with pinned items first. Click **Mark as read** after reading. |",
+          "text": "| Page | What employees do there |\n| --- | --- |\n| **Time off** | On **Leave**, click **Request leave**, choose the leave type and dates, and submit. The form says whether the type needs approval or is approved automatically. A request can be cancelled. **Balances** shows what is left per leave type. On **Sick reports**, click **Report sick**, and **Report recovered** when back. |\n| **Expenses** | On **Declarations**, click **New declaration** to claim an expense with a receipt, or withdraw one that hasn't been decided yet. **Payouts** shows what is still to come and what was paid out. |\n| **Schedule** | **Shifts** shows planned shifts, as a list or a calendar. **Open shifts** lists shifts that still need people: click **Sign up**, or **Withdraw** a sign-up. **Hours** shows their clock-in records. Use **Period** to look further back. |\n| **Payroll** | Appears once the employee is on payroll. **To do** lists what payroll still needs, such as a bank account or a signed tax form. **Payslips** has every payslip as a PDF, with new ones marked **New**. Also **Annual statements**, **Payroll details** (numbers masked) and **Tax forms** to **Sign** or **Change**. |\n| **Tasks** | Their onboarding and offboarding checklist tasks. Tick a task to mark it done. Their own tasks also appear in [My Tasks](/weldflow/my-tasks) in WeldFlow; done in one is done in the other. |\n| **Performance** | Coaching notes, evaluations, KPIs and milestones. Click **Acknowledge** to let HR know they have read a coaching note or evaluation, with an optional comment. |\n| **Announcements** | News from HR, with pinned items first. Click **Mark as read** after reading. |",
           "title": "The My HR pages"
         },
         {
@@ -8072,7 +8077,7 @@
         },
         {
           "id": "spam-and-blocked-senders",
-          "text": "WeldMail moves likely spam and phishing to **Spam** on its own (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)). In a message's menu:\n\n- **Mark as spam** moves the conversation to **Spam**. In **Spam**, **Not spam** moves it back and remembers the sender for that mailbox, so later mail from that address stays out of **Spam**, and a block on the address is lifted. Moving a message from **Spam** to the inbox does the same. Mail that fails DMARC or poses as a well-known company can still land in **Spam** (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)).\n- **Block sender** sends all future mail from that address straight to **Spam**.\n- **Report spam and unsubscribe** marks it as spam and asks the sender to stop, for newsletters that offer an unsubscribe.\n\n### When mail is deleted for good\n\nMail that has been in **Trash** or **Spam** for 30 days is deleted for good, with its attachments. Moving a conversation out in time keeps it. In **Trash**, **Delete permanently** removes a message right away. Neither can be undone.\n\nMany companies must keep business email for years for the tax office. If yours does, turn this off for a mailbox: go to **Settings → Apps → WeldMail**, open the mailbox's menu, choose **Edit account** and turn on **Keep mail in Trash and Spam**. **Delete permanently** still deletes. When you turn the setting off again, mail that has been there longer than 30 days is deleted that night.",
+          "text": "WeldMail moves likely spam and phishing to **Spam** on its own (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)). In a message's menu:\n\n- **Mark as spam** moves the conversation to **Spam**. In **Spam**, **Not spam** moves it back and remembers the sender for that mailbox, so later mail from that address stays out of **Spam**, and a block on the address is lifted. Moving a message from **Spam** to the inbox does the same. Mail that fails DMARC or poses as a well-known company can still land in **Spam** (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)).\n- **Block sender** sends all future mail from that address straight to **Spam**.\n- **Report phishing** moves the message to **Spam**, blocks its sender and warns your colleagues about them (see [Phishing and unverified senders](/weldmail/send-email#phishing-and-unverified-senders)).\n- **Report spam and unsubscribe** marks it as spam and asks the sender to stop, for newsletters that offer an unsubscribe.\n\n### When mail is deleted for good\n\nMail that has been in **Trash** or **Spam** for 30 days is deleted for good, with its attachments. Moving a conversation out in time keeps it. In **Trash**, **Delete permanently** removes a message right away. Neither can be undone.\n\nMany companies must keep business email for years for the tax office. If yours does, turn this off for a mailbox: go to **Settings → Apps → WeldMail**, open the mailbox's menu, choose **Edit account** and turn on **Keep mail in Trash and Spam**. **Delete permanently** still deletes. When you turn the setting off again, mail that has been there longer than 30 days is deleted that night.",
           "title": "Spam and blocked senders"
         },
         {
@@ -8105,7 +8110,7 @@
         },
         {
           "id": "read-mail",
-          "text": "1. Open **WeldMail** from the app rail.\n2. Pick a folder in the sidebar, such as **Inbox**.\n3. Click a conversation in the list to read it.\n\nA conversation shows every message in it, the newest at the bottom. Earlier text that a message quotes is folded away; click **Show quoted text** to see it.\n\n- **The sender**: click the sender's name to open their contact panel, with what WeldCRM knows about them.\n- **Attachments** are listed under the message. Click one to download it.\n- **Calendar invites** show the event with **Add to Weld Calendar**, which puts it in your WeldCalendar.\n\n### Safe attachments and links\n\nWeldMail scans every attachment for viruses when the message arrives.\n\n| Attachment label | What it means |\n| --- | --- |\n| **Virus found** | The file contains a virus. It is blocked and cannot be downloaded, and the message is moved to **Spam**. |\n| **Scanning…** | The scan is not finished. Try again in a few minutes. |\n| **Couldn't be scanned** | The file could not be checked. Only open it if you trust the sender. |\n\nWhen you click a link in a message, WeldMail checks it first. A link that is known to be dangerous is blocked, and a suspicious one shows a warning with **Go back** and **Open anyway**. A banner at the top of the message warns about suspicious or dangerous links.\n\n### Phishing and unverified senders\n\nA message whose sender calls itself a well-known company, such as a bank, PayPal or Microsoft, but that was not sent from that company's own verified domain is probably phishing. WeldMail moves it to **Spam** and shows a red **This message is probably phishing** banner that names the domain it really came from. Don't click its links, open its attachments or reply with passwords, codes or payment details.\n\nThe arrow next to the recipients shows the message's details. Under **Security** you see the sender checks: SPF, DKIM and DMARC. **Sender not verified** means none of them passed, so anyone could have sent the message under that name. WeldMail moves such mail to **Spam** too: nearly every real sender passes at least one of these checks. If a message you expected lands there, open it in **Spam** and choose **Not spam**: WeldMail moves it back and remembers the sender for that mailbox, so their next messages aren't moved to **Spam** again. That doesn't cover a message that fails DMARC, which means someone else may be sending under the address, or one that poses as a well-known company: those can still land in **Spam**.\n\nThis doesn't apply to someone you are already writing with: a reply in an existing conversation stays where it is.",
+          "text": "1. Open **WeldMail** from the app rail.\n2. Pick a folder in the sidebar, such as **Inbox**.\n3. Click a conversation in the list to read it.\n\nA conversation shows every message in it, the newest at the bottom. Earlier text that a message quotes is folded away; click **Show quoted text** to see it.\n\n- **The sender**: click the sender's name to open their contact panel, with what WeldCRM knows about them.\n- **Attachments** are listed under the message. Click one to download it.\n- **Calendar invites** show the event with **Add to Weld Calendar**, which puts it in your WeldCalendar.\n\n### Safe attachments and links\n\nWeldMail scans every attachment for viruses when the message arrives.\n\n| Attachment label | What it means |\n| --- | --- |\n| **Virus found** | The file contains a virus. It is blocked and cannot be downloaded, and the message is moved to **Spam**. |\n| **Scanning…** | The scan is not finished. Try again in a few minutes. |\n| **Couldn't be scanned** | The file could not be checked. Only open it if you trust the sender. |\n\nWhen you click a link in a message, WeldMail checks it first. A link that is known to be dangerous is blocked, and a suspicious one shows a warning with **Go back** and **Open anyway**. A banner at the top of the message warns about suspicious or dangerous links.\n\n### Phishing and unverified senders\n\nA message whose sender calls itself a well-known company, such as a bank, PayPal or Microsoft, but that was not sent from that company's own verified domain is probably phishing. WeldMail moves it to **Spam** and shows a red **This message is probably phishing** banner that names the domain it really came from. Don't click its links, open its attachments or reply with passwords, codes or payment details.\n\nWeldMail also looks for other signs of phishing and shows a **Be careful with this message** banner that says what is wrong:\n\n- the name of a colleague or contact, on an address that isn't theirs\n- a domain that looks like yours, such as `acrne.com` for `acme.com`\n- your own domain, on mail that failed the check that proves it\n- a reply address on another domain than the sender's\n- a link that shows one address and opens another\n- a file that can run a program, contain macros or open a web page\n- a sender one of your colleagues reported\n\nOne sign gives a warning, except a different reply address: newsletters and booking sites use those too, so it only counts together with another sign. When the signs together make phishing almost certain, the banner turns red and the message goes to **Spam**.\n\nTo report a message, open its menu and choose **Report phishing**. WeldMail moves it to **Spam**, blocks the sender in that mailbox and warns your colleagues about later mail from the address. If the address was forged or belongs to your own workspace, the message moves but nobody is blocked. Reported the wrong message? Choose **Not spam** in **Spam** to undo it.\n\nIf someone you know keeps getting the warning, such as a colleague who writes from a private address, make a [rule](/weldmail/organize-mail#rules) for that address with **never send to spam**.\n\nAn owner or admin sets how strict the checks are in **Settings → Apps → WeldMail**, on the **Security** tab:\n\n| Level | What it does |\n| --- | --- |\n| **Relaxed** | Shows a warning, but never moves mail to **Spam** for these signs |\n| **Standard** | Shows a warning, and moves mail to **Spam** when it is almost certainly phishing. This is the default. |\n| **Strict** | Moves mail to **Spam** at the first strong sign, and also points out weaker signs and senders who never wrote to you before |\n\nThe arrow next to the recipients shows the message's details. Under **Security** you see the sender checks: SPF, DKIM and DMARC. **Sender not verified** means none of them passed, so anyone could have sent the message under that name. WeldMail moves such mail to **Spam** too: nearly every real sender passes at least one of these checks. If a message you expected lands there, open it in **Spam** and choose **Not spam**: WeldMail moves it back and remembers the sender for that mailbox, so their next messages aren't moved to **Spam** again. That doesn't cover a message that fails DMARC, which means someone else may be sending under the address, or one that poses as a well-known company: those can still land in **Spam**.\n\nThis doesn't apply to someone you are already writing with: a reply in an existing conversation stays where it is.",
           "title": "Read mail"
         },
         {
@@ -8344,6 +8349,11 @@
           "title": "Host must join first"
         },
         {
+          "id": "block-words-in-guest-names",
+          "text": "Guests who join from the meeting link type their own name. To keep out names such as \"Admin\" or offensive words, a workspace admin can block words for every meeting in the workspace:\n\n1. Open **Settings**, then **WeldMeet** under **Apps**.\n2. Under **Blocked words in guest names**, type a word or phrase and click **Add**. Separate several with commas.\n\nA guest whose name contains a blocked word is asked to enter another name before they can join. Only whole words count, so blocking \"art\" doesn't stop \"Martin\", and capitals and accents make no difference. The names of people in your workspace aren't checked.",
+          "title": "Block words in guest names"
+        },
+        {
           "id": "manage-people-during-a-meeting",
           "text": "Open **People** at the top of the meeting, or hover a person's tile and open **More options** on it. As the host you can:\n\n| Action | What it does |\n| --- | --- |\n| **Mute for everyone** | Mutes that person's microphone. |\n| **Turn off video** | Turns off that person's camera. |\n| **Remove from call** | Takes the person out of the meeting. |\n\nTo bring more people in, click **Add people** in the **People** panel, or **Copy meeting link** and send it to them.",
           "title": "Manage people during a meeting"
@@ -8451,7 +8461,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, muting and removing people |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |",
           "title": "Guides"
         },
         {
@@ -9880,7 +9890,7 @@
         },
         {
           "id": "choose-the-mailboxes",
-          "text": "On **Mailboxes**, tick the mailboxes that send for this campaign. The campaign rotates over them, and each prospect keeps the mailbox that sent their first email.\n\nOnly ready mailboxes send. A mailbox that is still warming up joins in when its warmup is done. A campaign needs at least one ready mailbox to launch. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).",
+          "text": "On **Mailboxes**, tick the mailboxes that send for this campaign. The campaign rotates over them, and each prospect keeps the mailbox that sent their first email.\n\nOnly ready mailboxes send. A campaign needs at least one ready mailbox to launch. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).",
           "title": "Choose the mailboxes"
         },
         {
@@ -9951,12 +9961,12 @@
     },
     {
       "app": "WeldReach",
-      "description": "Cold email outreach from dedicated mailboxes, with replies in one inbox and a hand-off to WeldCRM.",
+      "description": "Cold email outreach from your own mailboxes, with replies in one inbox and a hand-off to WeldCRM.",
       "path": "/weldreach",
       "sections": [
         {
           "id": null,
-          "text": "WeldReach sends cold email sequences from dedicated outreach mailboxes, stops a sequence as soon as someone replies, and collects every reply in one inbox.\n\nFor newsletters and campaigns to people who signed up, use [WeldBound](/weldbound) instead. For a series of emails to customers already in your CRM, use [WeldCRM sequences](/weldcrm/sequences).\n\n**Mailboxes cannot be created yet**\nNo mailbox provider is available at the moment, so WeldReach cannot create new mailboxes or connect new domains. A campaign needs at least one ready mailbox to launch. You can already request access, import prospects and write campaigns.",
+          "text": "WeldReach sends cold email sequences from mailboxes you connect, stops a sequence as soon as someone replies, and collects every reply in one inbox.\n\nFor newsletters and campaigns to people who signed up, use [WeldBound](/weldbound) instead. For a series of emails to customers already in your CRM, use [WeldCRM sequences](/weldcrm/sequences).",
           "title": null
         },
         {
@@ -9975,13 +9985,18 @@
           "title": "Set up your sender details"
         },
         {
+          "id": "connect-a-mailbox",
+          "text": "A campaign needs at least one ready mailbox to launch. Open **Mailboxes & domains** and click **Connect mailbox**. See [Mailboxes and warmup](/weldreach/mailboxes-and-warmup).",
+          "title": "Connect a mailbox"
+        },
+        {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with DNS checks and warmup |\n\nSettings are in **Settings → Apps → WeldReach**.",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |\n\nSettings are in **Settings → Apps → WeldReach**.",
           "title": "Where things are"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Outreach domains, mailbox warmup, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults, suppression list and billing |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Connect a mailbox, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |",
           "title": "Guides"
         },
         {
@@ -9994,42 +10009,47 @@
     },
     {
       "app": "WeldReach",
-      "description": "See the outreach domains and mailboxes WeldReach sends from, how warmup works, and the limits that protect your sending reputation.",
+      "description": "Connect the mailboxes WeldReach sends from, and see the build-up and limits that protect your sending reputation.",
       "path": "/weldreach/mailboxes-and-warmup",
       "sections": [
         {
           "id": null,
-          "text": "Campaigns send from dedicated outreach mailboxes on outreach domains. **Mailboxes & domains** shows each domain's DNS checks and each mailbox's warmup and sending.\n\n**No new mailboxes for now**\nNo mailbox provider is available at the moment, so WeldReach cannot create mailboxes or connect domains. The page shows the domains and mailboxes your workspace already has. You can delete a mailbox, and disconnect a domain once it has no mailboxes.",
+          "text": "Campaigns send from mailboxes you connect yourself, at the provider where you already have them. **Mailboxes & domains** shows each mailbox, its status and what it sends.",
           "title": null
         },
         {
+          "id": "connect-a-mailbox",
+          "text": "You need a mailbox on your own domain, with a login for sending (SMTP) and for reading (IMAP). Personal addresses, such as gmail.com or outlook.com, can't be used. Connecting a mailbox costs nothing extra.\n\n1. Open **Mailboxes & domains** and click **Connect mailbox**.\n2. Fill in the **Email address** and the **First name** and **Last name** of the sender.\n3. Fill in the **Outgoing mail server (SMTP)**, its port (587 or 465), and the **Incoming mail server (IMAP)**. Your provider lists these in its help pages.\n4. Fill in the **Password**, and the **Username** if it is not the email address.\n5. Click **Check and save**.\n\nWeldReach signs in to both servers first. If one refuses, you see which one and what it answered, and nothing is saved. The login is stored encrypted.\n\n- **Google Workspace**: click **Fill in Google Workspace** for the servers, and use an app password instead of your normal password. Google is outside the EU, so an owner or admin first switches it on under [Services outside the EU](/settings/ai).\n- **Microsoft 365**: it no longer accepts passwords for this, so its mailboxes can't be connected yet.\n\nWeldReach checks each mailbox for replies every five minutes, in the inbox and the spam folder. It stores only mail that belongs to your campaigns, and leaves your mail marked as read or unread as it was.\n\n### Enter a new login\n\nWhen you change a mailbox's password, click **Enter a new login** next to it. When the mail server refuses the old login twice, the mailbox shows **Error** and stops sending until you do.",
+          "title": "Connect a mailbox"
+        },
+        {
           "id": "domains",
-          "text": "The **Domains** table lists the WeldHost domains connected to WeldReach.\n\n| Column | What it shows |\n| --- | --- |\n| **Domain** | The outreach domain |\n| **Status** | Connecting, Connected, Error or Disconnecting |\n| **DNS checks** | Whether **SPF**, **DKIM**, **DMARC** and **MX** are in place, and when they were last checked |\n| **Mailboxes** | How many mailboxes live on the domain |\n\n**Disconnect** stops WeldReach from using a domain. Delete the domain's mailboxes first. The domain and its DNS records stay in [WeldHost](/weldhost).",
+          "text": "The **Domains** table lists the domains of your mailboxes.\n\n| Column | What it shows |\n| --- | --- |\n| **Domain** | The outreach domain |\n| **Status** | Connecting, Connected, Error or Disconnecting |\n| **DNS checks** | Whether **SPF**, **DKIM**, **DMARC** and **MX** are in place, when they were checked |\n| **Mailboxes** | How many mailboxes are on the domain |\n\n**Disconnect** stops WeldReach from using a domain. Delete the domain's mailboxes first. The domain itself is not changed.",
           "title": "Domains"
         },
         {
           "id": "mailboxes",
-          "text": "The **Mailboxes** table shows every outreach mailbox.\n\n| Column | What it shows |\n| --- | --- |\n| **Mailbox** | The address it sends from |\n| **Type** | **Google inbox** or **Shared inbox** |\n| **Status** | Setting up, Warming up, Ready, Paused, Suspended or Error, with the reason when it is paused |\n| **Warmup** | How far warmup is, for example Day 6 of 14, and the inbox placement |\n| **Sent today** | Emails sent today, out of what the mailbox may send today |\n| **Last sent** | When it last sent an email |\n\n**Delete** removes a mailbox for good and stops its charge. Campaigns that use it carry on with their other mailboxes.",
+          "text": "The **Mailboxes** table shows every outreach mailbox.\n\n| Column | What it shows |\n| --- | --- |\n| **Mailbox** | The address it sends from |\n| **Type** | **Connected mailbox**; older mailboxes show **Google inbox** or **Shared inbox** |\n| **Status** | Setting up, Warming up, Ready, Paused, Suspended or Error, with the reason when it is paused |\n| **Warmup** | A dash for a connected mailbox, which takes no part in the warmup network |\n| **Sent today** | Emails sent today, out of what the mailbox may send today |\n| **Last sent** | When it last sent an email |\n\n**Delete** makes WeldReach stop using a mailbox and forget its login. The mailbox itself stays at your provider. Campaigns that use it carry on with their other mailboxes.",
           "title": "Mailboxes"
         },
         {
-          "id": "warmup",
-          "text": "A new mailbox has no sending reputation, so it warms up before it sends campaigns. During warmup it takes part in the WeldSuite warmup network: it exchanges automatically generated emails with other WeldReach mailboxes, and emails that land in spam are moved back to the inbox.\n\nA mailbox joins campaigns when both are true:\n\n- It has warmed up for at least 14 days.\n- At least 85% of its warmup emails reached the inbox over the last 3 days (its inbox placement).\n\nThe **Warmup** column says what a mailbox is waiting for:\n\n| Message | What it means |\n| --- | --- |\n| Waiting for more mailboxes | Warmup starts once your mailboxes span at least 3 domains. |\n| Warmup takes at least 14 days | The mailbox is still in its warmup period. |\n| Not enough warmup emails yet | There is too little data to measure inbox placement. |\n| Inbox placement is below 85% | The mailbox joins campaigns once it recovers. |\n| We couldn't sign in to this mailbox | Warmup is on hold until the sign-in works again. |\n\nAfter warmup, a mailbox keeps warming in the background (**Keeping warm**) while it sends.",
-          "title": "Warmup"
+          "id": "building-up",
+          "text": "A connected mailbox can send right away, at a low volume: 10 emails on the first day, and 5 more each day up to its daily limit. This gives mail providers time to get used to it.\n\nIf your mailbox or domain is brand new, use it for normal email for a few weeks before you start a campaign.",
+          "title": "Building up"
         },
         {
           "id": "sending-limits",
-          "text": "WeldReach keeps volumes low so your domains stay healthy:\n\n- **Daily limit per mailbox**: 30 emails by default, at most 50. Set it in [WeldReach settings](/weldreach/settings).\n- **Ramp-up**: a mailbox that has just finished warmup starts with a few emails a day and builds up to its daily limit step by step.\n- **Gap between emails**: at least a few minutes between two emails from the same mailbox, with a little random time added. Each campaign sets its own gap.\n- **Campaign limit**: each campaign has its own maximum per day, across all its mailboxes. Mailbox limits can lower it, never raise it.",
+          "text": "WeldReach keeps volumes low so your domains stay healthy:\n\n- **Daily limit per mailbox**: 30 emails by default, at most 50. Set it in [WeldReach settings](/weldreach/settings).\n- **Ramp-up**: a new mailbox starts with 10 emails a day and builds up to its daily limit step by step.\n- **Gap between emails**: at least a few minutes between two emails from the same mailbox, with a little random time added. Each campaign sets its own gap.\n- **Campaign limit**: each campaign has its own maximum per day, across all its mailboxes. Mailbox limits can lower it, never raise it.",
           "title": "Sending limits"
         },
         {
           "id": "automatic-pauses",
-          "text": "WeldReach pauses sending by itself when something looks wrong:\n\n- A **mailbox** is paused after too many hard bounces in one day, or when it reports problems.\n- A **campaign** is paused when more than 3% of its recent emails bounce, when it has no ready mailbox left, or when a mailbox's domain expired.\n\nThe campaign shows **This campaign was paused automatically** with the reason. Fix the cause, then click **Resume**.",
+          "text": "WeldReach pauses sending by itself when something looks wrong:\n\n- A **mailbox** is paused after too many hard bounces in one day, or when it reports problems.\n- A **campaign** is paused when more than 3% of its recent emails bounce, or when it has no ready mailbox left.\n\nThe campaign shows **This campaign was paused automatically** with the reason. Fix the cause, then click **Resume**.",
           "title": "Automatic pauses"
         },
         {
           "id": "mailbox-health-on-the-overview",
-          "text": "**Overview** in the sidebar shows **Mailbox health**: how many mailboxes are ready to send, warming up, paused or need attention, and the average inbox placement. Click **Manage mailboxes** to open **Mailboxes & domains**.",
+          "text": "**Overview** in the sidebar shows **Mailbox health**: how many mailboxes are ready to send, paused or need attention. Click **Manage mailboxes** to open **Mailboxes & domains**.",
           "title": "Mailbox health on the overview"
         },
         {
@@ -10080,7 +10100,7 @@
     },
     {
       "app": "WeldReach",
-      "description": "Set your sender details, the sending defaults for new campaigns and the suppression list, and see what your mailboxes cost.",
+      "description": "Set your sender details, the sending defaults for new campaigns and the suppression list.",
       "path": "/weldreach/settings",
       "sections": [
         {
@@ -10102,11 +10122,6 @@
           "id": "suppression-list",
           "text": "Email addresses and domains on the suppression list are never contacted. Unsubscribes and bounces are added automatically.\n\nTo add addresses yourself:\n\n1. Click **Add to list**.\n2. Enter one email address or domain per line, for example `name@company.com` or `company.com`. A domain blocks every address at that domain.\n3. Click **Add**.\n\nSearch the list for an address or domain. The table shows each entry's type, reason (Unsubscribed, Bounced, Complained, Added by hand or Negative reply), source and date. **Remove from list** makes an address or domain reachable again.",
           "title": "Suppression list"
-        },
-        {
-          "id": "billing",
-          "text": "Where your plan is billed by WeldSuite, the settings also show **Billing**: your mailboxes are added to your plan's monthly charge, with the number of mailboxes, the price per mailbox and the monthly total. Amounts exclude VAT.\n\n- If a payment fails, update your payment method. If it is not paid within 7 days, your campaigns are paused. Mailboxes are never deleted automatically.\n- If your plan ends, your mailboxes are paused until you subscribe to a paid plan again.\n\nWhen your workspace has no billing for WeldReach, this section is not shown.",
-          "title": "Billing"
         },
         {
           "id": "next-steps",

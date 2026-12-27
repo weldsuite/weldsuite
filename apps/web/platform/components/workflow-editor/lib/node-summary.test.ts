@@ -31,6 +31,7 @@ const labels: NodeSummaryLabels = {
     afterSucceeds: 'After "{name}" succeeds',
     afterFails: 'After "{name}" fails',
     afterFinishes: 'After "{name}" finishes',
+    anotherWorkflow: 'another workflow',
     feedNew: 'New in {host}',
     feedAll: 'New or changed in {host}',
   },
@@ -127,7 +128,9 @@ describe('summarizeTrigger', () => {
     expect(summarizeTrigger({ type: 'workflow_complete', config: { sourceWorkflowId: 'wf_1', triggerOn: 'both' } }, ctx)).toBe(
       'After "Onboarding" finishes',
     );
-    expect(summarizeTrigger({ type: 'workflow_complete', sourceWorkflowId: 'gone' }, ctx)).toBeUndefined();
+    // Without one, the canvas used to show the raw outcome: "On failure" in every language.
+    expect(summarizeTrigger({ type: 'workflow_complete', sourceWorkflowId: 'gone' }, ctx)).toBe('After another workflow succeeds');
+    expect(summarizeTrigger({ type: 'workflow_complete', triggerOn: 'failure' }, ctx)).toBe('After another workflow fails');
   });
 
   it('names the event of an integration trigger', () => {

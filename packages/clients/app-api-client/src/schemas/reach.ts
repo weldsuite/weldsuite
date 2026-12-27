@@ -167,7 +167,7 @@ export const WELDREACH_SENDING_DEFAULTS = {
 // Enums
 // ---------------------------------------------------------------------------
 
-export const reachMailboxTypeSchema = z.enum(['google', 'shared']);
+export const reachMailboxTypeSchema = z.enum(['google', 'shared', 'connected']);
 export type ReachMailboxType = z.infer<typeof reachMailboxTypeSchema>;
 
 export const reachMailboxStatusSchema = z.enum([
@@ -343,6 +343,29 @@ export interface ReachMailbox {
   lastError: string | null;
   createdAt: string;
 }
+
+/** Submission ports a mailbox can be connected on: STARTTLS, and implicit TLS. */
+export const REACH_SMTP_PORTS = [587, 465] as const;
+
+const mailServerSchema = z
+  .string()
+  .trim()
+  .max(253)
+  .regex(/^(?!-)[a-zA-Z0-9-]{1,63}(?<!-)(\.(?!-)[a-zA-Z0-9-]{1,63}(?<!-))+$/);
+
+/** The login of a mailbox the workspace already has. Sent once, never returned. */
+export const connectReachMailboxSchema = z.object({
+  email: z.string().trim().max(320).pipe(z.email()),
+  firstName: z.string().trim().min(1).max(100),
+  lastName: z.string().trim().min(1).max(100),
+  /** Defaults to the email address. */
+  username: z.string().trim().max(320).optional(),
+  password: z.string().min(1).max(500),
+  smtpHost: mailServerSchema,
+  smtpPort: z.literal(REACH_SMTP_PORTS),
+  imapHost: mailServerSchema,
+});
+export type ConnectReachMailboxInput = z.infer<typeof connectReachMailboxSchema>;
 
 export const updateReachMailboxSchema = z.object({
   firstName: z.string().trim().min(1).max(100).optional(),

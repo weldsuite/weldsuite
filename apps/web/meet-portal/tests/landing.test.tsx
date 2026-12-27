@@ -123,6 +123,18 @@ describe('the landing page', () => {
     expect(button.disabled).toBe(true)
   })
 
+  it('says at the name field that the name is blocked, also for a remembered guest, and lets them try another', async () => {
+    localStorage.setItem(GUEST_IDENTITY_KEY, JSON.stringify({ name: 'Admin', email: 'ada@example.com' }))
+    const onJoin = renderLanding({ error: 'nameNotAllowed' })
+    expect(await screen.findAllByText(t.errors.nameNotAllowed)).toHaveLength(1)
+    const field = screen.getByLabelText(t.landing.nameLabel) as HTMLInputElement
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(field)
+    fillIn('Ada', 'ada@example.com')
+    fireEvent.click(screen.getByRole('button', { name: t.landing.join }))
+    await waitFor(() => expect(onJoin).toHaveBeenCalledWith({ name: 'Ada', email: 'ada@example.com' }))
+  })
+
   it('offers members a sign-in link, only when the install names the platform', () => {
     renderLanding()
     expect(screen.getByRole('link', { name: t.landing.signIn }).getAttribute('href')).toBe('https://app.example.org/w/ws_1/weldmeet/join/abc-defg-hij')
@@ -143,12 +155,13 @@ describe('the landing page', () => {
 
 describe('landingErrorText', () => {
   it('has a line for every failed join', () => {
-    const lines = (['inviteOnly', 'locked', 'invalid', 'rateLimited', 'unreachable', 'media', 'generic'] as const).map((error) =>
+    const lines = (['inviteOnly', 'locked', 'nameNotAllowed', 'invalid', 'rateLimited', 'unreachable', 'media', 'generic'] as const).map((error) =>
       landingErrorText(t, error),
     )
     expect(lines).toEqual([
       t.errors.inviteOnly,
       t.errors.locked,
+      t.errors.nameNotAllowed,
       t.landing.emailInvalid,
       t.errors.rateLimited,
       t.errors.unreachable,

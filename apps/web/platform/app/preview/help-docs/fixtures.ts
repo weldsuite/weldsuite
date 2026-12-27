@@ -1,4 +1,4 @@
-import type { Domain } from '@weldsuite/core-api-client/schemas/domains';
+import type { Domain, DomainCertificate } from '@weldsuite/core-api-client/schemas/domains';
 import type { DnsZone } from '@weldsuite/core-api-client/schemas/dns-zones';
 import type { HostDnsRecord } from '@/hooks/queries/use-host-queries';
 import type { HostDomain } from '@/lib/api/domains/weldhost';
@@ -42,6 +42,18 @@ export const previewDomain: Domain = {
   createdAt: now,
   updatedAt: now,
 };
+
+export const previewCertificates: DomainCertificate[] = [
+  {
+    hostname: 'forms.acme.com',
+    app: 'weldforms',
+    managePath: '/settings/apps/weldforms',
+    status: 'active',
+    expiresAt: '2026-04-01T00:00:00.000Z',
+    renewsAt: '2026-03-02T00:00:00.000Z',
+    error: null,
+  },
+];
 
 export const previewDnsZone: DnsZone = {
   id: 'zone_help_preview',

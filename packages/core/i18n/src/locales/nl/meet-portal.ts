@@ -75,6 +75,7 @@ export const meetPortal: typeof en = {
     workspaceOnly: 'Alleen leden van deze werkruimte kunnen deelnemen. Log in om deel te nemen.',
     inviteOnly: 'Alleen genodigden kunnen deelnemen. Vraag de organisator dit e-mailadres uit te nodigen.',
     locked: 'De organisator heeft deze vergadering vergrendeld. Vraag of die haar ontgrendelt.',
+    nameNotAllowed: "Deze naam kan niet worden gebruikt in deze vergadering. Vul een andere naam in.",
     cancelledTitle: 'Vergadering geannuleerd',
     cancelled: 'De organisator heeft deze vergadering geannuleerd.',
     completedTitle: 'Deze vergadering is afgelopen',

@@ -18,6 +18,15 @@ export const serverStrings = {
       refused:
         'De afschrijving voor het verlengen van {domain} is niet gelukt. Controleer de betaalmethode bij Facturering en verleng het domein vóór {date} in WeldHost.',
     },
+    /** The in-app warning that a connected host name's certificate isn't renewing. */
+    certificate: {
+      failingTitle: 'Het SSL-certificaat van {host} wordt niet verlengd',
+      failing:
+        'Het gratis SSL-certificaat van {host} verloopt op {date} en WeldSuite kan het niet verlengen. Controleer of de DNS nog naar WeldSuite wijst; de verlenging wordt dan vanzelf opnieuw geprobeerd.',
+      expiredTitle: 'Het SSL-certificaat van {host} is verlopen',
+      expired:
+        'Bezoekers van {host} zien nu een beveiligingswaarschuwing: het SSL-certificaat is op {date} verlopen en WeldSuite kan het niet verlengen. Controleer of de DNS nog naar WeldSuite wijst; daarna volgt vanzelf een nieuw certificaat.',
+    },
   },
   plan: {
     description: '{plan}, {seats}, {cycle}',

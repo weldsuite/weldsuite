@@ -437,6 +437,9 @@ async fn tasks_list(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
         .to_owned();
     let mut conditions = Condition::all()
         .add(tasks::Column::DeletedAt.is_null())
+        .add(weldsuite_flow_domain::hr_tasks::hr_tasks_open_to(
+            &ctx.actor_user_id,
+        ))
         .add(Expr::not_exists(deleted_project));
     if let Some(status) = text(args, "status") {
         conditions = conditions.add(tasks::Column::Status.eq(status));

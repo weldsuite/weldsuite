@@ -7,7 +7,8 @@
 use std::fmt::Write as _;
 
 use sea_orm::{
-    ColumnTrait, DatabaseConnection, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect,
+    ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, JoinType, QueryFilter,
+    QuerySelect,
 };
 use serde_json::Value;
 use weldsuite_db::{PgPool, orm};
@@ -238,9 +239,18 @@ async fn map_static(db: &PgPool, entity_type: &str, id: &str) -> Result<Option<M
         }
         "task" => {
             use tasks::Column;
+            use weldsuite_flow_domain::hr_tasks::HR_TASK_SOURCE;
+            // A task from WeldHR stays out of the workspace's index: its
+            // title says who is joining or leaving, and only the people on
+            // it may know (`weldsuite_flow_domain::hr_tasks`).
             let row: Option<(Text, Option<i32>, Text)> = tasks::Entity::find()
                 .select_only()
                 .columns([Column::Title, Column::Number, Column::Description])
+                .filter(
+                    Condition::any()
+                        .add(Column::SourceType.is_null())
+                        .add(Column::SourceType.ne(HR_TASK_SOURCE)),
+                )
                 .filter(Column::DeletedAt.is_null())
                 .filter(Column::Id.eq(id))
                 .into_tuple()

@@ -47,6 +47,7 @@ mod publish;
 mod recording;
 mod recordings_public;
 mod sessions;
+mod settings;
 mod table;
 #[rustfmt::skip]
 mod tables;
@@ -218,6 +219,7 @@ where
     Router::new()
         .nest("/meeting-messages", messages::routes(gate))
         .nest("/meeting-sessions", sessions::routes(gate))
+        .nest("/meeting-settings", settings::routes(gate))
         .nest("/meeting-waitlist", waitlist::routes(gate))
         .nest("/meetings", meetings::routes(gate))
         .nest("/transcriptions", transcriptions::routes(gate))

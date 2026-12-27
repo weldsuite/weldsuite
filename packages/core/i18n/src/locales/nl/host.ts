@@ -565,6 +565,23 @@ export const host = {
 
     // Domain detail
     domainDetail: {
+      certificates: {
+        tab: 'SSL-certificaten',
+        description: 'Gratis certificaten voor de adressen die je apps op dit domein gebruiken. Ze worden automatisch verlengd.',
+        emptyTitle: 'Nog geen SSL-certificaten',
+        emptyDescription: 'Koppel je een adres op dit domein aan WeldForms, WeldCommerce of WeldPanel, dan krijgt het automatisch een gratis SSL-certificaat.',
+        failedToLoad: 'De SSL-certificaten konden niet worden geladen',
+        expiresOn: 'Verloopt op {date}',
+        expiredOn: 'Verlopen op {date}',
+        status: {
+          pending: 'Wacht op DNS',
+          issuing: 'Wordt uitgegeven',
+          active: 'Actief',
+          renewal_failed: 'Verlenging mislukt',
+          expired: 'Verlopen',
+          failed: 'Mislukt',
+        },
+      },
       backToList: 'Terug naar lijst',
       copyDomain: 'Domein kopiëren',
       visitDomain: 'Domein bezoeken',

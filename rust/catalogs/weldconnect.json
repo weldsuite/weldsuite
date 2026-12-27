@@ -9,6 +9,20 @@
     },
     {
       "category": "communication",
+      "description": "Read an email that reached a mailbox, with its conversation",
+      "icon": "mail-open",
+      "id": "read_email",
+      "name": "Read Email"
+    },
+    {
+      "category": "communication",
+      "description": "Answer an email from the mailbox it reached",
+      "icon": "reply",
+      "id": "reply_email",
+      "name": "Reply to Email"
+    },
+    {
+      "category": "communication",
       "description": "Send an SMS message",
       "icon": "message-square",
       "id": "send_sms",
@@ -202,6 +216,13 @@
       "icon": "globe",
       "id": "http_request",
       "name": "HTTP Request"
+    },
+    {
+      "category": "integration",
+      "description": "Read the text and links of one or more web pages",
+      "icon": "book-open",
+      "id": "read_web_pages",
+      "name": "Read Web Pages"
     },
     {
       "category": "integration",
@@ -929,11 +950,6 @@
           "name": "Deal Deleted"
         },
         {
-          "description": "When a deal is archived",
-          "id": "archived",
-          "name": "Deal Archived"
-        },
-        {
           "description": "When a deal is won",
           "id": "won",
           "name": "Deal Won"
@@ -969,11 +985,6 @@
           "description": "When a project is deleted",
           "id": "deleted",
           "name": "Project Deleted"
-        },
-        {
-          "description": "When a project is archived",
-          "id": "archived",
-          "name": "Project Archived"
         },
         {
           "description": "When a project is closed",
@@ -1035,24 +1046,9 @@
           "name": "Ticket Deleted"
         },
         {
-          "description": "When a ticket is archived",
-          "id": "archived",
-          "name": "Ticket Archived"
-        },
-        {
           "description": "When a ticket is assigned",
           "id": "assigned",
           "name": "Ticket Assigned"
-        },
-        {
-          "description": "When a ticket is escalated",
-          "id": "escalated",
-          "name": "Ticket Escalated"
-        },
-        {
-          "description": "When a ticket is resolved",
-          "id": "resolved",
-          "name": "Ticket Resolved"
         },
         {
           "description": "When a ticket status changes",
@@ -1100,11 +1096,6 @@
           "description": "When a invoice becomes overdue",
           "id": "overdue",
           "name": "Invoice Overdue"
-        },
-        {
-          "description": "When a invoice is sent",
-          "id": "sent",
-          "name": "Invoice Sent"
         },
         {
           "description": "When a invoice \"Emailed\" event occurs",
@@ -4329,6 +4320,7 @@
     "mail_label.created",
     "mail_label.updated",
     "mail_label.deleted",
+    "mail_security_settings.updated",
     "mail_signature.created",
     "mail_signature.updated",
     "mail_signature.deleted",
@@ -4728,6 +4720,7 @@
     "meeting_message.created",
     "meeting_message.updated",
     "meeting_message.deleted",
+    "meeting_settings.updated",
     "meeting_waitlist.created",
     "meeting_waitlist.updated",
     "meeting_waitlist.deleted",

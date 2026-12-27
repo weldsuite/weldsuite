@@ -75,6 +75,7 @@ export const weldsuiteHome = {
       'low-stock': 'Niets heeft een lage voorraad',
       'pick-lists': 'Geen open picklijsten',
       'lead-lists': 'Nog geen leadlijsten',
+      dates: 'Geen datums op komst',
     },
     emptyDescription: {
       mail: 'Nieuwe e-mails verschijnen hier zodra ze binnenkomen.',
@@ -122,9 +123,11 @@ export const weldsuiteHome = {
       'low-stock': 'Producten onder hun minimumvoorraad verschijnen hier.',
       'pick-lists': 'Nieuwe picklijsten verschijnen hier.',
       'lead-lists': 'Sla leads op in een lijst om die hier te zien.',
+      dates: 'Facturen die vervallen, btw-aangiftes en ondertekenverzoeken die bijna verlopen, zie je hier.',
     },
   },
   groups: {
+    weldsuite: 'WeldSuite',
     analytics: 'Analytics',
     weldmail: 'WeldMail',
     weldflow: 'WeldFlow',
@@ -212,6 +215,7 @@ export const weldsuiteHome = {
     'weldreach-campaigns': { title: 'Outreachcampagnes', description: 'Lopende WeldReach-campagnes met hoeveel er zijn verstuurd en beantwoord.' },
     'weldpanel-top-pages': { title: "Toppagina's", description: "De meest bezochte pagina's van de afgelopen 7 dagen." },
     'weldagent-agents': { title: 'Agents', description: 'De agents van je workspace met hun status en laatste run.' },
+    'weldsuite-dates': { title: 'Belangrijke datums', description: 'Facturen die vervallen, btw-aangiftes en ondertekenverzoeken die in de komende 30 dagen verlopen, de eerste bovenaan.' },
   },
   fields: {
     maxRows: 'Max. rijen',
@@ -375,6 +379,7 @@ export const weldsuiteHome = {
       created: 'Aangemaakt',
       list: 'Lijst',
       agent: 'Agent',
+      what: 'Wat',
     },
     // Record list widgets (`listWidget`).
     untitled: 'Naamloos',
@@ -394,6 +399,16 @@ export const weldsuiteHome = {
     pickStatus: { pending: 'Open', assigned: 'Toegewezen', packed: 'Ingepakt', shipped: 'Verzonden' },
     leadsOne: '1 lead',
     leadsOther: '{count} leads',
+    dates: {
+      overdueOne: '1 achterstallige factuur',
+      overdueOther: '{count} achterstallige facturen',
+      oldest: 'Oudste vervaldatum',
+      invoice: 'Factuur {number}',
+      vatReturn: 'Btw-aangifte {period}',
+      toFile: 'Uiterlijk op deze datum indienen en betalen',
+      taxDeadline: 'Belastingdeadline',
+      signatureExpires: 'Ondertekenverzoek verloopt, {signed} van {total} ondertekend',
+    },
     analytics: {
       title: 'Staafdiagram - Interactief',
       description: 'Totaal aantal bezoekers over de afgelopen 3 maanden',

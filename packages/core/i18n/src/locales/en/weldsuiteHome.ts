@@ -75,6 +75,7 @@ export const weldsuiteHome = {
       'low-stock': 'Nothing is low on stock',
       'pick-lists': 'No open pick lists',
       'lead-lists': 'No lead lists yet',
+      dates: 'No dates coming up',
     },
     emptyDescription: {
       mail: 'New emails will show up here as they arrive.',
@@ -122,9 +123,11 @@ export const weldsuiteHome = {
       'low-stock': 'Products under their low-stock level show up here.',
       'pick-lists': 'New pick lists show up here.',
       'lead-lists': 'Save leads to a list to see it here.',
+      dates: 'Invoices due, VAT returns and signature requests about to expire show up here.',
     },
   },
   groups: {
+    weldsuite: 'WeldSuite',
     analytics: 'Analytics',
     weldmail: 'WeldMail',
     weldflow: 'WeldFlow',
@@ -212,6 +215,7 @@ export const weldsuiteHome = {
     'weldreach-campaigns': { title: 'Outreach campaigns', description: 'Running WeldReach campaigns with how many were sent and replied.' },
     'weldpanel-top-pages': { title: 'Top pages', description: 'The most visited pages of the last 7 days.' },
     'weldagent-agents': { title: 'Agents', description: 'Your workspace agents with their state and last run.' },
+    'weldsuite-dates': { title: 'Important dates', description: 'Invoices due, VAT returns and signature requests about to expire in the next 30 days, soonest first.' },
   },
   fields: {
     maxRows: 'Max rows',
@@ -375,6 +379,7 @@ export const weldsuiteHome = {
       created: 'Created',
       list: 'List',
       agent: 'Agent',
+      what: 'What',
     },
     // Record list widgets (`listWidget`).
     untitled: 'Untitled',
@@ -394,6 +399,16 @@ export const weldsuiteHome = {
     pickStatus: { pending: 'Pending', assigned: 'Assigned', packed: 'Packed', shipped: 'Shipped' },
     leadsOne: '1 lead',
     leadsOther: '{count} leads',
+    dates: {
+      overdueOne: '1 overdue invoice',
+      overdueOther: '{count} overdue invoices',
+      oldest: 'Oldest due date',
+      invoice: 'Invoice {number}',
+      vatReturn: 'VAT return {period}',
+      toFile: 'File and pay by this date',
+      taxDeadline: 'Tax deadline',
+      signatureExpires: 'Signature request expires, {signed} of {total} signed',
+    },
     analytics: {
       title: 'Bar Chart - Interactive',
       description: 'Showing total visitors for the last 3 months',

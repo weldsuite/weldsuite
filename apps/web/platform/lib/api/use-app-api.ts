@@ -59,6 +59,7 @@ import { createMailSubscriptionsApi } from '@weldsuite/app-api-client/domains/ma
 import { createMailSyncApi } from '@weldsuite/app-api-client/domains/mail-sync';
 import { createMailThreadsApi } from '@weldsuite/app-api-client/domains/mail-threads';
 import { createMailWeldMailApi } from '@weldsuite/app-api-client/domains/mail-weldmail';
+import { createMailSecurityApi } from '@weldsuite/app-api-client/domains/mail-security';
 import { createMailSendingApi } from '@weldsuite/app-api-client/domains/mail-sending';
 import { createMailAiApi } from '@weldsuite/app-api-client/domains/mail-ai';
 import { createAiApi } from '@weldsuite/app-api-client/domains/ai';
@@ -67,6 +68,7 @@ import { createOutsideEuServicesApi } from '@weldsuite/app-api-client/domains/ou
 import { createMcpWorkspaceSelectionsApi } from '@weldsuite/app-api-client/domains/mcp-workspace-selections';
 import { createCrmSettingsApi } from '@weldsuite/app-api-client/domains/crm-settings';
 import { createCrmSignalsApi } from '@weldsuite/app-api-client/domains/crm-signals';
+import { createMeetingSettingsApi } from '@weldsuite/app-api-client/domains/meeting-settings';
 import { createWmsSuppliersApi } from '@weldsuite/app-api-client/domains/wms-suppliers';
 import { createProductSuppliersApi } from '@weldsuite/app-api-client/domains/product-suppliers';
 import { createPurchaseOrdersApi } from '@weldsuite/app-api-client/domains/purchase-orders';
@@ -245,6 +247,7 @@ export function useAppApi() {
       mailSync: createMailSyncApi(lazyClient),
       mailThreads: createMailThreadsApi(lazyClient),
       mailWeldMail: createMailWeldMailApi(lazyClient),
+      mailSecurity: createMailSecurityApi(lazyClient),
       mailSending: createMailSendingApi(lazyClient),
       mailAi: createMailAiApi(lazyClient),
       wmsSuppliers: createWmsSuppliersApi(lazyClient),
@@ -286,6 +289,7 @@ export function useAppApi() {
       crmSettings: createCrmSettingsApi(lazyClient),
       // The WeldCRM Inbox: what happened around a customer, with a next step.
       crmSignals: createCrmSignalsApi(lazyClient),
+      meetingSettings: createMeetingSettingsApi(lazyClient),
       // Reseller licensing: workspace-facing calls (managed billing, territory
       // requests, `/partner/me`). The portal itself is its own app
       // (apps/web/partner).

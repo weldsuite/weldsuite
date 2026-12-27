@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import type { MailThreat } from '@weldsuite/app-api-client/schemas/mail-messages';
+import { mailSignalReasonSchema, type MailThreat } from '@weldsuite/app-api-client/schemas/mail-messages';
 import { en } from '@weldsuite/i18n/locales/en';
 import { MailThreatBanner } from './mail-threat-banner';
 
@@ -66,5 +66,46 @@ describe('MailThreatBanner', () => {
     expect(screen.getByText(copy.threatBannerWarning)).toBeInTheDocument();
     expect(screen.getByText(copy.threatSuspiciousLink.replace('{host}', '192.0.2.1'))).toBeInTheDocument();
     expect(screen.queryByText(copy.threatBannerDanger)).toBeNull();
+  });
+
+  it('warns about a colleague’s name on an outside address', () => {
+    const threats: MailThreat[] = [
+      { kind: 'signal', verdict: 'suspicious', reason: 'colleague_name', name: 'Anna de Vries', domain: 'gmail.com' },
+    ];
+    render(<MailThreatBanner threats={threats} />);
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText(copy.threatBannerSignals)).toBeInTheDocument();
+    expect(
+      screen.getByText(copy.threatSignals.colleague_name.replace('{name}', 'Anna de Vries').replace('{domain}', 'gmail.com')),
+    ).toBeInTheDocument();
+    expect(screen.getByText(copy.threatPhishingAdvice)).toBeInTheDocument();
+  });
+
+  it('says a message with near certain signs is probably phishing', () => {
+    render(
+      <MailThreatBanner
+        threats={[{ kind: 'signal', verdict: 'phishing', reason: 'lookalike_domain', domain: 'acrne.nl', ownDomain: 'acme.nl' }]}
+      />,
+    );
+    expect(screen.getByText(copy.threatBannerPhishing)).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveTextContent(/acrne\.nl.*acme\.nl/);
+  });
+
+  it('only notes the first message from an address', () => {
+    render(<MailThreatBanner threats={[{ kind: 'signal', verdict: 'suspicious', reason: 'first_contact', address: 'a@b.test' }]} />);
+    expect(screen.getByRole('status')).toHaveTextContent(copy.threatBannerFirstContact);
+    expect(screen.queryByText(copy.threatPhishingAdvice)).toBeNull();
+  });
+
+  it('leaves no placeholder open in any sign', () => {
+    const fields = { name: 'N', domain: 'd.test', ownDomain: 'o.test', address: 'a@d.test', text: 't.test', host: 'h.test', fileName: 'f' };
+    render(
+      <MailThreatBanner
+        threats={mailSignalReasonSchema.options.map((reason) => ({ kind: 'signal', verdict: 'suspicious', reason, ...fields }))}
+      />,
+    );
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(mailSignalReasonSchema.options.length);
+    for (const item of items) expect(item.textContent).not.toMatch(/[{}]/);
   });
 });

@@ -1,0 +1,136 @@
+import type { ComponentProps } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { I18nProvider } from '@weldsuite/i18n/provider';
+
+const nav = vi.hoisted(() => ({ search: '', replace: vi.fn(), push: vi.fn() }));
+vi.mock('@/lib/router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/router')>()),
+  Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+  useRouter: () => nav,
+  useSearchParams: () => new URLSearchParams(nav.search),
+}));
+vi.mock('@/lib/workspace-url-rewrite', () => ({ useWorkspaceHref: () => (href: string) => href }));
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => {} }));
+vi.mock('@/components/weldagent-wrapper', () => ({ usePageAgentContext: () => {} }));
+vi.mock('@/lib/events/data-events', () => ({ useDataEvent: () => {} }));
+vi.mock('@/lib/api/use-app-api', () => ({
+  useAppApiClient: () => ({ getClient: async () => ({ get: async () => ({ data: [] }) }) }),
+}));
+vi.mock('./components/runs-panel', () => ({
+  RunsPanel: ({ onClose }: { onClose: () => void }) => <button type="button" onClick={onClose}>close runs</button>,
+}));
+// React Flow needs a real layout; the editor only needs its clicks.
+vi.mock('@weldsuite/ui/components/workflow-canvas', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@weldsuite/ui/components/workflow-canvas')>()),
+  WorkflowCanvas: ({ steps, onSelectTrigger, onSelectStep }: {
+    steps: { id: string; name: string }[];
+    onSelectTrigger: () => void;
+    onSelectStep: (index: number) => void;
+  }) => (
+    <>
+      <button type="button" onClick={onSelectTrigger}>the trigger</button>
+      {steps.map((step, index) => <button type="button" key={step.id} onClick={() => onSelectStep(index)}>{step.name}</button>)}
+    </>
+  ),
+}));
+
+import { WorkflowEditorClient } from './workflow-editor-client';
+
+type Props = ComponentProps<typeof WorkflowEditorClient>;
+
+const http = (id: string, header: string, body: unknown) => ({
+  id, name: id, type: 'http_request', order: 0,
+  config: { url: 'https://example.com', method: 'POST', headers: { [header]: '1' }, body },
+});
+
+function mount(workflow: Partial<Props['workflow']> = {}, props: Partial<Props> = {}) {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nProvider initialLanguage="en">
+        <WorkflowEditorClient
+          workflow={{ id: 'wf_1', name: 'Test', status: 'draft', triggers: [], steps: [], ...workflow }}
+          actionTypes={[]}
+          triggerTypes={[]}
+          entityEvents={[
+            { entityType: 'company', label: 'Company', category: 'CRM', events: [{ id: 'created', name: 'Company: Created' }] },
+            { entityType: 'ticket', label: 'Ticket', category: 'Helpdesk', events: [{ id: 'created', name: 'Ticket: Created' }] },
+          ]}
+          {...props}
+        />
+      </I18nProvider>
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  nav.search = '';
+  nav.replace.mockImplementation((href: string) => { nav.search = href.split('?')[1] ?? ''; });
+});
+
+describe('WorkflowEditorClient', () => {
+  it('shows each HTTP step with its own headers and body', async () => {
+    const user = mount({ steps: [http('one', 'X-One', { a: 1 }), http('two', 'X-Two', 'plain')] });
+
+    await user.click(screen.getByRole('button', { name: 'one' }));
+    expect(screen.getByDisplayValue('X-One')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'two' }));
+    expect(screen.getByDisplayValue('X-Two')).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('X-One')).not.toBeInTheDocument();
+
+    const body = screen.getByDisplayValue('plain');
+    await user.clear(body);
+    await user.type(body, '{{"b":2}');
+    expect(body).toHaveValue('{"b":2}');
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.queryByDisplayValue('X-Two')).not.toBeInTheDocument();
+  });
+
+  it('reads the settings a trigger keeps under config', async () => {
+    const user = mount({ triggers: [{ type: 'feed', config: { feedUrl: 'https://example.com/rss.xml' } }] });
+    await user.click(screen.getByRole('button', { name: 'the trigger' }));
+    expect(await screen.findByDisplayValue('https://example.com/rss.xml')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /RSS/, pressed: true })).toBeInTheDocument();
+  });
+
+  it('takes the panel out of the address when the runs panel closes', async () => {
+    nav.search = 'panel=runs';
+    const user = mount();
+    await user.click(screen.getByRole('button', { name: 'close runs' }));
+    expect(nav.replace).toHaveBeenCalledWith('/weldconnect/workflows/wf_1/edit', { scroll: false });
+    expect(screen.queryByRole('button', { name: 'close runs' })).not.toBeInTheDocument();
+  });
+
+  it('closes the runs panel on Escape, unless something in front took the key', () => {
+    nav.search = 'panel=runs';
+    mount();
+    const swallow = (event: Event) => event.preventDefault();
+    document.body.addEventListener('keydown', swallow);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    document.body.removeEventListener('keydown', swallow);
+    expect(screen.getByRole('button', { name: 'close runs' })).toBeInTheDocument();
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'close runs' })).not.toBeInTheDocument();
+  });
+
+  it('offers a helpdesk workflow the helpdesk events only', async () => {
+    const user = mount({ triggers: [{ type: 'entity_event', entityType: 'ticket', eventType: 'created' }] }, { module: 'helpdesk' });
+    await user.click(screen.getByRole('button', { name: 'the trigger' }));
+    expect(screen.queryByText(/Company/)).not.toBeInTheDocument();
+  });
+
+  it('names the webhook secret buttons', async () => {
+    const user = mount(
+      { triggers: [{ type: 'webhook' }] },
+      { webhookData: { id: 'wh_1', url: 'https://example.com/hook', secret: 'shh', validateSignature: true } as unknown as Props['webhookData'] },
+    );
+    await user.click(screen.getByRole('button', { name: 'the trigger' }));
+    expect(await screen.findByRole('button', { name: 'Copy webhook URL' })).toBeInTheDocument();
+  });
+});

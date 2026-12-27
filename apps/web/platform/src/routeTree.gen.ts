@@ -221,6 +221,7 @@ import { Route as SettingsAppsWelddriveRouteImport } from './routes/settings/app
 import { Route as SettingsAppsWeldflowRouteImport } from './routes/settings/apps/weldflow'
 import { Route as SettingsAppsWeldformsRouteImport } from './routes/settings/apps/weldforms'
 import { Route as SettingsAppsWeldhrRouteImport } from './routes/settings/apps/weldhr'
+import { Route as SettingsAppsWeldmeetRouteImport } from './routes/settings/apps/weldmeet'
 import { Route as SettingsAppsWeldmergeRouteImport } from './routes/settings/apps/weldmerge'
 import { Route as SettingsAppsWeldpanelRouteImport } from './routes/settings/apps/weldpanel'
 import { Route as SettingsAppsWeldpassRouteImport } from './routes/settings/apps/weldpass'
@@ -1888,6 +1889,11 @@ const SettingsAppsWeldformsRoute = SettingsAppsWeldformsRouteImport.update({
 const SettingsAppsWeldhrRoute = SettingsAppsWeldhrRouteImport.update({
   id: '/apps/weldhr',
   path: '/apps/weldhr',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsAppsWeldmeetRoute = SettingsAppsWeldmeetRouteImport.update({
+  id: '/apps/weldmeet',
+  path: '/apps/weldmeet',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsAppsWeldmergeRoute = SettingsAppsWeldmergeRouteImport.update({
@@ -5404,6 +5410,7 @@ export interface FileRoutesByFullPath {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
   '/settings/apps/weldpass': typeof SettingsAppsWeldpassRoute
@@ -6133,6 +6140,7 @@ export interface FileRoutesByTo {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
   '/settings/apps/weldpass': typeof SettingsAppsWeldpassRoute
@@ -6931,6 +6939,7 @@ export interface FileRoutesById {
   '/settings/apps/weldflow': typeof SettingsAppsWeldflowRoute
   '/settings/apps/weldforms': typeof SettingsAppsWeldformsRoute
   '/settings/apps/weldhr': typeof SettingsAppsWeldhrRoute
+  '/settings/apps/weldmeet': typeof SettingsAppsWeldmeetRoute
   '/settings/apps/weldmerge': typeof SettingsAppsWeldmergeRoute
   '/settings/apps/weldpanel': typeof SettingsAppsWeldpanelRoute
   '/settings/apps/weldpass': typeof SettingsAppsWeldpassRoute
@@ -7738,6 +7747,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
     | '/settings/apps/weldpass'
@@ -8467,6 +8477,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
     | '/settings/apps/weldpass'
@@ -9264,6 +9275,7 @@ export interface FileRouteTypes {
     | '/settings/apps/weldflow'
     | '/settings/apps/weldforms'
     | '/settings/apps/weldhr'
+    | '/settings/apps/weldmeet'
     | '/settings/apps/weldmerge'
     | '/settings/apps/weldpanel'
     | '/settings/apps/weldpass'
@@ -11481,6 +11493,13 @@ declare module '@tanstack/react-router' {
       path: '/apps/weldhr'
       fullPath: '/settings/apps/weldhr'
       preLoaderRoute: typeof SettingsAppsWeldhrRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/apps/weldmeet': {
+      id: '/settings/apps/weldmeet'
+      path: '/apps/weldmeet'
+      fullPath: '/settings/apps/weldmeet'
+      preLoaderRoute: typeof SettingsAppsWeldmeetRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/apps/weldmerge': {
@@ -15749,6 +15768,7 @@ interface SettingsRouteRouteChildren {
   SettingsAppsWeldflowRoute: typeof SettingsAppsWeldflowRoute
   SettingsAppsWeldformsRoute: typeof SettingsAppsWeldformsRoute
   SettingsAppsWeldhrRoute: typeof SettingsAppsWeldhrRoute
+  SettingsAppsWeldmeetRoute: typeof SettingsAppsWeldmeetRoute
   SettingsAppsWeldmergeRoute: typeof SettingsAppsWeldmergeRoute
   SettingsAppsWeldpanelRoute: typeof SettingsAppsWeldpanelRoute
   SettingsAppsWeldpassRoute: typeof SettingsAppsWeldpassRoute
@@ -15829,6 +15849,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsAppsWeldflowRoute: SettingsAppsWeldflowRoute,
   SettingsAppsWeldformsRoute: SettingsAppsWeldformsRoute,
   SettingsAppsWeldhrRoute: SettingsAppsWeldhrRoute,
+  SettingsAppsWeldmeetRoute: SettingsAppsWeldmeetRoute,
   SettingsAppsWeldmergeRoute: SettingsAppsWeldmergeRoute,
   SettingsAppsWeldpanelRoute: SettingsAppsWeldpanelRoute,
   SettingsAppsWeldpassRoute: SettingsAppsWeldpassRoute,

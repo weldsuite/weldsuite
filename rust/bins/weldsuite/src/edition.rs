@@ -336,9 +336,8 @@ pub(crate) const CREDIT_TOP_UP_FEATURE: &str = "credit-top-up";
 pub(crate) const BILLING_FEATURE: &str = "billing";
 
 /// WeldReach's inbox subscription: billing-worker's (Stripe) on Global. Here
-/// inboxes ride on the plan's Mollie charge where plans are billed through
-/// Mollie (`weldsuite_core_billing::addons`, ADR BILL-014); otherwise they are
-/// provisioned unbilled (ADR REACH-010).
+/// a workspace connects the mailboxes it already has, at no extra charge, so
+/// there is nothing to bill or to show.
 pub(crate) const REACH_BILLING_FEATURE: &str = "reach-billing";
 
 /// WeldAgent's sandbox, computer use and web browsing (the `computer:use` and
@@ -680,8 +679,8 @@ impl EditionConfig {
         }
         if !self.plan_billing {
             features.push(BILLING_FEATURE);
-            features.push(REACH_BILLING_FEATURE);
         }
+        features.push(REACH_BILLING_FEATURE);
         if !self.sandbox {
             features.push(AGENT_SANDBOX_FEATURE);
         }
@@ -1245,8 +1244,8 @@ mod tests {
         assert!(problems.is_empty(), "{problems:?}");
         assert!(on.plan_billing);
         assert!(!on.unavailable_features().contains(&BILLING_FEATURE));
-        // WeldReach inboxes ride on the plan's charge.
-        assert!(!on.unavailable_features().contains(&REACH_BILLING_FEATURE));
+        // A connected WeldReach mailbox is never charged for.
+        assert!(on.unavailable_features().contains(&REACH_BILLING_FEATURE));
         let mut body = json!({});
         on.describe(&mut body);
         assert_eq!(body["billingProvider"], "mollie");

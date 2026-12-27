@@ -165,6 +165,7 @@ export function toCrmTask(
     duration: api.duration ?? undefined,
     sourceType: api.sourceType ?? null,
     sourceId: api.sourceId ?? null,
+    hrSource: api.hrSource ?? null,
     stageId: api.stageId ?? null,
     ...(api.customFields ? { customFields: api.customFields } : {}),
   } as CrmTask;

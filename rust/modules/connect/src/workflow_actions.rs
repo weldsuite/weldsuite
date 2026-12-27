@@ -28,7 +28,9 @@ use http::request::Parts;
 use http::{HeaderMap, StatusCode};
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::{Expr, Func};
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, RuntimeErr};
+use sea_orm::{
+    ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect, RuntimeErr,
+};
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events::{
@@ -36,7 +38,7 @@ use weldsuite_catalogs::entity_events::{
     PERSON_CREATED, PERSON_UPDATED, PROJECT_TASK_CREATED,
 };
 use weldsuite_chat_domain::Realtime;
-use weldsuite_chat_domain::text::{js_len, js_prefix, mention_bodies};
+use weldsuite_chat_domain::text::{build_message_preview, mention_bodies};
 use weldsuite_crm_domain::DomainError;
 use weldsuite_db::{PgPool, Tenant, TenantPermissionQueries, orm, utc_now};
 use weldsuite_events::{EntityEvent, EntityEventPublisher, EventContext, EventSource, EventType};
@@ -47,7 +49,8 @@ use weldsuite_permissions::{
 };
 use weldsuite_ports::{DynRealtimePublisher, OutboundHttp};
 use weldsuite_schema::tenant::{
-    chat_channel_members, chat_channels, chat_messages, companies, people, tasks, workspace_members,
+    chat_channel_members, chat_channels, chat_messages, companies, people, projects, tasks,
+    workspace_members,
 };
 
 use crate::TenantDatabases;
@@ -1414,11 +1417,7 @@ async fn post_chat_message(
     })
     .exec_without_returning(&orm(db))
     .await?;
-    let preview = if js_len(content) > 100 {
-        format!("{}...", js_prefix(content, 100))
-    } else {
-        content.to_owned()
-    };
+    let preview = build_message_preview(db, content).await;
     chat_channels::Entity::update_many()
         .col_expr(chat_channels::Column::LastMessageAt, Expr::value(Some(now)))
         .col_expr(
@@ -1563,6 +1562,20 @@ async fn create_task(
     let resolved =
         authorize_owner(performer, owner, "tasks:create", "weldflow", "create tasks").await?;
     let scope_all = owner_holds(&resolved, "projects:scope:all", "weldflow");
+    // First, so a deleted project is named as such rather than as missing
+    // access; and access to every project holds for an id that is none too,
+    // whose task would land where nobody can open it.
+    let live = projects::Entity::find()
+        .filter(projects::Column::Id.eq(project_id))
+        .filter(projects::Column::DeletedAt.is_null())
+        .count(&orm(db))
+        .await?;
+    if live == 0 {
+        return Err(Failure::BadRequest(
+            "The project this step creates tasks in no longer exists. Choose another project."
+                .to_owned(),
+        ));
+    }
     let access = weldsuite_flow_domain::access::resolve_project_access(
         db,
         Some(owner),
@@ -1575,9 +1588,26 @@ async fn create_task(
             "The workflow's owner does not have write access to this project".to_owned(),
         ));
     }
-    let created = weldsuite_flow_domain::tasks::create_task(db, &task, Some(project_id), owner)
-        .await
-        .map_err(|error| Failure::Internal(error.to_string()))?;
+    let created = match weldsuite_flow_domain::tasks::create_task(
+        db,
+        &task,
+        Some(project_id),
+        owner,
+    )
+    .await
+    {
+        Ok(created) => created,
+        Err(weldsuite_flow_domain::tasks::CreateError::InvalidDate) => {
+            let given = task
+                .get("dueDate")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            return Err(Failure::BadRequest(format!(
+                "The due date \"{given}\" is not a date. Use a date such as 2027-01-31, or \"in 3 days\"."
+            )));
+        }
+        Err(error) => return Err(Failure::Internal(error.to_string())),
+    };
     let row = created.row;
     let id = text_of(&row, "id").unwrap_or_default().to_owned();
     let title = text_of(&row, "title").unwrap_or_default().to_owned();

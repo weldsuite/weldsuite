@@ -61,7 +61,43 @@ pub(crate) fn host_state(state: &AppState) -> weldsuite_host::HostState {
             realtime: state.infra.realtime.clone(),
             ..weldsuite_notifications::Notifier::default()
         },
+        certificates: certificates(),
     }
+}
+
+/// The certificates of the host names WeldForms, WeldCommerce and WeldPanel
+/// connected, read through each one's cert-manager adapter. `None` where all
+/// three are off.
+pub(crate) fn certificates() -> Option<weldsuite_host::CertificateLookup> {
+    use weldsuite_host::CertificateApp;
+
+    let forms = crate::forms_domains::custom_domains();
+    let shops = crate::storefront::custom_domains();
+    let panel = crate::panel_monitor::cert_manager_domains();
+    if forms.is_none() && shops.is_none() && panel.is_none() {
+        return None;
+    }
+    Some(Arc::new(move |app, hostname: String| {
+        let (forms, shops, panel) = (forms.clone(), shops.clone(), panel.clone());
+        Box::pin(async move {
+            let hosts = match app {
+                CertificateApp::Panel => {
+                    return match panel {
+                        Some(panel) => panel.inspect(&hostname).await,
+                        None => Ok(None),
+                    }
+                    .map_err(|error| error.message);
+                }
+                CertificateApp::Forms => forms,
+                CertificateApp::Commerce => shops,
+            };
+            match hosts {
+                Some(hosts) => hosts.inspect(&hostname).await,
+                None => Ok(None),
+            }
+            .map_err(|error| error.message)
+        })
+    }))
 }
 
 /// WeldHost's outbound HTTP client, which the public API's DNS record

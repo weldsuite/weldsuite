@@ -65,6 +65,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch deliverable": "Impossible de récupérer le livrable",
   "Failed to fetch digest settings": "Impossible de récupérer les paramètres du récapitulatif",
   "Failed to fetch directory channels": "Impossible de récupérer les canaux de l'annuaire",
+  "Failed to fetch the certificates": "Impossible de récupérer les certificats",
   "Failed to fetch domain": "Impossible de récupérer le domaine",
   "Failed to fetch domain transfer": "Impossible de récupérer le transfert de domaine",
   "Failed to fetch domains": "Impossible de récupérer les domaines",

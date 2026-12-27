@@ -342,6 +342,33 @@ export interface DomainRenewalPrice {
   priceIncludesVat: boolean;
 }
 
+/**
+ * Where a connected host name's SSL certificate stands. `pending`: its DNS
+ * isn't in place yet; `renewal_failed`: still valid, but not renewing.
+ */
+export type DomainCertificateStatus =
+  | 'pending'
+  | 'issuing'
+  | 'active'
+  | 'renewal_failed'
+  | 'expired'
+  | 'failed';
+
+/** `GET /domains/:id/certificates`: a host name at or under the domain that an app is connected to. */
+export interface DomainCertificate {
+  hostname: string;
+  /** The app's code, such as `weldforms`. */
+  app: string;
+  /** The page in the platform where the app manages this host name. */
+  managePath: string;
+  status: DomainCertificateStatus;
+  /** Null before the first certificate, or when it can't be read. */
+  expiresAt: string | null;
+  renewsAt: string | null;
+  /** Why it isn't active, in English, from the DNS check or the certificate authority. */
+  error: string | null;
+}
+
 export type RenewDomainResponse = Domain & {
   renewal: DomainRenewalOutcome;
   checkoutUrl: string | null;

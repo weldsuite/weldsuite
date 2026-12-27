@@ -138,6 +138,15 @@ pub async fn require_integration(db: &PgPool, code: &str) -> Result<(), OutsideE
     }
 }
 
+/// [`require`] for the mail server at `host`: servers of EU or unknown
+/// providers pass.
+pub async fn require_mail_host(db: &PgPool, host: &str) -> Result<(), OutsideEuError> {
+    match ServiceId::for_mail_host(host) {
+        Some(service) => require(db, service).await,
+        None => Ok(()),
+    }
+}
+
 /// [`Enforcement::allowed`] on the install's enforcement.
 pub async fn allowed(db: &PgPool, service: ServiceId, context: &str) -> bool {
     Enforcement::current().allowed(db, service, context).await

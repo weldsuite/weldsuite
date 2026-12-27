@@ -83,6 +83,9 @@ pub(crate) fn draft_schema() -> Value {
 /// action types. Integration actions carry theirs as `inputs` in the catalog.
 const BUILTIN_ACTION_CONFIG_FIELDS: &[(&str, &[&str])] = &[
     ("send_email", &["to", "subject", "body"]),
+    ("read_email", &["emailId"]),
+    ("reply_email", &["emailId", "body", "subject"]),
+    ("read_web_pages", &["urls", "maxCharacters"]),
     ("send_sms", &["to", "body"]),
     ("send_notification", &["title", "userIds"]),
     ("slack_message", &["channel", "text"]),
