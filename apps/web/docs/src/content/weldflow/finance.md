@@ -75,9 +75,11 @@ The **Forecast history** shows every manual forecast with its reason. Click **Us
 
 **Invoicing** shows what of the project is **Invoiced**, **In draft** and still to invoice: the **Unbilled hours** and their value. You need access to WeldBooks to see it.
 
-Click **Invoice unbilled hours** to open the project's billable hours in WeldBooks and put them on an invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).
+Before you can invoice, set the project's **Customer** and **Hourly rate** under **Settings → General → Billing**.
 
-Hours that are on an invoice are marked **Invoiced** in the timesheet and can't be changed there. To change them, credit the invoice first.
+Click **Create invoice** to open the project's billable hours in WeldBooks and put them on an invoice. See [Invoice tracked hours](/weldbooks/quotes-and-recurring#invoice-tracked-hours).
+
+Hours that are on an invoice are marked **Invoiced** in the timesheet and can't be changed there. To change them, credit the whole invoice first.
 
 ---
 

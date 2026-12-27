@@ -35,6 +35,8 @@ function entry(id: string, projectId: string, user: string, date: string, hours:
     date,
     userId: user,
     userName: user.toUpperCase(),
+    taskId: `tsk_${user}`,
+    taskTitle: `Task of ${user}`,
     description: `Work ${id}`,
     activity: id === 'd' ? 'Build' : 'Design',
     hours,
@@ -55,6 +57,17 @@ const sample = (): TimedEntry[] => [
 ];
 
 describe('the invoice lines preview, as the server groups them', () => {
+  it('makes a line per task, and one for the hours without a task', () => {
+    const entries = sample();
+    entries[2] = { ...entries[2]!, taskId: null, taskTitle: null };
+    expect(groupTimeLines(entries, 'task', 'en').map((line) => line.description)).toEqual([
+      'Project x · Task of ann · 24 Nov · 4 h',
+      'Project x · Task of bob · 25 Nov · 4.5 h',
+      'Project x · 26 Nov · 4 h',
+      'Project y · Task of ann · 26 Nov · 1 h',
+    ]);
+  });
+
   it('makes a line per project: hours times the rate, the dates as a short range', () => {
     const lines = groupTimeLines(sample(), 'project', 'en');
     expect(lines).toHaveLength(2);

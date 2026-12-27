@@ -35,6 +35,23 @@ export const flowFinance = {
     set: 'Definir un presupuesto',
   },
 
+  billing: {
+    title: 'Facturación',
+    description: 'A quién factura WeldBooks las horas de este proyecto y con qué tarifa.',
+    billable: 'Las horas de este proyecto se pueden facturar',
+    customer: 'Cliente',
+    noCustomer: 'Sin cliente',
+    linkedCustomer: 'Cliente vinculado',
+    searchCustomer: 'Buscar empresas',
+    removeCustomer: 'Quitar',
+    rate: 'Tarifa por hora ({currency})',
+    save: 'Guardar facturación',
+    saving: 'Guardando…',
+    saved: 'Facturación guardada',
+    saveFailed: 'No se pudieron guardar los ajustes de facturación',
+    loadFailed: 'No se pudieron cargar los ajustes de facturación.',
+  },
+
   sources: {
     time: 'Tiempo',
     bill: 'Factura de compra',

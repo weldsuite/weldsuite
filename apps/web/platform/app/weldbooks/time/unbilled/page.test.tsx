@@ -134,6 +134,21 @@ describe('Unbilled time: the customers and their hours', () => {
     expect(api.get).toHaveBeenCalledWith('/accounting-time/unbilled');
   });
 
+  it('asks only for the hours of the chosen period, and for all of them again once it is cleared', async () => {
+    const user = userEvent.setup();
+    serve();
+    renderWithProviders(<UnbilledTimePage />);
+    await screen.findByRole('table');
+    await user.click(screen.getByRole('button', { name: copy.periodFrom }));
+    const days = await screen.findByRole('grid');
+    await user.click(within(days).getAllByRole('button').find((day) => day.textContent === '15')!);
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith(expect.stringMatching(/unbilled\?from=\d{4}-\d{2}-15$/)));
+    api.get.mockClear();
+    await user.click(screen.getByRole('button', { name: copy.periodClear }));
+    expect(screen.queryByRole('button', { name: copy.periodClear })).not.toBeInTheDocument();
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+  });
+
   it('shows another customer’s hours when it is picked, and opens on the customer the address names', async () => {
     const user = userEvent.setup();
     serve();
@@ -365,7 +380,7 @@ describe('Unbilled time: adding to an existing draft', () => {
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/invoices/from-time', {
         timeEntryIds: ['te_1', 'te_2', 'te_3'],
-        grouping: 'project',
+        grouping: 'task',
         invoiceId: 'inv_d2',
       }),
     );

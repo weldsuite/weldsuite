@@ -18,7 +18,9 @@
 //! as in every WeldCRM table) or the older `customer_id`. Either may hold the
 //! party's own id or the id of the CRM company or person the party wraps; the
 //! project's `counterparty_id` wins, then `customer_id`, party id before
-//! company or person id.
+//! company or person id. A WeldCRM company or person that has no party yet
+//! counts under its own id; it becomes a WeldBooks contact when its hours are
+//! invoiced.
 //!
 //! # The rate
 //!
@@ -34,12 +36,12 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder};
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Value, json};
 use time::Date;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_schema::tenant::{
-    parties, project_members, projects, time_entries, workspace_members,
+    companies, parties, people, project_members, projects, tasks, time_entries, workspace_members,
 };
 
 /// The statuses of a time entry that is not up for invoicing.
@@ -71,9 +73,12 @@ pub struct Priced {
     pub id: String,
     pub project_id: String,
     pub project_name: String,
-    /// The WeldBooks contact the project belongs to.
+    /// The WeldBooks contact the project belongs to, or its WeldCRM company or
+    /// person while that has no contact yet.
     pub contact_id: Option<String>,
     pub contact_name: Option<String>,
+    pub task_id: Option<String>,
+    pub task_title: Option<String>,
     pub user_id: String,
     pub user_name: String,
     pub date: Date,
@@ -138,6 +143,8 @@ pub struct Filter<'a> {
     /// A WeldBooks contact (party).
     pub contact_id: Option<&'a str>,
     pub project_id: Option<&'a str>,
+    /// Entries from this day on.
+    pub from: Option<Date>,
     /// Entries up to and including this day.
     pub to: Option<Date>,
 }
@@ -166,9 +173,9 @@ fn base_rows() -> sea_orm::Select<time_entries::Entity> {
 
 /// The party each of `projects` is for: the project's `counterparty_id`, then
 /// its `customer_id`, as the party's own id first and then as the id of the
-/// company or person the party wraps. Projects with no such party are left
-/// out.
-async fn contacts_of(
+/// company or person the party wraps, else as a WeldCRM company or person that
+/// has no party yet. Projects with no such customer are left out.
+pub async fn contacts_of(
     db: &PgPool,
     projects: &[projects::Model],
 ) -> Result<HashMap<String, (String, String)>, DbErr> {
@@ -187,7 +194,7 @@ async fn contacts_of(
             Condition::any()
                 .add(parties::Column::Id.is_in(keys.clone()))
                 .add(parties::Column::CompanyId.is_in(keys.clone()))
-                .add(parties::Column::PersonId.is_in(keys)),
+                .add(parties::Column::PersonId.is_in(keys.clone())),
         )
         .order_by_asc(parties::Column::CreatedAt)
         .all(&orm(db))
@@ -204,6 +211,10 @@ async fn contacts_of(
             by_person.entry(person).or_insert(party);
         }
     }
+    let known = |key: &str| {
+        by_id.contains_key(key) || by_company.contains_key(key) || by_person.contains_key(key)
+    };
+    let crm = crm_names(db, keys.into_iter().filter(|key| !known(key)).collect()).await?;
     let mut out = HashMap::new();
     for project in projects {
         for key in [&project.counterparty_id, &project.customer_id]
@@ -225,12 +236,80 @@ async fn contacts_of(
                 );
                 break;
             }
+            if let Some(name) = crm.get(key) {
+                out.insert(project.id.clone(), (key.clone(), name.clone()));
+                break;
+            }
         }
     }
     Ok(out)
 }
 
-/// `rows` with their project, customer, member and rate.
+/// The names of the live WeldCRM companies and people among `ids`.
+async fn crm_names(db: &PgPool, ids: Vec<String>) -> Result<HashMap<String, String>, DbErr> {
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let mut out: HashMap<String, String> = people::Entity::find()
+        .filter(people::Column::Id.is_in(ids.clone()))
+        .filter(people::Column::DeletedAt.is_null())
+        .all(&orm(db))
+        .await?
+        .into_iter()
+        .map(|person| (person.id, person.display_name))
+        .collect();
+    out.extend(
+        companies::Entity::find()
+            .filter(companies::Column::Id.is_in(ids))
+            .filter(companies::Column::DeletedAt.is_null())
+            .all(&orm(db))
+            .await?
+            .into_iter()
+            .map(|company| (company.id, company.display_name)),
+    );
+    Ok(out)
+}
+
+/// The titles of the tasks `rows` were tracked on, by task id.
+async fn task_titles(
+    db: &PgPool,
+    rows: &[time_entries::Model],
+) -> Result<HashMap<String, String>, DbErr> {
+    let ids: HashSet<String> = rows.iter().filter_map(|row| row.task_id.clone()).collect();
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    Ok(tasks::Entity::find()
+        .select_only()
+        .column(tasks::Column::Id)
+        .column(tasks::Column::Title)
+        .filter(tasks::Column::Id.is_in(ids))
+        .into_tuple::<(String, String)>()
+        .all(&orm(db))
+        .await?
+        .into_iter()
+        .collect())
+}
+
+/// The names of the members `users`, by user id.
+async fn member_names(db: &PgPool, users: Vec<String>) -> Result<HashMap<String, String>, DbErr> {
+    Ok(workspace_members::Entity::find()
+        .filter(workspace_members::Column::UserId.is_in(users))
+        .all(&orm(db))
+        .await?
+        .into_iter()
+        .map(|member| {
+            let name = member
+                .name
+                .filter(|n| !n.is_empty())
+                .or(member.email)
+                .unwrap_or_default();
+            (member.user_id, name)
+        })
+        .collect())
+}
+
+/// `rows` with their project, customer, task, member and rate.
 async fn priced(
     db: &PgPool,
     rows: Vec<time_entries::Model>,
@@ -276,20 +355,8 @@ async fn priced(
             ))
         })
         .collect();
-    let names: HashMap<String, String> = workspace_members::Entity::find()
-        .filter(workspace_members::Column::UserId.is_in(users))
-        .all(&orm(db))
-        .await?
-        .into_iter()
-        .map(|member| {
-            let name = member
-                .name
-                .filter(|n| !n.is_empty())
-                .or(member.email)
-                .unwrap_or_default();
-            (member.user_id, name)
-        })
-        .collect();
+    let names = member_names(db, users).await?;
+    let titles = task_titles(db, &rows).await?;
     let mut out = Vec::new();
     for row in rows {
         let Some(project_id) = row.project_id.clone() else {
@@ -314,6 +381,13 @@ async fn priced(
             project_id,
             contact_id: contact.map(|c| c.0.clone()),
             contact_name: contact.map(|c| c.1.clone()),
+            task_title: row
+                .task_id
+                .as_ref()
+                .and_then(|id| titles.get(id))
+                .filter(|title| !title.trim().is_empty())
+                .cloned(),
+            task_id: row.task_id,
             user_name: names.get(&row.user_id).cloned().unwrap_or_default(),
             user_id: row.user_id,
             date: row.date,
@@ -351,6 +425,9 @@ pub async fn unbilled_entries(
         .filter(time_entries::Column::Status.is_not_in(NOT_BILLABLE_STATUSES));
     if let Some(project) = filter.project_id {
         query = query.filter(time_entries::Column::ProjectId.eq(project));
+    }
+    if let Some(from) = filter.from {
+        query = query.filter(time_entries::Column::Date.gte(from));
     }
     if let Some(to) = filter.to {
         query = query.filter(time_entries::Column::Date.lte(to));
@@ -475,6 +552,8 @@ fn entry_json(entry: &Priced) -> Value {
     json!({
         "id": entry.id,
         "date": entry.date.to_string(),
+        "taskId": entry.task_id,
+        "taskTitle": entry.task_title,
         "userId": entry.user_id,
         "userName": entry.user_name,
         "description": entry.description,
@@ -569,6 +648,8 @@ mod tests {
             project_name: format!("Project {project}"),
             contact_id: Some(contact.to_owned()),
             contact_name: Some(format!("Customer {contact}")),
+            task_id: None,
+            task_title: None,
             user_id: "u1".to_owned(),
             user_name: "Ann".to_owned(),
             date: Date::from_calendar_date(2026, time::Month::November, 24).unwrap(),

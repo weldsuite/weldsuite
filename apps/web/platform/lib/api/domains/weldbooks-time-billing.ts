@@ -29,6 +29,8 @@ export interface UnbilledEntry {
   date: string;
   userId: string;
   userName: string;
+  taskId: string | null;
+  taskTitle: string | null;
   description: string | null;
   activity: string | null;
   /** Decimal text, up to two decimals. */
@@ -48,6 +50,7 @@ export interface UnbilledProject {
 
 /** A customer billed in two currencies appears once per currency. */
 export interface UnbilledCustomer {
+  /** `contactId` is the WeldCRM company or person while it has no WeldBooks contact yet. */
   customer: { contactId: string; name: string };
   hours: string;
   amount: string;
@@ -58,11 +61,13 @@ export interface UnbilledCustomer {
 export interface UnbilledParams {
   customerId?: string;
   projectId?: string;
+  /** Only time from this date on (`YYYY-MM-DD`). */
+  from?: string;
   /** Only time up to and including this date (`YYYY-MM-DD`). */
   to?: string;
 }
 
-export const TIME_GROUPINGS = ['project', 'person', 'activity', 'entry'] as const;
+export const TIME_GROUPINGS = ['task', 'project', 'person', 'activity', 'entry'] as const;
 export type TimeGrouping = (typeof TIME_GROUPINGS)[number];
 
 export interface InvoiceFromTimeInput {
@@ -90,12 +95,21 @@ export interface FinanceAmount {
   amount: string;
 }
 
+/** The unbilled hours of a project in one currency. */
+export interface UnbilledSum extends FinanceAmount {
+  /** Decimal text, up to two decimals. */
+  hours: string;
+}
+
 export interface ProjectFinance {
   projectId: string;
+  /** Who the project is billed to; null when no customer is set, so none of its hours can be invoiced. */
+  customer: { contactId: string; name: string } | null;
+  isBillable: boolean;
   invoiced: FinanceAmount[];
   draft: FinanceAmount[];
   /** Only for a member who may read time. */
-  unbilled?: { hours: string; amount: FinanceAmount[] };
+  unbilled?: UnbilledSum[];
   /** Only for a member who may read bills. */
   costs?: FinanceAmount[];
 }

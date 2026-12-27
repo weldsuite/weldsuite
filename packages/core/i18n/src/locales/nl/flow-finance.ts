@@ -42,6 +42,23 @@ export const flowFinance = {
     set: 'Budget instellen',
   },
 
+  billing: {
+    title: 'Facturering',
+    description: 'Wie WeldBooks factureert voor de uren van dit project, en tegen welk tarief.',
+    billable: 'De uren van dit project kunnen worden gefactureerd',
+    customer: 'Klant',
+    noCustomer: 'Geen klant',
+    linkedCustomer: 'Gekoppelde klant',
+    searchCustomer: 'Bedrijven zoeken',
+    removeCustomer: 'Verwijderen',
+    rate: 'Uurtarief ({currency})',
+    save: 'Facturering opslaan',
+    saving: 'Opslaan…',
+    saved: 'Facturering opgeslagen',
+    saveFailed: 'De factureringsinstellingen konden niet worden opgeslagen',
+    loadFailed: 'De factureringsinstellingen konden niet worden geladen.',
+  },
+
   sources: {
     time: 'Tijd',
     bill: 'Factuur',

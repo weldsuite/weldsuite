@@ -241,6 +241,9 @@ pub(crate) async fn finalize_invoice(
     if text(&invoice, "type") == Some("credit_note") && booked {
         credit_applied = apply_credit_note_on_finalize(db, invoice_id).await?;
     }
+    if text(&invoice, "type") == Some("credit_note") && posted.journal_entry_id.is_some() {
+        crate::time_billing::release_credited(db, &invoice).await?;
+    }
     let mut tax_sync = None;
     if sales_tax && booked {
         let sync = sync_invoice_with_provider(db, invoice_id, opts.runtime).await?;

@@ -135,6 +135,8 @@ function subKey(entry: TimedEntry, grouping: TimeGrouping): string {
   switch (grouping) {
     case 'project':
       return '';
+    case 'task':
+      return entry.taskId ?? '';
     case 'person':
       return entry.userId;
     case 'activity':
@@ -148,7 +150,8 @@ function lineDescription(list: readonly TimedEntry[], grouping: TimeGrouping, lo
   const first = list[0]!;
   const dates = list.map((entry) => entry.date).sort((a, b) => a.localeCompare(b));
   const parts: string[] = [first.projectName];
-  if (grouping === 'person') parts.push(first.userName);
+  if (grouping === 'task' && first.taskTitle) parts.push(first.taskTitle);
+  else if (grouping === 'person') parts.push(first.userName);
   else if (grouping === 'activity' && first.activity) parts.push(first.activity);
   parts.push(dateRange(dates[0]!, dates[dates.length - 1]!, locale));
   if (grouping === 'entry') {
