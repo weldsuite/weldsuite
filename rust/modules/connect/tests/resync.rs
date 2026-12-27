@@ -179,8 +179,14 @@ async fn a_workflow_written_by_the_api_starts() {
         1
     );
 
-    // The same event again changes nothing.
-    handle("workflow", "updated", json!({ "id": "wf_resync" })).await;
+    // The same events again, also at the same time, change nothing.
+    exec(
+        &tenant,
+        "delete from workflow_schedules where workflow_id = 'wf_resync'",
+    )
+    .await;
+    let again = || handle("workflow", "updated", json!({ "id": "wf_resync" }));
+    tokio::join!(again(), again(), again());
     assert_eq!(triggers(&tenant).await, (2, 1));
 
     exec(
