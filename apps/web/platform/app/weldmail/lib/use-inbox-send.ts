@@ -11,6 +11,7 @@ import {
   uploadMailAttachments,
   type MailAttachmentRef,
 } from './upload-attachments';
+import { useFollowUpAfterSend } from './use-follow-up-after-send';
 import { useNotifySendError } from './use-notify-send-error';
 
 export interface InboxMail {
@@ -23,6 +24,8 @@ export interface InboxMail {
   files: File[];
   /** When it goes out; null sends it now. */
   scheduledFor: Date | null;
+  /** Days without a reply after which to remind the sender; null for no reminder. */
+  followUpDays: number | null;
 }
 
 /**
@@ -34,10 +37,11 @@ export function useInboxSend(accountId: string) {
   const { t } = useI18n();
   const { getClient } = useAppApiClient();
   const notifySendError = useNotifySendError();
+  const followUpAfterSend = useFollowUpAfterSend();
 
   return useCallback(
     async (mail: InboxMail, texts: { sent: string; failed: string }): Promise<boolean> => {
-      const { files, scheduledFor, ...fields } = mail;
+      const { files, scheduledFor, followUpDays, ...fields } = mail;
       const htmlBody = mail.body.replaceAll('\n', '<br>');
       const failed = scheduledFor ? t.mail.floatingCompose.failedToScheduleEmail : texts.failed;
 
@@ -66,6 +70,7 @@ export function useInboxSend(accountId: string) {
           notifySendError(result, failed);
           return false;
         }
+        void followUpAfterSend(result.data?.messageId, followUpDays, scheduledFor);
       } catch {
         toast.error(failed);
         return false;
@@ -78,6 +83,6 @@ export function useInboxSend(accountId: string) {
       );
       return true;
     },
-    [accountId, getClient, notifySendError, t],
+    [accountId, followUpAfterSend, getClient, notifySendError, t],
   );
 }

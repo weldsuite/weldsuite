@@ -1798,6 +1798,7 @@
   "Redirect": "Omdirigering",
   "Refresh failed": "Uppdateringen misslyckades",
   "Relationship": "Relation",
+  "Reminder": "Påminnelse",
   "Remove the connection to switch between OpenID Connect and SAML.": "Ta bort anslutningen för att byta mellan OpenID Connect och SAML.",
   "Remove the identity provider connection before changing the domain.": "Ta bort identitetsleverantörens anslutning innan du ändrar domänen.",
   "Remove the identity provider connection before removing the domain.": "Ta bort identitetsleverantörens anslutning innan du tar bort domänen.",

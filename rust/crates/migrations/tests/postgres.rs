@@ -18,6 +18,7 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use sqlx::{Connection, PgConnection};
+use tokio::sync::Mutex;
 use weldsuite_db::{Keyring, encrypt_field, encrypt_workspace_database_url};
 use weldsuite_migrations::{
     DatabaseOptions, Folder, Journal, MigrateError, Migration, check_journal, list_tenants,
@@ -26,6 +27,12 @@ use weldsuite_migrations::{
 
 /// No tags.
 const NONE: [String; 0] = [];
+
+/// Held by each test that runs a whole embedded journal. That is one
+/// transaction with a lock on every table and index it creates, thousands of
+/// them, and the server's lock table is shared by all its databases: two at
+/// once can run a default Postgres "out of shared memory".
+static WHOLE_JOURNAL: Mutex<()> = Mutex::const_new(());
 
 /// A database made for one test.
 struct Scratch {
@@ -115,6 +122,7 @@ async fn table_exists(conn: &mut PgConnection, schema: &str, table: &str) -> boo
 
 #[tokio::test]
 async fn a_fresh_tenant_database_reaches_the_journal_level_with_drizzles_rows() {
+    let _turn = WHOLE_JOURNAL.lock().await;
     let Some(db) = Scratch::new("fresh").await else {
         return;
     };
@@ -145,6 +153,7 @@ async fn a_fresh_tenant_database_reaches_the_journal_level_with_drizzles_rows() 
 
 #[tokio::test]
 async fn the_master_keeps_its_rows_in_the_drizzle_schema() {
+    let _turn = WHOLE_JOURNAL.lock().await;
     let Some(db) = Scratch::new("master").await else {
         return;
     };
@@ -179,6 +188,7 @@ async fn the_master_keeps_its_rows_in_the_drizzle_schema() {
 
 #[tokio::test]
 async fn an_older_releases_database_gets_the_rest() {
+    let _turn = WHOLE_JOURNAL.lock().await;
     let Some(db) = Scratch::new("partial").await else {
         return;
     };
@@ -354,6 +364,7 @@ async fn two_runners_on_one_database_take_turns() {
 
 #[tokio::test]
 async fn lists_the_tenants_the_typescript_runner_would_migrate() {
+    let _turn = WHOLE_JOURNAL.lock().await;
     let Some(master) = Scratch::new("tenants").await else {
         return;
     };

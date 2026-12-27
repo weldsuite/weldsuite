@@ -1,6 +1,6 @@
 ---
 title: Send and reply to email
-description: Read conversations, write new mail, reply and forward, attach files and schedule a message for later in WeldMail.
+description: Read conversations, write new mail, reply and forward, attach files, schedule a message for later and get a reminder when nobody replies in WeldMail.
 ---
 
 Read your mail as conversations, write new messages, and answer from the conversation itself. {% .lead %}
@@ -91,6 +91,19 @@ Scheduled messages wait in **Scheduled** until they go out. Open one to change i
 {% callout title="Attachments and cancelled messages" %}
 Drafts cannot hold attachments yet. When you cancel a scheduled message with attachments, it goes back to **Drafts** without them, so attach them again before you send it.
 {% /callout %}
+
+---
+
+## Get a reminder when nobody replies
+
+1. Write a new message, a reply or a forward as usual.
+2. Click the bell, **Remind me if nobody replies**, in the toolbar.
+3. Pick after how many days, from 1 to 30. For a scheduled message the days count from when it goes out.
+4. Send or schedule the message.
+
+If nobody has answered by then, you get a notification and the conversation comes back to the top of your **Inbox**. A reply cancels the reminder. Automatic answers, such as an out-of-office message, do not count as a reply.
+
+The open conversation shows when your reminder comes. Click **Remove reminder** there to drop it. Reminders are your own: in a shared mailbox, colleagues do not see yours, but the conversation comes back to the inbox for everyone.
 
 ---
 

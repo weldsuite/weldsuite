@@ -1803,6 +1803,7 @@
   "Refresh failed": "Oppdatering mislyktes",
   "Relationship": "Relasjon",
   "Release": "Utgivelse",
+  "Reminder": "Påminnelse",
   "Remove the connection to switch between OpenID Connect and SAML.": "Fjern tilkoblingen for å bytte mellom OpenID Connect og SAML.",
   "Remove the identity provider connection before changing the domain.": "Fjern tilkoblingen til identitetsleverandøren før du endrer domenet.",
   "Remove the identity provider connection before removing the domain.": "Fjern tilkoblingen til identitetsleverandøren før du fjerner domenet.",

@@ -2634,6 +2634,12 @@ cron:
       enabled: true
       schedule: "40 3 * * *"
       activeDeadlineSeconds: 3000
+    # WeldMail: "remind me if nobody replies" reminders that came due, for the
+    # workspaces the mail_follow_up due index lists.
+    mail-follow-ups:
+      enabled: true
+      schedule: "* * * * *"
+      activeDeadlineSeconds: 55
     # WeldMail: hard-delete mail that has been in Trash or Spam, or deleted,
     # for more than 30 days, for the workspaces the mail_purge due index
     # lists. A mailbox can keep its Trash and Spam (Settings, Apps,

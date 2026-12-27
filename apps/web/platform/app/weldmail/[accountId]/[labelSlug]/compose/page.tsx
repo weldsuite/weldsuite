@@ -18,6 +18,7 @@ import { useComposeSafe } from '@/contexts/compose-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { withPendingInput } from '@/app/weldmail/components/compose-recipients';
+import { useFollowUpAfterSend } from '@/app/weldmail/lib/use-follow-up-after-send';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import {
@@ -48,6 +49,7 @@ interface ComposeFormSnapshot {
   bccRecipients: string;
   attachedFiles: File[];
   scheduledTime: Date | null;
+  followUpDays: number | null;
   /** The group address chosen in From; empty = the mailbox itself. */
   fromAddress: string | null;
 }
@@ -325,6 +327,7 @@ function useComposeSend({
   const { t } = useI18n();
   const cp = t.mail.composePage;
   const notifySendError = useNotifySendError();
+  const followUpAfterSend = useFollowUpAfterSend();
   const router = useRouter();
   const { getClient } = useAppApiClient();
   const [isSending, setIsSending] = useState(false);
@@ -388,6 +391,7 @@ function useComposeSend({
       });
       if (result.success) {
         toast.success(cp.emailScheduledFor.replace('{date}', formatLocalized(scheduledFor, 'PPp')));
+        await followUpAfterSend(result.data?.messageId, form.followUpDays, scheduledFor);
         await finishSend(`/weldmail/${accountId}/sent`);
       } else {
         notifySendError(result, cp.failedToScheduleEmail);
@@ -424,6 +428,7 @@ function useComposeSend({
 
       if (result.success) {
         toast.success(cp.emailSentSuccessfully);
+        await followUpAfterSend(result.data?.messageId, form.followUpDays);
         await finishSend(`/weldmail/${accountId}/sent`);
       } else {
         notifySendError(result, cp.failedToSendEmail);
@@ -513,6 +518,9 @@ export default function ComposePage(props: ComposePageProps = {}) {
   const [scheduledTime, setScheduledTime] = useState<Date | null>(
     () => composeContext?.composeData.scheduledTime ?? null,
   );
+  const [followUpDays, setFollowUpDays] = useState<number | null>(
+    () => composeContext?.composeData.followUpDays ?? null,
+  );
   const [attachedFiles, setAttachedFiles] = useState<File[]>(
     () => composeContext?.composeData.attachedFiles ?? [],
   );
@@ -594,6 +602,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
       bcc: bccRecipients,
       attachedFiles,
       scheduledTime,
+      followUpDays,
       accountId,
       fromAddress,
     };
@@ -619,6 +628,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
     bccRecipients,
     attachedFiles,
     scheduledTime,
+    followUpDays,
     fromAddress,
   };
   const { isSending, handleSend } = useComposeSend({
@@ -710,6 +720,8 @@ export default function ComposePage(props: ComposePageProps = {}) {
       onAttachedFilesChange={setAttachedFiles}
       scheduledTime={scheduledTime}
       onScheduledTimeChange={setScheduledTime}
+      followUpDays={followUpDays}
+      onFollowUpDaysChange={setFollowUpDays}
       isReply={!!inReplyTo}
       onAiGenerate={ai.generateAiDraft}
       onSend={() => void handleSend()}

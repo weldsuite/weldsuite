@@ -11,6 +11,8 @@ interface ComposeData {
   bcc?: string;
   attachedFiles?: File[];
   scheduledTime?: Date | null;
+  /** Days without a reply after which the sender is reminded. */
+  followUpDays?: number | null;
   inReplyTo?: string;
   accountId?: string;
   /** A group address the mail is sent as (the account must be a member); empty = the account itself. */
@@ -53,6 +55,7 @@ const defaultComposeData: ComposeData = {
   bcc: '',
   attachedFiles: [],
   scheduledTime: null,
+  followUpDays: null,
 };
 
 const ComposeContext = createContext<ComposeContextType | undefined>(undefined);

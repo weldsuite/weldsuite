@@ -53,6 +53,7 @@ import { createMailGroupsApi } from '@weldsuite/app-api-client/domains/mail-grou
 import { createMailRulesApi } from '@weldsuite/app-api-client/domains/mail-rules';
 import { createMailDomainsApi } from '@weldsuite/app-api-client/domains/mail-domains';
 import { createMailScheduledApi } from '@weldsuite/app-api-client/domains/mail-scheduled';
+import { createMailFollowUpsApi } from '@weldsuite/app-api-client/domains/mail-follow-ups';
 import { createMailSnoozeApi } from '@weldsuite/app-api-client/domains/mail-snooze';
 import { createMailSubscriptionsApi } from '@weldsuite/app-api-client/domains/mail-subscriptions';
 import { createMailSyncApi } from '@weldsuite/app-api-client/domains/mail-sync';
@@ -237,6 +238,7 @@ export function useAppApi() {
       mailRules: createMailRulesApi(lazyClient),
       mailDomains: createMailDomainsApi(lazyClient),
       mailScheduled: createMailScheduledApi(lazyClient),
+      mailFollowUps: createMailFollowUpsApi(lazyClient),
       mailSnooze: createMailSnoozeApi(lazyClient),
       mailSubscriptions: createMailSubscriptionsApi(lazyClient),
       mailSync: createMailSyncApi(lazyClient),

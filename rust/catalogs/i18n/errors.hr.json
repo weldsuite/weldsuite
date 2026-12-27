@@ -1809,6 +1809,7 @@
   "Refresh failed": "Osvježavanje nije uspjelo",
   "Relationship": "Odnos",
   "Release": "Izdanje",
+  "Reminder": "Podsjetnik",
   "Remove the connection to switch between OpenID Connect and SAML.": "Uklonite vezu za prebacivanje između OpenID Connecta i SAML-a.",
   "Remove the identity provider connection before changing the domain.": "Uklonite vezu s pružateljem identiteta prije promjene domene.",
   "Remove the identity provider connection before removing the domain.": "Uklonite vezu s pružateljem identiteta prije uklanjanja domene.",

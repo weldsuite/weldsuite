@@ -128,7 +128,6 @@ export const sweep = {
       "scheduleSendAction": "Verzending plannen",
       "searchRelated": "Gerelateerd zoeken",
       "sendAndArchive": "Verzenden en archiveren",
-      "setReminder": "Herinnering instellen",
       "subject": "Onderwerp",
       "to": "Aan",
       "typeYourReply": "Typ uw antwoord..."

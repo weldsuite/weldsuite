@@ -539,6 +539,19 @@ export const mail = {
     },
 
     // Shared compose toolbar tooltips
+    // "Remind me if nobody replies", in compose and on the thread
+    followUp: {
+      set: 'Herinner me als niemand antwoordt',
+      none: 'Geen herinnering',
+      afterOneDay: 'Na 1 dag',
+      afterDays: 'Na {n} dagen',
+      activeOneDay: 'Herinnering na 1 dag zonder antwoord',
+      activeDays: 'Herinnering na {n} dagen zonder antwoord',
+      notice: 'Je krijgt op {date} een herinnering als niemand antwoordt.',
+      remove: 'Herinnering verwijderen',
+      setFailed: 'De e-mail is verstuurd, maar de herinnering kon niet worden ingesteld',
+      removeFailed: 'De herinnering kon niet worden verwijderd',
+    },
     // Email templates in compose
     templates: {
       insert: 'Sjabloon invoegen',
@@ -1344,7 +1357,6 @@ export const mail = {
       linkInserted: 'Link ingevoegd',
       emojiPickerComingSoon: 'Emoji-kiezer komt binnenkort',
       driveIntegrationComingSoon: 'Drive-integratie komt binnenkort',
-      reminderSet: 'Herinnering ingesteld',
       moreOptionsComingSoon: 'Meer opties komen binnenkort',
       draftDiscarded: 'Concept verwijderd',
       replySentSuccessfully: 'Antwoord succesvol verzonden',

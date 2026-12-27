@@ -1809,6 +1809,7 @@
   "Refresh failed": "Rifreskimi dështoi",
   "Relationship": "Marrëdhënie",
   "Release": "Versioni",
+  "Reminder": "Kujtesë",
   "Remove the connection to switch between OpenID Connect and SAML.": "Hiqni lidhjen për të ndërruar mes OpenID Connect dhe SAML.",
   "Remove the identity provider connection before changing the domain.": "Hiqni lidhjen e ofruesit të identitetit përpara se të ndryshoni domenin.",
   "Remove the identity provider connection before removing the domain.": "Hiqni lidhjen e ofruesit të identitetit përpara se të hiqni domenin.",

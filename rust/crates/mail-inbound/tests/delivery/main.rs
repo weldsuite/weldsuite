@@ -8,6 +8,7 @@
     reason = "test fixtures are written in SQL"
 )]
 
+mod follow_ups;
 mod keyword_labels;
 mod muted_threads;
 mod support;

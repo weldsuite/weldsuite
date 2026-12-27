@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
 
-const api = vi.hoisted(() => ({ schedule: vi.fn(), send: vi.fn(), upload: vi.fn(), notify: vi.fn() }));
+const api = vi.hoisted(() => ({ schedule: vi.fn(), send: vi.fn(), upload: vi.fn(), notify: vi.fn(), remind: vi.fn() }));
 
 vi.mock('../lib/api-client', () => ({
   mailApi: { scheduled: { schedule: api.schedule }, messages: { send: api.send, get: vi.fn() } },
@@ -24,6 +24,7 @@ vi.mock('@/hooks/queries/use-mail-queries', () => {
     useToggleMailStar: mutation,
     useMoveToTrash: mutation,
     useArchiveMailMessage: mutation,
+    useSetMailFollowUp: () => ({ mutateAsync: api.remind }),
   };
 });
 vi.mock('../components/template-picker', () => ({ TemplatePicker: () => null }));
@@ -74,8 +75,8 @@ const button = (name: string) => screen.getByRole('button', { name });
 describe('the compose form of the inbox page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    api.schedule.mockResolvedValue({ success: true, data: {} });
-    api.send.mockResolvedValue({ success: true, data: {} });
+    api.schedule.mockResolvedValue({ success: true, data: { messageId: 'msg_new' } });
+    api.send.mockResolvedValue({ success: true, data: { messageId: 'msg_new' } });
     api.upload.mockResolvedValue([{ filename: 'a.txt', contentType: 'text/plain', size: 1, fileKey: 'key_a' }]);
   });
 
@@ -173,6 +174,18 @@ describe('the compose form of the inbox page', () => {
       expect(screen.queryByText('a.txt')).toBeNull();
     });
 
+    it('sets the reminder asked for in the reply', async () => {
+      const user = await openReply();
+      await user.type(screen.getByPlaceholderText(en.sweep.weldmail.compose.typeYourReply), 'Thanks');
+      await user.click(screen.getByTitle(en.mail.followUp.set));
+      await user.click(await screen.findByRole('menuitemradio', { name: en.mail.followUp.afterOneDay }));
+      await user.click(button(en.mail.compose.send));
+
+      await waitFor(() => expect(api.remind).toHaveBeenCalledOnce());
+      expect(api.remind.mock.calls[0][0].messageId).toBe('msg_new');
+      expect(new Date(api.remind.mock.calls[0][0].remindAt).getTime()).toBeGreaterThan(Date.now());
+    });
+
     it('does not take the files of a discarded reply to the next one', async () => {
       const user = await openReply();
       await user.upload(screen.getByTestId('inbox-reply-attach-input'), file);
@@ -200,6 +213,8 @@ describe('the compose form of the inbox page', () => {
       const user = await openReply();
       await user.type(screen.getByPlaceholderText(en.sweep.weldmail.compose.typeYourReply), 'Thanks');
       await user.upload(screen.getByTestId('inbox-reply-attach-input'), file);
+      await user.click(screen.getByTitle(en.mail.followUp.set));
+      await user.click(await screen.findByRole('menuitemradio', { name: en.mail.followUp.afterOneDay }));
       await user.click(screen.getByTitle(en.sweep.weldmail.compose.popOutReply));
       const extra = new File(['b'], 'b.txt', { type: 'text/plain' });
       await user.upload(screen.getByTestId('inbox-popup-attach-input'), extra);
@@ -207,6 +222,7 @@ describe('the compose form of the inbox page', () => {
 
       await waitFor(() => expect(toast.success).toHaveBeenCalledWith(texts.emailSent));
       expect(api.upload.mock.calls[0][2]).toEqual([file, extra]);
+      expect(api.remind).toHaveBeenCalledWith(expect.objectContaining({ messageId: 'msg_new' }));
       expect(screen.queryByTestId('inbox-popup-attach-input')).toBeNull();
     });
   });

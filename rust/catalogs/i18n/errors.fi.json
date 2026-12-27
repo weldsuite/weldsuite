@@ -1809,6 +1809,7 @@
   "Refresh failed": "Päivitys epäonnistui",
   "Relationship": "Suhde",
   "Release": "Julkaisu",
+  "Reminder": "Muistutus",
   "Remove the connection to switch between OpenID Connect and SAML.": "Poista yhteys, jotta voit vaihtaa OpenID Connectin ja SAMLin välillä.",
   "Remove the identity provider connection before changing the domain.": "Poista tunnistuspalveluntarjoajan yhteys ennen verkkotunnuksen vaihtamista.",
   "Remove the identity provider connection before removing the domain.": "Poista tunnistuspalveluntarjoajan yhteys ennen verkkotunnuksen poistamista.",

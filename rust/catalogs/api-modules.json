@@ -168,6 +168,7 @@
       "/api/mail-domains",
       "/api/mail-drafts",
       "/api/mail-folders",
+      "/api/mail-follow-ups",
       "/api/mail-groups",
       "/api/mail-labels",
       "/api/mail-messages",

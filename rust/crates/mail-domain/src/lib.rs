@@ -6,6 +6,7 @@
 //!   or, through the public API, the workspace (shared mailboxes only).
 //! - [`accounts`], [`attachments`], [`drafts`], [`folders`], [`uploads`]:
 //!   what the public API (`/v1/mail-*`) reads and writes beside the store.
+//! - [`follow_ups`]: "remind me if nobody replies" on sent mail.
 //! - [`forward`] (`forwardAndPersist`): the platform's forward and the
 //!   public API's.
 //! - [`analytics`]: WeldMail's Analytics overview (ADR EVT-023): received
@@ -43,6 +44,7 @@ pub mod dmarc_reports;
 pub mod domains;
 pub mod drafts;
 pub mod folders;
+pub mod follow_ups;
 pub mod forward;
 pub mod groups;
 pub mod html;

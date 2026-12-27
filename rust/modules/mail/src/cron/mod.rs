@@ -4,9 +4,11 @@
 //!   score, automatic actions, the platform push, pruning), which a Durable
 //!   Object ran on its own alarm (`StoreLedger::sweep`).
 //! - `mail-trash-purge` (daily): [`purge`].
+//! - `mail-follow-ups` (every minute): [`follow_ups`].
 //!
 //! The snooze sweep on the same trigger belongs to the mailbox workstream.
 
+pub mod follow_ups;
 pub mod purge;
 
 use weldsuite_mail_domain::outbound::{LedgerResult, StoreLedger};

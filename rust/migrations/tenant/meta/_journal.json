@@ -2080,6 +2080,13 @@
       "when": 1798315655647,
       "tag": "0296_invoices_opportunity_id",
       "breakpoints": true
+    },
+    {
+      "idx": 297,
+      "version": "7",
+      "when": 1798328260321,
+      "tag": "0297_mail_follow_ups",
+      "breakpoints": true
     }
   ]
 }

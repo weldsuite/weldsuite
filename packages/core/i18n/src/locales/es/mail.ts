@@ -500,6 +500,19 @@ export const mail = {
     emailSizeExceeded: 'El correo supera el límite de {mb} MB (cuerpo + adjuntos).',
     loadingContacts: 'Cargando...',
   },
+  // "Remind me if nobody replies", in compose and on the thread
+  followUp: {
+    set: 'Recordarme si nadie responde',
+    none: 'Sin recordatorio',
+    afterOneDay: 'Después de 1 día',
+    afterDays: 'Después de {n} días',
+    activeOneDay: 'Recordatorio tras 1 día sin respuesta',
+    activeDays: 'Recordatorio tras {n} días sin respuesta',
+    notice: 'Recibirás un recordatorio el {date} si nadie responde.',
+    remove: 'Quitar recordatorio',
+    setFailed: 'El correo se envió, pero no se pudo establecer el recordatorio',
+    removeFailed: 'No se pudo quitar el recordatorio',
+  },
   // Email templates in compose
   templates: {
     insert: 'Insertar plantilla',
@@ -1297,7 +1310,6 @@ export const mail = {
     linkInserted: 'Enlace insertado',
     emojiPickerComingSoon: 'Selector de emoji próximamente',
     driveIntegrationComingSoon: 'Integración con Drive próximamente',
-    reminderSet: 'Recordatorio establecido',
     moreOptionsComingSoon: 'Más opciones próximamente',
     draftDiscarded: 'Borrador descartado',
     replySentSuccessfully: 'Respuesta enviada correctamente',

@@ -1799,6 +1799,7 @@
   "Refresh failed": "Aggiornamento non riuscito",
   "Relationship": "Relazione",
   "Release": "Rilascio",
+  "Reminder": "Promemoria",
   "Remove the connection to switch between OpenID Connect and SAML.": "Rimuovi la connessione per passare da OpenID Connect a SAML.",
   "Remove the identity provider connection before changing the domain.": "Rimuovi la connessione del provider di identità prima di cambiare il dominio.",
   "Remove the identity provider connection before removing the domain.": "Rimuovi la connessione del provider di identità prima di rimuovere il dominio.",

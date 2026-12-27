@@ -35,6 +35,7 @@ import {
   setSampleMailAccount,
 } from '@/app/weldmail/lib/sample-mail';
 import { findSenderSubscription } from '@/app/weldmail/lib/unsubscribe';
+import type { CreateMailFollowUpInput } from '@weldsuite/app-api-client/schemas/mail-follow-ups';
 import type {
   AssignMailAccountUsersInput,
   CreateMailAccountInput,
@@ -1036,6 +1037,38 @@ export function useUnsnoozeEmail() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: mailKeys.all });
     },
+  });
+}
+
+// =============================================================================
+// Follow-up reminders ("remind me if nobody replies")
+// =============================================================================
+
+/** The user's open reminder on a thread, or null. */
+export function useThreadFollowUp(accountId: string, threadId: string) {
+  const { mailFollowUps } = useAppApi();
+  return useQuery({
+    queryKey: mailKeys.followUp(accountId, threadId),
+    queryFn: async () => (await mailFollowUps.ofThread(accountId, threadId)).data,
+    enabled: Boolean(accountId && threadId),
+  });
+}
+
+export function useSetMailFollowUp() {
+  const { mailFollowUps } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateMailFollowUpInput) => mailFollowUps.create(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.followUps() }),
+  });
+}
+
+export function useCancelMailFollowUp() {
+  const { mailFollowUps } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => mailFollowUps.cancel(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: mailKeys.followUps() }),
   });
 }
 

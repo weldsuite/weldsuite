@@ -8042,7 +8042,7 @@
     },
     {
       "app": "WeldMail",
-      "description": "Read conversations, write new mail, reply and forward, attach files and schedule a message for later in WeldMail.",
+      "description": "Read conversations, write new mail, reply and forward, attach files, schedule a message for later and get a reminder when nobody replies in WeldMail.",
       "path": "/weldmail/send-email",
       "sections": [
         {
@@ -8069,6 +8069,11 @@
           "id": "schedule-a-message",
           "text": "1. Write the message as usual.\n2. Click the **Schedule** button in the toolbar.\n3. Pick a day in the calendar and set the **Time**. You can schedule up to a year ahead.\n4. The send button now shows the time you picked. Click it to schedule the message.\n\nTo send right away after all, open **Schedule** again and choose **Remove schedule**.\n\nScheduled messages wait in **Scheduled** until they go out. Open one to change it:\n\n- **Reschedule** picks a new time.\n- Cancelling it asks **Cancel scheduled email?** Choose **Move to Drafts** to edit it and send it later, or **Keep scheduled**.\n\n**Attachments and cancelled messages**\nDrafts cannot hold attachments yet. When you cancel a scheduled message with attachments, it goes back to **Drafts** without them, so attach them again before you send it.",
           "title": "Schedule a message"
+        },
+        {
+          "id": "get-a-reminder-when-nobody-replies",
+          "text": "1. Write a new message, a reply or a forward as usual.\n2. Click the bell, **Remind me if nobody replies**, in the toolbar.\n3. Pick after how many days, from 1 to 30. For a scheduled message the days count from when it goes out.\n4. Send or schedule the message.\n\nIf nobody has answered by then, you get a notification and the conversation comes back to the top of your **Inbox**. A reply cancels the reminder. Automatic answers, such as an out-of-office message, do not count as a reply.\n\nThe open conversation shows when your reminder comes. Click **Remove reminder** there to drop it. Reminders are your own: in a shared mailbox, colleagues do not see yours, but the conversation comes back to the inbox for everyone.",
+          "title": "Get a reminder when nobody replies"
         },
         {
           "id": "when-a-message-is-not-sent",

@@ -19,6 +19,7 @@ use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_kit::cursor::{atob_url, btoa_url};
 use weldsuite_kit::validation::js_trim;
+use weldsuite_schema::tenant::mail_follow_ups;
 use weldsuite_schema::tenant::mail_messages::{self, Column};
 
 use crate::labels::{
@@ -621,13 +622,19 @@ fn epoch_ms(at: PrimitiveDateTime) -> i64 {
 ///                       coalesce(max(case when not <outgoing> then <date> end),
 ///                                max(<date>)) as latest -- or only max(<date>)
 ///                from mail_messages where deleted_at is null
-///                  and account_id = any(<accounts>) group by 1, 2)
+///                  and account_id = any(<accounts>) group by 1, 2),
+///      reminded as (select account_id, thread_key as tk, max(fired_at) as at
+///                   from mail_follow_ups where fired_at is not null
+///                     and account_id = any(<accounts>) group by 1, 2)
 /// select mt.account_id, mt.tk, d.latest from matching mt join dates d using the thread
 /// where <after the cursor>
 /// order by d.latest desc, mt.account_id asc, mt.tk asc limit … offset …
 /// ```
 ///
-/// `<date>` is `coalesce(received_date, sent_date, created_at)`.
+/// `<date>` is `coalesce(received_date, sent_date, created_at)`. With
+/// `dated_by_received`, `reminded` is left joined and `d.latest` is
+/// `greatest(d.latest, r.at)` throughout: a follow-up reminder that came due
+/// ([`crate::follow_ups`]) lists its thread under that time.
 fn thread_page(
     scope: &Scope,
     condition: Condition,
@@ -676,28 +683,25 @@ fn thread_page(
         .to_owned();
     let col = |table: &Alias, column: &Alias| Expr::col((table.clone(), column.clone()));
     let account = Alias::new("account_id");
-    let mut page = Condition::all();
-    if let Some(cursor) = cursor {
-        #[allow(clippy::cast_possible_truncation)]
-        let at = timestamp(cursor.latest_at as i64);
-        page = page.add(
-            Condition::any().add(col(&d, &latest).lt(at)).add(
-                Condition::all().add(col(&d, &latest).eq(at)).add(
-                    Condition::any()
-                        .add(col(&mt, &account).gt(cursor.account_id.as_str()))
-                        .add(
-                            Condition::all()
-                                .add(col(&mt, &account).eq(cursor.account_id.as_str()))
-                                .add(col(&mt, &tk).gt(cursor.thread_key.as_str())),
-                        ),
-                ),
-            ),
-        );
-    }
-    let select = Query::select()
+    let (reminded, r, reminded_at) = (Alias::new("reminded"), Alias::new("r"), Alias::new("at"));
+    let listed_at = || {
+        if dated_by_received {
+            Expr::from(
+                Func::cust("greatest")
+                    .arg(col(&d, &latest))
+                    .arg(col(&r, &reminded_at)),
+            )
+        } else {
+            col(&d, &latest)
+        }
+    };
+    let page = cursor.map_or_else(Condition::all, |cursor| {
+        after_cursor(cursor, &listed_at, &col(&mt, &account), &col(&mt, &tk))
+    });
+    let mut select = Query::select()
         .expr(col(&mt, &account))
         .expr(col(&mt, &tk))
-        .expr(col(&d, &latest))
+        .expr(listed_at())
         .from_as(matching.clone(), mt.clone())
         .join_as(
             sea_orm::JoinType::InnerJoin,
@@ -708,27 +712,78 @@ fn thread_page(
                 .add(col(&d, &tk).eq(col(&mt, &tk))),
         )
         .cond_where(page)
-        .order_by((d.clone(), latest.clone()), Order::Desc)
+        .order_by_expr(listed_at(), Order::Desc)
         .order_by((mt.clone(), account.clone()), Order::Asc)
         .order_by((mt.clone(), tk.clone()), Order::Asc)
         .limit(u64::try_from(limit).unwrap_or_default())
         .offset(u64::try_from(offset).unwrap_or_default())
         .to_owned();
-    let with = WithClause::new()
-        .cte(
-            CommonTableExpression::new()
-                .query(matching_query)
-                .table_name(matching)
-                .to_owned(),
-        )
-        .cte(
-            CommonTableExpression::new()
-                .query(dates_query)
-                .table_name(dates)
-                .to_owned(),
-        )
-        .to_owned();
+    let mut with = WithClause::new();
+    with.cte(named(matching_query, matching))
+        .cte(named(dates_query, dates));
+    if dated_by_received {
+        let query = reminded_threads(&scope.account_ids, &tk, &reminded_at);
+        with.cte(named(query, reminded.clone()));
+        select.join_as(
+            sea_orm::JoinType::LeftJoin,
+            reminded,
+            r.clone(),
+            Condition::all()
+                .add(col(&r, &account).eq(col(&mt, &account)))
+                .add(col(&r, &tk).eq(col(&mt, &tk))),
+        );
+    }
     select.with(with)
+}
+
+/// `<name> as (<query>)` of a `with`.
+fn named(query: SelectStatement, name: Alias) -> CommonTableExpression {
+    CommonTableExpression::new()
+        .query(query)
+        .table_name(name)
+        .to_owned()
+}
+
+/// The threads after `cursor`: listed earlier, or at the same time and later
+/// by mailbox and thread.
+fn after_cursor(
+    cursor: &ThreadCursor,
+    listed_at: &dyn Fn() -> Expr,
+    account: &Expr,
+    thread: &Expr,
+) -> Condition {
+    use sea_orm::ExprTrait as _;
+    #[allow(clippy::cast_possible_truncation)]
+    let at = timestamp(cursor.latest_at as i64);
+    let later_thread = Condition::any()
+        .add(account.clone().gt(cursor.account_id.as_str()))
+        .add(
+            Condition::all()
+                .add(account.clone().eq(cursor.account_id.as_str()))
+                .add(thread.clone().gt(cursor.thread_key.as_str())),
+        );
+    Condition::any()
+        .add(listed_at().lt(at))
+        .add(Condition::all().add(listed_at().eq(at)).add(later_thread))
+}
+
+/// The threads of these mailboxes with a follow-up reminder that came due,
+/// and when the last one did.
+fn reminded_threads(account_ids: &[String], tk: &Alias, at: &Alias) -> SelectStatement {
+    use mail_follow_ups::Column as F;
+    Query::select()
+        .column(F::AccountId)
+        .expr_as(Expr::col(F::ThreadKey), tk.clone())
+        .expr_as(Func::max(Expr::col(F::FiredAt)), at.clone())
+        .from(mail_follow_ups::Entity)
+        .cond_where(
+            Condition::all()
+                .add(F::FiredAt.is_not_null())
+                .add(F::AccountId.is_in(account_ids)),
+        )
+        .group_by_col(F::AccountId)
+        .group_by_col(F::ThreadKey)
+        .to_owned()
 }
 
 /// `enrichThreadContacts(db, summaries)`: every message's sender resolved,

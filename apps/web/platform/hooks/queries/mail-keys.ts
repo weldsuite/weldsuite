@@ -56,6 +56,9 @@ export const mailKeys = {
   syncStatus: (accountId: string) => [...mailKeys.all, 'sync', accountId] as const,
   scheduledEmails: (accountId?: string) => [...mailKeys.all, 'scheduled', accountId] as const,
   snoozedEmails: (accountId?: string) => [...mailKeys.all, 'snoozed', accountId] as const,
+  followUps: () => [...mailKeys.all, 'follow-ups'] as const,
+  followUp: (accountId: string, threadId: string) =>
+    [...mailKeys.all, 'follow-ups', accountId, threadId] as const,
   subscriptions: (accountId?: string) => [...mailKeys.all, 'subscriptions', accountId] as const,
   search: (query: string) => [...mailKeys.all, 'search', query] as const,
   contacts: (query?: string) => [...mailKeys.all, 'contacts', query] as const,

@@ -126,7 +126,6 @@ export const sweep = {
       scheduleSendAction: 'Programar envío',
       searchRelated: 'Buscar relacionados',
       sendAndArchive: 'Enviar y archivar',
-      setReminder: 'Establecer recordatorio',
       subject: 'Asunto',
       to: 'Para',
       typeYourReply: 'Escribe tu respuesta...',

@@ -75,6 +75,7 @@ import { ComposeAttachButton } from '@/app/weldmail/components/compose-attach-bu
 import { RecipientsRow, StringRecipientsRow, type RecipientsRowHandle } from '@/app/weldmail/components/compose-recipients';
 import { ComposeLinkButton } from '@/app/weldmail/components/compose-link-button';
 import { SignaturePicker, useComposeSignature } from '@/app/weldmail/components/compose-signature';
+import { FollowUpPicker } from './follow-up-picker';
 import { TemplatePicker, type InsertedTemplate } from '@/app/weldmail/components/template-picker';
 import { VariablePicker } from '@/app/weldmail/components/variable-picker';
 import { placeTemplateCaret } from '@/app/weldmail/lib/mail-templates';
@@ -285,6 +286,9 @@ export interface ComposeSurfaceProps {
 
   scheduledTime: Date | null;
   onScheduledTimeChange: (date: Date | null) => void;
+  /** Remind the sender when nobody replied after this many days; null for no reminder. */
+  followUpDays: number | null;
+  onFollowUpDaysChange: (days: number | null) => void;
 
   /** Whether this is a reply (the AI island offers reply ideas then). */
   isReply?: boolean;
@@ -353,6 +357,8 @@ export function ComposeSurface({
   onAttachedFilesChange,
   scheduledTime,
   onScheduledTimeChange,
+  followUpDays,
+  onFollowUpDaysChange,
   isReply = false,
   onAiGenerate,
   onSend,
@@ -1061,6 +1067,13 @@ export function ComposeSurface({
                 getSelectedId={signature.getSelectedId}
                 onSelect={signature.select}
                 testId={`${testIdPrefix}-signature-btn`}
+              />
+
+              <FollowUpPicker
+                className={TOOL_BUTTON}
+                days={followUpDays}
+                onDaysChange={onFollowUpDaysChange}
+                testId={`${testIdPrefix}-follow-up-btn`}
               />
 
               {/* Schedule send */}
