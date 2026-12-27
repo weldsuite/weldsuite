@@ -3257,7 +3257,7 @@
       "sections": [
         {
           "id": null,
-          "text": "A booking page describes when you're available for appointments, how long they last and what people fill in when they book.\n\n**Not open to guests yet**\nOn weldsuite.eu, guests can't open booking links yet. You can set up booking pages and see their open times, but nobody outside WeldSuite can book through them for now.",
+          "text": "A booking page describes when you're available for appointments, how long they last and what people fill in when they book.\n\nPeople book through the page's link in their browser, without a WeldSuite account.",
           "title": null
         },
         {
@@ -3274,6 +3274,11 @@
           "id": "the-details-tab",
           "text": "| Setting | What it does |\n| --- | --- |\n| **Booking page name** | The name people see, for example \"30 Minute Meeting\". |\n| **Booking link** | The last part of the page's address. No two active booking pages in a workspace can use the same one. Changing it later breaks links you already shared. |\n| **Location and conferencing** | **WeldMeet**: a video link is created for every booking, or enter your own link instead. **Phone call**: the person booking gives their number. **In person**: enter the address. Or **No location**. |\n| **Description** | A note about your service, shown on the booking page and in confirmation emails. |\n| **Booking form** | The questions people answer. **Email address** is always asked. Click **+ Add an item** to add a **Phone number** or a **Custom field** with a **Short text**, **Long text** or **Dropdown** answer, and tick **Required field** where needed. |",
           "title": "The Details tab"
+        },
+        {
+          "id": "share-your-booking-link",
+          "text": "1. Click the booking page in the sidebar.\n2. Click the copy button next to the link at the top, and send the link to the people you want to meet.\n\nThey pick a day and a time, in their own time zone, and fill in the booking form. They then get a confirmation by email, with links to reschedule or cancel until the appointment starts.",
+          "title": "Share your booking link"
         },
         {
           "id": "manage-booking-pages",
