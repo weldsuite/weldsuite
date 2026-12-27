@@ -69,6 +69,20 @@ describe('a reply that failed to send', () => {
     expect(messages().map((m) => m.id)).toEqual(['dmsg_1', 'dmsg_2']);
   });
 
+  it('goes when only the answer of the server was lost', async () => {
+    const hook = setup();
+    await waitFor(() => expect(hook.current.ticket.data).toBeDefined());
+    const stored = { ...question, id: 'dmsg_2', body: 'On its way', authorType: 'agent' as const, authorId: 'user_1' };
+    client.get.mockImplementation(async () => ({ data: { id: 'dconv_1', messages: [question, stored] } }));
+    client.post.mockImplementationOnce(async () => {
+      await hook.current.ticket.refetch();
+      throw new Error('timeout');
+    });
+    await act(() => hook.current.reply.mutateAsync(send).catch(() => undefined));
+    await act(() => hook.current.ticket.refetch());
+    expect(hook.current.ticket.data!.data.messages.map((m) => m.id)).toEqual(['dmsg_1', 'dmsg_2']);
+  });
+
   it('goes when it is removed', async () => {
     const { hook, messages } = await failedReply();
     act(() => hook.current.discard(messages().at(-1)!));
@@ -88,10 +102,11 @@ describe('withUnsentMessages', () => {
     authorId: 'user_1',
     createdAt: '2026-12-19T10:00:00.000Z',
     pending: state,
+    otherIds: ['dmsg_1'],
   });
 
   it('keeps a message that is still on its way', () => {
-    expect(withUnsentMessages([question], [pending('sending')], () => true)).toEqual([question, pending('sending')]);
+    expect(withUnsentMessages([question], [pending('sending')], () => true)).toMatchObject([question, pending('sending')]);
   });
 
   it('calls one left behind by a reload not sent', () => {
@@ -114,17 +129,29 @@ describe('withUnsentMessages', () => {
     }
   });
 
-  it('keeps one with the same text as a reply that was sent before or after it', () => {
-    const before = stored('dmsg_2', '2026-12-19T10:10:00.000Z');
+  it('drops one whose stored copy came in while it was still being sent', () => {
+    const arrived = stored('dmsg_2', '2026-12-19T10:00:00.000Z');
+    const during = withUnsentMessages([question, arrived], [question, pending('sending')], () => true);
+    expect(during).toHaveLength(3);
+    const failed = during.map((m) => (m.pending ? { ...m, pending: 'failed' as const } : m));
+    expect(withUnsentMessages([question, arrived], failed, () => false)).toEqual([question, arrived]);
+  });
+
+  it('keeps one with the same text as a reply that was there when it was sent', () => {
+    const before = stored('dmsg_1', '2026-12-19T10:10:00.000Z');
     expect(withUnsentMessages([before], [before, pending('failed')], () => false)).toHaveLength(2);
+  });
+
+  it('keeps one with the same text as a later reply that was confirmed, read after read', () => {
     const after = stored('dmsg_3', '2026-12-19T10:10:00.000Z');
-    const shown = [pending('failed'), { ...after, clientId: 'tmp_2' }];
-    expect(withUnsentMessages([after], shown, () => false)).toHaveLength(2);
+    const once = withUnsentMessages([after], [pending('failed'), { ...after, clientId: 'tmp_2' }], () => false);
+    expect(once).toHaveLength(2);
+    expect(withUnsentMessages([after], once, () => false)).toHaveLength(2);
   });
 
   it('lets one stored message stand for one reply only', () => {
     const second = { ...pending('failed'), id: 'tmp_2', clientId: 'tmp_2' };
     const arrived = stored('dmsg_2', '2026-12-19T10:00:00.000Z');
-    expect(withUnsentMessages([arrived], [pending('failed'), second], () => false)).toEqual([arrived, second]);
+    expect(withUnsentMessages([arrived], [pending('failed'), second], () => false)).toMatchObject([arrived, { id: 'tmp_2' }]);
   });
 });

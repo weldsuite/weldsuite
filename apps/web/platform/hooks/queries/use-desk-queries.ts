@@ -139,6 +139,8 @@ export interface DeskMessage {
   pending?: 'sending' | 'failed';
   /** Client-only: correlates an optimistic message with its server copy. */
   clientId?: string;
+  /** Client-only: the stored messages an optimistic one is known not to be (`withUnsentMessages`). */
+  otherIds?: string[];
 }
 
 export interface DeskWidgetBranding {
@@ -330,28 +332,28 @@ function isSameReply(unsent: DeskMessage, message: DeskMessage): boolean {
  * was closed or reloaded meanwhile) counts as failed.
  *
  * A failed one can have reached the server after all, when only the answer got
- * lost. It has when the read holds the same text in a message that was not
- * there before it was sent, and that is not another reply the server confirmed.
- * Times are not compared: the browser's clock and the server's can differ.
+ * lost. It has when the read holds the same reply in a message that was not
+ * there when it was sent (`otherIds`), and that the server did not confirm as
+ * another reply. The stored copy can come in before the request fails, so it
+ * stays a candidate until then. Times are not compared: the browser's clock and
+ * the server's can differ.
  */
 export function withUnsentMessages(
   fetched: DeskMessage[],
   shown: DeskMessage[],
   isSending: (clientId: string) => boolean,
 ): DeskMessage[] {
-  const others = new Set(shown.filter((m) => !m.pending && m.clientId).map((m) => m.id));
-  const unsent: DeskMessage[] = [];
-  for (const message of shown) {
-    if (!message.pending || !message.clientId) {
-      others.add(message.id);
-    } else if (isSending(message.clientId)) {
-      unsent.push(message);
-    } else {
-      const arrived = fetched.find((m) => !others.has(m.id) && isSameReply(message, m));
-      if (arrived) others.add(arrived.id);
-      else unsent.push({ ...message, pending: 'failed' });
-    }
-  }
+  // The next read no longer tells which messages were confirmed, so `otherIds` keeps them.
+  const taken = new Set(shown.filter((m) => !m.pending && m.clientId).map((m) => m.id));
+  const unsent = shown.flatMap((message): DeskMessage[] => {
+    if (!message.pending || !message.clientId) return [];
+    const others = new Set([...(message.otherIds ?? []), ...taken]);
+    if (isSending(message.clientId)) return [{ ...message, otherIds: [...others] }];
+    const arrived = fetched.find((m) => !others.has(m.id) && isSameReply(message, m));
+    if (!arrived) return [{ ...message, pending: 'failed', otherIds: [...others] }];
+    taken.add(arrived.id);
+    return [];
+  });
   return unsent.length > 0 ? [...fetched, ...unsent] : fetched;
 }
 
@@ -530,10 +532,12 @@ export function useReplyToDeskConversation() {
         metadata: optimisticMetadata(data),
         pending: 'sending',
       };
-      patchDetailMessages(qc, id, (messages) => [
-        ...messages.filter((m) => m.clientId !== clientId),
-        optimistic,
-      ]);
+      patchDetailMessages(qc, id, (messages) => {
+        // Sent again: what was not there the first time can still be this reply.
+        const earlier = messages.find((m) => m.clientId === clientId);
+        const otherIds = earlier?.otherIds ?? messages.filter((m) => !m.pending).map((m) => m.id);
+        return [...messages.filter((m) => m.clientId !== clientId), { ...optimistic, otherIds }];
+      });
     },
     onSuccess: (result, { id, clientId }) => {
       const { conversation, message } = result.data;
