@@ -462,7 +462,7 @@ pub(crate) async fn send_scheduled_report(
 }
 
 /// The transport a mailer sends through, for callers that build one from
-/// the deployment's bindings.
+/// the deployment's bindings: reports come from WeldSuite's own address.
 pub(crate) fn outbound_of(
     bindings: &weldsuite_mail_domain::outbound::OutboundBindings,
     master: Option<PgPool>,
@@ -470,7 +470,7 @@ pub(crate) fn outbound_of(
 ) -> Outbound {
     Outbound {
         guard: bindings.guard(master, cache),
-        transport: bindings.transport.clone(),
+        transport: bindings.system_transport(),
     }
 }
 
