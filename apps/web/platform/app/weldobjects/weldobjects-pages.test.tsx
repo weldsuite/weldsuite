@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const { client, push } = vi.hoisted(() => ({
+const { client, push, search, toast } = vi.hoisted(() => ({
   push: vi.fn(),
+  search: vi.fn(),
+  toast: { success: vi.fn(), error: vi.fn() },
   client: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
@@ -17,8 +19,9 @@ vi.mock('@/lib/router', () => ({
 }));
 vi.mock('@/lib/api/use-app-api', () => {
   const getClient = () => Promise.resolve(client);
-  return { useAppApiClient: () => ({ getClient }), useAppApi: () => ({ search: { search: vi.fn() } }) };
+  return { useAppApiClient: () => ({ getClient }), useAppApi: () => ({ search: { search } }) };
 });
+vi.mock('sonner', () => ({ toast }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock('@/hooks/use-custom-fields', () => ({
   useCustomFields: () => ({
@@ -119,7 +122,103 @@ describe('the record list of a custom object', () => {
   });
 });
 
+describe('the row menu and bulk actions of the list', () => {
+  const openMenu = async (name: string) => {
+    fireEvent.contextMenu(await screen.findByRole('button', { name }));
+    return screen.findByRole('menu');
+  };
+  const deleteAll = async () => {
+    await screen.findByRole('button', { name: 'Drill' });
+    await userEvent.click(screen.getAllByRole('checkbox')[0]!);
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^delete/i }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: /^delete/i }));
+  };
+
+  beforeEach(() => {
+    machines = [record('rec_1', 'Laser cutter'), record('rec_2', 'Drill')];
+  });
+
+  it('opens a record', async () => {
+    show(<CustomObjectListPage />);
+    await userEvent.click(within(await openMenu('Drill')).getByRole('menuitem', { name: 'Open' }));
+    expect(push).toHaveBeenCalledWith('/objects/machines/rec_2');
+  });
+
+  it('deletes only the record it was opened on, after asking', async () => {
+    show(<CustomObjectListPage />);
+    await userEvent.click(within(await openMenu('Drill')).getByRole('menuitem', { name: 'Delete' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(client.delete).not.toHaveBeenCalled();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Record deleted'));
+    expect(client.delete.mock.calls.map(([path]) => path)).toEqual(['/objects/machines/records/rec_2']);
+  });
+
+  it('says why a record could not be deleted', async () => {
+    client.delete.mockRejectedValue(new Error('Still linked to parts'));
+    show(<CustomObjectListPage />);
+    await userEvent.click(within(await openMenu('Drill')).getByRole('menuitem', { name: 'Delete' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Still linked to parts'));
+  });
+
+  it('deletes the ticked records', async () => {
+    show(<CustomObjectListPage />);
+    await deleteAll();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('2 records deleted'));
+    expect(client.delete.mock.calls.map(([path]) => path)).toEqual([
+      '/objects/machines/records/rec_1',
+      '/objects/machines/records/rec_2',
+    ]);
+  });
+
+  it('counts the ticked records that could not be deleted', async () => {
+    client.delete.mockImplementation((path: string) =>
+      path.endsWith('rec_1') ? Promise.reject(new Error('Still linked to parts')) : Promise.resolve(undefined),
+    );
+    show(<CustomObjectListPage />);
+    await deleteAll();
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('1 deleted, 1 could not be deleted', {
+        description: 'Still linked to parts',
+      }),
+    );
+  });
+});
+
 describe('the linked records of a record', () => {
+  it('finds a built-in record by what is typed', async () => {
+    panels = [{ ...panel('many_to_many', []), targetEntityKey: 'company' }];
+    search.mockResolvedValue({
+      data: [
+        { type: 'customer', items: [{ id: 'com_1', title: 'Acme', subtitle: 'Delft' }] },
+        { type: 'contact', items: [{ id: 'per_1', title: 'Acme Jane' }] },
+      ],
+    });
+    client.post.mockRejectedValue(new Error('Already linked'));
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: /link a record/i }));
+    await userEvent.type(await screen.findByRole('combobox'), 'acme');
+
+    await userEvent.click(await screen.findByRole('option', { name: /acme/i }));
+    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'acme', types: ['customer'] }));
+    expect(client.post).toHaveBeenCalledWith('/objects/machines/records/rec_1/links/spare/com_1', {});
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Already linked'));
+  });
+
+  it('keeps the link and says why when it cannot be removed', async () => {
+    panels = [panel('many_to_many', [bolt])];
+    client.delete.mockRejectedValue(new Error('Not allowed'));
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Unlink Bolt' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Unlink' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Not allowed'));
+    expect(screen.getByText('Bolt')).toBeInTheDocument();
+  });
+
   it('links a record that is not linked yet', async () => {
     panels = [panel('many_to_many', [bolt])];
     show(<CustomObjectRecordPage />);

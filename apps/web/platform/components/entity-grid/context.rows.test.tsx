@@ -151,6 +151,13 @@ describe('moving a column before the name column', () => {
 });
 
 describe('an edit in the table', () => {
+  it('is taken back and reported when the request itself fails', async () => {
+    render(<Tree onUpdateEntity={() => Promise.reject(new Error('offline'))} />);
+    await click('edit city');
+    expect(row('r1')).toHaveTextContent('Delft');
+    expect(row('r1')).not.toHaveTextContent('Paris');
+  });
+
   it('shows right away, and no longer hides a later change once the row has it', async () => {
     const { rerender } = render(<Tree />);
     await click('edit city');
