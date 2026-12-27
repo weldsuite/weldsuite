@@ -103,7 +103,7 @@ export function ProviderCard({
   const tm = t.weldmerge;
   const ts = tm.sync.providers;
   const providerName = tm.provider[provider];
-  const showConnect = canManage && (provider !== 'github' || connections.length === 0);
+  const connectLabel = provider === 'github' && connections.length > 0 ? ts.connectAnotherGithub : fill(ts.connect, { provider: providerName });
 
   return (
     <SectionCard
@@ -131,7 +131,7 @@ export function ProviderCard({
             ))}
           </ul>
         )}
-        {showConnect && (
+        {canManage && (
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
@@ -140,7 +140,7 @@ export function ProviderCard({
               disabled={busy}
             >
               {busy && <Loader2 className="animate-spin" />}
-              {busy ? ts.connecting : fill(ts.connect, { provider: providerName })}
+              {busy ? ts.connecting : connectLabel}
             </Button>
             {provider === 'gitlab' && (
               <Button size="sm" variant="outline" onClick={onConnectSelfManaged} disabled={busy}>

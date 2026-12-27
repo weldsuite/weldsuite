@@ -88,8 +88,10 @@ describe('ProviderCard', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('allows only one GitHub connection', () => {
-    setup({ provider: 'github', connections: [connection({ provider: 'github' })] });
+  it('connects another GitHub organisation next to the first', () => {
+    const handlers = setup({ provider: 'github', connections: [connection({ provider: 'github' })] });
     expect(screen.queryByRole('button', { name: 'Connect GitHub' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: en.weldmerge.sync.providers.connectAnotherGithub }));
+    expect(handlers.onConnect).toHaveBeenCalledWith('github');
   });
 });
