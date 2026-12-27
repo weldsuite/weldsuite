@@ -28,10 +28,10 @@ export interface ConfirmationCardProps {
   onCancel: (reason: string) => void
 }
 
-/** The page's own words, else "we sent the details to {email}" when the address is known. */
+/** The page's own words, else "we sent the details to {email}" when the address is known and the email went out. */
 function confirmationMessage(page: PageInfo['page'], booking: Booking, t: PortalStrings): string | null {
   if (page.confirmationMessage) return page.confirmationMessage
-  if (!booking.email) return null
+  if (!booking.email || booking.emailDelivery === 'failed') return null
   return fillIn(booking.rescheduled ? t.confirmed.rescheduledMessage : t.confirmed.defaultMessage, { email: booking.email })
 }
 
@@ -73,7 +73,7 @@ export function ConfirmationCard({ info, booking, timezone, use24h, cancelOpen, 
 
       {manageable && cancelOpen ? <CancelPanel host={host} busy={busy} onCancel={onCancel} onKeep={onCloseCancel} /> : null}
       {manageable && !cancelOpen ? <ChangeLinks onReschedule={onReschedule} onOpenCancel={onOpenCancel} /> : null}
-      {manageable && booking.email && !cancelOpen ? <p className="text-xs text-muted-foreground text-pretty">{t.confirmed.manageNote}</p> : null}
+      {manageable && booking.email && booking.emailDelivery !== 'failed' && !cancelOpen ? <p className="text-xs text-muted-foreground text-pretty">{t.confirmed.manageNote}</p> : null}
 
       <AddToCalendar info={info} booking={booking} />
     </div>
