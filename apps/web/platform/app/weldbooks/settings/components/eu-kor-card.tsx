@@ -52,7 +52,7 @@ export function euKorProblem(draft: Draft): Problem | null {
 }
 
 /** The year's turnover in the whole EU against its limit, and the countries that are close to theirs. */
-function EuKorTurnover({ scheme }: Readonly<{ scheme: EuKorStatus }>) {
+function EuKorTurnover({ scheme, limit: euLimit }: Readonly<{ scheme: EuKorStatus; limit: number }>) {
   const { t } = useI18n();
   const copy = t.weldbooksNl.euKor;
   const { formatMoney, formatDate } = useWeldbooksFormat();
@@ -62,7 +62,7 @@ function EuKorTurnover({ scheme }: Readonly<{ scheme: EuKorStatus }>) {
     limit === null
       ? formatMoney(turnover, 'EUR')
       : copy.turnoverOf.replace('{turnover}', formatMoney(turnover, 'EUR')).replace('{limit}', formatMoney(limit, 'EUR'));
-  const total = amountOf(scheme.turnover, scheme.limit);
+  const total = amountOf(scheme.turnover, euLimit);
   const pressing = scheme.countries.filter((row) => row.level !== 'ok');
   return (
     <div className="space-y-2" data-testid="eu-kor-turnover">
@@ -73,7 +73,7 @@ function EuKorTurnover({ scheme }: Readonly<{ scheme: EuKorStatus }>) {
         <span className="tabular-nums">{total}</span>
       </div>
       <Progress
-        value={Math.min(100, Math.max(0, (scheme.turnover / scheme.limit) * 100))}
+        value={Math.min(100, Math.max(0, (scheme.turnover / euLimit) * 100))}
         aria-labelledby={labelId}
         getValueLabel={() => total}
         indicatorClassName={LEVEL_COLOR[scheme.level]}
@@ -225,7 +225,7 @@ function EuKorForm({ scheme }: Readonly<{ scheme: EuKorStatus }>) {
           </div>
           <EuKorCountries rows={draft.countries} onChange={(countries) => set({ countries })} />
         </fieldset>
-        {scheme.startDate ? <EuKorTurnover scheme={scheme} /> : null}
+        {scheme.startDate && scheme.limit !== null ? <EuKorTurnover scheme={scheme} limit={scheme.limit} /> : null}
         {problem && dirty ? <InfoBanner variant="warning">{copy.problems[problem]}</InfoBanner> : null}
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">

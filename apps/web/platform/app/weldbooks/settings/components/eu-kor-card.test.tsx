@@ -54,6 +54,13 @@ describe('EuKorCard', () => {
     expect(screen.getByText(/You passed the limit in Germany/)).toBeInTheDocument();
   });
 
+  it('leaves the turnover out for a company with another currency', async () => {
+    env.salesApi.getEuKor.mockResolvedValue(scheme({ limit: null, turnover: 0, level: 'ok' }));
+    renderWithProviders(<EuKorCard />);
+    expect(await screen.findByDisplayValue('2026-01-01')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
   it('is set up with a start date and countries', async () => {
     env.salesApi.getEuKor.mockResolvedValue(off());
     const user = userEvent.setup();

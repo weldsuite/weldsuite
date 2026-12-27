@@ -377,7 +377,8 @@ export interface EuKorStatus {
   year: number;
   /** In the whole EU, the Netherlands included. */
   turnover: number;
-  limit: number;
+  /** In euros; null for a company with another base currency, whose turnover is not counted. */
+  limit: number | null;
   level: KorStatus['level'];
   crossedBy: KorStatus['crossedBy'];
   countries: {

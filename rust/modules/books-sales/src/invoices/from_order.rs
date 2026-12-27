@@ -5,7 +5,8 @@
 //!
 //! An order WeldCommerce priced with the EU VAT engine (`vat_treatment` set,
 //! ADR COM-014) is invoiced from its own lines, rates and treatment, not
-//! calculated again: the invoice cannot disagree with the order. A
+//! calculated again: the invoice cannot disagree with the order. Its VAT is
+//! linked to the entity's own rate ([`crate::order_vat`]). A
 //! reverse-charge order carries the reverse-charge tax category.
 
 use axum::extract::{Path, State};
@@ -42,6 +43,7 @@ use weldsuite_schema::tenant::{entities, order_items, orders, parties, products,
 use super::write::{runtime, tax_address};
 use super::{numeric_text, row_json};
 use crate::errors::SalesError;
+use crate::order_vat::{SalesRates, link};
 use crate::persist::{
     calculate_draft_tax, engine_unavailable_warning, invoice_tax_columns, item_tax_columns, text,
 };
@@ -310,6 +312,7 @@ fn rebuilt_lines(order: &Value, items: &[Value]) -> Vec<OrderLine> {
 /// An order's own VAT as an invoice: its lines (net, so the invoice's tax
 /// is the order's) and the tax the order stored.
 struct StoredEuInvoice {
+    treatment: EuTreatment,
     lines: Vec<OrderLine>,
     calc: CalculatedDocumentTax,
 }
@@ -459,6 +462,7 @@ fn stored_eu_invoice(
     let discount = to_cents(money(text(order, "discountTotal")));
     // The webshop sells goods.
     Some(StoredEuInvoice {
+        treatment,
         lines,
         calc: result.to_calculated(discount, SupplyKind::Goods),
     })
@@ -617,8 +621,11 @@ pub(crate) async fn from_order(
         .into_tuple()
         .one(&orm(db))
         .await?;
-    if let Some(stored) = stored_eu_invoice(&order, &items, seller_country.as_deref().unwrap_or(""))
+    if let Some(mut stored) =
+        stored_eu_invoice(&order, &items, seller_country.as_deref().unwrap_or(""))
     {
+        let rates = SalesRates::load(db, &entity_id).await?;
+        link(&mut stored.calc, stored.treatment, &rates);
         let number = next_entity_number(db, &entity_id, SequenceType::Invoice)
             .await?
             .formatted;

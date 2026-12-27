@@ -20,6 +20,7 @@ mod invoices;
 #[cfg(test)]
 mod kor_tests;
 mod online_payments;
+mod order_vat;
 #[cfg(test)]
 mod oss_tests;
 mod payments;
