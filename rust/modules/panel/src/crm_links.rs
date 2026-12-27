@@ -207,7 +207,7 @@ pub(crate) struct ProfileId {
 }
 
 impl ProfileId {
-    fn person(project_id: &str, user_id: &str) -> Self {
+    pub(crate) fn person(project_id: &str, user_id: &str) -> Self {
         Self {
             project_id: project_id.to_owned(),
             kind: PanelKind::Person,
@@ -216,7 +216,7 @@ impl ProfileId {
         }
     }
 
-    fn group(project_id: &str, group_type: &str, key: &str) -> Self {
+    pub(crate) fn group(project_id: &str, group_type: &str, key: &str) -> Self {
         Self {
             project_id: project_id.to_owned(),
             kind: PanelKind::Group,
@@ -431,10 +431,21 @@ pub(crate) async fn resolve(
     match_with: Option<&str>,
     scope: Option<&CrmScope>,
 ) -> Result<Resolved, DbErr> {
+    resolve_in(&caller.db, &caller.workspace_id, profile, match_with, scope).await
+}
+
+/// [`resolve`] without a caller.
+async fn resolve_in(
+    db: &PgPool,
+    workspace_id: &str,
+    profile: &ProfileId,
+    match_with: Option<&str>,
+    scope: Option<&CrmScope>,
+) -> Result<Resolved, DbErr> {
     let crm = profile.kind.crm();
-    let row = stored_row(&caller.db, &caller.workspace_id, profile).await?;
+    let row = stored_row(db, workspace_id, profile).await?;
     if let Some(row) = row.as_ref().filter(|row| row.status == LINKED) {
-        match load_record(&caller.db, crm, &row.crm_id, scope).await? {
+        match load_record(db, crm, &row.crm_id, scope).await? {
             Found::Visible(record) => {
                 return Ok(Resolved {
                     record: Some(record),
@@ -450,7 +461,7 @@ pub(crate) async fn resolve(
     let (Some(scope), Some(value)) = (scope, match_with) else {
         return Ok(Resolved::default());
     };
-    let Some(found) = automatic(&caller.db, profile.kind, value, scope).await? else {
+    let Some(found) = automatic(db, profile.kind, value, scope).await? else {
         return Ok(Resolved::default());
     };
     if row
@@ -501,12 +512,13 @@ async fn match_property(
 /// match-property value. `Ok(None)` for a user the project state does not
 /// know; `Some(None)` when there is nothing to match on.
 async fn profile_match_value(
-    caller: &Caller,
+    db: &PgPool,
+    workspace_id: &str,
     project_state: &dyn PanelProjectState,
     profile: &ProfileId,
 ) -> Result<Option<Option<String>>, Failure> {
     let project = ProjectRef {
-        workspace_id: &caller.workspace_id,
+        workspace_id,
         project_id: &profile.project_id,
     };
     match profile.kind {
@@ -515,7 +527,7 @@ async fn profile_match_value(
             .await?
             .map(|person| person.email)),
         PanelKind::Group => {
-            let property = match_property(&caller.db, &profile.project_id, &profile.group_type);
+            let property = match_property(db, &profile.project_id, &profile.group_type);
             let group = project_state.get_group(project, &profile.group_type, &profile.key);
             let (property, group) = futures_util::join!(property, group);
             let value = match (property?, group?) {
@@ -525,6 +537,62 @@ async fn profile_match_value(
             Ok(Some(value))
         }
     }
+}
+
+/// The WeldCRM record a profile belongs with, whoever may see it: for the
+/// usage check ([`crate::monitor`]) and an erasure, which no member asks for.
+pub(crate) async fn record_of(
+    db: &PgPool,
+    workspace_id: &str,
+    project_state: &dyn PanelProjectState,
+    profile: &ProfileId,
+) -> Result<Option<CrmRecord>, Failure> {
+    let match_with = profile_match_value(db, workspace_id, project_state, profile)
+        .await?
+        .flatten();
+    let everyone = CrmScope::everything();
+    let resolved = resolve_in(
+        db,
+        workspace_id,
+        profile,
+        match_with.as_deref(),
+        Some(&everyone),
+    )
+    .await?;
+    Ok(resolved.record)
+}
+
+/// The project's group types that can lead to a WeldCRM company: with a
+/// match property, or with a group someone linked.
+pub(crate) async fn linkable_group_types(
+    db: &PgPool,
+    workspace_id: &str,
+    project_id: &str,
+) -> Result<Vec<String>, DbErr> {
+    let conn = &orm(db);
+    let mut types: Vec<String> = panel_group_types::Entity::find()
+        .select_only()
+        .column(panel_group_types::Column::GroupType)
+        .filter(panel_group_types::Column::ProjectId.eq(project_id))
+        .filter(panel_group_types::Column::CrmMatchProperty.is_not_null())
+        .into_tuple()
+        .all(conn)
+        .await?;
+    let linked: Vec<String> = links::Entity::find()
+        .select_only()
+        .distinct()
+        .column(links::Column::GroupType)
+        .filter(links::Column::WorkspaceId.eq(workspace_id))
+        .filter(links::Column::ProjectId.eq(project_id))
+        .filter(links::Column::PanelKind.eq(PanelKind::Group.as_str()))
+        .filter(links::Column::Status.eq(LINKED))
+        .into_tuple()
+        .all(conn)
+        .await?;
+    types.extend(linked);
+    types.sort();
+    types.dedup();
+    Ok(types)
 }
 
 /// The group profile's WeldCRM company (`crmCompany`), as [`resolve`] finds it.
@@ -560,7 +628,9 @@ async fn profile_view(
     profile: &ProfileId,
 ) -> Result<Option<Value>, Failure> {
     let crm = profile.kind.crm();
-    let Some(match_with) = profile_match_value(caller, project_state, profile).await? else {
+    let Some(match_with) =
+        profile_match_value(&caller.db, &caller.workspace_id, project_state, profile).await?
+    else {
         return Ok(None);
     };
     let scope = crm_scope(caller, permissions, crm);
@@ -716,6 +786,9 @@ async fn write_row(
         PANEL_CRM_LINK_CREATED
     };
     publish(caller, state, event, &row);
+    if status == LINKED {
+        crate::monitor::watch_usage(caller, state, &profile.project_id).await;
+    }
     Ok(row)
 }
 

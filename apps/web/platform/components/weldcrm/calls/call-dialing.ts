@@ -176,7 +176,7 @@ async function placeCall({
   startCall,
   ensureTelnyxReady,
   t,
-}: PlaceCallParams): Promise<void> {
+}: PlaceCallParams): Promise<boolean> {
   const formattedTo = formatDestinationNumber(toNumber, fromNumber);
 
   // First, create the call record in the database to get a callId. The
@@ -207,13 +207,13 @@ async function placeCall({
 
   if (!initResult.success || !initResult.callId) {
     toast.error(initResult.error || t('sweep.weldcrm.globalCallPanel.failedToCreateCallRecord'));
-    return;
+    return false;
   }
 
   // A call on Telnyx needs the softphone, signed in before it starts.
   if (!initResult.media && ensureTelnyxReady && !(await ensureTelnyxReady())) {
     toast.error(t('sweep.weldcrm.globalCallPanel.initializationFailed'));
-    return;
+    return false;
   }
 
   // Now start the actual call with the callId. A call on LiveKit is recorded
@@ -233,6 +233,7 @@ async function placeCall({
     toast.error(result.error || t('sweep.weldcrm.globalCallPanel.failedToStartCall'));
     console.error('[GlobalCallPanel] Call failed:', result.error);
   }
+  return result.success;
 }
 
 /**
@@ -259,7 +260,7 @@ export function useEnsureVoipReady(): () => Promise<boolean> {
   }, [isVoipReady, voipConnection, fetchVoiceToken, initializeVoip, waitForVoipReady]);
 }
 
-/** Creates the call record and starts the call; `isDialing` covers both steps. */
+/** Creates the call record and starts the call; `isDialing` covers both steps, and `dial` answers whether it was placed. */
 export function usePlaceCall() {
   const t = useTranslations();
   const { startCall, voipConfigured, phoneNumbers } = useCall();
@@ -275,10 +276,10 @@ export function usePlaceCall() {
     deskConversationId?: string;
     /** The caller id's carrier, when the caller knows it (the context's number list may not be loaded). */
     fromProvider?: string;
-  }) => {
+  }): Promise<boolean> => {
     if (!params.toNumber || !params.fromNumber) {
       toast.error(t('sweep.weldcrm.globalCallPanel.enterPhoneNumber'));
-      return;
+      return false;
     }
 
     setIsDialing(true);
@@ -291,9 +292,9 @@ export function usePlaceCall() {
       const onLiveKit = isLiveKitNumber(fromProvider ?? phoneNumbers.find((p) => p.phoneNumber === params.fromNumber)?.provider);
       if (voipConfigured && !onLiveKit && !(await ensureReady())) {
         toast.error(t('sweep.weldcrm.globalCallPanel.initializationFailed'));
-        return;
+        return false;
       }
-      await placeCall({
+      return await placeCall({
         ...callParams,
         workspaceId: organization?.id,
         getClient,
@@ -305,6 +306,7 @@ export function usePlaceCall() {
       console.error('[GlobalCallPanel] Call error:', error);
       const errorMessage = error instanceof Error ? error.message : t('sweep.weldcrm.globalCallPanel.failedToStartCall');
       toast.error(errorMessage);
+      return false;
     } finally {
       setIsDialing(false);
     }

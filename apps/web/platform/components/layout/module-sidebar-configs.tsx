@@ -146,6 +146,8 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         items: [
           // No permission: "My Tasks" shows the current user's own tasks — always visible
           { title: t.navigation.moduleSidebar.weldcrm.myTasks, href: '/weldcrm', icon: SquareCheck },
+          // What happened around customers, with a next step; the badge comes from use-crm-sidebar-items.
+          { title: t.navigation.moduleSidebar.weldcrm.inbox, href: '/weldcrm/inbox', icon: Inbox, permission: 'people:read' },
           // Companies + People are the new identity surfaces (Companies/People refactor).
           // Legacy /weldcrm/customers and /weldcrm/contacts URLs redirect here.
           // Permission keys still gate on customers/contacts during the transition;

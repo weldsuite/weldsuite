@@ -143,6 +143,7 @@ export const navigation = {
       },
       weldcrm: {
         myTasks: 'Mijn taken',
+        inbox: 'Inbox',
         companies: 'Bedrijven',
         people: 'Personen',
         notes: 'Notities',

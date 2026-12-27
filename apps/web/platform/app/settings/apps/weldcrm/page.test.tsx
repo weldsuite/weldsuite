@@ -27,6 +27,7 @@ vi.mock('@/lib/i18n', async () => {
 vi.mock('@/app/settings/weldcrm/customer-statuses/page', () => ({ default: () => <p>statuses-tab</p> }));
 vi.mock('@/app/settings/apps/task-scheduling-switch', () => ({ TaskSchedulingSwitch: () => <p>tasks-tab</p> }));
 vi.mock('@/app/settings/apps/weldcrm/auto-add-settings', () => ({ AutoAddSettings: () => <p>auto-add-tab</p> }));
+vi.mock('@/app/settings/apps/weldcrm/signal-settings', () => ({ SignalSettings: () => <p>inbox-tab</p> }));
 
 import WeldCrmSettingsPage from './page';
 
@@ -47,6 +48,13 @@ describe('WeldCRM settings page', () => {
     expect(screen.queryByText('statuses-tab')).toBeNull();
   });
 
+  it('opens the Inbox tab from ?tab=inbox', () => {
+    m.tab = 'inbox';
+    render(<WeldCrmSettingsPage />);
+    expect(screen.getByRole('tab', { name: en.crmInbox.settings.tab })).toBeInTheDocument();
+    expect(screen.getByText('inbox-tab')).toBeInTheDocument();
+  });
+
   it('switches to Auto-add through the tab', async () => {
     render(<WeldCrmSettingsPage />);
     expect(screen.getByText('statuses-tab')).toBeInTheDocument();
@@ -54,11 +62,12 @@ describe('WeldCRM settings page', () => {
     expect(m.push).toHaveBeenCalledWith('/settings/apps/weldcrm?tab=auto-add');
   });
 
-  it('has no Auto-add tab where the edition lacks it, and falls back to statuses', () => {
+  it('has no Inbox and Auto-add tab where the edition lacks their settings, and falls back to statuses', () => {
     m.autoAdd = false;
     m.tab = 'auto-add';
     render(<WeldCrmSettingsPage />);
     expect(screen.queryByRole('tab', { name: autoAddTab })).toBeNull();
+    expect(screen.queryByRole('tab', { name: en.crmInbox.settings.tab })).toBeNull();
     expect(screen.getByText('statuses-tab')).toBeInTheDocument();
     expect(screen.queryByText('auto-add-tab')).toBeNull();
   });

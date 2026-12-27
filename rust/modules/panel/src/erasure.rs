@@ -419,6 +419,22 @@ pub(crate) async fn erase_person(
         )));
     };
 
+    // Who they are in WeldCRM, which the profile says only while it exists.
+    let crm_person = crate::crm_links::record_of(
+        &erase.caller.db,
+        &workspace_id,
+        state.as_ref(),
+        &crate::crm_links::ProfileId::person(project_id, distinct_id),
+    )
+    .await
+    .unwrap_or_else(|error| {
+        tracing::warn!(
+            ?error,
+            "[panel-api] erasure: the CRM person was not looked up"
+        );
+        None
+    });
+
     // 1. At once, and the only step the law's "without undue delay" cannot wait for.
     let erasure = state
         .erase(
@@ -455,7 +471,23 @@ pub(crate) async fn erase_person(
         failure = Some(error.to_string());
     }
 
-    // 1c. A mark as a bot or not one names them (ADR PANEL-018).
+    // 1c. What their usage said about them in the WeldCRM Inbox (ADR CRM-010).
+    if let Some(person) = crm_person
+        && let Err(error) = weldsuite_crm_domain::signals::usage::forget_person(
+            &erase.caller.db,
+            project_id,
+            &person.id,
+        )
+        .await
+    {
+        tracing::error!(
+            ?error,
+            "[panel-api] erasure: the usage signals were not deleted"
+        );
+        failure = Some(format!("{error:?}"));
+    }
+
+    // 1d. A mark as a bot or not one names them (ADR PANEL-018).
     if let Err(error) =
         crate::bot_marks::forget_erased(erase.caller, erase.panel, project_id, &ids).await
     {

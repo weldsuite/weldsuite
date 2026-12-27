@@ -306,6 +306,9 @@ pub(crate) async fn create(
         Err(error) => return unexpected(&error, "create group type"),
     };
     publish(&caller, &state, &row, PANEL_GROUP_TYPE_CREATED);
+    if !row["crmMatchProperty"].is_null() {
+        crate::monitor::watch_usage(&caller, &state, &project_id).await;
+    }
     Created(dto(&row, true)).into_response()
 }
 
@@ -369,6 +372,9 @@ pub(crate) async fn update(
         Err(error) => return unexpected(&error, "update group type"),
     };
     publish(&caller, &state, &row, PANEL_GROUP_TYPE_UPDATED);
+    if !row["crmMatchProperty"].is_null() {
+        crate::monitor::watch_usage(&caller, &state, text(&row, "projectId")).await;
+    }
     let collecting = is_collecting(&caller, &state, &row).await;
     Data(dto(&row, collecting)).into_response()
 }

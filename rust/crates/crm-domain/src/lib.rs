@@ -20,6 +20,8 @@ pub mod list_filters;
 pub mod opportunities;
 pub mod people;
 pub mod sequence_run;
+mod settings;
+pub mod signals;
 pub mod tables;
 #[allow(clippy::too_many_lines)]
 mod tables_gen;
