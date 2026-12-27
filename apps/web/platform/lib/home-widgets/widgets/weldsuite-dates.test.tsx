@@ -106,6 +106,23 @@ describe('Important dates', () => {
     expect(rows[3][0]).toMatch(/^VAT return Q4 2026.*31/);
   });
 
+  it('copes with what a record lacks', () => {
+    m.books = {
+      data: dates([item({ title: null, reference: null })], {
+        count: 1,
+        amount: null,
+        currency: 'EUR',
+        oldestDueDate: '2026-12-20',
+      }),
+    };
+    m.sign = { data: [{ ...envelope, title: '' }, { ...envelope, id: 'env_2', expiresAt: null }] };
+    const rows = show();
+    expect(rows).toHaveLength(3);
+    expect(rows[0][0]).toMatch(/^1 overdue invoice\D.*—$/);
+    expect(rows[1][0]).toMatch(/^Untitled/);
+    expect(rows[2][0]).toMatch(/^Untitled.*100/);
+  });
+
   it('opens a calculated return, and names a month by its name', () => {
     m.books = {
       data: dates([
