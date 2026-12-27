@@ -61,6 +61,15 @@ where
             "/gst-worksheet",
             get(crate::gst::worksheet).route_layer(need("reports:read")),
         )
+        // The quarterly One-Stop Shop return, calculated on request.
+        .route(
+            "/oss",
+            get(crate::oss::read).route_layer(need("reports:read")),
+        )
+        .route(
+            "/oss/mark-filed",
+            post(crate::oss::mark_filed).route_layer(need("reports:update")),
+        )
         .route("/{id}", get(detail).route_layer(need("reports:read")))
         .route(
             "/calculate",

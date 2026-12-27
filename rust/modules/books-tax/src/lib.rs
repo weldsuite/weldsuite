@@ -35,6 +35,7 @@ mod icp_declarations;
 mod message;
 mod nl;
 mod orm_bridge;
+mod oss;
 mod vat_checks;
 mod vat_returns;
 

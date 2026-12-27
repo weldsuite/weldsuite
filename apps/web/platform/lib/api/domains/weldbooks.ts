@@ -851,14 +851,14 @@ interface CursorListResponse<T> {
 
 /** One date coming up in the books. `title` and `reference` are data (a customer, a number, a US filing). */
 export interface DueDateItem {
-  kind: 'invoice' | 'vat_return' | 'tax';
+  kind: 'invoice' | 'vat_return' | 'oss_return' | 'tax';
   /** Null for a VAT period nobody calculated yet. */
   id: string | null;
   title: string | null;
   reference: string | null;
   amount: string | null;
   currency: string | null;
-  /** VAT returns only, as are the period's first and last day (YYYY-MM-DD). */
+  /** VAT and OSS returns only, as are the period's first and last day (YYYY-MM-DD). */
   periodType: 'monthly' | 'quarterly' | 'yearly' | null;
   periodStart: string | null;
   periodEnd: string | null;

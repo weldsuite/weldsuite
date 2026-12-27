@@ -1,6 +1,6 @@
 ---
 title: Dutch VAT and annual reports
-description: Calculate and file the Dutch VAT return and ICP declaration, use the small business scheme, download the XAF audit file and prepare the annual report for the KvK.
+description: Calculate and file the Dutch VAT return and ICP declaration, use the small business scheme and the One-Stop Shop, download the XAF audit file and prepare the annual report for the KvK.
 ---
 
 A Dutch entity gets everything the Belastingdienst and the KvK ask of a small business: the VAT return (BTW-aangifte), the ICP declaration, the XAF audit file and the annual report (jaarrekening). The figures come straight from your books. {% .lead %}
@@ -134,6 +134,41 @@ A credit note for an invoice from before the scheme keeps its VAT.
 The scheme has a turnover limit of €20,000 per calendar year. The same card shows this year's turnover against it. The turnover comes from the invoices and credit notes booked in WeldBooks, without VAT. Sales you keep elsewhere count too, and the sale of business assets does not, so correct for those yourself. If the limit changes, or another one applies to you, enter it under **Turnover limit per calendar year**.
 
 From 80% of the limit on, WeldBooks warns you on the card and on new invoices. The KOR ends with the invoice that passes the limit, so that invoice already carries VAT. The invoice form tells you when it happens: click **Charge VAT from** (the invoice date), choose the VAT rate of each line, and save. WeldBooks does not end the scheme by itself, and does not tell the Belastingdienst: report it there yourself.
+
+---
+
+## One-Stop Shop (OSS) for sales to consumers in the EU
+
+Goods you send to consumers in other EU countries, and digital services you sell them, take the VAT of the customer's country once these sales are over €10,000 per calendar year for all countries together. Below that you charge Dutch VAT, unless you chose to register for the OSS (Unieregeling) earlier. With the OSS you declare the VAT of all those countries in one return per quarter, with the Belastingdienst.
+
+### Set up the OSS
+
+1. Register for the OSS with the Belastingdienst.
+2. Go to **Settings** → **Entities**, open the entity and go to the **Registrations** tab. Add an **EU One-Stop Shop (OSS) number** with the date it starts on.
+
+From that date, an invoice to a customer without a VAT number in another EU country starts with the VAT rate of that country. The **Tax rate** list of each line has the rates of the country, for goods and for services. Choose your own Dutch rate for a service that is not digital, such as an hour of advice: that keeps Dutch VAT.
+
+### The €10,000 threshold
+
+Without an OSS registration, **Reports** → **VAT Returns** → **OSS return** shows this year's sales to consumers in other EU countries against the threshold. WeldBooks counts booked invoices to customers without a VAT number, without VAT. It counts every line, also services that the law leaves out, so the figure can be higher than what counts for you.
+
+The invoice form warns you from 80% of the threshold on, and when an invoice passes it. You can still send the invoice.
+
+### The OSS return
+
+1. Go to **Reports** → **VAT Returns** and click **OSS return**.
+2. Choose the **Quarter**. The page opens on the last quarter that ended.
+3. Check the turnover and VAT per country and rate, and click **Copy** to take the figures with you.
+4. Enter them in the OSS return in Mijn Belastingdienst Zakelijk, and pay.
+5. Click **Mark as filed**.
+
+{% figure src="/images/help/weldbooks-oss-return.png" alt="The OSS return of a quarter, with turnover and VAT for Belgium, France and Germany and a change to an earlier quarter" caption="Turnover and VAT per country and rate, with changes to earlier quarters apart." /%}
+
+The return is due on the last day of the month after the quarter, also when there is nothing to declare. Until you mark it as filed, it is listed under **Important dates** on your home page. WeldBooks does not send the return itself.
+
+Credit notes and write-offs of sales from an earlier quarter are listed under **Changes to earlier quarters**, per country and quarter, because the return asks for them apart. These sales are not in your regular VAT return.
+
+Sales in another currency are converted at the rate of the invoice, while the return asks for the ECB rate of the last day of the quarter. The page tells you when that applies.
 
 ---
 

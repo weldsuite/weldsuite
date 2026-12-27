@@ -78,6 +78,7 @@ pub mod jurisdictions;
 pub mod kor;
 pub mod nacha;
 pub mod nexus;
+pub mod oss;
 pub mod payment_refs;
 pub mod payments;
 pub mod payroll;

@@ -364,6 +364,64 @@ export interface KorStatusParams {
   exceptInvoiceId?: string;
 }
 
+export type OssSupply = 'goods' | 'services';
+
+/** A VAT rate of another EU country, for a line under the One-Stop Shop; its id is the line's `taxRateId`. */
+export interface OssRateOption {
+  id: string;
+  name: string;
+  rate: string;
+  country: string;
+  category: 'standard' | 'reduced' | 'super_reduced';
+  supply: OssSupply;
+}
+
+/** Where a company stands with the One-Stop Shop: registered or not, and its sales to EU consumers against the threshold. */
+export interface OssStatus {
+  entityId: string;
+  /** Only companies in the EU have the scheme. */
+  available: boolean;
+  /** Registered on the date asked for. */
+  registered: boolean;
+  registeredFrom: string | null;
+  year: number;
+  turnover: number;
+  previousTurnover: number;
+  limit: number;
+  level: 'ok' | 'near' | 'over';
+  crossedBy: { invoiceId: string; invoiceNumber: string | null; issueDate: string } | null;
+  /** The rates of the country asked for; empty when the lines can't take them. */
+  rates: OssRateOption[];
+}
+
+export interface OssStatusParams {
+  /** The day to answer for; today when left out. */
+  date?: string;
+  exceptInvoiceId?: string;
+  /** The customer's country. */
+  country?: string;
+}
+
+export interface OssReturn {
+  entityId: string;
+  year: number;
+  quarter: number;
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  currency: string;
+  registered: boolean;
+  filed: boolean;
+  lines: { country: string; supply: OssSupply; rate: number; taxable: number; tax: number }[];
+  totals: { taxable: number; tax: number };
+  /** What this quarter changes about earlier ones (credit notes, write-offs). */
+  corrections: { year: number; quarter: number; country: string; taxable: number; tax: number }[];
+  correctionTax: number;
+  foreignCurrencies: string[];
+  /** Booked webshop invoices whose VAT is not in the figures. */
+  missingInvoices: { id: string; invoiceNumber: string | null }[];
+}
+
 export interface ReminderSettingsPatch {
   enabled?: boolean;
   steps?: ReminderStep[];
@@ -441,6 +499,12 @@ export const salesApi = {
   getKor: (params: KorStatusParams = {}) =>
     weldbooksApi.get<DataEnvelope<KorStatus>>(`/accounting-settings/kor${buildQuery({ ...params })}`),
   updateKor: (patch: KorPatch) => weldbooksApi.patch<DataEnvelope<KorStatus>>('/accounting-settings/kor', patch),
+  getOss: (params: OssStatusParams = {}) =>
+    weldbooksApi.get<DataEnvelope<OssStatus>>(`/accounting-settings/oss${buildQuery({ ...params })}`),
+  getOssReturn: (year: number, quarter: number) =>
+    weldbooksApi.get<DataEnvelope<OssReturn>>(`/vat-returns/oss${buildQuery({ year, quarter })}`),
+  markOssFiled: (input: { year: number; quarter: number; filed: boolean }) =>
+    weldbooksApi.post<DataEnvelope<OssReturn>>('/vat-returns/oss/mark-filed', input),
   getReminderSettings: () => weldbooksApi.get<DataEnvelope<ReminderSettings>>('/accounting-settings/reminders'),
   updateReminderSettings: (patch: ReminderSettingsPatch) =>
     weldbooksApi.patch<DataEnvelope<ReminderSettings>>('/accounting-settings/reminders', patch),

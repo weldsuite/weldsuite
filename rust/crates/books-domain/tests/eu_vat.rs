@@ -135,7 +135,7 @@ async fn destination_vat_reads_the_entity_oss_and_vies() {
     assert_eq!(reverse.treatment, EuTreatment::ReverseCharge);
     assert_eq!(reverse.tax_total_minor, 0);
     assert!(!reverse.vies_unavailable);
-    let calculated = reverse.to_calculated(0);
+    let calculated = reverse.to_calculated(0, SupplyKind::Goods);
     assert_eq!(calculated.tax_total, "0.00");
     assert_eq!(
         calculated.processed_items[0].tax_code.as_deref(),
@@ -163,7 +163,11 @@ async fn destination_vat_reads_the_entity_oss_and_vies() {
     assert_eq!(down.treatment, EuTreatment::Oss);
     assert!(down.vies_unavailable);
     assert_eq!(down.lines[0].rate_bps, 2000);
-    assert!(down.to_calculated(0).tax_warnings.is_some());
+    assert!(
+        down.to_calculated(0, SupplyKind::Goods)
+            .tax_warnings
+            .is_some()
+    );
 
     // Outside the EU.
     let export = calculate_eu_destination_tax(&db, None, &args(&nl, "US", None, &lines))

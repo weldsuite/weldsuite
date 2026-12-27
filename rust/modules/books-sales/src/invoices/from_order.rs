@@ -28,7 +28,7 @@ use weldsuite_books_domain::sales_tax::document_tax::{
 use weldsuite_books_domain::sales_tax::{allocate_cents, from_cents, to_cents};
 use weldsuite_books_domain::tables::{INVOICE_ITEMS, INVOICES};
 use weldsuite_books_domain::tax::eu_vat::{
-    EuTreatment, EuVatLine, EuVatResult, VatCategory, rates::is_eu_member,
+    EuTreatment, EuVatLine, EuVatResult, SupplyKind, VatCategory, rates::is_eu_member,
 };
 use weldsuite_books_domain::tax::{
     CalculatedDocumentTax, DocumentTaxItem, SupplyArgs, TaxArgs, calculate_document_tax,
@@ -457,9 +457,10 @@ fn stored_eu_invoice(
             .then(|| weldsuite_books_domain::compliance::notice("NL_NOTICE_ICL")),
     };
     let discount = to_cents(money(text(order, "discountTotal")));
+    // The webshop sells goods.
     Some(StoredEuInvoice {
         lines,
-        calc: result.to_calculated(discount),
+        calc: result.to_calculated(discount, SupplyKind::Goods),
     })
 }
 

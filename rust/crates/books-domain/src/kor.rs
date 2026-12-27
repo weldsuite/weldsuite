@@ -15,7 +15,7 @@
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, ExprTrait, QueryFilter,
-    QueryOrder, QuerySelect,
+    QueryOrder, QuerySelect, Select,
 };
 use serde_json::{Map, Value, json};
 use time::{PrimitiveDateTime, Time};
@@ -177,7 +177,11 @@ pub fn merged(settings: Option<&Value>, patch: &Map<String, Value>) -> Result<Va
 }
 
 /// The booked invoices and credit notes of a calendar year, without `except`.
-fn booked_in(entity_id: &str, year: i64, except: Option<&str>) -> Result<Condition, DbErr> {
+pub(crate) fn booked_in(
+    entity_id: &str,
+    year: i64,
+    except: Option<&str>,
+) -> Result<Condition, DbErr> {
     use invoices::Column as C;
     let first = |year: i64| {
         i32::try_from(year)
@@ -254,30 +258,25 @@ pub async fn invoice_turnover(db: &PgPool, id: &str, base: &str) -> Result<f64, 
     )))
 }
 
-/// The invoice that took the turnover of `year` over `limit`.
-async fn crossed_by(
+/// The invoice that took the turnover of `rows` over `limit`: `counted` is
+/// what each one adds.
+pub(crate) async fn crossing(
     db: &PgPool,
-    entity_id: &str,
-    base: &str,
-    year: i64,
+    rows: Select<invoices::Entity>,
+    counted: Expr,
     limit: f64,
 ) -> Result<Value, DbErr> {
     use invoices::Column as C;
-    let rows: Vec<(String, Option<String>, PrimitiveDateTime, Option<String>)> =
-        invoices::Entity::find()
-            .select_only()
-            .columns([C::Id, C::InvoiceNumber, C::IssueDate])
-            .expr_as(
-                Expr::expr(in_base("invoices", COUNTED, base)).cast_as("text"),
-                "counted",
-            )
-            .filter(booked_in(entity_id, year, None)?)
-            .order_by_asc(C::IssueDate)
-            .order_by_asc(C::CreatedAt)
-            .order_by_asc(C::Id)
-            .into_tuple()
-            .all(&orm(db))
-            .await?;
+    let rows: Vec<(String, Option<String>, PrimitiveDateTime, Option<String>)> = rows
+        .select_only()
+        .columns([C::Id, C::InvoiceNumber, C::IssueDate])
+        .expr_as(Expr::expr(counted).cast_as("text"), "counted")
+        .order_by_asc(C::IssueDate)
+        .order_by_asc(C::CreatedAt)
+        .order_by_asc(C::Id)
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
     let mut sum = 0.0;
     for (id, number, issued, counted) in rows {
         sum = js::round_money(sum + js::numeric_text(counted.as_deref()));
@@ -317,7 +316,13 @@ pub async fn status(
         "ok"
     };
     let crossed = if level == "over" && settings.enabled {
-        crossed_by(db, text("id"), text("baseCurrency"), year, limit).await?
+        crossing(
+            db,
+            invoices::Entity::find().filter(booked_in(text("id"), year, None)?),
+            in_base("invoices", COUNTED, text("baseCurrency")),
+            limit,
+        )
+        .await?
     } else {
         Value::Null
     };
