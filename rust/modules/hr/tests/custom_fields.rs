@@ -35,16 +35,20 @@ delete from custom_field_values where entity_id like 'hr\_cf\_%';
 delete from custom_field_definitions where entity_type = 'employee' and slug like 'cf\_test\_%';
 delete from hr_employees where id like 'hr\_cf\_%';
 delete from workspace_members where user_id = 'user_hr_cf_ann';
+delete from entities where id = 'hr_cf_entity';
 ";
 
-/// Lee leads Ann; Bob has no manager.
+/// Lee leads Ann; Bob has no manager. They work for an entity that is open to
+/// every member, whatever other tests left in the shared tenant database.
 const FIXTURES: &str = r"
+insert into entities (id, name, jurisdiction_code, base_currency, access_restricted) values
+    ('hr_cf_entity', 'Custom Fields BV', 'NL', 'EUR', false);
 insert into workspace_members (id, user_id, email, name, role, status, member_type) values
     ('hr_cf_wm_ann', 'user_hr_cf_ann', 'ann.hr-cf@example.test', 'Ann Hrcftest', 'MEMBER', 'ACTIVE', 'INTERNAL');
-insert into hr_employees (id, first_name, last_name, email, user_id, manager_id, employment_type, status) values
-    ('hr_cf_lead', 'Lee', 'Lead', 'lee.hr-cf@example.test', 'user_hr_cf_lead', null, 'full_time', 'active'),
-    ('hr_cf_ann', 'Ann', 'Hrcftest', 'ann.hr-cf@example.test', 'user_hr_cf_ann', 'hr_cf_lead', 'full_time', 'active'),
-    ('hr_cf_bob', 'Bob', 'Hrcftest', 'bob.hr-cf@example.test', 'user_hr_cf_bob', null, 'full_time', 'active');
+insert into hr_employees (id, first_name, last_name, email, user_id, manager_id, legal_entity_id, employment_type, status) values
+    ('hr_cf_lead', 'Lee', 'Lead', 'lee.hr-cf@example.test', 'user_hr_cf_lead', null, 'hr_cf_entity', 'full_time', 'active'),
+    ('hr_cf_ann', 'Ann', 'Hrcftest', 'ann.hr-cf@example.test', 'user_hr_cf_ann', 'hr_cf_lead', 'hr_cf_entity', 'full_time', 'active'),
+    ('hr_cf_bob', 'Bob', 'Hrcftest', 'bob.hr-cf@example.test', 'user_hr_cf_bob', null, 'hr_cf_entity', 'full_time', 'active');
 ";
 
 struct NoQueries;
