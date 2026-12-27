@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 import type { HrCustomField } from '@weldsuite/app-api-client/domains/weldhr';
 import { renderWithProviders } from '@/app/weldbooks/fixed-assets/test-utils';
 import { slugFor, withValues } from './custom-field-dialog';
@@ -133,6 +134,25 @@ describe('CustomFieldsTab', () => {
     expect(screen.getByRole('heading', { name: 'Archived' })).toBeInTheDocument();
     await openMenu('Shirt size', 'Restore');
     expect(mocks.update).toHaveBeenCalledWith({ id: 'cf_1', archived: false });
+  });
+
+  it('says so when a change could not be saved', async () => {
+    fields = [field({})];
+    mocks.update.mockRejectedValue(new Error('The server is away'));
+    renderWithProviders(<CustomFieldsTab />);
+    await openMenu('Shirt size', 'Archive');
+    expect(toast.error).toHaveBeenCalledWith('The server is away');
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('names who else sees a field', () => {
+    fields = [
+      field({ access: { manager: 'view', employee: 'edit', others: 'none' } }),
+      field({ id: 'cf_2', name: 'Locker', slug: 'locker' }),
+    ];
+    renderWithProviders(<CustomFieldsTab />);
+    expect(screen.getByText(/Visible to: manager, employee/)).toBeInTheDocument();
+    expect(screen.getByText(/HR only/)).toBeInTheDocument();
   });
 });
 
