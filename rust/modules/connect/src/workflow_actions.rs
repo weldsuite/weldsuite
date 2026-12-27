@@ -36,7 +36,7 @@ use weldsuite_catalogs::entity_events::{
     PERSON_CREATED, PERSON_UPDATED, PROJECT_TASK_CREATED,
 };
 use weldsuite_chat_domain::Realtime;
-use weldsuite_chat_domain::text::{js_len, js_prefix, mention_bodies};
+use weldsuite_chat_domain::text::{build_message_preview, mention_bodies};
 use weldsuite_crm_domain::DomainError;
 use weldsuite_db::{PgPool, Tenant, TenantPermissionQueries, orm, utc_now};
 use weldsuite_events::{EntityEvent, EntityEventPublisher, EventContext, EventSource, EventType};
@@ -1414,11 +1414,7 @@ async fn post_chat_message(
     })
     .exec_without_returning(&orm(db))
     .await?;
-    let preview = if js_len(content) > 100 {
-        format!("{}...", js_prefix(content, 100))
-    } else {
-        content.to_owned()
-    };
+    let preview = build_message_preview(db, content).await;
     chat_channels::Entity::update_many()
         .col_expr(chat_channels::Column::LastMessageAt, Expr::value(Some(now)))
         .col_expr(

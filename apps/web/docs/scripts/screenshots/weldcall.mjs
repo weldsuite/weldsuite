@@ -46,6 +46,7 @@ const numbers = [
     allowOutbound: true,
     enableRecording: false,
     displayName: 'Support line',
+    assignedUserId: 'user_sophie',
     verificationStatus: 'approved',
     emergencyStatus: 'approved',
     paidUntil: daysFromNow(18),
@@ -113,10 +114,17 @@ const page = (rows) => ({
   pagination: { page: 1, pageSize: 20, totalCount: rows.length, totalPages: 1, hasMore: false, cursor: null },
 })
 
+const members = [
+  { userId: 'user_sophie', name: 'Sophie Janssens', email: 'sophie@example.com', picture: null, status: 'ACTIVE' },
+  { userId: 'user_tom', name: 'Tom de Boer', email: 'tom@example.com', picture: null, status: 'ACTIVE' },
+]
+
 const mockRoutes = fixtures([
   [/^GET \/api\/call-intelligence\/phone-numbers$/, () => ({ success: true, data: numbers })],
   [/^GET \/api\/call-intelligence\/stats$/, () => ({ success: true, data: stats })],
   [/^GET \/api\/calls$/, () => page(calls)],
+  [/^GET \/api\/telephony\/configured$/, () => ({ data: { configured: true } })],
+  [/^GET \/api\/team-members$/, () => page(members)],
 ])
 
 export default [
@@ -126,6 +134,16 @@ export default [
     steps: async (page) => {
       await page.getByRole('button', { name: 'New call' }).first().click()
       await page.getByPlaceholder('+31 6 1234 5678').fill('+31612481735')
+      await page.waitForTimeout(600)
+    },
+  }),
+  moduleShot('weldcall-assign-number.png', '/settings/apps/phone-numbers', 'text=Support line', {
+    selector: '[role="dialog"]',
+    mockRoutes,
+    steps: async (page) => {
+      await page.getByRole('row', { name: /Support line/ }).getByRole('button').last().click()
+      await page.getByRole('menuitem', { name: 'Settings' }).click()
+      await page.getByLabel('Assigned to').waitFor({ state: 'visible' })
       await page.waitForTimeout(600)
     },
   }),

@@ -4510,7 +4510,7 @@
           ],
           [
             {
-              "last_message_preview": "Deal won, <@user_approver>!",
+              "last_message_preview": "Deal won, @Ann!",
               "message_count": 1
             }
           ],
@@ -4590,7 +4590,7 @@
         "notifications": [
           {
             "action_url": "/weldchat/chan_general?messageId=<id:msg>",
-            "body": "Deal won, <@user_approver>!",
+            "body": "Deal won, @Ann!",
             "category": "weldchat",
             "data": null,
             "entity_id": "<id:msg>",
@@ -4901,7 +4901,7 @@
                 "authorName": "Flow wf_records",
                 "channelId": "chan_general",
                 "messageId": "<id:msg>",
-                "preview": "Deal won, <@user_approver>!"
+                "preview": "Deal won, @Ann!"
               },
               "event": "mention",
               "topic": "chat.user.user_approver",
@@ -4921,7 +4921,7 @@
                 "actionUrl": "/weldchat/chan_general?messageId=<id:msg>",
                 "actorId": "user_owner",
                 "actorType": "user",
-                "body": "Deal won, <@user_approver>!",
+                "body": "Deal won, @Ann!",
                 "category": "weldchat",
                 "createdAt": "<ts>",
                 "entityId": "<id:msg>",
