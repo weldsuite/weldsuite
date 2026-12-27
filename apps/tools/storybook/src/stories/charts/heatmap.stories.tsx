@@ -55,11 +55,11 @@ export const Playground: Story = {
 };
 
 /** The Mondays of 26 weeks and a repeatable, uneven use on weekdays; the week isn't over yet. */
-const weeks = Array.from({ length: 26 }, (_, w) =>
+const mondays = Array.from({ length: 26 }, (_, w) =>
   new Date(Date.UTC(2026, 5, 29 + w * 7)).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
 );
 const usage = days.map((_, d) =>
-  weeks.map((__, w) => {
+  mondays.map((__, w) => {
     if (w === 25 && d > 3) return null;
     const busy = Math.sin(w * 2.7 + d * 5.3);
     return d < 5 && busy > -0.2 ? Math.round(2 + (busy + 0.2) * 18) : 0;
@@ -71,7 +71,7 @@ export const ActivityPerDay: Story = {
   name: 'Activity per day',
   args: {
     rows: days,
-    columns: weeks,
+    columns: mondays,
     values: usage,
     squares: true,
     rowTicks: [0, 2, 4],
