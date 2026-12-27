@@ -486,6 +486,10 @@ async fn update(
                 "A {next_type} field needs at least one option"
             )));
         }
+        let mut input = input;
+        if let Field::Set(config) = &mut input.config {
+            keep_hr_settings(&existing, config);
+        }
         definition_update(&input)?
             .col_expr(Column::UpdatedAt, Expr::value(utc_now()))
             .filter(Column::Id.eq(&id))
@@ -508,6 +512,25 @@ async fn update(
     }
     .await;
     answer(result, "Failed to update custom field definition")
+}
+
+/// Who may see an employee field and whether it is archived are WeldHR's
+/// (`/api/weldhr/custom-fields`), kept in the same `config`. A `config` sent
+/// here replaces the type's settings and never these: dropping `access` would
+/// open the field to everyone who reads employee records.
+fn keep_hr_settings(existing: &Value, config: &mut Value) {
+    if existing["entityType"] != "employee" {
+        return;
+    }
+    let Some(config) = config.as_object_mut() else {
+        return;
+    };
+    for key in ["access", "archived"] {
+        match existing["config"].get(key) {
+            Some(value) => config.insert(key.to_owned(), value.clone()),
+            None => config.remove(key),
+        };
+    }
 }
 
 /// The columns a `PUT` sets: only the fields the body sent.
@@ -564,4 +587,24 @@ async fn remove(
     }
     .await;
     answer(result, "Failed to delete custom field definition")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_generic_update_keeps_who_may_see_an_employee_field() {
+        let stored = json!({ "access": { "others": "none" }, "archived": true, "min": 1 });
+        let existing = json!({ "entityType": "employee", "config": stored });
+        let mut config = json!({ "min": 2, "access": { "others": "edit" } });
+        keep_hr_settings(&existing, &mut config);
+        assert_eq!(
+            config,
+            json!({ "access": { "others": "none" }, "archived": true, "min": 2 })
+        );
+        let mut company = json!({ "access": "theirs" });
+        keep_hr_settings(&json!({ "entityType": "company" }), &mut company);
+        assert_eq!(company, json!({ "access": "theirs" }));
+    }
 }

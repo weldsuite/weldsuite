@@ -17,6 +17,7 @@
  *   POST   /profile/reject                       → PanelCrmProfileLinkDto (the same)
  *   DELETE /profile?projectId&kind&groupType&key → 204 (the same)
  *   GET    /people/:crmPersonId                  → PanelCrmPersonActivityDto (`panel_people:read` or `people:read`)
+ *   GET    /people/:crmPersonId/usage?timezone   → PanelCrmPersonUsageDto (the same)
  *   GET    /companies/:crmCompanyId?days         → PanelCrmCompanyActivityDto (`panel_people:read` or `companies:read`)
  */
 
@@ -125,6 +126,50 @@ export interface PanelCrmPersonProfileDto {
 /** `GET /people/:crmPersonId`: the person's tracked users across the workspace's projects. */
 export interface PanelCrmPersonActivityDto {
   people: PanelCrmPersonProfileDto[];
+}
+
+export const panelCrmPersonUsageQuerySchema = z.object({
+  /** The IANA time zone the days are cut in. */
+  timezone: z.string().min(1).max(64).default('UTC'),
+});
+export type PanelCrmPersonUsageParams = z.input<typeof panelCrmPersonUsageQuerySchema>;
+
+/** One visit (session) of a tracked user. */
+export interface PanelCrmVisitDto {
+  sessionId: string;
+  startedAt: string;
+  durationSeconds: number;
+  pageviews: number;
+  entryPage: string | null;
+  /** Always false without `panel_recordings:read`. */
+  hasRecording: boolean;
+}
+
+/** How a tracked user of a WeldCRM person used the product, in one project, over the last 26 weeks. */
+export interface PanelCrmPersonUsageProfileDto {
+  projectId: string;
+  projectName: string;
+  source: PanelCrmLinkSource;
+  person: PanelPersonDto;
+  /** The first day covered (`YYYY-MM-DD`): 26 weeks back, or where the plan's retention starts. */
+  from: string;
+  /** Today. */
+  to: string;
+  /** The days with activity, oldest first. */
+  days: { day: string; events: number }[];
+  eventCount: number;
+  sessionCount: number;
+  /** The most viewed pages (up to 5). */
+  topPages: { path: string; count: number }[];
+  /** The most used custom events (up to 5). */
+  topEvents: { name: string; count: number }[];
+  /** Newest first, up to 50. */
+  visits: PanelCrmVisitDto[];
+}
+
+/** `GET /people/:crmPersonId/usage`, across the workspace's projects. */
+export interface PanelCrmPersonUsageDto {
+  people: PanelCrmPersonUsageProfileDto[];
 }
 
 /** A group of a WeldCRM company, in one project, with its activity. */

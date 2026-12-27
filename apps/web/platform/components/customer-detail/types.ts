@@ -404,9 +404,22 @@ export interface OverviewSectionProps extends SectionProps {
   counts: CustomerDetailCounts;
 }
 
+/** A visit to the workspace's product (a WeldPanel session), one line in a person's timeline. */
+export interface TimelineVisit {
+  id: string;
+  createdAt: string;
+  pageviews: number;
+  durationSeconds: number;
+  entryPage: string | null;
+  /** Null when there is no recording, or none the member may watch. */
+  recordingHref: string | null;
+}
+
 export interface ActivitySectionProps extends SectionProps {
   activities: Activity[];
   totalCount: number;
+  /** Visits shown between the activities, and who made them. */
+  visits?: { by: string; items: TimelineVisit[] };
 }
 
 export interface ContactsSectionProps extends SectionProps {

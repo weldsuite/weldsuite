@@ -7,6 +7,7 @@
 //!   POST   /profile/reject                       → turns the automatic match down
 //!   DELETE /profile?projectId&kind&groupType&key → removes the link or the rejection (204)
 //!   GET    /people/:crmPersonId                  → the person's users, with recent events and recordings
+//!   GET    /people/:crmPersonId/usage?timezone   → what each of them did per day ([`crate::crm_person_usage`])
 //!   GET    /companies/:crmCompanyId?days         → the company's groups, with their activity
 //!
 //! A profile's record is its `linked` row in `panel_crm_links`; else its
@@ -61,7 +62,7 @@ use crate::schemas_gen::PANEL_GROUP_TYPE;
 use crate::{Caller, PanelState, unexpected};
 
 /// Projects a WeldCRM record's activity is looked up in, oldest first.
-const MAX_PROJECTS: usize = 25;
+pub(crate) const MAX_PROJECTS: usize = 25;
 /// Tracked users shown on a WeldCRM person, most recently seen first.
 const MAX_PEOPLE: usize = 10;
 /// Groups shown on a WeldCRM company, most recently seen first.
@@ -257,14 +258,14 @@ impl ProfileId {
 
 /// How a profile came to its record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Source {
+pub(crate) enum Source {
     Manual,
     Email,
     Property,
 }
 
 impl Source {
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Manual => "manual",
             Self::Email => "email",
@@ -470,7 +471,7 @@ pub(crate) async fn resolve(
 }
 
 /// The project state, or the 503 of an install without one.
-fn require_state(
+pub(crate) fn require_state(
     caller: &Caller,
     state: &PanelState,
 ) -> Result<Arc<dyn PanelProjectState>, Failure> {
@@ -846,15 +847,15 @@ pub(crate) async fn clear(
 // ---------------------------------------------------------------------------
 
 /// A tracked user of a WeldCRM person.
-struct FoundPerson {
-    project_id: String,
-    person: Person,
-    source: Source,
+pub(crate) struct FoundPerson {
+    pub(crate) project_id: String,
+    pub(crate) person: Person,
+    pub(crate) source: Source,
 }
 
 /// The tracked users of a WeldCRM person: linked ones, then those whose
 /// automatic match the person is, most recently seen first.
-async fn people_of(
+pub(crate) async fn people_of(
     caller: &Caller,
     project_state: &dyn PanelProjectState,
     projects: &[(String, String)],
@@ -943,6 +944,27 @@ async fn people_of(
     Ok(found)
 }
 
+/// The WeldCRM person and what the caller may see of people, or the answer to
+/// give instead: 404 for a person they cannot see.
+pub(crate) async fn open_crm_person(
+    caller: &Caller,
+    permissions: &Permissions,
+    id: &str,
+) -> Result<(CrmRecord, CrmScope), Box<Response>> {
+    if caller.workspace_id.is_empty() {
+        return Err(Box::new(ApiError::org_required().into_response()));
+    }
+    let not_found = || Box::new(ApiError::not_found("Person", Some(id)).into_response());
+    let Some(scope) = crm_scope(caller, permissions, CrmKind::Person) else {
+        return Err(not_found());
+    };
+    match load_record(&caller.db, CrmKind::Person, id, Some(&scope)).await {
+        Ok(Found::Visible(record)) => Ok((record, scope)),
+        Ok(Found::Hidden | Found::Gone) => Err(not_found()),
+        Err(error) => Err(Box::new(unexpected(&error, "load the CRM person"))),
+    }
+}
+
 /// `GET /people/:crmPersonId`.
 pub(crate) async fn person_activity(
     State(state): State<PanelState>,
@@ -950,20 +972,9 @@ pub(crate) async fn person_activity(
     permissions: Permissions,
     Path(crm_person_id): Path<String>,
 ) -> Response {
-    if caller.workspace_id.is_empty() {
-        return ApiError::org_required().into_response();
-    }
-    let scope = crm_scope(&caller, &permissions, CrmKind::Person);
-    let crm_person =
-        match load_record(&caller.db, CrmKind::Person, &crm_person_id, scope.as_ref()).await {
-            Ok(Found::Visible(record)) => record,
-            Ok(Found::Hidden | Found::Gone) => {
-                return ApiError::not_found("Person", Some(&crm_person_id)).into_response();
-            }
-            Err(error) => return unexpected(&error, "load the CRM person"),
-        };
-    let Some(scope) = scope else {
-        return ApiError::not_found("Person", Some(&crm_person_id)).into_response();
+    let (crm_person, scope) = match open_crm_person(&caller, &permissions, &crm_person_id).await {
+        Ok(opened) => opened,
+        Err(response) => return *response,
     };
     let include_sessions = permissions.has_any(&[PANEL_RECORDINGS_READ]);
     let deps = QueryDeps::new(&caller, &state);

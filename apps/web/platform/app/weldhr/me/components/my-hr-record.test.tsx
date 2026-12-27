@@ -3,13 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
-import type { HrSelfOverview, HrSelfProfile } from '@weldsuite/app-api-client/domains/weldhr';
+import type { HrSelfCustomField, HrSelfCustomFields, HrSelfOverview, HrSelfProfile } from '@weldsuite/app-api-client/domains/weldhr';
 import { MyHrProvider } from './my-hr-context';
 import { MyHrRecord } from './my-hr-record';
 
-const mocks = vi.hoisted(() => ({ clock: vi.fn(), navigate: vi.fn(), toastError: vi.fn(), position: vi.fn(), refetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ clock: vi.fn(), saveFields: vi.fn(), navigate: vi.fn(), toastError: vi.fn(), position: vi.fn(), refetch: vi.fn() }));
 
 let overview: HrSelfOverview | undefined;
+let customFields: HrSelfCustomFields | undefined;
 
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
 vi.mock('@/lib/auth', async (importOriginal) => ({ ...(await importOriginal<object>()), useAuth: () => ({ userId: 'user_me' }) }));
@@ -34,6 +35,10 @@ vi.mock('@/app/weldcalendar/lib/calendar-format', async (importOriginal) => ({
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useMyHrOverview: () => ({ data: overview, isLoading: false, error: overview ? null : new Error('Server unavailable'), refetch: mocks.refetch }),
   useMyHrClock: () => ({ mutateAsync: mocks.clock, isPending: false }),
+  useMyHrCustomFields: () => ({ data: customFields }),
+  useMyHrUpdateCustomFields: () => ({ mutateAsync: mocks.saveFields }),
+  useMyHrUploadCustomFieldFile: () => ({ mutateAsync: vi.fn() }),
+  useMyHrDownloadCustomFieldFile: () => ({ mutateAsync: vi.fn() }),
 }));
 
 const employee: HrSelfProfile = {
@@ -93,6 +98,8 @@ describe('MyHrRecord', () => {
     mocks.toastError.mockReset();
     mocks.position.mockReset();
     mocks.refetch.mockReset();
+    mocks.saveFields.mockReset().mockResolvedValue({});
+    customFields = undefined;
     overview = makeOverview();
   });
 
@@ -109,6 +116,26 @@ describe('MyHrRecord', () => {
     expect(screen.getByText('1 of 3 achieved')).toBeInTheDocument();
     expect(screen.getByText('Bea Boss')).toBeInTheDocument();
     expect(screen.getByText('Acme')).toBeInTheDocument();
+  });
+
+  it('lets the employee fill in the custom fields HR opened to them, and only read the others', async () => {
+    const field = { description: null, group: null, options: null, config: {}, required: false, sortOrder: 0 };
+    customFields = {
+      fields: [
+        { ...field, id: 'cf_1', name: 'Shirt size', slug: 'shirt', fieldType: 'text', canEdit: true },
+        { ...field, id: 'cf_2', name: 'Locker', slug: 'locker', fieldType: 'text', canEdit: false },
+      ] satisfies HrSelfCustomField[],
+      values: { locker: '12' },
+      people: {},
+    };
+    const user = userEvent.setup();
+    renderRecord();
+
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Locker' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Shirt size' }));
+    await user.keyboard('L{Enter}');
+    expect(mocks.saveFields).toHaveBeenCalledWith({ shirt: 'L' });
   });
 
   it('clocks in from the header', async () => {

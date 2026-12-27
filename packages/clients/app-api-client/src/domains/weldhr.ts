@@ -16,6 +16,7 @@ import type {
   CreateHrChecklistTaskInput,
   CreateHrChecklistTemplateInput,
   CreateHrCoachingLogInput,
+  CreateHrCustomFieldInput,
   CreateHrDeclarationInput,
   CreateHrDepartmentInput,
   CreateHrEmployeeFromMemberInput,
@@ -35,6 +36,8 @@ import type {
   UpdateHrAnnouncementInput,
   UpdateHrOpenShiftInput,
   UpdateHrWorkLocationInput,
+  HrCustomFieldAccess,
+  HrCustomFieldType,
   HrEmployeeSensitiveInput,
   HrSelfServiceAcknowledgeInput,
   HrSelfServiceClockInput,
@@ -53,6 +56,7 @@ import type {
   UpdateHrAttendanceInput,
   UpdateHrChecklistTaskInput,
   UpdateHrCoachingLogInput,
+  UpdateHrCustomFieldInput,
   UpdateHrDeclarationInput,
   UpdateHrEmployeeInput,
   UpdateHrEvaluationInput,
@@ -119,6 +123,8 @@ export interface HrEmployee {
   /** Work locations they may clock in at; null or empty is any. */
   workLocationIds?: string[] | null;
   customFields: Record<string, unknown> | null;
+  /** The names of the members in person fields, by user id. */
+  customFieldPeople?: Record<string, string>;
   hasSensitive: boolean;
   createdBy: string | null;
   createdAt: string;
@@ -131,7 +137,43 @@ export interface HrEmployeeListItem extends HrEmployee {
   clients: HrClientRef[];
 }
 
+/** A custom field of employees, as the HR team made it in WeldHR's settings. */
+export interface HrCustomField {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  fieldType: HrCustomFieldType;
+  options: { label: string; value: string; color?: string }[] | null;
+  config: { min?: number; max?: number; step?: number; maxRating?: number; currency?: string };
+  required: boolean;
+  /** The section of the profile it is shown in. */
+  group: string | null;
+  sortOrder: number;
+  /** Kept with its values, but shown nowhere. Only listed for whoever manages the fields. */
+  archived: boolean;
+  access: HrCustomFieldAccess;
+}
+
+/** What a `file` field holds; the file itself is fetched on its own. */
+export interface HrCustomFieldFile {
+  name: string;
+  contentType: string;
+  size: number;
+}
+
+/** A field HR shares with the employee, in My HR. */
+export type HrSelfCustomField = Omit<HrCustomField, 'archived' | 'access'> & { canEdit: boolean };
+
+export interface HrSelfCustomFields {
+  fields: HrSelfCustomField[];
+  values: Record<string, unknown>;
+  people: Record<string, string>;
+}
+
 export interface HrEmployeeDetail extends HrEmployeeListItem {
+  /** What the caller may do with each custom field they see on this employee. */
+  customFieldAccess?: Record<string, 'view' | 'edit'>;
   directReports: Array<{
     id: string;
     displayName: string;
@@ -1028,6 +1070,8 @@ export interface HrEmployeeListParams {
   departmentId?: string;
   managerId?: string;
   companyId?: string;
+  /** `<slug>:<value>` of a custom field; an employee matches all of them. */
+  customFilter?: string[];
   limit?: number;
   cursor?: string;
 }
@@ -1053,6 +1097,14 @@ function qs(params: object): string {
   return buildQueryString(params as Record<string, unknown>);
 }
 
+/** The employee list's query: `customFilter` is repeated, once per filter. */
+function employeeQuery({ customFilter = [], ...params }: HrEmployeeListParams): string {
+  const query = new URLSearchParams(qs(params));
+  for (const filter of customFilter) query.append('customFilter', filter);
+  const text = query.toString();
+  return text ? `?${text}` : '';
+}
+
 function receiptForm(file: File): FormData {
   const form = new FormData();
   form.append('file', file);
@@ -1067,7 +1119,7 @@ export function createWeldHrApi(api: ClientApi) {
 
     // Employees --------------------------------------------------------------
     listEmployees(params: HrEmployeeListParams = {}): Promise<ListResponse<HrEmployeeListItem>> {
-      return api.get(`${base}/employees${qs(params)}`);
+      return api.get(`${base}/employees${employeeQuery(params)}`);
     },
     getEmployee(id: string): Promise<DataResponse<HrEmployeeDetail>> {
       return api.get(`${base}/employees/${id}`);
@@ -1078,6 +1130,36 @@ export function createWeldHrApi(api: ClientApi) {
     createEmployeeFromMember(body: CreateHrEmployeeFromMemberInput): Promise<DataResponse<HrEmployee>> {
       return api.post(`${base}/employees/from-member`, body);
     },
+    uploadCustomFieldFile(employeeId: string, fieldId: string, file: File): Promise<DataResponse<HrCustomFieldFile>> {
+      return api.postForm(`${base}/employees/${employeeId}/custom-fields/${fieldId}/file`, receiptForm(file));
+    },
+    customFieldFile(employeeId: string, fieldId: string): Promise<Response> {
+      return api.getRaw(`${base}/employees/${employeeId}/custom-fields/${fieldId}/file`);
+    },
+
+    // Custom fields ----------------------------------------------------------
+    listCustomFields(): Promise<DataResponse<HrCustomField[]>> {
+      return api.get(`${base}/custom-fields`);
+    },
+    createCustomField(body: CreateHrCustomFieldInput): Promise<DataResponse<HrCustomField>> {
+      return api.post(`${base}/custom-fields`, body);
+    },
+    updateCustomField(id: string, body: UpdateHrCustomFieldInput): Promise<DataResponse<HrCustomField>> {
+      return api.patch(`${base}/custom-fields/${id}`, body);
+    },
+    /** Erases the field with every value and file in it. */
+    deleteCustomField(id: string): Promise<void> {
+      return api.delete(`${base}/custom-fields/${id}`);
+    },
+    /** Every field that isn't archived, in the order to show them. */
+    reorderCustomFields(ids: string[]): Promise<void> {
+      return api.put(`${base}/custom-fields/reorder`, { ids });
+    },
+    /** How many employees have something in the field. */
+    customFieldUsage(id: string): Promise<DataResponse<{ employees: number }>> {
+      return api.get(`${base}/custom-fields/${id}/usage`);
+    },
+
     /** Active INTERNAL / EMPLOYEE members not yet linked to an employee. */
     listAvailableMembers(params: { search?: string; userId?: string; limit?: number } = {}): Promise<DataResponse<HrAvailableMember[]>> {
       return api.get(`${base}/employees/available-members${qs(params)}`);
@@ -1442,6 +1524,18 @@ export function createWeldHrApi(api: ClientApi) {
     },
     meOverview(): Promise<DataResponse<HrSelfOverview>> {
       return api.get(`${base}/me/overview`);
+    },
+    meCustomFields(): Promise<DataResponse<HrSelfCustomFields>> {
+      return api.get(`${base}/me/custom-fields`);
+    },
+    meUpdateCustomFields(customFields: Record<string, unknown>): Promise<DataResponse<HrSelfCustomFields>> {
+      return api.patch(`${base}/me/custom-fields`, { customFields });
+    },
+    meUploadCustomFieldFile(fieldId: string, file: File): Promise<DataResponse<HrCustomFieldFile>> {
+      return api.postForm(`${base}/me/custom-fields/${fieldId}/file`, receiptForm(file));
+    },
+    meCustomFieldFile(fieldId: string): Promise<Response> {
+      return api.getRaw(`${base}/me/custom-fields/${fieldId}/file`);
     },
     meAttendance(params: { from?: string; to?: string } = {}): Promise<DataResponse<HrSelfAttendance>> {
       return api.get(`${base}/me/attendance${qs(params)}`);
