@@ -2321,6 +2321,13 @@ cron:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 290
+    # WeldReach: reads the replies in the mailboxes workspaces connected, over
+    # IMAP (port 993 of their mail servers), for the workspaces the due index
+    # lists.
+    reach-reply-sweep:
+      enabled: true
+      schedule: "*/5 * * * *"
+      activeDeadlineSeconds: 1500
     # WeldReach: warmup progress of the mailboxes (warming, active, the daily
     # cap ramp, lapsed domains), for the workspaces the due index lists.
     reach-warmup-sweep:

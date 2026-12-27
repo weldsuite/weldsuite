@@ -1427,16 +1427,12 @@ fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
         keyring: reach_keyring(),
         link_domain: weldsuite_reach::weldsuite_reach_domain::unsubscribe::LinkDomain::from_env(),
         smtp: Some(Arc::new(weldsuite_reach::LettreSmtp)),
+        imap: crate::reach::imap_connector(),
         access_gate: Some({
             Arc::new(weldsuite_pipeline::AppAccessGate::new(
                 master,
                 weldsuite_reach::weldsuite_reach_domain::schemas::WELDREACH_APP_CODE,
             ))
-        }),
-        // With plans billed through Mollie, inboxes ride on the plan's charge
-        // (ADR BILL-014); otherwise they are provisioned unbilled.
-        inbox_billing: crate::billing::billing_state(state).map(|billing| {
-            crate::billing::reach_inbox_billing(billing, Arc::clone(&state.workspaces))
         }),
     }
 }

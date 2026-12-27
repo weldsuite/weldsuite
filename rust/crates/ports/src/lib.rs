@@ -89,7 +89,7 @@ pub use identity::{
 };
 pub use imap::{
     ImapConfig, ImapConnector, ImapError, ImapErrorKind, ImapSession, MailboxInfo, MemoryImap,
-    MemoryMessage, SelectResult, SpecialUse,
+    MemoryMessage, MessageHead, SelectResult, SpecialUse,
 };
 pub use in_process_jobs::InProcessJobs;
 pub use jobs::{

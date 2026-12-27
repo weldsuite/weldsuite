@@ -125,6 +125,7 @@ export const reach = {
   mailboxTypes: {
     google: 'Google-mailbox',
     shared: 'Gedeelde mailbox',
+    connected: 'Gekoppelde mailbox',
   },
   common: {
     loading: 'Laden…',
@@ -148,6 +149,13 @@ export const reach = {
     domainHasMailboxes: 'Dit domein heeft nog mailboxen. Verwijder die eerst en ontkoppel daarna het domein.',
     forbidden: 'Je hebt hier geen toestemming voor.',
     limitReached: 'Je werkruimte heeft de limiet bereikt. Neem contact op met support om die te verhogen.',
+    consumerMailbox: 'Gebruik een mailbox op je eigen domein. Persoonlijke adressen, zoals gmail.com of outlook.com, kun je niet voor outreach gebruiken.',
+    smtpPort: 'Gebruik poort 587 of 465 voor uitgaande e-mail.',
+    smtpLogin: 'De server voor uitgaande e-mail weigerde deze gebruikersnaam en dit wachtwoord.',
+    smtpUnreachable: 'We konden de server voor uitgaande e-mail niet bereiken. Controleer de naam en de poort.',
+    imapLogin: 'De server voor inkomende e-mail weigerde deze gebruikersnaam en dit wachtwoord.',
+    outsideEuOff: 'Deze provider zit buiten de EU en staat uit voor je werkruimte. Een beheerder kan hem aanzetten onder Instellingen, Diensten buiten de EU.',
+    imapUnreachable: 'We konden de server voor inkomende e-mail niet bereiken. Controleer de naam.',
   },
   validation: {
     required: 'Dit veld is verplicht.',
@@ -254,7 +262,7 @@ export const reach = {
     done: {
       title: 'Alles staat klaar',
       description:
-        'Je afzendergegevens zijn opgeslagen. Je kunt nu prospects voorbereiden en je eerste campagne schrijven.',
+        'Je afzendergegevens zijn opgeslagen. Koppel nu een mailbox onder Mailboxen en domeinen. Daarna kun je prospects voorbereiden en je eerste campagne schrijven.',
       finish: 'Naar het overzicht',
       finishing: 'Afronden…',
     },
@@ -265,7 +273,7 @@ export const reach = {
     description: 'De domeinen en mailboxen waarvandaan je campagnes versturen.',
     domains: {
       title: 'Domeinen',
-      description: 'WeldHost-domeinen die aan WeldReach zijn gekoppeld. Mailboxen staan op deze domeinen.',
+      description: 'De domeinen van je gekoppelde mailboxen.',
       empty: 'Nog geen domeinen gekoppeld.',
       columns: {
         domain: 'Domein',
@@ -295,9 +303,9 @@ export const reach = {
     list: {
       title: 'Mailboxen',
       description:
-        'Elke mailbox verstuurt vanaf een eigen adres. Een nieuwe mailbox warmt minstens {days} dagen op en heeft {rate}% inboxplaatsing nodig voordat hij campagnes verstuurt.',
+        'Elke mailbox verstuurt vanaf een eigen adres. Een nieuwe mailbox begint met 10 e-mails per dag en bouwt dat vanaf daar op.',
       empty: 'Nog geen mailboxen.',
-      noProvider: 'Er is geen mailboxprovider beschikbaar, dus er kunnen geen mailboxen worden gemaakt.',
+      emptyHint: 'Koppel een mailbox die je al hebt om campagnes te versturen.',
       columns: {
         mailbox: 'Mailbox',
         type: 'Type',
@@ -339,11 +347,38 @@ export const reach = {
     },
     actions: {
       delete: 'Verwijderen',
+      newLogin: 'Nieuwe inloggegevens invullen',
+    },
+    connect: {
+      open: 'Mailbox koppelen',
+      title: 'Een mailbox koppelen',
+      newLoginTitle: 'Nieuwe inloggegevens voor {email}',
+      description:
+        'WeldReach verstuurt je campagnes vanuit deze mailbox en leest de antwoorden daarop. We controleren eerst de inloggegevens en slaan ze versleuteld op.',
+      email: 'E-mailadres',
+      firstName: 'Voornaam',
+      lastName: 'Achternaam',
+      providerHint:
+        'Gebruik bij Google Workspace een app-wachtwoord in plaats van je gewone wachtwoord. Microsoft 365 accepteert hiervoor geen wachtwoorden meer, dus die mailboxen kun je nog niet koppelen.',
+      useGoogle: 'Google Workspace invullen',
+      smtpHost: 'Server voor uitgaande e-mail (SMTP)',
+      smtpPort: 'SMTP-poort',
+      imapHost: 'Server voor inkomende e-mail (IMAP)',
+      imapHint: 'We lezen antwoorden via poort 993 en veranderen niets aan gelezen of ongelezen.',
+      username: 'Gebruikersnaam',
+      usernameHint: 'Laat leeg als dit het e-mailadres is.',
+      password: 'Wachtwoord',
+      passwordHint: 'Wordt voor beide servers gebruikt.',
+      submit: 'Controleren en opslaan',
+      checking: 'Inloggegevens controleren…',
+      connected: 'Mailbox gekoppeld.',
+      updated: 'Nieuwe inloggegevens opgeslagen.',
+      serverSaid: 'De server antwoordde: {answer}',
     },
     delete: {
       title: '{email} verwijderen?',
       description:
-        'De mailbox wordt verwijderd en de facturering ervoor stopt. Campagnes die hem gebruiken gaan verder met hun andere mailboxen. Dit kan niet ongedaan worden gemaakt.',
+        'WeldReach gebruikt deze mailbox niet meer en vergeet de inloggegevens. De mailbox zelf blijft bij je provider bestaan. Campagnes die hem gebruiken gaan verder met hun andere mailboxen.',
       confirm: 'Mailbox verwijderen',
       deleted: 'Mailbox verwijderd.',
     },

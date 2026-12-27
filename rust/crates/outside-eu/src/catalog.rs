@@ -129,7 +129,7 @@ pub const SERVICES: &[Service] = &[
         name: "Google",
         company: "Google LLC",
         country: "US",
-        data: "Calendar events, email sent through Gmail and spreadsheet rows",
+        data: "Calendar events, email sent and replies read through Gmail, and spreadsheet rows",
         account: Account::Workspace,
         uses: &[
             used("calendar", "calendar-google", "Google Calendar sync"),
@@ -137,6 +137,11 @@ pub const SERVICES: &[Service] = &[
                 "connect",
                 "connect-google",
                 "WeldConnect's Gmail, Google Sheets and Google Calendar steps",
+            ),
+            used(
+                "reach",
+                "reach-google",
+                "WeldReach mailboxes at Google Workspace",
             ),
         ],
     },
@@ -392,6 +397,25 @@ impl ServiceId {
             _ => return None,
         })
     }
+
+    /// The service that runs a mail server a workspace connects by its host
+    /// name (`imap.gmail.com`, `smtp.office365.com`). `None`: another one.
+    pub fn for_mail_host(host: &str) -> Option<Self> {
+        let host = host.trim().trim_end_matches('.').to_ascii_lowercase();
+        let under = |domains: &[&str]| {
+            domains.iter().any(|domain| {
+                host.strip_suffix(domain)
+                    .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+            })
+        };
+        if under(&["gmail.com", "googlemail.com", "google.com"]) {
+            Some(Self::Google)
+        } else if under(&["outlook.com", "office365.com", "hotmail.com", "live.com"]) {
+            Some(Self::Microsoft)
+        } else {
+            None
+        }
+    }
 }
 
 impl std::fmt::Display for ServiceId {
@@ -463,6 +487,21 @@ mod tests {
                 "{} is in the EU",
                 service.id
             );
+        }
+    }
+
+    #[test]
+    fn mail_servers_map_to_their_company() {
+        for (host, service) in [
+            ("smtp.gmail.com", Some(ServiceId::Google)),
+            ("IMAP.Gmail.com.", Some(ServiceId::Google)),
+            ("smtp-relay.google.com", Some(ServiceId::Google)),
+            ("smtp.office365.com", Some(ServiceId::Microsoft)),
+            ("imap.notgmail.com", None),
+            ("gmail.com.example.eu", None),
+            ("mail.example.eu", None),
+        ] {
+            assert_eq!(ServiceId::for_mail_host(host), service, "{host}");
         }
     }
 
