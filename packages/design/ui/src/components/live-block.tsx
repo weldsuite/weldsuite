@@ -159,6 +159,7 @@ export function LiveBlockTable({ label, columns, rows, footer }: Readonly<LiveBl
       <div
         role="region"
         aria-label={label}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll container needs focus to scroll by keyboard
         tabIndex={0}
         className="max-h-96 overflow-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
