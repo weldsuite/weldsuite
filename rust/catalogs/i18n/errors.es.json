@@ -847,6 +847,7 @@
   "Failed to fetch template categories": "No se pudieron obtener las categorías de plantillas",
   "Failed to fetch the approval": "No se pudo obtener la aprobación",
   "Failed to fetch the business hours": "No se pudo obtener el horario comercial",
+  "Failed to fetch the certificates": "No se pudieron obtener los certificados",
   "Failed to fetch the marketplaces": "No se han podido obtener los marketplaces",
   "Failed to fetch the phone report": "No se pudo obtener el informe telefónico",
   "Failed to fetch the priority matrix": "No se pudo obtener la matriz de prioridades",

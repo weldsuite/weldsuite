@@ -24,6 +24,15 @@ export const serverStrings = {
       refused:
         'The renewal charge for {domain} did not go through. Check the payment method in Billing, then renew it from WeldHost before {date}.',
     },
+    /** The in-app warning that a connected host name's certificate isn't renewing. */
+    certificate: {
+      failingTitle: "The SSL certificate of {host} isn't renewing",
+      failing:
+        "The free SSL certificate of {host} expires on {date} and WeldSuite can't renew it. Check that its DNS still points at WeldSuite; the renewal is then tried again by itself.",
+      expiredTitle: 'The SSL certificate of {host} has expired',
+      expired:
+        "Visitors of {host} now see a security warning: its SSL certificate expired on {date} and WeldSuite can't renew it. Check that its DNS still points at WeldSuite; a new certificate then follows by itself.",
+    },
   },
   plan: {
     description: '{plan}, {seats}, {cycle}',

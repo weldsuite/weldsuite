@@ -61,8 +61,8 @@ mod purchase;
 pub use purchase::settle_domain_payment;
 pub(crate) use purchase::{
     MAX_RENEWAL_ATTEMPTS, RENEW_GRACE, RENEW_WINDOW, RENEWAL_RETRY, RenewError, RenewOutcome,
-    Warning, charge_and_renew, metadata_number, metadata_text, refresh_domain_payment, renewal_for,
-    retry_paid_registrations, warn_admins,
+    Warning, charge_and_renew, metadata_number, metadata_text, notify_admins,
+    refresh_domain_payment, renewal_for, retry_paid_registrations, warn_admins, workspace_locale,
 };
 
 const STATUSES: [&str; 5] = ["active", "pending", "expired", "suspended", "cancelled"];
@@ -127,6 +127,10 @@ where
         .route(
             "/{id}/renewal-price",
             get(renewal_price).route_layer(need("domains:read")),
+        )
+        .route(
+            "/{id}/certificates",
+            get(crate::certificates::list).route_layer(need("domains:read")),
         )
         .route(
             "/{id}/verify-nameservers",

@@ -74,6 +74,7 @@ fn app(db: PgPool) -> Router {
         tenants: None,
         billing: None,
         notifier: Notifier::default(),
+        certificates: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

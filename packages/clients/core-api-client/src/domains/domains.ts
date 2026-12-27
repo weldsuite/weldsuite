@@ -24,6 +24,7 @@ import type {
   CheckoutResponse,
   RenewDomainResponse,
   DomainRenewalPrice,
+  DomainCertificate,
   DashboardStats,
   ChartDataPoint,
   DomainListResponse,
@@ -107,6 +108,10 @@ export function createDomainsApi(api: ClientApi) {
     },
     renewalPrice(id: string): Promise<DataResponse<DomainRenewalPrice>> {
       return api.get<DataResponse<DomainRenewalPrice>>(`/domains/${id}/renewal-price`);
+    },
+    /** The free SSL certificates of the host names at or under the domain that apps are connected to. */
+    certificates(id: string): Promise<DataResponse<DomainCertificate[]>> {
+      return api.get<DataResponse<DomainCertificate[]>>(`/domains/${id}/certificates`);
     },
     togglePrivacy(id: string, enabled: boolean): Promise<DataResponse<Domain>> {
       return api.post<DataResponse<Domain>>(`/domains/${id}/toggle-privacy`, { enabled });

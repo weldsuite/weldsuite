@@ -65,6 +65,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch deliverable": "No se pudo obtener el entregable",
   "Failed to fetch digest settings": "No se pudo obtener la configuración del resumen",
   "Failed to fetch directory channels": "No se pudieron obtener los canales del directorio",
+  "Failed to fetch the certificates": "No se pudieron obtener los certificados",
   "Failed to fetch domain": "No se pudo obtener el dominio",
   "Failed to fetch domain transfer": "No se pudo obtener la transferencia de dominio",
   "Failed to fetch domains": "No se pudieron obtener los dominios",

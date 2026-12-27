@@ -54,6 +54,7 @@ vi.mock('@/hooks/queries/use-host-queries', () => ({
   useDnsZones: () => ({ data: { data: null }, isLoading: false }),
   useDnsRecords: () => ({ data: undefined, isLoading: false }),
   useRefreshZoneStatus: () => undefined,
+  useDomainCertificates: () => ({ data: [] }),
   useToggleAutoRenew: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 // The dialog itself (charge, checkout, billing details) is the full page's;

@@ -39,6 +39,7 @@ vi.mock('@/hooks/queries/use-host-queries', () => {
     useCreateDnsRecord: () => ({ mutate: vi.fn(), mutateAsync: env.createRecord, isPending: false }),
     useUpdateDnsRecord: mutation,
     useDeleteDnsRecord: mutation,
+    useDomainCertificates: () => ({ data: [], isPending: false, isError: false }),
   };
 });
 vi.mock('@/components/objects/domain/domain-verification-card', () => ({ DomainVerificationCard: () => null }));
