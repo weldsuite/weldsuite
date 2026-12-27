@@ -25,24 +25,37 @@ vi.mock('@/hooks/queries/use-crm-settings-queries', () => ({
 import { SignalSettings } from './signal-settings';
 
 const copy = en.crmInbox;
+const kinds = { invoice_overdue: true, sign_stalled: true, reply_interested: true, support_unhappy: true, support_late: false, usage_up: true, usage_down: true };
 
 describe('SignalSettings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m.canManage = true;
-    const kinds = { invoice_overdue: true, sign_stalled: true, reply_interested: true, support_unhappy: true, support_late: false };
-    m.settings = { data: { signals: { kinds } }, isLoading: false, isError: false, refetch: vi.fn() };
+    m.settings = { data: { signals: { kinds, usagePeople: false } }, isLoading: false, isError: false, refetch: vi.fn() };
   });
 
   it('shows each kind with its state and saves only the one switched', async () => {
     render(<SignalSettings />);
-    expect(screen.getAllByRole('switch')).toHaveLength(5);
+    expect(screen.getAllByRole('switch')).toHaveLength(8);
     expect(screen.getByRole('switch', { name: copy.kinds.support_late })).not.toBeChecked();
     const invoices = screen.getByRole('switch', { name: copy.kinds.invoice_overdue });
     expect(invoices).toBeChecked();
     expect(invoices).toHaveAccessibleDescription(copy.settings.kinds.invoice_overdue);
     await userEvent.click(invoices);
     expect(m.mutate).toHaveBeenCalledWith({ signals: { kinds: { invoice_overdue: false } } }, expect.anything());
+  });
+
+  it('watches people only when switched on, and only with more usage on', async () => {
+    const { rerender } = render(<SignalSettings />);
+    const people = () => screen.getByRole('switch', { name: copy.settings.usagePeople });
+    expect(people()).not.toBeChecked();
+    expect(people()).toHaveAccessibleDescription(copy.settings.usagePeopleHint);
+    await userEvent.click(people());
+    expect(m.mutate).toHaveBeenCalledWith({ signals: { usagePeople: true } }, expect.anything());
+    m.settings = { ...m.settings, data: { signals: { kinds: { ...kinds, usage_up: false }, usagePeople: true } } };
+    rerender(<SignalSettings />);
+    expect(people()).toBeDisabled();
+    expect(people()).not.toBeChecked();
   });
 
   it('is read-only without settings:manage', () => {

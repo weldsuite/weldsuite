@@ -147,6 +147,7 @@ export default function CrmInboxPage() {
               onStep={(target, action) => void takeStep(target, action)}
               onDone={(target) => acted(target, 'open')}
               onDismiss={(target) => save({ id: target.id, step: 'dismiss' }, copy.toast.dismissed)}
+              onMute={(row) => save({ id: row.id, step: 'mute' }, copy.toast.muted)}
               onSnooze={snooze}
               onPutBack={(target) => save({ id: target.id, step: 'reopen' }, copy.toast.reopened)}
             />

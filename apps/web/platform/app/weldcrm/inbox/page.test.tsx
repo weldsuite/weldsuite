@@ -140,6 +140,20 @@ describe('the WeldCRM Inbox', () => {
     expect(m.toastError).toHaveBeenCalledWith(copy.toast.taken);
   });
 
+  it('stops usage signals about a person, not about a company', async () => {
+    const usage = makeSignal({ kind: 'usage_up', facts: { change: 60 }, source: { type: 'panel_project', id: 'pnp_1', details: { title: 'Shop' } } });
+    m.signals = [usage];
+    const { unmount } = render(<CrmInboxPage />);
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: copy.actions.mute }));
+    expect(m.mutate).toHaveBeenCalledWith({ id: 'csig_1', step: 'mute' }, expect.anything());
+    unmount();
+    m.signals = [{ ...usage, person: null }];
+    render(<CrmInboxPage />);
+    await userEvent.click(screen.getByRole('button', { name: `${copy.actions.more}: Acme` }));
+    expect(screen.queryByRole('menuitem', { name: copy.actions.mute })).toBeNull();
+  });
+
   it('offers only the record to someone who may not change it', () => {
     m.signals = [makeSignal({ canAct: false })];
     render(<CrmInboxPage />);

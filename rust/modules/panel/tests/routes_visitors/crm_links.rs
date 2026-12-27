@@ -35,7 +35,12 @@ fn group_query(project_id: &str, key: &str) -> String {
     )
 }
 
-async fn crm_person(db: &PgPool, name: &str, email: &str, owner: Option<&str>) -> String {
+pub(crate) async fn crm_person(
+    db: &PgPool,
+    name: &str,
+    email: &str,
+    owner: Option<&str>,
+) -> String {
     let id = fresh("per_");
     sqlx::query(
         "insert into people (id, display_name, email, owner_id, in_crm) values ($1, $2, $3, $4, true)",
@@ -50,7 +55,7 @@ async fn crm_person(db: &PgPool, name: &str, email: &str, owner: Option<&str>) -
     id
 }
 
-async fn crm_company(db: &PgPool, name: &str, website: &str) -> String {
+pub(crate) async fn crm_company(db: &PgPool, name: &str, website: &str) -> String {
     let id = fresh("cmp_");
     sqlx::query("insert into companies (id, name, display_name, website) values ($1, $2, $2, $3)")
         .bind(&id)

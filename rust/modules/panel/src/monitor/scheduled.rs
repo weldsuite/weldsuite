@@ -1,6 +1,6 @@
 //! `weldsuite cron panel-schedule` (every 10 minutes): panel-api's cron
-//! (`src/scheduled.ts`). Runs the alerts, scheduled reports and raw exports
-//! that are due, and refreshes custom collector domains still pending.
+//! (`src/scheduled.ts`). Runs the alerts, scheduled reports, raw exports and
+//! `WeldCRM` usage checks that are due, and refreshes custom collector domains still pending.
 //!
 //! Due work comes from the master `panel_schedule_registry`, so no tenant
 //! database is opened unless something in it is due (ADR DATA-008):
@@ -28,6 +28,7 @@ use weldsuite_catalogs::entity_events::{
     PANEL_ALERT_FIRED, PANEL_ALERT_RESOLVED, PANEL_CUSTOM_DOMAIN_DELETED,
     PANEL_CUSTOM_DOMAIN_UPDATED,
 };
+use weldsuite_crm_domain::signals::usage;
 use weldsuite_db::{Keyring, orm};
 use weldsuite_events::{EntityEventPublisher, EventContext, EventSource, publish_entity_event};
 use weldsuite_panel_domain::js;
@@ -43,7 +44,7 @@ use super::domains::{
 };
 use super::exports::{self, ExportPorts};
 use super::schedule::{MAX_CLAIM, MINUTE, ScheduleRow, claim_due, release_schedule};
-use super::subscriptions;
+use super::{subscriptions, usage_signals};
 use crate::engine::AnalyticsSql;
 use crate::project_state::{PanelProjectState, ProjectRef};
 use crate::query::QueryDeps;
@@ -334,6 +335,9 @@ async fn run_schedule_item(
                 .and_then(js::parse_iso)
                 .or_else(|| subscriptions::next_run_of(&sub, now)))
         }
+        usage::SCHEDULE_KIND => usage_signals::run(deps, ws, &row.object_id, now)
+            .await
+            .map_err(DbErr::Custom),
         _ => {
             let Some(export) = exports::get_export(db, &row.object_id)
                 .await?
@@ -505,6 +509,12 @@ pub(crate) async fn run_scheduled_with(
 
 /// `weldsuite cron panel-schedule`: one run at `now`.
 pub async fn run_scheduled(deps: &ScheduleDeps, now: i64) -> Result<Summary, DbErr> {
+    // New projects get their usage check (ADR CRM-010); master only.
+    let at = time::OffsetDateTime::from_unix_timestamp(now.div_euclid(1000))
+        .unwrap_or_else(|_| time::OffsetDateTime::now_utc());
+    if let Err(error) = usage::seed(&deps.master, at).await {
+        tracing::error!(?error, "[panel-api] cron: usage checks were not scheduled");
+    }
     let items = DefaultItems {
         deps,
         senders: None,

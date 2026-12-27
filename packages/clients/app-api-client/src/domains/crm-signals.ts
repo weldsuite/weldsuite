@@ -36,6 +36,11 @@ export function createCrmSignalsApi(api: ClientApi) {
       return step(id, 'snooze', { until });
     },
 
+    /** No more usage signals about this person; `reopen` takes it back. */
+    mute(id: string) {
+      return step(id, 'mute');
+    },
+
     /** Puts a handled or snoozed signal back. */
     reopen(id: string) {
       return step(id, 'reopen');

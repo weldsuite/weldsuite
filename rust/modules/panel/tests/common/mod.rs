@@ -880,8 +880,8 @@ pub(crate) fn json_request(method: &str, path: &str, body: Option<&Value>) -> Re
 /// The panel routes for one member, and what they wrote.
 pub(crate) struct TestApp {
     router: Router,
-    bus: Arc<RecordingEventBus>,
-    tracker: TaskTracker,
+    pub(crate) bus: Arc<RecordingEventBus>,
+    pub(crate) tracker: TaskTracker,
     pub(crate) cache: Arc<MemoryCache>,
     pub(crate) engine: Arc<FakeEngine>,
     pub(crate) project_state: Arc<FakeProjectState>,

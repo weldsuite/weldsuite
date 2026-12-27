@@ -83,7 +83,7 @@ async fn is_on(db: &PgPool, kind: Kind) -> DomainResult<bool> {
 
 /// The person in WeldCRM with this id, or else this address: not deleted,
 /// archived or still hidden from the CRM.
-async fn person_in_crm(
+pub(super) async fn person_in_crm(
     db: &PgPool,
     id: Option<&str>,
     email: Option<&str>,
@@ -114,7 +114,7 @@ async fn person_in_crm(
     Ok(None)
 }
 
-async fn company_in_crm(db: &PgPool, id: &str) -> DomainResult<Option<String>> {
+pub(super) async fn company_in_crm(db: &PgPool, id: &str) -> DomainResult<Option<String>> {
     use companies::Column as Co;
     Ok(companies::Entity::find()
         .select_only()
@@ -389,7 +389,13 @@ async fn conversation(
         };
         // Late is news only when it happens: any other change to a late
         // conversation must not bring back what a member handled.
-        let news = kind != Kind::SupportLate || event_type == "desk_conversation:sla_breached";
+        // A rating never changes, so an old one is no news either.
+        let news = match kind {
+            Kind::SupportLate => event_type == "desk_conversation:sla_breached",
+            _ => row
+                .rated_at
+                .is_some_and(|at| at.assume_utc() > now - kind.lasts()),
+        };
         if !news || !is_on(db, kind).await? {
             continue;
         }

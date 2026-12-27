@@ -24,12 +24,13 @@ use tokio::sync::{Mutex, MutexGuard};
 use tower::ServiceExt;
 use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::permission_keys::{
-    COMPANIES_READ, COMPANIES_SCOPE_ALL, CONVERSATIONS_READ, INVOICES_READ, PEOPLE_READ,
-    PEOPLE_SCOPE_ALL, PEOPLE_UPDATE, REACH_INBOX_READ, SETTINGS_MANAGE, SIGN_ENVELOPES_MANAGE,
-    SIGN_ENVELOPES_READ,
+    COMPANIES_READ, COMPANIES_SCOPE_ALL, CONVERSATIONS_READ, INVOICES_READ, PANEL_PEOPLE_READ,
+    PEOPLE_READ, PEOPLE_SCOPE_ALL, PEOPLE_UPDATE, REACH_INBOX_READ, SETTINGS_MANAGE,
+    SIGN_ENVELOPES_MANAGE, SIGN_ENVELOPES_READ,
 };
 use weldsuite_crm::{CrmServices, CrmState};
-use weldsuite_crm_domain::signals::{sources, store};
+use weldsuite_crm_domain::signals::usage::{self, Found, Moved};
+use weldsuite_crm_domain::signals::{Kind, Settings, sources, store};
 use weldsuite_db::{PgPool, Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::ApiError;
@@ -455,8 +456,9 @@ async fn signing_replies_and_support_raise_and_close() {
     let conversation = fresh("conv");
     run(
         &db,
-        "insert into desk_conversations (id, conversation_number, state, email, sla_status, rating) \
-         select $1, coalesce(max(conversation_number), 0) + 1, 'open', $2, 'breached', 1 from desk_conversations",
+        "insert into desk_conversations (id, conversation_number, state, email, sla_status, rating, rated_at) \
+         select $1, coalesce(max(conversation_number), 0) + 1, 'open', $2, 'breached', 1, now() \
+         from desk_conversations",
         &[&conversation, &who.email],
     )
     .await;
@@ -483,6 +485,39 @@ async fn signing_replies_and_support_raise_and_close() {
         .await
         .expect("count");
     assert_eq!(left, 0);
+}
+
+#[tokio::test]
+async fn an_old_rating_is_not_news() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let who = customer(&db, &fresh("user")).await;
+    let conversation = fresh("conv");
+    run(
+        &db,
+        "insert into desk_conversations (id, conversation_number, state, email, rating, rated_at) \
+         select $1, coalesce(max(conversation_number), 0) + 1, 'open', $2, 1, now() - interval '20 days' \
+         from desk_conversations",
+        &[&conversation, &who.email],
+    )
+    .await;
+    assert_eq!(
+        event(&db, "desk_conversation:updated", &conversation).await,
+        NO_CHANGE
+    );
+    run(
+        &db,
+        "update desk_conversations set rated_at = now() where id = $1",
+        &[&conversation],
+    )
+    .await;
+    assert_eq!(
+        event(&db, "desk_conversation:updated", &conversation)
+            .await
+            .len(),
+        1
+    );
 }
 
 #[tokio::test]
@@ -513,6 +548,173 @@ async fn a_kind_that_is_off_is_not_raised_or_shown() {
     assert_eq!(raised, NO_CHANGE);
     assert_eq!(after["data"]["signals"]["kinds"]["invoice_overdue"], true);
     assert_eq!(listed(&admin, "", &who.person).await.len(), 1);
+}
+
+/// One check of `project` that found these changes, in percent.
+async fn check(
+    db: &PgPool,
+    project: &str,
+    settings: &Settings,
+    moved: &[(usage::Customer, i64)],
+) -> Vec<store::Change> {
+    let found = Found {
+        moved: moved
+            .iter()
+            .map(|(customer, percent)| Moved {
+                customer: customer.clone(),
+                percent: *percent,
+            })
+            .collect(),
+        complete: true,
+    };
+    usage::record(db, project, settings, found, OffsetDateTime::now_utc())
+        .await
+        .expect("recorded")
+}
+
+/// Every open usage signal `app` lists.
+async fn usage_rows(app: &Router) -> Vec<Value> {
+    let mut rows = Vec::new();
+    for kind in ["usage_up", "usage_down"] {
+        let uri = format!("/api/crm-signals?limit=100&kind={kind}");
+        let (status, body) = send(app, "GET", &uri, None).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        rows.extend(body["data"].as_array().expect("rows").iter().cloned());
+    }
+    rows
+}
+
+#[tokio::test]
+async fn usage_is_one_signal_per_customer_and_closes_when_it_is_back() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let owner = fresh("user");
+    let who = customer(&db, &owner).await;
+    let other = customer(&db, &owner).await;
+    let project = fresh("pnp");
+    run(
+        &db,
+        "insert into panel_projects (id, name, token, settings, created_by_user_id) values ($1, 'Shop', $1, '{}', 'user_x')",
+        &[&project],
+    )
+    .await;
+    let settings = Settings::from_stored(None);
+    let company = usage::Customer::Company(who.company.clone());
+    let person = usage::Customer::Person(who.person.clone());
+    let second = usage::Customer::Company(other.company.clone());
+
+    // People are off until an admin turns them on.
+    let raised = check(
+        &db,
+        &project,
+        &settings,
+        &[
+            (company.clone(), 60),
+            (company.clone(), 40),
+            (second.clone(), -50),
+            (person.clone(), 80),
+        ],
+    )
+    .await;
+    assert_eq!(raised.len(), 2);
+    let of = |rows: &[Value], id: &str| -> Vec<Value> {
+        rows.iter()
+            .filter(|row| row["company"]["id"] == id)
+            .cloned()
+            .collect()
+    };
+    let mut may = SALES.to_vec();
+    may.push(PANEL_PEOPLE_READ);
+    let seller = app(&db, &owner, &may);
+    let up = of(&usage_rows(&seller).await, &who.company);
+    assert_eq!(up.len(), 1, "{up:?}");
+    assert_eq!(up[0]["facts"], json!({ "change": 60 }));
+    assert_eq!(up[0]["source"]["details"]["title"], "Shop");
+    let others = usage_rows(&app(&db, &owner, SALES)).await;
+    assert_eq!(others, NOTHING, "usage needs WeldPanel's people");
+
+    // The next day: one goes from up to down, the other is back.
+    check(&db, &project, &settings, &[(company, -30)]).await;
+    let left = usage_rows(&seller).await;
+    let now = of(&left, &who.company);
+    assert_eq!(now.len(), 1, "{now:?}");
+    assert_eq!(now[0]["kind"], "usage_down");
+    assert_eq!(of(&left, &other.company), NOTHING);
+}
+
+#[tokio::test]
+async fn usage_of_a_person_never_says_less_and_stops_when_they_object() {
+    let Some((_turn, db)) = tenant().await else {
+        return;
+    };
+    let owner = fresh("user");
+    let who = customer(&db, &owner).await;
+    let project = fresh("pnp");
+    run(
+        &db,
+        "insert into panel_projects (id, name, token, settings, created_by_user_id) values ($1, 'Shop', $1, '{}', 'user_x')",
+        &[&project],
+    )
+    .await;
+    let settings = Settings::from_stored(Some(&json!({ "usagePeople": true })));
+    assert!(settings.shows(Kind::UsageUp));
+    let person = usage::Customer::Person(who.person.clone());
+    let less = check(&db, &project, &settings, &[(person.clone(), -90)]).await;
+    assert_eq!(less, NO_CHANGE);
+    let raised = check(&db, &project, &settings, &[(person.clone(), 90)]).await;
+    let id = raised[0].row.id.clone();
+    assert_eq!(raised[0].row.company_id, None);
+
+    let mut may = SALES.to_vec();
+    may.push(PANEL_PEOPLE_READ);
+    let seller = app(&db, &owner, &may);
+    let mute = format!("/api/crm-signals/{id}/mute");
+    let (status, _) = send(&app(&db, &owner, SALES), "POST", &mute, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, body) = send(&seller, "POST", &mute, None).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["status"], "muted");
+    let again = check(&db, &project, &settings, &[(person.clone(), 95)]).await;
+    assert_eq!(again, NO_CHANGE);
+    // Their erasure keeps the objection, and the sweep does too.
+    usage::forget_person(&db, &project, &who.person)
+        .await
+        .expect("forgotten");
+    store::sweep(&db, OffsetDateTime::now_utc() + Duration::days(400))
+        .await
+        .expect("swept");
+    assert_eq!(
+        check(&db, &project, &settings, &[(person.clone(), 95)]).await,
+        NO_CHANGE
+    );
+
+    // Undone: the signal is back, and an erasure takes it.
+    let (status, body) = send(
+        &seller,
+        "POST",
+        &format!("/api/crm-signals/{id}/reopen"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    usage::forget_person(&db, &project, &who.person)
+        .await
+        .expect("forgotten");
+    let (status, _) = send(&seller, "POST", &mute, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    // Only a usage signal can be turned off.
+    let bill = invoice(&db, &who).await;
+    let bill = event(&db, "invoice:overdue", &bill).await[0].row.id.clone();
+    let (status, _) = send(
+        &seller,
+        "POST",
+        &format!("/api/crm-signals/{bill}/mute"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]

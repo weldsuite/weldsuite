@@ -33,6 +33,7 @@ function valuesOf(signal: CrmSignal, copy: Copy, language: Language): Record<str
     date: formatWeldbooksDate(details?.dueDate, { locale: weldbooksDateLocale(language, null) }),
     title: details?.title || copy.unknown.title,
     rating: signal.facts.rating ?? '',
+    change: signal.facts.change ?? '',
   };
 }
 
@@ -66,7 +67,7 @@ export function signalTaskTitle(signal: CrmSignal, copy: Copy, language: Languag
   return fillTemplate(copy.tasks[signal.kind], valuesOf(signal, copy, language));
 }
 
-/** The screen of the record behind the signal. */
+/** The screen of the record behind the signal; for usage, the customer. */
 export function signalSourcePath(signal: CrmSignal): string {
   const { type, id, details } = signal.source;
   switch (type) {
@@ -76,6 +77,9 @@ export function signalSourcePath(signal: CrmSignal): string {
       return `/weldsign/${id}`;
     case 'desk_conversation':
       return `/welddesk/inbox/${id}`;
+    case 'panel_project':
+      if (signal.person) return personPath(signal.person.id);
+      return signal.company ? companyPath(signal.company.id) : '/weldcrm/companies';
     case 'reach_message':
       return details?.threadKey ? `/weldreach/inbox?thread=${encodeURIComponent(details.threadKey)}` : '/weldreach/inbox';
   }

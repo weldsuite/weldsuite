@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
+import type { CrmSignal } from '@weldsuite/app-api-client/schemas/crm-signals';
 import { makeSignal } from './signal.fixture';
 import { signalContact, signalDraft, signalSentence, signalSourcePath, signalTaskTitle } from './signal-text';
 import { snoozeUntil } from './snooze';
@@ -48,6 +49,18 @@ describe('what a signal says', () => {
     expect(signalSourcePath(makeSignal())).toBe('/weldbooks/invoices/inv_1');
     const reply = makeSignal({ source: { type: 'reach_message', id: 'msg_1', details: { threadKey: 'a/b' } } });
     expect(signalSourcePath(reply)).toBe('/weldreach/inbox?thread=a%2Fb');
+  });
+
+  it('says how much usage changed, and never says so in the email', () => {
+    const usage = (kind: 'usage_up' | 'usage_down', person: CrmSignal['person'] = null) =>
+      makeSignal({ kind, person, facts: { change: 60 }, source: { type: 'panel_project', id: 'pnp_1', details: { title: 'Shop' } } });
+    expect(signalSentence(usage('usage_up'), copy, 'en')).toBe('Acme used Shop 60% more than usual in the last seven days.');
+    expect(signalSentence(usage('usage_down'), copy, 'en')).toContain('60% less');
+    for (const kind of ['usage_up', 'usage_down'] as const) {
+      expect(signalDraft(usage(kind), copy, 'en').text).not.toMatch(/60|Shop|usage/i);
+    }
+    expect(signalSourcePath(usage('usage_up'))).toContain('/weldcrm/companies?');
+    expect(signalSourcePath(usage('usage_up', makeSignal().person))).toContain('/weldcrm/people?');
   });
 
   it('comes back at nine in the morning', () => {

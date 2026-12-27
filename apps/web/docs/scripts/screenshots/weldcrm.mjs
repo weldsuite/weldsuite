@@ -371,6 +371,9 @@ const signals = [
   signal(4, 'sign_stalled', 'call', 2, people[0], 'Northfield Studio', {
     type: 'sign_envelope', id: 'env_1', details: { title: 'Annual support plan' },
   }, { outcome: 'expired' }),
+  signal(6, 'usage_down', 'task', 2, null, 'Solberg Media', {
+    type: 'panel_project', id: 'pnp_1', details: { title: 'Atelier' },
+  }, { change: 46 }),
   signal(5, 'support_late', 'open', 3, people[6], 'Petrova Trading', {
     type: 'desk_conversation', id: 'conv_2', details: { number: 1198 },
   }),

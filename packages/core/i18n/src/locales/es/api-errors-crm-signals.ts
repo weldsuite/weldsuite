@@ -7,6 +7,8 @@ export const apiErrors: Record<string, string> = {
   "Failed to reopen the signal": "No se ha podido reabrir la señal",
   "Failed to snooze the signal": "No se ha podido posponer la señal",
   "Failed to update the signal": "No se ha podido actualizar la señal",
+  "Failed to turn off signals about this person": "No se pudieron desactivar las señales sobre esta persona",
+  "Only usage signals about a person can be turned off": "Solo se pueden desactivar las señales de uso sobre una persona",
   "Signal": "Señal",
   "There is already a newer signal about this": "Ya hay una señal más reciente sobre esto",
   "This signal is no longer open": "Esta señal ya no está abierta",

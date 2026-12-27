@@ -6,7 +6,7 @@
 //! They are auto-add ([`weldsuite_crm_domain::auto_add`]) and the kinds of
 //! signal the Inbox shows ([`weldsuite_crm_domain::signals`]):
 //! `{ autoAdd: { enabled, createCompanies, sources: { email, meetings,
-//! helpdesk } }, signals: { kinds: { invoice_overdue, … } } }`. A PUT changes
+//! helpdesk } }, signals: { kinds: { invoice_overdue, … }, usagePeople } }`. A PUT changes
 //! only the keys it gives.
 
 use axum::body::Bytes;
@@ -14,8 +14,10 @@ use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use serde_json::{Value, json};
+use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events::CRM_SETTINGS_UPDATED;
 use weldsuite_crm_domain::auto_add::{self, Patch, Settings};
+use weldsuite_crm_domain::signals::usage::{self, Wake};
 use weldsuite_crm_domain::signals::{self, Kind};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{Data, generate_id};
@@ -28,14 +30,17 @@ fn view(auto_add: &Settings, signals: &signals::Settings) -> Value {
     json!({ "autoAdd": auto_add.to_json(), "signals": signals.to_json() })
 }
 
-/// The PUT body's `signals.kinds`, the ones it gives.
+/// The PUT body's `signals`: the kinds it gives, and usage of people.
 fn signals_patch_of(
     issues: &mut Issues,
     fields: &serde_json::Map<String, Value>,
 ) -> signals::Patch {
     issues
         .nested(fields, "signals", Presence::Optional, |issues, section| {
-            issues
+            let usage_people = issues
+                .boolean(section, "usagePeople", Presence::Optional)
+                .into_option();
+            let kinds = issues
                 .nested(section, "kinds", Presence::Optional, |issues, kinds| {
                     Kind::ALL
                         .into_iter()
@@ -48,9 +53,13 @@ fn signals_patch_of(
                         .collect()
                 })
                 .into_option()
+                .unwrap_or_default();
+            signals::Patch {
+                kinds,
+                usage_people,
+            }
         })
         .into_option()
-        .flatten()
         .unwrap_or_default()
 }
 
@@ -116,15 +125,21 @@ pub(crate) async fn update(
     body: Bytes,
 ) -> Response {
     let result = async {
-        let (patch, kinds) = validate(&headers, &body, |issues, fields| {
+        let (patch, shown) = validate(&headers, &body, |issues, fields| {
             (patch_of(issues, fields), signals_patch_of(issues, fields))
         })?;
         let (settings, row_id) =
             auto_add::save_settings(&caller.db, &patch, &generate_id("ws")).await?;
-        let shown = if kinds.is_empty() {
+        let shown = if shown.is_empty() {
             signals::load_settings(&caller.db).await?
         } else {
-            signals::save_settings(&caller.db, &kinds, &row_id).await?.0
+            let saved = signals::save_settings(&caller.db, &shown, &row_id).await?.0;
+            // The usage check may have had nothing to look at until now.
+            if let Some(master) = caller.master.as_ref().or(state.master.as_ref()) {
+                let workspace = Wake::Workspace(&caller.workspace_id);
+                usage::wake(master, workspace, OffsetDateTime::now_utc()).await;
+            }
+            saved
         };
         let data = view(&settings, &shown);
         caller.publish(&state, CRM_SETTINGS_UPDATED, &row_id, &data);
@@ -171,10 +186,17 @@ mod tests {
                 .map(|fields| signals_patch_of(&mut issues, fields));
             issues.finish().is_ok().then_some(patch).flatten()
         };
-        assert_eq!(read(&json!({})), Some(Vec::new()));
+        assert_eq!(read(&json!({})), Some(signals::Patch::default()));
         assert_eq!(
             read(&json!({ "signals": { "kinds": { "support_late": false } } })),
-            Some(vec![(Kind::SupportLate, false)])
+            Some(signals::Patch {
+                kinds: vec![(Kind::SupportLate, false)],
+                usage_people: None,
+            })
+        );
+        assert_eq!(
+            read(&json!({ "signals": { "usagePeople": true } })).and_then(|p| p.usage_people),
+            Some(true)
         );
         assert_eq!(
             read(&json!({ "signals": { "kinds": { "support_late": 0 } } })),

@@ -12484,6 +12484,7 @@ dependencies = [
  "weldsuite-catalogs",
  "weldsuite-chat-domain",
  "weldsuite-core-domain",
+ "weldsuite-crm-domain",
  "weldsuite-custom-domains",
  "weldsuite-db",
  "weldsuite-doh",

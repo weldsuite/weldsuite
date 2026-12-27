@@ -20,6 +20,9 @@ use crate::DomainResult;
 pub const OPEN: &str = "open";
 pub(super) const ACTED: &str = "acted";
 pub(super) const DISMISSED: &str = "dismissed";
+/// "Don't signal about this person": it keeps them out of the usage check
+/// until someone puts it back (ADR CRM-010).
+pub(super) const MUTED: &str = "muted";
 const CLOSED: &str = "closed";
 const EXPIRED: &str = "expired";
 
@@ -77,9 +80,14 @@ impl Change {
     }
 }
 
-/// One open signal per kind and source.
-fn dedupe_key(kind: Kind, source_id: &str) -> String {
-    format!("{}:{source_id}", kind.as_str())
+/// One open signal per kind and source, and for usage per customer too.
+fn dedupe_key(kind: Kind, source_id: &str, about: &About) -> String {
+    let key = format!("{}:{source_id}", kind.as_str());
+    let customer = about.person_id.as_ref().or(about.company_id.as_ref());
+    match customer.filter(|_| kind.is_usage()) {
+        Some(customer) => format!("{key}:{customer}"),
+        None => key,
+    }
 }
 
 async fn open_row(db: &PgPool, key: &str) -> DomainResult<Option<Model>> {
@@ -122,7 +130,7 @@ pub async fn raise(
     if about.is_nobody() {
         return Ok(None);
     }
-    let key = dedupe_key(kind, source_id);
+    let key = dedupe_key(kind, source_id, about);
     let before = open_row(db, &key).await?;
     if let Some(row) = &before {
         let same = row.facts == facts
@@ -252,6 +260,40 @@ pub async fn handle(
     Ok(rows.into_iter().next().map(Change::updated))
 }
 
+/// Stops usage signals about the person `row` is about, on their request:
+/// this signal is muted, and any other usage signal about them closes.
+/// `None` when it wasn't open any more.
+///
+/// # Errors
+///
+/// The tenant database's.
+pub async fn mute(
+    db: &PgPool,
+    row: &Model,
+    user_id: &str,
+    now: OffsetDateTime,
+) -> DomainResult<Vec<Change>> {
+    let Some(person_id) = row.person_id.as_deref() else {
+        return Ok(Vec::new());
+    };
+    let muted = crm_signals::Entity::update_many()
+        .col_expr(C::Status, Expr::value(MUTED))
+        .col_expr(C::HandledBy, Expr::value(user_id))
+        .col_expr(C::HandledAt, Expr::value(now))
+        .col_expr(C::SnoozedUntil, Expr::value(Option::<OffsetDateTime>::None))
+        .col_expr(C::UpdatedAt, Expr::value(now))
+        .filter(C::Id.eq(row.id.as_str()))
+        .filter(C::Status.eq(OPEN))
+        .exec_with_returning(&orm(db))
+        .await?;
+    let mut changes: Vec<Change> = muted.into_iter().map(Change::updated).collect();
+    if !changes.is_empty() {
+        let theirs = Condition::all().add(C::PersonId.eq(person_id));
+        changes.extend(close(db, Kind::UsageUp, theirs, now).await?);
+    }
+    Ok(changes)
+}
+
 /// Hides an open signal until `until`; `None` when it wasn't open any more.
 ///
 /// # Errors
@@ -310,7 +352,7 @@ pub struct Swept {
 }
 
 /// Expires the open signals whose time is over and deletes the handled ones
-/// after [`KEEP_HANDLED`].
+/// after [`KEEP_HANDLED`]. A muted one stays: it is someone's objection.
 ///
 /// # Errors
 ///
@@ -327,7 +369,7 @@ pub async fn sweep(db: &PgPool, now: OffsetDateTime) -> DomainResult<Swept> {
         .await?
         .rows_affected;
     let deleted = crm_signals::Entity::delete_many()
-        .filter(C::Status.ne(OPEN))
+        .filter(C::Status.is_not_in([OPEN, MUTED]))
         .filter(C::HandledAt.lte(now - KEEP_HANDLED))
         .exec(conn)
         .await?
@@ -343,7 +385,7 @@ pub async fn sweep(db: &PgPool, now: OffsetDateTime) -> DomainResult<Swept> {
     let first_deletion = crm_signals::Entity::find()
         .select_only()
         .column(C::HandledAt)
-        .filter(C::Status.ne(OPEN))
+        .filter(C::Status.is_not_in([OPEN, MUTED]))
         .filter(C::HandledAt.is_not_null())
         .order_by_asc(C::HandledAt)
         .into_tuple::<OffsetDateTime>()

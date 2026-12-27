@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import {
+  BellOff,
   CalendarClock,
   Check,
   Ellipsis,
@@ -13,6 +14,8 @@ import {
   Phone,
   PhoneOff,
   Signature,
+  TrendingDown,
+  TrendingUp,
   Undo2,
   X,
 } from 'lucide-react';
@@ -42,6 +45,8 @@ const KIND_ICON: Record<CrmSignalKind, ComponentType<{ className?: string }>> = 
   reply_interested: MessageSquareReply,
   support_unhappy: Frown,
   support_late: Hourglass,
+  usage_up: TrendingUp,
+  usage_down: TrendingDown,
 };
 
 const ACTION_ICON: Record<CrmSignalAction, ComponentType<{ className?: string }>> = {
@@ -76,12 +81,14 @@ export interface SignalRowProps {
   onStep: (signal: CrmSignal, action: Exclude<CrmSignalAction, 'open'>) => void;
   onDone: (signal: CrmSignal) => void;
   onDismiss: (signal: CrmSignal) => void;
+  /** They don't want their usage watched: no more usage signals about this person. */
+  onMute: (signal: CrmSignal) => void;
   onSnooze: (signal: CrmSignal, choice: SnoozeChoice) => void;
   onPutBack: (signal: CrmSignal) => void;
 }
 
 /** One signal: who, what happened, and the step it suggests with the others behind a menu. */
-export function SignalRow({ signal, handledByName, busy, onStep, onDone, onDismiss, onSnooze, onPutBack }: Readonly<SignalRowProps>) {
+export function SignalRow({ signal, handledByName, busy, onStep, onDone, onDismiss, onMute, onSnooze, onPutBack }: Readonly<SignalRowProps>) {
   const { t, language } = useI18n();
   const copy = t.crmInbox;
   const name = signalName(signal, copy);
@@ -91,13 +98,14 @@ export function SignalRow({ signal, handledByName, busy, onStep, onDone, onDismi
   const steps = stepsFor(signal);
   const [first, ...others] = steps;
   const doNotCall = signal.person?.doNotCall || signal.company?.doNotCall;
+  const mutable = signal.source.type === 'panel_project' && signal.person !== null;
   const labelId = `crm-signal-${signal.id}`;
 
   let note = formatDistanceToNowLocalized(new Date(signal.raisedAt), { addSuffix: true });
   if (snoozed && signal.snoozedUntil) {
     note = fillTemplate(copy.snoozedUntil, { date: formatLocalized(new Date(signal.snoozedUntil), 'PP') });
   } else if (signal.handledAt) {
-    const how = signal.status === 'dismissed' ? copy.handled.dismissed : copy.handled[signal.action ?? 'open'];
+    const how = copy.handled[signal.status === 'dismissed' || signal.status === 'muted' ? signal.status : (signal.action ?? 'open')];
     const when = formatDistanceToNowLocalized(new Date(signal.handledAt), { addSuffix: true });
     note = `${fillTemplate(how, { name: handledByName ?? copy.handled.someone })} · ${when}`;
   }
@@ -223,6 +231,12 @@ export function SignalRow({ signal, handledByName, busy, onStep, onDone, onDismi
                     <X />
                     {copy.actions.dismiss}
                   </DropdownMenuItem>
+                  {mutable && (
+                    <DropdownMenuItem onSelect={() => onMute(signal)}>
+                      <BellOff />
+                      {copy.actions.mute}
+                    </DropdownMenuItem>
+                  )}
                 </>
               )}
             </DropdownMenuContent>

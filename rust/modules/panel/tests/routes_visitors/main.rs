@@ -28,3 +28,4 @@ mod crm_links;
 mod live;
 mod people;
 mod sessions;
+mod usage_signals;

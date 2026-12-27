@@ -17,11 +17,11 @@ use weldsuite_events::iso_timestamp;
 use weldsuite_kit::cursor::{decode_json_cursor, encode_json_cursor};
 use weldsuite_schema::tenant::crm_signals::{self, Column as C, Model};
 use weldsuite_schema::tenant::{
-    companies, desk_conversations, invoices, people, reach_messages, sign_envelopes,
+    companies, desk_conversations, invoices, panel_projects, people, reach_messages, sign_envelopes,
 };
 
 use super::sources::{is_late, is_owed, is_unhappy, is_waiting};
-use super::store::{ACTED, DISMISSED, OPEN};
+use super::store::{ACTED, DISMISSED, MUTED, OPEN};
 use super::{Kind, Settings};
 use crate::DomainResult;
 
@@ -57,6 +57,7 @@ pub struct Viewer {
     pub envelopes: Access,
     pub replies: Access,
     pub conversations: Access,
+    pub usage: Access,
 }
 
 /// The lists the Inbox has.
@@ -201,6 +202,13 @@ impl Viewer {
                     when(is_waiting()),
                 )
             }),
+            Kind::UsageUp | Kind::UsageDown => self.usage.is_any().then(|| {
+                ids(
+                    panel_projects::Entity,
+                    panel_projects::Column::Id,
+                    Condition::all().add(panel_projects::Column::DeletedAt.is_null()),
+                )
+            }),
             Kind::SupportUnhappy | Kind::SupportLate => self.conversations.is_any().then(|| {
                 let state = if kind == Kind::SupportLate {
                     is_late()
@@ -253,7 +261,7 @@ fn condition(
             .add(C::Status.eq(OPEN))
             .add(C::SnoozedUntil.gt(now)),
         View::Done => Condition::all()
-            .add(C::Status.is_in([ACTED, DISMISSED]))
+            .add(C::Status.is_in([ACTED, DISMISSED, MUTED]))
             .add(C::HandledAt.is_not_null()),
     };
     // A kind that was switched off leaves the lists that ask for something.
@@ -537,6 +545,16 @@ async fn source_details(db: &PgPool, rows: &[Model]) -> DomainResult<HashMap<Str
                 m.id,
                 json!({ "subject": m.subject, "threadKey": m.thread_key }),
             );
+        }
+    }
+    let wanted = of(&[Kind::UsageUp, Kind::UsageDown]);
+    if !wanted.is_empty() {
+        for p in panel_projects::Entity::find()
+            .filter(panel_projects::Column::Id.is_in(wanted))
+            .all(conn)
+            .await?
+        {
+            details.insert(p.id, json!({ "title": p.name }));
         }
     }
     let wanted = of(&[Kind::SupportUnhappy, Kind::SupportLate]);

@@ -12,6 +12,8 @@ export const CRM_SIGNAL_KINDS = [
   'reply_interested',
   'support_unhappy',
   'support_late',
+  'usage_up',
+  'usage_down',
 ] as const;
 export const crmSignalKindSchema = z.enum(CRM_SIGNAL_KINDS);
 export type CrmSignalKind = z.infer<typeof crmSignalKindSchema>;
@@ -40,12 +42,14 @@ const crmSignalPersonSchema = crmSignalCompanySchema.extend({
 export const crmSignalSchema = z.object({
   id: z.string(),
   kind: crmSignalKindSchema,
-  status: z.enum(['open', 'acted', 'dismissed', 'closed', 'expired']),
+  status: z.enum(['open', 'acted', 'dismissed', 'muted', 'closed', 'expired']),
   /** What the sentence needs and the source doesn't hold. */
   facts: z.object({
     outcome: z.enum(['declined', 'expired']).optional(),
     label: z.string().nullish(),
     rating: z.number().nullish(),
+    /** Usage signals: percent more or less than their usual week. */
+    change: z.number().nullish(),
   }),
   suggestedAction: crmSignalActionSchema.nullable(),
   action: crmSignalActionSchema.nullable(),
@@ -57,7 +61,7 @@ export const crmSignalSchema = z.object({
   company: crmSignalCompanySchema.nullable(),
   person: crmSignalPersonSchema.nullable(),
   source: z.object({
-    type: z.enum(['invoice', 'sign_envelope', 'reach_message', 'desk_conversation']),
+    type: z.enum(['invoice', 'sign_envelope', 'reach_message', 'desk_conversation', 'panel_project']),
     id: z.string(),
     /** What the record behind it says now; null when it is gone. */
     details: z

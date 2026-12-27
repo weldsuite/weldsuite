@@ -16,6 +16,8 @@ export const crmInbox = {
     reply_interested: 'Respuesta con interés',
     support_unhappy: 'Cliente descontento',
     support_late: 'Soporte con retraso',
+    usage_up: 'Más uso',
+    usage_down: 'Menos uso',
   },
   unknown: {
     name: 'Alguien',
@@ -30,6 +32,8 @@ export const crmInbox = {
     meeting: '{name} pidió una reunión en respuesta a tu correo.',
     support_unhappy: '{name} dio un {rating} de 5 a la conversación de soporte n.º {number}.',
     support_late: '{name} lleva demasiado tiempo esperando respuesta en la conversación de soporte n.º {number}.',
+    usage_up: '{name} usó {title} un {change}% más de lo habitual en los últimos siete días.',
+    usage_down: '{name} usó {title} un {change}% menos de lo habitual en los últimos siete días.',
   },
   next: {
     invoice_overdue: '¿Enviar un recordatorio?',
@@ -37,6 +41,8 @@ export const crmInbox = {
     reply_interested: '¿Responder ahora que hay interés?',
     support_unhappy: '¿Planificar un seguimiento?',
     support_late: '¿Responder a la conversación?',
+    usage_up: '¿Ofrecer ayuda o un plan superior?',
+    usage_down: '¿Planificar una llamada para saber cómo les va?',
   },
   actions: {
     email: 'Enviar correo',
@@ -45,6 +51,7 @@ export const crmInbox = {
     more: 'Más acciones',
     done: 'Marcar como hecho',
     dismiss: 'Descartar',
+    mute: 'No más señales de uso sobre esta persona',
     snooze: 'Posponer',
     snoozeTomorrow: 'Hasta mañana',
     snoozeThreeDays: 'Tres días',
@@ -58,6 +65,8 @@ export const crmInbox = {
     reply_interested: 'Abrir respuesta',
     support_unhappy: 'Abrir conversación',
     support_late: 'Abrir conversación',
+    usage_up: 'Abrir en WeldCRM',
+    usage_down: 'Abrir en WeldCRM',
   },
   doNotCall: 'No llamar',
   handled: {
@@ -66,12 +75,14 @@ export const crmInbox = {
     call: '{name} llamó',
     open: '{name} lo marcó como hecho',
     dismissed: '{name} lo descartó',
+    muted: '{name} desactivó las señales de uso sobre esta persona',
     someone: 'Un compañero',
   },
   snoozedUntil: 'Vuelve el {date}',
   toast: {
     acted: 'Marcado como hecho',
     dismissed: 'Descartado',
+    muted: 'No habrá más señales de uso sobre esta persona',
     snoozed: 'Pospuesto hasta el {date}',
     reopened: 'De vuelta en la bandeja',
     taken: 'Un compañero ya se ha ocupado de esto.',
@@ -79,7 +90,7 @@ export const crmInbox = {
   },
   empty: {
     open: 'Nada que seguir',
-    openHint: 'Cuando venza una factura, se pare una solicitud de firma, responda un cliente potencial o un cliente esté descontento, lo verás aquí.',
+    openHint: 'Cuando venza una factura, se pare una solicitud de firma, responda un cliente potencial, o un cliente esté descontento o use tu producto mucho más o menos, lo verás aquí.',
     snoozed: 'No hay nada pospuesto',
     done: 'Todavía no se ha gestionado nada',
     filtered: 'Nada coincide con estos filtros',
@@ -109,6 +120,14 @@ export const crmInbox = {
       subject: 'Tu consulta de soporte',
       body: 'Llevas esperando nuestra respuesta más de lo debido y lo siento. Lo estamos mirando ahora.\n\nUn saludo,',
     },
+    usage_up: {
+      subject: '¿Cómo va todo?',
+      body: 'Quería saber cómo va todo. ¿Funciona todo como necesitas? ¿Podemos ayudarte en algo?\n\nUn saludo,',
+    },
+    usage_down: {
+      subject: '¿Podemos ayudarte en algo?',
+      body: 'Me gustaría saber cómo va todo. ¿Hay algo que no funcione como esperabas o en lo que podamos ayudarte?\n\nUn saludo,',
+    },
   },
   tasks: {
     invoice_overdue: 'Seguimiento de la factura {number}: {name}',
@@ -116,6 +135,8 @@ export const crmInbox = {
     reply_interested: 'Responder a {name}',
     support_unhappy: 'Contactar con {name} por su valoración del soporte',
     support_late: 'Responder a {name} en WeldDesk',
+    usage_up: 'Ofrecer a {name} ayuda o un plan superior',
+    usage_down: 'Llamar a {name} para saber cómo le va',
   },
   settings: {
     tab: 'Bandeja de entrada',
@@ -124,12 +145,16 @@ export const crmInbox = {
     saved: 'Ajustes de la bandeja guardados',
     saveFailed: 'No se pudieron guardar los ajustes de la bandeja',
     loadFailed: 'No se pudieron cargar los ajustes de la bandeja',
+    usagePeople: 'Uso de personas individuales',
+    usagePeopleHint: 'Avisar también cuando una persona usa tu producto mucho más, no solo las empresas. Solo para quienes aceptaron la medición. Tu aviso de privacidad debe indicar que lo haces.',
     kinds: {
       invoice_overdue: 'Una factura de WeldBooks ha vencido y no está pagada.',
       sign_stalled: 'Alguien rechaza una solicitud de WeldSign o esta caduca antes de que firme.',
       reply_interested: 'Un cliente potencial responde con interés a un correo de WeldReach o pide una reunión.',
       support_unhappy: 'Un cliente valora una conversación de WeldDesk con un 1 o un 2 de 5.',
       support_late: 'Una conversación de WeldDesk no ha cumplido el tiempo de respuesta acordado.',
+      usage_up: 'Un cliente usa tu propio producto mucho más que en las semanas anteriores, según WeldPanel.',
+      usage_down: 'Una empresa usa tu propio producto mucho menos que en las semanas anteriores, según WeldPanel.',
     },
   },
 };

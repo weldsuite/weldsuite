@@ -32,7 +32,13 @@ export type CrmAutoAddSettings = z.infer<typeof crmAutoAddSettingsSchema>;
 export const crmSettingsSchema = z.object({
   autoAdd: crmAutoAddSettingsSchema,
   /** Which kinds the Inbox shows, all on by default; absent while an older backend still answers. */
-  signals: z.object({ kinds: z.record(crmSignalKindSchema, z.boolean()) }).optional(),
+  signals: z
+    .object({
+      kinds: z.record(crmSignalKindSchema, z.boolean()),
+      /** Usage signals about people too, not only companies; off by default. */
+      usagePeople: z.boolean(),
+    })
+    .optional(),
 });
 export type CrmSettings = z.infer<typeof crmSettingsSchema>;
 
@@ -51,6 +57,11 @@ export const updateCrmSettingsSchema = z.object({
         .optional(),
     })
     .optional(),
-  signals: z.object({ kinds: z.partialRecord(crmSignalKindSchema, z.boolean()) }).optional(),
+  signals: z
+    .object({
+      kinds: z.partialRecord(crmSignalKindSchema, z.boolean()).optional(),
+      usagePeople: z.boolean().optional(),
+    })
+    .optional(),
 });
 export type UpdateCrmSettingsInput = z.infer<typeof updateCrmSettingsSchema>;

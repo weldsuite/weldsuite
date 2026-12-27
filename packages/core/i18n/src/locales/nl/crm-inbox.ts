@@ -16,6 +16,8 @@ export const crmInbox = {
     reply_interested: 'Geïnteresseerde reactie',
     support_unhappy: 'Ontevreden klant',
     support_late: 'Support is te laat',
+    usage_up: 'Meer gebruik',
+    usage_down: 'Minder gebruik',
   },
   unknown: {
     name: 'Iemand',
@@ -30,6 +32,8 @@ export const crmInbox = {
     meeting: '{name} vroeg om een afspraak als reactie op je mail.',
     support_unhappy: '{name} gaf een {rating} op 5 aan supportgesprek #{number}.',
     support_late: '{name} wacht te lang op antwoord in supportgesprek #{number}.',
+    usage_up: '{name} gebruikte {title} de afgelopen zeven dagen {change}% meer dan normaal.',
+    usage_down: '{name} gebruikte {title} de afgelopen zeven dagen {change}% minder dan normaal.',
   },
   next: {
     invoice_overdue: 'Een herinnering sturen?',
@@ -37,6 +41,8 @@ export const crmInbox = {
     reply_interested: 'Antwoorden nu er interesse is?',
     support_unhappy: 'Een vervolg inplannen?',
     support_late: 'Het gesprek beantwoorden?',
+    usage_up: 'Hulp of een groter pakket aanbieden?',
+    usage_down: 'Een gesprek plannen om te horen hoe het gaat?',
   },
   actions: {
     email: 'E-mail sturen',
@@ -45,6 +51,7 @@ export const crmInbox = {
     more: 'Meer acties',
     done: 'Markeren als klaar',
     dismiss: 'Negeren',
+    mute: 'Geen gebruikssignalen meer over deze persoon',
     snooze: 'Uitstellen',
     snoozeTomorrow: 'Tot morgen',
     snoozeThreeDays: 'Drie dagen',
@@ -58,6 +65,8 @@ export const crmInbox = {
     reply_interested: 'Reactie openen',
     support_unhappy: 'Gesprek openen',
     support_late: 'Gesprek openen',
+    usage_up: 'Openen in WeldCRM',
+    usage_down: 'Openen in WeldCRM',
   },
   doNotCall: 'Niet bellen',
   handled: {
@@ -66,12 +75,14 @@ export const crmInbox = {
     call: '{name} belde',
     open: '{name} markeerde dit als klaar',
     dismissed: '{name} negeerde dit',
+    muted: '{name} heeft gebruikssignalen over deze persoon uitgezet',
     someone: 'Een collega',
   },
   snoozedUntil: 'Terug op {date}',
   toast: {
     acted: 'Gemarkeerd als klaar',
     dismissed: 'Genegeerd',
+    muted: 'Geen gebruikssignalen meer over deze persoon',
     snoozed: 'Uitgesteld tot {date}',
     reopened: 'Terug in de Inbox',
     taken: 'Een collega heeft dit al afgehandeld.',
@@ -79,7 +90,7 @@ export const crmInbox = {
   },
   empty: {
     open: 'Niets om op te volgen',
-    openHint: 'Als een factuur te laat is, een ondertekenverzoek vastloopt, een prospect reageert of een klant ontevreden is, zie je dat hier.',
+    openHint: 'Als een factuur te laat is, een ondertekenverzoek vastloopt, een prospect reageert, of een klant ontevreden is of je product veel meer of minder gebruikt, zie je dat hier.',
     snoozed: 'Niets uitgesteld',
     done: 'Nog niets afgehandeld',
     filtered: 'Niets past bij deze filters',
@@ -109,6 +120,14 @@ export const crmInbox = {
       subject: 'Je supportvraag',
       body: 'Je wacht langer op ons antwoord dan zou moeten. Dat spijt me. We kijken er nu naar.\n\nMet vriendelijke groet,',
     },
+    usage_up: {
+      subject: 'Hoe gaat het?',
+      body: 'Ik wilde even vragen hoe het gaat. Werkt alles zoals je het nodig hebt, en kunnen we je ergens mee helpen?\n\nMet vriendelijke groet,',
+    },
+    usage_down: {
+      subject: 'Kunnen we ergens mee helpen?',
+      body: 'Ik ben benieuwd hoe het gaat. Is er iets dat niet werkt zoals je had verwacht, of waar we je mee kunnen helpen?\n\nMet vriendelijke groet,',
+    },
   },
   tasks: {
     invoice_overdue: 'Factuur {number} opvolgen: {name}',
@@ -116,6 +135,8 @@ export const crmInbox = {
     reply_interested: 'Reactie van {name} beantwoorden',
     support_unhappy: 'Contact opnemen met {name} over de supportbeoordeling',
     support_late: '{name} antwoorden in WeldDesk',
+    usage_up: '{name} hulp of een groter pakket aanbieden',
+    usage_down: '{name} bellen om te horen hoe het gaat',
   },
   settings: {
     tab: 'Inbox',
@@ -124,12 +145,16 @@ export const crmInbox = {
     saved: 'Instellingen van de Inbox opgeslagen',
     saveFailed: 'De instellingen van de Inbox konden niet worden opgeslagen',
     loadFailed: 'De instellingen van de Inbox konden niet worden geladen',
+    usagePeople: 'Gebruik van individuele personen',
+    usagePeopleHint: 'Geef ook een signaal als één persoon je product veel meer gebruikt, niet alleen bij bedrijven. Alleen voor mensen die akkoord gingen met meten. Je privacyverklaring moet vermelden dat je dit doet.',
     kinds: {
       invoice_overdue: 'Een factuur in WeldBooks is over de vervaldatum en niet betaald.',
       sign_stalled: 'Iemand weigert een WeldSign-verzoek, of het verliep voordat diegene tekende.',
       reply_interested: 'Een prospect reageert met interesse op een WeldReach-mail of vraagt om een afspraak.',
       support_unhappy: 'Een klant geeft een WeldDesk-gesprek een 1 of 2 van de 5.',
       support_late: 'Een WeldDesk-gesprek heeft de afgesproken reactietijd niet gehaald.',
+      usage_up: 'Een klant gebruikt je eigen product veel meer dan in de weken ervoor, gemeten door WeldPanel.',
+      usage_down: 'Een bedrijf gebruikt je eigen product veel minder dan in de weken ervoor, gemeten door WeldPanel.',
     },
   },
 };

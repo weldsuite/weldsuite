@@ -17,6 +17,8 @@ export const crmInbox = {
     reply_interested: 'Interested reply',
     support_unhappy: 'Unhappy customer',
     support_late: 'Support is late',
+    usage_up: 'More usage',
+    usage_down: 'Less usage',
   },
   /** What stands in for a name, title or number the record lacks. */
   unknown: {
@@ -32,6 +34,8 @@ export const crmInbox = {
     meeting: '{name} asked for a meeting in reply to your outreach.',
     support_unhappy: '{name} gave {rating} out of 5 to support conversation #{number}.',
     support_late: '{name} has waited too long for an answer in support conversation #{number}.',
+    usage_up: '{name} used {title} {change}% more than usual in the last seven days.',
+    usage_down: '{name} used {title} {change}% less than usual in the last seven days.',
   },
   /** The question after what happened. */
   next: {
@@ -40,6 +44,8 @@ export const crmInbox = {
     reply_interested: 'Answer while they are interested?',
     support_unhappy: 'Plan a follow-up?',
     support_late: 'Answer the conversation?',
+    usage_up: 'Offer help or a larger plan?',
+    usage_down: 'Plan a call to hear how they are doing?',
   },
   actions: {
     email: 'Send email',
@@ -48,6 +54,7 @@ export const crmInbox = {
     more: 'More actions',
     done: 'Mark as done',
     dismiss: 'Dismiss',
+    mute: 'Stop usage signals about this person',
     snooze: 'Snooze',
     snoozeTomorrow: 'Until tomorrow',
     snoozeThreeDays: 'For three days',
@@ -61,6 +68,8 @@ export const crmInbox = {
     reply_interested: 'Open reply',
     support_unhappy: 'Open conversation',
     support_late: 'Open conversation',
+    usage_up: 'Open in WeldCRM',
+    usage_down: 'Open in WeldCRM',
   },
   doNotCall: 'Do not call',
   handled: {
@@ -69,12 +78,14 @@ export const crmInbox = {
     call: '{name} called',
     open: '{name} marked this as done',
     dismissed: '{name} dismissed this',
+    muted: '{name} stopped usage signals about this person',
     someone: 'A colleague',
   },
   snoozedUntil: 'Back on {date}',
   toast: {
     acted: 'Marked as done',
     dismissed: 'Dismissed',
+    muted: 'No more usage signals about this person',
     snoozed: 'Snoozed until {date}',
     reopened: 'Back in the Inbox',
     taken: 'A colleague has already handled this.',
@@ -82,7 +93,7 @@ export const crmInbox = {
   },
   empty: {
     open: 'Nothing to follow up',
-    openHint: 'When an invoice is overdue, a signature request stalls, a prospect replies or a customer is unhappy, it shows up here.',
+    openHint: 'When an invoice is overdue, a signature request stalls, a prospect replies, a customer is unhappy or uses your product much more or less, it shows up here.',
     snoozed: 'Nothing is snoozed',
     done: 'Nothing handled yet',
     filtered: 'Nothing matches these filters',
@@ -113,6 +124,14 @@ export const crmInbox = {
       subject: 'Your support request',
       body: 'You have been waiting for our answer longer than you should have, and I am sorry about that. We are looking into it now.\n\nKind regards,',
     },
+    usage_up: {
+      subject: 'How are things going?',
+      body: 'I wanted to check how things are going for you. Is everything working the way you need, and is there anything we can help you with?\n\nKind regards,',
+    },
+    usage_down: {
+      subject: 'Can we help with anything?',
+      body: 'I wanted to hear how things are going for you. Is there anything that is not working the way you expected, or that we can help you with?\n\nKind regards,',
+    },
   },
   tasks: {
     invoice_overdue: 'Follow up on invoice {number}: {name}',
@@ -120,6 +139,8 @@ export const crmInbox = {
     reply_interested: 'Answer the reply from {name}',
     support_unhappy: 'Contact {name} about their support rating',
     support_late: 'Answer {name} in WeldDesk',
+    usage_up: 'Offer {name} help or a larger plan',
+    usage_down: 'Call {name} to hear how they are doing',
   },
   settings: {
     tab: 'Inbox',
@@ -128,12 +149,16 @@ export const crmInbox = {
     saved: 'Inbox settings saved',
     saveFailed: 'Could not save the Inbox settings',
     loadFailed: 'Could not load the Inbox settings',
+    usagePeople: 'Usage of individual people',
+    usagePeopleHint: 'Also signal when one person uses your product much more, not only companies. Only for people who agreed to be measured. Your privacy notice must say that you do this.',
     kinds: {
       invoice_overdue: 'An invoice in WeldBooks is past its due date and not paid.',
       sign_stalled: 'Someone declined a WeldSign request, or it expired before they signed.',
       reply_interested: 'A prospect answers a WeldReach email with interest or asks for a meeting.',
       support_unhappy: 'A customer rates a WeldDesk conversation 1 or 2 out of 5.',
       support_late: 'A WeldDesk conversation has missed its response target.',
+      usage_up: 'A customer uses your own product much more than in the weeks before, measured by WeldPanel.',
+      usage_down: 'A company uses your own product much less than in the weeks before, measured by WeldPanel.',
     },
   },
 };

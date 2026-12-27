@@ -52,10 +52,10 @@ export function isSignalTaken(error: unknown): boolean {
 
 export type CrmSignalStep =
   | { id: string; step: 'act'; action: CrmSignalAction }
-  | { id: string; step: 'dismiss' | 'reopen' }
+  | { id: string; step: 'dismiss' | 'mute' | 'reopen' }
   | { id: string; step: 'snooze'; until: string };
 
-/** Acts on, dismisses, snoozes or reopens a signal. */
+/** Acts on, dismisses, snoozes, mutes or reopens a signal. */
 export function useHandleCrmSignal() {
   const { crmSignals } = useAppApi();
   const queryClient = useQueryClient();
@@ -68,6 +68,8 @@ export function useHandleCrmSignal() {
           return crmSignals.snooze(input.id, input.until);
         case 'dismiss':
           return crmSignals.dismiss(input.id);
+        case 'mute':
+          return crmSignals.mute(input.id);
         case 'reopen':
           return crmSignals.reopen(input.id);
       }

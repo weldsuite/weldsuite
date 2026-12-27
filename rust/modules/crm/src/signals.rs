@@ -44,6 +44,7 @@ fn viewer(caller: &Caller) -> Viewer {
         envelopes: access(keys::SIGN_ENVELOPES_READ, keys::SIGN_ENVELOPES_MANAGE),
         replies: Access::when(caller.can(keys::REACH_INBOX_READ)),
         conversations: Access::when(caller.can(keys::CONVERSATIONS_READ)),
+        usage: Access::when(caller.can(keys::PANEL_PEOPLE_READ)),
     }
 }
 
@@ -244,6 +245,37 @@ pub(crate) async fn snooze(
     }
     .await;
     answer(result, LOG, "Failed to snooze the signal")
+}
+
+/// `POST /api/crm-signals/:id/mute`: no more usage signals about this person,
+/// because they objected. Reopening the signal takes it back.
+pub(crate) async fn mute(
+    State(state): State<CrmState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
+    let result = async {
+        let now = OffsetDateTime::now_utc();
+        let viewer = viewer(&caller);
+        let row = handleable(&caller, &viewer, &id, now).await?;
+        let usage = Kind::parse(&row.kind).is_some_and(Kind::is_usage);
+        if !usage || row.person_id.is_none() {
+            return Err(ApiError::bad_request(
+                "Only usage signals about a person can be turned off",
+            )
+            .into());
+        }
+        let mut changes = store::mute(&caller.db, &row, &caller.user_id, now)
+            .await?
+            .into_iter();
+        let muted = changes.next();
+        for other in changes {
+            caller.publish(&state, other.event(), &other.row.id, &other.event_data());
+        }
+        changed(&state, &caller, &viewer, muted).await
+    }
+    .await;
+    answer(result, LOG, "Failed to turn off signals about this person")
 }
 
 /// `POST /api/crm-signals/:id/reopen`: undo.

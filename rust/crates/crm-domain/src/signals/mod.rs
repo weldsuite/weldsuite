@@ -12,6 +12,7 @@
 pub mod list;
 pub mod sources;
 pub mod store;
+pub mod usage;
 
 use serde_json::{Map, Value, json};
 use time::Duration;
@@ -37,6 +38,10 @@ pub enum Kind {
     SupportUnhappy,
     /// A support conversation missed its SLA.
     SupportLate,
+    /// A customer used the workspace's product much more than before.
+    UsageUp,
+    /// A company used it much less.
+    UsageDown,
 }
 
 /// The step a signal proposes; also what a member can say they did.
@@ -68,12 +73,14 @@ impl Action {
 }
 
 impl Kind {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 7] = [
         Self::InvoiceOverdue,
         Self::SignStalled,
         Self::ReplyInterested,
         Self::SupportUnhappy,
         Self::SupportLate,
+        Self::UsageUp,
+        Self::UsageDown,
     ];
     /// Their names, for a request's validation.
     pub const NAMES: &'static [&'static str] = &[
@@ -82,6 +89,8 @@ impl Kind {
         "reply_interested",
         "support_unhappy",
         "support_late",
+        "usage_up",
+        "usage_down",
     ];
 
     /// `crm_signals.kind`, and the key in the settings.
@@ -92,6 +101,8 @@ impl Kind {
             Self::ReplyInterested => "reply_interested",
             Self::SupportUnhappy => "support_unhappy",
             Self::SupportLate => "support_late",
+            Self::UsageUp => "usage_up",
+            Self::UsageDown => "usage_down",
         }
     }
 
@@ -106,23 +117,30 @@ impl Kind {
             Self::SignStalled => "sign_envelope",
             Self::ReplyInterested => "reach_message",
             Self::SupportUnhappy | Self::SupportLate => "desk_conversation",
+            Self::UsageUp | Self::UsageDown => "panel_project",
         }
     }
 
     /// The step it proposes first.
     pub fn suggests(self) -> Action {
         match self {
-            Self::InvoiceOverdue => Action::Email,
+            Self::InvoiceOverdue | Self::UsageUp => Action::Email,
             Self::SignStalled => Action::Call,
-            Self::SupportUnhappy => Action::Task,
+            Self::SupportUnhappy | Self::UsageDown => Action::Task,
             Self::ReplyInterested | Self::SupportLate => Action::Open,
         }
+    }
+
+    /// Raised by the daily usage check, not by an event. One project has many
+    /// customers, so these are told apart by who they are about.
+    pub fn is_usage(self) -> bool {
+        matches!(self, Self::UsageUp | Self::UsageDown)
     }
 
     /// How long it stays open when nobody handles it.
     pub fn lasts(self) -> Duration {
         match self {
-            Self::SupportUnhappy => Duration::days(14),
+            Self::SupportUnhappy | Self::UsageUp => Duration::days(14),
             _ => Duration::days(30),
         }
     }
@@ -139,10 +157,25 @@ const SETTINGS_SECTION: &str = "signals";
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Settings {
     off: Vec<Kind>,
+    /// `usagePeople`: whether the usage check looks at individual people too.
+    /// Off until an admin turns it on (ADR CRM-010): that is profiling, and
+    /// the workspace's privacy notice has to cover it.
+    pub usage_people: bool,
 }
 
-/// The kinds a PUT switches on or off.
-pub type Patch = Vec<(Kind, bool)>;
+/// What a PUT changes.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Patch {
+    /// The kinds it switches on or off.
+    pub kinds: Vec<(Kind, bool)>,
+    pub usage_people: Option<bool>,
+}
+
+impl Patch {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+}
 
 impl Settings {
     /// The stored object; anything not `false` is on.
@@ -155,6 +188,7 @@ impl Settings {
                     kinds.and_then(|k| k.get(kind.as_str())) == Some(&Value::Bool(false))
                 })
                 .collect(),
+            usage_people: stored.and_then(|s| s.get("usagePeople")) == Some(&Value::Bool(true)),
         }
     }
 
@@ -167,19 +201,20 @@ impl Settings {
         Kind::ALL.into_iter().filter(|kind| self.shows(*kind))
     }
 
-    /// The API's and the stored shape: `{ kinds: { invoice_overdue: true, … } }`.
+    /// The API's and the stored shape: `{ kinds: { invoice_overdue: true, … }, usagePeople: false }`.
     pub fn to_json(&self) -> Value {
         let kinds: Map<String, Value> = Kind::ALL
             .into_iter()
             .map(|kind| (kind.as_str().to_owned(), json!(self.shows(kind))))
             .collect();
-        json!({ "kinds": kinds })
+        json!({ "kinds": kinds, "usagePeople": self.usage_people })
     }
 
     #[must_use]
     pub fn merged(&self, patch: &Patch) -> Self {
         let on = |kind: Kind| {
             patch
+                .kinds
                 .iter()
                 .rev()
                 .find(|(changed, _)| *changed == kind)
@@ -187,6 +222,7 @@ impl Settings {
         };
         Self {
             off: Kind::ALL.into_iter().filter(|kind| !on(*kind)).collect(),
+            usage_people: patch.usage_people.unwrap_or(self.usage_people),
         }
     }
 }
@@ -240,13 +276,30 @@ mod tests {
         let settings = Settings::from_stored(None);
         assert_eq!(settings.shown().count(), Kind::ALL.len());
 
-        let changed = settings.merged(&vec![(Kind::SupportLate, false)]);
+        let switch = |on| Patch {
+            kinds: vec![(Kind::SupportLate, on)],
+            ..Patch::default()
+        };
+        let changed = settings.merged(&switch(false));
         assert!(!changed.shows(Kind::SupportLate));
         assert!(changed.shows(Kind::InvoiceOverdue));
         assert_eq!(Settings::from_stored(Some(&changed.to_json())), changed);
-        assert_eq!(changed.merged(&vec![(Kind::SupportLate, true)]), settings);
+        assert_eq!(changed.merged(&switch(true)), settings);
         // Not a boolean: the default.
         let odd = json!({ "kinds": { "support_late": "no" } });
         assert_eq!(Settings::from_stored(Some(&odd)), settings);
+    }
+
+    #[test]
+    fn usage_of_people_is_off_until_switched_on() {
+        let settings = Settings::from_stored(None);
+        assert!(!settings.usage_people);
+        let on = settings.merged(&Patch {
+            usage_people: Some(true),
+            ..Patch::default()
+        });
+        assert!(on.usage_people);
+        assert_eq!(Settings::from_stored(Some(&on.to_json())), on);
+        assert!(on.merged(&Patch::default()).usage_people);
     }
 }

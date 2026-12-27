@@ -311,6 +311,10 @@ where
             post(signals::snooze).route_layer(change_records()),
         )
         .route(
+            "/crm-signals/{id}/mute",
+            post(signals::mute).route_layer(change_records()),
+        )
+        .route(
             "/crm-signals/{id}/reopen",
             post(signals::reopen).route_layer(change_records()),
         )

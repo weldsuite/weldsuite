@@ -254,7 +254,7 @@ pub(crate) fn next_export_run(frequency: &str, after: i64) -> i64 {
 pub struct ScheduleRow {
     pub id: String,
     pub workspace_id: String,
-    /// `alert`, `subscription` or `export`.
+    /// `alert`, `subscription`, `export` or `crm_signals` (the usage check).
     pub kind: String,
     pub object_id: String,
     pub next_run_at: i64,

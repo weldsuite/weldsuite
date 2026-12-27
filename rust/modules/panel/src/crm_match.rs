@@ -53,8 +53,8 @@ pub(crate) struct CrmScope {
 }
 
 impl CrmScope {
-    /// Every record, whoever owns it.
-    #[cfg(test)]
+    /// Every record, whoever owns it: for the server's own work, such as the
+    /// usage check. What a member sees of it is checked when they look.
     pub(crate) fn everything() -> Self {
         Self { owner: None }
     }
