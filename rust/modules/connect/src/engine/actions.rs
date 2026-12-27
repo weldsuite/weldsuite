@@ -27,9 +27,11 @@ mod comms;
 mod data;
 mod desk;
 mod helpdesk;
+mod mail;
 pub(super) mod merge;
 mod providers;
 mod records;
+mod web;
 
 /// A failed action: its message, its error class (`Error`,
 /// `NonRetryableStepError`, …), the details the step row keeps, and whether
@@ -164,6 +166,9 @@ pub(crate) async fn execute_action(
         | "merge.comment_on_issue"
         | "merge.update_finding" => merge::run(kind, inputs, ctx).await,
         "send_email" => comms::send_email(inputs, ctx).await,
+        "read_email" => mail::read_email(inputs, ctx).await,
+        "reply_email" => mail::reply_email(inputs, ctx).await,
+        "read_web_pages" => web::read_web_pages(inputs, ctx).await,
         "create_record" => data::create_record(inputs, ctx).await,
         "update_record" => data::update_record(inputs, ctx).await,
         "delete_record" => data::delete_record(inputs, ctx).await,

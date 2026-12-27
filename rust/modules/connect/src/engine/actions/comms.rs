@@ -139,7 +139,7 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
         return Err(ActionError::fatal("Email subject is required"));
     }
 
-    // `id, email, display_name, is_default` of the first five live mailboxes.
+    // `id, email, display_name, is_default` of the live mailboxes.
     let accounts: Vec<(String, String, Option<String>, Option<bool>)> =
         mail_accounts::Entity::find()
             .select_only()
@@ -151,7 +151,6 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
             ])
             .filter(mail_accounts::Column::Status.eq(MailAccountStatus::Active))
             .filter(mail_accounts::Column::DeletedAt.is_null())
-            .limit(5)
             .into_tuple()
             .all(&orm(ctx.db))
             .await

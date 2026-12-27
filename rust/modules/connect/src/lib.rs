@@ -43,6 +43,7 @@ mod github;
 mod js;
 mod mvp;
 mod public_webhook;
+mod resync;
 pub mod runs;
 mod schedule_sweep;
 mod schedules;

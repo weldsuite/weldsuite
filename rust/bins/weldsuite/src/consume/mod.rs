@@ -866,6 +866,7 @@ fn handlers(
                 Arc::new(weldsuite_connect::EntityWorkflowsSubscriber::new(
                     Arc::clone(tenants),
                     Some(runs),
+                    master.clone(),
                 ))
             }
             // WeldAgent: runs the agents subscribed to an event. Only with AI

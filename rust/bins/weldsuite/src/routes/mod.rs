@@ -416,6 +416,7 @@ fn connect(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 events: state.infra.events.clone(),
                 master: Some(state.workspaces.master().clone()),
                 outbound: deployment_outbound(state),
+                doh: Some(weldsuite_mail::send::reqwest_doh()),
                 assignment: Some(desk_assignment_router()),
                 merge: integrations::merge_workflow_actions(state),
                 // The `ai_generate` / `ai_classify` steps.

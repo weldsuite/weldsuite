@@ -9,6 +9,20 @@
     },
     {
       "category": "communication",
+      "description": "Read an email that reached a mailbox, with its conversation",
+      "icon": "mail-open",
+      "id": "read_email",
+      "name": "Read Email"
+    },
+    {
+      "category": "communication",
+      "description": "Answer an email from the mailbox it reached",
+      "icon": "reply",
+      "id": "reply_email",
+      "name": "Reply to Email"
+    },
+    {
+      "category": "communication",
       "description": "Send an SMS message",
       "icon": "message-square",
       "id": "send_sms",
@@ -202,6 +216,13 @@
       "icon": "globe",
       "id": "http_request",
       "name": "HTTP Request"
+    },
+    {
+      "category": "integration",
+      "description": "Read the text and links of one or more web pages",
+      "icon": "book-open",
+      "id": "read_web_pages",
+      "name": "Read Web Pages"
     },
     {
       "category": "integration",
