@@ -546,6 +546,18 @@ function PhoneNumbersSection({
   );
 }
 
+function formatRenewalDate(
+  subscription: BillingSubscriptionResponse | null,
+  language: Parameters<typeof formatLongDate>[1],
+): string | null {
+  return subscription?.currentPeriodEnd ? formatLongDate(subscription.currentPeriodEnd, language) : null;
+}
+
+/** A query that failed and has nothing earlier to show. */
+function failedWithoutData(query: Readonly<{ isError: boolean; data: unknown }>): boolean {
+  return query.isError && query.data === undefined;
+}
+
 function DirectBillingSettings() {
   const { t, language } = useI18n();
   const st = useTranslations();
@@ -560,9 +572,10 @@ function DirectBillingSettings() {
   const subscriptionQuery = useSubscription();
   const invoicesQuery = useInvoices(10);
   const limitsQuery = usePlanLimits();
-  const { data: subData, isLoading: subLoading } = subscriptionQuery;
-  const { data: invoicesData, isLoading: invoicesLoading } = invoicesQuery;
-  const { data: limitsData, isLoading: limitsLoading } = limitsQuery;
+  const planQueries = [subscriptionQuery, invoicesQuery, limitsQuery];
+  const { data: subData } = subscriptionQuery;
+  const { data: invoicesData } = invoicesQuery;
+  const { data: limitsData } = limitsQuery;
   const { data: phoneSubData } = usePhoneSubscription();
   const { data: settingsData } = useWorkspaceSettings();
   const { data: creditsBalanceData } = useCreditsBalance();
@@ -578,7 +591,7 @@ function DirectBillingSettings() {
   const planLimits = (limitsData?.data as Billing.PlanLimits) ?? null;
   const phoneSubscription = (phoneSubData?.data as PhoneSubscriptionResponse) ?? null;
 
-  const loading = !canReadBilling ? false : (subLoading || invoicesLoading || limitsLoading);
+  const loading = canReadBilling && planQueries.some((query) => query.isLoading);
   const { getClient } = useAppApiClient();
 
   // Phone numbers and domains
@@ -675,9 +688,7 @@ function DirectBillingSettings() {
   // Sections below read the same queries. Drawing them after a failure asks
   // again, which brings the skeleton back and removes them: a loop. So a query
   // that failed with nothing to show gets an error and a retry (TASK-860).
-  const failedQueries = [subscriptionQuery, invoicesQuery, limitsQuery].filter(
-    (query) => query.isError && query.data === undefined,
-  );
+  const failedQueries = planQueries.filter(failedWithoutData);
   if (failedQueries.length > 0) {
     return (
       <div className="space-y-6 max-w-4xl">
@@ -690,9 +701,7 @@ function DirectBillingSettings() {
     );
   }
 
-  const renewalDate = subscription?.currentPeriodEnd
-    ? formatLongDate(subscription.currentPeriodEnd, language)
-    : null;
+  const renewalDate = formatRenewalDate(subscription, language);
 
   const { membersUsed, membersTotal, membersPercentage, creditsBalance } = computeBillingUsage(subscription, planLimits);
 
