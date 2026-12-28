@@ -49,6 +49,16 @@
     "low": "Lav",
     "none": "Ingen"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Funksjon",
+    "pbi": "PBI",
+    "story": "Brukerhistorie",
+    "bug": "Feil",
+    "task": "Oppgave",
+    "spike": "Spike",
+    "subtask": "Deloppgave"
+  },
   "tabs": {
     "home": "Hjem",
     "projects": "Prosjekter",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Ingen oppgaver",
     "noTasksDescription": "Dette prosjektet har ingen oppgaver som samsvarer med valgt filter.",
     "newTask": "Ny oppgave"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} til {end}",
+    "day": "Dag {day} av {total}",
+    "goal": "Mål: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Alle",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} poeng",
+      "other": "{count} poeng"
+    },
+    "move": "Flytt",
+    "moveItem": "Move {title}",
+    "moveTo": "Flytt til",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tavler",
@@ -191,7 +224,10 @@
     "labelExists": "En etikett med det navnet finnes allerede.",
     "labelCreateFailed": "Kunne ikke opprette etiketten",
     "createSubmit": "Opprett oppgave",
-    "saveSubmit": "Lagre endringer"
+    "saveSubmit": "Lagre endringer",
+    "type": "Type",
+    "epic": "Epic",
+    "points": "Storypoeng"
   },
   "time": {
     "title": "Tid",

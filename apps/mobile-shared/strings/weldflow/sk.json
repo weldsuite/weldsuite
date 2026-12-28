@@ -49,6 +49,16 @@
     "low": "Nízka",
     "none": "Žiadna"
   },
+  "itemType": {
+    "epic": "Epik",
+    "feature": "Funkcia",
+    "pbi": "PBI",
+    "story": "Používateľský príbeh",
+    "bug": "Chyba",
+    "task": "Úloha",
+    "spike": "Spike",
+    "subtask": "Podúloha"
+  },
   "tabs": {
     "home": "Domov",
     "projects": "Projekty",
@@ -113,6 +123,31 @@
     "noTasksTitle": "Žiadne úlohy",
     "noTasksDescription": "Tento projekt nemá úlohy zodpovedajúce vybranému filtru.",
     "newTask": "Nová úloha"
+  },
+  "sprint": {
+    "title": "Šprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} až {end}",
+    "day": "Deň {day} z {total}",
+    "goal": "Cieľ: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Všetci",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} bod",
+      "few": "{count} body",
+      "other": "{count} bodov",
+      "many": "{count} bodov"
+    },
+    "move": "Presunúť",
+    "moveItem": "Move {title}",
+    "moveTo": "Presunúť do",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tabule",
@@ -199,7 +234,10 @@
     "labelExists": "Štítok s týmto názvom už existuje.",
     "labelCreateFailed": "Štítok sa nepodarilo vytvoriť",
     "createSubmit": "Vytvoriť úlohu",
-    "saveSubmit": "Uložiť zmeny"
+    "saveSubmit": "Uložiť zmeny",
+    "type": "Typ",
+    "epic": "Epik",
+    "points": "Story pointy"
   },
   "time": {
     "title": "Čas",

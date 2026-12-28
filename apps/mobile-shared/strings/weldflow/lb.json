@@ -49,6 +49,16 @@
     "low": "Niddereg",
     "none": "Keng"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Feature",
+    "pbi": "PBI",
+    "story": "User Story",
+    "bug": "Bug",
+    "task": "Aufgab",
+    "spike": "Spike",
+    "subtask": "Ënneraufgab"
+  },
   "tabs": {
     "home": "Startsäit",
     "projects": "Projeten",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Keng Aufgaben",
     "noTasksDescription": "Dëse Projet huet keng Aufgaben, déi zum ausgewielte Filter passen.",
     "newTask": "Nei Aufgab"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} bis {end}",
+    "day": "Dag {day} vun {total}",
+    "goal": "Zil: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Jiddereen",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} Punkt",
+      "other": "{count} Punkten"
+    },
+    "move": "Réckelen",
+    "moveItem": "Move {title}",
+    "moveTo": "Réckelen an",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Whiteboards",
@@ -191,7 +224,10 @@
     "labelExists": "E Etikett mat deem Numm gëtt et schonn.",
     "labelCreateFailed": "Etikett konnt net erstallt ginn",
     "createSubmit": "Aufgab erstellen",
-    "saveSubmit": "Ännerungen späicheren"
+    "saveSubmit": "Ännerungen späicheren",
+    "type": "Typ",
+    "epic": "Epic",
+    "points": "Story Points"
   },
   "time": {
     "title": "Zäit",

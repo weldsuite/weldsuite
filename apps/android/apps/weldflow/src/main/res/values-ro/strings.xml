@@ -62,6 +62,14 @@
         <item quantity="other">%1$d de sarcini</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Bug</string>
+    <string name="weldflow_item_type_epic">Epic</string>
+    <string name="weldflow_item_type_feature">Funcționalitate</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">Poveste de utilizator</string>
+    <string name="weldflow_item_type_subtask">Subsarcină</string>
+    <string name="weldflow_item_type_task">Sarcină</string>
     <string name="weldflow_more_account">Cont</string>
     <string name="weldflow_more_notifications">Notificări push</string>
     <string name="weldflow_more_notifications_off">Activați</string>
@@ -134,6 +142,28 @@
     <string name="weldflow_settings_privacy_policy">Politica de confidențialitate</string>
     <string name="weldflow_settings_terms">Termeni și condiții</string>
     <string name="weldflow_settings_title">Setări</string>
+    <string name="weldflow_sprint_column_empty">No items in this column</string>
+    <string name="weldflow_sprint_dates">%1$s – %2$s</string>
+    <string name="weldflow_sprint_day">Ziua %1$s din %2$s</string>
+    <string name="weldflow_sprint_everyone">Toți</string>
+    <string name="weldflow_sprint_goal">Obiectiv: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s of %2$s items</string>
+    <string name="weldflow_sprint_load_error">Couldn\'t load the sprint.</string>
+    <string name="weldflow_sprint_mine">My items</string>
+    <string name="weldflow_sprint_move">Mutați</string>
+    <string name="weldflow_sprint_move_failed">Could not move the item</string>
+    <string name="weldflow_sprint_move_item">Move %1$s</string>
+    <string name="weldflow_sprint_move_to">Mutați în</string>
+    <string name="weldflow_sprint_none">No active sprint</string>
+    <string name="weldflow_sprint_none_description">Start a sprint in WeldSuite on the web and its items show here.</string>
+    <string name="weldflow_sprint_open">Sprint board</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="one">%1$d punct</item>
+        <item quantity="few">%1$d puncte</item>
+        <item quantity="other">%1$d de puncte</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s of %2$s points</string>
+    <string name="weldflow_sprint_title">Sprint</string>
     <string name="weldflow_tabs_home">Acasă</string>
     <string name="weldflow_tabs_more">Mai multe</string>
     <string name="weldflow_tabs_my_tasks">Sarcinile mele</string>
@@ -157,6 +187,7 @@
     <string name="weldflow_task_due_date">Data scadenței</string>
     <string name="weldflow_task_edit">Editați sarcina</string>
     <string name="weldflow_task_edit_title">Editați sarcina</string>
+    <string name="weldflow_task_epic">Epic</string>
     <string name="weldflow_task_estimate">Estimare</string>
     <string name="weldflow_task_estimate_hours">%1$s h</string>
     <string name="weldflow_task_estimated_hours">Ore estimate</string>
@@ -178,6 +209,7 @@
     <string name="weldflow_task_no_members">Acest proiect nu are încă membri.</string>
     <string name="weldflow_task_not_found">Sarcina nu a fost găsită</string>
     <string name="weldflow_task_one_hour">1 oră</string>
+    <string name="weldflow_task_points">Puncte de poveste</string>
     <string name="weldflow_task_priority">Prioritate</string>
     <string name="weldflow_task_save_submit">Salvați modificările</string>
     <string name="weldflow_task_start_date">Data de început</string>
@@ -188,6 +220,7 @@
     <string name="weldflow_task_title">Titlu</string>
     <string name="weldflow_task_title_placeholder">Titlul sarcinii</string>
     <string name="weldflow_task_title_required">Titlul este obligatoriu</string>
+    <string name="weldflow_task_type">Tip</string>
     <string name="weldflow_task_unassigned">Neatribuit</string>
     <string name="weldflow_task_update_failed">Sarcina nu a putut fi actualizată</string>
     <string name="weldflow_task_status_backlog">Backlog</string>

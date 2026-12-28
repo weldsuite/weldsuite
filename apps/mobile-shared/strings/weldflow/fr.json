@@ -49,6 +49,16 @@
     "low": "Basse",
     "none": "Aucun"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Feature",
+    "pbi": "PBI",
+    "story": "User story",
+    "bug": "Bug",
+    "task": "Tâche",
+    "spike": "Spike",
+    "subtask": "Subtask"
+  },
   "tabs": {
     "home": "Accueil",
     "projects": "Projets",
@@ -110,6 +120,30 @@
     "noTasksTitle": "Aucune tâche",
     "noTasksDescription": "Ce projet n’a aucune tâche correspondant au filtre sélectionné.",
     "newTask": "Nouvelle tâche"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} to {end}",
+    "day": "Day {day} of {total}",
+    "goal": "Goal: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Tout le monde",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} point",
+      "other": "{count} points",
+      "many": "{count} points"
+    },
+    "move": "Move",
+    "moveItem": "Move {title}",
+    "moveTo": "Move to",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tableaux blancs",
@@ -195,7 +229,10 @@
     "labelExists": "Une étiquette portant ce nom existe déjà.",
     "labelCreateFailed": "Impossible de créer l’étiquette",
     "createSubmit": "Créer la tâche",
-    "saveSubmit": "Enregistrer les modifications"
+    "saveSubmit": "Enregistrer les modifications",
+    "type": "Type",
+    "epic": "Epic",
+    "points": "Story points"
   },
   "time": {
     "title": "Temps",

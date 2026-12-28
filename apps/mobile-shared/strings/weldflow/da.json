@@ -49,6 +49,16 @@
     "low": "Lav",
     "none": "Ingen"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Feature",
+    "pbi": "PBI",
+    "story": "User story",
+    "bug": "Bug",
+    "task": "Opgave",
+    "spike": "Spike",
+    "subtask": "Underopgave"
+  },
   "tabs": {
     "home": "Start",
     "projects": "Projekter",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Ingen opgaver",
     "noTasksDescription": "Dette projekt har ingen opgaver, der matcher det valgte filter.",
     "newTask": "Ny opgave"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} til {end}",
+    "day": "Dag {day} af {total}",
+    "goal": "Mål: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Alle",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} point",
+      "other": "{count} point"
+    },
+    "move": "Flyt",
+    "moveItem": "Move {title}",
+    "moveTo": "Flyt til",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Whiteboards",
@@ -191,7 +224,10 @@
     "labelExists": "En etiket med det navn findes allerede.",
     "labelCreateFailed": "Etiketten kunne ikke oprettes",
     "createSubmit": "Opret opgave",
-    "saveSubmit": "Gem ændringer"
+    "saveSubmit": "Gem ændringer",
+    "type": "Type",
+    "epic": "Epic",
+    "points": "Story points"
   },
   "time": {
     "title": "Tid",

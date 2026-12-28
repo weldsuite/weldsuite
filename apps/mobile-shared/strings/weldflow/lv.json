@@ -49,6 +49,16 @@
     "low": "Zema",
     "none": "Nav"
   },
+  "itemType": {
+    "epic": "Episkais darbs",
+    "feature": "Funkcionalitāte",
+    "pbi": "PBI",
+    "story": "Lietotāja stāsts",
+    "bug": "Kļūda",
+    "task": "Uzdevums",
+    "spike": "Spike",
+    "subtask": "Apakšuzdevums"
+  },
   "tabs": {
     "home": "Sākums",
     "projects": "Projekti",
@@ -110,6 +120,30 @@
     "noTasksTitle": "Nav uzdevumu",
     "noTasksDescription": "Šajā projektā nav uzdevumu, kas atbilstu izvēlētajam filtram.",
     "newTask": "Jauns uzdevums"
+  },
+  "sprint": {
+    "title": "Sprints",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} – {end}",
+    "day": "{day}. diena no {total}",
+    "goal": "Mērķis: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Visi",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "zero": "{count} punktu",
+      "one": "{count} punkts",
+      "other": "{count} punkti"
+    },
+    "move": "Pārvietot",
+    "moveItem": "Move {title}",
+    "moveTo": "Pārvietot uz",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tāfeles",
@@ -195,7 +229,10 @@
     "labelExists": "Etiķete ar šādu nosaukumu jau pastāv.",
     "labelCreateFailed": "Etiķeti nevarēja izveidot",
     "createSubmit": "Izveidot uzdevumu",
-    "saveSubmit": "Saglabāt izmaiņas"
+    "saveSubmit": "Saglabāt izmaiņas",
+    "type": "Veids",
+    "epic": "Episkais darbs",
+    "points": "Stāsta punkti"
   },
   "time": {
     "title": "Laiks",

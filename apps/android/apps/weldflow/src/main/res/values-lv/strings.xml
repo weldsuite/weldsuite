@@ -62,6 +62,14 @@
         <item quantity="other">%1$d uzdevumi</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Kļūda</string>
+    <string name="weldflow_item_type_epic">Episkais darbs</string>
+    <string name="weldflow_item_type_feature">Funkcionalitāte</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">Lietotāja stāsts</string>
+    <string name="weldflow_item_type_subtask">Apakšuzdevums</string>
+    <string name="weldflow_item_type_task">Uzdevums</string>
     <string name="weldflow_more_account">Konts</string>
     <string name="weldflow_more_notifications">Push paziņojumi</string>
     <string name="weldflow_more_notifications_off">Iespējot</string>
@@ -134,6 +142,28 @@
     <string name="weldflow_settings_privacy_policy">Privātuma politika</string>
     <string name="weldflow_settings_terms">Pakalpojuma noteikumi</string>
     <string name="weldflow_settings_title">Iestatījumi</string>
+    <string name="weldflow_sprint_column_empty">No items in this column</string>
+    <string name="weldflow_sprint_dates">%1$s – %2$s</string>
+    <string name="weldflow_sprint_day">%1$s. diena no %2$s</string>
+    <string name="weldflow_sprint_everyone">Visi</string>
+    <string name="weldflow_sprint_goal">Mērķis: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s of %2$s items</string>
+    <string name="weldflow_sprint_load_error">Couldn\'t load the sprint.</string>
+    <string name="weldflow_sprint_mine">My items</string>
+    <string name="weldflow_sprint_move">Pārvietot</string>
+    <string name="weldflow_sprint_move_failed">Could not move the item</string>
+    <string name="weldflow_sprint_move_item">Move %1$s</string>
+    <string name="weldflow_sprint_move_to">Pārvietot uz</string>
+    <string name="weldflow_sprint_none">No active sprint</string>
+    <string name="weldflow_sprint_none_description">Start a sprint in WeldSuite on the web and its items show here.</string>
+    <string name="weldflow_sprint_open">Sprint board</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="zero">%1$d punktu</item>
+        <item quantity="one">%1$d punkts</item>
+        <item quantity="other">%1$d punkti</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s of %2$s points</string>
+    <string name="weldflow_sprint_title">Sprints</string>
     <string name="weldflow_tabs_home">Sākums</string>
     <string name="weldflow_tabs_more">Vairāk</string>
     <string name="weldflow_tabs_my_tasks">Mani uzdevumi</string>
@@ -157,6 +187,7 @@
     <string name="weldflow_task_due_date">Apmaksas termiņš</string>
     <string name="weldflow_task_edit">Rediģēt uzdevumu</string>
     <string name="weldflow_task_edit_title">Rediģēt uzdevumu</string>
+    <string name="weldflow_task_epic">Episkais darbs</string>
     <string name="weldflow_task_estimate">Novērtējums</string>
     <string name="weldflow_task_estimate_hours">%1$s h</string>
     <string name="weldflow_task_estimated_hours">Plānotās stundas</string>
@@ -178,6 +209,7 @@
     <string name="weldflow_task_no_members">Šim projektam vēl nav dalībnieku.</string>
     <string name="weldflow_task_not_found">Uzdevums nav atrasts</string>
     <string name="weldflow_task_one_hour">1 stunda</string>
+    <string name="weldflow_task_points">Stāsta punkti</string>
     <string name="weldflow_task_priority">Prioritāte</string>
     <string name="weldflow_task_save_submit">Saglabāt izmaiņas</string>
     <string name="weldflow_task_start_date">Sākuma datums</string>
@@ -188,6 +220,7 @@
     <string name="weldflow_task_title">Nosaukums</string>
     <string name="weldflow_task_title_placeholder">Uzdevuma nosaukums</string>
     <string name="weldflow_task_title_required">Nosaukums ir obligāts</string>
+    <string name="weldflow_task_type">Veids</string>
     <string name="weldflow_task_unassigned">Nepiešķirts</string>
     <string name="weldflow_task_update_failed">Uzdevumu nevarēja atjaunināt</string>
     <string name="weldflow_task_status_backlog">Neapstrādātie</string>

@@ -49,6 +49,16 @@
     "low": "Baja",
     "none": "Ninguno"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Feature",
+    "pbi": "PBI",
+    "story": "User story",
+    "bug": "Bug",
+    "task": "Tarea",
+    "spike": "Spike",
+    "subtask": "Subtask"
+  },
   "tabs": {
     "home": "Inicio",
     "projects": "Proyectos",
@@ -110,6 +120,30 @@
     "noTasksTitle": "Sin tareas",
     "noTasksDescription": "Este proyecto no tiene tareas que coincidan con el filtro seleccionado.",
     "newTask": "Nueva tarea"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} to {end}",
+    "day": "Day {day} of {total}",
+    "goal": "Goal: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Todos",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} point",
+      "other": "{count} points",
+      "many": "{count} points"
+    },
+    "move": "Move",
+    "moveItem": "Move {title}",
+    "moveTo": "Move to",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Pizarras",
@@ -195,7 +229,10 @@
     "labelExists": "Ya existe una etiqueta con ese nombre.",
     "labelCreateFailed": "No se ha podido crear la etiqueta",
     "createSubmit": "Crear tarea",
-    "saveSubmit": "Guardar cambios"
+    "saveSubmit": "Guardar cambios",
+    "type": "Tipo",
+    "epic": "Epic",
+    "points": "Story points"
   },
   "time": {
     "title": "Tiempo",

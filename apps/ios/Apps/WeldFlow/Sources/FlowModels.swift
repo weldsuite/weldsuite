@@ -16,6 +16,25 @@ struct Project: Identifiable, Equatable {
     let openTasks: Int
     /// 0 to 100.
     let progress: Double
+    var delivery = Delivery()
+}
+
+/// How a project delivers (its web settings): it decides whether items show their type and whether there is a sprint board.
+struct Delivery: Equatable {
+    /// `tasklist`, `predictive`, `scrum`, `kanban` or `hybrid`.
+    var approach = "tasklist"
+    /// A story is called a user story, not a PBI.
+    var userStories = false
+    /// Epics hold features, features hold items.
+    var featureLevel = false
+
+    var usesItemTypes: Bool { approach == "scrum" || approach == "kanban" || approach == "hybrid" }
+    var usesSprints: Bool { approach == "scrum" || approach == "hybrid" }
+}
+
+/// What kind of item a task is.
+enum ItemType: Equatable {
+    case epic, feature, story, bug, task, spike, subtask
 }
 
 /// Someone a task is assigned to, as the server enriched it.
@@ -48,6 +67,57 @@ struct TaskItem: Identifiable, Equatable {
     var estimatedHours: String?
     var subtaskCount: Int
     var completedSubtaskCount: Int
+    var parentTaskID: String? = nil
+    /// As stored; read with `FlowLogic.itemType`.
+    var type: String? = nil
+    var storyPoints: Int? = nil
+    /// The epic or feature that holds it.
+    var epicID: String? = nil
+    /// Its board column; without one, the first column of its status.
+    var stageID: String? = nil
+}
+
+/// A project's sprint.
+struct Sprint: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let goal: String?
+    let startDate: String?
+    let endDate: String?
+}
+
+/// A column of a project's board; `status` is the task status it stands for.
+struct Stage: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let color: String?
+    let status: String
+}
+
+/// A project's active sprint as a board; without a `sprint` none is running.
+struct SprintBoard: Equatable {
+    var delivery: Delivery
+    var sprint: Sprint?
+    var stages: [Stage] = []
+    var items: [TaskItem] = []
+    /// The titles of the project's epics and features by id.
+    var epics: [String: String] = [:]
+}
+
+/// One column of the sprint board.
+struct BoardColumn: Identifiable, Equatable {
+    let stage: Stage
+    let items: [TaskItem]
+
+    var id: String { stage.id }
+    var points: Int { items.reduce(0) { $0 + ($1.storyPoints ?? 0) } }
+}
+
+/// How far a sprint is, in story points, or in items while nothing is estimated.
+struct SprintProgress: Equatable {
+    let done: Int
+    let total: Int
+    let inPoints: Bool
 }
 
 /// A workspace label a task can carry.
@@ -139,6 +209,8 @@ enum FlowRoute: Hashable {
     case task(projectID: String, taskID: String)
     case newTask(projectID: String)
     case editTask(projectID: String, taskID: String)
+    /// The project's active sprint.
+    case sprintBoard(projectID: String)
     case boards(projectID: String)
     case board(boardID: String, name: String?, legacy: Bool)
 }

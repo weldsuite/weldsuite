@@ -49,6 +49,16 @@
     "low": "Niski",
     "none": "Brak"
   },
+  "itemType": {
+    "epic": "Epika",
+    "feature": "Funkcja",
+    "pbi": "PBI",
+    "story": "Historyjka użytkownika",
+    "bug": "Błąd",
+    "task": "Zadanie",
+    "spike": "Spike",
+    "subtask": "Podzadanie"
+  },
   "tabs": {
     "home": "Start",
     "projects": "Projekty",
@@ -113,6 +123,31 @@
     "noTasksTitle": "Brak zadań",
     "noTasksDescription": "Ten projekt nie ma zadań pasujących do wybranego filtru.",
     "newTask": "Nowe zadanie"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "od {start} do {end}",
+    "day": "Dzień {day} z {total}",
+    "goal": "Cel: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Wszyscy",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} punkt",
+      "few": "{count} punkty",
+      "many": "{count} punktów",
+      "other": "{count} punktu"
+    },
+    "move": "Przenieś",
+    "moveItem": "Move {title}",
+    "moveTo": "Przenieś do",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tablice",
@@ -199,7 +234,10 @@
     "labelExists": "Etykieta o tej nazwie już istnieje.",
     "labelCreateFailed": "Nie udało się utworzyć etykiety",
     "createSubmit": "Utwórz zadanie",
-    "saveSubmit": "Zapisz zmiany"
+    "saveSubmit": "Zapisz zmiany",
+    "type": "Typ",
+    "epic": "Epika",
+    "points": "Punkty historyjki"
   },
   "time": {
     "title": "Czas",

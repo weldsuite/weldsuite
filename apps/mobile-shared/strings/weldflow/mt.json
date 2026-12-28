@@ -49,6 +49,16 @@
     "low": "Baxxa",
     "none": "Xejn"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Feature",
+    "pbi": "PBI",
+    "story": "Storja tal-utent",
+    "bug": "Bug",
+    "task": "Kompitu",
+    "spike": "Spike",
+    "subtask": "Sottokompitu"
+  },
   "tabs": {
     "home": "Dar",
     "projects": "Proġetti",
@@ -116,6 +126,32 @@
     "noTasksTitle": "L-ebda kompitu",
     "noTasksDescription": "Dan il-proġett m'għandu l-ebda kompitu li jaqbel mal-filtru magħżul.",
     "newTask": "Kompitu ġdid"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} sa {end}",
+    "day": "Jum {day} minn {total}",
+    "goal": "Għan: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Kulħadd",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} punt",
+      "two": "{count} punti",
+      "few": "{count} punti",
+      "many": "{count} punt",
+      "other": "{count} punt"
+    },
+    "move": "Mexxi",
+    "moveItem": "Move {title}",
+    "moveTo": "Mexxi lil",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Whiteboards",
@@ -203,7 +239,10 @@
     "labelExists": "Tikketta b'dak l-isem diġà teżisti.",
     "labelCreateFailed": "It-tikketta ma setgħetx tinħoloq",
     "createSubmit": "Oħloq kompitu",
-    "saveSubmit": "Issejvja t-tibdiliet"
+    "saveSubmit": "Issejvja t-tibdiliet",
+    "type": "Tip",
+    "epic": "Epic",
+    "points": "Punti tal-istorja"
   },
   "time": {
     "title": "Ħin",

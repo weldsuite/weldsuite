@@ -59,6 +59,14 @@
         <item quantity="other">%1$d incumbensas</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Bug</string>
+    <string name="weldflow_item_type_epic">Epic</string>
+    <string name="weldflow_item_type_feature">Funcziun</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">User story</string>
+    <string name="weldflow_item_type_subtask">Sutincumbensa</string>
+    <string name="weldflow_item_type_task">Incumbensa</string>
     <string name="weldflow_more_account">Conto</string>
     <string name="weldflow_more_notifications">Notificaziuns push</string>
     <string name="weldflow_more_notifications_off">Activar</string>
@@ -131,6 +139,27 @@
     <string name="weldflow_settings_privacy_policy">Decleraziun da protecziun da datas</string>
     <string name="weldflow_settings_terms">Cundiziuns d\'utilisaziun</string>
     <string name="weldflow_settings_title">Parameters</string>
+    <string name="weldflow_sprint_column_empty">No items in this column</string>
+    <string name="weldflow_sprint_dates">%1$s fin %2$s</string>
+    <string name="weldflow_sprint_day">Di %1$s da %2$s</string>
+    <string name="weldflow_sprint_everyone">Tuts</string>
+    <string name="weldflow_sprint_goal">Finamira: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s of %2$s items</string>
+    <string name="weldflow_sprint_load_error">Couldn\'t load the sprint.</string>
+    <string name="weldflow_sprint_mine">My items</string>
+    <string name="weldflow_sprint_move">Spustar</string>
+    <string name="weldflow_sprint_move_failed">Could not move the item</string>
+    <string name="weldflow_sprint_move_item">Move %1$s</string>
+    <string name="weldflow_sprint_move_to">Spustar tar</string>
+    <string name="weldflow_sprint_none">No active sprint</string>
+    <string name="weldflow_sprint_none_description">Start a sprint in WeldSuite on the web and its items show here.</string>
+    <string name="weldflow_sprint_open">Sprint board</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="one">%1$d punct</item>
+        <item quantity="other">%1$d puncts</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s of %2$s points</string>
+    <string name="weldflow_sprint_title">Sprint</string>
     <string name="weldflow_tabs_home">Entschatta</string>
     <string name="weldflow_tabs_more">Dapli</string>
     <string name="weldflow_tabs_my_tasks">Mias incumbensas</string>
@@ -153,6 +182,7 @@
     <string name="weldflow_task_due_date">Termin da pajament</string>
     <string name="weldflow_task_edit">Modifitgar l\'incumbensa</string>
     <string name="weldflow_task_edit_title">Modifitgar l\'incumbensa</string>
+    <string name="weldflow_task_epic">Epic</string>
     <string name="weldflow_task_estimate">Stima</string>
     <string name="weldflow_task_estimate_hours">%1$s h</string>
     <string name="weldflow_task_estimated_hours">Uras stimadas</string>
@@ -174,6 +204,7 @@
     <string name="weldflow_task_no_members">Quest project n\'ha anc nagins commembers.</string>
     <string name="weldflow_task_not_found">Incumbensa betg chattada</string>
     <string name="weldflow_task_one_hour">1 ura</string>
+    <string name="weldflow_task_points">Story points</string>
     <string name="weldflow_task_priority">Prioritad</string>
     <string name="weldflow_task_save_submit">Memorisar las midadas</string>
     <string name="weldflow_task_start_date">Data d\'entschatta</string>
@@ -184,6 +215,7 @@
     <string name="weldflow_task_title">Titel</string>
     <string name="weldflow_task_title_placeholder">Titel da l\'incumbensa</string>
     <string name="weldflow_task_title_required">Il titel è obligatoric</string>
+    <string name="weldflow_task_type">Tip</string>
     <string name="weldflow_task_unassigned">Betg attribuì</string>
     <string name="weldflow_task_update_failed">L\'incumbensa n\'ha betg pudì vegnir actualisada</string>
     <string name="weldflow_task_status_backlog">Backlog</string>
