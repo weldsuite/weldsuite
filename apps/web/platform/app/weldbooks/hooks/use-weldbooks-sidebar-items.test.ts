@@ -460,3 +460,42 @@ describe('Questions in the menu (books-questions)', () => {
     expect(accountant?.collapsed).toBe(true);
   });
 });
+
+describe('the highlighted item', () => {
+  beforeEach(() => {
+    jurisdiction = {
+      features: NO_JURISDICTION_FEATURES,
+      terminology: DEFAULT_TERMINOLOGY,
+      isResolved: true,
+      isError: false,
+    };
+    access.accountant = true;
+    access.processing = false;
+    route.search = '';
+  });
+
+  const isActive = (pathname: string, href: string) => {
+    route.pathname = pathname;
+    return adjust()
+      .flatMap((group) => group.items)
+      .find((item) => item.href === href)?.isActive;
+  };
+
+  it('is Overview on the dashboard only, not on every page under WeldBooks', () => {
+    expect(isActive('/weldbooks', '/weldbooks')).toBe(true);
+    expect(isActive('/weldbooks/dashboard/builder', '/weldbooks')).toBe(true);
+    expect(isActive('/weldbooks/settings', '/weldbooks')).toBe(false);
+    expect(isActive('/weldbooks/invoices', '/weldbooks')).toBe(false);
+  });
+
+  it('is Transactions and not Accounts on the transactions page', () => {
+    expect(isActive('/weldbooks/banking/transactions', '/weldbooks/banking')).toBe(false);
+    expect(isActive('/weldbooks/banking/process', '/weldbooks/banking')).toBe(false);
+    expect(isActive('/weldbooks/banking', '/weldbooks/banking')).not.toBe(false);
+  });
+
+  it('is the item a page without its own is reached from', () => {
+    expect(isActive('/weldbooks/credit-notes/cn_1', '/weldbooks/invoices')).toBe(true);
+    expect(isActive('/weldbooks/payment-runs/pr_1', '/weldbooks/purchases/pay')).toBe(true);
+  });
+});

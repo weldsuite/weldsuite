@@ -15,6 +15,7 @@ const breadcrumbs = vi.fn();
 let search: Record<string, string | undefined> = {};
 
 vi.mock('@tanstack/react-router', () => ({
+  useRouter: () => ({}),
   useNavigate: () => navigate,
   useSearch: () => search,
   Navigate: ({ to }: { to: string }) => <div data-testid="navigate">{to}</div>,

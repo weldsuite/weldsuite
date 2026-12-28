@@ -107,7 +107,7 @@ export function CalendarInviteCard({ attachmentId, fileName, size }: Readonly<Ca
       >
         <FileDown className="h-4 w-4 text-gray-400 group-hover:text-gray-600" />
         <span className="text-gray-700 truncate max-w-[200px]">{fileName}</span>
-        <span className="text-gray-400 text-xs whitespace-nowrap">{formatBytes(size)}</span>
+        <span className="text-muted-foreground text-xs whitespace-nowrap">{formatBytes(size)}</span>
       </button>
     );
   }

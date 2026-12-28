@@ -110,7 +110,7 @@ export function AudioPlayer({
     return (
       <div className="px-4 pt-4">
         <div className="rounded-xl bg-gray-100 dark:bg-background border border-gray-200 dark:border-border p-5">
-          <div className="flex items-center justify-center gap-3 text-gray-400 dark:text-muted-foreground">
+          <div className="flex items-center justify-center gap-3 text-muted-foreground">
             <Phone className="h-5 w-5" />
             <div className="text-center">
               <p className="text-sm font-medium">{t('sweep.weldcrm.audioPlayer.noRecordingAvailable')}</p>

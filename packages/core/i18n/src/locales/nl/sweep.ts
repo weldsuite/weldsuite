@@ -2207,6 +2207,8 @@ export const sweep = {
     "taskDeleted": "Taak verwijderd",
     "taskDuplicated": "Taak gedupliceerd",
     "taskNotFound": "Deze taak is niet gevonden, of je hebt er geen toegang toe.",
+    "recordNotFound": "Dit record is niet gevonden. Misschien is het verwijderd, of je hebt er geen toegang toe.",
+    "recordLoadFailed": "Dit record kon niet worden geladen.",
     "tasksTab": "Taken",
     "teamMemberFallback": "Teamlid",
     "ticketFallbackTitle": "Ticket",

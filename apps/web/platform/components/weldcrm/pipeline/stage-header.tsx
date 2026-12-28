@@ -72,7 +72,7 @@ export function StageHeader({
               <h3 className="font-medium text-sm text-gray-900 dark:text-foreground">
                 {stage.name}
               </h3>
-              <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[16px] h-[16px] flex items-center justify-center rounded-[5px]">
+              <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[16px] h-[16px] flex items-center justify-center rounded-[5px]">
                 <span>{stage.count}</span>
               </span>
             </Button>

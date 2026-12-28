@@ -114,10 +114,36 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
     [disabled, emit],
   );
 
+  /** The link the caret or the selection is in. */
+  const currentLink = (): HTMLAnchorElement | null => {
+    const node = savedRange.current?.commonAncestorContainer;
+    const element = node instanceof Element ? node : node?.parentElement;
+    const link = element?.closest('a') ?? null;
+    return link && editorRef.current?.contains(link) ? link : null;
+  };
+
+  /**
+   * Selects all of the link the caret is in, so a link command changes that
+   * link: with only a caret, `createLink` writes the address into the text.
+   */
+  const selectCurrentLink = () => {
+    const link = currentLink();
+    if (!link) return;
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    savedRange.current = range;
+  };
+
+  const handleLinkOpenChange = (open: boolean) => {
+    if (open) setLinkUrl(currentLink()?.getAttribute('href') || 'https://');
+    setLinkOpen(open);
+  };
+
   const applyLink = () => {
     const url = linkUrl.trim();
     setLinkOpen(false);
     if (!url) return;
+    selectCurrentLink();
     withEditor(() => runEditorCommand('createLink', url));
   };
 
@@ -132,7 +158,11 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
   };
 
   return (
-    <div className={cn('rounded-md border bg-background', disabled && 'opacity-60', className)}>
+    // Its own toolbar: no "Ask Agent" bubble over the selected text, or over the popovers.
+    <div
+      data-has-selection-toolbar
+      className={cn('rounded-md border bg-background', disabled && 'opacity-60', className)}
+    >
       <div role="toolbar" aria-label={t('weldbound.editor.text.toolbar')} className="flex flex-wrap items-center gap-1 border-b p-1">
         {TOGGLES.map(({ command, icon: Icon, labelKey }) => (
           <Button
@@ -150,7 +180,7 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
             <Icon aria-hidden />
           </Button>
         ))}
-        <Popover open={linkOpen} onOpenChange={setLinkOpen}>
+        <Popover open={linkOpen} onOpenChange={handleLinkOpenChange}>
           <PopoverTrigger asChild>
             <Button
               type="button"
@@ -190,6 +220,7 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
                 size="sm"
                 onClick={() => {
                   setLinkOpen(false);
+                  selectCurrentLink();
                   withEditor(() => runEditorCommand('unlink'));
                 }}
               >

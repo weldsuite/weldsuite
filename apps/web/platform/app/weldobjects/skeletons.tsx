@@ -6,18 +6,15 @@ import { Skeleton } from '@weldsuite/ui/components/skeleton';
  * imports only (see `components/route-pending-skeleton.tsx`).
  */
 
-/** A custom object's records (`/objects/$slug`): its title row with the create button, the grid toolbar, then the rows. */
+/** A custom object's records (`/objects/$slug`): its title row, the grid toolbar with the create button, then the rows. */
 export function ObjectListSkeleton() {
   return (
     <ScreenSkeleton>
-      <div className="flex shrink-0 items-center justify-between border-b px-6 py-4">
-        <div className="space-y-1">
-          <Skeleton className="h-7 w-40" />
-          <Skeleton className="h-4 w-64 max-w-full" />
-        </div>
-        <Skeleton className="h-9 w-32" />
+      <div className="shrink-0 space-y-1 border-b px-6 py-4">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-4 w-64 max-w-full" />
       </div>
-      <ToolbarSkeleton filters={2} actions={1} create={false} />
+      <ToolbarSkeleton filters={2} actions={1} />
       <TableSkeleton columns={4} />
     </ScreenSkeleton>
   );

@@ -405,7 +405,7 @@ export function UsageDashboard({ workspaceId, userId }: Readonly<UsageDashboardP
                 >
                   <div className="text-xl font-bold">{usage.requests}</div>
                   <div className="text-sm text-gray-500 capitalize">{module}</div>
-                  <div className="text-xs text-gray-400 mt-1">
+                  <div className="text-xs text-muted-foreground mt-1">
                     {t('sweep.shared.tokensCount', { count: formatNumber(usage.tokens) })}
                   </div>
                 </div>

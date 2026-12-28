@@ -70,8 +70,10 @@ export function matchesFilter(value: unknown, filter: Pick<GridFilter, 'operator
   const cellValues = Array.isArray(value) ? value.map(lower) : [lower(value)];
   const cellText = Array.isArray(value) ? cellValues.join(',') : cellValues[0]!;
 
-  if (operator === 'is_empty') return !value || cellText.trim() === '';
-  if (operator === 'is_not_empty') return !!value && cellText.trim() !== '';
+  // An unticked box counts as empty; a zero is a value.
+  const isEmpty = value === false || cellText.trim() === '';
+  if (operator === 'is_empty') return isEmpty;
+  if (operator === 'is_not_empty') return !isEmpty;
 
   const wanted = filterValueList(filter.value).map(lower);
   if (wanted.length === 0) return true;
@@ -99,4 +101,20 @@ export function matchesFilter(value: unknown, filter: Pick<GridFilter, 'operator
     default:
       return true;
   }
+}
+
+/** The rows every filter lets through. A filter on a column that is gone, or not filled in yet, does nothing. */
+export function filterGridRows<TEntity>(
+  rows: TEntity[],
+  filters: GridFilter[],
+  columns: Pick<GridColumnDef<TEntity>, 'id' | 'getValue'>[],
+): TEntity[] {
+  if (filters.length === 0) return rows;
+  return rows.filter((row) =>
+    filters.every((filter) => {
+      if (!filter.field || !filter.operator) return true;
+      const column = columns.find((c) => c.id === filter.field);
+      return !column || matchesFilter(column.getValue(row), filter);
+    }),
+  );
 }

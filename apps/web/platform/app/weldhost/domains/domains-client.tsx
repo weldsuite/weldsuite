@@ -197,6 +197,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
           type="button"
           aria-label={fullDomain}
           onClick={() => openPanel({ type: 'domain', id: domain.id, initialTab: 'dns' })}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Domain */}
@@ -240,7 +241,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
               {formatMediumDateNow(domain.expiresAt)}
             </span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
 

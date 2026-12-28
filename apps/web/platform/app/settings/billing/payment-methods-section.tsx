@@ -241,7 +241,7 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
           <h2 className="text-base font-semibold">{ts.title}</h2>
-          <span className="text-[11px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[18px] h-[18px] flex items-center justify-center rounded-[5px]">
+          <span className="text-[11px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[18px] h-[18px] flex items-center justify-center rounded-[5px]">
             {methods.length}
           </span>
         </div>

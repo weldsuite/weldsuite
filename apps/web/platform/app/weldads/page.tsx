@@ -5,6 +5,7 @@ import {
   useWeldAdsAccounts,
   useWeldAdsCampaigns,
 } from '@/hooks/queries/use-weldads-queries';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KpiCardLink } from '@/components/kpi-card-link';
 
 function useOverviewCounts() {
@@ -13,14 +14,20 @@ function useOverviewCounts() {
   const connectionId = connections.data?.[0]?.id;
   const accounts = useWeldAdsAccounts(connectionId);
   const campaigns = useWeldAdsCampaigns({ limit: 1 });
+  const queries = [connections, accounts, campaigns];
+  const failed = queries.filter((query) => query.isError && !query.data);
+  // A dash for what could not be loaded: 0 would read as "you have none".
+  const connectionCount = connections.data?.length ?? '—';
+  const accountCount = accounts.data?.filter((a) => a.isSelected).length ?? '—';
   return {
-    connections: connections.data?.length ?? 0,
+    connections: connectionCount,
     // No connection means no ad accounts, not an unknown number of them.
-    accounts: connectionId ? (accounts.data?.filter((a) => a.isSelected).length ?? 0) : 0,
-    campaigns: campaigns.data?.pagination?.totalCount ?? 0,
+    accounts: connections.data && !connectionId ? 0 : accountCount,
+    campaigns: campaigns.data?.pagination?.totalCount ?? '—',
     connectionsLoading: connections.isLoading,
     accountsLoading: connections.isLoading || accounts.isLoading,
     campaignsLoading: campaigns.isLoading,
+    retry: failed.length > 0 ? () => failed.forEach((query) => void query.refetch()) : null,
   };
 }
 
@@ -34,6 +41,7 @@ export default function WeldAdsOverviewPage() {
         <h1 className="text-2xl font-semibold">{t.overviewTitle}</h1>
         <p className="text-muted-foreground">{t.overviewDescription}</p>
       </div>
+      {counts.retry && <ErrorState onRetry={counts.retry} />}
       <div className="grid gap-4 md:grid-cols-3">
         <KpiCardLink
           label={t.connections}

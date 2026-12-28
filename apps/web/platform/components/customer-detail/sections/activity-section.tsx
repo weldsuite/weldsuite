@@ -290,7 +290,7 @@ function DaySection({ bucket, isFirst, userMap }: Readonly<{ bucket: DayBucket; 
     <section className="relative">
       {showSeparator && (
         <div className={cn('flex items-center gap-3', isFirst ? 'pt-2 pb-2' : 'pt-8 pb-2')}>
-          <span className="text-[11px] font-medium text-gray-400 dark:text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+          <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">
             {bucket.label}
           </span>
           <div className="flex-1 h-px bg-gray-100 dark:bg-border" />

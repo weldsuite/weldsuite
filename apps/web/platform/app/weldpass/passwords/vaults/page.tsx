@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useUser } from '@/lib/auth';
 import { toast } from 'sonner';
 import { LockKeyhole, SearchX } from 'lucide-react';
@@ -42,7 +42,7 @@ function VaultsList() {
 
   const { can } = usePermissions();
   const { user } = useUser();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { data, isLoading, error } = useWeldPassVaults();
 
   const [query, setQuery] = useState('');
