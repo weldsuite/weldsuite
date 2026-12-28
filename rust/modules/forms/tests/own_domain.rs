@@ -402,21 +402,24 @@ async fn a_form_on_the_workspaces_own_domain() {
 
 /// A free plan can't add a domain; the others can.
 async fn plan_limit(master: &PgPool, app: &Router) {
-    let plan = async |id: &str| {
-        sqlx::query("update workspaces set plan_id = $1 where id = $2")
-            .bind(id)
-            .bind(WORKSPACE)
-            .execute(master)
-            .await
-            .expect("set the plan");
+    // By slug: another test's `free` plan may be there already.
+    let plan = async |slug: &str| {
+        sqlx::query(
+            "update workspaces set plan_id = (select id from plans where slug = $1) where id = $2",
+        )
+        .bind(slug)
+        .bind(WORKSPACE)
+        .execute(master)
+        .await
+        .expect("set the plan");
     };
-    plan("plan_forms_free").await;
+    plan("free").await;
     let (_, config) = call(app, "GET", "/domains/config", json!({})).await;
     assert_eq!(config["data"]["planAllows"], false);
     let (status, refused) = call(app, "POST", "/domains", json!({ "hostname": HOST })).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(refused["error"]["code"], "PLAN_REQUIRED", "{refused}");
-    plan("plan_forms_paid").await;
+    plan("forms-own-paid").await;
     let (_, config) = call(app, "GET", "/domains/config", json!({})).await;
     assert_eq!(config["data"]["planAllows"], true);
 }
