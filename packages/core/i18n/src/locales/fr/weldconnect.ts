@@ -1839,6 +1839,8 @@ export const weldconnect = {
       workflowDetails: 'Détails du workflow',
       checklist: 'Liste de contrôle',
       checklistDescription: 'Assurez-vous que tous les problèmes sont résolus avant de publier',
+      sequenceChecklistDescription: 'Assurez-vous que tous les problèmes sont résolus avant de lancer',
+      noStepsYet: 'Il n\'y a pas encore d\'étapes. Ajoutez la première étape.',
       selectTrigger: 'Sélectionner un déclencheur',
       triggerBadge: 'Déclencheur',
       triggerNeedsConfig: 'Ce déclencheur doit encore être configuré',
@@ -1848,6 +1850,7 @@ export const weldconnect = {
       helpfulResources: 'Ressources utiles',
       documentation: 'Documentation',
       documentationHint: 'Découvrez comment configurer des workflows',
+      sequenceDocumentationHint: 'Découvrez comment configurer des séquences',
     },
     subAgentDialog: {
       addSubAgent: 'Ajouter un sous-agent',

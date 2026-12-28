@@ -4,7 +4,9 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const { client, push, search, toast, url, defs } = vi.hoisted(() => ({
+const { client, push, search, toast, url, defs, exportToCSV, exportToExcel } = vi.hoisted(() => ({
+  exportToCSV: vi.fn(),
+  exportToExcel: vi.fn(),
   url: { search: '' },
   defs: { extra: [] as Record<string, unknown>[] },
   push: vi.fn(),
@@ -31,6 +33,7 @@ vi.mock('@/hooks/use-custom-fields', () => ({
     data: [{ id: 'f1', slug: 'model', name: 'Model', fieldType: 'text', required: false, sortOrder: 0 }, ...defs.extra],
   }),
 }));
+vi.mock('@/components/entity-grid/utils/export-utils', () => ({ exportToCSV, exportToExcel }));
 vi.mock('./object-import-dialog', () => ({ ObjectImportDialog: () => null }));
 
 import { BreadcrumbProvider, useCurrentBreadcrumbsMaybe } from '@/contexts/breadcrumb-context';
@@ -346,5 +349,101 @@ describe('the linked records of a record', () => {
       expect(client.delete).toHaveBeenCalledWith('/objects/machines/records/rec_1/links/spare/part_1'),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
+describe('when an object or a record does not load', () => {
+  it('offers to try again instead of saying that the object does not exist', async () => {
+    const answer = client.get.getMockImplementation()!;
+    client.get.mockImplementation((path: string) =>
+      path.startsWith('/custom-objects') ? Promise.reject(new Error('offline')) : answer(path),
+    );
+    show(<CustomObjectListPage />);
+    const retry = await screen.findByRole('button', { name: /try again|retry/i });
+    client.get.mockImplementation(answer);
+    await userEvent.click(retry);
+    expect(await screen.findByRole('button', { name: 'Laser cutter' })).toBeInTheDocument();
+  });
+
+  it('does the same on the page of a record', async () => {
+    const answer = client.get.getMockImplementation()!;
+    client.get.mockImplementation((path: string) =>
+      path.endsWith('/rec_1') ? Promise.reject(new Error('offline')) : answer(path),
+    );
+    show(<CustomObjectRecordPage />);
+    expect(await screen.findByRole('button', { name: /try again|retry/i })).toBeInTheDocument();
+  });
+});
+
+describe('exporting the list', () => {
+  it('writes every record, with labels and names for what is stored', async () => {
+    defs.extra = [
+      { id: 'state', slug: 'state', name: 'State', fieldType: 'single_select', required: false, sortOrder: 1, options: [{ value: 'in_use', label: 'In use' }] },
+      { id: 'keeper', slug: 'keeper', name: 'Keeper', fieldType: 'user_ref', required: false, sortOrder: 2 },
+    ];
+    machines = ['Laser cutter', 'Drill', 'Saw'].map((title, i) => record(`rec_${i}`, title, { state: 'in_use', keeper: 'user_1' }));
+    show(<CustomObjectListPage />);
+    await screen.findAllByText('Ada Lovelace');
+    await userEvent.click(screen.getByRole('button', { name: /import.*export/i }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /csv$/i }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Exported 3 Machines'));
+    const [rows, columns, filename, context] = exportToCSV.mock.calls[0] as [
+      { title: string }[],
+      { name: string; getValue: (row: unknown) => unknown }[],
+      string,
+      { memberNameById: Record<string, string> },
+    ];
+    expect(rows.map((row) => row.title)).toEqual(['Laser cutter', 'Drill', 'Saw']);
+    // Model names the records, so it is the first column already.
+    expect(columns.map((column) => column.name)).toEqual(['Machine', 'State', 'Keeper']);
+    expect(columns[1]!.getValue(rows[0])).toBe('In use');
+    expect(context.memberNameById).toEqual({ user_1: 'Ada Lovelace' });
+    expect(filename).toMatch(/^machines-.*\.csv$/);
+  });
+});
+
+describe('an export to Excel', () => {
+  const start = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: /import.*export/i }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^export.*excel$/i }));
+  };
+
+  it('is a file of its own kind', async () => {
+    show(<CustomObjectListPage />);
+    await screen.findByRole('button', { name: 'Laser cutter' });
+    await start();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Exported 1 Machine'));
+    expect(exportToExcel.mock.calls[0]![2]).toMatch(/\.xlsx$/);
+  });
+
+  it('says when there is nothing to write', async () => {
+    machines = [];
+    show(<CustomObjectListPage />);
+    await start();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Nothing to export'));
+  });
+
+  it('says when it failed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    exportToExcel.mockRejectedValueOnce(new Error('disk full'));
+    show(<CustomObjectListPage />);
+    await screen.findByRole('button', { name: 'Laser cutter' });
+    await start();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Export failed'));
+  });
+});
+
+describe('a rating and a date on the page of a record', () => {
+  it("shows the field's own number of stars and names the month", async () => {
+    const base = { required: false, sortOrder: 1 };
+    defs.extra = [
+      { ...base, id: 'score', slug: 'score', name: 'Score', fieldType: 'rating', config: { maxRating: 3 } },
+      { ...base, id: 'bought', slug: 'bought', name: 'Bought', fieldType: 'date' },
+    ];
+    machines = [record('rec_1', 'Laser cutter', { score: 2, bought: '2027-03-04' })];
+    show(<CustomObjectRecordPage />);
+    expect(await screen.findByText('★★☆')).toBeInTheDocument();
+    expect(screen.getByText('Mar 4, 2027')).toBeInTheDocument();
   });
 });

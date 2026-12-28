@@ -18,6 +18,7 @@ import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { useAnalyticsOverview, type AnalyticsFilters } from '@/hooks/queries/use-analytics-queries';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { AnalyticsBreakdownCard } from './analytics-breakdown-card';
 import {
   formatDay,
@@ -92,6 +93,8 @@ export function AnalyticsOverviewPage({
 }: Readonly<AnalyticsOverviewPageProps>) {
   const { t } = useI18n();
   const { intlLocale: locale } = useDateLocale();
+  // Draws the amounts again once the person's number format is known.
+  useWorkspaceFormat();
   const ta = t.analytics;
   const { range, compare, setRange, setCompare } = useAnalyticsRangeState();
   const { data, isPending, isFetching, refetch } = useAnalyticsOverview(apiPrefix, { range, compare, filters });

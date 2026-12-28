@@ -60,7 +60,9 @@ vi.mock('@/hooks/queries/use-weldcrm-customer-statuses', async (importActual) =>
 }));
 vi.mock('./quick-add-company-dialog', () => ({ QuickAddCompanyDialog: () => null }));
 vi.mock('@/components/objects/company/use-company-delete-guard', () => ({
-  useCompanyDeleteGuard: () => ({ confirmDelete: vi.fn(), dialog: null }),
+  useCompanyDeleteGuard: () => ({
+    describeBulkDelete: (ids: string[], nameOf: (id: string) => string | undefined) => Promise.resolve(ids.map(nameOf).join(', ')),
+  }),
 }));
 vi.mock('@/components/import/import-entities-dialog', () => ({ ImportEntitiesDialog: () => null }));
 vi.mock('@/components/object-panel', () => ({ useObjectPanel: () => ({ open: vi.fn() }), useObjectPanelUrlSync: vi.fn() }));
@@ -130,5 +132,20 @@ describe('exporting the companies', () => {
       filterFields: ['team'],
     });
     expect((captured.exportToCSV.mock.calls[0]![0] as Company[]).map((row) => row.id)).toEqual(['c1']);
+  });
+});
+
+describe('deleting several companies', () => {
+  const describeDelete = () => (captured.actions as EntityGridActions<Company>).describeBulkDelete;
+
+  it('names them in the one question that is asked', async () => {
+    renderGrid(<CompaniesGrid companies={[{ id: 'c1', displayName: 'Acme' } as Company]} totalCount={1} />, 'en');
+    expect(await describeDelete()!(['c1'])).toBe('Acme');
+  });
+
+  it('says nothing about deals when they only leave a list', () => {
+    const listContext = { listId: 'l1', listName: 'VIPs', removeMember: vi.fn() };
+    renderGrid(<CompaniesGrid companies={[]} totalCount={0} listContext={listContext} />, 'en');
+    expect(describeDelete()).toBeUndefined();
   });
 });

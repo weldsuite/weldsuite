@@ -3681,7 +3681,7 @@ export const helpdesk = {
       createFirstAgent: 'Create your first agent',
       helpfulResources: 'Helpful resources',
       documentation: 'Documentation',
-      documentationDesc: 'Learn how to setup workflows',
+      documentationDesc: 'Learn how to set up workflows',
       aiAgentsLink: 'AI Agents',
       aiAgentsLinkDesc: 'Manage agent definitions',
     },

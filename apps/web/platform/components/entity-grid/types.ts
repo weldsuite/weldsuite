@@ -67,6 +67,8 @@ export interface GridColumnDef<TEntity> {
   /** `number` / `currency` columns: the lowest and highest value the editor accepts. */
   min?: number;
   max?: number;
+  /** `rating` columns: how many stars there are (defaults to 5). */
+  maxRating?: number;
   /** `currency` columns: the ISO code to format the value in (defaults to "$"). */
   getCurrency?: (entity: TEntity) => string | null | undefined;
   favoriteField?: string; // Entity field name for star toggle (used in company columns)
@@ -172,6 +174,8 @@ export interface EntityGridActions<TEntity> {
   onUpdateEntity: (id: string, updates: Record<string, unknown>) => Promise<{ success: boolean; error?: string }>;
   onDeleteEntity: (id: string) => Promise<{ success: boolean; error?: string }>;
   onBulkDelete?: (ids: string[]) => Promise<void>;
+  /** What else to say before deleting these rows, such as what they leave behind; null for nothing. */
+  describeBulkDelete?: (ids: string[]) => Promise<string | null>;
   onBulkStatusUpdate?: (ids: string[], status: string) => Promise<void>;
   /** Exports the rows and columns of `view`, what the grid shows. */
   onExportCSV?: (view: GridExportView<TEntity>) => Promise<void>;

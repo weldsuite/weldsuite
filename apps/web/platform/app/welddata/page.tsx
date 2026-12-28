@@ -21,7 +21,7 @@ import {
 } from '@/hooks/queries/use-welddata-queries';
 import { FilterPanel, type FilterValues } from './components/filter-panel';
 import { filtersForKind } from './lib/filters-catalog';
-import { WelddataSearchGrid } from './components/welddata-search-grid';
+import { WelddataSearchGrid, type WelddataSearchState } from './components/welddata-search-grid';
 
 type Kind = 'person' | 'company';
 
@@ -52,6 +52,10 @@ export default function WelddataFindLeadsPage() {
   const rows = useMemo(() => searchData?.pages.flatMap((p) => p.rows) ?? [], [searchData]);
   const totalCount = searchData?.pages[0]?.total ?? 0;
   const hasSearched = submitted !== null;
+  let searchState: WelddataSearchState = 'idle';
+  if (search.isFetching) searchState = 'searching';
+  else if (isError) searchState = 'failed';
+  else if (hasSearched) searchState = 'done';
 
   // A search must be scoped by at least one filter (the keyword box counts —
   // it becomes a keyword filter server-side). An unfiltered search is blocked.
@@ -183,6 +187,7 @@ export default function WelddataFindLeadsPage() {
             // Remount on kind change to reset the grid; the toolbar carries the
             // server-search bar so it shares a single row with Sort/View.
             rows={rows}
+            state={searchState}
             kind={kind}
             onLoadMore={INFINITE_SCROLL_ENABLED ? handleLoadMore : undefined}
             hasMore={INFINITE_SCROLL_ENABLED && hasNextPage}

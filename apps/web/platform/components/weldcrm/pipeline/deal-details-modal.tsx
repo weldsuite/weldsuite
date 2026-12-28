@@ -385,7 +385,6 @@ export function DealDetailsModal({
               setDescription(e.target.value);
               resizeTextarea(e.target, 350);
             }}
-            onKeyDown={handleKeyDown}
             placeholder={t('sweep.weldcrm.dealDetailsModal.addDescriptionPlaceholder')}
             className="w-full text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent placeholder:text-muted-foreground resize-none overflow-y-auto max-h-[350px] mt-[5px] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
             rows={1}

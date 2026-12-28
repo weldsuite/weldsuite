@@ -24,6 +24,8 @@ import {
   useUpdateWeldAdsCampaign,
   type AdCampaignRow,
 } from '@/hooks/queries/use-weldads-queries';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
+import { formatAdCount, formatAdRate, formatAdSpend } from './format-metrics';
 import { CampaignFormDialog } from './campaign-form-dialog';
 import { AdsCampaignsSkeleton } from '../skeletons';
 
@@ -36,6 +38,8 @@ function campaignStatusLabel(status: string | null | undefined) {
 export default function WeldAdsCampaignsPage() {
   const t = getTranslations('weldads').module;
   const { can } = usePermissions();
+  // Draws the numbers again once the person's number format is known.
+  useWorkspaceFormat();
   const canCreate = can('ad_campaigns:create');
   const canUpdate = can('ad_campaigns:update');
 
@@ -149,10 +153,10 @@ export default function WeldAdsCampaignsPage() {
                   <td className="p-3 font-medium">{row.name}</td>
                   <td className="p-3 text-muted-foreground">{row.accountName}</td>
                   <td className="p-3">{campaignStatusLabel(row.status)}</td>
-                  <td className="p-3 text-right">{row.metrics?.spend ?? '—'}</td>
-                  <td className="p-3 text-right">{row.metrics?.impressions ?? '—'}</td>
-                  <td className="p-3 text-right">{row.metrics?.clicks ?? '—'}</td>
-                  <td className="p-3 text-right">{row.metrics?.ctr ?? '—'}</td>
+                  <td className="p-3 text-right tabular-nums">{formatAdSpend(row.metrics?.spend, row.currency)}</td>
+                  <td className="p-3 text-right tabular-nums">{formatAdCount(row.metrics?.impressions)}</td>
+                  <td className="p-3 text-right tabular-nums">{formatAdCount(row.metrics?.clicks)}</td>
+                  <td className="p-3 text-right tabular-nums">{formatAdRate(row.metrics?.ctr)}</td>
                   {canUpdate && (
                     <td className="p-3 text-right">
                       <DropdownMenu>

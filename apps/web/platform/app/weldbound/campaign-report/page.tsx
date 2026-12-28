@@ -116,11 +116,11 @@ export default function WeldBoundCampaignReportPage() {
           <KpiCard label={t('weldbound.report.kpi.recipients')} icon={Send} value={format.number(counters.recipientsTotal)} hint={t('weldbound.report.kpi.skipped', { count: format.number(counters.skippedCount) })} />
           <KpiCard label={t('weldbound.report.kpi.delivered')} icon={CheckCheck} value={format.number(counters.deliveredCount)} hint={t('weldbound.report.kpi.rate', { rate: pct(rates.delivery) })} />
           <KpiCard label={t('weldbound.report.kpi.opened')} icon={Eye} value={format.number(counters.openedCount)} hint={t('weldbound.report.kpi.rate', { rate: pct(rates.open) })} />
-          <KpiCard label={t('weldbound.report.kpi.clicked')} icon={MousePointerClick} value={format.number(counters.clickedCount)} hint={t('weldbound.report.kpi.rate', { rate: pct(rates.click) })} />
+          <KpiCard label={t('weldbound.report.kpi.clicked')} icon={MousePointerClick} value={format.number(counters.clickedCount)} hint={`${t('weldbound.report.kpi.rate', { rate: pct(rates.click) })} · ${t('weldbound.report.kpi.automatedClicks', { count: format.number(counters.machineClickTotal) })}`} />
           <KpiCard label={t('weldbound.report.kpi.unsubscribed')} icon={UserMinus} value={format.number(counters.unsubscribedCount)} hint={t('weldbound.report.kpi.rate', { rate: pct(rates.unsubscribe) })} />
           <KpiCard label={t('weldbound.report.kpi.complained')} icon={AlertTriangle} tone={counters.complainedCount > 0 ? 'danger' : 'default'} value={format.number(counters.complainedCount)} hint={t('weldbound.report.kpi.rate', { rate: pct(rates.complaint) })} />
           <KpiCard label={t('weldbound.report.kpi.bounced')} icon={MailX} tone={rates.bounce > 0.05 ? 'warning' : 'default'} value={format.number(counters.bouncedCount)} hint={t('weldbound.report.kpi.bounceHint', { rate: pct(rates.bounce), soft: format.number(counters.softBouncedCount) })} />
-          <KpiCard label={t('weldbound.report.kpi.failed')} icon={Ban} value={format.number(counters.failedCount)} hint={t('weldbound.report.kpi.automatedClicks', { count: format.number(counters.machineClickTotal) })} />
+          <KpiCard label={t('weldbound.report.kpi.failed')} icon={Ban} value={format.number(counters.failedCount)} />
         </KpiGrid>
 
         <Section id="weldbound-timeline-title" title={t('weldbound.report.timeline.title')}>

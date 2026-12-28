@@ -16,7 +16,9 @@ import {
 } from '@weldsuite/ui/components/context-menu';
 import { cn } from '@/lib/utils';
 import { preventShiftClickTextSelection, releaseMouseFocus } from '@/lib/range-selection';
-import { parseCalendarDay, toCalendarDay } from '@/lib/calendar-day';
+import { toCalendarDay } from '@/lib/calendar-day';
+import { CalendarDayText } from '@/components/calendar-day-text';
+import { RatingControl } from '@/components/custom-fields/rating-control';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { MemberSelect } from '@/components/team/member-select';
 import { gridRowHeight } from '../utils/row-height';
@@ -297,6 +299,8 @@ interface CellRenderCtx {
   currencyCode?: string | null;
   /** `location` cells holding one part (City / State / Country). */
   locationPart?: GridColumnDef<unknown>['locationPart'];
+  /** Stars of a `rating` cell. */
+  maxRating?: number;
   isFirstColumn: boolean;
   compact: boolean;
   isEditing: boolean;
@@ -552,6 +556,20 @@ function renderStarCell(ctx: CellRenderCtx) {
   );
 }
 
+function renderRatingCell(ctx: CellRenderCtx) {
+  return (
+    <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
+      <RatingControl
+        def={{ config: { maxRating: ctx.maxRating } }}
+        value={ctx.value}
+        isSaving={!ctx.canEdit}
+        onChange={ctx.persistValue}
+        className="flex items-center gap-0.5"
+      />
+    </CellWrapper>
+  );
+}
+
 function renderStaticSelectValue(value: string | null | undefined, selectConfig: GridColumnDef<unknown>['selectConfig']) {
   if (!value) return null;
   const config = selectConfig?.[value];
@@ -636,10 +654,9 @@ function renderCheckboxCell(ctx: CellRenderCtx) {
 
 function renderDateCell(ctx: CellRenderCtx) {
   if (!ctx.canEdit) {
-    const text = parseCalendarDay(ctx.value)?.toLocaleDateString(getIntlLocale(getLocale()));
     return (
       <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
-        {text ? <span className="text-[14px] text-foreground tabular-nums truncate">{text}</span> : null}
+        <CalendarDayText value={ctx.value} className="text-[14px] text-foreground tabular-nums truncate" />
       </CellWrapper>
     );
   }
@@ -727,6 +744,8 @@ function renderCellByType(type: GridColumnDef<unknown>['type'], ctx: CellRenderC
   switch (type) {
     case 'checkbox':
       return renderCheckboxCell(ctx);
+    case 'rating':
+      return renderRatingCell(ctx);
     case 'star':
       return renderStarCell(ctx);
     case 'email':
@@ -869,6 +888,7 @@ export const GridCell = React.memo(function GridCell<TEntity>({
     allowClear: column.allowClear,
     currencyCode: column.getCurrency?.(entity),
     locationPart: column.locationPart,
+    maxRating: column.maxRating,
     isFirstColumn,
     compact,
     isEditing,

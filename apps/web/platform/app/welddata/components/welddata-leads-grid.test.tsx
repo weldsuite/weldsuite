@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 
-const env = vi.hoisted(() => ({ total: 3, hasNextPage: true, fetchNextPage: vi.fn() }));
+const env = vi.hoisted(() => ({ total: 3, hasNextPage: true, fetchNextPage: vi.fn(), remove: vi.fn(), toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: env.toast }));
 vi.mock('@/components/object-panel', () => ({ useObjectPanel: () => ({ open: vi.fn() }), registerObjectPanel: vi.fn() }));
 vi.mock('@/lib/crm/company-logo', () => ({ useRowsWithCompanyLogos: (rows: unknown) => rows }));
 vi.mock('@/hooks/queries/use-welddata-queries', () => {
@@ -17,16 +18,17 @@ vi.mock('@/hooks/queries/use-welddata-queries', () => {
     useWelddataCells: () => ({ data: [] }),
     useConvertLead: mutation,
     useDeleteColumn: mutation,
-    useRemoveLead: mutation,
+    useRemoveLead: () => ({ mutateAsync: env.remove }),
     useRunCell: mutation,
     useRunColumn: mutation,
   };
 });
 vi.mock('@/components/entity-grid', () => ({
-  EntityGrid: ({ toolbarActions, onLoadMore }: { toolbarActions: ReactNode; onLoadMore: () => void }) => (
+  EntityGrid: ({ toolbarActions, onLoadMore, actions }: { toolbarActions: ReactNode; onLoadMore: () => void; actions: { onBulkDelete: (ids: string[]) => void } }) => (
     <>
       {toolbarActions}
       <button onClick={onLoadMore}>scrolled to the end</button>
+      <button onClick={() => actions.onBulkDelete(['l1', 'l2'])}>remove both</button>
     </>
   ),
 }));
@@ -65,5 +67,20 @@ describe('WelddataLeadsGrid', () => {
     expect(screen.getByRole('status')).toHaveTextContent('2 leads');
     await user.click(screen.getByRole('button', { name: 'scrolled to the end' }));
     expect(env.fetchNextPage).not.toHaveBeenCalled();
+  });
+});
+
+describe('removing several leads', () => {
+  it('counts the ones that are gone and the ones that failed', async () => {
+    env.remove.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('offline'));
+    const user = userEvent.setup();
+    mount();
+    await user.click(screen.getByRole('button', { name: 'remove both' }));
+    expect(env.toast.error).toHaveBeenCalledWith('Removed 1, failed to remove 1');
+    expect(env.toast.success).not.toHaveBeenCalled();
+
+    env.remove.mockResolvedValue(undefined);
+    await user.click(screen.getByRole('button', { name: 'remove both' }));
+    expect(env.toast.success).toHaveBeenCalledWith('Removed 2 from list');
   });
 });

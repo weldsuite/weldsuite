@@ -37,13 +37,12 @@ import { toast } from 'sonner';
 import { numberRangeError } from '@/components/entity-grid/utils/number-range';
 import { numberRangeOf } from './to-grid-columns';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { cn } from '@/lib/utils';
 import type { CustomFieldDefinition } from '@/lib/api/domains/settings';
 import { asText } from '@weldsuite/text';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { getLocale } from '@weldsuite/i18n';
-import { calendarDayInputValue, parseCalendarDay } from '@/lib/calendar-day';
+import { calendarDayInputValue } from '@/lib/calendar-day';
+import { CalendarDayText } from '@/components/calendar-day-text';
 import { MemberSelect } from '@/components/team/member-select';
+import { RatingControl } from './rating-control';
 import { FileFieldControl } from './file-field';
 import { formatFieldCurrency, formatFieldNumber } from './field-values';
 
@@ -426,48 +425,6 @@ export function BooleanControl({
   return <Switch aria-label={label} checked={!!value} disabled={isSaving} onCheckedChange={(checked) => onChange(checked)} />;
 }
 
-export function RatingControl({
-  def,
-  value,
-  isSaving,
-  onChange,
-  className,
-}: Readonly<{
-  def: Pick<CustomFieldDefinition, 'config'>;
-  value: unknown;
-  isSaving: boolean;
-  onChange: (rating: number) => void;
-  className: string;
-}>) {
-  const maxRating = (def.config as { maxRating?: number } | null)?.maxRating ?? 5;
-  const ratingValue = Number(value) || 0;
-  return (
-    <div className={className}>
-      {Array.from({ length: maxRating }, (_, i) => (
-        <Button
-          key={i}
-          type="button"
-          variant="ghost"
-          disabled={isSaving}
-          aria-label={`${i + 1}/${maxRating}`}
-          aria-pressed={i < ratingValue}
-          onClick={() => onChange(ratingValue === i + 1 ? 0 : i + 1)}
-          className="h-auto p-0 focus:outline-none disabled:opacity-50 has-[>svg]:px-0.5"
-        >
-          <Star
-            className={cn(
-              'h-4 w-4 transition-colors',
-              i < ratingValue
-                ? 'fill-yellow-400 text-yellow-400'
-                : 'text-muted-foreground/30 hover:text-yellow-300',
-            )}
-          />
-        </Button>
-      ))}
-    </div>
-  );
-}
-
 function SingleSelectControl({
   def,
   hasValue,
@@ -584,7 +541,7 @@ function RowDisplayContent({
 }: Readonly<{ ctx: FieldContext; placeholder: string }>) {
   const { def, value, hasValue } = ctx;
   if (!hasValue) return <span className="text-muted-foreground">{placeholder}</span>;
-  if (def.fieldType === 'date') return <span className="tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale()))}</span>;
+  if (def.fieldType === 'date') return <CalendarDayText value={value} />;
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
 
@@ -686,7 +643,7 @@ function LabeledField({ name, children }: Readonly<{ name: string; children: Rea
 function StackedDisplayContent({ ctx }: Readonly<{ ctx: FieldContext }>) {
   const { def, value, hasValue } = ctx;
   if (hasValue && def.fieldType === 'date') {
-    return <span className="text-sm tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale()))}</span>;
+    return <CalendarDayText value={value} className="text-sm tabular-nums" />;
   }
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
