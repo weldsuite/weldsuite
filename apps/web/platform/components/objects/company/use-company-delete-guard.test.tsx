@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/lib/api/use-app-api', () => {
@@ -40,5 +40,35 @@ describe('describeBulkDelete', () => {
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});
     get.mockRejectedValueOnce(new Error('offline'));
     expect(await describeDelete(['a'])).toBeNull();
+  });
+});
+
+describe('confirmDelete', () => {
+  function Delete({ onAnswer }: Readonly<{ onAnswer: (ok: boolean) => void }>) {
+    const { confirmDelete, dialog } = useCompanyDeleteGuard();
+    return (
+      <>
+        <button type="button" onClick={() => void confirmDelete('a').then(onAnswer)}>start</button>
+        {dialog}
+      </>
+    );
+  }
+
+  it.each([
+    ['1 deal', { data: [{ customerId: 'a' }] }, /companyDeleteOpenDealsOne/],
+    ['more deals', { data: [], pagination: { totalCount: 4 } }, /companyDeleteOpenDealsOther.*4/],
+    ['a failed lookup', null, /companyDeleteDescription/],
+  ])('always asks, also with %s', async (_name, answer, text) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    if (answer) get.mockResolvedValueOnce(answer);
+    else get.mockRejectedValueOnce(new Error('offline'));
+    const onAnswer = vi.fn();
+    render(<Delete onAnswer={onAnswer} />);
+    act(() => screen.getByText('start').click());
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(onAnswer).not.toHaveBeenCalled();
+
+    act(() => screen.getByRole('button', { name: /^delete / }).click());
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith(true));
   });
 });

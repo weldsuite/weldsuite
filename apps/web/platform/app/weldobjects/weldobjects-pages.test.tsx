@@ -4,8 +4,9 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const { client, push, search, toast, url, defs, exportToCSV } = vi.hoisted(() => ({
+const { client, push, search, toast, url, defs, exportToCSV, exportToExcel } = vi.hoisted(() => ({
   exportToCSV: vi.fn(),
+  exportToExcel: vi.fn(),
   url: { search: '' },
   defs: { extra: [] as Record<string, unknown>[] },
   push: vi.fn(),
@@ -32,7 +33,7 @@ vi.mock('@/hooks/use-custom-fields', () => ({
     data: [{ id: 'f1', slug: 'model', name: 'Model', fieldType: 'text', required: false, sortOrder: 0 }, ...defs.extra],
   }),
 }));
-vi.mock('@/components/entity-grid/utils/export-utils', () => ({ exportToCSV, exportToExcel: vi.fn() }));
+vi.mock('@/components/entity-grid/utils/export-utils', () => ({ exportToCSV, exportToExcel }));
 vi.mock('./object-import-dialog', () => ({ ObjectImportDialog: () => null }));
 
 import { BreadcrumbProvider, useCurrentBreadcrumbsMaybe } from '@/contexts/breadcrumb-context';
@@ -399,5 +400,50 @@ describe('exporting the list', () => {
     expect(columns[1]!.getValue(rows[0])).toBe('In use');
     expect(context.memberNameById).toEqual({ user_1: 'Ada Lovelace' });
     expect(filename).toMatch(/^machines-.*\.csv$/);
+  });
+});
+
+describe('an export to Excel', () => {
+  const start = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: /import.*export/i }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^export.*excel$/i }));
+  };
+
+  it('is a file of its own kind', async () => {
+    show(<CustomObjectListPage />);
+    await screen.findByRole('button', { name: 'Laser cutter' });
+    await start();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Exported 1 Machine'));
+    expect(exportToExcel.mock.calls[0]![2]).toMatch(/\.xlsx$/);
+  });
+
+  it('says when there is nothing to write', async () => {
+    machines = [];
+    show(<CustomObjectListPage />);
+    await start();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Nothing to export'));
+  });
+
+  it('says when it failed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    exportToExcel.mockRejectedValueOnce(new Error('disk full'));
+    show(<CustomObjectListPage />);
+    await screen.findByRole('button', { name: 'Laser cutter' });
+    await start();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Export failed'));
+  });
+});
+
+describe('a rating and a date on the page of a record', () => {
+  it("shows the field's own number of stars and names the month", async () => {
+    const base = { required: false, sortOrder: 1 };
+    defs.extra = [
+      { ...base, id: 'score', slug: 'score', name: 'Score', fieldType: 'rating', config: { maxRating: 3 } },
+      { ...base, id: 'bought', slug: 'bought', name: 'Bought', fieldType: 'date' },
+    ];
+    machines = [record('rec_1', 'Laser cutter', { score: 2, bought: '2027-03-04' })];
+    show(<CustomObjectRecordPage />);
+    expect(await screen.findByText('★★☆')).toBeInTheDocument();
+    expect(screen.getByText('Mar 4, 2027')).toBeInTheDocument();
   });
 });

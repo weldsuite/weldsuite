@@ -29,8 +29,11 @@ vi.mock('./use-time-in-stage', () => ({ useTimeInStage: () => new Map() }));
 vi.mock('./edit-deal-modal', () => ({ EditDealModal: () => null }));
 vi.mock('./deal-card', () => ({ DealCard: ({ title }: { title: string }) => <p>{title}</p> }));
 vi.mock('./stage-header', () => ({
-  StageHeader: ({ stage, onAddDeal }: { stage: { id: string; name: string }; onAddDeal: (id: string, name: string) => void }) => (
-    <button type="button" onClick={() => onAddDeal(stage.id, stage.name)}>{stage.name}</button>
+  StageHeader: ({ stage, onAddDeal, onHideStage }: { stage: { id: string; name: string }; onAddDeal: (id: string, name: string) => void; onHideStage: (id: string) => void }) => (
+    <>
+      <button type="button" onClick={() => onAddDeal(stage.id, stage.name)}>{stage.name}</button>
+      <button type="button" onClick={() => onHideStage(stage.id)}>{`hide ${stage.name}`}</button>
+    </>
   ),
 }));
 vi.mock('./droppable-stage', () => ({
@@ -88,6 +91,13 @@ describe('PipelineKanban when saving fails', () => {
     await act(async () => fail(new Error('offline')));
     expect(column()).toHaveAttribute('data-testid', 'stage-s1');
     expect(toastError).toHaveBeenCalledWith('sweep.weldcrm.serverPipelineKanban.failedToMoveDeal');
+  });
+
+  it('says when a setting of the board was not saved', async () => {
+    render(<PipelineKanban pipelineId="pl_1" initialDeals={deals} initialStages={stages} />);
+    await userEvent.click(screen.getByText('hide Won'));
+    expect(toastError).toHaveBeenCalledWith('sweep.weldcrm.pipelineKanban.saveSettingsFailed');
+    expect(screen.queryByText('hide Won')).not.toBeInTheDocument();
   });
 
   it('takes a new stage away again and says so', async () => {
