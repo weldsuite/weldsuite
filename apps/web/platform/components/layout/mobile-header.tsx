@@ -23,6 +23,31 @@ function isFullscreenCall(call: { isFullscreen: boolean; status: string } | null
   return !!call?.isFullscreen && call.status !== 'idle' && call.status !== 'ended';
 }
 
+type ModuleInfo = ReturnType<typeof useMobileNav>['moduleInfo'];
+
+/** The open app's wordmark, or its icon and name when it has none. */
+function ModuleBrand({ moduleInfo, darkLogo }: Readonly<{ moduleInfo: ModuleInfo; darkLogo: boolean }>) {
+  const Icon = moduleInfo?.icon || Home;
+  const name = moduleInfo?.name || 'WeldSuite';
+  const logo = moduleInfo?.logo;
+  // Not every module has a wordmark (see the icon-only logos in app-registry).
+  const wordmark = darkLogo ? logo?.textDark : logo?.textLight;
+  const logoIcon = darkLogo ? logo?.iconDark : logo?.iconLight;
+
+  if (wordmark) return <img src={wordmark} alt={name} width={80} height={20} className="h-5 w-auto" />;
+  return (
+    <>
+      {!moduleInfo?.hideIconOnMobile &&
+        (logoIcon ? (
+          <img src={logoIcon} alt="" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" />
+        ) : (
+          <Icon className="h-5 w-5" />
+        ))}
+      <span className="truncate font-semibold">{name}</span>
+    </>
+  );
+}
+
 export function MobileHeader({ className }: Readonly<MobileHeaderProps>) {
   const t = useTranslations();
   const { isOpen, toggleOpen, moduleInfo, showWeldAgent, setShowWeldAgent, toggleWeldAgent, headerVariant } = useMobileNav();
@@ -35,14 +60,7 @@ export function MobileHeader({ className }: Readonly<MobileHeaderProps>) {
   const meetingFullscreen = isFullscreenCall(meetCall) || isFullscreenCall(chatCall);
   const isDark = resolvedTheme === 'dark';
 
-  const Icon = moduleInfo?.icon || Home;
-  const name = moduleInfo?.name || 'WeldSuite';
-  const logo = moduleInfo?.logo;
   const isGlass = headerVariant === 'glass';
-  const useDarkLogo = isDark || isGlass;
-  // Not every module has a wordmark (see the icon-only logos in app-registry).
-  const wordmark = useDarkLogo ? logo?.textDark : logo?.textLight;
-  const logoIcon = useDarkLogo ? logo?.iconDark : logo?.iconLight;
 
   // One drawer at a time, like the desktop header: each covers the page here.
   const handleNotifications = () => {
@@ -100,24 +118,7 @@ export function MobileHeader({ className }: Readonly<MobileHeaderProps>) {
         <Menu className="h-4 w-4" />
       </Button>
       <div className={cn("flex min-w-0 items-center gap-2 flex-1", isGlass && "text-white")}>
-        {wordmark ? (
-          <img
-            src={wordmark}
-            alt={name}
-            width={80}
-            height={20}
-            className="h-5 w-auto"
-          />
-        ) : (
-          <>
-            {!moduleInfo?.hideIconOnMobile && (
-              logoIcon
-                ? <img src={logoIcon} alt="" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" />
-                : <Icon className="h-5 w-5" />
-            )}
-            <span className="truncate font-semibold">{name}</span>
-          </>
-        )}
+        <ModuleBrand moduleInfo={moduleInfo} darkLogo={isDark || isGlass} />
       </div>
       <Button
         variant="outline"

@@ -12,7 +12,10 @@ interface TrailMatch {
 }
 
 /** The page's path as the menus write it: no trailing slash, no `/preview` of the help docs' copies. */
-const menuPath = (path: string) => path.replace(/^\/preview(?=\/)/, '').replace(/(?<=.)\/+$/, '');
+function menuPath(path: string): string {
+  const own = path.startsWith('/preview/') ? path.slice('/preview'.length) : path;
+  return own.length > 1 && own.endsWith('/') ? own.slice(0, -1) : own;
+}
 
 /**
  * The pages below a module's own crumb, named by their route or by their
