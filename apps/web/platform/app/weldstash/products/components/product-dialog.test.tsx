@@ -10,7 +10,13 @@ vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
 }));
 const defaults = vi.hoisted(() => ({ currency: 'EUR' as string | null, salesTax: true, isLoading: false }));
 vi.mock('../../lib/use-product-defaults', () => ({ useProductDefaults: () => defaults }));
-vi.mock('./product-images-field', () => ({ ProductImagesField: () => null }));
+vi.mock('./product-images-field', () => ({
+  ProductImagesField: ({ onChange }: { onChange: (next: never[]) => void }) => (
+    <button type="button" onClick={() => onChange([])}>
+      remove images
+    </button>
+  ),
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
@@ -77,6 +83,29 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+describe('ProductDialog · clearing', () => {
+  const withPhoto = { images: [{ url: '/a.png' }], featuredImageUrl: '/a.png' };
+
+  it('clears a removed last photo and an emptied cost price', async () => {
+    const user = userEvent.setup();
+    open(product(withPhoto));
+    await user.click(screen.getByRole('button', { name: 'remove images' }));
+    await user.clear(screen.getByLabelText('Cost price'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mutations.update).toHaveBeenCalledTimes(1));
+    expect(mutations.update.mock.calls[0]?.[0].data).toMatchObject({ images: [], featuredImageUrl: null, costPrice: null });
+  });
+
+  it('leaves a photo known only by its address alone', async () => {
+    const user = userEvent.setup();
+    open(product({ featuredImageUrl: '/a.png' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mutations.update).toHaveBeenCalledTimes(1));
+    expect(mutations.update.mock.calls[0]?.[0].data.featuredImageUrl).toBeUndefined();
+    expect(mutations.update.mock.calls[0]?.[0].data.images).toBeUndefined();
+  });
+});
 
 describe('ProductDialog · VAT category', () => {
   it('does not ask for it in WeldStash', () => {

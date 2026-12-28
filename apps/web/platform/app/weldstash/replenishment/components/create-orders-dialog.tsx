@@ -9,6 +9,7 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import type {
+  CreatedPurchaseOrder,
   CreatePurchaseOrdersFromPlansResult,
   ReplenishmentPlan,
   SkippedPlanReason,
@@ -18,12 +19,13 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { InlineError } from '@weldsuite/ui/components/error-banner';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { plural } from '@/lib/i18n/plural';
 import { useRouter } from '@/lib/router';
 import { useCreatePurchaseOrdersFromPlans } from '@/hooks/queries/use-replenishment-queries';
 import { useSendPurchaseOrderToOdoo } from '@/hooks/queries/use-purchasing-queries';
 import { formatMoney } from '../../lib/numbers';
-import { createWarnings, effectiveQuantity, lineValue } from '../lib/reorder';
+import { createWarnings, effectiveQuantity, formatTotals, totalsByCurrency } from '../lib/reorder';
 
 interface CreateOrdersDialogProps {
   open: boolean;
@@ -47,6 +49,7 @@ export function CreateOrdersDialog({
 }: Readonly<CreateOrdersDialogProps>) {
   const t = getTranslations('weldstashReplenishment').createOrders;
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const router = useRouter();
   const create = useCreatePurchaseOrdersFromPlans();
   const sendToOdoo = useSendPurchaseOrderToOdoo();
@@ -62,8 +65,7 @@ export function CreateOrdersDialog({
   const shownPlans = submittedPlans ?? plans;
   const warnings = useMemo(() => createWarnings(shownPlans, edits, minimumOrderValues), [shownPlans, edits, minimumOrderValues]);
   const creatable = shownPlans.filter((p) => p.supplierId && effectiveQuantity(p, edits) > 0);
-  const total = creatable.reduce((sum, p) => sum + lineValue(p, effectiveQuantity(p, edits)), 0);
-  const currency = creatable[0]?.currency ?? null;
+  const total = formatTotals(totalsByCurrency(creatable, edits), locale);
   const odooWarehouses = useMemo(
     () => new Set(shownPlans.filter((p) => p.warehouseManagedByConnectionId).map((p) => p.warehouseId)),
     [shownPlans],
@@ -107,6 +109,9 @@ export function CreateOrdersDialog({
     if (!plan) return planId;
     return plan.productSku ? `${plan.productName} (${plan.productSku})` : (plan.productName ?? planId);
   };
+  /** An order takes the currency of its lines, which are the plans of its supplier and warehouse. */
+  const orderCurrency = (po: CreatedPurchaseOrder) =>
+    shownPlans.find((p) => p.supplierId === po.supplierId && p.warehouseId === po.warehouseId && p.currency)?.currency ?? null;
   const odooOrders = result?.purchaseOrders.filter((po) => odooWarehouses.has(po.warehouseId)) ?? [];
 
   const close = (next: boolean) => {
@@ -129,7 +134,7 @@ export function CreateOrdersDialog({
           <DialogDescription>
             {result
               ? plural(result.purchaseOrders.length, t.doneDescription, getLocale())
-              : plural(creatable.length, t.description, getLocale()).replace('{value}', formatMoney(total, currency, locale))}
+              : plural(creatable.length, t.description, getLocale()).replace('{value}', total)}
           </DialogDescription>
         </DialogHeader>
 
@@ -173,7 +178,7 @@ export function CreateOrdersDialog({
                       {po.poNumber}
                     </button>
                     <span className="ml-2 text-muted-foreground">
-                      {po.supplierName} · {plural(po.lineCount, t.lines, getLocale())} · {formatMoney(po.total, currency, locale)}
+                      {po.supplierName} · {plural(po.lineCount, t.lines, getLocale())} · {formatMoney(po.total, orderCurrency(po), locale)}
                     </span>
                   </div>
                   {odooWarehouses.has(po.warehouseId) &&

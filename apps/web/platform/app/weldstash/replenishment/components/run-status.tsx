@@ -9,18 +9,13 @@ import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { createPreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { usePlanningRunStatus, useStartPlanningRun } from '@/hooks/queries/use-replenishment-queries';
-
-/** A moment as "today 02:00" style text in the user's locale (date and time). */
-function formatMoment(value: string, locale: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
-}
 
 export function RunStatus() {
   const t = getTranslations('weldstashReplenishment').run;
-  const locale = getLocale();
+  const { dateTime } = createPreferredDateTime(useWorkspaceFormat(), getLocale());
   const { can } = usePermissions();
   const { latest, running } = usePlanningRunStatus();
   const start = useStartPlanningRun();
@@ -29,7 +24,7 @@ export function RunStatus() {
   let text: string;
   if (running) text = t.running;
   else if (latest?.status === 'failed') text = t.failed.replace('{error}', latest.error ?? '');
-  else if (finished) text = t.lastCalculated.replace('{when}', formatMoment(finished, locale));
+  else if (finished) text = t.lastCalculated.replace('{when}', dateTime(finished));
   else text = t.never;
 
   const recalculate = async () => {

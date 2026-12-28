@@ -19,6 +19,7 @@ import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { useCreateSignEnvelope, useDeleteSignEnvelope, useSignEnvelopes } from '@/hooks/queries/use-weldsign-queries';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 import { EnvelopeStatusBadge } from './components/status-badge';
 import { FromTemplateButton } from './templates/from-template';
 
@@ -35,7 +36,7 @@ function emptyCopy(folder: SignEnvelopeFolder, searching: boolean, th: HomeStrin
 }
 
 export default function WeldSignHome() {
-  const { t, format, language, plural } = useI18n();
+  const { t, format, plural } = useI18n();
   const th = t.weldsign.home;
   const router = useRouter();
   const [folder, setFolder] = useState<SignEnvelopeFolder>('all');
@@ -72,7 +73,7 @@ export default function WeldSignHome() {
     }
   }
 
-  const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
+  const dateFormat = usePreferredDateTime();
 
   const columns: ColumnDef<SignEnvelopeSummary>[] = [
     {
@@ -119,7 +120,7 @@ export default function WeldSignHome() {
       width: 'hidden @lg/list:block w-[120px]',
       render: (envelope) => (
         <time dateTime={envelope.updatedAt} className="text-sm tabular-nums text-muted-foreground">
-          {dateFormat.format(new Date(envelope.updatedAt))}
+          {dateFormat.date(envelope.updatedAt)}
         </time>
       ),
     },

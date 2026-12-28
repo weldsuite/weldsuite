@@ -18,6 +18,7 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
+import { formSchemaOptions } from '../../lib/form';
 
 type FormValues = z.input<typeof createWarehouseSchema>;
 
@@ -37,7 +38,7 @@ export function WarehouseDialog({
   const update = useUpdateWeldstashWarehouse();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(createWarehouseSchema),
+    resolver: zodResolver(createWarehouseSchema, formSchemaOptions()),
     defaultValues: warehouse
       ? {
           name: warehouse.name,

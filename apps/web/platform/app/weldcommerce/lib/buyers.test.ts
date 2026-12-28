@@ -64,7 +64,8 @@ describe('amounts', () => {
     expect(normalizeAmount('1500')).toBe('1500.00');
     expect(normalizeAmount(' 1500.5 ')).toBe('1500.50');
     expect(normalizeAmount('')).toBe('');
-    expect(normalizeAmount('12,50')).toBe('12,50');
+    expect(normalizeAmount('12,50')).toBe('12.50');
+    expect(normalizeAmount('12,505')).toBe('12.505');
   });
 
   it('pairs an amount with an upper-case currency, or neither', () => {

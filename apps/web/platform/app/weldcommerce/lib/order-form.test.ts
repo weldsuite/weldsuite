@@ -246,11 +246,20 @@ describe('buildOrderFormSchema', () => {
     expect(messages).toEqual(expect.arrayContaining(['Describe this line.', 'Enter a price for this line.']));
   });
 
+  it('takes a decimal comma, and sends it as a point', () => {
+    const values = { ...valid, shippingTotal: '4,95', items: [{ ...freeLine, unitPrice: '12,5' }] };
+    expect(schema.safeParse(values).success).toBe(true);
+    const input = toOrderInput(values);
+    expect(input.shippingTotal).toBe('4.95');
+    expect(input.items[0]?.unitPrice).toBe('12.5');
+    expect(toQuoteRequest(values)?.input.shippingTotal).toBe('4.95');
+  });
+
   it('rejects a bad currency, amount, email and country', () => {
     const result = schema.safeParse({
       ...valid,
       currency: 'EURO',
-      shippingTotal: '1,5',
+      shippingTotal: '1,555',
       customerEmail: 'nope',
       billingAddress: { ...emptyAddress(), country: 'NLD' },
     });

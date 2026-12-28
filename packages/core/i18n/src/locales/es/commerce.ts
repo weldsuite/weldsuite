@@ -1477,6 +1477,8 @@ export const commerce = {
       pageNotFound: 'Esta página ya no existe.',
       pageLoadFailed: 'No se pudo cargar la página.',
       panels: {
+        choose: 'Panel',
+        preview: 'Vista previa',
         sections: 'Secciones',
         settings: 'Configuración',
       },

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { formatDate, formatMoney, formatNumber, isoDatePart, toNumber, toNumberOrNull } from './numbers';
 
 describe('toNumber and toNumberOrNull', () => {
@@ -50,5 +51,22 @@ describe('formatDate', () => {
     expect(formatDate('2026-11-18T12:00:00', 'en-US')).toBe('Nov 18, 2026');
     expect(formatDate(null)).toBe('');
     expect(formatDate('not a date')).toBe('');
+  });
+});
+
+describe('the format chosen in Settings', () => {
+  afterEach(() => setWorkspaceFormat({}));
+
+  it('wins over the UI language', () => {
+    setWorkspaceFormat({ moneyLocale: 'nl-NL', dateLocale: 'en-NL', dateFormat: 'DD/MM/YYYY' });
+    expect(formatMoney('2136.45', 'EUR', 'en-US').replace(/\s/g, ' ')).toBe('€ 2.136,45');
+    expect(formatNumber(1500, 0, 'en-US')).toBe('1.500');
+    expect(formatDate('2027-01-04', 'en-US')).toBe('04/01/2027');
+  });
+
+  it('keeps a date sent as midnight UTC on its own day', () => {
+    // West of Greenwich the instant is still the evening of the 14th.
+    setWorkspaceFormat({ dateFormat: 'YYYY-MM-DD' });
+    expect(formatDate('2027-01-15T00:00:00.000Z')).toBe('2027-01-15');
   });
 });
