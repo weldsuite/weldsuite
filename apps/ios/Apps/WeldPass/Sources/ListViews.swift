@@ -14,6 +14,8 @@ struct ItemListView: View {
     let kind: PassItem.Kind?
     /// The words looked for; nil outside the search.
     var query: String?
+    /// A search with nothing to look for yet: the list shows nothing.
+    var idle = false
     var emptyTitle = PassStrings.itemsEmpty
     var emptyDescription = PassStrings.itemsEmptyDescription
     var note: String?
@@ -28,7 +30,7 @@ struct ItemListView: View {
 
     var body: some View {
         let state = store.items
-        let visible = PassLogic.filterItems(state.data ?? [], query: query ?? "", kind: kind, vaultID: vaultID)
+        let visible = idle ? [] : PassLogic.filterItems(state.data ?? [], query: query ?? "", kind: kind, vaultID: vaultID)
         // All items are grouped by vault, as on the platform; inside a vault they aren't.
         let groups: [PassLogic.VaultGroup] = {
             guard vaultID == nil, let vaults = store.vaults.data else { return [PassLogic.VaultGroup(vault: nil, items: visible)] }
@@ -53,7 +55,9 @@ struct ItemListView: View {
                     .plainListRow()
             }
 
-            if state.data == nil, state.error == nil {
+            if idle {
+                EmptyView()
+            } else if state.data == nil, state.error == nil {
                 ProgressView().frame(maxWidth: .infinity).plainListRow()
             } else if state.data == nil {
                 EmptyMessage(

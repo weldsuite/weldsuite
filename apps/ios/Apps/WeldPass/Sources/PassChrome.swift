@@ -263,13 +263,11 @@ struct SearchView: View {
     private var idle: Bool { query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && kind == nil }
 
     var body: some View {
-        Group {
-            if idle {
-                Color.clear
-            } else {
-                ItemListView(env: env, store: store, vaultID: vaultID, kind: kind, query: query, onEdit: onEdit)
-            }
-        }
+        // The list is there before a search too, empty: putting it in while
+        // someone types takes the keyboard from the field.
+        ItemListView(
+            env: env, store: store, vaultID: vaultID, kind: kind, query: query, idle: idle, onEdit: onEdit
+        )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Tokens.Palette.background)
         .navigationTitle(CoreStrings.commonSearch)

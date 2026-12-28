@@ -219,22 +219,25 @@ private struct FilterMenu: View {
 /// Folders, then files, as rows or as cards.
 struct ItemList: View {
     let drive: Drive
-    let listing: Listing
+    /// Nil shows nothing: a search that has no results yet.
+    let listing: Listing?
     let grid: Bool
     let empty: EmptyText
 
     var body: some View {
         ScrollView {
-            if listing.isEmpty {
-                EmptyListView(text: empty)
-            } else {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    let both = !listing.folders.isEmpty && !listing.files.isEmpty
-                    section(both ? DriveStrings.browserFolders : nil, listing.folders.map(DriveItem.folder))
-                    section(both ? DriveStrings.browserFiles : nil, listing.files.map(DriveItem.file))
+            if let listing {
+                if listing.isEmpty {
+                    EmptyListView(text: empty)
+                } else {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        let both = !listing.folders.isEmpty && !listing.files.isEmpty
+                        section(both ? DriveStrings.browserFolders : nil, listing.folders.map(DriveItem.folder))
+                        section(both ? DriveStrings.browserFiles : nil, listing.files.map(DriveItem.file))
+                    }
+                    .padding(.horizontal, Tokens.Spacing.l)
+                    .padding(.bottom, Tokens.Spacing.xl)
                 }
-                .padding(.horizontal, Tokens.Spacing.l)
-                .padding(.bottom, Tokens.Spacing.xl)
             }
         }
         .scrollDismissesKeyboard(.immediately)
@@ -290,27 +293,27 @@ struct SearchView: View {
     private var idle: Bool { text.isEmpty && filter == .all }
 
     var body: some View {
-        Group {
+        // The list is there for every state, with the rest over it: putting it
+        // in while someone types takes the keyboard from the field.
+        ItemList(
+            drive: drive,
+            listing: model.error == nil ? model.listing : nil,
+            grid: false,
+            empty: EmptyText(
+                icon: "lucide-search",
+                title: DriveStrings.browserNoResults,
+                description: text.isEmpty ? nil : DriveStrings.browserNoResultsDescription
+            )
+        )
+        // Before the overlay: an empty list has no width of its own.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
             if model.error != nil {
                 LoadErrorView(error: model.error) { await model.load(.search(text, filter)) }
-            } else if let listing = model.listing {
-                ItemList(
-                    drive: drive,
-                    listing: listing,
-                    grid: false,
-                    empty: EmptyText(
-                        icon: "lucide-search",
-                        title: DriveStrings.browserNoResults,
-                        description: text.isEmpty ? nil : DriveStrings.browserNoResultsDescription
-                    )
-                )
-            } else if model.loading {
+            } else if model.listing == nil, model.loading {
                 ProgressView()
-            } else {
-                Color.clear
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .navigationTitle(CoreStrings.commonSearch)
         .navigationBarTitleDisplayMode(.inline)
         // The field takes the title's place, beside the back button: wider
