@@ -387,6 +387,14 @@ pub struct PlanRoom {
 }
 
 impl PlanRoom {
+    /// The room of `tenant`'s plan, where no tenant layer ran (an OAuth
+    /// callback).
+    pub fn of(master: PgPool, tenant: &Tenant) -> Self {
+        Self {
+            databases: Some((master, tenant.clone())),
+        }
+    }
+
     /// Refuses one more `count` past the plan's limit (403
     /// `PLAN_LIMIT_REACHED`), as this install's `COUNTS_ENFORCE` says.
     pub async fn for_one_more(&self, count: Count) -> Result<(), ApiError> {

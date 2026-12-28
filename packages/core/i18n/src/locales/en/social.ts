@@ -171,6 +171,7 @@ export const social = {
         expired: 'That took too long. Try again.',
         no_accounts: 'There is no page or account you may publish to.',
         service_off: 'An admin must first allow this service under Settings, Services outside the EU.',
+        plan_limit: 'Your plan has no room for every account. Remove one you no longer use, or choose a bigger plan.',
       },
       publishNow: 'Publish now',
       publishStarted: 'The post goes out within a minute',
