@@ -6,14 +6,7 @@ import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@weldsuite/ui/components/table';
+import { TableRow } from '@weldsuite/ui/components/table';
 import { Plus, Trash2, ArrowLeft } from 'lucide-react';
 import {
   useCreateJournalEntry,
@@ -21,6 +14,15 @@ import {
 } from '@/hooks/queries/use-accounting-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import {
+  LineCell,
+  LineRemoveCell,
+  LineRow,
+  LineTable,
+  LineTableBody,
+  LineTableHead,
+  LineTableHeader,
+} from '@/app/weldbooks/components/line-table';
 import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { DimensionSelects } from '@/app/weldbooks/invoices/components/dimension-selects';
 import { ProjectSelect } from '@/components/weldflow/project-select';
@@ -183,21 +185,21 @@ export default function AddJournalEntryPage() {
             </Button>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
+            <LineTable>
+              <LineTableHeader>
                 <TableRow>
-                  <TableHead className="w-[250px]">{tj.account}</TableHead>
-                  <TableHead>{tj.description}</TableHead>
-                  <TableHead className="w-[140px]">{tj.debit}</TableHead>
-                  <TableHead className="w-[140px]">{tj.credit}</TableHead>
-                  <TableHead className="w-[50px]" />
+                  <LineTableHead className="w-[30%]">{tj.account}</LineTableHead>
+                  <LineTableHead>{tj.description}</LineTableHead>
+                  <LineTableHead className="w-[140px]">{tj.debit}</LineTableHead>
+                  <LineTableHead className="w-[140px]">{tj.credit}</LineTableHead>
+                  <LineTableHead className="w-[60px]" />
                 </TableRow>
-              </TableHeader>
-              <TableBody>
+              </LineTableHeader>
+              <LineTableBody>
                 {lines.map((line, idx) => (
                   <Fragment key={line.key}>
-                  <TableRow>
-                    <TableCell>
+                  <LineRow className="border-b-0 @4xl:border-b">
+                    <LineCell label={tj.account} className="@md:col-span-3">
                       <AccountCombobox
                         accounts={accounts}
                         aria-label={lineLabel(tj.account, idx)}
@@ -207,16 +209,16 @@ export default function AddJournalEntryPage() {
                         searchPlaceholder={tj.searchAccount}
                         emptyText={tj.noAccountFound}
                       />
-                    </TableCell>
-                    <TableCell>
+                    </LineCell>
+                    <LineCell label={tj.description} className="@md:col-span-3">
                       <Input
                         aria-label={lineLabel(tj.description, idx)}
                         value={line.description}
                         onChange={(e) => updateLine(idx, 'description', e.target.value)}
                         placeholder={tj.linePlaceholder}
                       />
-                    </TableCell>
-                    <TableCell>
+                    </LineCell>
+                    <LineCell label={tj.debit} className="col-span-3">
                       <Input
                         type="number"
                         step="0.01"
@@ -226,8 +228,8 @@ export default function AddJournalEntryPage() {
                         onChange={(e) => updateLine(idx, 'debit', e.target.value)}
                         placeholder="0"
                       />
-                    </TableCell>
-                    <TableCell>
+                    </LineCell>
+                    <LineCell label={tj.credit} className="col-span-3">
                       <Input
                         type="number"
                         step="0.01"
@@ -237,8 +239,8 @@ export default function AddJournalEntryPage() {
                         onChange={(e) => updateLine(idx, 'credit', e.target.value)}
                         placeholder="0"
                       />
-                    </TableCell>
-                    <TableCell>
+                    </LineCell>
+                    <LineRemoveCell>
                       <Button
                         type="button"
                         variant="ghost"
@@ -249,10 +251,10 @@ export default function AddJournalEntryPage() {
                       >
                         <Trash2 className="h-4 w-4 text-muted-foreground" />
                       </Button>
-                    </TableCell>
-                  </TableRow>
-                  <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableCell colSpan={5}>
+                    </LineRemoveCell>
+                  </LineRow>
+                  <LineRow className="@4xl:bg-muted/30 @4xl:hover:bg-muted/30">
+                    <LineCell colSpan={5}>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
                         <DimensionSelects
                           idPrefix={`journal-${idx}`}
@@ -273,20 +275,20 @@ export default function AddJournalEntryPage() {
                           />
                         </div>
                       </div>
-                    </TableCell>
-                  </TableRow>
+                    </LineCell>
+                  </LineRow>
                   </Fragment>
                 ))}
-                <TableRow>
-                  <TableCell colSpan={2} className="text-right font-medium">
+                <LineRow>
+                  <LineCell colSpan={2} className="font-medium @4xl:text-right">
                     {tj.totals}
-                  </TableCell>
-                  <TableCell className="font-semibold">{fmt(totalDebit)}</TableCell>
-                  <TableCell className="font-semibold">{fmt(totalCredit)}</TableCell>
-                  <TableCell />
-                </TableRow>
-              </TableBody>
-            </Table>
+                  </LineCell>
+                  <LineCell label={tj.debit} className="col-span-3 font-semibold tabular-nums">{fmt(totalDebit)}</LineCell>
+                  <LineCell label={tj.credit} className="col-span-3 font-semibold tabular-nums">{fmt(totalCredit)}</LineCell>
+                  <LineCell className="hidden" />
+                </LineRow>
+              </LineTableBody>
+            </LineTable>
 
             {!isBalanced && totalDebit + totalCredit > 0 && (
               <p className="text-destructive text-sm mt-2">

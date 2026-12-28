@@ -58,7 +58,7 @@ export function BankFeedsStrip({ hasAccounts }: Readonly<{ hasAccounts: boolean 
   return (
     <section aria-label={t.strip.label} className={STRIP_CLASS}>
       <Landmark className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <p className="min-w-0 flex-1">
+      <p className="min-w-[14rem] flex-1">
         <span className="font-medium">{plural(live.length, t.strip.connected)}</span>
         <span className="text-muted-foreground">
           {' · '}

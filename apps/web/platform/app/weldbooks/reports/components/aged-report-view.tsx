@@ -37,7 +37,7 @@ export function AgedReportView({ report, kind }: Readonly<AgedReportViewProps>) 
   const tl = t.accounting.recordLinks;
   const contactFallback = tl.contactFallback;
   const contactChip = (id: string | null | undefined, name: string | null | undefined) =>
-    id ? <RecordLink type="weldbooks_contact" id={id} label={name ?? contactFallback} /> : (name ?? contactFallback);
+    id ? <RecordLink type="weldbooks_contact" id={id} label={name ?? contactFallback} className="max-w-56" /> : (name ?? contactFallback);
 
   if (report.documents.length === 0) {
     return (
@@ -48,8 +48,8 @@ export function AgedReportView({ report, kind }: Readonly<AgedReportViewProps>) 
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+    <div className="@container space-y-6">
+      <div className="grid grid-cols-2 gap-4 @2xl:grid-cols-3 @5xl:grid-cols-5">
         {AGING_BUCKETS.map((bucket) => {
           const count = bucketCount(report.buckets[bucket], report.bucketCounts, bucket);
           return (
