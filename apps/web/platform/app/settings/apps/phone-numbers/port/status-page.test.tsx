@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
 
-const mocks = vi.hoisted(() => ({ offered: { value: false }, status: 'draft' }));
+const mocks = vi.hoisted(() => ({ offered: { value: false }, status: 'draft', cancel: vi.fn() }));
 
 vi.mock('@/lib/telephony/porting', () => ({
   get NUMBER_PORTING_OFFERED() {
@@ -20,7 +21,7 @@ vi.mock('@/hooks/use-porting', () => ({
     isLoading: false,
   }),
   useRefreshPortingOrder: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useCancelPortingOrder: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCancelPortingOrder: () => ({ mutateAsync: mocks.cancel, isPending: false }),
 }));
 
 import PortStatusPage from './status-page';
@@ -41,5 +42,19 @@ describe('PortStatusPage resume', () => {
     mocks.offered.value = true;
     render(<PortStatusPage />);
     expect(screen.getByText(en.porting.resume)).toBeTruthy();
+  });
+
+  it('cancels the order only once confirmed', async () => {
+    const user = userEvent.setup();
+    render(<PortStatusPage />);
+    await user.click(screen.getByRole('button', { name: en.porting.cancel }));
+    await screen.findByRole('dialog', { name: en.porting.cancelConfirm });
+    await user.click(screen.getByRole('button', { name: en.common.actions.back }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(mocks.cancel).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: en.porting.cancel }));
+    await user.click(await screen.findByRole('button', { name: en.common.actions.confirm }));
+    await waitFor(() => expect(mocks.cancel).toHaveBeenCalledWith('port_1'));
   });
 });

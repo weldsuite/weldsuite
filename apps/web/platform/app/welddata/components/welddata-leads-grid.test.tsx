@@ -1,11 +1,13 @@
 /** A list says how many leads it holds and loads more on scroll (TASK-892). */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
+import { en } from '@weldsuite/i18n/locales/en';
 
-const env = vi.hoisted(() => ({ total: 3, hasNextPage: true, fetchNextPage: vi.fn() }));
+const env = vi.hoisted(() => ({ total: 3, hasNextPage: true, fetchNextPage: vi.fn(), columns: [] as object[], deleteColumn: vi.fn() }));
+type GridConfig = { columns: { id: string; headerMenuItems?: { label: string; onSelect: () => void }[] }[] };
 vi.mock('@/components/object-panel', () => ({ useObjectPanel: () => ({ open: vi.fn() }), registerObjectPanel: vi.fn() }));
 vi.mock('@/lib/crm/company-logo', () => ({ useRowsWithCompanyLogos: (rows: unknown) => rows }));
 vi.mock('@/hooks/queries/use-welddata-queries', () => {
@@ -13,19 +15,26 @@ vi.mock('@/hooks/queries/use-welddata-queries', () => {
   const leads = ['l1', 'l2'].map((id) => ({ id, listId: 'L', kind: 'person', name: id, data: {} }));
   return {
     useWelddataLeads: () => ({ leads, totalCount: env.total, isLoading: false, hasNextPage: env.hasNextPage, isFetchingNextPage: false, fetchNextPage: env.fetchNextPage }),
-    useWelddataColumns: () => ({ data: [] }),
+    useWelddataColumns: () => ({ data: env.columns }),
     useWelddataCells: () => ({ data: [] }),
     useConvertLead: mutation,
-    useDeleteColumn: mutation,
+    useDeleteColumn: () => ({ mutateAsync: env.deleteColumn, isPending: false }),
     useRemoveLead: mutation,
     useRunCell: mutation,
     useRunColumn: mutation,
   };
 });
 vi.mock('@/components/entity-grid', () => ({
-  EntityGrid: ({ toolbarActions, onLoadMore }: { toolbarActions: ReactNode; onLoadMore: () => void }) => (
+  EntityGrid: ({ toolbarActions, onLoadMore, config }: { toolbarActions: ReactNode; onLoadMore: () => void; config: GridConfig }) => (
     <>
       {toolbarActions}
+      {config.columns.flatMap((column) =>
+        (column.headerMenuItems ?? []).map((item) => (
+          <button key={`${column.id} ${item.label}`} onClick={item.onSelect}>
+            {item.label}
+          </button>
+        )),
+      )}
       <button onClick={onLoadMore}>scrolled to the end</button>
     </>
   ),
@@ -45,6 +54,8 @@ const mount = () =>
 beforeEach(() => {
   env.total = 3;
   env.hasNextPage = true;
+  env.columns = [];
+  env.deleteColumn.mockReset();
   env.fetchNextPage.mockReset();
 });
 
@@ -65,5 +76,22 @@ describe('WelddataLeadsGrid', () => {
     expect(screen.getByRole('status')).toHaveTextContent('2 leads');
     await user.click(screen.getByRole('button', { name: 'scrolled to the end' }));
     expect(env.fetchNextPage).not.toHaveBeenCalled();
+  });
+
+  it('deletes an enrichment column only once confirmed', async () => {
+    env.columns = [{ id: 'col_1', name: 'Revenue' }];
+    const user = userEvent.setup();
+    mount();
+    const question = { name: en.welddata.enrich.deleteConfirm.replace('{name}', 'Revenue') };
+    await user.click(screen.getByRole('button', { name: en.welddata.enrich.delete }));
+    await screen.findByRole('dialog', question);
+    await user.click(screen.getByRole('button', { name: en.common.actions.cancel }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(env.deleteColumn).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: en.welddata.enrich.delete }));
+    await screen.findByRole('dialog', question);
+    await user.click(screen.getByRole('button', { name: en.common.actions.delete }));
+    await waitFor(() => expect(env.deleteColumn).toHaveBeenCalledWith({ id: 'col_1', listId: 'L' }));
   });
 });
