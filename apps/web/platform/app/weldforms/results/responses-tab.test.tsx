@@ -56,6 +56,21 @@ describe('ResponsesTab', () => {
     expect(box).toHaveValue('support');
   });
 
+  it('says so in place of the answers when a search fails, with the search box still there', async () => {
+    api.responses.mockReset();
+    api.responses.mockResolvedValueOnce(page([response])).mockRejectedValue(new Error('503'));
+    setup();
+    await screen.findByRole('table');
+    const box = screen.getByRole('textbox', { name: tr.responses.searchPlaceholder });
+    fireEvent.change(box, { target: { value: 'sup' } });
+    expect(await screen.findByText(en.weldformsResults.common.loadFailed)).toBeInTheDocument();
+    expect(box).toHaveValue('sup');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const before = api.responses.mock.calls.length;
+    fireEvent.click(screen.getByRole('alert').querySelector('button')!);
+    await waitFor(() => expect(api.responses.mock.calls.length).toBeGreaterThan(before));
+  });
+
   it('keeps the filter window open while a filter loads', async () => {
     setup();
     fireEvent.click(await screen.findByRole('button', { name: tr.responses.filters }));

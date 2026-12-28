@@ -3,7 +3,7 @@ import { newPresentation, type NewElement } from '@weldsuite/slides-engine';
 import type { TextMeasurer } from '@weldsuite/docs-engine';
 import { alignBoxes, distributeBoxes, outerBox, resizeBox, snapBox, unionBox } from './geometry';
 import { newShape, newTextBox, onlineVideo, plainContent } from './shapes';
-import { copySelection, parseClip, pasteCopied } from './clipboard';
+import { copySelection, parseClip, pasteCopied, pasteRemembered, rememberClip } from './clipboard';
 import { SlidesController } from './slides-controller';
 
 /** Every character is 6 points wide: no canvas in the test environment. */
@@ -247,6 +247,21 @@ describe('clipboard', () => {
     pasteCopied(ctl, parseClip(copySelection(ctl)!.json)!, 1);
     const [shape, connector] = ctl.selectedElements();
     expect(connector!.start).toMatchObject({ el: shape!.id, site: 1 });
+  });
+
+  it('pastes what was remembered, one picture into an empty content placeholder', () => {
+    const ctl = controller();
+    ctl.addSlide();
+    const holder = ctl.topLevel().find((e) => e.placeholder && ['obj', 'body'].includes(e.placeholder.type))!;
+    const [picture] = ctl.insert([{ type: 'picture', x: 0, y: 0, w: 40, h: 30, src: 'drive:fil_1' }, { type: 'picture', x: 0, y: 0, w: 40, h: 30, src: 'drive:fil_2' }]);
+    ctl.select([picture!]);
+    rememberClip(copySelection(ctl)!.json);
+    expect(pasteRemembered(ctl)).toBe(true);
+    expect(ctl.element(holder.id)).toBeUndefined();
+    expect(ctl.single).toMatchObject({ type: 'picture', src: 'drive:fil_1' });
+    expect(ctl.single!.w).toBeGreaterThan(40);
+    rememberClip('not ours');
+    expect(pasteRemembered(ctl)).toBe(false);
   });
 
   it('cuts one element out of a group', () => {
