@@ -76,13 +76,15 @@ jobs:
           mkdir -p "$WORK"
           if [ "$MERGED" = true ]; then
             git fetch --no-tags --filter=blob:none origin "$MERGE_SHA"
-            range="$(git rev-parse "$MERGE_SHA^1")..$MERGE_SHA"
+            from=$(git rev-parse "$MERGE_SHA^1") to=$MERGE_SHA
           else
             git fetch --no-tags --filter=blob:none origin "$HEAD_SHA"
-            range="$(git merge-base origin/main "$HEAD_SHA")..$HEAD_SHA"
+            from=$(git merge-base origin/main "$HEAD_SHA") to=$HEAD_SHA
           fi
-          echo "range=$range" >> "$GITHUB_OUTPUT"
-          echo "hash=$(node "$AGENT" hash --range "$range")" >> "$GITHUB_OUTPUT"
+          jq --arg from "$from" --arg to "$to" '.pull_request | { number, title, body, $from, $to }' \
+            "$GITHUB_EVENT_PATH" > "$WORK/pull.json"
+          hash=$(node "$AGENT" hash)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
 
       # The draft made when the pull request opened. Gone or different: draft again.
       - name: Restore the draft
@@ -96,13 +98,9 @@ jobs:
         id: draft
         if: steps.saved.outputs.cache-hit != 'true'
         env:
-          RANGE: ${{ steps.change.outputs.range }}
           AI: ${{ vars.HELP_CENTER_AI == 'true' && '--ai' || '' }}
           MISTRAL_API_KEY: ${{ vars.HELP_CENTER_AI == 'true' && secrets.MISTRAL_API_KEY || '' }}
-        run: |
-          jq '.pull_request | { number, title, body }' "$GITHUB_EVENT_PATH" > "$WORK/pull.json"
-          node "$AGENT" draft --range "$RANGE" --pull "$WORK/pull.json" \
-            --out "$WORK/draft.json" --comment "$WORK/comment.md" $AI
+        run: node "$AGENT" draft $AI
 
       - name: Save the draft
         if: steps.saved.outputs.cache-hit != 'true' && github.event.action != 'closed'
@@ -165,7 +163,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: help-center-draft
-          path: ${{ runner.temp }}/draft
+          path: .help-center
 
       # Several pull requests can merge at once. Each run pushes without force
       # onto what it read, and starts over when another run was first.
@@ -194,15 +192,14 @@ jobs:
               # Merged or closed: what is left of the branch is history.
               git checkout --quiet --force -B "$BRANCH" origin/main || return 1
             fi
-            node apps/web/docs/scripts/help-agent/agent.mjs apply \
-              --draft "$RUNNER_TEMP/draft/draft.json" --message "$RUNNER_TEMP/message.txt" || return 1
+            node apps/web/docs/scripts/help-agent/agent.mjs apply || return 1
             pnpm rust:catalogs || return 1
             git add apps/web/docs/src "$CATALOG"
             if git diff --cached --quiet; then
               echo "The help center already says this."
               return 0
             fi
-            git commit --quiet --file "$RUNNER_TEMP/message.txt" || return 1
+            git commit --quiet --file .help-center/message.txt || return 1
             git push --quiet --force-with-lease="$BRANCH:$tip" origin "$BRANCH" || return 1
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           }

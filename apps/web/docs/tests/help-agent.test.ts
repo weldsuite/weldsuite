@@ -62,7 +62,7 @@ const rename = () =>
 describe('a renamed setting', () => {
   it('is updated in the right guide, in both languages, without AI', async () => {
     const head = rename()
-    const saved = await draft({ repo, range: `${base}..${head}`, pull })
+    const saved = await draft({ repo, change: { from: base, to: head }, pull })
     expect(saved.cost).toBe(0)
     expect(saved.operations).toHaveLength(2)
 
@@ -76,7 +76,7 @@ describe('a renamed setting', () => {
 
   it('is left alone while another string still has the old label', async () => {
     const head = commit({ [`${LOCALES}/en/weldcrm.ts`]: locale('Measure time', 'Track time') })
-    expect((await draft({ repo, range: `${base}..${head}`, pull })).operations).toEqual([])
+    expect((await draft({ repo, change: { from: base, to: head }, pull })).operations).toEqual([])
   })
 
   it('needs nothing when the pull request updated the guide itself', async () => {
@@ -86,7 +86,7 @@ describe('a renamed setting', () => {
     })
     const head = rename()
     git('checkout', '-q', base)
-    const saved = await draft({ repo, range: `${base}..${head}`, pull })
+    const saved = await draft({ repo, change: { from: base, to: head }, pull })
     expect(saved.operations).toEqual([])
     expect(commentFor(saved)).toBeNull()
   })
@@ -145,7 +145,7 @@ describe('the AI draft', () => {
     const answers = [triage, written]
     const ask = vi.fn(async () => ({ answer: answers.shift(), usage: { input: 1_000, output: 500 } }))
     const head = rename()
-    const saved = await draft({ repo, range: `${base}..${head}`, pull, apiKey: 'key', model: (input) => draftWithModel({ ...input, ask }) })
+    const saved = await draft({ repo, change: { from: base, to: head }, pull, apiKey: 'key', model: (input) => draftWithModel({ ...input, ask }) })
     expect(ask).toHaveBeenCalledTimes(2)
     expect(saved.cost).toBeCloseTo(0.004)
     expect(saved.skipped).toEqual([{ file: `${EN}/weldcrm/settings.md`, reason: 'no longer has the text to replace' }])
@@ -165,7 +165,7 @@ describe('the AI draft', () => {
 
   it('stops after the first question when users notice nothing', async () => {
     const ask = vi.fn(async () => ({ answer: { ...triage, userVisible: false }, usage: { input: 1, output: 1 } }))
-    const saved = await draft({ repo, range: `${base}..${rename()}`, pull, apiKey: 'key', model: (input) => draftWithModel({ ...input, ask }) })
+    const saved = await draft({ repo, change: { from: base, to: rename() }, pull, apiKey: 'key', model: (input) => draftWithModel({ ...input, ask }) })
     expect(ask).toHaveBeenCalledTimes(1)
     expect(saved.changelog).toBeNull()
   })
@@ -175,7 +175,7 @@ describe('the AI draft', () => {
     const model = async () => {
       throw new Error('Mistral answered 402')
     }
-    const saved = await draft({ repo, range: `${base}..${rename()}`, pull, apiKey: 'key', model, warn })
+    const saved = await draft({ repo, change: { from: base, to: rename() }, pull, apiKey: 'key', model, warn })
     expect(saved.operations).toHaveLength(2)
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('402'))
   })

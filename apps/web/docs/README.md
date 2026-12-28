@@ -45,8 +45,11 @@ site: replace it with a `figure`. The agent is in `scripts/help-agent`; try it
 on any change, without AI:
 
 ```bash
-echo '{"number":1,"title":"Try","body":""}' > pull.json
-node apps/web/docs/scripts/help-agent/agent.mjs draft --range main..HEAD --pull pull.json --out draft.json --comment comment.md
+mkdir -p .help-center
+jq -n --arg from "$(git merge-base origin/main HEAD)" --arg to "$(git rev-parse HEAD)" \
+  '{ number: 1, title: "Try", body: "", $from, $to }' > .help-center/pull.json
+node apps/web/docs/scripts/help-agent/agent.mjs draft
+cat .help-center/comment.md
 ```
 
 ## Running it

@@ -2,10 +2,15 @@
 /**
  * Keeps the help center in step with pull requests (.github/workflows/help-center.yml).
  *
- *   node agent.mjs draft --range <from>..<to> --pull pull.json --out draft.json [--comment comment.md] [--ai]
- *   node agent.mjs apply --draft draft.json --message message.txt
- *   node agent.mjs hash  --range <from>..<to>
- *   node agent.mjs body  < messages, separated by NUL
+ *   node agent.mjs draft [--ai]
+ *   node agent.mjs hash
+ *   node agent.mjs apply
+ *   node agent.mjs body  < commit messages, separated by NUL
+ *
+ * It works in `.help-center/` at the repository's root. It reads `pull.json`
+ * ({ number, title, body, from, to }, the last two the commits the change is
+ * between) and writes `draft.json`, `comment.md` (empty when there is nothing
+ * to say) and `message.txt`, the commit message of an applied draft.
  *
  * `draft` reads a pull request and says what it means for the guides. It
  * always finds renamed labels, which costs nothing. With --ai it also asks a
@@ -16,10 +21,9 @@
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { parseArgs } from 'node:util'
 
 import { diffForPrompt, parseDiff, visibleFiles } from './diff.mjs'
 import { loadGuides } from './guides.mjs'
@@ -51,11 +55,10 @@ function fileAt(repo, commit, file) {
   }
 }
 
-/** @param {string} repo @param {string} range */
-function readRange(repo, range) {
-  const [from, to] = range.split('..')
-  if (!from || !to || from.startsWith('-') || to.startsWith('-')) throw new Error('--range must be <from>..<to>')
-  return { to, files: parseDiff(git(repo, ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--unified=1', from, to, '--'])) }
+/** @param {string} repo @param {{ from: string, to: string }} change */
+function changedFiles(repo, { from, to }) {
+  if (![from, to].every((commit) => /^[0-9a-f]{40}$/.test(commit))) throw new Error('from and to must be full commit ids')
+  return parseDiff(git(repo, ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--unified=1', from, to, '--']))
 }
 
 /** The same change has the same hash, wherever its lines moved to. @param {import('./diff.mjs').DiffFile[]} files */
@@ -66,11 +69,12 @@ export function hashOf(files) {
 }
 
 /**
- * @param {{ repo: string, range: string, pull: Pull, apiKey?: string, model?: typeof draftWithModel, warn?: (text: string) => void }} input
+ * @param {{ repo: string, change: { from: string, to: string }, pull: Pull, apiKey?: string, model?: typeof draftWithModel, warn?: (text: string) => void }} input
  * @returns {Promise<Draft>}
  */
-export async function draft({ repo, range, pull, apiKey, model = draftWithModel, warn = console.warn }) {
-  const { to, files } = readRange(repo, range)
+export async function draft({ repo, change, pull, apiKey, model = draftWithModel, warn = console.warn }) {
+  const { to } = change
+  const files = changedFiles(repo, change)
   // The guides as they will be with the pull request in: many bring their own update.
   const own = new Map(files.filter((file) => file.path.endsWith('.md')).map((file) => [file.path, fileAt(repo, to, file.path)]))
   const guides = loadGuides(repo, own)
@@ -115,42 +119,50 @@ export function apply(repo, saved) {
   return result
 }
 
+const WORK = path.join(REPO, '.help-center')
+const FILES = {
+  pull: path.join(WORK, 'pull.json'),
+  draft: path.join(WORK, 'draft.json'),
+  comment: path.join(WORK, 'comment.md'),
+  message: path.join(WORK, 'message.txt'),
+}
+
+/** @param {string} file */
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
+
+async function draftCommand() {
+  const { number, title, body, from, to } = readJson(FILES.pull)
+  const ai = process.argv.includes('--ai')
+  const apiKey = ai ? process.env.MISTRAL_API_KEY : undefined
+  if (ai && !apiKey) console.warn('MISTRAL_API_KEY is not set: only renamed labels are updated.')
+  const result = await draft({ repo: REPO, change: { from, to }, pull: { number, title, body: body ?? '' }, apiKey })
+  writeFileSync(FILES.draft, JSON.stringify(result, null, 2))
+  writeFileSync(FILES.comment, commentFor(result) ?? '')
+  console.log(`${result.operations.length} changes, ${result.skipped.length} left out, $${result.cost.toFixed(4)}. ${result.reason}`)
+}
+
+function applyCommand() {
+  /** @type {Draft} */
+  const saved = readJson(FILES.draft)
+  const { applied, skipped } = apply(REPO, saved)
+  writeFileSync(FILES.message, commitMessageFor(saved))
+  console.log(`${applied.length} changes applied.`)
+  for (const { file, reason } of skipped) console.log(`Left out: ${file} ${reason}`)
+}
+
+/** @type {Record<string, () => void | Promise<void>>} */
+const COMMANDS = {
+  draft: draftCommand,
+  apply: applyCommand,
+  hash: () => console.log(hashOf(changedFiles(REPO, readJson(FILES.pull)))),
+  body: () => console.log(updatesBody(readFileSync(0, 'utf8').split('\0'))),
+}
+
 async function main() {
-  const { positionals, values } = parseArgs({
-    allowPositionals: true,
-    options: {
-      range: { type: 'string', default: '' },
-      pull: { type: 'string', default: '' },
-      out: { type: 'string', default: '' },
-      comment: { type: 'string' },
-      draft: { type: 'string', default: '' },
-      message: { type: 'string', default: '' },
-      ai: { type: 'boolean', default: false },
-    },
-  })
-  const command = positionals[0]
-  if (command === 'hash') {
-    console.log(hashOf(readRange(REPO, values.range).files))
-  } else if (command === 'draft') {
-    const { number, title, body } = JSON.parse(readFileSync(values.pull, 'utf8'))
-    const apiKey = values.ai ? process.env.MISTRAL_API_KEY : undefined
-    if (values.ai && !apiKey) console.warn('MISTRAL_API_KEY is not set: only renamed labels are updated.')
-    const result = await draft({ repo: REPO, range: values.range, pull: { number, title, body: body ?? '' }, apiKey })
-    writeFileSync(values.out, JSON.stringify(result, null, 2))
-    if (values.comment) writeFileSync(values.comment, commentFor(result) ?? '')
-    console.log(`${result.operations.length} changes, ${result.skipped.length} left out, $${result.cost.toFixed(4)}. ${result.reason}`)
-  } else if (command === 'apply') {
-    /** @type {Draft} */
-    const saved = JSON.parse(readFileSync(values.draft, 'utf8'))
-    const { applied, skipped } = apply(REPO, saved)
-    writeFileSync(values.message, commitMessageFor(saved))
-    console.log(`${applied.length} changes applied.`)
-    for (const { file, reason } of skipped) console.log(`Left out: ${file} ${reason}`)
-  } else if (command === 'body') {
-    console.log(updatesBody(readFileSync(0, 'utf8').split('\0')))
-  } else {
-    throw new Error('Usage: agent.mjs draft|apply|hash|body')
-  }
+  const command = COMMANDS[process.argv[2] ?? '']
+  if (!command) throw new Error(`Usage: agent.mjs ${Object.keys(COMMANDS).join('|')}`)
+  mkdirSync(WORK, { recursive: true })
+  await command()
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()
