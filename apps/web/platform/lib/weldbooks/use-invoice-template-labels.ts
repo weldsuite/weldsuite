@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useDocumentTexts } from './use-document-texts';
 import { useJurisdictionLabels } from './use-jurisdiction';
@@ -18,6 +19,8 @@ export function useInvoiceDocumentLabels(): {
   const td = useDocumentTexts();
   const { labels } = useJurisdictionLabels();
   const { formatDate } = useWeldbooksFormat();
+  // Stable until the date style changes: the invoice preview lays the pages out again when it does.
+  const formatDocumentDate = useCallback((value: string | null | undefined) => formatDate(value, '-'), [formatDate]);
   return {
     pdfLabels: {
       ...t.accounting.invoicePdf,
@@ -35,6 +38,6 @@ export function useInvoiceDocumentLabels(): {
       br: t.weldbooksBr.pdf,
     },
     labels: { ...t.accounting.invoiceTemplateDocument, creditNote: labels.creditNote },
-    formatDate: (value) => formatDate(value, '-'),
+    formatDate: formatDocumentDate,
   };
 }
