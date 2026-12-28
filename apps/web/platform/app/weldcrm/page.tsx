@@ -216,7 +216,7 @@ const RecordPicker = React.memo(function RecordPicker({
               <span className="text-gray-600 dark:text-muted-foreground truncate">{linkedRecord.name}</span>
             </>
           ) : (
-            <span className="text-gray-400">—</span>
+            <span className="text-muted-foreground">—</span>
           )}
         </Button>
       </PopoverTrigger>
@@ -757,7 +757,7 @@ export default function CrmTasksClient() {
         <div className="min-w-[200px] flex-1 flex items-center gap-2">
           <span className={cn(
             "text-sm font-medium truncate min-w-0",
-            task.status === 'done' ? "line-through text-gray-400" : "text-gray-900 dark:text-foreground"
+            task.status === 'done' ? "line-through text-muted-foreground" : "text-gray-900 dark:text-foreground"
           )}>
             {task.title}
           </span>
@@ -864,7 +864,7 @@ export default function CrmTasksClient() {
                 {task.dueDate ? (
                   <span className="tabular-nums">{formatDate(task.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -958,7 +958,7 @@ export default function CrmTasksClient() {
                         )}
                       </div>
                     ) : (
-                      <span className="text-sm text-gray-400">—</span>
+                      <span className="text-sm text-muted-foreground">—</span>
                     )}
                   </Button>
                 </PopoverTrigger>

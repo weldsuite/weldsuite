@@ -162,7 +162,7 @@ export function MyTasksTab() {
             <span
               className={cn(
                 'min-w-0 truncate text-sm font-medium',
-                done ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-foreground',
+                done ? 'text-muted-foreground line-through' : 'text-gray-900 dark:text-foreground',
               )}
             >
               {task.title}
@@ -187,7 +187,7 @@ export function MyTasksTab() {
                 {formatDate(task.dueDate)}
               </span>
             ) : (
-              <span className="text-gray-400">—</span>
+              <span className="text-muted-foreground">—</span>
             )}
           </div>
 

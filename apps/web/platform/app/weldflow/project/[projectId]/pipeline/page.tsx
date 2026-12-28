@@ -402,7 +402,7 @@ function TaskCard({ feature, isDragging, onClick, availableLabels = [], canWrite
           fallbackClassName={
             feature.owner
               ? 'text-[9px] bg-cyan-500 text-white'
-              : 'text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground'
+              : 'text-[9px] bg-gray-100 text-gray-600 dark:bg-secondary dark:text-muted-foreground'
           }
         />
         <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
@@ -467,7 +467,7 @@ function TaskCard({ feature, isDragging, onClick, availableLabels = [], canWrite
 
       {/* Footer: comments, attachments */}
       {((feature.commentsCount ?? 0) > 0 || (feature.attachmentsCount ?? 0) > 0) && (
-        <div className="flex items-center gap-3 text-gray-400 mt-2.5">
+        <div className="flex items-center gap-3 text-muted-foreground mt-2.5">
           {(feature.commentsCount ?? 0) > 0 && (
             <div className="flex items-center gap-1 text-xs">
               <MessageSquare className="h-3 w-3" />
@@ -521,7 +521,7 @@ function StageCount({ count, limit }: Readonly<{ count: number; limit?: number }
   const { t, format } = useI18n();
   if (limit === undefined) {
     return (
-      <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[16px] h-[16px] flex items-center justify-center rounded-[5px]">
+      <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[16px] h-[16px] flex items-center justify-center rounded-[5px]">
         {count}
       </span>
     );
@@ -536,7 +536,7 @@ function StageCount({ count, limit }: Readonly<{ count: number; limit?: number }
           'flex h-[16px] min-w-[16px] items-center justify-center rounded-[5px] border px-1 font-mono text-[10px] tabular-nums',
           warn
             ? 'border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300'
-            : 'border-gray-200 bg-gray-100 text-gray-400 dark:border-border dark:bg-secondary',
+            : 'border-gray-200 bg-gray-100 text-gray-600 dark:border-border dark:bg-secondary dark:text-muted-foreground',
         )}
       >
         {format(copy.count, { count, limit })}
@@ -1306,7 +1306,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
       case 'overdue': return <span><span className="font-medium">{overdueTasks}</span> {t.projects.pipeline.overdue}</span>;
       case 'assigned': return <span><span className="font-medium">{assigned}</span> {t.projects.pipeline.assigned}</span>;
       case 'unassigned': return <span><span className="font-medium">{unassigned}</span> {t.projects.pipeline.unassignedLabel}</span>;
-      case 'none': return <span className="text-gray-400">-</span>;
+      case 'none': return <span className="text-muted-foreground">-</span>;
       default: return <span><span className="font-medium">{taskCount}</span> {plural(taskCount, t.projects.pipeline.taskUnit)}</span>;
     }
   };

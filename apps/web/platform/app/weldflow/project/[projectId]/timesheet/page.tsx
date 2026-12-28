@@ -1246,7 +1246,7 @@ function AddEntryDialog({
               }
             }}
             placeholder={st('sweep.weldflow.timesheetPage.addDescriptionPlaceholder')}
-            className="w-full pl-0 pr-4 py-0 m-0 text-sm font-medium border-none outline-none bg-transparent placeholder:text-gray-400 resize-none overflow-y-auto max-h-[200px] min-h-[20px] leading-5 align-top block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
+            className="w-full pl-0 pr-4 py-0 m-0 text-sm font-medium border-none outline-none bg-transparent placeholder:text-muted-foreground resize-none overflow-y-auto max-h-[200px] min-h-[20px] leading-5 align-top block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
             rows={1}
             ref={focusOnMount}
           />
@@ -1269,7 +1269,7 @@ function AddEntryDialog({
                 variant="ghost"
                 className={cn(
                   'w-full text-left text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent block break-words truncate leading-5 min-h-[20px] h-auto p-0 font-normal justify-start',
-                  !newEntryTaskName && 'text-gray-400',
+                  !newEntryTaskName && 'text-muted-foreground',
                 )}
               >
                 {newEntryTaskName || tt.linkTaskOptional}
@@ -1553,7 +1553,7 @@ function StartTimerDialog({
               }
             }}
             placeholder={st('sweep.weldflow.timesheetPage.addDescriptionPlaceholder')}
-            className="w-full text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent placeholder:text-gray-400 resize-none overflow-y-auto max-h-[200px] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
+            className="w-full text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent placeholder:text-muted-foreground resize-none overflow-y-auto max-h-[200px] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
             rows={2}
             ref={focusOnMount}
           />

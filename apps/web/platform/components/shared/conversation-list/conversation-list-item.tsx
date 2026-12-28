@@ -114,7 +114,7 @@ function LabelBadges({ item, labels }: Readonly<{ item: ConversationItem; labels
         );
       })}
       {labels.length > 3 && (
-        <span className="text-[10px] text-gray-400 dark:text-muted-foreground">
+        <span className="text-[10px] text-muted-foreground">
           +{labels.length - 3}
         </span>
       )}
@@ -143,7 +143,7 @@ function ItemHeader({
           )}
         >
           {item.namePrefix && (
-            <span className="font-normal text-gray-400 dark:text-muted-foreground">{item.namePrefix} </span>
+            <span className="font-normal text-muted-foreground">{item.namePrefix} </span>
           )}
           {item.name || t('sweep.shared.unknown')}
         </span>
@@ -175,7 +175,7 @@ function ItemHeader({
         {item.indicators}
         {/* A row from elsewhere (an AI's email list) may not know when it came in. */}
         {!Number.isNaN(date.getTime()) && (
-          <span className="text-[11.5px] text-gray-400 dark:text-muted-foreground">
+          <span className="text-[11.5px] text-muted-foreground">
             {formatListDate(date)}
           </span>
         )}
@@ -239,7 +239,7 @@ export function ConversationListItem({
                 {item.subject || t('sweep.shared.noSubject')}
               </div>
               {item.preview && (
-                <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-gray-400 dark:text-muted-foreground')}>
+                <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-muted-foreground')}>
                   {item.preview}
                 </div>
               )}

@@ -6015,7 +6015,7 @@ function ScheduleView({
           {item.location ? (
             <span className="text-sm text-muted-foreground truncate block">{item.location}</span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
       </button>

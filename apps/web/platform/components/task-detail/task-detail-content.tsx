@@ -1802,7 +1802,7 @@ export function TaskDetailContent({
                   <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", !attachmentsCollapsed && "rotate-90")} />
                   <span className="text-sm font-medium text-foreground">{t('sweep.shared.attachments')}</span>
                   {attachments.length > 0 && (
-                    <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-[5px]">
+                    <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-[5px]">
                       {/* Digits have no descender, so centring the text line
                           leaves them ~1px high in the box; nudge them down. */}
                       <span className="relative top-px">{attachments.length}</span>
@@ -2131,7 +2131,7 @@ export function SubtasksSection({
           <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", !collapsed && "rotate-90")} />
           <span className="text-sm font-medium text-foreground">{t('sweep.shared.subtasks')}</span>
           {totalCount > 0 && (
-            <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
+            <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
               {completedCount}/{totalCount}
             </span>
           )}
@@ -2471,7 +2471,7 @@ function DependenciesSection({
           <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-200", !collapsed && "rotate-90")} />
           <span className="text-sm font-medium text-foreground">{st('sweep.shared.dependencies')}</span>
           {totalDeps > 0 && (
-            <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
+            <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
               {totalDeps}
             </span>
           )}

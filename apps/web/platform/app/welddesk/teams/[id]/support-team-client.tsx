@@ -540,7 +540,7 @@ export function SupportTeamClient({
                     <div className="px-3 py-6 text-center">
                       <Users className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
                       <p className="text-sm font-medium text-muted-foreground">{tm.noUsersAvailable}</p>
-                      <p className="text-xs text-muted-foreground/70 mt-1">{tm.inviteUsersFirst}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{tm.inviteUsersFirst}</p>
                     </div>
                   ) : (
                     users.map((user) => (

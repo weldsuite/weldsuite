@@ -134,7 +134,7 @@ export function StatusChip({
 
 /** The dash an empty cell shows. */
 export function EmptyCell() {
-  return <span className="text-sm text-gray-400">—</span>;
+  return <span className="text-sm text-muted-foreground">—</span>;
 }
 
 /** Muted secondary text; a dash when empty. */

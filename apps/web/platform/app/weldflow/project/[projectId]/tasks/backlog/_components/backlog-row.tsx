@@ -135,7 +135,7 @@ function RowBody({ item, interactive = true }: Readonly<{ item: BacklogItem; int
       <div className={cn('flex items-center gap-2 max-md:basis-[calc(100%-2rem)]', TITLE_COLUMN)}>
         <TaskTypeBadge type={item.type} naming={env.naming} featureLevel={env.featureLevel} className="flex-shrink-0" />
         {item.number != null ? <TaskNumberBadge number={item.number} className="h-[18px] flex-shrink-0 py-0" /> : null}
-        <span className={cn('min-w-0 truncate text-sm font-medium', done ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-foreground')}>
+        <span className={cn('min-w-0 truncate text-sm font-medium', done ? 'text-muted-foreground line-through' : 'text-gray-900 dark:text-foreground')}>
           {item.title}
         </span>
       </div>

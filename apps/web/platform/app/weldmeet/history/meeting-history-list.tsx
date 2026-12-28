@@ -480,7 +480,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
           <TypeIcon className={cn('h-4 w-4 shrink-0', type.color)} />
           <span className={cn(
             'min-w-0 truncate text-sm font-medium',
-            meeting.status === 'cancelled' ? 'line-through text-gray-400' : 'text-gray-900 dark:text-foreground',
+            meeting.status === 'cancelled' ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-foreground',
           )}>
             {meeting.title}
           </span>

@@ -229,7 +229,7 @@ export default function BookmarksPage() {
             {preview ? (
               <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{preview}</span>
             ) : (
-              <span className="text-sm text-gray-400 italic">{page.noContent}</span>
+              <span className="text-sm text-muted-foreground italic">{page.noContent}</span>
             )}
           </span>
 

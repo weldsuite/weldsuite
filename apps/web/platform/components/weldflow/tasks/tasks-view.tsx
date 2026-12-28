@@ -159,7 +159,7 @@ function TaskItem({ task, availableLabels, onOpen, onToggle, onDelete, st }: Rea
         )}
         <span className={cn(
           "min-w-0 truncate text-sm",
-          task.completed && "line-through text-gray-400"
+          task.completed && "line-through text-muted-foreground"
         )}>
           {task.title}
         </span>
@@ -653,7 +653,7 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
           {filteredTasks.length === 0 && (
             <div className="text-center py-12">
               <p className="text-gray-500">{st('sweep.weldflow.tasksView.noTasksFound')}</p>
-              <p className="text-sm text-gray-400 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 {st('sweep.weldflow.tasksView.noTasksFoundDesc')}
               </p>
             </div>

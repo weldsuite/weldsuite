@@ -325,7 +325,7 @@ export default function ActivityPage() {
           {conversation ? (
             <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{conversation}</span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
 

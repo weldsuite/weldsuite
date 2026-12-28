@@ -253,7 +253,7 @@ export function PermissionMatrixTable({
                         {perm ? (
                           renderCell(perm, object, actionLabels[action])
                         ) : (
-                          <span className="text-muted-foreground/40 text-sm select-none">—</span>
+                          <span className="text-muted-foreground text-sm select-none">—</span>
                         )}
                       </div>
                     </TableCell>

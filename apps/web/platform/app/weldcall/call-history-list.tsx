@@ -467,7 +467,7 @@ export function CallHistoryList({
             {format(new Date(call.initiatedAt), 'HH:mm')}
           </span>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="text-muted-foreground">—</span>
         )}
       </div>
 

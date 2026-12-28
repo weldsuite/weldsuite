@@ -128,7 +128,7 @@ function FileActivity({ file }: Readonly<{ file: UnifiedFile }>) {
             <div className={cn("flex-1 min-w-0 pl-2.5", !isLast && "pb-7")}>
               <div className="flex items-start pt-0.5">
                 <p className="flex-1 text-[14px] text-muted-foreground">{item.text}</p>
-                <span className="text-[12px] text-muted-foreground/60 shrink-0 ml-3">{formatActivityDate(item.date, t.welddrive.fileDetail.activity.justNow, t.welddrive.fileDetail.timeAgo.minutesAgo, t.welddrive.fileDetail.timeAgo.hoursAgo, t.welddrive.fileDetail.timeAgo.daysAgo)}</span>
+                <span className="text-[12px] text-muted-foreground shrink-0 ml-3">{formatActivityDate(item.date, t.welddrive.fileDetail.activity.justNow, t.welddrive.fileDetail.timeAgo.minutesAgo, t.welddrive.fileDetail.timeAgo.hoursAgo, t.welddrive.fileDetail.timeAgo.daysAgo)}</span>
               </div>
             </div>
           </div>

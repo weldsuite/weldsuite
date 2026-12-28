@@ -111,7 +111,7 @@ export function CalendarTab() {
                           </div>
                         ))}
                         {extra > 0 && <p className="text-[11px] text-muted-foreground">{t('weldhr.leave.calendar.more', { count: extra })}</p>}
-                        {entries.length === 0 && cell.date && <p className="text-[11px] text-muted-foreground/50">·</p>}
+                        {entries.length === 0 && cell.date && <p className="text-[11px] text-muted-foreground">·</p>}
                       </div>
                     </>
                   )}

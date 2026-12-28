@@ -233,7 +233,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
               {new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale()))}
             </span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
 

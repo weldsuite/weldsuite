@@ -582,7 +582,7 @@ export function AllProjectsClient({
                 variant="ghost"
                 className={cn(
                   "inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow",
-                  priority ? cn(priority.color, priority.bg) : "text-gray-400 bg-transparent",
+                  priority ? cn(priority.color, priority.bg) : "text-muted-foreground bg-transparent",
                 )}
               >
                 {priority ? priority.label : '—'}
@@ -654,7 +654,7 @@ export function AllProjectsClient({
                 {project.dueDate ? (
                   <span className="font-normal tabular-nums">{formatDateShort(project.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>

@@ -1035,7 +1035,7 @@ export function WysiwygEditor({
             <div className="relative mb-4">
               {showTitlePlaceholder && (
                 <div
-                  className="absolute top-0 left-0 text-2xl md:text-4xl font-bold text-muted-foreground/40 pointer-events-none leading-[1.2]"
+                  className="absolute top-0 left-0 text-2xl md:text-4xl font-bold text-muted-foreground pointer-events-none leading-[1.2]"
                   aria-hidden="true"
                 >
                   {resolvedTitlePlaceholder}
@@ -1063,7 +1063,7 @@ export function WysiwygEditor({
           <div className="relative">
             {showContentPlaceholder && editable && (
               <div
-                className="absolute top-0 left-0 text-base text-muted-foreground/40 pointer-events-none leading-relaxed"
+                className="absolute top-0 left-0 text-base text-muted-foreground pointer-events-none leading-relaxed"
                 aria-hidden="true"
               >
                 {resolvedContentPlaceholder}

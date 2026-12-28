@@ -565,7 +565,7 @@ function RowDisplayContent({
   placeholder,
 }: Readonly<{ ctx: FieldContext; placeholder: string }>) {
   const { def, value, hasValue } = ctx;
-  if (!hasValue) return <span className="text-muted-foreground/70">{placeholder}</span>;
+  if (!hasValue) return <span className="text-muted-foreground">{placeholder}</span>;
   if (def.fieldType === 'date') return <span className="tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale()))}</span>;
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
@@ -758,7 +758,7 @@ function StackedField({ ctx }: Readonly<{ ctx: FieldContext }>) {
 
 function renderDisplayValue(def: CustomFieldDefinition, value: unknown, hasValue: boolean) {
   if (!hasValue) {
-    return <span className="text-sm text-muted-foreground/50">—</span>;
+    return <span className="text-sm text-muted-foreground">—</span>;
   }
 
   switch (def.fieldType) {

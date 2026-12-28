@@ -1281,7 +1281,7 @@ export function MyTasksClient({
           )}
           <span className={cn(
             "text-sm font-medium truncate min-w-0",
-            task.status === 'done' ? "line-through text-gray-400" : "text-gray-900 dark:text-foreground"
+            task.status === 'done' ? "line-through text-muted-foreground" : "text-gray-900 dark:text-foreground"
           )}>
             {task.title}
           </span>
@@ -1317,7 +1317,7 @@ export function MyTasksClient({
           {task.project ? (
             <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{task.project}</span>
           ) : (
-            <span className="text-sm text-gray-400">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </div>
 
@@ -1377,7 +1377,7 @@ export function MyTasksClient({
                 {task.dueDate ? (
                   <span className="font-normal tabular-nums">{formatDateShort(task.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -1480,7 +1480,7 @@ export function MyTasksClient({
                         )}
                       </div>
                     ) : (
-                      <span className="text-sm text-gray-400">—</span>
+                      <span className="text-sm text-muted-foreground">—</span>
                     )}
                   </Button>
                 </PopoverTrigger>

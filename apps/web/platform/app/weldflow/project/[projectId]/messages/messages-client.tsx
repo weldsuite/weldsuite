@@ -207,7 +207,7 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
               <div className="text-center">
                 <MessageCircle className="h-12 w-12 text-gray-300 mx-auto mb-4" />
                 <p className="text-gray-500">{t.projects.messages.noMessagesYet}</p>
-                <p className="text-sm text-gray-400 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   {t.projects.messages.beFirstToSend}
                 </p>
               </div>

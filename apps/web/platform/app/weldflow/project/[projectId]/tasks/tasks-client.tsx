@@ -551,7 +551,7 @@ function TaskAssigneeTriggerContent({ task, projectMembers }: Readonly<{ task: T
   if (task.assignees && task.assignees.length > 0) {
     return <AssigneeStack assignees={task.assignees} projectMembers={projectMembers} />;
   }
-  if (!task.assignee) return <span className="text-sm text-gray-400">—</span>;
+  if (!task.assignee) return <span className="text-sm text-muted-foreground">—</span>;
 
   const memberAvatar = task.assigneeId
     ? projectMembers.find((m) => m.userId === task.assigneeId)?.user?.avatar
@@ -1852,7 +1852,7 @@ export function TasksClient({
           )}
           <span className={cn(
             "text-sm font-medium truncate min-w-0",
-            isVisuallyDone ? "line-through text-gray-400" : "text-gray-900 dark:text-foreground"
+            isVisuallyDone ? "line-through text-muted-foreground" : "text-gray-900 dark:text-foreground"
           )}>
             {task.title}
           </span>
@@ -1947,7 +1947,7 @@ export function TasksClient({
                 {task.dueDate ? (
                   <span className="font-normal tabular-nums">{formatDateShort(task.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>
