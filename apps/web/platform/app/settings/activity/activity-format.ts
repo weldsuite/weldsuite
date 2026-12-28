@@ -59,7 +59,8 @@ export function entityTypeLabel(entityType: string, t: Translate): string {
 
 /** A field name in the user's language: `dueDate` → "Vervaldatum"; one without a translation is humanised. */
 export function fieldLabel(key: string, t: Translate): string {
-  const camel = key.replaceAll(/[_-]+([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+  const [first = '', ...rest] = key.split(/[_-]/).filter(Boolean);
+  const camel = first + rest.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join('');
   return lookup(t, `${NS}.fields.${camel}`) ?? humanizeKey(key);
 }
 
