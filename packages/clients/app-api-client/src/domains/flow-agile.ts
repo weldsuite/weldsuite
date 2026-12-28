@@ -17,6 +17,7 @@ import type {
   DeliverySettings,
   DeliverySettingsInput,
   EpicRollup,
+  FlowReport,
   RetroCard,
   Sprint,
   SprintReport,
@@ -38,6 +39,7 @@ export type {
   DeliverySettings,
   DeliverySettingsInput,
   EpicRollup,
+  FlowReport,
   ItemType,
   ItemTypeNaming,
   ItemTypeSettings,
@@ -101,6 +103,12 @@ export function createFlowAgileApi(api: ClientApi) {
     /** Live while the sprint runs, frozen once it completed. */
     getSprintReport(id: string): Promise<DataResponse<SprintReport>> {
       return api.get(`${sprintsBase}/${id}/report`);
+    },
+
+    // Flow -----------------------------------------------------------------
+    /** Cycle time and cumulative flow from `from` to `to` (`YYYY-MM-DD`, both included). */
+    getFlowReport(projectId: string, period: { from: string; to: string }): Promise<DataResponse<FlowReport>> {
+      return api.get(`/project-analytics/projects/${projectId}/flow${buildQueryString({ ...period })}`);
     },
 
     // Epics ----------------------------------------------------------------

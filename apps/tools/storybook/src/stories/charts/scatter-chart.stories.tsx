@@ -56,6 +56,25 @@ export const OpenDeals: Story = {
   name: 'Open deals',
 };
 
+/** Cycle time per finished item: the x axis runs over a fixed period, the guides are the median and the 85th percentile. */
+export const WithGuides: Story = {
+  name: 'With guides',
+  args: {
+    points: deals.map(({ key, x, y }) => ({ key, label: key, x: x / 4, y: y / 4_000 })),
+    xDomain: [0, 30],
+    guides: [
+      { key: 'p50', value: 4.5 },
+      { key: 'p85', value: 6.5, line: 'dotted' },
+    ],
+    xLabel: 'Finished on day',
+    yLabel: 'Cycle time',
+    sizeLabel: undefined,
+    formatX: (v: number) => String(Math.round(v)),
+    formatY: (v: number) => `${v.toFixed(1)} days`,
+    caption: 'Cycle time per finished item',
+  },
+};
+
 export const SameSizeDots: Story = {
   name: 'Same-size dots',
   args: { points: deals.map(({ size: _size, ...point }) => point), sizeLabel: undefined, color: 'var(--chart-4)' },

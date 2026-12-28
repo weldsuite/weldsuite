@@ -20,6 +20,7 @@ pub mod day_bounds;
 pub mod decisions;
 pub mod deliverables;
 pub mod finance;
+pub mod flow_metrics;
 pub mod gates;
 pub mod hr_tasks;
 pub mod intake;

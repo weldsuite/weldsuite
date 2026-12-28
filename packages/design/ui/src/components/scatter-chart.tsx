@@ -2,8 +2,8 @@
  * Two measures per item, such as each open deal's value by its age: a dot
  * per item on light grid lines, with round y labels on the right and the x
  * axis' two ends named underneath, as the dashboard's charts draw them. A
- * third measure can size the dots. Pointing at a dot shows a card with its
- * measures.
+ * third measure can size the dots. Guides are dashed lines across the plot,
+ * such as a percentile. Pointing at a dot shows a card with its measures.
  *
  * A hidden table carries every item for assistive tech; the drawing is hidden
  * from it. The component holds no text of its own: names, the measures'
@@ -28,6 +28,14 @@ export interface ScatterPoint {
   size?: number;
 }
 
+/** A line across the plot at one y. Name it in a legend next to the chart. */
+export interface ScatterGuide {
+  key: string;
+  value: number;
+  /** The dash pattern, to tell two guides apart; `dashed` by default. */
+  line?: 'dashed' | 'dotted';
+}
+
 export interface ScatterChartProps {
   points: ScatterPoint[];
   /** What x and y (and size) are, in the card: "Age", "Value", "Probability". */
@@ -37,6 +45,9 @@ export interface ScatterChartProps {
   formatX?: (value: number) => string;
   formatY?: (value: number) => string;
   formatSize?: (value: number) => string;
+  /** The x axis' two ends, such as a period's days; round values around the points by default. */
+  xDomain?: readonly [number, number];
+  guides?: readonly ScatterGuide[];
   /** The dots' colour; `--chart-1` by default. */
   color?: string;
   caption?: string;
@@ -48,6 +59,7 @@ export interface ScatterChartProps {
 const X_LABELS = 22;
 const TOP = 8;
 const DOT = { min: 4, max: 12, plain: 5 };
+const DASH = { dashed: '6 4', dotted: '2 3' };
 
 export function ScatterChart({
   points,
@@ -57,18 +69,21 @@ export function ScatterChart({
   formatX = String,
   formatY = String,
   formatSize = String,
+  xDomain: xEnds,
+  guides = [],
   color = 'var(--chart-1)',
   caption,
   className,
 }: Readonly<ScatterChartProps>) {
   const [ref, { width, height }] = useElementSize<HTMLDivElement>();
   const [hovered, setHovered] = useState<string | null>(null);
-  const yTicks = niceTicks(Math.min(0, ...points.map((p) => p.y)), Math.max(0, ...points.map((p) => p.y)));
+  const ys = [0, ...points.map((p) => p.y), ...guides.map((guide) => guide.value)];
+  const yTicks = niceTicks(Math.min(...ys), Math.max(...ys));
   const xTicks = niceTicks(Math.min(0, ...points.map((p) => p.x)), Math.max(0, ...points.map((p) => p.x)));
   const yLabels = yTicks.map((tick) => formatY(tick));
   const plotWidth = Math.max(width - labelGutter(yLabels), 0);
   const plotBottom = Math.max(height - X_LABELS, TOP);
-  const xDomain = [xTicks[0], xTicks[xTicks.length - 1] || 1] as const;
+  const xDomain = xEnds ?? ([xTicks[0], xTicks[xTicks.length - 1] || 1] as const);
   const yDomain = [yTicks[0], yTicks[yTicks.length - 1] || 1] as const;
   const x = linearScale(xDomain, [DOT.max, plotWidth - DOT.max]);
   const y = linearScale(yDomain, [plotBottom, TOP]);
@@ -105,6 +120,17 @@ export function ScatterChart({
           <svg width={width} height={height} className="absolute inset-0">
             {yTicks.map((tick) => (
               <line key={tick} x1={0} x2={plotWidth} y1={onPixelRow(y(tick))} y2={onPixelRow(y(tick))} style={{ stroke: 'var(--border)' }} />
+            ))}
+            {guides.map((guide) => (
+              <line
+                key={guide.key}
+                x1={0}
+                x2={plotWidth}
+                y1={onPixelRow(y(guide.value))}
+                y2={onPixelRow(y(guide.value))}
+                strokeDasharray={DASH[guide.line ?? 'dashed']}
+                style={{ stroke: 'var(--muted-foreground)' }}
+              />
             ))}
             {[...points]
               .sort((a, b) => radius(b) - radius(a))

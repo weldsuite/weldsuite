@@ -797,6 +797,7 @@ import { Route as WeldbooksBankingStatementsIdReportIndexRouteImport } from './r
 import { Route as WelddeskHelpCenterArticlesIdEditIndexRouteImport } from './routes/welddesk/help-center/articles/$id/edit/index'
 import { Route as WeldflowProjectProjectIdAnalyticsIdIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/$id/index'
 import { Route as WeldflowProjectProjectIdAnalyticsBuilderIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/builder/index'
+import { Route as WeldflowProjectProjectIdAnalyticsFlowIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/flow/index'
 import { Route as WeldflowProjectProjectIdAnalyticsSprintsIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/sprints/index'
 import { Route as WeldflowProjectProjectIdDocumentsFileIdIndexRouteImport } from './routes/weldflow/project/$projectId/documents/$fileId/index'
 import { Route as WeldflowProjectProjectIdEpicsEpicIdIndexRouteImport } from './routes/weldflow/project/$projectId/epics/$epicId/index'
@@ -5144,6 +5145,12 @@ const WeldflowProjectProjectIdAnalyticsBuilderIndexRoute =
     path: '/analytics/builder/',
     getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
   } as any)
+const WeldflowProjectProjectIdAnalyticsFlowIndexRoute =
+  WeldflowProjectProjectIdAnalyticsFlowIndexRouteImport.update({
+    id: '/analytics/flow/',
+    path: '/analytics/flow/',
+    getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
+  } as any)
 const WeldflowProjectProjectIdAnalyticsSprintsIndexRoute =
   WeldflowProjectProjectIdAnalyticsSprintsIndexRouteImport.update({
     id: '/analytics/sprints/',
@@ -6066,6 +6073,7 @@ export interface FileRoutesByFullPath {
   '/welddesk/help-center/articles/$id/edit/': typeof WelddeskHelpCenterArticlesIdEditIndexRoute
   '/weldflow/project/$projectId/analytics/$id/': typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   '/weldflow/project/$projectId/analytics/builder/': typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  '/weldflow/project/$projectId/analytics/flow/': typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   '/weldflow/project/$projectId/analytics/sprints/': typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   '/weldflow/project/$projectId/documents/$fileId/': typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   '/weldflow/project/$projectId/epics/$epicId/': typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -6794,6 +6802,7 @@ export interface FileRoutesByTo {
   '/welddesk/help-center/articles/$id/edit': typeof WelddeskHelpCenterArticlesIdEditIndexRoute
   '/weldflow/project/$projectId/analytics/$id': typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   '/weldflow/project/$projectId/analytics/builder': typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  '/weldflow/project/$projectId/analytics/flow': typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   '/weldflow/project/$projectId/analytics/sprints': typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   '/weldflow/project/$projectId/documents/$fileId': typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   '/weldflow/project/$projectId/epics/$epicId': typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -7607,6 +7616,7 @@ export interface FileRoutesById {
   '/welddesk/help-center/articles/$id/edit/': typeof WelddeskHelpCenterArticlesIdEditIndexRoute
   '/weldflow/project/$projectId/analytics/$id/': typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   '/weldflow/project/$projectId/analytics/builder/': typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  '/weldflow/project/$projectId/analytics/flow/': typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   '/weldflow/project/$projectId/analytics/sprints/': typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   '/weldflow/project/$projectId/documents/$fileId/': typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   '/weldflow/project/$projectId/epics/$epicId/': typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -8421,6 +8431,7 @@ export interface FileRouteTypes {
     | '/welddesk/help-center/articles/$id/edit/'
     | '/weldflow/project/$projectId/analytics/$id/'
     | '/weldflow/project/$projectId/analytics/builder/'
+    | '/weldflow/project/$projectId/analytics/flow/'
     | '/weldflow/project/$projectId/analytics/sprints/'
     | '/weldflow/project/$projectId/documents/$fileId/'
     | '/weldflow/project/$projectId/epics/$epicId/'
@@ -9149,6 +9160,7 @@ export interface FileRouteTypes {
     | '/welddesk/help-center/articles/$id/edit'
     | '/weldflow/project/$projectId/analytics/$id'
     | '/weldflow/project/$projectId/analytics/builder'
+    | '/weldflow/project/$projectId/analytics/flow'
     | '/weldflow/project/$projectId/analytics/sprints'
     | '/weldflow/project/$projectId/documents/$fileId'
     | '/weldflow/project/$projectId/epics/$epicId'
@@ -9961,6 +9973,7 @@ export interface FileRouteTypes {
     | '/welddesk/help-center/articles/$id/edit/'
     | '/weldflow/project/$projectId/analytics/$id/'
     | '/weldflow/project/$projectId/analytics/builder/'
+    | '/weldflow/project/$projectId/analytics/flow/'
     | '/weldflow/project/$projectId/analytics/sprints/'
     | '/weldflow/project/$projectId/documents/$fileId/'
     | '/weldflow/project/$projectId/epics/$epicId/'
@@ -15601,6 +15614,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRouteImport
       parentRoute: typeof WeldflowProjectProjectIdRouteRoute
     }
+    '/weldflow/project/$projectId/analytics/flow/': {
+      id: '/weldflow/project/$projectId/analytics/flow/'
+      path: '/analytics/flow'
+      fullPath: '/weldflow/project/$projectId/analytics/flow/'
+      preLoaderRoute: typeof WeldflowProjectProjectIdAnalyticsFlowIndexRouteImport
+      parentRoute: typeof WeldflowProjectProjectIdRouteRoute
+    }
     '/weldflow/project/$projectId/analytics/sprints/': {
       id: '/weldflow/project/$projectId/analytics/sprints/'
       path: '/analytics/sprints'
@@ -16909,6 +16929,7 @@ interface WeldflowProjectProjectIdRouteRouteChildren {
   WeldflowProjectProjectIdWorkloadIndexRoute: typeof WeldflowProjectProjectIdWorkloadIndexRoute
   WeldflowProjectProjectIdAnalyticsIdIndexRoute: typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   WeldflowProjectProjectIdAnalyticsBuilderIndexRoute: typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  WeldflowProjectProjectIdAnalyticsFlowIndexRoute: typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   WeldflowProjectProjectIdAnalyticsSprintsIndexRoute: typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   WeldflowProjectProjectIdDocumentsFileIdIndexRoute: typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   WeldflowProjectProjectIdEpicsEpicIdIndexRoute: typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -16969,6 +16990,8 @@ const WeldflowProjectProjectIdRouteRouteChildren: WeldflowProjectProjectIdRouteR
       WeldflowProjectProjectIdAnalyticsIdIndexRoute,
     WeldflowProjectProjectIdAnalyticsBuilderIndexRoute:
       WeldflowProjectProjectIdAnalyticsBuilderIndexRoute,
+    WeldflowProjectProjectIdAnalyticsFlowIndexRoute:
+      WeldflowProjectProjectIdAnalyticsFlowIndexRoute,
     WeldflowProjectProjectIdAnalyticsSprintsIndexRoute:
       WeldflowProjectProjectIdAnalyticsSprintsIndexRoute,
     WeldflowProjectProjectIdDocumentsFileIdIndexRoute:

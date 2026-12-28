@@ -264,6 +264,13 @@ async fn create(
     };
     let mut own = coerce_dates(&mut body, spec.dates)?;
     own.extend_from_slice(set);
+    let mut stamps = None;
+    if spec.scope == "sprints" {
+        crate::flow::sprint_needs_project(&body)?;
+        let (sprint, dates) = crate::flow::stamp_sprint(&caller.db, None, &mut body).await?;
+        own.extend_from_slice(dates);
+        stamps = Some(sprint);
+    }
     let stamp = now();
     let id = generate_id(spec.prefix);
     for value in body.values_mut() {
@@ -293,6 +300,9 @@ async fn create(
             &id,
             event_data(spec, &id, &row),
         );
+    }
+    if let Some(stamps) = stamps {
+        crate::flow::publish_sprint_stamps(&state, &caller, &id, &row, stamps);
     }
     created(row)
 }
@@ -331,6 +341,12 @@ async fn update(
     };
     let mut own = coerce_dates(&mut body, spec.dates)?;
     own.extend_from_slice(set);
+    let mut stamps = None;
+    if spec.scope == "sprints" {
+        let (sprint, dates) = crate::flow::stamp_sprint(&caller.db, Some(&id), &mut body).await?;
+        own.extend_from_slice(dates);
+        stamps = Some(sprint);
+    }
     let values = if spec.touch {
         with_updated(&body, &now())
     } else {
@@ -350,6 +366,9 @@ async fn update(
             event_data(spec, &id, &row),
         );
     }
+    if let Some(stamps) = stamps {
+        crate::flow::publish_sprint_stamps(&state, &caller, &id, &row, stamps);
+    }
     ok(row)
 }
 
@@ -366,6 +385,9 @@ async fn remove(
     }
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
+    }
+    if spec.scope == "sprints" {
+        return crate::flow::remove_sprint(&state, &caller, &id).await;
     }
     let removed = if spec.table.soft_delete {
         soft_delete(&caller.db, spec.table, &id).await?

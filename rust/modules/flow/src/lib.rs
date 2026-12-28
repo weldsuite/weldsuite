@@ -39,6 +39,7 @@ mod personal;
 mod project_analytics;
 mod project_chart_data;
 mod project_files;
+mod project_flow_report;
 mod projects;
 pub mod purge;
 mod raid;

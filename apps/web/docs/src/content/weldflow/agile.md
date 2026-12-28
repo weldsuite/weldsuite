@@ -121,6 +121,23 @@ Below them are the burndown of the running sprint, a **Velocity** chart and the 
 
 ---
 
+## Flow reports
+
+For Scrum, Kanban and hybrid projects the **Analytics** tab also has a **Flow** view. Pick a period at the top, up to a year.
+
+| Figure | What it shows |
+| --- | --- |
+| **Typical cycle time** | Half the finished items took at most this long, from in progress to done |
+| **85% done within** | A safe answer to "when is it done?" |
+| **Finished items** | Items finished in the period |
+| **In progress** | Items started and not done at the end of the period |
+
+**Cycle time** has a dot for every finished item; the dots far above the lines are the ones worth talking about. **Cumulative flow** shows how many items were in each stage per day: a band that keeps widening is where work piles up.
+
+Epics, features and subtasks don't count. Both charts are read from the history of each item, so they also cover the time before you opened them.
+
+---
+
 ## Next steps
 
 - [Pipeline and workload](/weldflow/pipeline-and-workload)
