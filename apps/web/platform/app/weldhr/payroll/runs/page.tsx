@@ -68,6 +68,8 @@ function RunsList() {
           <div className="mt-1.5 flex flex-wrap items-center gap-2 @min-[512px]:hidden">
             <span className="font-medium tabular-nums">{formatCents(run.totals?.netCents, run.currency)}</span>
             <RunStatusBadge status={run.status} />
+          </div>
+          <div className="mt-1.5 empty:hidden @min-[672px]:hidden">
             <IssueCountBadges issues={run.issues} />
           </div>
         </div>

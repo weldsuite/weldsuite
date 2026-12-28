@@ -111,8 +111,8 @@ function FilingsList() {
                 {t('weldhr.payroll.filings.table.dueDate')}: {formatDate(filing.dueDate)}
               </p>
             )}
-            {filing.paymentReference && <p className="truncate font-mono">{filing.paymentReference}</p>}
           </div>
+          {filing.paymentReference && <p className="truncate font-mono text-xs text-muted-foreground @min-[1152px]:hidden">{filing.paymentReference}</p>}
           <div className="mt-1.5 flex flex-wrap items-center gap-2 @min-[672px]:hidden">
             <span className="font-medium tabular-nums @min-[512px]:hidden">{formatDecimal(filing.amountDue, countryCurrency(filing.country))}</span>
             <FilingStatusBadge status={filing.status} />
