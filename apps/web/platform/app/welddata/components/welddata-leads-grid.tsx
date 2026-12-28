@@ -17,6 +17,7 @@ import type {
   WelddataColumn,
   WelddataLead,
 } from '@weldsuite/app-api-client/schemas/welddata';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
@@ -141,6 +142,8 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
     leads,
     totalCount,
     isLoading: leadsLoading,
+    isLoadingError: leadsFailed,
+    refetch: refetchLeads,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -556,6 +559,14 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
     }),
     [config, listId, t, openAddToCrmList, convertOne, enrichColumns.length, removeLead, router, runRow],
   );
+
+  if (leadsFailed) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => void refetchLeads()} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">

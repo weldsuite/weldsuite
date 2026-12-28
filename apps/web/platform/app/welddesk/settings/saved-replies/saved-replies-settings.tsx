@@ -90,7 +90,7 @@ export function SavedRepliesSettings() {
     () => ({ global: sre.global, team: sre.team, department: sre.department, personal: sre.personal }),
     [sre],
   );
-  const { data: result, isLoading } = useCannedResponses();
+  const { data: result, isLoading, error, refetch } = useCannedResponses();
   const updateMutation = useUpdateCannedResponse();
   const deleteMutation = useDeleteCannedResponse();
 
@@ -266,7 +266,8 @@ export function SavedRepliesSettings() {
         <EntityList<CannedResponseItem>
           items={items}
           isLoading={isLoading}
-          error={null}
+          error={result ? null : error}
+          onRetry={() => void refetch()}
           headerColumns={headerColumns}
           filters={filterConfigs}
           applyFilters={applyFilters}

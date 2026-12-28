@@ -105,6 +105,8 @@ export interface EntityListProps<T extends { id: string }> {
   items: T[];
   isLoading: boolean;
   error?: Error | null;
+  /** Shows "Try again" under the error. */
+  onRetry?: () => void;
 
   // Configuration
   columns?: ColumnDef<T>[];

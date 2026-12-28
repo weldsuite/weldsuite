@@ -1,3 +1,4 @@
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useState } from 'react';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Button } from '@weldsuite/ui/components/button';
@@ -58,7 +59,7 @@ function getIcon(iconName?: string): LucideIcon {
 
 export function TicketTypesSettings() {
   const { t } = useI18n();
-  const { data: ticketTypes, isLoading } = useTicketTypes();
+  const { data: ticketTypes, isLoading, isError, refetch } = useTicketTypes();
   const createTicketType = useCreateTicketType();
   const updateTicketType = useUpdateTicketType();
   const deleteTicketType = useDeleteTicketType();
@@ -187,6 +188,8 @@ export function TicketTypesSettings() {
 
   const listContent = isLoading ? (
     <SettingsTabListSkeleton header={false} />
+  ) : isError && !ticketTypes ? (
+    <ErrorState onRetry={() => void refetch()} />
   ) : (
     <ListTable
       columns={columns}

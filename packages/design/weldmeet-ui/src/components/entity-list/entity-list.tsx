@@ -23,6 +23,7 @@ import {
   ArrowUpDown,
   ChevronRight,
 } from 'lucide-react';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { ScreenSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { FilterPills } from './filter-pills';
@@ -106,6 +107,7 @@ export function EntityList<T extends { id: string }>({
   items,
   isLoading,
   error,
+  onRetry,
 
   // Configuration
   columns,
@@ -180,6 +182,7 @@ export function EntityList<T extends { id: string }>({
   // would leave two of each in the page (two open popovers, doubled controls).
   const isMobile = useIsMobile();
   const l = useMeetLabels().entityList;
+  const uiLabels = useUiLabels();
   const searchPlaceholder = searchPlaceholderProp ?? l.search;
   const [searchOpen, setSearchOpen] = useState(false);
   const [internalSearchQuery, setInternalSearchQuery] = useState('');
@@ -467,6 +470,11 @@ export function EntityList<T extends { id: string }>({
         <AlertCircle className="h-10 w-10 text-red-500 mb-4" />
         <p className="text-lg font-medium">{l.loadError}</p>
         <p className="text-muted-foreground">{l.loadErrorHint}</p>
+        {onRetry && (
+          <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+            {uiLabels.retry}
+          </Button>
+        )}
       </div>
     );
   }

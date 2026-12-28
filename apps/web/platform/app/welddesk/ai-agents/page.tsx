@@ -2,6 +2,7 @@
  * WeldDesk voice agents — Telnyx AI Assistants for inbound phone.
  */
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2, Loader2 } from 'lucide-react';
@@ -55,7 +56,7 @@ export default function VoiceAgentsPage() {
   const [form, setForm] = useState(emptyForm);
   const [deleteTarget, setDeleteTarget] = useState<DeskVoiceAgent | null>(null);
 
-  const { data: agents = [], isLoading } = useQuery({
+  const { data: agents = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['desk', 'phone', 'agents'],
     queryFn: async () => {
       const client = await getClient();
@@ -202,6 +203,8 @@ export default function VoiceAgentsPage() {
 
         {isLoading ? (
           <SettingsTabListSkeleton header={false} />
+        ) : isLoadingError ? (
+          <ErrorState onRetry={() => void refetch()} />
         ) : (
           <ListTable
             columns={columns}
