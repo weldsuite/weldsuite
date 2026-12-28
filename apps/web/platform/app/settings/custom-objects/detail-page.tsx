@@ -11,6 +11,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SettingsCustomObjectDetailSkeleton } from '@/app/settings/skeletons';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import {
@@ -22,7 +23,11 @@ import {
 } from '@weldsuite/ui/components/select';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
+import { ReadOnlyNotice } from '@/components/settings/read-only-notice';
+import { useMayChange } from '@/hooks/use-may-change';
 import { FieldDefinitionDialog } from '@/app/settings/custom-fields/field-definition-dialog';
 import { useCustomFields, type CustomFieldDefinition } from '@/hooks/use-custom-fields';
 import {
@@ -35,6 +40,7 @@ import {
   useUpdateCustomObject,
   useDeleteCustomObject,
   useCustomObjectDeleteImpact,
+  type CustomObject,
 } from '@/hooks/queries/use-custom-objects-queries';
 import { LinksSection } from './links-section';
 
@@ -56,8 +62,15 @@ export default function CustomObjectDetailPage() {
   const t = i18n.weldobjects;
 
   const objectId = (params?.objectId as string) ?? '';
-  const { data: object, isLoading } = useCustomObject(objectId);
-  const { data: fields } = useCustomFields(object?.entityKey, !!object);
+  const { data: object, isLoading, isError, refetch } = useCustomObject(objectId);
+  const {
+    data: fields,
+    isError: fieldsFailed,
+    refetch: refetchFields,
+  } = useCustomFields(object?.entityKey, !!object);
+  const canChange = useMayChange('weldobjects:manage');
+  // An object's fields are ordinary custom fields, with their permission.
+  const canChangeFields = useMayChange('settings:manage');
 
   const updateObject = useUpdateCustomObject();
   const deleteObject = useDeleteCustomObject();
@@ -72,23 +85,43 @@ export default function CustomObjectDetailPage() {
   );
   const [confirmDeleteObject, setConfirmDeleteObject] = React.useState(false);
 
-  const { data: impact } = useCustomObjectDeleteImpact(objectId, confirmDeleteObject);
+  const {
+    data: impact,
+    isFetching: countingImpact,
+    isError: impactFailed,
+    refetch: recount,
+  } = useCustomObjectDeleteImpact(objectId, confirmDeleteObject);
 
   const [labelSingular, setLabelSingular] = React.useState('');
   const [labelPlural, setLabelPlural] = React.useState('');
   const [description, setDescription] = React.useState('');
   const [icon, setIcon] = React.useState('');
 
+  // Every save brings the object back from the server. A field follows it only
+  // while it still shows what the server had: one that is being typed in stays.
+  const loaded = React.useRef<CustomObject | null>(null);
   React.useEffect(() => {
     if (!object) return;
-    setLabelSingular(object.labelSingular);
-    setLabelPlural(object.labelPlural);
-    setDescription(object.description ?? '');
-    setIcon(object.icon);
+    const previous = loaded.current?.id === object.id ? loaded.current : null;
+    loaded.current = object;
+    const follow = (before: string | undefined, now: string) => (shown: string) =>
+      before === undefined || shown === before ? now : shown;
+    setLabelSingular(follow(previous?.labelSingular, object.labelSingular));
+    setLabelPlural(follow(previous?.labelPlural, object.labelPlural));
+    setDescription(follow(previous ? (previous.description ?? '') : undefined, object.description ?? ''));
+    setIcon(follow(previous?.icon, object.icon));
   }, [object]);
 
   if (isLoading) {
     return <SettingsCustomObjectDetailSkeleton />;
+  }
+
+  if (isError && !object) {
+    return (
+      <div className="p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
   }
 
   if (!object) {
@@ -151,6 +184,26 @@ export default function CustomObjectDetailPage() {
     },
   ];
 
+  const impactKnown = Boolean(impact) && !countingImpact && !impactFailed;
+  const renderDeleteImpact = (): React.ReactNode => {
+    if (impactFailed && !countingImpact) {
+      return (
+        <>
+          {t.settings.deleteCountFailed}{' '}
+          <Button type="button" variant="link" className="h-auto p-0" onClick={() => void recount()}>
+            {i18n.common.actions.retry}
+          </Button>
+        </>
+      );
+    }
+    if (!impact || countingImpact) return t.settings.deleteCounting;
+    const counts = t.settings.deleteCounts;
+    return t.settings.deleteObjectBody
+      .replace('{records}', plural(impact.recordCount, counts.records, getLocale()))
+      .replace('{fields}', plural(impact.fieldCount, counts.fields, getLocale()))
+      .replace('{relations}', plural(impact.relationCount, counts.relations, getLocale()));
+  };
+
   const titleCandidates = (fields ?? []).filter((f) => TITLE_ELIGIBLE.has(f.fieldType));
   const canActivate = (fields?.length ?? 0) > 0;
 
@@ -178,18 +231,20 @@ export default function CustomObjectDetailPage() {
 
         {object.status !== 'active' ? (
           <Button
-            disabled={!canActivate}
+            disabled={!canActivate || !canChange}
             title={canActivate ? undefined : t.settings.activateNeedsFields}
             onClick={() => patch({ status: 'active' })}
           >
             {t.settings.activate}
           </Button>
         ) : (
-          <Button variant="outline" onClick={() => patch({ status: 'disabled' })}>
+          <Button variant="outline" disabled={!canChange} onClick={() => patch({ status: 'disabled' })}>
             {t.settings.disable}
           </Button>
         )}
       </div>
+
+      {!(canChange && canChangeFields) && <ReadOnlyNotice />}
 
       <Tabs defaultValue="fields">
         <TabsList>
@@ -202,44 +257,55 @@ export default function CustomObjectDetailPage() {
 
         {/* ── Fields ─────────────────────────────────────────────────────── */}
         <TabsContent value="fields" className="space-y-4 pt-4">
-          <div className="flex justify-end">
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditingField(null);
-                setFieldDialogOpen(true);
-              }}
-            >
-              <Plus />
-              {t.settings.addField}
-            </Button>
-          </div>
+          {canChangeFields && (
+            <div className="flex justify-end">
+              <Button
+                size="sm"
+                onClick={() => {
+                  setEditingField(null);
+                  setFieldDialogOpen(true);
+                }}
+              >
+                <Plus />
+                {t.settings.addField}
+              </Button>
+            </div>
+          )}
 
-          <ListTable
-            columns={fieldColumns}
-            data={fields ?? []}
-            // Framed like the other settings lists, and kept as a table (frame and
-            // column headers) with one line inside when there is nothing to list.
-            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
-            rowKey={(field) => field.id}
-            rowLabel={(field) => field.name}
-            onRowClick={(field) => {
-              setEditingField(field);
-              setFieldDialogOpen(true);
-            }}
-            actions={fieldActions}
-            emptyMessage={<span className="text-sm">{t.settings.noFieldsTitle}</span>}
-            headerWhenEmpty
-          />
+          {fieldsFailed && !fields ? (
+            <ErrorState onRetry={() => void refetchFields()} />
+          ) : (
+            <ListTable
+              columns={fieldColumns}
+              data={fields ?? []}
+              // Framed like the other settings lists, and kept as a table (frame and
+              // column headers) with one line inside when there is nothing to list.
+              className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+              rowKey={(field) => field.id}
+              rowLabel={(field) => field.name}
+              onRowClick={
+                canChangeFields
+                  ? (field) => {
+                      setEditingField(field);
+                      setFieldDialogOpen(true);
+                    }
+                  : undefined
+              }
+              actions={canChangeFields ? fieldActions : undefined}
+              emptyMessage={<span className="text-sm">{t.settings.noFieldsTitle}</span>}
+              headerWhenEmpty
+            />
+          )}
         </TabsContent>
 
         {/* ── Relationships ──────────────────────────────────────────────── */}
         <TabsContent value="relationships" className="pt-4">
-          <LinksSection object={object} />
+          <LinksSection object={object} canChange={canChange} />
         </TabsContent>
 
         {/* ── Settings ───────────────────────────────────────────────────── */}
-        <TabsContent value="settings" className="space-y-4 pt-4">
+        <TabsContent value="settings" className="pt-4">
+          <fieldset disabled={!canChange} className="min-w-0 space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="text-base">{t.settings.general}</CardTitle>
@@ -369,6 +435,7 @@ export default function CustomObjectDetailPage() {
               </Button>
             </CardContent>
           </Card>
+          </fieldset>
         </TabsContent>
       </Tabs>
 
@@ -421,10 +488,9 @@ export default function CustomObjectDetailPage() {
         title={t.settings.deleteObjectTitle.replace('{object}', object.labelPlural)}
         // Row counts, not a vague warning: the user is about to destroy real
         // data and deserves to know how much before confirming.
-        description={t.settings.deleteObjectBody
-          .replace('{records}', String(impact?.recordCount ?? 0))
-          .replace('{fields}', String(impact?.fieldCount ?? 0))
-          .replace('{relations}', String(impact?.relationCount ?? 0))}
+        description={renderDeleteImpact()}
+        // Not before the count is there: "0 records" would be a lie.
+        confirmDisabled={!impactKnown}
         confirmLabel={t.settings.deleteObjectConfirm}
         variant="destructive"
         onConfirm={async () => {

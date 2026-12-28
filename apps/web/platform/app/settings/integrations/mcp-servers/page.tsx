@@ -6,6 +6,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import {
   Select,
@@ -111,7 +112,7 @@ export default function McpServersPage() {
   const [discoveringId, setDiscoveringId] = useState<string | null>(null);
 
   // Fetch MCP connections
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['mcp-connections'],
     queryFn: async () => {
       const client = await getClient();
@@ -388,7 +389,8 @@ export default function McpServersPage() {
           </Button>
         </div>
 
-        {!isLoading && (
+        {isError && !data && <ErrorState onRetry={() => void refetch()} />}
+        {data && (
           <ListTable
             columns={columns}
             data={connections}

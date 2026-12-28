@@ -119,6 +119,8 @@ export function WorkspaceSlugCard() {
         </div>
         <div className="flex flex-col items-stretch sm:items-end gap-1">
           <Button
+            // Not a submit button: Enter in a field of the form around it would press it.
+            type="button"
             variant="outline"
             onClick={() => setOpen(true)}
             disabled={!isOwner || !currentSlug}

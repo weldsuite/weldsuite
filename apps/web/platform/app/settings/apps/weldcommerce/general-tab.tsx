@@ -9,7 +9,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -171,7 +171,7 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
       </Form>
 
       {canUpdate && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           dirty={hasChanges}
           saving={update.isPending}
           onSave={() => void save()}

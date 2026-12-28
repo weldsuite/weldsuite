@@ -24,6 +24,7 @@ const m = vi.hoisted(() => ({
   removeDomain: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('sonner', () => ({ toast: { success: m.toastSuccess, error: m.toastError } }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => m.canManage }));
 vi.mock('@/lib/i18n/provider', async () => {

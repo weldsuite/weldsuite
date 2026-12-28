@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ShieldOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -347,7 +347,7 @@ function PolicyFields({ policy }: Readonly<{ policy: MergeSecuritySettings }>) {
         </fieldset>
 
         {canManage && (
-          <FloatingSaveBar
+          <SettingsSaveBar
             formId="weldmerge-security"
             dirty={form.formState.isDirty}
             saving={update.isPending}

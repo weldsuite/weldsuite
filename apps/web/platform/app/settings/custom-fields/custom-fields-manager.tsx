@@ -58,6 +58,9 @@ import {
   type CreateCustomFieldData,
   type UpdateCustomFieldData,
 } from '@/hooks/queries/use-settings-queries';
+import { ReadOnlyNotice } from '@/components/settings/read-only-notice';
+import { useMayChange } from '@/hooks/use-may-change';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 
 /** Sentinel entity value for the "All" view (every object type at once). */
 const ALL_ENTITY = 'all';
@@ -177,6 +180,7 @@ interface ColumnDeps {
   ts: Translator['settings']['customFields'];
   st: StringTranslator;
   isAll: boolean;
+  canChange: boolean;
   onEdit: (field: CustomFieldDefinition) => void;
   onDuplicate: (field: CustomFieldDefinition) => void;
   onDelete: (field: CustomFieldDefinition) => void;
@@ -188,6 +192,7 @@ function buildColumns({
   ts,
   st,
   isAll,
+  canChange,
   onEdit,
   onDuplicate,
   onDelete,
@@ -238,20 +243,24 @@ function buildColumns({
         />
       ),
     },
-    {
-      id: 'actions',
-      enableHiding: false,
-      cell: ({ row }) => (
-        <ActionsCell
-          field={row.original}
-          t={t}
-          duplicateLabel={ts.duplicate}
-          onEdit={onEdit}
-          onDuplicate={onDuplicate}
-          onDelete={onDelete}
-        />
-      ),
-    },
+    ...(canChange
+      ? [
+          {
+            id: 'actions',
+            enableHiding: false,
+            cell: ({ row }: { row: Row<CustomFieldDefinition> }) => (
+              <ActionsCell
+                field={row.original}
+                t={t}
+                duplicateLabel={ts.duplicate}
+                onEdit={onEdit}
+                onDuplicate={onDuplicate}
+                onDelete={onDelete}
+              />
+            ),
+          } satisfies ColumnDef<CustomFieldDefinition>,
+        ]
+      : []),
   ];
 }
 
@@ -315,7 +324,8 @@ export function CustomFieldsManager() {
   const createEntityType = isAll ? ENTITY_TYPES[0].value : selectedEntityType;
 
   // TanStack Query hooks
-  const { data: fieldsResult, isLoading } = useCustomFields(isAll ? undefined : selectedEntityType);
+  const { data: fieldsResult, isLoading, isError, refetch } = useCustomFields(isAll ? undefined : selectedEntityType);
+  const canChange = useMayChange('settings:manage');
   const createMutation = useCreateCustomField();
   const updateMutation = useUpdateCustomField();
   const deleteMutation = useDeleteCustomField();
@@ -388,11 +398,12 @@ export function CustomFieldsManager() {
         ts,
         st,
         isAll,
+        canChange,
         onEdit: handleEdit,
         onDuplicate: handleDuplicate,
         onDelete: setDeletingField,
       }),
-    [handleEdit, handleDuplicate, t, ts, isAll, st],
+    [handleEdit, handleDuplicate, t, ts, isAll, canChange, st],
   );
 
   const table = useReactTable({
@@ -428,6 +439,16 @@ export function CustomFieldsManager() {
         <TableRow>
           <TableCell colSpan={columns.length} className="h-24 text-center">
             <span className="text-sm text-muted-foreground">{ts.loading}</span>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (isError && !fieldsResult) {
+      return (
+        <TableRow>
+          <TableCell colSpan={columns.length}>
+            <ErrorState onRetry={() => void refetch()} className="border-0 bg-transparent" />
           </TableCell>
         </TableRow>
       );
@@ -471,6 +492,8 @@ export function CustomFieldsManager() {
           {ts.description}
         </p>
       </div>
+
+      {!canChange && <ReadOnlyNotice />}
 
       {/* Toolbar + table grouped tight */}
       <div className="space-y-3">
@@ -586,10 +609,12 @@ export function CustomFieldsManager() {
                 })}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="sm" className="h-8" onClick={handleOpenCreate}>
-            <Plus className="h-4 w-4 mr-0.5" />
-            {ts.addField}
-          </Button>
+          {canChange && (
+            <Button size="sm" className="h-8" onClick={handleOpenCreate}>
+              <Plus className="h-4 w-4 mr-0.5" />
+              {ts.addField}
+            </Button>
+          )}
         </div>
       </div>
 

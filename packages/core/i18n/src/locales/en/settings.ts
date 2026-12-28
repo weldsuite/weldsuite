@@ -1,6 +1,7 @@
 export const settings = {
     title: 'Settings',
     general: 'General',
+    readOnlyNotice: 'You can look at these settings, but not change them. Ask an admin if something needs to change.',
     company: 'Company',
     accounting: 'Accounting',
     taxes: 'Taxes',
@@ -4101,6 +4102,10 @@ export const settings = {
       noTemplatesForEntity: 'No templates yet for {entity}.',
       searchPlaceholder: 'Search templates',
       noMatch: 'No templates match your search.',
+      deleteDialog: {
+        title: 'Delete the template “{name}”?',
+        description: 'It is no longer offered when someone creates a record. Records that were made with it stay as they are. This can’t be undone.',
+      },
       openMenu: 'Open menu',
       menu: {
         edit: 'Edit',

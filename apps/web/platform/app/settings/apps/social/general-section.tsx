@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Label } from '@weldsuite/ui/components/label';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
@@ -111,7 +111,7 @@ export function SocialGeneralSettings() {
         </Card>
 
       </form>
-      <FloatingSaveBar
+      <SettingsSaveBar
         formId="social-general-settings"
         dirty={formState.isDirty}
         saving={updateSettings.isPending}

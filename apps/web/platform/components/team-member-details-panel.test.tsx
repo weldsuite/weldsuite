@@ -67,7 +67,6 @@ vi.mock('@/components/customer-detail/sections/activity-section', () => ({ Activ
 vi.mock('@/components/team-member-panel/tabs/overview-tab', () => ({ OverviewTab: () => null }));
 vi.mock('@/components/team-member-panel/tabs/common-tab', () => ({ CommonTab: () => null }));
 vi.mock('@/components/team-member-panel/tabs/activity-tab', () => ({ ActivityTab: () => null }));
-vi.mock('@/components/team-member-panel/role-label', () => ({ getRoleLabel: (role: string) => role }));
 vi.mock('@/lib/apps/app-registry', () => ({ APP_REGISTRY: {} }));
 vi.mock('@weldsuite/ui/components/drawer-field-settings', () => ({ DrawerFieldSettings: () => null }));
 vi.mock('@weldsuite/ui/components/page-tabs', () => ({

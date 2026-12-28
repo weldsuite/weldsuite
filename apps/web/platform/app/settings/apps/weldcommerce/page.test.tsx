@@ -20,6 +20,7 @@ const env = vi.hoisted(() => ({
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@tanstack/react-router', () => ({
   useSearch: () => env.search,

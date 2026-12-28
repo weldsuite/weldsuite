@@ -5,6 +5,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
@@ -101,7 +102,7 @@ export function EcommerceConnectorSettingsPage({
   const canManage = canAny('integrations:update', 'weldconnect:integrations:update');
 
   const queryClient = useQueryClient();
-  const { data, isLoading } = useConnectorCatalog();
+  const { data, isLoading, isError, refetch } = useConnectorCatalog();
   const disconnect = useDisconnectConnector();
   const [pendingConnect, setPendingConnect] = useState<ConnectorCatalogEntry | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -136,6 +137,14 @@ export function EcommerceConnectorSettingsPage({
 
   if (isLoading || permissionsLoading) {
     return <IntegrationDetailSkeleton />;
+  }
+
+  if (isError && !data) {
+    return (
+      <div className="mx-auto w-full max-w-4xl p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
   }
 
   // The backend's catalog leaves out what this edition doesn't run (Odoo on Global).
