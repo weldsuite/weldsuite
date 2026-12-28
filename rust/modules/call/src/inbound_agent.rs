@@ -75,6 +75,9 @@ const LOST_AFTER: Duration = Duration::from_secs(150);
 /// The longest conversation with the agent; then a person takes over.
 const MAX_ROUNDS: i32 = 40;
 const MAX_MINUTES: i64 = 15;
+/// How often in a row the agent asks a caller it could not make out to say it
+/// again; then a person takes over.
+const MAX_SAY_AGAIN: usize = 2;
 
 /// Model calls in one turn: up to three tool rounds and the answer.
 const MAX_STEPS: usize = 4;
@@ -656,8 +659,23 @@ impl Live<'_> {
             return self.reply(&conversation, round, still_there, true).await;
         };
         let words = self.transcribe(&language, audio).await?;
+        let too_long = round >= MAX_ROUNDS || self.minutes() >= MAX_MINUTES;
         if words.is_empty() {
             let again = say(&language, "call.agentSayAgain");
+            // A noisy line is heard as speech every time; asking on and on
+            // would only cost money.
+            let asked = conversation
+                .lines
+                .iter()
+                .rev()
+                .take_while(|line| !line.caller && line.text == again)
+                .count();
+            if too_long {
+                return self.hand_over(Leaves::TooLong).await;
+            }
+            if asked >= MAX_SAY_AGAIN {
+                return self.hand_over(Leaves::Failed).await;
+            }
             return self.reply(&conversation, round, again, false).await;
         }
         self.write_down(&conversation, round, &words, true, false)
@@ -667,7 +685,7 @@ impl Live<'_> {
             text: words,
             still_there: false,
         });
-        if round >= MAX_ROUNDS || self.minutes() >= MAX_MINUTES {
+        if too_long {
             return self.hand_over(Leaves::TooLong).await;
         }
         let transferring = say(&language, "call.agentTransferring");

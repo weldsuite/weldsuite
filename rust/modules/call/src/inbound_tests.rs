@@ -1789,6 +1789,32 @@ async fn a_silent_caller_is_asked_once_and_then_the_agent_hangs_up() {
     assert_eq!(agent.rig.jobs.named(INBOUND_SUMMARY_JOB).len(), 0);
 }
 
+/// Noise that is taken for speech each time does not keep the agent asking.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_line_that_cannot_be_made_out_goes_to_the_team() {
+    let ai = FakeProvider::new()
+        .reply_text("audio")
+        .reply_text("")
+        .reply_text("audio")
+        .reply_text("")
+        .reply_text("audio")
+        .reply_text("");
+    let Some(agent) = AgentCall::new(ai).await else {
+        return;
+    };
+    agent.rig.member().await;
+    agent.start().await;
+    for round in 0..3 {
+        agent.listens(round).await;
+        agent.utterance(round, Some(SAID)).await;
+    }
+    agent.stage("queue").await;
+    assert_eq!(agent.events("ai_handed_over").await, 1);
+    // The opening and two requests to say it again.
+    assert_eq!(agent.lines().await.len(), 3);
+    assert_eq!(agent.asked().len(), 0);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_model_that_fails_hands_the_caller_to_the_team() {
     let ai = FakeProvider::new()
