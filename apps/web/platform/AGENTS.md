@@ -81,6 +81,7 @@ from `@weldsuite/i18n`: add a label there, in `en`, `nl`, `es` and `fr`.
 | Stat tiles | `kpi-card` (`KpiGrid`, `KpiCard`); a tile that links: `@/components/kpi-card-link` |
 | Page shells | `page-layout` (`DashboardPage`, `DetailPage`, `DetailHeader`, `TabBody`), `settings-layout` (`SettingsPage`, `SettingsSection`, `SettingRow`), `section-card`, `list-detail-layout`, `page-tabs` |
 | Lists and detail panels | `list-table`, `entity-detail-panel` |
+| Highlight that glides to a list's active item | `glide-indicator` (`GlideIndicator`) |
 | Read-only label/value grid | `field-grid` (`FieldGrid`) |
 | "All …" filter dropdown | `filter-select` (`FilterSelect`) |
 | Number field | `number-input` (`NumberInput`) |

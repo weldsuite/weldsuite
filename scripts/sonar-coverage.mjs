@@ -21,8 +21,8 @@
  * OPS-010); a change to a module most of a workspace imports still runs most
  * of its tests, which may not fit the time budget, and a run that is cut off
  * writes no report at all. So the tests in the folders of the changed files run
- * first, with a report of their own that stays when the wider run times out;
- * the scan adds the two together. A changed file no test reaches is reported at 0%, as Sonar
+ * first, in every workspace before any wider run, with a report of their own
+ * that stays when the wider run times out; the scan adds the two together. A changed file no test reaches is reported at 0%, as Sonar
  * counts it anyway. A workspace with neither is skipped with a warning (Sonar
  * then counts its changed lines as uncovered). Failing tests don't stop the
  * scan: the run keeps what it covered, and the unit test jobs report the
@@ -221,20 +221,32 @@ function collect(dir, files, { label, suffix, run }) {
   reports.push(report);
 }
 
+/** Runs `run` unless the budget is all but gone, which it notes. */
+function withinBudget(dir, label, run) {
+  if (deadline - Date.now() < 60_000) notes.push(`${dir}: ${label} skipped, the coverage budget is used up`);
+  else run();
+}
+
+// The short runs of every workspace first, so that one whose wider run uses up
+// the budget doesn't leave the next without any report.
 for (const [dir, { runner, files }] of byWorkspace) {
-  if (deadline - Date.now() < 60_000) {
-    notes.push(`${dir}: skipped, the coverage budget is used up`);
-    continue;
-  }
   if (runner === 'node') {
-    collect(dir, files, { label: 'node --test suite for', suffix: '', run: () => runNodeTest(dir, deadline) });
+    withinBudget(dir, 'node --test suite', () =>
+      collect(dir, files, { label: 'node --test suite for', suffix: '', run: () => runNodeTest(dir, deadline) }),
+    );
     continue;
   }
   const beside = testsBeside(dir, files);
-  if (beside.length) {
-    collect(dir, files, { label: 'tests beside', suffix: '-beside', run: () => runVitest(dir, files, deadline, beside) });
-  }
-  collect(dir, files, { label: 'tests related to', suffix: '', run: () => runVitest(dir, files, deadline) });
+  if (!beside.length) continue;
+  withinBudget(dir, 'tests beside changed files', () =>
+    collect(dir, files, { label: 'tests beside', suffix: '-beside', run: () => runVitest(dir, files, deadline, beside) }),
+  );
+}
+for (const [dir, { runner, files }] of byWorkspace) {
+  if (runner !== 'vitest') continue;
+  withinBudget(dir, 'tests related to changed files', () =>
+    collect(dir, files, { label: 'tests related to', suffix: '', run: () => runVitest(dir, files, deadline) }),
+  );
 }
 
 if (reports.length) {
