@@ -185,7 +185,8 @@ async fn the_overview_and_metrics_need_analytics_read() {
 
 #[tokio::test]
 async fn the_numbers_need_the_campaigns() {
-    let analyst = app(lazy_pool(), &[ANALYTICS_READ]);
+    let Some(db) = tenant() else { return };
+    let analyst = app(db, &[ANALYTICS_READ]);
     let asks = json!([{ "id": "reach.sent", "groupBy": "campaign" }]);
     let found = results(&analyst, RANGE, &asks).await;
     assert_eq!(found[0]["error"]["code"], "FORBIDDEN", "{}", found[0]);
