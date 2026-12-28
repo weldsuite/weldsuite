@@ -40,7 +40,7 @@ export function sortReleases(releases: readonly ProjectRelease[]): ProjectReleas
     .sort((a, b) => (a.targetDate ?? '9999').localeCompare(b.targetDate ?? '9999') || byName(a, b));
   const released = releases
     .filter((release) => release.status === 'released')
-    .sort((a, b) => (b.releasedAt ?? '').localeCompare(a.releasedAt ?? '') || byName(b, a));
+    .sort((a, b) => (b.releasedAt ?? '').localeCompare(a.releasedAt ?? '') || -byName(a, b));
   return [...planned, ...released];
 }
 
