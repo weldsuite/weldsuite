@@ -617,6 +617,7 @@
   "Failed to dismiss checklist": "Неуспешно отхвърляне на контролния списък",
   "Failed to download attachment": "Прикаченият файл не можа да се изтегли",
   "Failed to duplicate chart": "Неуспешно дублиране на диаграма",
+  "Failed to duplicate folder": "Папката не можа да бъде дублирана",
   "Failed to duplicate report": "Дублирането на отчета не бе успешно",
   "Failed to duplicate rule": "Неуспешно дублиране на правило",
   "Failed to duplicate template": "Неуспешно дублиране на шаблон",

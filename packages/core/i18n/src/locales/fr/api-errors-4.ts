@@ -261,6 +261,7 @@ export const apiErrors: Record<string, string> = {
   "This file is already a spreadsheet": "Ce fichier est déjà une feuille de calcul",
   "This file type is not allowed": "Ce type de fichier n'est pas autorisé",
   "This folder holds files you cannot change, so it cannot be deleted permanently. Their owners can move or delete them first": "Ce dossier contient des fichiers que vous ne pouvez pas modifier, il ne peut donc pas être supprimé définitivement. Leurs propriétaires peuvent d'abord les déplacer ou les supprimer",
+  "This folder is too large to duplicate at once": "Ce dossier est trop volumineux pour être dupliqué en une fois",
   "This form cannot send emails right now. Try again later.": "Ce formulaire ne peut pas envoyer d'e-mails pour le moment. Réessayez plus tard.",
   "This form does not ask for a verified email.": "Ce formulaire ne demande pas d'e-mail vérifié.",
   "This form has no published version to go back to.": "Ce formulaire n'a pas de version publiée à laquelle revenir.",

@@ -55,14 +55,13 @@ export default function FullScreenDocumentPage() {
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
         {backButton}
         <h1 className="min-w-0 truncate text-sm font-medium">{name}</h1>
-        <span
-          role="status"
+        <output
           className={cn('ml-auto shrink-0 px-2 text-xs', status === 'error' ? 'text-destructive' : 'text-muted-foreground')}
         >
           {status === 'error' && t.documentStatus.notSaved}
           {status === 'saved' && t.documentStatus.saved}
           {(status === 'dirty' || status === 'saving') && t.documentStatus.saving}
-        </span>
+        </output>
         {status === 'error' && (
           <Button type="button" variant="outline" size="sm" className="h-7 shrink-0" onClick={saveNow}>
             {t.documentStatus.saveAgain}

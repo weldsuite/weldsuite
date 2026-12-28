@@ -83,35 +83,31 @@ export function Toolbar({ controller }: { controller: DocController }) {
       key: 'style',
       divider: true,
       node: (
-        <>
-          <Menu
-            label={tt.styles}
-            disabled={ro}
-            className="gap-1 pl-2 pr-1.5"
-            trigger={<span className="max-w-40 truncate text-left text-xs">{paragraphStyle ? (ts[paragraphStyle as keyof typeof ts] ?? controller.doc.styles.get(paragraphStyle)?.name) : ''}</span>}
-            items={PARAGRAPH_STYLES.map((id) => ({
-              key: id,
-              label: <StylePreview controller={controller} id={id} label={ts[id]} />,
-              checked: paragraphStyle === id,
-              onSelect: () => controller.setParagraphStyle(id),
-            }))}
-          />
-        </>
+        <Menu
+          label={tt.styles}
+          disabled={ro}
+          className="gap-1 pl-2 pr-1.5"
+          trigger={<span className="max-w-40 truncate text-left text-xs">{paragraphStyle ? (ts[paragraphStyle as keyof typeof ts] ?? controller.doc.styles.get(paragraphStyle)?.name) : ''}</span>}
+          items={PARAGRAPH_STYLES.map((id) => ({
+            key: id,
+            label: <StylePreview controller={controller} id={id} label={ts[id]} />,
+            checked: paragraphStyle === id,
+            onSelect: () => controller.setParagraphStyle(id),
+          }))}
+        />
       ),
     },
     {
       key: 'font',
       divider: true,
       node: (
-        <>
-          <Menu
-            label={tt.font}
-            disabled={ro}
-            className="gap-1 pl-2 pr-1.5"
-            trigger={<span className="max-w-40 truncate text-left text-xs" style={{ fontFamily: style.font }}>{style.font}</span>}
-            items={FONTS.map((font) => ({ key: font, label: <span style={{ fontFamily: font }}>{font}</span>, checked: style.font === font, onSelect: () => controller.setTextStyle({ font }) }))}
-          />
-        </>
+        <Menu
+          label={tt.font}
+          disabled={ro}
+          className="gap-1 pl-2 pr-1.5"
+          trigger={<span className="max-w-40 truncate text-left text-xs" style={{ fontFamily: style.font }}>{style.font}</span>}
+          items={FONTS.map((font) => ({ key: font, label: <span style={{ fontFamily: font }}>{font}</span>, checked: style.font === font, onSelect: () => controller.setTextStyle({ font }) }))}
+        />
       ),
     },
     {
