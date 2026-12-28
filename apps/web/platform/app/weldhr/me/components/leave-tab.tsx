@@ -93,11 +93,11 @@ export function MyLeaveList({ canRequest }: Readonly<{ canRequest: boolean }>) {
             <span className="truncate font-medium">{r.leaveTypeName ?? '—'}</span>
           </p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground @min-[512px]:hidden">
             {formatDate(r.startDate)} – {formatDate(r.endDate)} ·{' '}
             <DayCount days={r.days} startDate={r.startDate} endDate={r.endDate} format={(days) => `${days}d`} />
           </p>
-          <div className="mt-1 @lg:hidden">
+          <div className="mt-1 @min-[512px]:hidden">
             <StatusBadge group="leave" status={r.status} />
           </div>
         </div>

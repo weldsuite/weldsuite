@@ -1881,6 +1881,7 @@ export const weldconnect = {
     saving: 'Guardando...',
     save: 'Guardar',
     addStep: 'Añadir paso',
+    stepSettings: 'Ajustes del paso',
     cancel: 'Cancelar',
     selectStep: 'Selecciona un paso para editarlo o haz clic en + para añadir uno nuevo',
     stepType: 'Tipo: {type}',

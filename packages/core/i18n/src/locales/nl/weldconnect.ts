@@ -1782,6 +1782,7 @@ export const weldconnect = {
     saving: 'Opslaan...',
     save: 'Opslaan',
     addStep: 'Stap toevoegen',
+    stepSettings: 'Instellingen van de stap',
     cancel: 'Annuleren',
     selectStep: 'Selecteer een stap om te bewerken of klik op + om een nieuwe stap toe te voegen',
     stepType: 'Type: {type}',

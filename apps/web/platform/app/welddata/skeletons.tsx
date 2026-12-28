@@ -8,14 +8,14 @@ import { EntityGridSkeleton } from '@/components/entity-grid/components/grid-ske
  */
 
 /**
- * Find leads (`/welddata`): the 400px filter panel on the left, the results
+ * Find leads (`/welddata`): the filter panel on the left (from `lg`), the results
  * grid beside it. The grid skeleton announces loading, so the row is a plain
  * box rather than a `ScreenSkeleton` (which would announce it a second time).
  */
 export function DataFindLeadsSkeleton() {
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
-      <aside aria-hidden="true" className="w-[400px] shrink-0 space-y-5 border-r p-4 pr-3">
+      <aside aria-hidden="true" className="hidden w-[320px] shrink-0 space-y-5 border-r p-4 pr-3 lg:block xl:w-[400px]">
         <Skeleton className="h-9 w-full" />
         <div className="space-y-2">
           <Skeleton className="h-4 w-28" />
