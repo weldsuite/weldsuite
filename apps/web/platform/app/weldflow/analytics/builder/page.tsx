@@ -232,10 +232,10 @@ export default function ProjectsAnalyticsBuilderPage() {
 
   return (
     // Edge to edge: cancel the WeldFlow layout's page padding and fill the space under the header.
-    <div className="-mx-3 md:-mx-4 -mt-3 md:-mt-4 flex min-h-0 flex-1 overflow-hidden bg-gray-50/50 dark:bg-background/50">
+    <div className="-mx-3 md:-mx-4 -mt-3 md:-mt-4 flex min-h-0 flex-1 overflow-hidden bg-gray-50/50 max-md:flex-col max-md:overflow-y-auto dark:bg-background/50">
 
       {/* Center - Preview */}
-      <div className="flex-1 flex flex-col relative overflow-visible">
+      <div className="flex-1 flex flex-col relative overflow-visible max-md:flex-none">
         <div className="w-full h-full flex flex-col overflow-visible">
           {/* Chart Type Selector - Top Left */}
           <div className="absolute top-6 left-6 z-10">
@@ -275,7 +275,7 @@ export default function ProjectsAnalyticsBuilderPage() {
             </Button>
           </div>
 
-          <div className="flex-1 flex items-center justify-center p-8 overflow-visible">
+          <div className="flex-1 flex items-center justify-center p-8 overflow-visible max-md:px-3 max-md:pt-20 max-md:pb-6">
             <div className="w-full max-w-3xl relative z-20 overflow-visible">
                 <Card className="border-gray-200/50 dark:border-border/50 shadow-none overflow-visible">
                   <CardHeader className="gap-0.5 pb-3">
@@ -303,7 +303,7 @@ export default function ProjectsAnalyticsBuilderPage() {
       </div>
 
       {/* Right Sidebar - Settings */}
-      <div className="w-[360px] bg-white dark:bg-background border-l border-gray-200/50 dark:border-border/50 flex flex-col overflow-hidden">
+      <div className="w-full shrink-0 border-t md:w-[360px] md:border-t-0 md:border-l bg-white dark:bg-background border-gray-200/50 dark:border-border/50 flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-gray-100 dark:border-border/50 flex-shrink-0">
           <h2 className="text-sm font-semibold text-gray-900 dark:text-foreground">{t.projects.analyticsBuilder.chartConfiguration}</h2>

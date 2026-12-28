@@ -65,8 +65,8 @@ export default function SprintAnalyticsPage() {
   else if (sprints.isError) body = <ErrorState message={copy.loadFailed} onRetry={() => void sprints.refetch()} />;
   else {
     body = (
-      <div className="grid gap-4">
-        <KpiGrid>
+      <div className="@container grid grid-cols-[minmax(0,1fr)] gap-4">
+        <KpiGrid fit="container" className="gap-4 @[40rem]:grid-cols-2 @[60rem]:grid-cols-4">
           <KpiCard icon={TrendingUp} label={copy.kpi.averageVelocity} value={points(kpis.averageVelocity)} hint={copy.kpi.averageHint} />
           <KpiCard icon={Gauge} label={copy.kpi.lastVelocity} value={points(kpis.lastVelocity)} hint={copy.kpi.lastHint} />
           <KpiCard
@@ -83,7 +83,7 @@ export default function SprintAnalyticsPage() {
           />
         </KpiGrid>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @4xl:grid-cols-2">
           <SectionCard title={copy.burndown}>
             {active ? <ActiveBurndown projectId={projectId} sprintId={active.id} name={active.name} /> : <EmptyText>{copy.noActive}</EmptyText>}
           </SectionCard>

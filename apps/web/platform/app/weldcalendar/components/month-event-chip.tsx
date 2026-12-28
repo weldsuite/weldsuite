@@ -2,6 +2,7 @@ import type { ComponentProps, CSSProperties, MouseEvent } from 'react';
 import { Sparkles } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
+import { eventTextColor } from '../lib/event-text-color';
 import { eventStatusKind, statusSurfaceClass, statusSurfaceStyle, statusTitleClass } from '../lib/event-status';
 
 /**
@@ -10,7 +11,7 @@ import { eventStatusKind, statusSurfaceClass, statusSurfaceStyle, statusTitleCla
  * that fit in a cell can be computed from the row height alone.
  */
 export const MONTH_CHIP_CLASS =
-  'h-5 w-full min-w-0 justify-start gap-1 px-1.5 py-0 rounded-[6px] text-left text-[11px] leading-none font-medium border-0 text-white transition-all';
+  'h-5 w-full min-w-0 justify-start gap-1 px-1.5 py-0 rounded-[6px] text-left text-[11px] leading-none font-medium border-0 transition-all';
 
 interface MonthEventChipProps
   extends Omit<ComponentProps<typeof Button>, 'children' | 'style'> {
@@ -50,7 +51,7 @@ export function MonthEventChip({
       variant="ghost"
       data-status={kind === 'confirmed' ? undefined : kind}
       className={cn(MONTH_CHIP_CLASS, statusSurfaceClass(kind), className)}
-      style={{ backgroundColor: color, ...statusSurfaceStyle(kind), ...style }}
+      style={{ backgroundColor: color, color: eventTextColor(color), ...statusSurfaceStyle(kind), ...style }}
       {...props}
     >
       {time ? (

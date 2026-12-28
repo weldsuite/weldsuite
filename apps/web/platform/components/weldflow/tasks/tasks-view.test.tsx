@@ -35,4 +35,14 @@ describe('TasksView', () => {
     expect(screen.getAllByText('Tomorrow').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Dec 21/).length).toBeGreaterThan(0);
   });
+
+  it('lists an overdue task of an earlier week only under Overdue', async () => {
+    render(
+      <I18nProvider initialLanguage="en">
+        <TasksView initialTasks={[task('a', 'Long overdue', '2026-12-01T11:00:00.000Z'), task('b', 'Next month', '2027-01-20T11:00:00.000Z')] as never} />
+      </I18nProvider>,
+    );
+    expect(await screen.findAllByText('Long overdue')).toHaveLength(1);
+    expect(screen.getAllByText('Next month')).toHaveLength(1);
+  });
 });

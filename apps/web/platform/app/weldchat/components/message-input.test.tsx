@@ -598,6 +598,43 @@ describe('MessageInput: submit override', () => {
   });
 });
 
+describe('MessageInput: unsent text without a channel', () => {
+  const composer = (key: string, onSubmitOverride = vi.fn()) => (
+    <MessageInput key={key} channelId="" unsentKey={key} onSubmitOverride={onSubmitOverride} />
+  );
+
+  it('comes back on its own record, and is gone once sent', async () => {
+    const { container, rerender } = render(composer('task:a'));
+    type(editorOf(container), 'half a message');
+
+    rerender(composer('task:b'));
+    expect(editorOf(container).textContent).toBe('');
+
+    rerender(composer('task:a'));
+    expect(editorOf(container).textContent).toBe('half a message');
+    await act(async () => {
+      fireEvent.keyDown(editorOf(container), { key: 'Enter' });
+    });
+
+    rerender(composer('task:b'));
+    rerender(composer('task:a'));
+    expect(editorOf(container).textContent).toBe('');
+  });
+
+  it('keeps a message that failed after the person moved on', async () => {
+    let reject: (error: Error) => void = () => {};
+    const { container, rerender } = render(composer('task:c', vi.fn(() => new Promise<void>((_, rej) => (reject = rej)))));
+    type(editorOf(container), 'did not arrive');
+    fireEvent.keyDown(editorOf(container), { key: 'Enter' });
+    rerender(composer('task:d'));
+    await act(async () => reject(new Error('offline')));
+    expect(editorOf(container).textContent).toBe('');
+
+    rerender(composer('task:c'));
+    expect(editorOf(container).textContent).toBe('did not arrive');
+  });
+});
+
 describe('MessageInput: draft restore', () => {
   it('renders a restored draft with chips instead of raw tokens', () => {
     const { container } = render(<MessageInput channelId="ch_1" />);

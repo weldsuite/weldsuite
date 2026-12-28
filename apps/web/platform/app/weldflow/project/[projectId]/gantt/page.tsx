@@ -1318,6 +1318,7 @@ const GanttPage = () => {
                               name={feature.owner.name}
                               picture={feature.owner.image}
                               className="h-4 w-4"
+                              fallbackClassName="text-foreground"
                             />
                           )}
                         </GanttFeatureItem>

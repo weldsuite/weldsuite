@@ -5,6 +5,7 @@
 
 import { useCallback, useMemo } from 'react';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { parseCalendarDay } from '@/lib/calendar-day';
 import { useI18n } from '@/lib/i18n/provider';
 import { useProjectMembers } from '@/hooks/queries/use-projects-queries';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
@@ -56,6 +57,12 @@ export function useGovernance(projectId: string) {
   return { abilities, members, memberOf, memberOptions: options };
 }
 
+/** A stored day (midnight UTC) as that day in every time zone, a moment as its day here. */
+function formatDay(iso: string | null | undefined, formatter: Intl.DateTimeFormat): string {
+  const day = parseCalendarDay(iso);
+  return day ? formatter.format(day) : '';
+}
+
 /** Dates and numbers in the user's language. */
 export function useFormatters() {
   const { language } = useI18n();
@@ -63,12 +70,12 @@ export function useFormatters() {
   return useMemo(
     () => ({
       date: (iso: string | null | undefined): string =>
-        iso ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)) : '',
+        formatDay(iso, new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })),
       shortDate: (iso: string | null | undefined): string =>
-        iso ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso)) : '',
+        formatDay(iso, new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })),
       month: (period: string): string => {
         const [year, month] = period.split('-').map(Number) as [number, number];
-        return new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit' }).format(new Date(Date.UTC(year, month - 1, 1)));
+        return new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)));
       },
       /** A numeric column's text as a number in the user's language ("1.090"), with its unit. */
       value: (text: string | null | undefined, unit?: string | null): string => {

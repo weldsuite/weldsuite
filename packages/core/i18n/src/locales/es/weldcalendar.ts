@@ -211,6 +211,7 @@ export const weldcalendar = {
     filterTypeOther: 'Otro',
   },
   calendarView: {
+    eventsLoadFailed: 'No se pudieron cargar tus eventos',
     today: 'Hoy',
     searchPlaceholder: 'Buscar eventos...',
     newEvent: 'Nuevo Evento',

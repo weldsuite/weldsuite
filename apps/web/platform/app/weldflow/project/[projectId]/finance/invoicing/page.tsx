@@ -84,7 +84,7 @@ export default function ProjectInvoicingPage() {
         </p>
       ) : null}
 
-      <KpiGrid>
+      <KpiGrid fit="container" className="@[20rem]:grid-cols-1 @[28rem]:grid-cols-2 @[40rem]:grid-cols-3 @[60rem]:grid-cols-4">
         <AmountCard label={copy.invoiced} amounts={data.invoiced} icon={Receipt} />
         <AmountCard label={copy.draft} amounts={data.draft} icon={FilePen} />
         {data.unbilled ? (
