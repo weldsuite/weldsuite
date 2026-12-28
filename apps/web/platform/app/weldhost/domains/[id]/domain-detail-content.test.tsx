@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { en } from '@weldsuite/i18n/locales/en';
@@ -12,6 +12,7 @@ const env = vi.hoisted(() => ({
   forwarding: false,
   searchParams: new URLSearchParams(),
   createRecord: vi.fn(),
+  deleteRecord: vi.fn(),
   toggleAutoRenew: vi.fn(),
 }));
 
@@ -37,10 +38,12 @@ vi.mock('@/contexts/breadcrumb-context', async (importOriginal) => ({
 vi.mock('@/hooks/queries/use-host-queries', () => {
   const mutation = () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false });
   return {
+    getDnsRecordLocks: () => [],
+    isDnsRecordLocked: () => false,
     useToggleAutoRenew: () => ({ mutate: vi.fn(), mutateAsync: env.toggleAutoRenew, isPending: false }),
     useCreateDnsRecord: () => ({ mutate: vi.fn(), mutateAsync: env.createRecord, isPending: false }),
     useUpdateDnsRecord: mutation,
-    useDeleteDnsRecord: mutation,
+    useDeleteDnsRecord: () => ({ mutate: vi.fn(), mutateAsync: env.deleteRecord, isPending: false }),
     useDomainForwardingAvailable: () => env.forwarding,
     useDomainCertificates: () => ({ data: [], isPending: false, isError: false }),
   };
@@ -157,6 +160,33 @@ describe('DomainDetailContent Add Record', () => {
 
     expect(toast.error).toHaveBeenCalledWith(td.invalidIpv4);
     expect(env.createRecord).not.toHaveBeenCalled();
+  });
+});
+
+describe('DomainDetailContent DNS records', () => {
+  it('deletes a record only once confirmed', async () => {
+    const record = { id: 'dns_1', type: 'A', name: 'shop', content: '192.0.2.1', ttl: 3600 };
+    renderWithProviders(
+      <DomainDetailContent
+        domain={domain()}
+        dnsZone={{ provider: 'hetzner', externalZoneId: 'zone_1' } as never}
+        dnsRecords={[record] as never}
+        dnsTemplates={[]}
+      />,
+    );
+    const question = { name: td.deleteConfirm.replace('{type}', 'A').replace('{name}', 'shop') };
+    // The bin has no name of its own; it follows the row's Edit.
+    const bin = screen.getByRole('button', { name: td.edit }).nextElementSibling!;
+    await userEvent.click(bin);
+    await screen.findByRole('dialog', question);
+    await userEvent.click(screen.getByRole('button', { name: en.common.actions.cancel }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(env.deleteRecord).not.toHaveBeenCalled();
+
+    await userEvent.click(bin);
+    await screen.findByRole('dialog', question);
+    await userEvent.click(screen.getByRole('button', { name: en.common.actions.delete }));
+    await waitFor(() => expect(env.deleteRecord).toHaveBeenCalledOnce());
   });
 });
 

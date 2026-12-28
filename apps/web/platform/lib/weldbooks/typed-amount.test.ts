@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseTypedNumber, typedCents, typedNumberText } from './typed-amount';
+import { parseTypedNumber, typedCents, typedCentsText, typedNumberText } from './typed-amount';
 import { setWorkspaceFormat } from './workspace-format';
 
 afterEach(() => setWorkspaceFormat({}));
@@ -18,6 +18,8 @@ describe('amounts typed with a Dutch company', () => {
     setWorkspaceFormat({ moneyLocale: 'nl-NL' });
     expect(typedNumberText('1.1250')).toBe('1,125');
     expect(parseTypedNumber(typedNumberText('1.1250'))).toBe(1.125);
+    expect(typedCentsText(375000)).toBe('3750,00');
+    expect(typedCents(typedCentsText(375000))).toBe(375000);
   });
 });
 

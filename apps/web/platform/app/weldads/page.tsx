@@ -1,7 +1,6 @@
 import { Megaphone, Link2, BarChart3 } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
 import {
-  useWeldAdsConnections,
   useWeldAdsAccounts,
   useWeldAdsCampaigns,
 } from '@/hooks/queries/use-weldads-queries';
@@ -9,23 +8,15 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KpiCardLink } from '@/components/kpi-card-link';
 
 function useOverviewCounts() {
-  const connections = useWeldAdsConnections();
-  // The ad accounts are read per connection, as the Ad accounts page does.
-  const connectionId = connections.data?.[0]?.id;
-  const accounts = useWeldAdsAccounts(connectionId);
+  const accounts = useWeldAdsAccounts();
   const campaigns = useWeldAdsCampaigns({ limit: 1 });
-  const queries = [connections, accounts, campaigns];
-  const failed = queries.filter((query) => query.isError && !query.data);
-  // A dash for what could not be loaded: 0 would read as "you have none".
-  const connectionCount = connections.data?.length ?? '—';
-  const accountCount = accounts.data?.filter((a) => a.isSelected).length ?? '—';
+  const failed = [accounts, campaigns].filter((query) => query.isError && !query.data);
   return {
-    connections: connectionCount,
-    // No connection means no ad accounts, not an unknown number of them.
-    accounts: connections.data && !connectionId ? 0 : accountCount,
+    // A dash for what could not be loaded: 0 would read as "you have none".
+    accounts: accounts.data?.length ?? '—',
+    selectedAccounts: accounts.data?.filter((a) => a.isSelected).length ?? '—',
     campaigns: campaigns.data?.pagination?.totalCount ?? '—',
-    connectionsLoading: connections.isLoading,
-    accountsLoading: connections.isLoading || accounts.isLoading,
+    accountsLoading: accounts.isLoading,
     campaignsLoading: campaigns.isLoading,
     retry: failed.length > 0 ? () => failed.forEach((query) => void query.refetch()) : null,
   };
@@ -44,15 +35,15 @@ export default function WeldAdsOverviewPage() {
       {counts.retry && <ErrorState onRetry={counts.retry} />}
       <div className="grid gap-4 md:grid-cols-3">
         <KpiCardLink
-          label={t.connections}
-          value={counts.connections}
-          loading={counts.connectionsLoading}
+          label={t.accountsTitle}
+          value={counts.accounts}
+          loading={counts.accountsLoading}
           href="/weldads/accounts"
           icon={Link2}
         />
         <KpiCardLink
           label={t.selectedAccounts}
-          value={counts.accounts}
+          value={counts.selectedAccounts}
           loading={counts.accountsLoading}
           href="/weldads/accounts"
           icon={BarChart3}

@@ -9,6 +9,11 @@ vi.mock('@weldsuite/i18n/client', () => ({
   useTranslations: () => (path: string) => path,
 }));
 
+vi.mock('@/lib/i18n/provider', async () => {
+  const { en } = await import('@weldsuite/i18n/locales/en');
+  return { useI18n: () => ({ t: en }) };
+});
+
 vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useAccountingBankAccounts: () => ({
     data: { data: [{ id: 'ba_1', name: 'Checking', iban: 'NL00TEST' }] },
@@ -56,5 +61,22 @@ describe('BankTransactionFormDialog', () => {
     expect(payload.bankAccountId).toBe('ba_1');
     expect(payload.amount).toBe(50.25);
     expect(payload.description).toBe('Client payment');
+  });
+
+  it('refuses a mistyped IBAN of the other party, until it is corrected', async () => {
+    const user = userEvent.setup();
+    render(<BankTransactionFormDialog open onOpenChange={() => {}} bankAccountId="ba_1" />);
+    await user.type(screen.getByLabelText('sweep.weldbooks.bankTransactionForm.amountLabel'), '50.25');
+    const iban = document.getElementById('bt-iban') as HTMLInputElement;
+    await user.type(iban, 'NL91ABNA0417164301');
+    await user.click(screen.getByTestId('submit-bank-transaction'));
+    expect(mutate).not.toHaveBeenCalled();
+    expect(iban).toHaveAttribute('aria-invalid', 'true');
+    expect(iban).toHaveFocus();
+
+    await user.clear(iban);
+    await user.type(iban, 'NL91ABNA0417164300');
+    await user.click(screen.getByTestId('submit-bank-transaction'));
+    expect(mutate).toHaveBeenCalledTimes(1);
   });
 });

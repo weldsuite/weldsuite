@@ -35,6 +35,7 @@ import { isNotFoundError } from '@/lib/api/is-not-found';
 import { maxRatingOf } from '@/components/custom-fields/rating-control';
 import { LoadFailed } from './load-failed';
 import { ObjectRecordSkeleton } from './skeletons';
+import { usePageTitle } from '@/hooks/use-page-title';
 
 /** Render one stored value for display. Mirrors the input coercions. */
 function displayValue(
@@ -157,6 +158,8 @@ export default function CustomObjectRecordPage() {
   );
 
   const grouped = React.useMemo(() => groupFields(fieldDefs ?? []), [fieldDefs]);
+
+  usePageTitle([object?.labelPlural ?? '', record?.title ?? '']);
 
   if (objectLoading || recordLoading) {
     return <ObjectRecordSkeleton />;

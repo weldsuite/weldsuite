@@ -164,7 +164,7 @@ const fixedAssets = {
       cost: 'Aanschafwaarde',
       costHelp: 'In de valuta van de entiteit, inclusief betaalde sales tax.',
       /** Buiten de VS: btw die wordt teruggevraagd hoort niet bij de kostprijs. */
-      costHelpVat: 'In de valuta van de entiteit, zonder de btw die u kunt terugvragen.',
+      costHelpVat: 'In de valuta van de entiteit, zonder de btw die je kunt terugvragen.',
       salvageValue: 'Restwaarde',
       salvageHelp: 'Wat het activum naar verwachting aan het eind van de levensduur waard is (alleen het grootboekboek).',
       businessUse: 'Zakelijk gebruik %',

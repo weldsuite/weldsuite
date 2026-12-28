@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { elementText, readingOrderIds, type Board, type BoardElement } from '@weldsuite/board-engine';
+import { getLiveBlockStrings } from '@/components/live-blocks/strings';
 import { useI18n } from '@/lib/i18n/provider';
 import type { BoardController } from '../model/board-controller';
 import { revealElement } from '../model/focus';
@@ -22,7 +23,8 @@ interface Outline {
   order: string[];
 }
 
-const textOf = (el: BoardElement) => elementText(el).replace(/\s+/g, ' ').slice(0, 200);
+/** What an element says; live data says what kind it is, as the board never holds more of it. */
+const textOf = (el: BoardElement) => (el.live ? getLiveBlockStrings().types[el.live.type] : elementText(el)).replace(/\s+/g, ' ').slice(0, 200);
 
 /** Frames with what they hold, in reading order, up to `limit` elements. */
 function outlineOf(board: Board, limit: number): Outline {

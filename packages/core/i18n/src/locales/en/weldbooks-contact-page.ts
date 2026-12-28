@@ -13,8 +13,8 @@ export const weldbooksContactPage = {
     supplier: 'Supplier',
     contactPerson: 'Contact person',
     paysIn: 'pays in {days} days',
-    remindersOn: 'reminders: on',
-    remindersPaused: 'reminders: paused',
+    remindersOn: 'Reminders: on',
+    remindersPaused: 'Reminders: paused',
     openInCrm: 'Open in WeldCRM',
   },
   actions: {

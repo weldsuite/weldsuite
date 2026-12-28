@@ -36,25 +36,28 @@ import type { Account, ReconciliationRule } from '@/lib/api/domains/weldbooks';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 
-function summarizeConditions(rule: ReconciliationRule, condSummary: PluralForms, plural: (count: number, forms: PluralForms) => string): string {
+type RuleTexts = ReturnType<typeof useI18n>['t']['accounting']['bankingPages'];
+
+function summarizeConditions(rule: ReconciliationRule, texts: RuleTexts, plural: (count: number, forms: PluralForms) => string): string {
   const count = rule.conditions?.length ?? 0;
-  const mode = rule.matchMode === 'any' ? 'any' : 'all';
-  return plural(count, condSummary).replace('{mode}', mode);
+  const mode = texts.matchModes[rule.matchMode === 'any' ? 'any' : 'all'];
+  return plural(count, texts.conditionsSummary).replace('{mode}', mode);
 }
 
 function summarizeActions(
   rule: ReconciliationRule,
   accountLookup: Map<string, { code: string; name: string }>,
+  words: RuleTexts['ruleActionParts'],
 ): string {
   const parts: string[] = [];
   if (rule.actions?.categoryAccountId) {
     const a = accountLookup.get(rule.actions.categoryAccountId);
-    const accountLabel = a ? `${a.code} ${a.name}` : 'account';
+    const accountLabel = a ? `${a.code} ${a.name}` : words.account;
     parts.push(`→ ${accountLabel}`);
   }
-  if (rule.actions?.taxRateId) parts.push('tax');
-  if (rule.actions?.contactId) parts.push('contact');
-  if (rule.actions?.description) parts.push('description');
+  if (rule.actions?.taxRateId) parts.push(words.tax);
+  if (rule.actions?.contactId) parts.push(words.contact);
+  if (rule.actions?.description) parts.push(words.description);
   return parts.length ? parts.join(' · ') : '';
 }
 
@@ -96,14 +99,14 @@ export default function ReconciliationRulesPage() {
       header: tbp.columns_rules.conditions,
       width: 'hidden shrink-0 @4xl/list:flex w-[200px]',
       render: (r) => (
-        <RowText>{summarizeConditions(r, tbp.conditionsSummary, plural)}</RowText>
+        <RowText>{summarizeConditions(r, tbp, plural)}</RowText>
       ),
     },
     {
       id: 'actions',
       header: tbp.columns_rules.actions,
       width: 'hidden shrink-0 @4xl/list:flex w-[200px]',
-      render: (r) => <RowText>{summarizeActions(r, accountLookup)}</RowText>,
+      render: (r) => <RowText>{summarizeActions(r, accountLookup, tbp.ruleActionParts)}</RowText>,
     },
     {
       id: 'matches',

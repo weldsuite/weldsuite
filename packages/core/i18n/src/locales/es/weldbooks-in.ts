@@ -112,7 +112,10 @@ export const weldbooksIn = {
     unknownPlace: 'Desconocido',
     warnings: {
       unsplit_tax: 'Se contabilizó GST de {amount} a un tipo por tramos sin desglose CGST/SGST/IGST porque no se conocía el lugar de suministro. No está en ninguno de los conceptos siguientes. Indica el lugar de suministro en esas facturas.',
-      missing_hsn: '{count} líneas de factura no tienen código HSN/SAC. Añade los códigos antes de presentar la tabla 12.',
+      missing_hsn: {
+        one: '{count} línea de factura no tiene código HSN/SAC. Añade el código antes de presentar la tabla 12.',
+        other: '{count} líneas de factura no tienen código HSN/SAC. Añade los códigos antes de presentar la tabla 12.',
+      },
       missing_place_of_supply: '{count} facturas no tienen lugar de suministro registrado.',
       tax_on_other_documents: '{count} filas del libro de impuestos de asientos contables u otros documentos están en los totales pero no en las tablas de facturas.',
     },

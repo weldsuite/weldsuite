@@ -6,6 +6,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -430,6 +431,7 @@ function EndPlan({ subscription }: Readonly<{ subscription: BillingSubscriptionR
   const endNow = subscription.consumer?.endNow ?? null;
   const withdraw = subscription.consumer?.withdraw ?? null;
   const [stopDialogOpen, setStopDialogOpen] = useState(false);
+  const { confirm, confirmDialog } = useConfirmDialog();
   // Private people pay through Mollie, which has no Stripe subscription to go by.
   const canCancel = subscription.consumer ? hasRunningPlan(subscription) : hasPaidSubscription(subscription);
 
@@ -451,7 +453,14 @@ function EndPlan({ subscription }: Readonly<{ subscription: BillingSubscriptionR
       setStopDialogOpen(true);
       return;
     }
-    if (!confirm(ts.cancelConfirm)) return;
+    const confirmed = await confirm({
+      title: ts.cancelSubscription,
+      description: ts.cancelConfirm,
+      confirmLabel: ts.cancelSubscription,
+      cancelLabel: t.common.actions.back,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     await cancelSubscription();
   };
 
@@ -501,6 +510,7 @@ function EndPlan({ subscription }: Readonly<{ subscription: BillingSubscriptionR
           onStopLater={subscription.cancelAtPeriodEnd ? undefined : cancelSubscription}
         />
       )}
+      {confirmDialog}
 
       {/* The right of withdrawal, while it runs: its own button, apart from cancelling. */}
       {withdraw && <WithdrawFromContract planName={subscription.planName} withdraw={withdraw} />}

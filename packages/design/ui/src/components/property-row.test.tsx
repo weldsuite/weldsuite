@@ -16,7 +16,7 @@ describe('PropertyRowLayout', () => {
       </PropertyRowLayout>,
     );
     const row = container.querySelector('[data-slot="property-row"]');
-    expect(row?.className).toContain('grid-cols-[120px_minmax(0,1fr)_auto]');
+    expect(row?.className).toContain('grid-cols-[var(--property-label-width,120px)_minmax(0,1fr)_auto]');
     expect(row?.className).toContain('extra');
     expect(screen.getByTestId('icon')).toBeTruthy();
     expect(screen.getByText('Website')).toBeTruthy();

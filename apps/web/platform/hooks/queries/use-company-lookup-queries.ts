@@ -21,26 +21,38 @@ interface DataEnvelope<T> {
 }
 
 export const companyLookupKeys = {
-  kvkAvailable: ['company-lookup', 'kvk-available'] as const,
+  kvkStatus: ['company-lookup', 'kvk-status'] as const,
 };
 
 /**
- * Whether this install searches KvK. An empty search costs nothing and calls
- * no register; it only says whether a KvK key is set up.
+ * What this install uses of KvK. An empty search costs nothing and calls no
+ * register; it only says whether a KvK key is set up and the paid details are on.
  */
-export function useKvkAvailable(): boolean {
+function useKvkStatus(): { available: boolean; details: boolean } {
   const { getClient } = useAppApiClient();
   const { data } = useQuery({
-    queryKey: companyLookupKeys.kvkAvailable,
+    queryKey: companyLookupKeys.kvkStatus,
     queryFn: async () => {
       const client = await getClient();
       const res = await client.get<DataEnvelope<KvkSearch>>('/companies/lookup/kvk?q=');
-      return kvkSearchSchema.parse(res.data).available;
+      const { available, details } = kvkSearchSchema.parse(res.data);
+      return { available, details };
     },
     staleTime: Infinity,
     retry: false,
   });
-  return data ?? false;
+  return data ?? { available: false, details: false };
+}
+
+/** Whether this install searches KvK (free). */
+export function useKvkAvailable(): boolean {
+  return useKvkStatus().available;
+}
+
+/** Whether this install may ask KvK for a company's details (paid per call). */
+export function useKvkDetailsAvailable(): boolean {
+  const { available, details } = useKvkStatus();
+  return available && details;
 }
 
 /** The three lookups, as plain async functions for a search-as-you-type field. */

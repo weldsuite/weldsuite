@@ -5,7 +5,8 @@ import { cn } from "../lib/utils";
 /**
  * One row of an object panel's details tab, as WeldCRM's company and person
  * panels draw it: the icon and label in a 120px column, the value, and an
- * optional accessory (a copy button, a chevron) on the right.
+ * optional accessory (a copy button, a chevron) on the right. A panel whose
+ * labels need more room sets `--property-label-width` around its rows.
  *
  * Presentational and free of translations. The platform's editable
  * `PropertyRow` puts its inline editor in the value cell; a read-only caller
@@ -32,12 +33,12 @@ export function PropertyRowLayout({
     <div
       data-slot="property-row"
       className={cn(
-        "grid grid-cols-[120px_minmax(0,1fr)_auto] gap-2 items-center group/row min-h-[32px]",
+        "grid grid-cols-[var(--property-label-width,120px)_minmax(0,1fr)_auto] gap-2 items-center group/row min-h-[32px]",
         className,
       )}
     >
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Icon className="h-4 w-4" />
+        <Icon className="h-4 w-4 shrink-0" />
         <span>{label}</span>
       </div>
       {children}

@@ -27,7 +27,7 @@ It is **Automatic** by default: WeldBooks follows the customer's GSTIN, then the
 
 ### The GST return worksheet
 
-Go to **Reports** → **GST Returns**. Choose the period with **From** and **To**, or **This month**, **Last month** or **This quarter**. The worksheet has three tabs:
+Go to **Reports** → **GST returns**. Choose the period with **From** and **To**, or **This month**, **Last month** or **This quarter**. The worksheet has three tabs:
 
 | Tab | What it shows |
 | --- | --- |

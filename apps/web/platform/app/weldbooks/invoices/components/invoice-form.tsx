@@ -490,9 +490,9 @@ function CustomerSelectField({
     <div className="space-y-2">
       <Label htmlFor="contactId">{tf.customer}</Label>
       {noCustomers ? (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border px-3 py-1.5">
+        <div className="flex items-center justify-between gap-3 min-h-9 rounded-md border border-dashed border-border pr-1 pl-3">
           <span className="text-sm text-muted-foreground">{t.accounting.contacts.noCustomersYet}</span>
-          <Button type="button" variant="outline" size="sm" className="shadow-none" onClick={onAddCustomer}>
+          <Button type="button" variant="outline" size="sm" className="h-7 shadow-none" onClick={onAddCustomer}>
             {t.accounting.contacts.addCustomerTitle}
           </Button>
         </div>
@@ -839,7 +839,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
         }
         await updateMutation.mutateAsync({ id: invoice.id, data: payload });
         allowLeave();
-        toast.success(updatedInvoiceText(isCreditMemo, td.form.creditMemoUpdated, tf.invoiceUpdated));
+        toast.success(updatedInvoiceText(isCreditMemo, td.form.creditMemoUpdated.replace('{name}', labels.creditNote), tf.invoiceUpdated));
 
         setTimeout(() => {
           router.push(updatedInvoiceHref(isCreditMemo, invoice.id));
@@ -877,7 +877,7 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
             labels={detailsGate.details.labels}
             context={detailsGate.noticeContext}
           />
-          {isCreditMemo && <InfoBanner variant="info">{td.form.creditMemoNote}</InfoBanner>}
+          {isCreditMemo && <InfoBanner variant="info">{td.form.creditMemoNote.replace('{name}', labels.creditNote.toLowerCase())}</InfoBanner>}
           <KorNotice
             kor={kor}
             issueDate={issueDate}

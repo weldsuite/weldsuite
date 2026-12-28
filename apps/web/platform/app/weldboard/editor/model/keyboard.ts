@@ -231,17 +231,19 @@ function shiftKey(c: BoardController, k: KeyInfo, key: string, actions: KeyActio
 
 function escapeKey(c: BoardController, _k: KeyInfo, ia: Interactions): boolean {
   if (ia.dragging) ia.cancel();
+  else if (c.activeLive) c.leaveLive();
   else if (c.tool !== 'select') c.setTool('select');
   else c.select([]);
   return true;
 }
 
-/** Enter adds a mind-map sibling, or starts editing the one selected element. */
+/** Enter adds a mind-map sibling, or starts editing (or using, for live data) the one selected element. */
 function enterKey(c: BoardController, _k: KeyInfo, ia: Interactions): boolean {
   if (ia.addMindMapNode('sibling')) return true;
   if (c.selection.size === 1) {
     const el = c.selected[0]!;
-    if (c.canEditText(el) || el.type === 'connector') c.startEditing(el.id);
+    if (el.type === 'live') ia.onUseLive?.(el);
+    else if (c.canEditText(el) || el.type === 'connector') c.startEditing(el.id);
     return true;
   }
   return false;

@@ -230,12 +230,12 @@ export default [
       return velvoort(handlers)(page, env)
     },
     steps: async (page) => {
-      await page.getByRole('button', { name: 'Add External Domain' }).click()
+      await page.getByRole('button', { name: 'Add external domain' }).click()
       await page.getByPlaceholder('example.com').fill(AT)
       await page.getByRole('button', { name: 'Continue' }).click()
       await page.getByText('Add this TXT record').first().waitFor()
       await page.getByRole('button', { name: 'Verify ownership' }).click()
-      await page.getByText('Existing DNS Records').first().waitFor()
+      await page.getByText('Existing DNS records').first().waitFor()
       await page.mouse.move(640, 400)
       await page.getByText('Domain ownership verified').waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {})
       await restMouse(page)

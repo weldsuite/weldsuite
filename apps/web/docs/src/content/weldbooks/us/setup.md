@@ -102,7 +102,7 @@ You can also click **Not now** and remap later from the tax line mapping.
 
 ## Map accounts to tax lines
 
-1. Go to **Chart of Accounts** and click **Tax line mapping**.
+1. Go to **Ledger accounts** and click **Tax line mapping**.
 2. Each line of your return lists the accounts that report on it. **Accounts without a tax line** are listed at the top.
 3. Click **Change tax line** on an account to move it, or **Apply default mapping** to reset the defaults.
 

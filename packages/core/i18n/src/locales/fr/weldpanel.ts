@@ -1547,7 +1547,7 @@ export const weldpanel = {
       manageKeys: 'Créez une clé serveur dans l’onglet Clés serveur.',
     },
     settings: {
-      title: 'Paramètres de WeldPanel',
+      title: 'WeldPanel',
       description: 'Paramètres de tout votre espace de travail. Les projets ont leurs propres paramètres.',
       tabs: {
         usage: 'Utilisation',

@@ -67,15 +67,15 @@ async function run(d, page) {
 
   await d.caption('Open WeldHost → Domains and select your domain. The DNS tab opens first')
   await d.click(page.getByText(MAIN.fullDomain, { exact: true }).first())
-  await page.getByRole('button', { name: 'Add Record' }).waitFor({ state: 'visible' })
+  await page.getByRole('button', { name: 'Add record' }).waitFor({ state: 'visible' })
   await d.pause(900)
 
   await d.caption('Expand the panel for more room')
   await d.click(page.getByRole('button', { name: 'Expand' }))
   await d.pause(900)
 
-  await d.caption('The DNS tab lists all records. Click Add Record')
-  await d.click(page.getByRole('button', { name: 'Add Record' }))
+  await d.caption('The DNS tab lists all records. Click Add record')
+  await d.click(page.getByRole('button', { name: 'Add record' }))
   await page.getByText('New record', { exact: false }).first().waitFor({ state: 'visible' })
   await d.pause(600)
 
@@ -91,7 +91,7 @@ async function run(d, page) {
   await d.pause(700)
 
   await d.caption('Leave TTL at the default, then save the record')
-  await d.click(page.getByRole('button', { name: 'Add Record' }).last())
+  await d.click(page.getByRole('button', { name: 'Add record' }).last())
   await page.getByText('www', { exact: true }).first().waitFor({ state: 'visible' })
   await d.pause(1800)
 

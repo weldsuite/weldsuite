@@ -158,8 +158,8 @@ When you build a new app or add settings to an existing one:
 Settings of one record (a project's settings, a workflow's settings, a
 campaign's settings tab) are not app settings and stay with the record. So does
 everyday work that only sounds like configuration, such as opening and closing
-WeldBooks fiscal periods or the connected profiles WeldSocial posts to (their
-OAuth redirect URIs are registered on `/social/accounts`).
+WeldBooks fiscal periods or the accounts WeldSocial plans posts for
+(`/social/accounts`, added by hand).
 
 ## Checks
 

@@ -162,6 +162,11 @@ const RECORD_TOPICS: Record<SheetDataObjectKey, readonly string[]> = {
   form_responses: ['form_response'],
 };
 
+/** The topics of one kind of record, for whatever shows such records by itself (a card on a whiteboard). */
+export function recordTopics(objectType: SheetDataObjectKey): readonly string[] {
+  return RECORD_TOPICS[objectType];
+}
+
 /**
  * The topics whose events mean the block may show old data. A chart's numbers
  * come from collected analytics, which publish no entity events: only a

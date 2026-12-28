@@ -1,5 +1,6 @@
 import { CheckCircle2, Hourglass } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
+import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
@@ -71,19 +72,18 @@ export default function ToProcessPage() {
 
   return (
     <PageColumn className="space-y-6 py-8">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold leading-tight">{copy.title}</h1>
-        <p className="text-sm text-muted-foreground">{copy.description}</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-2xl font-semibold leading-tight">{copy.title}</h1>
+          <p className="text-sm text-muted-foreground">{copy.description}</p>
+        </div>
         {showUnbilled ? (
-          <p className="pt-1">
-            <Link
-              href="/weldbooks/time/unbilled"
-              className="inline-flex items-center gap-1.5 text-sm text-primary underline-offset-2 hover:underline"
-            >
-              <Hourglass className="size-4" aria-hidden="true" />
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/weldbooks/time/unbilled">
+              <Hourglass aria-hidden="true" />
               {t.weldbooksContactPage.menu.unbilledTime}
             </Link>
-          </p>
+          </Button>
         ) : null}
       </header>
       {body}

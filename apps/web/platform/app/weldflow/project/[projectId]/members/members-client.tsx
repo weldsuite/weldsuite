@@ -4,6 +4,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useUser } from '@/lib/auth';
 import { MemberAvatar } from '@/components/member-avatar';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -103,6 +104,7 @@ export function MembersClient({
   isAdmin,
 }: Readonly<MembersClientProps>) {
   const { t, plural } = useI18n();
+  const { confirm, confirmDialog } = useConfirmDialog();
   useBreadcrumbs([
     { label: t.projects.members.projects, href: '/weldflow' },
     { label: t.projects.members.title },
@@ -210,7 +212,12 @@ export function MembersClient({
       );
       return;
     }
-    if (!confirm(t.projects.members.confirmRemoveMember.replace('{name}', userName))) return;
+    const confirmed = await confirm({
+      title: t.projects.members.confirmRemoveMember.replace('{name}', userName),
+      confirmLabel: t.common.actions.remove,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
 
     const result = await membersApi.remove(projectId, userId);
     if (result.success) {
@@ -598,6 +605,7 @@ export function MembersClient({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

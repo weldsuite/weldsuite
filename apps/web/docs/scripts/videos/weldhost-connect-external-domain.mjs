@@ -74,8 +74,8 @@ function mockRoutes(page, env) {
 async function run(d, page) {
   await d.pause(700)
 
-  await d.caption('Open WeldHost → Domains and click Add External Domain')
-  await d.click(page.getByRole('button', { name: 'Add External Domain' }))
+  await d.caption('Open WeldHost → Domains and click Add external domain')
+  await d.click(page.getByRole('button', { name: 'Add external domain' }))
   await page.getByPlaceholder('example.com').waitFor({ state: 'visible' })
   await d.pause(700)
 
@@ -92,7 +92,7 @@ async function run(d, page) {
   await d.caption('Add this TXT record at your current DNS provider to prove ownership', { holdMs: 3200 })
   await d.caption('Then click Verify ownership')
   await d.click(page.getByRole('button', { name: 'Verify ownership' }))
-  await page.getByText('Existing DNS Records').first().waitFor({ state: 'visible' })
+  await page.getByText('Existing DNS records').first().waitFor({ state: 'visible' })
   await d.pause(1400)
 
   await d.caption('Select the existing DNS records to copy, so nothing breaks at switch-over')
@@ -101,7 +101,7 @@ async function run(d, page) {
   await page.getByText('Domain ownership verified').waitFor({ state: 'hidden', timeout: 15000 })
   await d.pause(600)
   await d.click(page.getByRole('button', { name: 'Import 4 records' }))
-  await page.getByText('WeldHost Nameservers').first().waitFor({ state: 'visible' })
+  await page.getByText('WeldHost nameservers').first().waitFor({ state: 'visible' })
   await d.pause(1200)
 
   await d.caption('Set these nameservers at your registrar. WeldHost shows them here', { holdMs: 3800 })
