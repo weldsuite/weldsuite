@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, Download, Frame, Keyboard, Maximize, MoreHorizontal, Presentation, Scan, Users } from 'lucide-react';
-import { canVoteOn, castVoteOp, keyAllowed, keyBetween, newId, type BoardElement, type BuiltInTemplate, type Point, type RecordRef, type RecordView } from '@weldsuite/board-engine';
+import { canVoteOn, castVoteOp, keyAllowed, keyBetween, newId, type BoardElement, type BuiltInTemplate, type LiveKind, type Point, type RecordRef, type RecordView } from '@weldsuite/board-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ import { PromptDialog } from '@weldsuite/ui/components/prompt-dialog';
 import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { formatShortcut } from '@weldsuite/ui/lib/shortcut';
 import { AgentIslandDock } from '@/components/weldagent/agent-island';
+import { focusNextPicker } from '@/components/live-blocks/picker-focus';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/lib/i18n/provider';
 import { useOwnPageTitle } from '@/hooks/use-page-title';
@@ -26,6 +27,7 @@ import { copyAsImage, exportBoard, type ExportFormat } from './export';
 import type { BoardController } from './model/board-controller';
 import { pasteFragment } from './model/clipboard';
 import { Interactions } from './model/interactions';
+import { insertLive } from './model/live';
 import { setMark } from './model/text-editing';
 import { FacilitateButton, FacilitationPanel, votingView } from './facilitation';
 import { FindBar } from './find-bar';
@@ -36,6 +38,7 @@ import { buildTemplate, TemplatesDialog } from './templates-dialog';
 import { Toolbar, UndoRedo } from './toolbar';
 import { Divider, ScrollFade } from './ui';
 import { BoardCanvas } from './view/board-canvas';
+import type { RenderLive } from './view/live-layer';
 
 export type BoardStatus = 'saved' | 'saving' | 'reconnecting' | 'offline-pending' | 'view-only' | 'comment-only' | 'local';
 
@@ -82,6 +85,10 @@ export interface BoardEditorProps {
   record?: (ref: RecordRef) => RecordView | null;
   recordVersion?: number;
   onRecords?: () => void;
+  /** Draws live data with the viewer's own access; absent (the preview), only its place shows. */
+  renderLive?: RenderLive;
+  /** The kinds of live data this person can add. */
+  liveTypes?: readonly LiveKind[];
   /** Bottom centre of the board: the AI island. */
   island?: ReactNode;
   context?: Partial<ContextActions>;
@@ -307,6 +314,12 @@ export function BoardEditor(props: BoardEditorProps) {
       else if (!take) toast.info(strings.current.voting.noneLeft);
       return true;
     };
+    ia.onUseLive = (el) => {
+      if (!propsRef.current.renderLive) return;
+      // Without a source yet it opens on the choice of one, ready to search.
+      if (!el.live?.source) focusNextPicker();
+      c.useLive(el.id);
+    };
     ia.onOpenLink = openSafeLink;
     ia.onOpen = (el) => {
       if (el.type === 'link') {
@@ -317,6 +330,17 @@ export function BoardEditor(props: BoardEditorProps) {
     };
     propsRef.current.onInteractions?.(ia);
   }, [c, ia]);
+
+  const liveNames = t.liveBlocks.types;
+  useEffect(() => {
+    c.liveLabel = (kind) => liveNames[kind];
+    c.changed(false);
+  }, [c, liveNames]);
+
+  const addLive = (kind: LiveKind) => {
+    const el = insertLive(c, kind);
+    if (el) ia.onUseLive?.(el);
+  };
 
   useEffect(() => {
     props.onPresentingChange?.(presentation.presenting);
@@ -506,6 +530,7 @@ export function BoardEditor(props: BoardEditorProps) {
     onExportSelection: () => void doExport('png', new Set(c.selection)),
     onCrop: (id) => setCropping(id),
     onAltText: (id) => setAltFor(id),
+    onUseLive: props.renderLive ? (el) => ia.onUseLive?.(el) : undefined,
     ...props.context,
   };
 
@@ -675,7 +700,7 @@ export function BoardEditor(props: BoardEditorProps) {
                     }} onFile={props.uploadFile ? () => {
                       imageAt.current = c.center();
                       filePicker.current?.click();
-                    } : undefined} onTemplates={() => setTemplates(true)} onRecords={props.onRecords} />
+                    } : undefined} onTemplates={() => setTemplates(true)} onRecords={props.onRecords} liveTypes={props.liveTypes} onLive={addLive} />
                     <SelectionTools controller={c} actions={context} />
                   </ScrollFade>
                   <ZoomControls controller={c} />
@@ -688,6 +713,7 @@ export function BoardEditor(props: BoardEditorProps) {
                   loadImage={props.loadImage}
                   record={props.record}
                   recordVersion={props.recordVersion}
+                  renderLive={props.renderLive}
                   onFiles={(files, at) => void insertImages(files, at)}
                   onPasteUrl={(url, at) => void pasteUrl(url, at)}
                   keyActions={{ openShortcuts: () => setShortcuts(true), openLink, openFind: () => setFinding(true), togglePresent: togglePresenting }}

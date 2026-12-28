@@ -26,7 +26,7 @@ export const liveBlocks = {
       panelChart: 'Kies een opgeslagen inzicht',
       liveTable: 'Kies een tabel',
     },
-    hint: 'Iedereen die deze pagina opent, ziet de gegevens met de eigen toegang.',
+    hint: 'Iedereen ziet de gegevens met de eigen toegang.',
     search: 'Zoeken…',
     noResults: 'Niets gevonden.',
     cancel: 'Annuleren',

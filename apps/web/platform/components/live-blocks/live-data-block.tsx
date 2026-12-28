@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { useIsFetching, useQueryClient, type Query } from '@tanstack/react-query';
-import { ChartColumn, FileQuestion, Lock, Settings2, Table2, TriangleAlert, Users, type LucideIcon } from 'lucide-react';
+import { FileQuestion, Lock, Settings2, TriangleAlert } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   LiveBlock,
@@ -21,6 +21,7 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWorkspaceHref } from '@/lib/workspace-url-rewrite';
 import { formatLiveTable, isNumeric, rowsShownNote } from './format';
+import { LIVE_BLOCK_ICONS } from './icons';
 import { LiveSourcePicker } from './live-source-picker';
 import { focusNextPicker } from './picker-focus';
 import { liveFailureOf, liveRecordPath, liveSourcePath, type LiveFailure } from './sources';
@@ -32,21 +33,23 @@ const ReportView = lazy(() =>
   import('@/app/weldpanel/components/report-view').then((module) => ({ default: module.ReportView })),
 );
 
-const ICONS: Record<LiveBlockType, LucideIcon> = { crmList: Users, panelChart: ChartColumn, liveTable: Table2 };
-
 export interface LiveDataBlockProps {
   type: LiveBlockType;
   /** The stored reference; empty until a source is picked. */
   source: string;
   /** Saves a picked reference. Without it the block is read-only. */
   onSourceChange?: (source: string) => void;
+  /** Take the height of the element around it and scroll inside, instead of growing with the data. */
+  fill?: boolean;
+  /** Its buttons are left out where the block cannot be clicked right now (on a whiteboard, until it is used). */
+  hideActions?: boolean;
 }
 
 /**
  * A live block: a reference stored in a document, drawn with the data the
  * reader may see right now. The editor around it only stores `source`.
  */
-export function LiveDataBlock({ type, source, onSourceChange }: Readonly<LiveDataBlockProps>) {
+export function LiveDataBlock({ type, source, onSourceChange, fill, hideActions }: Readonly<LiveDataBlockProps>) {
   const t = getLiveBlockStrings();
   const [picking, setPicking] = useState(false);
 
@@ -54,7 +57,8 @@ export function LiveDataBlock({ type, source, onSourceChange }: Readonly<LiveDat
     return (
       <LiveSourcePicker
         type={type}
-        icon={ICONS[type]}
+        icon={LIVE_BLOCK_ICONS[type]}
+        fill={fill}
         onPick={(ref) => {
           setPicking(false);
           onSourceChange(serializeLiveBlockRef(ref));
@@ -65,7 +69,7 @@ export function LiveDataBlock({ type, source, onSourceChange }: Readonly<LiveDat
   }
   if (!source) return null;
 
-  const change = onSourceChange && (
+  const change = onSourceChange && !hideActions && (
     <Button
       type="button"
       variant="ghost"
@@ -85,19 +89,21 @@ export function LiveDataBlock({ type, source, onSourceChange }: Readonly<LiveDat
   const ref = parseLiveBlockRef(source);
   if (!ref) {
     return (
-      <LiveBlock icon={ICONS[type]} title={t.types[type]} actions={change}>
+      <LiveBlock icon={LIVE_BLOCK_ICONS[type]} title={t.types[type]} fill={fill} actions={change}>
         <LiveBlockMessage icon={FileQuestion} title={t.unavailableTitle} description={t.unknown} />
       </LiveBlock>
     );
   }
-  return <LiveSourceBlock key={source} type={type} source={ref} actions={change} />;
+  return <LiveSourceBlock key={source} type={type} source={ref} fill={fill} hideActions={hideActions} actions={change} />;
 }
 
 function LiveSourceBlock({
   type,
   source: ref,
+  fill,
+  hideActions,
   actions,
-}: Readonly<{ type: LiveBlockType; source: LiveBlockRef; actions: React.ReactNode }>) {
+}: Readonly<{ type: LiveBlockType; source: LiveBlockRef; fill?: boolean; hideActions?: boolean; actions: React.ReactNode }>) {
   const t = getLiveBlockStrings();
   const toHref = useWorkspaceHref();
   const { data, error, isFetching, refetch } = useLiveSource(ref);
@@ -129,12 +135,13 @@ function LiveSourceBlock({
 
   return (
     <LiveBlock
-      icon={ICONS[type]}
+      icon={LIVE_BLOCK_ICONS[type]}
       title={title}
       meta={meta}
-      openHref={shown ? toHref(liveSourcePath(ref, shown)) : undefined}
+      fill={fill}
+      openHref={shown && !hideActions ? toHref(liveSourcePath(ref, shown)) : undefined}
       openLabel={t.open}
-      onRefresh={refresh}
+      onRefresh={hideActions ? undefined : refresh}
       refreshLabel={t.refresh}
       refreshing={isFetching || chart.refreshing}
       actions={actions}

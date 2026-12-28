@@ -10,6 +10,7 @@ import { TOOL_DRAG_TYPE, type ToolKind } from '../model/tools';
 import { drawOverlay } from './overlay';
 import { BoardRenderer } from './renderer';
 import { BoardA11y } from './board-a11y';
+import { inLiveData, LiveLayer, liveOnScreen, type RenderLive } from './live-layer';
 
 export interface BoardCanvasProps {
   controller: BoardController;
@@ -18,6 +19,8 @@ export interface BoardCanvasProps {
   record?: (ref: RecordRef) => RecordView | null;
   /** Bumped when record cards' data changed (redraw them). */
   recordVersion?: number;
+  /** Draws a live element's data with the viewer's own access; absent (the preview), only its place shows. */
+  renderLive?: RenderLive;
   /** Image files dropped or pasted on the board, with the board point they landed on. */
   onFiles?: (files: File[], at: Point) => void;
   /** A URL pasted on its own (a link card). */
@@ -77,7 +80,8 @@ function wheelScale(deltaMode: number, pageHeight: number): number {
 }
 
 /**
- * The board's two canvases (content, then the overlay on top) and the hidden
+ * The board's canvases (content, then what lies over live data, then the
+ * overlay on top), live data as HTML between the first two, and the hidden
  * textarea that takes keyboard and IME input. Drawing happens outside React:
  * the controller tells the canvas to redraw, and the canvas draws on the next
  * animation frame.
@@ -86,6 +90,7 @@ export function BoardCanvas(props: BoardCanvasProps) {
   const { controller: c, interactions: ia } = props;
   const container = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLCanvasElement>(null);
+  const cover = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const focusBoard = useCallback(() => input.current?.focus({ preventScroll: true }), []);
@@ -100,8 +105,9 @@ export function BoardCanvas(props: BoardCanvasProps) {
   useEffect(() => {
     const host = container.current;
     const cv = content.current;
+    const over = cover.current;
     const ov = overlay.current;
-    if (!host || !cv || !ov) return;
+    if (!host || !cv || !over || !ov) return;
     const renderer = new BoardRenderer(c, {
       loadImage: (src) => propsRef.current.loadImage(src),
       record: (ref) => propsRef.current.record?.(ref) ?? null,
@@ -124,6 +130,13 @@ export function BoardCanvas(props: BoardCanvasProps) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           renderer.drawContent(ctx, width, height, { faded: propsRef.current.faded });
         }
+        const above = over.getContext('2d');
+        if (above) {
+          above.setTransform(dpr, 0, 0, dpr, 0, 0);
+          above.clearRect(0, 0, width, height);
+          const live = propsRef.current.renderLive ? liveOnScreen(c) : [];
+          renderer.drawOverLive(above, new Set(live.map((el) => el.id)), { faded: propsRef.current.faded });
+        }
       }
       const octx = ov.getContext('2d');
       if (octx) {
@@ -145,7 +158,7 @@ export function BoardCanvas(props: BoardCanvasProps) {
     const resize = () => {
       const r = host.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      for (const canvas of [cv, ov]) {
+      for (const canvas of [cv, over, ov]) {
         canvas.width = Math.max(1, Math.round(r.width * dpr));
         canvas.height = Math.max(1, Math.round(r.height * dpr));
         canvas.style.width = `${r.width}px`;
@@ -195,6 +208,7 @@ export function BoardCanvas(props: BoardCanvasProps) {
   useEffect(() => {
     const reclaim = () => {
       if (propsRef.current.renaming || document.activeElement === input.current) return;
+      if (c.activeLive && inLiveData(document.activeElement)) return;
       if (isTextField(document.activeElement) && !container.current?.contains(document.activeElement)) return;
       if (document.querySelector('[role="dialog"], [role="menu"]')) return;
       input.current?.focus({ preventScroll: true });
@@ -203,6 +217,8 @@ export function BoardCanvas(props: BoardCanvasProps) {
     // Keys pressed while focus is elsewhere on the page (not in a field): handled as board keys.
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.target === input.current || isTextField(e.target as Element | null)) return;
+      // Live data being used keeps its keys: arrows scroll it, Enter follows its links.
+      if (inLiveData(e.target as Element | null)) return;
       // Only keys meant for the board: nothing focused, or focus inside the board. A focused
       // button, link or menu trigger keeps its own keys (Tab, Enter, Delete) and its focus.
       const target = e.target as Node | null;
@@ -317,12 +333,15 @@ export function BoardCanvas(props: BoardCanvasProps) {
       onDrop={onDrop}
     >
       <canvas ref={content} className="absolute inset-0" aria-hidden="true" />
+      {props.renderLive && <LiveLayer controller={c} interactions={ia} render={props.renderLive} faded={props.faded} onLeave={focusBoard} />}
+      <canvas ref={cover} className="pointer-events-none absolute inset-0" aria-hidden="true" />
       <canvas
         ref={overlay}
         className="absolute inset-0"
         style={{ cursor }}
         aria-hidden="true"
         onPointerDown={(e) => {
+          c.leaveLive();
           input.current?.focus({ preventScroll: true });
           if (e.pointerType === 'touch' && ia.touchDown(e.pointerId, pointerInfo(e, rect()).screen)) return;
           (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);

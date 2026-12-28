@@ -21,6 +21,7 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { isAppOffered } from '@/lib/edition';
+import { cn } from '@/lib/utils';
 import { focusNextPicker, pickerWantsFocus } from './picker-focus';
 import { getLiveBlockStrings, getSheetDataStrings } from './strings';
 
@@ -30,6 +31,8 @@ interface LiveSourcePickerProps {
   type: LiveBlockType;
   icon: LucideIcon;
   onPick: Pick;
+  /** Take the height of the element around it and scroll inside. */
+  fill?: boolean;
   /** Closes the picker of a block that already has a source. */
   onCancel?: () => void;
 }
@@ -40,7 +43,7 @@ interface LiveSourcePickerProps {
  * editor, so key and mouse events are kept away from ProseMirror, which would
  * otherwise edit the document.
  */
-export function LiveSourcePicker({ type, icon: Icon, onPick, onCancel }: Readonly<LiveSourcePickerProps>) {
+export function LiveSourcePicker({ type, icon: Icon, fill, onPick, onCancel }: Readonly<LiveSourcePickerProps>) {
   const t = getLiveBlockStrings();
   return (
     <fieldset
@@ -51,7 +54,7 @@ export function LiveSourcePicker({ type, icon: Icon, onPick, onCancel }: Readonl
         if (event.key === 'Escape') onCancel?.();
       }}
       onMouseDown={(event) => event.stopPropagation()}
-      className="w-full min-w-0 overflow-hidden rounded-lg border bg-popover"
+      className={cn('w-full min-w-0 overflow-hidden rounded-lg border bg-popover', fill && 'h-full overflow-y-auto')}
     >
       <div className="flex min-h-10 items-center gap-2 border-b bg-muted/30 px-3 py-1">
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
