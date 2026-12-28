@@ -546,6 +546,7 @@ export function AllProjectsClient({
           type="button"
           aria-label={project.name}
           onClick={() => router.push(`/weldflow/project/${project.id}/tasks`)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Project Name */}

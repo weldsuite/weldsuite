@@ -1262,6 +1262,7 @@ export function MyTasksClient({
           type="button"
           aria-label={task.title}
           onClick={() => openTask(task)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Checkbox */}

@@ -1,5 +1,6 @@
 import { useNavigate, useRouter as useTanStackRouter } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
+import { isNewTabClick, openInNewTab } from '@/lib/open-in-new-tab';
 import { toPreviewHref, usePreviewMode } from '@/contexts/preview-mode-context';
 
 /**
@@ -16,7 +17,12 @@ export function useRouter() {
     // has no scroll-restoration option to forward it to.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     (href: string, options?: { scroll?: boolean }) => {
-      navigate({ to: toPreviewHref(previewMode, href) });
+      const to = toPreviewHref(previewMode, href);
+      if (isNewTabClick()) {
+        openInNewTab(to);
+        return;
+      }
+      navigate({ to });
     },
     [navigate, previewMode],
   );

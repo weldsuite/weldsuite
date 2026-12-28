@@ -612,6 +612,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
           type="button"
           aria-label={meeting.title || t.historyPage.actions.viewDetails}
           onClick={openMeeting}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       </div>

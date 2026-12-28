@@ -116,6 +116,7 @@ function RowBody({ item, interactive = true }: Readonly<{ item: BacklogItem; int
           type="button"
           onClick={() => env.actions.open(item.id)}
           aria-label={format(copy.open, { title: item.title })}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       ) : null}

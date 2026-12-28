@@ -741,6 +741,7 @@ export default function CrmTasksClient() {
           type="button"
           aria-label={task.title}
           onClick={() => openTaskPanel(task)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
 

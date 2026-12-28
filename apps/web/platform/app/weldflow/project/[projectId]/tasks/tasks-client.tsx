@@ -1824,6 +1824,7 @@ export function TasksClient({
             setSelectedTask(task);
             openTaskPanel({ type: 'task', id: task.id });
           }}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Checkbox */}

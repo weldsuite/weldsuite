@@ -272,7 +272,16 @@ export function ConversationListItem({
         href={href}
         scroll={false}
         aria-current={isSelected ? 'true' : undefined}
-        onClick={onClick ? (e) => { e.preventDefault(); onClick(); } : undefined}
+        onClick={
+          onClick
+            ? (e) => {
+                // Cmd/Ctrl/Shift-click: the browser opens the link in a new tab or window.
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                onClick();
+              }
+            : undefined
+        }
         className={rowClass}
         {...dragHandlers}
       >

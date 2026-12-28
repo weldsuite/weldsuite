@@ -337,6 +337,7 @@ export function SupportTeamClient({
           type="button"
           aria-label={member.name}
           onClick={() => setSelectedMember(member)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         />
         {/* Actions */}

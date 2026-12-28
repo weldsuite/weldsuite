@@ -268,6 +268,7 @@ function TaskCard({ task, priorityLabels, onClick }: Readonly<{ task: Task; prio
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onClick={handleClick}
+        data-row-overlay=""
         className={cn(
           "absolute inset-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           onClick ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"

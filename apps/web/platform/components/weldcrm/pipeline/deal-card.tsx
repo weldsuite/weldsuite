@@ -281,6 +281,7 @@ export function DealCard({
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onClick={handleClick}
+          data-row-overlay=""
           className="absolute inset-0 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       ) : null}
