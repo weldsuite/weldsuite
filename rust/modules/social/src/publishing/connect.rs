@@ -375,14 +375,15 @@ mod tests {
 
     #[test]
     fn a_state_is_only_good_in_the_browser_that_started() {
+        let (started, other) = (random_token(32), random_token(32));
         let mut headers = HeaderMap::new();
-        assert!(!started_here(&headers, Some("n1")));
-        let kept = cookie("https://app.example.eu", "n1");
+        assert!(!started_here(&headers, Some(&started)));
+        let kept = cookie("https://app.example.eu", &started);
         assert!(kept.ends_with("; Secure"));
         let sent = format!("other=1; {}", kept.split(';').next().expect("pair"));
         headers.insert(COOKIE, sent.parse().expect("header"));
-        assert!(started_here(&headers, Some("n1")));
-        assert!(!started_here(&headers, Some("n2")));
+        assert!(started_here(&headers, Some(&started)));
+        assert!(!started_here(&headers, Some(&other)));
         assert!(!started_here(&headers, None));
     }
 }
