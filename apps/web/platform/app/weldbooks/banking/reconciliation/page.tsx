@@ -4,6 +4,8 @@ import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { Button } from '@weldsuite/ui/components/button';
+import { EmptyState } from '@weldsuite/ui/components/empty-state';
+import { Label } from '@weldsuite/ui/components/label';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import {
@@ -13,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
-import { ArrowLeft, CheckCircle2, ClipboardCheck, PanelRightOpen, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ClipboardCheck, Landmark, PanelRightOpen, XCircle } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
 import { useAccountingAccounts } from '@/hooks/queries/use-accounting-queries';
@@ -35,9 +37,10 @@ import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 import { isUsJurisdictionCode } from '@/lib/weldbooks/us-entity';
 import { CategorizeBankTransactionPanel } from '@/components/accounting/categorize-bank-transaction-panel';
 import { isFeatureAvailable } from '@/lib/edition';
+import { AddBankAccountButton } from '../components/add-bank-account-button';
+import { BankAccountOption } from '../components/bank-account-option';
 import { MatchDocumentsPanel } from '../components/match-documents-panel';
 import { SuggestionList } from '../components/suggestion-list';
-import { maskedAccountNumber } from '../components/routing-number';
 
 /** "2 of 5 reconciled", or just the count when the server didn't send the lines it tried. */
 function autoReconcileSummary(
@@ -354,7 +357,7 @@ function TransactionList({
 export default function BankReconciliationPage() {
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { accountId?: string; lineId?: string };
-  const { data: bankAccountsData } = useBankAccounts();
+  const { data: bankAccountsData, isSuccess: accountsLoaded } = useBankAccounts();
   const bankAccounts = bankAccountsData?.data ?? [];
   const [selectedAccountId, setSelectedAccountId] = useState(search.accountId ?? '');
 
@@ -415,9 +418,6 @@ export default function BankReconciliationPage() {
     handleMatch,
   } = useReconcileActions(selectedAccountId, selectedTxnId, setSelectedTxnId);
 
-  const accountLabel = (ba: (typeof bankAccounts)[number]) =>
-    `${ba.name} — ${ba.accountNumberLast4 ? maskedAccountNumber(ba.accountNumberLast4) : (ba.iban ?? '')}`;
-
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between gap-2">
@@ -449,20 +449,29 @@ export default function BankReconciliationPage() {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Select value={selectedAccountId} onValueChange={(v) => { setSelectedAccountId(v); setSelectedTxnId(null); }}>
-          <SelectTrigger className="w-full sm:w-96">
-            <SelectValue placeholder={tbp.selectBankAccount} />
-          </SelectTrigger>
-          <SelectContent>
-            {bankAccounts.map((ba) => (
-              <SelectItem key={ba.id} value={ba.id}>
-                {accountLabel(ba)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {accountsLoaded && bankAccounts.length === 0 ? (
+        <EmptyState
+          icon={Landmark}
+          title={t.weldbooksConnected.processing.noAccounts}
+          action={<AddBankAccountButton />}
+        />
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor="reconcile-account">{t.weldbooksConnected.processing.accountLabel}</Label>
+          <Select value={selectedAccountId} onValueChange={(v) => { setSelectedAccountId(v); setSelectedTxnId(null); }}>
+            <SelectTrigger id="reconcile-account" className="w-full sm:w-[28rem] sm:max-w-full">
+              <SelectValue placeholder={tbp.selectBankAccount} />
+            </SelectTrigger>
+            <SelectContent>
+              {bankAccounts.map((ba) => (
+                <SelectItem key={ba.id} value={ba.id}>
+                  <BankAccountOption account={ba} />
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       {autoReconcileMutation.isSuccess && (
         <div className="text-sm text-green-600 flex items-center gap-1">

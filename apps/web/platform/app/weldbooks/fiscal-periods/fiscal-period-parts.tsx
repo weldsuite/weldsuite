@@ -273,7 +273,7 @@ export function FiscalCalendarBody({
   return (
     <div>
       {data ? (
-        <div className="space-y-2 p-4 pb-0 sm:px-6">
+        <div className="space-y-2 px-4 py-3">
           <FiscalSummary data={data} weekBased={weekBased} />
         </div>
       ) : null}
@@ -301,7 +301,7 @@ export function FiscalCalendarBody({
       />
 
       {generated ? (
-        <p className="px-4 py-3 text-sm text-muted-foreground sm:px-6" data-testid="fiscal-generated">
+        <p className="px-4 py-3 text-sm text-muted-foreground" data-testid="fiscal-generated">
           {fill(tf.generatedSummary, { created: generated.created.length, skipped: generated.skipped.length })}
         </p>
       ) : null}
@@ -330,9 +330,9 @@ export function FiscalYearControls({
   const { t } = useI18n();
   const tf = t.weldbooksUs.assets.fiscal;
   return (
-    <>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       <Select value={String(fiscalYear)} onValueChange={(value) => onYearChange(Number(value))}>
-        <SelectTrigger id="fiscal-year" className="h-8 w-32" aria-label={tf.fiscalYear} title={tf.fiscalYearHelp}>
+        <SelectTrigger id="fiscal-year" size="sm" className="w-32" aria-label={tf.fiscalYear} title={tf.fiscalYearHelp}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -355,7 +355,7 @@ export function FiscalYearControls({
           {tf.includeYear}
         </Label>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -569,6 +569,7 @@ export const weldbooksUsPayments = {
     bankAccount: 'Bankrekening',
     format: 'Bestandsformaat',
     formatDefault: 'Standaard van de bankrekening ({format})',
+    formatDefaultUnknown: 'Standaard van de bankrekening',
     from: 'Van',
     to: 'Tot',
     datesInvalid: 'Vul twee geldige datums in, de eerste niet na de tweede.',

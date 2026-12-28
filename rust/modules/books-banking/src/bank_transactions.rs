@@ -33,6 +33,7 @@ use weldsuite_books_domain::guards::{AuditInput, write_accounting_audit};
 use weldsuite_books_domain::http::{
     BooksState, Caller, Refusal, Reply, created, no_content, now, ok, paged, reply, validate,
 };
+use weldsuite_books_domain::identifiers::invalid_iban_message;
 use weldsuite_books_domain::js::{
     js_date, js_number_value, math_round, number_text, parse_int, to_fixed,
 };
@@ -463,6 +464,10 @@ fn read_manual(issues: &mut Issues, body: &Map<String, Value>) -> Option<ManualB
     let value_date = text_field(issues, "valueDate", None, None);
     let counterparty_name = text_field(issues, "counterpartyName", None, Some(255));
     let counterparty_iban = text_field(issues, "counterpartyIban", None, Some(50));
+    // The bank account form refuses the same IBANs.
+    if let Some(message) = counterparty_iban.as_deref().and_then(invalid_iban_message) {
+        issues.custom("counterpartyIban", &message);
+    }
     let counterparty_bic = text_field(issues, "counterpartyBic", None, Some(11));
     let reference = text_field(issues, "reference", None, Some(255));
     let notes = text_field(issues, "notes", None, None);

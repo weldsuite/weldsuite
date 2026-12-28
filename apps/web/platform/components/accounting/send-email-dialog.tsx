@@ -75,6 +75,11 @@ function failureDescription(error: unknown, copy: { notConfigured: string }): st
   return error instanceof Error && error.message ? error.message : undefined;
 }
 
+/** `text` with the company's name; a name that ends in a full stop ("B.V.") doesn't get a second one. */
+function withName(text: string, name: string): string {
+  return (name.endsWith('.') ? text.replaceAll('{name}.', '{name}') : text).replaceAll('{name}', name);
+}
+
 function dialogTitle(
   kind: SendEmailKind,
   copy: { titleQuote: string; titleCreditNote: string; titleInvoice: string },
@@ -169,7 +174,7 @@ function SendEmailForm({
     <form onSubmit={submit} noValidate className="space-y-4">
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{copy.fromEntity.replace(/\{name\}/g, who)}</DialogDescription>
+        <DialogDescription>{withName(copy.fromEntity, who)}</DialogDescription>
       </DialogHeader>
       {notice}
 

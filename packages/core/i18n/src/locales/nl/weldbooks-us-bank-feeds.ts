@@ -41,6 +41,7 @@ export const weldbooksUsBankFeeds = {
     lastSynced: 'Laatst gesynchroniseerd {time}',
     neverSynced: 'Nog niet gesynchroniseerd',
     accessEnds: 'Toegang tot de bank eindigt {date}',
+    accessEnded: 'Toegang tot de bank is geëindigd op {date}',
     accountsHeading: 'Rekeningen',
     linkedTo: 'Gekoppeld aan {name}',
     notLinked: 'Niet gekoppeld',

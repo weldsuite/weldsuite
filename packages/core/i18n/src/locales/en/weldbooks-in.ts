@@ -124,7 +124,10 @@ export const weldbooksIn = {
     warnings: {
       unsplit_tax:
         'GST of {amount} was booked at a slab rate without a CGST/SGST/IGST split because the place of supply was not known. It is in none of the heads below. Set the place of supply on those invoices.',
-      missing_hsn: '{count} invoice lines have no HSN/SAC code. Add the codes before you file table 12.',
+      missing_hsn: {
+        one: '{count} invoice line has no HSN/SAC code. Add the code before you file table 12.',
+        other: '{count} invoice lines have no HSN/SAC code. Add the codes before you file table 12.',
+      },
       missing_place_of_supply: '{count} invoices have no place of supply recorded.',
       tax_on_other_documents:
         '{count} tax ledger rows from journal entries or other documents are in the totals but not in the invoice tables.',

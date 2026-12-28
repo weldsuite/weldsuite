@@ -398,21 +398,21 @@ export default function VatReturnsPage() {
     // One scroll for the whole page: the two lists keep their natural height instead of shrinking into clipped regions.
     <div className="h-full min-h-0 overflow-y-auto">
       {korActiveOn(kor, today()) ? (
-        <div className="px-4 pt-4 sm:px-6">
+        <div className="px-4 pt-4">
           <InfoBanner variant="info" data-testid="kor-no-return">
             {kor?.endDate ? tk.until.replace('{date}', formatDate(kor.endDate)) : tk.active}
           </InfoBanner>
         </div>
       ) : null}
       <MissingOrderVat />
-      <p className="flex flex-wrap items-baseline gap-x-2 px-4 pt-4 text-sm sm:px-6">
+      <p className="flex flex-wrap items-baseline gap-x-2 px-4 pt-4 text-sm">
         <span className="text-muted-foreground">{t.weldbooksNl.oss.description}</span>
         <Link href="/weldbooks/vat/oss" className="font-medium underline underline-offset-2">
           {t.weldbooksNl.oss.open}
         </Link>
       </p>
       {usesEuKor(entity) ? (
-        <p className="px-4 pt-2 text-sm sm:px-6">
+        <p className="px-4 pt-2 text-sm">
           <Link href="/weldbooks/vat/eu-kor" className="font-medium underline underline-offset-2">
             {t.weldbooksNl.euKor.statement.open}
           </Link>
@@ -420,7 +420,7 @@ export default function VatReturnsPage() {
       ) : null}
       {/* BTW-aangiftes */}
       <div className="flex-none shrink-0">
-      {showIcp ? <h2 className="px-4 pt-4 text-sm font-semibold sm:px-6">{tv.returnsTitle}</h2> : null}
+      {showIcp ? <h2 className="px-4 pt-6 pb-2 text-sm font-semibold">{tv.returnsTitle}</h2> : null}
       <WeldbooksEntityList<VatReturnRow>
         emptyStateClassName="min-h-0 py-10"
         items={returns}
@@ -452,7 +452,7 @@ export default function VatReturnsPage() {
       {/* EC Sales List (ICP) — only where the jurisdiction has it */}
       {showIcp ? (
         <div className="flex-none shrink-0">
-          <div className="px-4 pt-6 sm:px-6">
+          <div className="px-4 pt-6 pb-2">
             <h2 className="text-sm font-semibold">{tv.icpTitle}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{tv.icpDesc}</p>
           </div>

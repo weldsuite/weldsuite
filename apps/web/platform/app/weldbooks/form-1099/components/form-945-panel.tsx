@@ -49,22 +49,22 @@ export function Form945Panel({ year, enabled }: Readonly<Form945PanelProps>) {
       <p className="max-w-3xl text-sm text-muted-foreground">{tf.intro}</p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card>
-          <CardContent className="space-y-1 p-4">
+        <Card className="py-4">
+          <CardContent className="space-y-1 px-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{tf.line2}</p>
             <p className="text-2xl font-semibold tabular-nums" data-testid="form945-total">
               {formatMoney(data.backupWithholding)}
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="space-y-1 p-4">
+        <Card className="py-4">
+          <CardContent className="space-y-1 px-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{tf.line3}</p>
             <p className="text-2xl font-semibold tabular-nums">{formatMoney(data.totalTaxes)}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="space-y-1 p-4">
+        <Card className="py-4">
+          <CardContent className="space-y-1 px-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{tf.dueDate}</p>
             <p className="text-2xl font-semibold tabular-nums">{formatDate(data.dueDate)}</p>
           </CardContent>

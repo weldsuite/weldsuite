@@ -7,6 +7,7 @@
 import { ExternalLink, FileText, Mail, Receipt, ScrollText, Send, User } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@weldsuite/ui/components/button';
+import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useObjectPanel } from '@/components/object-panel';
 import { useContactDefaults, useContactSummary } from '@/hooks/queries/use-weldbooks-contact-page-queries';
 import { isQuotesAvailable } from '@/hooks/queries/use-weldbooks-sales-queries';
@@ -25,6 +26,12 @@ function Fact({ icon: Icon, children }: Readonly<{ icon?: typeof User; children:
       <span className="min-w-0 break-words">{children}</span>
     </span>
   );
+}
+
+function RemindersBadge({ paused }: Readonly<{ paused: boolean }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksContactPage.header;
+  return <SoftBadge tone={paused ? 'warning' : 'neutral'}>{paused ? copy.remindersPaused : copy.remindersOn}</SoftBadge>;
 }
 
 export function ContactPageHeader({
@@ -71,9 +78,7 @@ export function ContactPageHeader({
           </Fact>
         ) : null}
         {terms !== null && terms !== undefined ? <Fact>{copy.header.paysIn.replace('{days}', String(terms))}</Fact> : null}
-        {defaults.data ? (
-          <Fact>{defaults.data.remindersPaused ? copy.header.remindersPaused : copy.header.remindersOn}</Fact>
-        ) : null}
+        {defaults.data ? <RemindersBadge paused={defaults.data.remindersPaused} /> : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3 pt-3">
@@ -106,7 +111,7 @@ export function ContactPageHeader({
           {copy.actions.sendStatement}
         </Button>
         {crmRecord ? (
-          <Button variant="ghost" size="sm" onClick={() => openPanel({ ...crmRecord, stack: true })}>
+          <Button variant="outline" size="sm" onClick={() => openPanel({ ...crmRecord, stack: true })}>
             <ExternalLink className="mr-1 h-4 w-4" aria-hidden />
             {copy.header.openInCrm}
           </Button>

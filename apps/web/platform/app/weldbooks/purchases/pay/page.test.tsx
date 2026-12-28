@@ -5,6 +5,7 @@ import type { PaymentBatch } from '@/lib/api/domains/weldbooks-receipts';
 
 const env = vi.hoisted(() => ({
   available: true,
+  salesTax: false,
   permissions: new Set<string>(['banking:create', 'banking:manage']),
   bills: undefined as unknown,
   billsError: false,
@@ -21,6 +22,10 @@ const env = vi.hoisted(() => ({
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (permission: string) => env.permissions.has(permission) }));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: env.toastError } }));
 vi.mock('@/components/object-panel', () => ({ useObjectPanelUrlSync: vi.fn() }));
 vi.mock('@/components/edition-unavailable-page', () => ({ EditionUnavailablePage: () => <div data-testid="unavailable" /> }));
@@ -38,6 +43,14 @@ vi.mock('@/lib/router', async (importOriginal) => ({
       {children}
     </a>
   ),
+}));
+vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
+  useCurrentJurisdiction: () => ({
+    isResolved: true,
+    isError: false,
+    jurisdiction: { name: env.salesTax ? 'United States' : 'Netherlands' },
+    features: { salesTax: env.salesTax },
+  }),
 }));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({
@@ -129,6 +142,7 @@ async function pickAccount(user: ReturnType<typeof userEvent.setup>) {
 beforeEach(() => {
   polyfillRadixSelect();
   env.available = true;
+  env.salesTax = false;
   env.permissions = new Set(['banking:create', 'banking:manage']);
   env.bills = [bill('b1'), bill('b2', { balanceDue: '200.00', dueDate: '2026-12-05' }), bill('b3', { balanceDue: '50.50' })];
   env.billsError = false;
@@ -184,6 +198,13 @@ describe('Pay bills: choosing the bills', () => {
     expect(screen.getByTestId('pay-total')).toHaveTextContent('2 bills selected · Total to pay €300.00');
     await user.click(screen.getByRole('checkbox', { name: 'Select bill INK-b1' }));
     expect(screen.getByTestId('pay-total')).toHaveTextContent('1 bill selected · Total to pay €200.00');
+  });
+
+  it('is not offered to an American company, which pays through payment runs', () => {
+    env.salesTax = true;
+    renderWithProviders(<PayBillsPage />);
+    expect(screen.getByText('Pay bills: not available for United States entities')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('selects every bill from the header', async () => {

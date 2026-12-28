@@ -568,6 +568,7 @@ export const weldbooksUsPayments = {
     bankAccount: 'Bank account',
     format: 'File format',
     formatDefault: 'Bank account default ({format})',
+    formatDefaultUnknown: 'Bank account default',
     from: 'From',
     to: 'To',
     datesInvalid: 'Enter two valid dates, the first not after the second.',

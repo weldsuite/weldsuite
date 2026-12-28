@@ -30,8 +30,8 @@ export function RecordQuestionChat({
       hideCallButtons
       headerSlot={
         canAsk ? (
-          <div className="flex flex-shrink-0 items-center justify-between gap-2 border-b px-3 py-2">
-            <span className="min-w-0 truncate text-xs text-muted-foreground">{t.weldbooksQuestions.chat.askHint}</span>
+          <div className="flex flex-shrink-0 items-center justify-between gap-3 border-b px-4 py-2">
+            <span className="min-w-0 text-xs text-muted-foreground">{t.weldbooksQuestions.chat.askHint}</span>
             <AskQuestionButton recordType={recordType} recordId={recordId} testId="chat-ask-question" />
           </div>
         ) : null

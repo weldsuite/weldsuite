@@ -35,6 +35,8 @@ import { normalizeAccountingAddress } from '@/lib/weldbooks/address';
 import { isForeignCurrency } from '@/lib/weldbooks/currencies';
 import { useCountryLabel } from '@/lib/weldbooks/use-country-label';
 import { useDocumentTexts } from '@/lib/weldbooks/use-document-texts';
+import { openBalance } from '@/lib/weldbooks/open-balance';
+import { useJurisdictionLabels } from '@/lib/weldbooks/use-jurisdiction';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { InvoiceStatusChip } from './invoice-status';
 
@@ -46,9 +48,10 @@ function CreditMemoNotice({
   onOpenInvoice,
 }: Readonly<{ creditNoteForInvoiceId?: string | null; onOpenInvoice: (id: string) => void }>) {
   const td = useDocumentTexts();
+  const { labels } = useJurisdictionLabels();
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm">
-      <span className="text-muted-foreground">{td.detail.creditMemoNote}</span>
+      <span className="text-muted-foreground">{td.detail.creditMemoNote.replace('{name}', labels.creditNote.toLowerCase())}</span>
       {creditNoteForInvoiceId ? (
         <button
           type="button"
@@ -151,7 +154,7 @@ export function InvoiceDetailsTab({
   const hasRate = Boolean(invoice.exchangeRate) && Number(invoice.exchangeRate) > 0;
   const foreign = isForeignCurrency(entityCurrency, invoice.currency);
   const paid = Number(invoice.amountPaid ?? 0);
-  const owed = Number(invoice.balanceDue ?? 0);
+  const owed = Number(openBalance(invoice));
 
   let exchangeRate: ReactNode = null;
   if (foreign) {

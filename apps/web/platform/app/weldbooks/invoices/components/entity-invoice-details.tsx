@@ -26,6 +26,7 @@ import { AddressFields } from '@/components/address/address-fields';
 import { cleanPostalAddress, toPostalAddressFormValue, type PostalAddress } from '@/components/address/postal-address';
 import { useUpdateAccountingEntity } from '@/hooks/queries/use-accounting-queries';
 import type { AccountingEntity, UpdateAccountingEntityInput } from '@/lib/api/domains/weldbooks';
+import { listText } from '@/lib/i18n/list-text';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { normalizeAccountingAddress } from '@/lib/weldbooks/address';
@@ -254,7 +255,7 @@ export function EntityInvoiceDetailsNotice({
   const [opening, setOpening] = useState(0);
   if (!entity || missing.length === 0) return null;
 
-  const fieldList = missing.map((field) => labels[field]).join(', ');
+  const fieldList = listText(missing.map((field) => labels[field]));
   const description = (context === 'create' ? td.createDescription : td.issueDescription).replace('{fields}', fieldList);
 
   return (

@@ -4,6 +4,7 @@ import { NO_JURISDICTION_FEATURES, type JurisdictionFeatures } from './jurisdict
 import {
   isWeldbooksHrefVisible,
   WELDBOOKS_ANNUAL_REPORTS_HREF,
+  WELDBOOKS_PAY_BILLS_HREF,
   WELDBOOKS_QUOTES_HREF,
   WELDBOOKS_UNBILLED_TIME_HREF,
 } from './jurisdiction-menu';
@@ -28,6 +29,19 @@ describe('annual reports menu entry', () => {
   it('is hidden when the install lacks the annual reports', () => {
     setRuntimeConfig({ backend: 'rust', unavailableFeatures: ['annual-reports'] });
     expect(isWeldbooksHrefVisible(WELDBOOKS_ANNUAL_REPORTS_HREF, { known: true, features: nl })).toBe(false);
+  });
+});
+
+describe('pay bills menu entry', () => {
+  it('is shown where bills are paid by SEPA file, and only once the country is known', () => {
+    expect(isWeldbooksHrefVisible(WELDBOOKS_PAY_BILLS_HREF, { known: true, features: nl })).toBe(true);
+    expect(isWeldbooksHrefVisible(WELDBOOKS_PAY_BILLS_HREF, { known: false, features: nl })).toBe(false);
+  });
+
+  it('is hidden for American, Indian and Brazilian companies', () => {
+    for (const features of [us, { ...NO_JURISDICTION_FEATURES, gstReturn: true }, { ...NO_JURISDICTION_FEATURES, brTaxReturn: true }]) {
+      expect(isWeldbooksHrefVisible(WELDBOOKS_PAY_BILLS_HREF, { known: true, features })).toBe(false);
+    }
   });
 });
 

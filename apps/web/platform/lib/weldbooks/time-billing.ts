@@ -3,7 +3,7 @@
  * so the preview next to the entries is what the invoice will hold. It mirrors
  * `group_lines` in `rust/modules/books-sales/src/time_billing.rs`: one line per
  * group of the grouping and per rate, projects together, oldest group first
- * inside a project, the description `project · who or what · dates · hours h`.
+ * inside a project, the description `project · who or what · dates · hours h` (`u` in Dutch).
  *
  * The server sums exact minutes; the entries carry hours rounded to two
  * decimals, so a line's quantity can differ from the invoice's in the fourth
@@ -121,6 +121,11 @@ export function hoursText(hours: number, locale: LineLocale): string {
   return trimmed(hours, 2).replace('.', decimalSeparator(locale));
 }
 
+/** The unit after the hours, as the server writes it (`hour_unit` in `time_billing.rs`): Dutch says `u`. */
+function hourUnit(locale: LineLocale): string {
+  return locale === 'nl' ? 'u' : 'h';
+}
+
 /** The entries of every project of one customer row, with their project. */
 export function entriesOf(customer: UnbilledCustomer): TimedEntry[] {
   return customer.projects.flatMap((project) =>
@@ -161,7 +166,7 @@ function lineDescription(list: readonly TimedEntry[], grouping: TimeGrouping, lo
     if (detail) parts.push(detail);
   }
   const hours = list.reduce((sum, entry) => sum + Number(entry.hours), 0);
-  return [...parts.filter((part) => part !== ''), `${hoursText(hours, locale)} h`].join(' · ');
+  return [...parts.filter((part) => part !== ''), `${hoursText(hours, locale)} ${hourUnit(locale)}`].join(' · ');
 }
 
 /** The entries as invoice lines, as the server groups them. */

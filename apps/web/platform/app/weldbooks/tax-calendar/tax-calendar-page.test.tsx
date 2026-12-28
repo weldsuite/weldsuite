@@ -215,7 +215,7 @@ describe('Tax calendar page', () => {
   it('says so for an entity outside the US', () => {
     jurisdiction = 'NL';
     renderWithProviders(<TaxCalendarPage />);
-    expect(screen.getByText(/isn't available for/)).toBeInTheDocument();
+    expect(screen.getByText(/not available for/)).toBeInTheDocument();
     expect(screen.queryByTestId('tax-calendar-agenda')).not.toBeInTheDocument();
   });
 });
