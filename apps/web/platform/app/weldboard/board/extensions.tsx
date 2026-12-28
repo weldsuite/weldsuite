@@ -1,18 +1,20 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { useCan } from '@weldsuite/permissions/react';
 import { useWorkspaceMemberDirectory } from '@/hooks/queries/use-settings-queries';
+import { useLiveBlockTypes } from '@/components/live-blocks/use-live-block-types';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useRouter } from '@/lib/router';
 import type { BoardController } from '../editor/model/board-controller';
 import type { LiveBoardProps } from './live-board';
 import { BoardAiIsland } from './ai-island';
 import { BoardPanels, PanelMenuItems, SidePanels } from './panels';
+import { renderLiveData } from './live-data';
 import { recordUrl } from './records';
 
 /**
  * Panels and controls added to a live board: comments (in the board's
- * WeldChat chat), version history, WeldSuite record cards, stickies made
- * tasks, and the AI. Kept apart from LiveBoard so the WeldFlow project page mounts the
+ * WeldChat chat), version history, WeldSuite record cards, live data,
+ * stickies made tasks, and the AI. Kept apart from LiveBoard so the WeldFlow project page mounts the
  * same board with the same extras.
  */
 export function useBoardExtensions(): LiveBoardProps['extend'] {
@@ -22,6 +24,7 @@ export function useBoardExtensions(): LiveBoardProps['extend'] {
   const stores = useRef(new WeakMap<BoardController, BoardPanels>());
   const router = useRouter();
   const canCreateTasks = useCan('tasks:create');
+  const liveTypes = useLiveBlockTypes();
   // AI runs where the assistant does (an AI provider must be configured on the Kubernetes editions).
   const aiAvailable = isFeatureAvailable('assistant-ai');
   return useCallback<NonNullable<LiveBoardProps['extend']>>(
@@ -37,6 +40,8 @@ export function useBoardExtensions(): LiveBoardProps['extend'] {
         menuExtra: <PanelMenuItems panels={store} />,
         onComment: (id: string) => store.focusComment(id),
         onRecords: ctx.mode === 'edit' ? () => store.openRecords() : undefined,
+        renderLive: renderLiveData,
+        liveTypes: ctx.mode === 'edit' ? liveTypes : undefined,
         island: ctx.mode === 'edit' && aiAvailable ? <BoardAiIsland controller={c} boardId={ctx.boardId} /> : undefined,
         context: {
           ...(ctx.mode === 'edit' && canCreateTasks ? { onToTasks: (ids: string[]) => store.openTasks(ids) } : {}),
@@ -46,6 +51,6 @@ export function useBoardExtensions(): LiveBoardProps['extend'] {
         },
       };
     },
-    [people, router, canCreateTasks, aiAvailable],
+    [people, router, canCreateTasks, aiAvailable, liveTypes],
   );
 }

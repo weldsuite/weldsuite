@@ -24,6 +24,7 @@ export const ELEMENT_TYPES = [
   'group',
   'card',
   'record',
+  'live',
   'link',
   'comment',
 ] as const;
@@ -64,6 +65,9 @@ export type ConnectorRoute = 'straight' | 'elbow' | 'curved';
 export type Cap = 'none' | 'arrow' | 'triangle' | 'circle' | 'diamond' | 'bar';
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 export type PenKind = 'pen' | 'highlighter';
+/** What a live element shows: a CRM list, a WeldPanel chart or a table of records. */
+export const LIVE_KINDS = ['crmList', 'panelChart', 'liveTable'] as const;
+export type LiveKind = (typeof LIVE_KINDS)[number];
 export type RecordKind = 'task' | 'project' | 'company' | 'person' | 'opportunity' | 'ticket';
 
 /** Inline formatting of a stretch of text. Short keys: text is stored and sent a lot. */
@@ -125,6 +129,17 @@ export interface Crop {
 export interface RecordRef {
   kind: RecordKind;
   id: string;
+}
+
+/**
+ * WeldSuite data shown live on the board. The board stores where the data
+ * lives and nothing of what it says, so a viewer without access to the source
+ * finds nothing in the board, its versions or its exports.
+ */
+export interface LiveRef {
+  type: LiveKind;
+  /** The reference as the platform's live blocks store it (JSON); empty until a source is picked. */
+  source: string;
 }
 
 /** Mind-map membership: the root's id, the parent node and the side it grows to. */
@@ -214,6 +229,9 @@ export interface BoardElement {
 
   // record
   record?: RecordRef;
+
+  // live data
+  live?: LiveRef;
 
   // link card
   title?: string;
