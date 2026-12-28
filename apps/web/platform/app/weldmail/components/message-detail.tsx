@@ -74,6 +74,7 @@ import { getNextThreadHref } from '@/app/weldmail/lib/next-thread';
 import { folderHidesOnArchive } from '@/app/weldmail/lib/optimistic-thread-list';
 import { mailApi } from '../lib/api-client';
 import { currentMailHref } from '../lib/mail-urls';
+import { MAIL_ACTION_EVENT, takeMailAction, type MailAction } from '../lib/mail-action';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { IsolatedHtmlContent } from './isolated-html-content';
 import {
@@ -1181,7 +1182,7 @@ function forwardIn(mode: ReplyMode, original: ForwardedOriginal): ForwardedOrigi
   return mode === 'forward' ? original : null;
 }
 
-const MAIL_ACTION_MODES: Record<string, ReplyMode | undefined> = {
+const MAIL_ACTION_MODES: Record<MailAction, ReplyMode> = {
   reply: 'reply',
   replyAll: 'replyAll',
   forward: 'forward',
@@ -1498,18 +1499,6 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   })();
   const otherAttachments = attachments.filter((att) => !isIcsAttachment(att));
 
-  // Listen for context-menu reply/forward actions
-  useEffect(() => {
-    const handleMailAction = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.messageId && detail.messageId !== message.id && detail.messageId !== newestMessage.id) return;
-      const mode = MAIL_ACTION_MODES[String(detail?.action)];
-      if (mode) replyBoxRef.current?.open(newestMessage, mode, detail.action === 'forwardAttachment');
-    };
-    window.addEventListener('mail:action', handleMailAction);
-    return () => window.removeEventListener('mail:action', handleMailAction);
-  }, [message.id, newestMessage]);
-
   const { main: mainContent, quoted: quotedContent } = parseMainContent(newestMessage.bodyHtml, newestMessage.bodyText);
   const isHtml = !!newestMessage.bodyHtml;
   const [showQuoted, setShowQuoted] = useState(false);
@@ -1700,7 +1689,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const handleSendReply = async () => {
     if (isSending) return;
     const editorHtml = editorRef.current?.innerHTML || '';
-    if (!userWrittenText(editorHtml)) {
+    if (!userWrittenText(editorHtml) && attachedFiles.length === 0) {
       toast.error(t.mail.composePage.enterMessage);
       return;
     }
@@ -2528,6 +2517,17 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       keep: (targetId) => (replyToMessageId === targetId ? Promise.resolve(true) : keepReplyAsDraft()),
     };
   });
+  // Reply or Forward chosen in the list's right-click menu, maybe before this
+  // mail was on screen. After the effect above: it opens the box through the ref.
+  useEffect(() => {
+    const startRequestedAction = () => {
+      const action = takeMailAction([message.id, newestMessage.id]);
+      if (action) replyBoxRef.current?.open(newestMessage, MAIL_ACTION_MODES[action], action === 'forwardAttachment');
+    };
+    startRequestedAction();
+    window.addEventListener(MAIL_ACTION_EVENT, startRequestedAction);
+    return () => window.removeEventListener(MAIL_ACTION_EVENT, startRequestedAction);
+  }, [message.id, newestMessage]);
   useEffect(() => {
     replyBoxRef.current?.report();
   }, [composeData, replyToInput, attachedFiles, isReplying, isForwarding, forwardAsAttachment, excludedForwardAttachmentIds, sendAsAddress]);

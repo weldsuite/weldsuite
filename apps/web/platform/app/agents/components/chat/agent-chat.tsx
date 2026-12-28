@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { CalendarClock, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
@@ -62,10 +63,16 @@ const APPROVALS_POLL_WHILE_WAITING_MS = 3_000;
 const OPEN_PIN_MS = 1_500;
 
 /**
- * Messages that failed after their chat was left, by conversation: in the field
- * when it opens again, until they are changed or sent.
+ * What is in the field of each conversation and not sent, also after its chat
+ * was left. `failed`: it was sent and that did not work.
  */
-const unsentMessages = new Map<string, string>();
+const drafts = new Map<string, { text: string; failed: boolean }>();
+
+function keepDraft(conversationId: string | null, text: string, failed = false) {
+  if (!conversationId) return;
+  if (text) drafts.set(conversationId, { text, failed });
+  else drafts.delete(conversationId);
+}
 
 /** A message that could not be sent, in front of what was typed since. */
 const withUnsent = (unsent: string, typed: string) => (typed.trim() ? `${unsent}\n${typed}` : unsent);
@@ -76,6 +83,9 @@ interface AgentChatProps {
   needsSetup: boolean;
   /** The person's one continuous chat with the agent; null while it opens. */
   conversationId: string | null;
+  /** The chat could not be opened. */
+  openFailed?: boolean;
+  onRetryOpen?: () => void;
   /** Open the settings sheet on its Routines tab. */
   onOpenRoutines: () => void;
 }
@@ -153,6 +163,8 @@ export function AgentChat({
   agentName,
   needsSetup,
   conversationId,
+  openFailed = false,
+  onRetryOpen,
   onOpenRoutines,
 }: Readonly<AgentChatProps>) {
   const t = getTranslations('common').agents.detail;
@@ -161,8 +173,15 @@ export function AgentChat({
   const loadOlderPage = useLoadOlderMessages();
 
   const [input, setInput] = useState('');
+  const changeInput = useCallback(
+    (value: string) => {
+      keepDraft(conversationId, value);
+      setInput(value);
+    },
+    [conversationId],
+  );
   // "Ask about this" on a visual puts the follow-up in the composer.
-  const { ask: askAboutVisual, composerRef } = usePrefillComposer(setInput);
+  const { ask: askAboutVisual, composerRef } = usePrefillComposer(changeInput);
   const [pendingUser, setPendingUser] = useState<string | null>(null);
   const [awaitingAfterId, setAwaitingAfterId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -194,11 +213,11 @@ export function AgentChat({
   // Another agent's chat: drop this one's in-flight state and history pages.
   useEffect(() => {
     openConversationRef.current = conversationId;
-    const unsent = conversationId ? unsentMessages.get(conversationId) : undefined;
-    setInput(unsent ?? '');
+    const draft = conversationId ? drafts.get(conversationId) : undefined;
+    setInput(draft?.text ?? '');
     setPendingUser(null);
     setAwaitingAfterId(null);
-    setError(unsent ? t.chat.sendFailed : null);
+    setError(draft?.failed ? t.chat.sendFailed : null);
     setOlder([]);
     setOlderExhausted(false);
     handledReplyRef.current = undefined;
@@ -209,7 +228,7 @@ export function AgentChat({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
 
-  const { data: latest = [], isLoading } = useWeldAgentConversationMessages(conversationId, PAGE_SIZE, {
+  const { data: latest = [], isLoading, isError, isFetching, refetch } = useWeldAgentConversationMessages(conversationId, PAGE_SIZE, {
     refetchInterval: awaitingAfterId ? 1500 : false,
   });
   // After paging back, fold each new window into what was kept.
@@ -317,7 +336,9 @@ export function AgentChat({
 
   const isWaiting = Boolean(awaitingAfterId) || completeTurn.isPending;
   const busy = isWaiting || !conversationId;
-  const loadingChat = !conversationId || (isLoading && messages.length === 0);
+  /** The chat itself, or its messages, could not be loaded: say so, never load forever. */
+  const loadFailed = openFailed || (isError && !isFetching && messages.length === 0);
+  const loadingChat = !loadFailed && (!conversationId || ((isLoading || isError) && messages.length === 0));
 
   // Open at the newest message, and hold it there while the thread settles
   // (markdown and late history change its height) unless the reader scrolls.
@@ -354,14 +375,6 @@ export function AgentChat({
     scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [lastId, pendingUser, isWaiting]);
 
-  const changeInput = useCallback(
-    (value: string) => {
-      if (conversationId) unsentMessages.delete(conversationId);
-      setInput(value);
-    },
-    [conversationId],
-  );
-
   const send = useCallback(
     // `fromField`: the text comes from the message field (not from a question
     // card), so sending empties it and a failure puts the text back.
@@ -392,13 +405,17 @@ export function AgentChat({
         await qc.invalidateQueries({ queryKey: weldagentKeys.conversationMessages(id) });
       } catch (err) {
         if (openConversationRef.current !== id) {
-          if (fromField) unsentMessages.set(id, content);
+          if (fromField) keepDraft(id, withUnsent(content, drafts.get(id)?.text ?? ''), true);
           return;
         }
         setPendingUser(null);
         setAwaitingAfterId(null);
         setError(errorMessage(err, t.chat.sendFailed));
-        if (fromField) setInput((typed) => withUnsent(content, typed));
+        if (fromField) {
+          const text = withUnsent(content, drafts.get(id)?.text ?? '');
+          keepDraft(id, text, true);
+          setInput(text);
+        }
       } finally {
         sendingRef.current = false;
       }
@@ -406,7 +423,7 @@ export function AgentChat({
     [agentId, busy, changeInput, completeTurn, conversationId, needsSetup, qc, t.chat.sendFailed],
   );
 
-  const empty = thread.length === 0 && !pendingUser && Boolean(conversationId) && !isLoading;
+  const empty = thread.length === 0 && !pendingUser && Boolean(conversationId) && !loadingChat && !loadFailed;
 
   let placeholder = t.chat.inputPlaceholder.replace('{name}', agentName);
   if (question) placeholder = t.questions.composerPlaceholder;
@@ -417,6 +434,11 @@ export function AgentChat({
       <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 sm:px-6">
           {loadingChat && <ChatSkeleton />}
+          {loadFailed && (
+            <div className="flex flex-1 items-center justify-center py-16">
+              <ErrorState onRetry={() => (openFailed ? onRetryOpen?.() : void refetch())} />
+            </div>
+          )}
           {empty && needsSetup && <SetupWelcome />}
           {empty && !needsSetup && (
             <div className="flex flex-1 flex-col items-center justify-center gap-1.5 py-16 text-center">
@@ -424,7 +446,7 @@ export function AgentChat({
               <p className="text-sm text-muted-foreground">{t.chat.emptyHint.replace('{name}', agentName)}</p>
             </div>
           )}
-          {!empty && !loadingChat && (
+          {!empty && !loadingChat && !loadFailed && (
             <ChatVisualActionsProvider ask={busy ? undefined : askAboutVisual}>
               <div ref={contentRef} className="space-y-6 py-6">
                 {hasOlder && (

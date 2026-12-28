@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { mailApi } from '../../../lib/api-client';
 import { useAppApi, useAppApiClient } from '@/lib/api/use-app-api';
 import type { MailDraftRow } from '@weldsuite/app-api-client/domains/mail-drafts';
@@ -264,13 +265,18 @@ function useInitEditorFromContext(
 function useLoadDraft(
   draftId: string | null,
   onLoaded: (draft: MailDraftRow) => void,
-  onFailed: () => void,
-) {
+): { failed: boolean; retry: () => void } {
   const { mailDrafts } = useAppApi();
   const hasLoadedDraft = useRef(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!draftId || hasLoadedDraft.current) return;
+    // While the error is shown there is no form to load into; retry brings it back.
+    if (!draftId || failed || hasLoadedDraft.current) return;
     hasLoadedDraft.current = true;
+    const onFailed = () => {
+      hasLoadedDraft.current = false;
+      setFailed(true);
+    };
     // The API answers `{ data }` (no `success` flag) and rejects on failure.
     mailDrafts
       .get(draftId)
@@ -279,7 +285,8 @@ function useLoadDraft(
         else onFailed();
       })
       .catch(onFailed);
-  }, [draftId, mailDrafts, onLoaded, onFailed]);
+  }, [draftId, failed, mailDrafts, onLoaded]);
+  return { failed, retry: () => setFailed(false) };
 }
 
 // Generates a draft from a prompt. Resolves to whether it wrote something, which
@@ -485,8 +492,8 @@ function useComposeSend({
       toast.error(cp.atLeastOneRecipient);
       return;
     }
-    // A forward has the original to send, so it needs no text of its own.
-    if (!form.forward && !userWrittenText(editorHtml)) {
+    // A forward has the original to send and a file can go on its own: neither needs text.
+    if (!form.forward && form.attachedFiles.length === 0 && !userWrittenText(editorHtml)) {
       toast.error(cp.enterMessage);
       return;
     }
@@ -620,8 +627,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
     });
     setDraftLoaded(true);
   };
-  const handleDraftLoadFailed = () => toast.error(t.mail.composePage.failedToLoadDraft);
-  useLoadDraft(draftId, applyLoadedDraft, handleDraftLoadFailed);
+  const draftLoad = useLoadDraft(draftId, applyLoadedDraft);
 
   const ai = useAiDraft({ accountId, inReplyTo, subject, onSubject: setSubject, onBody: setEditorContent });
 
@@ -738,6 +744,20 @@ export default function ComposePage(props: ComposePageProps = {}) {
     handleClose();
   };
 
+
+  // An empty form here would look like the draft is gone, and nothing typed in it is kept.
+  if (draftLoad.failed) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <ErrorState
+          message={t.mail.composePage.failedToLoadDraft}
+          onRetry={draftLoad.retry}
+          retryLabel={t.common.actions.retry}
+          className="w-full max-w-sm"
+        />
+      </div>
+    );
+  }
 
   // The compose design is shared with the floating panel (ComposeSurface); this
   // page only supplies the message, the draft and the sending.

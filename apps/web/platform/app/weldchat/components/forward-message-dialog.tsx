@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useId, useState, useMemo, useRef, useEffect } from 'react';
 import { Hash, Lock, X, User, Users, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -94,6 +94,10 @@ export function ForwardMessageDialog({
   const [selectedList, setSelectedList] = useState<ForwardTarget[]>([]);
   const [extraMessage, setExtraMessage] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
+  // The option the arrow keys are on; none until one is pressed.
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const listId = useId();
+  const optionId = (id: string) => `${listId}-${id}`;
   const { data: channelsData } = useChannels();
   const { data: membersData } = useWorkspaceMembers();
   const { mutateAsync: forwardMessage, isPending } = useForwardMessage();
@@ -149,13 +153,15 @@ export function ForwardMessageDialog({
       .slice(0, 30);
   }, [channels, members, query, selectedList]);
 
+  const listOpen = showDropdown && matches.length > 0;
+
   useEffect(() => {
     if (open) {
       setQuery('');
       setSelectedList([]);
       setExtraMessage('');
       setShowDropdown(false);
-      setTimeout(() => inputRef.current?.focus(), 0);
+      setActiveId(null);
     }
   }, [open]);
 
@@ -165,12 +171,43 @@ export function ForwardMessageDialog({
     );
     setQuery('');
     setShowDropdown(false);
+    setActiveId(null);
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   const handleRemove = (id: string) => {
     setSelectedList((prev) => prev.filter((s) => s.id !== id));
     setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const moveActive = (step: 1 | -1) => {
+    if (!listOpen) {
+      setShowDropdown(true);
+      if (matches.length > 0) setActiveId(matches[step === 1 ? 0 : matches.length - 1].id);
+      return;
+    }
+    const at = matches.findIndex((it) => it.id === activeId);
+    const from = at < 0 && step === -1 ? 0 : at;
+    const next = matches[(from + step + matches.length) % matches.length];
+    setActiveId(next.id);
+    document.getElementById(optionId(next.id))?.scrollIntoView?.({ block: 'nearest' });
+  };
+
+  const handlePickerKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveActive(e.key === 'ArrowDown' ? 1 : -1);
+    } else if (e.key === 'Enter' && listOpen) {
+      // Without arrow keys, Enter takes the best match of what was typed.
+      const picked = matches.find((it) => it.id === activeId) ?? (query.trim() ? matches[0] : undefined);
+      if (!picked) return;
+      e.preventDefault();
+      handleSelect(picked);
+    } else if (e.key === 'Backspace' && query === '' && selectedList.length > 0) {
+      e.preventDefault();
+      setSelectedList((prev) => prev.slice(0, -1));
+    }
   };
 
   const canForward = selectedList.length > 0 && !isPending && !!messageId && !!sourceChannelId;
@@ -232,7 +269,14 @@ export function ForwardMessageDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden" showCloseButton={false}>
+      <DialogContent
+        className="sm:max-w-lg p-0 gap-0 overflow-hidden"
+        showCloseButton={false}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }}
+      >
         {/* Header */}
         <DialogHeader className="flex flex-row items-center justify-between px-5 py-4">
           <DialogTitle className="text-base font-semibold">{t.weldchat.forwardMessage.title}</DialogTitle>
@@ -249,7 +293,7 @@ export function ForwardMessageDialog({
         <div className="px-5 pb-4 space-y-3">
           {/* Recipient picker (multi-select) */}
           <Popover
-            open={showDropdown && matches.length > 0}
+            open={listOpen}
             onOpenChange={(o) => {
               if (!o) setShowDropdown(false);
             }}
@@ -289,20 +333,25 @@ export function ForwardMessageDialog({
                   onChange={(e) => {
                     setQuery(e.target.value);
                     setShowDropdown(true);
+                    setActiveId(null);
                   }}
                   onFocus={() => setShowDropdown(true)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Backspace' && query === '' && selectedList.length > 0) {
-                      e.preventDefault();
-                      setSelectedList((prev) => prev.slice(0, -1));
-                    }
-                  }}
+                  onKeyDown={handlePickerKeyDown}
+                  role="combobox"
+                  aria-label={t.weldchat.forwardMessage.recipientPlaceholder}
+                  aria-autocomplete="list"
+                  aria-expanded={listOpen}
+                  aria-controls={listOpen ? listId : undefined}
+                  aria-activedescendant={listOpen && activeId ? optionId(activeId) : undefined}
                   placeholder={selectedList.length === 0 ? t.weldchat.forwardMessage.recipientPlaceholder : ''}
                   className="flex-1 min-w-[120px] bg-transparent outline-none placeholder:text-muted-foreground text-sm"
                 />
               </div>
             </PopoverAnchor>
             <PopoverContent
+              id={listId}
+              role="listbox"
+              aria-label={t.weldchat.forwardMessage.recipientPlaceholder}
               align="start"
               sideOffset={4}
               onOpenAutoFocus={(e) => e.preventDefault()}
@@ -327,11 +376,15 @@ export function ForwardMessageDialog({
                   variant="ghost"
                   key={it.id}
                   type="button"
+                  id={optionId(it.id)}
+                  role="option"
+                  aria-selected={it.id === activeId}
+                  tabIndex={-1}
                   onMouseDown={(e) => {
                     e.preventDefault();
                     handleSelect(it);
                   }}
-                  className="w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-left outline-hidden hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
+                  className="w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-left outline-hidden hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground"
                 >
                   <TargetKindIcon kind={it.kind} className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>{it.name}</span>

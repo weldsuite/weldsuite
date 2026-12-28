@@ -35,6 +35,17 @@ function same(a: AgentFormValues, b: AgentFormValues): boolean {
   );
 }
 
+/** The saved values, with what was typed while the save was under way still on top. */
+export function keepLaterEdits(saved: AgentFormValues, sent: AgentFormValues, now: AgentFormValues): AgentFormValues {
+  return {
+    name: now.name === sent.name ? saved.name : now.name,
+    description: now.description === sent.description ? saved.description : now.description,
+    systemPrompt: now.systemPrompt === sent.systemPrompt ? saved.systemPrompt : now.systemPrompt,
+    modelId: now.modelId === sent.modelId ? saved.modelId : now.modelId,
+    permissions: now.permissions.join('|') === sent.permissions.join('|') ? saved.permissions : now.permissions,
+  };
+}
+
 /**
  * The settings sheet's editable agent fields. Server refetches (a setup
  * finishing in chat, window focus) only replace the form while it has no
@@ -74,7 +85,7 @@ export function useAgentForm(agent: AgentWithRuns) {
     const saved = (res as { data?: AgentWithRuns } | undefined)?.data;
     const next = saved ? fromAgent({ ...agent, ...saved }) : values;
     synced.current = { id: agent.id, values: next };
-    setValues(next);
+    setValues((now) => keepLaterEdits(next, values, now));
   }, [agent, update, values]);
 
   return { values, set, dirty, reset, save, saving: update.isPending };

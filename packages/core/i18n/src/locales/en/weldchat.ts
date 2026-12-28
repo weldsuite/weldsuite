@@ -726,6 +726,7 @@ export const weldchat = {
       channelHeader: 'Channel',
       whenHeader: 'When',
       typeLabel: 'Type',
+      groupBy: 'Group by',
       groupByType: 'Type',
       groupByNone: 'None',
       otherGroup: 'Other',
@@ -823,6 +824,7 @@ export const weldchat = {
       noLinkedEntity: 'No linked entity.',
     },
     bookmarksGroupBy: {
+      groupBy: 'Group by',
       channel: 'Channel',
       none: 'None',
     },

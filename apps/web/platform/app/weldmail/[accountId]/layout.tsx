@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useParams } from '@/lib/router';
 import {
   useUserPreferences,
@@ -20,8 +20,13 @@ export default function MailAccountLayout({
   // changed, to avoid a request on every navigation.
   const accountId = params.accountId;
   const storedLast = preferences?.uiPreferences?.mailLastAccountId;
+  // Once per opened account: a save that fails puts the old value back, and
+  // answering that with another save would never end.
+  const savedForRef = useRef<string | null>(null);
   useEffect(() => {
     if (!accountId || !preferences) return;
+    if (savedForRef.current === accountId) return;
+    savedForRef.current = accountId;
     if (storedLast === accountId) return;
     updateLastAccount.mutate(accountId);
     // updateLastAccount is stable from react-query; intentionally not a dep.
