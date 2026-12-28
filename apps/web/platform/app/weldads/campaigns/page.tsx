@@ -5,6 +5,7 @@ import { useCreateIntent } from '@/hooks/use-create-intent';
 import { Megaphone, MoreHorizontal, Pause, Play, Pencil, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import {
   DropdownMenu,
@@ -52,10 +53,12 @@ export default function WeldAdsCampaignsPage() {
     [accounts.data],
   );
   // Say why Create campaign is off, and where to fix it, once we know.
-  const accountsKnown = !connections.isLoading && (!connection || !accounts.isLoading);
+  const accountsKnown = !!connections.data && (!connection || !!accounts.data);
   const needsAccount = accountsKnown && selectedAccounts.length === 0;
   const needsAccountText = <span id="weldads-needs-account">{t.noSelectedAccounts}</span>;
   const campaignRows = campaigns.data?.data ?? [];
+  // Also when the ad accounts are what failed: Create campaign is off then.
+  const failedAccounts = [connections, accounts].filter((query) => query.isError && !query.data);
   const accountsLink = (
     <Button asChild variant="outline" size="sm">
       <Link href="/weldads/accounts">{t.goToAccounts}</Link>
@@ -83,6 +86,8 @@ export default function WeldAdsCampaignsPage() {
     }
   };
 
+  const loadFailed = campaigns.isError && !campaigns.data;
+
   if (campaigns.isLoading) return <AdsCampaignsSkeleton />;
 
   return (
@@ -104,20 +109,26 @@ export default function WeldAdsCampaignsPage() {
         )}
       </div>
 
+      {canCreate && failedAccounts.length > 0 && (
+        <ErrorState onRetry={() => failedAccounts.forEach((query) => void query.refetch())} />
+      )}
+
       {canCreate && needsAccount && campaignRows.length > 0 && (
         <InfoBanner variant="neutral" action={accountsLink}>
           {needsAccountText}
         </InfoBanner>
       )}
 
-      {campaignRows.length === 0 ? (
+      {loadFailed && <ErrorState onRetry={() => void campaigns.refetch()} />}
+      {!loadFailed && campaignRows.length === 0 && (
         <EmptyState
           icon={Megaphone}
           title={t.noCampaigns}
           description={needsAccount ? needsAccountText : undefined}
           action={needsAccount ? accountsLink : undefined}
         />
-      ) : (
+      )}
+      {campaignRows.length > 0 && (
         <div className="rounded-lg border overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-muted/40">

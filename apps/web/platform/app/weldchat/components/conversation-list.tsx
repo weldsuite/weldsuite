@@ -332,7 +332,7 @@ function Mark({
   className,
 }: Readonly<{ icon: ComponentType<{ className?: string }>; label: string; className?: string }>) {
   return (
-    <span className={className ?? 'text-gray-400 dark:text-muted-foreground'}>
+    <span className={className ?? 'text-muted-foreground'}>
       <Icon className="h-3 w-3" aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </span>

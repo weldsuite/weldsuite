@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { BookCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -37,7 +37,7 @@ function AnnualReportsList() {
   const ta = t.weldbooksNl.annualReports;
   const { formatDate } = useWeldbooksFormat();
   const { can } = usePermissions();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { data, isLoading, error } = useAnnualReports();
   const createMutation = useCreateAnnualReport();
   const [dialogOpen, setDialogOpen] = useState(false);

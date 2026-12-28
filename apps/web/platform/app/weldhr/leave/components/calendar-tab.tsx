@@ -156,7 +156,7 @@ export function CalendarTab() {
                           </div>
                         ))}
                         {extra > 0 && cell.date && <DayLeavePopover date={cell.date} entries={entries} extra={extra} />}
-                        {entries.length === 0 && cell.date && <p className="text-[11px] text-muted-foreground/50">·</p>}
+                        {entries.length === 0 && cell.date && <p className="text-[11px] text-muted-foreground">·</p>}
                       </div>
                     </>
                   )}

@@ -1394,7 +1394,7 @@ export function MessageInput({
                         <FileText className="h-4 w-4 text-gray-400 flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-gray-700 dark:text-muted-foreground truncate max-w-[120px]">{att.fileName}</p>
-                          <p className="text-xs text-gray-400">{formatFileSize(att.fileSize)}</p>
+                          <p className="text-xs text-muted-foreground">{formatFileSize(att.fileSize)}</p>
                         </div>
                         <Button
                           variant="ghost"

@@ -119,7 +119,7 @@ export function NewTaskModal({ isOpen, onClose, onSave }: Readonly<NewTaskModalP
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={st('sweep.weldflow.newTaskModal.taskNamePlaceholder')}
-            className="w-full text-sm border-none outline-none bg-transparent placeholder:text-gray-400"
+            className="w-full text-sm border-none outline-none bg-transparent placeholder:text-muted-foreground"
           />
 
           {/* Description */}
@@ -127,7 +127,7 @@ export function NewTaskModal({ isOpen, onClose, onSave }: Readonly<NewTaskModalP
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={st('sweep.weldflow.newTaskModal.descriptionPlaceholder')}
-            className="w-full min-h-[60px] text-sm border-none outline-none bg-transparent resize-none placeholder:text-gray-400"
+            className="w-full min-h-[60px] text-sm border-none outline-none bg-transparent resize-none placeholder:text-muted-foreground"
           />
 
           {/* Quick Properties */}

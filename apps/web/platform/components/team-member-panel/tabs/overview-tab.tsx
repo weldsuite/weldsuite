@@ -171,7 +171,7 @@ export function OverviewTab({ profile }: Readonly<OverviewTabProps>) {
             <span>{v}</span>
             <span className="text-muted-foreground">·</span>
             <span className="tabular-nums">{localTime}</span>
-            {tzOffset && <span className="text-muted-foreground/70">({tzOffset})</span>}
+            {tzOffset && <span className="text-muted-foreground">({tzOffset})</span>}
           </span>
         )}
       />
@@ -208,7 +208,7 @@ export function OverviewTab({ profile }: Readonly<OverviewTabProps>) {
                     ) : null}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground/70">{t('sweep.shared.notWorking')}</span>
+                  <span className="text-muted-foreground">{t('sweep.shared.notWorking')}</span>
                 )}
               </li>
             ))}

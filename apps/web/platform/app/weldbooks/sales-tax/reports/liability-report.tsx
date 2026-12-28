@@ -57,20 +57,20 @@ function AgencyRows({ agency, open, onToggle }: Readonly<{ agency: AgencyLiabili
             {open ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
           </Button>
         </TableCell>
-        <TableCell>
+        <TableCell className="min-w-44 whitespace-normal">
           <span className="font-medium">{agency.agencyName}</span>
           <Badge variant="outline" className="ml-2">
             {agency.stateCode}
           </Badge>
         </TableCell>
-        <TableCell className="text-right tabular-nums">{formatMoney(agency.collected)}</TableCell>
-        <TableCell className="text-right tabular-nums">{formatMoney(agency.filed)}</TableCell>
-        <TableCell className="text-right tabular-nums">{formatMoney(agency.paid)}</TableCell>
-        <TableCell className="text-right tabular-nums font-medium">{formatMoney(agency.outstanding)}</TableCell>
-        <TableCell className="text-right tabular-nums">{formatMoney(agency.unfiled)}</TableCell>
-        <TableCell className="text-right tabular-nums">{formatMoney(agency.filedUnpaid)}</TableCell>
-        <TableCell className="text-right tabular-nums">{formatMoney(agency.glBalance)}</TableCell>
-        <TableCell className={cn('text-right tabular-nums', !ties && 'font-medium text-destructive')}>
+        <TableCell className="px-2 text-right tabular-nums">{formatMoney(agency.collected)}</TableCell>
+        <TableCell className="px-2 text-right tabular-nums">{formatMoney(agency.filed)}</TableCell>
+        <TableCell className="px-2 text-right tabular-nums">{formatMoney(agency.paid)}</TableCell>
+        <TableCell className="px-2 text-right tabular-nums font-medium">{formatMoney(agency.outstanding)}</TableCell>
+        <TableCell className="px-2 text-right tabular-nums">{formatMoney(agency.unfiled)}</TableCell>
+        <TableCell className="px-2 text-right tabular-nums">{formatMoney(agency.filedUnpaid)}</TableCell>
+        <TableCell className="px-2 text-right tabular-nums">{formatMoney(agency.glBalance)}</TableCell>
+        <TableCell className={cn('px-2 text-right tabular-nums', !ties && 'font-medium text-destructive')}>
           {ties ? <span className="text-muted-foreground">{tl.ties}</span> : formatMoney(agency.difference)}
         </TableCell>
       </TableRow>
@@ -192,14 +192,14 @@ export function LiabilityReport() {
                       <span className="sr-only">{tc.details}</span>
                     </TableHead>
                     <TableHead>{tl.agency}</TableHead>
-                    <TableHead className="text-right">{tl.collected}</TableHead>
-                    <TableHead className="text-right">{tl.filed}</TableHead>
-                    <TableHead className="text-right">{tl.paid}</TableHead>
-                    <TableHead className="text-right">{tl.outstanding}</TableHead>
-                    <TableHead className="text-right">{tl.notFiled}</TableHead>
-                    <TableHead className="text-right">{tl.filedUnpaid}</TableHead>
-                    <TableHead className="text-right">{tl.glBalance}</TableHead>
-                    <TableHead className="text-right">{tl.difference}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.collected}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.filed}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.paid}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.outstanding}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.notFiled}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.filedUnpaid}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.glBalance}</TableHead>
+                    <TableHead className="px-2 text-right whitespace-normal">{tl.difference}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -216,14 +216,14 @@ export function LiabilityReport() {
                   <TableRow>
                     <TableCell />
                     <TableCell>{tl.total}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatMoney(report.totals.collected)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatMoney(report.totals.filed)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatMoney(report.totals.paid)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatMoney(report.totals.outstanding)}</TableCell>
+                    <TableCell className="px-2 text-right tabular-nums">{formatMoney(report.totals.collected)}</TableCell>
+                    <TableCell className="px-2 text-right tabular-nums">{formatMoney(report.totals.filed)}</TableCell>
+                    <TableCell className="px-2 text-right tabular-nums">{formatMoney(report.totals.paid)}</TableCell>
+                    <TableCell className="px-2 text-right tabular-nums">{formatMoney(report.totals.outstanding)}</TableCell>
                     <TableCell />
                     <TableCell />
-                    <TableCell className="text-right tabular-nums">{formatMoney(report.totals.glBalance)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatMoney(report.totals.difference)}</TableCell>
+                    <TableCell className="px-2 text-right tabular-nums">{formatMoney(report.totals.glBalance)}</TableCell>
+                    <TableCell className="px-2 text-right tabular-nums">{formatMoney(report.totals.difference)}</TableCell>
                   </TableRow>
                 </TableFooter>
               </Table>

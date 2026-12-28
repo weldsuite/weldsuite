@@ -368,6 +368,7 @@ export function ListTable<T>({
           aria-label={rowLabelText}
           aria-labelledby={rowLabelText === undefined ? firstCellId : undefined}
           onClick={() => onRowClick(row)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       ) : null}

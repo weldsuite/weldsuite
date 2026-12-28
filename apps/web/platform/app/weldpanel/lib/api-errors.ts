@@ -48,6 +48,4 @@ export function snapshotFailure(error: unknown): SnapshotFailure {
   return 'failed';
 }
 
-export function isNotFoundError(error: unknown): boolean {
-  return isApiError(error) && error.status === 404;
-}
+export { isNotFoundError } from '@/lib/api/is-not-found';
