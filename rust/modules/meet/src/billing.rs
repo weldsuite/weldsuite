@@ -505,9 +505,9 @@ mod tests {
         );
         assert_eq!(
             parse(&json!({ "transcriptionCreditsPerMinute": 1.234 })).transcription,
-            2.0
+            1.0
         );
-        assert_eq!(minimum_balance(defaults(), true, true), 3);
+        assert_eq!(minimum_balance(defaults(), true, true), 2);
         assert_eq!(minimum_balance(defaults(), false, false), 1);
         assert_eq!(
             minimum_balance(

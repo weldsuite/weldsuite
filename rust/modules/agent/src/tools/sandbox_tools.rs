@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use serde_json::Value;
 use sqlx::PgPool;
-use weldsuite_ai::{Ai, AiCall, Capability, Message, Part, Role};
+use weldsuite_ai::{Ai, AiCall, BillingMode, Capability, Message, Part, Role};
 use weldsuite_core_domain::credits::resolve_internal_workspace_id;
 use weldsuite_core_domain::meters::{Meter, MeterContext, MeterUse, record_done};
 use weldsuite_core_domain::service_rates::{self, Service, ServiceUse};
@@ -40,12 +40,15 @@ pub struct SandboxAccess {
 }
 
 /// What a session's tools use: the minutes in which it used its browser
-/// (`agent_browser_minutes`, ADR BILL-017), and its web searches, paid once
-/// they have a price ([`Service::WebSearch`]).
+/// (`agent_browser_minutes`, ADR BILL-017), and its web searches, charged at
+/// [`Service::WebSearch`] where AI is paid from the wallet.
 #[derive(Clone)]
 pub struct ToolUsage {
     master: PgPool,
     cache: Option<Arc<dyn DynCache>>,
+    /// Searches are charged: not on an install that only meters AI
+    /// (`AI_BILLING=display`), whose wallets are empty.
+    charges: bool,
     /// The last minute counted (unix time / 60): a turn without a cache
     /// counts a minute once too.
     counted: Arc<AtomicI64>,
@@ -59,10 +62,15 @@ impl std::fmt::Debug for ToolUsage {
 
 impl ToolUsage {
     /// Without a master database nothing is counted.
-    pub fn new(master: Option<PgPool>, cache: Option<Arc<dyn DynCache>>) -> Option<Self> {
+    pub fn new(
+        master: Option<PgPool>,
+        cache: Option<Arc<dyn DynCache>>,
+        ai: Option<&Ai>,
+    ) -> Option<Self> {
         Some(Self {
             master: master?,
             cache,
+            charges: ai.is_none_or(|ai| ai.config().billing == BillingMode::Credits),
             counted: Arc::new(AtomicI64::new(0)),
         })
     }
@@ -191,7 +199,10 @@ pub(super) async fn execute(
     args: &Value,
 ) -> Result<ToolOutput, ToolError> {
     let access = access.ok_or_else(unavailable)?;
-    let search = access.usage.as_ref().filter(|_| id == "web.search");
+    let search = access
+        .usage
+        .as_ref()
+        .filter(|usage| usage.charges && id == "web.search");
     if let Some(usage) = search
         && !service_rates::can_pay(&usage.master, ToolUsage::search(&access.session, "")).await
     {

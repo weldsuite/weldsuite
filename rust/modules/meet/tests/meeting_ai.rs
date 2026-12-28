@@ -348,18 +348,18 @@ async fn transcribe_afterwards_hears_every_part_in_chunks_and_bills_the_capped_m
     // Part 2 starts where part 1's audio ended.
     assert!((f64::from(segments[2].1) - seconds_of(frames_1)).abs() < 1e-2);
 
-    // 300 + 20 s of parts capped at the 310 s session: 6 minutes at 2.
+    // 300 + 20 s of parts capped at the 310 s session: 6 minutes at 1.
     let session = session_value(&dbs.tenant, &sid).await;
-    assert_eq!(session["transcription_credits_charged"], json!(12));
+    assert_eq!(session["transcription_credits_charged"], json!(6));
     let charged = ledger(&dbs.master, &format!("meet-transcription:{sid}:{tid}")).await;
-    assert_eq!(charged, Some(("consumption".to_owned(), -12)));
+    assert_eq!(charged, Some(("consumption".to_owned(), -6)));
     let balance: i32 =
         sqlx::query_scalar("select current_balance from workspace_credits where workspace_id = $1")
             .bind(&wallet)
             .fetch_one(&dbs.master)
             .await
             .expect("balance");
-    assert_eq!(balance, 88);
+    assert_eq!(balance, 94);
 }
 
 async fn audio_that_is_not_mp3_fails_the_transcription_and_charges_nothing(dbs: &Databases) {
@@ -523,9 +523,9 @@ async fn the_plans_minutes_come_before_the_wallet(dbs: &Databases) {
         )
         .await
         .expect("run");
-    // 6 minutes, 4 from the plan: 2 at 2.
+    // 6 minutes, 4 from the plan: 2 at 1.
     let session = session_value(&dbs.tenant, &sid).await;
-    assert_eq!(session["transcription_credits_charged"], json!(4));
+    assert_eq!(session["transcription_credits_charged"], json!(2));
 }
 
 /// One test, one connection per database: the scenarios run in order.

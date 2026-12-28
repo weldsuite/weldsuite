@@ -3,7 +3,7 @@
 //! `system_settings` row [`SETTING_KEY`] overrides a price without a release:
 //!
 //! ```json
-//! { "web_search": 3, "sms": 2.5 }
+//! { "web_search": 2, "sms": 2.5 }
 //! ```
 //!
 //! A service without a default isn't charged until that row names its price,
@@ -72,8 +72,7 @@ impl Service {
     pub const fn default_rate(self) -> Option<Hundredths> {
         match self {
             Self::CallMinute => Some(300),
-            Self::TranscriptionMinute => Some(200),
-            Self::SummaryMinute => Some(100),
+            Self::TranscriptionMinute | Self::SummaryMinute => Some(100),
             Self::WebSearch | Self::Sms => None,
         }
     }
@@ -228,11 +227,15 @@ mod tests {
 
     #[test]
     fn a_new_service_is_free_until_the_setting_prices_it() {
-        assert_eq!(rate_in(&Value::Null, Service::WebSearch), None);
         assert_eq!(rate_in(&Value::Null, Service::Sms), None);
+        assert_eq!(rate_in(&Value::Null, Service::WebSearch), None);
+        assert_eq!(
+            rate_in(&Value::Null, Service::TranscriptionMinute),
+            Some(100)
+        );
         assert_eq!(rate_in(&Value::Null, Service::CallMinute), Some(300));
-        let setting = json!({ "web_search": 3, "sms": 2.55, "voip_call": 0 });
-        assert_eq!(rate_in(&setting, Service::WebSearch), Some(300));
+        let setting = json!({ "web_search": 2, "sms": 2.55, "voip_call": 0 });
+        assert_eq!(rate_in(&setting, Service::WebSearch), Some(200));
         assert_eq!(rate_in(&setting, Service::Sms), Some(255));
         assert_eq!(rate_in(&setting, Service::CallMinute), Some(0));
         assert_eq!(rate_in(&setting, Service::SummaryMinute), Some(100));
@@ -241,8 +244,8 @@ mod tests {
     #[test]
     fn an_unreadable_price_falls_back() {
         for value in [json!(-1), json!(1.234), json!("3"), json!(1001)] {
-            let setting = json!({ "web_search": value, "voip_call": value });
-            assert_eq!(rate_in(&setting, Service::WebSearch), None);
+            let setting = json!({ "sms": value, "voip_call": value });
+            assert_eq!(rate_in(&setting, Service::Sms), None);
             assert_eq!(rate_in(&setting, Service::CallMinute), Some(300));
         }
     }

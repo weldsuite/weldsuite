@@ -86,6 +86,8 @@ Auto top-up runs at most once a day and is charged to the payment method of your
 
 AI features run on Mistral in the EU by default and are charged to your credits. If you use your own key for an AI provider, those calls are counted but not charged. See [AI and services outside the EU](/settings/ai).
 
+Transcribing a meeting has a fixed price of 1 credit per minute.
+
 ---
 
 ## Monthly allowances
