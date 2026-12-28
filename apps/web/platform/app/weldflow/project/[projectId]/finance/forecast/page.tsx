@@ -13,6 +13,7 @@ import {
   useProjectFinance,
   useSaveForecast,
 } from '@/hooks/queries/use-project-finance-queries';
+import { numberFieldText, parseLocaleNumber } from '@/lib/i18n/parse-number';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { formatMoney, formatSigned } from '../_lib/finance';
 import { FinanceErrorState, PercentOnlyNotice, Tile, useFinanceEnv } from '../_components/finance-parts';
@@ -38,7 +39,7 @@ function ForecastFormSection({
   manual,
   currency,
 }: Readonly<{ projectId: string; mayEdit: boolean; manual: ManualForecast | null; currency: string | null }>) {
-  const { copy, format } = useFinanceEnv();
+  const { copy, format, intlLocale } = useFinanceEnv();
   const c = copy.forecast;
   const save = useSaveForecast(projectId);
   const schema = z.object({
@@ -46,18 +47,18 @@ function ForecastFormSection({
       .string()
       .trim()
       .min(1, c.form.amountRequired)
-      .refine((value) => Number.isFinite(Number(value)) && Number(value) >= 0, c.form.amountInvalid),
+      .refine((value) => (parseLocaleNumber(value, intlLocale) ?? -1) >= 0, c.form.amountInvalid),
     reason: z.string().trim().min(1, c.form.reasonRequired).max(1000, c.form.reasonTooLong),
   });
   const form = useForm<ForecastFormValues>({ resolver: zodResolver(schema), defaultValues: { amount: '', reason: '' } });
   const { reset } = form;
   useEffect(() => {
-    reset({ amount: manual?.amount ?? '', reason: manual?.reason ?? '' });
-  }, [manual?.amount, manual?.reason, reset]);
+    reset({ amount: numberFieldText(manual?.amount, intlLocale), reason: manual?.reason ?? '' });
+  }, [manual?.amount, manual?.reason, reset, intlLocale]);
 
   const submit = (values: ForecastFormValues) =>
     save.mutate(
-      { forecast: Number(values.amount), reason: values.reason.trim() },
+      { forecast: parseLocaleNumber(values.amount, intlLocale), reason: values.reason.trim() },
       { onSuccess: () => toast.success(c.form.saved), onError: () => toast.error(c.form.saveFailed) },
     );
   const clear = () =>

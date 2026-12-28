@@ -3533,7 +3533,8 @@ function WeekView({
                     color={getEventColor(resizeState.event, calendarColorMap)}
                     top={resizeState.topPx}
                     height={resizeState.heightPx}
-                    hourHeight={hourHeight}
+                    start={resizeState.start}
+                    end={resizeState.end}
                   />
                 )}
 
@@ -3708,7 +3709,8 @@ function DayView({
               color={getEventColor(dayResizeState.event, calendarColorMap)}
               top={dayResizeState.topPx}
               height={dayResizeState.heightPx}
-              hourHeight={hourHeight}
+              start={dayResizeState.start}
+              end={dayResizeState.end}
             />
           )}
 
@@ -3979,23 +3981,18 @@ function ResizeGhost({
   color,
   top,
   height,
-  hourHeight,
+  start,
+  end,
 }: Readonly<{
   event: CalendarEvent;
   color: string;
   top: number;
   height: number;
-  hourHeight: number;
+  start: Date;
+  end: Date;
 }>) {
   const timeFormat = useTimeFormat();
   const heightPx = Math.max(height, 22);
-  const startMinutes = Math.round(((top / hourHeight) * 60) / 15) * 15;
-  const endMinutes =
-    Math.round((((top + height) / hourHeight) * 60) / 15) * 15;
-  const startDate = new Date();
-  startDate.setHours(Math.floor(startMinutes / 60), startMinutes % 60, 0, 0);
-  const endDate = new Date();
-  endDate.setHours(Math.floor(endMinutes / 60), endMinutes % 60, 0, 0);
 
   return (
     <div
@@ -4011,7 +4008,7 @@ function ResizeGhost({
       <span className="font-semibold truncate block">{event.title}</span>
       {heightPx > 30 && (
         <span className="text-white/70 text-[12px] block mt-[3px]">
-          {formatEventTimeRange(startDate, endDate, timeFormat)}
+          {formatEventTimeRange(start, end, timeFormat)}
         </span>
       )}
     </div>
@@ -5709,7 +5706,8 @@ function FourDayView({
                     color={getEventColor(fourDayResizeState.event, calendarColorMap)}
                     top={fourDayResizeState.topPx}
                     height={fourDayResizeState.heightPx}
-                    hourHeight={hourHeight}
+                    start={fourDayResizeState.start}
+                    end={fourDayResizeState.end}
                   />
                 )}
 

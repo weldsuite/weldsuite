@@ -533,14 +533,16 @@ export function BookingPageEditor({ mode = 'create', bookingPageId, initialData 
   );
 
   return (
-    <div className="flex flex-col h-full">
+    // Where the calendar and the settings don't fit side by side (a phone, a
+    // tablet held upright) only the settings show, over the full width.
+    <div className="@container flex flex-col h-full">
       {/* Shared header row — left toolbar matches the booking viewer's toolbar
           exactly (back chevron + filter pills + today + nav + month label,
           search + view dropdown on the right). Right 480px region remains the
           settings-panel header unique to the editor. */}
       <div className="flex items-center shrink-0 border-b h-[53px]">
-        <div className="flex-1 flex items-center justify-between gap-2 px-4 py-2">
-          <div className="flex items-center gap-2">
+        <div className="hidden min-w-0 flex-1 items-center justify-between gap-2 px-4 py-2 @min-[860px]:flex">
+          <div className="flex min-w-0 items-center gap-2">
             {/* Back to main calendar — booking-page-only affordance */}
             <Button
               variant="outline"
@@ -568,7 +570,7 @@ export function BookingPageEditor({ mode = 'create', bookingPageId, initialData 
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCurrentWeekStart(addDays(currentWeekStart, 7))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
-            <h2 className="text-[18px] font-semibold ml-1 -translate-y-[1px]">{headerLabel}</h2>
+            <h2 className="min-w-0 truncate text-[18px] font-semibold ml-1 -translate-y-[1px]">{headerLabel}</h2>
           </div>
 
           <div className="flex items-center gap-2">
@@ -590,7 +592,7 @@ export function BookingPageEditor({ mode = 'create', bookingPageId, initialData 
             </Select>
           </div>
         </div>
-        <div className="w-[480px] shrink-0 border-l flex items-end h-full">
+        <div className="w-full min-w-0 flex items-end h-full @min-[860px]:w-[480px] @min-[860px]:shrink-0 @min-[860px]:border-l">
           {/* Horizontal icon+text tabs (same PageTabs primitive the task detail
               panel uses) — rendered identically in create AND edit mode so the
               page never visually shifts between flows. In create mode the
@@ -628,7 +630,7 @@ export function BookingPageEditor({ mode = 'create', bookingPageId, initialData 
       {weekPreview}
 
       {/* Right panel — Settings */}
-      <div className="w-[480px] shrink-0 border-l flex flex-col bg-background">
+      <div className="w-full min-w-0 flex flex-col bg-background @min-[860px]:w-[480px] @min-[860px]:shrink-0 @min-[860px]:border-l">
         <div className="flex-1 overflow-y-auto">
           {/* Title */}
           <div className="px-5 pt-5 pb-4 space-y-2">
@@ -861,7 +863,7 @@ function WeekPreview({
   const timeFormat = useTimeFormat();
 
   return (
-    <div className="flex-1 flex flex-col min-h-0">
+    <div className="hidden flex-1 min-w-0 flex-col min-h-0 @min-[860px]:flex">
       <WeekDayHeader days={weekDays} />
       <TimeGridScroll ref={containerRef}>
         <TimeGridInner days={weekDays}>
@@ -1404,10 +1406,10 @@ function DayAvailabilityRow({
         {label}
       </span>
       {isEnabled ? (
-        <div className="flex-1 space-y-2">
+        <div className="min-w-0 flex-1 space-y-2">
           {ranges.map((range, idx) => (
             <div key={rangeKey(range)} className="space-y-1">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <TimeRangeInputs
                   range={range}
                   invalid={problem?.index === idx}

@@ -228,7 +228,8 @@ export interface GanttMilestone {
 export interface ApiMemberStats {
   tasksAssigned: number;
   tasksCompleted: number;
-  hoursLogged: number;
+  /** Null when only the project admins may see this member's hours. */
+  hoursLogged: number | null;
   recentTasks: { id: string; title: string; status: string; updatedAt?: string }[];
 }
 
