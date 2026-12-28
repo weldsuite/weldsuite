@@ -46,6 +46,7 @@ import {
   useEditorDispatch,
   useEditorHistory,
   viewListKey,
+  type EditorSelection,
   type EditorView,
 } from './editor-state';
 import { EditorLeaveGuard } from './leave-guard';
@@ -153,6 +154,41 @@ function PreviewArea({
   );
 }
 
+/** On a phone one panel shows at a time; what is selected opens its settings. */
+function usePhonePanel(selection: EditorSelection) {
+  const [phonePanel, setPhonePanel] = useState<PhonePanel>('sections');
+  useEffect(() => {
+    if (selection) setPhonePanel('settings');
+  }, [selection]);
+  const shownIf = (panel: PhonePanel, display: 'block' | 'flex') => (phonePanel === panel ? display : 'hidden');
+  return { phonePanel, setPhonePanel, shownIf };
+}
+
+function PhonePanelSwitch({ panel, onChange }: Readonly<{ panel: PhonePanel; onChange: (panel: PhonePanel) => void }>) {
+  const t = getTranslations('commerce').onlineStore.editor.panels;
+  return (
+    <div className="border-b p-2 md:hidden">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
+        className="w-full"
+        value={panel}
+        onValueChange={(value) => {
+          if (value) onChange(value as PhonePanel);
+        }}
+        aria-label={t.choose}
+      >
+        {PHONE_PANELS.map((name) => (
+          <ToggleGroupItem key={name} value={name} className="flex-1">
+            {t[name]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+}
+
 function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
   useHydrateAtoms([[historyAtom, createHistory({ document: site.draft, pages: {} })]]);
   const t = getTranslations('commerce').onlineStore;
@@ -176,11 +212,7 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
   const page = useStorePage(site.id, pageId, view.kind === 'page');
   const [publishing, setPublishing] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  // On a phone one panel shows at a time; what is selected opens its settings.
-  const [phonePanel, setPhonePanel] = useState<PhonePanel>('sections');
-  useEffect(() => {
-    if (selection) setPhonePanel('settings');
-  }, [selection]);
+  const { phonePanel, setPhonePanel, shownIf } = usePhonePanel(selection);
 
   const setView = useCallback(
     (next: EditorView) => {
@@ -338,33 +370,15 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
           {t.editor.readOnly}
         </InfoBanner>
       )}
-      <div className="border-b p-2 md:hidden">
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          className="w-full"
-          value={phonePanel}
-          onValueChange={(value) => {
-            if (value) setPhonePanel(value as PhonePanel);
-          }}
-          aria-label={t.editor.panels.choose}
-        >
-          {PHONE_PANELS.map((panel) => (
-            <ToggleGroupItem key={panel} value={panel} className="flex-1">
-              {t.editor.panels[panel]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
+      <PhonePanelSwitch panel={phonePanel} onChange={setPhonePanel} />
       <div className="flex min-h-0 flex-1">
         <aside
           aria-label={t.editor.panels.sections}
-          className={cn('w-full shrink-0 md:block md:w-64 md:border-r lg:w-72', phonePanel !== 'sections' && 'hidden')}
+          className={cn('w-full shrink-0 md:block md:w-64 md:border-r lg:w-72', shownIf('sections', 'block'))}
         >
           {middle}
         </aside>
-        <main className={cn('min-w-0 flex-1 flex-col bg-muted/40 md:flex', phonePanel === 'preview' ? 'flex' : 'hidden')}>
+        <main className={cn('min-w-0 flex-1 flex-col bg-muted/40 md:flex', shownIf('preview', 'flex'))}>
           <PreviewArea
             url={bridge.url}
             state={bridge.state}
@@ -377,7 +391,7 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
         </main>
         <aside
           aria-label={t.editor.panels.settings}
-          className={cn('w-full shrink-0 overflow-y-auto md:block md:w-72 md:border-l lg:w-80', phonePanel !== 'settings' && 'hidden')}
+          className={cn('w-full shrink-0 overflow-y-auto md:block md:w-72 md:border-l lg:w-80', shownIf('settings', 'block'))}
         >
           <InspectorPanel siteId={site.id} readOnly={readOnly} />
         </aside>

@@ -39,6 +39,7 @@ export default function WeldSignTemplates() {
   const query = useSignTemplates(deferredSearch, canRead);
   const create = useCreateSignTemplate();
   const remove = useDeleteSignTemplate();
+  const dateFormat = usePreferredDateTime();
 
   useBreadcrumbs([{ label: t.weldsign.breadcrumb.home, href: '/weldsign' }, { label: tt.title }]);
 
@@ -64,8 +65,6 @@ export default function WeldSignTemplates() {
       setDeleting(null);
     }
   }
-
-  const dateFormat = usePreferredDateTime();
 
   const columns: ColumnDef<SignTemplateSummary>[] = [
     {
