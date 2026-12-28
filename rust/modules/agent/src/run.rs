@@ -107,7 +107,7 @@ pub(crate) async fn turn_sandbox(
     )
     .await
     .map(|access| {
-        access.counting(crate::tools::BrowserMinutes::new(
+        access.counting(crate::tools::ToolUsage::new(
             env.master.clone(),
             env.cache.clone(),
         ))

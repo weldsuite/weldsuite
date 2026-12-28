@@ -40,6 +40,7 @@ pub mod plan_history;
 pub mod plan_limits;
 pub mod plan_terms;
 pub mod retention;
+pub mod service_rates;
 pub mod social_approval;
 pub mod social_release;
 pub mod storage_notice;

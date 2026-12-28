@@ -18,6 +18,7 @@ use time::{Month, OffsetDateTime};
 use weldsuite_core_domain::meters::{
     Covered, Meter, MeterContext, MeterUse, cover_done, give_back, left_to_cover, record_done,
 };
+use weldsuite_core_domain::service_rates::Service;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::DynCache;
@@ -30,8 +31,17 @@ const PRICING_CACHE_KEY: &str = "weldmeet-ai-pricing";
 /// `PRICING_CACHE_TTL_SECONDS`.
 const PRICING_CACHE_TTL_SECONDS: u64 = 60;
 /// `SERVICE_CREDIT_RATES.meetingTranscriptionPerMinute` / `meetingSummaryPerMinute`.
-const DEFAULT_TRANSCRIPTION: f64 = 2.0;
-const DEFAULT_SUMMARY: f64 = 1.0;
+const DEFAULT_TRANSCRIPTION: f64 = default_of(Service::TranscriptionMinute);
+const DEFAULT_SUMMARY: f64 = default_of(Service::SummaryMinute);
+
+/// The service's price without a setting, in credits.
+#[allow(clippy::cast_precision_loss, reason = "a price of a few credits")]
+const fn default_of(service: Service) -> f64 {
+    match service.default_rate() {
+        Some(hundredths) => hundredths as f64 / 100.0,
+        None => 0.0,
+    }
+}
 
 /// `MeetingAiPricing`.
 #[derive(Debug, Clone, Copy, PartialEq)]

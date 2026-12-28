@@ -32,8 +32,8 @@ describe('meter words', () => {
 
 describe('formatMeterUsed', () => {
   it('writes used of allowance, or unlimited', () => {
-    expect(formatMeterUsed(t, { used: 1234, allowance: 3000 }, 'en-US')).toBe('1,234 of 3,000');
-    expect(formatMeterUsed(t, { used: 1234, allowance: null }, 'en-US')).toBe('1,234 · Unlimited');
+    expect(formatMeterUsed(t, { meter: 'emails', used: 1234, allowance: 3000 }, 'en-US')).toBe('1,234 of 3,000');
+    expect(formatMeterUsed(t, { meter: 'emails', used: 1234, allowance: null }, 'en-US')).toBe('1,234 · Unlimited');
   });
 });
 
@@ -82,6 +82,10 @@ describe('meters with their own price per minute', () => {
     expect(meterModeNote(t, { meter: 'call_minutes', mode: 'shadow' })).toBe(t.pricedNote);
     expect(meterModeNote(t, { meter: 'emails', mode: 'shadow' })).toBe(t.shadowNote);
     expect(meterModeNote(t, { meter: 'call_minutes', mode: 'enforce' })).toBeNull();
+  });
+
+  it('are not unlimited without an allowance', () => {
+    expect(formatMeterUsed(t, { meter: 'call_minutes', used: 1234, allowance: null }, 'en-US')).toBe('1,234');
   });
 
   it('names no block price for them', () => {

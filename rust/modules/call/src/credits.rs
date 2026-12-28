@@ -13,11 +13,9 @@ use weldsuite_core_domain::credits::{LedgerEntry, charge_up_to, charged_for_key,
 use weldsuite_core_domain::meters::{
     Covered, Meter, MeterContext, MeterUse, cover_done, give_back, left_to_cover,
 };
+use weldsuite_core_domain::service_rates::Service;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::{telephony_service_rates as rates, workspaces};
-
-/// `SERVICE_CREDIT_RATES.voipCallPerMinute`.
-pub(crate) const VOIP_CALL_PER_MINUTE: i64 = 3;
 
 /// `resolveInternalWorkspaceId`: `workspaces.id` from either id of a
 /// workspace.
@@ -57,7 +55,10 @@ pub(crate) async fn check(
 pub(crate) type Hundredths = i64;
 
 /// The flat per-minute rate, as [`Hundredths`].
-pub(crate) const FLAT_RATE: Hundredths = VOIP_CALL_PER_MINUTE * 100;
+pub(crate) const FLAT_RATE: Hundredths = match Service::CallMinute.default_rate() {
+    Some(rate) => rate,
+    None => 0,
+};
 
 /// The rate card's answer for one destination.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

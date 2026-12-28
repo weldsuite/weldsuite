@@ -35,7 +35,7 @@ pub mod workspace;
 
 pub use modules::{ModuleCall, ModuleTools, install_module_tools};
 pub use sandbox_tools::{
-    BrowserMinutes, SandboxAccess, is_sandbox_tool, model_can_use_computer, tool_result_messages,
+    SandboxAccess, ToolUsage, is_sandbox_tool, model_can_use_computer, tool_result_messages,
 };
 pub use sheet_tools::{SHEET_SCOPED_TOOL_IDS, sheet_call_allowed, sheet_not_allowed};
 pub(crate) use visual_tools::is_display_tool;

@@ -45,9 +45,10 @@ export function meterTone(percent: number | null): MeterTone {
   return percent >= METER_WARN_PERCENT ? 'warn' : 'normal';
 }
 
-/** "1,234 of 3,000", or "1,234 · Unlimited". */
-export function formatMeterUsed(t: UsageMeterStrings, usage: Pick<PlanMeterUsage, 'used' | 'allowance'>, intl: string): string {
+/** "1,234 of 3,000", "1,234 · Unlimited", or "1,234" for a meter paid per minute, which without an allowance isn't free. */
+export function formatMeterUsed(t: UsageMeterStrings, usage: Pick<PlanMeterUsage, 'meter' | 'used' | 'allowance'>, intl: string): string {
   const number = new Intl.NumberFormat(intl);
+  if (usage.allowance === null && PRICED_METERS.has(usage.meter)) return number.format(usage.used);
   if (usage.allowance === null) return interpolate(t.usedUnlimited, { used: number.format(usage.used) });
   return interpolate(t.usedOf, { used: number.format(usage.used), allowance: number.format(usage.allowance) });
 }

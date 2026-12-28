@@ -19,6 +19,8 @@ use sqlx::PgPool;
 use weldsuite_ai::{Ai, AiCall, Capability, Message, Part, Role};
 use weldsuite_core_domain::credits::resolve_internal_workspace_id;
 use weldsuite_core_domain::meters::{Meter, MeterContext, MeterUse, record_done};
+use weldsuite_core_domain::service_rates::{self, Service, ServiceUse};
+use weldsuite_kit::generate_id;
 use weldsuite_ports::DynCache;
 use weldsuite_sandbox::tools::{BROWSER_GRANT, COMPUTER_GRANT};
 use weldsuite_sandbox::{Sandboxes, SessionKey, ToolOutput};
@@ -33,14 +35,15 @@ pub struct SandboxAccess {
     pub session: SessionKey,
     /// The turn's model can use a computer: `computer_use` is offered.
     pub computer_use: bool,
-    /// Counts the minutes the browser is used, for the plan's allowance.
-    pub browser_minutes: Option<BrowserMinutes>,
+    /// Counts and charges what the tools use.
+    pub usage: Option<ToolUsage>,
 }
 
-/// Counts the minutes in which a session used its browser
-/// (`agent_browser_minutes`, ADR BILL-017).
+/// What a session's tools use: the minutes in which it used its browser
+/// (`agent_browser_minutes`, ADR BILL-017), and its web searches, paid once
+/// they have a price ([`Service::WebSearch`]).
 #[derive(Clone)]
-pub struct BrowserMinutes {
+pub struct ToolUsage {
     master: PgPool,
     cache: Option<Arc<dyn DynCache>>,
     /// The last minute counted (unix time / 60): a turn without a cache
@@ -48,13 +51,13 @@ pub struct BrowserMinutes {
     counted: Arc<AtomicI64>,
 }
 
-impl std::fmt::Debug for BrowserMinutes {
+impl std::fmt::Debug for ToolUsage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("BrowserMinutes").finish_non_exhaustive()
+        f.debug_struct("ToolUsage").finish_non_exhaustive()
     }
 }
 
-impl BrowserMinutes {
+impl ToolUsage {
     /// Without a master database nothing is counted.
     pub fn new(master: Option<PgPool>, cache: Option<Arc<dyn DynCache>>) -> Option<Self> {
         Some(Self {
@@ -64,8 +67,17 @@ impl BrowserMinutes {
         })
     }
 
+    fn search<'a>(session: &'a SessionKey, key: &'a str) -> ServiceUse<'a> {
+        ServiceUse {
+            workspace_ref: &session.workspace_id,
+            service: Service::WebSearch,
+            quantity: 1,
+            idempotency_key: key,
+        }
+    }
+
     /// The browser was used now, in `session`.
-    async fn used(&self, session: &SessionKey) {
+    async fn browser_used(&self, session: &SessionKey) {
         let minute = time::OffsetDateTime::now_utc().unix_timestamp() / 60;
         if self.counted.swap(minute, Ordering::Relaxed) == minute {
             return;
@@ -116,14 +128,14 @@ impl SandboxAccess {
             sandboxes,
             session: SessionKey::new(call.workspace_id.clone(), agent_id, session_id),
             computer_use,
-            browser_minutes: None,
+            usage: None,
         })
     }
 
-    /// With the browser's minutes counted by `minutes`.
+    /// With what the tools use counted and charged by `usage`.
     #[must_use]
-    pub fn counting(mut self, minutes: Option<BrowserMinutes>) -> Self {
-        self.browser_minutes = minutes;
+    pub fn counting(mut self, usage: Option<ToolUsage>) -> Self {
+        self.usage = usage;
         self
     }
 
@@ -179,13 +191,25 @@ pub(super) async fn execute(
     args: &Value,
 ) -> Result<ToolOutput, ToolError> {
     let access = access.ok_or_else(unavailable)?;
+    let search = access.usage.as_ref().filter(|_| id == "web.search");
+    if let Some(usage) = search
+        && !service_rates::can_pay(&usage.master, ToolUsage::search(&access.session, "")).await
+    {
+        return Err(ToolError::Failed(
+            "The workspace has no credits left for a web search.".to_owned(),
+        ));
+    }
     let output = weldsuite_sandbox::tools::execute(&access.sandboxes, &access.session, id, args)
         .await
         .map_err(ToolError::Failed)?;
     if uses_browser(id)
-        && let Some(minutes) = &access.browser_minutes
+        && let Some(usage) = &access.usage
     {
-        minutes.used(&access.session).await;
+        usage.browser_used(&access.session).await;
+    }
+    if let Some(usage) = search {
+        let key = generate_id("wsr");
+        service_rates::charge_done(&usage.master, ToolUsage::search(&access.session, &key)).await;
     }
     Ok(output)
 }
@@ -305,7 +329,7 @@ mod tests {
             sandboxes: service.clone(),
             session: SessionKey::new("ws_1", "agt_1", "conv_1"),
             computer_use,
-            browser_minutes: None,
+            usage: None,
         }
     }
 
