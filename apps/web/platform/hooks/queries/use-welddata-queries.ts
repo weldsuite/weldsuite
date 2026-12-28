@@ -229,9 +229,9 @@ export function useAddLeads() {
       return res.data;
     },
     onSuccess: (_d, v) => {
-      qc.invalidateQueries({ queryKey: welddataKeys.lists() });
-      qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
-      qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
+      void qc.invalidateQueries({ queryKey: welddataKeys.lists() });
+      void qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
+      void qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
     },
   });
 }
@@ -245,8 +245,8 @@ export function useRemoveLead() {
       await client.delete<void>(`/welddata/leads/${id}`);
     },
     onSuccess: (_d, v) => {
-      qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
-      qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
+      void qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
+      void qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
     },
   });
 }
@@ -272,8 +272,8 @@ export function useConvertLead() {
       return res.data;
     },
     onSuccess: (_d, v) => {
-      qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
-      qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
+      void qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
+      void qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
     },
   });
 }

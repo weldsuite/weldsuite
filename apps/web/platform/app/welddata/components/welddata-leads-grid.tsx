@@ -578,11 +578,11 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
               hasMore={hasNextPage}
               isFetchingMore={isFetchingNextPage}
               toolbarActions={
-                <span className="whitespace-nowrap text-[13px] tabular-nums text-muted-foreground" role="status">
+                <output className="whitespace-nowrap text-[13px] tabular-nums text-muted-foreground">
                   {leads.length < totalCount
                     ? t('welddata.listsPage.loadedCount', { loaded: leads.length, total: totalCount })
                     : t('welddata.listsPage.leadCount', { count: totalCount })}
-                </span>
+                </output>
               }
               listName={listName}
               objectPanel={{ type: 'welddata-lead' }}

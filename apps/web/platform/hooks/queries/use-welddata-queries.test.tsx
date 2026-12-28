@@ -3,13 +3,13 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
-const get = vi.hoisted(() => vi.fn());
+const { get, post, del } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), del: vi.fn() }));
 vi.mock('@/lib/api/use-app-api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useAppApiClient: () => ({ getClient: async () => ({ get }) }),
+  useAppApiClient: () => ({ getClient: async () => ({ get, post, delete: del }) }),
 }));
 
-import { useWelddataLeads } from './use-welddata-queries';
+import { useAddLeads, useConvertLead, useRemoveLead, useWelddataLeads } from './use-welddata-queries';
 
 /** A list of `total` leads, served in the pages the request asks for; `down` fails every page but the first. */
 function serve(total: number, down = false) {
@@ -25,11 +25,13 @@ function serve(total: number, down = false) {
   });
 }
 
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>
-);
+let client: QueryClient;
+const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 
-beforeEach(() => get.mockReset());
+beforeEach(() => {
+  get.mockReset();
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+});
 
 describe('useWelddataLeads', () => {
   it('loads every lead of a list, not only the first page (TASK-892)', async () => {
@@ -55,5 +57,28 @@ describe('useWelddataLeads', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.leads).toHaveLength(100);
     expect(get).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('changes to the leads of a list', () => {
+  it('loads the list again after leads are added, removed or converted', async () => {
+    serve(2);
+    post.mockResolvedValue({ data: {} });
+    del.mockResolvedValue(undefined);
+    const { result } = renderHook(
+      () => ({ list: useWelddataLeads('l1'), add: useAddLeads(), remove: useRemoveLead(), convert: useConvertLead() }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.list.leads).toHaveLength(2));
+
+    serve(3);
+    await result.current.add.mutateAsync({ listId: 'l1', input: {} as never });
+    await waitFor(() => expect(result.current.list.leads).toHaveLength(3));
+    serve(2);
+    await result.current.remove.mutateAsync({ listId: 'l1', id: 'l2' });
+    await waitFor(() => expect(result.current.list.leads).toHaveLength(2));
+    const loads = get.mock.calls.length;
+    await result.current.convert.mutateAsync({ listId: 'l1', id: 'l0' });
+    await waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(loads));
   });
 });
