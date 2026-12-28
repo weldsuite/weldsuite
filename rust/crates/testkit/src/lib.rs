@@ -294,10 +294,11 @@ impl Api {
         (status, body)
     }
 
-    /// The whole body of an answer that must have `status`.
+    /// The whole body of an answer that must have `status`. A failure leaves out
+    /// the path, which can hold somebody's id.
     pub async fn expect(&self, status: u16, method: &str, path: &str, body: Value) -> Value {
         let (got, answer) = self.call(method, path, body).await;
-        assert_eq!(got.as_u16(), status, "{method} {path}: {answer}");
+        assert_eq!(got.as_u16(), status, "{method}: {answer}");
         answer
     }
 
@@ -323,9 +324,13 @@ impl Api {
 
     /// Every one of `requests` (method and path) is refused with a 403.
     pub async fn refuses(&self, requests: &[(&str, &str)]) {
-        for (method, path) in requests {
+        for (index, (method, path)) in requests.iter().enumerate() {
             let (status, answer) = self.call(method, path, serde_json::json!({})).await;
-            assert_eq!(status, StatusCode::FORBIDDEN, "{method} {path}: {answer}");
+            assert_eq!(
+                status,
+                StatusCode::FORBIDDEN,
+                "{method}, request {index}: {answer}"
+            );
         }
     }
 }
