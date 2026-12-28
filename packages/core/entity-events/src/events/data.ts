@@ -642,6 +642,19 @@ export interface PhotoAlbumEventData {
   id: string;
 }
 
+/** No addresses: these reach the whole workspace. */
+export interface VpnOfficeEventData {
+  id: string;
+  name: string;
+}
+
+/** `approved` names the approval, `removed` the device. */
+export interface VpnDeviceEventData {
+  id: string;
+  /** The office it is a gateway of; null for a person's device. */
+  officeId: string | null;
+}
+
 /** What a connected table lists; never the records themselves. */
 export interface SheetDataSourceEventData {
   id: string;
@@ -1111,6 +1124,9 @@ export interface EntityEventData {
   // WeldPhotos
   photo: PhotoEventData;
   photo_album: PhotoAlbumEventData;
+  // WeldVPN
+  vpn_office: VpnOfficeEventData;
+  vpn_device: VpnDeviceEventData;
   // WeldBoard
   board: BoardEventData;
   board_version: BoardVersionEventData;

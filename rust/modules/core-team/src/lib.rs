@@ -78,6 +78,9 @@ pub struct CoreTeamState {
     /// so there is none (`weldsuite-documentation` editions doc: seats come
     /// from the licence; a partner licence's cap still applies).
     pub plan_seat_limits: bool,
+    /// WeldVPN's control server, where a removed member's devices are taken
+    /// off the network; `None` without WeldVPN.
+    pub vpn: Option<weldsuite_vpn_control::VpnControl>,
 }
 
 impl std::fmt::Debug for CoreTeamState {

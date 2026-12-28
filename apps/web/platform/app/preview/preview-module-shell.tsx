@@ -33,6 +33,7 @@ const APP_NAMES: Record<string, string> = {
   social: 'WeldSocial',
   weldsocial: 'WeldSocial',
   weldstash: 'WeldStash',
+  weldvpn: 'WeldVPN',
 };
 
 /** The preview apps, with each of `codes` the list lacks added at the end. */

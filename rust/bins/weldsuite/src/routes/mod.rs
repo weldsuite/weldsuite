@@ -152,6 +152,10 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     } else {
         router
     };
+    let router = match vpn_state(state) {
+        Some(vpn) => router.nest("/vpn", weldsuite_vpn::router(vpn, &state.permissions)),
+        None => router,
+    };
     let router = if mounts("know") {
         let know = weldsuite_know::KnowState {
             events: state.infra.events.clone(),
@@ -1380,6 +1384,52 @@ fn didww_client() -> Option<weldsuite_didww::Didww> {
         .clone()
 }
 
+/// WeldVPN's control server, once for the process; `None` unless it is
+/// configured (`WELDVPN_*`). A key that doesn't import already stopped the
+/// start (`crate::edition`).
+fn vpn_control() -> Option<weldsuite_vpn_control::VpnControl> {
+    static CONTROL: OnceLock<Option<weldsuite_vpn_control::VpnControl>> = OnceLock::new();
+    CONTROL
+        .get_or_init(|| {
+            let settings =
+                weldsuite_vpn_control::Settings::from_lookup(&|name| std::env::var(name).ok())
+                    .ok()
+                    .flatten()?;
+            Some(weldsuite_vpn_control::VpnControl::new(
+                settings,
+                shared_outbound()?,
+            ))
+        })
+        .clone()
+}
+
+/// WeldVPN's state; `None` where it isn't served: without its control
+/// server, the cache devices wait in, or the platform that confirms them.
+fn vpn_state(state: &AppState) -> Option<weldsuite_vpn::VpnState> {
+    if !mounts(crate::edition::VPN_MODULE) {
+        return None;
+    }
+    let app_url = std::env::var("PUBLIC_APP_URL").ok()?;
+    let app_url = app_url.trim().trim_end_matches('/');
+    if app_url.is_empty() {
+        return None;
+    }
+    Some(weldsuite_vpn::VpnState {
+        events: state.infra.events.clone(),
+        control: vpn_control()?,
+        cache: state.infra.cache.clone()?,
+        app_url: app_url.to_owned(),
+    })
+}
+
+/// `/api/vpn/enrol/*` and `/api/vpn/jwks.json`, before authentication.
+fn vpn_public(state: &AppState) -> Router<AppState> {
+    match vpn_state(state) {
+        Some(vpn) => Router::new().nest("/api/vpn", weldsuite_vpn::public_router(vpn)),
+        None => Router::new(),
+    }
+}
+
 /// WeldReach (`weldsuite-reach`): reach-api's `/api/reach/*`, behind the
 /// `weldreach` app-access gate.
 fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
@@ -2419,6 +2469,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(chat_public(state))
         .merge(bound_public(state))
         .merge(reach_public(state))
+        .merge(vpn_public(state))
         .merge(books::public(state))
         .merge(commerce_public(state))
         .merge(social_public(state))
@@ -3309,6 +3360,7 @@ fn core_team_state(state: &AppState) -> weldsuite_core_team::CoreTeamState {
         mail: state.infra.mail.clone(),
         // A plan's member limit only where plans can be bought (Mollie).
         plan_seat_limits: state.edition.plan_billing,
+        vpn: vpn_control(),
     }
 }
 

@@ -623,6 +623,15 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     ("wms_inventory", Skip::AliasOf("inventory")),
     ("wms_order", Skip::AliasOf("order")),
     ("wms_product", Skip::AliasOf("product")),
+    // weldvpn
+    (
+        "vpn_device",
+        Skip::NoTable("devices live on the VPN server, which is their only store"),
+    ),
+    (
+        "vpn_office",
+        Skip::NoTable("offices live on the VPN server, which is their only store"),
+    ),
     // workspace
     (
         "ai_provider_key",
