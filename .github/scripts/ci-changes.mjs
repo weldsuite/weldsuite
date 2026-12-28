@@ -16,18 +16,20 @@
  *                that no Rust build or test reads (RUST_NOT_CODE: the deploy
  *                configuration, the Dockerfile, docs and Markdown).
  *   image        a file only the image build reads changed (IMAGE_PATHS):
- *                Rust · image and chart. It is the slowest job (20 to 40
- *                minutes for a release build on a cache miss), and Rust · checks
+ *                Rust · image and chart. It is the slowest job (it compiles
+ *                the whole backend on a cache miss), and Rust · checks
  *                already compiles and tests the code it packages, so on a PR
  *                it runs only for the Dockerfile, the chart, the kind smoke
- *                test and the toolchain/lockfile, even when a global file
+ *                test, the toolchain and the outside crates (the Cargo
+ *                manifest and lockfile, but not when only WeldSuite's own
+ *                crates changed in them), even when a global file
  *                such as pnpm-lock.yaml turns every other area on. Pushes to
  *                main build it every time, which is where a
  *                Docker-only break (the image also bundles the platform SPA
  *                and the sign portal) shows up.
  *   crossbuild   a file that can break the arm64 cross-build changed
- *                (CROSSBUILD_PATHS: the Dockerfile, the toolchain, the Cargo
- *                manifest and lockfile): Rust · image arm64. Decided like
+ *                (CROSSBUILD_PATHS: the Dockerfile, the toolchain, the
+ *                outside crates): Rust · image arm64. Decided like
  *                image, by its own paths alone.
  *   deploy       rust/deploy/ changed: Rust · deploy config
  *   upgrade      what a self-hosted install's upgrade runs changed
@@ -178,7 +180,8 @@ const DEPLOY_PATHS = ['rust/deploy/'];
  * What only Rust · image and chart reads, or what can break it while
  * Rust · checks passes: the Dockerfile and its helpers, the chart and the kind
  * smoke test, the MX image, and the toolchain and Cargo manifest and lockfile
- * (a new dependency may need a system library the build image lacks).
+ * (a new dependency may need a system library the build image lacks; see
+ * INTERNAL_CARGO for the changes to those two that don't count).
  * On a PR the job builds the `ci-image` profile; a [profile.release] change
  * is built by the next push to main. ci.yml is here so a change to the job
  * itself is tested.
@@ -229,6 +232,41 @@ const CROSSBUILD_PATHS = [
   'rust/.cargo/',
   '.github/workflows/ci.yml',
 ];
+
+/**
+ * The Cargo workspace files change whenever one WeldSuite crate starts or
+ * stops using another, and that can't break an image build the Rust checks
+ * pass: 40 of the 44 merges that changed Cargo.lock from 13 to 27 December
+ * 2026 changed no outside crate, and each of their pull requests built the
+ * images. So for the image and crossbuild areas these files count only when
+ * what is left of them here changed: Cargo.lock without the workspace's own
+ * crates (the packages with no `source`), and Cargo.toml without the lines
+ * that name them, comments and blank lines.
+ */
+const INTERNAL_CARGO = {
+  'rust/Cargo.lock': (text) =>
+    text
+      .split('[[package]]')
+      .filter((entry, index) => index === 0 || /^source = /m.test(entry))
+      .join('[[package]]'),
+  'rust/Cargo.toml': (text) =>
+    text
+      .split('\n')
+      .filter((line) => line.trim() && !line.startsWith('#') && !/^weldsuite-[\w-]+ = \{ path = "[^"]+" \}$/.test(line))
+      .join('\n'),
+};
+
+/** The changed files, without the Cargo files in which only WeldSuite's own crates changed. */
+function withoutInternalCargo(files, base, head) {
+  if (!files.some((file) => file in INTERNAL_CARGO)) return files;
+  try {
+    const from = git(['merge-base', base, head]).trim();
+    const outside = (rev, file) => INTERNAL_CARGO[file](git(['show', `${rev}:${file}`]));
+    return files.filter((file) => !(file in INTERNAL_CARGO) || outside(from, file) !== outside(head, file));
+  } catch {
+    return files; // can't compare (a file added or removed, say): they count
+  }
+}
 
 /**
  * What an upgrade of a self-hosted install runs (Rust · upgrade,
@@ -289,7 +327,12 @@ const startsWithAny = (file, prefixes) =>
   prefixes.some((prefix) => (prefix.endsWith('/') || prefix.endsWith('-') ? file.startsWith(prefix) : file === prefix));
 
 function git(args) {
-  return execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync('git', args, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
+  });
 }
 
 /** The `packages:` globs of pnpm-workspace.yaml, `!` exclusions included. */
@@ -373,10 +416,11 @@ function allAreas(reason) {
  * crossbuild and upgrade areas are decided by their own paths alone, whatever
  * turned the other areas on.
  */
-function decide(files) {
+function decide(files, base, head) {
   const reasons = decideAreas(files);
-  reasons.image = files.filter((f) => startsWithAny(f, IMAGE_PATHS)).map((f) => `${f} is read by the image build`);
-  reasons.crossbuild = files
+  const buildInputs = withoutInternalCargo(files, base, head);
+  reasons.image = buildInputs.filter((f) => startsWithAny(f, IMAGE_PATHS)).map((f) => `${f} is read by the image build`);
+  reasons.crossbuild = buildInputs
     .filter((f) => startsWithAny(f, CROSSBUILD_PATHS))
     .map((f) => `${f} can break the arm64 cross-build`);
   reasons.callworker = files
@@ -459,7 +503,7 @@ if (process.argv.includes('--all') || !base) {
   reasons = allAreas('not a pull request');
 } else {
   const files = changedFiles(base, head);
-  reasons = files === null ? allAreas(`no usable base (${base})`) : decide(files);
+  reasons = files === null ? allAreas(`no usable base (${base})`) : decide(files, base, head);
   if (files !== null) console.log(`${files.length} files changed since ${base}.`);
 }
 
