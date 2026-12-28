@@ -120,13 +120,20 @@ fn post_edit(data: &mut Map<String, Value>) -> Result<Vec<&'static str>, ()> {
     Ok(trusted)
 }
 
+/// The time a write plans the post for: the one it sets, or the stored one
+/// when it only sets the status.
+fn planned_at(data: &Map<String, Value>, existing: &Value) -> Option<OffsetDateTime> {
+    let at = match data.get("scheduledAt") {
+        Some(at) => at,
+        None if data.contains_key("status") => existing.get("scheduledAt")?,
+        None => return None,
+    };
+    OffsetDateTime::parse(at.as_str()?, &Rfc3339).ok()
+}
+
 /// Has the publishing job come by at the post's time.
-async fn plan(state: &SocialState, caller: &Caller, data: &Map<String, Value>) {
-    let at = data
-        .get("scheduledAt")
-        .and_then(Value::as_str)
-        .and_then(|text| OffsetDateTime::parse(text, &Rfc3339).ok());
-    if let Some(at) = at {
+async fn plan(state: &SocialState, caller: &Caller, data: &Map<String, Value>, existing: &Value) {
+    if let Some(at) = planned_at(data, existing) {
         publishing::mark(state.publishing.as_ref(), &caller.workspace_id, at).await;
     }
 }
@@ -156,7 +163,7 @@ async fn create(
     if let Err(error) = crud::insert_row(&caller, crud.table, &id, &data, &trusted).await {
         return crud::write_failed(&error, crud.messages.create);
     }
-    plan(&state, &caller, &data).await;
+    plan(&state, &caller, &data, &Value::Null).await;
     caller.publish(&state, crud.created, &id, &post_created(&id, &data));
     Created(json!({ "id": id })).into_response()
 }
@@ -223,7 +230,7 @@ async fn publish_now(
     if let Err(error) = crud::patch_row(&caller, crud.table, &id, &data, &["scheduledAt"]).await {
         return crud::write_failed(&error, FAILED);
     }
-    plan(&state, &caller, &data).await;
+    plan(&state, &caller, &data, &existing).await;
     caller.publish(
         &state,
         crud.updated,
@@ -283,7 +290,7 @@ async fn update(
     if let Err(error) = crud::patch_row(&caller, crud.table, &id, &data, &trusted).await {
         return crud::write_failed(&error, crud.messages.update);
     }
-    plan(&state, &caller, &data).await;
+    plan(&state, &caller, &data, &existing).await;
     if let Some(approval_id) = &requested {
         caller.publish(
             &state,
@@ -412,5 +419,19 @@ mod tests {
             Value::Object(data),
             json!({ "targetAccountIds": ["a"], "scheduledAt": "2027-01-04T09:00:00.000Z" })
         );
+    }
+
+    #[test]
+    fn planning_by_status_alone_takes_the_stored_time() {
+        // Such a release never told the publishing job about its time.
+        let existing = json!({ "status": "draft", "scheduledAt": "2027-01-04T09:00:00.000Z" });
+        let at = OffsetDateTime::parse("2027-01-04T09:00:00Z", &Rfc3339).ok();
+        let plans = body(json!({ "status": "scheduled" }));
+        assert_eq!(planned_at(&plans, &existing), at);
+        assert_eq!(planned_at(&plans, &Value::Null), None);
+        let moved = body(json!({ "scheduledAt": "2027-01-04T09:00:00.000Z" }));
+        assert_eq!(planned_at(&moved, &Value::Null), at);
+        let text = body(json!({ "content": "Hello" }));
+        assert_eq!(planned_at(&text, &existing), None);
     }
 }

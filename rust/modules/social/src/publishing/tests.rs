@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use sea_orm::EntityTrait;
 use serde_json::json;
-use weldsuite_db::orm;
+use weldsuite_db::{orm, utc_timestamp};
 use weldsuite_events::{EntityEventPublisher, EventContext, EventSource, TaskTracker};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{BoxFuture, DynOutboundHttp, PortError};
@@ -170,7 +170,8 @@ impl Bench {
         id
     }
 
-    async fn run(&self) {
+    /// Runs, and says when to look again.
+    async fn run(&self) -> Option<OffsetDateTime> {
         sweep::Run {
             publishing: &self.publishing,
             db: &self.db,
@@ -179,7 +180,8 @@ impl Bench {
         }
         .workspace(OffsetDateTime::now_utc())
         .await
-        .expect("run");
+        .expect("run")
+        .0
     }
 
     async fn read(&self, id: &str) -> social_posts::Model {
@@ -294,12 +296,36 @@ async fn due_posts_go_out_once() {
         c.account_row(&page).await.status,
         SocialAccountStatus::PendingReauth
     );
+
+    let died = looks_again(&b, &page, &ahead).await;
     clean(
         &b,
-        &[&ahead, &before_connecting, &by_hand],
+        &[&ahead, &before_connecting, &by_hand, &died],
         &[&page, &company, &instagram],
     )
     .await;
+}
+
+/// Nothing is sent any more: when a run says to look again. Returns the post
+/// it leaves behind.
+async fn looks_again(b: &Bench, page: &str, ahead: &str) -> String {
+    // At the next planned post, or when the claim of a run that died is stuck.
+    let next = b.run().await.map(utc_timestamp);
+    assert_eq!(next, b.read(ahead).await.scheduled_at);
+    let died = b.post(&[page], true, Duration::minutes(1), &[]).await;
+    let attempt = utc_timestamp(OffsetDateTime::now_utc() - Duration::seconds(20 * 60 - 30));
+    social_posts::Entity::update(social_posts::ActiveModel {
+        id: sea_orm::ActiveValue::Unchanged(died.clone()),
+        status: sea_orm::ActiveValue::Set(SocialPostStatus::Publishing),
+        last_publish_attempt_at: sea_orm::ActiveValue::Set(Some(attempt)),
+        ..Default::default()
+    })
+    .exec(&orm(&b.db))
+    .await
+    .expect("claimed");
+    let next = b.run().await.map(utc_timestamp);
+    assert_eq!(next, Some(attempt + Duration::minutes(20)));
+    died
 }
 
 /// Leaves the shared database without posts and accounts that stay due.

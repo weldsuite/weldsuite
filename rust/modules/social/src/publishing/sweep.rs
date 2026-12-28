@@ -36,9 +36,6 @@ use super::{
 const TOO_LATE: Duration = Duration::hours(1);
 /// A claim this old belongs to a run that died.
 const STUCK: Duration = Duration::minutes(20);
-/// A workspace with connected accounts is looked at this often at least: posts
-/// planned through the public API don't mark it.
-const LOOK_AGAIN: Duration = Duration::minutes(10);
 const RETRY_AFTER: Duration = Duration::minutes(2);
 const SWEEP_LIMIT: i64 = 200;
 /// Due posts read per workspace and run.
@@ -131,7 +128,7 @@ impl Run<'_> {
         let accounts = self.accounts().await?;
         self.release_stuck(now).await?;
         if accounts.is_empty() {
-            return Ok((None, 0, 0));
+            return Ok((self.claims_end().await?, 0, 0));
         }
         let (mut published, mut failed) = (0, 0);
         for id in self.due(&accounts, now).await? {
@@ -144,19 +141,47 @@ impl Run<'_> {
                 failed += 1;
             }
         }
-        let ahead: Option<PrimitiveDateTime> = social_posts::Entity::find()
+        // One read takes at most `POSTS_LIMIT` posts: the next tick looks for more.
+        let more = (published + failed > 0).then_some(now);
+        let next = [
+            more,
+            self.next_planned(now).await?,
+            self.claims_end().await?,
+        ];
+        Ok((next.into_iter().flatten().min(), published, failed))
+    }
+
+    /// When the next planned post is due. Whatever releases a post marks the
+    /// workspace itself, so without one nothing is looked at.
+    async fn next_planned(&self, now: OffsetDateTime) -> Result<Option<OffsetDateTime>, DbErr> {
+        use social_posts::Column as P;
+        let at: Option<PrimitiveDateTime> = social_posts::Entity::find()
             .select_only()
-            .column(social_posts::Column::ScheduledAt)
-            .filter(social_posts::Column::Status.eq(SocialPostStatus::Scheduled))
-            .filter(social_posts::Column::DeletedAt.is_null())
-            .filter(social_posts::Column::ScheduledAt.gt(utc_timestamp(now)))
-            .order_by_asc(social_posts::Column::ScheduledAt)
-            .into_tuple::<PrimitiveDateTime>()
+            .column(P::ScheduledAt)
+            .filter(P::Status.eq(SocialPostStatus::Scheduled))
+            .filter(P::DeletedAt.is_null())
+            .filter(P::ScheduledAt.gt(utc_timestamp(now)))
+            .order_by_asc(P::ScheduledAt)
+            .into_tuple()
             .one(&orm(self.db))
             .await?;
-        let again = now + LOOK_AGAIN;
-        let next = ahead.map_or(again, |at| at.assume_utc().min(again));
-        Ok((Some(next), published, failed))
+        Ok(at.map(PrimitiveDateTime::assume_utc))
+    }
+
+    /// When the oldest claim that is still open counts as stuck.
+    async fn claims_end(&self) -> Result<Option<OffsetDateTime>, DbErr> {
+        use social_posts::Column as P;
+        let at: Option<PrimitiveDateTime> = social_posts::Entity::find()
+            .select_only()
+            .column(P::LastPublishAttemptAt)
+            .filter(P::Status.eq(SocialPostStatus::Publishing))
+            .filter(P::DeletedAt.is_null())
+            .filter(P::LastPublishAttemptAt.is_not_null())
+            .order_by_asc(P::LastPublishAttemptAt)
+            .into_tuple()
+            .one(&orm(self.db))
+            .await?;
+        Ok(at.map(|at| at.assume_utc() + STUCK))
     }
 
     async fn accounts(&self) -> Result<Vec<Connected>, DbErr> {
