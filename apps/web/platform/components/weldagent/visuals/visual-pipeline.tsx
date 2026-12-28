@@ -41,7 +41,7 @@ function money(amount: number, currency: string | undefined, locale: string): st
 function CountChip({ count, label }: Readonly<{ count: number; label: string }>) {
   return (
     <span
-      className="flex h-[16px] min-w-[16px] shrink-0 items-center justify-center rounded-[5px] border border-gray-200 bg-gray-100 px-1 font-mono text-[10px] text-gray-400 dark:border-border dark:bg-secondary"
+      className="flex h-[16px] min-w-[16px] shrink-0 items-center justify-center rounded-[5px] border border-gray-200 bg-gray-100 px-1 font-mono text-[10px] text-gray-600 dark:border-border dark:bg-secondary dark:text-muted-foreground"
       title={label}
     >
       <span aria-hidden>{count}</span>

@@ -9,7 +9,7 @@ let granted: string[];
 let meetings: Partial<Meeting>[];
 /** The meetings under each group heading. */
 let grouped: Record<string, string[]>;
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => vi.fn() }));
 vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
   useMeetings: () => ({ data: { data: meetings }, isLoading: false }),
   useRecordingsList: () => ({ data: [] }),

@@ -8,7 +8,7 @@ export interface PipelineTaskAssignee {
 }
 
 const ASSIGNED = 'text-[9px] bg-cyan-500 text-white';
-const UNASSIGNED = 'text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground';
+const UNASSIGNED = 'text-[9px] bg-gray-100 text-gray-600 dark:bg-secondary dark:text-muted-foreground';
 
 /** The assignee's avatar on a pipeline card: their member picture, or a muted "?" when nobody has the task. */
 export function PipelineAssigneeAvatar({ task }: Readonly<{ task: PipelineTaskAssignee }>) {

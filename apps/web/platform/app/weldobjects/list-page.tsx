@@ -1,9 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { ExternalLink, Plus, Box, Trash2 } from 'lucide-react';
+import { ExternalLink, Box, Trash2 } from 'lucide-react';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { EntityGrid, type GridColumnDef } from '@/components/entity-grid';
+import { usePersistedGridSort } from '@/components/entity-grid/use-persisted-grid-sort';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { customFieldsToGridColumns } from '@/components/custom-fields/to-grid-columns';
 import { useCustomFields } from '@/hooks/use-custom-fields';
 import { Button } from '@weldsuite/ui/components/button';
@@ -41,14 +43,21 @@ const PAGE_SIZE = 50;
  * object keeps its own layout per user.
  */
 export default function CustomObjectListPage() {
-  const params = useParams();
+  const slug = (useParams()?.slug as string) ?? '';
+  // Another object is another list: its own sort, search and open dialogs.
+  return <CustomObjectList key={slug} slug={slug} />;
+}
+
+function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t: i18n } = useI18n();
   const t = i18n.weldobjects;
 
-  const slug = (params?.slug as string) ?? '';
   const search = searchParams?.get('search') ?? undefined;
+
+  // Remembered per object under the grid's name (`object.entityKey`).
+  const { sort, sortDir } = usePersistedGridSort(`co_${slug}`);
 
   const { data: object, isLoading: objectLoading } = useCustomObjectBySlug(slug);
   const { data: fieldDefs } = useCustomFields(object?.entityKey, !!object);
@@ -58,7 +67,7 @@ export default function CustomObjectListPage() {
     hasNextPage: hasMore,
     isFetchingNextPage,
     fetchNextPage,
-  } = useCustomObjectRecordPages(slug, { search, limit: PAGE_SIZE });
+  } = useCustomObjectRecordPages(slug, { search, sort, direction: sortDir, limit: PAGE_SIZE });
 
   const createRecord = useCreateCustomObjectRecord(slug);
   const updateRecord = useUpdateCustomObjectRecord(slug);
@@ -162,6 +171,8 @@ export default function CustomObjectListPage() {
     return [titleColumn, ...customColumns];
   }, [fieldDefs, object?.labelSingular, t.list.nameColumn]);
 
+  useBreadcrumbs([{ label: object?.labelPlural ?? '' }], { enabled: !!object });
+
   if (objectLoading) {
     return <ObjectListSkeleton />;
   }
@@ -180,17 +191,11 @@ export default function CustomObjectListPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b px-6 py-4">
-        <div>
-          <h1 className="text-xl font-semibold">{object.labelPlural}</h1>
-          {object.description ? (
-            <p className="text-sm text-muted-foreground">{object.description}</p>
-          ) : null}
-        </div>
-        <Button onClick={() => setCreateOpen(true)} disabled={!hasFields}>
-          <Plus className="mr-2 h-4 w-4" />
-          {t.list.create.replace('{object}', object.labelSingular)}
-        </Button>
+      <div className="border-b px-6 py-4">
+        <h1 className="text-xl font-semibold">{object.labelPlural}</h1>
+        {object.description ? (
+          <p className="text-sm text-muted-foreground">{object.description}</p>
+        ) : null}
       </div>
 
       {!hasFields ? (
@@ -215,9 +220,12 @@ export default function CustomObjectListPage() {
       ) : (
         <div className="min-h-0 flex-1">
           <EntityGrid<CustomObjectRecord>
+            persistSort
             config={{
               entityName: object.labelSingular,
               entityNamePlural: object.labelPlural,
+              createButtonLabel: t.list.create.replace('{object}', object.labelSingular),
+              searchPlaceholder: t.list.search.replace('{objects}', object.labelPlural.toLowerCase()),
               // Per-object, per-user column layout.
               gridViewName: object.entityKey,
               columns,
@@ -248,7 +256,7 @@ export default function CustomObjectListPage() {
               onImport: canImport ? () => setImportOpen(true) : undefined,
             }}
             entities={records}
-            searchParams={{ search }}
+            searchParams={{ search, sort, sortDir }}
             pagination={{
               // Advances with the accumulated pages; `totalPages` is derived
               // from the full count, so a fixed 1 would read as "page 1 of 7"

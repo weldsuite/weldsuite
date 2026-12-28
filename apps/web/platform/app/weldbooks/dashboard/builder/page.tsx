@@ -84,7 +84,12 @@ export default function DashboardChartBuilderPage() {
   if (chartId && !existing) {
     return <PageColumn className="py-6 text-muted-foreground">{t.accounting.dashboard.builder.notFound}</PageColumn>;
   }
-  return <ChartBuilder key={chartId ?? 'new'} dashboard={dashboard} initial={existing} />;
+  return (
+    // The builder stacks by its own width: next to the menu a tablet has no room for two columns.
+    <div className="@container">
+      <ChartBuilder key={chartId ?? 'new'} dashboard={dashboard} initial={existing} />
+    </div>
+  );
 }
 
 function ChartBuilder({ dashboard, initial }: Readonly<{ dashboard: Dashboard; initial?: DashboardChart }>) {
@@ -137,7 +142,7 @@ function ChartBuilder({ dashboard, initial }: Readonly<{ dashboard: Dashboard; i
   const { title, info } = useChartHeading(chart);
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] min-h-[560px] overflow-hidden">
+    <div className="flex flex-col @3xl:h-[calc(100vh-3.5rem)] @3xl:min-h-[560px] @3xl:flex-row @3xl:overflow-hidden">
       {/* Preview */}
       <div className="relative flex min-w-0 flex-1 flex-col bg-background">
         {/* Laid over the preview, so the chart centres on the whole area, this row included. */}
@@ -176,7 +181,7 @@ function ChartBuilder({ dashboard, initial }: Readonly<{ dashboard: Dashboard; i
       </div>
 
       {/* Settings */}
-      <aside className="flex w-[360px] shrink-0 flex-col border-l bg-background">
+      <aside className="flex w-full shrink-0 flex-col border-t bg-background @3xl:w-[360px] @3xl:border-t-0 @3xl:border-l">
         <div className="flex items-center justify-between gap-2 border-b px-5 py-4">
           <h1 className="text-sm font-semibold">{editing ? tb.editChart : tb.configuration}</h1>
           <div className="flex items-center gap-2">

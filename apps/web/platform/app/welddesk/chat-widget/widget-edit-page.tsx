@@ -4,12 +4,14 @@ import { useDeskWidget, useDeskWidgets, useCreateDeskWidget } from '@/hooks/quer
 import { ChatWidgetClient, type ChatWidgetClientHandle } from './client-page';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@weldsuite/ui/components/dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { ChevronLeft, Plus } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
+import { isNotFoundError } from '@/lib/api/is-not-found';
 import { useI18n } from '@/lib/i18n/provider';
 import { DeskWidgetEditorSkeleton } from '@/app/settings/apps/welddesk/skeletons';
 
@@ -20,7 +22,7 @@ interface WidgetEditPageProps {
 export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProps>) {
   const { t } = useI18n();
   const tw = t.helpdesk.chatWidget;
-  const { data, isLoading } = useDeskWidget(widgetId);
+  const { data, isLoading, error, refetch } = useDeskWidget(widgetId);
   const { data: widgetsListData } = useDeskWidgets();
   const createWidget = useCreateDeskWidget();
   const widgetCount = widgetsListData?.data?.length ?? 0;
@@ -44,6 +46,8 @@ export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProp
   };
 
   if (isLoading) return <DeskWidgetEditorSkeleton />;
+
+  if (error && !data && !isNotFoundError(error)) return <ErrorState className="m-6" onRetry={() => void refetch()} />;
 
   if (!data?.data) {
     return (

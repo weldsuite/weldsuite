@@ -541,7 +541,7 @@ export default function BookingPageDetailPage() {
                     <div>
                       <span>{locationLabel}</span>
                       {locationType === 'video' && locationValue && (
-                        <p className="text-xs text-gray-400 dark:text-muted-foreground/60 mt-0.5 break-all">{locationValue}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 break-all">{locationValue}</p>
                       )}
                     </div>
                   </div>

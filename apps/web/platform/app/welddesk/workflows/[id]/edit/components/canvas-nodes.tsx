@@ -882,7 +882,7 @@ export function PathNode({
 
           {/* Add step footer */}
           {lastStepIsTerminal ? (
-            <div className="pt-1 flex items-center justify-center py-2 text-[10px] text-muted-foreground/50">
+            <div className="pt-1 flex items-center justify-center py-2 text-[10px] text-muted-foreground">
               {cn_.endOfPath}
             </div>
           ) : (

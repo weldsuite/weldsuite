@@ -1,7 +1,7 @@
 /** WeldHR Payroll — Pay runs: every run grouped by status, newest period first. */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { Banknote } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -31,7 +31,7 @@ function RunsList() {
   const t = useTranslations();
   useHrBreadcrumbs({ label: t('weldhr.payroll.title'), href: '/weldhr/payroll' }, { label: t('weldhr.payroll.runs.title') });
   const { can } = usePermissions();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
 
   const [employerId, setEmployerId] = useState<string>(ALL);
   const [year, setYear] = useState<string>(ALL);

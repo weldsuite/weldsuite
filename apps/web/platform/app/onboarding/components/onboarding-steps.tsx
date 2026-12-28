@@ -333,13 +333,13 @@ export function OnboardingSteps({
 
       <footer className="flex items-center justify-center gap-4 py-6 text-xs text-muted-foreground">
         <span>&copy; {new Date().getFullYear()} WeldSuite</span>
-        <span aria-hidden="true" className="text-muted-foreground/50">
+        <span aria-hidden="true" className="text-muted-foreground">
           |
         </span>
         <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
           {t.onboarding.footer.privacyPolicy}
         </a>
-        <span aria-hidden="true" className="text-muted-foreground/50">
+        <span aria-hidden="true" className="text-muted-foreground">
           |
         </span>
         <a href={TERMS_OF_SERVICE_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
@@ -943,7 +943,7 @@ function WorkspaceDrawing({
         <div className="flex items-center gap-2 p-4">
           <div className="size-5 shrink-0 rounded bg-muted" />
           {title.trim() ? (
-            <p className="truncate text-xs font-medium text-muted-foreground/70">{title}</p>
+            <p className="truncate text-xs font-medium text-muted-foreground">{title}</p>
           ) : (
             <div className="h-3 w-20 rounded bg-muted/60" />
           )}
@@ -983,7 +983,7 @@ function WorkspaceDrawing({
               <div className="mb-1 h-2.5 w-16 rounded bg-muted/60" />
             )}
             {userEmail ? (
-              <p className="truncate text-[10px] text-muted-foreground/50">{userEmail}</p>
+              <p className="truncate text-[10px] text-muted-foreground">{userEmail}</p>
             ) : (
               <div className="h-2 w-24 rounded bg-muted/40" />
             )}

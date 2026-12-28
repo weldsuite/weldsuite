@@ -1,5 +1,7 @@
 
 import { useParams } from '@/lib/router';
+import { ListLoadError } from '@/app/weldcrm/components/list-load-error';
+import { isNotFoundError } from '@/lib/api/is-not-found';
 import { CrmSequencePeopleSkeleton } from '@/app/weldcrm/skeletons';
 import { useSequence } from '@/hooks/queries/use-sequences-queries';
 import { SequencePeopleClient } from './people-client';
@@ -10,11 +12,13 @@ export default function SequencePeoplePage() {
   const id = params.id;
   const t = getTranslations('crm');
 
-  const { data: sequenceData, isLoading: seqLoading } = useSequence(id);
+  const { data: sequenceData, isLoading: seqLoading, error, refetch } = useSequence(id);
 
   if (seqLoading) {
     return <CrmSequencePeopleSkeleton />;
   }
+
+  if (error && !sequenceData && !isNotFoundError(error)) return <ListLoadError onRetry={() => void refetch()} />;
 
   const sequence = sequenceData?.data;
 

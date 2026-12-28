@@ -211,7 +211,7 @@ function TaskCard({ task, priorityLabels, onClick }: Readonly<{ task: Task; prio
             <MemberAvatar
               className="h-4 w-4"
               fallback="?"
-              fallbackClassName="text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground"
+              fallbackClassName="text-[9px] bg-gray-100 text-gray-600 dark:bg-secondary dark:text-muted-foreground"
             />
             <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
               {t('crm.taskDialog.unassigned')}
@@ -268,6 +268,7 @@ function TaskCard({ task, priorityLabels, onClick }: Readonly<{ task: Task; prio
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onClick={handleClick}
+        data-row-overlay=""
         className={cn(
           "absolute inset-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           onClick ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
@@ -287,7 +288,7 @@ function ColumnHeader({ column, taskCount, onAddTask }: Readonly<{ column: Pipel
         <div className="flex items-center gap-2 ml-1">
           <div className="w-3 h-3 rounded" style={{ backgroundColor: column.color }} />
           <h3 className="font-medium text-sm text-gray-900 dark:text-foreground">{column.name}</h3>
-          <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[16px] h-[16px] flex items-center justify-center rounded-[5px]">
+          <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border w-[16px] h-[16px] flex items-center justify-center rounded-[5px]">
             {taskCount}
           </span>
         </div>

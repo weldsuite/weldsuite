@@ -203,6 +203,7 @@ export default function ProjectDocumentsPage() {
           type="button"
           aria-label={item.name || t.projects.documents.untitledDocument}
           onClick={() => openDocument(item.id)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         <div className="flex-1 min-w-[300px] flex items-center gap-2">

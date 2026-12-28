@@ -27,6 +27,7 @@ export function ListRowTarget({ label, onClick }: Readonly<{ label: string; onCl
       type="button"
       aria-label={label}
       onClick={onClick}
+      data-row-overlay=""
       className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     />
   );

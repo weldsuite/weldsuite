@@ -223,9 +223,10 @@ function ContactRow({
         <ul className="flex flex-wrap gap-1.5">
           {contact.subscriptions.map((subscription) => (
             <li key={subscription.id}>
-              <SoftBadge tone={STATUS_TONES[subscription.status]} title={tc.statuses[subscription.status]}>
+              <SoftBadge tone={STATUS_TONES[subscription.status]}>
                 {topicNames.get(subscription.topicId) ?? tc.unknownTopic}
-                <span className="sr-only">: {tc.statuses[subscription.status]}</span>
+                {/* In words too: the colour alone says nothing to many people. */}
+                <span className="font-normal">: {tc.statuses[subscription.status]}</span>
               </SoftBadge>
             </li>
           ))}

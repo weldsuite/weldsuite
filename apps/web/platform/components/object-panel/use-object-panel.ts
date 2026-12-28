@@ -1,5 +1,8 @@
 import { atom, useAtom, useAtomValue, useStore } from 'jotai';
 import { useCallback } from 'react';
+import { isNewTabClick, openInNewTab } from '@/lib/open-in-new-tab';
+import { withQuery } from '@/lib/with-query';
+import { serializeStack } from './stack-url';
 import { snapshotNavigationList } from './use-object-panel-navigation';
 import type { ObjectPanelHandle, ObjectType } from './types';
 
@@ -40,6 +43,14 @@ export function useObjectPanel() {
 
   const open = useCallback(
     ({ type, id, initialTab, mode: requestedMode, stack: pushOnTop }: OpenPanelArgs) => {
+      if (isNewTabClick()) {
+        // The same page with this record open (see `useObjectPanelUrlSync`).
+        const below = pushOnTop ? store.get(objectPanelStackAtom) : [];
+        const params = new URLSearchParams(window.location.search);
+        params.set('stack', serializeStack([...below, { type, id, initialTab, mode: requestedMode ?? 'panel', depth: below.length }]));
+        openInNewTab(withQuery(window.location.pathname, params.toString()));
+        return;
+      }
       // The list the object was clicked in, for previous / next.
       const openedFrom = snapshotNavigationList(store, { type, id });
       setStack((prev) => {
