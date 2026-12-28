@@ -61,6 +61,7 @@ export const welddata = {
     description: 'Saved leads, grouped into lists. Nothing enters WeldCRM until you convert it.',
     empty: 'No lists yet. Save leads from Find Leads to create your first list.',
     leadCount: '{count} leads',
+    loadedCount: '{loaded} of {total} leads loaded',
     create: 'New list',
     namePlaceholder: 'Q3 prospects',
     createDialogTitle: 'New list',

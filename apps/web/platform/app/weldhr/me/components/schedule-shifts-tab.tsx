@@ -106,7 +106,7 @@ export function MyShiftsList({
         <div className="min-w-0">
           <p className="truncate font-medium tabular-nums">{formatWeekdayDate(s.startsAt)}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground tabular-nums @min-[512px]:hidden">
             {[timeRange(s), s.workType].filter(Boolean).join(' · ')}
           </p>
         </div>

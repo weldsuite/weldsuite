@@ -104,7 +104,7 @@ export function MyKpisList() {
         <div className="min-w-0">
           <p className="truncate font-medium">{kpi.kpiName}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground tabular-nums @min-[512px]:hidden">
             {formatKpiValue(kpi.value, kpi.unit)} / {target(kpi)}
           </p>
         </div>
@@ -220,7 +220,7 @@ export function MyMilestonesList() {
         <div className="min-w-0">
           <p className="truncate font-medium">{m.title}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground tabular-nums @min-[512px]:hidden">
             {[t(`weldhr.status.milestoneType.${m.type}`), m.dueDate ? formatDate(m.dueDate) : null].filter(Boolean).join(' · ')}
           </p>
         </div>

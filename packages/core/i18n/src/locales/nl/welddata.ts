@@ -61,6 +61,7 @@ export const welddata = {
     description: 'Opgeslagen leads, gegroepeerd in lijsten. Niets komt in WeldCRM totdat je het converteert.',
     empty: 'Nog geen lijsten. Sla leads op vanuit Leads zoeken om je eerste lijst te maken.',
     leadCount: '{count} leads',
+    loadedCount: '{loaded} van {total} leads geladen',
     create: 'Nieuwe lijst',
     namePlaceholder: 'Q3 prospects',
     createDialogTitle: 'Nieuwe lijst',

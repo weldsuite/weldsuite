@@ -88,7 +88,7 @@ export function MyHoursList({ period, onPeriodChange }: Readonly<{ period: MyPer
         <div className="min-w-0">
           <p className="truncate font-medium tabular-nums">{formatWeekdayDate(r.date)}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground tabular-nums @min-[512px]:hidden">
             {formatTime(r.clockIn)} – {formatTime(r.clockOut)} · {formatMinutes(r.workedMinutes)}
           </p>
         </div>

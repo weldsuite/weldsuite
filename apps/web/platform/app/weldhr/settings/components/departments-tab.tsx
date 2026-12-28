@@ -110,7 +110,7 @@ export function DepartmentsTab() {
             {dept.description && <p className="truncate text-xs text-muted-foreground">{dept.description}</p>}
             {/* The parent, once the list is too narrow for its own column. */}
             {dept.parentId && byId.get(dept.parentId) && (
-              <p className="truncate text-xs text-muted-foreground @2xl:hidden">
+              <p className="truncate text-xs text-muted-foreground @min-[672px]:hidden">
                 {t('weldhr.settings.departments.parent')}: {byId.get(dept.parentId)?.name}
               </p>
             )}

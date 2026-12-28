@@ -152,8 +152,7 @@ export function annotationMarkLines(api: ChartAnnotationsApi): ReactNode[] {
 
 /**
  * The same markers as lines for a library chart (`ComparisonChart`'s
- * `referenceLines`), which draws them itself: a `ReferenceLine` from this
- * app's Recharts draws nothing in a chart from the library's copy.
+ * `referenceLines`), which draws them itself.
  */
 export function annotationReferenceLines(api: ChartAnnotationsApi): ChartReferenceLine[] {
   return api.marks.map((mark) => ({

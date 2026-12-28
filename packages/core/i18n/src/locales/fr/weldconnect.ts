@@ -1881,6 +1881,7 @@ export const weldconnect = {
     saving: 'Enregistrement...',
     save: 'Enregistrer',
     addStep: 'Ajouter une étape',
+    stepSettings: 'Paramètres de l’étape',
     cancel: 'Annuler',
     selectStep: 'Sélectionnez une étape à modifier ou cliquez sur + pour ajouter une nouvelle étape',
     stepType: 'Type : {type}',

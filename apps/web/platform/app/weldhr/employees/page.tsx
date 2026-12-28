@@ -104,12 +104,12 @@ export default function WeldHrEmployeesPage() {
           <span className="min-w-0 flex-1">
             <span className="block min-w-0 truncate font-medium">{emp.displayName}</span>
             {/* Narrow list (phone): the job title, status and start date stack under the name. */}
-            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground @4xl:hidden">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground @min-[896px]:hidden">
               {emp.jobTitle && <span className="min-w-0 truncate">{emp.jobTitle}</span>}
-              <span className="@lg:hidden">
+              <span className="@min-[512px]:hidden">
                 <StatusBadge group="employee" status={emp.status} />
               </span>
-              {emp.startDate && <span className="tabular-nums text-foreground @lg:hidden">{formatDate(emp.startDate)}</span>}
+              {emp.startDate && <span className="tabular-nums text-foreground @min-[512px]:hidden">{formatDate(emp.startDate)}</span>}
             </span>
           </span>
           {!emp.userId && (

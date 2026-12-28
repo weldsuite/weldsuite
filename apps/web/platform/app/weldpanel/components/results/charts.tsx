@@ -10,6 +10,7 @@
 
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@weldsuite/ui/components/chart';
+import { ChartTooltipRow } from '@weldsuite/ui/components/chart-tooltip-row';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { formatCompact, formatNumber } from '../../lib/format';
 import { ChartAnnotations, annotationChartClick, annotationMarkLines, annotationTooltipActive } from '../charts/chart-annotations';
@@ -32,8 +33,19 @@ function chartConfig(series: readonly ExploreSeries[]): ChartConfig {
   return Object.fromEntries(series.map((s, i) => [s.key, { label: s.label, color: s.color ?? paletteColor(i) }]));
 }
 
-function tooltip(format: (value: number) => string, active?: boolean) {
-  return <ChartTooltip active={active} content={<ChartTooltipContent formatter={(value) => <span className="font-mono font-medium tabular-nums">{format(Number(value))}</span>} />} />;
+function tooltip(series: readonly ExploreSeries[], format: (value: number) => string, active?: boolean) {
+  return (
+    <ChartTooltip
+      active={active}
+      content={
+        <ChartTooltipContent
+          formatter={(value, name, item) => (
+            <ChartTooltipRow label={series.find((s) => s.key === name)?.label ?? String(name)} color={item.color} value={format(Number(value))} />
+          )}
+        />
+      }
+    />
+  );
 }
 
 interface CartesianProps {
@@ -64,7 +76,7 @@ export function CategoryBarChart({ data, series, locale, className, format, axis
             <CartesianGrid vertical={false} />
             <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={12} />
             <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={axisFormat ?? ((v: number) => formatCompact(v, locale))} />
-            {tooltip(fmt, annotationTooltipActive(annotations))}
+            {tooltip(series, fmt, annotationTooltipActive(annotations))}
             {(legend ?? series.length > 1) && <ChartLegend content={<ChartLegendContent />} />}
             {stacked && <ReferenceLine y={0} stroke="var(--border)" />}
             {series.map((s) => (
@@ -101,7 +113,7 @@ export function ValueLineChart({ data, series, locale, className, format, axisFo
             <CartesianGrid vertical={false} />
             <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
             <YAxis tickLine={false} axisLine={false} width={52} domain={yDomain} tickFormatter={axisFormat ?? fmt} />
-            {tooltip(fmt, annotationTooltipActive(annotations))}
+            {tooltip(series, fmt, annotationTooltipActive(annotations))}
             {(legend ?? series.length > 1) && <ChartLegend content={<ChartLegendContent />} />}
             {referenceLines.map((line) => (
               <ReferenceLine key={line.label} y={line.y} stroke={line.color} strokeDasharray="4 4" label={{ value: line.label, position: 'insideTopRight', fontSize: 11, fill: line.color }} />
