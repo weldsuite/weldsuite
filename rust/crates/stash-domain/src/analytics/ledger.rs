@@ -212,16 +212,10 @@ impl Metric<StashAnalytics> for StockAdjustments {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-
-    use jiff::tz::TimeZone;
     use sea_orm::sea_query::{PostgresQueryBuilder, Query};
+    use weldsuite_analytics::MetricKind;
     use weldsuite_analytics::bucket::Bucket;
-    use weldsuite_analytics::metric::Grouping;
-    use weldsuite_analytics::range::{Days, Period};
-    use weldsuite_analytics::{AccessScope, MetricKind, RowAccess, Via};
 
-    use super::super::bucket_key;
     use super::*;
 
     fn sql(expr: Expr) -> String {

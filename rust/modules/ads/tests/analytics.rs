@@ -196,7 +196,7 @@ delete from ad_platform_connections where id like 'waa\_%';
 
 /// Two active campaigns (one in its account's currency), a paused one and a
 /// deleted one; two of the live ones were made in March.
-const FIXTURES: &str = r#"
+const FIXTURES: &str = r"
 insert into ad_platform_connections (id, platform) values ('waa_conn', 'facebook');
 insert into ad_accounts (id, connection_id, platform_account_id, name, currency) values
     ('waa_acc', 'waa_conn', 'waa_1', 'Main account', 'USD');
@@ -205,7 +205,7 @@ insert into ad_campaigns (id, ad_account_id, name, status, objective, daily_budg
     ('waa_2', 'waa_acc', 'Two', 'ACTIVE', null, null, 90000, null, '2026-02-02 12:00', null),
     ('waa_3', 'waa_acc', 'Three', 'PAUSED', 'OUTCOME_LEADS', 5000, null, 'EUR', '2026-03-03 12:00', null),
     ('waa_4', 'waa_acc', 'Four', 'ACTIVE', 'OUTCOME_LEADS', 5000, null, 'EUR', '2026-03-03 12:00', '2026-03-04 12:00');
-"#;
+";
 
 #[tokio::test]
 async fn campaigns_are_counted_as_the_list_shows_them() {

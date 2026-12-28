@@ -140,13 +140,17 @@ const UNSUBSCRIBED: MetricSpec = MetricSpec {
     )
 };
 
-/// What the reach metrics read with: the tenant database.
+/// What the reach metrics read with: the tenant database and what the caller
+/// may read of it.
 #[derive(Debug, Clone)]
 pub struct ReachAnalytics {
     pub db: PgPool,
+    /// Whether the caller may read campaigns (`reach_campaigns:read`), as
+    /// the module's overview asks; without it every metric is refused.
+    pub campaigns: bool,
 }
 
-/// The caller of a reach metric: every WeldReach list shows every record.
+/// The caller of a reach metric: who may read campaigns sees every record.
 pub fn scope(workspace_id: impl Into<String>, user_id: Option<String>, via: Via) -> AccessScope {
     AccessScope::new(workspace_id, user_id, via, RowAccess::All)
 }
@@ -357,6 +361,9 @@ impl Metric<ReachAnalytics> for ReachMetric {
         ctx: &ReachAnalytics,
         query: &MetricQuery<'_>,
     ) -> Result<MetricAnswer, AnalyticsError> {
+        if !ctx.campaigns {
+            return Err(AnalyticsError::Forbidden);
+        }
         let db = &ctx.db;
         let mut answer = match self {
             Self::Sent => assemble(query, sent(db, query).await?),

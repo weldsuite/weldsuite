@@ -199,7 +199,7 @@ delete from entities where id like 'wha\_%';
 /// One department in March: Ann all month, Bob from the 11th, Cas until the
 /// 10th; Dee left on a day nobody noted and Eve is deleted. A second
 /// department works for a legal entity its members must be let into.
-const FIXTURES: &str = r#"
+const FIXTURES: &str = r"
 insert into entities (id, name, jurisdiction_code, base_currency, access_restricted) values
     ('wha_entity', 'Restricted BV', 'NL', 'EUR', true);
 insert into hr_departments (id, name) values ('wha_dept', 'Workshop'), ('wha_dept_r', 'Board');
@@ -220,7 +220,7 @@ insert into hr_leave_requests (id, employee_id, leave_type_id, start_date, end_d
     ('wha_l1', 'wha_ann', 'wha_vac', '2026-03-05', '2026-03-07', 2.5, 'approved'),
     ('wha_l2', 'wha_bob', 'wha_care', '2026-03-30', '2026-03-30', 1, 'approved'),
     ('wha_l3', 'wha_ann', 'wha_vac', '2026-03-23', '2026-03-31', 7, 'pending');
-"#;
+";
 
 const EVERYTHING: [&str; 4] = [
     ANALYTICS_READ,

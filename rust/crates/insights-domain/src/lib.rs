@@ -20,7 +20,7 @@ use weldsuite_analytics::{
 use weldsuite_catalogs::permission_keys::{
     ABSENCES_READ, ACTIVITIES_SCOPE_ALL, AD_CAMPAIGNS_READ, EMPLOYEES_READ, FORM_RESPONSES_READ,
     FORMS_MANAGE, LEADS_SCOPE_ALL, LEAVE_READ, OPPORTUNITIES_SCOPE_ALL, ORDERS_READ,
-    SIGN_ENVELOPES_MANAGE,
+    REACH_CAMPAIGNS_READ, SIGN_ENVELOPES_MANAGE,
 };
 use weldsuite_commerce_domain::analytics::{self as commerce, CommerceAnalytics};
 use weldsuite_crm_domain::analytics::{self as crm, CrmAnalytics, SeeAll};
@@ -265,6 +265,7 @@ impl Asker<'_> {
         (
             ReachAnalytics {
                 db: self.db.clone(),
+                campaigns: self.holds(REACH_CAMPAIGNS_READ, App::Reach),
             },
             reach::scope(self.workspace_id, self.owner(), self.via),
         )

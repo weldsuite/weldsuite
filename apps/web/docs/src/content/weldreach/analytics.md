@@ -40,7 +40,7 @@ Below the numbers, charts show the emails sent and the replies day by day. Bars 
 
 ## Whose campaigns count
 
-Everyone who may open **Analytics** sees every campaign and mailbox. To open Analytics at all, a role needs the WeldReach **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).
+Everyone who may open **Analytics** and read campaigns sees every campaign and mailbox. To open Analytics at all, a role needs the WeldReach **Analytics** permission; without permission to read campaigns the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).
 
 ---
 

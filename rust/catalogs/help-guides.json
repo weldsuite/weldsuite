@@ -10052,7 +10052,7 @@
         },
         {
           "id": "whose-campaigns-count",
-          "text": "Everyone who may open **Analytics** sees every campaign and mailbox. To open Analytics at all, a role needs the WeldReach **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "text": "Everyone who may open **Analytics** and read campaigns sees every campaign and mailbox. To open Analytics at all, a role needs the WeldReach **Analytics** permission; without permission to read campaigns the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).",
           "title": "Whose campaigns count"
         },
         {

@@ -47,32 +47,36 @@ struct Asked(Served<AdsAnalytics>);
 impl FromRequestParts<AdsState> for Asked {
     type Rejection = ApiError;
 
-    async fn from_request_parts(
+    fn from_request_parts(
         parts: &mut Parts,
         state: &AdsState,
-    ) -> Result<Self, Self::Rejection> {
-        let extensions = &parts.extensions;
-        let (Some(auth), Some(tenant), Some(permissions)) = (
-            extensions.get::<AuthContext>(),
-            extensions.get::<Tenant>(),
-            extensions.get::<Permissions>(),
-        ) else {
-            tracing::error!("ads: a route without the session, tenant or permission layer");
-            return Err(ApiError::internal());
-        };
-        Ok(Self(Served {
-            ctx: AdsAnalytics {
-                db: tenant.db.clone(),
-                campaigns: permissions.has_any(&[AD_CAMPAIGNS_READ]),
-            },
-            scope: domain::scope(
-                tenant.workspace_id.clone(),
-                Some(auth.user_id.clone()),
-                Via::Platform,
-            ),
-            master: state.master.clone(),
-        }))
+    ) -> impl Future<Output = Result<Self, Self::Rejection>> + Send {
+        std::future::ready(asked(parts, state))
     }
+}
+
+fn asked(parts: &Parts, state: &AdsState) -> Result<Asked, ApiError> {
+    let extensions = &parts.extensions;
+    let (Some(auth), Some(tenant), Some(permissions)) = (
+        extensions.get::<AuthContext>(),
+        extensions.get::<Tenant>(),
+        extensions.get::<Permissions>(),
+    ) else {
+        tracing::error!("ads: a route without the session, tenant or permission layer");
+        return Err(ApiError::internal());
+    };
+    Ok(Asked(Served {
+        ctx: AdsAnalytics {
+            db: tenant.db.clone(),
+            campaigns: permissions.has_any(&[AD_CAMPAIGNS_READ]),
+        },
+        scope: domain::scope(
+            tenant.workspace_id.clone(),
+            Some(auth.user_id.clone()),
+            Via::Platform,
+        ),
+        master: state.master.clone(),
+    }))
 }
 
 async fn overview(

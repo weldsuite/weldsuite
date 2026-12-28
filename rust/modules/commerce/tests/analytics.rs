@@ -203,7 +203,7 @@ delete from commerce_channels where id like 'wca\_%';
 /// Three sales in March (two in euros, one in dollars), one cancelled, one
 /// failed and one deleted order, and a sale in February whose refund was
 /// paid in March; a second refund is still pending.
-const FIXTURES: &str = r#"
+const FIXTURES: &str = r"
 insert into commerce_channels (id, name, type, currency) values
     ('wca_shop', 'Test shop', 'online_store', 'EUR');
 insert into products (id, name, slug, status, price, currency) values
@@ -225,7 +225,7 @@ insert into order_items (id, order_id, product_id, name, quantity, unit_price, t
 insert into commerce_refunds (id, order_id, payment_id, status, amount, currency, refunded_at) values
     ('wca_r1', 'wca_7', 'wca_pay', 'refunded', 20.00, 'EUR', '2026-03-15 12:00'),
     ('wca_r2', 'wca_1', 'wca_pay', 'pending', 5.00, 'EUR', null);
-"#;
+";
 
 fn money(totals: &[(&str, i64)]) -> Value {
     let totals: Vec<Value> = totals

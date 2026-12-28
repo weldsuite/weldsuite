@@ -29,6 +29,7 @@ use weldsuite_permissions::{
 use weldsuite_reach::ReachState;
 
 const ANALYTICS_READ: &str = "weldreach:analytics:read";
+const CAMPAIGNS_READ: &str = "reach_campaigns:read";
 const RANGE: &str = "2026-03-01..2026-03-31";
 
 struct NoQueries;
@@ -175,11 +176,20 @@ async fn run(db: &PgPool, sql: &'static str) {
 
 #[tokio::test]
 async fn the_overview_and_metrics_need_analytics_read() {
-    let reader = app(lazy_pool(), &["reach_campaigns:read"]);
+    let reader = app(lazy_pool(), &[CAMPAIGNS_READ]);
     let (status, _) = overview(&reader, "").await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     let (status, _) = metrics(&reader, &json!({ "metrics": [{ "id": "reach.sent" }] })).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn the_numbers_need_the_campaigns() {
+    let analyst = app(lazy_pool(), &[ANALYTICS_READ]);
+    let asks = json!([{ "id": "reach.sent", "groupBy": "campaign" }]);
+    let found = results(&analyst, RANGE, &asks).await;
+    assert_eq!(found[0]["error"]["code"], "FORBIDDEN", "{}", found[0]);
+    assert!(found[0]["breakdown"].is_null(), "{}", found[0]);
 }
 
 #[tokio::test]
@@ -201,7 +211,7 @@ delete from reach_mailboxes where id like 'wra\_%';
 /// In March: four e-mails sent and one that failed, two replies (one
 /// interested) and an automatic answer, one bounce and one unsubscribe.
 /// The second campaign got a reply without having sent anything.
-const FIXTURES: &str = r#"
+const FIXTURES: &str = r"
 insert into reach_campaigns (id, name) values ('wra_c1', 'Spring'), ('wra_c2', 'Winter');
 insert into reach_mailboxes (id, domain_id, email, first_name, last_name, type, inbound_token) values
     ('wra_mb', 'wra_dom', 'sales@wra.example', 'Sam', 'Sales', 'smtp', 'wra_token');
@@ -218,7 +228,7 @@ insert into reach_enrollments (id, campaign_id, mailbox_id, prospect_id, status,
     ('wra_e1', 'wra_c1', 'wra_mb', 'wra_p1', 'bounced', '2026-03-03 12:00Z'),
     ('wra_e2', 'wra_c1', 'wra_mb', 'wra_p2', 'unsubscribed', '2026-03-07 12:00Z'),
     ('wra_e3', 'wra_c1', 'wra_mb', 'wra_p3', 'bounced', '2026-02-03 12:00Z');
-"#;
+";
 
 fn ratio(numerator: i64, denominator: i64, value: impl Into<Value>) -> Value {
     json!({
@@ -234,7 +244,7 @@ async fn outreach_is_counted_as_the_overview_counts_it() {
     let Some(db) = tenant() else { return };
     run(&db, CLEANUP).await;
     run(&db, FIXTURES).await;
-    let analyst = app(db.clone(), &[ANALYTICS_READ]);
+    let analyst = app(db.clone(), &[ANALYTICS_READ, CAMPAIGNS_READ]);
     let ask = |id: &str, group_by: Option<&str>| {
         let mut ask = json!({ "id": id, "filters": { "mailboxId": "wra_mb" } });
         if let Some(group_by) = group_by {
@@ -316,7 +326,7 @@ async fn outreach_is_counted_as_the_overview_counts_it() {
 #[tokio::test]
 async fn the_overview_answers_its_whole_layout() {
     let Some(db) = tenant() else { return };
-    let analyst = app(db, &[ANALYTICS_READ]);
+    let analyst = app(db, &[ANALYTICS_READ, CAMPAIGNS_READ]);
     for range in ["last_30_days", "all_time"] {
         let (status, body) = overview(&analyst, &format!("?range={range}")).await;
         assert_eq!(status, StatusCode::OK, "{body}");

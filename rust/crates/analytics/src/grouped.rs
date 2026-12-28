@@ -85,22 +85,27 @@ impl Measure {
 /// One group as SQL answered it.
 #[derive(Debug, Clone, FromQueryResult)]
 pub struct Sums {
-    analytics_key: Option<String>,
-    analytics_currency: Option<String>,
-    analytics_amount: Option<BigDecimal>,
-    analytics_count: Option<i64>,
-    analytics_part: Option<i64>,
+    #[sea_orm(from_alias = "analytics_key")]
+    key: Option<String>,
+    #[sea_orm(from_alias = "analytics_currency")]
+    currency: Option<String>,
+    #[sea_orm(from_alias = "analytics_amount")]
+    amount: Option<BigDecimal>,
+    #[sea_orm(from_alias = "analytics_count")]
+    count: Option<i64>,
+    #[sea_orm(from_alias = "analytics_part")]
+    part: Option<i64>,
 }
 
 impl Sums {
     fn count(&self) -> i64 {
-        self.analytics_count.unwrap_or(0)
+        self.count.unwrap_or(0)
     }
 
     /// The amount in the currency's minor units; `None` without one.
     fn money(&self) -> Option<(&str, i64)> {
-        let currency = self.analytics_currency.as_deref()?;
-        let minor = minor_units(self.analytics_amount.as_ref()?, currency)?;
+        let currency = self.currency.as_deref()?;
+        let minor = minor_units(self.amount.as_ref()?, currency)?;
         Some((currency, minor))
     }
 }
@@ -119,7 +124,7 @@ impl FromSums for CountTally {
 impl FromSums for RatioTally {
     fn from_sums(sums: &Sums) -> Self {
         Self {
-            numerator: sums.analytics_part.unwrap_or(0),
+            numerator: sums.part.unwrap_or(0),
             denominator: sums.count(),
         }
     }
@@ -186,7 +191,7 @@ pub async fn placed<E: EntityTrait, T: FromSums>(
         .into_iter()
         .map(|sums| {
             let tally = T::from_sums(&sums);
-            let key = sums.analytics_key.filter(|key| !key.trim().is_empty());
+            let key = sums.key.filter(|key| !key.trim().is_empty());
             match query.buckets {
                 Some(buckets) => Placed {
                     bucket: key.as_deref().and_then(|key| buckets.index_of_key(key)),
@@ -253,11 +258,11 @@ mod tests {
 
     fn sums(currency: Option<&str>, amount: Option<&str>, count: i64, part: Option<i64>) -> Sums {
         Sums {
-            analytics_key: None,
-            analytics_currency: currency.map(str::to_owned),
-            analytics_amount: amount.map(|amount| amount.parse().expect("an amount")),
-            analytics_count: Some(count),
-            analytics_part: part,
+            key: None,
+            currency: currency.map(str::to_owned),
+            amount: amount.map(|amount| amount.parse().expect("an amount")),
+            count: Some(count),
+            part,
         }
     }
 
