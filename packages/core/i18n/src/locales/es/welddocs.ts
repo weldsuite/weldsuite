@@ -224,6 +224,33 @@ export const welddocs = {
     ok: 'Aceptar',
     cancel: 'Cancelar',
   },
+  records: {
+    insert: 'Persona, empresa, oportunidad o tarea…',
+    title: 'Insertar un registro de WeldSuite',
+    search: 'Buscar',
+    hint: 'Busca personas, empresas, oportunidades, tareas, proyectos y tickets. El nombre y el estado en el documento se mantienen al día.',
+    empty: 'No se encontró nada.',
+    searchFailed: 'La búsqueda no funcionó. Inténtalo de nuevo.',
+    all: 'Todos',
+    kindsLabel: 'Tipo de registro',
+    kinds: {
+      task: 'Tarea',
+      project: 'Proyecto',
+      company: 'Empresa',
+      person: 'Persona',
+      opportunity: 'Oportunidad',
+      ticket: 'Ticket',
+    },
+    add: 'Insertar',
+    open: 'Abrir',
+    unavailable: 'No disponible',
+  },
+  live: {
+    insert: 'Datos en vivo',
+    resize: 'Cambiar la altura',
+    delete: 'Eliminar bloque',
+  },
+
   wordCount: {
     title: 'Recuento de palabras',
     pages: 'Páginas',

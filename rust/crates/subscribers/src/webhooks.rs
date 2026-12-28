@@ -42,6 +42,7 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events;
 use weldsuite_core_domain::audit_privacy::is_drive_entity;
+use weldsuite_core_domain::meters::{Meter, MeterContext, MeterUse, record_done};
 use weldsuite_db::due_index::{mark_due, run_sweep};
 use weldsuite_db::{PgPool, is_personal_workspace, orm};
 use weldsuite_ports::{BatchHandler, BoxFuture, Delivery, Disposition, HttpRequest, OutboundHttp};
@@ -947,6 +948,8 @@ pub async fn run_webhook_retry_sweep(
             let retried = retry_failed_webhook_deliveries(&tenant.db, http)
                 .await
                 .map_err(|error| error.to_string())?;
+            let sweep = format!("retry:{}", now.unix_timestamp());
+            count_deliveries(master, &tenant.workspace_id, &sweep, retried.attempted).await;
             let pending = has_pending_webhook_retries(&tenant.db)
                 .await
                 .map_err(|error| error.to_string())?;
@@ -970,6 +973,21 @@ pub async fn run_webhook_retry_sweep(
         );
     }
     result
+}
+
+/// Counts deliveries for the plan's allowance (`webhook_deliveries`). `key`
+/// names the event or the sweep.
+async fn count_deliveries(master: &PgPool, workspace_id: &str, key: &str, deliveries: usize) {
+    record_done(
+        MeterContext::new(master, None),
+        MeterUse {
+            workspace_id,
+            meter: Meter::WebhookDeliveries,
+            quantity: i64::try_from(deliveries).unwrap_or(i64::MAX),
+            idempotency_key: &format!("webhook_deliveries:{key}"),
+        },
+    )
+    .await;
 }
 
 /// The webhooks subscriber.
@@ -1030,6 +1048,9 @@ impl WebhooksSubscriber {
             return Disposition::retry(format!("Workspace missing clerkOrgId: {key}"));
         };
         let result = dispatch_webhook_deliveries(&tenant.db, &self.http, &org, &event).await;
+        if let Some(master) = &self.master {
+            count_deliveries(master, &tenant.workspace_id, &event.id, result.matched).await;
+        }
         if result.failed > 0
             && let Some(master) = &self.master
         {

@@ -566,6 +566,12 @@ export const emails = {
       sign_requests: 'signature requests',
       workflow_runs: 'workflow runs',
       form_responses: 'form responses',
+      transcription_minutes: 'meeting transcription minutes',
+      recording_minutes: 'meeting recording minutes',
+      call_minutes: 'call minutes',
+      agent_browser_minutes: 'agent browser minutes',
+      webhook_deliveries: 'webhook deliveries',
+      secret_reads: 'secret reads',
     },
     near: {
       subject: '"{workspace}" has used 80% of its {meter} this month',

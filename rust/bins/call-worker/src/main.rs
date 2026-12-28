@@ -1,6 +1,6 @@
 //! The WeldCall call worker (TASK-400): joins `LiveKit` call rooms as a hidden
-//! participant and does only media. It plays audio, collects keypresses and
-//! reports events to the server over HTTP. No database, no AI, no storage
+//! participant and does only media. It plays audio, collects keypresses, hears
+//! what the caller says and reports events to the server over HTTP. No database, no AI, no storage
 //! credentials.
 
 mod audio;
@@ -8,6 +8,7 @@ mod config;
 mod engine;
 mod gather;
 mod http;
+mod listen;
 mod livekit_impl;
 mod manager;
 mod media;

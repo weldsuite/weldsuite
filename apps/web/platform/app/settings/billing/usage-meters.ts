@@ -5,7 +5,12 @@
  */
 
 import type { en } from '@weldsuite/i18n/locales/en';
-import type { PlanAllowances, PlanMeterAllowance, PlanMeterUsage } from '@weldsuite/app-api-client/schemas/plan-limits';
+import {
+  PRICED_METERS,
+  type PlanAllowances,
+  type PlanMeterAllowance,
+  type PlanMeterUsage,
+} from '@weldsuite/app-api-client/schemas/plan-limits';
 import { interpolate } from '@weldsuite/i18n/provider';
 
 export type UsageMeterStrings = typeof en.settings.billing.usageMeters;
@@ -40,9 +45,10 @@ export function meterTone(percent: number | null): MeterTone {
   return percent >= METER_WARN_PERCENT ? 'warn' : 'normal';
 }
 
-/** "1,234 of 3,000", or "1,234 · Unlimited". */
-export function formatMeterUsed(t: UsageMeterStrings, usage: Pick<PlanMeterUsage, 'used' | 'allowance'>, intl: string): string {
+/** "1,234 of 3,000", "1,234 · Unlimited", or "1,234" for a meter paid per minute, which without an allowance isn't free. */
+export function formatMeterUsed(t: UsageMeterStrings, usage: Pick<PlanMeterUsage, 'meter' | 'used' | 'allowance'>, intl: string): string {
   const number = new Intl.NumberFormat(intl);
+  if (usage.allowance === null && PRICED_METERS.has(usage.meter)) return number.format(usage.used);
   if (usage.allowance === null) return interpolate(t.usedUnlimited, { used: number.format(usage.used) });
   return interpolate(t.usedOf, { used: number.format(usage.used), allowance: number.format(usage.allowance) });
 }
@@ -54,11 +60,18 @@ export function formatThenTokens(
   allowances: Pick<PlanAllowances, 'pastAllowance' | 'meters'> | undefined,
   intl: string,
 ): string | null {
-  if (allowances?.pastAllowance !== 'spend') return null;
+  // Their price is the call's or the minute's own, not the plan's block price.
+  if (allowances?.pastAllowance !== 'spend' || PRICED_METERS.has(meter)) return null;
   const entry: PlanMeterAllowance | undefined = allowances.meters.find((row) => row.meter === meter);
   if (!entry || entry.tokensPerBlock <= 0) return null;
   const number = new Intl.NumberFormat(intl);
   return interpolate(t.thenTokens, { tokens: number.format(entry.tokensPerBlock), block: number.format(entry.block) });
+}
+
+/** The line under a meter that is only counted for now; `null` once the plan's rules apply. */
+export function meterModeNote(t: UsageMeterStrings, usage: Pick<PlanMeterUsage, 'meter' | 'mode'>): string | null {
+  if (usage.mode !== 'shadow') return null;
+  return PRICED_METERS.has(usage.meter) ? t.pricedNote : t.shadowNote;
 }
 
 /** "December 2026" for the month the usage was counted in (UTC, like the meters). */

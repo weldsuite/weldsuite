@@ -3,7 +3,7 @@ vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, pi
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@weldsuite/api-client';
-import { deliveryFor, makeEpic, makeItem, makeSprint, renderApp } from './_components/backlog-test-fixtures';
+import { deliveryFor, makeEpic, makeItem, makeRelease, makeSprint, renderApp } from './_components/backlog-test-fixtures';
 import BacklogPage from './page';
 
 const m = vi.hoisted(() => ({
@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   items: null as unknown,
   sprints: [] as unknown[],
   epics: [] as unknown[],
+  releases: [] as unknown[],
   epicsState: { isLoading: false, isError: false },
   createItem: vi.fn(),
   deleteItems: vi.fn(),
@@ -44,6 +45,7 @@ vi.mock('@/hooks/queries/use-flow-agile-queries', () => ({
   useProjectDelivery: () => m.delivery,
   useProjectSprints: () => ({ data: m.sprints }),
   useProjectEpics: () => ({ data: m.epics, ...m.epicsState }),
+  useProjectReleases: () => ({ data: m.releases }),
   useCreateSprint: () => ({ mutate: m.createSprint, isPending: false }),
   useBulkUpdateTaskAgile: () => ({ mutateAsync: m.bulkUpdate }),
   useUpdateTaskAgile: () => ({ mutateAsync: vi.fn() }),
@@ -73,6 +75,7 @@ beforeEach(() => {
   m.items = itemsQuery([sprintItem, backlogItem, backlogItem2]);
   m.sprints = [makeSprint({ id: 's1', name: 'Sprint 1', status: 'active' }), makeSprint({ id: 's2', name: 'Sprint 2', status: 'planned' })];
   m.epics = [makeEpic({ id: 'e1', title: 'Checkout' })];
+  m.releases = [];
   m.epicsState = { isLoading: false, isError: false };
   m.createItem.mockResolvedValue(undefined);
   m.deleteItems.mockResolvedValue(undefined);
@@ -101,6 +104,22 @@ describe('BacklogPage', () => {
     expect(screen.getByRole('list', { name: 'Backlog' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Epics: All items' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'List' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Open Beta' })).toBeInTheDocument();
+  });
+
+  it('filters on a release and groups by release', async () => {
+    const user = userEvent.setup();
+    m.releases = [makeRelease({ id: 'r1', name: '2.4' })];
+    m.items = itemsQuery([{ ...sprintItem, releaseId: 'r1' }, backlogItem]);
+    renderApp(<BacklogPage />);
+    await user.click(screen.getByRole('button', { name: 'Releases: All releases' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Group by release' }));
+    expect(screen.getByRole('list', { name: '2.4' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('list', { name: 'No release' })).toHaveTextContent('Beta');
+    expect(screen.queryByRole('list', { name: 'Sprint 1' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Releases: All releases' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Items without a release' }));
+    expect(screen.queryByRole('button', { name: 'Open Alpha' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Open Beta' })).toBeInTheDocument();
   });
 
@@ -193,7 +212,7 @@ describe('BacklogPage', () => {
     renderApp(<BacklogPage />);
     await user.type(screen.getByPlaceholderText('Add an item'), '/bug Crash on save{Enter}');
     await waitFor(() => expect(m.createItem).toHaveBeenCalled());
-    expect(m.createItem).toHaveBeenCalledWith({ title: 'Crash on save', type: 'bug', sprintId: null, epicId: null });
+    expect(m.createItem).toHaveBeenCalledWith({ title: 'Crash on save', type: 'bug', sprintId: null, epicId: null, releaseId: null });
     await user.type(screen.getByPlaceholderText('Add an item to Sprint 2'), 'Planned one{Enter}');
     await waitFor(() => expect(m.createItem).toHaveBeenCalledWith(expect.objectContaining({ title: 'Planned one', sprintId: 's2' })));
   });

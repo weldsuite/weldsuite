@@ -238,6 +238,33 @@ export const welddocs = {
     cancel: 'Cancel',
   },
 
+  records: {
+    insert: 'Person, company, deal or task…',
+    title: 'Insert a WeldSuite record',
+    search: 'Search',
+    hint: 'Search for people, companies, deals, tasks, projects and tickets. The name and status in the document stay up to date.',
+    empty: 'Nothing found.',
+    searchFailed: "The search didn't work. Try again.",
+    all: 'All',
+    kindsLabel: 'Type of record',
+    kinds: {
+      task: 'Task',
+      project: 'Project',
+      company: 'Company',
+      person: 'Person',
+      opportunity: 'Opportunity',
+      ticket: 'Ticket',
+    },
+    add: 'Insert',
+    open: 'Open',
+    unavailable: 'Not available',
+  },
+  live: {
+    insert: 'Live data',
+    resize: 'Change height',
+    delete: 'Delete block',
+  },
+
   wordCount: {
     title: 'Word count',
     pages: 'Pages',

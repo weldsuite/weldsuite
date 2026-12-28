@@ -75,7 +75,7 @@ You can also give access to everyone at once when you install an app, or to ever
 
 Create a role when the built-in ones don't fit, for example "Support agent" or "Bookkeeper". A workspace can have up to 10 roles.
 
-1. Open **Settings** → **Roles & Permissions** and click **Create Role**.
+1. Open **Settings** → **Roles & permissions** and click **Create Role**.
 2. Enter a **Role Name** and a **Description**.
 3. Optionally pick a role under **Copy Permissions From (Optional)** to start from its permissions.
 4. Click **Create Role**.
@@ -86,7 +86,7 @@ Create a role when the built-in ones don't fit, for example "Support agent" or "
 
 Permissions are set per app. Some objects appear in several apps: companies, for example, show up in WeldCRM, WeldDesk and WeldMail, so you can let a role see companies in WeldCRM but not in WeldDesk.
 
-1. Open **Settings** → **Roles & Permissions** and click the role.
+1. Open **Settings** → **Roles & permissions** and click the role.
 2. Pick an app, or **Workspace** for settings that don't belong to one app.
 3. Tick **Members with this role can open** the app.
 4. For each object, choose what the role can do: **View**, **Create**, **Edit**, **Delete** or **Manage**.

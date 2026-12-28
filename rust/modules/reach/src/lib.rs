@@ -30,6 +30,7 @@
 )]
 
 mod account;
+mod analytics;
 mod billing;
 mod campaigns;
 mod connect;
@@ -134,6 +135,7 @@ where
     let access_gate = state.access_gate.clone();
     Router::new()
         .merge(account::routes(gate))
+        .nest("/analytics", analytics::routes(gate))
         .nest("/domains", domains::routes(gate))
         .nest("/mailboxes", mailboxes::routes(gate))
         .nest("/prospects", prospects::routes(gate))

@@ -182,6 +182,29 @@ pub fn empty(spec: &MetricSpec, query: &MetricQuery<'_>) -> MetricAnswer {
 /// `other`). A row's label is its key: the app looks up the names of the
 /// rows kept ([`MetricAnswer::row_keys`], [`MetricAnswer::relabel`]).
 pub fn group<T: Tally>(query: &MetricQuery<'_>, items: Vec<Item<T>>) -> MetricAnswer {
+    let placed = items
+        .into_iter()
+        .map(|item| Placed {
+            bucket: query.buckets.and_then(|buckets| buckets.index_of(item.at)),
+            key: item.key,
+            tally: item.tally,
+        })
+        .collect();
+    assemble(query, placed)
+}
+
+/// A tally already placed in its bucket: what SQL grouped
+/// ([`crate::grouped`]), or an amount a metric spread over the buckets.
+#[derive(Debug, Clone)]
+pub struct Placed<T> {
+    /// The index of its bucket in the query's; `None` outside a series.
+    pub bucket: Option<usize>,
+    pub key: Option<String>,
+    pub tally: T,
+}
+
+/// [`group`] over tallies that know their bucket.
+pub fn assemble<T: Tally>(query: &MetricQuery<'_>, items: Vec<Placed<T>>) -> MetricAnswer {
     let total = items
         .iter()
         .fold(T::default(), |total, item| total.merged(&item.tally));
@@ -193,8 +216,8 @@ pub fn group<T: Tally>(query: &MetricQuery<'_>, items: Vec<Item<T>>) -> MetricAn
             };
             let mut points = vec![T::default(); buckets.len()];
             for item in &items {
-                if let Some(index) = buckets.index_of(item.at) {
-                    points[index] = points[index].merged(&item.tally);
+                if let Some(point) = item.bucket.and_then(|index| points.get_mut(index)) {
+                    *point = point.merged(&item.tally);
                 }
             }
             MetricAnswer::series(total.value(), points.iter().map(Tally::value).collect())

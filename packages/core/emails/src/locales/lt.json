@@ -567,7 +567,13 @@
       "campaign_emails": "kampanijos el. laiškai",
       "sign_requests": "parašų užklausos",
       "workflow_runs": "darbo eigų vykdymai",
-      "form_responses": "formų atsakymai"
+      "form_responses": "formų atsakymai",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "„{workspace}“ šį mėnesį panaudojo 80 % savo limito: {meter}",

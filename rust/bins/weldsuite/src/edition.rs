@@ -26,6 +26,9 @@
 //!   [`CALL_INBOUND_FEATURE`], without the inbound trunk, the call worker and
 //!   the private bucket, and
 //!   [`CALL_TRANSCRIPTION_FEATURE`], without those or an AI provider;
+//!   [`CALL_VOICE_AGENT_FEATURE`], unless switched on
+//!   (`CALL_VOICE_AGENT_ENABLED`), with inbound calls and an AI provider that
+//!   speaks;
 //!   [`AGENT_REPLY_REPORTS_FEATURE`], outside WeldSuite's own install;
 //!   [`DOMAIN_PURCHASE_FEATURE`], without plan billing, Realtime Register,
 //!   its contact handle and Hetzner's DNS;
@@ -252,6 +255,12 @@ pub(crate) const CALL_INBOUND_FEATURE: &str = "call-inbound";
 /// [`CALL_RECORDING_FEATURE`] or an AI provider; the route answers 503.
 pub(crate) const CALL_TRANSCRIPTION_FEATURE: &str = "call-transcription";
 
+/// WeldCall: an AI agent that answers calls on carrier numbers (TASK-445).
+/// Needs [`CALL_INBOUND_FEATURE`], an AI provider with speech (Mistral) and
+/// the operator's switch (`CALL_VOICE_AGENT_ENABLED=true`): every minute of
+/// it is transcribed, answered and spoken by paid models.
+pub(crate) const CALL_VOICE_AGENT_FEATURE: &str = "call-voice-agent";
+
 /// Reporting an agent's reply to WeldSuite
 /// (`POST /api/weldagent/conversations/:id/messages/:id/report`), which Google
 /// Play asks of an app that shows AI replies. Offered on WeldSuite's own
@@ -440,6 +449,9 @@ pub(crate) struct EditionConfig {
     pub(crate) call_recording: bool,
     /// Carrier numbers take inbound calls: [`CALL_INBOUND_FEATURE`].
     pub(crate) call_inbound: bool,
+    /// AI agents may answer calls: [`CALL_VOICE_AGENT_FEATURE`]. The switch;
+    /// `Config` turns it off again when the AI provider has no speech.
+    pub(crate) call_voice_agent: bool,
     /// Credits can be bought through Mollie: [`CREDIT_TOP_UP_FEATURE`].
     pub(crate) credit_top_up: bool,
     /// Plans are billed through Mollie (`BILLING_PROVIDER=mollie`):
@@ -523,6 +535,7 @@ impl Default for EditionConfig {
             google_calendar_sync: false,
             call_recording: false,
             call_inbound: false,
+            call_voice_agent: false,
             credit_top_up: false,
             plan_billing: false,
             sandbox: false,
@@ -613,6 +626,7 @@ impl EditionConfig {
                     .iter()
                     .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty())),
             call_inbound: call_inbound_configured(lookup),
+            call_voice_agent: weldsuite_call::voice_agent_enabled(lookup),
             edition,
             public_env,
             mobile_min_versions,
@@ -722,6 +736,9 @@ impl EditionConfig {
         }
         if !self.call_inbound {
             features.push(CALL_INBOUND_FEATURE);
+        }
+        if !(self.call_voice_agent && self.call_inbound && self.ai.is_some()) {
+            features.push(CALL_VOICE_AGENT_FEATURE);
         }
         if !self.call_recording || self.ai.is_none() {
             features.push(CALL_TRANSCRIPTION_FEATURE);
@@ -895,7 +912,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 22
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 23
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1123,6 +1140,7 @@ mod tests {
             // engine or worker for inbound calls.
             CALL_RECORDING_FEATURE,
             CALL_INBOUND_FEATURE,
+            CALL_VOICE_AGENT_FEATURE,
             CALL_TRANSCRIPTION_FEATURE,
             // Not WeldSuite's own install.
             AGENT_REPLY_REPORTS_FEATURE,
@@ -1631,6 +1649,25 @@ mod tests {
         assert!(problems.is_empty(), "{problems:?}");
         assert!(on.call_inbound);
         assert!(!on.unavailable_features().contains(&CALL_INBOUND_FEATURE));
+        // The AI agent has a switch of its own, and needs the AI.
+        assert!(
+            on.unavailable_features()
+                .contains(&CALL_VOICE_AGENT_FEATURE)
+        );
+        let mut switched = all.to_vec();
+        switched.push(("CALL_VOICE_AGENT_ENABLED", "true"));
+        let (mut agent, _) = read(&switched);
+        assert!(
+            agent
+                .unavailable_features()
+                .contains(&CALL_VOICE_AGENT_FEATURE)
+        );
+        agent.ai = Some(json!({}));
+        assert!(
+            !agent
+                .unavailable_features()
+                .contains(&CALL_VOICE_AGENT_FEATURE)
+        );
         // The recorder is its own switch.
         assert!(on.unavailable_features().contains(&CALL_RECORDING_FEATURE));
         for (missing, _) in all {
@@ -1717,6 +1754,7 @@ mod tests {
             &GOOGLE_CALENDAR_SYNC_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,
+            &CALL_VOICE_AGENT_FEATURE,
             &CALL_TRANSCRIPTION_FEATURE,
             &AGENT_REPLY_REPORTS_FEATURE,
             &DOMAIN_PURCHASE_FEATURE,

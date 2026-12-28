@@ -1,3 +1,4 @@
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import {
   ChartSkeleton,
   DashboardPageSkeleton,
@@ -152,6 +153,17 @@ export function ReachSetupSkeleton() {
             </div>
           </div>
         </div>
+      </DashboardPageSkeleton>
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldreach/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function ReachAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
       </DashboardPageSkeleton>
     </ScreenSkeleton>
   );

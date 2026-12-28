@@ -9,12 +9,13 @@
 use sea_orm::prelude::BigDecimal;
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
-use weldsuite_core_domain::credits::{LedgerEntry, charge_up_to, check_credits};
+use weldsuite_core_domain::credits::{LedgerEntry, charge_up_to, charged_for_key, check_credits};
+use weldsuite_core_domain::meters::{
+    Covered, Meter, MeterContext, MeterUse, cover_done, give_back, left_to_cover,
+};
+use weldsuite_core_domain::service_rates::Service;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::{telephony_service_rates as rates, workspaces};
-
-/// `SERVICE_CREDIT_RATES.voipCallPerMinute`.
-pub(crate) const VOIP_CALL_PER_MINUTE: i64 = 3;
 
 /// `resolveInternalWorkspaceId`: `workspaces.id` from either id of a
 /// workspace.
@@ -54,7 +55,10 @@ pub(crate) async fn check(
 pub(crate) type Hundredths = i64;
 
 /// The flat per-minute rate, as [`Hundredths`].
-pub(crate) const FLAT_RATE: Hundredths = VOIP_CALL_PER_MINUTE * 100;
+pub(crate) const FLAT_RATE: Hundredths = match Service::CallMinute.default_rate() {
+    Some(rate) => rate,
+    None => 0,
+};
 
 /// The rate card's answer for one destination.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -140,6 +144,34 @@ pub(crate) fn covered_secs(balance: i64, rate: Hundredths, most: u32) -> u32 {
     u32::try_from(minutes.saturating_mul(60)).map_or(most, |secs| secs.min(most))
 }
 
+/// Whether a minute at `rate` comes out of the plan's call minutes: calls in
+/// the app, inbound ones and destinations at the flat rate or less. A dearer
+/// destination (mobile, international) is always paid.
+const fn in_allowance(rate: Hundredths) -> bool {
+    rate <= FLAT_RATE
+}
+
+/// The minutes at `rate` the plan still covers this month: a call may start
+/// on them with an empty wallet.
+pub(crate) async fn included_minutes(
+    ctx: MeterContext<'_>,
+    workspace_id: &str,
+    rate: Hundredths,
+) -> i64 {
+    if !in_allowance(rate) {
+        return 0;
+    }
+    left_to_cover(ctx, workspace_id, Meter::CallMinutes).await
+}
+
+/// [`covered_secs`] with the plan's `included` minutes before the balance's.
+pub(crate) fn covered_secs_with(included: i64, balance: i64, rate: Hundredths, most: u32) -> u32 {
+    let included = u32::try_from(included.max(0).saturating_mul(60)).unwrap_or(most);
+    included
+        .saturating_add(covered_secs(balance, rate, most))
+        .min(most)
+}
+
 /// The rate card's rows (`call_out`, `call_out:+<prefix>`), on or off.
 pub(crate) async fn rate_rows(master: &PgPool) -> Result<Vec<RateRow>, DbErr> {
     let rows: Vec<(String, BigDecimal, bool)> = rates::Entity::find()
@@ -175,7 +207,7 @@ pub(crate) async fn destination_rate(master: &PgPool, destination: &str) -> Resu
 /// `(creditsConsumed, creditTransactionId)`, the credits taken (what the
 /// wallet held, when it ran dry). `metadata` is the consumption's.
 pub(crate) async fn settle_call(
-    master: &PgPool,
+    ctx: MeterContext<'_>,
     workspace_id: &str,
     call_id: &str,
     duration_secs: i64,
@@ -183,7 +215,7 @@ pub(crate) async fn settle_call(
     user_id: Option<&str>,
 ) -> Result<(i64, String), String> {
     settle_call_at(
-        master,
+        ctx,
         workspace_id,
         call_id,
         duration_secs,
@@ -196,7 +228,7 @@ pub(crate) async fn settle_call(
 
 /// [`settle_call`] at the destination's `rate`.
 pub(crate) async fn settle_call_at(
-    master: &PgPool,
+    ctx: MeterContext<'_>,
     workspace_id: &str,
     call_id: &str,
     duration_secs: i64,
@@ -205,7 +237,7 @@ pub(crate) async fn settle_call_at(
     user_id: Option<&str>,
 ) -> Result<(i64, String), String> {
     settle_call_keyed(
-        master,
+        ctx,
         workspace_id,
         call_id,
         "",
@@ -225,7 +257,7 @@ pub(crate) async fn settle_call_at(
     reason = "the ledger entry's parts, as settle_call_at takes them"
 )]
 pub(crate) async fn settle_call_keyed(
-    master: &PgPool,
+    ctx: MeterContext<'_>,
     workspace_id: &str,
     call_id: &str,
     key_suffix: &str,
@@ -235,26 +267,63 @@ pub(crate) async fn settle_call_keyed(
     user_id: Option<&str>,
 ) -> Result<(i64, String), String> {
     let minutes = (duration_secs.max(0) + 59) / 60;
-    let cost = cost_of(rate, duration_secs);
+    if cost_of(rate, duration_secs) <= 0 {
+        return Ok((0, String::new()));
+    }
+    let key = format!("voip:{call_id}{key_suffix}");
+    let minutes_used = MeterUse {
+        workspace_id,
+        meter: Meter::CallMinutes,
+        quantity: minutes,
+        idempotency_key: &key,
+    };
+    let covered = if in_allowance(rate) {
+        cover_done(ctx, minutes_used).await
+    } else {
+        Covered::Uses(0)
+    };
+    let included = match covered {
+        Covered::Uses(included) => included,
+        Covered::Repeat => {
+            // Settled before: what it charged, or nothing when the plan
+            // covered every minute.
+            let charged = charged_for_key(ctx.master, &key)
+                .await
+                .map_err(|error| error.to_string())?;
+            return Ok(charged.map_or((0, String::new()), |charged| {
+                (charged.taken, charged.transaction_id)
+            }));
+        }
+    };
+    let cost = cost_of(rate, (minutes - included) * 60);
     if cost <= 0 {
         return Ok((0, String::new()));
     }
     let mut metadata = json!({ "callId": call_id, "durationSecs": duration_secs });
     metadata[extra.0] = extra.1;
+    if included > 0 {
+        metadata["includedMinutes"] = json!(included);
+    }
     let entry = LedgerEntry {
         workspace_id,
         amount: cost,
         service_type: Some("voip_call"),
-        idempotency_key: Some(format!("voip:{call_id}{key_suffix}")),
+        idempotency_key: Some(key.clone()),
         reference_id: Some(call_id),
         reference_type: Some("voip_call"),
         description: Some(format!("VoIP call ({minutes} min)")),
         metadata: Some(metadata),
     };
-    let charged = charge_up_to(master, &entry, user_id)
-        .await
-        .map_err(|error| error.to_string())?;
-    Ok((charged.taken, charged.transaction_id))
+    match charge_up_to(ctx.master, &entry, user_id).await {
+        Ok(charged) => Ok((charged.taken, charged.transaction_id)),
+        Err(error) => {
+            // A retry finds the allowance as it was.
+            if in_allowance(rate) {
+                give_back(ctx, minutes_used).await;
+            }
+            Err(error.to_string())
+        }
+    }
 }
 
 #[cfg(test)]
@@ -288,6 +357,14 @@ mod tests {
         // Not a minute, or an empty wallet: nothing.
         assert_eq!(covered_secs(2, 300, four_hours), 0);
         assert_eq!(covered_secs(-5, 300, four_hours), 0);
+        // The plan's minutes come first, and stretch no call past the longest.
+        assert_eq!(covered_secs_with(10, 0, 300, four_hours), 10 * 60);
+        assert_eq!(covered_secs_with(10, 100, 300, four_hours), 43 * 60);
+        assert_eq!(
+            covered_secs_with(i64::MAX, 100, 300, four_hours),
+            four_hours
+        );
+        assert_eq!(covered_secs_with(0, 2, 300, four_hours), 0);
     }
 
     #[test]
@@ -383,5 +460,65 @@ mod tests {
         assert_eq!(cost_of(1, 60), 1);
         assert_eq!(cost_of(0, 600), 0);
         assert_eq!(cost_of(150, -5), 0);
+    }
+
+    /// On the migrated master schema, when `WELDSUITE_TEST_MASTER_URL` is
+    /// set. A plan for private people is held to its allowances at once.
+    #[tokio::test]
+    async fn the_plans_minutes_come_before_the_wallet() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
+            eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
+            return;
+        };
+        let master = weldsuite_db::master_pool(&url, 2).expect("master pool");
+        let clean = "delete from credit_transactions where workspace_id = 'ws_callmin';
+             delete from workspace_credits where workspace_id = 'ws_callmin';
+             delete from usage_meters where workspace_id = 'ws_callmin';
+             delete from workspaces where id = 'ws_callmin';
+             delete from plans where id = 'plan_callmin';";
+        sqlx::raw_sql(clean).execute(&master).await.expect("clean");
+        sqlx::raw_sql(
+            r#"insert into plans (id, name, slug, price_monthly, price_yearly, currency, features)
+                 values ('plan_callmin', 'Calls', 'callmin', 5, 50, 'EUR',
+                         '{"audience": "personal", "limits": {"pastAllowance": "spend", "meters":
+                           {"call_minutes": {"perWorkspace": 10, "block": 1, "tokensPerBlock": 1}}}}');
+               insert into workspaces (id, name, slug, clerk_org_id, plan_id)
+                 values ('ws_callmin', 'Calls', 'callmin', 'org_callmin', 'plan_callmin');
+               insert into workspace_credits (id, workspace_id, current_balance, plan_credits,
+                 subscribed_credits, monthly_allocation, rolled_over_credits, period_start, period_end)
+                 values ('wcr_callmin', 'ws_callmin', 100, 0, 0, 0, 0, now(), now() + interval '30 days');"#,
+        )
+        .execute(&master)
+        .await
+        .expect("seed");
+        let cache: std::sync::Arc<dyn weldsuite_ports::DynCache> =
+            std::sync::Arc::new(weldsuite_ports::MemoryCache::default());
+        let ctx = MeterContext::new(&master, Some(&cache));
+        let settle = |id: &'static str, minutes: i64, rate: Hundredths| async move {
+            settle_call_at(
+                ctx,
+                "ws_callmin",
+                id,
+                minutes * 60,
+                rate,
+                ("direction", json!("out")),
+                None,
+            )
+            .await
+            .expect("settled")
+        };
+
+        assert_eq!(included_minutes(ctx, "ws_callmin", FLAT_RATE).await, 10);
+        assert_eq!(included_minutes(ctx, "ws_callmin", 1_000).await, 0);
+        // A dearer destination takes none of them.
+        assert_eq!(settle("c_mobile", 2, 1_000).await.0, 20);
+        assert_eq!(settle("c_one", 8, FLAT_RATE).await, (0, String::new()));
+        assert_eq!(settle("c_one", 8, FLAT_RATE).await, (0, String::new()));
+        // Two of the four minutes are left: two paid, once.
+        let paid = settle("c_two", 4, FLAT_RATE).await;
+        assert_eq!(paid.0, 6);
+        assert_eq!(settle("c_two", 4, FLAT_RATE).await, paid);
+        assert_eq!(included_minutes(ctx, "ws_callmin", FLAT_RATE).await, 0);
+        sqlx::raw_sql(clean).execute(&master).await.expect("clean");
     }
 }

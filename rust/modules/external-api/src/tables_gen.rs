@@ -535,7 +535,7 @@ pub(crate) const TASKS: Table = Table {
         Column { prop: "sourceId", name: "source_id", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "customFields", name: "custom_fields", kind: Kind::Json, default_fn: false, on_update: false },
     ],
-    omitted: &["epic_id"],
+    omitted: &["epic_id", "release_id"],
     soft_delete: true,
 };
 

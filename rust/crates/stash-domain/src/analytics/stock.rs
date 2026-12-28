@@ -10,6 +10,7 @@ use sea_orm::{
     ColumnTrait, EntityTrait, ExprTrait, JoinType, QueryFilter, QuerySelect, RelationDef, Select,
 };
 use weldsuite_analytics::catalogue::Polarity;
+use weldsuite_analytics::grouped::count_all;
 use weldsuite_analytics::metric::{Metric, MetricAnswer, MetricQuery};
 use weldsuite_analytics::money::minor_units;
 use weldsuite_analytics::tally::{Item, MoneyTally, empty, group};
@@ -18,7 +19,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::inventory::{Column, Entity};
 use weldsuite_schema::tenant::{product_variants, products, workspace_settings};
 
-use super::{StashAnalytics, aggregated, count_all, filter, labels, sees_all};
+use super::{StashAnalytics, aggregated, filter, labels, sees_all};
 
 /// A state metric's dimension: its warehouse.
 const DIMENSIONS: &[&str] = &["warehouse"];
@@ -202,7 +203,6 @@ impl Metric<StashAnalytics> for LowStockItems {
         Ok(aggregated(
             &ctx.db,
             query,
-            &LOW_STOCK_ITEMS,
             low_lines(query),
             count_all(),
             "",
@@ -231,7 +231,6 @@ impl Metric<StashAnalytics> for OutOfStockItems {
         Ok(aggregated(
             &ctx.db,
             query,
-            &OUT_OF_STOCK_ITEMS,
             lines(query).filter(Column::QuantityOnHand.lte(0)),
             count_all(),
             "",

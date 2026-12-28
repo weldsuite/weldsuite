@@ -48,6 +48,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::CALL_UPDATED;
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_schema::tenant::voip_calls;
@@ -344,7 +345,7 @@ impl CallEvent<'_> {
             Rate::Blocked => FLAT_RATE,
         };
         credits::settle_call_at(
-            &master,
+            MeterContext::new(&master, self.state.cache.as_ref()),
             &workspace,
             &self.call.id,
             duration,

@@ -98,6 +98,7 @@ export function LiveDoc({ docId }: { docId: string }) {
           current.setPeers(latestPeers);
           current.versionsAvailable = true;
           current.commentsAvailable = true;
+          current.liveAvailable = true;
           current.commentTexts = () => commentTexts(docId);
           setController(current);
         },

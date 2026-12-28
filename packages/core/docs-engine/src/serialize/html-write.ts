@@ -162,6 +162,8 @@ class HtmlWriter {
       }
       case 'chip':
         return wrapText(`<span data-weld-chip="${escapeAttr(d.type)}" data-ref="${escapeAttr(d.ref)}">${escapeHtml(d.label)}</span>`, style);
+      case 'live':
+        return `<span data-weld-live="${escapeAttr(d.type)}" data-source="${escapeAttr(d.source)}" data-height="${d.height}"></span>`;
       case 'equation':
         return `<span data-weld-equation="${escapeAttr(d.latex)}">${escapeHtml(d.latex)}</span>`;
       default:

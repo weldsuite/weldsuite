@@ -171,6 +171,7 @@ export const social = {
         expired: 'Dat duurde te lang. Probeer het opnieuw.',
         no_accounts: 'Er is geen pagina of account waarop je mag plaatsen.',
         service_off: 'Een beheerder moet deze dienst eerst toestaan onder Instellingen, Diensten buiten de EU.',
+        plan_limit: 'Je abonnement heeft geen ruimte voor alle accounts. Verwijder er een dat je niet meer gebruikt, of kies een groter abonnement.',
       },
       publishNow: 'Nu plaatsen',
       publishStarted: 'Het bericht wordt binnen een minuut geplaatst',

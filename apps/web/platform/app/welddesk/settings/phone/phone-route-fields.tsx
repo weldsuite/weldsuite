@@ -29,6 +29,7 @@ import {
   COMMON_LANGUAGES,
   DEFAULT_MAX_WAIT_SECONDS,
   DEFAULT_RING_SECONDS,
+  VOICE_AGENT_LANGUAGES,
   usesQueue,
   usesVoicemail,
   type FieldError,
@@ -79,15 +80,24 @@ export function LanguageField({
   onChange,
   t,
   error,
-}: Readonly<{ value: string; onChange: (value: string) => void; t: PhoneSettingsStrings; error?: string | null }>) {
+  forVoiceAgent = false,
+}: Readonly<{
+  value: string;
+  onChange: (value: string) => void;
+  t: PhoneSettingsStrings;
+  error?: string | null;
+  /** The language an AI voice agent on a carrier number speaks, not the one texts are read out in. */
+  forVoiceAgent?: boolean;
+}>) {
   const labels: Record<string, string> = t.languages;
-  const tags: string[] = [...COMMON_LANGUAGES];
+  const label = forVoiceAgent ? t.fields.agentLanguage : t.fields.language;
+  const tags: string[] = forVoiceAgent ? [...VOICE_AGENT_LANGUAGES] : [...COMMON_LANGUAGES];
   // A stored tag outside the short list stays selectable.
   if (value && !tags.includes(value)) tags.push(value);
   return (
-    <Field label={t.fields.language} hint={t.fields.languageHint} error={error}>
+    <Field label={label} hint={forVoiceAgent ? t.fields.agentLanguageHint : t.fields.languageHint} error={error}>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={t.fields.language} aria-invalid={Boolean(error)}>
+        <SelectTrigger aria-label={label} aria-invalid={Boolean(error)}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

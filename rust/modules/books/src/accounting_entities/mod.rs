@@ -52,6 +52,7 @@ use weldsuite_catalogs::entity_events::{
     ACCOUNTING_ENTITY_CREATED, ACCOUNTING_ENTITY_DELETED, ACCOUNTING_ENTITY_UPDATED,
     LEGAL_ENTITY_CREATED,
 };
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::orm;
 use weldsuite_kit::generate_id;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
@@ -529,6 +530,7 @@ async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
 async fn create(
     caller: Caller,
     State(state): State<BooksState>,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -539,7 +541,7 @@ async fn create(
         Err(refusal) => return refusal.respond("Failed to create entity"),
     };
     reply(
-        create_entity(&caller, &state, &data).await,
+        create_entity(&caller, &state, &room, &data).await,
         "Failed to create entity",
     )
 }
@@ -685,7 +687,12 @@ fn text_field_of(value: Option<&Value>) -> Field<String> {
 }
 
 #[allow(clippy::too_many_lines)] // the worker's handler, step by step
-async fn create_entity(caller: &Caller, state: &BooksState, body: &EntityBody) -> Reply {
+async fn create_entity(
+    caller: &Caller,
+    state: &BooksState,
+    room: &PlanRoom,
+    body: &EntityBody,
+) -> Reply {
     let db = &caller.db;
     // The company: an existing legal entity the member sees, or a new one.
     let company = existing_company(caller, body).await?;
@@ -874,6 +881,9 @@ async fn create_entity(caller: &Caller, state: &BooksState, body: &EntityBody) -
                 .map_or(Field::Null, Field::Set),
             is_default: data.get("isDefault").and_then(Value::as_bool),
         };
+        room.for_one_more(Count::BooksCompanies)
+            .await
+            .map_err(|refused| Refusal::Response(Box::new(refused.into_response())))?;
         let created = create_legal_entity(db, &input)
             .await
             .map_err(|error| legal_entity_refusal(error, Refusal::bad_request))?;

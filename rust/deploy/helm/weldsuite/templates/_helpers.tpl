@@ -159,6 +159,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- /* The server's own Service, as the worker reaches it: the recorded greetings it fetches are at this address. */}}
 - name: CALL_SERVER_URL
   value: {{ printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port | quote }}
+{{- if (.Values.config.telephony | default dict).voiceAgents }}
+- name: CALL_VOICE_AGENT_ENABLED
+  value: "true"
+{{- end }}
 {{- end }}
 {{- with (.Values.config.telephony | default dict).didww }}
 {{- with .callbackBaseUrl }}
@@ -467,6 +471,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- fail "config.billing.metersEnforce must be true, false or a comma-separated list of meter keys" }}
 {{- end }}
 - name: METERS_ENFORCE
+  value: {{ . | toString | quote }}
+{{- end }}
+{{- with .countsEnforce }}
+{{- if not (regexMatch "^(true|false|[a-z_]+(,[a-z_]+)*)$" (toString .)) }}
+{{- fail "config.billing.countsEnforce must be true, false or a comma-separated list of count keys" }}
+{{- end }}
+- name: COUNTS_ENFORCE
   value: {{ . | toString | quote }}
 {{- end }}
 {{- if not (kindIs "bool" (.unusedFreeDeletion | default false)) }}

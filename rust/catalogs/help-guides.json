@@ -103,7 +103,7 @@
         },
         {
           "id": "give-your-team-access",
-          "text": "Owners and admins can always open every installed app. Members need the app assigned to them. There are three ways to do that:\n\n- **When you install:** tick **Assign to all current members**. People who join later still need to be assigned.\n- **Per member:** open **Settings** → **Team members**, select the member, and switch the app on under **App Access**.\n- **Per role:** open **Settings** → **Roles & Permissions**, select a role, pick the app and tick **Members with this role can open** the app.\n\nWhat members can do inside the app depends on their role. See [Team and permissions](/settings/team-and-permissions).",
+          "text": "Owners and admins can always open every installed app. Members need the app assigned to them. There are three ways to do that:\n\n- **When you install:** tick **Assign to all current members**. People who join later still need to be assigned.\n- **Per member:** open **Settings** → **Team members**, select the member, and switch the app on under **App Access**.\n- **Per role:** open **Settings** → **Roles & permissions**, select a role, pick the app and tick **Members with this role can open** the app.\n\nWhat members can do inside the app depends on their role. See [Team and permissions](/settings/team-and-permissions).",
           "title": "Give your team access"
         },
         {
@@ -556,12 +556,12 @@
         },
         {
           "id": "credits",
-          "text": "Your credit balance pays for AI features, calls and social posting. It's one balance for all of them. One credit is €0.01, before VAT, and the **Billing** page shows what your balance is worth next to the number of credits.\n\n- **Credits included in your plan**: paid plans include credits for each seat, every billing period. They don't carry over to the next period.\n- **Credits you buy**: these never expire.\n\nWeldSuite uses your plan's credits first, then the ones you bought. Your balance shows under **Usage** on the **Billing** page and at the bottom of the sidebar.\n\n### Buy credits\n\n1. Open **Settings** → **Billing**.\n2. Under **Usage**, click **Top up** next to **Credits**.\n3. Enter the number of **Credits to buy**. The dialog shows the allowed range and the price per credit.\n4. Click the button with the number of credits and the price, and complete the payment.\n\nThe credits are added as soon as the payment is confirmed.\n\n### Auto top-up\n\nAuto top-up buys credits for you when the balance runs low, so AI and calls keep working.\n\n1. On the **Billing** page, go to **Auto top-up**.\n2. Switch on **Top up automatically**.\n3. Set **Top up when the balance drops below** and the number of **Credits to buy**.\n\nAuto top-up runs at most once a day and is charged to the payment method of your plan, so add a payment method first. If a charge fails, auto top-up switches itself off; check the payment method and switch it on again.\n\n### AI and credits\n\nAI features run on Mistral in the EU by default and are charged to your credits. If you use your own key for an AI provider, those calls are counted but not charged. See [AI and services outside the EU](/settings/ai).",
+          "text": "Your credit balance pays for AI features, calls and social posting. It's one balance for all of them. One credit is €0.01, before VAT, and the **Billing** page shows what your balance is worth next to the number of credits.\n\n- **Credits included in your plan**: paid plans include credits for each seat, every billing period. They don't carry over to the next period.\n- **Credits you buy**: these never expire.\n\nWeldSuite uses your plan's credits first, then the ones you bought. Your balance shows under **Usage** on the **Billing** page and at the bottom of the sidebar.\n\n### Buy credits\n\n1. Open **Settings** → **Billing**.\n2. Under **Usage**, click **Top up** next to **Credits**.\n3. Enter the number of **Credits to buy**. The dialog shows the allowed range and the price per credit.\n4. Click the button with the number of credits and the price, and complete the payment.\n\nThe credits are added as soon as the payment is confirmed.\n\n### Auto top-up\n\nAuto top-up buys credits for you when the balance runs low, so AI and calls keep working.\n\n1. On the **Billing** page, go to **Auto top-up**.\n2. Switch on **Top up automatically**.\n3. Set **Top up when the balance drops below** and the number of **Credits to buy**.\n\nAuto top-up runs at most once a day and is charged to the payment method of your plan, so add a payment method first. If a charge fails, auto top-up switches itself off; check the payment method and switch it on again.\n\n### AI and credits\n\nAI features run on Mistral in the EU by default and are charged to your credits. If you use your own key for an AI provider, those calls are counted but not charged. See [AI and services outside the EU](/settings/ai).\n\nTwo things have a fixed price: a web search by an agent costs 3 credits, and transcribing a meeting costs 1 credit per minute. An agent can't search the web when your balance can't pay for it.",
           "title": "Credits"
         },
         {
           "id": "monthly-allowances",
-          "text": "**Monthly allowances** on the **Billing** page shows what your workspace used this month of each counted feature: **Workflow runs**, **Signature requests**, **Emails sent**, **Campaign emails** and **Form responses**, with the date each one starts again.\n\nWhen you reach an allowance, WeldSuite tells you. Depending on your plan, use past the allowance either stops until the next month or is charged in credits; the page shows which.",
+          "text": "**Monthly allowances** on the **Billing** page shows what your workspace used this month of each counted feature, and the date each one starts again:\n\n| Feature | What counts as one |\n| --- | --- |\n| **Workflow runs** | A WeldConnect workflow that runs, or a contact added to a CRM sequence |\n| **Signature requests** | A document sent for signing |\n| **Emails sent** | A recipient of an email you send. WeldSuite's own notifications don't count |\n| **Campaign emails** | A person a WeldBound campaign is sent to |\n| **Form responses** | A completed form |\n| **Meeting transcription minutes** | A minute of a meeting that is transcribed |\n| **Meeting recording minutes** | A minute of a meeting that is recorded |\n| **Call minutes** | A minute of a call in the app, an incoming call, or a call to a number at the standard rate. A started minute counts as a whole one |\n| **Agent browser minutes** | A minute in which an agent uses its browser |\n| **Webhook deliveries** | An attempt to deliver an event to one of your webhooks |\n| **Secret reads** | A secret revealed or exported from a WeldPass project |\n\nAn allowance per user is shared: what one person doesn't use, a colleague can.\n\nUnder each feature the page says how it works on your plan:\n\n- **Counted only**: nothing is charged or stopped for it yet.\n- **Paid from your credits, as before**: calls and transcripts have their own price per minute, which is taken from your credits.\n- Otherwise the allowance applies. When you reach it, WeldSuite tells you. Depending on your plan, use past the allowance either stops until the next month or is charged in credits; the page shows which.",
           "title": "Monthly allowances"
         },
         {
@@ -771,7 +771,7 @@
         },
         {
           "id": "workspace-for-the-whole-team",
-          "text": "| Page | What you do there | Guide |\n| --- | --- | --- |\n| **Team members** | Invite people, change their role, give them access to apps. | [Team and permissions](/settings/team-and-permissions) |\n| **Roles & Permissions** | Create roles and set what each role can do per app. | [Team and permissions](/settings/team-and-permissions#roles) |\n| **Single sign-on** | Let your team sign in with your own identity provider. | [Single sign-on](/settings/single-sign-on) |\n| **AI** | Choose AI providers and see what AI is used. | [AI and services outside the EU](/settings/ai) |\n| **Services outside the EU** | Allow services that process data outside the EU. | [AI and services outside the EU](/settings/ai#services-outside-the-eu) |\n| **Plans** | Choose or change your plan. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Billing** | Seats, credits, payment methods and invoices. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Business settings** | Workspace name, identifier, logo, time zone and company details. | [Workspace details and branding](/settings/workspace-details) |\n| **Brand kit** | Logos, colours and fonts for your presentations. | [Workspace details and branding](/settings/workspace-details#brand-kit) |\n| **Bookkeeping & payroll** | WeldBooks' accounting entities and WeldHR's payroll employers. Shown when one of those apps is installed. | [Legal entities](/settings/legal-entities#entities) |\n| **Legal entities** | Your companies, with their registrations and bank accounts. | [Legal entities](/settings/legal-entities) |\n| **API keys** | Create keys for your own software to use the public API. | [API keys](/settings/api-keys) |\n| **Webhooks** | Send WeldSuite events to your own systems. | [Webhooks](/settings/webhooks) |\n| **Custom fields** | Add your own fields to companies, people, deals and more. | [Custom fields and object templates](/settings/custom-fields) |\n| **Object templates** | Choose which fields show when someone creates a company or person. | [Custom fields and object templates](/settings/custom-fields#object-templates) |\n| **Integrations** | Connect other apps such as Shopify, Moneybird and Slack. | [Integrations](/settings/integrations) |\n| **Phone numbers** | Phone numbers for WeldCall. | [WeldCall](/weldcall) |\n| **Activity log** | Everything that changed in the workspace, and streaming it to your own log system. | [Activity log](/settings/activity-log) |",
+          "text": "| Page | What you do there | Guide |\n| --- | --- | --- |\n| **Team members** | Invite people, change their role, give them access to apps. | [Team and permissions](/settings/team-and-permissions) |\n| **Roles & permissions** | Create roles and set what each role can do per app. | [Team and permissions](/settings/team-and-permissions#roles) |\n| **Single sign-on** | Let your team sign in with your own identity provider. | [Single sign-on](/settings/single-sign-on) |\n| **AI** | Choose AI providers and see what AI is used. | [AI and services outside the EU](/settings/ai) |\n| **Services outside the EU** | Allow services that process data outside the EU. | [AI and services outside the EU](/settings/ai#services-outside-the-eu) |\n| **Plans** | Choose or change your plan. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Billing** | Seats, credits, payment methods and invoices. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Business settings** | Workspace name, identifier, logo, time zone and company details. | [Workspace details and branding](/settings/workspace-details) |\n| **Brand kit** | Logos, colours and fonts for your presentations. | [Workspace details and branding](/settings/workspace-details#brand-kit) |\n| **Bookkeeping & payroll** | WeldBooks' accounting entities and WeldHR's payroll employers. Shown when one of those apps is installed. | [Legal entities](/settings/legal-entities#entities) |\n| **Legal entities** | Your companies, with their registrations and bank accounts. | [Legal entities](/settings/legal-entities) |\n| **API keys** | Create keys for your own software to use the public API. | [API keys](/settings/api-keys) |\n| **Webhooks** | Send WeldSuite events to your own systems. | [Webhooks](/settings/webhooks) |\n| **Custom fields** | Add your own fields to companies, people, deals and more. | [Custom fields and object templates](/settings/custom-fields) |\n| **Object templates** | Choose which fields show when someone creates a company or person. | [Custom fields and object templates](/settings/custom-fields#object-templates) |\n| **Integrations** | Connect other apps such as Shopify, Moneybird and Slack. | [Integrations](/settings/integrations) |\n| **Phone numbers** | Phone numbers for WeldCall. | [WeldCall](/weldcall) |\n| **Activity log** | Everything that changed in the workspace, and streaming it to your own log system. | [Activity log](/settings/activity-log) |",
           "title": "Workspace: for the whole team"
         },
         {
@@ -1006,7 +1006,7 @@
         },
         {
           "id": "custom-roles",
-          "text": "Create a role when the built-in ones don't fit, for example \"Support agent\" or \"Bookkeeper\". A workspace can have up to 10 roles.\n\n1. Open **Settings** → **Roles & Permissions** and click **Create Role**.\n2. Enter a **Role Name** and a **Description**.\n3. Optionally pick a role under **Copy Permissions From (Optional)** to start from its permissions.\n4. Click **Create Role**.\n\n**System Roles** (Owner, Admin, Member, Viewer) are built in and can't be changed or deleted. Your own roles are listed under **Custom Roles**.\n\n### Set what a role can do\n\nPermissions are set per app. Some objects appear in several apps: companies, for example, show up in WeldCRM, WeldDesk and WeldMail, so you can let a role see companies in WeldCRM but not in WeldDesk.\n\n1. Open **Settings** → **Roles & Permissions** and click the role.\n2. Pick an app, or **Workspace** for settings that don't belong to one app.\n3. Tick **Members with this role can open** the app.\n4. For each object, choose what the role can do: **View**, **Create**, **Edit**, **Delete** or **Manage**.\n5. Click **Save Changes**.\n\nTo fill in an app quickly, use **Grant all**, **Read only** or **Revoke all**, or **Copy from…** to take over another app's settings.\n\n[Custom objects](/weldobjects) get their own permissions in the same editor, one set per object.\n\n**What per-app permissions cover**\nPer-app permissions decide what someone can see and do inside each app's screens. Access that doesn't go through an app screen (integrations, AI assistants and global search) follows the most permissive app: if someone may view companies in WeldCRM, they can read companies that way even when WeldDesk denies it. To keep someone away from an object entirely, deny it in every app.",
+          "text": "Create a role when the built-in ones don't fit, for example \"Support agent\" or \"Bookkeeper\". A workspace can have up to 10 roles.\n\n1. Open **Settings** → **Roles & permissions** and click **Create Role**.\n2. Enter a **Role Name** and a **Description**.\n3. Optionally pick a role under **Copy Permissions From (Optional)** to start from its permissions.\n4. Click **Create Role**.\n\n**System Roles** (Owner, Admin, Member, Viewer) are built in and can't be changed or deleted. Your own roles are listed under **Custom Roles**.\n\n### Set what a role can do\n\nPermissions are set per app. Some objects appear in several apps: companies, for example, show up in WeldCRM, WeldDesk and WeldMail, so you can let a role see companies in WeldCRM but not in WeldDesk.\n\n1. Open **Settings** → **Roles & permissions** and click the role.\n2. Pick an app, or **Workspace** for settings that don't belong to one app.\n3. Tick **Members with this role can open** the app.\n4. For each object, choose what the role can do: **View**, **Create**, **Edit**, **Delete** or **Manage**.\n5. Click **Save Changes**.\n\nTo fill in an app quickly, use **Grant all**, **Read only** or **Revoke all**, or **Copy from…** to take over another app's settings.\n\n[Custom objects](/weldobjects) get their own permissions in the same editor, one set per object.\n\n**What per-app permissions cover**\nPer-app permissions decide what someone can see and do inside each app's screens. Access that doesn't go through an app screen (integrations, AI assistants and global search) follows the most permissive app: if someone may view companies in WeldCRM, they can read companies that way even when WeldDesk denies it. To keep someone away from an object entirely, deny it in every app.",
           "title": "Custom roles"
         },
         {
@@ -1262,6 +1262,39 @@
     },
     {
       "app": "WeldAds",
+      "description": "See how many ad campaigns are active and what they may spend, per ad account and objective.",
+      "path": "/weldads/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldAds sidebar shows your campaigns at a glance: how many are active, what they may spend, and on which ad accounts.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldAds sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Active campaigns** | How many campaigns are **Active** right now. It doesn't change with the range. |\n| **Daily budget** | The daily budgets of the active campaigns together, right now. Amounts in different currencies are shown apart. |\n| **Lifetime budget** | The lifetime budgets of the active campaigns together, right now. |\n| **Campaigns created** | How many campaigns were made in WeldAds in the range, whatever their status now. |\n\nBelow the numbers, a chart shows the campaigns created over time. Bars show the budgets and active campaigns per ad account, and the active campaigns per objective.\n\n**Budgets are not spending**\nWeldAds doesn't connect to an ad platform, so it can't show what a campaign spent or how many people saw or clicked it. The budgets are what you allowed the active campaigns to spend.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-campaigns-count",
+          "text": "Everyone who may open **Analytics** and read campaigns sees every campaign. To open Analytics at all, a role needs the WeldAds **Analytics** permission; without permission to read campaigns the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose campaigns count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [WeldAds](/weldads)\n- [Team and permissions](/settings/team-and-permissions)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldAds",
       "description": "Keep a record of your ad campaigns, their objectives and budgets in WeldSuite. WeldAds does not connect to any ad platform.",
       "path": "/weldads",
       "sections": [
@@ -1272,7 +1305,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of ad accounts, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of ad accounts, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |\n| **Analytics** | How many campaigns are active and what they may spend, see [Analytics](/weldads/analytics) |",
           "title": "Where things are"
         },
         {
@@ -3902,6 +3935,39 @@
     },
     {
       "app": "WeldCommerce",
+      "description": "See what you sold, what sells best and what was refunded, with revenue, orders, average order value, units sold, refunds and cancellations.",
+      "path": "/weldcommerce/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldCommerce sidebar shows how your sales are doing, on one page: what you sold and for how much, which products and channels bring it in, and what was refunded or cancelled.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldCommerce sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Revenue** | What the orders placed in the range come to, VAT and shipping included. Refunds are not taken off. Amounts in different currencies are shown apart and never added up. |\n| **Orders** | How many orders were placed in the range, from every channel. |\n| **Average order value** | What one of those orders comes to on average, per currency. |\n| **Units sold** | How many units those orders hold. |\n| **Refunds** | What was paid back to customers in the range through WeldCommerce's payments, on the day of the refund, whenever the order was placed. Refunds you make in Shopify or WooCommerce itself are not in it. |\n| **Cancellation rate** | The share of the orders placed in the range that has been cancelled since. Lower is better. |\n| **Awaiting fulfilment** | How many orders still have something to pick, pack or ship: the same number as on the WeldCommerce overview. It shows the state right now and doesn't change with the range. |\n\nCancelled orders, and orders whose payment failed, count as no sale: they are in none of the first four numbers.\n\nBelow the numbers, charts show the revenue, orders and refunds over time. Bars show your best products by revenue and by units, and the revenue per sales channel, per source (such as **Storefront**, **Manual** or **Shopify**) and per country the orders go to. Product revenue is what the order lines come to, without shipping.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-orders-count",
+          "text": "Everyone who may open **Analytics** and read orders sees the numbers of all orders. To open Analytics at all, a role needs the WeldCommerce **Analytics** permission; without permission to read orders the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose orders count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Orders and payments](/weldcommerce/orders-and-payments)\n- [Products and categories](/weldcommerce/products-and-categories)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldCommerce",
       "description": "Sell your products through your own online store and by hand, with orders, discount codes and online payments in one place.",
       "path": "/weldcommerce",
       "sections": [
@@ -3922,7 +3988,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What you find there |\n| --- | --- |\n| **Overview** | Products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days per currency, and the most recent orders |\n| **Orders** | Every order, with filters, and **New order** |\n| **Products** | Your catalogue, the same products WeldStash keeps stock of |\n| **Categories** | Groups of products, by hand or by rules |\n| **Discounts** | Discount codes and how often they were used |\n| **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |\n\nYou only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).",
+          "text": "| Sidebar item | What you find there |\n| --- | --- |\n| **Overview** | Products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days per currency, and the most recent orders |\n| **Orders** | Every order, with filters, and **New order** |\n| **Products** | Your catalogue, the same products WeldStash keeps stock of |\n| **Categories** | Groups of products, by hand or by rules |\n| **Discounts** | Discount codes and how often they were used |\n| **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |\n| **Analytics** | What you sold, what sells best and what was refunded, see [Analytics](/weldcommerce/analytics) |\n\nYou only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).",
           "title": "Where things are"
         },
         {
@@ -4610,12 +4676,12 @@
         },
         {
           "id": "add-a-person",
-          "text": "1. On **People**, click **New person**.\n2. Fill in the fields in the **Add person** dialog. A person needs at least a first name, a last name or an email address.\n3. Click **Create person**.\n\nIf someone with the same email address is already in WeldCRM, the dialog says so and offers **Open existing person** instead of making a duplicate.\n\nTo link the person to a company, open their record, go to the **Companies** tab and click **Add company**.",
+          "text": "1. On **People**, click **New person**.\n2. Fill in the fields in the **New person** dialog. A person needs at least a first name, a last name or an email address.\n3. Click **Create person**.\n\nIf someone with the same email address is already in WeldCRM, the dialog says so and offers **Open existing person** instead of making a duplicate.\n\nTo link the person to a company, open their record, go to the **Companies** tab and click **Add company**.",
           "title": "Add a person"
         },
         {
           "id": "add-a-company",
-          "text": "1. On **Companies**, click **New company**.\n2. To fill in the details from a register, use the search field at the top of the **Add company** dialog:\n   - For a Dutch company, type its name or KvK number and pick it from the results. WeldCRM fills in the name, KvK number, address, industry and number of employees from the KvK register.\n   - For a company elsewhere in the EU, enter its VAT number, such as `BE0123456789`. WeldCRM checks the number with VIES, the EU's VAT register, and fills in the name and address where the country shares them. Germany and Spain, among others, only say whether the number is valid.\n3. Enter or correct any other details. At least the company name is required.\n4. Click **Save company**.\n\nTo update a Dutch company later, open it and choose **Refresh from KvK** in its **⋯** menu. WeldCRM shows what differs from the KvK register; tick what to take over and click **Update company**. The option appears when the company has a KvK number of eight digits.\n\nA new company starts with the status Prospect. To add people to it, open the company, go to the **People** tab and click **Add person**.\n\nEach workspace can look up 100 Dutch companies a day. When that's used up, or a register can't be reached, fill in the details by hand.\n\n**Which fields the dialogs show**\nThe fields in **Add person** and **Add company** come from your object templates. An admin can change them in **Settings → Object templates**, and add fields of your own in **Settings → Custom fields**.",
+          "text": "1. On **Companies**, click **New company**.\n2. To fill in the details from a register, use the search field at the top of the **Add company** dialog:\n   - For a Dutch company, type its name or KvK number and pick it from the results. WeldCRM fills in the name, KvK number, address, industry and number of employees from the KvK register.\n   - For a company elsewhere in the EU, enter its VAT number, such as `BE0123456789`. WeldCRM checks the number with VIES, the EU's VAT register, and fills in the name and address where the country shares them. Germany and Spain, among others, only say whether the number is valid.\n3. Enter or correct any other details. At least the company name is required.\n4. Click **Save company**.\n\nTo update a Dutch company later, open it and choose **Refresh from KvK** in its **⋯** menu. WeldCRM shows what differs from the KvK register; tick what to take over and click **Update company**. The option appears when the company has a KvK number of eight digits.\n\nA new company starts with the status Prospect. To add people to it, open the company, go to the **People** tab and click **Add person**.\n\nEach workspace can look up 100 Dutch companies a day. When that's used up, or a register can't be reached, fill in the details by hand.\n\n**Which fields the dialogs show**\nThe fields in **New person** and **Add company** come from your object templates. An admin can change them in **Settings → Object templates**, and add fields of your own in **Settings → Custom fields**.",
           "title": "Add a company"
         },
         {
@@ -4822,7 +4888,7 @@
         },
         {
           "id": "fields-and-forms",
-          "text": "Two more settings shape WeldCRM, and live in the main settings list:\n\n- **Settings → Custom fields**: add fields of your own to companies and people.\n- **Settings → Object templates**: choose which fields the **Add company** and **Add person** dialogs show.",
+          "text": "Two more settings shape WeldCRM, and live in the main settings list:\n\n- **Settings → Custom fields**: add fields of your own to companies and people.\n- **Settings → Object templates**: choose which fields the **Add company** and **New person** dialogs show.",
           "title": "Fields and forms"
         },
         {
@@ -5598,7 +5664,7 @@
         },
         {
           "id": "download-a-document",
-          "text": "Choose **File → Download** and pick a format:\n\n| Format | Good for |\n| --- | --- |\n| **Microsoft Word (.docx)** | Editing in Word or sending to someone who uses Word. Comments are included |\n| **PDF document (.pdf)** | Sharing a fixed copy that looks the same everywhere |\n| **Web page (.html)** | Publishing on a website |\n| **Markdown (.md)** | Pasting into tools that read Markdown |\n| **Plain text (.txt)** | Text without formatting |\n\nWord and PDF files include the headers, footers, sections and pictures. If a picture cannot be fetched, the download goes ahead without it and tells you.\n\nTo download an earlier version as a Word file, use **File → Version history**. See [Share and collaborate](/welddocs/share-and-collaborate).",
+          "text": "Choose **File → Download** and pick a format:\n\n| Format | Good for |\n| --- | --- |\n| **Microsoft Word (.docx)** | Editing in Word or sending to someone who uses Word. Comments are included |\n| **PDF document (.pdf)** | Sharing a fixed copy that looks the same everywhere |\n| **Web page (.html)** | Publishing on a website |\n| **Markdown (.md)** | Pasting into tools that read Markdown |\n| **Plain text (.txt)** | Text without formatting |\n\nWord and PDF files include the headers, footers, sections and pictures. If a picture cannot be fetched, the download goes ahead without it and tells you.\n\n### Live data in a file\n\nA file can't stay up to date by itself. So when you download or print a document with [live WeldSuite data](/welddocs/write-and-format#live-weldsuite-data), it holds what you see at that moment: each record with its name and status, and each list or table as a normal table with the date and a link to the source. A WeldPanel chart becomes a table of its numbers.\n\nCheck the file before you send it to someone who may not see that data in WeldSuite.\n\nTo download an earlier version as a Word file, use **File → Version history**. See [Share and collaborate](/welddocs/share-and-collaborate).",
           "title": "Download a document"
         },
         {
@@ -5646,7 +5712,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Write and format](/welddocs/write-and-format) | Styles, fonts, lists, links, pictures, tables, page setup, headers and footers, footnotes, table of contents, find and replace |\n| [Share and collaborate](/welddocs/share-and-collaborate) | Sharing, writing together, comments, suggestions and version history |\n| [Import and export](/welddocs/import-and-export) | Word and other files in, Word, PDF and other files out, printing |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Write and format](/welddocs/write-and-format) | Styles, fonts, lists, links, pictures, tables, live WeldSuite data, page setup, headers and footers, footnotes, table of contents, find and replace |\n| [Share and collaborate](/welddocs/share-and-collaborate) | Sharing, writing together, comments, suggestions and version history |\n| [Import and export](/welddocs/import-and-export) | Word and other files in, Word, PDF and other files out, printing |",
           "title": "Guides"
         },
         {
@@ -5734,6 +5800,11 @@
           "id": "tables",
           "text": "1. Click **Insert table** on the toolbar, or choose **Insert → Table**.\n2. Point at the number of rows and columns you want and click.\n\nPut the cursor in a table and right-click, or open **Format → Table**, to:\n\n| Command | What it does |\n| --- | --- |\n| **Insert row above**, **Insert row below**, **Insert column left**, **Insert column right** | Adds rows and columns |\n| **Delete row**, **Delete column**, **Delete table** | Removes them |\n| **Merge with the cell to the right**, **Merge with the cell below**, **Unmerge cells** | Joins and splits cells |\n| **Distribute columns** | Makes the columns the same width |\n| **Repeat first row on every page** | Repeats the header row when the table runs over a page |\n| **Cell background colour**, **Vertical alignment**, **Table alignment**, **Table borders** | Styles the cells and the table |\n\nDrag a column's edge to change its width.",
           "title": "Tables"
+        },
+        {
+          "id": "live-weld-suite-data",
+          "text": "Mention a deal or show a whole list in your document, and it stays up to date by itself.\n\n### Mention a record\n\n1. Choose **Insert → Person, company, deal or task…**.\n2. Search for the record. Narrow the search by **Type of record**.\n3. Click **Insert** next to it.\n\nThe record appears in the text with its name and, when it has one, its status. Both change when the record does. Click it and choose **Open** to open the record, or hold Ctrl (⌘ on a Mac) and click it.\n\n### Show a list, chart or table\n\n| Live data | Shows |\n| --- | --- |\n| **CRM list** | A list of companies or people from WeldCRM |\n| **WeldPanel chart** | A saved insight from WeldPanel |\n| **Live table** | A connected table from a WeldSheets spreadsheet, or the records of one of your own objects |\n\n1. Choose **Insert → Live data** and pick what to add.\n2. Search for the list, insight or table and click it. For a spreadsheet, pick the spreadsheet first and then one of its connected tables.\n\nClick the live data to scroll through it and open its records. The buttons at its top right refresh it, open the source in a new tab, or choose another source. Drag the bar at the bottom to make it taller or shorter, or click **Delete block** to remove it. Press Escape or click the text when you're done.\n\nIt shows the first 50 rows and loads again when the records change. A chart gets new numbers when you open the document or refresh it. You only see the kinds of live data for apps your workspace uses and data you can read. Live data can't go in a header, a footer or a footnote.\n\n**Everyone sees the data with their own access**\nThe document stores where the data comes from, not the data itself. Someone who can't see a record sees **Not available** in its place, and someone who can't see a source sees **No access**. A file you download or print is different: it holds [what you see at that moment](/welddocs/import-and-export#live-data-in-a-file).",
+          "title": "Live WeldSuite data"
         },
         {
           "id": "pages",
@@ -5884,7 +5955,7 @@
     },
     {
       "app": "WeldFlow",
-      "description": "Run a Scrum, Kanban or Hybrid project in WeldFlow with a backlog, item types, story points, sprints, sprint reports, retrospectives and epics.",
+      "description": "Run a Scrum, Kanban or Hybrid project in WeldFlow with a backlog, item types, story points, sprints, sprint reports, retrospectives, epics and releases.",
       "path": "/weldflow/agile",
       "sections": [
         {
@@ -5899,12 +5970,12 @@
         },
         {
           "id": "item-types",
-          "text": "In a Scrum, Kanban or Hybrid project every item has a type:\n\n| Type | What it is |\n| --- | --- |\n| **Epic** | A large piece of work that holds items. Deleting it never deletes them. |\n| **Feature** | Sits between an epic and its items, when the feature level is on |\n| **PBI** or **User story** | Something of value for the user, estimated in points |\n| **Bug** | Something that doesn't work as it should |\n| **Task** | Work that has to be done, without user value of its own |\n| **Spike** | Time-boxed research that ends in an answer |\n| **Subtask** | A step of one item. It follows its parent into a sprint. |\n\nUnder **Settings → Item types** you choose whether you call a story a **PBI** or a **User story**, turn the **Feature level** on or off, and switch types on or off.\n\nIn the task panel, an agile item also has a **Type**, **Epic**, **Sprint**, **Story points**, **Acceptance criteria** and the project's **Definition of Done**.",
+          "text": "In a Scrum, Kanban or Hybrid project every item has a type:\n\n| Type | What it is |\n| --- | --- |\n| **Epic** | A large piece of work that holds items. Deleting it never deletes them. |\n| **Feature** | Sits between an epic and its items, when the feature level is on |\n| **PBI** or **User story** | Something of value for the user, estimated in points |\n| **Bug** | Something that doesn't work as it should |\n| **Task** | Work that has to be done, without user value of its own |\n| **Spike** | Time-boxed research that ends in an answer |\n| **Subtask** | A step of one item. It follows its parent into a sprint. |\n\nUnder **Settings → Item types** you choose whether you call a story a **PBI** or a **User story**, turn the **Feature level** on or off, and switch types on or off.\n\nIn the task panel, an agile item also has a **Type**, **Epic**, **Sprint**, **Release**, **Story points**, **Acceptance criteria** and the project's **Definition of Done**.",
           "title": "Item types"
         },
         {
           "id": "work-the-backlog",
-          "text": "Open the **Tasks** tab. An agile project opens on **Backlog**; switch to **List** for the plain task list.\n\nThe backlog is ordered by priority: the top item is the next to pick up. Drag items to reorder them, or into a sprint.\n\n- **Add an item**: type a title at the bottom of the backlog or a sprint and press **Enter**. Start the title with **/epic**, **/bug**, **/task** or **/spike** to set its type.\n- **Estimate**: open an item and set its **Story points**. The backlog shows how many items have no estimate yet.\n- **Item menu**: **Open**, **Change type**, **Move to sprint**, **Back to the backlog**, **Set epic**, **Turn into an epic** (for work too big for one sprint) and **Delete**.\n- **Several at once**: tick the items, then use **Set type**, **Move to sprint**, **Set epic** or **Delete** in the bar that appears.",
+          "text": "Open the **Tasks** tab. An agile project opens on **Backlog**; switch to **List** for the plain task list.\n\nThe backlog is ordered by priority: the top item is the next to pick up. Drag items to reorder them, or into a sprint.\n\n- **Add an item**: type a title at the bottom of the backlog or a sprint and press **Enter**. Start the title with **/epic**, **/bug**, **/task** or **/spike** to set its type.\n- **Estimate**: open an item and set its **Story points**. The backlog shows how many items have no estimate yet.\n- **Item menu**: **Open**, **Change type**, **Move to sprint**, **Back to the backlog**, **Set epic**, **Set release**, **Turn into an epic** (for work too big for one sprint) and **Delete**.\n- **Several at once**: tick the items, then use **Set type**, **Move to sprint**, **Set epic**, **Set release** or **Delete** in the bar that appears.",
           "title": "Work the backlog"
         },
         {
@@ -5921,6 +5992,11 @@
           "id": "epics",
           "text": "An epic groups items that belong to one outcome.\n\n1. On the backlog, open the **Epics** menu and click **New epic**, or start an item's title with **/epic**.\n2. Add items to it with **Set epic** in an item's menu.\n3. Pick an epic in the list to show only its items, or **Items without an epic**.\n\n**Open epic page** shows the epic's progress, a **Burnup** chart of the points done against its scope, its items grouped by sprint, and the risks, issues and milestones linked to it from the RAID log.",
           "title": "Epics"
+        },
+        {
+          "id": "releases",
+          "text": "A release groups the items that ship together, with a target date and release notes. An item is in one release at most: its fix version.\n\n1. On the **Tasks** tab, open **Releases** and click **New release**. Give it a name and, if you like, a **Target date** and a **Description**.\n2. Put items in it: set **Release** on the item, or use **Set release** in an item's menu on the backlog.\n3. On the backlog, open the **Releases** menu to show only the items of one release, or **Items without a release**. **Group by release** shows the releases instead of the sprints; drag an item to another release to move it.\n\nA release's page shows its progress, its items and its notes. If you use WeldMerge, each item lists the merged pull requests that name it in their title or branch, such as **TASK-263**. You only see them when you may see pull requests in WeldMerge.\n\n### Release it\n\n1. Open the release and click **Release**.\n2. If items aren't finished, choose what happens to them: **Move to another release**, **Take out of the release** or **Keep in this release**.\n3. Check the **Release notes**. WeldFlow drafts them from the finished items: what is new, what was fixed and the other changes. You can edit them now and later.\n4. Click **Release**.\n\n**Reopen** makes a release planned again. Deleting a release keeps its items in the project.",
+          "title": "Releases"
         },
         {
           "id": "sprint-reports",
@@ -7263,6 +7339,39 @@
     },
     {
       "app": "WeldHR",
+      "description": "See your headcount, who joined and left, sickness absence and leave, per department, type of employment and leave type.",
+      "path": "/weldhr/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldHR sidebar shows how your team changes, on one page: how many people work for you, who joined and left, how much sickness there is and how much leave is taken.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldHR sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Headcount** | How many employees you have right now, people who are being onboarded, on leave or about to leave included. Terminated employees don't count. It doesn't change with the range. |\n| **New hires** | How many employees started in the range, by their start date. |\n| **Leavers** | How many employees left in the range, by their end date, up to today. |\n| **Sickness absence** | The share of the days people were employed in the range that they were reported sick. Lower is better. |\n| **Sick reports** | How many sick reports started in the range. |\n| **Leave days** | How many days the approved leave that starts in the range takes, rounded to whole days. |\n\nSickness absence counts calendar days, weekends included, and whole days: someone who works part-time or goes home sick at noon counts for a full day. It is a signal to follow over time, not the figure your occupational health service or statistics office calculates. An open sick report counts up to today.\n\nStart and end dates come from the employee record. An employee without an end date is not a leaver, even when their status is **Terminated**, so fill it in when someone leaves.\n\nBelow the numbers, charts show the new hires, leavers, sickness and leave over time. Bars show the headcount per department and employment type, the sickness and leavers per department, and the leave days per leave type.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-records-count",
+          "text": "The numbers cover the legal entity chosen at the top of the WeldHR sidebar, and only entities you have access to. To open Analytics at all, a role needs the WeldHR **Analytics** permission and permission to read employees. The sickness numbers also need permission to read sick reports, and the leave days permission to read leave; without it those numbers are left out. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose records count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Employees and departments](/weldhr/employees)\n- [Leave and sick reports](/weldhr/leave-and-absence)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldHR",
       "description": "Post news for your employees in WeldHR, choose who sees it, and check who has read it.",
       "path": "/weldhr/announcements",
       "sections": [
@@ -7460,7 +7569,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar group | Pages | For |\n| --- | --- | --- |\n| **My HR** | **Overview**, **Time off**, **Expenses**, **Schedule**, **Payroll**, **Tasks**, **Performance**, **Announcements** | Every employee, for their own records |\n| **Team** | **Dashboard**, **Employees**, **Announcements** | HR and managers |\n| **Time** | **Attendance**, **Absenteeism**, **Leave** | HR and managers |\n| **Expenses** | **Declarations** | HR, managers and finance |\n| **Payroll** | **Overview**, **Pay runs**, **Payroll employees**, **Filings** | Payroll staff |\n\nThe **Dashboard** shows the headcount, who is clocked in and on leave today, the leave requests waiting for approval, upcoming starts and who's on leave today.\n\nPeople who only have access to their own records see just the **My HR** group, and WeldHR opens on their **Overview**.",
+          "text": "| Sidebar group | Pages | For |\n| --- | --- | --- |\n| **My HR** | **Overview**, **Time off**, **Expenses**, **Schedule**, **Payroll**, **Tasks**, **Performance**, **Announcements** | Every employee, for their own records |\n| **Team** | **Dashboard**, **Employees**, **Announcements**, **Analytics** | HR and managers |\n| **Time** | **Attendance**, **Absenteeism**, **Leave** | HR and managers |\n| **Expenses** | **Declarations** | HR, managers and finance |\n| **Payroll** | **Overview**, **Pay runs**, **Payroll employees**, **Filings** | Payroll staff |\n\nThe **Dashboard** shows the headcount, who is clocked in and on leave today, the leave requests waiting for approval, upcoming starts and who's on leave today.\n\nPeople who only have access to their own records see just the **My HR** group, and WeldHR opens on their **Overview**.",
           "title": "Where things are"
         },
         {
@@ -7475,7 +7584,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Employees and departments](/weldhr/employees) | Add employees, link them to workspace accounts, personal data, departments |\n| [Announcements](/weldhr/announcements) | Post news to the team and see who read it |\n| [Attendance and shifts](/weldhr/attendance) | Clock-in records, shifts, open shifts, requests, CSV import |\n| [Leave and sick reports](/weldhr/leave-and-absence) | Leave requests, approvals, balances, leave types, sick reports |\n| [Expense declarations](/weldhr/expenses) | Review and pay out expense claims |\n| [My HR](/weldhr/my-hr) | What employees see and do themselves |\n| [Set up and run payroll](/weldhr/payroll) | Employers, pay schedules, payroll employees, pay runs, filings |\n| [Dutch payroll](/weldhr/payroll-nl) | Loonheffingen, SEPA payments and the loonaangifte |\n| [US payroll](/weldhr/payroll-us) | Federal and state taxes, NACHA payments and filings |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Employees and departments](/weldhr/employees) | Add employees, link them to workspace accounts, personal data, departments |\n| [Announcements](/weldhr/announcements) | Post news to the team and see who read it |\n| [Attendance and shifts](/weldhr/attendance) | Clock-in records, shifts, open shifts, requests, CSV import |\n| [Leave and sick reports](/weldhr/leave-and-absence) | Leave requests, approvals, balances, leave types, sick reports |\n| [Analytics](/weldhr/analytics) | Headcount, new hires and leavers, sickness absence and leave |\n| [Expense declarations](/weldhr/expenses) | Review and pay out expense claims |\n| [My HR](/weldhr/my-hr) | What employees see and do themselves |\n| [Set up and run payroll](/weldhr/payroll) | Employers, pay schedules, payroll employees, pay runs, filings |\n| [Dutch payroll](/weldhr/payroll-nl) | Loonheffingen, SEPA payments and the loonaangifte |\n| [US payroll](/weldhr/payroll-us) | Federal and state taxes, NACHA payments and filings |",
           "title": "Guides"
         },
         {
@@ -7513,7 +7622,7 @@
         },
         {
           "id": "sick-reports",
-          "text": "Go to **Time** → **Absenteeism**. **Ongoing** lists who is sick now; a report moves to **Completed** the day after its last sick day.\n\n### Report someone sick\n\nEmployees can always report sick themselves in **My HR**. To report for them:\n\n1. Click **Report sick**.\n2. Choose the **Employee** and the **First sick day**.\n3. Under **Absence on the first day**, choose a full or half day.\n4. Leave **Last sick day** empty while they are still absent.\n5. Optionally add a **Note**, and click **Submit**.\n\n### Report recovery\n\nWhen the employee is back, click **Report recovered** and enter the **Last sick day**: the last day of absence. Back at work today means the last working day before today.\n\nA report marked **Within 4 weeks** started less than four weeks after the employee's previous sick report ended, so it continues the same absence period.\n\n**Medical details**\nDon't record a diagnosis or other medical details in a sick report. Employees are told they don't have to share them.",
+          "text": "Go to **Time** → **Absenteeism**. **Ongoing** lists who is sick now; a report moves to **Completed** the day after its last sick day.\n\n### Report someone sick\n\nEmployees can always report sick themselves in **My HR**. To report for them:\n\n1. Click **Report sick**.\n2. Choose the **Employee** and the **First sick day**.\n3. Under **Absence on the first day**, choose a full or half day.\n4. Leave **Last sick day** empty while they are still absent.\n5. Optionally add a **Note**, and click **Report sick**.\n\n### Report recovery\n\nWhen the employee is back, click **Report recovered** and enter the **Last sick day**: the last day of absence. Back at work today means the last working day before today.\n\nA report marked **Within 4 weeks** started less than four weeks after the employee's previous sick report ended, so it continues the same absence period.\n\n**Medical details**\nDon't record a diagnosis or other medical details in a sick report. Employees are told they don't have to share them.",
           "title": "Sick reports"
         },
         {
@@ -7713,7 +7822,7 @@
         },
         {
           "id": "what-the-dashboard-shows",
-          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
+          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n| WeldCommerce | **Analytics** in WeldCommerce |\n| WeldReach | **Analytics** in WeldReach |\n| WeldHR | **Analytics** in WeldHR |\n| WeldAds | **Analytics** in WeldAds |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
           "title": "What the dashboard shows"
         },
         {
@@ -8895,7 +9004,7 @@
         },
         {
           "id": "step-4-activate-the-object",
-          "text": "Click **Activate** at the top of the page. You need at least one field first.\n\nThe object now appears in the app rail for everyone who may view it. Give roles access to it in **Settings** → **Roles & Permissions**. See [Who can do what](/weldobjects#who-can-do-what).",
+          "text": "Click **Activate** at the top of the page. You need at least one field first.\n\nThe object now appears in the app rail for everyone who may view it. Give roles access to it in **Settings** → **Roles & permissions**. See [Who can do what](/weldobjects#who-can-do-what).",
           "title": "Step 4: Activate the object"
         },
         {
@@ -8933,12 +9042,12 @@
         },
         {
           "id": "where-custom-objects-show-up",
-          "text": "Once you activate an object:\n\n- It gets its **own icon in the app rail**, with the name and icon you chose, like an installed app. There is no separate WeldObjects app to open.\n- Its sidebar has the list of records and, for people who manage objects, **Object settings**.\n- Each record has its own page with its fields and the records linked to it.\n- If you switch them on for the object, changes to its records trigger **workflows and webhooks**, and its records show up in **global search**.\n- Each object gets its own set of permissions in **Roles & Permissions**.\n\nObjects that are still drafts only show in the object builder.",
+          "text": "Once you activate an object:\n\n- It gets its **own icon in the app rail**, with the name and icon you chose, like an installed app. There is no separate WeldObjects app to open.\n- Its sidebar has the list of records and, for people who manage objects, **Object settings**.\n- Each record has its own page with its fields and the records linked to it.\n- If you switch them on for the object, changes to its records trigger **workflows and webhooks**, and its records show up in **global search**.\n- Each object gets its own set of permissions in **Roles & permissions**.\n\nObjects that are still drafts only show in the object builder.",
           "title": "Where custom objects show up"
         },
         {
           "id": "who-can-do-what",
-          "text": "| Permission | Who has it by default | What it allows |\n| --- | --- | --- |\n| **Define & manage custom objects** | Owners and admins | Create, change and delete objects, their fields and their relationships. |\n| **View**, **Create**, **Edit** records | Members (Viewers: **View** only) | Work with the records of each object. |\n| **Delete** records | Owners and admins | Delete records. |\n| **See all records** | Owners and admins | See every record, not only your own. |\n\nWithout **See all records**, people only see and change the records they own. To let a team share records, open **Settings** → **Roles & Permissions**, pick the role and grant **See all records** for the object.\n\nManaging objects is a powerful permission: deleting an object deletes every record in it. Give it only to people you would trust with workspace settings.",
+          "text": "| Permission | Who has it by default | What it allows |\n| --- | --- | --- |\n| **Define & manage custom objects** | Owners and admins | Create, change and delete objects, their fields and their relationships. |\n| **View**, **Create**, **Edit** records | Members (Viewers: **View** only) | Work with the records of each object. |\n| **Delete** records | Owners and admins | Delete records. |\n| **See all records** | Owners and admins | See every record, not only your own. |\n\nWithout **See all records**, people only see and change the records they own. To let a team share records, open **Settings** → **Roles & permissions**, pick the role and grant **See all records** for the object.\n\nManaging objects is a powerful permission: deleting an object deletes every record in it. Give it only to people you would trust with workspace settings.",
           "title": "Who can do what"
         },
         {
@@ -9938,6 +10047,39 @@
     },
     {
       "app": "WeldReach",
+      "description": "See how your outreach does, with emails sent, replies, interested replies, reply rate, bounce rate and opt-outs per campaign and mailbox.",
+      "path": "/weldreach/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldReach sidebar shows what your outreach brings in, on one page: how much you sent, who replied, and which campaigns and mailboxes do best.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldReach sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Emails sent** | How many emails went out in the range, follow-ups and your answers from the inbox included. Warmup emails don't count. |\n| **Replies** | How many replies people wrote in the range, on the day each came in. Automatic replies and bounces don't count. |\n| **Interested replies** | How many of those replies are labelled **Interested** or **Meeting request**. |\n| **Reply rate** | The replies out of the emails sent in the range. |\n| **Bounce rate** | The prospects whose email bounced, out of the emails sent in the range. Lower is better. |\n| **Unsubscribed** | How many prospects opted out of a campaign in the range. |\n\nA reply counts on the day it comes in, so a reply to an email you sent before the range counts too. Both rates stop at 100%.\n\nBelow the numbers, charts show the emails sent and the replies day by day. Bars show the emails, replies and reply rate per campaign, the replies per label and the bounce rate per mailbox.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-campaigns-count",
+          "text": "Everyone who may open **Analytics** and read campaigns sees every campaign and mailbox. To open Analytics at all, a role needs the WeldReach **Analytics** permission; without permission to read campaigns the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose campaigns count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Campaigns](/weldreach/campaigns)\n- [Inbox and replies](/weldreach/inbox)\n- [Mailboxes and warmup](/weldreach/mailboxes-and-warmup)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldReach",
       "description": "Write a WeldReach sequence, add prospects and mailboxes, set the schedule, launch the campaign and follow the results.",
       "path": "/weldreach/campaigns",
       "sections": [
@@ -10064,12 +10206,12 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |\n\nSettings are in **Settings → Apps → WeldReach**.",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |\n| **Analytics** | What you sent and what came back, per campaign and mailbox |\n\nSettings are in **Settings → Apps → WeldReach**.",
           "title": "Where things are"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Connect a mailbox, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Connect a mailbox, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [Analytics](/weldreach/analytics) | Emails sent, replies, reply and bounce rate per campaign and mailbox |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |",
           "title": "Guides"
         },
         {

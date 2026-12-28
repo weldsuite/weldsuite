@@ -6,12 +6,13 @@ use async_trait::async_trait;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, Select};
 use weldsuite_analytics::catalogue::Polarity;
+use weldsuite_analytics::grouped::count_all;
 use weldsuite_analytics::metric::{Metric, MetricAnswer, MetricQuery};
 use weldsuite_analytics::tally::{empty, naive, within};
 use weldsuite_analytics::{AnalyticsError, MetricSpec};
 use weldsuite_schema::tenant::stock_adjustments::{Column, Entity};
 
-use super::{StashAnalytics, aggregated, count_all, filter, sees_all};
+use super::{StashAnalytics, aggregated, filter, sees_all};
 
 /// A ledger metric's dimensions: its warehouse and the kind of change.
 const DIMENSIONS: &[&str] = &["warehouse", "type"];
@@ -148,7 +149,6 @@ impl Metric<StashAnalytics> for UnitsIn {
         Ok(aggregated(
             &ctx.db,
             query,
-            &UNITS_IN,
             find,
             Expr::cust(SUM_IN),
             AT_SQL,
@@ -178,7 +178,6 @@ impl Metric<StashAnalytics> for UnitsOut {
         Ok(aggregated(
             &ctx.db,
             query,
-            &UNITS_OUT,
             find,
             Expr::cust(SUM_OUT),
             AT_SQL,
@@ -207,31 +206,16 @@ impl Metric<StashAnalytics> for StockAdjustments {
         // Counted whatever the quantity (a recount can leave it unchanged);
         // a transfer leg or an unapproved row is never a correction.
         let find = rows(query, Condition::all().add(corrections()).add(moved()));
-        Ok(aggregated(
-            &ctx.db,
-            query,
-            &STOCK_ADJUSTMENTS,
-            find,
-            count_all(),
-            AT_SQL,
-            dimension_key,
-        )
-        .await?)
+        Ok(aggregated(&ctx.db, query, find, count_all(), AT_SQL, dimension_key).await?)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-
-    use jiff::tz::TimeZone;
     use sea_orm::sea_query::{PostgresQueryBuilder, Query};
+    use weldsuite_analytics::MetricKind;
     use weldsuite_analytics::bucket::Bucket;
-    use weldsuite_analytics::metric::Grouping;
-    use weldsuite_analytics::range::{Days, Period};
-    use weldsuite_analytics::{AccessScope, MetricKind, RowAccess, Via};
 
-    use super::super::bucket_key;
     use super::*;
 
     fn sql(expr: Expr) -> String {
@@ -239,30 +223,7 @@ mod tests {
     }
 
     #[test]
-    fn keys_are_cut_in_the_workspace_zone() {
-        let zone = TimeZone::get("Europe/Amsterdam").expect("a zone");
-        let day = "2026-03-01".parse().expect("a day");
-        let period = Period::new(Days::new(day, day), &zone);
-        let scope = AccessScope::new("ws_1", None, Via::Platform, RowAccess::All);
-        let filters = BTreeMap::new();
-        let query = MetricQuery {
-            scope: &scope,
-            period: &period,
-            zone: &zone,
-            now: period.end,
-            grouping: &Grouping::Total,
-            buckets: None,
-            limit: 10,
-            filters: &filters,
-            previous: false,
-        };
-        let day_key = sql(bucket_key(Bucket::Day, AT_SQL, &query));
-        assert!(
-            day_key.contains(
-                "to_char(date_trunc('day', ((\"stock_adjustments\".\"created_at\") at time zone 'UTC') at time zone 'Europe/Amsterdam'), 'YYYY-MM-DD')"
-            ),
-            "{day_key}"
-        );
+    fn a_movement_is_keyed_by_its_warehouse_or_type() {
         assert!(sql(dimension_key("warehouse").expect("a key")).contains("\"warehouse_id\""));
         assert!(sql(dimension_key("type").expect("a key")).contains("\"type\""));
         assert!(dimension_key("picker").is_none());

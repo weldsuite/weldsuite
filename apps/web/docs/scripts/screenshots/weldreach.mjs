@@ -1,6 +1,7 @@
 // WeldReach: prospects and a campaign's sequence (weldreach/index.md, weldreach/campaigns.md).
 // No mailbox provider is available on weldsuite.eu, so the shots stay on what a
 // workspace can do without one: import prospects and write draft campaigns.
+import { change, count, dayPoints, metric, overview, ratio, row, sum } from './analytics-fixture.mjs'
 import { daysAgo, fixtures, hoursAgo, list, moduleShot } from './shot.mjs'
 
 const access = {
@@ -105,6 +106,7 @@ const steps = [
 const campaignDetail = { ...campaigns[0], steps, mailboxIds: [] }
 
 const mockRoutes = fixtures([
+  ['GET /api/reach/analytics/overview', () => ({ data: analytics })],
   ['GET /api/reach/access', () => ({ data: access })],
   ['GET /api/reach/prospects', () => list(prospects)],
   ['GET /api/reach/lists', () => ({ data: prospectLists })],
@@ -126,6 +128,41 @@ const mockRoutes = fixtures([
   ],
 ])
 
+// The Analytics overview (weldreach/analytics.md), in the shape of
+// `GET /api/reach/analytics/overview`.
+const sentByDay = [42, 44, 0, 0, 46, 48, 47, 50, 49, 0, 0, 52, 51, 53, 50, 54, 0, 0, 55, 52, 56, 54, 57, 0, 0, 58, 55, 57, 59, 60]
+const sentBefore = [30, 32, 0, 0, 34, 33, 36, 35, 37, 0, 0, 38, 36, 39, 40, 38, 0, 0, 41, 40, 42, 41, 43, 0, 0, 44, 42, 43, 45, 44]
+const repliesByDay = [2, 3, 0, 1, 4, 3, 2, 5, 3, 1, 0, 4, 3, 5, 2, 4, 0, 1, 5, 3, 4, 6, 3, 0, 1, 5, 4, 3, 6, 5]
+const repliesBefore = [1, 2, 0, 0, 2, 3, 1, 2, 3, 0, 1, 2, 2, 3, 2, 1, 0, 0, 3, 2, 3, 2, 2, 0, 0, 3, 2, 3, 2, 3]
+const analytics = overview('weldreach', {
+  metrics: [
+    metric('weldreach', 'reach.sent', 'reach.sent', 'count', { polarity: 'higher_is_better' }),
+    metric('weldreach', 'reach.replies', 'reach.replies', 'count', { polarity: 'higher_is_better' }),
+    metric('weldreach', 'reach.interested', 'reach.interested', 'count', { polarity: 'higher_is_better' }),
+    metric('weldreach', 'reach.reply_rate', 'reach.replyRate', 'ratio', { polarity: 'higher_is_better' }),
+    metric('weldreach', 'reach.bounce_rate', 'reach.bounceRate', 'ratio', { polarity: 'lower_is_better' }),
+    metric('weldreach', 'reach.unsubscribed', 'reach.unsubscribed', 'count', { polarity: 'lower_is_better' }),
+  ],
+  kpis: [
+    { metric: 'reach.sent', value: count(sum(sentByDay)), previous: count(sum(sentBefore)), change: change('up', 36.8, true) },
+    { metric: 'reach.replies', value: count(sum(repliesByDay)), previous: count(sum(repliesBefore)), change: change('up', 76, true) },
+    { metric: 'reach.interested', value: count(31), previous: count(19), change: change('up', 63.2, true) },
+    { metric: 'reach.reply_rate', value: ratio(sum(repliesByDay), sum(sentByDay)), previous: ratio(sum(repliesBefore), sum(sentBefore)), change: change('up', 28.6, true) },
+    { metric: 'reach.bounce_rate', value: ratio(14, sum(sentByDay)), previous: ratio(16, sum(sentBefore)), change: change('down', -36, true) },
+    { metric: 'reach.unsubscribed', value: count(6), previous: count(8), change: change('down', -25, true) },
+  ],
+  series: [
+    { metric: 'reach.sent', bucket: 'day', points: dayPoints(sentByDay), previous: dayPoints(sentBefore, 59) },
+    { metric: 'reach.replies', bucket: 'day', points: dayPoints(repliesByDay), previous: dayPoints(repliesBefore, 59) },
+  ],
+  breakdowns: [
+    { metric: 'reach.replies', dimension: 'campaign', rows: [row('rca_1', 'Logistics, Benelux', count(41)), row('rca_2', 'Retail buyers, DACH', count(29)), row('rca_3', 'Event follow-ups', count(18))], other: null },
+    { metric: 'reach.reply_rate', dimension: 'campaign', rows: [row('rca_3', 'Event follow-ups', ratio(18, 160)), row('rca_1', 'Logistics, Benelux', ratio(41, 540)), row('rca_2', 'Retail buyers, DACH', ratio(29, 449))], other: null },
+    { metric: 'reach.replies', dimension: 'label', rows: [row('not_now', 'not_now', count(27)), row('interested', 'interested', count(22)), row('not_interested', 'not_interested', count(19)), row('meeting_request', 'meeting_request', count(9))], other: null },
+    { metric: 'reach.bounce_rate', dimension: 'mailbox', rows: [row('mb_1', 'alex@acme-outreach.example', ratio(9, 610)), row('mb_2', 'noor@acme-outreach.example', ratio(5, 539))], other: null },
+  ],
+})
+
 export default [
   moduleShot('weldreach-prospects.png', '/weldreach/prospects', 'text=Harbourline Logistics', { mockRoutes }),
   moduleShot('weldreach-campaign-sequence.png', '/weldreach/campaigns/rca_1', 'text=Prospect added', {
@@ -135,6 +172,15 @@ export default [
       await page.getByText('Hi Lotte,').waitFor()
       await page.getByRole('button', { name: 'Reset layout' }).click()
       await page.waitForTimeout(800)
+    },
+  }),
+  moduleShot('weldreach-analytics.png', '/weldreach/analytics', 'text=Unsubscribed', {
+    selector: '[data-video-frame]',
+    mockRoutes,
+    steps: async (page) => {
+      await page.mouse.move(160, 800)
+      // The charts draw themselves in.
+      await page.waitForTimeout(1500)
     },
   }),
 ]

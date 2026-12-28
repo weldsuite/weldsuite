@@ -95,6 +95,7 @@ export const helpdesk = {
         voicemailUnavailable: 'The recording is not available.',
         voicemailPlay: 'Play voicemail',
         voicemailLoading: 'Loading the recording...',
+        summary: 'Summary of the call',
       },
     },
     // WeldFlow tasks created from a ticket (the inbox details panel).
@@ -4011,7 +4012,7 @@ export const helpdesk = {
 
     voiceAgentsPage: {
       title: 'Voice agents',
-      description: 'Telnyx AI assistants that answer inbound WeldDesk phone calls. Configure transfer numbers so callers can reach a human.',
+      description: 'AI agents that answer WeldDesk phone calls, help callers from your help center and transfer them to a person.',
       newAgent: 'New agent',
       assignHint: 'Assign agents to numbers under',
       phoneSettings: 'Phone settings',
@@ -4027,6 +4028,8 @@ export const helpdesk = {
       namePlaceholder: 'Support AI',
       greeting: 'Greeting',
       systemPrompt: 'System prompt',
+      voice: 'Voice',
+      voiceDefault: 'Standard voice of the language',
       transferToLabel: 'Transfer to (E.164)',
       defaultSystemPrompt: 'You are a helpful phone support agent. Be concise and professional. Look up the caller in CRM when they are not already identified. If they need a human, transfer them.',
       defaultGreeting: 'Hi, thanks for calling. How can I help you today?',
@@ -4148,6 +4151,10 @@ export const helpdesk = {
         voicemailGreetingHint: 'Spoken before the beep. Leave empty for the standard greeting.',
         voiceAgent: 'Voice agent',
         voiceAgentPlaceholder: 'Select agent',
+        agentLanguage: 'Language of the agent',
+        agentLanguageHint: 'The language the agent speaks and understands.',
+        agentTeam: 'Who takes over',
+        agentTeamHint: 'Rings when the caller asks for a person or the agent cannot help. An agent with a transfer number forwards there instead.',
         voiceAgentDisabled: '{name} (disabled)',
         forwardTo: 'Forward to (E.164)',
         forwardToHint: 'International format, for example +31201234567.',

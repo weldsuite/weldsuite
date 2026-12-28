@@ -13,7 +13,7 @@ import { ContentBuilder, type Fragment, type TableCellInput } from '../model/bui
 import type { Content } from '../model/content';
 import { BUILT_IN_STYLES, bulletList, checkList, numberedList } from '../model/defaults';
 import { newId } from '../model/ids';
-import type { CellProps, ObjectData } from '../model/objects';
+import { LIVE_OBJECT_TYPES, isRecordChip, type CellProps, type ObjectData } from '../model/objects';
 import { resolveText } from '../model/resolve';
 import type { ListDef, ListFormat, NamedStyle, ParaProps, TextStyle } from '../model/styles';
 import { isEmptyObject, isSafeLink } from '../model/styles';
@@ -128,6 +128,11 @@ class HtmlReader {
   }
 }
 
+/** The raised number that links to a footnote, which its text brings along by itself. */
+function isFootnoteMark(el: HtmlElement): boolean {
+  return el.tag === 'sup' && el.children.some((c) => c.type === 'element' && c.tag === 'a' && /^#fn\d/.test(c.attrs.href ?? ''));
+}
+
 class Converter {
   private readonly builder: ContentBuilder;
   private items: Item[] = [];
@@ -172,6 +177,24 @@ class Converter {
     else this.items.push({ kind: 'text', text: clean, style });
   }
 
+  /** A chip, live block or equation that WeldDocs wrote. */
+  private ownObject(el: HtmlElement): ObjectData | null {
+    const { attrs } = el;
+    const chip = attrs['data-weld-chip'];
+    if (chip !== undefined) {
+      const type = chip || 'link';
+      // A record's name is read live, never kept in the document.
+      return { kind: 'chip', type, ref: attrs['data-ref'] ?? '', label: isRecordChip({ type }) ? '' : textOf(el) };
+    }
+    const live = LIVE_OBJECT_TYPES.find((type) => type === attrs['data-weld-live']);
+    if (live) {
+      const height = clamp(Number(attrs['data-height']) || 240, 1, 5000);
+      return { kind: 'live', id: this.reader.makeId(), type: live, source: (attrs['data-source'] ?? '').slice(0, 1000), height };
+    }
+    const latex = attrs['data-weld-equation'];
+    return latex === undefined ? null : { kind: 'equation', latex };
+  }
+
   private element(el: HtmlElement, parent: Ctx): void {
     const tag = el.tag;
     if (SKIP_TAGS.has(tag) || (tag.includes(':') && tag !== 'o:p')) return;
@@ -208,17 +231,14 @@ class Converter {
         return;
     }
 
-    if (el.attrs['data-weld-chip'] !== undefined) {
-      this.items.push({ kind: 'object', data: { kind: 'chip', type: el.attrs['data-weld-chip'] || 'link', ref: el.attrs['data-ref'] ?? '', label: textOf(el) }, style: ctx.text });
-      return;
-    }
-    if (el.attrs['data-weld-equation'] !== undefined) {
-      this.items.push({ kind: 'object', data: { kind: 'equation', latex: el.attrs['data-weld-equation'] }, style: ctx.text });
+    const own = this.ownObject(el);
+    if (own) {
+      this.items.push({ kind: 'object', data: own, style: own.kind === 'live' ? {} : ctx.text });
       return;
     }
 
     if (!BLOCK_TAGS.has(tag)) {
-      if (tag === 'sup' && el.children.some((c) => c.type === 'element' && c.tag === 'a' && /^#fn\d/.test(c.attrs.href ?? ''))) return;
+      if (isFootnoteMark(el)) return;
       this.nodes(el.children, ctx);
       return;
     }

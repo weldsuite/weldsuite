@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { DocHeader, type DocStatus } from '../doc/doc-chrome';
+import { DocRecords } from '../doc/doc-records';
 import { SuggestionsPanel } from './comments-panel';
 import { DocDialogs } from './dialogs';
 import { FindBar } from './find-bar';
@@ -79,6 +80,7 @@ export function DocEditor({
             </div>
           </div>
           <DocDialogs controller={controller} />
+          {controller.liveAvailable && <DocRecords controller={controller} />}
           {controller.printing && <PrintView controller={controller} />}
         </TooltipGroup>
       </ReturnFocusContext.Provider>

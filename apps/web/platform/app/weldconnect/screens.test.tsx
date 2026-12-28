@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 
-const state = vi.hoisted(() => ({ update: vi.fn() }));
+const state = vi.hoisted(() => ({ update: vi.fn(), setStatus: vi.fn(), toastError: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { error: state.toastError, success: vi.fn() } }));
 vi.mock('@/lib/router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/router')>()),
   Link: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>,
@@ -25,7 +26,7 @@ vi.mock('@/hooks/queries/use-automation-queries', async (importOriginal) => {
   return {
     ...(await importOriginal<typeof import('@/hooks/queries/use-automation-queries')>()),
     useCreateWorkflow: mutation, useUpdateWorkflow: mutation, useDeleteWorkflow: mutation,
-    useDuplicateWorkflow: mutation, useUpdateWorkflowStatus: mutation, useDeleteWebhook: mutation,
+    useDuplicateWorkflow: mutation, useUpdateWorkflowStatus: () => ({ ...mutation(), mutate: state.setStatus }), useDeleteWebhook: mutation,
   };
 });
 vi.mock('@/components/entity-list', () => ({
@@ -42,6 +43,7 @@ vi.mock('@/components/entity-list', () => ({
   ),
 }));
 
+import { ApiError } from '@weldsuite/api-client';
 import { AnalyticsDashboardClient } from './analytics/analytics-dashboard-client';
 import { WebhooksClient, type WebhookView } from './webhooks/webhooks-client';
 import { WorkflowsClient } from './workflows/components/workflows-client';
@@ -84,6 +86,21 @@ describe('WeldConnect on a phone', () => {
     mount(<WorkflowsClient {...({ initialWorkflows: [workflow], workflows: [workflow] } as unknown as Props)} />);
     phoneHides('trigger', 'Webhook');
     expect(screen.getByTestId('head-status')).not.toHaveClass('max-md:hidden');
+  });
+});
+
+describe('Switching a workflow on', () => {
+  it.each([
+    [new ApiError('Full', 403, { error: { code: 'PLAN_LIMIT_REACHED', message: 'Your plan is full.' } }), 'Your plan is full.'],
+    [new ApiError('Broken', 500), 'Failed to activate workflow'],
+  ])('says why it failed (%s)', async (error, message) => {
+    type Props = ComponentProps<typeof WorkflowsClient>;
+    state.setStatus.mockImplementation((_input: unknown, options: { onError: (err: unknown) => void }) => options.onError(error));
+    const workflow = { id: 'wf_1', name: 'Onboarding', status: 'draft', triggerType: 'webhook', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' };
+    const user = mount(<WorkflowsClient {...({ initialWorkflows: [workflow], workflows: [workflow] } as unknown as Props)} />);
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Activate' }));
+    expect(state.toastError).toHaveBeenCalledWith(message);
   });
 });
 

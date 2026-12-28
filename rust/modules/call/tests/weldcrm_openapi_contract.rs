@@ -65,6 +65,7 @@ fn app(tenant: &PgPool) -> Router {
         number_billing: None,
         recordings: None,
         ai: None,
+        voice_agent: false,
         jobs: None,
         worker: None,
         worker_secret: None,

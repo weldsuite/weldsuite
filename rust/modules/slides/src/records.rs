@@ -521,10 +521,14 @@ pub(crate) async fn list_versions(
     presentation_id: &str,
     limit: i64,
     after: Option<&presentation_versions::Model>,
+    shown: Option<Expr>,
 ) -> Result<Vec<presentation_versions::Model>, DbErr> {
     use presentation_versions::Column;
-    let mut query =
-        presentation_versions::Entity::find().filter(Column::PresentationId.eq(presentation_id));
+    let mut query = presentation_versions::Entity::find().filter(
+        Condition::all()
+            .add(Column::PresentationId.eq(presentation_id))
+            .add_option(shown),
+    );
     if let Some(last) = after {
         query = query.filter(
             Condition::any()
@@ -544,9 +548,17 @@ pub(crate) async fn list_versions(
         .await
 }
 
-pub(crate) async fn count_versions(db: &PgPool, presentation_id: &str) -> Result<i64, DbErr> {
+pub(crate) async fn count_versions(
+    db: &PgPool,
+    presentation_id: &str,
+    shown: Option<Expr>,
+) -> Result<i64, DbErr> {
     let count = presentation_versions::Entity::find()
-        .filter(presentation_versions::Column::PresentationId.eq(presentation_id))
+        .filter(
+            Condition::all()
+                .add(presentation_versions::Column::PresentationId.eq(presentation_id))
+                .add_option(shown),
+        )
         .count(&orm(db))
         .await?;
     Ok(count_of(count))

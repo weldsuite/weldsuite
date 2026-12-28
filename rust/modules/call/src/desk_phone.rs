@@ -29,7 +29,7 @@ use crate::livekit_calls;
 
 use crate::telnyx::{AssistantInput, Telnyx, encode_client_state};
 use crate::tool_auth::{self, Claims};
-use crate::{CallState, Caller, env_value, internal, validate};
+use crate::{CallState, Caller, env_value, inbound_agent, internal, validate};
 
 const LOOKUP_CRM_PATH: &str = "/public/webhooks/telnyx/tools/lookup_crm";
 
@@ -717,12 +717,16 @@ struct RouteCheck<'a> {
 
 impl RouteCheck<'_> {
     /// The 4xx the route is refused with, if any. A number on the media server
-    /// takes no AI agent, needs its recorded menu prompt and forwards only
+    /// takes an AI agent only where the server runs them, needs its recorded menu prompt and forwards only
     /// where the rate card allows; one on Telnyx speaks text, as it always
     /// did, so its menu needs a text. A clip must be this number's own.
     async fn refusal(&self) -> Result<Option<Response>, DbErr> {
         if self.number.provider == livekit_calls::PROVIDER {
-            if let Err(refused) = carrier::check_route(self.action, self.options) {
+            if let Err(refused) = carrier::check_route(
+                self.action,
+                self.options,
+                inbound_agent::available(self.state),
+            ) {
                 return Ok(Some(*refused));
             }
             let targets = carrier::forward_targets(self.action, self.forward_to_e164, self.options);
@@ -774,8 +778,8 @@ pub(crate) async fn upsert_route(
         let Some(number) = didww_support::find_number(&caller.db, &data.phone_id).await? else {
             return Ok(ApiError::not_found("Phone number", Some(&data.phone_id)).into_response());
         };
-        // A number on the media server plays recorded clips and has no AI
-        // voice agent; one on Telnyx speaks text, as it always did.
+        // A number on the media server plays recorded clips; one on Telnyx
+        // speaks text, as it always did.
         let on_media_server = number.provider == livekit_calls::PROVIDER;
         let options = if on_media_server {
             normalised.clone()

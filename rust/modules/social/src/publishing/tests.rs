@@ -452,6 +452,14 @@ async fn connecting_takes_over_the_account_added_by_hand() {
         },
     };
     let keyring = &b.publishing.keyring;
+    // The plan's limit is for more accounts, not for connecting this one.
+    assert!(connect::is_added(&b.db, &found).await);
+    let other = Found {
+        id: generate_id("net"),
+        username: None,
+        ..found.clone()
+    };
+    assert!(!connect::is_added(&b.db, &other).await);
     let stored = connect::store(&b.db, keyring, &found, "user_2").await;
     assert_eq!(stored, Ok((id.clone(), false)));
     let row = b.account_row(&id).await;

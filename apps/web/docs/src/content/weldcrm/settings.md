@@ -65,7 +65,7 @@ Choose which signals the [Inbox](/weldcrm/inbox) shows: overdue invoices, stalle
 Two more settings shape WeldCRM, and live in the main settings list:
 
 - **Settings → Custom fields**: add fields of your own to companies and people.
-- **Settings → Object templates**: choose which fields the **Add company** and **Add person** dialogs show.
+- **Settings → Object templates**: choose which fields the **Add company** and **New person** dialogs show.
 
 ---
 

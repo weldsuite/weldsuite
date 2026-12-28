@@ -96,6 +96,7 @@ function RowBody({ item, interactive = true }: Readonly<{ item: BacklogItem; int
   const copy = t.flowAgileBacklog.row;
   const env = useBacklogEnv();
   const epic = item.epicId ? env.epicsById.get(item.epicId) : undefined;
+  const release = item.releaseId ? env.releasesById.get(item.releaseId) : undefined;
   const selected = env.selected.has(item.id);
   const done = item.status === 'done' || item.status === 'cancelled';
 
@@ -139,6 +140,14 @@ function RowBody({ item, interactive = true }: Readonly<{ item: BacklogItem; int
         <span className={cn('min-w-0 truncate text-sm font-medium', done ? 'text-muted-foreground line-through' : 'text-gray-900 dark:text-foreground')}>
           {item.title}
         </span>
+        {release ? (
+          <span
+            title={format(t.flowReleases.backlog.inRelease, { name: release.name })}
+            className="max-w-32 flex-none truncate rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground max-md:hidden"
+          >
+            {release.name}
+          </span>
+        ) : null}
       </div>
 
       <div className={EPIC_COLUMN}>

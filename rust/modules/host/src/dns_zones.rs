@@ -14,6 +14,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{DNS_ZONE_CREATED, DNS_ZONE_DELETED, DNS_ZONE_UPDATED};
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
@@ -250,6 +251,7 @@ fn zone_provider(provider: &str) -> Result<HostDnsProvider, DbErr> {
 async fn create(
     State(state): State<HostState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -259,6 +261,9 @@ async fn create(
         Ok(input) => input,
         Err(response) => return *response,
     };
+    if let Err(refused) = room.for_one_more(Count::DnsZones).await {
+        return refused.into_response();
+    }
     let id = generate_id("zone");
     let text = |key: &str| input.get(key).and_then(Value::as_str).map(str::to_owned);
     let inserted = async {

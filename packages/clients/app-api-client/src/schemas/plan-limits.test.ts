@@ -60,6 +60,19 @@ describe('planLimitsSchema', () => {
     }
   });
 
+  it.each([
+    ['counts', '2026-12-eu-counts.sql'],
+    ['historyDays', '2026-12-eu-history.sql'],
+  ])('accepts every %s object its EU script writes', (key, file) => {
+    const script = readFileSync(new URL(`../../../../../scripts/pricing/${file}`, import.meta.url), 'utf8');
+    const rows = [...script.matchAll(/'(\{[^']+\})'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as object);
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(planLimitsSchema.strict().safeParse({ [key]: row }).error).toBeUndefined();
+      expect(Object.keys(row)).toEqual(Object.keys(rows[0] ?? {}));
+    }
+  });
+
   it('takes meters per seat or per workspace, and null as unlimited', () => {
     const parsed = planLimitsSchema.parse({
       meters: {

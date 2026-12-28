@@ -10,7 +10,8 @@ import {
   nextSprintDraft,
   pickableTypes,
   NO_EPIC,
-  sectionSprintId,
+  NO_RELEASE,
+  sectionValue,
   sprintPlan,
   quickCreateInput,
   typeChangeInput,
@@ -27,6 +28,7 @@ function item(id: string, over: Partial<BacklogItem> = {}): BacklogItem {
     priority: 'medium',
     sprintId: null,
     epicId: null,
+    releaseId: null,
     storyPoints: null,
     assigneeId: null,
     assigneeName: null,
@@ -37,6 +39,32 @@ function item(id: string, over: Partial<BacklogItem> = {}): BacklogItem {
     ...over,
   };
 }
+
+describe('releases', () => {
+  const items = [
+    item('a1', { releaseId: 'r1', sprintId: 's1', status: 'done' }),
+    item('a2'),
+    item('a3', { status: 'done' }),
+    item('a4', { releaseId: 'gone' }),
+    item('a5', { releaseId: 'r1', type: 'epic' }),
+  ];
+  const ids = (list: BacklogItem[] | undefined) => list?.map((entry) => entry.id);
+
+  it('groups by release: a release keeps what it holds, the rest is open items without one', () => {
+    const sections = buildSections(items, ['r1', 'r2'], undefined, 'releaseId');
+    expect(ids(sections.r1)).toEqual(['a1']);
+    expect(ids(sections.r2)).toEqual([]);
+    expect(ids(sections[BACKLOG_SECTION])).toEqual(['a2']);
+  });
+
+  it('filters on a release, or on having none', () => {
+    const filtered = (releaseId: string) => buildSections(items, ['s1'], { epicId: null, search: '', releaseId });
+    expect(ids(filtered('r1').s1)).toEqual(['a1']);
+    expect(ids(filtered('r1')[BACKLOG_SECTION])).toEqual([]);
+    expect(ids(filtered(NO_RELEASE).s1)).toEqual([]);
+    expect(ids(filtered(NO_RELEASE)[BACKLOG_SECTION])).toEqual(['a2']);
+  });
+});
 
 describe('buildSections', () => {
   const items = [
@@ -159,8 +187,8 @@ describe('dropItem', () => {
   });
 
   it('maps a section to its sprint', () => {
-    expect(sectionSprintId(BACKLOG_SECTION)).toBeNull();
-    expect(sectionSprintId('s1')).toBe('s1');
+    expect(sectionValue(BACKLOG_SECTION)).toBeNull();
+    expect(sectionValue('s1')).toBe('s1');
   });
 });
 

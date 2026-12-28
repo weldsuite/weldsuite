@@ -44,6 +44,7 @@ fn ads() -> Option<Ads> {
 fn api(events: &Events, person: &Person) -> Api {
     let state = AdsState {
         events: events.publisher(),
+        master: None,
     };
     person.calls(weldsuite_ads::router(state, &gate()))
 }

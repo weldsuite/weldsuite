@@ -18,8 +18,13 @@ vi.mock('@/hooks/queries/use-desk-phone-settings-queries', () => ({
   useUploadDeskPhoneAudio: () => ({ mutateAsync: upload, isPending: false }),
   useMintDeskPhoneAudioLink: () => vi.fn(),
 }));
-const edition = vi.hoisted(() => ({ inbound: true }));
-vi.mock('@/lib/edition', () => ({ isFeatureAvailable: (feature: string) => (feature === 'call-inbound' ? edition.inbound : true) }));
+const edition = vi.hoisted(() => ({ inbound: true, voiceAgent: true }));
+vi.mock('@/lib/edition', () => ({
+  isFeatureAvailable: (feature: string) => {
+    if (feature === 'call-inbound') return edition.inbound;
+    return feature === 'call-voice-agent' ? edition.voiceAgent : true;
+  },
+}));
 
 const t = getTranslations('helpdesk').phoneSettings;
 
@@ -349,6 +354,7 @@ describe('PhoneRouteForm: a number on a carrier (DIDWW)', () => {
 
   beforeEach(() => {
     edition.inbound = true;
+    edition.voiceAgent = true;
     upload.mockReset();
   });
 
@@ -360,10 +366,47 @@ describe('PhoneRouteForm: a number on a carrier (DIDWW)', () => {
     expect(screen.queryByRole('textbox', { name: t.fields.greeting })).not.toBeInTheDocument();
   });
 
-  it('records the menu prompt, and does not offer an AI voice agent action', () => {
+  it('records the menu prompt', () => {
     renderDidww(menuRoute);
     expect(screen.getByTestId('phone-clip-menu')).toBeInTheDocument();
     expect(screen.queryByLabelText(t.menu.prompt, { selector: 'textarea' })).not.toBeInTheDocument();
+  });
+
+  const optionsOf = async (label: string) => {
+    fireEvent.keyDown(screen.getByLabelText(label), { key: 'ArrowDown' });
+    return (await screen.findAllByRole('option')).map((option) => option.textContent);
+  };
+
+  it('offers an AI voice agent only where the server runs them', async () => {
+    edition.voiceAgent = false;
+    const off = renderDidww(agentsRoute());
+    expect(await optionsOf(t.fields.action)).not.toContain(t.actions.ai_agent);
+    off.unmount();
+
+    edition.voiceAgent = true;
+    renderDidww(agentsRoute());
+    expect(await optionsOf(t.fields.action)).toContain(t.actions.ai_agent);
+  });
+
+  it('asks the language of an AI voice agent and who takes over, and saves both', async () => {
+    renderDidww(
+      route({ action: 'ai_agent', voiceAgentId: 'dva_1', options: { language: 'nl-NL', departmentId: 'dept_support' } }),
+    );
+    expect(screen.getByLabelText(t.fields.agentLanguage)).toBeInTheDocument();
+    expect(screen.getByLabelText(t.fields.agentTeam)).toHaveTextContent('Support');
+    expect(screen.getByLabelText(t.fields.ringSeconds)).toBeInTheDocument();
+    submit();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(save.mock.calls[0][0]).toMatchObject({
+      action: 'ai_agent',
+      voiceAgentId: 'dva_1',
+      options: { language: 'nl-NL', departmentId: 'dept_support', whenUnanswered: 'voicemail' },
+    });
+  });
+
+  it('asks the language of an AI voice agent behind a menu key', () => {
+    renderDidww(menuRoute);
+    expect(screen.getByLabelText(t.fields.agentLanguage)).toBeInTheDocument();
   });
 
   it('refuses a menu with no recorded prompt, on the recorder', async () => {

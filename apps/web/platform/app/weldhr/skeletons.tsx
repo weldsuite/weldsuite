@@ -1,3 +1,4 @@
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import {
   CalendarSkeleton,
   DashboardPageSkeleton,
@@ -197,6 +198,17 @@ export function HrPayrollRunSkeleton() {
           <TableSkeleton columns={4} rows={6} />
         </SectionCardSkeleton>
       </DetailPageSkeleton>
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldhr/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function HrAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }

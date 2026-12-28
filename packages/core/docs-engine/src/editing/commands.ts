@@ -206,7 +206,7 @@ export function deleteBackward(doc: DocModel, sel: DocSelection, unit: DeleteUni
   }
   if (prev === OBJECT) {
     const obj = story.attrAt(pos - 1) as ObjectData | undefined;
-    if (obj?.kind === 'table' || obj?.kind === 'image') return { op: NOOP, selection: { story: sel.story, anchor: pos, head: pos - 1 } };
+    if (obj?.kind === 'table' || obj?.kind === 'image' || obj?.kind === 'live') return { op: NOOP, selection: { story: sel.story, anchor: pos, head: pos - 1 } };
   }
   const from = unit === 'word' ? nextWord(story, pos, -1) : nextGrapheme(story, pos, -1);
   return { op: deleteKeepingFirst(doc, story, sel.story, from, pos), selection: caretAt(sel.story, from) };
@@ -237,7 +237,7 @@ export function deleteForward(doc: DocModel, sel: DocSelection, unit: DeleteUnit
   const next = story.charAt(pos);
   if (next === OBJECT) {
     const obj = story.attrAt(pos) as ObjectData | undefined;
-    if (obj?.kind === 'table' || obj?.kind === 'image') return { op: NOOP, selection: { story: sel.story, anchor: pos, head: pos + 1 } };
+    if (obj?.kind === 'table' || obj?.kind === 'image' || obj?.kind === 'live') return { op: NOOP, selection: { story: sel.story, anchor: pos, head: pos + 1 } };
   }
   const to = Math.min(story.length - 1, unit === 'word' ? nextWord(story, pos, 1) : nextGrapheme(story, pos, 1));
   if (to <= pos) return { op: NOOP, selection: sel };

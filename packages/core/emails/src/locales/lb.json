@@ -567,7 +567,13 @@
       "campaign_emails": "Kampagne-E-Mailen",
       "sign_requests": "Ennerschrëftsufroen",
       "workflow_runs": "Workflow-Ausféierungen",
-      "form_responses": "Formulairereaktiounen"
+      "form_responses": "Formulairereaktiounen",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "„{workspace}“ huet 80 % vu senge {meter} dëse Mount benotzt",

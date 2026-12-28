@@ -5,6 +5,7 @@ import {
   annualSavingSummary,
   fillTemplate,
   formatPlanFeatures,
+  formatStorageGb,
   offeredPlans,
   planCardFeatures,
   planGridLineLeft,
@@ -100,6 +101,7 @@ const copy = {
   seatsUnlimited: 'Unlimited users',
   seatsCustom: 'Custom seat limit',
   allAppsIncluded: 'All apps included (calls billed separately)',
+  storagePerSeat: '{size} storage per user',
   storefrontFee: '{percent}% transaction fee on online store sales',
   storefrontFeeNone: 'No transaction fee on online store sales',
 };
@@ -135,6 +137,14 @@ describe('planCardFeatures', () => {
     const business = planCardFeatures({ slug: 'business', name: 'Business', maxMembers: 10 }, copy);
     expect(business[0]).toBe('Up to 10 users');
     expect(business).not.toContain(copy.allAppsIncluded);
+  });
+
+  it('says the storage the plan row states', () => {
+    const lines = planCardFeatures({ slug: 'business', name: 'Business', maxMembers: 10, fileStorageGbPerSeat: 250 }, copy);
+    expect(lines[1]).toBe('250 GB storage per user');
+    expect(planCardFeatures({ slug: 'business', name: 'Business', maxMembers: 10 }, copy).join()).not.toContain('storage');
+    expect(formatStorageGb(1000)).toBe('1 TB');
+    expect(formatStorageGb(1000, 'fr-FR')).toMatch(/^1\s?To$/);
   });
 
   it('adds the storefront fee once the plans page sends one', () => {

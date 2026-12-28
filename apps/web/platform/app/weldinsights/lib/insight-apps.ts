@@ -19,4 +19,8 @@ export const INSIGHT_APPS: readonly InsightApp[] = [
   { app: 'weldstash', apiPrefix: '/api/stash-analytics', analyticsHref: '/weldstash/analytics' },
   { app: 'weldforms', apiPrefix: '/api/forms-analytics', analyticsHref: '/weldforms/analytics' },
   { app: 'weldsign', apiPrefix: '/api/sign-analytics', analyticsHref: '/weldsign/analytics' },
+  { app: 'weldcommerce', apiPrefix: '/api/commerce-analytics', analyticsHref: '/weldcommerce/analytics' },
+  { app: 'weldreach', apiPrefix: '/api/reach/analytics', analyticsHref: '/weldreach/analytics' },
+  { app: 'weldhr', apiPrefix: '/api/weldhr/analytics', analyticsHref: '/weldhr/analytics' },
+  { app: 'weldads', apiPrefix: '/api/ads-analytics', analyticsHref: '/weldads/analytics' },
 ];

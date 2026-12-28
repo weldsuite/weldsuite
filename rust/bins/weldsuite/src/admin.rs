@@ -149,6 +149,10 @@ without writing.
         Throttled: pages of 500 records (--page-size), 100 ms apart
         (--pause-ms). --dry-run counts the rows. Needs S3_BUCKET_PANEL and
         the S3 settings, as weldsuite consume has them
+  storage databases [--json]
+        how large each workspace's database is, against a fair use of 1 GB
+        per seat, largest first. Nothing is refused or charged by it, and no
+        workspace's database is opened: the master's server knows the sizes
   storage trash [<workspace>] [--delete --reason <text>]
         what WeldDrive's trash and WeldMail's Trash, Spam and deleted mail
         hold from before the daily purges (drive-trash-purge,
@@ -163,7 +167,8 @@ without writing.
   storage deleted-workspaces [--delete --reason <text>]
         what is left of workspaces deleted before workspace-teardown purged
         their objects; --delete hands them to its next runs
-        The storage commands need the mail bucket (S3_BUCKET_MAIL), so run
+        The storage commands but databases need the mail bucket
+        (S3_BUCKET_MAIL), so run
         them in a consume pod: kubectl exec deploy/weldsuite-consume
   merge-vulndb status [--json]
   merge-vulndb import <file>
@@ -244,6 +249,8 @@ enum Command {
     Analytics(crate::admin_analytics::AnalyticsCommand),
     /// `storage …` (`crate::admin_storage`).
     Storage(crate::admin_storage::StorageCommand),
+    /// `storage databases` (`crate::admin_databases`).
+    DatabaseSizes,
 }
 
 /// [`LimitsPatch`] with `PartialEq`, for the parser's tests.
@@ -290,7 +297,10 @@ impl Options {
             Command::Storage(storage) => storage.writes(),
             command => !matches!(
                 command,
-                Command::AccessList { .. } | Command::AccessShow { .. } | Command::StaffList
+                Command::AccessList { .. }
+                    | Command::AccessShow { .. }
+                    | Command::StaffList
+                    | Command::DatabaseSizes
             ),
         }
     }
@@ -513,6 +523,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                 &mut take,
             )?)
         }
+        (Some("storage"), Some("databases")) if words.len() == 2 => Command::DatabaseSizes,
         (Some("storage"), action) => Command::Storage(crate::admin_storage::StorageCommand::parse(
             action,
             words.get(2).map(String::as_str),
@@ -743,6 +754,7 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
             )
             .await
         }
+        Command::DatabaseSizes => crate::admin_databases::execute(&master, options.json).await,
         Command::Storage(storage) => {
             crate::admin_storage::execute(
                 &master,
@@ -1443,6 +1455,10 @@ mod tests {
             })
         );
         assert!(delete.writes());
+        let sizes = run_options("storage databases");
+        assert_eq!(sizes.command, Command::DatabaseSizes);
+        assert!(!sizes.writes());
+        assert!(parse(&args("storage databases acme"), None).is_err());
         assert!(parse(&args("storage"), None).is_err());
         assert!(parse(&args("storage bin"), None).is_err());
         assert!(parse(&args("storage deleted-workspaces acme"), None).is_err());

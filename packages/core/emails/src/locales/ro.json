@@ -567,7 +567,13 @@
       "campaign_emails": "e-mailuri de campanie",
       "sign_requests": "solicitări de semnătură",
       "workflow_runs": "rulări de fluxuri de lucru",
-      "form_responses": "răspunsuri la formulare"
+      "form_responses": "răspunsuri la formulare",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "„{workspace}” a consumat 80% din {meter} luna aceasta",

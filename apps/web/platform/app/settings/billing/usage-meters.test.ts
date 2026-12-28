@@ -7,6 +7,7 @@ import {
   formatUsagePeriod,
   meterHint,
   meterLabel,
+  meterModeNote,
   meterPercent,
   meterTone,
 } from './usage-meters';
@@ -20,10 +21,11 @@ describe('meter words', () => {
     expect(meterLabel(t, 'emails')).toBe('Emails sent');
     expect(meterLabel(t, 'campaign_emails')).toBe('Campaign emails');
     expect(meterLabel(t, 'form_responses')).toBe('Form responses');
-    expect(meterLabel(t, 'call_minutes')).toBe('call_minutes');
+    expect(meterLabel(t, 'call_minutes')).toBe('Call minutes');
+    expect(meterLabel(t, 'hosted_app_requests')).toBe('hosted_app_requests');
   });
 
-  it('has a hint for workflow runs only', () => {
+  it('has a hint for some meters only', () => {
     expect(meterHint(t, 'workflow_runs')).toBe('including CRM sequences');
     expect(meterHint(t, 'emails')).toBeNull();
   });
@@ -31,8 +33,8 @@ describe('meter words', () => {
 
 describe('formatMeterUsed', () => {
   it('writes used of allowance, or unlimited', () => {
-    expect(formatMeterUsed(t, { used: 1234, allowance: 3000 }, 'en-US')).toBe('1,234 of 3,000');
-    expect(formatMeterUsed(t, { used: 1234, allowance: null }, 'en-US')).toBe('1,234 · Unlimited');
+    expect(formatMeterUsed(t, { meter: 'emails', used: 1234, allowance: 3000 }, 'en-US')).toBe('1,234 of 3,000');
+    expect(formatMeterUsed(t, { meter: 'emails', used: 1234, allowance: null }, 'en-US')).toBe('1,234 · Unlimited');
   });
 });
 
@@ -68,6 +70,27 @@ describe('formatThenTokens', () => {
     expect(formatThenTokens(t, 'emails', { ...allowances, pastAllowance: 'stop' }, 'en-US')).toBeNull();
     expect(formatThenTokens(t, 'form_responses', allowances, 'en-US')).toBeNull();
     expect(formatThenTokens(t, 'emails', undefined, 'en-US')).toBeNull();
+  });
+});
+
+describe('meters with their own price per minute', () => {
+  const allowances = {
+    pastAllowance: 'spend' as const,
+    meters: [{ meter: 'call_minutes' as const, perSeat: 100, perWorkspace: null, allowance: 300, block: 1, tokensPerBlock: 3 }],
+  };
+
+  it('says they are paid as before while only counted', () => {
+    expect(meterModeNote(t, { meter: 'call_minutes', mode: 'shadow' })).toBe(t.pricedNote);
+    expect(meterModeNote(t, { meter: 'emails', mode: 'shadow' })).toBe(t.shadowNote);
+    expect(meterModeNote(t, { meter: 'call_minutes', mode: 'enforce' })).toBeNull();
+  });
+
+  it('are not unlimited without an allowance', () => {
+    expect(formatMeterUsed(t, { meter: 'call_minutes', used: 1234, allowance: null }, 'en-US')).toBe('1,234');
+  });
+
+  it('names no block price for them', () => {
+    expect(formatThenTokens(t, 'call_minutes', allowances, 'en-US')).toBeNull();
   });
 });
 

@@ -37,11 +37,17 @@
 //! [`snapshot`] is what the history's starting snapshot reads: which tenant
 //! table holds each entity type's records, and a page of them.
 //!
+//! [`grouped`] reads a metric grouped in SQL, for tables too large to add up
+//! here, and [`labels`] names a breakdown's rows. [`serve`] is what an app's
+//! routes and the cross-app surfaces answer with.
+//!
 //! This crate depends on no module; only shared crates.
 
 pub mod bucket;
 pub mod catalogue;
 pub mod error;
+pub mod grouped;
+pub mod labels;
 pub mod metric;
 pub mod money;
 pub mod plan;
@@ -49,6 +55,7 @@ pub mod range;
 pub mod response;
 pub mod run;
 pub mod scope;
+pub mod serve;
 pub mod snapshot;
 pub mod tally;
 pub mod value;
@@ -67,6 +74,9 @@ pub use response::{
 };
 pub use run::Run;
 pub use scope::{AccessScope, RowAccess, Via};
-pub use tally::{CountTally, DurationTally, Item, MeanTally, MoneyTally, RatioTally, Tally};
+pub use serve::{AppContext, Served};
+pub use tally::{
+    CountTally, DurationTally, Item, MeanTally, MoneyTally, Placed, RatioTally, Tally,
+};
 pub use value::{Change, Direction, MetricValue};
 pub use zone::{workspace_time_zone, zone_name};

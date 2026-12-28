@@ -7,6 +7,7 @@
     "stream",
     "embed",
     "stt",
+    "tts",
     "ocr",
     "computer_use"
   ],
@@ -171,7 +172,9 @@
       "overridable": true,
       "tasks": [
         "summarize",
-        "transcribe"
+        "transcribe",
+        "copilot",
+        "speak"
       ]
     },
     {
@@ -320,6 +323,16 @@
       "context": null,
       "id": "mistral/voxtral-mini-transcribe-3-0",
       "label": "Voxtral Mini Transcribe 3",
+      "provider": "mistral",
+      "retires": null
+    },
+    {
+      "capabilities": [
+        "tts"
+      ],
+      "context": null,
+      "id": "mistral/voxtral-mini-tts-3-0",
+      "label": "Voxtral Mini TTS 3",
       "provider": "mistral",
       "retires": null
     },
@@ -498,6 +511,10 @@
       "outputPerM": 0,
       "perMinute": 0.0035
     },
+    "mistral/voxtral-mini-tts-3-0": {
+      "inputPerM": 13,
+      "outputPerM": 0
+    },
     "openai/gpt-4o": {
       "inputPerM": 2.5,
       "outputPerM": 10
@@ -588,6 +605,10 @@
       "sentiment": {
         "free": "mistral/mistral-5-0-flash",
         "quality": "mistral/mistral-5-0-flash"
+      },
+      "speak": {
+        "free": "mistral/voxtral-mini-tts-3-0",
+        "quality": "mistral/voxtral-mini-tts-3-0"
       },
       "summarize": {
         "free": "mistral/mistral-5-0-flash",
@@ -694,6 +715,9 @@
     "sentiment": [
       "stream"
     ],
+    "speak": [
+      "tts"
+    ],
     "summarize": [
       "stream"
     ],
@@ -715,7 +739,8 @@
     "embed",
     "rerank",
     "transcribe",
-    "ocr"
+    "ocr",
+    "speak"
   ],
   "workersAiFallbackPrice": {
     "inputPerM": 0.1,

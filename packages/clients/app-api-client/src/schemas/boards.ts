@@ -8,6 +8,14 @@
  */
 
 import { z } from 'zod';
+import {
+  RECORD_VIEW_KINDS,
+  resolveRecordViewsSchema,
+  type RecordView,
+  type RecordViewKind,
+  type ResolveRecordViewsInput,
+  type ResolveRecordViewsResult,
+} from './record-views';
 
 /** MIME type of a board's drive file (it has no file of its own to download). */
 export const WELDBOARD_MIME_TYPE = 'application/vnd.weldsuite.board+json';
@@ -342,25 +350,14 @@ export interface EditBoardElementsResult {
 // ---------------------------------------------------------------- records
 
 /** WeldSuite records a board can hold as cards (board-engine `RecordKind`). */
-export const BOARD_RECORD_KINDS = ['task', 'project', 'company', 'person', 'opportunity', 'ticket'] as const;
-export type BoardRecordKind = (typeof BOARD_RECORD_KINDS)[number];
+export const BOARD_RECORD_KINDS = RECORD_VIEW_KINDS;
+export type BoardRecordKind = RecordViewKind;
 
 /** `POST /api/boards/records`: what the cards on a board show, as far as the caller may see each record. */
-export const resolveBoardRecordsSchema = z.object({
-  refs: z.array(z.object({ kind: z.enum(BOARD_RECORD_KINDS), id: z.string().min(1).max(255) })).min(1).max(500),
-});
-export type ResolveBoardRecordsInput = z.infer<typeof resolveBoardRecordsSchema>;
-
-export interface BoardRecordView {
-  title: string;
-  subtitle: string | null;
-  status: string | null;
-}
-
-export interface ResolveBoardRecordsResult {
-  /** By `kind:id`; null for a record the caller may not see, or that is gone. */
-  views: Record<string, BoardRecordView | null>;
-}
+export const resolveBoardRecordsSchema = resolveRecordViewsSchema;
+export type ResolveBoardRecordsInput = ResolveRecordViewsInput;
+export type BoardRecordView = RecordView;
+export type ResolveBoardRecordsResult = ResolveRecordViewsResult;
 
 // ---------------------------------------------------------------- tasks
 

@@ -16,6 +16,45 @@ New workspaces on the hosted install no longer get Free. They start with a
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
 
+## Run order — history limits (2026-12, EU)
+
+How many days of the audit log, workflow runs, chat and document versions a
+plan shows. No row states them yet, so everything shows.
+
+1. **Deploy the code.** Merging to `main` does that on EU.
+2. **Tell the workspaces it concerns first.** There is no counting-only mode:
+   lists and searches get shorter within a minute of the script, and the
+   screens don't say yet that older history exists.
+3. **Run `2026-12-eu-history.sql`** against the EU master (commands in its
+   header; keep its output, which has the old limits). Business+ isn't on the
+   pricing sheet, so the script leaves its row alone.
+
+**Rollback.** Nothing was deleted, so this shows it all again:
+
+```sql
+UPDATE plans SET features = features #- '{limits,historyDays}', updated_at = now()
+ WHERE slug IN ('free', 'starter', 'business', 'enterprise');
+```
+
+## Run order — count limits (2026-12, EU)
+
+How many email domains, shared mailboxes, DNS zones, active workflows, social
+profiles, warehouses, online stores, companies and bank connections a plan
+includes. No row states them yet, so nothing is limited.
+
+1. **Deploy the code.** Merging to `main` does that on EU.
+2. **Decide on Business+.** It isn't on the pricing sheet, so the script
+   leaves its row alone and it stays unlimited.
+3. **Run `2026-12-eu-counts.sql`** against the EU master (commands in its
+   header; keep its output, which has the old limits). Nothing is refused yet:
+   a request over a limit is logged ("[plan-counts] shadow: would have refused
+   one more") and let through.
+4. **Read the logs for a few weeks**, then enforce: set
+   `config.billing.countsEnforce` to `true`, or to the counts to start with. A
+   workspace over a limit keeps what it has and adds nothing.
+
+**Rollback.** Empty `countsEnforce`; nothing is refused any more.
+
 ## Run order — WeldPhotos in the business plans (2026-12, EU)
 
 WeldPhotos came after the packages, so no plan row lists it and a workspace on

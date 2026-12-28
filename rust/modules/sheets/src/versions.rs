@@ -13,9 +13,11 @@ use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{
     SHEET_UPDATED, SHEET_VERSION_CREATED, SHEET_VERSION_UPDATED,
 };
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_kit::validation::{Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, List, Pagination, generate_id};
 use weldsuite_ports::collab::value_bytes;
+use weldsuite_schema::tenant::sheet_versions;
 
 use crate::records::{
     self, NewVersion, get_version, room_name, to_version, version_event_data, version_key_for,
@@ -44,6 +46,7 @@ fn version_name(headers: &HeaderMap, body: &Bytes) -> Result<String, Refusal> {
 
 pub(crate) async fn list(
     caller: Caller,
+    history: PlanHistory,
     Path(id): Path<String>,
     RawQuery(raw): RawQuery,
 ) -> Response {
@@ -66,7 +69,8 @@ pub(crate) async fn list(
             })?;
             let (sheet, _) = find_sheet(&caller, &id).await?;
             let limit = limit.unwrap_or(DEFAULT_LIMIT);
-            let total = records::count_versions(&caller.db, &sheet.id).await?;
+            let shown = history.shown(History::Versions, sheet_versions::Column::CreatedAt);
+            let total = records::count_versions(&caller.db, &sheet.id, shown.clone()).await?;
             let after = match cursor.as_deref() {
                 Some(after) => match get_version(&caller.db, &sheet.id, after).await? {
                     Some(last) => Some(last),
@@ -76,7 +80,7 @@ pub(crate) async fn list(
                 None => None,
             };
             let mut rows =
-                records::list_versions(&caller.db, &sheet.id, limit, after.as_ref()).await?;
+                records::list_versions(&caller.db, &sheet.id, limit, after.as_ref(), shown).await?;
             let has_more = i64::try_from(rows.len()).unwrap_or(i64::MAX) > limit;
             rows.truncate(usize::try_from(limit).unwrap_or(usize::MAX));
             Ok(page(&rows, total, has_more))

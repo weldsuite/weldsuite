@@ -42,7 +42,8 @@ use weldsuite_analytics::catalogue::Polarity;
 use weldsuite_analytics::metric::{Metric, MetricAnswer, MetricQuery, OverviewLayout};
 use weldsuite_analytics::tally::{CountTally, DurationTally, Item, Tally, empty, group};
 use weldsuite_analytics::{
-    AccessScope, AnalyticsApp, AnalyticsError, Catalogue, MetricKind, MetricSpec, RowAccess, Via,
+    AccessScope, AnalyticsApp, AnalyticsError, AppContext, Catalogue, MetricKind, MetricSpec,
+    RowAccess, Via,
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{sign_envelopes, sign_recipients, workspace_members};
@@ -173,6 +174,27 @@ static CATALOGUE: LazyLock<Catalogue<SignAnalytics>> = LazyLock::new(|| {
 /// rather than the first request.
 pub fn catalogue() -> &'static Catalogue<SignAnalytics> {
     &CATALOGUE
+}
+
+/// What the shared serving code asks of the app
+/// ([`weldsuite_analytics::Served`]).
+#[async_trait]
+impl AppContext for SignAnalytics {
+    fn catalogue() -> &'static Catalogue<Self> {
+        catalogue()
+    }
+
+    fn layout() -> &'static OverviewLayout {
+        &LAYOUT
+    }
+
+    fn db(&self) -> &PgPool {
+        &self.db
+    }
+
+    async fn earliest_day(&self, zone: &TimeZone) -> Result<Option<Date>, DbErr> {
+        earliest_day(&self.db, zone).await
+    }
 }
 
 /// The first day of the oldest live envelope in `zone`, where `all_time`

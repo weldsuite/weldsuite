@@ -125,9 +125,10 @@ export interface CreateItemInput {
   type?: string;
   sprintId?: string | null;
   epicId?: string | null;
+  releaseId?: string | null;
 }
 
-/** A new item with a type, and optionally its sprint or epic. */
+/** A new item with a type, and optionally its sprint, epic or release. */
 export function useCreateItem(projectId: string) {
   const invalidate = useInvalidateBacklog(projectId);
   return useMutation({
@@ -138,6 +139,7 @@ export function useCreateItem(projectId: string) {
           type: input.type,
           sprintId: input.sprintId ?? undefined,
           epicId: input.epicId ?? undefined,
+          releaseId: input.releaseId ?? undefined,
         }),
         'Failed to create the item',
       ),

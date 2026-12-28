@@ -373,7 +373,7 @@ async fn reserve(
         let email = format!("{address}@{domain}");
         let master = master_db(&state, &caller)?;
         let (enabled, max) = limits(&master, caller.org()?).await;
-        let private = MailLimits::load(&state, &caller).await?;
+        let plan = MailLimits::load(&state, &caller).await?;
         if !enabled {
             return Err(MailError::forbidden(
                 "WeldMail is not available on your current plan. Upgrade to enable shared email addresses.",
@@ -388,14 +388,15 @@ async fn reserve(
             .count(&orm(&caller.db))
             .await?;
         let existing = i64::try_from(existing).unwrap_or(i64::MAX);
-        if let Some(private) = &private {
-            private.room_for_address(&caller).await?;
-        } else if let Some(max) = max
+        if let Some(plan) = &plan {
+            plan.room_for_address(&caller).await?;
+        }
+        let private = plan.is_some_and(|plan| plan.is_private());
+        if !private
+            && let Some(max) = max
             && existing >= max
         {
-            return Err(MailError::bad_request(format!(
-                "You have reached your plan's WeldMail address limit ({max}). Upgrade your plan to add more."
-            )));
+            return Err(address_limit_reached(max));
         }
 
         let id = generate_id("mail");
@@ -416,10 +417,8 @@ async fn reserve(
             is_default: Set(Some(is_default)),
             // In a duo or a family an address is its maker's: unassigned, only
             // the admins could open it.
-            assigned_user_ids: Set(private
-                .as_ref()
-                .filter(|_| !caller.user_id.is_empty())
-                .map(|_| json!([caller.user_id]))),
+            assigned_user_ids: Set((private && !caller.user_id.is_empty())
+                .then(|| json!([caller.user_id]))),
             created_at: Set(at),
             updated_at: Set(at),
             ..Default::default()
@@ -458,6 +457,20 @@ async fn reserve(
     answer(result, "Failed to reserve address")
 }
 
+/// 403 `PLAN_LIMIT_REACHED`: the plan's free addresses are all taken.
+fn address_limit_reached(max: i64) -> MailError {
+    MailError::api(
+        ApiError::new(
+            StatusCode::FORBIDDEN,
+            "PLAN_LIMIT_REACHED",
+            format!(
+                "You have reached your plan's WeldMail address limit ({max}). Upgrade your plan to add more."
+            ),
+        )
+        .with_details(json!({ "count": "weldmail_addresses", "limit": max })),
+    )
+}
+
 /// A unique-constraint violation is the address being taken meanwhile (409).
 fn unique_or(error: DbErr) -> MailError {
     if weldsuite_db::is_unique_violation(&error) {
@@ -489,8 +502,8 @@ async fn list(State(state): State<MailState>, caller: Caller) -> Response {
         let domain = domain_for(&slug, &apex);
         let (enabled, max) = limits(&master_db(&state, &caller)?, caller.org()?).await;
         let max = match MailLimits::load(&state, &caller).await? {
-            Some(private) => private.addresses,
-            None => max,
+            Some(plan) if plan.is_private() => plan.addresses(),
+            _ => max,
         };
         let rows: Vec<Address> = mail_accounts::Entity::find()
             .select_only()
@@ -793,7 +806,7 @@ mod db_tests {
         let (headers, bytes) = post(json!({ "address": "carl" }));
         let (status, body) =
             read(reserve(State(state.clone()), caller(&tenant), headers, bytes).await).await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
         assert!(
             body["error"]["message"]
                 .as_str()

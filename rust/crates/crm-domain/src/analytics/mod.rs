@@ -41,6 +41,7 @@ mod stages;
 
 use std::sync::LazyLock;
 
+use async_trait::async_trait;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use sea_orm::sea_query::{Expr, Func};
@@ -52,7 +53,7 @@ pub(crate) use weldsuite_analytics::tally::{
     first_set_within, group, moment, naive, within,
 };
 use weldsuite_analytics::{
-    AccessScope, AnalyticsApp, Catalogue, MetricKind, MetricSpec, RowAccess, Via,
+    AccessScope, AnalyticsApp, AppContext, Catalogue, MetricKind, MetricSpec, RowAccess, Via,
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{crm_activities, crm_leads, crm_opportunities};
@@ -195,6 +196,27 @@ static CATALOGUE: LazyLock<Catalogue<CrmAnalytics>> = LazyLock::new(|| {
 /// rather than the first request.
 pub fn catalogue() -> &'static Catalogue<CrmAnalytics> {
     &CATALOGUE
+}
+
+/// What the shared serving code asks of the app
+/// ([`weldsuite_analytics::Served`]).
+#[async_trait]
+impl AppContext for CrmAnalytics {
+    fn catalogue() -> &'static Catalogue<Self> {
+        catalogue()
+    }
+
+    fn layout() -> &'static OverviewLayout {
+        &LAYOUT
+    }
+
+    fn db(&self) -> &PgPool {
+        &self.db
+    }
+
+    async fn earliest_day(&self, zone: &TimeZone) -> Result<Option<Date>, DbErr> {
+        earliest_day(&self.db, zone).await
+    }
 }
 
 /// The first day of the CRM's oldest live deal, lead or activity in `zone`,

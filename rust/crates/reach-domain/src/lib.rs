@@ -27,6 +27,7 @@
 )]
 
 pub mod access;
+pub mod analytics;
 pub mod campaigns;
 pub mod credentials;
 pub mod dns;

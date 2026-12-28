@@ -76,6 +76,7 @@ import {
 import {
   PAST_ALLOWANCE_MODES,
   PLAN_COUNTS,
+  PLAN_HISTORIES,
   PLAN_METERS,
 } from '../packages/clients/app-api-client/src/schemas/plan-limits';
 import { helpGuidesCatalog } from './rust-help-guides';
@@ -204,6 +205,7 @@ async function main(): Promise<void> {
     'catalogs/plan-limits.json': {
       meters: PLAN_METERS,
       counts: PLAN_COUNTS,
+      histories: PLAN_HISTORIES,
       pastAllowance: PAST_ALLOWANCE_MODES,
     },
     'catalogs/permissions.json': {

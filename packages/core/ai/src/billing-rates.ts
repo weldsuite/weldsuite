@@ -96,6 +96,10 @@ export const MODEL_PRICES: Record<string, ModelPrice> = {
   'mistral/mistral-embed-2312': { inputPerM: 0.1, outputPerM: 0 },
   // Voxtral Mini Transcribe 3 (public preview): $0.0035 per minute of audio.
   'mistral/voxtral-mini-transcribe-3-0': { inputPerM: 0, outputPerM: 0, perMinute: 0.0035 },
+  // Voxtral Mini TTS 3: $13 per million characters of text. A character is
+  // counted as an input token, so the price is `inputPerM` (2026-12-28,
+  // docs.mistral.ai/inference/pricing).
+  'mistral/voxtral-mini-tts-3-0': { inputPerM: 13, outputPerM: 0 },
   // TypeSafe Jev (Workers AI third-party). Rate is approximate — reconcile
   // against the Cloudflare dashboard pricing page; ops ledger is the source
   // of truth for infra spend, not customer billing.

@@ -879,9 +879,17 @@ pub(crate) async fn insert_version(
 }
 
 /// How many versions a board has.
-pub(crate) async fn count_versions(db: &PgPool, board_id: &str) -> Result<i64, DbErr> {
+pub(crate) async fn count_versions(
+    db: &PgPool,
+    board_id: &str,
+    shown: Option<Expr>,
+) -> Result<i64, DbErr> {
     let count = board_versions::Entity::find()
-        .filter(board_versions::Column::BoardId.eq(board_id))
+        .filter(
+            Condition::all()
+                .add(board_versions::Column::BoardId.eq(board_id))
+                .add_option(shown),
+        )
         .count(&orm(db))
         .await?;
     Ok(count_of(count))
@@ -894,9 +902,14 @@ pub(crate) async fn list_versions(
     board_id: &str,
     limit: i64,
     after: Option<&Value>,
+    shown: Option<Expr>,
 ) -> Result<Vec<Value>, DbErr> {
     use board_versions::Column;
-    let mut query = board_versions::Entity::find().filter(Column::BoardId.eq(board_id));
+    let mut query = board_versions::Entity::find().filter(
+        Condition::all()
+            .add(Column::BoardId.eq(board_id))
+            .add_option(shown),
+    );
     if let Some(after) = after.and_then(|row| row["id"].as_str()) {
         // `(select created_at from board_versions where id = $2)`.
         let cursor_at = || {

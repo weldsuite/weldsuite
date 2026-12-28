@@ -38,6 +38,10 @@ The apps with numbers today:
 | WeldStash | **Analytics** in WeldStash |
 | WeldForms | **Analytics** in WeldForms |
 | WeldSign | **Analytics** in WeldSign |
+| WeldCommerce | **Analytics** in WeldCommerce |
+| WeldReach | **Analytics** in WeldReach |
+| WeldHR | **Analytics** in WeldHR |
+| WeldAds | **Analytics** in WeldAds |
 
 Each section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.
 

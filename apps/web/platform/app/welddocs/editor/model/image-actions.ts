@@ -1,4 +1,4 @@
-import { OBJECT, insertObject, newId, selectionRange, type ImageObject, type ObjectPatch } from '@weldsuite/docs-engine';
+import { OBJECT, insertObject, newId, selectionRange, type ImageObject, type LiveObject, type ObjectData, type ObjectPatch } from '@weldsuite/docs-engine';
 import type { DocController } from './doc-controller';
 
 /** Largest size an inserted image starts at (it shrinks to fit the column). */
@@ -10,14 +10,30 @@ export interface SelectedImage {
   image: ImageObject;
 }
 
-/** The image the selection covers exactly (one object character), if any. */
-export function selectedImage(ctl: DocController): SelectedImage | null {
+export interface SelectedLive {
+  story: string;
+  pos: number;
+  live: LiveObject;
+}
+
+/** The object the selection covers exactly (one object character), if any. */
+function selectedObject(ctl: DocController): { story: string; pos: number; data: ObjectData } | null {
   const { from, to } = selectionRange(ctl.selection);
   if (to - from !== 1) return null;
   const story = ctl.doc.stories.get(ctl.selection.story);
   if (!story || story.charAt(from) !== OBJECT) return null;
-  const data = story.attrAt(from) as ImageObject | undefined;
-  return data?.kind === 'image' ? { story: ctl.selection.story, pos: from, image: data } : null;
+  const data = story.attrAt(from) as ObjectData | undefined;
+  return data ? { story: ctl.selection.story, pos: from, data } : null;
+}
+
+export function selectedImage(ctl: DocController): SelectedImage | null {
+  const at = selectedObject(ctl);
+  return at?.data.kind === 'image' ? { story: at.story, pos: at.pos, image: at.data } : null;
+}
+
+export function selectedLive(ctl: DocController): SelectedLive | null {
+  const at = selectedObject(ctl);
+  return at?.data.kind === 'live' ? { story: at.story, pos: at.pos, live: at.data } : null;
 }
 
 /** Natural size of an image at a URL, in CSS pixels (null when it cannot be loaded). */
@@ -49,7 +65,10 @@ export async function insertImage(ctl: DocController, src: string, alt?: string)
   return true;
 }
 
-export function patchImage(ctl: DocController, target: SelectedImage, patch: ObjectPatch): void {
+/** Where an object is. */
+type Place = Pick<SelectedImage, 'story' | 'pos'>;
+
+export function patchObject(ctl: DocController, target: Place, patch: ObjectPatch): void {
   ctl.apply({ op: { type: 'setObject', story: target.story, at: target.pos, patch }, selection: { story: target.story, anchor: target.pos, head: target.pos + 1 } });
 }
 
@@ -57,10 +76,10 @@ export function patchImage(ctl: DocController, target: SelectedImage, patch: Obj
 export function resizeImage(ctl: DocController, target: SelectedImage, width: number): void {
   const w = Math.max(8, Math.min(2000, width));
   const ratio = target.image.height / target.image.width;
-  patchImage(ctl, target, { width: round(w), height: round(w * ratio) });
+  patchObject(ctl, target, { width: round(w), height: round(w * ratio) });
 }
 
-export function deleteImage(ctl: DocController, target: SelectedImage): void {
+export function deleteObject(ctl: DocController, target: Place): void {
   ctl.apply({ op: { type: 'delete', story: target.story, from: target.pos, to: target.pos + 1 }, selection: { story: target.story, anchor: target.pos, head: target.pos } });
 }
 

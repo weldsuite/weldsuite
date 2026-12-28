@@ -68,7 +68,7 @@ Writing together runs on WeldSuite's live editing service. When the connection d
 
 | Guide | What it covers |
 | --- | --- |
-| [Write and format](/welddocs/write-and-format) | Styles, fonts, lists, links, pictures, tables, page setup, headers and footers, footnotes, table of contents, find and replace |
+| [Write and format](/welddocs/write-and-format) | Styles, fonts, lists, links, pictures, tables, live WeldSuite data, page setup, headers and footers, footnotes, table of contents, find and replace |
 | [Share and collaborate](/welddocs/share-and-collaborate) | Sharing, writing together, comments, suggestions and version history |
 | [Import and export](/welddocs/import-and-export) | Word and other files in, Word, PDF and other files out, printing |
 

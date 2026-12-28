@@ -274,10 +274,16 @@
     },
     "kicker": "Využití",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "e-maily kampaní",
       "emails": "e-maily",
       "form_responses": "odpovědi formulářů",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "žádosti o podpis",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "spuštění pracovních postupů"
     },
     "near": {

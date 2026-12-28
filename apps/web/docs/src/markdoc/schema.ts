@@ -83,6 +83,13 @@ export const config: Config = {
       },
       render: 'Video',
     },
+    // Marks where a new screenshot is needed (the help-center-updates skill writes it):
+    // for whoever captures it, nothing on the page.
+    screenshot: {
+      selfClosing: true,
+      attributes: { shows: { type: String, required: true } },
+      transform: () => null,
+    },
     'quick-links': {
       render: 'QuickLinks',
     },

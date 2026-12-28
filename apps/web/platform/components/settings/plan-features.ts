@@ -95,6 +95,8 @@ export interface PlanCardCopy extends StorefrontFeeCopy {
   seatsUnlimited: string;
   seatsCustom: string;
   allAppsIncluded: string;
+  /** `{size} storage per user`. */
+  storagePerSeat: string;
 }
 
 /** The storefront transaction fee line of a plan card (ADR COM-015). */
@@ -124,6 +126,12 @@ export function planStorefrontFeeLine(
   return fillTemplate(copy.storefrontFee, { percent: basisPointsPercent(basisPoints, intlLocale) });
 }
 
+/** `250` as "250 GB", `1000` as "1 TB", in the locale's own unit ("1 To" in French). */
+export function formatStorageGb(gb: number, intlLocale = 'en'): string {
+  const [value, unit] = gb >= 1000 ? [gb / 1000, 'terabyte'] : [gb, 'gigabyte'];
+  return new Intl.NumberFormat(intlLocale, { style: 'unit', unit, maximumFractionDigits: 1 }).format(value);
+}
+
 /** Whether the plan has the app: its row lists apps, or none and then it has every app. */
 export function planIncludesApp(plan: Pick<Billing.BillingPlan, 'apps'>, appCode: string): boolean {
   if (!plan.apps) return true;
@@ -149,16 +157,19 @@ export function planSeatLine(plan: Pick<Billing.BillingPlan, 'slug' | 'maxMember
 /**
  * The feature lines of a plan card: the derived seat line first, then (Free
  * only, the others say it in their description) what the plan includes of the
- * apps, then the storefront fee once the install takes it, then the curated
- * list.
+ * apps, then the storage its row states, then the storefront fee once the
+ * install takes it, then the curated list.
  */
 export function planCardFeatures(
-  plan: Pick<Billing.BillingPlan, 'slug' | 'name' | 'maxMembers' | 'storefrontFeeBasisPoints'>,
+  plan: Pick<Billing.BillingPlan, 'slug' | 'name' | 'maxMembers' | 'storefrontFeeBasisPoints' | 'fileStorageGbPerSeat'>,
   copy: PlanCardCopy,
   intlLocale = 'en',
 ): string[] {
   const lines = [planSeatLine(plan, copy)];
   if (resolvePlanKey(plan, PLAN_FEATURE_SLUGS) === 'free') lines.push(copy.allAppsIncluded);
+  if (plan.fileStorageGbPerSeat) {
+    lines.push(fillTemplate(copy.storagePerSeat, { size: formatStorageGb(plan.fileStorageGbPerSeat, intlLocale) }));
+  }
   const fee = planStorefrontFeeLine(plan, copy, intlLocale);
   if (fee) lines.push(fee);
   return [...lines, ...formatPlanFeatures(plan)];

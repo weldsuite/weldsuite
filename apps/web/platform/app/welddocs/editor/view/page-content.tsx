@@ -37,6 +37,9 @@ function Item({ item }: { item: DisplayItem }) {
       return <div aria-hidden style={lineStyle(item)} />;
     case 'image':
       return <ImageItem item={item} />;
+    case 'live':
+      // Its data is drawn over the page (live-blocks.tsx); a file or a print has a snapshot instead.
+      return null;
     case 'checkbox':
       return (
         <div aria-hidden style={checkboxStyle(item)}>

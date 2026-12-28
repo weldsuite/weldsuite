@@ -32,7 +32,8 @@ use weldsuite_flow::calendar::{CalendarFuture, ScheduledSlot, TaskCalendar, Task
 use weldsuite_permissions::{
     MemberRow, PermissionGate, PermissionQueries, Permissions, ResolvedPermissions,
 };
-use weldsuite_ports::{DynEventBus, RecordingEventBus};
+use weldsuite_pipeline::Flags;
+use weldsuite_ports::{DynEventBus, FlagContext, RecordingEventBus, StaticFlags};
 
 const USER: &str = "user_agile_test";
 
@@ -173,6 +174,14 @@ fn harness(db: PgPool, permissions: &[&str]) -> Harness {
                     None,
                     false,
                     USER.to_owned(),
+                ));
+                request.extensions_mut().insert(Flags::new(
+                    Arc::new(StaticFlags::new().with("weldflow-move-task", json!(true))),
+                    FlagContext {
+                        workspace_id: "ws_agile_test".to_owned(),
+                        user_id: USER.to_owned(),
+                        ..FlagContext::default()
+                    },
                 ));
                 next.run(request)
             },
@@ -371,6 +380,15 @@ async fn the_new_routes_check_their_permission_first() {
         ("PUT", "/api/projects/prj_x/delivery", Some(json!({}))),
         ("POST", "/api/sprints/spr_x/start", None),
         ("POST", "/api/sprints/spr_x/complete", None),
+        ("POST", "/api/project-releases", Some(json!({}))),
+        ("PATCH", "/api/project-releases/rel_x", Some(json!({}))),
+        ("DELETE", "/api/project-releases/rel_x", None),
+        (
+            "POST",
+            "/api/project-releases/rel_x/release",
+            Some(json!({})),
+        ),
+        ("POST", "/api/project-releases/rel_x/reopen", None),
     ] {
         let (status, _) = reader.call(method, path, body).await;
         assert_eq!(status, StatusCode::FORBIDDEN, "{method} {path}");
@@ -378,6 +396,8 @@ async fn the_new_routes_check_their_permission_first() {
     let nobody = harness(lazy_pool(), &[]);
     for path in [
         "/api/project-analytics/projects/prj_x/flow",
+        "/api/project-releases?projectId=prj_x",
+        "/api/project-releases/rel_x",
         "/api/sprints/spr_x/report",
         "/api/tasks/epics?projectId=prj_x",
     ] {
@@ -848,6 +868,279 @@ async fn create_next_makes_a_new_sprint_even_with_one_planned() {
     let next = body["data"]["nextSprintId"].as_str().expect("a new sprint");
     assert_ne!(next, planned.as_str());
     assert_eq!(fx.sprint_of(&open).await.as_deref(), Some(next));
+}
+
+// ── Releases ────────────────────────────────────────────────────────────────
+
+impl Harness {
+    async fn data(&self, method: &str, path: &str, body: Value, want: StatusCode) -> Value {
+        let body = (!body.is_null()).then_some(body);
+        let (status, answer) = self.call(method, path, body).await;
+        assert_eq!(status, want, "{method} {path}: {answer}");
+        answer["data"].clone()
+    }
+
+    async fn release(&self, project: &str, name: &str) -> String {
+        let body = json!({ "projectId": project, "name": name, "targetDate": "2027-01-15" });
+        let created = self
+            .data("POST", "/api/project-releases", body, StatusCode::CREATED)
+            .await;
+        created["id"].as_str().expect("an id").to_owned()
+    }
+}
+
+#[tokio::test]
+async fn a_release_is_planned_edited_and_named_once_per_project() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let h = harness(db.clone(), ALL);
+    let project = fx.project("prj_rel").await;
+    let first = h.release(&project, " 1.0 ").await;
+    assert_eq!(
+        h.events().await,
+        [format!("project_release:created:{first}")]
+    );
+    let path = format!("/api/project-releases/{first}");
+
+    let row = h.data("GET", &path, Value::Null, StatusCode::OK).await;
+    assert_eq!(row["name"], "1.0");
+    assert_eq!(row["status"], "planned");
+    assert_eq!(row["targetDate"], "2027-01-15");
+    assert_eq!(
+        row["progress"],
+        json!({ "items": 0, "done": 0, "points": 0, "pointsDone": 0 })
+    );
+
+    let bad = StatusCode::BAD_REQUEST;
+    for body in [
+        json!({ "projectId": project, "name": "  " }),
+        json!({ "projectId": project, "name": "2.0", "targetDate": "2027-02-30" }),
+        json!({ "projectId": project, "name": "2.0", "status": "released" }),
+    ] {
+        h.data("POST", "/api/project-releases", body, bad).await;
+    }
+    let again = json!({ "projectId": project, "name": "1.0" });
+    let taken = StatusCode::CONFLICT;
+    h.data("POST", "/api/project-releases", again, taken).await;
+    // Another project may use the name.
+    let other = fx.project("prj_rel_o").await;
+    h.release(&other, "1.0").await;
+
+    let second = h.release(&project, "1.1").await;
+    let renamed = format!("/api/project-releases/{second}");
+    h.data("PATCH", &renamed, json!({ "name": "1.0" }), taken)
+        .await;
+    let edit = json!({ "name": "1.1", "description": "Small fixes", "targetDate": null });
+    let row = h.data("PATCH", &renamed, edit, StatusCode::OK).await;
+    assert_eq!(row["description"], "Small fixes");
+    assert_eq!(row["targetDate"], Value::Null);
+
+    let listed = format!("/api/project-releases?projectId={project}");
+    let rows = h.data("GET", &listed, Value::Null, StatusCode::OK).await;
+    let names: Vec<&Value> = rows
+        .as_array()
+        .expect("rows")
+        .iter()
+        .map(|r| &r["name"])
+        .collect();
+    assert_eq!(names, ["1.1", "1.0"]);
+    h.data("GET", "/api/project-releases", Value::Null, bad)
+        .await;
+}
+
+#[tokio::test]
+async fn an_item_takes_a_release_of_its_own_project() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let h = harness(db.clone(), ALL);
+    let (project, other) = (fx.project("prj_fix").await, fx.project("prj_fix_o").await);
+    let mine = h.release(&project, "1.0").await;
+    let theirs = h.release(&other, "1.0").await;
+    let ok = StatusCode::OK;
+
+    let body = json!({ "title": "A", "projectId": project, "releaseId": theirs });
+    h.data("POST", "/api/tasks", body, StatusCode::BAD_REQUEST)
+        .await;
+    let body = json!({ "title": "A", "projectId": project, "releaseId": mine });
+    let task = h
+        .data("POST", "/api/tasks", body, StatusCode::CREATED)
+        .await;
+    assert_eq!(task["releaseId"], mine.as_str());
+    let task = task["id"].as_str().expect("an id").to_owned();
+    let loose = fx.task("tsk_l", &project, T::default()).await;
+    let path = format!("/api/tasks/{task}");
+
+    let ids = |rows: &Value| -> Vec<String> {
+        rows.as_array()
+            .expect("rows")
+            .iter()
+            .map(|row| row["id"].as_str().unwrap_or_default().to_owned())
+            .collect()
+    };
+    let list = |release: &str| format!("/api/tasks?projectId={project}&releaseId={release}");
+    let of_release = h.data("GET", &list(&mine), Value::Null, ok).await;
+    assert_eq!(ids(&of_release), [task.as_str()]);
+    assert_eq!(of_release[0]["releaseId"], mine.as_str());
+    let without = h.data("GET", &list("none"), Value::Null, ok).await;
+    assert_eq!(ids(&without), [loose.as_str()]);
+    // A task without a release answers as it always did.
+    assert!(without[0].get("releaseId").is_none(), "{without}");
+
+    let refused = json!({ "releaseId": theirs });
+    h.data("PATCH", &path, refused, StatusCode::BAD_REQUEST)
+        .await;
+    h.data("PATCH", &path, json!({ "releaseId": null }), ok)
+        .await;
+    let row = h.data("GET", &path, Value::Null, ok).await;
+    assert!(row.get("releaseId").is_none(), "{row}");
+    h.data("PATCH", &path, json!({ "releaseId": mine }), ok)
+        .await;
+
+    // A task that moves to another project leaves its release.
+    let moved = json!({ "projectId": other });
+    h.data("POST", &format!("{path}/move"), moved, ok).await;
+    let row = h.data("GET", &path, Value::Null, ok).await;
+    assert!(row.get("releaseId").is_none(), "{row}");
+}
+
+/// The release a task is in now.
+async fn release_of(db: &PgPool, task: &str) -> Option<String> {
+    sqlx::query_scalar("select release_id from tasks where id = $1")
+        .bind(task)
+        .fetch_one(db)
+        .await
+        .expect("task release")
+}
+
+#[tokio::test]
+async fn releasing_moves_the_unfinished_items_and_deleting_lets_go() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let h = harness(db.clone(), ALL);
+    let project = fx.project("prj_out").await;
+    let (now, next) = (
+        h.release(&project, "1.0").await,
+        h.release(&project, "1.1").await,
+    );
+    let mut tasks = Vec::new();
+    for (key, status, kind) in [
+        ("tsk_done", "done", "story"),
+        ("tsk_open", "in_progress", "bug"),
+        ("tsk_no", "cancelled", "task"),
+        ("tsk_epic", "todo", "epic"),
+    ] {
+        let task = T {
+            status,
+            kind: Some(kind),
+            points: Some(3),
+            ..T::default()
+        };
+        let id = fx.task(key, &project, task).await;
+        sqlx::query("update tasks set release_id = $2 where id = $1")
+            .bind(&id)
+            .bind(&now)
+            .execute(&db)
+            .await
+            .expect("in the release");
+        tasks.push(id);
+    }
+    h.events().await;
+    let (ok, path) = (StatusCode::OK, format!("/api/project-releases/{now}"));
+    let row = h.data("GET", &path, Value::Null, ok).await;
+    assert_eq!(
+        row["progress"],
+        json!({ "items": 2, "done": 1, "points": 6, "pointsDone": 3 })
+    );
+    assert_eq!(row["items"].as_array().map(Vec::len), Some(3));
+
+    let out = format!("{path}/release");
+    let itself = json!({ "moveUnfinishedTo": now });
+    h.data("POST", &out, itself, StatusCode::BAD_REQUEST).await;
+    let body = json!({ "releaseNotes": "Faster", "moveUnfinishedTo": next });
+    let row = h.data("POST", &out, body, ok).await;
+    assert_eq!(row["status"], "released");
+    assert_eq!(row["releaseNotes"], "Faster");
+    assert_eq!(row["releasedBy"], USER);
+    assert!(row["releasedAt"].is_string(), "{row}");
+    assert_eq!(release_of(&db, &tasks[0]).await, Some(now.clone()));
+    assert_eq!(release_of(&db, &tasks[1]).await, Some(next.clone()));
+    assert_eq!(release_of(&db, &tasks[2]).await, Some(now.clone()));
+    let events = h.events().await;
+    assert!(events.contains(&format!("project_release:released:{now}")));
+    assert!(events.contains(&format!("project_task:updated:{}", tasks[1])));
+
+    h.data("POST", &out, json!({}), StatusCode::CONFLICT).await;
+    let again = format!("{path}/reopen");
+    let row = h.data("POST", &again, Value::Null, ok).await;
+    assert_eq!(row["status"], "planned");
+    assert_eq!(row["releasedAt"], Value::Null);
+    h.data("POST", &again, Value::Null, StatusCode::CONFLICT)
+        .await;
+
+    let gone = StatusCode::NO_CONTENT;
+    h.data("DELETE", &path, Value::Null, gone).await;
+    assert_eq!(release_of(&db, &tasks[0]).await, None);
+    h.data("GET", &path, Value::Null, StatusCode::NOT_FOUND)
+        .await;
+}
+
+#[tokio::test]
+async fn an_item_lists_the_merged_pull_requests_that_name_it() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let project = fx.project("prj_prs").await;
+    let mut allowed = ALL.to_vec();
+    allowed.push("merge_pull_requests:read");
+    let h = harness(db.clone(), &allowed);
+    let release = h.release(&project, "1.0").await;
+    let task = fx.task("tsk_pr", &project, T::default()).await;
+    let number: i32 = sqlx::query_scalar(
+        "update tasks set release_id = $2, number = \
+         1000000000 + (extract(epoch from clock_timestamp()) * 1000)::bigint % 1000000000 \
+         where id = $1 returning number",
+    )
+    .bind(&task)
+    .bind(&release)
+    .fetch_one(&db)
+    .await
+    .expect("number");
+    for (pull, (key, title, branch, merged)) in (1_i32..).zip([
+        ("mpr_a", format!("feat: x (TASK-{number})"), "main-x", true),
+        ("mpr_b", "Fix".to_owned(), "task-NR-fix", true),
+        ("mpr_c", format!("TASK-{number} open"), "x", false),
+        ("mpr_d", format!("TASK-{number}0 other"), "x", true),
+    ]) {
+        sqlx::query(
+            "insert into merge_pull_requests (id, repository_id, provider, external_id, number, \
+             title, state, url, head_ref, provider_created_at, provider_updated_at, merged_at) \
+             values ($1, $2, 'github', $1, $6, $3, 'closed', 'https://example.com/7', $4, now(), \
+             now(), case when $5 then now() end)",
+        )
+        .bind(fx.id(key))
+        .bind(fx.id("mrp"))
+        .bind(title)
+        .bind(branch.replace("NR", &number.to_string()))
+        .bind(merged)
+        .bind(pull)
+        .execute(&db)
+        .await
+        .expect("pull request");
+    }
+    let path = format!("/api/project-releases/{release}");
+    let row = h.data("GET", &path, Value::Null, StatusCode::OK).await;
+    let mut found: Vec<&str> = row["items"][0]["pullRequests"]
+        .as_array()
+        .expect("pull requests")
+        .iter()
+        .filter_map(|pull| pull["id"].as_str())
+        .collect();
+    found.sort_unstable();
+    assert_eq!(found, [fx.id("mpr_a"), fx.id("mpr_b")]);
+
+    // Without WeldMerge's permission there are none.
+    let h = harness(db.clone(), ALL);
+    let row = h.data("GET", &path, Value::Null, StatusCode::OK).await;
+    assert_eq!(row["items"][0]["pullRequests"], json!([]));
 }
 
 // ── The flow report ─────────────────────────────────────────────────────────

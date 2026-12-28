@@ -11,7 +11,7 @@
 
 import { LINE_BREAK, OBJECT, PARA, TAB } from '../model/chars';
 import type { DocModel } from '../model/document';
-import type { BreakObject, FieldObject, ImageObject, ObjectData, SectionBreakObject } from '../model/objects';
+import type { BreakObject, ChipObject, FieldObject, ImageObject, ObjectData, SectionBreakObject } from '../model/objects';
 import { resolveParagraph, type StyleSource } from '../model/resolve';
 import type { Story } from '../model/story';
 import type { ListLevel, ParaProps, TabStop } from '../model/styles';
@@ -32,6 +32,8 @@ export interface ParagraphContext {
   styles: RunStyles;
   /** Default distance between tab stops. */
   tabInterval: number;
+  /** What a chip shows; null for its stored label. */
+  chipText?: (chip: ChipObject) => string | null;
   footnoteNumber(id: string): number;
   layoutTable(tableId: string, width: number): TableLayout | null;
 }
@@ -161,7 +163,7 @@ class LineBreaker {
   run(items: Item[]): BlockLayout[] {
     for (let i = 0; i < items.length; i++) {
       const it = items[i]!;
-      if (this.placeLineEnding(it)) continue;
+      if (this.placeLineEnding(it, items[i + 1]?.kind === 'mark')) continue;
       if (it.kind === 'tab') it.width = tabWidth(this.ctx, items, i, this.x, this.props, this.lineLeft(), this.left, this.avail());
       this.wrapBefore(items, i);
       if (this.breakLongWord(items, i)) continue;
@@ -214,7 +216,7 @@ class LineBreaker {
   }
 
   /** Paragraph marks, line breaks, page and section breaks, rules and tables end the line themselves; true when `it` was one. */
-  private placeLineEnding(it: Item): boolean {
+  private placeLineEnding(it: Item, last: boolean): boolean {
     switch (it.kind) {
       case 'mark':
         this.lineItems.push(it);
@@ -225,13 +227,13 @@ class LineBreaker {
         this.flush('forced');
         return true;
       case 'object':
-        return this.placeBlockObject(it);
+        return this.placeBlockObject(it, last);
       default:
         return false;
     }
   }
 
-  private placeBlockObject(it: ObjectItem): boolean {
+  private placeBlockObject(it: ObjectItem, last: boolean): boolean {
     const obj = it.object;
     switch (obj.kind) {
       case 'table':
@@ -247,6 +249,14 @@ class LineBreaker {
         if (this.lineItems.length) this.flush('forced');
         this.lineItems.push(it);
         this.flush('forced', { rule: true });
+        return true;
+      case 'live':
+        // On its own line, as wide as the line is; only the paragraph's mark may follow it there.
+        if (this.lineItems.length) this.flush('forced');
+        it.width = this.avail();
+        this.lineItems.push(it);
+        if (last) this.x += it.width;
+        else this.flush('forced');
         return true;
       default:
         return false;
@@ -447,8 +457,13 @@ function objectItem(ctx: ParagraphContext, obj: ObjectData, p: number, style: Ru
       const text = fieldPlaceholder(obj.field);
       return { ...base, text, width: ctx.measurer.measure(text, style.font), ascent: m.ascent, descent: m.descent };
     }
-    case 'chip':
-      return { ...base, text: obj.label, width: ctx.measurer.measure(obj.label, style.font) + 12, ascent: m.ascent + 2, descent: m.descent + 2 };
+    case 'chip': {
+      const text = ctx.chipText?.(obj) ?? obj.label;
+      return { ...base, text, width: ctx.measurer.measure(text, style.font) + 12, ascent: m.ascent + 2, descent: m.descent + 2 };
+    }
+    case 'live':
+      // As wide as its line, which is known once it is placed.
+      return { ...base, width: 0, ascent: obj.height, descent: 0 };
     case 'equation': {
       const font = { ...style.font, italic: true, family: 'Times New Roman' };
       return { ...base, text: obj.latex, width: ctx.measurer.measure(obj.latex, font), ascent: m.ascent, descent: m.descent };
@@ -532,8 +547,8 @@ class LineExtent {
   }
 
   addItem(it: Item): void {
-    // Images stand on the baseline at their own height; everything else takes its font's.
-    if (it.kind === 'object' && it.object.kind === 'image') this.addBox(it.ascent, it.descent);
+    // Images and live blocks stand on the baseline at their own height; everything else takes its font's.
+    if (it.kind === 'object' && (it.object.kind === 'image' || it.object.kind === 'live')) this.addBox(it.ascent, it.descent);
     else this.addStyle(it.style);
   }
 }
@@ -562,7 +577,8 @@ function buildLine(
   const runs = buildRuns(items, wordSpacing, extent);
   if (marker) extent.addStyle(marker.style);
   if (extent.ascent === 0 && extent.descent === 0 && items[0]) extent.addStyle(items[0].style);
-  const { height, ascent } = lineHeight(props, extent, !!extra.rule);
+  const live = items.some((it) => it.kind === 'object' && it.object.kind === 'live');
+  const { height, ascent } = live ? liveLineHeight(extent) : lineHeight(props, extent, !!extra.rule);
 
   const footnotes = items.filter((it): it is ObjectItem => it.kind === 'object' && it.object.kind === 'footnote').map((it) => (it.object as { id: string }).id);
   const line: LineLayout = {
@@ -648,6 +664,14 @@ function lineHeight(props: ParaProps, extent: LineExtent, rule: boolean): { heig
     return { height: ruled, ascent: ruled / 2 };
   }
   return { height, ascent: extent.ascent + (height - natural) / 2 };
+}
+
+/** Space above and below a live block. */
+const LIVE_GAP = 6;
+
+/** Line spacing is for text: a live block keeps the height it was given, or double spacing would push it off the page. */
+function liveLineHeight(extent: LineExtent): { height: number; ascent: number } {
+  return { height: extent.ascent + extent.descent + 2 * LIVE_GAP, ascent: extent.ascent + LIVE_GAP };
 }
 
 /** Where a line's content starts within the space `free` it leaves over. */

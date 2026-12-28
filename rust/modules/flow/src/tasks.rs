@@ -377,6 +377,7 @@ struct ListQuery {
     sprint_id: Option<String>,
     /// EU and self-hosted only (FLOW-023).
     epic_id: Option<String>,
+    release_id: Option<String>,
     milestone_id: Option<String>,
     customer_id: Option<String>,
     contact_id: Option<String>,
@@ -414,6 +415,7 @@ fn read_list_query(issues: &mut Issues, f: &Map<String, Value>) -> ListQuery {
     let project_id = query_text(issues, f, "projectId");
     let sprint_id = query_text(issues, f, "sprintId");
     let epic_id = query_text(issues, f, "epicId");
+    let release_id = query_text(issues, f, "releaseId");
     let milestone_id = query_text(issues, f, "milestoneId");
     let customer_id = query_text(issues, f, "customerId");
     let contact_id = query_text(issues, f, "contactId");
@@ -467,6 +469,7 @@ fn read_list_query(issues: &mut Issues, f: &Map<String, Value>) -> ListQuery {
         project_id,
         sprint_id,
         epic_id,
+        release_id,
         milestone_id,
         customer_id,
         contact_id,
@@ -550,6 +553,9 @@ macro_rules! task_list_filters {
             " and ($33::text is null or t.source_id = $33)",
             // EU and self-hosted only (FLOW-023): an epic's or feature's items.
             " and ($34::text is null or t.epic_id = $34)",
+            // A release's items; `releaseId=none`: items in no release.
+            " and ($36::text is null or (case when $36 = 'none' then t.release_id is null",
+            " else t.release_id = $36 end))",
             // A task from WeldHR only for the people on it, unless it sits in
             // a project (`weldsuite_flow_domain::hr_tasks`).
             " and (t.source_type is distinct from 'hr_checklist_task' or t.project_id is not null",
@@ -581,7 +587,7 @@ macro_rules! due_bucket {
 macro_rules! cursor_on {
     ($col:literal) => {
         concat!(
-            "(case when $38 = 'asc' then (case when cur.",
+            "(case when $39 = 'asc' then (case when cur.",
             $col,
             " is null then (t.",
             $col,
@@ -618,13 +624,13 @@ macro_rules! cursor_on {
 macro_rules! order_on {
     ($name:literal, $col:literal) => {
         concat!(
-            "(case when $37 = '",
+            "(case when $38 = '",
             $name,
-            "' and $38 = 'asc' then t.",
+            "' and $39 = 'asc' then t.",
             $col,
-            " end) asc, (case when $37 = '",
+            " end) asc, (case when $38 = '",
             $name,
-            "' and $38 = 'desc' then t.",
+            "' and $39 = 'desc' then t.",
             $col,
             " end) desc, "
         )
@@ -648,7 +654,7 @@ struct ListParams {
     due_to: Option<String>,
 }
 
-/// Binds `$1`–`$35` (the filters) on a query.
+/// Binds `$1`–`$36` (the filters) on a query.
 macro_rules! bind_filters {
     ($query:expr, $q:expr, $p:expr) => {{
         let bound = |ms: Option<i64>| ms.and_then(weldsuite_flow_domain::js::iso_from_millis);
@@ -688,6 +694,7 @@ macro_rules! bind_filters {
             .bind(present(&$q.source_id))
             .bind(present(&$q.epic_id))
             .bind(&$p.viewer)
+            .bind(present(&$q.release_id))
     }};
 }
 
@@ -871,7 +878,7 @@ struct ListPage<'a> {
     offset: i64,
 }
 
-/// The page of tasks (`$36`–`$41`: the cursor row, the sort, the paging).
+/// The page of tasks (`$37`–`$42`: the cursor row, the sort, the paging).
 #[allow(
     clippy::disallowed_methods,
     reason = "the task list stays one statement: a recursive CTE finds parents of matching \
@@ -889,12 +896,12 @@ async fn list_rows(
             "with cur as (select id, title, status, priority, assignee_id,",
             " date_trunc('milliseconds', due_date) as due_date,",
             " date_trunc('milliseconds', created_at) as created_at, position",
-            " from tasks where id = $36)",
+            " from tasks where id = $37)",
             " select ",
             task_json!("t"),
             " from tasks t where ",
             task_list_filters!(),
-            " and ($36::text is null or exists (select 1 from cur where (case $37",
+            " and ($37::text is null or exists (select 1 from cur where (case $38",
             " when 'title' then ",
             cursor_on!("title"),
             " when 'status' then ",
@@ -918,10 +925,10 @@ async fn list_rows(
             order_on!("assignee", "assignee_id"),
             order_on!("createdAt", "created_at"),
             order_on!("position", "position"),
-            "(case when $39 then t.id end) desc,",
-            " (case when not $39 then t.created_at end) asc,",
-            " (case when not $39 then t.id end) asc",
-            " limit $40 offset $41"
+            "(case when $40 then t.id end) desc,",
+            " (case when not $40 then t.created_at end) asc,",
+            " (case when not $40 then t.id end) asc",
+            " limit $41 offset $42"
         )),
         q,
         params
@@ -1526,6 +1533,7 @@ async fn move_into(state: &FlowState, caller: &Caller, id: &str, dest: &str) -> 
             .col_expr(Task::MilestoneId, Expr::value(Option::<String>::None))
             .col_expr(Task::DeliverableId, Expr::value(Option::<String>::None))
             .col_expr(Task::EpicId, Expr::value(Option::<String>::None))
+            .col_expr(Task::ReleaseId, Expr::value(Option::<String>::None))
             .col_expr(Task::StageId, Expr::value(reset_stage.clone()))
             .col_expr(Task::Status, Expr::value(&reset_status))
             .col_expr(Task::Key, Expr::value(Option::<String>::None))

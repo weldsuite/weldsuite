@@ -17,6 +17,9 @@
 //! `limits.apps` lists the apps a plan includes; a row without it includes
 //! every app. `weldsuite_db::plan_apps` enforces it on every request.
 //!
+//! `limits.historyDays` is how many days of a history lists show
+//! ([`crate::plan_history`]).
+//!
 //! `limits.analytics` is what a plan allows of app analytics (ADR EVT-023,
 //! `weldsuite-documentation/plans/app-analytics.md`): how many months of
 //! history a query reads, and the report builder, scheduled reports and
@@ -41,6 +44,7 @@ const CATALOGUE_JSON: &str = include_str!("../../../catalogs/plan-limits.json");
 struct Catalogue {
     meters: Vec<String>,
     counts: Vec<String>,
+    histories: Vec<String>,
     past_allowance: Vec<String>,
 }
 
@@ -58,6 +62,11 @@ pub fn meter_keys() -> &'static [String] {
 /// The counts a plan row may limit (`PLAN_COUNTS`).
 pub fn count_keys() -> &'static [String] {
     &CATALOGUE.counts
+}
+
+/// The histories a plan row may shorten (`PLAN_HISTORIES`).
+pub fn history_keys() -> &'static [String] {
+    &CATALOGUE.histories
 }
 
 /// A limit as a plan row states it.
@@ -137,6 +146,8 @@ pub struct PlanLimits {
     pub meters: BTreeMap<String, Stated<MeterLimit>>,
     /// The counts the row states, unlimited or limited.
     pub counts: BTreeMap<String, Stated<i64>>,
+    /// The days of each history the row states, unlimited or limited.
+    pub history_days: BTreeMap<String, Stated<i64>>,
     /// Requests a minute on the public API and MCP together (ADR API-019).
     pub api_requests_per_minute: Stated<i64>,
     /// The most recipients a workspace may email in 24 hours, whatever the
@@ -344,6 +355,9 @@ impl PlanLimits {
                     });
                 }
                 "counts" => limits.counts = Self::keyed(key, value, count_keys(), issues, limit),
+                "historyDays" => {
+                    limits.history_days = Self::keyed(key, value, history_keys(), issues, limit);
+                }
                 "apps" => {
                     match weldsuite_db::plan_stated_apps(&json!({ "limits": { "apps": value } })) {
                         Some(apps) => {
@@ -364,7 +378,7 @@ impl PlanLimits {
         limits
     }
 
-    /// `meters` or `counts`: an object of known keys, each read by `read`.
+    /// `meters`, `counts` or `historyDays`: an object of known keys, each read by `read`.
     fn keyed<T>(
         name: &str,
         value: &Value,
@@ -421,14 +435,16 @@ impl PlanLimits {
                 meters.insert(key.clone(), limit);
             }
         }
-        let mut counts = BTreeMap::new();
-        for key in count_keys() {
-            let own = self.counts.get(key).copied().unwrap_or_default();
-            let inherited = fallback.map(|free| free.counts.get(key).copied().unwrap_or_default());
-            if let Some(limit) = stated(own, inherited) {
-                counts.insert(key.clone(), limit);
-            }
-        }
+        let keyed = |keys: &[String], part: fn(&Self) -> &BTreeMap<String, Stated<i64>>| {
+            let of = |limits: &Self, key: &String| part(limits).get(key).copied();
+            keys.iter()
+                .filter_map(|key| {
+                    let own = of(self, key).unwrap_or_default();
+                    let inherited = fallback.map(|free| of(free, key).unwrap_or_default());
+                    stated(own, inherited).map(|limit| (key.clone(), limit))
+                })
+                .collect::<BTreeMap<_, _>>()
+        };
         PlanAllowances {
             included_tokens_per_seat: self
                 .included_tokens_per_seat
@@ -443,7 +459,8 @@ impl PlanLimits {
                     PastAllowance::Stop
                 }),
             meters,
-            counts,
+            counts: keyed(count_keys(), |limits| &limits.counts),
+            history_days: keyed(history_keys(), |limits| &limits.history_days),
             api_requests_per_minute: stated(
                 self.api_requests_per_minute,
                 fallback.map(|free| free.api_requests_per_minute),
@@ -473,6 +490,8 @@ pub struct PlanAllowances {
     pub meters: BTreeMap<String, MeterLimit>,
     /// The limited counts; a count not here is unlimited.
     pub counts: BTreeMap<String, i64>,
+    /// The days of each history the plan shows; one not here shows all.
+    pub history_days: BTreeMap<String, i64>,
     /// `None` is unlimited.
     pub api_requests_per_minute: Option<i64>,
     pub storefront_fee_basis_points: i64,
@@ -525,6 +544,7 @@ impl PlanAllowances {
             "fileStorageGb": self.file_storage_gb_per_seat.map(|gb| gb.saturating_mul(seats)),
             "meters": meters,
             "counts": counts,
+            "historyDays": self.history_days,
             "analytics": self.analytics.json(),
         })
     }
@@ -574,15 +594,20 @@ pub async fn load_plan_allowances(
     Ok((plan, allowances))
 }
 
-/// What a workspace's plan allows when it is one for private people, whose
-/// counts (mail addresses, shared mailboxes) are checked when something is
-/// created. `None` on a plan for work: its counts aren't enforced yet.
-pub async fn load_private_allowances(
+/// Like [`load_plan_allowances`], but a plan for private people has only what
+/// its own row says: an unpaid one doesn't take the limits of the Free plan
+/// for work.
+pub async fn load_own_allowances(
     master: &PgPool,
     workspace_id: &str,
-) -> Result<Option<PlanAllowances>, DbErr> {
+) -> Result<(WorkspacePlan, PlanAllowances), DbErr> {
     let (plan, allowances) = load_plan_allowances(master, workspace_id).await?;
-    Ok(plan.is_private().then_some(allowances))
+    if !plan.is_private() {
+        return Ok((plan, allowances));
+    }
+    let own = PlanLimits::from_features(&plan.features);
+    let allowances = own.resolve(true, &own);
+    Ok((plan, allowances))
 }
 
 #[cfg(test)]
@@ -749,6 +774,25 @@ mod tests {
         let nothing = PlanLimits::default().resolve(false, &PlanLimits::default());
         assert_eq!(nothing.past_allowance, PastAllowance::Stop);
         assert_eq!(nothing.included_tokens_per_seat, 0);
+    }
+
+    #[test]
+    fn history_follows_the_plan_rule() {
+        let free = limits(&json!({ "historyDays": { "audit_log": 7, "chat": 90 } }));
+        let row = limits(&json!({ "historyDays": { "audit_log": 90, "versions": null } }));
+        let paid = row.resolve(true, &free);
+        assert_eq!(
+            paid.json(1)["historyDays"],
+            json!({ "audit_log": 90 }),
+            "what a paid row leaves out shows all"
+        );
+        let unpaid = row.resolve(false, &free).json(1);
+        assert_eq!(
+            unpaid["historyDays"],
+            json!({ "audit_log": 90, "chat": 90 })
+        );
+        let (_, issues) = PlanLimits::parse(&json!({ "limits": { "historyDays": { "mail": 7 } } }));
+        assert_eq!(issues.len(), 1, "{issues:?}");
     }
 
     #[test]

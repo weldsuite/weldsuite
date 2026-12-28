@@ -2,7 +2,8 @@
  * Tasks › Backlog: sprint planning for an agile project (ADR FLOW-022), as one
  * list in the task list's design. The sprints (when the approach has them) and
  * the ordered backlog are its groups and take items by drag and drop, by menu
- * or in bulk; the epic picker in the toolbar filters it. Where the project is a
+ * or in bulk; the epic and release pickers in the toolbar filter it, and it can
+ * be grouped by release instead. Where the project is a
  * task list, or the edition has no agile delivery, this sends you to the List.
  */
 
@@ -10,9 +11,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import type { ItemType, TaskAgileInput } from '@weldsuite/app-api-client/schemas/flow-agile';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { SubNavSwitch, type SubNavItem } from '@/app/weldflow/components/sub-nav';
+import { SubNavSwitch } from '@/app/weldflow/components/sub-nav';
+import { useTaskViewItems } from '@/app/weldflow/components/use-task-view-items';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
-import { NO_EPIC, isFiltering, nextSprintDraft, quickCreateInput, typeChangeInput, type BacklogFilter } from '@/app/weldflow/lib/backlog';
+import { EMPTY_FILTER, NO_EPIC, NO_RELEASE, isFiltering, nextSprintDraft, quickCreateInput, typeChangeInput, type BacklogFilter } from '@/app/weldflow/lib/backlog';
+import { isContainerType } from '@/app/weldflow/lib/item-types';
 import { useObjectPanel } from '@/components/object-panel';
 import { useCreateItem, useDeleteItems } from '@/hooks/queries/use-flow-agile-backlog-queries';
 import {
@@ -28,9 +31,12 @@ import { apiMessage } from '../../close/_lib/api-error';
 import { BacklogEnvProvider, type BacklogActions, type BacklogEnv } from './_components/backlog-context';
 import { BulkBar } from './_components/bulk-bar';
 import { EpicMenu } from './_components/epic-menu';
+import { ReleaseMenu } from './_components/release-menu';
 import { BacklogBoard, DeleteBacklogItemsDialog } from './_components/backlog-sections';
 import { useBacklogData } from './_components/use-backlog-data';
 import { FlowProjectBacklogSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
+
+const NO_RELEASES: BacklogEnv['releasesById'] = new Map();
 
 export default function BacklogPage() {
   const params = useParams();
@@ -40,6 +46,7 @@ export default function BacklogPage() {
   const copy = t.flowAgileBacklog;
   const { canWrite } = useProjectPermissions();
   const { open: openPanel } = useObjectPanel();
+  const viewItems = useTaskViewItems();
 
   const delivery = useProjectDelivery(projectId);
   const available = delivery.available && delivery.usesItemTypes;
@@ -55,7 +62,8 @@ export default function BacklogPage() {
   const createSprint = useCreateSprint(projectId);
   const bulkUpdate = useBulkUpdateTaskAgile(projectId);
 
-  const [filter, setFilter] = useState<BacklogFilter>({ epicId: null, search: '', type: null });
+  const [filter, setFilter] = useState<BacklogFilter>(EMPTY_FILTER);
+  const [byRelease, setByRelease] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
 
@@ -66,13 +74,15 @@ export default function BacklogPage() {
     allSprints,
     epics,
     epicsById,
+    releases,
+    releasesById,
     activeSprint,
     plannedSprints,
     openSprints,
     forecast,
     types,
     sections,
-  } = useBacklogData({ projectId, available, usesSprints: delivery.usesSprints, enabledTypes: delivery.enabledTypes, filter });
+  } = useBacklogData({ projectId, available, usesSprints: delivery.usesSprints, enabledTypes: delivery.enabledTypes, filter, byRelease });
 
   // Selection follows what exists: an item that was deleted or moved away from the view leaves it.
   const selectedIds = useMemo(() => [...selected].filter((id) => itemsById.has(id)), [selected, itemsById]);
@@ -100,6 +110,7 @@ export default function BacklogPage() {
       changeType: (ids, type: ItemType) => void runUpdate(ids, typeChangeInput(type)),
       moveToSprint: (ids, sprintId) => void runUpdate(ids, { sprintId }),
       setEpic: (ids, epicId) => void runUpdate(ids, { epicId }),
+      setRelease: (ids, releaseId) => void runUpdate(ids, { releaseId }),
       turnIntoEpic: (id) => void runUpdate([id], typeChangeInput('epic')),
       requestDelete: (ids) => setPendingDelete(ids),
     }),
@@ -122,6 +133,8 @@ export default function BacklogPage() {
       sprints: delivery.usesSprints ? openSprints : [],
       epics,
       epicsById,
+      releases: releases.filter((release) => release.status === 'planned'),
+      releasesById: byRelease ? NO_RELEASES : releasesById,
       selected,
       toggleSelected: (id) =>
         setSelected((previous) => {
@@ -133,7 +146,7 @@ export default function BacklogPage() {
       targetsFor: (id) => (selected.has(id) && selected.size > 1 ? selectedIds : [id]),
       actions,
     }),
-    [projectId, canWrite, settings.itemTypes, delivery.usesSprints, types, openSprints, epics, epicsById, selected, selectedIds, checkboxProps, actions],
+    [projectId, canWrite, settings.itemTypes, delivery.usesSprints, types, openSprints, epics, epicsById, releases, releasesById, byRelease, selected, selectedIds, checkboxProps, actions],
   );
 
   const confirmDelete = async () => {
@@ -150,10 +163,16 @@ export default function BacklogPage() {
     }
   };
 
-  const createInSection = (sprintId: string | null) => async ({ title, type }: { title: string; type: ItemType }) => {
+  const createInSection = (sectionId: string | null) => async ({ title, type }: { title: string; type: ItemType }) => {
     try {
       const filtered = filter.epicId && filter.epicId !== NO_EPIC ? epicsById.get(filter.epicId) : undefined;
-      await createItem.mutateAsync({ title, ...quickCreateInput(type, sprintId, filtered) });
+      const filteredRelease = filter.releaseId === NO_RELEASE ? null : (filter.releaseId ?? null);
+      const releaseId = byRelease ? sectionId : filteredRelease;
+      await createItem.mutateAsync({
+        title,
+        ...quickCreateInput(type, byRelease ? null : sectionId, filtered),
+        releaseId: isContainerType(type) ? null : releaseId,
+      });
     } catch (error) {
       toast.error(apiMessage(error, copy.quick.failed));
       throw error;
@@ -180,10 +199,6 @@ export default function BacklogPage() {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  const viewItems: SubNavItem[] = [
-    { id: 'list', label: t.flowAgile.views.list, path: '' },
-    { id: 'backlog', label: t.flowAgile.views.backlog, path: '/backlog' },
-  ];
   const viewSwitch = (
     <SubNavSwitch label={copy.switchLabel} basePath={`/weldflow/project/${projectId}/tasks`} items={viewItems} activeId="backlog" />
   );
@@ -212,6 +227,17 @@ export default function BacklogPage() {
     />
   );
 
+  const releaseMenu = (
+    <ReleaseMenu
+      projectId={projectId}
+      releases={releases}
+      selected={filter.releaseId ?? null}
+      onSelect={(releaseId) => setFilter((previous) => ({ ...previous, releaseId }))}
+      grouped={byRelease}
+      onGroupedChange={setByRelease}
+    />
+  );
+
   return (
     <BacklogEnvProvider value={env}>
       <div className="flex min-h-0 flex-1 flex-col">
@@ -232,18 +258,20 @@ export default function BacklogPage() {
             activeSprint={activeSprint}
             plannedSprints={plannedSprints}
             forecast={forecast}
+            releases={byRelease ? releases : undefined}
             filtering={isFiltering(filter)}
             toolbar={{
               leftActionButtons: (
                 <>
                   {viewSwitch}
                   {epicMenu}
+                  {releaseMenu}
                 </>
               ),
               search: filter.search,
               onSearchChange: (search) => setFilter((previous) => ({ ...previous, search })),
               searchPlaceholder: copy.backlog.searchPlaceholder,
-              createButton: canWrite && delivery.usesSprints ? { label: copy.backlog.newSprint, onClick: newSprint } : undefined,
+              createButton: canWrite && delivery.usesSprints && !byRelease ? { label: copy.backlog.newSprint, onClick: newSprint } : undefined,
             }}
             {...createProps}
           />

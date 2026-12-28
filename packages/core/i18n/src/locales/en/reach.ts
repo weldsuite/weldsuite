@@ -100,6 +100,7 @@ export const reach = {
     prospects: 'Prospects',
     inbox: 'Inbox',
     mailboxes: 'Mailboxes & domains',
+    analytics: 'Analytics',
     settings: 'Settings',
     setup: 'Set up',
   },

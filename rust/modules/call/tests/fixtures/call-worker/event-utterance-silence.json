@@ -1,0 +1,12 @@
+{
+  "room": "in-31201234567-abc123",
+  "seq": 8,
+  "workerId": "weldsuite-call-worker-7d9c5b6f4-x2k8p",
+  "workerUrl": "http://10.42.3.17:8090",
+  "type": "utterance",
+  "commandId": "cmd_06",
+  "reason": "silence",
+  "audio": null,
+  "durationMs": 0,
+  "interrupted": false
+}

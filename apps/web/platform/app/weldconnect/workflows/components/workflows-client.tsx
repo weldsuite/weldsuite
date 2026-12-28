@@ -41,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { useDeleteWorkflow, useUpdateWorkflow, useUpdateWorkflowStatus, useDuplicateWorkflow, useCreateWorkflow } from '@/hooks/queries/use-automation-queries';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter } from '@/components/entity-list';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { isUnsupportedWorkflowError } from '../../mvp';
 import { getTriggerLabel } from '../../trigger-labels';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
@@ -567,7 +568,7 @@ export function WorkflowsClient({
         toast.error(
           isUnsupportedWorkflowError(err)
             ? t.weldconnect.workflows.toasts.activateUnsupported
-            : t.weldconnect.workflows.toasts.activateFailed,
+            : (planLimitMessage(err) ?? t.weldconnect.workflows.toasts.activateFailed),
         );
       },
     });

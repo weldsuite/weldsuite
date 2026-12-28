@@ -1385,6 +1385,14 @@ Turn it on after "Turning it on" (outbound calls work), test cluster first:
    and the server's log the call starting. Call again and let it ring out to
    hear the voicemail prompt.
 
+6. **AI agents** (optional): `config.telephony.voiceAgents: true` lets a
+   workspace route a number to an AI agent that speaks with the caller. It
+   needs `callWorker.enabled` and Mistral as the AI provider, and every minute
+   uses its speech and transcription models: check the price before turning it
+   on. Check: `/config.json` no longer lists `call-voice-agent` under
+   `unavailableFeatures`; route a number to an agent, call it, ask something
+   the help center answers and ask for a person.
+
 What goes wrong:
 
 - **486 after about 25 seconds**: LiveKit accepted the call and nothing joined
