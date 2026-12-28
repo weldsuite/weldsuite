@@ -13,11 +13,11 @@ use http::HeaderMap;
 use sea_orm::TransactionTrait;
 use serde_json::{Map, Value};
 use weldsuite_catalogs::entity_events::EventName;
+use weldsuite_core_domain::plan_counts::Count;
 use weldsuite_db::orm;
 use weldsuite_flow_domain::baselines::moves_agreed_budget;
 use weldsuite_kit::id::generate_id;
 
-use crate::ExternalApiState;
 use crate::chat_access::ChatObject;
 use crate::crud::{
     Answer, Caller, Fail, created, dates, flag, get_live, list_query, live_or_404, no_content, now,
@@ -27,6 +27,7 @@ use crate::list::{Filter, list_page_mapped};
 use crate::session::{conflict, not_found, require_scope};
 use crate::table::Table;
 use crate::zod::{self, Parsed, Z};
+use crate::{ExternalApiState, room_for_one_more};
 
 /// A value a [`Prepare`] hook writes where the new row's id belongs (it is
 /// generated after the hook runs).
@@ -257,6 +258,9 @@ async fn create(
     }
     if let Some(access) = access {
         access.create(&caller, &mut body).await?;
+    }
+    if spec.scope == "social_accounts" {
+        room_for_one_more(&state, &caller, Count::SocialProfiles).await?;
     }
     let set = match spec.prepare {
         Some(prepare) => prepare(&caller, &mut body, true)?,

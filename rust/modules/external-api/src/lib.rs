@@ -62,6 +62,8 @@ mod oauth;
 mod odata;
 mod owner;
 mod panel;
+#[cfg(test)]
+mod plan_counts_db;
 mod project_sheets;
 mod record_chats;
 mod schemas;
@@ -86,6 +88,7 @@ use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
 use axum::routing::{get, post, put};
+use weldsuite_core_domain::plan_counts::{Count, check_count_as, counts_enforce};
 use weldsuite_db::{PgPool, Workspaces};
 use weldsuite_events::EntityEventPublisher;
 use weldsuite_kit::ApiError;
@@ -185,6 +188,23 @@ pub(crate) fn master_db_of(state: &ExternalApiState, caller: &crud::Caller) -> P
         .master
         .clone()
         .unwrap_or_else(|| state.master.clone())
+}
+
+/// Refuses one more `count` past the caller's plan's limit, as the
+/// platform's own routes do (403 `PLAN_LIMIT_REACHED`).
+pub(crate) async fn room_for_one_more(
+    state: &ExternalApiState,
+    caller: &crud::Caller,
+    count: Count,
+) -> Result<(), ApiError> {
+    check_count_as(
+        &master_db_of(state, caller),
+        &caller.db,
+        &caller.session.workspace_id,
+        count,
+        counts_enforce(),
+    )
+    .await
 }
 
 /// The settings [`ExternalApiState::env`] holds (`R2_PUBLIC_URL`: contact

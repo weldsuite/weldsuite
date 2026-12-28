@@ -14,12 +14,12 @@ use weldsuite_catalogs::entity_events::{
     WORKFLOW_SCHEDULE_UPDATED, WORKFLOW_UPDATED, WORKFLOW_WEBHOOK_CREATED,
     WORKFLOW_WEBHOOK_DELETED, WORKFLOW_WEBHOOK_UPDATED,
 };
+use weldsuite_core_domain::plan_counts::Count;
 use weldsuite_kit::id::generate_id;
 use weldsuite_schema::tenant::{
     workflow_executions, workflow_schedules, workflow_webhooks, workflows,
 };
 
-use crate::ExternalApiState;
 use crate::crud::{
     Answer, Caller, created, dates, field, flag, get_live, no_content, now, ok, page, soft_delete,
     text, to_date, with_updated,
@@ -32,7 +32,7 @@ use crate::schemas_gen::{CREATE_SCHEDULE, CREATE_WORKFLOW, UPDATE_SCHEDULE, UPDA
 use crate::session::not_found;
 use crate::simple::scoped;
 use crate::tables_gen::{WORKFLOW_EXECUTIONS, WORKFLOW_SCHEDULES, WORKFLOW_WEBHOOKS, WORKFLOWS};
-use crate::zod;
+use crate::{ExternalApiState, room_for_one_more, zod};
 
 type S = State<ExternalApiState>;
 
@@ -270,6 +270,9 @@ async fn create_workflow(
     or_default("steps", json!([]));
     or_default("settings", json!({}));
     or_default("tags", json!([]));
+    if values["status"] == "active" {
+        room_for_one_more(&state, &caller, Count::ActiveWorkflows).await?;
+    }
     values.insert("id".into(), json!(id));
     values.insert("createdBy".into(), json!(caller.session.actor()));
     values.insert("version".into(), json!(1));
@@ -302,6 +305,12 @@ async fn update_workflow(
     body: Bytes,
 ) -> Answer {
     let parsed = zod::json(&UPDATE_WORKFLOW, &headers, &body)?;
+    if parsed.body.get("status") == Some(&json!("active"))
+        && let Some(row) = WORKFLOWS.find_any(&caller.db, &id).await?
+        && row["status"] != "active"
+    {
+        room_for_one_more(&state, &caller, Count::ActiveWorkflows).await?;
+    }
     let row = WORKFLOWS
         .patch(
             &caller.db,
