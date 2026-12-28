@@ -22,6 +22,7 @@ vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
   useOutsideEuServices: () => ({ data: undefined }),
   useOutsideEuServiceFor: () => null,
+  useOutsideEuSwitchedOff: () => false,
 }));
 const connection = vi.hoisted(() => ({ asked: 0 }));
 vi.mock('@/hooks/queries/use-github-queries', () => {

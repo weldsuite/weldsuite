@@ -15,10 +15,21 @@ import { useInvoiceInstallment, useProjectInstallments, useRemoveInstallment } f
 import type { Installment, InstallmentSchedule } from '@/lib/api/domains/weldbooks-time-billing';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
-import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { formatExactMoney } from '../../_lib/finance';
+import { intlLocaleOf, shortDate } from '@/app/weldflow/project/[projectId]/gantt/dependencies/_lib/format';
 import { coverage, shownStatus } from '../_lib/installments';
 import { InstallmentDialog } from './installment-dialog';
 import { ProjectPriceForm } from './project-price-form';
+
+/** Money, dates and numbers as the rest of Finance shows them: in the person's language. */
+function useInstallmentFormat() {
+  const intlLocale = intlLocaleOf(useI18n().language);
+  return {
+    formatMoney: (value: number | string | null, currency: string) => formatExactMoney(value, currency, intlLocale),
+    formatDate: (value: string) => shortDate(value, intlLocale),
+    formatNumber: (value: number | string) => new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 }).format(Number(value)),
+  };
+}
 
 const TONES: Record<ReturnType<typeof shownStatus>, SoftTone> = {
   planned: 'neutral',
@@ -31,7 +42,7 @@ const TONES: Record<ReturnType<typeof shownStatus>, SoftTone> = {
 function Coverage({ schedule }: Readonly<{ schedule: InstallmentSchedule }>) {
   const { t } = useI18n();
   const copy = t.flowFinance.installments;
-  const { formatMoney } = useWeldbooksFormat();
+  const { formatMoney } = useInstallmentFormat();
   const { scheduled, left } = coverage(schedule);
   if (left === null || schedule.installments.length === 0) return null;
   const money = (value: number | string | null) => formatMoney(value, schedule.currency);
@@ -115,7 +126,7 @@ function RowActions({ row, onEdit, onRemove, onInvoice, busy, invoicing }: Reado
 function InstallmentRow({ row, currency, ...actions }: Readonly<RowProps>) {
   const { t } = useI18n();
   const copy = t.flowFinance.installments;
-  const { formatMoney, formatDate, formatNumber } = useWeldbooksFormat();
+  const { formatMoney, formatDate, formatNumber } = useInstallmentFormat();
   const status = shownStatus(row);
   let due = copy.milestoneGone;
   if (row.dueOn) due = formatDate(row.dueOn);
@@ -157,7 +168,7 @@ export function InstallmentsSection({ projectId }: Readonly<{ projectId: string 
   const { t } = useI18n();
   const copy = t.flowFinance.installments;
   const permissions = usePermissionsMaybe();
-  const { formatMoney } = useWeldbooksFormat();
+  const { formatMoney } = useInstallmentFormat();
   const query = useProjectInstallments(projectId);
   const invoice = useInvoiceInstallment(projectId);
   const remove = useRemoveInstallment(projectId);

@@ -17,6 +17,7 @@ import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
+import { planNameFromSlug } from '@/components/settings/plan-features';
 import { useWeldPanelUsage } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
@@ -31,7 +32,7 @@ function Meter({ label, meter, hint }: Readonly<{ label: string; meter: PanelUsa
   const ratio = usageRatio(meter);
   const tone = meterTone(ratio);
   return (
-    <div className="grid gap-2 rounded-lg border p-4">
+    <div className="grid gap-2 rounded-lg border bg-card p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-sm font-medium">{label}</h3>
         <span className="text-sm tabular-nums text-muted-foreground">{format(tu.of, { used: formatNumber(meter.used, language), allowance: formatNumber(meter.allowance, language) })}</span>
@@ -67,7 +68,7 @@ export function UsageView() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SoftBadge tone="neutral">
-            {tu.plan}: {data.planSlug}
+            {tu.plan}: {planNameFromSlug(data.planSlug)}
           </SoftBadge>
           <SoftBadge tone="neutral">{monthLabel}</SoftBadge>
         </div>
@@ -136,7 +137,7 @@ export function UsageView() {
               )}
               {data.projects.map((project) => (
                 <TableRow key={project.projectId}>
-                  <TableCell className="font-medium">{project.name}</TableCell>
+                  <TableCell className="max-w-[280px] truncate font-medium" title={project.name}>{project.name}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(project.events, language)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(project.recordings, language)}</TableCell>
                 </TableRow>

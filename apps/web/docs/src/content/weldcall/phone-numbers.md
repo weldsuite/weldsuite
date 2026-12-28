@@ -3,13 +3,13 @@ title: Phone numbers
 description: Get a phone number for your workspace, register it with the carrier, take calls on it, choose the default number and remove numbers you no longer need.
 ---
 
-Your workspace calls from its own phone numbers, and customers call you on them. You find, register and pay for them in **Settings** → **Phone Numbers**. {% .lead %}
+Your workspace calls from its own phone numbers, and customers call you on them. You find, register and pay for them in **Settings** → **Phone numbers**. {% .lead %}
 
 ---
 
 ## Open your phone numbers
 
-Open **Settings** and click **Phone Numbers** under **Workspace**. You can also click **Phone Settings** on the WeldCall **History** page.
+Open **Settings** and click **Phone numbers** under **Workspace**. You can also click **Phone Settings** on the WeldCall **History** page.
 
 | Column | What it shows |
 | --- | --- |
@@ -19,7 +19,7 @@ Open **Settings** and click **Phone Numbers** under **Workspace**. You can also 
 | **Monthly** | What the number costs each month |
 | **Emergency calls** | Whether the number is registered for calls to emergency services |
 
-To buy numbers you need access to Phone Numbers. If you don't have it, ask a workspace admin.
+To buy numbers you need access to Phone numbers. If you don't have it, ask a workspace admin.
 
 ---
 
@@ -82,7 +82,7 @@ Once a number is **Active**, people can call it. You decide what happens in Weld
 
 A number can also belong to one person, without a WeldDesk route:
 
-1. Go to **Settings** → **Phone Numbers**.
+1. Go to **Settings** → **Phone numbers**.
 2. Open the menu at the end of the number's row and choose **Settings**.
 3. Under **Assigned to**, pick a member. **Clear** assigns the number to nobody.
 4. Click **Save**.

@@ -17,14 +17,17 @@ import { CompleteSprintDialog } from './complete-sprint-dialog';
 export function SprintActions({
   projectId,
   sprint,
+  activeSprint,
   onCompleted,
 }: Readonly<{
   projectId: string;
   sprint: Sprint;
+  /** The project's running sprint: another one can't start before it is completed. */
+  activeSprint?: Sprint;
   /** After the sprint is completed, unless the retro was opened: the board goes to the next sprint. */
   onCompleted?: (result: CompleteSprintResult) => void;
 }>) {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const copy = t.flowAgileSprints.bar;
   const { canWrite } = useProjectPermissions();
   const router = useRouter();
@@ -41,6 +44,10 @@ export function SprintActions({
       toast.error(apiMessage(error, copy.startFailed));
     }
   };
+
+  if (sprint.status === 'planned' && activeSprint) {
+    return <span className="text-sm text-muted-foreground">{format(t.flowAgileBacklog.sprint.startBlocked, { name: activeSprint.name })}</span>;
+  }
 
   return (
     <>

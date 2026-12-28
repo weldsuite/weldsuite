@@ -19,6 +19,14 @@ const PLAN_FEATURE_SLUGS: Record<string, true> = {
 /** The free plans: for work, and for private people. */
 const FREE_PLAN_SLUGS = new Set(['free', 'personal-free']);
 
+/** A plan's slug as its name, where only the slug is known: `business-plus` → "Business Plus". */
+export function planNameFromSlug(slug: string): string {
+  return slug
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 /** Whether the plan costs nothing and is never checked out. */
 export function isFreeSlug(slug: string | null | undefined): boolean {
   return FREE_PLAN_SLUGS.has(slug ?? '');

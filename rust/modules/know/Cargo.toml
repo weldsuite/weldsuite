@@ -26,5 +26,9 @@ serde_json = { workspace = true }
 time = { workspace = true }
 tracing = { workspace = true }
 
+[dev-dependencies]
+weldsuite-testkit = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
 [lints]
 workspace = true

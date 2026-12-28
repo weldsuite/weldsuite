@@ -120,7 +120,8 @@ vi.mock('@/components/entity-list', () => ({
   ),
 }));
 
-vi.mock('@weldsuite/ui/components/error-banner', () => ({
+vi.mock('@weldsuite/ui/components/error-banner', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@weldsuite/ui/components/error-banner')>()),
   ErrorState: ({ message, onRetry, retryLabel }: { message: string; onRetry: () => void; retryLabel: string }) => (
     <div>
       <p>{message}</p>

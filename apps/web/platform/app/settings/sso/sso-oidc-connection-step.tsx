@@ -20,6 +20,8 @@ import {
   FormMessage,
 } from '@weldsuite/ui/components/form';
 import type { SsoConfigView, SsoOidcView, SsoProtocol } from '@weldsuite/app-api-client/schemas/sso';
+import { usePermissions } from '@weldsuite/permissions/react';
+import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRemoveSsoConnection, useSaveSsoOidcConnection } from '@/hooks/queries/use-sso-queries';
 import { CopyField } from './copy-field';
@@ -68,6 +70,9 @@ export function SsoOidcConnectionStep({ config, oidc, canManage }: Readonly<SsoO
   const [protocol, setProtocol] = useState<SsoProtocol>('oidc');
   const saml = connection ? isSamlConnection(connection) : protocol === 'saml';
 
+  const { can } = usePermissions();
+  // Who can change the plan gets there from here; the others are told to ask.
+  const canChoosePlan = can('billing:manage');
   const showForm = canManage && (!connection || editing);
   const closeForm = () => setEditing(false);
   const cancel = connection ? closeForm : undefined;
@@ -90,7 +95,16 @@ export function SsoOidcConnectionStep({ config, oidc, canManage }: Readonly<SsoO
   if (!connection && !config.entitlement.entitled) {
     return (
       <StepCard {...header}>
-        <StepNotice>{ts.weldid.notEntitled}</StepNotice>
+        {canChoosePlan ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <StepNotice>{ts.weldid.notEntitledOwner}</StepNotice>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/settings/billing">{ts.weldid.viewPlans}</Link>
+            </Button>
+          </div>
+        ) : (
+          <StepNotice>{ts.weldid.notEntitled}</StepNotice>
+        )}
       </StepCard>
     );
   }

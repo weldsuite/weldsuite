@@ -984,6 +984,7 @@ export const weldslides = {
     loadFailed: 'The brand kit could not be loaded.',
     retry: 'Try again',
     invalidColor: 'Use six hexadecimal digits, like 4F46E5.',
+    general: 'General',
   },
 
   templateCategories: {

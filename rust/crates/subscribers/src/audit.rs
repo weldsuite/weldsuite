@@ -42,7 +42,7 @@ use time::OffsetDateTime;
 use tokio::sync::Notify;
 use weldsuite_db::{Keyring, PgPool, orm};
 use weldsuite_ports::{BatchHandler, BoxFuture, Delivery, Disposition};
-use weldsuite_schema::tenant::{audit_logs, workspace_members};
+use weldsuite_schema::tenant::{audit_logs, bills, invoices, workspace_members};
 
 use crate::audit_streams::{
     AUDIT_STREAM_SETTLE, AuditStreamSender, FlushOptions, FlushOutcome, flush_audit_log_streams,
@@ -351,6 +351,34 @@ async fn user_name(db: &PgPool, user_id: Option<&str>) -> Option<String> {
     name.flatten().filter(|name| !name.is_empty())
 }
 
+/// The number of an invoice or bill whose event doesn't carry it (a payment
+/// booked against it, for one), so the log can say which one it was. `None`
+/// for other records, one that is gone, a draft without a number, or when the
+/// lookup fails.
+async fn document_number(db: &PgPool, event: &HubEvent) -> Option<String> {
+    let id = event.entity_id.as_str();
+    let number: Option<Option<String>> = match event.entity_type.as_str() {
+        "invoice" => invoices::Entity::find()
+            .select_only()
+            .column(invoices::Column::InvoiceNumber)
+            .filter(invoices::Column::Id.eq(id))
+            .into_tuple()
+            .one(&orm(db))
+            .await
+            .ok()?,
+        "bill" => bills::Entity::find()
+            .select_only()
+            .column(bills::Column::BillNumber)
+            .filter(bills::Column::Id.eq(id))
+            .into_tuple()
+            .one(&orm(db))
+            .await
+            .ok()?,
+        _ => None,
+    };
+    number.flatten().filter(|number| !number.is_empty())
+}
+
 /// `writeAuditLogFromEvent(db, event)`. Fails when the row could not be
 /// written; the caller decides between a lock wait and a retry.
 pub async fn write_audit_log(db: &PgPool, event: &HubEvent) -> Result<AuditOutcome, AuditError> {
@@ -360,7 +388,10 @@ pub async fn write_audit_log(db: &PgPool, event: &HubEvent) -> Result<AuditOutco
     }
 
     let data = event.data_value();
-    let entity_name = entity_display_name(&event.entity_type, &data);
+    let entity_name = match entity_display_name(&event.entity_type, &data) {
+        Some(name) => Some(name),
+        None => document_number(db, event).await,
+    };
     let display_type = strip_module_prefix(&event.entity_type);
     let user_id = event.metadata.user_id.as_deref();
     let user_name = user_name(db, user_id).await;

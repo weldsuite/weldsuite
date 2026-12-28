@@ -3248,7 +3248,7 @@ export const accounting = {
       noEntities2: 'Nog geen entiteiten',
       // Add entity page
       newLegalEntity: 'Nieuwe rechtspersoon',
-      newLegalEntityDesc: 'Bij het aanmaken van een entiteit worden het rekeningschema en de belastingtarieven van de jurisdictie-adapter ingevoerd.',
+      newLegalEntityDesc: 'WeldBooks voegt de grootboekrekeningen en belastingtarieven van het gekozen land toe, zodat je meteen kunt boeken.',
       displayName: 'Weergavenaam',
       displayNamePlaceholder: 'WeldCorp BV',
       legalNamePlaceholder2: 'WeldCorp Besloten Vennootschap',
@@ -3262,7 +3262,7 @@ export const accounting = {
       ibanLabel: 'IBAN',
       accountNumberIfscPlaceholder: 'Rekeningnummer / IFSC',
       makeDefault: 'Dit als standaardentiteit van de werkruimte instellen',
-      seedDefaults: 'Standaard rekeningschema en belastingtarieven voor deze jurisdictie invoeren',
+      seedDefaults: 'De standaardrekeningen en belastingtarieven voor dit land toevoegen',
       createEntity2: 'Entiteit aanmaken',
       creatingEntity: 'Aanmaken…',
       failedToCreate: 'Entiteit aanmaken mislukt',

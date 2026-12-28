@@ -81,7 +81,7 @@ When you link several documents and the bank line is more or less than the docum
 - **Keep** the extra **as credit for the contact**,
 - **Book** the difference **to an account**, such as bank costs.
 
-Small differences up to the rounding limit are booked by themselves. Set the accounts and the limit under **Payment differences** on the entity's **WeldBooks** tab in **Settings** → **Entities**: **Bank costs account**, **Payment discount account**, **Rounding account** and **Rounding limit**.
+Small differences up to the rounding limit are booked by themselves. Set the accounts and the limit under **Payment differences** on the entity's **WeldBooks** tab in **Settings** → **Bookkeeping & payroll**: **Bank costs account**, **Payment discount account**, **Rounding account** and **Rounding limit**.
 
 ### Book many lines at once
 

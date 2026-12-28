@@ -7,9 +7,10 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Link, useParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { ProjectSubNavLayout, type SubNavItem } from '@/app/weldflow/components/sub-nav';
-import { useProjectDelivery, useSprint } from '@/hooks/queries/use-flow-agile-queries';
+import { useProjectDelivery, useProjectSprints, useSprint } from '@/hooks/queries/use-flow-agile-queries';
 import { SprintActions } from '@/app/weldflow/project/[projectId]/pipeline/_components/sprint-actions';
 import { SprintStatusBadge, useSprintDates } from '@/app/weldflow/project/[projectId]/pipeline/_components/sprint-bar';
+import { SprintsUnavailable } from '@/app/weldflow/project/[projectId]/sprints/sprints-unavailable';
 import { FlowSprintLayoutSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 /**
@@ -26,11 +27,13 @@ export default function SprintLayout({ children }: Readonly<{ children: ReactNod
   const delivery = useProjectDelivery(projectId);
   const query = useSprint(projectId, sprintId);
   const dates = useSprintDates();
+  // Only one sprint runs at a time: a planned one can't start while another is active.
+  const activeSprint = useProjectSprints(projectId, delivery.usesSprints).data?.find((entry) => entry.status === 'active');
 
   const pipelineHref = `/weldflow/project/${projectId}/pipeline?sprint=${encodeURIComponent(sprintId)}`;
 
-  if (!delivery.isLoading && !delivery.available) {
-    return <EmptyState icon={CalendarX} title={copy.unavailable} className="m-4" />;
+  if (!delivery.isLoading && !delivery.usesSprints) {
+    return <SprintsUnavailable projectId={projectId} available={delivery.available} className="m-4" />;
   }
   if (query.isLoading || delivery.isLoading) return <FlowSprintLayoutSkeleton />;
   if (query.isError || !query.data) {
@@ -92,7 +95,7 @@ export default function SprintLayout({ children }: Readonly<{ children: ReactNod
           {sprint.goal ? <p className="mt-1 text-sm text-muted-foreground">{format(t.flowAgileSprints.bar.goal, { goal: sprint.goal })}</p> : null}
         </div>
         <div className="flex items-center gap-2">
-          <SprintActions projectId={projectId} sprint={sprint} />
+          <SprintActions projectId={projectId} sprint={sprint} activeSprint={activeSprint} />
         </div>
       </header>
       <div className="min-h-0 flex-1">

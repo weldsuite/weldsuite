@@ -10,7 +10,7 @@ import type { RetroCard, Sprint, SprintReport } from '@weldsuite/app-api-client/
 type Query<T> = { isLoading: boolean; isError: boolean; data: T | undefined; error?: unknown; refetch: () => void };
 
 const state = vi.hoisted(() => ({
-  delivery: { available: true, isLoading: false },
+  delivery: { available: true, isLoading: false, usesSprints: true },
   sprint: { isLoading: false, isError: false, data: undefined, error: undefined, refetch: vi.fn() } as Query<unknown>,
   report: { isLoading: false, isError: false, data: undefined, refetch: vi.fn() } as Query<unknown>,
   items: { isLoading: false, isError: false, data: undefined, refetch: vi.fn() } as Query<unknown>,
@@ -76,6 +76,7 @@ vi.mock('@/components/weldflow/agile/burndown-chart', () => ({
 vi.mock('@/hooks/queries/use-flow-agile-queries', () => ({
   useProjectDelivery: () => state.delivery,
   useSprint: () => state.sprint,
+  useProjectSprints: () => ({ data: [] }),
   useSprintReport: () => state.report,
   useRetroCards: () => state.retro,
   useCreateRetroCard: () => ({ mutate: state.createCard, isPending: false }),
@@ -158,7 +159,7 @@ const query = <T,>(data: T | undefined, extra: Partial<Query<T>> = {}): Query<T>
 });
 
 beforeEach(() => {
-  state.delivery = { available: true, isLoading: false };
+  state.delivery = { available: true, isLoading: false, usesSprints: true };
   state.sprint = query(sprint());
   state.report = query(report());
   state.items = query([]);
@@ -184,7 +185,7 @@ describe('SprintLayout', () => {
     );
 
   it('says sprints are not available on an edition without them', () => {
-    state.delivery = { available: false, isLoading: false };
+    state.delivery = { available: false, isLoading: false, usesSprints: false };
     renderLayout();
     expect(screen.getByText('Sprints aren’t available on this edition.')).toBeInTheDocument();
   });
@@ -256,7 +257,7 @@ describe('SprintBoardPage', () => {
 
 describe('SprintReportPage', () => {
   it('shows nothing where sprints are not available', () => {
-    state.delivery = { available: false, isLoading: false };
+    state.delivery = { available: false, isLoading: false, usesSprints: false };
     const { container } = render(wrap(<SprintReportPage />));
     expect(container).toBeEmptyDOMElement();
   });

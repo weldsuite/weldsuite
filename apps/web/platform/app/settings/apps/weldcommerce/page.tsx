@@ -9,6 +9,7 @@
  */
 
 import { useCallback } from 'react';
+import { CreditCard, Globe, Settings2, Store } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
@@ -52,10 +53,10 @@ function SettingsContent() {
   );
 
   const tabs: PageTab[] = [
-    { id: 'general', label: t.channels.tabs.general },
-    ...(showChannels ? [{ id: 'channels', label: t.channels.tabs.channels }] : []),
-    ...(showPayments ? [{ id: 'payments', label: t.channels.tabs.payments }] : []),
-    ...(showOnlineStore ? [{ id: 'online-store', label: t.onlineStore.settingsTab.tab }] : []),
+    { id: 'general', label: t.channels.tabs.general, icon: Settings2 },
+    ...(showChannels ? [{ id: 'channels', label: t.channels.tabs.channels, icon: Store }] : []),
+    ...(showPayments ? [{ id: 'payments', label: t.channels.tabs.payments, icon: CreditCard }] : []),
+    ...(showOnlineStore ? [{ id: 'online-store', label: t.onlineStore.settingsTab.tab, icon: Globe }] : []),
   ];
 
   return (

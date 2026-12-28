@@ -175,6 +175,46 @@ export const sprintSchema = z
   .passthrough();
 export type Sprint = z.infer<typeof sprintSchema>;
 
+// ── Flow report ─────────────────────────────────────────────────────────────
+
+/** The longest period the flow report covers, both days included. */
+export const FLOW_REPORT_MAX_DAYS = 366;
+
+export const cycleTimeItemSchema = z.object({
+  id: z.string(),
+  number: z.number().nullable(),
+  title: z.string(),
+  type: z.string().nullable(),
+  startedAt: z.string(),
+  completedAt: z.string(),
+  /** From first in progress to done. */
+  days: z.number(),
+});
+export type CycleTimeItem = z.infer<typeof cycleTimeItemSchema>;
+
+/**
+ * `GET /api/project-analytics/projects/:id/flow`: the cycle time of the items
+ * finished in a period, and how many items were in each stage per day. Items
+ * are the project's top-level tasks without epics and features; days are UTC.
+ */
+export const flowReportSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  cycleTime: z.object({
+    /** In days; null when no item has a cycle time. */
+    summary: z.object({ count: z.number(), average: z.number().nullable(), p50: z.number().nullable(), p85: z.number().nullable() }),
+    /** Finished items that never were in progress, so they have no cycle time. */
+    withoutStart: z.number(),
+    items: z.array(cycleTimeItemSchema),
+  }),
+  cumulativeFlow: z.object({
+    /** In board order; a day's `counts` follow it. */
+    stages: z.array(z.object({ id: z.string(), name: z.string(), color: z.string().nullable(), status: z.string() })),
+    days: z.array(z.object({ date: z.string(), counts: z.array(z.number()) })),
+  }),
+});
+export type FlowReport = z.infer<typeof flowReportSchema>;
+
 /** `POST /api/sprints`. */
 export const createSprintInputSchema = z.object({
   projectId: identifier,

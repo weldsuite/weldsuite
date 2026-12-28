@@ -249,7 +249,7 @@ pub async fn validate_invoice_for_finalize(
                 .collect();
             if !missing.is_empty() {
                 check.errors.push(format!(
-                    "Entity is missing legally required invoice fields: {}. Add them under Settings > Entities > (this entity) > Edit before finalizing.",
+                    "Entity is missing legally required invoice fields: {}. Add them under Settings > Bookkeeping & payroll > (this entity) > Edit before finalizing.",
                     missing.join(", ")
                 ));
             }

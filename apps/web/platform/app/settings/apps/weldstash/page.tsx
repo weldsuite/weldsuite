@@ -23,9 +23,7 @@ export default function WeldStashSettingsPage() {
         <p className="text-muted-foreground">{ts.description}</p>
       </div>
       <SettingsTab />
-      <div className="mx-auto max-w-3xl px-6 pb-6">
-        <CarriersSection />
-      </div>
+      <CarriersSection />
     </div>
   );
 }

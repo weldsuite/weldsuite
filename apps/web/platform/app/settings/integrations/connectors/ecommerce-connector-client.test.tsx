@@ -169,7 +169,8 @@ describe('EcommerceConnectorSettingsPage', () => {
     mocks.catalog.data = { data: [entry('picqer')] };
     renderPage('picqer');
     expect(screen.getByRole('region', { name: en.settings.integrations.picqer.title })).toHaveAttribute('data-connected', 'false');
-    expect(screen.getByText(tc.noStores)).toBeInTheDocument();
+    // A warehouse program has accounts, no stores.
+    expect(screen.getByText(tc.noAccounts)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: tc.connect }));
     expect(screen.getByRole('dialog', { name: 'connect' })).toHaveTextContent('picqer');
     fireEvent.click(screen.getByText('close-connect'));

@@ -56,7 +56,7 @@ import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
 import { ConsumerOrderTerms, useOrderButtonText } from '@/components/billing/consumer-order';
 import { useLockedAppsConfirm } from '@/components/billing/use-locked-apps-confirm';
 import { offeredPlans, planCardFeatures } from '@/components/settings/plan-features';
-import { billedSeats, hasRunningPlan, markInclVat, planPeopleText } from '@/components/settings/plan-pricing';
+import { billedSeats, hasRunningPlan, markInclVat, planPeopleText, priceFractionDigits } from '@/components/settings/plan-pricing';
 
 interface PricingDialogProps {
   open: boolean;
@@ -473,6 +473,7 @@ function PlanPrice({
   // sales-led plan without a price.
   const noPublicPrice = plan.priceOnRequest === true || (isContact && plan.monthlyPrice === 0);
   const saving = annualSavingPercent(plan);
+  const cents = isAnnual ? Math.round(yearlyPriceOf(plan) / 12) : plan.monthlyPrice;
   return (
   <div className="mb-1">
     <div className="flex items-center gap-2">
@@ -481,10 +482,8 @@ function PlanPrice({
           ? t('sweep.settings.billing.onRequest')
           : (
             <NumberFlow
-              value={isAnnual
-                ? Math.round(yearlyPriceOf(plan) / 12) / 100
-                : plan.monthlyPrice / 100}
-              format={{ style: 'currency', currency: planCurrency(plan), currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 2 }}
+              value={cents / 100}
+              format={{ style: 'currency', currency: planCurrency(plan), currencyDisplay: 'narrowSymbol', ...priceFractionDigits(cents) }}
               transformTiming={{ duration: 400, easing: 'ease-out' }}
             />
           )}

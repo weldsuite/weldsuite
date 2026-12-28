@@ -1689,10 +1689,11 @@ export const GanttToday: FC<GanttTodayProps> = ({ className }) => {
     >
       <div
         className={cn(
-          'group pointer-events-auto sticky top-0 flex select-auto flex-col flex-nowrap items-center justify-center whitespace-nowrap rounded-b-md px-2 py-1 text-white text-xs',
+          'group pointer-events-auto sticky flex select-auto flex-col flex-nowrap items-center justify-center whitespace-nowrap rounded-b-md px-2 py-1 text-white text-xs',
           className
         )}
-        style={{ backgroundColor: '#2563eb' }}
+        // Hangs under the header, so it never covers the year or the dates in it.
+        style={{ backgroundColor: '#2563eb', top: gantt.headerHeight, marginTop: gantt.headerHeight }}
       >
         {label}
         <span className="max-h-[0] overflow-hidden opacity-80 transition-all group-hover:max-h-[2rem]">

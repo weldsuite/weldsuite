@@ -1479,6 +1479,7 @@ function StartTimerDialog({
             size="icon"
             className="h-6 w-6"
             onClick={() => setShowTimerDialog(false)}
+            aria-label={st('common.actions.close')}
           >
             <X className="h-3.5 w-3.5" />
           </Button>
@@ -1955,7 +1956,8 @@ export default function TimesheetPage() {
     // Round time if enabled
     if (newEntryRoundTo !== 'none') {
       const roundToMinutes = Number.parseInt(newEntryRoundTo);
-      totalMinutes = Math.round(totalMinutes / roundToMinutes) * roundToMinutes;
+      // At least one step: a short call never rounds down to nothing.
+      totalMinutes = Math.max(roundToMinutes, Math.round(totalMinutes / roundToMinutes) * roundToMinutes);
     }
 
     // Mirror of the API's 24h/day cap (it also counts entries from other
@@ -2374,6 +2376,7 @@ export default function TimesheetPage() {
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0"
+              aria-label={st('projects.recentProjects.previous')}
               onClick={viewMode === 'week' ? goToPreviousWeek : goToPreviousMonth}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -2382,6 +2385,7 @@ export default function TimesheetPage() {
               variant="ghost"
               size="sm"
               className="h-8 w-8 p-0"
+              aria-label={st('projects.recentProjects.next')}
               onClick={viewMode === 'week' ? goToNextWeek : goToNextMonth}
             >
               <ChevronRight className="h-4 w-4" />

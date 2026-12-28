@@ -208,7 +208,6 @@ import { Route as PreviewWeldstashAnalyticsRouteImport } from './routes/preview/
 import { Route as SDriveTokenRouteImport } from './routes/s/drive/$token'
 import { Route as SPanelTokenRouteImport } from './routes/s/panel/$token'
 import { Route as SettingsActivityIndexRouteImport } from './routes/settings/activity/index'
-import { Route as SettingsAdvancedIndexRouteImport } from './routes/settings/advanced/index'
 import { Route as SettingsAiIndexRouteImport } from './routes/settings/ai/index'
 import { Route as SettingsApiKeysIndexRouteImport } from './routes/settings/api-keys/index'
 import { Route as SettingsAppearanceIndexRouteImport } from './routes/settings/appearance/index'
@@ -246,7 +245,6 @@ import { Route as SettingsNotificationsIndexRouteImport } from './routes/setting
 import { Route as SettingsObjectTemplatesIndexRouteImport } from './routes/settings/object-templates/index'
 import { Route as SettingsOutsideEuIndexRouteImport } from './routes/settings/outside-eu/index'
 import { Route as SettingsPlansIndexRouteImport } from './routes/settings/plans/index'
-import { Route as SettingsPrivacyIndexRouteImport } from './routes/settings/privacy/index'
 import { Route as SettingsRolesIndexRouteImport } from './routes/settings/roles/index'
 import { Route as SettingsSecurityIndexRouteImport } from './routes/settings/security/index'
 import { Route as SettingsShortcutsIndexRouteImport } from './routes/settings/shortcuts/index'
@@ -798,6 +796,7 @@ import { Route as WeldbooksBankingStatementsIdReportIndexRouteImport } from './r
 import { Route as WelddeskHelpCenterArticlesIdEditIndexRouteImport } from './routes/welddesk/help-center/articles/$id/edit/index'
 import { Route as WeldflowProjectProjectIdAnalyticsIdIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/$id/index'
 import { Route as WeldflowProjectProjectIdAnalyticsBuilderIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/builder/index'
+import { Route as WeldflowProjectProjectIdAnalyticsFlowIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/flow/index'
 import { Route as WeldflowProjectProjectIdAnalyticsSprintsIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/sprints/index'
 import { Route as WeldflowProjectProjectIdDocumentsFileIdIndexRouteImport } from './routes/weldflow/project/$projectId/documents/$fileId/index'
 import { Route as WeldflowProjectProjectIdEpicsEpicIdIndexRouteImport } from './routes/weldflow/project/$projectId/epics/$epicId/index'
@@ -1830,11 +1829,6 @@ const SettingsActivityIndexRoute = SettingsActivityIndexRouteImport.update({
   path: '/activity/',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
-const SettingsAdvancedIndexRoute = SettingsAdvancedIndexRouteImport.update({
-  id: '/advanced/',
-  path: '/advanced/',
-  getParentRoute: () => SettingsRouteRoute,
-} as any)
 const SettingsAiIndexRoute = SettingsAiIndexRouteImport.update({
   id: '/ai/',
   path: '/ai/',
@@ -2029,11 +2023,6 @@ const SettingsOutsideEuIndexRoute = SettingsOutsideEuIndexRouteImport.update({
 const SettingsPlansIndexRoute = SettingsPlansIndexRouteImport.update({
   id: '/plans/',
   path: '/plans/',
-  getParentRoute: () => SettingsRouteRoute,
-} as any)
-const SettingsPrivacyIndexRoute = SettingsPrivacyIndexRouteImport.update({
-  id: '/privacy/',
-  path: '/privacy/',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsRolesIndexRoute = SettingsRolesIndexRouteImport.update({
@@ -5151,6 +5140,12 @@ const WeldflowProjectProjectIdAnalyticsBuilderIndexRoute =
     path: '/analytics/builder/',
     getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
   } as any)
+const WeldflowProjectProjectIdAnalyticsFlowIndexRoute =
+  WeldflowProjectProjectIdAnalyticsFlowIndexRouteImport.update({
+    id: '/analytics/flow/',
+    path: '/analytics/flow/',
+    getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
+  } as any)
 const WeldflowProjectProjectIdAnalyticsSprintsIndexRoute =
   WeldflowProjectProjectIdAnalyticsSprintsIndexRouteImport.update({
     id: '/analytics/sprints/',
@@ -5537,7 +5532,6 @@ export interface FileRoutesByFullPath {
   '/preview/weldsign/': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides/': typeof PreviewWeldslidesIndexRoute
   '/settings/activity/': typeof SettingsActivityIndexRoute
-  '/settings/advanced/': typeof SettingsAdvancedIndexRoute
   '/settings/ai/': typeof SettingsAiIndexRoute
   '/settings/api-keys/': typeof SettingsApiKeysIndexRoute
   '/settings/appearance/': typeof SettingsAppearanceIndexRoute
@@ -5556,7 +5550,6 @@ export interface FileRoutesByFullPath {
   '/settings/object-templates/': typeof SettingsObjectTemplatesIndexRoute
   '/settings/outside-eu/': typeof SettingsOutsideEuIndexRoute
   '/settings/plans/': typeof SettingsPlansIndexRoute
-  '/settings/privacy/': typeof SettingsPrivacyIndexRoute
   '/settings/roles/': typeof SettingsRolesIndexRoute
   '/settings/security/': typeof SettingsSecurityIndexRoute
   '/settings/shortcuts/': typeof SettingsShortcutsIndexRoute
@@ -6074,6 +6067,7 @@ export interface FileRoutesByFullPath {
   '/welddesk/help-center/articles/$id/edit/': typeof WelddeskHelpCenterArticlesIdEditIndexRoute
   '/weldflow/project/$projectId/analytics/$id/': typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   '/weldflow/project/$projectId/analytics/builder/': typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  '/weldflow/project/$projectId/analytics/flow/': typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   '/weldflow/project/$projectId/analytics/sprints/': typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   '/weldflow/project/$projectId/documents/$fileId/': typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   '/weldflow/project/$projectId/epics/$epicId/': typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -6274,7 +6268,6 @@ export interface FileRoutesByTo {
   '/preview/weldsign': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides': typeof PreviewWeldslidesIndexRoute
   '/settings/activity': typeof SettingsActivityIndexRoute
-  '/settings/advanced': typeof SettingsAdvancedIndexRoute
   '/settings/ai': typeof SettingsAiIndexRoute
   '/settings/api-keys': typeof SettingsApiKeysIndexRoute
   '/settings/appearance': typeof SettingsAppearanceIndexRoute
@@ -6293,7 +6286,6 @@ export interface FileRoutesByTo {
   '/settings/object-templates': typeof SettingsObjectTemplatesIndexRoute
   '/settings/outside-eu': typeof SettingsOutsideEuIndexRoute
   '/settings/plans': typeof SettingsPlansIndexRoute
-  '/settings/privacy': typeof SettingsPrivacyIndexRoute
   '/settings/roles': typeof SettingsRolesIndexRoute
   '/settings/security': typeof SettingsSecurityIndexRoute
   '/settings/shortcuts': typeof SettingsShortcutsIndexRoute
@@ -6803,6 +6795,7 @@ export interface FileRoutesByTo {
   '/welddesk/help-center/articles/$id/edit': typeof WelddeskHelpCenterArticlesIdEditIndexRoute
   '/weldflow/project/$projectId/analytics/$id': typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   '/weldflow/project/$projectId/analytics/builder': typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  '/weldflow/project/$projectId/analytics/flow': typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   '/weldflow/project/$projectId/analytics/sprints': typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   '/weldflow/project/$projectId/documents/$fileId': typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   '/weldflow/project/$projectId/epics/$epicId': typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -7080,7 +7073,6 @@ export interface FileRoutesById {
   '/preview/weldsign/': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides/': typeof PreviewWeldslidesIndexRoute
   '/settings/activity/': typeof SettingsActivityIndexRoute
-  '/settings/advanced/': typeof SettingsAdvancedIndexRoute
   '/settings/ai/': typeof SettingsAiIndexRoute
   '/settings/api-keys/': typeof SettingsApiKeysIndexRoute
   '/settings/appearance/': typeof SettingsAppearanceIndexRoute
@@ -7099,7 +7091,6 @@ export interface FileRoutesById {
   '/settings/object-templates/': typeof SettingsObjectTemplatesIndexRoute
   '/settings/outside-eu/': typeof SettingsOutsideEuIndexRoute
   '/settings/plans/': typeof SettingsPlansIndexRoute
-  '/settings/privacy/': typeof SettingsPrivacyIndexRoute
   '/settings/roles/': typeof SettingsRolesIndexRoute
   '/settings/security/': typeof SettingsSecurityIndexRoute
   '/settings/shortcuts/': typeof SettingsShortcutsIndexRoute
@@ -7617,6 +7608,7 @@ export interface FileRoutesById {
   '/welddesk/help-center/articles/$id/edit/': typeof WelddeskHelpCenterArticlesIdEditIndexRoute
   '/weldflow/project/$projectId/analytics/$id/': typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   '/weldflow/project/$projectId/analytics/builder/': typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  '/weldflow/project/$projectId/analytics/flow/': typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   '/weldflow/project/$projectId/analytics/sprints/': typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   '/weldflow/project/$projectId/documents/$fileId/': typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   '/weldflow/project/$projectId/epics/$epicId/': typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -7895,7 +7887,6 @@ export interface FileRouteTypes {
     | '/preview/weldsign/'
     | '/preview/weldslides/'
     | '/settings/activity/'
-    | '/settings/advanced/'
     | '/settings/ai/'
     | '/settings/api-keys/'
     | '/settings/appearance/'
@@ -7914,7 +7905,6 @@ export interface FileRouteTypes {
     | '/settings/object-templates/'
     | '/settings/outside-eu/'
     | '/settings/plans/'
-    | '/settings/privacy/'
     | '/settings/roles/'
     | '/settings/security/'
     | '/settings/shortcuts/'
@@ -8432,6 +8422,7 @@ export interface FileRouteTypes {
     | '/welddesk/help-center/articles/$id/edit/'
     | '/weldflow/project/$projectId/analytics/$id/'
     | '/weldflow/project/$projectId/analytics/builder/'
+    | '/weldflow/project/$projectId/analytics/flow/'
     | '/weldflow/project/$projectId/analytics/sprints/'
     | '/weldflow/project/$projectId/documents/$fileId/'
     | '/weldflow/project/$projectId/epics/$epicId/'
@@ -8632,7 +8623,6 @@ export interface FileRouteTypes {
     | '/preview/weldsign'
     | '/preview/weldslides'
     | '/settings/activity'
-    | '/settings/advanced'
     | '/settings/ai'
     | '/settings/api-keys'
     | '/settings/appearance'
@@ -8651,7 +8641,6 @@ export interface FileRouteTypes {
     | '/settings/object-templates'
     | '/settings/outside-eu'
     | '/settings/plans'
-    | '/settings/privacy'
     | '/settings/roles'
     | '/settings/security'
     | '/settings/shortcuts'
@@ -9161,6 +9150,7 @@ export interface FileRouteTypes {
     | '/welddesk/help-center/articles/$id/edit'
     | '/weldflow/project/$projectId/analytics/$id'
     | '/weldflow/project/$projectId/analytics/builder'
+    | '/weldflow/project/$projectId/analytics/flow'
     | '/weldflow/project/$projectId/analytics/sprints'
     | '/weldflow/project/$projectId/documents/$fileId'
     | '/weldflow/project/$projectId/epics/$epicId'
@@ -9437,7 +9427,6 @@ export interface FileRouteTypes {
     | '/preview/weldsign/'
     | '/preview/weldslides/'
     | '/settings/activity/'
-    | '/settings/advanced/'
     | '/settings/ai/'
     | '/settings/api-keys/'
     | '/settings/appearance/'
@@ -9456,7 +9445,6 @@ export interface FileRouteTypes {
     | '/settings/object-templates/'
     | '/settings/outside-eu/'
     | '/settings/plans/'
-    | '/settings/privacy/'
     | '/settings/roles/'
     | '/settings/security/'
     | '/settings/shortcuts/'
@@ -9974,6 +9962,7 @@ export interface FileRouteTypes {
     | '/welddesk/help-center/articles/$id/edit/'
     | '/weldflow/project/$projectId/analytics/$id/'
     | '/weldflow/project/$projectId/analytics/builder/'
+    | '/weldflow/project/$projectId/analytics/flow/'
     | '/weldflow/project/$projectId/analytics/sprints/'
     | '/weldflow/project/$projectId/documents/$fileId/'
     | '/weldflow/project/$projectId/epics/$epicId/'
@@ -11491,13 +11480,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsActivityIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
-    '/settings/advanced/': {
-      id: '/settings/advanced/'
-      path: '/advanced'
-      fullPath: '/settings/advanced/'
-      preLoaderRoute: typeof SettingsAdvancedIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
     '/settings/ai/': {
       id: '/settings/ai/'
       path: '/ai'
@@ -11755,13 +11737,6 @@ declare module '@tanstack/react-router' {
       path: '/plans'
       fullPath: '/settings/plans/'
       preLoaderRoute: typeof SettingsPlansIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
-    '/settings/privacy/': {
-      id: '/settings/privacy/'
-      path: '/privacy'
-      fullPath: '/settings/privacy/'
-      preLoaderRoute: typeof SettingsPrivacyIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/roles/': {
@@ -15621,6 +15596,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRouteImport
       parentRoute: typeof WeldflowProjectProjectIdRouteRoute
     }
+    '/weldflow/project/$projectId/analytics/flow/': {
+      id: '/weldflow/project/$projectId/analytics/flow/'
+      path: '/analytics/flow'
+      fullPath: '/weldflow/project/$projectId/analytics/flow/'
+      preLoaderRoute: typeof WeldflowProjectProjectIdAnalyticsFlowIndexRouteImport
+      parentRoute: typeof WeldflowProjectProjectIdRouteRoute
+    }
     '/weldflow/project/$projectId/analytics/sprints/': {
       id: '/weldflow/project/$projectId/analytics/sprints/'
       path: '/analytics/sprints'
@@ -15928,7 +15910,6 @@ interface SettingsRouteRouteChildren {
   SettingsCustomObjectsObjectIdRoute: typeof SettingsCustomObjectsObjectIdRoute
   SettingsIntegrationsCallbackRoute: typeof SettingsIntegrationsCallbackRoute
   SettingsActivityIndexRoute: typeof SettingsActivityIndexRoute
-  SettingsAdvancedIndexRoute: typeof SettingsAdvancedIndexRoute
   SettingsAiIndexRoute: typeof SettingsAiIndexRoute
   SettingsApiKeysIndexRoute: typeof SettingsApiKeysIndexRoute
   SettingsAppearanceIndexRoute: typeof SettingsAppearanceIndexRoute
@@ -15947,7 +15928,6 @@ interface SettingsRouteRouteChildren {
   SettingsObjectTemplatesIndexRoute: typeof SettingsObjectTemplatesIndexRoute
   SettingsOutsideEuIndexRoute: typeof SettingsOutsideEuIndexRoute
   SettingsPlansIndexRoute: typeof SettingsPlansIndexRoute
-  SettingsPrivacyIndexRoute: typeof SettingsPrivacyIndexRoute
   SettingsRolesIndexRoute: typeof SettingsRolesIndexRoute
   SettingsSecurityIndexRoute: typeof SettingsSecurityIndexRoute
   SettingsShortcutsIndexRoute: typeof SettingsShortcutsIndexRoute
@@ -16009,7 +15989,6 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsCustomObjectsObjectIdRoute: SettingsCustomObjectsObjectIdRoute,
   SettingsIntegrationsCallbackRoute: SettingsIntegrationsCallbackRoute,
   SettingsActivityIndexRoute: SettingsActivityIndexRoute,
-  SettingsAdvancedIndexRoute: SettingsAdvancedIndexRoute,
   SettingsAiIndexRoute: SettingsAiIndexRoute,
   SettingsApiKeysIndexRoute: SettingsApiKeysIndexRoute,
   SettingsAppearanceIndexRoute: SettingsAppearanceIndexRoute,
@@ -16028,7 +16007,6 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsObjectTemplatesIndexRoute: SettingsObjectTemplatesIndexRoute,
   SettingsOutsideEuIndexRoute: SettingsOutsideEuIndexRoute,
   SettingsPlansIndexRoute: SettingsPlansIndexRoute,
-  SettingsPrivacyIndexRoute: SettingsPrivacyIndexRoute,
   SettingsRolesIndexRoute: SettingsRolesIndexRoute,
   SettingsSecurityIndexRoute: SettingsSecurityIndexRoute,
   SettingsShortcutsIndexRoute: SettingsShortcutsIndexRoute,
@@ -16929,6 +16907,7 @@ interface WeldflowProjectProjectIdRouteRouteChildren {
   WeldflowProjectProjectIdWorkloadIndexRoute: typeof WeldflowProjectProjectIdWorkloadIndexRoute
   WeldflowProjectProjectIdAnalyticsIdIndexRoute: typeof WeldflowProjectProjectIdAnalyticsIdIndexRoute
   WeldflowProjectProjectIdAnalyticsBuilderIndexRoute: typeof WeldflowProjectProjectIdAnalyticsBuilderIndexRoute
+  WeldflowProjectProjectIdAnalyticsFlowIndexRoute: typeof WeldflowProjectProjectIdAnalyticsFlowIndexRoute
   WeldflowProjectProjectIdAnalyticsSprintsIndexRoute: typeof WeldflowProjectProjectIdAnalyticsSprintsIndexRoute
   WeldflowProjectProjectIdDocumentsFileIdIndexRoute: typeof WeldflowProjectProjectIdDocumentsFileIdIndexRoute
   WeldflowProjectProjectIdEpicsEpicIdIndexRoute: typeof WeldflowProjectProjectIdEpicsEpicIdIndexRoute
@@ -16989,6 +16968,8 @@ const WeldflowProjectProjectIdRouteRouteChildren: WeldflowProjectProjectIdRouteR
       WeldflowProjectProjectIdAnalyticsIdIndexRoute,
     WeldflowProjectProjectIdAnalyticsBuilderIndexRoute:
       WeldflowProjectProjectIdAnalyticsBuilderIndexRoute,
+    WeldflowProjectProjectIdAnalyticsFlowIndexRoute:
+      WeldflowProjectProjectIdAnalyticsFlowIndexRoute,
     WeldflowProjectProjectIdAnalyticsSprintsIndexRoute:
       WeldflowProjectProjectIdAnalyticsSprintsIndexRoute,
     WeldflowProjectProjectIdDocumentsFileIdIndexRoute:

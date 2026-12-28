@@ -4,7 +4,7 @@
  */
 export const weldbooksUsSettings = {
   title: 'WeldBooks',
-  description: 'Dimensions, tax rates, sales tax and vendor payments of a legal entity.',
+  description: 'How WeldBooks books for one legal entity.',
   tabs: {
     dimensions: 'Dimensions',
     taxRates: 'Tax rates',

@@ -372,8 +372,15 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
+  // WeldAds. Icon-only logo, same as WeldBound.
   weldads: {
     lucideIcon: Megaphone,
+    icon: '/assets/images/weldads/icon.svg?v=1',
+    logo: {
+      iconLight: '/assets/images/weldads/logo-light.svg?v=1',
+      iconDark: '/assets/images/weldads/logo-dark.svg?v=1',
+    },
+    sidebarIconClass: 'h-6 w-6 object-contain',
   },
   // WeldKnow (workspace wiki / knowledge base). Icon-only logo like WeldSheets:
   // a filled square with three book spines cut out, the last one leaning —

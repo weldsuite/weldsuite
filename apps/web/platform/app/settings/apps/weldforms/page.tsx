@@ -4,6 +4,7 @@
  * (EU and self-hosted) and the month's usage.
  */
 
+import { planNameFromSlug } from '@/components/settings/plan-features';
 import { useMemo, useState } from 'react';
 import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -83,7 +84,7 @@ export default function WeldFormsSettingsPage() {
                 <span className="tabular-nums">{usage.data.limit === null ? format(tw.unlimited, { used: usage.data.used }) : format(tw.usedOf, { used: usage.data.used, limit: usage.data.limit })}</span>
               </div>
               {usage.data.limit !== null && <Progress value={Math.min(100, (usage.data.used / Math.max(1, usage.data.limit)) * 100)} className="h-2" aria-label={tw.completedResponses} />}
-              {usage.data.plan && <p className="text-xs text-muted-foreground">{format(tw.plan, { plan: usage.data.plan })}</p>}
+              {usage.data.plan && <p className="text-xs text-muted-foreground">{format(tw.plan, { plan: planNameFromSlug(usage.data.plan) })}</p>}
             </div>
           </Section>
         )}

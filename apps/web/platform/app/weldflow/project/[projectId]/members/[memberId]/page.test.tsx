@@ -7,6 +7,7 @@ import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
 import { membersApi } from '@/app/weldflow/lib/api-client';
 
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
 const push = vi.hoisted(() => vi.fn());
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/router', () => ({

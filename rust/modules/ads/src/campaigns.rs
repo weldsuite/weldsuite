@@ -66,18 +66,8 @@ fn js_slice_to<T>(mut rows: Vec<T>, end: f64) -> Vec<T> {
     rows
 }
 
-/// One of the list's filters, in the order the route builds them.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Filter {
-    Live,
-    Account,
-    Status,
-    SyncStatus,
-    Search,
-}
-
 /// `GET /api/ad-campaigns`: the live campaigns with their account, most
-/// recently updated first, paged by a cursor on `(created_at, id)`.
+/// recently updated first, paged by a cursor on `(updated_at, id)`.
 pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let query = query_values(query.as_deref());
     let param = |name: &str| query_param(&query, name).filter(|value| !value.is_empty());
@@ -161,17 +151,13 @@ impl CampaignRow {
     }
 }
 
-/// The keyset operands: the cursor campaign's `createdAt` as JavaScript read
-/// it (milliseconds) and its id.
+/// The keyset operands, in the list's order: the cursor campaign's
+/// `updated_at` and its id.
 type Cursor = (PrimitiveDateTime, String);
 
-/// The filters the list and its count share; `live` is
-/// `isNull(adCampaigns.deletedAt)`.
-fn filtered(live: bool, [account, status, sync_status, search]: [Option<String>; 4]) -> Condition {
-    let mut all = Condition::all();
-    if live {
-        all = all.add(ad_campaigns::Column::DeletedAt.is_null());
-    }
+/// The live campaigns the filters keep: what the list shows and counts.
+fn filtered([account, status, sync_status, search]: [Option<String>; 4]) -> Condition {
+    let mut all = Condition::all().add(ad_campaigns::Column::DeletedAt.is_null());
     if let Some(account) = account {
         all = all.add(ad_campaigns::Column::AdAccountId.eq(account));
     }
@@ -187,13 +173,13 @@ fn filtered(live: bool, [account, status, sync_status, search]: [Option<String>;
     all
 }
 
-/// `or(lt(createdAt, at), and(eq(createdAt, at), lt(id, id)))`.
+/// What comes after the cursor in the list's order.
 fn before((at, id): Cursor) -> Condition {
     Condition::any()
-        .add(ad_campaigns::Column::CreatedAt.lt(at))
+        .add(ad_campaigns::Column::UpdatedAt.lt(at))
         .add(
             Condition::all()
-                .add(ad_campaigns::Column::CreatedAt.eq(at))
+                .add(ad_campaigns::Column::UpdatedAt.eq(at))
                 .add(ad_campaigns::Column::Id.lt(id)),
         )
 }
@@ -201,75 +187,36 @@ fn before((at, id): Cursor) -> Condition {
 async fn list_page(
     caller: &Caller,
     limit: f64,
-    [account, status, sync_status, search]: [Option<String>; 4],
+    filters: [Option<String>; 4],
     cursor_id: Option<String>,
 ) -> Result<Response, DbErr> {
     let db = orm(&caller.db);
-    let mut cursor: Option<Cursor> = None;
-    if let Some(id) = &cursor_id {
-        let found: Option<(PrimitiveDateTime, String)> = ad_campaigns::Entity::find()
-            .select_only()
-            .columns([ad_campaigns::Column::CreatedAt, ad_campaigns::Column::Id])
-            .filter(ad_campaigns::Column::Id.eq(id))
-            .into_tuple()
-            .one(&db)
-            .await?;
-        cursor = found
-            .map(|(created_at, id)| (weldsuite_db::utc_timestamp(created_at.assume_utc()), id));
-    }
-
-    // The count takes the filters without the cursor's condition, which the
-    // route does by dropping the last condition whenever a cursor was given:
-    // with an unknown cursor that is the last filter.
-    let mut counted: Vec<Filter> = vec![Filter::Live];
-    for (filter, value) in [
-        (Filter::Account, &account),
-        (Filter::Status, &status),
-        (Filter::SyncStatus, &sync_status),
-        (Filter::Search, &search),
-    ] {
-        if value.is_some() {
-            counted.push(filter);
+    let cursor: Option<Cursor> = match cursor_id {
+        Some(id) => {
+            ad_campaigns::Entity::find()
+                .select_only()
+                .columns([ad_campaigns::Column::UpdatedAt, ad_campaigns::Column::Id])
+                .filter(ad_campaigns::Column::Id.eq(id))
+                .into_tuple()
+                .one(&db)
+                .await?
         }
-    }
-    if cursor_id.is_some() && cursor.is_none() {
-        counted.pop();
-    }
-    let counts = |filter: Filter, value: &Option<String>| {
-        if counted.contains(&filter) {
-            value.clone()
-        } else {
-            None
-        }
+        None => None,
     };
 
     // `limit + 1` rows; Drizzle leaves out a limit that is not a number >= 0.
     let probe = limit + 1.0;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let sql_limit = (probe >= 0.0).then_some(probe as u64);
-    let mut conditions = filtered(
-        true,
-        [
-            account.clone(),
-            status.clone(),
-            sync_status.clone(),
-            search.clone(),
-        ],
-    );
+    let listed = filtered(filters);
+    let mut conditions = listed.clone();
     if let Some(cursor) = cursor {
         conditions = conditions.add(before(cursor));
     }
     let found = page(&db, conditions, sql_limit).await?;
+    // The whole list, whichever page this is.
     let total = ad_campaigns::Entity::find()
-        .filter(filtered(
-            counted.contains(&Filter::Live),
-            [
-                counts(Filter::Account, &account),
-                counts(Filter::Status, &status),
-                counts(Filter::SyncStatus, &sync_status),
-                counts(Filter::Search, &search),
-            ],
-        ))
+        .filter(listed)
         .count(&db)
         .await?;
 

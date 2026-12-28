@@ -196,7 +196,7 @@ export default function GoogleCalendarSettingsPage() {
         provider="Google"
         providerIcon={googleIcon}
         // Without the sync, the workflow connection is the page's one connect: its button sits in the header.
-        headerAction={syncAvailable ? undefined : <WorkflowConnectionAction state={workflow} />}
+        headerAction={syncAvailable ? undefined : <WorkflowConnectionAction state={workflow} outsideEuCode="google_calendar" />}
         resources={[
           { label: st('sweep.settings.integrationConnectionCard.website'), href: 'https://calendar.google.com', icon: Globe },
           { label: st('sweep.settings.integrationConnectionCard.documentation'), href: 'https://developers.google.com/calendar', icon: FileText },
@@ -338,6 +338,9 @@ export default function GoogleCalendarSettingsPage() {
           type="google_calendar"
           providerName={ts.title}
           showAction={syncAvailable}
+          // The sync above has its own connect: say that this is another one.
+          connectLabel={syncAvailable ? ts.workflowConnectLabel : undefined}
+          note={syncAvailable ? ts.workflowNote : undefined}
         />
       </IntegrationDetailLayout>
 

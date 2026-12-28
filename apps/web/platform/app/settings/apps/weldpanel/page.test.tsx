@@ -48,7 +48,7 @@ describe('WeldPanel settings: usage', () => {
     expect(screen.getByText('1,000 of 5,000')).toBeTruthy();
     expect(screen.getAllByText('40% of your allowance')).toHaveLength(1);
     expect(screen.getByText('Marketing site')).toBeTruthy();
-    expect(screen.getByText('Plan: business')).toBeTruthy();
+    expect(screen.getByText('Plan: Business')).toBeTruthy();
     expect(screen.getByText('November 2026')).toBeTruthy();
     expect(screen.getByText('Events: 25 months')).toBeTruthy();
     expect(screen.getByText('Recordings: 30 days')).toBeTruthy();

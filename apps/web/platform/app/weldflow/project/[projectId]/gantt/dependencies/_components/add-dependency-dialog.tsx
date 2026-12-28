@@ -7,6 +7,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useCreateTaskDependency } from '@/hooks/queries/use-project-schedule-queries';
 import { wouldCycle } from '../_lib/gantt';
 import { taskLabel } from '../_lib/format';
+import { ChoiceSelect } from '@/app/weldflow/components/choice-select';
 
 export const FIELD_CLASS =
   'h-9 w-full rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50';
@@ -49,14 +50,13 @@ export function AddDependencyDialog({ open, onOpenChange, projectId, schedule, i
 
   const options = schedule.tasks.filter((task) => task.status !== 'cancelled');
   const taskSelect = (id: string, value: string, set: (next: string) => void) => (
-    <select id={id} className={FIELD_CLASS} value={value} onChange={(event) => set(event.target.value)}>
-      <option value="">{t.flowSchedule.dependencies.panel.pickTask}</option>
-      {options.map((task) => (
-        <option key={task.id} value={task.id}>
-          {`${taskLabel(task)} ${task.title}`}
-        </option>
-      ))}
-    </select>
+    <ChoiceSelect
+      id={id}
+      value={value}
+      onChange={set}
+      placeholder={t.flowSchedule.dependencies.panel.pickTask}
+      options={options.map((task) => ({ value: task.id, label: task.number === null ? task.title : `${taskLabel(task)} ${task.title}` }))}
+    />
   );
 
   return (
@@ -66,7 +66,7 @@ export function AddDependencyDialog({ open, onOpenChange, projectId, schedule, i
           <DialogTitle>{copy.title}</DialogTitle>
           <DialogDescription>{copy.description}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           <label className="grid gap-1 text-sm" htmlFor="dep-predecessor">
             {copy.predecessor}
             {taskSelect('dep-predecessor', predecessorId, setPredecessorId)}
@@ -78,13 +78,12 @@ export function AddDependencyDialog({ open, onOpenChange, projectId, schedule, i
           <div className="grid grid-cols-2 gap-3">
             <label className="grid gap-1 text-sm" htmlFor="dep-type">
               {copy.type}
-              <select id="dep-type" className={FIELD_CLASS} value={type} onChange={(event) => setType(event.target.value as DependencyType)}>
-                {TYPES.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {`${t.flowSchedule.linkTypes[kind]} · ${t.flowSchedule.linkTypeNames[kind]}`}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect
+                id="dep-type"
+                value={type}
+                onChange={setType}
+                options={TYPES.map((kind) => ({ value: kind, label: `${t.flowSchedule.linkTypes[kind]} · ${t.flowSchedule.linkTypeNames[kind]}` }))}
+              />
             </label>
             <label className="grid gap-1 text-sm" htmlFor="dep-lag">
               {copy.lag}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import { format, isValid, parse } from 'date-fns';
@@ -15,13 +15,14 @@ import type { InstantiateTemplateInput } from '@weldsuite/app-api-client/domains
 import type { ProjectRequest } from '@weldsuite/app-api-client/domains/flow-portfolio';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatMediumDate, useDateLocale } from '@/lib/i18n/date-locale';
+import { numberFieldText, parseLocaleNumber } from '@/lib/i18n/parse-number';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useCreateProjectFromTemplate } from '@/hooks/queries/use-project-closing-queries';
 import { TemplatePicker } from '@/app/weldflow/components/template-picker';
 import { TemplateProjectForm } from '@/app/weldflow/components/template-project-form';
 import { useConvertProjectRequest, useCreateProjectRequest, useUpdateProjectRequest } from '@/hooks/queries/use-flow-portfolio-queries';
 import { projectKeys } from '@/hooks/queries/use-projects-queries';
-import { AMOUNT, amount, formatMoney, needsText, parseNeededSkills } from '../_lib/intake';
+import { formatMoney, needsText, parseNeededSkills } from '../_lib/intake';
 
 const DATE = /^(\d{4}-\d{2}-\d{2})?$/;
 const DAY = 'yyyy-MM-dd';
@@ -31,26 +32,36 @@ function toDay(value: string): Date | undefined {
   const parsed = value ? parse(value, DAY, new Date()) : undefined;
   return parsed && isValid(parsed) ? parsed : undefined;
 }
-const requestSchema = z.object({
-  title: z.string().trim().min(1).max(255),
-  businessCase: z.string().max(10_000),
-  estimatedCost: z.string().regex(AMOUNT),
-  estimatedValue: z.string().regex(AMOUNT),
-  desiredStart: z.string().regex(DATE),
-  desiredEnd: z.string().regex(DATE),
-  needs: z.string().max(1000),
-});
-type RequestValues = z.infer<typeof requestSchema>;
+/** Amounts are typed as the person's own language writes them ("120,000" in English, "45.000" in Dutch). */
+const requestSchema = (intlLocale: string, errors: { titleRequired: string; amountInvalid: string }) => {
+  const amount = z
+    .string()
+    .refine((value) => value.trim() === '' || (parseLocaleNumber(value, intlLocale) ?? -1) >= 0, errors.amountInvalid);
+  return z.object({
+    title: z.string().trim().min(1, errors.titleRequired).max(255),
+    businessCase: z.string().max(10_000),
+    estimatedCost: amount,
+    estimatedValue: amount,
+    desiredStart: z.string().regex(DATE),
+    desiredEnd: z.string().regex(DATE),
+    needs: z.string().max(1000),
+  });
+};
+type RequestValues = z.infer<ReturnType<typeof requestSchema>>;
 
 /** File a new project request, or edit one that is still new or being assessed. */
 export function RequestFormDialog({ open, request, onClose, onSaved }: Readonly<{ open: boolean; request: ProjectRequest | null; onClose: () => void; onSaved: (id: string) => void }>) {
   const { t, language } = useI18n();
-  const { dateFnsLocale } = useDateLocale();
+  const { dateFnsLocale, intlLocale } = useDateLocale();
   const copy = t.flowPortfolio.intake.form;
+  const schema = useMemo(
+    () => requestSchema(intlLocale, { titleRequired: t.flowApprovals.changes.form.titleRequired, amountInvalid: t.flowPortfolio.common.amountInvalid }),
+    [intlLocale, t],
+  );
   const create = useCreateProjectRequest();
   const update = useUpdateProjectRequest();
   const form = useForm<RequestValues>({
-    resolver: zodResolver(requestSchema),
+    resolver: zodResolver(schema),
     defaultValues: { title: '', businessCase: '', estimatedCost: '', estimatedValue: '', desiredStart: '', desiredEnd: '', needs: '' },
   });
   const startDay = toDay(form.watch('desiredStart'));
@@ -59,19 +70,19 @@ export function RequestFormDialog({ open, request, onClose, onSaved }: Readonly<
     form.reset({
       title: request?.title ?? '',
       businessCase: request?.businessCase ?? '',
-      estimatedCost: request?.estimatedCost ? String(Number(request.estimatedCost)) : '',
-      estimatedValue: request?.estimatedValue ? String(Number(request.estimatedValue)) : '',
+      estimatedCost: numberFieldText(request?.estimatedCost, intlLocale),
+      estimatedValue: numberFieldText(request?.estimatedValue, intlLocale),
       desiredStart: request?.desiredStart ?? '',
       desiredEnd: request?.desiredEnd ?? '',
       needs: request ? needsText(request.neededSkills) : '',
     });
-  }, [open, request, form]);
+  }, [open, request, form, intlLocale]);
   const submit = form.handleSubmit((values) => {
     const input = {
       title: values.title,
       businessCase: values.businessCase.trim() === '' ? null : values.businessCase,
-      estimatedCost: amount(values.estimatedCost),
-      estimatedValue: amount(values.estimatedValue),
+      estimatedCost: parseLocaleNumber(values.estimatedCost, intlLocale),
+      estimatedValue: parseLocaleNumber(values.estimatedValue, intlLocale),
       desiredStart: values.desiredStart || null,
       desiredEnd: values.desiredEnd || null,
       neededSkills: parseNeededSkills(values.needs),
@@ -85,7 +96,7 @@ export function RequestFormDialog({ open, request, onClose, onSaved }: Readonly<
     if (request) update.mutate({ id: request.id, input }, { onSuccess: () => done(request.id, copy.updated), onError: failed });
     else create.mutate(input, { onSuccess: (res) => done(res.data.id, copy.created), onError: failed });
   });
-  const invalid = (name: keyof RequestValues) => (form.formState.errors[name] ? <p className="mt-1 text-xs text-destructive">{t.flowPortfolio.common.saveFailed}</p> : null);
+  const invalid = (name: keyof RequestValues) => (form.formState.errors[name] ? <p className="mt-1 text-xs text-destructive">{form.formState.errors[name]?.message || t.flowPortfolio.common.saveFailed}</p> : null);
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">

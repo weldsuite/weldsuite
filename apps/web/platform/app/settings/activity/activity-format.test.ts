@@ -7,6 +7,7 @@ import {
   dayBounds,
   describeActivity,
   entityTypeLabel,
+  fieldLabel,
   humanizeKey,
   recordHref,
   recordName,
@@ -95,5 +96,15 @@ describe('dayBounds', () => {
     expect(new Date(bounds.start).getDate()).toBe(7);
     expect(new Date(bounds.end).getHours()).toBe(23);
     expect(dayBounds('nope')).toBeNull();
+  });
+});
+
+describe('fieldLabel', () => {
+  it('names a changed field in the language of the reader, however it was stored', () => {
+    const labels = en.settings.activity.fields as Record<string, string>;
+    expect(labels.dueDate).toBeTruthy();
+    expect(fieldLabel('due_date', tr)).toBe(labels.dueDate);
+    expect(fieldLabel('dueDate', tr)).toBe(labels.dueDate);
+    expect(fieldLabel('brandNewField', tr)).toBe('Brand new field');
   });
 });

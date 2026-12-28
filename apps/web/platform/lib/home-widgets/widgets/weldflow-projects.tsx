@@ -113,7 +113,7 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldflowProjectsSet
         <Select value={value.status} onValueChange={(v) => onChange({ ...value, status: v as WeldflowProjectsSettings['status'] })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            {statusValues.map((s) => <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>)}
+            {statusValues.map((s) => <SelectItem key={s} value={s}>{s === 'all' ? f.all : t.weldsuiteHome.cards.projectStatus[s]}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>

@@ -238,8 +238,9 @@ function mapTaskToFeature(task: RawGanttTask, isSubtask: boolean, taskDates: Tas
   const dueDate = taskDates.read(task.dueDate);
   const unscheduled = !task.startDate && !dueDate;
   const startDate =
-    taskDates.read(task.startDate) ?? startOfDay(dueDate ? addDays(dueDate, -7) : taskDates.now());
-  const endDate = dueDate ?? addDays(startDate, 7); // Default 7 days
+    taskDates.read(task.startDate) ?? startOfDay(dueDate ?? taskDates.now());
+  // One date is a task of one day, as on the Dependencies page; without any date the bar is only a placeholder.
+  const endDate = dueDate ?? (unscheduled ? addDays(startDate, 7) : startDate);
 
   const statusKey = normalizeTaskStatus(task.status) || 'todo';
   const statusInfo = statusConfig[statusKey] || statusConfig.todo;
@@ -1178,6 +1179,7 @@ const GanttPage = () => {
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomOut}
             className="h-7 w-7"
             onClick={() => setZoomLevel((z) => Math.max(50, z - 25))}
             disabled={zoomLevel <= 50}
@@ -1188,6 +1190,7 @@ const GanttPage = () => {
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomIn}
             className="h-7 w-7"
             onClick={() => setZoomLevel((z) => Math.min(200, z + 25))}
             disabled={zoomLevel >= 200}
@@ -1209,6 +1212,7 @@ const GanttPage = () => {
                   "h-8 w-8 p-0 flex-shrink-0 shadow-none transition-opacity duration-200",
                   searchOpen && "opacity-0 pointer-events-none absolute"
                 )}
+                aria-label={t.projects.gantt.searchTasks}
                 onClick={() => setSearchOpen(true)}
               >
                 <Search className="h-4 w-4" />

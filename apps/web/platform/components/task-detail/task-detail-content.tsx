@@ -1318,9 +1318,9 @@ export function TaskDetailContent({
             </div>
             <Popover open={statusOpen} onOpenChange={setStatusOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
+                <Button variant="ghost" className="h-8 min-w-0 shrink justify-start px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                   <span className={cn(
-                    "inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow",
+                    "inline-block min-w-0 truncate h-[22px] px-2 rounded text-[12px] font-medium leading-[22px] ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow",
                     statusPill.color,
                   )}>
                     {statusPill.label}

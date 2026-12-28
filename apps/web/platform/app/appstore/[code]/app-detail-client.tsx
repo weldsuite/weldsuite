@@ -48,7 +48,7 @@ import { isOutsidePlan, PlanLockNotice } from '../plan-lock';
 import { useAppAccessGate } from '../use-app-access-gate';
 import { AppGallery } from './app-gallery';
 
-/** Small caps over the breadcrumb, the version and the other apps. */
+/** Small caps over the other apps. */
 const OVERLINE = 'text-xs leading-[14px] font-semibold uppercase tracking-[0.06em] text-muted-foreground';
 const SECTION_TITLE = 'relative mb-5 text-2xl leading-[30px] font-semibold tracking-[-0.01em] text-foreground [&:not(:first-child)]:mt-12';
 const PROSE = 'max-w-prose text-base leading-[22px] font-normal tracking-[-0.01em] text-foreground';
@@ -166,9 +166,10 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
   async function handleInstall() {
     try {
       setIsLoading(true);
-      await installApp.mutateAsync({ appCode: app.code, assignToAllMembers });
+      const { assignFailed } = await installApp.mutateAsync({ appCode: app.code, assignToAllMembers });
       setApp((prev) => ({ ...prev, isInstalled: true }));
-      toast.success(t.appstore.installSuccess.replace('{name}', app.name));
+      if (assignFailed) toast.warning(t.appstore.assignFailed.replace('{name}', app.name));
+      else toast.success(t.appstore.installSuccess.replace('{name}', app.name));
     } catch (error) {
       console.error('Failed to install app:', error);
       // A licence refusal is explained by the global toast (with the partner's name).
@@ -293,15 +294,15 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
                     <ChevronLeft className="!size-[18px]" />
                   </Link>
                 </Button>
-                <p className={cn(OVERLINE, 'col-[2/-3] row-1 truncate')}>
+                <p className="col-[2/-3] row-1 truncate text-sm leading-[14px] text-muted-foreground">
                   <Link href="/appstore" className="transition-colors hover:text-foreground">
                     {t.appstore.apps}
                   </Link>
                   {' / '}
-                  <span className="text-foreground/80">{app.name}</span>
+                  <span className="text-foreground">{app.name}</span>
                 </p>
-                <p className={cn(OVERLINE, 'col-[-2] row-1 justify-self-center whitespace-nowrap max-lg:col-[-3] max-lg:justify-self-end')}>
-                  [V{content.version}]
+                <p className="col-[-3/-2] row-1 justify-self-end text-sm leading-[14px] whitespace-nowrap text-muted-foreground">
+                  {format(t.appstore.versionLabel, { version: content.version })}
                 </p>
               </div>
 
@@ -350,7 +351,7 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
                         <h3 className={SIDEBAR_TITLE}>{t.appstore.category}</h3>
                         <div className={SIDEBAR_ROW}>
                           <CategoryIcon aria-hidden className="size-3.5 shrink-0" />
-                          <span className="ml-2 truncate">{app.category}</span>
+                          <span className="ml-2 truncate">{categoryLabel[group] ?? app.category}</span>
                         </div>
                       </div>
                       {resources.length > 0 && (
@@ -389,10 +390,14 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
                       {content.howItWorks.length > 0 && (
                         <>
                           <h2 className={SECTION_TITLE}>{t.appstore.howItWorks}</h2>
-                          {/* Plain text like the overview: each step as a sentence, "Title. Description." */}
-                          <div className={PROSE}>
-                            <p>{content.howItWorks.map((step) => `${step.title.replace(/[.:]$/, '')}. ${step.description}`).join(' ')}</p>
-                          </div>
+                          <ol className={cn(PROSE, 'mt-1.5 list-decimal space-y-3 pl-6 marker:text-muted-foreground')}>
+                            {content.howItWorks.map((step) => (
+                              <li key={step.title} className="pl-1.5">
+                                <strong className="block font-semibold">{step.title.replace(/[.:]$/, '')}</strong>
+                                {step.description}
+                              </li>
+                            ))}
+                          </ol>
                         </>
                       )}
                       {content.features.length > 0 && (

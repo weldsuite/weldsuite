@@ -8,7 +8,8 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useHrSettings, useUpdateHrSettings } from '@/hooks/queries/use-weldhr-queries';
 import { errorMessage } from '../../components/shared';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
-import { SettingsPage, SettingsSection, SettingRow } from '@weldsuite/ui/components/settings-layout';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSection, SettingRow } from '@weldsuite/ui/components/settings-layout';
 
 interface FormState {
   employeeSelfClockIn: boolean;
@@ -58,18 +59,11 @@ export function SelfServiceTab() {
   }
 
   return (
-    <SettingsPage
-      title={t('weldhr.settings.selfService.title')}
-      description={t('weldhr.settings.selfService.description')}
-      hasChanges={hasChanges}
-      saving={update.isPending}
-      onSave={() => void save()}
-      onCancel={() => setState(saved)}
-    >
+    // The settings page around it has the title, the column and the padding.
+    <div className="space-y-6">
       <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
 
-      {/* Its own heading: the page title above already says "My HR self-service". */}
-      <SettingsSection title={t('weldhr.settings.selfService.permissionsTitle')}>
+      <SettingsSection title={t('weldhr.settings.selfService.title')} description={t('weldhr.settings.selfService.description')}>
         <SettingRow label={t('weldhr.settings.selfService.clockIn')}>
           <Switch checked={state.employeeSelfClockIn} onCheckedChange={(checked) => patch('employeeSelfClockIn', checked)} />
         </SettingRow>
@@ -80,6 +74,13 @@ export function SelfServiceTab() {
           <Switch checked={state.employeeDeclarations} onCheckedChange={(checked) => patch('employeeDeclarations', checked)} />
         </SettingRow>
       </SettingsSection>
-    </SettingsPage>
+
+      <FloatingSaveBar
+        dirty={hasChanges}
+        saving={update.isPending}
+        onSave={() => void save()}
+        onCancel={() => setState(saved)}
+      />
+    </div>
   );
 }

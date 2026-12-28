@@ -377,6 +377,7 @@ async fn the_new_routes_check_their_permission_first() {
     }
     let nobody = harness(lazy_pool(), &[]);
     for path in [
+        "/api/project-analytics/projects/prj_x/flow",
         "/api/sprints/spr_x/report",
         "/api/tasks/epics?projectId=prj_x",
     ] {
@@ -847,6 +848,122 @@ async fn create_next_makes_a_new_sprint_even_with_one_planned() {
     let next = body["data"]["nextSprintId"].as_str().expect("a new sprint");
     assert_ne!(next, planned.as_str());
     assert_eq!(fx.sprint_of(&open).await.as_deref(), Some(next));
+}
+
+// ── The flow report ─────────────────────────────────────────────────────────
+
+impl Fx {
+    /// An item created on `created`, with its moves as `(at, from, to)`
+    /// statuses in the audit log.
+    async fn moved(&self, key: &str, project: &str, kind: &str, moves: &[(&str, &str, &str)]) {
+        let status = moves.last().map_or("todo", |(_, _, to)| to);
+        let kind = Some(kind);
+        let task = T {
+            status,
+            kind,
+            ..T::default()
+        };
+        let id = self.task(key, project, task).await;
+        sqlx::query("update tasks set created_at = '2026-10-01 08:00:00' where id = $1")
+            .bind(&id)
+            .execute(&self.db)
+            .await
+            .expect("created");
+        for (at, from, to) in moves {
+            sqlx::query(
+                "insert into audit_logs (id, entity_type, entity_id, action, description, changes, created_at) \
+                 values ($1, 'project_task', $2, 'updated', 'Moved', $3, $4::timestamp)",
+            )
+            .bind(weldsuite_kit::generate_id("aud"))
+            .bind(&id)
+            .bind(json!({ "status": { "from": from, "to": to } }))
+            .bind(at)
+            .execute(&self.db)
+            .await
+            .expect("history");
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_flow_report_reads_the_items_history() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let h = harness(db.clone(), ALL);
+    let project = fx.project("prj_flow").await;
+    let worked = [
+        ("2026-10-02 08:00:00", "todo", "in_progress"),
+        ("2026-10-04 08:00:00", "in_progress", "done"),
+    ];
+    fx.moved("tsk_a", &project, "story", &worked).await;
+    // An epic isn't an item, and an item that skipped "in progress" has no
+    // cycle time.
+    fx.moved("tsk_e", &project, "epic", &worked).await;
+    let skipped = [("2026-10-03 08:00:00", "todo", "done")];
+    fx.moved("tsk_b", &project, "task", &skipped).await;
+
+    let path = format!("/api/project-analytics/projects/{project}/flow");
+    let (status, body) = h
+        .call(
+            "GET",
+            &format!("{path}?from=2026-10-01&to=2026-10-04"),
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let report = &body["data"];
+    assert_eq!(report["from"], "2026-10-01");
+    assert_eq!(report["to"], "2026-10-04");
+    let cycle = &report["cycleTime"];
+    assert_eq!(cycle["withoutStart"], 1);
+    assert_eq!(
+        cycle["summary"],
+        json!({ "count": 1, "average": 2, "p50": 2, "p85": 2 })
+    );
+    assert_eq!(cycle["items"][0]["id"], fx.id("tsk_a"));
+    assert_eq!(cycle["items"][0]["days"], 2);
+    assert_eq!(cycle["items"][0]["startedAt"], "2026-10-02T08:00:00.000Z");
+
+    // Per day the items per stage, summed by the stages' status.
+    let flow = &report["cumulativeFlow"];
+    let stages = flow["stages"].as_array().expect("stages");
+    let per_day = |status: &str| -> Vec<u64> {
+        flow["days"]
+            .as_array()
+            .expect("days")
+            .iter()
+            .map(|day| {
+                stages
+                    .iter()
+                    .zip(day["counts"].as_array().expect("counts"))
+                    .filter(|(stage, _)| stage["status"] == status)
+                    .filter_map(|(_, count)| count.as_u64())
+                    .sum()
+            })
+            .collect()
+    };
+    assert_eq!(per_day("todo"), [2, 1, 0, 0]);
+    assert_eq!(per_day("in_progress"), [0, 1, 1, 0]);
+    assert_eq!(per_day("done"), [0, 0, 1, 2]);
+
+    for (query, text) in [
+        (
+            "from=yesterday",
+            "from and to must be days written as YYYY-MM-DD",
+        ),
+        (
+            "from=2026-02-30",
+            "from and to must be days written as YYYY-MM-DD",
+        ),
+    ] {
+        let (status, body) = h.call("GET", &format!("{path}?{query}"), None).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{query}");
+        assert_eq!(message(&body), text);
+    }
+    for query in ["from=2026-10-04&to=2026-10-01", "from=2020-01-01"] {
+        let (status, _) = h.call("GET", &format!("{path}?{query}"), None).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{query}");
+    }
 }
 
 // ── Epics ───────────────────────────────────────────────────────────────────

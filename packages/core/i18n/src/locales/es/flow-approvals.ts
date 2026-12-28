@@ -238,7 +238,6 @@ export const flowApprovals = {
       addMilestone: 'Mover un hito',
       milestone: 'Hito',
       newDate: 'Nueva fecha',
-      deliverablesGap: 'Mover o quitar entregables estará disponible cuando se conecte la lista de entregables.',
       scopeAdd: 'Entregables a añadir',
       addDeliverable: 'Añadir un entregable',
       deliverableTitle: 'Título',

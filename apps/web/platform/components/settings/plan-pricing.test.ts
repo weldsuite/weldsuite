@@ -9,6 +9,7 @@ import {
   netOfCents,
   planCharge,
   planPeopleText,
+  priceFractionDigits,
   plansVatNote,
   vatOfCents,
   vatRateText,
@@ -144,5 +145,14 @@ describe('flat prices', () => {
     expect(plansVatNote([{}, {}], copy)).toBe(copy.mollie.excludingVat);
     expect(plansVatNote([{ priceIncludesVat: true }], copy)).toBe(copy.planPrice.includingVat);
     expect(plansVatNote([{ priceIncludesVat: true }, {}], copy)).toBe(copy.planPrice.excludingVatUnlessMarked);
+  });
+});
+
+describe('priceFractionDigits', () => {
+  it('shows no decimals on a whole amount and always two on another', () => {
+    const show = (cents: number) => (cents / 100).toLocaleString('en-US', priceFractionDigits(cents));
+    expect(show(4900)).toBe('49');
+    expect(show(3190)).toBe('31.90');
+    expect(show(3195)).toBe('31.95');
   });
 });

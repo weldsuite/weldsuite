@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-table';
 import {
   Bell,
-  BellOff,
+  Moon,
   Volume2,
   VolumeX,
   Mail,
@@ -107,6 +107,7 @@ function ChannelSwitchCell({ row }: CellContext<ChannelRow, unknown>) {
   return (
     <div className="flex justify-end">
       <Switch
+        aria-label={row.original.label}
         checked={row.original.checked}
         onCheckedChange={row.original.onChange}
         disabled={row.original.disabled}
@@ -130,6 +131,7 @@ function ModuleSwitchCell({ row }: CellContext<ModuleRow, unknown>) {
   return (
     <div className="flex justify-end">
       <Switch
+        aria-label={row.original.label}
         checked={row.original.enabled}
         onCheckedChange={row.original.onToggle}
         disabled={row.original.disabled}
@@ -306,17 +308,14 @@ export default function NotificationsSettingsPage() {
               <TableRow>
                 <TableCell className="h-[48px] py-0 px-3">
                   <div className="flex items-center gap-2">
-                    {prefs.doNotDisturb ? (
-                      <BellOff className="h-4 w-4 text-muted-foreground" />
-                    ) : (
-                      <Bell className="h-4 w-4 text-muted-foreground" />
-                    )}
+                    <Moon className="h-4 w-4 text-muted-foreground" />
                     <span className="font-medium text-sm">{ts.doNotDisturb}</span>
                   </div>
                 </TableCell>
                 <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                   <div className="flex justify-end">
                     <Switch
+                      aria-label={ts.doNotDisturb}
                       checked={prefs.doNotDisturb}
                       onCheckedChange={(v) => handleGlobalChange('doNotDisturb', v)}
                       disabled={saving}
@@ -338,6 +337,7 @@ export default function NotificationsSettingsPage() {
                 <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                   <div className="flex justify-end">
                     <Switch
+                      aria-label={ts.notificationSound}
                       checked={prefs.soundEnabled}
                       onCheckedChange={(v) => handleGlobalChange('soundEnabled', v)}
                       disabled={saving}
@@ -352,7 +352,7 @@ export default function NotificationsSettingsPage() {
 
       {/* Default Channels */}
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold text-muted-foreground">{ts.defaultChannels}</h4>
+        <h2 className="text-lg font-semibold">{ts.defaultChannels}</h2>
         <div className="overflow-hidden rounded-md border border-border/70">
           <Table>
             <TableBody className="[&_tr]:border-border/70">
@@ -372,7 +372,7 @@ export default function NotificationsSettingsPage() {
 
       {/* Module Notifications */}
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold text-muted-foreground">{ts.moduleNotifications}</h4>
+        <h2 className="text-lg font-semibold">{ts.moduleNotifications}</h2>
         <div className="overflow-hidden rounded-md border border-border/70">
           <Table>
             <TableBody className="[&_tr]:border-border/70">
@@ -412,6 +412,7 @@ export default function NotificationsSettingsPage() {
                       <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                         <div className="flex justify-end">
                           <Switch
+                            aria-label={ts.digest.enable}
                             checked={digestSettings?.enabled ?? false}
                             onCheckedChange={(v) => handleDigestUpdate({ enabled: v })}
                             disabled={saving || digestLoading}
@@ -428,7 +429,7 @@ export default function NotificationsSettingsPage() {
                 <>
                   <div className="flex items-center justify-between !mt-8">
                     <div>
-                      <Label className="text-sm font-medium">{ts.digest.sendTime}</Label>
+                      <Label htmlFor="digest-send-hour" className="text-sm font-medium">{ts.digest.sendTime}</Label>
                       <p className="text-sm text-muted-foreground">{ts.digest.sendTimeDescription}</p>
                     </div>
                     <Select
@@ -436,7 +437,7 @@ export default function NotificationsSettingsPage() {
                       onValueChange={(v) => handleDigestUpdate({ sendHour: Number.parseInt(v, 10) })}
                       disabled={saving}
                     >
-                      <SelectTrigger className="w-[120px]">
+                      <SelectTrigger id="digest-send-hour" className="w-[120px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -458,7 +459,7 @@ export default function NotificationsSettingsPage() {
 
                   {/* Task Types */}
                   <div className="!mt-8 space-y-2">
-                    <h4 className="text-sm font-semibold text-muted-foreground">{ts.digest.taskTypes}</h4>
+                    <h3 className="text-sm font-semibold text-muted-foreground">{ts.digest.taskTypes}</h3>
                     <div className="overflow-hidden rounded-md border border-border/70">
                       <Table>
                         <TableBody className="[&_tr]:border-border/70">
@@ -469,6 +470,7 @@ export default function NotificationsSettingsPage() {
                             <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                               <div className="flex justify-end">
                                 <Switch
+                                  aria-label={ts.digest.projectTasks}
                                   checked={digestSettings?.taskTypes?.projectTasks ?? true}
                                   onCheckedChange={(v) =>
                                     handleDigestUpdate({
@@ -490,6 +492,7 @@ export default function NotificationsSettingsPage() {
                             <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                               <div className="flex justify-end">
                                 <Switch
+                                  aria-label={ts.digest.personalTasks}
                                   checked={digestSettings?.taskTypes?.personalTasks ?? true}
                                   onCheckedChange={(v) =>
                                     handleDigestUpdate({
@@ -511,7 +514,7 @@ export default function NotificationsSettingsPage() {
 
                   {/* Sections */}
                   <div className="!mt-8 space-y-2">
-                    <h4 className="text-sm font-semibold text-muted-foreground">{ts.digest.sections}</h4>
+                    <h3 className="text-sm font-semibold text-muted-foreground">{ts.digest.sections}</h3>
                     <div className="overflow-hidden rounded-md border border-border/70">
                       <Table>
                         <TableBody className="[&_tr]:border-border/70">
@@ -522,6 +525,7 @@ export default function NotificationsSettingsPage() {
                             <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                               <div className="flex justify-end">
                                 <Switch
+                                  aria-label={ts.digest.overdue}
                                   checked={digestSettings?.sections?.overdue ?? true}
                                   onCheckedChange={(v) =>
                                     handleDigestUpdate({
@@ -544,6 +548,7 @@ export default function NotificationsSettingsPage() {
                             <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                               <div className="flex justify-end">
                                 <Switch
+                                  aria-label={ts.digest.dueToday}
                                   checked={digestSettings?.sections?.dueToday ?? true}
                                   onCheckedChange={(v) =>
                                     handleDigestUpdate({
@@ -566,6 +571,7 @@ export default function NotificationsSettingsPage() {
                             <TableCell className="h-[48px] py-0 px-3" style={{ width: 60 }}>
                               <div className="flex justify-end">
                                 <Switch
+                                  aria-label={ts.digest.dueThisWeek}
                                   checked={digestSettings?.sections?.dueThisWeek ?? true}
                                   onCheckedChange={(v) =>
                                     handleDigestUpdate({

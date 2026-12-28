@@ -51,6 +51,10 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  /** Whether a `Sidebar` is on screen: there is nothing to toggle without one. */
+  hasSidebar: boolean
+  /** A `Sidebar` counts itself in on mount; the result counts it out. */
+  registerSidebar: () => () => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -79,6 +83,12 @@ function SidebarProvider({
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
+  const [sidebarCount, setSidebarCount] = React.useState(0)
+  const registerSidebar = React.useCallback(() => {
+    setSidebarCount((count) => count + 1)
+    return () => setSidebarCount((count) => count - 1)
+  }, [])
+  const hasSidebar = sidebarCount > 0
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -135,8 +145,10 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      hasSidebar,
+      registerSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, hasSidebar, registerSidebar]
   )
 
   return (
@@ -176,8 +188,11 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, state, openMobile, setOpenMobile, registerSidebar } = useSidebar()
   const labels = useUiLabels().sidebar
+
+  // Before paint, so the trigger does not flash in after the page.
+  React.useLayoutEffect(() => registerSidebar(), [registerSidebar])
 
   if (collapsible === "none") {
     return (
@@ -267,13 +282,16 @@ function Sidebar({
   )
 }
 
+/** Opens and closes the sidebar. Renders nothing while no `Sidebar` is mounted. */
 function SidebarTrigger({
   className,
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, hasSidebar } = useSidebar()
   const labels = useUiLabels().sidebar
+
+  if (!hasSidebar) return null
 
   return (
     <Button

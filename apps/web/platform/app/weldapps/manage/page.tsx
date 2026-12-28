@@ -100,10 +100,10 @@ export default function WeldAppsManagePage() {
         <TableHeader>
           <TableRow>
             <TableHead>{wa.manage.columnName}</TableHead>
-            <TableHead>{wa.manage.columnCode}</TableHead>
-            <TableHead>{wa.manage.columnVisibility}</TableHead>
+            <TableHead className="hidden md:table-cell">{wa.manage.columnCode}</TableHead>
+            <TableHead className="hidden sm:table-cell">{wa.manage.columnVisibility}</TableHead>
             <TableHead>{wa.manage.columnStatus}</TableHead>
-            <TableHead>{wa.manage.columnInstalls}</TableHead>
+            <TableHead className="hidden sm:table-cell">{wa.manage.columnInstalls}</TableHead>
             <TableHead>{wa.manage.columnVersion}</TableHead>
           </TableRow>
         </TableHeader>
@@ -114,9 +114,13 @@ export default function WeldAppsManagePage() {
               className="cursor-pointer"
               onClick={() => setSelectedAppId(app.id)}
             >
-              <TableCell className="font-medium">{app.name}</TableCell>
-              <TableCell className="text-muted-foreground font-mono text-xs">{app.code}</TableCell>
-              <TableCell>
+              <TableCell className="font-medium whitespace-normal">
+                {app.name}
+                {/* The columns a phone has no room for. */}
+                <span className="block text-xs font-normal text-muted-foreground sm:hidden">{visibilityLabel(app, wa)}</span>
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground font-mono text-xs md:table-cell">{app.code}</TableCell>
+              <TableCell className="hidden sm:table-cell">
                 <Badge variant="outline">{visibilityLabel(app, wa)}</Badge>
               </TableCell>
               <TableCell>
@@ -124,7 +128,7 @@ export default function WeldAppsManagePage() {
                   {reviewStatusLabel(app, wa)}
                 </Badge>
               </TableCell>
-              <TableCell>{app.installCount}</TableCell>
+              <TableCell className="hidden sm:table-cell">{app.installCount}</TableCell>
               <TableCell className="text-muted-foreground text-xs">
                 {currentVersionLabel(app) ?? wa.manage.noVersion}
               </TableCell>
@@ -147,7 +151,17 @@ export default function WeldAppsManagePage() {
         }
       />
 
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6">
+        {/* The header bar with this button is not there on a phone. */}
+        {!!apps?.length && (
+          <div className="mb-4 flex items-center justify-between gap-2 md:hidden">
+            <h2 className="text-base font-semibold">{wa.manage.title}</h2>
+            <Button size="sm" className="gap-1.5" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" />
+              {wa.manage.createApp}
+            </Button>
+          </div>
+        )}
         {body}
       </div>
 

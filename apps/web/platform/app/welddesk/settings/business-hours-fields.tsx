@@ -156,7 +156,7 @@ function DayRow({
   )?.[day]?.closeTime?.message;
   return (
     <div className="space-y-1">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[7rem_auto_1fr]">
+      <div className="grid min-h-9 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[7rem_auto_1fr]">
         <span className="text-sm">{t.weekdays[day]}</span>
         <FormField
           control={form.control}
@@ -190,7 +190,10 @@ function DayRow({
                 </FormControl>
               )}
             />
-            <span className="text-sm text-muted-foreground">{t.to}</span>
+            {/* Each field's own label says Opens or Closes. */}
+            <span aria-hidden="true" className="text-sm text-muted-foreground">
+              –
+            </span>
             <FormField
               control={form.control}
               name={`days.${day}.closeTime`}

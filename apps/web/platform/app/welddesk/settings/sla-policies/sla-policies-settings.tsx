@@ -86,6 +86,7 @@ export function SlaPoliciesSettings() {
     const parts: string[] = [];
     if (policy.isDefault) parts.push(t.list.fallback);
     else if (policy.conditions.length === 0) parts.push(t.list.matchesAll);
+    else if (policy.conditions.length === 1) parts.push(t.list.conditionCountOne.replace('{count}', '1'));
     else parts.push(t.list.conditionCount.replace('{count}', String(policy.conditions.length)));
     const first = mediumTarget(policy.firstResponseTime);
     if (first) parts.push(t.list.firstResponse.replace('{time}', formatMinutes(first.time)));

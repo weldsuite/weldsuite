@@ -4,12 +4,13 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const getMock = vi.fn();
+const postMock = vi.fn();
 
 vi.mock('@/lib/api/use-app-api', () => ({
-  useAppApiClient: () => ({ getClient: async () => ({ get: getMock }) }),
+  useAppApiClient: () => ({ getClient: async () => ({ get: getMock, post: postMock }) }),
 }));
 
-import { useWorkspaceMemberDirectory } from './use-settings-queries';
+import { useInstallApp, useWorkspaceMemberDirectory } from './use-settings-queries';
 
 let queryClient: QueryClient;
 
@@ -52,5 +53,25 @@ describe('useWorkspaceMemberDirectory', () => {
   it('does not fetch while disabled', () => {
     renderHook(() => useWorkspaceMemberDirectory(false), { wrapper });
     expect(getMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('useInstallApp', () => {
+  const install = async () => {
+    const { result } = renderHook(() => useInstallApp(), { wrapper });
+    return result.current.mutateAsync({ appCode: 'weldcrm', assignToAllMembers: true });
+  };
+
+  it('counts the app as installed when only the assigning fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    postMock.mockResolvedValueOnce({ data: {} }).mockRejectedValueOnce(new Error('500'));
+    expect((await install()).assignFailed).toBe(true);
+    expect(postMock).toHaveBeenLastCalledWith('/appstore/apps/weldcrm/assign-all-members', {});
+  });
+
+  it('still fails when the install itself does', async () => {
+    postMock.mockRejectedValueOnce(new Error('500'));
+    await expect(install()).rejects.toThrow('500');
+    expect(postMock).toHaveBeenCalledTimes(1);
   });
 });

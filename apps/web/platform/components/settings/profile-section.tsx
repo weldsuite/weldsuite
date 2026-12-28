@@ -161,7 +161,7 @@ export function ProfileSection({
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder="+1 (555) 123-4567"
+              placeholder={t('settings.generalSettings.examplePlaceholder', { example: '+31 20 123 4567' })}
               value={profileData.phone}
               onChange={(e) => onProfileChange('phone', e.target.value)}
               className="mt-1.5 shadow-none"

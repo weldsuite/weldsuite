@@ -1658,6 +1658,7 @@ export const sweep = {
     duplicate: 'Dupliquer',
     deleteTask: 'Supprimer la tâche',
     details: 'Details',
+    removeBreak: 'Supprimer la pause',
   },
   entities: {
     activityLabel: 'Activité',
@@ -2655,6 +2656,12 @@ export const sweep = {
       deleteRoleDescription: 'Voulez-vous vraiment supprimer « {name} » ? Les membres ayant ce rôle perdront ses autorisations.',
       custom: 'Personnalisé',
       edit: 'Modifier',
+      systemDescriptions: {
+        owner: 'Accès complet à tous les paramètres et données de l\'espace de travail',
+        admin: 'Peut gérer les membres de l\'équipe, les rôles et la plupart des paramètres',
+        member: 'Accès standard aux applications et fonctionnalités attribuées',
+        viewer: 'Accès en lecture seule aux données de l\'espace de travail',
+      },
     },
     team: {
       filters: {
@@ -2689,7 +2696,6 @@ export const sweep = {
         member: 'Membre',
         email: 'E-mail',
         role: 'Rôle',
-        teams: 'Teams',
       },
       unknown: 'Inconnu',
       guestTooltip: 'Invité externe : ne voit que les canaux auxquels il est invité',
@@ -2701,7 +2707,6 @@ export const sweep = {
         title: 'Membre employé',
         description: "Les membres employés ont un accès fixe : Mon RH (leur propre fiche employé) et WeldChat. Ils n'ont pas de rôle, et l'accès aux applications ou les exceptions d'autorisations ne s'appliquent pas. Pour leur donner plus de droits, retirez-les et invitez-les de nouveau en tant que membre de l'équipe.",
       },
-      noTeams: 'Aucune équipe',
       resendInvite: "Renvoyer l'invitation",
       cancelInvite: "Annuler l'invitation",
       removeMember: 'Retirer le membre',
@@ -3543,6 +3548,8 @@ export const sweep = {
       duplicate: 'Dupliquer',
       duplicateFailedToast: 'Échec de la duplication du tableau blanc',
       duplicatedToast: 'Tableau blanc dupliqué',
+      inProject: 'Dans quel projet ?',
+      viewOnly: 'Vous pouvez seulement consulter ce projet. Demandez l’accès à un administrateur du projet pour ajouter des tableaux blancs.',
       emptyDescription: 'Créez votre premier tableau blanc pour commencer.',
       emptyTitle: 'Aucun tableau blanc trouvé',
       last3Months: '3 derniers mois',

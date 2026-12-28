@@ -292,13 +292,20 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
     )
 }
 
+/// The project's stages in board order, the default ones written first for a
+/// project that has none yet.
+pub(crate) async fn board_stages(db: &PgPool, project_id: &str) -> Result<Vec<Value>, DbErr> {
+    let stages = live_stages(db, project_id).await?;
+    if !stages.is_empty() {
+        return Ok(stages);
+    }
+    seed_stages(db, project_id).await?;
+    live_stages(db, project_id).await
+}
+
 async fn list_stages(caller: &Caller, project_id: &str) -> Reply {
     let db = &caller.db;
-    let mut stages = live_stages(db, project_id).await?;
-    if stages.is_empty() {
-        seed_stages(db, project_id).await?;
-        stages = live_stages(db, project_id).await?;
-    }
+    let stages = board_stages(db, project_id).await?;
     // Task counts per stage; tasks without a stage match by status (a
     // custom stage's id, or a stage's system status).
     let counts = task_counts(db, project_id).await?;

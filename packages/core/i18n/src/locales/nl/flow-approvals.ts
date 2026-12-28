@@ -221,7 +221,6 @@ export const flowApprovals = {
       addMilestone: 'Een mijlpaal verplaatsen',
       milestone: 'Mijlpaal',
       newDate: 'Nieuwe datum',
-      deliverablesGap: 'Opleveringen verplaatsen of verwijderen kan zodra de lijst met opleveringen is gekoppeld.',
       scopeAdd: 'Toe te voegen opleveringen',
       addDeliverable: 'Een oplevering toevoegen',
       deliverableTitle: 'Titel',

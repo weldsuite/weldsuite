@@ -328,28 +328,27 @@ function DeleteLeaveTypeDialog({ leaveType, onClose }: Readonly<{ leaveType: HrL
   const [failure, setFailure] = useState<string | null>(null);
 
   return (
-    <>
-      <ConfirmDialog
-        open
-        onOpenChange={(open) => !open && onClose()}
-        title={t('weldhr.settings.leaveTypes.deleteTitle')}
-        description={t('weldhr.settings.leaveTypes.deleteDescription', { name: leaveType.name })}
-        confirmLabel={t('weldhr.common.delete')}
-        cancelLabel={t('weldhr.common.cancel')}
-        variant="destructive"
-        onConfirm={async () => {
-          try {
-            const result = await deleteType.mutateAsync(leaveType.id);
-            if (result.data.archived) {
-              toast.info(t('weldhr.settings.leaveTypes.archivedInstead', { name: leaveType.name }));
-            }
-            onClose();
-          } catch (err) {
-            setFailure(errorMessage(err, t('weldhr.common.deleteFailed')));
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('weldhr.settings.leaveTypes.deleteTitle')}
+      description={t('weldhr.settings.leaveTypes.deleteDescription', { name: leaveType.name })}
+      confirmLabel={t('weldhr.common.delete')}
+      cancelLabel={t('weldhr.common.cancel')}
+      variant="destructive"
+      error={failure}
+      onConfirm={async () => {
+        setFailure(null);
+        try {
+          const result = await deleteType.mutateAsync(leaveType.id);
+          if (result.data.archived) {
+            toast.info(t('weldhr.settings.leaveTypes.archivedInstead', { name: leaveType.name }));
           }
-        }}
-      />
-      <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
-    </>
+          onClose();
+        } catch (err) {
+          setFailure(errorMessage(err, t('weldhr.common.deleteFailed')));
+        }
+      }}
+    />
   );
 }

@@ -546,5 +546,7 @@ export const navigation = {
       clearFilters: 'Filters wissen',
       status: 'Status',
       notInstalled: 'Niet geïnstalleerd',
+      versionLabel: 'Versie {version}',
+      assignFailed: '{name} is geïnstalleerd, maar kon niet aan alle leden worden toegewezen. Je kunt leden toegang geven via Instellingen, Team.',
     }
   };
