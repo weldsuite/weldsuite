@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { Download, Plus, Star } from 'lucide-react';
 import {
@@ -556,9 +557,12 @@ function DirectBillingSettings() {
   const canManageBilling = can('billing:manage');
 
   // React Query hooks
-  const { data: subData, isLoading: subLoading } = useSubscription();
-  const { data: invoicesData, isLoading: invoicesLoading } = useInvoices(10);
-  const { data: limitsData, isLoading: limitsLoading } = usePlanLimits();
+  const subscriptionQuery = useSubscription();
+  const invoicesQuery = useInvoices(10);
+  const limitsQuery = usePlanLimits();
+  const { data: subData, isLoading: subLoading } = subscriptionQuery;
+  const { data: invoicesData, isLoading: invoicesLoading } = invoicesQuery;
+  const { data: limitsData, isLoading: limitsLoading } = limitsQuery;
   const { data: phoneSubData } = usePhoneSubscription();
   const { data: settingsData } = useWorkspaceSettings();
   const { data: creditsBalanceData } = useCreditsBalance();
@@ -665,6 +669,24 @@ function DirectBillingSettings() {
         permission="billing:read"
         pageLabel={st('sweep.settings.billingPage.pageLabel')}
       />
+    );
+  }
+
+  // Sections below read the same queries. Drawing them after a failure asks
+  // again, which brings the skeleton back and removes them: a loop. So a query
+  // that failed with nothing to show gets an error and a retry (TASK-860).
+  const failedQueries = [subscriptionQuery, invoicesQuery, limitsQuery].filter(
+    (query) => query.isError && query.data === undefined,
+  );
+  if (failedQueries.length > 0) {
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
+          <p className="text-muted-foreground">{ts.description}</p>
+        </div>
+        <ErrorState onRetry={() => failedQueries.forEach((query) => void query.refetch())} />
+      </div>
     );
   }
 

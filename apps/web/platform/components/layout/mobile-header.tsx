@@ -50,6 +50,8 @@ export function MobileHeader({ className }: Readonly<MobileHeaderProps>) {
         isOpen ? 'z-40' : 'z-[60]',
         // A dialog over the whole screen (WeldPhotos' viewer) has a bar of its own there.
         '[body:has([data-fullscreen-dialog])_&]:hidden',
+        // An open record covers a phone's screen, with its name and buttons at the top.
+        '[body:has([data-mobile-fullscreen-panel])_&]:hidden',
         isGlass
           ? 'bg-white/10 backdrop-blur-xl border-b border-white/10'
           : 'border-b bg-background',

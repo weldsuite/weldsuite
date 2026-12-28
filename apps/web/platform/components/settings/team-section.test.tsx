@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { TeamSection, type TeamMember } from './team-section';
 
 const env = vi.hoisted(() => ({ isPersonal: false }));
@@ -28,17 +28,12 @@ const ann: TeamMember = {
 };
 const bob: TeamMember = { ...ann, id: 'mbr_bob', email: 'bob@example.com', name: 'Bob', workspaces: [] };
 
-function show() {
-  render(
+function show(users: TeamMember[] = [ann, bob], searchQuery = '') {
+  return render(
     <TeamSection
-      users={[ann, bob]}
-      currentPage={1}
-      totalPages={1}
-      totalCount={2}
-      pageSize={25}
-      searchQuery=""
+      users={users}
+      searchQuery={searchQuery}
       onSearchChange={vi.fn()}
-      onPageChange={vi.fn()}
       onViewMember={vi.fn()}
       onDeleteMember={vi.fn()}
     />,
@@ -56,6 +51,26 @@ describe('TeamSection', () => {
     expect(screen.getByText('Sales')).toBeInTheDocument();
     expect(screen.getByText('sweep.settings.team.noTeams')).toBeInTheDocument();
     expect(screen.getByText('filters')).toBeInTheDocument();
+  });
+
+  describe('with more members than fit on a page', () => {
+    const many = Array.from({ length: 130 }, (_, i) => ({ ...ann, id: `mbr_${i}`, name: `Member ${i + 1}`, email: `m${i + 1}@example.com` }));
+
+    it('pages through all of them', () => {
+      show(many);
+      expect(screen.getByText('Member 20')).toBeInTheDocument();
+      expect(screen.queryByText('Member 21')).toBeNull();
+      const next = screen.getByRole('button', { name: /team\.next/ });
+      for (let i = 0; i < 6; i++) fireEvent.click(next);
+      expect(screen.getByText('Member 130')).toBeInTheDocument();
+      expect(next).toBeDisabled();
+    });
+
+    it('finds someone who is not on the first page (TASK-853)', () => {
+      show(many, 'member 57');
+      expect(screen.getByText('Member 57')).toBeInTheDocument();
+      expect(screen.queryByText('sweep.settings.team.noMembersFound')).toBeNull();
+    });
   });
 
   it('is a plain list of members for private people', () => {

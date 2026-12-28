@@ -45,10 +45,14 @@ const MEMBER_PAGE_SIZE = 100;
  * Every member matching the filter, for pickers that must resolve any user id:
  * pages through the cursor, since app-api caps a page at 100.
  */
-export function useAllTeamMembers(params: Pick<ListMembersQuery, 'status' | 'memberType'> = {}) {
+export function useAllTeamMembers(
+  params: Pick<ListMembersQuery, 'status' | 'memberType'> = {},
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const { teamMembers: team } = useAppApi();
 
   return useQuery({
+    enabled,
     queryKey: [...teamKeys.members(), 'all', params] as const,
     queryFn: async () => {
       const members: Member[] = [];

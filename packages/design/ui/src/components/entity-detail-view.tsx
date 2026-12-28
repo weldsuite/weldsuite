@@ -571,6 +571,8 @@ function AnimatedShell({
         ref={shellRef}
         open
         aria-modal="false"
+        // On a phone the panel covers the screen: the app's own top bar steps aside for it.
+        data-mobile-fullscreen-panel
         className={cn(
           // Reset the native <dialog> box (fit-content size, centering, UA colours).
           "inset-auto m-0 h-auto w-auto max-h-none max-w-none p-0 text-inherit",

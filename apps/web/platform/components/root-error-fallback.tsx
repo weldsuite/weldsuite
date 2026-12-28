@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ErrorComponentProps } from '@tanstack/react-router';
-import { AlertTriangle, Check, Copy } from 'lucide-react';
+import { AlertTriangle, Check, Copy, WifiOff } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { log } from '@/lib/logger';
-import { isStaleChunkError, reloadForStaleChunk } from '@/lib/chunk-reload';
+import { useStaleChunkRecovery } from '@/hooks/use-hold-stale-chunk-reload';
 import { getDesktop } from '@/lib/desktop';
 import { copyText } from '@/lib/clipboard';
 import { getTranslations } from '@/lib/i18n';
@@ -66,24 +66,38 @@ export function goHomeFromError(): void {
 export function RootErrorFallback({ error, info, reset }: Readonly<ErrorComponentProps>) {
   // Rendered by the root route's error boundary, i.e. outside <I18nProvider>, so
   // the hook is unavailable: read the active locale (cookie) directly.
-  const t = getTranslations('common').rootError;
+  const { rootError: t, offline } = getTranslations('common');
   // A stale dynamic import (chunk removed by a redeploy) surfaces here as a
   // render error. Reload once to pick up the latest build rather than showing
   // a dead-end error screen. The guard in reloadForStaleChunk prevents loops.
-  // `deferred` (a call was live) still ends in a reload: this fallback replaced
+  // `waiting` (a call was live) still ends in a reload: this fallback replaced
   // the whole app, call included, so the hold is released right after.
-  const reloading = isStaleChunkError(error) && reloadForStaleChunk() !== 'suppressed';
+  const { recovery, retry } = useStaleChunkRecovery(error);
+  const failed = recovery === 'none' || recovery === 'broken';
 
   useEffect(() => {
-    if (reloading) return;
+    if (!failed) return;
     log.error('Unhandled rendering error', {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
       componentStack: info?.componentStack,
     });
-  }, [error, info, reloading]);
+  }, [error, info, failed]);
 
-  if (reloading) {
+  if (recovery === 'offline') {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="text-center">
+          <WifiOff className="mx-auto h-12 w-12 text-muted-foreground" />
+          <h1 className="mt-4 text-2xl font-semibold">{offline.title}</h1>
+          <p className="mt-2 text-muted-foreground">{offline.page}</p>
+          <Button className="mt-6" onClick={retry}>{t.tryAgain}</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!failed) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p className="text-muted-foreground">{t.updating}</p>

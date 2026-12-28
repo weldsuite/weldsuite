@@ -477,7 +477,14 @@ export const common = {
     title: 'WeldSuite se ha actualizado',
     reloadAfterCall: 'La página se recargará con la nueva versión cuando termine tu llamada.',
     pageAfterCall: 'Esta página necesita la nueva versión. WeldSuite se recarga cuando termine tu llamada, o recarga ahora para salir de la llamada.',
+    saveThenReload: 'Guarda tu trabajo y recarga para obtener la nueva versión.',
     reloadNow: 'Recargar ahora',
+  },
+  offline: {
+    title: 'Estás sin conexión',
+    description:
+      'Todo lo que tienes abierto se queda en esta página. Guarda tu trabajo cuando vuelvas a tener conexión.',
+    page: 'Esta página no se puede cargar sin conexión. Se abrirá en cuanto vuelvas a tener conexión.',
   },
   notFound: {
     title: 'Página no encontrada',

@@ -91,6 +91,55 @@ function getOperatorsForType(
   }
 }
 
+/** A whole date: typing a year passes through 0002, 0020 and 0202 first. */
+function isWholeDate(value: string): boolean {
+  return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value);
+}
+
+/**
+ * The date of a filter. A day picked in the calendar applies right away; a
+ * typed one waits for Enter or Apply, since the field already reports a date
+ * after the first digit of the year.
+ */
+function DateFilterInput({
+  initialValue,
+  applyLabel,
+  onApply,
+}: Readonly<{ initialValue: string; applyLabel: string; onApply: (value: string) => void }>) {
+  const [draft, setDraft] = React.useState(initialValue);
+  const typing = React.useRef(false);
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (isWholeDate(draft)) onApply(draft);
+      }}
+    >
+      <Input
+        autoFocus
+        type="date"
+        value={draft}
+        onKeyDown={() => {
+          typing.current = true;
+        }}
+        onPointerDown={() => {
+          typing.current = false;
+        }}
+        onChange={(e) => {
+          const next = e.target.value;
+          setDraft(next);
+          if (!typing.current && isWholeDate(next)) onApply(next);
+        }}
+        className="h-8 text-sm"
+      />
+      <Button type="submit" size="sm" className="w-full mt-2 h-7 text-xs" disabled={!isWholeDate(draft)}>
+        {applyLabel}
+      </Button>
+    </form>
+  );
+}
+
 /**
  * Declarative filter pills: renders a chip per active filter (with field →
  * operator → value popovers) and an "Add filter" button/menu.
@@ -268,14 +317,10 @@ export function FilterPills({
       case 'date':
         return (
           <div className="p-2">
-            <Input
-              autoFocus
-              type="date"
-              value={filter.value || ''}
-              onChange={(e) => {
-                if (e.target.value) updateFilterValue(index, e.target.value);
-              }}
-              className="h-8 text-sm"
+            <DateFilterInput
+              initialValue={filter.value}
+              applyLabel={labels.apply}
+              onApply={(value) => updateFilterValue(index, value)}
             />
           </div>
         );

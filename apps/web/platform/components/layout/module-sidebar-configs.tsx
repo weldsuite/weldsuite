@@ -150,10 +150,9 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldcrm.inbox, href: '/weldcrm/inbox', icon: Inbox, permission: 'people:read' },
           // Companies + People are the new identity surfaces (Companies/People refactor).
           // Legacy /weldcrm/customers and /weldcrm/contacts URLs redirect here.
-          // Permission keys still gate on customers/contacts during the transition;
-          // they'll be renamed in Phase 10.
-          { title: t.navigation.moduleSidebar.weldcrm.companies, href: '/weldcrm/companies', icon: Building, permission: 'customers:read' },
-          { title: t.navigation.moduleSidebar.weldcrm.people, href: '/weldcrm/people', icon: User, permission: 'contacts:read' },
+          // Gated on what their pages and the API ask for: companies:read and people:read.
+          { title: t.navigation.moduleSidebar.weldcrm.companies, href: '/weldcrm/companies', icon: Building, permission: 'companies:read' },
+          { title: t.navigation.moduleSidebar.weldcrm.people, href: '/weldcrm/people', icon: User, permission: 'people:read' },
           // Notes are CRM-scoped notes attached to contacts/customers — gated on contacts:read
           // (no dedicated `notes` permission object; notes are read via the contacts API surface)
           { title: t.navigation.moduleSidebar.weldcrm.notes, href: '/weldcrm/notes', icon: StickyNote, permission: 'contacts:read' },

@@ -441,7 +441,14 @@ export const common = {
       reloadAfterCall: 'De pagina laadt de nieuwe versie zodra je gesprek is afgelopen.',
       pageAfterCall:
         'Deze pagina heeft de nieuwe versie nodig. WeldSuite herlaadt zodra je gesprek is afgelopen, of herlaad nu en verlaat het gesprek.',
+      saveThenReload: 'Sla je werk op en herlaad daarna om de nieuwe versie te krijgen.',
       reloadNow: 'Nu herladen',
+    },
+    offline: {
+      title: 'Je bent offline',
+      description:
+        'Alles wat je open hebt, blijft op deze pagina staan. Sla je werk op zodra je weer verbinding hebt.',
+      page: 'Deze pagina kan niet laden zonder verbinding. Ze opent zodra je weer verbinding hebt.',
     },
     notFound: {
       title: 'Pagina niet gevonden',

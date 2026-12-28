@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { toast } from 'sonner';
 import RoleDetailPage from './page';
 
 vi.mock('@weldsuite/i18n/client', () => ({
@@ -13,9 +14,8 @@ vi.mock('@/lib/router', () => ({
   useParams: () => ({ roleId: 'role_sales' }),
 }));
 
-vi.mock('@tanstack/react-router', () => ({
-  useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }),
-}));
+const blocker = vi.hoisted(() => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }));
+vi.mock('@tanstack/react-router', () => ({ useBlocker: () => blocker }));
 
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: () => true, isOwner: false }),
@@ -214,5 +214,46 @@ describe('RoleDetailPage — per-app permissions', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'sweep.settings.roleDetail.grantAppLabel(WeldAgent)' }));
     const body = await save();
     expect(body.apps).toEqual(expect.arrayContaining(['weldcrm', 'weldagent']));
+  });
+});
+
+describe('RoleDetailPage — leaving with unsaved changes', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    blocker.status = 'blocked';
+  });
+  afterEach(() => {
+    blocker.status = 'idle';
+  });
+
+  async function saveAndLeave(newName: string) {
+    rolePermissions = [];
+    roleApps = [];
+    render(<RoleDetailPage />);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(document.getElementById('name')!, { target: { value: newName } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'sweep.settings.roleDetail.saveChanges' }));
+  }
+
+  it('leaves once the role is saved', async () => {
+    await saveAndLeave('Sales team');
+    await waitFor(() => expect(blocker.proceed).toHaveBeenCalled());
+    expect(blocker.reset).not.toHaveBeenCalled();
+  });
+
+  it('stays on the page when saving fails (TASK-858)', async () => {
+    put.mockRejectedValueOnce(new Error('500'));
+    await saveAndLeave('Sales team');
+    await waitFor(() => expect(blocker.reset).toHaveBeenCalled());
+    expect(blocker.proceed).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalled();
+  });
+
+  it('stays, and says why, with a name that is not allowed', async () => {
+    await saveAndLeave('Owner');
+    await waitFor(() => expect(blocker.reset).toHaveBeenCalled());
+    expect(put).not.toHaveBeenCalled();
+    expect(blocker.proceed).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalled();
   });
 });

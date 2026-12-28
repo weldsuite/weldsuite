@@ -441,7 +441,14 @@ export const common = {
       reloadAfterCall: 'The page reloads to the new version when your call ends.',
       pageAfterCall:
         'This page needs the new version. WeldSuite reloads when your call ends, or reload now to leave the call.',
+      saveThenReload: 'Save your work, then reload to get the new version.',
       reloadNow: 'Reload now',
+    },
+    offline: {
+      title: "You're offline",
+      description:
+        "Everything you have open stays on this page. Save your work once you're connected again.",
+      page: "This page couldn't be loaded without a connection. It opens as soon as you're connected again.",
     },
     notFound: {
       title: 'Page not found',

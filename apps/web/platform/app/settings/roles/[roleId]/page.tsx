@@ -145,8 +145,13 @@ export default function RoleDetailPage() {
   const nameProblem = serverNameProblem ?? editedNameProblem(role, name, roleId);
   const nameError = nameProblem ? t(roleNameProblemKey(nameProblem), { name: name.trim() }) : null;
 
-  const handleSave = async () => {
-    if (!role?.canModify || nameProblem) return;
+  /** Whether the role was saved; what went wrong is shown before it returns. */
+  const handleSave = async (): Promise<boolean> => {
+    if (!role?.canModify) return false;
+    if (nameProblem) {
+      toast.error(t(roleNameProblemKey(nameProblem), { name: name.trim() }));
+      return false;
+    }
 
     setSaving(true);
     try {
@@ -161,15 +166,18 @@ export default function RoleDetailPage() {
       });
 
       toast.success(t('sweep.settings.roleDetail.updated'));
-      loadData();
+      void loadData();
+      return true;
     } catch (error) {
       const problem = roleNameProblemFromError(error);
       if (problem) {
         setServerNameProblem(problem);
-        return;
+        toast.error(t(roleNameProblemKey(problem), { name: name.trim() }));
+        return false;
       }
       console.error('Failed to save role:', error);
       toast.error(error instanceof Error ? error.message : t('sweep.settings.roleDetail.saveFailed'));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -317,8 +325,9 @@ export default function RoleDetailPage() {
   const blocked = status === 'blocked';
 
   const handleSaveAndProceed = async () => {
-    await handleSave();
-    proceed?.();
+    // Not saved: stay on the page with the changes still in it.
+    if (await handleSave()) proceed?.();
+    else reset?.();
   };
 
   if (loading) return <SettingsRoleDetailSkeleton />;

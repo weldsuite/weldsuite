@@ -182,11 +182,16 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
         registrationNumber: ws.registrationNumber || '',
       };
       loadedValues.current = loaded;
-      form.reset({
-        ...loaded,
-        timezone: loaded.timezone || 'Europe/Amsterdam',
-        countryCode: loaded.countryCode || 'NL',
-      });
+      // The settings reload after every save, the logo's own included: what is
+      // typed and not saved yet stays (TASK-870).
+      form.reset(
+        {
+          ...loaded,
+          timezone: loaded.timezone || 'Europe/Amsterdam',
+          countryCode: loaded.countryCode || 'NL',
+        },
+        { keepDirtyValues: true },
+      );
       setLogoUrl(ws.logoUrl || null);
     }
   }, [settingsData, form]);

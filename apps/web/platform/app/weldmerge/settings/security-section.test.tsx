@@ -82,6 +82,14 @@ describe('SecuritySection', () => {
     expect(screen.getByLabelText(ts.prScans).matches(':disabled')).toBe(true);
   });
 
+  it('opens when the policy arrives after the tab (TASK-855)', () => {
+    state.settings = { ...state.settings, isLoading: true, isSuccess: false, data: undefined };
+    const view = render(<SecuritySection />);
+    state.settings = { ...state.settings, isLoading: false, isSuccess: true, data: policy };
+    view.rerender(<SecuritySection />);
+    expect(screen.getByLabelText(ts.prScans)).toBeChecked();
+  });
+
   it('saves the whole policy after a change', async () => {
     render(<SecuritySection />);
     // The save bar shows only once something changed.

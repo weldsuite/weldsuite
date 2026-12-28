@@ -7,9 +7,17 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { cn } from "../lib/utils"
 
 function Select({
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  // Inside a <form> Radix mirrors the value in a hidden native select, which
+  // reports '' when the value changes before its options have registered (a form
+  // reset in the render that mounts it). No item can have an empty value, so ''
+  // is never a choice someone made.
+  const handleValueChange = (value: string) => {
+    if (value !== "") onValueChange?.(value)
+  }
+  return <SelectPrimitive.Root data-slot="select" {...props} onValueChange={handleValueChange} />
 }
 
 function SelectGroup({

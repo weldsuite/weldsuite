@@ -186,17 +186,16 @@ function MemberRoleBadge({
   )
 }
 
+/** Members per page. */
+const PAGE_SIZE = 20
+
 interface TeamSectionProps {
+  /** The whole team: the section searches, filters and pages through it. */
   users: TeamMember[]
-  currentPage: number
-  totalPages: number
-  totalCount: number
-  pageSize: number
   searchQuery: string
   canManageMembers?: boolean
   currentUserId?: string | null
   onSearchChange: (query: string) => void
-  onPageChange: (page: number) => void
   onViewMember: (memberId: string) => void
   onDeleteMember: (memberId: string) => void
   onMemberInvited?: () => void
@@ -206,15 +205,10 @@ interface TeamSectionProps {
 
 export function TeamSection({
   users,
-  currentPage,
-  totalPages,
-  totalCount,
-  pageSize,
   searchQuery,
   canManageMembers = true,
   currentUserId,
   onSearchChange,
-  onPageChange,
   onViewMember,
   onDeleteMember,
   onMemberInvited,
@@ -226,6 +220,8 @@ export function TeamSection({
   const [inviteDialogOpen, setInviteDialogOpen] = React.useState(false)
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [activeFilters, setActiveFilters] = React.useState<ActiveFilter[]>([])
+  const [page, setPage] = React.useState(1)
+  const totalCount = users.length
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   const { getClient } = useAppApiClient()
 
@@ -272,6 +268,10 @@ export function TeamSection({
     () => filterMembers(users, searchQuery, activeFilters),
     [users, searchQuery, activeFilters],
   )
+  // Clamped, not reset in an effect: a search or a removed member can leave fewer pages.
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const pageUsers = filteredUsers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   const handleResendInvite = async (user: TeamMember) => {
     try {
@@ -351,7 +351,10 @@ export function TeamSection({
             filters={activeFilters}
             filterConfigs={filterConfigs}
             maxFilters={3}
-            onFiltersChange={setActiveFilters}
+            onFiltersChange={(filters) => {
+              setActiveFilters(filters)
+              setPage(1)
+            }}
           />
         )}
         <div className="flex-1" />
@@ -387,7 +390,10 @@ export function TeamSection({
                 type="text"
                 placeholder={t('sweep.settings.team.searchPlaceholder')}
                 value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
+                onChange={(e) => {
+                  onSearchChange(e.target.value)
+                  setPage(1)
+                }}
                 onBlur={() => {
                   if (!searchQuery) setSearchOpen(false)
                 }}
@@ -440,7 +446,7 @@ export function TeamSection({
             </TableRow>
           </TableHeader>
           <TableBody className="[&_tr]:border-border/70">
-            {filteredUsers.map((user) => (
+            {pageUsers.map((user) => (
               <TableRow
                 key={user.id}
                 className="group h-10 cursor-pointer hover:bg-muted/50"
@@ -562,16 +568,16 @@ export function TeamSection({
         <div className="flex items-center justify-between mt-4">
           <div className="text-sm text-muted-foreground">
             {t('sweep.settings.team.paginationShowing', {
-              from: (currentPage - 1) * pageSize + 1,
-              to: Math.min(currentPage * pageSize, totalCount),
-              total: totalCount,
+              from: (currentPage - 1) * PAGE_SIZE + 1,
+              to: Math.min(currentPage * PAGE_SIZE, filteredUsers.length),
+              total: filteredUsers.length,
             })}
           </div>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+              onClick={() => setPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -583,7 +589,7 @@ export function TeamSection({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+              onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
               {t('sweep.settings.team.next')}

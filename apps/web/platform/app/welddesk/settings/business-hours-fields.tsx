@@ -156,7 +156,7 @@ function DayRow({
   )?.[day]?.closeTime?.message;
   return (
     <div className="space-y-1">
-      <div className="grid grid-cols-[7rem_auto_1fr] items-center gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[7rem_auto_1fr]">
         <span className="text-sm">{t.weekdays[day]}</span>
         <FormField
           control={form.control}
@@ -172,8 +172,9 @@ function DayRow({
             </FormControl>
           )}
         />
+        {/* On a phone the times go under the day, side by side and never wider than the row. */}
         {isOpen ? (
-          <div className="flex items-center gap-2">
+          <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1">
             <FormField
               control={form.control}
               name={`days.${day}.openTime`}
@@ -181,7 +182,7 @@ function DayRow({
                 <FormControl>
                   <Input
                     type="time"
-                    className="w-28"
+                    className="min-w-0 flex-1 sm:w-28 sm:flex-none"
                     disabled={disabled}
                     aria-label={`${t.weekdays[day]}: ${t.from}`}
                     {...field}
@@ -197,7 +198,7 @@ function DayRow({
                 <FormControl>
                   <Input
                     type="time"
-                    className="w-28"
+                    className="min-w-0 flex-1 sm:w-28 sm:flex-none"
                     disabled={disabled}
                     aria-label={`${t.weekdays[day]}: ${t.to}`}
                     {...field}
@@ -207,7 +208,7 @@ function DayRow({
             />
           </div>
         ) : (
-          <span className="text-sm text-muted-foreground">{t.closed}</span>
+          <span className="col-span-2 text-sm text-muted-foreground sm:col-span-1">{t.closed}</span>
         )}
       </div>
       {closeError && <p className="text-xs text-destructive">{closeError}</p>}
