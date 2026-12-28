@@ -376,6 +376,7 @@ export const weldpass = {
       typeLocked: "The type can't be changed after creating the item.",
       vault: 'Vault',
       sharedVaultHint: 'Everyone in this vault will be able to see this item.',
+      tooLong: 'Use at most {max} characters.',
       titleRequired: 'Enter a title.',
       totpHint: 'Paste the setup key (base32) or the otpauth:// link from the site.',
       saveFailed: 'Could not save this item.',
@@ -680,6 +681,7 @@ export const weldpass = {
     health: {
       title: 'Password health',
       subtitle: 'Leaked, weak, reused and old passwords across your vaults. Nothing here shows a password.',
+      emptyTitle: 'Nothing to check yet',
       loadFailed: 'Could not load the report.',
       emptyDescription: 'Add logins with a password and they will be checked here.',
       goToPasswords: 'Go to passwords',
@@ -689,6 +691,7 @@ export const weldpass = {
       weak: 'Weak',
       reused: 'Reused',
       old: 'Old',
+      healthyTitle: 'Nothing needs attention',
       allHealthy: 'All passwords look healthy.',
       changed: 'Changed',
       issues: {

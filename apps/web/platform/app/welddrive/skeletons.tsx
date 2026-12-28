@@ -16,13 +16,13 @@ export function DriveGridSkeleton() {
     <ScreenSkeleton>
       <ToolbarSkeleton filters={2} actions={1} />
       <div className="p-4">
-        <Skeleton className="mb-3 ml-1 h-3 w-16" />
+        <Skeleton className="mb-3 h-3 w-16" />
         <div className={`mb-6 ${DRIVE_GRID_CLASS}`}>
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton key={i} className="h-[157px] rounded-xl md:h-[189px]" />
           ))}
         </div>
-        <Skeleton className="mb-3 ml-1 h-3 w-12" />
+        <Skeleton className="mb-3 h-3 w-12" />
         <div className={DRIVE_GRID_CLASS}>
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="aspect-square rounded-xl" />

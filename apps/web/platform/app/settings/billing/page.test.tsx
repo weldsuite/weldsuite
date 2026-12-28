@@ -387,6 +387,24 @@ describe("a private person's plan", () => {
     mocks.endNow.mockResolvedValue({ success: true, refund: 5000 });
   });
 
+  it('cancels at the end of the period only once confirmed', async () => {
+    personal({});
+    const user = userEvent.setup();
+    renderPage();
+    const askToCancel = async () => {
+      await user.click(screen.getByRole('button', { name: ts.cancelSubscription }));
+      return screen.findByRole('dialog', { name: ts.cancelSubscription });
+    };
+    await askToCancel();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mocks.cancel).not.toHaveBeenCalled();
+
+    const dialog = await askToCancel();
+    await user.click(within(dialog).getByRole('button', { name: ts.cancelSubscription }));
+    await waitFor(() => expect(mocks.cancel).toHaveBeenCalledOnce());
+  });
+
   it('withdraws from the contract after a second step, apart from cancelling', async () => {
     personal({ withdraw: { until: order.withdrawUntil, refund: 1000, currency: 'EUR' } });
     const user = userEvent.setup();

@@ -27,6 +27,15 @@ export interface AdAccount {
   isSelected: boolean;
 }
 
+/** An account kept in WeldSuite only: no platform gave it an id, so it carries its own. */
+export const isAddedByHand = (account: AdAccount): boolean => account.platformAccountId === account.id;
+
+export interface CreateAdAccountInput {
+  platform: AdPlatformConnection['platform'];
+  name: string;
+  currency: string;
+}
+
 export interface AdCampaignRow {
   id: string;
   adAccountId: string;
@@ -56,7 +65,7 @@ export interface AdCampaignRow {
 export const weldadsKeys = {
   all: ['weldads'] as const,
   connections: () => [...weldadsKeys.all, 'connections'] as const,
-  accounts: (connectionId?: string) => [...weldadsKeys.all, 'accounts', connectionId ?? 'all'] as const,
+  accounts: () => [...weldadsKeys.all, 'accounts'] as const,
   campaigns: (params?: Record<string, unknown>) => [...weldadsKeys.all, 'campaigns', params ?? {}] as const,
 };
 
@@ -72,15 +81,14 @@ export function useWeldAdsConnections() {
   });
 }
 
-export function useWeldAdsAccounts(connectionId?: string) {
+/** Every ad account of the workspace, on any connection. */
+export function useWeldAdsAccounts() {
   const { getClient } = useAppApiClient();
   return useQuery({
-    queryKey: weldadsKeys.accounts(connectionId),
-    enabled: !!connectionId,
+    queryKey: weldadsKeys.accounts(),
     queryFn: async () => {
       const client = await getClient();
-      const qs = buildQueryString({ connectionId });
-      const res = await client.get<DataResponse<AdAccount[]>>(`/ad-accounts${qs}`);
+      const res = await client.get<DataResponse<AdAccount[]>>('/ad-accounts');
       return res.data;
     },
   });
@@ -94,6 +102,36 @@ export function useWeldAdsCampaigns(params?: { limit?: number; adAccountId?: str
       const client = await getClient();
       const qs = buildQueryString(params ?? {});
       return client.get<ListResponse<AdCampaignRow>>(`/ad-campaigns${qs}`);
+    },
+  });
+}
+
+export function useCreateWeldAdsAccount() {
+  const { getClient } = useAppApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: CreateAdAccountInput) => {
+      const client = await getClient();
+      const res = await client.post<DataResponse<AdAccount>>('/ad-accounts', input);
+      return res.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: weldadsKeys.all });
+    },
+  });
+}
+
+/** Removes an account and its campaigns. */
+export function useDeleteWeldAdsAccount() {
+  const { getClient } = useAppApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (accountId: string) => {
+      const client = await getClient();
+      await client.delete(`/ad-accounts/${accountId}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: weldadsKeys.all });
     },
   });
 }

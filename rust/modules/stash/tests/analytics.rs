@@ -524,6 +524,15 @@ async fn low_stock_counts_what_the_inventory_list_shows() {
     let Some(db) = tenant() else { return };
     let warehouse = fresh("stat_w");
     seed(&db, &warehouse, &fresh("user_sa")).await;
+    // Out of stock, but its product has no low-stock level: never low.
+    let unlevelled = fresh("stat_pf");
+    product(&db, &unlevelled, None, None).await;
+    sqlx::query("update products set low_stock_threshold = null where id = $1")
+        .bind(&unlevelled)
+        .execute(&db)
+        .await
+        .expect("no low-stock level");
+    bucket(&db, &unlevelled, &warehouse, 0, None, false).await;
     let analyst = app(db.clone(), &[ANALYTICS_READ, INVENTORY_READ]);
 
     let (list_status, listed) = get(

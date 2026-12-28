@@ -15,7 +15,7 @@ Upload what you need, sort it into folders, and open most files right in the bro
    - **Folder upload** to pick a folder on your computer. The folder is made in the folder you have open, with the folders and files inside it.
 3. A message shows how far the uploads are and says when they are done. Click **Cancel** in it to stop.
 
-{% figure src="/images/help/welddrive-new-menu.png" alt="The New menu in My Drive with New Folder, File upload, Folder upload and New document" caption="The New menu uploads files or a whole folder, and makes a folder or a document." /%}
+{% figure src="/images/help/welddrive-new-menu.png" alt="The New menu in My Drive with New folder, File upload, Folder upload, New document, New spreadsheet and New whiteboard" caption="The New menu uploads files or a whole folder, and makes a folder, document, spreadsheet or whiteboard." /%}
 
 You can also drag files from your computer onto the page. They land in the folder you have open, or in **My Drive** when no folder is open. Drop them on a folder to put them in that folder. A folder you can only view takes no files, so it has no **New** button.
 
@@ -29,8 +29,9 @@ If an uploaded file's name holds a character WeldDrive doesn't allow, that chara
 
 The **New** menu also has:
 
-- **New Folder** (in **My Drive**): enter a **Folder name** and click **Create**. The folder is made inside the folder you have open.
+- **New folder** (in **My Drive**): enter a **Folder name** and click **Create**. The folder is made inside the folder you have open.
 - **New document**: creates an **Untitled document** in the open folder and opens it in the document editor.
+- **New spreadsheet** and **New whiteboard**: create an untitled one in the open folder and open it.
 
 File and folder names can't contain `/ \ : * ? " < > |`, and two files in one folder can't share a name, whatever the capitals.
 

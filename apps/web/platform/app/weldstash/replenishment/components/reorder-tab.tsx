@@ -40,6 +40,37 @@ interface ReorderTabProps {
   onOpenSettings: () => void;
 }
 
+/**
+ * The quantity to order for a row. Emptied, it counts as 0 but stays empty
+ * until the field is left, so a new number isn't typed behind a zero.
+ */
+function OrderQuantityInput({
+  label,
+  value,
+  disabled,
+  onChange,
+}: Readonly<{ label: string; value: number; disabled: boolean; onChange: (value: number) => void }>) {
+  const [emptied, setEmptied] = useState(false);
+  return (
+    <Input
+      type="number"
+      min="0"
+      step="1"
+      className="h-7 w-20 text-right tabular-nums"
+      aria-label={label}
+      value={emptied ? '' : value}
+      disabled={disabled}
+      onChange={(e) => {
+        const typed = e.target.value;
+        const next = Math.max(0, Math.floor(Number(typed)));
+        setEmptied(typed === '');
+        onChange(Number.isFinite(next) ? next : 0);
+      }}
+      onBlur={() => setEmptied(false)}
+    />
+  );
+}
+
 export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabProps>) {
   const t = getTranslations('weldstashReplenishment').reorder;
   const locale = getLocale();
@@ -188,18 +219,11 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
         const hint = quantityHint(row, quantity);
         return (
           <span className="flex flex-col items-end gap-0.5">
-            <Input
-              type="number"
-              min="0"
-              step="1"
-              className="h-7 w-20 text-right tabular-nums"
-              aria-label={t.quantityFor.replace('{product}', row.productName ?? '')}
+            <OrderQuantityInput
+              label={t.quantityFor.replace('{product}', row.productName ?? '')}
               value={quantity}
               disabled={!canOrder}
-              onChange={(e) => {
-                const value = e.target.value === '' ? 0 : Math.max(0, Math.floor(Number(e.target.value)));
-                setEdits((current) => ({ ...current, [row.id]: Number.isFinite(value) ? value : 0 }));
-              }}
+              onChange={(value) => setEdits((current) => ({ ...current, [row.id]: value }))}
             />
             {hint && (
               <span className="text-[11px] text-amber-600 dark:text-amber-400">

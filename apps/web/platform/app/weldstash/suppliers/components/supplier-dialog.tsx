@@ -102,7 +102,7 @@ export function SupplierDialog({
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="name">{t.fields.name}</Label>
               <Input id="name" {...form.register('name')} />
@@ -114,7 +114,7 @@ export function SupplierDialog({
               <FieldError message={errors.code?.message} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="contactName">{t.fields.contact}</Label>
               <Input id="contactName" {...form.register('contactName')} />
@@ -130,7 +130,7 @@ export function SupplierDialog({
               <FieldError message={errors.defaultLeadTimeDays?.message} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="email">{t.fields.email}</Label>
               <Input id="email" type="email" {...form.register('email', blankAs(blank))} />
@@ -142,7 +142,7 @@ export function SupplierDialog({
               <FieldError message={errors.phone?.message} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="city">{t.fields.city}</Label>
               <Input id="city" {...form.register('city')} />

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Truck } from 'lucide-react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { PanelEntityList } from '@/components/panel-entity-list';
@@ -38,6 +39,7 @@ export function SuppliersList({
   const t = getTranslations('weldstash');
   const ts = getTranslations('common');
   const deleteMut = useDeleteWeldstashSupplier();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { open: openObjectPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldstash/suppliers');
 
@@ -47,7 +49,12 @@ export function SuppliersList({
   const columns = useMemo(() => buildSupplierColumns(), []);
 
   const handleDelete = async (supplier: WmsSupplier) => {
-    if (!confirm(ts.weldstash.suppliers.confirmDelete)) return;
+    const confirmed = await confirm({
+      title: ts.weldstash.suppliers.confirmDelete,
+      confirmLabel: ts.actions.delete,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteMut.mutateAsync(supplier.id);
       toast.success(ts.weldstash.suppliers.toastDeleted);
@@ -85,7 +92,7 @@ export function SuppliersList({
             </EmptyStateIllustration>
           ),
           title: ts.weldstash.suppliers.empty,
-          description: ts.weldstash.suppliers.searchPlaceholder,
+          description: ts.weldstash.suppliers.emptyDescription,
           action: {
             label: ts.weldstash.suppliers.newSupplier,
             onClick: () => setCreateOpen(true),
@@ -101,6 +108,7 @@ export function SuppliersList({
           supplier={editing}
         />
       )}
+      {confirmDialog}
     </>
   );
 }

@@ -1110,7 +1110,7 @@
     },
     {
       "app": "WeldSocial",
-      "description": "See the social accounts WeldSocial plans posts for, and set the default time zone, approval rule and team in Settings.",
+      "description": "Add the social accounts WeldSocial plans posts for, and set the default time zone, approval rule and team in Settings.",
       "path": "/social/accounts-and-settings",
       "sections": [
         {
@@ -1120,7 +1120,7 @@
         },
         {
           "id": "social-accounts",
-          "text": "**Accounts** shows the social accounts in your workspace, each with its network (Facebook, Instagram, X (Twitter), LinkedIn or TikTok), its name and handle, its status and when it was last synced.\n\n**Disconnect Account** removes an account from WeldSocial. Posts can then no longer be planned for it.\n\n**Adding accounts**\nWeldSocial cannot connect a new social account from this page yet. Accounts your workspace already had stay listed.",
+          "text": "**Accounts** shows the social accounts in your workspace, each with its network (Facebook, Instagram, X (Twitter), LinkedIn or TikTok), its name and username, and its status.\n\nTo add one:\n\n1. Click **Add account**.\n2. Choose the **Network**.\n3. Enter the **Name**, and if you like the **Username** and a **Profile link**. With a link, the account gets an **Open profile** button.\n4. Click **Add account**.\n\nYou can also add your first account from the post composer.\n\n**Remove account** takes an account out of WeldSocial. Posts can then no longer be planned for it. Nothing changes on the network itself.\n\n**For planning only**\nAdding an account doesn't sign in to the network. WeldSocial plans posts for it, and you publish them on the network yourself.",
           "title": "Social accounts"
         },
         {
@@ -1186,7 +1186,7 @@
       "sections": [
         {
           "id": null,
-          "text": "WeldSocial is where your team plans social media content: write posts, plan them on a date, group them in campaigns and have them approved before they go out.\n\n**WeldSocial does not publish**\nWeldSocial is a planning tool. It does not send posts to Facebook, Instagram, X, LinkedIn, TikTok or any other network, and it cannot connect a new social account. Publish the planned posts on the networks yourself. Because nothing is published from WeldSocial, **Analytics** has no figures to show.",
+          "text": "WeldSocial is where your team plans social media content: write posts, plan them on a date, group them in campaigns and have them approved before they go out.\n\n**WeldSocial does not publish**\nWeldSocial is a planning tool. It does not send posts to Facebook, Instagram, X, LinkedIn, TikTok or any other network, and the accounts you add are not connected to it. Publish the planned posts on the networks yourself. Because nothing is published from WeldSocial, **Analytics** has no figures to show.",
           "title": null
         },
         {
@@ -1224,7 +1224,7 @@
         },
         {
           "id": "write-a-post",
-          "text": "1. Click **New Post** in the header.\n2. Under **Connected Accounts**, tick the accounts the post is for.\n3. Write the post under **Content**. The character count shows below the text.\n4. Add images under **Media Library**: click **Choose files**, or paste a link that starts with `https://` under **Or paste image URL** and click **Add**.\n\nIf the workspace has no social accounts, the composer says so. You can still save the post as a draft.",
+          "text": "1. Click **New Post** in the header.\n2. Under **Social accounts**, tick the accounts the post is for.\n3. Write the post under **Content**. The character count shows below the text.\n4. Add images under **Media Library**: click **Choose files**, or paste a link that starts with `https://` under **Or paste image URL** and click **Add**.\n\nIf the workspace has no social accounts yet, click **Add account** in the composer to add the first one. Without an account you can only save the post as a draft.",
           "title": "Write a post"
         },
         {
@@ -1267,22 +1267,22 @@
       "sections": [
         {
           "id": null,
-          "text": "WeldAds keeps your ad campaigns in WeldSuite: their ad account, objective, budget and status.\n\n**No ad platform connection**\nWeldAds does not connect to Meta, Google, LinkedIn or any other ad platform. You cannot connect an ad account, campaigns you create or change are not sent to an ad platform, and spend, impressions and clicks are not fetched from one. Campaigns exist only in WeldSuite.",
+          "text": "WeldAds keeps your ad campaigns in WeldSuite: their ad account, objective, budget and status.\n\n**No ad platform connection**\nWeldAds does not connect to Meta, Google, LinkedIn or any other ad platform. The ad accounts you add are not connected to it, campaigns you create or change are not sent to an ad platform, and spend, impressions and clicks are not fetched from one. Campaigns exist only in WeldSuite.",
           "title": null
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of connections, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of ad accounts, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |",
           "title": "Where things are"
         },
         {
           "id": "ad-accounts",
-          "text": "**Ad accounts** lists the ad accounts of your workspace's connection, if it has one from earlier. Turn on the switch next to each account you want to create campaigns on.\n\nWithout a connection, the page says **No ad platform is connected.** and there are no ad accounts to choose. **Disconnect** removes an existing connection.",
+          "text": "A campaign belongs to an ad account. To add one:\n\n1. Open **Ad accounts** and click **Add ad account**.\n2. Choose the **Platform**: Meta (Facebook, Instagram) or Google Ads.\n3. Enter the **Account name** and choose the **Currency** its budgets are in.\n4. Click **Add ad account**.\n\nThe account exists only in WeldSuite: nothing is connected to the platform. The switch next to an account decides whether campaigns can be created on it; it is on for an account you just added.\n\n**Remove ad account** (the bin next to an account) deletes the account and every campaign on it. **Disconnect** only shows when your workspace still has a platform connection from earlier, and removes that connection with its accounts and campaigns.",
           "title": "Ad accounts"
         },
         {
           "id": "create-a-campaign",
-          "text": "You need at least one selected ad account. Without one, the page says **Select at least one ad account before creating campaigns.**\n\n1. Open **Campaigns** and click **Create campaign**.\n2. Choose the **Ad account**.\n3. Enter the **Campaign** name.\n4. Choose the **Objective**: Traffic, Sales, Leads, Awareness, Engagement or App promotion.\n5. Enter a **Daily budget** or a **Lifetime budget**, in whole currency units such as 10.00.\n6. Tick **Create as paused** to start the campaign paused.\n7. Click **Create campaign**.",
+          "text": "You need at least one ad account that is switched on. In a workspace without ad accounts, **Campaigns** offers **Add ad account** first.\n\n1. Open **Campaigns** and click **Create campaign**.\n2. Choose the **Ad account**.\n3. Enter the **Campaign** name.\n4. Choose the **Objective**: Traffic, Sales, Leads, Awareness, Engagement or App promotion.\n5. Enter a **Daily budget** or a **Lifetime budget**, in the account's currency, such as 10.00.\n6. Tick **Create as paused** to start the campaign paused.\n7. Click **Create campaign**.",
           "title": "Create a campaign"
         },
         {
@@ -3515,7 +3515,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New Call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
           "title": "The sidebar"
         },
         {
@@ -3548,7 +3548,7 @@
         },
         {
           "id": "call-a-number",
-          "text": "1. Open **WeldCall** from the app rail. You land on **New Call**.\n2. Type the number in \"Enter a phone number\" and press **Enter**, or click **New call** to open the dialer.\n3. In the **Make a Call** panel, check the number you call from. Your default number is marked **(Default)**; pick another under **Select a number** if you like.\n4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.\n5. Click **Call**.\n\nYour browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.",
+          "text": "1. Open **WeldCall** from the app rail. You land on **New call**.\n2. Type the number in \"Enter a phone number\" and press **Enter**, or click **New call** to open the dialer.\n3. In the **Make a Call** panel, check the number you call from. Your default number is marked **(Default)**; pick another under **Select a number** if you like.\n4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.\n5. Click **Call**.\n\nYour browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.",
           "title": "Call a number"
         },
         {
@@ -3558,7 +3558,7 @@
         },
         {
           "id": "during-a-call",
-          "text": "While the call is on, **New Call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.\n\n| Control | What it does |\n| --- | --- |\n| **Mute** / **Unmute** | Turns your microphone off or on. |\n| **Keypad** | Sends digits, for example to choose an option in a phone menu. |\n| **Hold** / **Resume** | Puts the call on hold and takes it off again. |\n| **End call** | Hangs up. |\n\nAt the top, **Details** shows the call's information, **People** who is on the call, and **Tools** a **Timer** that only you see.\n\nWhen you open another page during a call, the call keeps going in a small panel. Click **Expand** on it to see the call again.",
+          "text": "While the call is on, **New call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.\n\n| Control | What it does |\n| --- | --- |\n| **Mute** / **Unmute** | Turns your microphone off or on. |\n| **Keypad** | Sends digits, for example to choose an option in a phone menu. |\n| **Hold** / **Resume** | Puts the call on hold and takes it off again. |\n| **End call** | Hangs up. |\n\nAt the top, **Details** shows the call's information, **People** who is on the call, and **Tools** a **Timer** that only you see.\n\nWhen you open another page during a call, the call keeps going in a small panel. Click **Expand** on it to see the call again.",
           "title": "During a call"
         },
         {
@@ -4180,7 +4180,7 @@
         },
         {
           "id": "create-the-workflow",
-          "text": "1. Open **WeldConnect** → **Workflows**.\n2. Click **New Workflow**.\n3. Enter a **Workflow Name** (for example \"Welcome new leads\") and create it.\n\nThe editor opens. It has three tabs: **Editor** (the canvas), **Executions** (this workflow's runs) and **Settings**.",
+          "text": "1. Open **WeldConnect** → **Workflows**.\n2. Click **New workflow**.\n3. Enter a **Workflow Name** (for example \"Welcome new leads\") and create it.\n\nThe editor opens. It has three tabs: **Editor** (the canvas), **Executions** (this workflow's runs) and **Settings**.",
           "title": "Create the workflow"
         },
         {
@@ -4195,7 +4195,7 @@
         },
         {
           "id": "use-data-from-earlier-steps",
-          "text": "Most fields accept **variables**: placeholders in double curly braces that are filled in when the step runs. Click **Variables** next to a field to pick one instead of typing it.\n\n| Variable | What it contains |\n| --- | --- |\n| `{{trigger.record.email}}` | A field of the record that started an Entity Event workflow |\n| `{{trigger.body.orderId}}` | A field of the JSON a webhook received |\n| `{{steps.<step>.contactId}}` | The output of an earlier step (each step lists its outputs in the picker) |\n| `{{loop.item}}` / `{{loop.index}}` | The current item and its position (starting at 0) inside a loop |\n| `{{variables.api_base_url}}` | A workflow variable or secret (see below) |\n\nThe panel warns you when a field uses a variable that does not exist for this workflow; it would be left empty when the step runs.\n\n### Variables and secrets\n\nUse **WeldConnect** → **Variables** for values you reuse, like an API base URL or an API key.\n\n1. Click **Create Variable**.\n2. Enter a **Variable Name** in snake_case (for example `api_key`).\n3. Choose the **Scope**: **Global** (available to all workflows) or **Workflow** (only the workflow you select).\n4. Turn on **Secret** for API keys and passwords. A secret's value is never shown again after saving.\n5. Enter the **Value** and save.\n\nUse it in any field as `{{variables.api_key}}`.",
+          "text": "Most fields accept **variables**: placeholders in double curly braces that are filled in when the step runs. Click **Variables** next to a field to pick one instead of typing it.\n\n| Variable | What it contains |\n| --- | --- |\n| `{{trigger.record.email}}` | A field of the record that started an Entity Event workflow |\n| `{{trigger.body.orderId}}` | A field of the JSON a webhook received |\n| `{{steps.<step>.contactId}}` | The output of an earlier step (each step lists its outputs in the picker) |\n| `{{loop.item}}` / `{{loop.index}}` | The current item and its position (starting at 0) inside a loop |\n| `{{variables.api_base_url}}` | A workflow variable or secret (see below) |\n\nThe panel warns you when a field uses a variable that does not exist for this workflow; it would be left empty when the step runs.\n\n### Variables and secrets\n\nUse **WeldConnect** → **Variables** for values you reuse, like an API base URL or an API key.\n\n1. Click **New variable**.\n2. Enter a **Variable Name** in snake_case (for example `api_key`).\n3. Choose the **Scope**: **Global** (available to all workflows) or **Workflow** (only the workflow you select).\n4. Turn on **Secret** for API keys and passwords. A secret's value is never shown again after saving.\n5. Enter the **Value** and save.\n\nUse it in any field as `{{variables.api_key}}`.",
           "title": "Use data from earlier steps"
         },
         {
@@ -5813,7 +5813,7 @@
         },
         {
           "id": "create-folders-and-documents",
-          "text": "The **New** menu also has:\n\n- **New Folder** (in **My Drive**): enter a **Folder name** and click **Create**. The folder is made inside the folder you have open.\n- **New document**: creates an **Untitled document** in the open folder and opens it in the document editor.\n\nFile and folder names can't contain `/ \\ : * ? \" < > |`, and two files in one folder can't share a name, whatever the capitals.",
+          "text": "The **New** menu also has:\n\n- **New folder** (in **My Drive**): enter a **Folder name** and click **Create**. The folder is made inside the folder you have open.\n- **New document**: creates an **Untitled document** in the open folder and opens it in the document editor.\n- **New spreadsheet** and **New whiteboard**: create an untitled one in the open folder and open it.\n\nFile and folder names can't contain `/ \\ : * ? \" < > |`, and two files in one folder can't share a name, whatever the capitals.",
           "title": "Create folders and documents"
         },
         {
@@ -7068,12 +7068,12 @@
         },
         {
           "id": "add-the-domain",
-          "text": "1. Open **WeldHost** and click **Add External Domain** in the sidebar or above the domains list.\n2. Enter the domain name, for example `example.com`.\n3. Optionally enter your **Current Registrar**, then click **Continue**.\n\nWeldHost shows the verification record you need to add at your current DNS provider.",
+          "text": "1. Open **WeldHost** and click **Add external domain** in the sidebar or above the domains list.\n2. Enter the domain name, for example `example.com`.\n3. Optionally enter your **Current Registrar**, then click **Continue**.\n\nWeldHost shows the verification record you need to add at your current DNS provider.",
           "title": "Add the domain"
         },
         {
           "id": "verify-ownership",
-          "text": "WeldHost gives you a **TXT** record with a name and a value. Add it at your current DNS provider, wait a minute for it to propagate, then click **Verify ownership**. If the first check fails, wait a moment and try again. WeldHost sets nothing up until the check succeeds.\n\nIf you leave before verifying, the domain stays in **My Domains**. Open it: the **DNS Records** tab shows the TXT record again, with a **Verify ownership** button.",
+          "text": "WeldHost gives you a **TXT** record with a name and a value. Add it at your current DNS provider, wait a minute for it to propagate, then click **Verify ownership**. If the first check fails, wait a moment and try again. WeldHost sets nothing up until the check succeeds.\n\nIf you leave before verifying, the domain stays in **My domains**. Open it: the **DNS records** tab shows the TXT record again, with a **Verify ownership** button.",
           "title": "Verify ownership"
         },
         {
@@ -7088,7 +7088,7 @@
         },
         {
           "id": "manage-dns",
-          "text": "Once the nameservers point at WeldHost, open the domain from **My Domains** and use the **DNS Records** tab. See [Add DNS records](/weldhost/manage-dns-records) for day-to-day record changes.\n\nAuto-renewal and the transfer lock of an external domain stay with your registrar: WeldHost shows them as **Not applicable**. Renew the domain at your registrar.\n\n**Keep email working**\nIf the domain already receives email, check that its **MX** and **TXT** (SPF, DKIM and DMARC) records are among the imported records before you switch nameservers, or add them in WeldHost. To send and receive with the domain in WeldMail, create a mailbox on it once the domain is active: WeldMail adds the records that are missing. See [Use your own domain](/weldmail/custom-domain).",
+          "text": "Once the nameservers point at WeldHost, open the domain from **My domains** and use the **DNS records** tab. See [Add DNS records](/weldhost/manage-dns-records) for day-to-day record changes.\n\nAuto-renewal and the transfer lock of an external domain stay with your registrar: WeldHost shows them as **Not applicable**. Renew the domain at your registrar.\n\n**Keep email working**\nIf the domain already receives email, check that its **MX** and **TXT** (SPF, DKIM and DMARC) records are among the imported records before you switch nameservers, or add them in WeldHost. To send and receive with the domain in WeldMail, create a mailbox on it once the domain is active: WeldMail adds the records that are missing. See [Use your own domain](/weldmail/custom-domain).",
           "title": "Manage DNS"
         },
         {
@@ -7111,7 +7111,7 @@
         },
         {
           "id": "add-a-forward",
-          "text": "1. Open **WeldHost**, go to **My Domains** and click the domain.\n2. Open the **Forwarding** tab and click **Add forward**.\n3. Under **Forward from**, leave the field empty to forward the domain itself, or enter a name such as `shop` for `shop.example.com`.\n4. For the domain itself, keep **Also forward www** ticked to forward both addresses.\n5. Under **Forward to**, enter the address visitors should end up at.\n6. Choose the **Type**, and whether to **Keep the path**.\n7. Click **Add forward**.\n\nTo send several domains to the same website, add a forward on each of them.\n\n### Permanent or temporary\n\n| Type | Use it when |\n| --- | --- |\n| **Permanent (301)** | The address has moved for good. Search engines move on to the new address. |\n| **Temporary (302)** | You will use the address again later. Search engines keep the old address. |\n\nBrowsers remember a permanent forward for up to an hour. If you change it, someone who visited just before may still see the old target until then.\n\n### Keep the path\n\nWith **Keep the path** on, a visit to `example.com/about?ref=mail` goes to `/about?ref=mail` on the new address. With it off, every page goes to exactly the address you entered.",
+          "text": "1. Open **WeldHost**, go to **My domains** and click the domain.\n2. Open the **Forwarding** tab and click **Add forward**.\n3. Under **Forward from**, leave the field empty to forward the domain itself, or enter a name such as `shop` for `shop.example.com`.\n4. For the domain itself, keep **Also forward www** ticked to forward both addresses.\n5. Under **Forward to**, enter the address visitors should end up at.\n6. Choose the **Type**, and whether to **Keep the path**.\n7. Click **Add forward**.\n\nTo send several domains to the same website, add a forward on each of them.\n\n### Permanent or temporary\n\n| Type | Use it when |\n| --- | --- |\n| **Permanent (301)** | The address has moved for good. Search engines move on to the new address. |\n| **Temporary (302)** | You will use the address again later. Search engines keep the old address. |\n\nBrowsers remember a permanent forward for up to an hour. If you change it, someone who visited just before may still see the old target until then.\n\n### Keep the path\n\nWith **Keep the path** on, a visit to `example.com/about?ref=mail` goes to `/about?ref=mail` on the new address. With it off, every page goes to exactly the address you entered.",
           "title": "Add a forward"
         },
         {
@@ -7121,7 +7121,7 @@
         },
         {
           "id": "check-the-status",
-          "text": "| Status | Meaning |\n| --- | --- |\n| **Setting up** | The DNS records are spreading or the certificate is being issued. This usually takes a few minutes, sometimes up to an hour. |\n| **Active** | Visitors are forwarded, over `http` and `https`. |\n| **Needs attention** | The certificate could not be issued. The reason is shown below the address. |\n\n**Changed elsewhere** next to **DNS** means that the forwarding records were changed or removed on the **DNS Records** tab. Click **Check again** to put them back and check the forward now.",
+          "text": "| Status | Meaning |\n| --- | --- |\n| **Setting up** | The DNS records are spreading or the certificate is being issued. This usually takes a few minutes, sometimes up to an hour. |\n| **Active** | Visitors are forwarded, over `http` and `https`. |\n| **Needs attention** | The certificate could not be issued. The reason is shown below the address. |\n\n**Changed elsewhere** next to **DNS** means that the forwarding records were changed or removed on the **DNS records** tab. Click **Check again** to put them back and check the forward now.",
           "title": "Check the status"
         },
         {
@@ -7149,17 +7149,17 @@
         },
         {
           "id": "what-weld-host-does",
-          "text": "With WeldHost you can:\n\n- Register and buy new domains, paid with Mollie\n- Connect a domain you registered elsewhere, after you prove you own it\n- Copy its existing DNS records into WeldHost before you switch\n- Manage its DNS records from inside WeldSuite\n- Forward a domain or a subdomain to another website\n- See a domain's status, expiry date and nameservers in one place\n\nOnce the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.\n\n**Buying domains**\nSearch a name under **Register Domain** and pay for it with Mollie. The prices in the search are before VAT, or including VAT on a plan for private use. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).",
+          "text": "With WeldHost you can:\n\n- Register and buy new domains, paid with Mollie\n- Connect a domain you registered elsewhere, after you prove you own it\n- Copy its existing DNS records into WeldHost before you switch\n- Manage its DNS records from inside WeldSuite\n- Forward a domain or a subdomain to another website\n- See a domain's status, expiry date and nameservers in one place\n\nOnce the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.\n\n**Buying domains**\nSearch a name under **Register domain** and pay for it with Mollie. The prices in the search are before VAT, or including VAT on a plan for private use. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).",
           "title": "What WeldHost does"
         },
         {
           "id": "your-domains",
-          "text": "Open **WeldHost** from the app rail. **My Domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.\n\nClick a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **Forwarding**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.\n\n### SSL certificates\n\nAn address on your domain that you connect to WeldForms, WeldCommerce or WeldPanel, such as `forms.example.com`, or that you [forward](/weldhost/forward-domain), gets a free SSL certificate from Let's Encrypt. You don't request it: it is issued once the DNS records the app shows are in place, and renewed automatically.\n\nThe domain's **SSL certificates** tab lists these addresses with the app, the status and the expiry date. **Waiting for DNS** means a record is still missing; the line below it says which. **Renewal failing** means the certificate still works but couldn't be renewed, usually because the address no longer points at WeldSuite. Owners and admins then get a notification before it expires.\n\n### Remove a domain\n\nChoose **Remove domain** in the row menu or in the menu of the domain's full page (**Delete domain** in its panel). You can remove a domain you connected from elsewhere at any time. The domain is removed from the workspace together with its DNS zone in WeldHost. Nothing is cancelled at the registrar where you registered it. Point the nameservers elsewhere first if the domain must keep working.\n\nA domain connected to WeldReach shows **Used by WeldReach**. Disconnect it in WeldReach before you remove it or change its nameservers.",
+          "text": "Open **WeldHost** from the app rail. **My domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.\n\nClick a domain to open its panel, or choose **Manage domain** in the row menu to open its full page. Both have the tabs **DNS records**, **Forwarding**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.\n\n### SSL certificates\n\nAn address on your domain that you connect to WeldForms, WeldCommerce or WeldPanel, such as `forms.example.com`, or that you [forward](/weldhost/forward-domain), gets a free SSL certificate from Let's Encrypt. You don't request it: it is issued once the DNS records the app shows are in place, and renewed automatically.\n\nThe domain's **SSL certificates** tab lists these addresses with the app, the status and the expiry date. **Waiting for DNS** means a record is still missing; the line below it says which. **Renewal failing** means the certificate still works but couldn't be renewed, usually because the address no longer points at WeldSuite. Owners and admins then get a notification before it expires.\n\n### Remove a domain\n\nChoose **Remove domain** in the row menu or in the menu of the domain's full page (**Delete domain** in its panel). You can remove a domain you connected from elsewhere at any time. The domain is removed from the workspace together with its DNS zone in WeldHost. Nothing is cancelled at the registrar where you registered it. Point the nameservers elsewhere first if the domain must keep working.\n\nA domain connected to WeldReach shows **Used by WeldReach**. Disconnect it in WeldReach before you remove it or change its nameservers.",
           "title": "Your domains"
         },
         {
           "id": "before-you-manage-dns",
-          "text": "The [Add DNS records](/weldhost/manage-dns-records) guide assumes your domain is **already connected**. If the **DNS Records** tab is empty and says records appear once the zone is configured, finish connecting the domain first: verify ownership and update the nameservers at your registrar.\n\nConnecting a domain is covered in [Connect external domain](/weldhost/connect-external-domain).\n\n**Not sure if you're ready?**\nOpen your domain in WeldHost and check the **Nameservers** tab. When the zone status is **Active**, the nameservers have switched and you can follow the DNS guide.",
+          "text": "The [Add DNS records](/weldhost/manage-dns-records) guide assumes your domain is **already connected**. If the **DNS records** tab is empty and says records appear once the zone is configured, finish connecting the domain first: verify ownership and update the nameservers at your registrar.\n\nConnecting a domain is covered in [Connect external domain](/weldhost/connect-external-domain).\n\n**Not sure if you're ready?**\nOpen your domain in WeldHost and check the **Nameservers** tab. When the zone status is **Active**, the nameservers have switched and you can follow the DNS guide.",
           "title": "Before you manage DNS"
         },
         {
@@ -7177,17 +7177,17 @@
       "sections": [
         {
           "id": null,
-          "text": "Add, edit and delete DNS records for a domain that is already connected in WeldHost.\n\n**Before you start**\nYour domain must be connected, with its nameservers pointing at WeldHost, before records can be added and take effect. See the [WeldHost overview](/weldhost) if the **DNS Records** tab is not ready yet.",
+          "text": "Add, edit and delete DNS records for a domain that is already connected in WeldHost.\n\n**Before you start**\nYour domain must be connected, with its nameservers pointing at WeldHost, before records can be added and take effect. See the [WeldHost overview](/weldhost) if the **DNS records** tab is not ready yet.",
           "title": null
         },
         {
           "id": "open-the-dns-records",
-          "text": "1. Open **WeldHost** in WeldSuite.\n2. Go to **My Domains**.\n3. Click the domain you want to configure.\n4. Open the **DNS Records** tab.\n\nYou see the records with their type, name, value and TTL, a search box and type filters. For more room, choose **Open full page** in the panel's menu, or **Manage Domain** in the row menu of the domains list.",
+          "text": "1. Open **WeldHost** in WeldSuite.\n2. Go to **My domains**.\n3. Click the domain you want to configure.\n4. Open the **DNS records** tab.\n\nYou see the records with their type, name, value and TTL, a search box and type filters. For more room, choose **Open full page** in the panel's menu, or **Manage domain** in the row menu of the domains list.",
           "title": "Open the DNS records"
         },
         {
           "id": "add-a-record",
-          "text": "1. Click **Add Record**.\n2. Choose a **Type**.\n3. Enter the **Name**: `@` for the domain itself (for example `example.com`), or a prefix such as `www` or `mail`.\n4. Enter the **Value**: an IP address, a hostname or text, depending on the type.\n5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400. Records with the same type and name share one TTL, so a record you add next to an existing one takes the TTL that is already there.\n6. For **MX** and **SRV** records, set the **Priority** (0 to 65535).\n7. Save the record.\n\n**Tip**\nIf you're not sure what to enter, check the instructions from your website host, email provider or verification service. They usually tell you the exact type, name and value to use.",
+          "text": "1. Click **Add record**.\n2. Choose a **Type**.\n3. Enter the **Name**: `@` for the domain itself (for example `example.com`), or a prefix such as `www` or `mail`.\n4. Enter the **Value**: an IP address, a hostname or text, depending on the type.\n5. Leave the **TTL** at its default unless your provider asks for another value. It is in seconds, from 1 to 86400. Records with the same type and name share one TTL, so a record you add next to an existing one takes the TTL that is already there.\n6. For **MX** and **SRV** records, set the **Priority** (0 to 65535).\n7. Save the record.\n\n**Tip**\nIf you're not sure what to enter, check the instructions from your website host, email provider or verification service. They usually tell you the exact type, name and value to use.",
           "title": "Add a record"
         },
         {
@@ -7235,7 +7235,7 @@
         },
         {
           "id": "buy-a-domain",
-          "text": "1. Open WeldHost and click **Register Domain**.\n2. Search a name and pick one or more available domains. The prices shown are per year and **before VAT**. On a plan for private use they **include VAT**, and the summary also shows what a year's renewal costs.\n3. Click **Proceed to Payment**. Mollie's payment page opens and shows the total with VAT. On a plan for private use that is the total you already saw. If a price changed in the meantime, WeldHost shows the new one first.\n4. Pay. Mollie sends you back to WeldHost, which shows the registration progress.\n\nIf your workspace has no billing details yet (company name, address and country), WeldHost asks for them first and then continues with the payment. You can change them later under **Settings** > **Billing**.\n\nEvery purchase gets an invoice in WeldBooks, like your plan payments.",
+          "text": "1. Open WeldHost and click **Register domain**.\n2. Search a name and pick one or more available domains. The prices shown are per year and **before VAT**. On a plan for private use they **include VAT**, and the summary also shows what a year's renewal costs.\n3. Click **Proceed to payment**. Mollie's payment page opens and shows the total with VAT. On a plan for private use that is the total you already saw. If a price changed in the meantime, WeldHost shows the new one first.\n4. Pay. Mollie sends you back to WeldHost, which shows the registration progress.\n\nIf your workspace has no billing details yet (company name, address and country), WeldHost asks for them first and then continues with the payment. You can change them later under **Settings** > **Billing**.\n\nEvery purchase gets an invoice in WeldBooks, like your plan payments.",
           "title": "Buy a domain"
         },
         {
@@ -7245,7 +7245,7 @@
         },
         {
           "id": "use-a-domain-from-another-registrar",
-          "text": "You can still use any domain with WeldSuite:\n\n1. Register the domain at a registrar of your choice.\n2. In WeldHost, click **Add External Domain** and follow the steps: prove you own the domain, import its records and point its nameservers to WeldHost. See [Connect external domain](/weldhost/connect-external-domain).\n3. Manage its DNS records in WeldHost. See [Add DNS records](/weldhost/manage-dns-records).\n\nThe domain stays registered at your registrar. You renew it there, and its transfer lock is set there too.",
+          "text": "You can still use any domain with WeldSuite:\n\n1. Register the domain at a registrar of your choice.\n2. In WeldHost, click **Add external domain** and follow the steps: prove you own the domain, import its records and point its nameservers to WeldHost. See [Connect external domain](/weldhost/connect-external-domain).\n3. Manage its DNS records in WeldHost. See [Add DNS records](/weldhost/manage-dns-records).\n\nThe domain stays registered at your registrar. You renew it there, and its transfer lock is set there too.",
           "title": "Use a domain from another registrar"
         },
         {
@@ -8489,7 +8489,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New Meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
           "title": "The sidebar"
         },
         {
@@ -8499,7 +8499,7 @@
         },
         {
           "id": "join-a-meeting",
-          "text": "- Click the meeting link you received, or\n- On **New Meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nWhen you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:\n\n- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.\n- **People in workspace**: only people who sign in to your workspace.\n- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.\n\nWith **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.",
+          "text": "- Click the meeting link you received, or\n- On **New meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nWhen you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:\n\n- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.\n- **People in workspace**: only people who sign in to your workspace.\n- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.\n\nWith **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.",
           "title": "Join a meeting"
         },
         {
@@ -8509,7 +8509,7 @@
         },
         {
           "id": "upcoming-meetings",
-          "text": "**Upcoming** lists your meetings by date, with meetings that are going on right now under **Live now**. Search them, or filter by organiser, type, participants and date. Each row's menu has:\n\n| Action | What it does |\n| --- | --- |\n| **View details** | Opens the meeting's page, with **Start** or **Join**, **Add people** and **Host controls**. |\n| **Copy join code** | Copies the code people can type on **New Meeting**. |\n| **Copy meeting link** | Copies the link to the meeting. |\n| **Rename** | Gives the meeting a new name. |\n| **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |",
+          "text": "**Upcoming** lists your meetings by date, with meetings that are going on right now under **Live now**. Search them, or filter by organiser, type, participants and date. Each row's menu has:\n\n| Action | What it does |\n| --- | --- |\n| **View details** | Opens the meeting's page, with **Start** or **Join**, **Add people** and **Host controls**. |\n| **Copy join code** | Copies the code people can type on **New meeting**. |\n| **Copy meeting link** | Copies the link to the meeting. |\n| **Rename** | Gives the meeting a new name. |\n| **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |",
           "title": "Upcoming meetings"
         },
         {
@@ -10494,7 +10494,7 @@
         },
         {
           "id": "place-fields",
-          "text": "1. Under **Fields**, choose the **Signer** the field is for. Each signer has their own colour.\n2. Pick a field type.\n3. Click on a page to place it. Press Esc to stop placing.\n4. Drag a field to move it, or drag its corner to resize it.\n5. Click **Save**.\n\n| Field | What the signer does |\n| --- | --- |\n| **Signature** | Signs: draws, types or uploads a signature |\n| **Initials** | Adds their initials |\n| **Date signed** | Nothing: filled in with the signing date |\n| **Name** | Nothing: filled in with their name |\n| **Email** | Nothing: filled in with their email address |\n| **Text** | Types text |\n| **Checkbox** | Ticks a box |\n\nClick a placed field to change it under **Selected field**: who fills it in (**Filled in by**), whether it is **Required**, and for text and checkboxes a **Label** that the signer sees. New fields are required, except checkboxes. **Delete field** removes it.\n\nEvery signer needs at least one **Signature** field.",
+          "text": "1. Under **Fields**, choose the **Signer** the field is for. Each signer has their own colour.\n2. Pick a field type.\n3. Click on a page to place it. Press Esc to stop placing.\n4. Drag a field to move it, or drag its corner to resize it. With the keyboard, the arrow keys move the selected field and **Shift** with an arrow key resizes it.\n5. Click **Save**.\n\n| Field | What the signer does |\n| --- | --- |\n| **Signature** | Signs: draws, types or uploads a signature |\n| **Initials** | Adds their initials |\n| **Date signed** | Nothing: filled in with the signing date |\n| **Name** | Nothing: filled in with their name |\n| **Email** | Nothing: filled in with their email address |\n| **Text** | Types text |\n| **Checkbox** | Ticks a box |\n\nClick a placed field to change it under **Selected field**: who fills it in (**Filled in by**), whether it is **Required**, and for text and checkboxes a **Label** that the signer sees. New fields are required, except checkboxes. **Delete field** removes it.\n\nEvery signer needs at least one **Signature** field.",
           "title": "Place fields"
         },
         {
@@ -10976,7 +10976,7 @@
         },
         {
           "id": "what-the-numbers-mean",
-          "text": "| Number | What it counts |\n| --- | --- |\n| **Units in** | The units that came into stock in the range: goods received, returns and increases made by hand. Moving stock between your own warehouses doesn't count. |\n| **Units out** | The units that left stock in the range: shipped, damaged or removed. Moving stock between your own warehouses doesn't count. |\n| **Stock adjustments** | How many corrections were made by hand (an increase, decrease, correction or damage) or by a cycle count in the range. Goods received, shipped and moved are not corrections. |\n| **Pick lists completed** | How many pick lists were finished in the range. |\n| **Pick time** | How long a pick list took, from the start of picking to its completion: the median, with the average under it. Shorter is better. |\n| **Stock value** | What the stock you hold right now is worth at cost: the item's cost in that warehouse, else the product's cost price. Stock without a cost adds nothing. It shows the state right now and doesn't change with the range. |\n| **Low stock items** | The products at or below their low-stock level right now (5 when the product sets none), counted once per warehouse that holds them: the same number as the low-stock card on the WeldStash overview. It doesn't change with the range. |\n| **Out of stock items** | The products with nothing on hand right now, counted once per warehouse. It doesn't change with the range. |\n\nBelow the numbers, charts show the units in and out day by day. Bars show the numbers per warehouse, the adjustments per type (**Increase**, **Decrease**, **Correction**, **Damage**, **Return**, **Received**, **Shipped** and **Cycle count**) and the pick lists per picker.",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Units in** | The units that came into stock in the range: goods received, returns and increases made by hand. Moving stock between your own warehouses doesn't count. |\n| **Units out** | The units that left stock in the range: shipped, damaged or removed. Moving stock between your own warehouses doesn't count. |\n| **Stock adjustments** | How many corrections were made by hand (an increase, decrease, correction or damage) or by a cycle count in the range. Goods received, shipped and moved are not corrections. |\n| **Pick lists completed** | How many pick lists were finished in the range. |\n| **Pick time** | How long a pick list took, from the start of picking to its completion: the median, with the average under it. Shorter is better. |\n| **Stock value** | What the stock you hold right now is worth at cost: the item's cost in that warehouse, else the product's cost price. Stock without a cost adds nothing. It shows the state right now and doesn't change with the range. |\n| **Low stock items** | The products at or below their low-stock level right now (a product without a level never counts), counted once per warehouse that holds them: the same number as the low-stock card on the WeldStash overview. It doesn't change with the range. |\n| **Out of stock items** | The products with nothing on hand right now, counted once per warehouse. It doesn't change with the range. |\n\nBelow the numbers, charts show the units in and out day by day. Bars show the numbers per warehouse, the adjustments per type (**Increase**, **Decrease**, **Correction**, **Damage**, **Return**, **Received**, **Shipped** and **Cycle count**) and the pick lists per picker.",
           "title": "What the numbers mean"
         },
         {
@@ -11249,7 +11249,7 @@
         },
         {
           "id": "find-low-stock",
-          "text": "Every product has a **Low stock at** level, set on the product (5 unless you change it). A product counts as low on stock in a warehouse when its stock on hand there is at or below that level.\n\nOn the WeldStash **Overview**, the **Low-stock items** card shows how many there are. Click it to open the stock list with just those items.\n\nTo work out what to order and when, rather than just what is low today, use [replenishment](/weldstash/replenishment).",
+          "text": "Every product has a **Low stock at** level, set on the product (5 unless you change it; leave it empty to never count the product as low). A product counts as low on stock in a warehouse when its stock on hand there is at or below that level.\n\nOn the WeldStash **Overview**, the **Low-stock items** card shows how many there are. Click it to open the stock list with just those items.\n\nTo work out what to order and when, rather than just what is low today, use [replenishment](/weldstash/replenishment).",
           "title": "Find low stock"
         },
         {

@@ -7,7 +7,8 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { formatPanelDate, formatPanelMoney } from '@/components/objects/_shared/simple-object-panel';
 import { useCommerceOverview, type CommerceRecentOrder } from '@/hooks/queries/use-commerce-queries';
 import { Link } from '@/lib/router';
-import { getTranslations } from '@/lib/i18n';
+import { getLocale, getTranslations } from '@/lib/i18n';
+import { plural } from '@/lib/i18n/plural';
 import { fill } from './lib/text';
 import { FulfillmentStatusBadge, OrderStatusBadge, PaymentStatusBadge } from './orders/config/order-columns';
 import { CommerceOverviewSkeleton } from './skeletons';
@@ -45,7 +46,7 @@ export default function WeldCommerceOverview() {
         <span className="flex min-w-0 flex-col items-start gap-1">
           <Link
             href={`/weldcommerce/orders?stack=order:${encodeURIComponent(row.id)}`}
-            className="block max-w-full truncate font-medium text-primary hover:underline"
+            className="block max-w-full truncate font-medium text-primary hover:underline dark:text-blue-400"
           >
             {row.orderNumber ?? row.id}
           </Link>
@@ -142,7 +143,7 @@ export default function WeldCommerceOverview() {
                 {overview.revenueLast30Days.map((row) => (
                   <li key={row.currency} className="flex items-center justify-between py-2">
                     <span className="font-medium tabular-nums">{formatPanelMoney(row.revenue, row.currency)}</span>
-                    <span className="text-sm text-muted-foreground">{fill(t.revenueOrders, { count: row.orders })}</span>
+                    <span className="text-sm text-muted-foreground">{plural(row.orders, t.revenueOrders, getLocale())}</span>
                   </li>
                 ))}
               </ul>

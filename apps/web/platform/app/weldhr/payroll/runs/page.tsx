@@ -116,7 +116,7 @@ function RunsList() {
   const filters = (
     <div className="flex flex-wrap items-center gap-2">
       <Select value={employerId} onValueChange={setEmployerId}>
-        <SelectTrigger className="h-8 w-[180px]" aria-label={t('weldhr.payroll.common.employer')}>
+        <SelectTrigger size="sm" className="w-[180px]" aria-label={t('weldhr.payroll.common.employer')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -129,7 +129,7 @@ function RunsList() {
         </SelectContent>
       </Select>
       <Select value={year} onValueChange={setYear}>
-        <SelectTrigger className="h-8 w-[120px]" aria-label={t('weldhr.payroll.common.year')}>
+        <SelectTrigger size="sm" className="w-[120px]" aria-label={t('weldhr.payroll.common.year')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

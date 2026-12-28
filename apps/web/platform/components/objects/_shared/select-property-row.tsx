@@ -20,6 +20,7 @@ import {
   CommandList,
 } from '@weldsuite/ui/components/command';
 import { ClearPickerItem, PickerCheck, PickerFooter, PickerScrollArea } from '@weldsuite/ui/components/picker-menu';
+import { setFieldPlaceholder } from './set-field-placeholder';
 
 export interface SelectPropertyOption {
   value: string;
@@ -42,7 +43,7 @@ export interface SelectPropertyRowProps {
   onSearchChange?: (query: string) => void;
   /** With `onSearchChange`: the next options are on their way. */
   searching?: boolean;
-  /** Placeholder when empty. Falls back to `Set {label}…`. */
+  /** Placeholder when empty. Falls back to "Set {label}…" (`setFieldPlaceholder`). */
   placeholder?: string;
 }
 
@@ -85,7 +86,7 @@ export function SelectPropertyRow({
               <span className="text-foreground break-words [overflow-wrap:anywhere] group-hover/field:underline">{display}</span>
             ) : (
               <span className="text-muted-foreground group-hover/field:underline">
-                {placeholder ?? st('sweep.entities.setFieldPlaceholder', { label })}
+                {placeholder ?? setFieldPlaceholder(st, label)}
               </span>
             )}
           </button>

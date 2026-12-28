@@ -167,10 +167,9 @@ describe('the password list (/weldpass)', () => {
 });
 
 describe('the inside of a vault (/weldpass/vaults/{vaultId})', () => {
-  it('links back to the vaults and the password list', () => {
+  it('links back to the vaults', () => {
     render(<PasswordsList vaultId="pvt_1" />);
     expect(lastTrail()).toEqual([
-      ['weldpass.passwords.title', '/weldpass'],
       ['weldpass.passwords.vaults.title', '/weldpass/vaults'],
       ['Engineering', undefined],
     ]);
@@ -194,7 +193,6 @@ describe('the vaults page (/weldpass/vaults)', () => {
   it('opens a vault at /weldpass/vaults/{vaultId}', () => {
     render(<WeldPassVaultsPage />);
     expect(lastTrail()).toEqual([
-      ['weldpass.passwords.title', '/weldpass'],
       ['weldpass.passwords.vaults.title', undefined],
     ]);
 
@@ -210,7 +208,6 @@ describe('the health report (/weldpass/health)', () => {
   it('opens an item on the report itself, not on the password list', () => {
     render(<WeldPassPasswordHealthPage />);
     expect(lastTrail()).toEqual([
-      ['weldpass.passwords.title', '/weldpass'],
       ['weldpass.passwords.health.title', undefined],
     ]);
     expect(screen.getByText('weldpass.passwords.health.goToPasswords').getAttribute('data-to')).toBe(

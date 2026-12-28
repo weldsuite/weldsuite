@@ -11,7 +11,7 @@ export const weldbooksIn = {
     placeOfSupplyAutoWith: 'Automatisch: {place}',
     placeOfSupplyOutside: 'Buiten India (96)',
     placeOfSupplyHelp:
-      'De deelstaat waar de levering plaatsvindt. Die bepaalt CGST + SGST (uw eigen deelstaat) of IGST (een andere deelstaat). Standaard volgt het de GSTIN van de klant, daarna de deelstaat van het adres.',
+      'De deelstaat waar de levering plaatsvindt. Die bepaalt CGST + SGST (je eigen deelstaat) of IGST (een andere deelstaat). Standaard volgt het de GSTIN van de klant, daarna de deelstaat van het adres.',
     placeOfSupplyUnknown:
       'Nog niet bekend: kies de plaats van levering of voeg de GSTIN of de deelstaat van het adres van de klant toe. Zonder dit kan de GST niet in CGST + SGST of IGST worden gesplitst en kan de factuur niet worden gefinaliseerd.',
     hsnSac: 'HSN/SAC',
@@ -33,14 +33,14 @@ export const weldbooksIn = {
   address: {
     title: 'Bedrijfsadres',
     description:
-      'Wordt op elke factuur afgedrukt en geldt als uw plaats van levering. Zonder dit adres kan een factuur niet worden gefinaliseerd.',
+      'Wordt op elke factuur afgedrukt en geldt als je plaats van levering. Zonder dit adres kan een factuur niet worden gefinaliseerd.',
     required: 'Vul straat, plaats en land in.',
   },
 
   gstReturn: {
     title: 'GST-aangifte',
     description:
-      'Overzicht van GSTR-1 en GSTR-3B over een periode, berekend uit uw belastingadministratie. Controleer de cijfers hier voordat u aangifte doet op het GST-portaal. Er wordt niets vanuit WeldBooks ingediend.',
+      'Overzicht van GSTR-1 en GSTR-3B over een periode, berekend uit je belastingadministratie. Controleer de cijfers hier voordat je aangifte doet op het GST-portaal. Er wordt niets vanuit WeldBooks ingediend.',
     periodStart: 'Van',
     periodEnd: 'Tot',
     thisMonth: 'Deze maand',

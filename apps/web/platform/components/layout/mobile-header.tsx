@@ -25,16 +25,13 @@ function isFullscreenCall(call: { isFullscreen: boolean; status: string } | null
 
 type ModuleInfo = ReturnType<typeof useMobileNav>['moduleInfo'];
 
-/** The open app's wordmark, or its icon and name when it has none. */
+/** The open app's icon and name: the same for every app, as in the desktop sidebar. */
 function ModuleBrand({ moduleInfo, darkLogo }: Readonly<{ moduleInfo: ModuleInfo; darkLogo: boolean }>) {
   const Icon = moduleInfo?.icon || Home;
   const name = moduleInfo?.name || 'WeldSuite';
   const logo = moduleInfo?.logo;
-  // Not every module has a wordmark (see the icon-only logos in app-registry).
-  const wordmark = darkLogo ? logo?.textDark : logo?.textLight;
   const logoIcon = darkLogo ? logo?.iconDark : logo?.iconLight;
 
-  if (wordmark) return <img src={wordmark} alt={name} width={80} height={20} className="h-5 w-auto" />;
   return (
     <>
       {!moduleInfo?.hideIconOnMobile &&

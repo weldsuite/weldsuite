@@ -17,6 +17,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Separator } from '@weldsuite/ui/components/separator';
+import { TimePicker } from '@weldsuite/ui/components/time-picker';
 import {
   Select,
   SelectContent,
@@ -189,16 +190,15 @@ function resolveInitialValues(
 }
 
 // Header label mirrors the main calendar / viewer: "May 2026" when the
-// visible week is inside one month, "Apr – May 2026" when it spans two.
+// visible week is inside one month, "Apr – May 2026" when it spans two and
+// "Dec 2026 – Jan 2027" across New Year.
 function formatWeekHeaderLabel(weekStart: Date): string {
   const weekEnd = addDays(weekStart, 6);
   if (weekStart.getMonth() === weekEnd.getMonth() && weekStart.getFullYear() === weekEnd.getFullYear()) {
     return formatLocalized(weekStart, 'MMMM yyyy');
   }
-  const yearLabel = weekStart.getFullYear() === weekEnd.getFullYear()
-    ? format(weekEnd, 'yyyy')
-    : `${format(weekStart, 'yyyy')} – ${format(weekEnd, 'yyyy')}`;
-  return `${formatLocalized(weekStart, 'MMM')} – ${formatLocalized(weekEnd, 'MMM')} ${yearLabel}`;
+  const startLabel = formatLocalized(weekStart, weekStart.getFullYear() === weekEnd.getFullYear() ? 'MMM' : 'MMM yyyy');
+  return `${startLabel} – ${formatLocalized(weekEnd, 'MMM yyyy')}`;
 }
 
 function isCurrentWeek(weekStart: Date): boolean {
@@ -570,7 +570,7 @@ export function BookingPageEditor({ mode = 'create', bookingPageId, initialData 
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCurrentWeekStart(addDays(currentWeekStart, 7))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
-            <h2 className="min-w-0 truncate text-[18px] font-semibold ml-1 -translate-y-[1px]">{headerLabel}</h2>
+            <h2 className="min-w-0 truncate text-base @min-[1040px]:text-[18px] font-semibold ml-1 -translate-y-[1px]">{headerLabel}</h2>
           </div>
 
           <div className="flex items-center gap-2">
@@ -581,7 +581,7 @@ export function BookingPageEditor({ mode = 'create', bookingPageId, initialData 
               onQueryChange={setSearchQuery}
             />
             <Select value={currentView} onValueChange={(v) => setCurrentView(v as 'week')}>
-              <SelectTrigger size="sm" className="w-[130px] shadow-none">
+              <SelectTrigger size="sm" className="w-[88px] @min-[1040px]:w-[130px] shadow-none">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -863,7 +863,7 @@ function WeekPreview({
   const timeFormat = useTimeFormat();
 
   return (
-    <div className="hidden flex-1 min-w-0 flex-col min-h-0 @min-[860px]:flex">
+    <div className="hidden flex-1 min-w-0 flex-col min-h-0 [--cal-time-label-width:48px] @min-[860px]:flex @min-[1040px]:[--cal-time-label-width:72px]">
       <WeekDayHeader days={weekDays} />
       <TimeGridScroll ref={containerRef}>
         <TimeGridInner days={weekDays}>
@@ -968,25 +968,24 @@ function TimeRangeInputs({
   onStartChange: (value: string) => void;
   onEndChange: (value: string) => void;
 }>) {
-  const inputClass = cn(
-    'h-9 text-sm shadow-none w-[95px] [&::-webkit-calendar-picker-indicator]:hidden',
-    invalid && 'border-destructive focus-visible:ring-destructive/30',
-  );
+  // The same clock as the week grid beside these fields.
+  const hourCycle = useTimeFormat() === '24h' ? 24 : 12;
+  const inputClass = 'w-[112px] shrink-0 px-2.5 tabular-nums shadow-none';
   return (
     <>
-      <Input
-        type="time"
+      <TimePicker
         value={range.start}
         aria-invalid={invalid || undefined}
-        onChange={(e) => onStartChange(e.target.value)}
+        onChange={onStartChange}
+        hourCycle={hourCycle}
         className={inputClass}
       />
       <span className="text-muted-foreground text-sm">–</span>
-      <Input
-        type="time"
+      <TimePicker
         value={range.end}
         aria-invalid={invalid || undefined}
-        onChange={(e) => onEndChange(e.target.value)}
+        onChange={onEndChange}
+        hourCycle={hourCycle}
         className={inputClass}
       />
     </>
@@ -1463,7 +1462,8 @@ function DayAvailabilityRow({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 ml-auto rounded-[11px]"
+          // Under the plus of the days that have hours: the copy button after it is missing here.
+          className="mt-0.5 h-8 w-8 ml-auto mr-8.5 rounded-[11px]"
           onClick={onEnable}
           title={t.bookingEditor.addAvailability}
         >

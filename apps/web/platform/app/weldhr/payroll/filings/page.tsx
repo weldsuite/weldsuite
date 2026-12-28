@@ -220,7 +220,7 @@ function FilingsList() {
   const filters = (
     <div className="flex flex-wrap items-center gap-2">
       <Select value={employerId} onValueChange={setEmployerId}>
-        <SelectTrigger className="h-8 w-[170px]" aria-label={t('weldhr.payroll.common.employer')}>
+        <SelectTrigger size="sm" className="w-[170px]" aria-label={t('weldhr.payroll.common.employer')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -233,7 +233,7 @@ function FilingsList() {
         </SelectContent>
       </Select>
       <Select value={year} onValueChange={setYear}>
-        <SelectTrigger className="h-8 w-[110px]" aria-label={t('weldhr.payroll.common.year')}>
+        <SelectTrigger size="sm" className="w-[110px]" aria-label={t('weldhr.payroll.common.year')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -246,7 +246,7 @@ function FilingsList() {
         </SelectContent>
       </Select>
       <Select value={kind} onValueChange={setKind}>
-        <SelectTrigger className="h-8 w-[190px]" aria-label={t('weldhr.payroll.filings.table.kind')}>
+        <SelectTrigger size="sm" className="w-[190px]" aria-label={t('weldhr.payroll.filings.table.kind')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -259,7 +259,7 @@ function FilingsList() {
         </SelectContent>
       </Select>
       <Select value={status} onValueChange={setStatus}>
-        <SelectTrigger className="h-8 w-[140px]" aria-label={t('weldhr.payroll.common.status')}>
+        <SelectTrigger size="sm" className="w-[140px]" aria-label={t('weldhr.payroll.common.status')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

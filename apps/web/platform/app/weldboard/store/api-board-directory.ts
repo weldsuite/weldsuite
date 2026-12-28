@@ -1,7 +1,6 @@
 import type { createBoardsApi } from '@weldsuite/app-api-client/domains/boards';
 import type { BoardSummary } from '@weldsuite/app-api-client/schemas/boards';
-import type { BoardSnapshot } from '@weldsuite/board-engine';
-import type { BoardDirectory, BoardMeta } from './board-store';
+import type { BoardCreateOptions, BoardDirectory, BoardMeta } from './board-store';
 
 type BoardsApi = ReturnType<typeof createBoardsApi>;
 
@@ -22,12 +21,13 @@ export class ApiBoardDirectory implements BoardDirectory {
     return data.map(toMeta);
   }
 
-  async create(name: string, options: { snapshot?: BoardSnapshot; projectId?: string; fromBoardId?: string } = {}): Promise<BoardMeta> {
+  async create(name: string, options: BoardCreateOptions = {}): Promise<BoardMeta> {
     const { data } = await this.api.create({
       name,
       ...(options.snapshot ? { snapshot: options.snapshot } : {}),
       ...(options.projectId ? { projectId: options.projectId } : {}),
       ...(options.fromBoardId ? { fromBoardId: options.fromBoardId } : {}),
+      ...(options.folderId ? { folderId: options.folderId } : {}),
     });
     return toMeta(data);
   }

@@ -81,7 +81,7 @@ export function SocialAnalyticsSkeleton() {
 export function SocialAccountsSkeleton() {
   return (
     <ScreenSkeleton className="space-y-4 p-6">
-      <TitleRow action={false} />
+      <TitleRow />
       <div className="grid gap-4 md:grid-cols-2">
         {['a', 'b', 'c', 'd'].map((key) => (
           <div key={key} className="space-y-3 rounded-xl border bg-card p-4">

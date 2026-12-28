@@ -629,6 +629,7 @@ export const weldmerge = {
       empty: 'Aucun fichier modifié',
       emptyDescription: 'Le fournisseur ne signale aucune modification pour cette pull request.',
       loadFailed: 'Impossible de charger les modifications depuis le fournisseur.',
+      renamedOnly: 'Ce fichier a été renommé. Aucune ligne n’a changé.',
       noPatch: 'Ce diff est binaire ou trop volumineux pour être affiché ici. Ouvrez-le chez le fournisseur.',
       largeDiff: 'Diff volumineux, {count} lignes masquées.',
       showDiff: 'Afficher le diff',
@@ -753,7 +754,7 @@ export const weldmerge = {
         pullRequests: 'Pull requests',
         updated: 'Mise à jour',
       },
-      pullRequestCount: '{count} pull requests',
+      pullRequestCountForms: { one: '{count} pull request', other: '{count} pull requests' },
       form: {
         title: 'Nouvelle version',
         team: 'Équipe',
@@ -935,7 +936,7 @@ export const weldmerge = {
       },
       notFound: 'Cet élément n’est plus disponible.',
       digestOpen: 'Ouvrir votre boîte de réception',
-      shippedPullRequests: '{count} pull requests',
+      shippedPullRequestsForms: { one: '{count} pull request', other: '{count} pull requests' },
       slash: {
         merge: 'Partager une issue ou une pull request dans ce canal',
         issue: 'Créer une issue WeldMerge',

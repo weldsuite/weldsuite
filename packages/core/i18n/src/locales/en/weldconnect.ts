@@ -15,10 +15,10 @@ export const weldconnect = {
     loadError: 'Failed to load dashboard data. Please try again.',
     retry: 'Retry',
     periods: {
-      today: 'Today',
-      weekly: 'This week',
-      monthly: 'This month',
-      yearly: 'This year',
+      today: 'Last 24 hours',
+      weekly: 'Last 7 days',
+      monthly: 'Last 30 days',
+      yearly: 'Last 12 months',
     },
     figures: {
       activeWorkflows: 'Active workflows',
@@ -36,8 +36,8 @@ export const weldconnect = {
   workflows: {
     title: 'Workflows',
     workflow: 'Workflow',
-    newWorkflow: 'New Workflow',
-    createWorkflow: 'Create Workflow',
+    newWorkflow: 'New workflow',
+    createWorkflow: 'Create workflow',
     noWorkflows: 'No workflows yet',
     noWorkflowsDescription: 'Create your first workflow to get started.',
     noResults: 'No workflows found',
@@ -57,7 +57,7 @@ export const weldconnect = {
       name: 'Workflow',
       trigger: 'Trigger',
       status: 'Status',
-      lastModified: 'Last Modified',
+      lastModified: 'Last modified',
       steps: 'Steps',
       executions: 'Executions',
       lastRun: 'Last Run',
@@ -587,9 +587,9 @@ export const weldconnect = {
   variables: {
     title: 'Variables & Secrets',
     description: 'Manage workflow variables and encrypted secrets',
-    createVariable: 'Create Variable',
+    createVariable: 'New variable',
     noVariables: 'No variables found',
-    noVariablesDescription: 'Click "Create Variable" to add one',
+    noVariablesDescription: 'Click "New variable" to add one',
     searchPlaceholder: 'Search variables...',
     clear: 'Clear',
     allVariables: 'All Variables',
@@ -630,7 +630,7 @@ export const weldconnect = {
       deleteFailed: 'Failed to delete variable',
     },
     dialog: {
-      createTitle: 'Create Variable',
+      createTitle: 'New variable',
       editTitle: 'Edit Variable: {name}',
       createDescription: 'Create a new variable or secret for use in workflows.',
       editDescription: 'Update the variable name, value or description. Note: Scope cannot be changed after creation.',
@@ -932,7 +932,7 @@ export const weldconnect = {
 
   // Analytics
   analytics: {
-    title: 'Analytics Dashboard',
+    title: 'Analytics',
     subtitle: 'Workflow performance metrics and execution insights. Test runs are not counted.',
     errorLog: {
       title: 'Error Log',
@@ -1738,6 +1738,8 @@ export const weldconnect = {
       workflowDetails: 'Workflow Details',
       checklist: 'Checklist',
       checklistDescription: 'Make sure all issues are resolved before publishing',
+      sequenceChecklistDescription: 'Make sure all issues are resolved before launching',
+      noStepsYet: 'There are no steps yet. Add the first step.',
       selectTrigger: 'Select Trigger',
       triggerBadge: 'Trigger',
       triggerNeedsConfig: 'This trigger still needs to be configured',
@@ -1746,7 +1748,8 @@ export const weldconnect = {
       allStepsConfigured: 'All steps configured',
       helpfulResources: 'Helpful resources',
       documentation: 'Documentation',
-      documentationHint: 'Learn how to setup workflows',
+      documentationHint: 'Learn how to set up workflows',
+      sequenceDocumentationHint: 'Learn how to set up sequences',
     },
     subAgentDialog: {
       addSubAgent: 'Add Sub-Agent',

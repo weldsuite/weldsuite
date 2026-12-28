@@ -96,7 +96,7 @@ export const sweep = {
   },
   "weldmail": {
     "aiPanel": {
-      "greeting": "Hallo! Ik ben WeldAgent, uw intelligente e-mailassistent. Ik kan u helpen bij het opstellen van e-mails, het samenvatten van gesprekken, het extraheren van actiepunten en het efficiënter beheren van uw inbox. Waarmee kan ik u vandaag helpen?",
+      "greeting": "Hallo! Ik ben WeldAgent, je intelligente e-mailassistent. Ik kan je helpen bij het opstellen van e-mails, het samenvatten van gesprekken, het extraheren van actiepunten en het efficiënter beheren van je inbox. Waarmee kan ik je vandaag helpen?",
       "sampleChat1": "Hulp bij e-mailconcept",
       "sampleChat2": "Samenvatting van vergadering",
       "sampleChat3": "Herinneringen voor opvolging",
@@ -130,7 +130,7 @@ export const sweep = {
       "sendAndArchive": "Verzenden en archiveren",
       "subject": "Onderwerp",
       "to": "Aan",
-      "typeYourReply": "Typ uw antwoord..."
+      "typeYourReply": "Typ je antwoord..."
     },
     "footer": {
       "privacyPolicy": "Privacybeleid"
@@ -241,7 +241,7 @@ export const sweep = {
     },
     "bankTransactionForm": {
       "title": "Banktransactie toevoegen",
-      "description": "Registreer een transactie die niet uit een afschriftimport komt. U kunt deze daarna nog afstemmen.",
+      "description": "Registreer een transactie die niet uit een afschriftimport komt. Je kunt deze daarna nog afstemmen.",
       "accountLabel": "Bankrekening",
       "selectAccount": "Selecteer bankrekening",
       "noAccounts": "Voeg eerst een bankrekening toe",
@@ -397,7 +397,7 @@ export const sweep = {
       "paymentMethodRequired": "Betaalmethode is verplicht"
     },
     "invoiceDetail": {
-      "yourCompanyFallback": "Uw bedrijf"
+      "yourCompanyFallback": "Je bedrijf"
     },
     "documents": {
       "uploadFailed": "Uploaden mislukt",
@@ -775,7 +775,7 @@ export const sweep = {
     "knowledge": {
       "unknownAuthor": "Onbekend",
       "folderNamePlaceholder": "bijv. Aan de slag",
-      "articleTitlePlaceholder": "bijv. Hoe u aan de slag gaat"
+      "articleTitlePlaceholder": "bijv. Hoe je aan de slag gaat"
     },
     "helpEditor": {
       "resizeImageHandle": "Afbeeldingsgrootte aanpassen",
@@ -865,7 +865,7 @@ export const sweep = {
       "embedDescriptionPlaceholder": "Klik op de onderstaande knop om een supportticket te openen.",
       "buttonLabelPlaceholder": "Ticket openen",
       "triggerPlaceholder": "bijv. !support of @support",
-      "autoReplyPlaceholder": "bijv. Bedankt voor uw bericht! We nemen zo snel mogelijk contact met u op."
+      "autoReplyPlaceholder": "bijv. Bedankt voor je bericht! We nemen zo snel mogelijk contact met je op."
     },
     "discordIntegration": {
       "connectionFailed": "Discord-verbinding mislukt: {error}",
@@ -876,23 +876,23 @@ export const sweep = {
       "connectLabel": "Verbinden",
       "websiteLabel": "Website",
       "documentationLabel": "Documentatie",
-      "overview": "De Discord-integratie brengt uw community naar WeldDesk. Binnenkomende DM's en vermeldingen creëren helpdeskgesprekken, medewerkersreacties worden teruggestuurd vanuit uw bot, en u kunt een aangepaste botnaam en -avatar per server instellen.",
+      "overview": "De Discord-integratie brengt je community naar WeldDesk. Binnenkomende DM's en vermeldingen creëren helpdeskgesprekken, medewerkersreacties worden teruggestuurd vanuit je bot, en je kunt een aangepaste botnaam en -avatar per server instellen.",
       "disconnectTitle": "Discord loskoppelen",
-      "disconnectDescription": "Bestaande Discord-gesprekken blijven behouden, maar er worden geen nieuwe berichten ontvangen totdat u opnieuw verbinding maakt.",
+      "disconnectDescription": "Bestaande Discord-gesprekken blijven behouden, maar er worden geen nieuwe berichten ontvangen totdat je opnieuw verbinding maakt.",
       "disconnectConfirmLabel": "Loskoppelen"
     },
     "slackIntegration": {
       "connectionFailed": "Slack-verbinding mislukt: {error}",
       "oauthStartFailed": "Starten van OAuth-flow mislukt: {error}",
       "slackLogoAlt": "Slack",
-      "description": "Ontvang en beantwoord Slack-berichten. Gesprekken worden automatisch in threads geplaatst in uw supportkanalen.",
+      "description": "Ontvang en beantwoord Slack-berichten. Gesprekken worden automatisch in threads geplaatst in je supportkanalen.",
       "categorySupport": "Support",
       "connectLabel": "Verbinden",
       "websiteLabel": "Website",
       "documentationLabel": "Documentatie",
-      "overview": "De Slack-integratie brengt uw werkruimtegesprekken naar WeldDesk. Binnenkomende DM's en kanaalvermeldingen creëren helpdesktickets, medewerkersreacties worden automatisch teruggeplaatst in de oorspronkelijke Slack-thread, en u kunt bepalen welke kanalen worden gevolgd.",
+      "overview": "De Slack-integratie brengt je werkruimtegesprekken naar WeldDesk. Binnenkomende DM's en kanaalvermeldingen creëren helpdesktickets, medewerkersreacties worden automatisch teruggeplaatst in de oorspronkelijke Slack-thread, en je kunt bepalen welke kanalen worden gevolgd.",
       "disconnectTitle": "Slack loskoppelen",
-      "disconnectDescription": "Bestaande Slack-gesprekken blijven behouden, maar er worden geen nieuwe berichten ontvangen totdat u opnieuw verbinding maakt.",
+      "disconnectDescription": "Bestaande Slack-gesprekken blijven behouden, maar er worden geen nieuwe berichten ontvangen totdat je opnieuw verbinding maakt.",
       "disconnectConfirmLabel": "Loskoppelen"
     },
     "emailSettings": {
@@ -901,7 +901,7 @@ export const sweep = {
     "subAgentEditDialog": {
       "namePlaceholder": "Naam van de agent",
       "descriptionPlaceholder": "Wat deze agent doet",
-      "systemPromptPlaceholder": "U bent een behulpzame agent..."
+      "systemPromptPlaceholder": "Je bent een behulpzame agent..."
     },
     "conversationDetail": {
       "failedToLoadImage": "Afbeelding kan niet worden geladen",
@@ -909,12 +909,12 @@ export const sweep = {
     },
     "helpcenterSettings": {
       "siteNamePlaceholder": "Mijn Helpcentrum",
-      "heroTitlePlaceholder": "Hoe kunnen we u helpen?",
+      "heroTitlePlaceholder": "Hoe kunnen we je helpen?",
       "heroSubtitlePlaceholder": "Doorzoek onze kennisbank of blader hieronder door categorieën.",
       "subdomainPlaceholder": "help",
-      "metaTitlePlaceholder": "Helpcentrum | Uw bedrijf",
-      "metaDescriptionPlaceholder": "Vind antwoorden op uw vragen...",
-      "footerTextPlaceholder": "© 2026 Uw bedrijf. Alle rechten voorbehouden."
+      "metaTitlePlaceholder": "Helpcentrum | Je bedrijf",
+      "metaDescriptionPlaceholder": "Vind antwoorden op je vragen...",
+      "footerTextPlaceholder": "© 2026 Je bedrijf. Alle rechten voorbehouden."
     },
     "cannedResponsePicker": {
       "uncategorized": "Niet gecategoriseerd",
@@ -953,7 +953,7 @@ export const sweep = {
       "installationTitle": "Installatie",
       "widgetIdLabel": "Widget-ID",
       "copyWidgetIdTitle": "Widget-ID kopiëren",
-      "addToHtmlFile": "Voeg toe aan uw HTML-bestand:",
+      "addToHtmlFile": "Voeg toe aan je HTML-bestand:",
       "installPackage": "Pakket installeren:",
       "useComponent": "Gebruik het component:",
       "viewFullDocumentation": "Volledige documentatie bekijken"
@@ -1279,7 +1279,7 @@ export const sweep = {
     "customEditDetails": "Aangepast (details bewerken)",
     "offline": "Offline",
     "unableToStartCallNoDm": "Kan gesprek niet starten — nog geen DM-kanaal.",
-    "alreadyInACall": "U zit al in een gesprek.",
+    "alreadyInACall": "Je zit al in een gesprek.",
     "failedToStartCall": "Gesprek starten mislukt",
     "teamMember": "Teamlid",
     "inACall": "In gesprek",
@@ -1348,12 +1348,12 @@ export const sweep = {
     "noActivityYetDescription": "Dit lid heeft nog geen geregistreerde acties uitgevoerd in de werkruimte.",
     "changeCountOne": "{count} wijziging",
     "changeCountOther": "{count} wijzigingen",
-    "thatsYouTitle": "Dat bent u",
-    "thatsYouDescription": "U kunt niets met uzelf delen — kies een ander teamlid.",
+    "thatsYouTitle": "Dat ben je",
+    "thatsYouDescription": "Je kunt niets met jezelf delen — kies een ander teamlid.",
     "couldntLoadSharedItemsTitle": "Gedeelde items laden mislukt",
-    "couldntLoadSharedItemsDescription": "Er is iets misgegaan bij het laden van wat u gemeen heeft.",
+    "couldntLoadSharedItemsDescription": "Er is iets misgegaan bij het laden van wat je gemeen hebt.",
     "nothingInCommonYetTitle": "Nog niets gemeenschappelijk",
-    "nothingInCommonYetDescription": "Geen gedeelde kanalen, projecten, taken, CRM-records of tickets tussen u beiden.",
+    "nothingInCommonYetDescription": "Geen gedeelde kanalen, projecten, taken, CRM-records of tickets tussen jullie beiden.",
     "channelsAndDms": "Kanalen & DM's",
     "memberCountOne": "{count} lid",
     "memberCountOther": "{count} leden",
@@ -1363,7 +1363,7 @@ export const sweep = {
     "crm": "WeldCRM",
     "helpdesk": "WeldDesk",
     "failedToSaveNote": "Notitie opslaan mislukt",
-    "yourPrivateNotes": "Uw privénotities",
+    "yourPrivateNotes": "Je privénotities",
     "addANotePlaceholder": "Voeg een notitie toe…",
     "notesTextareaPlaceholder": "bijv. onboardingnotities, context uit eerdere vergaderingen, herinneringen…",
     "profileSaved": "Profiel opgeslagen",
@@ -1402,7 +1402,7 @@ export const sweep = {
     "loadingEllipsis3": "Laden...",
     "noUsageDataAvailable": "Geen gebruiksgegevens beschikbaar",
     "aiUsageDashboard": "AI-gebruiksdashboard",
-    "trackWeldAgentUsage": "Volg uw WeldAgent AI-gebruik en credits",
+    "trackWeldAgentUsage": "Volg je WeldAgent AI-gebruik en credits",
     "lastNDays": "Afgelopen {count} dagen",
     "monthlyAiCredits": "Maandelijkse AI-credits",
     "exhausted": "Verbruikt",
@@ -1410,9 +1410,9 @@ export const sweep = {
     "resetsOnDate": "Wordt gereset op {date}",
     "creditsUsedOfQuota": "{used} / {quota} credits gebruikt",
     "creditsExhausted": "Credits verbruikt",
-    "creditsExhaustedDescription": "U hebt al uw AI-credits voor deze maand gebruikt. Upgrade uw abonnement of wacht tot uw credits worden gereset.",
+    "creditsExhaustedDescription": "Je hebt al je AI-credits voor deze maand gebruikt. Upgrade je abonnement of wacht tot je credits worden gereset.",
     "runningLowOnCredits": "Credits raken op",
-    "runningLowOnCreditsDescription": "U hebt {percentage}% van uw maandelijkse credits gebruikt. Overweeg uw abonnement te upgraden.",
+    "runningLowOnCreditsDescription": "Je hebt {percentage}% van je maandelijkse credits gebruikt. Overweeg je abonnement te upgraden.",
     "creditToTokenRatio": "1 credit = 1.000 tokens",
     "tokensUsedCount": "{count} tokens gebruikt",
     "totalRequests": "Totaal aantal aanvragen",
@@ -1428,7 +1428,7 @@ export const sweep = {
     "requestsCount": "{count} aanvragen",
     "tokensCount": "{count} tokens",
     "usageByModule": "Gebruik per module",
-    "usageByModuleDescription": "Welke onderdelen van uw applicatie AI het meest gebruiken",
+    "usageByModuleDescription": "Welke onderdelen van je applicatie AI het meest gebruiken",
     "recentActivity": "Recente activiteit",
     "recentActivityDescription": "Dagelijks gebruik over de afgelopen week",
     "failedToLoadCreditsInformation": "Creditgegevens laden mislukt",
@@ -1448,16 +1448,16 @@ export const sweep = {
     "submittedBy": "Ingediend door {name}",
     "pleaseEnterATitle": "Voer een titel in",
     "pleaseEnterADescription": "Voer een omschrijving in",
-    "feedbackSubmittedThankYou": "Bedankt! Uw feedback is verzonden.",
+    "feedbackSubmittedThankYou": "Bedankt! Je feedback is verzonden.",
     "failedToSubmitFeedback": "Feedback versturen mislukt",
     "submitFeedback": "Feedback versturen",
-    "submitFeedbackDescription": "Help ons verbeteren door uw ideeën te delen, bugs te melden of verbeteringen voor te stellen.",
+    "submitFeedbackDescription": "Help ons verbeteren door je ideeën te delen, bugs te melden of verbeteringen voor te stellen.",
     "type": "Type",
     "describeBugBrieflyPlaceholder": "Beschrijf de bug kort...",
-    "whatWouldYouImprovePlaceholder": "Wat zou u willen verbeteren?",
-    "whatFeatureWouldYouLikePlaceholder": "Welke functie zou u graag zien?",
+    "whatWouldYouImprovePlaceholder": "Wat zou je willen verbeteren?",
+    "whatFeatureWouldYouLikePlaceholder": "Welke functie zou je graag zien?",
     "stepsToReproducePlaceholder": "Stappen om te reproduceren, verwacht versus daadwerkelijk gedrag...",
-    "describeYourIdeaPlaceholder": "Beschrijf uw idee in detail. Welk probleem lost het op?",
+    "describeYourIdeaPlaceholder": "Beschrijf je idee in detail. Welk probleem lost het op?",
     "submittingEllipsis": "Bezig met versturen...",
     "submit": "Versturen",
     "settingUpChat": "Chat wordt ingesteld...",
@@ -1571,23 +1571,23 @@ export const sweep = {
     "to": "tot",
     "break": "Pauze",
     "breakLabel": "Pauze:",
-    "creatingYourDatabase": "Uw database wordt aangemaakt",
+    "creatingYourDatabase": "Je database wordt aangemaakt",
     "settingUpSecurity": "Beveiliging wordt ingesteld",
     "enablingFeatures": "Functies worden ingeschakeld",
     "pleaseEnterAWorkspaceName": "Voer een naam voor de werkruimte in",
     "pleaseSelectAtLeastOneApp": "Selecteer minstens één app",
     "failedToCreateWorkspace": "Werkruimte aanmaken mislukt",
-    "settingUpYourWorkspace": "Uw werkruimte wordt ingesteld",
+    "settingUpYourWorkspace": "Je werkruimte wordt ingesteld",
     "usuallyTakesLessThanAMinute": "Dit duurt meestal minder dan een minuut.",
-    "takingLongerThanExpectedBefore": "Dit duurt langer dan verwacht. U kunt de pagina",
+    "takingLongerThanExpectedBefore": "Dit duurt langer dan verwacht. Je kunt de pagina",
     "refreshThePage": "vernieuwen",
     "takingLongerThanExpectedAfter": "of contact opnemen met support als dit aanhoudt.",
     "createNewWorkspace": "Nieuwe werkruimte aanmaken",
-    "createNewWorkspaceDescription": "Maak een nieuwe werkruimte aan voor uw organisatie.",
+    "createNewWorkspaceDescription": "Maak een nieuwe werkruimte aan voor je organisatie.",
     "workspaceName": "Naam werkruimte",
     "workspaceNamePlaceholderExample": "bijv. Mijn Bedrijf",
     "apps": "Apps",
-    "chooseWhichAppsToEnable": "Kies welke apps u wilt inschakelen. U kunt er later meer toevoegen of verwijderen.",
+    "chooseWhichAppsToEnable": "Kies welke apps je wilt inschakelen. Je kunt er later meer toevoegen of verwijderen.",
     "loadingAppsEllipsis": "Apps laden…",
     "selectApps": "Selecteer apps",
     "searchAppsPlaceholder": "Apps zoeken…",
@@ -1677,8 +1677,8 @@ export const sweep = {
     "addToList": "Aan lijst toevoegen",
     "addedColumn": "Kolom \"{name}\" toegevoegd",
     "adding": "Toevoegen…",
-    "adjustFiltersOrInvite": "Pas uw filters aan of nodig iemand uit voor het kanaal.",
-    "adjustFiltersOrSearch": "Probeer uw filters of zoektermen aan te passen",
+    "adjustFiltersOrInvite": "Pas je filters aan of nodig iemand uit voor het kanaal.",
+    "adjustFiltersOrSearch": "Probeer je filters of zoektermen aan te passen",
     "agentLabel": "Agent",
     "agentStatusActive": "Actief",
     "agentStatusDraft": "Concept",
@@ -1686,6 +1686,7 @@ export const sweep = {
     "agentsLabel": "Agents",
     "all": "Alle",
     "allFieldsShown": "Alle velden zichtbaar",
+    "showAllFields": "Alles tonen",
     "apply": "Toepassen",
     "archive": "Archiveren",
     "archiveUpdateFailed": "Archiefstatus bijwerken mislukt",
@@ -1715,7 +1716,6 @@ export const sweep = {
     "choosePerson": "Persoon kiezen",
     "chooseRecord": "Record kiezen",
     "clear": "Wissen",
-    "clearAll": "Alles wissen",
     "clearAllFilters": "Alle filters wissen",
     "clearSort": "Sortering wissen",
     "close": "Sluiten",
@@ -1730,10 +1730,11 @@ export const sweep = {
     "comingSoonToast": "{label} — binnenkort beschikbaar",
     "companyDeleted": "Bedrijf verwijderd",
     "companyDeleteConfirm": "Dit bedrijf verwijderen?",
-    "companyDeleteDescription": "Het bedrijf wordt verwijderd. Dit kunt u niet ongedaan maken.",
+    "companyDeleteDescription": "Het bedrijf wordt verwijderd. Dit kun je niet ongedaan maken.",
     "companyDeleteOpenDealsOne": "Dit bedrijf heeft 1 open deal. De deal blijft zonder bedrijf op het pipelinebord staan. Het bedrijf toch verwijderen?",
     "companyDeleteOpenDealsOther": "Dit bedrijf heeft {count} open deals. De deals blijven zonder bedrijf op het pipelinebord staan. Het bedrijf toch verwijderen?",
-    "companyDeleteBulkOpenDeals": "{count} van de geselecteerde bedrijven hebben open deals (in totaal {deals}). De deals blijven zonder bedrijf op het pipelinebord staan. De bedrijven toch verwijderen?",
+    "companyDeleteBulkOpenDeals": "Open deals (in totaal {deals}): {names}. De deals blijven zonder bedrijf op het pipelinebord staan.",
+    "namesAndMore": "{names} en nog {count}",
     "companyLabel": "Bedrijf",
     "companyLinked": "{name} gekoppeld",
     "compose": "Opstellen",
@@ -1952,7 +1953,7 @@ export const sweep = {
     "filterUnread": "Ongelezen",
     "filterWithAttachments": "Met bijlagen",
     "filterWithoutAttachments": "Zonder bijlagen",
-    "noDealsFoundDescription": "Geen deal komt overeen met uw zoekopdracht of filter.",
+    "noDealsFoundDescription": "Geen deal komt overeen met je zoekopdracht of filter.",
     "noDealsFoundTitle": "Geen deals gevonden",
     "removeFromFavorites": "{name} uit favorieten verwijderen",
     "searchDealsPlaceholder": "Deals zoeken...",
@@ -2062,31 +2063,31 @@ export const sweep = {
     "noEmailOnFileDescriptionCompany": "Voeg een e-mailadres toe op het tabblad Details om e-mails hier te zien",
     "noEmailOnFileDescriptionPerson": "Voeg een e-mailadres toe op het tabblad Details om e-mails hier te zien",
     "noEmailOnRecord": "Geen e-mailadres bekend",
-    "noEmailsFoundDescription": "Geen bericht komt overeen met uw zoekopdracht.",
+    "noEmailsFoundDescription": "Geen bericht komt overeen met je zoekopdracht.",
     "noEmailsFoundTitle": "Geen e-mails gevonden",
     "noEmailsYetDescription": "E-mails met {email} verschijnen hier",
     "noEmailsYetTitle": "Nog geen e-mails",
-    "noFilesFoundDescription": "Geen bestand komt overeen met uw zoekopdracht.",
+    "noFilesFoundDescription": "Geen bestand komt overeen met je zoekopdracht.",
     "noFilesFoundTitle": "Geen bestanden gevonden",
-    "noFilesYetDescriptionCompany": "Upload uw eerste bestand om te beginnen",
-    "noFilesYetDescriptionPerson": "Upload uw eerste bestand om te beginnen",
+    "noFilesYetDescriptionCompany": "Upload je eerste bestand om te beginnen",
+    "noFilesYetDescriptionPerson": "Upload je eerste bestand om te beginnen",
     "noFilesYetTitle": "Nog geen bestanden",
     "noItemsFound": "Geen items gevonden",
     "noListsFoundDescription": "Geen lijsten gevonden. Maak er een aan via de zijbalk.",
     "noMatch": "Geen overeenkomst",
     "noNotesYet": "Nog geen notities",
-    "noNotesYetDescription": "Maak uw eerste notitie aan om te beginnen",
+    "noNotesYetDescription": "Maak je eerste notitie aan om te beginnen",
     "noOptionFound": "Geen optie gevonden.",
     "noOptionsFound": "Geen opties gevonden.",
     "noAuditYetDescriptionCompany": "Wijzigingen aan dit bedrijf verschijnen hier",
     "noAuditYetDescriptionPerson": "Wijzigingen aan deze persoon verschijnen hier",
     "noAuditYetTitle": "Nog geen wijzigingen vastgelegd",
-    "noCompaniesFoundDescription": "Geen gekoppeld bedrijf komt overeen met uw zoekopdracht.",
+    "noCompaniesFoundDescription": "Geen gekoppeld bedrijf komt overeen met je zoekopdracht.",
     "noCompaniesFoundPeriod": "Geen bedrijven gevonden.",
     "noCompaniesFoundTitle": "Geen bedrijven gevonden",
     "noCompaniesYetDescription": "Koppel een bedrijf aan deze persoon om te beginnen",
     "noCompaniesYetTitle": "Nog geen bedrijven",
-    "noPeopleFoundDescription": "Geen gekoppelde persoon komt overeen met uw zoekopdracht.",
+    "noPeopleFoundDescription": "Geen gekoppelde persoon komt overeen met je zoekopdracht.",
     "noPeopleFoundPeriod": "Geen personen gevonden.",
     "noPeopleFoundTitle": "Geen personen gevonden",
     "noPeopleMatch": "Geen personen komen overeen",
@@ -2278,7 +2279,7 @@ export const sweep = {
         "permissions": "Rechten",
         "created": "Aangemaakt",
         "lastUsed": "Laatst gebruikt",
-        "noMatch": "Geen sleutels komen overeen met uw filters"
+        "noMatch": "Geen sleutels komen overeen met je filters"
       },
       "notAvailable": "Niet beschikbaar",
       "sendScopeHint": "Mail verzenden valt nooit onder Alles. Vink Verzenden aan als de sleutel e-mail moet kunnen versturen.",
@@ -2297,7 +2298,7 @@ export const sweep = {
         "updateFailed": "API-sleutel bijwerken mislukt",
         "revokeFailed": "API-sleutel intrekken mislukt"
       },
-      "confirmRevoke": "Weet u zeker dat u de API-sleutel \"{name}\" wilt intrekken? Deze actie kan niet ongedaan worden gemaakt.",
+      "confirmRevoke": "Weet je zeker dat je de API-sleutel \"{name}\" wilt intrekken? Deze actie kan niet ongedaan worden gemaakt.",
       "title": "API-sleutels",
       "description": "Beheer API-sleutels voor externe integraties",
       "loadingKeys": "API-sleutels laden...",
@@ -2305,7 +2306,7 @@ export const sweep = {
       "generateKey": "Sleutel genereren",
       "createDialog": {
         "title": "API-sleutel aanmaken",
-        "description": "Maak een nieuwe API-sleutel aan zodat externe applicaties toegang krijgen tot uw werkruimtegegevens."
+        "description": "Maak een nieuwe API-sleutel aan zodat externe applicaties toegang krijgen tot je werkruimtegegevens."
       },
       "nameLabel": "Naam *",
       "namePlaceholder": "Productie API-sleutel",
@@ -2322,14 +2323,14 @@ export const sweep = {
       "saveChanges": "Wijzigingen opslaan",
       "createdDialog": {
         "title": "API-sleutel aangemaakt",
-        "description": "Bewaar deze sleutel nu - u kunt hem niet nogmaals bekijken!",
+        "description": "Bewaar deze sleutel nu - je kunt hem niet nogmaals bekijken!",
         "copyWarning": "Kopieer deze sleutel en bewaar hem veilig. Om veiligheidsredenen tonen we hem niet nogmaals.",
         "keyLabel": "API-sleutel",
         "savedButton": "Ik heb mijn sleutel opgeslagen"
       },
       "emptyState": {
         "title": "Nog geen API-sleutels",
-        "subtitle": "Maak uw eerste API-sleutel aan om te beginnen"
+        "subtitle": "Maak je eerste API-sleutel aan om te beginnen"
       },
       "openMenu": "Menu openen",
       "edit": "Bewerken",
@@ -2341,7 +2342,7 @@ export const sweep = {
       "docs": {
         "baseUrlLabel": "Externe API-basis-URL:",
         "authLabel": "Authenticatie:",
-        "authInstruction": "Neem uw API-sleutel op in de request-header:",
+        "authInstruction": "Neem je API-sleutel op in de request-header:",
         "or": "of"
       }
     },
@@ -2358,7 +2359,7 @@ export const sweep = {
         "atPricePerCycle": "à {price} / {cycle}",
         "calculatedAtCheckout": "Berekend bij afrekenen",
         "finalPriceNotice": "De uiteindelijke prijs inclusief btw wordt getoond bij het afrekenen",
-        "exceedsMaxMembers": "U heeft {count} leden, maar het {name}-abonnement staat er maar {max} toe. Verwijder eerst {removeCount} lid/leden.",
+        "exceedsMaxMembers": "Je hebt {count} leden, maar het {name}-abonnement staat er maar {max} toe. Verwijder eerst {removeCount} lid/leden.",
         "redirecting": "Doorverwijzen naar afrekenen...",
         "continueToCheckout": "Doorgaan naar afrekenen"
       },
@@ -2390,8 +2391,8 @@ export const sweep = {
       "downgrade": "Downgraden",
       "upgrade": "Upgraden",
       "plansTitle": "Abonnementen",
-      "plansDescription": "Beheer uw abonnement en abonnementsvoorkeuren",
-      "downgradeBlockersTitle": "Downgraden niet mogelijk - verminder eerst uw gebruik:",
+      "plansDescription": "Beheer je abonnement en abonnementsvoorkeuren",
+      "downgradeBlockersTitle": "Downgraden niet mogelijk - verminder eerst je gebruik:",
       "appsIncluded": "Inbegrepen apps:",
       "annual": "Jaarlijks",
       "monthly": "Maandelijks",
@@ -2413,45 +2414,45 @@ export const sweep = {
       "talkToSales": "Praat met sales",
       "back": "Terug",
       "invoicesTitle": "Facturen",
-      "invoicesSubtitle": "Bekijk en download uw factuurgeschiedenis",
+      "invoicesSubtitle": "Bekijk en download je factuurgeschiedenis",
       "backToInvoices": "Terug naar facturen",
       "reverseCharge": "Btw verlegd",
       "downloadInvoice": "Factuur downloaden",
       "manageSeatsDialog": {
         "title": "Plekken beheren",
-        "description": "Werk het aantal plekken op uw {name}-abonnement bij.",
+        "description": "Werk het aantal plekken op je {name}-abonnement bij.",
         "currentlyInUse": "{count} momenteel in gebruik",
         "seatCount": "{count} plek(ken)"
       },
       "seat": "plek",
       "monthBilledAnnually": "maand, jaarlijks gefactureerd",
       "updateSeats": "Plekken bijwerken",
-      "overviewDescription": "Beheer uw abonnement en gebruik",
+      "overviewDescription": "Beheer je abonnement en gebruik",
       "freeTrial": "Gratis proefperiode",
       "activeBadge": "Actief",
-      "onFreeTrialNoEndDate": "U heeft een gratis proefperiode. Wanneer deze eindigt, wordt het bedrag afgeschreven, tenzij u opzegt.",
+      "onFreeTrialNoEndDate": "Je hebt een gratis proefperiode. Wanneer deze eindigt, wordt het bedrag afgeschreven, tenzij je opzegt.",
       "choosePlanToStart": "Kies een abonnement om te beginnen",
       "noActivePlan": "Geen actief abonnement",
       "teamMembers": "Teamleden",
       "memberCount": "{count} lid/leden",
       "ofMaxAllowed": "van {max} toegestaan",
-      "manageYourTeam": "Beheer uw team",
+      "manageYourTeam": "Beheer je team",
       "manageSeatsButton": "Plekken beheren",
-      "memberLimitReached": "U heeft uw ledenlimiet bereikt. Upgrade uw abonnement voor meer plekken.",
+      "memberLimitReached": "Je hebt je ledenlimiet bereikt. Upgrade je abonnement voor meer plekken.",
       "viewAll": "Alles bekijken",
       "inclTax": "(incl. {amount} btw)",
       "cancel": "Annuleren",
-      "trialEndsOn": "Uw gratis proefperiode eindigt op {date}. Daarna wordt het bedrag afgeschreven, tenzij u opzegt."
+      "trialEndsOn": "Je gratis proefperiode eindigt op {date}. Daarna wordt het bedrag afgeschreven, tenzij je opzegt."
     },
     "profile": {
       "title": "Profiel",
-      "description": "Beheer uw persoonlijke gegevens",
+      "description": "Beheer je persoonlijke gegevens",
       "avatarAlt": "Avatar",
       "profilePicture": "Profielfoto",
       "uploadAvatarHint": "Upload een nieuwe avatar (max. 5MB)",
       "chooseFile": "Bestand kiezen",
       "nameLabel": "Naam",
-      "namePlaceholder": "Uw naam",
+      "namePlaceholder": "Je naam",
       "nameRequired": "Naam is verplicht",
       "nameTooLong": "Naam mag maximaal 200 tekens bevatten",
       "phoneInvalid": "Voer een geldig telefoonnummer in, bijvoorbeeld +31 6 12345678",
@@ -2459,9 +2460,9 @@ export const sweep = {
       "emailCannotChange": "E-mailadres kan niet worden gewijzigd",
       "phoneLabel": "Telefoon",
       "jobTitleLabel": "Functietitel",
-      "jobTitlePlaceholder": "Uw functietitel",
+      "jobTitlePlaceholder": "Je functietitel",
       "bioLabel": "Bio",
-      "bioPlaceholder": "Vertel ons iets over uzelf...",
+      "bioPlaceholder": "Vertel ons iets over jezelf...",
       "timezoneLabel": "Tijdzone",
       "selectTimezone": "Selecteer tijdzone",
       "searchTimezonePlaceholder": "Tijdzone zoeken...",
@@ -2500,14 +2501,14 @@ export const sweep = {
       "searchCountryPlaceholder": "Land zoeken...",
       "noCountryFound": "Geen land gevonden.",
       "unsavedChanges": {
-        "title": "U heeft niet-opgeslagen wijzigingen",
-        "description": "Wilt u uw wijzigingen opslaan voordat u vertrekt? Uw wijzigingen gaan verloren als u ze verwerpt.",
+        "title": "Je hebt niet-opgeslagen wijzigingen",
+        "description": "Wil je je wijzigingen opslaan voordat je vertrekt? Je wijzigingen gaan verloren als je ze verwerpt.",
         "discard": "Verwerpen"
       }
     },
     "appearance": {
       "theme": "Thema",
-      "themeDescription": "Selecteer uw voorkeursthema voor de applicatie",
+      "themeDescription": "Selecteer je voorkeursthema voor de applicatie",
       "light": "Licht",
       "dark": "Donker",
       "system": "Systeem",
@@ -2537,7 +2538,7 @@ export const sweep = {
     },
     "securitySection": {
       "title": "Beveiligingsinstellingen",
-      "description": "Beheer uw beveiligingsvoorkeuren en authenticatie",
+      "description": "Beheer je beveiligingsvoorkeuren en authenticatie",
       "twoFactor": "Tweefactorauthenticatie",
       "twoFactorDescription": "Voeg een extra beveiligingslaag toe",
       "sessionTimeout": "Sessietime-out",
@@ -2549,7 +2550,7 @@ export const sweep = {
       "loginAlerts": "Inlogmeldingen",
       "loginAlertsDescription": "Ontvang meldingen bij nieuwe aanmeldingen",
       "password": "Wachtwoord",
-      "passwordDescription": "Wijzig uw wachtwoord of schakel wachtwoordvereisten in",
+      "passwordDescription": "Wijzig je wachtwoord of schakel wachtwoordvereisten in",
       "changePassword": "Wachtwoord wijzigen"
     },
     "fieldMapping": {
@@ -2596,7 +2597,7 @@ export const sweep = {
       "descriptionLabel": "Omschrijving",
       "optionalPlaceholder": "Optioneel",
       "appsTitle": "Apps",
-      "appsDescription": "Leden met deze rol krijgen automatisch toegang tot de apps die u hier selecteert.",
+      "appsDescription": "Leden met deze rol krijgen automatisch toegang tot de apps die je hier selecteert.",
       "noAppsInstalled": "Er zijn nog geen apps geïnstalleerd in deze werkruimte.",
       "grantAppLabel": "{name} toekennen",
       "permissionsTitle": "Rechten",
@@ -2607,8 +2608,8 @@ export const sweep = {
       "object": "Object",
       "other": "Overig",
       "actionObjectLabel": "{action} {object}",
-      "unsavedChangesTitle": "U heeft niet-opgeslagen wijzigingen",
-      "unsavedChangesDescription": "Wilt u uw wijzigingen opslaan voordat u vertrekt? Uw wijzigingen gaan verloren als u ze verwerpt.",
+      "unsavedChangesTitle": "Je hebt niet-opgeslagen wijzigingen",
+      "unsavedChangesDescription": "Wil je je wijzigingen opslaan voordat je vertrekt? Je wijzigingen gaan verloren als je ze verwerpt.",
       "discard": "Verwerpen",
       "savingEllipsis": "Opslaan",
       "actions": {
@@ -2657,7 +2658,7 @@ export const sweep = {
       "delete": "Verwijderen",
       "noneFound": "Geen rollen gevonden",
       "deleteRoleTitle": "Rol verwijderen",
-      "deleteRoleDescription": "Weet u zeker dat u \"{name}\" wilt verwijderen? Leden met deze rol verliezen de bijbehorende rechten.",
+      "deleteRoleDescription": "Weet je zeker dat je \"{name}\" wilt verwijderen? Leden met deze rol verliezen de bijbehorende rechten.",
       "custom": "Aangepast",
       "edit": "Bewerken"
     },
@@ -2679,11 +2680,11 @@ export const sweep = {
       },
       "inviteResent": "Uitnodiging opnieuw verzonden naar {email}",
       "title": "Teamleden",
-      "description": "Beheer uw teamleden en hun rechten",
-      "limitReached": "U heeft de limiet van uw abonnement van {count} teamleden bereikt.",
+      "description": "Beheer je teamleden en hun rechten",
+      "limitReached": "Je hebt de limiet van je abonnement van {count} teamleden bereikt.",
       "planSuffix": "{plan}-abonnement",
       "upgradePlan": "Abonnement upgraden",
-      "nearLimit": "U gebruikt {count} van {max} teamleden ({percent}%).",
+      "nearLimit": "Je gebruikt {count} van {max} teamleden ({percent}%).",
       "viewPlans": "Abonnementen bekijken",
       "usageOfLimit": "{count} / {max} leden",
       "searchPlaceholder": "Leden zoeken...",
@@ -2724,8 +2725,8 @@ export const sweep = {
       "actions": "Acties"
     },
     "billingPage": {
-      "defaultPhoneNumber": "Dit is uw standaardtelefoonnummer",
-      "accessDeniedDescription": "U heeft geen toestemming om de pagina Facturering te openen.",
+      "defaultPhoneNumber": "Dit is je standaardtelefoonnummer",
+      "accessDeniedDescription": "Je hebt geen toestemming om de pagina Facturering te openen.",
       "pageLabel": "Facturering",
       "notAvailable": "N.v.t.",
       "countries": {
@@ -2740,8 +2741,8 @@ export const sweep = {
     "workingHours": {
       "updateFailed": "Werktijden bijwerken mislukt",
       "title": "Werktijden",
-      "description": "Stel uw beschikbaarheid in voor automatische taakplanning. Taken worden ingepland in vrije tijdvakken binnen deze uren.",
-      "locked": "Uw werktijden zijn vergrendeld. Neem contact op met uw werkruimtebeheerder om wijzigingen aan te brengen.",
+      "description": "Stel je beschikbaarheid in voor automatische taakplanning. Taken worden ingepland in vrije tijdvakken binnen deze uren.",
+      "locked": "Je werktijden zijn vergrendeld. Neem contact op met je werkruimtebeheerder om wijzigingen aan te brengen.",
     },
     "portingWizard": {
       "countries": {
@@ -2836,7 +2837,7 @@ export const sweep = {
       "connectProvider": "{provider} verbinden",
       "website": "Website",
       "documentation": "Documentatie",
-      "hubspotOverview": "Synchroniseer uw contacten, bedrijven en deals tussen WeldSuite en {provider}. Wijzigingen worden automatisch gesynchroniseerd via webhooks, met een volledige synchronisatie elke 6 uur.",
+      "hubspotOverview": "Synchroniseer je contacten, bedrijven en deals tussen WeldSuite en {provider}. Wijzigingen worden automatisch gesynchroniseerd via webhooks, met een volledige synchronisatie elke 6 uur.",
       "connectionsHeading": "VERBINDINGEN",
       "disconnectProvider": "Verbinding met {provider} verbreken",
       "disconnectDescription": "Hierdoor stopt de synchronisatie van gegevens vanuit deze verbinding. Bestaande gegevens blijven behouden in WeldSuite.",
@@ -2848,7 +2849,7 @@ export const sweep = {
     "salesforcePage": {
       "comingSoon": "Salesforce-verbinding binnenkort beschikbaar",
       "description": "Tweerichtingssynchronisatie met Salesforce CRM. Contacten, leads, kansen en meer.",
-      "overview": "De Salesforce-integratie houdt uw klantgegevens gesynchroniseerd tussen WeldSuite en Salesforce CRM. Contacten, leads, kansen, accounts en activiteiten stromen beide kanten op, zodat uw team altijd met dezelfde bron van waarheid werkt."
+      "overview": "De Salesforce-integratie houdt je klantgegevens gesynchroniseerd tussen WeldSuite en Salesforce CRM. Contacten, leads, kansen, accounts en activiteiten stromen beide kanten op, zodat je team altijd met dezelfde bron van waarheid werkt."
     },
     "oauthCallback": {
       "invalidCallback": "Ongeldige OAuth-callback: code of state ontbreekt",
@@ -2864,16 +2865,16 @@ export const sweep = {
       "employees501to1000": "501-1.000 medewerkers",
       "employees1000plus": "1.000+ medewerkers",
       "contactSales": "Contact met sales",
-      "description": "Vertel ons over uw organisatie en wij nemen binnen 24 uur contact met u op.",
+      "description": "Vertel ons over je organisatie en wij nemen binnen 24 uur contact met je op.",
       "thankYou": "Bedankt!",
-      "receivedInquiry": "We hebben uw aanvraag ontvangen en nemen spoedig contact met u op.",
+      "receivedInquiry": "We hebben je aanvraag ontvangen en nemen spoedig contact met je op.",
       "companyName": "Bedrijfsnaam",
       "teamSize": "Teamgrootte",
       "selectSize": "Selecteer grootte",
-      "yourName": "Uw naam",
+      "yourName": "Je naam",
       "workEmail": "Werk-e-mail",
-      "useCase": "Vertel ons over uw gebruikssituatie",
-      "useCasePlaceholder": "Beschrijf de behoeften van uw team, verwacht gebruik en eventuele specifieke vereisten...",
+      "useCase": "Vertel ons over je gebruikssituatie",
+      "useCasePlaceholder": "Beschrijf de behoeften van je team, verwacht gebruik en eventuele specifieke vereisten...",
       "cancel": "Annuleren",
       "submitInquiry": "Aanvraag versturen"
     },
@@ -2900,7 +2901,7 @@ export const sweep = {
       "existingAccount": "Bestaand account",
       "newAddress": "Nieuw adres",
       "noAvailableAccounts": "Geen beschikbare e-mailaccounts.",
-      "noAvailableAccountsHint": "Alle e-mailaccounts zijn al verbonden, of u heeft nog geen e-mailaccounts ingesteld.",
+      "noAvailableAccountsHint": "Alle e-mailaccounts zijn al verbonden, of je hebt nog geen e-mailaccounts ingesteld.",
       "connect": "Verbinden",
       "noVerifiedDomains": "Geen geverifieerde domeinen beschikbaar.",
       "verifyDomainHintPrefix": "Ga naar",
@@ -2913,7 +2914,7 @@ export const sweep = {
       "connectAddress": "Adres verbinden"
     },
     "workspacesSection": {
-      "yourWorkspaces": "Uw werkruimtes",
+      "yourWorkspaces": "Je werkruimtes",
       "newWorkspace": "Nieuwe werkruimte",
       "memberCount": "{count} leden",
       "storageUsage": "Opslaggebruik",
@@ -2922,7 +2923,7 @@ export const sweep = {
     },
     "notificationsSection": {
       "title": "Meldingen",
-      "description": "Configureer hoe u meldingen ontvangt",
+      "description": "Configureer hoe je meldingen ontvangt",
       "emailNotifications": "E-mailmeldingen",
       "productUpdates": "Productupdates",
       "productUpdatesDescription": "Ontvang meldingen over nieuwe functies en updates",
@@ -2932,9 +2933,9 @@ export const sweep = {
       "marketingEmailsDescription": "Tips, aanbiedingen en promotionele content",
       "pushNotifications": "Pushmeldingen",
       "desktopNotifications": "Desktopmeldingen",
-      "desktopNotificationsDescription": "Toon meldingen op uw desktop",
+      "desktopNotificationsDescription": "Toon meldingen op je desktop",
       "mobileNotifications": "Mobiele meldingen",
-      "mobileNotificationsDescription": "Ontvang meldingen op uw mobiele apparaat"
+      "mobileNotificationsDescription": "Ontvang meldingen op je mobiele apparaat"
     },
     "integrationDetailLayout": {
       "back": "Terug",
@@ -2952,7 +2953,7 @@ export const sweep = {
       }
     },
     "memberDetail": {
-      "accessDeniedDescription": "U heeft geen toestemming om de pagina Lid te openen.",
+      "accessDeniedDescription": "Je hebt geen toestemming om de pagina Lid te openen.",
       "pageLabel": "Liddetails",
       "notFound": "Lid niet gevonden",
       "notFoundHint": "Dit lid is mogelijk verwijderd.",
@@ -2963,7 +2964,7 @@ export const sweep = {
     },
     "desktopPage": {
       "title": "Desktop-app",
-      "description": "Voorkeuren die alleen gelden wanneer u WeldSuite als desktoptoepassing gebruikt."
+      "description": "Voorkeuren die alleen gelden wanneer je WeldSuite als desktoptoepassing gebruikt."
     },
     "weldmail": {
       "accounts": {
@@ -2974,11 +2975,11 @@ export const sweep = {
       "openMenu": "Menu openen"
     },
     "teamPage": {
-      "accessDeniedDescription": "U heeft geen toestemming om de pagina Team te openen.",
+      "accessDeniedDescription": "Je hebt geen toestemming om de pagina Team te openen.",
       "pageLabel": "Team"
     },
     "plansPage": {
-      "accessDeniedDescription": "U heeft geen toestemming om de pagina Abonnementen te openen.",
+      "accessDeniedDescription": "Je hebt geen toestemming om de pagina Abonnementen te openen.",
       "pageLabel": "Abonnementen"
     },
     "feedback": {
@@ -2989,7 +2990,7 @@ export const sweep = {
       "createdSuccessfully": "Rol succesvol aangemaakt",
       "createFailed": "Aanmaken van rol mislukt",
       "title": "Aangepaste rol aanmaken",
-      "description": "Maak een nieuwe rol met specifieke rechten. U kunt optioneel rechten kopiëren van een bestaande rol.",
+      "description": "Maak een nieuwe rol met specifieke rechten. Je kunt optioneel rechten kopiëren van een bestaande rol.",
       "roleLimitWarning": "{count}/10 rollen gebruikt. Er zijn maximaal 10 rollen toegestaan.",
       "roleNameLabel": "Rolnaam",
       "roleNamePlaceholder": "bijv. Verkoopmanager",
@@ -3007,16 +3008,16 @@ export const sweep = {
     "delete": "Verwijderen",
     "edit": "Bewerken",
     "actionConfig": {
-      "aiAgentSystemPromptPlaceholder": "U bent een behulpzame klantenservicemedewerker. Wees altijd beleefd en probeer problemen op te lossen voordat u escaleert.",
+      "aiAgentSystemPromptPlaceholder": "Je bent een behulpzame klantenservicemedewerker. Wees altijd beleefd en probeer problemen op te lossen voordat je escaleert.",
       "aiAssistantNamePlaceholder": "AI-assistent",
       "aiPromptPlaceholder": "Schrijf een vriendelijke follow-up e-mail voor {{trigger.data.name}}...",
       "bccPlaceholder": "bcc@voorbeeld.nl",
       "bold": "Vet",
-      "botMessagePlaceholder": "Hallo! Waarmee kan ik u vandaag helpen?",
+      "botMessagePlaceholder": "Hallo! Waarmee kan ik je vandaag helpen?",
       "bulletList": "Opsomming",
       "ccPlaceholder": "cc@voorbeeld.nl",
-      "collectCustomerInfoPromptPlaceholder": "Voordat we beginnen, kunt u uw gegevens delen zodat we u beter kunnen helpen?",
-      "collectInputPromptPlaceholder": "Geef uw contactgegevens op:",
+      "collectCustomerInfoPromptPlaceholder": "Voordat we beginnen, kun je je gegevens delen zodat we je beter kunnen helpen?",
+      "collectInputPromptPlaceholder": "Geef je contactgegevens op:",
       "customInstructionsPlaceholder": "bijv. Stel altijd voor om eerst de veelgestelde vragen te raadplegen. Bied nooit terugbetalingen aan.",
       "emailHtmlBodyPlaceholder": "<p>Hallo {{contact.firstName}},</p>...",
       "emailPlainBodyPlaceholder": "Hallo {{contact.firstName}}...",
@@ -3035,11 +3036,11 @@ export const sweep = {
       "notificationTitlePlaceholder": "Nieuwe bestelling ontvangen",
       "optionValuePlaceholder": "Waarde",
       "plainTextTab": "Platte tekst",
-      "promptMessagePlaceholder": "Waarmee kan ik u helpen?",
+      "promptMessagePlaceholder": "Waarmee kan ik je helpen?",
       "recipientEmailPlaceholder": "ontvanger@voorbeeld.nl",
       "recommendedDefaultPlaceholder": "Aanbevolen standaard",
       "replyMessagePlaceholder": "Hallo {{trigger.data.customerName}}, ...",
-      "systemPromptPlaceholder": "U bent een behulpzame assistent...",
+      "systemPromptPlaceholder": "Je bent een behulpzame assistent...",
       "underline": "Onderstrepen"
     },
     "analytics": {
@@ -3070,7 +3071,7 @@ export const sweep = {
       "metricUsers": "Gebruikers",
       "metricWebsiteTraffic": "Websiteverkeer",
       "newWidget": "Nieuwe widget",
-      "noWidgetsDesc": "Voeg uw eerste widget toe om uw dashboard op te bouwen",
+      "noWidgetsDesc": "Voeg je eerste widget toe om je dashboard op te bouwen",
       "noWidgetsYet": "Nog geen widgets",
       "numberCard": "Cijferkaart",
       "pieChart": "Cirkeldiagram",
@@ -3082,7 +3083,7 @@ export const sweep = {
       "size": "Grootte",
       "small": "Klein",
       "smallOneColumn": "Klein (1 kolom)",
-      "subtitle": "Pas uw dashboard aan met widgets",
+      "subtitle": "Pas je dashboard aan met widgets",
       "title": "Analyse",
       "totalRevenue": "Totale omzet",
       "widgetTitleLabel": "Titel",
@@ -3100,7 +3101,7 @@ export const sweep = {
     },
     "editorShell": {
       "discardChanges": "Wijzigingen verwerpen",
-      "unsavedChangesDescription": "U heeft niet-opgeslagen wijzigingen. Weet u zeker dat u wilt vertrekken? Uw wijzigingen gaan verloren.",
+      "unsavedChangesDescription": "Je hebt niet-opgeslagen wijzigingen. Weet je zeker dat je wilt vertrekken? Je wijzigingen gaan verloren.",
       "unsavedChangesTitle": "Niet-opgeslagen wijzigingen"
     },
     "goalsCanvas": {
@@ -3115,7 +3116,7 @@ export const sweep = {
       "createNew": "Nieuw aanmaken",
       "deleteChildGoalsWarning": "Dit verwijdert ook {count} subdoelen.",
       "deleteGoal": "Doel verwijderen",
-      "deleteGoalConfirm": "Weet u zeker dat u dit doel wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
+      "deleteGoalConfirm": "Weet je zeker dat je dit doel wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
       "fitToView": "Passend maken",
       "goalDeleted": "Doel verwijderd",
       "goalTitle": "Doeltitel",
@@ -3138,7 +3139,7 @@ export const sweep = {
       "zoomOut": "Uitzoomen"
     },
     "goalsPage": {
-      "missionDescription": "Definieer uw projectdoelen",
+      "missionDescription": "Definieer je projectdoelen",
       "missionTitle": "Doelen"
     },
     "newTaskModal": {
@@ -3159,13 +3160,13 @@ export const sweep = {
       "createNewTemplate": "Nieuw sjabloon maken",
       "deleteNote": "Notitie verwijderen",
       "favoriteTemplates": "Favoriete sjablonen",
-      "favoriteTemplatesDesc": "Sjablonen die u als favoriet markeert, verschijnen hier",
+      "favoriteTemplatesDesc": "Sjablonen die je als favoriet markeert, verschijnen hier",
       "pinToScreen": "Vastzetten op scherm",
       "startTypingOr": "Begin met typen, of",
       "title": "Notitie-editor",
       "unknownAuthor": "Onbekend",
       "viewAllTemplates": "Alle sjablonen bekijken",
-      "writeYourNotePlaceholder": "Schrijf hier uw notitie..."
+      "writeYourNotePlaceholder": "Schrijf hier je notitie..."
     },
     "notesView": {
       "allNotes": "Alle notities",
@@ -3197,12 +3198,12 @@ export const sweep = {
       "activeSessions": "Actieve sessies",
       "administrator": "Beheerder",
       "appearance": "Weergave",
-      "appearanceSettingsDesc": "Pas de vormgeving van uw CRM aan",
+      "appearanceSettingsDesc": "Pas de vormgeving van je CRM aan",
       "appearanceSettingsTitle": "Weergave-instellingen",
       "automaticBackup": "Automatische back-up",
-      "automaticBackupDesc": "Maak dagelijks automatisch een back-up van uw gegevens",
+      "automaticBackupDesc": "Maak dagelijks automatisch een back-up van je gegevens",
       "bio": "Bio",
-      "bioPlaceholder": "Vertel ons over uzelf...",
+      "bioPlaceholder": "Vertel ons over jezelf...",
       "centralTime": "Central Time (CST)",
       "changePassword": "Wachtwoord wijzigen",
       "confirmNewPassword": "Nieuw wachtwoord bevestigen",
@@ -3213,7 +3214,7 @@ export const sweep = {
       "dangerZone": "Gevarenzone",
       "dark": "Donker",
       "dataAndPrivacy": "Gegevens en privacy",
-      "dataAndPrivacyDesc": "Beheer uw gegevens- en privacy-instellingen",
+      "dataAndPrivacyDesc": "Beheer je gegevens- en privacy-instellingen",
       "dataManagement": "Gegevensbeheer",
       "dateFormat": "Datumnotatie",
       "dealUpdates": "Deal-updates",
@@ -3222,19 +3223,19 @@ export const sweep = {
       "easternTime": "Eastern Time (EST)",
       "email": "E-mail",
       "emailNotifications": "E-mailmeldingen",
-      "emailNotificationsDesc": "Ontvang e-mailupdates over uw activiteiten",
+      "emailNotificationsDesc": "Ontvang e-mailupdates over je activiteiten",
       "enableTwoFactorAuth": "Tweefactorauthenticatie inschakelen",
       "english": "Engels",
       "exportAllData": "Alle gegevens exporteren",
       "firstName": "Voornaam",
       "french": "Frans",
       "german": "Duits",
-      "integrationGoogleCalendar": "Synchroniseer uw agenda-afspraken",
+      "integrationGoogleCalendar": "Synchroniseer je agenda-afspraken",
       "integrationMailchimp": "E-mailmarketingautomatisering",
       "integrationSlack": "Teamcommunicatie en meldingen",
       "integrationZapier": "Workflows automatiseren",
       "integrations": "Integraties",
-      "integrationsDesc": "Koppel uw CRM aan andere tools en services",
+      "integrationsDesc": "Koppel je CRM aan andere tools en services",
       "integrationsTitle": "Integraties",
       "language": "Taal",
       "lastName": "Achternaam",
@@ -3242,7 +3243,7 @@ export const sweep = {
       "mountainTime": "Mountain Time (MST)",
       "newLeads": "Nieuwe leads",
       "newPassword": "Nieuw wachtwoord",
-      "notificationPrefsDesc": "Configureer hoe en wanneer u meldingen ontvangt",
+      "notificationPrefsDesc": "Configureer hoe en wanneer je meldingen ontvangt",
       "notificationPrefsTitle": "Meldingsvoorkeuren",
       "notifications": "Meldingen",
       "pacificTime": "Pacific Time (PST)",
@@ -3250,7 +3251,7 @@ export const sweep = {
       "phoneNumber": "Telefoonnummer",
       "privacy": "Privacy",
       "profile": "Profiel",
-      "profileInfoDesc": "Werk uw persoonlijke gegevens en voorkeuren bij",
+      "profileInfoDesc": "Werk je persoonlijke gegevens en voorkeuren bij",
       "profileInfoTitle": "Profielinformatie",
       "publicProfile": "Openbaar profiel",
       "pushNotifications": "Pushmeldingen",
@@ -3261,19 +3262,19 @@ export const sweep = {
       "saveChanges": "Wijzigingen opslaan",
       "savePreferences": "Voorkeuren opslaan",
       "security": "Beveiliging",
-      "securitySettingsDesc": "Beheer uw accountbeveiliging en authenticatie",
+      "securitySettingsDesc": "Beheer je accountbeveiliging en authenticatie",
       "securitySettingsTitle": "Beveiligingsinstellingen",
       "showActivityStatus": "Activiteitsstatus tonen",
       "signOutAllOtherSessions": "Alle andere sessies afmelden",
       "spanish": "Spaans",
-      "subtitle": "Beheer uw CRM-voorkeuren en -configuratie",
+      "subtitle": "Beheer je CRM-voorkeuren en -configuratie",
       "system": "Systeem",
       "taskReminders": "Taakherinneringen",
       "theme": "Thema",
       "timezone": "Tijdzone",
       "title": "Instellingen",
       "twoFactorAuth": "Tweefactorauthenticatie",
-      "twoFactorAuthDesc": "Voeg een extra beveiligingslaag toe aan uw account",
+      "twoFactorAuthDesc": "Voeg een extra beveiligingslaag toe aan je account",
       "weeklySummary": "Wekelijkse samenvatting"
     },
     "spaceModule": {
@@ -3292,20 +3293,20 @@ export const sweep = {
     "spaceOverview": {
       "activeModules": "Actieve modules",
       "addModuleButton": "{module} toevoegen",
-      "addModulesDesc": "Voeg modules toe om uw werkruimte op te bouwen",
+      "addModulesDesc": "Voeg modules toe om je werkruimte op te bouwen",
       "availableModules": "Beschikbare modules",
       "clickToAddModule": "Klik om deze module toe te voegen",
       "deleteSpace": "Ruimte verwijderen",
-      "deleteSpaceConfirm": "Weet u zeker dat u deze ruimte wilt verwijderen?",
+      "deleteSpaceConfirm": "Weet je zeker dat je deze ruimte wilt verwijderen?",
       "goToDashboard": "Naar dashboard",
-      "manageModulesDesc": "Beheer uw projectmodules en instellingen",
+      "manageModulesDesc": "Beheer je projectmodules en instellingen",
       "moduleDescriptions": {
         "analytics": "Bekijk inzichten en statistieken",
         "calendar": "Plan evenementen en vergaderingen",
         "chat": "Teamcommunicatie en berichten",
         "documents": "Documenten opslaan en delen",
         "notes": "Notities maken en organiseren",
-        "pipeline": "Volg deals door uw salespipeline",
+        "pipeline": "Volg deals door je salespipeline",
         "tasks": "Beheer taken en volg voortgang",
         "whiteboard": "Werk visueel samen met tekeningen en diagrammen"
       },
@@ -3430,7 +3431,7 @@ export const sweep = {
       "newTask": "Nieuwe taak",
       "noDate": "Geen datum",
       "noTasksFound": "Geen taken gevonden",
-      "noTasksFoundDesc": "Maak een nieuwe taak aan of pas uw filters aan",
+      "noTasksFoundDesc": "Maak een nieuwe taak aan of pas je filters aan",
       "overdue": "Te laat",
       "searchPlaceholder": "Taken zoeken...",
       "showCompletedTasks": "Voltooide taken tonen",
@@ -3548,7 +3549,7 @@ export const sweep = {
       "duplicate": "Dupliceren",
       "duplicateFailedToast": "Dupliceren van whiteboard mislukt",
       "duplicatedToast": "Whiteboard gedupliceerd",
-      "emptyDescription": "Maak uw eerste whiteboard om te beginnen.",
+      "emptyDescription": "Maak je eerste whiteboard om te beginnen.",
       "emptyTitle": "Geen whiteboards gevonden",
       "last3Months": "Laatste 3 maanden",
       "lastMonth": "Vorige maand",
@@ -3558,7 +3559,7 @@ export const sweep = {
       "allProjects": "Alle projecten",
       "name": "Naam",
       "newWhiteboard": "Nieuw whiteboard",
-      "noResultsDescription": "We konden geen whiteboards vinden die overeenkomen met uw zoekopdracht.",
+      "noResultsDescription": "We konden geen whiteboards vinden die overeenkomen met je zoekopdracht.",
       "older": "Ouder",
       "projects": "WeldFlow",
       "searchPlaceholder": "Whiteboards zoeken...",
@@ -3580,7 +3581,7 @@ export const sweep = {
       "noTasksScheduled": "Geen taken ingepland",
       "defaultRole": "Teamlid",
       "untitledMilestone": "Mijlpaal zonder titel",
-      "noMatchingMembers": "Geen leden die overeenkomen met uw filters",
+      "noMatchingMembers": "Geen leden die overeenkomen met je filters",
       "unscheduled": "Niet ingepland ({count})",
       "unassignedTasks": "Niet toegewezen",
       "loadFailed": "Werkdrukgegevens laden mislukt",
@@ -3641,6 +3642,8 @@ export const sweep = {
       "newList": "Nieuwe lijst",
       "emptyState": "Nog geen lijsten. Maak er een aan om bedrijven te groeperen.",
       "memberCountOne": "{count} lid",
+      "typeStatic": "Vaste lijst",
+      "typeDynamic": "Werkt zichzelf bij",
       "memberCountOther": "{count} leden",
       "deleteConfirm": "Lijst \"{name}\" verwijderen?",
       "deleteSuccess": "Lijst verwijderd",
@@ -3656,37 +3659,37 @@ export const sweep = {
       "templates": {
         "content-co-creation": {
           "name": "Contentcocreatie",
-          "description": "Beheer uw contentpijplijn en stroomlijn de outreach naar cocreators. Organiseer uw podcasts, interviews en meer, en houd uw gepubliceerde stukken bij.",
+          "description": "Beheer je contentpijplijn en stroomlijn de outreach naar cocreators. Organiseer je podcasts, interviews en meer, en houd je gepubliceerde stukken bij.",
           "tags": "Content|PR"
         },
         "customer-success": {
           "name": "Klantsucces",
-          "description": "Stuw uw bedrijf vooruit met deze op maat gemaakte workflow voor klantsucces. Volg vanaf onboarding tot verlenging de customer journey en de algehele gezondheid van uw klantrelaties.",
+          "description": "Stuw je bedrijf vooruit met deze op maat gemaakte workflow voor klantsucces. Volg vanaf onboarding tot verlenging de customer journey en de algehele gezondheid van je klantrelaties.",
           "tags": "Klantsucces"
         },
         "employee-onboarding": {
           "name": "Onboarding van medewerkers",
-          "description": "Houd overzicht over uw nieuwe medewerkers en beheer hun onboardingproces.",
+          "description": "Houd overzicht over je nieuwe medewerkers en beheer hun onboardingproces.",
           "tags": "Operations|HR"
         },
         "outsourcing": {
           "name": "Uitbesteding",
-          "description": "Organiseer uw freelancecontacten en pijplijn. Voeg tags toe voor hun vaardigheden, bewaar eerdere projecten en volg hun werkstatus.",
+          "description": "Organiseer je freelancecontacten en pijplijn. Voeg tags toe voor hun vaardigheden, bewaar eerdere projecten en volg hun werkstatus.",
           "tags": "Recruitment|Marketing|HR|Operations|PR"
         },
         "press-outreach": {
           "name": "Perscontact",
-          "description": "Beheer een volledige campagne of een enkele aankondiging. Bekijk de interesses van uw connecties,",
+          "description": "Beheer een volledige campagne of een enkele aankondiging. Bekijk de interesses van je connecties,",
           "tags": "PR|Marketing"
         },
         "sales-pipeline": {
           "name": "Verkooppijplijn",
-          "description": "Beheer uw verkoopproces van lead tot afsluiting. Volg deals door de fasen kwalificatie, voorstel en afsluiting.",
+          "description": "Beheer je verkoopproces van lead tot afsluiting. Volg deals door de fasen kwalificatie, voorstel en afsluiting.",
           "tags": "Sales|Deals"
         },
         "recruiting": {
           "name": "Recruitment",
-          "description": "Stroomlijn uw wervingsproces. Volg kandidaten van sollicitatie via gesprekken tot aanbod.",
+          "description": "Stroomlijn je wervingsproces. Volg kandidaten van sollicitatie via gesprekken tot aanbod.",
           "tags": "Recruitment|HR"
         },
         "project-pipeline": {
@@ -3696,7 +3699,7 @@ export const sweep = {
         },
         "product-launch": {
           "name": "Productlancering",
-          "description": "Organiseer de tijdlijn van uw productlancering. Volg mijlpalen van ontwikkeling via marketing tot release.",
+          "description": "Organiseer de tijdlijn van je productlancering. Volg mijlpalen van ontwikkeling via marketing tot release.",
           "tags": "Product|Operations"
         },
         "partnership-pipeline": {
@@ -3709,7 +3712,7 @@ export const sweep = {
     },
     "sequences": {
       "parentLabel": "CRM",
-      "listLabel": "Sequenties"
+      "listLabel": "Reeksen"
     },
     "sequenceEditorWrapper": {
       "variableGroups": {
@@ -3736,7 +3739,7 @@ export const sweep = {
       "failedToGetVoiceToken": "Ophalen van spraaktoken mislukt",
       "initializationFailed": "Initialisatie mislukt",
       "enterPhoneNumber": "Voer een telefoonnummer in om te bellen",
-      "notEnoughCredits": "Onvoldoende tegoed om een gesprek te starten. Vul uw saldo aan bij Instellingen → Facturering.",
+      "notEnoughCredits": "Onvoldoende tegoed om een gesprek te starten. Vul je saldo aan bij Instellingen → Facturering.",
       "failedToCreateCallRecord": "Aanmaken van gespreksrecord mislukt",
       "destinationNotAllowed": "Dit nummer kan niet gebeld worden vanuit je werkruimte",
       "numberPaused": "Dit nummer is gepauzeerd tot de maand betaald is. Koop credits bij om er weer mee te bellen",
@@ -3761,8 +3764,8 @@ export const sweep = {
       "hold": "In de wacht zetten",
       "keypad": "Kiestoetsen",
       "noPhoneNumberConnected": "Geen telefoonnummer gekoppeld",
-      "noPhoneNumberDescription": "U moet een telefoonnummer configureren voordat u kunt bellen.",
-      "noPhoneNumberPurchaseUnavailable": "In deze editie kunt u nog geen nummers kopen of porteren, dus er is geen nummer om mee te bellen.",
+      "noPhoneNumberDescription": "Je moet een telefoonnummer configureren voordat je kunt bellen.",
+      "noPhoneNumberPurchaseUnavailable": "In deze editie kun je nog geen nummers kopen of porteren, dus er is geen nummer om mee te bellen.",
       "configureNumber": "Nummer configureren",
       "selectANumber": "Selecteer een nummer",
       "default": "Standaard",
@@ -3818,14 +3821,14 @@ export const sweep = {
       "transcriptionCompleteDescription": "Het gesprek is succesvol omgezet in een transcript.",
       "transcriptionFailed": "Transcript maken mislukt",
       "insufficientCredits": "Onvoldoende tegoed",
-      "insufficientCreditsDescription": "U heeft onvoldoende tegoed om deze opname te transcriberen.",
+      "insufficientCreditsDescription": "Je hebt onvoldoende tegoed om deze opname te transcriberen.",
       "failedToStartTranscription": "Starten van transcript mislukt.",
       "failedToDeleteCall": "Verwijderen van gesprek mislukt",
       "deleteCallErrorDescription": "Er is een fout opgetreden bij het verwijderen van het gesprek.",
       "callDeleted": "Gesprek verwijderd",
       "callDeletedDescription": "De gespreksopname is succesvol verwijderd.",
       "deleteMeetingTitle": "Vergadering verwijderen",
-      "deleteMeetingDescription": "Weet u zeker dat u deze vergadering wilt verwijderen? Hiermee worden de vergadering, de opname, het transcript, chatberichten en alle bijbehorende gegevens permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
+      "deleteMeetingDescription": "Weet je zeker dat je deze vergadering wilt verwijderen? Hiermee worden de vergadering, de opname, het transcript, chatberichten en alle bijbehorende gegevens permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
       "deleteMeetingConfirm": "Verwijderen",
       "tabTranscript": "Transcript",
       "tabSpeakers": "Sprekers",
@@ -3857,7 +3860,7 @@ export const sweep = {
     },
     "videoPlayer": {
       "recordingNotAvailable": "Audio-/video-opname niet beschikbaar",
-      "browserNotSupported": "Uw browser ondersteunt de video-tag niet.",
+      "browserNotSupported": "Je browser ondersteunt de video-tag niet.",
       "playPause": "Afspelen of pauzeren",
       "seek": "Spoel in opname"
     },
@@ -3910,9 +3913,9 @@ export const sweep = {
       "searchPlaceholder": "Zoeken...",
       "newNote": "Nieuwe notitie",
       "noNotesYet": "Nog geen notities",
-      "noNotesYetDescription": "Maak uw eerste notitie aan om belangrijke informatie vast te leggen",
+      "noNotesYetDescription": "Maak je eerste notitie aan om belangrijke informatie vast te leggen",
       "noNotesFound": "Geen notities gevonden",
-      "noNotesFoundDescription": "We konden geen notities vinden die overeenkomen met uw filter."
+      "noNotesFoundDescription": "We konden geen notities vinden die overeenkomen met je filter."
     },
     "addStageModal": {
       "colors": {
@@ -3987,6 +3990,8 @@ export const sweep = {
       "customFormula": "Aangepaste formule",
       "delete": "Verwijderen",
       "renameStageFailed": "Fase hernoemen mislukt",
+      "addStageFailed": "De fase kon niet worden toegevoegd. Probeer het opnieuw.",
+      "saveSettingsFailed": "Deze wijziging van het bord is niet opgeslagen. Na het herladen van de pagina is die weg.",
       "deleteStageBlocked": "Kan \"{name}\" niet verwijderen: er zitten nog {count} deal(s) in. Verplaats ze eerst naar een andere fase.",
       "stageDeleted": "Fase verwijderd",
       "deleteStageFailed": "Fase verwijderen mislukt",
@@ -4003,7 +4008,7 @@ export const sweep = {
     "customFormulaModal": {
       "title": "Aangepaste formule",
       "formula": "Formule",
-      "formulaPlaceholder": "Voer uw formule in (bijv. SUM(deals) * 0.85)",
+      "formulaPlaceholder": "Voer je formule in (bijv. SUM(deals) * 0.85)",
       "availableVariables": "Variabelen: total_value, average_value, count, en deals binnen SUM, AVG, MIN, MAX of COUNT. Gebruik + - * / en haakjes.",
       "exampleFormulas": "Voorbeeldformules",
       "example90Percent": "90% van de totale waarde",
@@ -4243,7 +4248,7 @@ export const sweep = {
       "noEmailsYet": "Nog geen e-mails",
       "noEmailsYetDescription": "De e-mailgeschiedenis met deze klant verschijnt hier zodra deze is gesynchroniseerd.",
       "noEmailsFound": "Geen e-mails gevonden",
-      "noEmailsFoundDescription": "We konden geen e-mails vinden die overeenkomen met uw zoekopdracht."
+      "noEmailsFoundDescription": "We konden geen e-mails vinden die overeenkomen met je zoekopdracht."
     },
     "invoicesSection": {
       "invoices": "Facturen",
@@ -4267,8 +4272,8 @@ export const sweep = {
     },
     "dealsSection": {
       "noDealsYet": "Nog geen deals",
-      "noDealsYetDescription": "Maak uw eerste deal aan om te beginnen",
-      "noDealsYetDescriptionPerson": "Maak uw eerste deal aan om te beginnen",
+      "noDealsYetDescription": "Maak je eerste deal aan om te beginnen",
+      "noDealsYetDescriptionPerson": "Maak je eerste deal aan om te beginnen",
       "createDeal": "Deal aanmaken",
       "deals": "Deals",
       "dealCount": "{count} deals",
@@ -4295,7 +4300,7 @@ export const sweep = {
       "searchPipelines": "Pijplijnen doorzoeken...",
       "noPipelinesFound": "Geen pijplijnen gevonden",
       "noPipelinesForCustomer": "Geen pijplijnen met deals voor deze klant.",
-      "noPipelinesMatchingSearch": "We konden geen pijplijnen vinden die overeenkomen met uw zoekopdracht."
+      "noPipelinesMatchingSearch": "We konden geen pijplijnen vinden die overeenkomen met je zoekopdracht."
     },
     "activitySection": {
       "noActivitiesYet": "Nog geen activiteiten",
@@ -4330,7 +4335,7 @@ export const sweep = {
       "noCallsLogged": "Geen gesprekken geregistreerd",
       "noCallsLoggedDescription": "De gespreksgeschiedenis met deze klant verschijnt hier",
       "noCallsFound": "Geen gesprekken gevonden",
-      "noCallsFoundDescription": "We konden geen gesprekken vinden die overeenkomen met uw filter."
+      "noCallsFoundDescription": "We konden geen gesprekken vinden die overeenkomen met je filter."
     },
     "contactsSection": {
       "unnamedContact": "Naamloos contact",
@@ -4351,7 +4356,7 @@ export const sweep = {
       "noContactsYet": "Nog geen contacten",
       "noContactsYetDescription": "Koppel contacten aan deze klant om het team op te bouwen",
       "noContactsFound": "Geen contacten gevonden",
-      "noContactsFoundDescription": "We konden geen contacten vinden die overeenkomen met uw filter.",
+      "noContactsFoundDescription": "We konden geen contacten vinden die overeenkomen met je filter.",
       "linkedContactsSingular": "{count} contact gekoppeld",
       "linkedContactsPlural": "{count} contacten gekoppeld",
       "failedToLinkContacts": "Koppelen van contacten mislukt"
@@ -4377,7 +4382,7 @@ export const sweep = {
       "noFilesYet": "Nog geen bestanden",
       "noFilesYetDescription": "Upload documenten en bestanden die betrekking hebben op deze klant",
       "noFilesFound": "Geen bestanden gevonden",
-      "noFilesFoundDescription": "We konden geen bestanden vinden die overeenkomen met uw filter."
+      "noFilesFoundDescription": "We konden geen bestanden vinden die overeenkomen met je filter."
     },
     "meetingsSection": {
       "statusPending": "In behandeling",
@@ -4398,7 +4403,7 @@ export const sweep = {
       "noMeetingsYet": "Nog geen vergaderingen",
       "noMeetingsYetDescription": "Plan een vergadering in of neem deel met een bot om op te nemen",
       "noMeetingsFound": "Geen vergaderingen gevonden",
-      "noMeetingsFoundDescription": "We konden geen vergaderingen vinden die overeenkomen met uw filter."
+      "noMeetingsFoundDescription": "We konden geen vergaderingen vinden die overeenkomen met je filter."
     },
     "notesSection": {
       "thisWeek": "Deze week",
@@ -4438,9 +4443,9 @@ export const sweep = {
       "searchTasks": "Taken doorzoeken...",
       "newTask": "Nieuwe taak",
       "noTasksYet": "Nog geen taken",
-      "noTasksYetDescription": "Maak uw eerste taak aan om te beginnen",
+      "noTasksYetDescription": "Maak je eerste taak aan om te beginnen",
       "noTasksFound": "Geen taken gevonden",
-      "noTasksFoundDescription": "We konden geen taken vinden die overeenkomen met uw filter."
+      "noTasksFoundDescription": "We konden geen taken vinden die overeenkomen met je filter."
     },
     "editDealModal": {
       "title": "Deal bewerken",

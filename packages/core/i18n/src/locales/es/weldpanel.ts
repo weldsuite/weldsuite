@@ -23,6 +23,7 @@ export const weldpanel = {
       to: 'Hasta',
       apply: 'Aplicar',
       invalid: 'Elige una fecha de inicio que no sea posterior a la de fin.',
+      future: 'Elige fechas hasta hoy.',
       compare: 'Comparar con el período anterior',
       compareLabel: 'Comparar con',
       comparePrevious: 'Período anterior',
@@ -634,7 +635,6 @@ export const weldpanel = {
     limitReached: 'Has alcanzado el límite de {max}.',
   },
   home: {
-    title: 'Analíticas',
     description: 'Mira cómo usa la gente tu sitio web o aplicación y observa lo que hizo.',
     newProject: 'Nuevo proyecto',
     emptyTitle: 'Aún no hay proyectos',
@@ -1547,7 +1547,7 @@ export const weldpanel = {
       manageKeys: 'Crea una clave de servidor en la pestaña Claves de servidor.',
     },
     settings: {
-      title: 'Configuración de WeldPanel',
+      title: 'WeldPanel',
       description: 'Ajustes de todo tu espacio de trabajo. Los proyectos tienen sus propios ajustes.',
       tabs: {
         usage: 'Uso',
@@ -2413,6 +2413,7 @@ export const weldpanel = {
         labelPlaceholder: 'Tasa de conversión',
         remove: 'Quitar la fórmula {n}',
         invalid: 'Cerca del carácter {position}: {message}',
+        completeHint: 'Corrige la fórmula para ver los resultados.',
         only: 'Mostrar solo las fórmulas',
         onlyHint: 'Oculta las series y muestra solo las fórmulas.',
       },

@@ -7,10 +7,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
-import { cn } from '@/lib/utils';
 import { parseCalendarDay } from '@/lib/calendar-day';
 import { DateEditorProps } from '../types';
-import { formatDate } from '../utils/calculations';
+import { CalendarDayText } from '@/components/calendar-day-text';
 
 export function DateEditor({
   value,
@@ -24,16 +23,7 @@ export function DateEditor({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" className="w-full h-full flex items-center justify-start px-0 cursor-pointer text-left">
-          <span
-            className={cn(
-              'text-[14px] tabular-nums',
-              dateValue
-                ? 'text-foreground'
-                : 'text-muted-foreground'
-            )}
-          >
-            {dateValue ? formatDate(dateValue) : null}
-          </span>
+          <CalendarDayText value={dateValue} className="text-[14px] tabular-nums text-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto overflow-hidden p-0" align="start" sideOffset={9} alignOffset={-12} collisionPadding={12}>

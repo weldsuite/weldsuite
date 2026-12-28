@@ -106,6 +106,7 @@ export function FileDiff({
   }, [drafts]);
 
   const { dir, name } = splitPath(file.path);
+  const renamedOnly = file.status === 'renamed' && file.additions === 0 && file.deletions === 0;
 
   const select = (side: DiffSide, line: number, extend: boolean) => {
     setText('');
@@ -204,7 +205,7 @@ export function FileDiff({
         </label>
       </header>
 
-      {open && file.patch === null && <p className="px-4 py-6 text-sm text-muted-foreground">{tf.noPatch}</p>}
+      {open && file.patch === null && <p className="px-4 py-6 text-sm text-muted-foreground">{renamedOnly ? tf.renamedOnly : tf.noPatch}</p>}
 
       {open && file.patch !== null && (
         <div className="overflow-x-auto">

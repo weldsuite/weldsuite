@@ -3,17 +3,11 @@
  * stock, low-stock threshold and tracking rather than price and brand.
  */
 
-import { Badge } from '@weldsuite/ui/components/badge';
 import type { WeldstashProduct } from '@weldsuite/core-api-client/schemas/weldstash';
 import type { ColumnDef } from '@/components/panel-entity-list';
+import { StatusBadge } from '@/app/weldcommerce/products/config/product-columns';
 import { NarrowDetails, labelled } from '@/app/weldstash/components/narrow-details';
 import { getTranslations } from '@/lib/i18n';
-
-export function productStatusVariant(status: string | null | undefined) {
-  if (status === 'active') return 'default';
-  if (status === 'draft') return 'outline';
-  return 'secondary';
-}
 
 export function buildWeldstashProductColumns(): ColumnDef<WeldstashProduct>[] {
   const t = getTranslations('weldstash');
@@ -70,11 +64,7 @@ export function buildWeldstashProductColumns(): ColumnDef<WeldstashProduct>[] {
       id: 'status',
       header: t.fields.status,
       width: 'w-[90px] shrink-0 @[768px]/list:w-[120px]',
-      render: (p) => (
-        <Badge variant={productStatusVariant(p.status)} className="capitalize">
-          {p.status}
-        </Badge>
-      ),
+      render: (p) => <StatusBadge status={p.status} />,
     },
   ];
 }

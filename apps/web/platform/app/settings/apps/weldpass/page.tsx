@@ -139,7 +139,7 @@ function DevicesSection() {
                       {canManage && (
                         <span className="block truncate text-xs font-normal text-muted-foreground">
                           <span className="sr-only">{td.owner}: </span>
-                          {device.userName || device.userEmail || device.userId}
+                          {device.userName || device.userEmail || t.flowApprovals.common.unknownMember}
                         </span>
                       )}
                     </TableHead>

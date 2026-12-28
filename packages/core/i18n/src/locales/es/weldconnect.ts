@@ -8,10 +8,10 @@ export const weldconnect = {
     loadError: 'No se pudieron cargar los datos del panel. Inténtalo de nuevo.',
     retry: 'Reintentar',
     periods: {
-      today: 'Hoy',
-      weekly: 'Esta semana',
-      monthly: 'Este mes',
-      yearly: 'Este año',
+      today: 'Últimas 24 horas',
+      weekly: 'Últimos 7 días',
+      monthly: 'Últimos 30 días',
+      yearly: 'Últimos 12 meses',
     },
     figures: {
       activeWorkflows: 'Flujos activos',
@@ -560,9 +560,9 @@ export const weldconnect = {
   variables: {
     title: 'Variables y secretos',
     description: 'Gestiona las variables de flujo de trabajo y los secretos cifrados',
-    createVariable: 'Crear variable',
+    createVariable: 'Nueva variable',
     noVariables: 'No se encontraron variables',
-    noVariablesDescription: 'Haz clic en "Crear variable" para añadir una',
+    noVariablesDescription: 'Haz clic en "Nueva variable" para añadir una',
     searchPlaceholder: 'Buscar variables...',
     clear: 'Limpiar',
     allVariables: 'Todas las variables',
@@ -603,7 +603,7 @@ export const weldconnect = {
       deleteFailed: 'No se pudo eliminar la variable',
     },
     dialog: {
-      createTitle: 'Crear variable',
+      createTitle: 'Nueva variable',
       editTitle: 'Editar variable: {name}',
       createDescription: 'Crea una nueva variable o secreto para usar en los flujos de trabajo.',
       editDescription: 'Actualiza el valor o la descripción de la variable. Nota: el ámbito no se puede cambiar después de la creación.',
@@ -897,7 +897,7 @@ export const weldconnect = {
     noResultsDescription: 'Prueba a ajustar tu búsqueda o tus filtros.',
   },
   analytics: {
-    title: 'Panel de análisis',
+    title: 'Análisis',
     subtitle: 'Métricas de rendimiento de flujos de trabajo e información sobre ejecuciones (últimos 30 días)',
     errorLog: {
       title: 'Registro de errores',
@@ -1839,6 +1839,8 @@ export const weldconnect = {
       workflowDetails: 'Detalles del flujo de trabajo',
       checklist: 'Lista de verificación',
       checklistDescription: 'Asegúrate de que todos los problemas estén resueltos antes de publicar',
+      sequenceChecklistDescription: 'Asegúrate de que todos los problemas estén resueltos antes de iniciar',
+      noStepsYet: 'Todavía no hay pasos. Añade el primer paso.',
       selectTrigger: 'Seleccionar disparador',
       triggerBadge: 'Disparador',
       triggerNeedsConfig: 'Este disparador aún necesita ser configurado',
@@ -1848,6 +1850,7 @@ export const weldconnect = {
       helpfulResources: 'Recursos útiles',
       documentation: 'Documentación',
       documentationHint: 'Aprende a configurar flujos de trabajo',
+      sequenceDocumentationHint: 'Aprende a configurar secuencias',
     },
     subAgentDialog: {
       addSubAgent: 'Añadir subagente',

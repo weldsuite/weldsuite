@@ -3,7 +3,6 @@ import { useAtom } from 'jotai';
 import { Check, ChevronDown, Sheet, SquarePen, X } from 'lucide-react';
 import type { AiChatContext } from '@weldsuite/app-api-client/schemas/ai';
 import { splitQuestionMarkers } from '@weldsuite/app-api-client/schemas/weldagent-questions';
-import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { DRAWER_TITLE_CLASS, DrawerHeader, DrawerHeaderButton } from '@/components/layout/drawer-header';
 import { FloatingDrawer, FLOATING_DRAWER_WIDTH } from '@/components/layout/floating-drawer';
 import { AgentChatInput, AgentSuggestions, getDefaultAgentSuggestions } from './agent-chat-input';
 import { chatTitleFrom } from './chat-title';
@@ -176,83 +176,81 @@ export function WeldAgentPanel({
       className={className}
       data-testid="weldagent-panel"
     >
-      <div className="flex h-[53px] flex-shrink-0 items-center justify-between gap-2 border-b px-3">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          {/* The chat's name: its first message, or "Untitled chat" until one is
-              sent. Click to rename it, like other titles (Enter saves, Escape cancels).
-              It has all the room up to the buttons on the right, so it shows in
-              full and only cuts off with "…" when it reaches them. */}
-          <div className="min-w-0 flex-1 px-1.5" data-testid="weldagent-chat-title">
-            <InlineTextEditor
-              value={chatTitle}
-              onSave={(next) => setSession((prev) => ({ ...prev, title: chatTitleFrom(next) }))}
-              singleLine
-              label={t.chatTitleLabel}
-              className="text-sm font-semibold"
-            />
-          </div>
-          {/* With workspace agents, which one answers is picked here, after the name. */}
-          {agents.length > 0 ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className="flex max-w-[45%] shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-                  aria-label={t.chooseAgent}
+      <DrawerHeader
+        actions={
+          <>
+            <DrawerHeaderButton
+              onClick={() => {
+                reset();
+                setInput('');
+                setSession((prev) => ({ ...prev, title: '' }));
+              }}
+              title={t.newChat}
+              aria-label={t.newChat}
+            >
+              <SquarePen className="h-4 w-4" />
+            </DrawerHeaderButton>
+            <DrawerHeaderButton onClick={onClose} aria-label={t.close}>
+              <X className="h-4 w-4" />
+            </DrawerHeaderButton>
+          </>
+        }
+      >
+        {/* The chat's name: its first message, or "Untitled chat" until one is
+            sent. Click to rename it, like other titles (Enter saves, Escape cancels).
+            It has all the room up to the buttons on the right, so it shows in
+            full and only cuts off with "…" when it reaches them. */}
+        <div className="min-w-0 flex-1 px-1.5" data-testid="weldagent-chat-title">
+          <InlineTextEditor
+            value={chatTitle}
+            onSave={(next) => setSession((prev) => ({ ...prev, title: chatTitleFrom(next) }))}
+            singleLine
+            label={t.chatTitleLabel}
+            className={DRAWER_TITLE_CLASS}
+          />
+        </div>
+        {/* With workspace agents, which one answers is picked here, after the name. */}
+        {agents.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="flex max-w-[45%] shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+                aria-label={t.chooseAgent}
+              >
+                <span className="truncate">{selectedAgent?.name ?? t.generalAgent}</span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64">
+              <DropdownMenuItem onSelect={() => switchAgent('')} className="flex items-center justify-between">
+                <span>{t.generalAgent}</span>
+                {!selectedAgent && <Check className="h-3.5 w-3.5" />}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {agents.map((a) => (
+                <DropdownMenuItem
+                  key={a.id}
+                  onSelect={() => switchAgent(a.id)}
+                  className="flex items-center justify-between gap-2"
                 >
-                  <span className="truncate">{selectedAgent?.name ?? t.generalAgent}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64">
-                <DropdownMenuItem onSelect={() => switchAgent('')} className="flex items-center justify-between">
-                  <span>{t.generalAgent}</span>
-                  {!selectedAgent && <Check className="h-3.5 w-3.5" />}
+                  <span className="min-w-0 truncate">{a.name}</span>
+                  {a.id === selectedAgent?.id ? (
+                    <Check className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    a.status !== 'active' && (
+                      <span className="shrink-0 text-[11px] text-muted-foreground">
+                        {getTranslations('common').agents.status[a.status]}
+                      </span>
+                    )
+                  )}
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {agents.map((a) => (
-                  <DropdownMenuItem
-                    key={a.id}
-                    onSelect={() => switchAgent(a.id)}
-                    className="flex items-center justify-between gap-2"
-                  >
-                    <span className="min-w-0 truncate">{a.name}</span>
-                    {a.id === selectedAgent?.id ? (
-                      <Check className="h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      a.status !== 'active' && (
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
-                          {getTranslations('common').agents.status[a.status]}
-                        </span>
-                      )
-                    )}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-          {betaAppCodes?.has('weldagent') ? <BetaBadge variant="inline" /> : null}
-        </div>
-        <div className="flex items-center gap-0.5">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 w-7 p-0"
-            onClick={() => {
-              reset();
-              setInput('');
-              setSession((prev) => ({ ...prev, title: '' }));
-            }}
-            title={t.newChat}
-            aria-label={t.newChat}
-          >
-            <SquarePen className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={onClose} aria-label={t.close}>
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+        {betaAppCodes?.has('weldagent') ? <BetaBadge variant="inline" /> : null}
+      </DrawerHeader>
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {isEmpty && (

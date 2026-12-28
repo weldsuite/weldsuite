@@ -71,7 +71,6 @@ export const weldforms = {
     preview: 'Voorbeeld',
     publish: 'Publiceren',
     publishChanges: 'Wijzigingen publiceren',
-    published: 'Gepubliceerd',
     publishing: 'Publiceren…',
     reopen: 'Heropenen',
     closeForm: 'Formulier sluiten',
@@ -659,7 +658,7 @@ export const weldforms = {
   },
 
   workspaceSettings: {
-    title: 'WeldForms-instellingen',
+    title: 'WeldForms',
     description: 'Thema’s, standaarden voor uitnodigingen en huisstijl voor elk formulier in deze werkruimte.',
     readOnly: 'Je kunt deze instellingen bekijken maar niet wijzigen.',
     themes: 'Thema’s',

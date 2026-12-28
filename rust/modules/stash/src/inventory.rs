@@ -11,7 +11,6 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
-use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
     ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, PaginatorTrait,
     QueryFilter, QueryOrder, QuerySelect, RelationDef,
@@ -190,8 +189,9 @@ fn page_limit(limit: f64) -> Option<u64> {
 }
 
 /// The bucket list's filters: live buckets, the product, the warehouse,
-/// low stock (`quantityOnHand <= coalesce(product.lowStockThreshold, 5)`),
-/// and the search text in the product's name, SKU or barcode.
+/// low stock (`quantityOnHand <= product.lowStockThreshold`; a product
+/// without a level is never low), and the search text in the product's
+/// name, SKU or barcode.
 fn bucket_filters(
     product: Option<String>,
     warehouse: Option<String>,
@@ -208,10 +208,11 @@ fn bucket_filters(
         filters = filters.add(Column::WarehouseId.eq(warehouse));
     }
     if low {
-        filters = filters.add(Column::QuantityOnHand.into_expr().lte(Func::coalesce([
-            products::Column::LowStockThreshold.into_expr(),
-            Expr::val(5),
-        ])));
+        filters = filters.add(
+            Column::QuantityOnHand
+                .into_expr()
+                .lte(products::Column::LowStockThreshold.into_expr()),
+        );
     }
     if let Some(search) = search.map(str::trim).filter(|search| !search.is_empty()) {
         // `%`, `_` and `\` as typed: SKUs hold underscores.

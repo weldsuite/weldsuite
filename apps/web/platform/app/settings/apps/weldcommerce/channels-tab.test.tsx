@@ -187,8 +187,7 @@ describe('ChannelsTab', () => {
     const user = userEvent.setup();
     render(<ChannelsTab onOpenChannel={vi.fn()} />);
     await user.click(screen.getByRole('button', { name: 'Edit Webshop' }));
-    await user.clear(screen.getByLabelText('Currency'));
-    await user.type(screen.getByLabelText('Currency'), 'usd');
+    await user.selectOptions(screen.getByLabelText('Currency'), 'USD');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('The currency cannot change once the channel has orders.')).toBeTruthy();
     expect(screen.getByLabelText('Currency').getAttribute('aria-invalid')).toBe('true');

@@ -231,7 +231,7 @@ interface DriveFileCardProps {
   onContextMenu?: (e: React.MouseEvent) => void;
   /** The content of the card's ⋮ menu, the same one the list row has. */
   menu: React.ReactNode;
-  /** A second line under the name: when a file in the trash is deleted for good. */
+  /** A second line under the name: the size and date, or when a file in the trash is deleted for good. */
   note?: React.ReactNode;
 }
 
@@ -389,7 +389,7 @@ export function DriveFileCard({ file, isSelected, onPress, onSelect, onDoublePre
         <Icon className={cn('h-3.5 w-3.5 shrink-0', typeConfig.color)} />
         <div className="min-w-0">
           <p className="text-[13px] font-medium text-foreground truncate" title={file.name}>{file.name}</p>
-          {note && <p className="truncate">{note}</p>}
+          {note && <p className="truncate leading-4">{note}</p>}
         </div>
         {file.effectiveAccess === 'restricted' && <DriveRestrictedIcon />}
         <DriveCardMenu>{menu}</DriveCardMenu>

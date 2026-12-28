@@ -24,7 +24,7 @@ export const adPlatformConnectionSchema = z.object({
   updatedAt: timestamp,
 });
 
-/** An ad account found on a connection (`ad_accounts`). */
+/** An ad account (`ad_accounts`). One added by hand has its own id as `platformAccountId`. */
 export const adAccountSchema = z.object({
   id: z.string(),
   connectionId: z.string(),

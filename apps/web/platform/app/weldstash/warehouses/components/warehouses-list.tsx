@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Warehouse } from 'lucide-react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -37,6 +38,7 @@ export function WarehousesList({
   const t = getTranslations('weldstash');
   const ts = getTranslations('common');
   const deleteMut = useDeleteWeldstashWarehouse();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { open: openObjectPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldstash/warehouses');
 
@@ -47,7 +49,12 @@ export function WarehousesList({
   const columns = useMemo(() => buildWarehouseColumns(), []);
 
   const handleDelete = async (warehouse: WeldstashWarehouse) => {
-    if (!confirm(ts.weldstash.warehouses.confirmDelete)) return;
+    const confirmed = await confirm({
+      title: ts.weldstash.warehouses.confirmDelete,
+      confirmLabel: ts.actions.delete,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteMut.mutateAsync(warehouse.id);
       toast.success(ts.weldstash.warehouses.toastDeleted);
@@ -85,7 +92,7 @@ export function WarehousesList({
             </EmptyStateIllustration>
           ),
           title: ts.weldstash.warehouses.empty,
-          description: ts.weldstash.warehouses.searchPlaceholder,
+          description: ts.weldstash.warehouses.emptyDescription,
           action: {
             label: ts.weldstash.warehouses.newWarehouse,
             onClick: () => setCreateOpen(true),
@@ -101,6 +108,7 @@ export function WarehousesList({
           warehouse={editing}
         />
       )}
+      {confirmDialog}
     </>
   );
 }

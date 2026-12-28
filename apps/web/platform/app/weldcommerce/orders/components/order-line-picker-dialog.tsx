@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@weldsuite/ui/
 import { useDebounce } from '@/hooks/use-debounce';
 import { useWeldstashProducts } from '@/hooks/queries/use-weldstash-queries';
 import { useProductVariants, type CommerceProduct, type CommerceVariant } from '@/hooks/queries/use-commerce-queries';
+import { ProductThumbnail } from '@/components/objects/product/product-thumbnail';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { plural } from '@/lib/i18n/plural';
 import { fill } from '../../lib/text';
@@ -34,12 +35,6 @@ function newLine(product: CommerceProduct, variant: CommerceVariant | null): Lin
     quantity: 1,
     unitPrice: '',
   };
-}
-
-function Thumbnail({ url }: Readonly<{ url: string | null | undefined }>) {
-  if (!url) return <span className="h-8 w-8 shrink-0 rounded bg-muted" aria-hidden="true" />;
-  // Up to 20 rows in a scroll box: load the thumbnails as they scroll into view.
-  return <img src={url} alt="" width={32} height={32} loading="lazy" className="h-8 w-8 shrink-0 rounded object-cover bg-muted" />;
 }
 
 const ROW = 'flex w-full items-center gap-3 border-b px-3 py-2 text-left last:border-b-0 hover:bg-muted/50 focus-visible:bg-muted/50';
@@ -68,7 +63,7 @@ function VariantStep({
         {!isLoading && !isError && variants.length === 0 && <EmptyText>{t.noVariants}</EmptyText>}
         {variants.map((variant) => (
           <button key={variant.id} type="button" className={ROW} onClick={() => onPick(newLine(product, variant))}>
-            <Thumbnail url={product.featuredImageUrl} />
+            <ProductThumbnail url={product.featuredImageUrl} />
             <span className="min-w-0 flex-1 truncate text-sm">
               {variant.name?.trim() || product.name}
               {variant.sku && <span className="text-muted-foreground"> · {variant.sku}</span>}
@@ -119,7 +114,7 @@ function ProductStep({ onChoose }: Readonly<{ onChoose: (product: CommerceProduc
         {!isLoading && !isError && rows.length === 0 && <EmptyText>{t.empty}</EmptyText>}
         {rows.map((product) => (
           <button key={product.id} type="button" className={ROW} onClick={() => onChoose(product)}>
-            <Thumbnail url={product.featuredImageUrl} />
+            <ProductThumbnail url={product.featuredImageUrl} />
             <span className="min-w-0 flex-1 truncate text-sm">
               {product.name}
               {product.sku && <span className="text-muted-foreground"> · {product.sku}</span>}

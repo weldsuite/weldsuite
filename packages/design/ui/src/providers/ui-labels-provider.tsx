@@ -1,5 +1,6 @@
 "use client"
 
+import type { DateStyle } from "../lib/date-text"
 import * as React from "react"
 import type { Locale } from "date-fns"
 import {
@@ -52,6 +53,8 @@ export interface UiLabels {
   locale: string
   /** date-fns locale for month and weekday names and relative times; US English when left out. */
   dateFnsLocale?: Locale
+  /** How date fields (`DateInput`) write a date: the user's own format and region. The language's way (`locale`) when left out. */
+  dateStyle?: DateStyle
   close: string
   search: string
   send: string

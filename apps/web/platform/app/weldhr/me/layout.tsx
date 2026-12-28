@@ -27,7 +27,7 @@ export default function MyHrLayout({ children }: Readonly<{ children: ReactNode 
   const { can, isOwner, isLoading: permissionsLoading } = usePermissions();
   // Same rule as the sidebar: the owner always passes (the server resolves an owner to '*').
   const allowed = isOwner || can('employees:self');
-  const { data: self, isLoading, error } = useMyHr({ enabled: allowed });
+  const { data: self, isLoading, error, refetch } = useMyHr({ enabled: allowed });
 
   if (permissionsLoading || isLoading) return <MatchedScreenSkeleton />;
 
@@ -42,7 +42,7 @@ export default function MyHrLayout({ children }: Readonly<{ children: ReactNode 
   if (!self) {
     return (
       <MyHrState>
-        <ErrorBanner error={errorMessage(error, t('weldhr.me.loadFailed'))} />
+        <ErrorBanner error={errorMessage(error, t('weldhr.me.loadFailed'))} onRetry={() => void refetch()} />
       </MyHrState>
     );
   }

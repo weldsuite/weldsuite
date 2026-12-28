@@ -11,6 +11,7 @@ import { CalendarClock, Check, Circle, FileText, Loader2, Users, UserX } from 'l
 import { Button } from '@weldsuite/ui/components/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrPayrollOverview } from '@weldsuite/app-api-client/domains/weldhr-payroll';
 import { useCreateHrPayRun, useHrPayrollOverview } from '@/hooks/queries/use-weldhr-payroll-queries';
@@ -37,14 +38,14 @@ export default function WeldHrPayrollHomePage() {
 function PayrollHome() {
   const t = useTranslations();
   useHrBreadcrumbs({ label: t('weldhr.payroll.title') });
-  const { data, isLoading, error } = useHrPayrollOverview();
+  const { data, isLoading, error, refetch } = useHrPayrollOverview();
 
   if (isLoading) return <HrPayrollHomeSkeleton />;
 
   return (
     // No settings button: pay schedules are in Settings → Apps → WeldHR.
     <DashboardPage title={t('weldhr.payroll.title')}>
-      <ErrorBanner error={error ? errorMessage(error, t('weldhr.payroll.home.loadFailed')) : null} />
+      <ErrorBanner error={error ? errorMessage(error, t('weldhr.payroll.home.loadFailed')) : null} onRetry={() => void refetch()} />
       {data && <HomeBody overview={data} />}
     </DashboardPage>
   );
@@ -114,6 +115,7 @@ function rememberSettingsReturn(to: string | undefined) {
 
 function SetupChecklist({ overview }: Readonly<{ overview: HrPayrollOverview }>) {
   const t = useTranslations();
+  const { t: tt, plural } = useI18n();
   const { can } = usePermissions();
   const { setup } = overview;
   const canManage = can('payroll:manage');
@@ -132,7 +134,7 @@ function SetupChecklist({ overview }: Readonly<{ overview: HrPayrollOverview }>)
       done: setup.hasSchedule,
       title: t('weldhr.payroll.home.setup.schedule.title'),
       description: t('weldhr.payroll.home.setup.schedule.description'),
-      cta: canManage && setup.hasEmployer ? { label: t('weldhr.payroll.home.setup.schedule.cta'), to: '/settings/apps/weldhr', search: { tab: 'pay-schedules' } } : undefined,
+      cta: canManage ? { label: t('weldhr.payroll.home.setup.schedule.cta'), to: '/settings/apps/weldhr', search: { tab: 'pay-schedules' } } : undefined,
     },
     {
       id: 'employees',
@@ -147,9 +149,9 @@ function SetupChecklist({ overview }: Readonly<{ overview: HrPayrollOverview }>)
       title: t('weldhr.payroll.home.setup.ready.title'),
       description:
         setup.employeesNotReady > 0
-          ? t('weldhr.payroll.home.setup.ready.descriptionCount', { count: setup.employeesNotReady })
+          ? plural(setup.employeesNotReady, tt.weldhr.payroll.home.setup.ready.descriptionCount)
           : t('weldhr.payroll.home.setup.ready.description'),
-      cta: setup.employeesOnPayroll > 0 ? { label: t('weldhr.payroll.home.setup.ready.cta'), to: '/weldhr/payroll/employees' } : undefined,
+      cta: { label: t('weldhr.payroll.home.setup.ready.cta'), to: '/weldhr/payroll/employees' },
     },
   ];
 
@@ -259,7 +261,7 @@ function FilingsDueCard({ filings }: Readonly<{ filings: HrPayrollOverview['fili
       contentClassName="p-0"
       action={
         <Button asChild variant="ghost" size="sm">
-          <Link to="/weldhr/payroll/filings">{t('weldhr.payroll.home.viewAll')}</Link>
+          <Link to="/weldhr/payroll/filings">{t('weldhr.common.viewAll')}</Link>
         </Button>
       }
     >
@@ -308,7 +310,7 @@ function RecentRunsCard({ runs }: Readonly<{ runs: HrPayrollOverview['recentRuns
       contentClassName="p-0"
       action={
         <Button asChild variant="ghost" size="sm">
-          <Link to="/weldhr/payroll/runs">{t('weldhr.payroll.home.viewAll')}</Link>
+          <Link to="/weldhr/payroll/runs">{t('weldhr.common.viewAll')}</Link>
         </Button>
       }
     >

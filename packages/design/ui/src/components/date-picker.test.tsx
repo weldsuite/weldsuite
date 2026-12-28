@@ -34,7 +34,8 @@ describe('DatePicker', () => {
 
     const yesterday = screen.getByText('25').closest('button');
     expect(yesterday?.disabled).toBe(true);
-    fireEvent.click(screen.getByText('27'));
+    // The first 27 is October's, in the week November starts in.
+    fireEvent.click(screen.getAllByText('27').at(-1)!);
     expect(onDateChange).toHaveBeenCalledWith(new Date(2026, 10, 27));
   });
 

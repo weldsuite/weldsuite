@@ -30,7 +30,8 @@ import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useGlobalSearch } from '@/hooks/queries/use-global-search-queries';
 import { useTheme } from '@/hooks/use-theme';
-import { getAppLucideIcon } from '@/lib/apps/app-registry';
+import { WELDAGENT_RAIL_CODE } from '@/lib/apps/rail-apps';
+import { SidebarAppIcon } from '@/components/app-sidebar-client';
 import { isDesktop } from '@/lib/desktop';
 import { RESULT_TYPE_ICON, resultTypeLabel } from '@/lib/search/result-types';
 import { paletteRecordGroups, paletteRecordTarget } from '@/lib/search/palette-records';
@@ -70,6 +71,8 @@ import {
   visibleCommands,
   type PaletteCommand,
   type PaletteGroup,
+  type InstalledAppRef,
+  type PaletteIcon,
 } from './palette-commands';
 
 type Listener = () => void;
@@ -147,6 +150,27 @@ export function CommandPaletteTrigger({ className }: { className?: string }) {
   );
 }
 
+/** An app's logo at the size of a command's icon, the one the rail shows. */
+const appLogoIcons = new Map<string, PaletteIcon>();
+function appLogoIcon({ appCode, appType, icon }: InstalledAppRef): PaletteIcon {
+  const key = `${appType ?? 'system'}:${appCode}:${icon ?? ''}`;
+  let Logo = appLogoIcons.get(key);
+  if (!Logo) {
+    Logo = function AppLogoIcon({ className }) {
+      return (
+        <span
+          aria-hidden="true"
+          className={cn('flex size-4 shrink-0 items-center justify-center [&_img]:size-4 [&_svg]:size-4', className)}
+        >
+          <SidebarAppIcon appCode={appCode} name="" appType={appType} icon={icon} />
+        </span>
+      );
+    };
+    appLogoIcons.set(key, Logo);
+  }
+  return Logo;
+}
+
 const GROUP_ORDER: PaletteGroup[] = ['actions', 'navigation', 'settings'];
 
 export function CommandPalette() {
@@ -202,6 +226,7 @@ export function CommandPalette() {
     appCode: app.appCode,
     name: app.name,
     appType: app.appType,
+    icon: app.icon,
   }));
   const installedCodes = new Set(installed.map((app) => app.appCode));
   // Bank lines, contacts and inbox documents are searched only when a request names them.
@@ -252,8 +277,8 @@ export function CommandPalette() {
       appName: (code) => appNames.get(code),
     }),
     ...extraNavigationCommands(t),
-    ...navigationCommandsForApps(installed, pagesFor, getAppLucideIcon, canSee),
-    ...agentNavigationCommands(t),
+    ...navigationCommandsForApps(installed, pagesFor, appLogoIcon, canSee),
+    ...agentNavigationCommands(t, appLogoIcon({ appCode: WELDAGENT_RAIL_CODE, name: t.navigation.aiAgents })),
     ...settingsCommands(t, installedCodes, {
       includeDesktop: isDesktop(),
       canManageObjects: canSee('weldobjects:manage'),
@@ -374,7 +399,8 @@ export function CommandPalette() {
       <DialogContent
         data-testid="command-palette"
         showCloseButton={false}
-        className="top-[50%] left-[50%] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-0 overflow-hidden p-0 sm:max-w-xl"
+        // Held at the top, not centred: the list shrinks while typing, and the field must not move with it.
+        className="top-[max(1rem,15vh)] left-[50%] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">{copy.title}</DialogTitle>
         <DialogDescription className="sr-only">{copy.description}</DialogDescription>

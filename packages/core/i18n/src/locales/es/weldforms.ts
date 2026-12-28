@@ -59,7 +59,6 @@ export const weldforms = {
     preview: 'Vista previa',
     publish: 'Publicar',
     publishChanges: 'Publicar cambios',
-    published: 'Publicado',
     publishing: 'Publicando…',
     reopen: 'Reabrir',
     closeForm: 'Cerrar formulario',
@@ -718,7 +717,7 @@ export const weldforms = {
     operations: 'Operaciones',
   },
   workspaceSettings: {
-    title: 'Configuración de WeldForms',
+    title: 'WeldForms',
     description: 'Temas, valores predeterminados de las invitaciones e imagen de marca de todos los formularios de este espacio de trabajo.',
     readOnly: 'Puedes ver esta configuración, pero no cambiarla.',
     themes: 'Temas',

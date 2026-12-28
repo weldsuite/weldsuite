@@ -43,6 +43,7 @@ export default function WeldDocsHome() {
         <NewFileStrip
           title={th.startNew}
           blankLabel={th.blank}
+          blankHint={th.blankHint}
           importLabel={th.importFile}
           importHint={th.importHint}
           accept={IMPORT_ACCEPT}

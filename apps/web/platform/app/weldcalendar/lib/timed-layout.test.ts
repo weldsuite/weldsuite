@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blockClockMinutes,
   layoutDayTimedEvents,
   layoutTimedColumns,
   timedBlockHorizontalStyle,
@@ -122,5 +123,27 @@ describe('timedBlockHorizontalStyle', () => {
     const style = timedBlockHorizontalStyle({ column: 1, columnCount: 2 });
     expect(style.left).toBe('calc(50% + 3px)');
     expect(style.width).toBe('calc(50% - 6px)');
+  });
+});
+
+describe('blockClockMinutes', () => {
+  it('reads the length off the clock', () => {
+    const at = (h: number, m = 0) => new Date(2026, 9, 5, h, m);
+    expect(blockClockMinutes({ start: at(9), end: at(10, 30) })).toBe(90);
+    expect(blockClockMinutes({ start: at(10), end: at(9) })).toBe(0);
+  });
+
+  it('stops at midnight', () => {
+    const start = new Date(2026, 9, 5, 22, 0);
+    expect(blockClockMinutes({ start, end: new Date(2026, 9, 6, 0, 0) })).toBe(120);
+    expect(blockClockMinutes({ start, end: new Date(2026, 9, 6, 3, 0) })).toBe(120);
+  });
+
+  it('ends at its end time on every day of the year, the changes of summer time included', () => {
+    for (let day = 0; day < 365; day += 1) {
+      const start = new Date(2027, 0, 1 + day, 0, 30);
+      const end = new Date(2027, 0, 1 + day, 6, 0);
+      expect(blockClockMinutes({ start, end })).toBe(330);
+    }
   });
 });

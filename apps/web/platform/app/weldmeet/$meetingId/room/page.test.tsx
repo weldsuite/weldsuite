@@ -49,7 +49,7 @@ describe('MeetingRoomPage', () => {
     expect(joinMeeting).toHaveBeenCalledTimes(1);
     expect(joinMeeting).toHaveBeenCalledWith('mtg_1', expect.objectContaining({ isOrganizer: true, skipPreview: false }));
     expect(navigate).not.toHaveBeenCalled();
-    expect(breadcrumbs).toHaveBeenLastCalledWith([{ label: 'Standup' }]);
+    expect(breadcrumbs).toHaveBeenLastCalledWith([{ label: 'WeldMeet', href: '/weldmeet' }, { label: 'Standup' }]);
   });
 
   it('returns to the detail page once a started call goes back to idle', () => {

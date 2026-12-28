@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { POLL_KINDS, type Poll, type PollKind } from '@weldsuite/slides-engine';
 import { Button } from '@weldsuite/ui/components/button';
@@ -11,7 +11,7 @@ import { layoutLabel } from './model/design';
 import { useEditorEnv } from './editor-env';
 import { newMedia, newPoll, newTableFrame, onlineVideo } from './model/shapes';
 import type { SlidesController } from './model/slides-controller';
-import { FIELD, NumField } from './panels/panel-ui';
+import { CheckRow, FIELD, NumField, PickField } from './panels/panel-ui';
 
 /** Slide sizes in points: widescreen, standard, 16:10 and A4. */
 const SIZES = [
@@ -51,9 +51,16 @@ export function EditorDialogs({ controller: ctl, pickMedia }: { controller: Slid
   }
 }
 
-function Shell({ title, description, onClose, children, footer }: { title: string; description?: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
+/** A dialog; with `onSubmit` it is a form, which Enter in a field and the footer's submit button confirm. */
+function Shell({ title, description, onClose, onSubmit, children, footer }: Readonly<{ title: string; description?: string; onClose: () => void; onSubmit?: () => void; children: ReactNode; footer?: ReactNode }>) {
   // Typing goes on in the slide: in the first cell of a new table, or on the selected element.
   const onCloseAutoFocus = useCloseAutoFocus();
+  const body = (
+    <>
+      <div className="flex flex-col gap-3 text-sm">{children}</div>
+      {footer && <DialogFooter>{footer}</DialogFooter>}
+    </>
+  );
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md" onCloseAutoFocus={onCloseAutoFocus} onKeyDown={(e) => e.stopPropagation()}>
@@ -61,8 +68,20 @@ function Shell({ title, description, onClose, children, footer }: { title: strin
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="flex flex-col gap-3 text-sm">{children}</div>
-        {footer && <DialogFooter>{footer}</DialogFooter>}
+        {onSubmit ? (
+          <form
+            noValidate
+            className="grid gap-4"
+            onSubmit={(e: FormEvent) => {
+              e.preventDefault();
+              onSubmit();
+            }}
+          >
+            {body}
+          </form>
+        ) : (
+          body
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -132,26 +151,24 @@ function VideoDialog({ controller: ctl, onClose, pickMedia }: { controller: Slid
     }
   };
 
+  const insert = () => {
+    if (!parsed) return;
+    ctl.insert([newMedia(parsed.src, 'video', slide)]);
+    onClose();
+  };
+
   return (
     <Shell
       title={tv.title}
       description={tv.description}
       onClose={onClose}
+      onSubmit={insert}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t.common.actions.cancel}
           </Button>
-          <Button
-            disabled={!parsed}
-            onClick={() => {
-              if (!parsed) return;
-              ctl.insert([newMedia(parsed.src, 'video', slide)]);
-              onClose();
-            }}
-          >
-            {tv.insert}
-          </Button>
+          <Button type="submit" disabled={!parsed}>{tv.insert}</Button>
         </>
       }
     >
@@ -163,7 +180,7 @@ function VideoDialog({ controller: ctl, onClose, pickMedia }: { controller: Slid
       {uploadMedia && (
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground">{tv.or}</span>
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => void upload()}>
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void upload()}>
             {tv.upload}
           </Button>
         </div>
@@ -186,6 +203,7 @@ function PollDialog({ controller: ctl, onClose }: { controller: SlidesController
   const valid = question.trim() !== '' && (rating || cleaned.length >= 2);
 
   const insert = () => {
+    if (!valid) return;
     const poll: Poll = {
       question: question.trim(),
       kind,
@@ -204,14 +222,13 @@ function PollDialog({ controller: ctl, onClose }: { controller: SlidesController
       title={tp.title}
       description={tp.description}
       onClose={onClose}
+      onSubmit={insert}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t.common.actions.cancel}
           </Button>
-          <Button disabled={!valid} onClick={insert}>
-            {tp.insert}
-          </Button>
+          <Button type="submit" disabled={!valid}>{tp.insert}</Button>
         </>
       }
     >
@@ -219,16 +236,7 @@ function PollDialog({ controller: ctl, onClose }: { controller: SlidesController
         {tp.question}
         <input className={FIELD} autoFocus value={question} maxLength={300} onChange={(e) => setQuestion(e.target.value)} />
       </label>
-      <label className="flex flex-col gap-1">
-        {tp.kind}
-        <select className={FIELD} value={kind} onChange={(e) => setKind(e.target.value as PollKind)}>
-          {POLL_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {tp.kinds[k]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <PickField label={tp.kind} value={kind} options={POLL_KINDS.map((k) => ({ value: k, label: tp.kinds[k] }))} onChange={setKind} />
       {rating ? (
         <div className="flex gap-2">
           <NumField label={tp.scaleMin} value={scale.min} min={0} max={9} onCommit={(min) => setScale((s) => ({ ...s, min: Math.min(min, s.max - 1) }))} />
@@ -253,18 +261,17 @@ function PollDialog({ controller: ctl, onClose }: { controller: SlidesController
           )}
         </fieldset>
       )}
-      <label className="flex flex-col gap-1">
-        {tp.results}
-        <select className={FIELD} value={results} onChange={(e) => setResults(e.target.value as typeof results)}>
-          <option value="live">{tp.resultsLive}</option>
-          <option value="afterClose">{tp.resultsAfterClose}</option>
-          <option value="hidden">{tp.resultsHidden}</option>
-        </select>
-      </label>
-      <label className="flex items-center gap-2">
-        <input type="checkbox" className="size-4 accent-primary" checked={names === 'optional'} onChange={(e) => setNames(e.target.checked ? 'optional' : 'off')} />
-        {tp.allowNames}
-      </label>
+      <PickField
+        label={tp.results}
+        value={results}
+        options={[
+          { value: 'live', label: tp.resultsLive },
+          { value: 'afterClose', label: tp.resultsAfterClose },
+          { value: 'hidden', label: tp.resultsHidden },
+        ]}
+        onChange={setResults}
+      />
+      <CheckRow label={tp.allowNames} checked={names === 'optional'} onChange={(on) => setNames(on ? 'optional' : 'off')} />
     </Shell>
   );
 }
@@ -278,19 +285,16 @@ function TableDialog({ controller: ctl, onClose }: { controller: SlidesControlle
     <Shell
       title={tt.title}
       onClose={onClose}
+      onSubmit={() => {
+        ctl.insertTable(newTableFrame(rows, cols, { width: ctl.p.props.width, height: ctl.p.props.height }), rows, cols);
+        onClose();
+      }}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t.common.actions.cancel}
           </Button>
-          <Button
-            onClick={() => {
-              ctl.insertTable(newTableFrame(rows, cols, { width: ctl.p.props.width, height: ctl.p.props.height }), rows, cols);
-              onClose();
-            }}
-          >
-            {tt.insert}
-          </Button>
+          <Button type="submit">{tt.insert}</Button>
         </>
       }
     >
@@ -323,10 +327,16 @@ function LinkDialog({ controller: ctl, onClose }: { controller: SlidesController
       title={tl.title}
       description={tl.description}
       onClose={onClose}
+      onSubmit={() => {
+        if (!target) return;
+        ctl.setLink(target);
+        onClose();
+      }}
       footer={
         <>
           {existing && (
             <Button
+              type="button"
               variant="ghost"
               className="mr-auto"
               onClick={() => {
@@ -337,18 +347,10 @@ function LinkDialog({ controller: ctl, onClose }: { controller: SlidesController
               {tl.remove}
             </Button>
           )}
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t.common.actions.cancel}
           </Button>
-          <Button
-            disabled={!target}
-            onClick={() => {
-              ctl.setLink(target);
-              onClose();
-            }}
-          >
-            {tl.apply}
-          </Button>
+          <Button type="submit" disabled={!target}>{tl.apply}</Button>
         </>
       }
     >
@@ -361,18 +363,12 @@ function LinkDialog({ controller: ctl, onClose }: { controller: SlidesController
           placeholder="https://"
           aria-invalid={invalid}
           onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && target) {
-              ctl.setLink(target);
-              onClose();
-            }
-          }}
         />
         {invalid && <span className="text-xs text-destructive">{tl.invalid}</span>}
       </label>
       <div className="flex flex-wrap gap-1">
         {(['next', 'prev', 'first', 'last'] as const).map((k) => (
-          <Button key={k} variant="outline" size="sm" onClick={() => setValue(k)}>
+          <Button key={k} type="button" variant="outline" size="sm" onClick={() => setValue(k)}>
             {tl.jumps[k]}
           </Button>
         ))}
@@ -391,25 +387,25 @@ function SlideSizeDialog({ controller: ctl, onClose }: { controller: SlidesContr
       title={ts.title}
       description={ts.description}
       onClose={onClose}
+      onSubmit={() => {
+        ctl.setDeckProps({ width: w, height: h });
+        onClose();
+      }}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t.common.actions.cancel}
           </Button>
-          <Button
-            onClick={() => {
-              ctl.setDeckProps({ width: w, height: h });
-              onClose();
-            }}
-          >
-            {ts.apply}
-          </Button>
+          <Button type="submit">{ts.apply}</Button>
         </>
       }
     >
       <div className="flex flex-wrap gap-2">
         {SIZES.map((s) => (
-          <Button key={s.id} variant={s.w === w && s.h === h ? 'default' : 'outline'} size="sm" onClick={() => (setW(s.w), setH(s.h))}>
+          <Button key={s.id} type="button" variant={s.w === w && s.h === h ? 'default' : 'outline'} size="sm" onClick={() => {
+            setW(s.w);
+            setH(s.h);
+          }}>
             {ts.sizes[s.id]}
           </Button>
         ))}
@@ -435,7 +431,7 @@ function LayoutsDialog({ controller: ctl, onClose }: { controller: SlidesControl
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t.common.actions.cancel}
           </Button>
           <Button
