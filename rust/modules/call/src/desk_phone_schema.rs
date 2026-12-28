@@ -373,6 +373,17 @@ fn option_keys(action: &str) -> &'static [&'static str] {
             "voicemailAudioKey",
         ],
         "voicemail" => &["language", "voicemailGreeting", "voicemailAudioKey"],
+        // What an AI agent on a carrier number speaks, and what happens when
+        // it hands the caller to a person.
+        "ai_agent" => &[
+            "language",
+            "departmentId",
+            "ringSeconds",
+            "maxWaitSeconds",
+            "whenUnanswered",
+            "voicemailGreeting",
+            "voicemailAudioKey",
+        ],
         "menu" => &[
             "language",
             "menu",

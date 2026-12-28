@@ -24,6 +24,8 @@ use http::{Request, StatusCode, header};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
+use weldsuite_ai::config::Endpoint;
+use weldsuite_ai::{Ai, AiConfig, FakeProvider, ProviderId};
 use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::permission_keys::{ACTIVITIES_UPDATE, CONVERSATIONS_UPDATE};
 use weldsuite_db::{Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
@@ -35,8 +37,8 @@ use weldsuite_ports::call_rooms::{
     ParticipantRecording, SipDial, SipParticipant,
 };
 use weldsuite_ports::call_worker::{
-    AudioSource, DynCallWorker, FakeCallWorker, GatherReason, LeftReason, ResumeRequest,
-    WorkerCommand, WorkerEvent, WorkerEventKind,
+    AudioSource, ConverseRequest, DynCallWorker, FakeCallWorker, GatherReason, LeftReason,
+    ResumeRequest, UtteranceReason, WorkerCommand, WorkerEvent, WorkerEventKind,
 };
 use weldsuite_ports::{
     BoxFuture, DynCache, DynFileStore, DynJobs, Job, JobContext, JobError, JobRequest, MemoryCache,
@@ -47,9 +49,12 @@ use weldsuite_video_rooms::{JoinToken, VideoError};
 use crate::call_rooms::inbound_metadata;
 use crate::desk_phone_inbound::Route;
 use crate::inbound_flow::{Live, caller_identity_key};
-use crate::inbound_jobs::{INBOUND_JOIN_JOB, INBOUND_ROUND_JOB, INBOUND_VOICEMAIL_JOB, InboundJob};
-use crate::inbound_worker;
+use crate::inbound_jobs::{
+    INBOUND_AGENT_JOB, INBOUND_JOIN_JOB, INBOUND_ROUND_JOB, INBOUND_SUMMARY_JOB,
+    INBOUND_VOICEMAIL_JOB, InboundJob,
+};
 use crate::{CallMedia, CallState, PublicCtx};
+use crate::{inbound_worker, livekit_inbound};
 
 /// One test at a time: they change who is available to take calls.
 static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -272,6 +277,7 @@ impl Rig {
             number_billing: None,
             recordings: Some(Arc::new(MemoryFileStore::default()) as Arc<dyn DynFileStore>),
             ai: None,
+            voice_agent: false,
             jobs: Some(Arc::clone(&jobs) as Arc<dyn DynJobs>),
             worker: Some(Arc::clone(&worker) as Arc<dyn DynCallWorker>),
             worker_secret: Some("worker-secret".to_owned()),
@@ -525,9 +531,9 @@ fn worker_event(room: &str, seq: u64, kind: WorkerEventKind) -> WorkerEvent {
     }
 }
 
-/// The three timers, in the order `InboundJob::all` gives them.
+/// The first three timers, in the order `InboundJob::all` gives them.
 fn timers(rig: &Rig) -> (InboundJob, InboundJob, InboundJob) {
-    let [round, join, end] = InboundJob::all(&rig.state);
+    let [round, join, end, ..] = InboundJob::all(&rig.state);
     (round, join, end)
 }
 
@@ -1392,6 +1398,7 @@ async fn the_workers_routes_want_the_shared_secret() {
         number_billing: None,
         recordings: None,
         ai: None,
+        voice_agent: false,
         jobs: None,
         worker: None,
         worker_secret: Some("worker-secret".to_owned()),
@@ -1416,4 +1423,477 @@ async fn the_workers_routes_want_the_shared_secret() {
     assert_eq!(send(Some("wrong")).await, StatusCode::UNAUTHORIZED);
     // A room that is not an inbound call's is ignored.
     assert_eq!(send(Some("worker-secret")).await, StatusCode::OK);
+}
+
+// ── The AI agent (TASK-445) ──────────────────────────────────────────────────
+
+/// What the caller said, as the worker sends it: any bytes, the fake model
+/// answers whatever the test queued.
+const SAID: &str = "UklGRg==";
+
+/// A call that an AI agent takes, the models' answers queued in `ai`.
+struct AgentCall {
+    rig: Rig,
+    ai: FakeProvider,
+    agent: String,
+    contact: String,
+    conversation: String,
+    call: String,
+    room: String,
+    seq: std::sync::atomic::AtomicU64,
+}
+
+impl AgentCall {
+    async fn new(ai: FakeProvider) -> Option<Self> {
+        let mut rig = Rig::new().await?;
+        rig.state.voice_agent = true;
+        rig.state.ai = Some(Ai::fake(
+            AiConfig {
+                default_provider: Some(ProviderId::Mistral),
+                mistral: Endpoint {
+                    base_url: "https://api.mistral.ai/v1".to_owned(),
+                    api_key: Some("key".to_owned()),
+                },
+                ..AiConfig::default()
+            },
+            ai.clone(),
+        ));
+        let agent = generate_id("dva");
+        sqlx::query(
+            "insert into desk_voice_agents (id, name, system_prompt, greeting) \
+             values ($1, 'Robin', 'Sell bicycles.', 'Welcome to the bicycle shop.')",
+        )
+        .bind(&agent)
+        .execute(&rig.db)
+        .await
+        .unwrap();
+        let options = json!({ "language": "nl-NL", "ringSeconds": 20 });
+        let number = rig.number(Some(("ai_agent", &options))).await;
+        let (call, room) = rig.call(&number, false).await;
+        rig.know_room(&room, &call).await;
+        let contact = generate_id("per");
+        let conversation = Self::conversation(&rig.db, &contact, "Phone call").await;
+        sqlx::query(
+            "update voip_calls set desk_conversation_id = $2, contact_id = $3 where id = $1",
+        )
+        .bind(&call)
+        .bind(&conversation)
+        .bind(&contact)
+        .execute(&rig.db)
+        .await
+        .unwrap();
+        Some(Self {
+            rig,
+            ai,
+            agent,
+            contact,
+            conversation,
+            call,
+            room,
+            seq: std::sync::atomic::AtomicU64::new(1),
+        })
+    }
+
+    async fn conversation(db: &PgPool, contact: &str, title: &str) -> String {
+        let id = generate_id("dconv");
+        sqlx::query(
+            "insert into desk_conversations (id, conversation_number, title, state, channel, name, \
+             contact_id) values ($1, (select coalesce(max(conversation_number), 0) + 1 from \
+             desk_conversations), $3, 'open', 'phone', 'Sam Jansen', $2)",
+        )
+        .bind(&id)
+        .bind(contact)
+        .bind(title)
+        .execute(db)
+        .await
+        .unwrap();
+        id
+    }
+
+    /// The number's route starts.
+    async fn start(&self) {
+        let mut route = route(
+            "ai_agent",
+            Some(json!({ "language": "nl-NL", "ringSeconds": 20 })),
+        );
+        route.voice_agent_id = Some(self.agent.clone());
+        self.rig
+            .live(&self.call)
+            .await
+            .run(Some(&route), None)
+            .await
+            .unwrap();
+    }
+
+    async fn event(&self, kind: WorkerEventKind) {
+        let seq = self.seq.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        inbound_worker::handle(&self.rig.state, &worker_event(&self.room, seq, kind))
+            .await
+            .unwrap();
+    }
+
+    /// The caller answered `agent-{round}`, or said nothing.
+    async fn utterance(&self, round: i32, audio: Option<&str>) {
+        self.event(WorkerEventKind::Utterance {
+            command_id: format!("agent-{round}"),
+            reason: if audio.is_some() {
+                UtteranceReason::Speech
+            } else {
+                UtteranceReason::Silence
+            },
+            audio: audio.map(str::to_owned),
+            duration_ms: 1200,
+            interrupted: false,
+        })
+        .await;
+    }
+
+    /// Wait for what a turn's task does.
+    async fn until(&self, what: &str, done: impl AsyncFn() -> bool) {
+        for _ in 0..200 {
+            if done().await {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+        }
+        panic!(
+            "never: {what}; commands {:?}, call {}",
+            self.rig.worker.commands().len(),
+            self.rig.row(&self.call).await
+        );
+    }
+
+    fn converses(&self) -> Vec<ConverseRequest> {
+        self.rig
+            .worker
+            .commands()
+            .into_iter()
+            .filter_map(|command| match command {
+                WorkerCommand::Converse { request, .. } => Some(request),
+                _ => None,
+            })
+            .collect()
+    }
+
+    async fn listens(&self, round: i32) {
+        let id = format!("agent-{round}");
+        self.until(&id, async || {
+            self.converses()
+                .iter()
+                .any(|request| request.command_id == id)
+        })
+        .await;
+    }
+
+    async fn plays(&self, id: &str) {
+        self.until(id, async || {
+            self.rig.worker.commands().iter().any(|command| {
+                matches!(command, WorkerCommand::Play { request, .. } if request.command_id == id)
+            })
+        })
+        .await;
+    }
+
+    async fn stage(&self, stage: &str) {
+        self.until(stage, async || {
+            self.rig.row(&self.call).await["flow_stage"] == stage
+        })
+        .await;
+    }
+
+    /// The call's messages: `(metadata.event, author, body)`.
+    async fn messages(&self) -> Vec<(String, String, String)> {
+        sqlx::query_as(
+            "select metadata->>'event', author_type, body from desk_messages \
+             where conversation_id = $1 order by created_at, id",
+        )
+        .bind(&self.conversation)
+        .fetch_all(&self.rig.db)
+        .await
+        .unwrap()
+    }
+
+    async fn lines(&self) -> Vec<(String, String)> {
+        self.messages()
+            .await
+            .into_iter()
+            .filter(|(event, _, _)| event == "ai_transcript")
+            .map(|(_, author, body)| (author, body))
+            .collect()
+    }
+
+    async fn events(&self, event: &str) -> usize {
+        self.messages()
+            .await
+            .iter()
+            .filter(|(name, _, _)| name == event)
+            .count()
+    }
+
+    /// The bodies the chat model was sent.
+    fn asked(&self) -> Vec<String> {
+        self.ai
+            .calls()
+            .iter()
+            .filter(|call| call.url.ends_with("/chat/completions"))
+            .map(|call| call.body.to_string())
+            .collect()
+    }
+
+    async fn job(&self, name: &str, round: i32) {
+        InboundJob::all(&self.rig.state)
+            .iter()
+            .find(|job| job.name() == name)
+            .unwrap()
+            .run(
+                &Inline,
+                json!({
+                    "workspaceId": self.rig.workspace, "callId": self.call, "round": round,
+                }),
+            )
+            .await
+            .unwrap();
+    }
+
+    async fn hang_up(&self) {
+        livekit_inbound::handle(
+            &self.rig.state,
+            &self.rig.ctx,
+            &json!({ "event": "room_finished", "id": generate_id("ev") }),
+            &self.room,
+            &Value::Null,
+        )
+        .await
+        .unwrap();
+    }
+}
+
+/// The whole of a call: the disclosure, an answer from the help center, a
+/// person on request, and the transcript and summary on the ticket.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_ai_agent_answers_from_the_help_center_and_hands_over_on_request() {
+    let word = format!("zadelpen{}", rand_digits());
+    let ai = FakeProvider::new()
+        .reply_text("audio")
+        .reply_text(&format!("Hoe stel ik de {word} af?"))
+        .reply_tool_call("search_help_center", &json!({ "query": word }))
+        .reply_text("**Draai** de bout los.")
+        .reply_text("audio")
+        .reply_text("Mag ik een medewerker?")
+        .reply_tool_call("transfer_to_person", &json!({}))
+        .reply_text("audio")
+        .reply_text("De beller vroeg hoe de zadelpen werkt.");
+    let Some(agent) = AgentCall::new(ai).await else {
+        return;
+    };
+    let rig = &agent.rig;
+    let member = rig.member().await;
+    sqlx::query(
+        "insert into helpdesk_articles (id, title, slug, content, author_id, status, visibility, \
+         published_at) values ($1, $2, $1, '<p>Draai de <b>zeskantbout</b> los.</p>', 'u', \
+         'published', 'public', now())",
+    )
+    .bind(generate_id("art"))
+    .bind(format!("De {word} afstellen"))
+    .execute(&rig.db)
+    .await
+    .unwrap();
+
+    agent.start().await;
+    agent.listens(0).await;
+    let row = rig.row(&agent.call).await;
+    assert_eq!(row["flow_stage"], "ai_agent");
+    assert_eq!(row["status"], "active");
+    assert!(!row["answered_at"].is_null());
+    let first = &agent.converses()[0];
+    assert!(matches!(first.prompt, Some(AudioSource::Inline { .. })));
+    // Who is speaking and that it is written down come first.
+    let (author, opening) = agent.lines().await.remove(0);
+    assert_eq!(author, "bot");
+    assert!(
+        opening.starts_with("U spreekt met een AI-assistent."),
+        "{opening}"
+    );
+    assert!(opening.ends_with("Welcome to the bicycle shop."));
+    assert_eq!(agent.events("ai_answered").await, 1);
+
+    agent.utterance(0, Some(SAID)).await;
+    agent.listens(1).await;
+    let asked = agent.asked();
+    assert_eq!(asked.len(), 2);
+    assert!(asked[0].contains("Sell bicycles."));
+    // The article's own words went to the model.
+    assert!(
+        asked[1].contains("Draai de zeskantbout los."),
+        "{}",
+        asked[1]
+    );
+    assert_eq!(
+        agent.lines().await[1..],
+        [
+            ("visitor".to_owned(), format!("Hoe stel ik de {word} af?")),
+            ("bot".to_owned(), "Draai de bout los.".to_owned()),
+        ]
+    );
+    // The same words delivered again are not a second turn.
+    agent.utterance(0, Some(SAID)).await;
+    assert_eq!(rig.row(&agent.call).await["flow_round"], 1);
+
+    agent.utterance(1, Some(SAID)).await;
+    agent.plays("agent-transfer").await;
+    agent
+        .event(WorkerEventKind::PlayEnded {
+            command_id: "agent-transfer".to_owned(),
+        })
+        .await;
+    agent.stage("queue").await;
+    let row = rig.row(&agent.call).await;
+    assert!(row["answered_at"].is_null());
+    assert_eq!(row["status"], "initiated");
+    assert_eq!(rig.leg_statuses(&agent.call, &member).await, ["ringing"]);
+    assert_eq!(agent.events("ai_handed_over").await, 1);
+
+    agent.hang_up().await;
+    assert_eq!(agent.events("call_ended").await, 1);
+    assert_eq!(rig.jobs.named(INBOUND_SUMMARY_JOB).len(), 1);
+    agent.job(INBOUND_SUMMARY_JOB, 0).await;
+    agent.job(INBOUND_SUMMARY_JOB, 0).await;
+    assert_eq!(
+        rig.row(&agent.call).await["ai_summary"],
+        "De beller vroeg hoe de zadelpen werkt."
+    );
+    assert_eq!(agent.events("ai_summary").await, 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_silent_caller_is_asked_once_and_then_the_agent_hangs_up() {
+    let Some(agent) = AgentCall::new(FakeProvider::new()).await else {
+        return;
+    };
+    agent.start().await;
+    agent.listens(0).await;
+    agent.utterance(0, None).await;
+    agent.listens(1).await;
+    assert_eq!(agent.lines().await[1].1, "Bent u er nog?");
+    agent.utterance(1, None).await;
+    agent.plays("agent-end").await;
+    assert!(!agent.rig.rooms.logged("delete:"));
+    agent
+        .event(WorkerEventKind::PlayEnded {
+            command_id: "agent-end".to_owned(),
+        })
+        .await;
+    assert!(agent.rig.rooms.logged("delete:"));
+    agent.hang_up().await;
+    let row = agent.rig.row(&agent.call).await;
+    // Nobody missed it, and there is nothing to summarise.
+    assert_eq!(row["outcome"], "answered");
+    assert_eq!(row["status"], "completed");
+    assert!(agent.rig.jobs.named(INBOUND_SUMMARY_JOB).is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_model_that_fails_hands_the_caller_to_the_team() {
+    let ai = FakeProvider::new()
+        .reply_text("audio")
+        .reply_status(400, "no");
+    let Some(agent) = AgentCall::new(ai).await else {
+        return;
+    };
+    agent.rig.member().await;
+    agent.start().await;
+    agent.listens(0).await;
+    agent.utterance(0, Some(SAID)).await;
+    agent.stage("queue").await;
+    assert_eq!(agent.events("ai_handed_over").await, 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_agent_that_cannot_answer_rings_the_team() {
+    let Some(mut agent) = AgentCall::new(FakeProvider::new()).await else {
+        return;
+    };
+    agent.rig.member().await;
+    // The server's switch is off.
+    agent.rig.state.voice_agent = false;
+    agent.start().await;
+    agent.stage("queue").await;
+    assert!(agent.converses().is_empty());
+    assert!(agent.ai.calls().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_disabled_agent_rings_the_team() {
+    let Some(agent) = AgentCall::new(FakeProvider::new()).await else {
+        return;
+    };
+    agent.rig.member().await;
+    sqlx::query("update desk_voice_agents set enabled = false where id = $1")
+        .bind(&agent.agent)
+        .execute(&agent.rig.db)
+        .await
+        .unwrap();
+    agent.start().await;
+    agent.stage("queue").await;
+    assert!(agent.ai.calls().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_lost_round_goes_to_a_person_and_a_finished_one_does_not() {
+    let Some(agent) = AgentCall::new(FakeProvider::new()).await else {
+        return;
+    };
+    agent.rig.member().await;
+    agent.start().await;
+    agent.listens(0).await;
+    agent.utterance(0, None).await;
+    agent.listens(1).await;
+    assert_eq!(agent.rig.jobs.named(INBOUND_AGENT_JOB).len(), 2);
+    agent.job(INBOUND_AGENT_JOB, 0).await;
+    assert_eq!(agent.rig.row(&agent.call).await["flow_stage"], "ai_agent");
+    agent.job(INBOUND_AGENT_JOB, 1).await;
+    assert_eq!(agent.rig.row(&agent.call).await["flow_stage"], "queue");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_new_worker_says_the_last_line_again() {
+    let Some(agent) = AgentCall::new(FakeProvider::new()).await else {
+        return;
+    };
+    agent.start().await;
+    agent.listens(0).await;
+    agent
+        .event(WorkerEventKind::Left {
+            reason: LeftReason::Shutdown,
+        })
+        .await;
+    let ids: Vec<String> = agent
+        .converses()
+        .into_iter()
+        .map(|request| request.command_id)
+        .collect();
+    assert_eq!(ids, ["agent-0", "agent-0"]);
+    assert_eq!(agent.lines().await.len(), 1);
+}
+
+/// A caller's number proves nothing, so a ticket's subject stays out.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_agent_tells_a_tickets_status_and_not_what_it_is_about() {
+    let ai = FakeProvider::new()
+        .reply_text("audio")
+        .reply_text("Hoe staat het met mijn ticket?")
+        .reply_tool_call("my_open_tickets", &json!({}))
+        .reply_text("Uw ticket is open.");
+    let Some(agent) = AgentCall::new(ai).await else {
+        return;
+    };
+    AgentCall::conversation(&agent.rig.db, &agent.contact, "Secret illness").await;
+    agent.start().await;
+    agent.listens(0).await;
+    agent.utterance(0, Some(SAID)).await;
+    agent.listens(1).await;
+    let asked = agent.asked();
+    assert!(asked[1].contains("openedOn"), "{}", asked[1]);
+    assert!(!asked[1].contains("Secret illness"));
+    assert!(!asked[1].contains("Phone call\\"));
 }

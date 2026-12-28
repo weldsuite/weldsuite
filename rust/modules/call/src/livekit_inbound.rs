@@ -56,7 +56,7 @@ use crate::desk_phone_ingest::{
 };
 use crate::desk_phone_queue::CallEventInput;
 use crate::desk_phone_ring::ring_waiting_calls;
-use crate::inbound_flow::{self, FlowCtx};
+use crate::inbound_flow::{self, FlowCtx, Live};
 use crate::livekit_calls::PROVIDER;
 use crate::livekit_webhook::{
     Leg, answer_time, dedupe_key, disconnect_reason, leg_of, remember, seen, text,
@@ -912,6 +912,10 @@ impl InboundEvent<'_> {
                 voip_calls::Column::HangupCause,
                 Expr::value(reason.map(|(_, name)| name)),
             );
+        // The AI agent answered and nobody else had to.
+        if self.call.flow_stage.as_deref() == Some(inbound_flow::STAGE_AI_AGENT) {
+            update = update.col_expr(voip_calls::Column::Outcome, Expr::value("answered"));
+        }
         if let Some((taken, transaction)) = settlement {
             let taken = i32::try_from(taken).map_err(|error| error.to_string())?;
             update = update
@@ -930,7 +934,8 @@ impl InboundEvent<'_> {
         if changed.rows_affected == 0 {
             return Ok(false);
         }
-        if self.call.agent_answered_at.is_none() {
+        let with_agent = self.call.flow_stage.as_deref() == Some(inbound_flow::STAGE_AI_AGENT);
+        if self.call.agent_answered_at.is_none() && !with_agent {
             self.unanswered().await;
         }
         // A recording that was never started is not coming.
@@ -943,12 +948,34 @@ impl InboundEvent<'_> {
                 .await
                 .map_err(|error| error.to_string())?;
         }
-        let outcome = self.call.outcome.as_deref();
+        self.agent_call_ended().await;
+        let outcome = self
+            .call
+            .outcome
+            .as_deref()
+            .or(with_agent.then_some("answered"));
         if outcome == Some("voicemail") {
             self.post_voicemail().await;
         }
         self.publish(&json!({ "id": self.call.id, "status": status, "outcome": outcome }));
         Ok(true)
+    }
+
+    /// A call an AI agent spoke on is summarised. Best effort: the call is
+    /// over either way.
+    async fn agent_call_ended(&self) {
+        if !crate::inbound_agent::available(self.state) {
+            return;
+        }
+        let result = match Live::open(self.state, self.ctx, self.workspace_id, &self.call.id).await
+        {
+            Ok(Some(live)) => live.agent_call_ended().await,
+            Ok(None) => Ok(()),
+            Err(error) => Err(error),
+        };
+        if let Err(error) = result {
+            tracing::error!(%error, call = self.call.id, "[LiveKit inbound] starting the AI agent's summary failed");
+        }
     }
 
     /// The caller left a message: a line on the desk conversation, once the

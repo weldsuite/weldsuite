@@ -195,6 +195,7 @@ fn app_with(
         number_billing: None,
         recordings: None,
         ai: None,
+        voice_agent: false,
         jobs: None,
         worker: inbound_media.then(|| Arc::new(FakeCallWorker::new()) as Arc<dyn DynCallWorker>),
         worker_secret: None,

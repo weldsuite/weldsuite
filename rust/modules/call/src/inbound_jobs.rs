@@ -5,6 +5,10 @@
 //! - `call.inbound.join`: a member answered and had `JOIN_DEADLINE_SECONDS`
 //!   to get into the room (keyed per call and claim).
 //! - `call.inbound.voicemail_end`: the voicemail's longest length passed.
+//! - `call.inbound.agent_turn`: a round with the AI agent never ended (keyed
+//!   per call and round).
+//! - `call.inbound.agent_summary`: not a timer, the summary of a call an AI
+//!   agent answered, made once it is over.
 //!
 //! A job only names the call and what it was armed for. It re-reads the call
 //! and does nothing unless the call is still in that state, so a late job,
@@ -22,6 +26,8 @@ use crate::{CallState, PublicCtx};
 pub(crate) const INBOUND_ROUND_JOB: &str = "call.inbound.round";
 pub(crate) const INBOUND_JOIN_JOB: &str = "call.inbound.join";
 pub(crate) const INBOUND_VOICEMAIL_JOB: &str = "call.inbound.voicemail_end";
+pub(crate) const INBOUND_AGENT_JOB: &str = "call.inbound.agent_turn";
+pub(crate) const INBOUND_SUMMARY_JOB: &str = "call.inbound.agent_summary";
 
 const RETRIES: StepRetry = StepRetry::exponential(3, std::time::Duration::from_secs(5));
 
@@ -31,7 +37,8 @@ const RETRIES: StepRetry = StepRetry::exponential(3, std::time::Duration::from_s
 pub(crate) struct InboundTimer {
     pub(crate) workspace_id: String,
     pub(crate) call_id: String,
-    /// The ring round (`call.inbound.round`).
+    /// The ring round (`call.inbound.round`), or the agent's
+    /// (`call.inbound.agent_turn`).
     #[serde(default)]
     pub(crate) round: i32,
     /// When the claim was made, in Unix milliseconds (`call.inbound.join`).
@@ -101,15 +108,56 @@ pub(crate) fn voicemail_request(
     .map_err(|error| error.to_string())
 }
 
+pub(crate) fn agent_request(
+    workspace_id: &str,
+    call_id: &str,
+    round: i32,
+    at: SystemTime,
+) -> Result<JobRequest, String> {
+    let timer = InboundTimer {
+        workspace_id: workspace_id.to_owned(),
+        call_id: call_id.to_owned(),
+        round,
+        claim_ms: 0,
+    };
+    JobRequest::new(
+        INBOUND_AGENT_JOB,
+        format!("inbound-agent-{call_id}-{round}"),
+        &timer,
+    )
+    .map(|request| request.starting_at(at))
+    .map_err(|error| error.to_string())
+}
+
+pub(crate) fn agent_summary_request(
+    workspace_id: &str,
+    call_id: &str,
+) -> Result<JobRequest, String> {
+    let timer = InboundTimer {
+        workspace_id: workspace_id.to_owned(),
+        call_id: call_id.to_owned(),
+        round: 0,
+        claim_ms: 0,
+    };
+    JobRequest::new(
+        INBOUND_SUMMARY_JOB,
+        format!("inbound-summary-{call_id}"),
+        &timer,
+    )
+    .map_err(|error| error.to_string())
+}
+
 /// Which timer a job is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
     Round,
     Join,
     VoicemailEnd,
+    AgentTurn,
+    AgentSummary,
 }
 
-/// The three timers.
+/// The timers, and the summary.
 pub struct InboundJob {
     state: CallState,
     kind: Kind,
@@ -122,10 +170,17 @@ impl std::fmt::Debug for InboundJob {
 }
 
 impl InboundJob {
-    /// The three jobs, to register.
+    /// The jobs, to register.
     #[must_use]
-    pub fn all(state: &CallState) -> [Self; 3] {
-        [Kind::Round, Kind::Join, Kind::VoicemailEnd].map(|kind| Self {
+    pub fn all(state: &CallState) -> [Self; 5] {
+        [
+            Kind::Round,
+            Kind::Join,
+            Kind::VoicemailEnd,
+            Kind::AgentTurn,
+            Kind::AgentSummary,
+        ]
+        .map(|kind| Self {
             state: state.clone(),
             kind,
         })
@@ -141,6 +196,8 @@ impl InboundJob {
             Kind::Round => live.round_due(timer.round).await,
             Kind::Join => live.join_due(timer.claim_ms).await,
             Kind::VoicemailEnd => live.voicemail_due().await,
+            Kind::AgentTurn => live.agent_lost(timer.round).await,
+            Kind::AgentSummary => live.summarize_agent_call().await,
         }
     }
 }
@@ -151,6 +208,8 @@ impl Job for InboundJob {
             Kind::Round => INBOUND_ROUND_JOB,
             Kind::Join => INBOUND_JOIN_JOB,
             Kind::VoicemailEnd => INBOUND_VOICEMAIL_JOB,
+            Kind::AgentTurn => INBOUND_AGENT_JOB,
+            Kind::AgentSummary => INBOUND_SUMMARY_JOB,
         }
     }
 
@@ -163,7 +222,7 @@ impl Job for InboundJob {
             let timer: InboundTimer = serde_json::from_value(payload)?;
             let timer = &timer;
             step(ctx, "fire", RETRIES, || async move {
-                self.fire(timer).await.map_err(JobError::failed)
+                Box::pin(self.fire(timer)).await.map_err(JobError::failed)
             })
             .await
         })

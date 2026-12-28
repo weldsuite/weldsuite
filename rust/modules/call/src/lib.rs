@@ -83,6 +83,7 @@ mod didww_callback;
 mod didww_registration;
 mod didww_search;
 mod didww_support;
+mod inbound_agent;
 mod inbound_answer;
 mod inbound_flow;
 mod inbound_jobs;
@@ -203,7 +204,11 @@ pub struct CallState {
     /// The install's AI, when it has a provider: a recorded call's
     /// transcript and summary (`call_transcription`).
     pub ai: Option<weldsuite_ai::Ai>,
-    /// Durable jobs: a recording's transcription.
+    /// Whether AI agents may answer calls on carrier numbers
+    /// (`CALL_VOICE_AGENT_ENABLED`, with an AI provider that speaks).
+    pub voice_agent: bool,
+    /// Durable jobs: a recording's transcription, the timers of an inbound
+    /// call.
     pub jobs: Option<Arc<dyn DynJobs>>,
     /// The call worker that plays audio into an inbound call's room and
     /// reads the caller's keypresses (`CALL_WORKER_URL`); without it inbound
@@ -230,6 +235,7 @@ impl std::fmt::Debug for CallState {
             .field("media", &self.media)
             .field("recordings", &self.recordings.is_some())
             .field("ai", &self.ai.is_some())
+            .field("voice_agent", &self.voice_agent)
             .field("jobs", &self.jobs.is_some())
             .field("worker", &self.worker.is_some())
             .field("number_billing", &self.number_billing.is_some())
@@ -273,6 +279,12 @@ async fn telnyx_or_media_switch(
         }
     }
     next.run(request).await
+}
+
+/// The operator's switch for AI agents that answer calls
+/// (`CALL_VOICE_AGENT_ENABLED=true`).
+pub fn voice_agent_enabled(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    lookup("CALL_VOICE_AGENT_ENABLED").is_some_and(|value| value.trim() == "true")
 }
 
 /// Whether inbound calls on carrier numbers are set up on this server: the
@@ -386,7 +398,7 @@ where
         .route(
             "/agents",
             post(desk_phone::create_agent)
-                .route_layer(telnyx())
+                .route_layer(telnyx_or_media())
                 .route_layer(settings_manage()),
         )
         .route(
@@ -396,13 +408,13 @@ where
         .route(
             "/agents/{id}",
             patch(desk_phone::update_agent)
-                .route_layer(telnyx())
+                .route_layer(telnyx_or_media())
                 .route_layer(settings_manage()),
         )
         .route(
             "/agents/{id}",
             delete(desk_phone::delete_agent)
-                .route_layer(telnyx())
+                .route_layer(telnyx_or_media())
                 .route_layer(settings_manage()),
         )
         .route(
