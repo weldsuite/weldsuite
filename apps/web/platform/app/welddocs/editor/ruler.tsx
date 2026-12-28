@@ -153,7 +153,7 @@ const NUMBER_ROOM = 8;
 
 const TICK_HEIGHT: Record<Tick['kind'], string> = { number: 'h-1.5', half: 'h-1.5', quarter: 'h-[3px]' };
 
-function RulerTick({ tick, covered }: { tick: Tick; covered: boolean }) {
+function RulerTick({ tick, covered }: Readonly<{ tick: Tick; covered: boolean }>) {
   const line = <div className={`absolute bottom-0 w-px bg-muted-foreground/60 ${TICK_HEIGHT[tick.kind]}`} style={{ left: tick.x }} />;
   if (tick.kind !== 'number' || covered) return line;
   return (

@@ -176,6 +176,51 @@ describe('cells selected together', () => {
     expect(pasted?.rows).toHaveLength(2);
   });
 
+  it('counts the words, and makes a list, in the selected cells only', () => {
+    const ctl = filled();
+    drag(ctl, [0, 0], [0, 1]);
+    expect(ctl.stats(true).words).toBe(2);
+    ctl.toggleList('bullet');
+    ctl.indent(1);
+    const list = (row: number, col: number) => {
+      ctl.setSelection(caretAt(story(ctl, row, col), 0));
+      return ctl.paragraph().list?.level;
+    };
+    expect([list(0, 0), list(0, 1), list(1, 0)]).toEqual([1, 1, undefined]);
+  });
+
+  it('clears the selected cells from the table menu', () => {
+    const ctl = filled();
+    drag(ctl, [0, 1], [1, 1]);
+    runTableAction(ctl, 'clear');
+    expect(texts(ctl)).toEqual(['a', '', 'c', '']);
+  });
+
+  it('keeps a table inside a copied cell, and selects from a cell to one with a table in it', () => {
+    const ctl = filled();
+    const outer = table(ctl);
+    const inOuter = (row: number, col: number) => cellStoryAt(ctl.doc, outer, row, col)!;
+    ctl.setSelection(caretAt(inOuter(1, 1), 0));
+    insertTableAtCaret(ctl, 1, 1);
+    ctl.type('inner');
+    ctl.setSelection(caretAt(inOuter(0, 0), 0));
+    const inner = [...ctl.doc.tables.keys()].find((id) => id !== outer)!;
+    const r = caretRect(ctl.layout, cellStoryAt(ctl.doc, inner, 0, 0)!, 0)!;
+    ctl.clickAt(r.page, r.x + 1, r.y + 1, { extend: true });
+    expect(ctl.selectedCells()).toMatchObject({ table: outer, rect: { top: 0, left: 0, bottom: 1, right: 1 } });
+    const copied = ctl.copy()!;
+    ctl.setSelection(caretAt(BODY, 0));
+    ctl.paste(copied);
+    expect(ctl.doc.tables.size).toBe(4);
+  });
+
+  it('lets go of the cells when their table is gone', () => {
+    const ctl = filled();
+    drag(ctl, [0, 0], [1, 1]);
+    runTableAction(ctl, 'deleteTable');
+    expect(ctl.selectedCells()).toBeNull();
+  });
+
   it('undoes typing over the cells in one step', () => {
     const ctl = filled();
     drag(ctl, [0, 0], [1, 1]);

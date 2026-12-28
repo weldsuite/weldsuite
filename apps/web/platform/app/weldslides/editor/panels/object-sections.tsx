@@ -1,4 +1,4 @@
-import type { Color } from '@weldsuite/slides-engine';
+import { chartOf, type Color } from '@weldsuite/slides-engine';
 import { useI18n } from '@/lib/i18n/provider';
 import { rgbColor } from '../toolbar';
 import { canStack, typeOf, CHART_TYPE_LIST } from '../model/charts';
@@ -104,14 +104,6 @@ export function TableSection({ controller: ctl }: { controller: SlidesController
 
 const LEGENDS = ['none', 'bottom', 'top', 'right'] as const;
 
-interface ChartLook {
-  title?: string;
-  legend?: (typeof LEGENDS)[number];
-  stacking?: string;
-  xTitle?: string;
-  yTitle?: string;
-}
-
 /** Format options of a chart: type, title, legend, stacking and axis titles, and its data. */
 export function ChartSection({ controller: ctl }: { controller: SlidesController }) {
   const { t } = useI18n();
@@ -120,7 +112,7 @@ export function ChartSection({ controller: ctl }: { controller: SlidesController
   const ro = ctl.readOnly;
   if (!chart) return null;
   const type = typeOf(chart.value);
-  const look = (chart.value as unknown as { chart?: ChartLook }).chart ?? {};
+  const look = chartOf(chart.value)?.chart;
   const id = chart.el.id;
   const text = (label: string, key: 'title' | 'xTitle' | 'yTitle', value: string | undefined) => (
     <label className="flex flex-col gap-1 text-xs text-muted-foreground">
@@ -138,20 +130,20 @@ export function ChartSection({ controller: ctl }: { controller: SlidesController
         options={CHART_TYPE_LIST.map((c) => ({ value: c, label: t.weldslides.chartTypes[c] }))}
         onChange={(next) => ctl.setChartLook(id, { type: next })}
       />
-      {text(tc.title, 'title', look.title)}
-      {!round && text(tc.xTitle, 'xTitle', look.xTitle)}
-      {!round && text(tc.yTitle, 'yTitle', look.yTitle)}
+      {text(tc.title, 'title', look?.title)}
+      {!round && text(tc.xTitle, 'xTitle', look?.xTitle)}
+      {!round && text(tc.yTitle, 'yTitle', look?.yTitle)}
       <PickField
         label={tc.legend}
-        value={look.legend ?? 'bottom'}
+        value={look?.legend ?? 'bottom'}
         disabled={ro}
         options={LEGENDS.map((l) => ({ value: l, label: t.weldslides.legends[l] }))}
         onChange={(legend) => ctl.setChartLook(id, { legend })}
       />
       {canStack(type) && (
         <>
-          <CheckRow label={tc.stacked} checked={look.stacking === 'stacked'} disabled={ro} onChange={(on) => ctl.setChartLook(id, { stacking: on ? 'stacked' : null })} />
-          <CheckRow label={tc.percent} checked={look.stacking === 'percent'} disabled={ro} onChange={(on) => ctl.setChartLook(id, { stacking: on ? 'percent' : null })} />
+          <CheckRow label={tc.stacked} checked={look?.stacking === 'stacked'} disabled={ro} onChange={(on) => ctl.setChartLook(id, { stacking: on ? 'stacked' : null })} />
+          <CheckRow label={tc.percent} checked={look?.stacking === 'percent'} disabled={ro} onChange={(on) => ctl.setChartLook(id, { stacking: on ? 'percent' : null })} />
         </>
       )}
       <button type="button" className={btn} disabled={ro} onClick={() => ctl.openDialog('chartData')}>

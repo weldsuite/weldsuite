@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newPresentation, type NewElement } from '@weldsuite/slides-engine';
 import type { TextMeasurer } from '@weldsuite/docs-engine';
 import { alignBoxes, distributeBoxes, outerBox, resizeBox, snapBox, unionBox } from './geometry';
-import { newShape, newTextBox, onlineVideo, plainContent } from './shapes';
+import { newShape, newTableFrame, newTextBox, onlineVideo, plainContent } from './shapes';
 import { copySelection, copySlides, parseClip, parseSlides, pasteCopied, pasteRemembered, rememberClip } from './clipboard';
 import { SlidesController } from './slides-controller';
 
@@ -44,6 +44,27 @@ describe('SlidesController', () => {
     expect(ctl.element(id!)?.x).toBe(100);
     ctl.nudge(1, 0);
     expect(ctl.element(id!)?.x).toBe(101);
+  });
+
+  it('scales the columns and rows of a table with its frame', () => {
+    const ctl = controller();
+    const id = ctl.insertTable(newTableFrame(2, 2, { width: 960, height: 540 }), 2, 2)!;
+    const el = ctl.element(id)!;
+    const sizes = () => {
+      const t = ctl.p.text.tables.get(id)!;
+      return [...t.cols.map((c) => c.width!), ...t.rows.map((r) => r.height!)];
+    };
+    const before = sizes();
+    ctl.setBoxes([{ id, x: el.x, y: el.y, w: el.w * 1.5, h: el.h * 2 }]);
+    const after = sizes();
+    expect(after[0]).toBeCloseTo(before[0]! * 1.5, 1);
+    expect(after[2]).toBeCloseTo(before[2]! * 2, 1);
+    // Never narrower than can be grabbed again; nothing moves for an element that is gone.
+    ctl.setBoxes([{ id, x: el.x, y: el.y, w: 1, h: el.h }, { id: 'gone', x: 0, y: 0, w: 1, h: 1 }]);
+    expect(Math.min(...sizes())).toBeGreaterThan(1);
+    ctl.undo();
+    ctl.undo();
+    expect(sizes()).toEqual(before);
   });
 
   it('groups and ungroups', () => {

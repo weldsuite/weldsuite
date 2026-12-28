@@ -141,7 +141,7 @@ export function PickField<T extends string>({
   placeholder,
   onChange,
   disabled,
-}: {
+}: Readonly<{
   label: string;
   hideLabel?: boolean;
   value: T | '';
@@ -151,7 +151,7 @@ export function PickField<T extends string>({
   placeholder?: string;
   onChange: (value: T) => void;
   disabled?: boolean;
-}) {
+}>) {
   const id = useId();
   const item = (o: PickOption<T>) => (
     <SelectItem key={o.value} value={o.value}>

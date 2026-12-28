@@ -52,7 +52,7 @@ export function EditorDialogs({ controller: ctl, pickMedia }: { controller: Slid
 }
 
 /** A dialog; with `onSubmit` it is a form, which Enter in a field and the footer's submit button confirm. */
-function Shell({ title, description, onClose, onSubmit, children, footer }: { title: string; description?: string; onClose: () => void; onSubmit?: () => void; children: ReactNode; footer?: ReactNode }) {
+function Shell({ title, description, onClose, onSubmit, children, footer }: Readonly<{ title: string; description?: string; onClose: () => void; onSubmit?: () => void; children: ReactNode; footer?: ReactNode }>) {
   // Typing goes on in the slide: in the first cell of a new table, or on the selected element.
   const onCloseAutoFocus = useCloseAutoFocus();
   const body = (
@@ -402,7 +402,10 @@ function SlideSizeDialog({ controller: ctl, onClose }: { controller: SlidesContr
     >
       <div className="flex flex-wrap gap-2">
         {SIZES.map((s) => (
-          <Button key={s.id} type="button" variant={s.w === w && s.h === h ? 'default' : 'outline'} size="sm" onClick={() => (setW(s.w), setH(s.h))}>
+          <Button key={s.id} type="button" variant={s.w === w && s.h === h ? 'default' : 'outline'} size="sm" onClick={() => {
+            setW(s.w);
+            setH(s.h);
+          }}>
             {ts.sizes[s.id]}
           </Button>
         ))}

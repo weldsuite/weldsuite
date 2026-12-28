@@ -671,7 +671,7 @@ function FieldBox({
   onSelect: () => void;
   onBoxChange: (box: Box) => void;
 }>) {
-  const boxRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLButtonElement>(null);
   // A field just placed has the keyboard, to be moved to its place.
   const justPlaced = selected && field.id.startsWith(TEMP_ID);
   useEffect(() => {
@@ -726,10 +726,9 @@ function FieldBox({
   };
 
   return (
-    <div
+    <button
       ref={boxRef}
-      role="button"
-      tabIndex={0}
+      type="button"
       aria-label={label}
       aria-pressed={selected}
       onPointerDown={drag('move')}
@@ -737,7 +736,7 @@ function FieldBox({
         e.stopPropagation();
         onSelect();
       }}
-      onKeyDown={(e) => (e.key === 'Enter' ? onSelect() : onArrow(e))}
+      onKeyDown={onArrow}
       className={cn(
         'absolute flex touch-none select-none items-center gap-1 overflow-hidden rounded-sm font-medium leading-none',
         small ? 'border px-0.5' : 'border-2 px-1',
@@ -769,6 +768,6 @@ function FieldBox({
           style={{ borderColor: color.border }}
         />
       )}
-    </div>
+    </button>
   );
 }

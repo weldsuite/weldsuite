@@ -16,7 +16,7 @@ export function ScrollFade({
   className,
   outerClassName,
   wheelScrolls = false,
-}: {
+}: Readonly<{
   children: ReactNode;
   className?: string;
   outerClassName?: string;
@@ -26,7 +26,7 @@ export function ScrollFade({
    * the wheel would move the page and the row at once.
    */
   wheelScrolls?: boolean;
-}) {
+}>) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   // Native and not passive, so it can keep the wheel from the page, and only while the row has further to go.

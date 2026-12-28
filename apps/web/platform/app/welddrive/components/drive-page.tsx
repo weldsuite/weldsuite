@@ -1008,7 +1008,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     const names = t.weldsheets.home;
     try {
       const sheet = await createSheet.mutateAsync({ name: names.untitled, firstTabName: names.firstTab, folderId: currentFolderId });
-      navigate({ to: '/weldsheets/$sheetId', params: { sheetId: sheet.id } });
+      void navigate({ to: '/weldsheets/$sheetId', params: { sheetId: sheet.id } });
     } catch {
       toast.error(t.welddrive.toasts.failedToCreateSpreadsheet);
     }
@@ -1017,7 +1017,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     if (createBoard.isPending) return;
     // The mutation reports a failure itself; there is nothing to open then.
     const board = await createBoard.mutateAsync({ name: t.weldboard.home.untitled, folderId: currentFolderId }).catch(() => null);
-    if (board) navigate({ to: '/weldboard/$boardId', params: { boardId: board.id } });
+    if (board) void navigate({ to: '/weldboard/$boardId', params: { boardId: board.id } });
   };
 
   const handleFileClick = useCallback((file: UnifiedFile) => {

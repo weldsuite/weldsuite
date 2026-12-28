@@ -246,9 +246,9 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
 
   /** The edge of a table's column. */
   const pressColumnEdge = ({ target, p }: Press): boolean => {
-    const edge = target.closest('[data-coledge]');
+    const edge = target.closest<HTMLElement>('[data-coledge]');
     if (!edge || ctl.readOnly || ctl.single?.type !== 'table') return false;
-    gesture.current = { kind: 'column', table: ctl.single.id, col: Number(edge.getAttribute('data-coledge')), x: p.x, applied: 0, moved: false };
+    gesture.current = { kind: 'column', table: ctl.single.id, col: Number(edge.dataset.coledge), x: p.x, applied: 0, moved: false };
     return true;
   };
 
@@ -298,7 +298,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
 
   /** Inside the text being edited: place the caret. */
   const pressText = (hit: ElementNode, { p, detail, shift }: Press): boolean => {
-    if (hit.type === 'table' || !ctl.editing || hit.id !== ctl.editing.owner) return false;
+    if (hit.type === 'table' || hit.id !== ctl.editing?.owner) return false;
     const pos = textPosAt(hit, p.x, p.y);
     if (pos === null) return true;
     const { anchor } = ctl.editing;
@@ -373,7 +373,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     input.current?.focus({ preventScroll: true });
     const p = toSlide(e);
     const target = e.target as Element;
-    const handle = target.closest('[data-handle]')?.getAttribute('data-handle') ?? null;
+    const handle = target.closest<HTMLElement>('[data-handle]')?.dataset.handle ?? null;
     frame.current?.setPointerCapture(e.pointerId);
 
     const press: Press = { target, handle, p, detail, shift: e.shiftKey, alt: e.altKey };
