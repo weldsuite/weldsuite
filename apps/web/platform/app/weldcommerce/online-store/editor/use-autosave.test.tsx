@@ -18,7 +18,7 @@ vi.mock('@/hooks/queries/use-online-store-queries', async (importOriginal) => {
   };
 });
 
-import { AUTOSAVE_DELAY_MS, useAutosave } from './use-autosave';
+import { AUTOSAVE_DELAY_MS, LEAVE_SAVE_TIMEOUT_MS, useAutosave } from './use-autosave';
 
 const initial = defaultSiteDocument();
 const titled = (title: string): SiteDocument => ({ ...initial, seo: { title } });
@@ -160,5 +160,54 @@ describe('useAutosave', () => {
     rerender({ content: { document: titled('A'), pages: {} } });
     await settle();
     expect(api.saveDraft).not.toHaveBeenCalled();
+  });
+
+  describe('saveBeforeLeaving', () => {
+    it('saves a change that was still waiting for its autosave', async () => {
+      const { result, rerender } = setup();
+      rerender({ content: { document: titled('A'), pages: {} } });
+      await act(async () => {
+        expect(await result.current.saveBeforeLeaving()).toBe(true);
+      });
+      expect(api.saveDraft).toHaveBeenCalledWith({ siteId: 'sfs_1', document: titled('A'), revision: 3 });
+    });
+
+    it('lets go without a call when everything is saved', async () => {
+      const { result } = setup();
+      await act(async () => {
+        expect(await result.current.saveBeforeLeaving()).toBe(true);
+      });
+      expect(api.saveDraft).not.toHaveBeenCalled();
+    });
+
+    it('does not let go when the save fails, or takes too long', async () => {
+      api.saveDraft.mockRejectedValueOnce(new Error('offline'));
+      const { result, rerender } = setup();
+      rerender({ content: { document: titled('A'), pages: {} } });
+      await act(async () => {
+        expect(await result.current.saveBeforeLeaving()).toBe(false);
+      });
+
+      api.saveDraft.mockReturnValueOnce(new Promise(() => undefined));
+      let left: boolean | undefined;
+      await act(async () => {
+        void result.current.saveBeforeLeaving().then((value) => {
+          left = value;
+        });
+        await vi.advanceTimersByTimeAsync(LEAVE_SAVE_TIMEOUT_MS + 10);
+      });
+      expect(left).toBe(false);
+    });
+
+    it('leaves a conflict to the person', async () => {
+      api.saveDraft.mockRejectedValueOnce(apiError(409, 'REVISION_CONFLICT', { currentRevision: 9 }));
+      const { result, rerender } = setup();
+      rerender({ content: { document: titled('Mine'), pages: {} } });
+      await settle();
+      await act(async () => {
+        expect(await result.current.saveBeforeLeaving()).toBe(false);
+      });
+      expect(api.saveDraft).toHaveBeenCalledTimes(1);
+    });
   });
 });

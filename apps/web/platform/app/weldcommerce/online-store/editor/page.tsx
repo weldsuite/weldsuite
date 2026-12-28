@@ -46,6 +46,7 @@ import {
   viewListKey,
   type EditorView,
 } from './editor-state';
+import { EditorLeaveGuard } from './leave-guard';
 import { InspectorPanel } from './inspector-panel';
 import { SectionsPanel } from './sections-panel';
 import { EditorTopBar } from './top-bar';
@@ -278,6 +279,7 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
 
   return (
     <div className="flex h-dvh flex-col bg-background">
+      <EditorLeaveGuard saveBeforeLeaving={autosave.saveBeforeLeaving} />
       <EditorTopBar
         storeName={site.channelName}
         view={view}

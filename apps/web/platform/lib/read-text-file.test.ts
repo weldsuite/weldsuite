@@ -23,4 +23,15 @@ describe('decodeText', () => {
   ])('decodes UTF-16 %s by its byte-order mark', (_label, littleEndian) => {
     expect(decodeText(utf16('employee,date\nJosé', littleEndian))).toBe('employee,date\nJosé');
   });
+
+  it('reads a CSV saved by Excel on Windows (Windows-1252) with its accents', () => {
+    // "naam;prijs\nRené Müller;€ 5" as Excel's plain "CSV" writes it.
+    const bytes = Uint8Array.from('naam;prijs\nRen\xe9 M\xfcller;\x80 5', (ch) => ch.charCodeAt(0));
+    expect(decodeText(bytes)).toBe('naam;prijs\nRené Müller;€ 5');
+  });
+
+  it('keeps a UTF-8 file with one damaged byte as UTF-8', () => {
+    const body = new TextEncoder().encode('René Müller, José');
+    expect(decodeText(new Uint8Array([...body, 0xff]))).toBe('René Müller, José\uFFFD');
+  });
 });

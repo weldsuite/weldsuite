@@ -27,6 +27,7 @@ import {
 import { useLists } from '@/hooks/queries/use-lists-queries';
 import { isModuleOffered } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
+import { readTextFile } from '@/lib/read-text-file';
 import { EMPTY_MAPPING, chunk, guessMapping, parseCsv, prepareImportRows, type ImportMapping } from '../lib/csv';
 import { boundErrorMessage, fill, useBoundFormat } from '../lib/format';
 import { MappingCard } from './mapping-card';
@@ -136,7 +137,7 @@ export default function WeldBoundNewImportPage() {
     }
     setReading(true);
     try {
-      const rows = parseCsv(await picked.text());
+      const rows = parseCsv(await readTextFile(picked));
       if (rows.length < 2) {
         setFile(null);
         setFileError(tw.file.noRows);

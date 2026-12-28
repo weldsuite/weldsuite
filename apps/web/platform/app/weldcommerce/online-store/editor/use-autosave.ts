@@ -7,6 +7,9 @@
  * A 409 `REVISION_CONFLICT` stops saving until the person chooses to load the
  * other version or keep theirs; a 400 `VALIDATION_ERROR` shows its fields and
  * waits for the next change.
+ *
+ * Leaving the editor saves what is left first (`saveBeforeLeaving`); only when
+ * that fails does the person have to choose (`EditorLeaveGuard`).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,6 +22,8 @@ import { fieldErrorsAtom } from './editor-state';
 export type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error' | 'invalid' | 'conflict';
 
 export const AUTOSAVE_DELAY_MS = 600;
+/** How long leaving waits for the last save before it asks instead. */
+export const LEAVE_SAVE_TIMEOUT_MS = 4000;
 
 interface AutosaveOptions {
   siteId: string;
@@ -128,7 +133,23 @@ export function useAutosave({ siteId, content, initialDocument, initialRevision,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content, enabled, conflicted, delay, save]);
 
-  // Leaving the page with changes that are not saved yet asks first.
+  /** Saves what is left when the person leaves; resolves to whether everything is saved, so they can go. */
+  const saveBeforeLeaving = useCallback(async (): Promise<boolean> => {
+    if (!enabled) return true;
+    if (!inFlight.current && !isDirty(latest.current)) return true;
+    // The other version is still waiting for a choice.
+    if (conflicted) return false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<boolean>((resolve) => {
+      timer = setTimeout(() => resolve(false), LEAVE_SAVE_TIMEOUT_MS);
+    });
+    const saved = await Promise.race([save(), timeout]);
+    clearTimeout(timer);
+    return saved && !isDirty(latest.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, conflicted, save]);
+
+  // Closing the tab with changes that are not saved yet asks first.
   const unsaved = status !== 'saved';
   useEffect(() => {
     if (!enabled || !unsaved) return;
@@ -157,5 +178,5 @@ export function useAutosave({ siteId, content, initialDocument, initialRevision,
     return save();
   }, [conflictRevision, save]);
 
-  return { status, save, reset, overwrite, revision };
+  return { status, save, saveBeforeLeaving, reset, overwrite, revision };
 }

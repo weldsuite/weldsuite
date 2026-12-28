@@ -28,6 +28,7 @@ import type {
   WeldPassVault,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import { useImportWeldPassItems } from '@/hooks/queries/use-weldpass-passwords-queries';
+import { readTextFile } from '@/lib/read-text-file';
 import { errorMessage } from '../../components/shared';
 import { usePasswordsT } from '../lib/use-passwords-t';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
@@ -93,7 +94,7 @@ export function ImportDialog({
       return;
     }
     try {
-      setContent(await file.text());
+      setContent(await readTextFile(file));
       setFileName(file.name);
     } catch {
       setFailure(tp('import.readFailed'));

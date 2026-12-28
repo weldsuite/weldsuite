@@ -1,7 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Switch } from '@/components/ui/switch';
 import { getTranslations } from '@/lib/i18n';
 import {
@@ -19,6 +21,8 @@ export default function WeldAdsAccountsPage() {
   const updateAccount = useUpdateWeldAdsAccount();
   const deleteConnection = useDeleteWeldAdsConnection();
   const [busyAccountId, setBusyAccountId] = useState<string | null>(null);
+
+  const [confirmingDisconnect, setConfirmingDisconnect] = useState(false);
 
   const connection = connections.data?.[0];
 
@@ -41,7 +45,7 @@ export default function WeldAdsAccountsPage() {
           <Button
             variant="destructive"
             disabled={deleteConnection.isPending}
-            onClick={() => deleteConnection.mutate(connection.id)}
+            onClick={() => setConfirmingDisconnect(true)}
           >
             {t.disconnect}
           </Button>
@@ -77,6 +81,26 @@ export default function WeldAdsAccountsPage() {
             </div>
           ))}
         </div>
+      )}
+
+      {connection && (
+        <ConfirmDialog
+          open={confirmingDisconnect}
+          onOpenChange={setConfirmingDisconnect}
+          variant="destructive"
+          title={t.disconnectTitle}
+          description={`${t.disconnectDescription} ${t.disconnectNoReconnect}`}
+          confirmLabel={t.disconnect}
+          onConfirm={async () => {
+            try {
+              await deleteConnection.mutateAsync(connection.id);
+              setConfirmingDisconnect(false);
+              toast.success(t.disconnectSuccess);
+            } catch {
+              toast.error(t.disconnectFailed);
+            }
+          }}
+        />
       )}
     </div>
   );
