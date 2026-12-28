@@ -9,7 +9,6 @@ import { Lock, Plus } from 'lucide-react';
 import type { LegalEntity } from '@weldsuite/app-api-client/schemas/legal-entities';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { DashboardPage } from '@weldsuite/ui/components/page-layout';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -107,14 +106,14 @@ export default function LegalEntitiesSettingsPage() {
       id: 'country',
       header: tl.columns.country,
       width: 'w-[80px]',
-      accessor: (entity) => entity.jurisdictionCode,
+      cell: (entity) => <span className="text-sm">{entity.jurisdictionCode}</span>,
     },
     {
       id: 'currency',
       header: tl.columns.currency,
       width: 'w-[80px]',
       className: 'hidden @lg:flex',
-      accessor: (entity) => entity.baseCurrency,
+      cell: (entity) => <span className="text-sm">{entity.baseCurrency}</span>,
     },
     {
       id: 'usedBy',
@@ -161,11 +160,11 @@ export default function LegalEntitiesSettingsPage() {
   }
 
   return (
-    <DashboardPage
-      title={tl.title}
-      description={tl.description}
-      className="max-w-5xl"
-    >
+    <div className="min-w-0 space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{tl.title}</h1>
+        <p className="text-muted-foreground">{tl.description}</p>
+      </div>
       {/* Toolbar right above the list, as on the other settings lists: the
           Filter button on the left, the add button on the right. */}
       <div className="space-y-3">
@@ -196,6 +195,6 @@ export default function LegalEntitiesSettingsPage() {
         isFirst={(data ?? []).length === 0 && !includeArchived}
         onCreated={(entity) => navigate({ to: '/settings/legal-entities/$id', params: { id: entity.id } })}
       />
-    </DashboardPage>
+    </div>
   );
 }

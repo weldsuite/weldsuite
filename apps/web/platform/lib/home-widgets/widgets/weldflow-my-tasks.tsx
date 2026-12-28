@@ -98,7 +98,7 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldflowMyTasksSett
           <Select value={value.status} onValueChange={(v) => onChange({ ...value, status: v as WeldflowMyTasksSettings['status'] })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {statusValues.map((s) => <SelectItem key={s} value={s}>{s.replace('_', ' ')}</SelectItem>)}
+              {statusValues.map((s) => <SelectItem key={s} value={s}>{s === 'all' ? f.all : t.weldsuiteHome.cards.flowStatus[s]}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -107,7 +107,7 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldflowMyTasksSett
           <Select value={value.priority} onValueChange={(v) => onChange({ ...value, priority: v as WeldflowMyTasksSettings['priority'] })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {priorityValues.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+              {priorityValues.map((p) => <SelectItem key={p} value={p}>{p === 'all' ? f.all : t.weldsuiteHome.cards.flowPriority[p]}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>

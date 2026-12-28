@@ -236,6 +236,33 @@ export function FlowProjectSprintAnalyticsBodySkeleton() {
   );
 }
 
+/** The flow report's content (`.../analytics/flow`), under its toolbar: KPI tiles and the two charts. */
+export function FlowProjectFlowReportBodySkeleton() {
+  return (
+    <ScreenSkeleton className="gap-4">
+      <KpiGridSkeleton count={4} />
+      <SectionCardSkeleton>
+        <ChartSkeleton variant="block" height={256} />
+      </SectionCardSkeleton>
+      <SectionCardSkeleton>
+        <ChartSkeleton variant="block" height={288} />
+      </SectionCardSkeleton>
+    </ScreenSkeleton>
+  );
+}
+
+/** The flow report (`.../analytics/flow`): the toolbar, then its content. */
+export function FlowProjectFlowReportSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <ToolbarSkeleton filters={2} create={false} search={false} />
+      <div className="px-3 pt-4 md:px-4">
+        <FlowProjectFlowReportBodySkeleton />
+      </div>
+    </ScreenSkeleton>
+  );
+}
+
 /** Sprint analytics (`.../analytics/sprints`): the toolbar, then its content. */
 export function FlowProjectSprintAnalyticsSkeleton() {
   return (

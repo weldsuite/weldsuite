@@ -47,6 +47,10 @@
 //! - `pass-leak-check` (daily, 04:25 UTC): `WeldPass`'s weekly check for
 //!   leaked passwords, for the workspaces the `pass_leak_check` due index
 //!   lists (`weldsuite_pass::breach_sweep`).
+//! - `social-publish` (every minute): `WeldSocial`'s posts whose time has
+//!   come, sent to the networks they are planned for, for the workspaces the
+//!   `social_publish` due index lists (`weldsuite_social::run_publish`).
+//!   Nothing without an app at a network (`SOCIAL_*`).
 //! - `forms-reminders` and `forms-digest` (every 15 minutes): WeldForms'
 //!   automatic invitation reminders and the daily response digest, for the
 //!   workspaces the `forms_reminders` / `forms_digest` due index lists
@@ -319,6 +323,7 @@ const JOBS: &[&str] = &[
     "crm-due",
     "workflow-polls",
     "workflow-schedules",
+    "social-publish",
     "connector-catchup",
     "moneybird-push",
     "merge-digest-sweep",
@@ -389,6 +394,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "flow-status-reports" => flow_status_reports(config).await,
             "flow-digest-sweep" => flow_digest_sweep(config).await,
             "flow-finance-snapshot" => flow_finance_snapshot(config).await,
+            "social-publish" => Box::pin(social_publish(config)).await,
             "workflow-schedules" => workflow_schedules(config).await,
             "books-sweep" => Box::pin(books_sweep(config)).await,
             "digipoort-status" => digipoort_status(config).await,
@@ -2104,6 +2110,51 @@ async fn mail_follow_ups(config: Config) -> Result<(), Box<dyn std::error::Error
                 "processed": tick.sweep.processed,
                 "failed": tick.sweep.failed,
                 "fired": tick.fired,
+            },
+        })
+    );
+    // Entity events go out in the background: let them finish.
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
+    }
+    Ok(())
+}
+
+/// `social-publish`: the due workspaces' planned posts, sent to their networks.
+async fn social_publish(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let Some(publishing) = crate::routes::social_publishing(&master) else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "social-publish", "skipped": "no app at a network is set up" })
+        );
+        return Ok(());
+    };
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_social::run_publish(&publishing, &workspaces, &infra.events, now).await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "social-publish",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "postsPublished": tick.published,
+                "postsFailed": tick.failed,
             },
         })
     );

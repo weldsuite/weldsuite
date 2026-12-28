@@ -708,6 +708,67 @@
     "websiteUrl": "https://weldsuite.eu/products/commerce"
   },
   {
+    "category": "Operations",
+    "code": "weldstash",
+    "contactUrl": "mailto:support@weldsuite.eu",
+    "description": "Know what is in stock in every warehouse, reorder it in time, and pick, pack and ship your orders.",
+    "documentationUrl": "https://help.weldsuite.eu/weldstash",
+    "features": [
+      "Stock per product and warehouse: on hand, allocated and available",
+      "Every stock adjustment and receipt kept as a movement",
+      "Replenishment that forecasts demand and suggests what to order from which supplier",
+      "Purchase orders with approval and receiving in parts",
+      "Pick lists from your orders, with barcode entry and packing slips",
+      "PostNL and DHL Parcel labels with tracking",
+      "Stock from Odoo, Picqer, Shopify and WooCommerce through integrations"
+    ],
+    "howItWorks": [
+      {
+        "description": "Set up where you keep stock, and link each product to the suppliers that sell it.",
+        "title": "Add your warehouses and products"
+      },
+      {
+        "description": "Adjust stock after a count, or receive it on a purchase order.",
+        "title": "Book your opening stock"
+      },
+      {
+        "description": "Turn on replenishment and turn its suggestions into draft purchase orders.",
+        "title": "Reorder in time"
+      },
+      {
+        "description": "Generate a pick list for an order, pack it and print the shipping label.",
+        "title": "Pick, pack and ship"
+      }
+    ],
+    "icon": "Warehouse",
+    "name": "WeldStash",
+    "overview": "WeldStash is your warehouse in WeldSuite. See what is on hand, allocated and available in each warehouse, let replenishment work out what to buy before it runs out, and turn its suggestions into draft purchase orders. Orders become pick lists your team picks shelf by shelf, and PostNL or DHL Parcel labels come out of the same screen. WeldCommerce uses the same product catalogue, so your shop and your warehouse work from one list.",
+    "path": "/weldstash",
+    "provider": "WeldSuite",
+    "releasedAt": "2026-12-28",
+    "screenshots": [
+      {
+        "alt": "Stock of every bike and accessory per warehouse: on hand, allocated to orders and available",
+        "url": "/app-store/weldstash/1.webp"
+      },
+      {
+        "alt": "What to reorder before it runs out, grouped by supplier, with one supplier selected for a draft purchase order",
+        "url": "/app-store/weldstash/2.webp"
+      },
+      {
+        "alt": "Purchase orders with their supplier, status and total, from draft to received",
+        "url": "/app-store/weldstash/3.webp"
+      },
+      {
+        "alt": "A dealer's order being picked shelf by shelf, with two of four lines done",
+        "url": "/app-store/weldstash/4.webp"
+      }
+    ],
+    "verified": true,
+    "version": "1.0.0",
+    "websiteUrl": "https://weldsuite.eu/products/stash"
+  },
+  {
     "category": "Sales & Marketing",
     "code": "weldads",
     "contactUrl": "mailto:support@weldsuite.eu",

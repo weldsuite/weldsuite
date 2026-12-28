@@ -30,7 +30,7 @@ The link is made the first time you send the invoice. The invoice shows **Viewed
 
 Online payments go to your own Mollie account, and from there to your bank. You need a Mollie account first.
 
-1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+1. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
 2. Under **Online payments**, click **Connect Mollie**.
 3. Confirm it is you with your second factor.
 4. Sign in at Mollie and allow WeldSuite to create payments and read your payouts.
@@ -59,7 +59,7 @@ To stop taking payments, click **Disconnect**. Invoices that are already paid st
 
 ## Set up payment reminders
 
-1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+1. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
 2. Under **Payment reminders**, turn on **Send payment reminders**.
 3. For each step (**Reminder 1**, **Reminder 2** and so on), set:
    - **Days after the due date**,

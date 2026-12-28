@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WeldAds: a filled rounded square with a megaphone cut out. Padded to draw at 23px in a 24px slot, same as WeldBound. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.565 1.565 20.87 20.87">
+  <path fill="#fb7185" fill-rule="evenodd" d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3ZM17 6.2v10.6l-6-2.6h-.6l.9 3.8H8.900l-.95-3.8H7.500A1.500 1.500 0 0 1 6 12.700v-2.400A1.500 1.500 0 0 1 7.500 8.800H11ZM18 9.900v3.200a1.700 1.700 0 0 0 0-3.200Z"/>
+</svg>

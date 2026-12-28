@@ -32,13 +32,14 @@ use weldsuite_catalogs::permission_keys::{
     PRODUCTS_CREATE, PRODUCTS_DELETE, PRODUCTS_READ, PRODUCTS_UPDATE,
 };
 use weldsuite_kit::validation::{Field, Issues, Presence, Text, js_trim};
-use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
+use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id, random_string};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::products;
 
 use crate::args::{
     all_on, before, cursor_row, limit_plus_one, page_list, pushed, sliced, table_count, table_rows,
 };
+use crate::categories::slugify;
 use crate::js::{js_limit, query_param, query_set};
 use crate::table::WriteError;
 use crate::tables::PRODUCTS;
@@ -316,6 +317,15 @@ fn spread_create(data: &Body, id: &str, now: &str) -> Body {
     props
 }
 
+const SLUG_ALPHABET: &str = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+/// The slug of a product created without one: its name and six random
+/// characters, as the platform's product form makes it.
+fn slug_of(name: &str) -> String {
+    let base: String = slugify(name, "product").chars().take(248).collect();
+    format!("{base}-{}", random_string(6, SLUG_ALPHABET))
+}
+
 async fn create(
     State(state): State<CommerceState>,
     caller: Caller,
@@ -329,7 +339,11 @@ async fn create(
         Err(refusal) => return refusal.respond(CREATE_FAILED),
     };
     let id = generate_id("prod");
-    let props = spread_create(&data, &id, &now());
+    let mut props = spread_create(&data, &id, &now());
+    if !props.contains_key("slug") {
+        let name = data.get("name").and_then(Value::as_str).unwrap_or_default();
+        props.insert("slug".to_owned(), json!(slug_of(name)));
+    }
     let mut values = Map::new();
     for (prop, value) in &props {
         PRODUCTS.set(&mut values, prop, value.clone());

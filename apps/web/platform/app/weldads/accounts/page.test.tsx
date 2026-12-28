@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const env = vi.hoisted(() => ({
+  denied: false,
+  select: vi.fn(),
   disconnect: vi.fn(),
   create: vi.fn(),
   remove: vi.fn(),
@@ -13,12 +15,12 @@ const env = vi.hoisted(() => ({
 }));
 
 vi.mock('sonner', () => ({ toast: { success: env.success, error: env.error } }));
-vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => !env.denied }) }));
 vi.mock('@/hooks/queries/use-weldads-queries', () => ({
   isAddedByHand: (account: { id: string; platformAccountId: string }) => account.platformAccountId === account.id,
   useWeldAdsConnections: () => ({ data: env.connections, isLoading: false }),
   useWeldAdsAccounts: () => ({ data: env.accounts, isLoading: false }),
-  useUpdateWeldAdsAccount: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateWeldAdsAccount: () => ({ mutateAsync: env.select, isPending: false }),
   useCreateWeldAdsAccount: () => ({ mutateAsync: env.create, isPending: false }),
   useDeleteWeldAdsAccount: () => ({ mutateAsync: env.remove, isPending: false }),
   useDeleteWeldAdsConnection: () => ({ mutateAsync: env.disconnect, isPending: false }),
@@ -27,6 +29,8 @@ vi.mock('@/hooks/queries/use-weldads-queries', () => ({
 import WeldAdsAccountsPage from './page';
 
 beforeEach(() => {
+  env.denied = false;
+  env.select.mockReset().mockResolvedValue(undefined);
   env.connections = [{ id: 'adc_1', platform: 'facebook', metaUserId: '7' }];
   env.accounts = [{ id: 'ada_1', connectionId: 'adc_1', name: 'Shop', platformAccountId: '1001', isSelected: true }];
   env.create.mockReset().mockResolvedValue({ id: 'ada_2' });
@@ -104,5 +108,36 @@ describe('WeldAds: ad accounts added by hand', () => {
     expect(env.remove).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Remove ad account' }));
     expect(env.remove).toHaveBeenCalledWith('ada_9');
+  });
+});
+
+describe('WeldAds: switching ad accounts', () => {
+  it('turns each one on or off by its name', async () => {
+    env.accounts = [
+      { id: 'ada_1', connectionId: 'adc_1', name: 'Shop', platformAccountId: '1001', isSelected: true },
+      { id: 'ada_2', connectionId: 'adc_1', name: 'Bakery', platformAccountId: '1002', isSelected: false },
+    ];
+    const user = userEvent.setup();
+    render(<WeldAdsAccountsPage />);
+    expect(screen.getAllByRole('switch').map((toggle) => toggle.getAttribute('aria-label'))).toEqual(['Bakery', 'Shop']);
+    await user.click(screen.getByRole('switch', { name: 'Bakery' }));
+    await user.click(screen.getByRole('switch', { name: 'Shop' }));
+    expect(env.select.mock.calls).toEqual([[{ id: 'ada_2', isSelected: true }], [{ id: 'ada_1', isSelected: false }]]);
+  });
+
+  it('says why one could not be switched, and can be tried again', async () => {
+    env.select.mockRejectedValue(new Error('Not allowed'));
+    const user = userEvent.setup();
+    render(<WeldAdsAccountsPage />);
+    await user.click(screen.getByRole('switch', { name: 'Shop' }));
+    await waitFor(() => expect(env.error).toHaveBeenCalledWith('Not allowed'));
+    expect(screen.getByRole('switch', { name: 'Shop' })).toBeEnabled();
+  });
+
+  it('changes nothing for someone who may only read', () => {
+    env.denied = true;
+    render(<WeldAdsAccountsPage />);
+    expect(screen.getByRole('switch', { name: 'Shop' })).toBeDisabled();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

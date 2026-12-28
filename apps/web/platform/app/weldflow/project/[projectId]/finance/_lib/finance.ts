@@ -25,6 +25,12 @@ export function formatMoney(
   }
 }
 
+/** An exact amount: the cents only when there are any ("€24,500", "€24,500.50"). */
+export function formatExactMoney(value: number | string | null | undefined, currency: string | null | undefined, intlLocale: string): string {
+  const cents = Math.round(Number(value ?? 0) * 100) % 100 !== 0;
+  return formatMoney(value === null || value === undefined ? value : String(value), currency ?? null, intlLocale, cents ? 2 : 0);
+}
+
 /** `+€1.200` or `−€300`: a variance with its sign. */
 export function formatSigned(
   value: string | null | undefined,

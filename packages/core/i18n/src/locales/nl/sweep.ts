@@ -1659,7 +1659,8 @@ export const sweep = {
     "editTask": "Taak bewerken",
     "duplicate": "Dupliceren",
     "deleteTask": "Taak verwijderen",
-    "details": "Details"
+    "details": "Details",
+    "removeBreak": "Pauze verwijderen"
   },
   "entities": {
     "activityLabel": "Activiteit",
@@ -2656,7 +2657,13 @@ export const sweep = {
       "deleteRoleTitle": "Rol verwijderen",
       "deleteRoleDescription": "Weet je zeker dat je \"{name}\" wilt verwijderen? Leden met deze rol verliezen de bijbehorende rechten.",
       "custom": "Aangepast",
-      "edit": "Bewerken"
+      "edit": "Bewerken",
+      "systemDescriptions": {
+        "owner": "Volledige toegang tot alle instellingen en gegevens van de werkruimte",
+        "admin": "Kan teamleden, rollen en de meeste instellingen beheren",
+        "member": "Standaardtoegang tot toegewezen apps en functies",
+        "viewer": "Kan gegevens van de werkruimte alleen bekijken",
+      }
     },
     "team": {
       "filters": {
@@ -2691,7 +2698,6 @@ export const sweep = {
         "member": "Lid",
         "email": "E-mail",
         "role": "Rol",
-        "teams": "Teams"
       },
       "unknown": "Onbekend",
       "guestTooltip": "Externe gast — ziet alleen kanalen waarvoor deze is uitgenodigd",
@@ -2703,7 +2709,6 @@ export const sweep = {
         "title": "Medewerker-lid",
         "description": "Medewerker-leden hebben vaste toegang: Mijn HR (hun eigen medewerkerrecord) en WeldChat. Ze hebben geen rol, en app-toegang of uitzonderingen op rechten zijn niet van toepassing. Wil je ze meer geven, verwijder ze dan en nodig ze opnieuw uit als teamlid."
       },
-      "noTeams": "Geen teams",
       "resendInvite": "Uitnodiging opnieuw verzenden",
       "cancelInvite": "Uitnodiging annuleren",
       "removeMember": "Lid verwijderen",
@@ -3545,6 +3550,8 @@ export const sweep = {
       "duplicate": "Dupliceren",
       "duplicateFailedToast": "Dupliceren van whiteboard mislukt",
       "duplicatedToast": "Whiteboard gedupliceerd",
+      "inProject": "In welk project?",
+      "viewOnly": "Je kunt dit project alleen bekijken. Vraag een projectbeheerder om toegang om whiteboards toe te voegen.",
       "emptyDescription": "Maak je eerste whiteboard om te beginnen.",
       "emptyTitle": "Geen whiteboards gevonden",
       "last3Months": "Laatste 3 maanden",

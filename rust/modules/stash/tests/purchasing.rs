@@ -1908,3 +1908,76 @@ async fn a_supplier_edit_keeps_its_status_and_currency() {
     assert!(supplier["email"].is_null(), "{supplier}");
     assert!(supplier["defaultLeadTimeDays"].is_null(), "{supplier}");
 }
+
+/// The body the "New purchase order" screen sends, and what the list then
+/// shows while the lines change.
+#[tokio::test]
+async fn a_new_order_takes_dates_and_keeps_its_totals() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db.clone(), ALL);
+    let (status, body) = h
+        .call(
+            "POST",
+            "/purchase-orders",
+            Some(json!({
+                "supplierName": "Vis", "expectedDate": "2027-01-15T00:00:00.000Z",
+                "orderDate": null, "currency": "EUR", "shippingTotal": 10, "discountTotal": 0,
+            })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let id = body["data"]["id"].as_str().expect("id").to_owned();
+    let path = format!("/purchase-orders/{id}");
+    let items = format!("{path}/items");
+    let order = async || h.call("GET", &path, None).await.1["data"].clone();
+
+    let created = order().await;
+    assert_eq!(created["expectedDate"], "2027-01-15T00:00:00.000Z");
+    assert_eq!(created["total"], "10.00");
+    let number = created["poNumber"].as_str().expect("a number");
+    assert!(number.starts_with("PO-"), "{number}");
+
+    let line = json!({ "name": "Lamp", "quantityOrdered": 2, "unitPrice": 7.5, "taxPercent": 20 });
+    let (status, body) = h.call("POST", &items, Some(line)).await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let line = format!("{items}/{}", body["data"]["id"].as_str().expect("line id"));
+    let with_line = order().await;
+    assert_eq!(with_line["total"], "28.00");
+    assert_eq!(with_line["itemCount"], 1);
+
+    let (status, _) = h
+        .call("PATCH", &line, Some(json!({ "quantityOrdered": 1 })))
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(order().await["total"], "19.00");
+
+    let edit = json!({ "shippingTotal": 0, "discountTotal": 4, "expectedDate": null });
+    let (status, body) = h.call("PATCH", &path, Some(edit)).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let edited = order().await;
+    assert_eq!(edited["total"], "5.00");
+    assert!(edited["expectedDate"].is_null(), "{edited}");
+
+    let (status, _) = h.call("DELETE", &line, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(order().await["itemCount"], 0);
+}
+
+#[tokio::test]
+async fn an_order_refuses_a_bad_date_and_a_negative_amount() {
+    let Some(db) = tenant() else { return };
+    let h = harness(db, ALL);
+    for (key, value) in [
+        ("expectedDate", json!("next week")),
+        ("orderDate", json!("")),
+        ("shippingTotal", json!(-1)),
+        ("discountTotal", json!("-0.01")),
+        ("discountTotal", json!("a lot")),
+    ] {
+        let (status, body) = h
+            .call("POST", "/purchase-orders", Some(json!({ key: value })))
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["error"]["issues"][0]["path"], json!([key]), "{body}");
+    }
+}

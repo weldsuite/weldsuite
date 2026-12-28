@@ -43,7 +43,8 @@ import {
 } from "@weldsuite/ui/components/dropdown-menu"
 import { cn } from "@/lib/utils"
 import { useI18n } from "@/lib/i18n/provider"
-import { getIntlLocale } from "@/lib/i18n/date-locale"
+import { formatDateTimeNow } from "@/lib/i18n/date-time"
+import { createQuietTranslator, entityTypeLabel } from "@/app/settings/activity/activity-format"
 import { ExpandingSearchInput } from "@/components/settings/expanding-search-input"
 import { FilterPills, type ActiveFilter, type FilterConfig } from "@/components/entity-list"
 import { getLocale } from "@weldsuite/i18n"
@@ -63,15 +64,7 @@ import {
 
 function formatDate(dateString: string | null) {
   if (!dateString) return null
-  const date = new Date(dateString)
-  const isCurrentYear = date.getFullYear() === new Date().getFullYear()
-  return date.toLocaleString(getIntlLocale(getLocale()), {
-    ...(isCurrentYear ? {} : { year: "numeric" }),
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
+  return formatDateTimeNow(new Date(dateString))
 }
 
 function statusBadgeClasses(status: string) {
@@ -106,6 +99,8 @@ interface EventPickerProps {
 }
 
 function EventPicker({ events, selected, onToggle }: Readonly<EventPickerProps>) {
+  const { t } = useI18n()
+  const tr = React.useMemo(() => createQuietTranslator(t), [t])
   const groups = React.useMemo(() => {
     // An existing webhook can still list an event the picker no longer offers
     // (a legacy name such as customer.created). Show it so it can be unticked.
@@ -129,8 +124,8 @@ function EventPicker({ events, selected, onToggle }: Readonly<EventPickerProps>)
     <div className="max-h-64 overflow-y-auto space-y-3 border rounded-md p-3">
       {groups.map(([entity, entityEvents]) => (
         <div key={entity}>
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-            {entity}
+          <div className="mb-1 text-xs font-semibold text-muted-foreground">
+            {entityTypeLabel(entity, tr)}
           </div>
           <div className="grid grid-cols-2 gap-1">
             {entityEvents.map((e) => (

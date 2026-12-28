@@ -49,6 +49,12 @@ pub enum ServiceId {
     Notion,
     Airtable,
     Asana,
+    /// Facebook and Instagram for WeldSocial. Not `meta`: that id stands in
+    /// stored opt-ins given for ads (ADR OPS-029).
+    #[serde(rename = "meta-social")]
+    MetaSocial,
+    #[serde(rename = "linkedin")]
+    LinkedIn,
 }
 
 /// Whose account with the service the calls use.
@@ -336,6 +342,32 @@ pub const SERVICES: &[Service] = &[
             "WeldConnect's Asana steps",
         )],
     },
+    Service {
+        id: ServiceId::MetaSocial,
+        name: "Facebook and Instagram",
+        company: "Meta Platforms, Inc.",
+        country: "US",
+        data: "The posts you publish with their pictures, and the names of the Pages and accounts you connect",
+        account: Account::Workspace,
+        uses: &[used(
+            "social",
+            "social-meta",
+            "Publishing from WeldSocial to Facebook and Instagram",
+        )],
+    },
+    Service {
+        id: ServiceId::LinkedIn,
+        name: "LinkedIn",
+        company: "LinkedIn Corporation (Microsoft)",
+        country: "US",
+        data: "The posts you publish with their pictures, and the names of the Pages you connect",
+        account: Account::Workspace,
+        uses: &[used(
+            "social",
+            "social-linkedin",
+            "Publishing from WeldSocial to LinkedIn",
+        )],
+    },
 ];
 
 impl ServiceId {
@@ -365,6 +397,8 @@ impl ServiceId {
             Self::Notion => "notion",
             Self::Airtable => "airtable",
             Self::Asana => "asana",
+            Self::MetaSocial => "meta-social",
+            Self::LinkedIn => "linkedin",
         }
     }
 

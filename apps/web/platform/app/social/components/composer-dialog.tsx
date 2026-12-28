@@ -32,6 +32,7 @@ import {
   useUpdateSocialPost,
   useCreateSocialMedia,
   useCreateSocialApproval,
+  usePublishSocialPost,
 } from '@/hooks/queries/use-social-queries';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import type { SocialAccount, SocialMedia } from '@weldsuite/app-api-client/domains/social';
@@ -42,7 +43,7 @@ import {
   zonedWallClockToInstant,
   TIMEZONES,
 } from '@/lib/timezones';
-import { isMediaUrl, toastError } from '../lib/feedback';
+import { isConnected, isMediaUrl, toastError } from '../lib/feedback';
 import { AddAccountDialog } from './add-account-dialog';
 
 interface SocialPost {
@@ -124,6 +125,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
   const updatePost = useUpdateSocialPost();
   const createMedia = useCreateSocialMedia();
   const createApproval = useCreateSocialApproval();
+  const publishPost = usePublishSocialPost();
   const { uploadFile, isUploading } = useFileUpload({
     folder: 'social-media',
     entityType: 'social',
@@ -270,6 +272,28 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
     }
   };
 
+  const publishes = accounts.some(isConnected);
+  const canPublishNow =
+    can('posts:update') && accounts.some((account) => isConnected(account) && selectedAccountIds.includes(account.id));
+
+  /** Save the post, then have it published within a minute. */
+  const handlePublishNow = async () => {
+    try {
+      let postId = editPost?.id;
+      if (postId) {
+        await updatePost.mutateAsync({ id: postId, ...buildPostData('draft') });
+      } else {
+        const res = await createPost.mutateAsync(buildPostData('draft'));
+        postId = res.data.id;
+      }
+      await publishPost.mutateAsync(postId);
+      toast.success(t.social.publishing.publishStarted);
+      onOpenChange(false);
+    } catch (err) {
+      toastError(t.social.publishing.publishFailed, err);
+    }
+  };
+
   const approvalRequired =
     Boolean(settingsData?.data?.defaultApprovalRequired) &&
     !approvalStands(editPost, { content, accountIds: selectedAccountIds, mediaIds: selectedMediaIds });
@@ -370,6 +394,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
     createPost.isPending ||
     updatePost.isPending ||
     createApproval.isPending ||
+    publishPost.isPending ||
     createMedia.isPending ||
     isUploading;
 
@@ -421,7 +446,11 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
                       />
                       <SocialPlatformIcon platform={account.platform} colored className="h-4 w-4" />
                       <span className="min-w-0 flex-1 truncate text-sm">{named}</span>
-                      <span className="shrink-0 text-xs text-muted-foreground">{platformName}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {publishes && !isConnected(account)
+                          ? `${platformName} · ${t.social.publishing.planning}`
+                          : platformName}
+                      </span>
                     </label>
                   );
                 })}
@@ -582,6 +611,11 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
           >
             {t.social.posts.saveDraft}
           </Button>
+          {!scheduleMode && !approvalRequired && canPublishNow && (
+            <Button onClick={() => void handlePublishNow()} disabled={isLoading || !content}>
+              {t.social.publishing.publishNow}
+            </Button>
+          )}
           {scheduleMode && approvalRequired && (
             <Button
               variant="secondary"

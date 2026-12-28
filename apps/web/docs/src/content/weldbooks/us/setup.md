@@ -16,12 +16,12 @@ A US entity tells WeldBooks how your business is organized and which federal ret
 
 ## Create the entity
 
-1. Go to **Settings** → **Entities** and open the **Accounting** tab.
+1. Go to **Settings** → **Bookkeeping & payroll** and open the **Accounting** tab.
 2. Click **New entity**.
 3. Under **Jurisdiction**, choose **United States**. The page switches to the **New US entity** form.
 4. Fill in the cards described below, then click **Create entity**.
 
-If WeldBooks has no entity yet, it opens a short **Create entity** dialog instead. You can choose the United States there, then open the entity from **Settings** → **Entities** afterwards to fill in its legal form, tax IDs and accounting settings. An entity created this way starts with the equity accounts of a sole proprietor; for a partnership or corporation, check the equity section of your chart once the legal form is set and add the accounts you need.
+If WeldBooks has no entity yet, it opens a short **Create entity** dialog instead. You can choose the United States there, then open the entity from **Settings** → **Bookkeeping & payroll** afterwards to fill in its legal form, tax IDs and accounting settings. An entity created this way starts with the equity accounts of a sole proprietor; for a partnership or corporation, check the equity section of your chart once the legal form is set and add the accounts you need.
 
 ### Business
 
@@ -86,7 +86,7 @@ Every income and expense account points at a line of your return (a **tax line**
 
 ## Change the entity later
 
-Open **Entities** and click the entity to edit it. Besides the fields above you can maintain its bank details (with the routing number) and lock dates. The address and contact details belong to the company: change them in **Settings > Legal entities**.
+Open **Bookkeeping & payroll** and click the entity to edit it. Besides the fields above you can maintain its bank details (with the routing number) and lock dates. The address and contact details belong to the company: change them in **Settings > Legal entities**.
 
 ### When the tax classification changes
 

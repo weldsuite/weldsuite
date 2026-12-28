@@ -403,15 +403,15 @@ export function AppStoreClient({ initialApps, canManage = false, canDevelop = fa
                           <div className="w-10 h-10 rounded-[0.625rem] bg-white dark:bg-background border border-gray-200 dark:border-border flex items-center justify-center shrink-0">
                             <AppLogo code={app.code} />
                           </div>
-                          <div className="relative top-px">
-                            <div className="flex items-center gap-1.5 mb-px">
+                          <div className={cn('relative top-px min-w-0', app.isInstalled && 'pr-16')}>
+                            <div className="flex flex-wrap items-center gap-1.5 mb-px">
                               <h3 className="text-[0.9375rem] font-semibold text-foreground m-0">
                                 {app.name}
                               </h3>
                               {betaAppCodes?.has(app.code) && <BetaBadge variant="inline" />}
                             </div>
                             <p className="text-xs text-muted-foreground m-0">
-                              {app.category}
+                              {categoryLabel[category] ?? app.category}
                             </p>
                           </div>
                         </div>

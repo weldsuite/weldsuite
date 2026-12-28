@@ -58,6 +58,9 @@ function createEditorRenderer(data: EditorData) {
   return function renderEditor({ actionsRef, setDirty }: ShellRenderProps) {
     return (
       <WorkflowEditorClient
+        // The editor copies the workflow into its own state, so going straight
+        // from one workflow to another has to start a new editor.
+        key={data.workflow.id}
         {...data}
         hideNavTabs
         actionsPortalRef={actionsRef}

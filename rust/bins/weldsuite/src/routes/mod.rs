@@ -1567,11 +1567,72 @@ impl weldsuite_ports::DynOutboundHttp for NoOutbound {
     }
 }
 
-/// WeldSocial's handle on the app: events.
+/// WeldSocial's handle on the app: events, and publishing where an app at a
+/// network is set up.
 fn social_state(state: &AppState) -> weldsuite_social::SocialState {
     weldsuite_social::SocialState {
         events: state.infra.events.clone(),
+        publishing: social_publishing(state.workspaces.master()),
     }
+}
+
+/// WeldSuite's apps at the social networks (ADR SOC-009), from
+/// `SOCIAL_META_APP_ID` and `SOCIAL_META_APP_SECRET` (Facebook, Instagram)
+/// and `SOCIAL_LINKEDIN_CLIENT_ID` and `SOCIAL_LINKEDIN_CLIENT_SECRET`. None
+/// without any of them: accounts are then added by hand, for planning.
+pub(crate) fn social_publishing(
+    master: &weldsuite_db::PgPool,
+) -> Option<Arc<weldsuite_social::Publishing>> {
+    let env = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
+    let app = |id: &str, secret: &str| {
+        env(id)
+            .zip(env(secret))
+            .map(|(id, secret)| weldsuite_social::AppKeys { id, secret })
+    };
+    let meta = app("SOCIAL_META_APP_ID", "SOCIAL_META_APP_SECRET");
+    let linkedin = app("SOCIAL_LINKEDIN_CLIENT_ID", "SOCIAL_LINKEDIN_CLIENT_SECRET");
+    if meta.is_none() && linkedin.is_none() {
+        return None;
+    }
+    let public_url = env("PUBLIC_URL");
+    let (Some(public_url), Some(state_secret), Some(http), Some(media_http)) = (
+        public_url,
+        env("INTERNAL_API_SECRET"),
+        shared_outbound(),
+        connect_http(),
+    ) else {
+        tracing::warn!("WeldSocial publishing is off: it needs PUBLIC_URL and INTERNAL_API_SECRET");
+        return None;
+    };
+    Some(Arc::new(weldsuite_social::Publishing {
+        keyring: weldsuite_db::Keyring {
+            v1: env("DATABASE_ENCRYPTION_KEY"),
+            v2: env("DATABASE_ENCRYPTION_KEY_V2"),
+        },
+        app_url: env("PUBLIC_APP_URL").unwrap_or_else(|| public_url.clone()),
+        public_url,
+        state_secret,
+        meta,
+        linkedin,
+        http,
+        media_http,
+        master: master.clone(),
+    }))
+}
+
+/// The address the social networks send a member back to, ahead of the
+/// session: its signed state says whose connection it is.
+fn social_public(state: &AppState) -> Router<AppState> {
+    let publishing = mounts("social")
+        .then(|| social_publishing(state.workspaces.master()))
+        .flatten();
+    publishing.map_or_else(Router::new, |publishing| {
+        weldsuite_social::public_router(weldsuite_social::SocialPublicState {
+            events: state.infra.events.clone(),
+            workspaces: Arc::clone(&state.workspaces),
+            publishing,
+        })
+    })
 }
 
 /// WeldMeet (`weldsuite-meet`): meet-api's `/api/meetings`,
@@ -2360,6 +2421,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(reach_public(state))
         .merge(books::public(state))
         .merge(commerce_public(state))
+        .merge(social_public(state))
         .merge(host::public(state))
         .merge(flow_public(state))
         .merge(slides_public(state))

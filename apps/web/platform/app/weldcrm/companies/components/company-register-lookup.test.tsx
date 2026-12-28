@@ -87,6 +87,7 @@ describe('CompanyRegisterLookup', () => {
 
     lookup.searchKvk.mockResolvedValue({
       available: true,
+      details: true,
       results: [
         { kvkNumber: '68750110', branchNumber: null, name: 'Test BV Donald', kind: 'rechtspersoon', street: null, city: null },
         { kvkNumber: '69599068', branchNumber: '000038509504', name: 'Bolderbast', kind: 'nevenvestiging', street: 'Oosterwal', city: 'Lochem' },
@@ -107,10 +108,40 @@ describe('CompanyRegisterLookup', () => {
     );
   });
 
+  it('fills in from the hit alone when the paid details are off', async () => {
+    const onFill = vi.fn();
+    render(<CompanyRegisterLookup onFill={onFill} />);
+    lookup.searchKvk.mockResolvedValue({
+      available: true,
+      details: false,
+      results: [
+        { kvkNumber: '69599068', branchNumber: '000038509504', name: 'Bolderbast', kind: 'nevenvestiging', street: 'Oosterwal', city: 'Lochem', country: 'NL' },
+        { kvkNumber: '68750110', branchNumber: null, name: 'Test BV Donald', kind: 'rechtspersoon', street: null, city: null, country: null },
+      ],
+    });
+    const options = await search('Bolderbast');
+    await pick(options[0]?.value ?? '');
+    expect(onFill).toHaveBeenLastCalledWith({
+      source: 'kvk',
+      name: 'Bolderbast',
+      registrationNumber: '69599068',
+      primaryAddress: { line1: 'Oosterwal', street: 'Oosterwal', city: 'Lochem', country: 'NL' },
+    });
+    await pick(options[1]?.value ?? '');
+    expect(onFill).toHaveBeenLastCalledWith({
+      source: 'kvk',
+      name: 'Test BV Donald',
+      registrationNumber: '68750110',
+      primaryAddress: undefined,
+    });
+    expect(lookup.kvkDetails).not.toHaveBeenCalled();
+  });
+
   it('asks the branch profile for a branch office', async () => {
     render(<CompanyRegisterLookup onFill={vi.fn()} />);
     lookup.searchKvk.mockResolvedValue({
       available: true,
+      details: true,
       results: [{ kvkNumber: '69599068', branchNumber: '000038509504', name: 'Bolderbast', kind: 'nevenvestiging' }],
     });
     const [option] = await search('Bolderbast');
@@ -172,6 +203,7 @@ describe('CompanyRegisterLookup', () => {
 
     lookup.searchKvk.mockResolvedValue({
       available: true,
+      details: true,
       results: [{ kvkNumber: '68750110', name: 'Test BV Donald', kind: 'rechtspersoon' }],
     });
     const [option] = await search('Donald');

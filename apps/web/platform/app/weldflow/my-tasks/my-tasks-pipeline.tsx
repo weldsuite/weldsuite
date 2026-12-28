@@ -269,7 +269,7 @@ function TaskCard({ task, availableLabels = [], priorityConfig, unassignedLabel,
           <span className="text-sm text-gray-600 dark:text-muted-foreground">
             {task.duration != null
               ? formatDuration(task.duration)
-              : `${task.estimatedHours}h`}
+              : `${Number(task.estimatedHours)}h`}
           </span>
         </div>
       )}
@@ -316,6 +316,7 @@ function TaskCard({ task, availableLabels = [], priorityConfig, unassignedLabel,
 // ---------- ColumnHeader ----------
 
 function ColumnHeader({ column, taskCount, onAddTask }: Readonly<{ column: PipelineColumn; taskCount: number; onAddTask: () => void }>) {
+  const { t } = useI18n();
   return (
     <div className="mb-0">
       <div className="flex items-center justify-between mb-1 rounded-md px-2 py-1 -mx-2 transition-colors group hover:bg-gray-100 dark:hover:bg-secondary">
@@ -329,7 +330,8 @@ function ColumnHeader({ column, taskCount, onAddTask }: Readonly<{ column: Pipel
         <Button
           variant="ghost"
           size="icon"
-          className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:bg-gray-200 dark:hover:bg-accent"
+          aria-label={t.projects.pipeline.addTask}
+          className="h-6 w-6 focus-visible:opacity-100 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:bg-gray-200 dark:hover:bg-accent"
           onClick={onAddTask}
         >
           <Plus className="h-3 w-3" />
@@ -492,6 +494,7 @@ export function MyTasksPipeline({
                   variant="outline"
                   size="sm"
                   className={cn("h-8 w-8 p-0 flex-shrink-0 transition-opacity duration-200", searchOpen && "opacity-0 pointer-events-none absolute")}
+                  aria-label={t.projects.myTasks.pipeline.searchPlaceholder}
                   onClick={() => { setSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 100); }}
                 >
                   <Search className="h-4 w-4" />

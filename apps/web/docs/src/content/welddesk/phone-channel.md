@@ -13,7 +13,7 @@ Calls to the numbers you get in WeldCall don't use Telnyx: you take them in the 
 
 ## Get a phone number
 
-Phone numbers belong to the workspace and are managed in **Settings** → **Phone Numbers**. See [Phone numbers](/weldcall/phone-numbers).
+Phone numbers belong to the workspace and are managed in **Settings** → **Phone numbers**. See [Phone numbers](/weldcall/phone-numbers).
 
 1. Get a number there.
 2. Go to **Settings** → **Apps** → **WeldDesk** → **Phone**. Your numbers are listed, each with what happens when someone calls.

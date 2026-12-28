@@ -232,7 +232,7 @@ fn read_create(issues: &mut Issues, f: &Map<String, Value>, raw: &Js) -> Update 
     put(&mut d, "estimatedHours", hours);
     let duration = number(issues, f, "duration", optional, false);
     put(&mut d, "duration", duration);
-    let points = number(issues, f, "storyPoints", optional, false);
+    let points = number(issues, f, "storyPoints", optional, true);
     put(&mut d, "storyPoints", points);
     for key in ["labels", "tags"] {
         let field = strings(issues, f, key, optional);
@@ -324,7 +324,7 @@ fn read_update(issues: &mut Issues, f: &Map<String, Value>, raw: &Js) -> Update 
     }
     let duration = number(issues, f, "duration", nullish, false);
     put(&mut d, "duration", duration);
-    let points = number(issues, f, "storyPoints", nullish, false);
+    let points = number(issues, f, "storyPoints", nullish, true);
     put(&mut d, "storyPoints", points);
     for key in ["labels", "tags"] {
         let field = strings(issues, f, key, optional);

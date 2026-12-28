@@ -857,6 +857,14 @@ config:
 #                                WeldBooks' entities connect the same way with this app: register
 #                                https://app.<domain>/public/weldbooks/mollie/callback as well
 #                                (both redirect URIs on the Connect app)
+#   SOCIAL_META_APP_ID           WeldSocial's app at Meta (Facebook Pages and Instagram; ADR
+#   SOCIAL_META_APP_SECRET       SOC-009), both or neither. Its redirect URI is
+#                                https://app.<domain>/api/social-accounts/callback/meta
+#   SOCIAL_LINKEDIN_CLIENT_ID    WeldSocial's app at LinkedIn (Pages; Community Management API),
+#   SOCIAL_LINKEDIN_CLIENT_SECRET  both or neither. Its redirect URI is
+#                                https://app.<domain>/api/social-accounts/callback/linkedin
+#                                Without an app its networks' accounts are added by hand, for
+#                                planning, and nothing is published
 #   BOOKS_DOCUMENT_TOKEN_SECRET  WeldBooks' document links and Mollie webhook references are signed
 #                                with it (optional: unset, derived from the field encryption key)
 #   APNS_KEY_ID / APNS_TEAM_ID / APNS_PRIVATE_KEY  WeldChat's call ring on iPhones: an APNs auth
@@ -2729,6 +2737,13 @@ cron:
       enabled: true
       schedule: "25 4 * * *"
       activeDeadlineSeconds: 3000
+    # WeldSocial: publish the posts whose time has come, for the workspaces
+    # the social_publish due index lists. Nothing without SOCIAL_META_* or
+    # SOCIAL_LINKEDIN_* in the Secret.
+    social-publish:
+      enabled: true
+      schedule: "* * * * *"
+      activeDeadlineSeconds: 900
     # WeldMail: hard-delete mail that has been in Trash or Spam, or deleted,
     # for more than 30 days, for the workspaces the mail_purge due index
     # lists. A mailbox can keep its Trash and Spam (Settings, Apps,

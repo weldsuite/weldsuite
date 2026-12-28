@@ -8,6 +8,7 @@ export const flowPortfolio = {
     retry: 'Reintentar',
     loadFailed: 'No se pudo cargar.',
     saveFailed: 'No se pudo guardar.',
+    amountInvalid: 'Escribe el importe sin separador de miles, por ejemplo 45000.',
     saved: 'Guardado',
     hours: '{hours} h',
     hoursPerWeek: '{hours} h/semana',

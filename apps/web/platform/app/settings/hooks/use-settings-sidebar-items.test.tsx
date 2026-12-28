@@ -124,19 +124,19 @@ describe('useSettingsSidebarItems for private people', () => {
       'Plans',
       'Billing',
       'Workspace details',
-      'Data Export',
+      'Data export',
     ]);
   });
 
   it('has no members and no AI on the free plan of one person', () => {
     env.personal = { isPersonal: true, hasMembers: false, hasAi: false };
     setRuntimeConfig(EU);
-    expect(workspacePages()).toEqual(['Services outside the EU', 'Plans', 'Billing', 'Workspace details', 'Data Export']);
+    expect(workspacePages()).toEqual(['Services outside the EU', 'Plans', 'Billing', 'Workspace details', 'Data export']);
   });
 
   it('keeps every page of a company', () => {
     expect(workspacePages()).toEqual(
-      expect.arrayContaining(['Team Members', 'Roles & Permissions', 'Single sign-on', 'Business Settings', 'API Keys', 'Integrations', 'Activity Log']),
+      expect.arrayContaining(['Team members', 'Roles & permissions', 'Single sign-on', 'Business settings', 'API keys', 'Integrations', 'Activity log']),
     );
   });
 

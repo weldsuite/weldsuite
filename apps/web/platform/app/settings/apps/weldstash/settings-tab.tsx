@@ -42,16 +42,14 @@ export function SettingsTab() {
   const t = getTranslations('weldstashReplenishment').settings;
   const settings = useReplenishmentSettings();
 
-  if (settings.isLoading) return <SettingsTabFormSkeleton className="mx-auto p-6" />;
+  if (settings.isLoading) return <SettingsTabFormSkeleton />;
   if (settings.isError || !settings.data) {
     return (
-      <div className="p-6">
-        <ErrorState message={(settings.error as Error)?.message || t.loadError} onRetry={() => void settings.refetch()} />
-      </div>
+      <ErrorState message={(settings.error as Error)?.message || t.loadError} onRetry={() => void settings.refetch()} />
     );
   }
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <SettingsForm settings={settings.data} />
       <ImportsSection settings={settings.data} />
     </div>
@@ -90,7 +88,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
       control={form.control}
       name={name}
       render={({ field }) => (
-        <FormItem>
+        <FormItem className="content-start">
           <FormLabel>{label}</FormLabel>
           <div className="flex items-center gap-2">
             <FormControl>
@@ -159,7 +157,8 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
                 control={form.control}
                 name="historyCutoverDate"
                 render={({ field }) => (
-                  <FormItem>
+                  // Kept at the top: the longer hint beside it would stretch the rows apart.
+                  <FormItem className="content-start">
                     <FormLabel>{t.cutover}</FormLabel>
                     <FormControl>
                       <Input type="date" className="w-44" disabled={!canManage} {...field} />
@@ -173,7 +172,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
                 control={form.control}
                 name="runHourUtc"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="content-start">
                     <FormLabel>{t.runHour}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange} disabled={!canManage}>
                       <FormControl>

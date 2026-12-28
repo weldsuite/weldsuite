@@ -113,6 +113,7 @@ export const flowFinance = {
       committed: 'Committed',
       details: 'Details',
     },
+    untitled: 'No description',
     timeTitle: 'Time entries, week {week}',
     timeMeta: '{hours} approved hours, {people} people',
     emptyTitle: 'No costs found',

@@ -77,7 +77,7 @@ While a return of a past period is not filed, it shows as **Tax return to file**
 
 A sole trader (eenmanszaak) has two numbers: the VAT ID (btw-id) that goes on invoices, and the omzetbelastingnummer the VAT return is filed under. Digipoort needs the second one. You find it in the letter from the Belastingdienst.
 
-1. Go to **Settings** → **Entities** and open the entity.
+1. Go to **Settings** → **Bookkeeping & payroll** and open the entity.
 2. Under **Tax identifiers**, fill in **Omzetbelastingnummer (sole traders)**.
 3. Click **Save changes**.
 
@@ -127,7 +127,7 @@ When your WeldSuite files through Digipoort, click **File** next to the declarat
 
 If your business uses the small business scheme (kleineondernemersregeling):
 
-1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+1. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
 2. Under **Small business scheme (KOR)**, turn on **This business uses the KOR**.
 3. Enter the **Start date** from the letter of the Belastingdienst and click **Save**.
 
@@ -154,7 +154,7 @@ From 80% of the limit on, WeldBooks warns you on the card and on new invoices. T
 With the EU-KOR you charge no VAT to consumers in the EU countries you registered for, as long as your turnover stays below each country's own limit and below €100,000 per calendar year in the whole EU. Every quarter you report your turnover per country to the Belastingdienst.
 
 1. Register for the EU-KOR with the Belastingdienst.
-2. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+2. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
 3. Under **Small business scheme in other EU countries (EU-KOR)**, enter the **Start date**.
 4. Choose each country under **Add a country**, and enter its **Turnover limit** in euros. WeldBooks does not know these limits: they differ per country and can change.
 5. Click **Save**.
@@ -174,7 +174,7 @@ Goods you send to consumers in other EU countries, and digital services you sell
 ### Set up the OSS
 
 1. Register for the OSS with the Belastingdienst.
-2. Go to **Settings** → **Entities**, open the entity and go to the **Registrations** tab. Add an **EU One-Stop Shop (OSS) number** with the date it starts on.
+2. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **Registrations** tab. Add an **EU One-Stop Shop (OSS) number** with the date it starts on.
 
 From that date, an invoice to a customer without a VAT number in another EU country starts with the VAT rate of that country. The **Tax rate** list of each line has the rates of the country, for goods and for services. Choose your own Dutch rate for a service that is not digital, such as an hour of advice: that keeps Dutch VAT.
 
@@ -212,7 +212,7 @@ When a customer won't pay, use **Mark as uncollectible** on the invoice. The VAT
 
 The Belastingdienst asks for an XAF 4.0 audit file during an audit. It is also a handy way to hand your books to an accountant who uses other software.
 
-1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+1. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
 2. Under **Auditfile (XAF 4.0)**, choose the year.
 3. Click **Download auditfile**.
 

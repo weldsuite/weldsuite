@@ -20,8 +20,8 @@ use serde_json::{Map, Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{
-    CHAT_CHANNEL_CREATED, CHAT_CHANNEL_JOINED, CHAT_CHANNEL_LEFT, CHAT_CHANNEL_UPDATED,
-    CHAT_MESSAGE_CREATED,
+    CHAT_CHANNEL_ARCHIVED, CHAT_CHANNEL_CREATED, CHAT_CHANNEL_DELETED, CHAT_CHANNEL_JOINED,
+    CHAT_CHANNEL_LEFT, CHAT_CHANNEL_UPDATED, CHAT_MESSAGE_CREATED,
 };
 use weldsuite_chat_domain::agents::{agent_viewer_for, inaccessible_agent_ids};
 use weldsuite_chat_domain::entity::{self, can_post_in_record_chat};
@@ -778,6 +778,19 @@ async fn update_inner(
         .exec(&orm(&caller.db))
         .await?;
     let updated = channel_row(&caller.db, id).await?;
+    let archived = update.get("isArchived") == Some(&Value::Bool(true))
+        && existing["isArchived"] != Value::Bool(true);
+    let row = updated.as_ref().unwrap_or(&existing);
+    caller.publish(
+        state,
+        if archived {
+            CHAT_CHANNEL_ARCHIVED
+        } else {
+            CHAT_CHANNEL_UPDATED
+        },
+        id,
+        &json!({ "id": id, "name": row["name"], "type": row["type"] }),
+    );
     Caller::realtime(state)
         .channel_updated(id, Value::Object(update))
         .await;
@@ -868,6 +881,7 @@ async fn remove_one(
         Caller::realtime(&state)
             .channel_updated(&id, json!({ "deleted": true }))
             .await;
+        caller.publish(&state, CHAT_CHANNEL_DELETED, &id, &json!({ "id": id }));
         Ok(NoContent.into_response())
     }
     .await;

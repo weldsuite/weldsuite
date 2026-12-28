@@ -53,7 +53,7 @@ function Row({ icon, label, children }: Readonly<{ icon: ReactNode; label: strin
 }
 
 const FIELD_BUTTON =
-  'group/field -mx-[5px] inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 self-start rounded-md px-[5px] text-left text-sm transition-colors hover:bg-transparent dark:hover:bg-transparent';
+  'group/field -mx-[5px] inline-flex h-8 max-w-[calc(100%+10px)] cursor-pointer items-center gap-1.5 self-start rounded-md px-[5px] text-left text-sm transition-colors hover:bg-transparent dark:hover:bg-transparent';
 
 interface Props {
   task: TaskRow;
@@ -304,7 +304,8 @@ function PointsField({ task }: Readonly<Props>) {
         onKeyDown={(event) => {
           if (event.key === 'Enter') event.currentTarget.blur();
         }}
-        className="h-8 w-28 text-sm"
+        // No box until it is used, like the other fields; wide enough for "No estimate" in every language.
+        className="-mx-[5px] h-8 w-44 max-w-full border-transparent bg-transparent px-[5px] text-sm shadow-none hover:border-input focus-visible:border-ring dark:bg-transparent"
       />
     </Row>
   );

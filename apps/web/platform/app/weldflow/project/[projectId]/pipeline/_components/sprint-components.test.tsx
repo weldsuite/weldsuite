@@ -110,13 +110,21 @@ describe('SprintStatusBadge', () => {
 });
 
 describe('SprintBar', () => {
+  it('says the sprint has ended once its last day is over', () => {
+    render(wrap(<SprintBar projectId="p1" sprints={[sprint('A', 'active')]} sprint={sprint('A', 'active', { startDate: '2020-11-01', endDate: '2020-11-14' })} />));
+    expect(screen.getByText(/· Ended/)).toBeInTheDocument();
+    expect(screen.queryByText(/Day \d+ of/)).not.toBeInTheDocument();
+  });
+
   it('shows the running sprint: dates, day, goal, progress, the added scope and its page', () => {
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const running = sprint('A', 'active', { goal: 'Ship the board', startDate: day(-6), endDate: day(7) });
     render(
       wrap(
         <SprintBar
           projectId="p1"
-          sprints={[sprint('A', 'active', { goal: 'Ship the board' })]}
-          sprint={sprint('A', 'active', { goal: 'Ship the board' })}
+          sprints={[running]}
+          sprint={running}
           onSprintChange={vi.fn()}
         />,
       ),
@@ -174,6 +182,12 @@ describe('SprintBar', () => {
 });
 
 describe('SprintActions', () => {
+  it('says which sprint to complete first instead of offering a start that is refused', () => {
+    render(wrap(<SprintActions projectId="p1" sprint={sprint('P', 'planned')} activeSprint={sprint('A', 'active')} />));
+    expect(screen.getByText('Complete Sprint A first')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('shows nothing for a reader', () => {
     state.canWrite = false;
     const { container } = render(wrap(<SprintActions projectId="p1" sprint={sprint('P', 'planned')} />));

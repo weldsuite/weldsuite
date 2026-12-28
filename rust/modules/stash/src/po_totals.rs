@@ -1,8 +1,7 @@
 //! A purchase order's header totals, worked out from its lines (phase 1 of
-//! `weldsuite-documentation/plans/weldstash-replenishment.md`). The CRUD routes never kept
-//! them in step (the conformance suite pins that); the purchasing actions
-//! and the replenishment routes recompute them with
-//! [`recompute_po_totals`] whenever they change lines or a status.
+//! `weldsuite-documentation/plans/weldstash-replenishment.md`). Every route that changes the
+//! lines, the shipping, the discount or a status recomputes them with
+//! [`recompute_po_totals`].
 //!
 //! - `item_count`: the number of lines
 //! - `total_quantity_ordered`, `total_quantity_received`: sums of the lines'

@@ -1,5 +1,7 @@
 interface TagLabelProps {
+  /** Picks the colour, and is the text without a `label`. */
   tag: string;
+  label?: string;
   className?: string;
 }
 
@@ -23,7 +25,7 @@ const getTagColor = (tagName: string) => {
   return tagColors[Math.abs(hash) % tagColors.length];
 };
 
-export function TagLabel({ tag, className = '' }: Readonly<TagLabelProps>) {
+export function TagLabel({ tag, label, className = '' }: Readonly<TagLabelProps>) {
   const color = getTagColor(tag);
 
   return (
@@ -31,7 +33,7 @@ export function TagLabel({ tag, className = '' }: Readonly<TagLabelProps>) {
       className={`inline-flex items-center px-1.5 py-0.5 text-xs ${color.light} ${color.dark} ${className}`}
       style={{ borderRadius: '5px' }}
     >
-      {tag}
+      {label ?? tag}
     </span>
   );
 }

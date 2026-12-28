@@ -13,12 +13,6 @@ const permissions = vi.hoisted(() => ({ allowed: new Set<string>() }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissionsMaybe: () => ({ can: (permission: string) => permissions.allowed.has(permission) }),
 }));
-vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
-  useWeldbooksFormat: () => ({
-    formatMoney: (value: string | number | null | undefined, currency?: string | null) => `${currency ?? 'EUR'} ${Number(value ?? 0).toFixed(2)}`,
-    formatNumber: (value: string | number | null | undefined) => String(Number(value ?? 0)),
-  }),
-}));
 
 // The installments have their own tests; here only that the page shows them.
 vi.mock('./_components/installments-section', () => ({
@@ -54,15 +48,15 @@ afterEach(() => setRuntimeConfig(null));
 describe('a project’s invoicing figures', () => {
   it('shows what is invoiced, in draft, unbilled and the costs, per currency', async () => {
     renderWithProviders(<ProjectInvoicingPage />);
-    expect((await screen.findByText(copy.invoiced)).closest('[data-slot="card"]')).toHaveTextContent('EUR 4000.00');
-    expect(screen.getByText(copy.draft).closest('[data-slot="card"]')).toHaveTextContent('EUR 950.00');
+    expect((await screen.findByText(copy.invoiced)).closest('[data-slot="card"]')).toHaveTextContent('€4,000');
+    expect(screen.getByText(copy.draft).closest('[data-slot="card"]')).toHaveTextContent('€950');
     expect(screen.getByText(copy.unbilled).closest('[data-slot="card"]')).toHaveTextContent('12.5 h');
     // Two currencies stay two amounts.
     const value = screen.getByText(copy.unbilledAmount).closest('[data-slot="card"]');
-    expect(value).toHaveTextContent('EUR 1187.50');
-    expect(value).toHaveTextContent('+ USD 100.00');
-    expect(screen.getByText(copy.unbilledCosts).closest('[data-slot="card"]')).toHaveTextContent('EUR 120.00');
-    expect(screen.getByText(copy.costs).closest('[data-slot="card"]')).toHaveTextContent('EUR 320.00');
+    expect(value).toHaveTextContent('€1,187.50');
+    expect(value).toHaveTextContent('+ $100');
+    expect(screen.getByText(copy.unbilledCosts).closest('[data-slot="card"]')).toHaveTextContent('€120');
+    expect(screen.getByText(copy.costs).closest('[data-slot="card"]')).toHaveTextContent('€320');
     expect(api.get).toHaveBeenCalledWith('/accounting-projects/prj_1/finance');
     expect(screen.getByTestId('installments')).toHaveTextContent('prj_1');
   });

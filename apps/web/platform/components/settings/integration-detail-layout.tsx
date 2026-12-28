@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useRouter } from '@/lib/router';
 import { Button } from '@weldsuite/ui/components/button';
+import { useOutsideEuSwitchedOff } from '@/hooks/queries/use-outside-eu-queries';
 import { OutsideEuSwitchedOff } from '@/components/outside-eu/outside-eu-notice';
 import {
   Calendar,
@@ -96,6 +97,7 @@ export function IntegrationDetailLayout({
 }: Readonly<IntegrationDetailLayoutProps>) {
   const t = useTranslations();
   const router = useRouter();
+  const switchedOff = useOutsideEuSwitchedOff(outsideEuCode);
   const CategoryIcon = categoryIcon ?? getCategoryIcon(category);
   const resolvedConnectLabel = connectLabel ?? t('sweep.settings.integrationConnectionCard.connect');
   const resolvedDisconnectLabel = disconnectLabel ?? t('sweep.settings.integrationConnectionCard.disconnect');
@@ -110,7 +112,8 @@ export function IntegrationDetailLayout({
           type="button"
           variant="ghost"
           onClick={() => router.push(backHref)}
-          className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-8"
+          // Pulled left by its own padding, so its arrow stands above the page's left edge.
+          className="-ml-3 mb-8 inline-flex items-center text-sm text-muted-foreground hover:text-foreground has-[>svg]:-ml-2.5"
         >
           <ChevronLeft className="h-4 w-4 mr-1" />
           {resolvedBackLabel}
@@ -136,7 +139,7 @@ export function IntegrationDetailLayout({
           {!headerAction && canManage && (
             <Button
               variant={connected ? 'outline' : 'default'}
-              disabled={isLoading || isWorking}
+              disabled={isLoading || isWorking || (!connected && switchedOff)}
               className={connected ? 'shrink-0 hover:text-destructive' : 'shrink-0'}
               onClick={() => {
                 if (connected) onDisconnect?.();

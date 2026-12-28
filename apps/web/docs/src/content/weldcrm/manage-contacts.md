@@ -48,7 +48,7 @@ A new company starts with the status Prospect. To add people to it, open the com
 Each workspace can look up 100 Dutch companies a day. When that's used up, or a register can't be reached, fill in the details by hand.
 
 {% callout title="Which fields the dialogs show" %}
-The fields in **Add person** and **Add company** come from your object templates. An admin can change them in **Settings → Object Templates**, and add fields of your own in **Settings → Custom Fields**.
+The fields in **Add person** and **Add company** come from your object templates. An admin can change them in **Settings → Object templates**, and add fields of your own in **Settings → Custom fields**.
 {% /callout %}
 
 ---

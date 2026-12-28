@@ -9,7 +9,7 @@ For an employer in the Netherlands, WeldHR calculates the loonheffingen, the emp
 
 ## Employer details
 
-When you add or edit a Dutch employer in **Settings → Entities** → **Payroll employers**:
+When you add or edit a Dutch employer in **Settings → Bookkeeping & payroll** → **Payroll employers**:
 
 | Field | What to enter |
 | --- | --- |

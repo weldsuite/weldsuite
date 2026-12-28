@@ -8,6 +8,7 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
+import { SprintsUnavailable } from '@/app/weldflow/project/[projectId]/sprints/sprints-unavailable';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Link, useParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
@@ -27,10 +28,25 @@ function ActiveBurndown({ projectId, sprintId, name }: Readonly<{ projectId: str
   if (report.isError || !report.data) return <ErrorState message={copy.loadFailed} onRetry={() => void report.refetch()} />;
   const label = format(copy.burndownFor, { name });
   return (
-    <>
-      <p className="mb-2 text-sm text-muted-foreground">{label}</p>
-      <BurndownChart points={report.data.burndown} label={label} />
-    </>
+    <BurndownChart points={report.data.burndown} label={label} />
+  );
+}
+
+/** The running sprint's burndown, or that no sprint is running. */
+function BurndownCard({ projectId, sprint }: Readonly<{ projectId: string; sprint: { id: string; name: string } | null }>) {
+  const { t, format } = useI18n();
+  const copy = t.flowAgileSprints.analytics;
+  if (!sprint) {
+    return (
+      <SectionCard title={copy.burndown}>
+        <EmptyText>{copy.noActive}</EmptyText>
+      </SectionCard>
+    );
+  }
+  return (
+    <SectionCard title={copy.burndown} description={format(copy.burndownFor, { name: sprint.name })}>
+      <ActiveBurndown projectId={projectId} sprintId={sprint.id} name={sprint.name} />
+    </SectionCard>
   );
 }
 
@@ -61,7 +77,7 @@ export default function SprintAnalyticsPage() {
 
   let body;
   if (delivery.isLoading || sprints.isLoading) body = <FlowProjectSprintAnalyticsBodySkeleton />;
-  else if (!delivery.usesSprints) body = <EmptyState icon={Gauge} title={t.flowAgileSprints.page.unavailable} />;
+  else if (!delivery.usesSprints) body = <SprintsUnavailable projectId={projectId} available={delivery.available} />;
   else if (sprints.isError) body = <ErrorState message={copy.loadFailed} onRetry={() => void sprints.refetch()} />;
   else {
     body = (
@@ -84,9 +100,7 @@ export default function SprintAnalyticsPage() {
         </KpiGrid>
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @4xl:grid-cols-2">
-          <SectionCard title={copy.burndown}>
-            {active ? <ActiveBurndown projectId={projectId} sprintId={active.id} name={active.name} /> : <EmptyText>{copy.noActive}</EmptyText>}
-          </SectionCard>
+          <BurndownCard projectId={projectId} sprint={active} />
           <SectionCard title={copy.velocity} description={copy.velocityDescription}>
             {bars.length > 0 ? (
               <VelocityChart bars={bars} average={kpis.averageVelocity} label={copy.velocity} />

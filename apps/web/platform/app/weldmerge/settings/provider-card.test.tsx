@@ -4,6 +4,12 @@ import { en } from '@weldsuite/i18n/locales/en';
 import type { MergeConnectionDto } from '@weldsuite/app-api-client/schemas/weldmerge';
 import { ProviderCard } from './provider-card';
 
+const outsideEu = vi.hoisted(() => ({ switchedOff: false }));
+vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
+  useOutsideEuServiceFor: () => null,
+  useOutsideEuSwitchedOff: () => outsideEu.switchedOff,
+}));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
   return { useI18n: () => ({ t: english, language: 'en' }) };
@@ -39,6 +45,13 @@ function setup(props: Partial<Parameters<typeof ProviderCard>[0]> = {}) {
 }
 
 describe('ProviderCard', () => {
+  it('offers no connect while the provider is switched off outside the EU', () => {
+    outsideEu.switchedOff = true;
+    setup();
+    expect(screen.getByRole('button', { name: 'Connect GitLab' })).toBeDisabled();
+    outsideEu.switchedOff = false;
+  });
+
   it('offers to connect when there is no connection, and the self-managed route for GitLab', () => {
     const handlers = setup();
     expect(screen.getByText(en.weldmerge.sync.providers.noConnection)).toBeTruthy();

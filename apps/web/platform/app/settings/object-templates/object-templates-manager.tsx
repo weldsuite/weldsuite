@@ -269,21 +269,21 @@ export function ObjectTemplatesManager() {
                 rows.map((tpl) => (
                   <TableRow key={tpl.id} className="group h-[50px]">
                     <TableCell>
-                      <div className="flex flex-col">
+                      <div className="flex max-w-[280px] flex-col">
                         <span className="text-sm font-medium flex items-center gap-1.5">
                           {isAll && (() => {
                             const Icon = getRegistration(tpl.entityType)?.icon;
-                            return Icon ? <Icon className="h-3.5 w-3.5 text-muted-foreground" /> : null;
+                            return Icon ? <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : null;
                           })()}
-                          {tpl.name}
+                          <span className="truncate" title={tpl.name}>{tpl.name}</span>
                         </span>
                         {tpl.description && (
-                          <span className="text-xs text-muted-foreground">{tpl.description}</span>
+                          <span className="truncate text-xs text-muted-foreground" title={tpl.description}>{tpl.description}</span>
                         )}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm font-mono text-muted-foreground">{tpl.slug}</span>
+                      <span className="block max-w-[180px] truncate font-mono text-sm text-muted-foreground" title={tpl.slug}>{tpl.slug}</span>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">

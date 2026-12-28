@@ -103,13 +103,23 @@ describe('RequestFormDialog', () => {
 
   it('refuses an empty title and a malformed amount', async () => {
     const { user } = setup();
-    await user.type(screen.getByLabelText(form.cost), '140,000');
+    await user.type(screen.getByLabelText(form.cost), 'a lot');
     await user.click(screen.getByRole('button', { name: form.submit }));
-    expect(await screen.findAllByText(en.flowPortfolio.common.saveFailed)).toHaveLength(2);
-    expect(mocks.create).not.toHaveBeenCalled();
+    expect(await screen.findByText(en.flowApprovals.changes.form.titleRequired)).toBeInTheDocument();
+    expect(screen.getAllByText(en.flowPortfolio.common.amountInvalid)).toHaveLength(1);
     await user.type(screen.getByLabelText(form.value), '1,5.5.5');
     await user.click(screen.getByRole('button', { name: form.submit }));
-    expect(await screen.findAllByText(en.flowPortfolio.common.saveFailed)).toHaveLength(3);
+    await waitFor(() => expect(screen.getAllByText(en.flowPortfolio.common.amountInvalid)).toHaveLength(2));
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it('reads an amount with thousands separators as the language writes them', async () => {
+    const { user } = setup();
+    await user.type(screen.getByLabelText(form.title), 'New CRM');
+    await user.type(screen.getByLabelText(form.cost), '140,000');
+    await user.click(screen.getByRole('button', { name: form.submit }));
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
+    expect(mocks.create.mock.calls[0][0]).toMatchObject({ estimatedCost: 140000 });
   });
 
   it('creates a request with the typed values and reports it saved', async () => {

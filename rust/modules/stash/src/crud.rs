@@ -9,8 +9,7 @@
 //! condition of the list, which is a filter (or the live-only condition)
 //! when the cursor row is gone; a passthrough body's `id` wins over the
 //! generated one in the row (the response and the event still carry the
-//! generated id); a body key that names a `date` timestamp makes Drizzle
-//! throw (the route's 500).
+//! generated id).
 
 use std::sync::Arc;
 
@@ -23,7 +22,7 @@ use http::HeaderMap;
 use sea_orm::sea_query::{Alias, Expr, Order};
 use sea_orm::{ColumnTrait, Condition, ConnectionTrait, DbBackend, DbErr, EntityTrait};
 use serde_json::{Map, Value, json};
-use time::PrimitiveDateTime;
+use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{
     EventName, PARCEL_BOX_CREATED, PARCEL_BOX_DELETED, PARCEL_BOX_UPDATED, PURCHASE_ORDER_CREATED,
     PURCHASE_ORDER_DELETED, PURCHASE_ORDER_UPDATED, SUPPLIER_CREATED, SUPPLIER_DELETED,
@@ -34,8 +33,8 @@ use weldsuite_catalogs::entity_events::{
     WMS_LOCATION_CREATED, WMS_LOCATION_DELETED, WMS_LOCATION_UPDATED,
 };
 use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
-use weldsuite_db::{PgPool, orm};
-use weldsuite_kit::validation::{Issues, Presence, Text};
+use weldsuite_db::{PgPool, orm, utc_timestamp};
+use weldsuite_kit::validation::{Field, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{
@@ -47,6 +46,8 @@ use crate::args::{
     all_on, limit_plus_one, millis, page_list, pushed, sliced, table_count, table_rows,
 };
 use crate::js::{js_limit, number_text, query_param, query_set};
+use crate::po_number::generate_po_number;
+use crate::po_totals::recompute_po_totals;
 use crate::table::{Table, WriteError};
 use crate::{Caller, Refusal, StashState, internal, now, validate};
 
@@ -120,6 +121,12 @@ pub(crate) struct Crud {
     pub(crate) created: CreatedEvent,
     pub(crate) updated: UpdatedEvent,
     pub(crate) deleted: DeletedEvent,
+}
+
+impl Crud {
+    fn is_purchase_order(&self) -> bool {
+        self.table.name == crate::tables::PURCHASE_ORDERS.name
+    }
 }
 
 /// `orderBy(desc(t.createdAt), desc(t.id))`.
@@ -314,6 +321,28 @@ async fn detail(crud: Handler, caller: Caller, Path(id): Path<String>) -> Respon
     }
 }
 
+/// The body the route's schema lets through, its date columns checked.
+fn checked(crud: Handler, issues: &mut Issues, fields: &Body, partial: bool) -> Body {
+    let data = (crud.schema)(issues, fields, partial);
+    for prop in crud.table.bad_dates(&data) {
+        issues.custom(prop, "Invalid date");
+    }
+    data
+}
+
+/// A purchase order whose shipping or discount was written gets its total
+/// worked out again, unless the body brings the total itself.
+async fn keep_totals(crud: Handler, db: &PgPool, id: &str, data: &Body) -> Result<(), DbErr> {
+    let amounts = ["shippingTotal", "discountTotal"];
+    if crud.is_purchase_order()
+        && !data.contains_key("total")
+        && amounts.iter().any(|key| data.contains_key(*key))
+    {
+        recompute_po_totals(&orm(db), id, utc_timestamp(OffsetDateTime::now_utc())).await?;
+    }
+    Ok(())
+}
+
 async fn create(
     crud: Handler,
     State(state): State<StashState>,
@@ -322,8 +351,8 @@ async fn create(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let data = match validate(&headers, &body, |issues, fields| {
-        (crud.schema)(issues, fields, false)
+    let mut data = match validate(&headers, &body, |issues, fields| {
+        checked(crud, issues, fields, false)
     }) {
         Ok(data) => data,
         Err(refusal) => return refusal.respond(crud.messages.create),
@@ -332,6 +361,12 @@ async fn create(
         && let Err(refused) = room.for_one_more(count).await
     {
         return refused.into_response();
+    }
+    if crud.is_purchase_order() && !data.contains_key("poNumber") {
+        match generate_po_number(&orm(&caller.db)).await {
+            Ok(number) => data.insert("poNumber".to_owned(), json!(number)),
+            Err(error) => return internal(&error, crud.messages.create),
+        };
     }
     let id = generate_id(crud.id_prefix);
     let now = now();
@@ -347,6 +382,9 @@ async fn create(
     let trusted = ["id", "createdAt", "updatedAt"];
     if let Err(error) = table.insert(&caller.db, values, &trusted).await {
         return write_failed(&error, crud.messages.create);
+    }
+    if let Err(error) = keep_totals(crud, &caller.db, &id, &data).await {
+        return internal(&error, crud.messages.create);
     }
     caller.publish(&state, crud.created.0, &id, &(crud.created.1)(&id, &data));
     Created(json!({ "id": id })).into_response()
@@ -375,7 +413,7 @@ async fn update(
     body: Bytes,
 ) -> Response {
     let data = match validate(&headers, &body, |issues, fields| {
-        (crud.schema)(issues, fields, true)
+        checked(crud, issues, fields, true)
     }) {
         Ok(data) => data,
         Err(refusal) => return refusal.respond(crud.messages.update),
@@ -399,6 +437,9 @@ async fn update(
         .await
     {
         return write_failed(&error, crud.messages.update);
+    }
+    if let Err(error) = keep_totals(crud, &caller.db, &id, &data).await {
+        return internal(&error, crud.messages.update);
     }
     caller.publish(
         &state,
@@ -718,7 +759,7 @@ pub(crate) static WAREHOUSES: Crud = Crud {
 fn cycle_count_schema(issues: &mut Issues, body: &Body, _partial: bool) -> Body {
     issues.text_with(body, "warehouseId", Presence::Nullish, len(None, None));
     issues.text_with(body, "status", Presence::Optional, len(None, Some(30)));
-    issues.text_with(body, "scheduledDate", Presence::Optional, len(None, None));
+    issues.text_with(body, "scheduledDate", Presence::Nullish, len(None, None));
     issues.text_with(body, "countedBy", Presence::Optional, len(None, None));
     issues.text_with(body, "notes", Presence::Optional, len(None, None));
     body.clone()
@@ -775,9 +816,19 @@ fn purchase_order_schema(issues: &mut Issues, body: &Body, _partial: bool) -> Bo
     issues.text_with(body, "supplierId", Presence::Nullish, len(None, None));
     issues.text_with(body, "warehouseId", Presence::Nullish, len(None, None));
     issues.text_with(body, "status", Presence::Optional, len(None, Some(30)));
-    issues.text_with(body, "orderDate", Presence::Optional, len(None, None));
-    issues.text_with(body, "expectedDate", Presence::Optional, len(None, None));
+    issues.text_with(body, "orderDate", Presence::Nullish, len(None, None));
+    issues.text_with(body, "expectedDate", Presence::Nullish, len(None, None));
     issues.string_or_number(body, "total", Presence::Optional);
+    for key in ["shippingTotal", "discountTotal"] {
+        let amount = match issues.string_or_number(body, key, Presence::Optional) {
+            Field::Set(Value::String(text)) => text.parse().unwrap_or(f64::NAN),
+            Field::Set(value) => value.as_f64().unwrap_or(f64::NAN),
+            Field::Null | Field::Absent => 0.0,
+        };
+        if !amount.is_finite() || amount < 0.0 {
+            issues.custom(key, "Number must be greater than or equal to 0");
+        }
+    }
     issues.text_with(body, "currency", Presence::Optional, len(None, Some(10)));
     issues.text_with(body, "notes", Presence::Optional, len(None, None));
     body.clone()

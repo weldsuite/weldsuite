@@ -41,6 +41,11 @@ const CASES: DomainCase<ReturnType<typeof createFlowAgileApi>>[] = [
     expected: { method: 'POST', path: '/sprints/s1/complete', body: {} },
   },
   { name: 'getSprintReport', call: (c) => c.getSprintReport('s1'), expected: { method: 'GET', path: '/sprints/s1/report' } },
+  {
+    name: 'getFlowReport',
+    call: (c) => c.getFlowReport('p1', { from: '2026-12-01', to: '2026-12-28' }),
+    expected: { method: 'GET', path: '/project-analytics/projects/p1/flow?from=2026-12-01&to=2026-12-28' },
+  },
   { name: 'listEpics', call: (c) => c.listEpics('p1'), expected: { method: 'GET', path: '/tasks/epics?projectId=p1' } },
   {
     name: 'updateTaskAgile',

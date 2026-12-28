@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@weldsuite/ui/components/dialog';
+import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { Button, buttonVariants } from '@weldsuite/ui/components/button';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { Loader2 } from 'lucide-react';
@@ -24,6 +25,8 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   variant?: 'default' | 'destructive';
   loading?: boolean;
+  /** Why the last try failed, shown in the dialog: a message on the page would sit behind it. */
+  error?: string | null;
   /** Keeps Confirm disabled, e.g. until an acknowledgement in `description` is ticked. */
   confirmDisabled?: boolean;
   onConfirm: () => void | Promise<void>;
@@ -38,6 +41,7 @@ export function ConfirmDialog({
   cancelLabel,
   variant = 'default',
   loading = false,
+  error,
   confirmDisabled = false,
   onConfirm,
 }: Readonly<ConfirmDialogProps>) {
@@ -61,6 +65,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
+        <ErrorBanner error={error} />
         <DialogFooter>
           <Button
             type="button"

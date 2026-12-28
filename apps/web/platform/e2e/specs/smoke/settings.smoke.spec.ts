@@ -9,7 +9,6 @@ import { smokeRoute, type SmokeRoute } from '../../helpers/smoke';
 const routes: SmokeRoute[] = [
   { path: '/settings' },
   { path: '/settings/activity' },
-  { path: '/settings/advanced' },
   { path: '/settings/api-keys' },
   { path: '/settings/appearance' },
   { path: '/settings/apps/phone-numbers' },
@@ -51,7 +50,6 @@ const routes: SmokeRoute[] = [
   { path: '/settings/notifications' },
   { path: '/settings/object-templates' },
   { path: '/settings/plans' },
-  { path: '/settings/privacy' },
   { path: '/settings/roles' },
   { path: '/settings/security' },
   { path: '/settings/shortcuts' },

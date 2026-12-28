@@ -81,7 +81,7 @@ Screens live in `apps/web/platform/app/<app code>/`, routes in
 | WeldBooks | Double-entry accounting, per-country tax | `books`, `books-*` |
 | WeldHR | HR and payroll (NL, US) | `hr` |
 | WeldHost | Domains and DNS | `host` |
-| WeldSocial | Social post planning: drafts, campaigns, approvals (no publishing provider) | `social` |
+| WeldSocial | Social post planning and approvals; publishes to Facebook, Instagram and LinkedIn where our app at the network is set up | `social` |
 | WeldAds | Ad campaigns, kept locally (no ad-platform connection) | `ads` |
 | WeldData | Lead database and enrichment | `data` |
 | WeldPanel | Product and web analytics, session recordings | `panel` |

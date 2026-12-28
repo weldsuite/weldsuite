@@ -191,7 +191,7 @@ function SlotEditor({
           </>
         ) : (
           <div className="rounded-md border border-dashed bg-muted/20 px-4 py-8 text-center text-sm text-muted-foreground">
-            {tH.settingsPage.pickAWidget}
+            {tH.settingsPage.previewEmpty}
           </div>
         )}
       </CardContent>

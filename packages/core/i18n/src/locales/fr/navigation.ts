@@ -545,5 +545,7 @@ export const navigation = {
     clearFilters: 'Effacer les filtres',
     status: 'Statut',
     notInstalled: 'Non installée',
+    versionLabel: 'Version {version}',
+    assignFailed: '{name} est installée, mais n’a pas pu être attribuée à tous les membres. Vous pouvez leur donner accès dans Paramètres, Équipe.',
   },
 };

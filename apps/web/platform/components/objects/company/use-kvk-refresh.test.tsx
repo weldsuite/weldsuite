@@ -16,7 +16,7 @@ const env = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: { success: env.success, error: env.error } }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => env.can }));
 vi.mock('@/hooks/queries/use-company-lookup-queries', () => ({
-  useKvkAvailable: () => env.available,
+  useKvkDetailsAvailable: () => env.available,
   useCompanyLookup: () => ({ kvkDetails: env.kvkDetails }),
 }));
 
@@ -111,7 +111,7 @@ describe('useKvkRefresh', () => {
   });
 
   it.each([
-    ['without a KvK key', () => { env.available = false; }, company],
+    ['without the KvK details', () => { env.available = false; }, company],
     ['without the right to change companies', () => { env.can = false; }, company],
     ['without a KvK number', () => undefined, { ...company, registrationNumber: null } as Company],
   ])('is not offered %s', (_, arrange, of) => {

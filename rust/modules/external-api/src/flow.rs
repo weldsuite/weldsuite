@@ -18,17 +18,18 @@ use weldsuite_catalogs::entity_events::{
     PROJECT_LABEL_DELETED, PROJECT_LABEL_UPDATED, PROJECT_MEMBER_ADDED, PROJECT_MEMBER_REMOVED,
     PROJECT_MEMBER_UPDATED, PROJECT_MESSAGE_CREATED, PROJECT_MESSAGE_DELETED,
     PROJECT_MESSAGE_UPDATED, PROJECT_MILESTONE_CREATED, PROJECT_MILESTONE_DELETED,
-    PROJECT_MILESTONE_UPDATED, PROJECT_SPRINT_CREATED, PROJECT_SPRINT_DELETED,
-    PROJECT_SPRINT_UPDATED, PROJECT_TASK_CREATED, PROJECT_TASK_DELETED, PROJECT_TASK_UPDATED,
-    PROJECT_TIME_ENTRY_CREATED, PROJECT_TIME_ENTRY_DELETED, PROJECT_TIME_ENTRY_UPDATED,
-    PROJECT_UPDATED, PROJECT_WHITEBOARD_CREATED, PROJECT_WHITEBOARD_DELETED,
-    PROJECT_WHITEBOARD_UPDATED, TASK_COMMENT_CREATED, TASK_COMMENT_DELETED, TASK_COMMENT_UPDATED,
-    TASK_TAG_CREATED, TASK_TAG_DELETED, TASK_TAG_UPDATED,
+    PROJECT_MILESTONE_UPDATED, PROJECT_SPRINT_COMPLETED, PROJECT_SPRINT_CREATED,
+    PROJECT_SPRINT_DELETED, PROJECT_SPRINT_STARTED, PROJECT_SPRINT_UPDATED, PROJECT_TASK_CREATED,
+    PROJECT_TASK_DELETED, PROJECT_TASK_UPDATED, PROJECT_TIME_ENTRY_CREATED,
+    PROJECT_TIME_ENTRY_DELETED, PROJECT_TIME_ENTRY_UPDATED, PROJECT_UPDATED,
+    PROJECT_WHITEBOARD_CREATED, PROJECT_WHITEBOARD_DELETED, PROJECT_WHITEBOARD_UPDATED,
+    TASK_COMMENT_CREATED, TASK_COMMENT_DELETED, TASK_COMMENT_UPDATED, TASK_TAG_CREATED,
+    TASK_TAG_DELETED, TASK_TAG_UPDATED,
 };
 use weldsuite_db::{OrmConn, PgPool, orm};
-use weldsuite_flow_domain::agile::LinkedItem;
+use weldsuite_flow_domain::agile::{LinkedItem, SprintStamps, sprint_stamps};
 use weldsuite_flow_domain::agile_links::{
-    clear_members, epic_error, epic_ids, epic_write, patch_epic, sent_text, set_epic,
+    clear_members, delete_sprint, epic_error, epic_ids, epic_write, patch_epic, sent_text, set_epic,
 };
 use weldsuite_flow_domain::hr_tasks::{HR_TASK_SOURCE, hr_tasks_open_to, may_open_hr_task};
 use weldsuite_flow_domain::stage::{apply_status_change, task_status_aliases};
@@ -39,9 +40,13 @@ use weldsuite_flow_domain::task_dependencies::{
     DependencyFailure, LinkAccess, LinkInput, ParentChange, check_new_task_links,
     link_created_task, plan_dependency_update, validate_task_relations, write_dependency_rows,
 };
+use weldsuite_flow_domain::task_relations::{
+    TaskReferences, changed_task_references, find_invalid_task_reference,
+};
 use weldsuite_flow_domain::task_tree::soft_delete_task_tree;
 use weldsuite_flow_domain::tasks::{CreateError, create_task};
 use weldsuite_kit::id::generate_id;
+use weldsuite_kit::validation::Field;
 use weldsuite_schema::tenant::{
     milestones, project_documents, project_files, project_goals, project_labels, project_members,
     project_messages, project_whiteboards, projects, sprints, task_comments, task_tags, tasks,
@@ -50,8 +55,8 @@ use weldsuite_schema::tenant::{
 
 use crate::ExternalApiState;
 use crate::crud::{
-    Answer, Caller, Fail, created, dates, field, js_date, list_query, live_or_404, no_content, now,
-    ok, soft_delete, to_date,
+    Answer, Caller, Fail, changes, created, dates, field, js_date, list_query, live_or_404,
+    no_content, now, ok, soft_delete, to_date,
 };
 use crate::list::{cast, list_rows, one_of, param, search_any, when, when_flag};
 use crate::schemas::{
@@ -263,6 +268,95 @@ static SPRINTS_GROUP: Simple = Simple {
     stats: Stats::None,
     touch: true,
 };
+
+/// A new sprint needs a project, as in the platform.
+pub(crate) fn sprint_needs_project(body: &Map<String, Value>) -> Result<(), Fail> {
+    match body.get("projectId").and_then(Value::as_str) {
+        Some(project) if !project.is_empty() => Ok(()),
+        _ => Err(bad_request("Missing required field: projectId").into()),
+    }
+}
+
+/// The `startedAt` and `completedAt` a sprint's new status brings, written
+/// into `body` (as `Date`s) like the platform's own sprint routes do. `id` is
+/// `None` for a sprint being created.
+pub(crate) async fn stamp_sprint(
+    db: &PgPool,
+    id: Option<&str>,
+    body: &mut Map<String, Value>,
+) -> Result<(SprintStamps, Dates), Fail> {
+    let row = match id {
+        Some(id) => Some(live_or_404(db, &SPRINTS, "Sprint", id).await?),
+        None => None,
+    };
+    let before = row
+        .as_ref()
+        .map(|row| row["status"].as_str().unwrap_or_default());
+    let after = body
+        .get("status")
+        .and_then(Value::as_str)
+        .or(before)
+        .unwrap_or("planned");
+    let has_started = row.as_ref().is_some_and(|row| !row["startedAt"].is_null());
+    let stamps = sprint_stamps(before, after, has_started);
+    let stamp = now();
+    // A sprint's stamps follow its status; a body can't set them.
+    body.remove("startedAt");
+    body.remove("completedAt");
+    if stamps.stamp_started {
+        body.insert("startedAt".into(), json!(stamp));
+    }
+    if let Some(set) = stamps.stamp_completed {
+        body.insert("completedAt".into(), json!(set.then_some(stamp)));
+    }
+    Ok((stamps, &["startedAt", "completedAt"]))
+}
+
+/// The `started` and `completed` events of a sprint's new status.
+pub(crate) fn publish_sprint_stamps(
+    state: &ExternalApiState,
+    caller: &Caller,
+    id: &str,
+    row: &Value,
+    stamps: SprintStamps,
+) {
+    let event = json!({
+        "id": id,
+        "projectId": field(row, "projectId"),
+        "name": field(row, "name"),
+        "status": field(row, "status"),
+    });
+    if stamps.started {
+        caller.publish(&state.events, PROJECT_SPRINT_STARTED, id, event.clone());
+    }
+    if stamps.completed {
+        caller.publish(&state.events, PROJECT_SPRINT_COMPLETED, id, event);
+    }
+}
+
+/// Delete a sprint: its tasks go back to the backlog, each with its event.
+pub(crate) async fn remove_sprint(state: &ExternalApiState, caller: &Caller, id: &str) -> Answer {
+    let row = live_or_404(&caller.db, &SPRINTS, "Sprint", id).await?;
+    let released = delete_sprint(&caller.db, id).await?;
+    caller.publish(
+        &state.events,
+        PROJECT_SPRINT_DELETED,
+        id,
+        json!({ "id": id, "name": field(&row, "name"), "projectId": field(&row, "projectId") }),
+    );
+    for task in released {
+        let mut left = Map::new();
+        left.insert("sprintId".into(), json!({ "old": id, "new": null }));
+        caller.publish_changes(
+            &state.events,
+            PROJECT_TASK_UPDATED,
+            &task.id,
+            json!({ "id": task.id, "projectId": task.project_id, "title": task.title }),
+            Some(left),
+        );
+    }
+    no_content()
+}
 
 /// task-comments: the schema's `body` is the `content` column; a create
 /// fills in the author and the task type.
@@ -631,7 +725,14 @@ fn tasks_list(f: &Value) -> Condition {
         .add_option(when(f, "status", |_| one_of(f, "statuses", Column::Status)))
         .add_option(when(f, "priority", |v| Column::Priority.eq(v)))
         .add_option(when(f, "type", |v| Column::Type.eq(v)))
-        .add_option(when(f, "sprintId", |v| Column::SprintId.eq(v)))
+        // `sprintId=none`: the backlog, tasks in no sprint.
+        .add_option(when(f, "sprintId", |v| {
+            if v == "none" {
+                Column::SprintId.is_null()
+            } else {
+                Column::SprintId.eq(v)
+            }
+        }))
         .add_option(when(f, "milestoneId", |v| Column::MilestoneId.eq(v)))
         .add_option(when(f, "parentTaskId", |v| Column::ParentTaskId.eq(v)))
         .add_option(when(f, "epicId", |v| Column::EpicId.eq(v)))
@@ -935,6 +1036,11 @@ async fn create_task_route(
     {
         return Err(bad_request(message).into());
     }
+    if let Some(message) =
+        find_invalid_task_reference(&caller.db, project_id.as_deref(), &references(&data)).await?
+    {
+        return Err(bad_request(message).into());
+    }
     if let Err(message) = create_epic(&caller.db, &data, project_id.as_deref()).await? {
         return Err(bad_request(message).into());
     }
@@ -1008,6 +1114,56 @@ const PATCHABLE_TASK_COLUMNS: [&str; 23] = [
     "customFields",
 ];
 
+/// The sprint, milestone, deliverable and stage a body or a row names (the
+/// parent has checks of its own).
+fn references(data: &Map<String, Value>) -> TaskReferences {
+    let get = |key: &str| data.get(key).and_then(Value::as_str).map(str::to_owned);
+    TaskReferences {
+        sprint_id: get("sprintId"),
+        milestone_id: get("milestoneId"),
+        deliverable_id: get("deliverableId"),
+        stage_id: get("stageId"),
+        parent_task_id: None,
+    }
+}
+
+/// The fields a PATCH's `updated` event lists as changed: what the History
+/// tab shows, and what cycle time and cumulative flow are worked out from. A
+/// stage move that changes the status is listed as the status, as the
+/// platform's PATCH does.
+const HISTORY_FIELDS: [&str; 15] = [
+    "title",
+    "status",
+    "priority",
+    "type",
+    "dueDate",
+    "startDate",
+    "labels",
+    "tags",
+    "parentTaskId",
+    "sprintId",
+    "milestoneId",
+    "storyPoints",
+    "isBillable",
+    "epicId",
+    "stageId",
+];
+
+/// What `update` changes of the stored row, for the event.
+fn task_changes(existing: &Value, update: &Map<String, Value>) -> Option<Map<String, Value>> {
+    let mut tracked: Map<String, Value> = update
+        .iter()
+        .filter(|(key, _)| HISTORY_FIELDS.contains(&key.as_str()))
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    if let Some(status) = tracked.get("status")
+        && existing.get("status") != Some(status)
+    {
+        tracked.remove("stageId");
+    }
+    changes(existing, &tracked)
+}
+
 /// `syncAssigneeFields(update, data)`.
 fn sync_assignees(update: &mut Map<String, Value>, data: &Map<String, Value>) {
     if let Some(ids) = data.get("assigneeIds") {
@@ -1070,6 +1226,17 @@ async fn update_task(
         Some(&id),
         sent_project,
         &parent_change(body),
+    )
+    .await?
+    {
+        return Err(bad_request(message).into());
+    }
+    let mut before = live_or_404(&caller.db, &TASKS, "Task", &id).await?;
+    let stored_refs = before.as_object().map(references).unwrap_or_default();
+    if let Some(message) = find_invalid_task_reference(
+        &caller.db,
+        project.as_deref(),
+        &changed_task_references(&stored_refs, &references(body)),
     )
     .await?
     {
@@ -1170,7 +1337,20 @@ async fn update_task(
         .find_any(&caller.db, &id)
         .await?
         .ok_or_else(|| not_found("Task", &id))?;
-    caller.publish(&state.events, PROJECT_TASK_UPDATED, &id, task_event(&row));
+    // The epic is written beside the row's own columns, so it joins here.
+    before["epicId"] = json!(epic_now);
+    match epic {
+        Field::Absent => {}
+        Field::Null => _ = update.insert("epicId".into(), Value::Null),
+        Field::Set(epic) => _ = update.insert("epicId".into(), json!(epic)),
+    }
+    caller.publish_changes(
+        &state.events,
+        PROJECT_TASK_UPDATED,
+        &id,
+        task_event(&row),
+        task_changes(&before, &update),
+    );
     ok(with_epic(&caller.db, row).await?)
 }
 
@@ -1473,3 +1653,6 @@ pub(crate) async fn decorated_page(
     page.rows = decorate(&caller.db, spec.stats, rows).await?;
     Ok(page.respond())
 }
+
+#[cfg(test)]
+mod tests;

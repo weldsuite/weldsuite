@@ -43,6 +43,7 @@ import {
   useCustomObjectDeleteImpact,
   type CustomObject,
 } from '@/hooks/queries/use-custom-objects-queries';
+import { getFieldTypeLabel } from '@/app/settings/custom-fields/entity-types';
 import { LinksSection } from './links-section';
 
 /** Field types eligible to serve as a record's display name. */
@@ -120,9 +121,7 @@ export default function CustomObjectDetailPage() {
 
   if (isError && !object) {
     return (
-      <div className="p-6">
-        <ErrorState onRetry={() => void refetch()} />
-      </div>
+      <ErrorState onRetry={() => void refetch()} />
     );
   }
 
@@ -159,7 +158,7 @@ export default function CustomObjectDetailPage() {
             {object.titleFieldId === field.id ? <Badge>{t.settings.titleField}</Badge> : null}
           </div>
           <p className="truncate text-xs text-muted-foreground">
-            {field.slug} · {field.fieldType}
+            {field.slug} · {getFieldTypeLabel(i18n.settings.customFields, field.fieldType)}
           </p>
         </div>
       ),
@@ -210,7 +209,7 @@ export default function CustomObjectDetailPage() {
   const canActivate = (fields?.length ?? 0) > 0;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="min-w-0 space-y-6">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <Button

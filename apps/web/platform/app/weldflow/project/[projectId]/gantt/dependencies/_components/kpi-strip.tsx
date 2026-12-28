@@ -53,7 +53,6 @@ export function KpiStrip({ schedule }: Readonly<{ schedule: ProjectSchedule }>) 
   const first = schedule.conflicts[0];
   const successor = first ? byId.get(first.successorId) : undefined;
   const predecessor = first ? byId.get(first.predecessorId) : undefined;
-  const unlinked = schedule.tasks.find((task) => task.scheduled && !task.linked);
 
   return (
     <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))]">
@@ -76,7 +75,7 @@ export function KpiStrip({ schedule }: Readonly<{ schedule: ProjectSchedule }>) 
       <Tile
         label={copy.unlinked}
         value={fill(copy.unlinkedValue, { count: summary.unlinkedCount, total: summary.scheduledCount })}
-        detail={unlinked ? `${taskLabel(unlinked)}: ${copy.unlinkedDetail}` : copy.unlinkedNone}
+        detail={summary.unlinkedCount > 0 ? copy.unlinkedDetail : copy.unlinkedNone}
       />
     </div>
   );

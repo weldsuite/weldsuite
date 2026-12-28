@@ -3,7 +3,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useAuditLogs, type AuditLogFilters } from '@/hooks/queries/use-audit-log-queries';
 import { useTeamMembers } from '@/hooks/queries/use-team-queries';
 import { useCan } from '@weldsuite/permissions/react';
-import { formatDistanceToNowLocalized, formatLocalized } from '@/lib/i18n/date-locale';
+import { formatDistanceToNowLocalized } from '@/lib/i18n/date-locale';
 import {
   Table,
   TableBody,
@@ -33,9 +33,12 @@ import {
   dayBounds,
   describeActivity,
   entityTypeLabel,
+  fieldLabel,
   recordHref,
   recordName,
+  type Translate,
 } from './activity-format';
+import { formatDateTimeNow } from '@/lib/i18n/date-time';
 import { LogStreamingSection } from './log-streaming-section';
 
 const ACTION_VALUES = [
@@ -60,7 +63,11 @@ function formatValue(value: unknown): string {
   return asText(value);
 }
 
-function ChangeDetails({ changes, label }: Readonly<{ changes: Record<string, { from: unknown; to: unknown }>; label: string }>) {
+function ChangeDetails({
+  changes,
+  label,
+  t,
+}: Readonly<{ changes: Record<string, { from: unknown; to: unknown }>; label: string; t: Translate }>) {
   const entries = Object.entries(changes);
   if (entries.length === 0) return null;
 
@@ -69,7 +76,7 @@ function ChangeDetails({ changes, label }: Readonly<{ changes: Record<string, { 
       <span className="text-[11px] font-medium text-muted-foreground mb-1 block">{label}</span>
       {entries.map(([key, { from, to }]) => (
         <div key={key} className="text-xs text-muted-foreground">
-          <span className="text-[11px] font-medium text-muted-foreground">{key}</span>:{' '}
+          <span className="text-[11px] font-medium text-muted-foreground">{fieldLabel(key, t)}</span>:{' '}
           <span className="line-through opacity-60">{formatValue(from)}</span>
           {' → '}
           <span>{formatValue(to)}</span>
@@ -81,7 +88,11 @@ function ChangeDetails({ changes, label }: Readonly<{ changes: Record<string, { 
 
 const HIDDEN_DATA_KEYS = new Set(['id', 'createdAt', 'updatedAt', 'deletedAt', 'workspaceId']);
 
-function DataSnapshot({ data, label }: Readonly<{ data: Record<string, unknown>; label: string }>) {
+function DataSnapshot({
+  data,
+  label,
+  t,
+}: Readonly<{ data: Record<string, unknown>; label: string; t: Translate }>) {
   const entries = Object.entries(data).filter(
     ([key, value]) => !HIDDEN_DATA_KEYS.has(key) && value !== null && value !== undefined && value !== '',
   );
@@ -92,7 +103,7 @@ function DataSnapshot({ data, label }: Readonly<{ data: Record<string, unknown>;
       <span className="text-[11px] font-medium text-muted-foreground mb-1 block">{label}</span>
       {entries.map(([key, value]) => (
         <div key={key} className="text-xs text-muted-foreground">
-          <span className="text-[11px] font-medium text-muted-foreground">{key}</span>:{' '}
+          <span className="text-[11px] font-medium text-muted-foreground">{fieldLabel(key, t)}</span>:{' '}
           <span>{formatValue(value)}</span>
         </div>
       ))}
@@ -299,17 +310,9 @@ export default function ActivitySettingsPage() {
                     onClick={hasDetails ? () => toggleExpanded(log.id) : undefined}
                   >
                     <TableCell className="text-sm tabular-nums">
-                      {(() => {
-                        const d = new Date(log.createdAt);
-                        const fmt = d.getFullYear() === new Date().getFullYear()
-                          ? 'h:mm a, MMM d'
-                          : 'h:mm a, MMM d, yyyy';
-                        return (
-                          <span title={formatDistanceToNowLocalized(d, { addSuffix: true })}>
-                            {formatLocalized(d, fmt)}
-                          </span>
-                        );
-                      })()}
+                      <span title={formatDistanceToNowLocalized(new Date(log.createdAt), { addSuffix: true })}>
+                        {formatDateTimeNow(new Date(log.createdAt))}
+                      </span>
                     </TableCell>
                     <TableCell>
                       <span className="inline-flex items-center h-[22px] px-2 rounded text-xs leading-none font-normal border border-border bg-background text-foreground whitespace-nowrap">
@@ -342,7 +345,11 @@ export default function ActivitySettingsPage() {
                         {actionLabel(log.action, tr)}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm">{describeActivity(log, tr)}</TableCell>
+                    <TableCell className="min-w-[220px] whitespace-normal text-sm">
+                      <span className="line-clamp-2 [overflow-wrap:anywhere]" title={describeActivity(log, tr)}>
+                        {describeActivity(log, tr)}
+                      </span>
+                    </TableCell>
                     <TableCell>
                       {hasDetails && (
                         <Button
@@ -364,8 +371,8 @@ export default function ActivitySettingsPage() {
                   rows.push(
                     <TableRow key={`${log.id}-details`} className="hover:bg-transparent">
                       <TableCell colSpan={COLUMN_COUNT} className="p-0 bg-muted/30">
-                        {hasChanges && <ChangeDetails changes={log.changes!} label={ts.changes} />}
-                        {hasData && <DataSnapshot data={log.data!} label={ts.entityData} />}
+                        {hasChanges && <ChangeDetails changes={log.changes!} label={ts.changes} t={tr} />}
+                        {hasData && <DataSnapshot data={log.data!} label={ts.entityData} t={tr} />}
                       </TableCell>
                     </TableRow>,
                   );

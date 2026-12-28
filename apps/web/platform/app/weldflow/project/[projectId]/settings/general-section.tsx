@@ -244,8 +244,9 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
 
           <div className="space-y-2">
             <Label className="text-[13px]">{t.projects.settings.appearanceLabel}</Label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-4">
               {/* Color square — click to choose color */}
+              <div className="flex flex-col items-center gap-1">
               <Popover open={colorOpen} onOpenChange={setColorOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -281,8 +282,11 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
                   </div>
                 </PopoverContent>
               </Popover>
+              <span className="text-xs text-muted-foreground">{t.projects.settings.appearanceColor}</span>
+              </div>
 
               {/* Icon square — click to choose icon */}
+              <div className="flex flex-col items-center gap-1">
               <Popover open={iconOpen} onOpenChange={setIconOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -324,6 +328,8 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
                   </div>
                 </PopoverContent>
               </Popover>
+              <span className="text-xs text-muted-foreground">{t.projects.settings.appearanceIcon}</span>
+              </div>
             </div>
           </div>
 

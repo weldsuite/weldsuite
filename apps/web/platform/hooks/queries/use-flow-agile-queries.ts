@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client';
 import type {
   CompleteSprintInput,
@@ -35,6 +35,7 @@ export const agileKeys = {
   sprints: (projectId: string) => [...agileKeys.root(projectId), 'sprints'] as const,
   sprint: (projectId: string, sprintId: string) => [...agileKeys.sprints(projectId), sprintId] as const,
   report: (projectId: string, sprintId: string) => [...agileKeys.sprint(projectId, sprintId), 'report'] as const,
+  flow: (projectId: string, from: string, to: string) => [...agileKeys.root(projectId), 'flow', from, to] as const,
   epics: (projectId: string) => [...agileKeys.root(projectId), 'epics'] as const,
   retro: (projectId: string, sprintId: string) => [...agileKeys.sprint(projectId, sprintId), 'retro'] as const,
 };
@@ -135,6 +136,19 @@ export function useSprintReport(projectId: string, sprintId: string | null | und
     queryFn: () => flowAgile.getSprintReport(sprintId ?? ''),
     select: (res) => res.data,
     enabled: !!sprintId && isAgileAvailable(),
+    retry: retryUnlessClientError,
+  });
+}
+
+/** Cycle time and cumulative flow over a period (`YYYY-MM-DD`); the last answer stays while another period loads. */
+export function useFlowReport(projectId: string, { from, to }: { from: string; to: string }, enabled = true) {
+  const { flowAgile } = useAppApi();
+  return useQuery({
+    queryKey: agileKeys.flow(projectId, from, to),
+    queryFn: () => flowAgile.getFlowReport(projectId, { from, to }),
+    select: (res) => res.data,
+    placeholderData: keepPreviousData,
+    enabled: !!projectId && enabled && isAgileAvailable(),
     retry: retryUnlessClientError,
   });
 }

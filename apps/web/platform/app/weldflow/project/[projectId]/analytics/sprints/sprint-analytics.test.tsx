@@ -9,7 +9,7 @@ type Query<T> = { isLoading: boolean; isError: boolean; data: T | undefined; ref
 
 const state = vi.hoisted(() => ({
   pathname: '/weldflow/project/p1/analytics/sprints',
-  delivery: { usesSprints: true, isLoading: false },
+  delivery: { usesSprints: true, usesItemTypes: true, isLoading: false },
   sprints: { isLoading: false, isError: false, data: [], refetch: vi.fn() } as Query<unknown>,
   report: { isLoading: false, isError: false, data: undefined, refetch: vi.fn() } as Query<unknown>,
   breadcrumbs: vi.fn(),
@@ -98,7 +98,7 @@ const completedSprints = [
 
 beforeEach(() => {
   state.pathname = '/weldflow/project/p1/analytics/sprints';
-  state.delivery = { usesSprints: true, isLoading: false };
+  state.delivery = { usesSprints: true, usesItemTypes: true, isLoading: false };
   state.sprints = query([]);
   state.report = query(undefined);
   state.breadcrumbs.mockReset();
@@ -118,7 +118,7 @@ describe('SprintAnalyticsPage', () => {
   });
 
   it('says sprints are not available for a project without them, and has no view switch', () => {
-    state.delivery = { usesSprints: false, isLoading: false };
+    state.delivery = { usesSprints: false, usesItemTypes: false, isLoading: false };
     render(wrap(<SprintAnalyticsPage />));
     expect(screen.getByText('Sprints aren’t available on this edition.')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Analytics views' })).not.toBeInTheDocument();
@@ -208,8 +208,16 @@ describe('AnalyticsViewSwitch', () => {
     expect(screen.getByRole('link', { name: 'Custom reports' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('is not shown for a project that does not plan in sprints', () => {
-    state.delivery = { usesSprints: false, isLoading: false };
+  it('has Flow without Sprints for a Kanban project', () => {
+    state.delivery = { usesSprints: false, usesItemTypes: true, isLoading: false };
+    state.pathname = '/weldflow/project/p1/analytics/flow';
+    render(wrap(<AnalyticsViewSwitch projectId="p1" />));
+    expect(screen.getByRole('link', { name: 'Flow' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: 'Sprints' })).not.toBeInTheDocument();
+  });
+
+  it('is not shown for a task list', () => {
+    state.delivery = { usesSprints: false, usesItemTypes: false, isLoading: false };
     const { container } = render(wrap(<AnalyticsViewSwitch projectId="p1" />));
     expect(container).toBeEmptyDOMElement();
   });

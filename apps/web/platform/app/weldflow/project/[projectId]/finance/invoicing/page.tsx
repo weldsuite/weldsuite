@@ -18,8 +18,9 @@ import type { FinanceAmount } from '@/lib/api/domains/weldbooks-time-billing';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useParams } from '@/lib/router';
 import { describeSums } from '@/lib/weldbooks/contact-page';
-import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { FlowFinanceInvoicingSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
+import { useFinanceEnv } from '../_components/finance-parts';
+import { formatExactMoney } from '../_lib/finance';
 import { InstallmentsSection } from './_components/installments-section';
 
 /** One figure of the page: the first currency in full, the others under it. */
@@ -30,7 +31,8 @@ function AmountCard({
   hint,
 }: Readonly<{ label: string; amounts: readonly FinanceAmount[]; icon: typeof Wallet; hint?: string }>) {
   const { t } = useI18n();
-  const { formatMoney } = useWeldbooksFormat();
+  const { intlLocale } = useFinanceEnv();
+  const formatMoney = (value: number | string | null | undefined, currency?: string | null) => formatExactMoney(value, currency, intlLocale);
   const sums = describeSums(amounts, formatMoney);
   const others = sums.others.length > 0 ? t.weldbooksContactPage.tiles.moreCurrencies.replace('{amounts}', sums.others.join(', ')) : null;
   return <KpiCard label={label} value={sums.primary} icon={icon} hint={others ?? hint} />;
@@ -41,7 +43,7 @@ export default function ProjectInvoicingPage() {
   const copy = t.weldbooksContactPage.flow.finance;
   const { projectId = '' } = useParams<{ projectId: string }>();
   const permissions = usePermissionsMaybe();
-  const { formatNumber } = useWeldbooksFormat();
+  const { intlLocale } = useFinanceEnv();
   const canRead = permissions?.can('invoices:read') ?? false;
   const query = useProjectInvoicing(projectId, { enabled: canRead });
 
@@ -91,7 +93,7 @@ export default function ProjectInvoicingPage() {
           <>
             <KpiCard
               label={copy.unbilled}
-              value={t.weldbooksContactPage.unbilled.hours.replace('{hours}', formatNumber(unbilledHours))}
+              value={t.weldbooksContactPage.unbilled.hours.replace('{hours}', new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 }).format(unbilledHours))}
               icon={Clock}
             />
             <AmountCard label={copy.unbilledAmount} amounts={data.unbilled} icon={Clock} />

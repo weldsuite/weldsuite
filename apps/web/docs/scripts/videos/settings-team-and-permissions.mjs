@@ -76,8 +76,8 @@ function mockRoutes(page, env) {
 async function run(d, page) {
   await d.pause(700)
 
-  await d.caption('Open Settings and choose Team Members')
-  await d.click(page.getByRole('link', { name: 'Team Members' }))
+  await d.caption('Open Settings and choose Team members')
+  await d.click(page.getByRole('link', { name: 'Team members' }))
   await d.pause(500)
 
   await d.caption('Click Invite Member')

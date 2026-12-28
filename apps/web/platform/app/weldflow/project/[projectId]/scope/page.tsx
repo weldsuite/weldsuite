@@ -20,7 +20,7 @@ const STATUS_TONE: Record<DeliverableStatus, Tone> = { not_started: 'neutral', i
 
 /** Scope › Scope: the statement, in and out of scope, the baseline versions and the deliverables. */
 export default function ScopePage() {
-  const { t, format } = useI18n();
+  const { t, format, plural } = useI18n();
   const copy = t.flowGovernance.scope;
   const params = useParams();
   const projectId = String(params.projectId ?? '');
@@ -109,7 +109,7 @@ export default function ScopePage() {
                 <div className="text-xs text-muted-foreground">{copy.baseline.current}</div>
                 <div className="mt-0.5 text-lg font-semibold">{format(copy.baseline.versionLine, { version: current.version, date: formatters.date(current.createdAt) })}</div>
                 <div className="mt-0.5 text-xs text-foreground/70">
-                  {format(copy.baseline.summaryShort, { count: current.snapshot?.deliverables?.length ?? 0 })}
+                  {plural(current.snapshot?.deliverables?.length ?? 0, copy.baseline.summaryShort)}
                   {current.snapshot?.goLive ? ` · ${format(t.projects.pageLabels.goLive, { date: formatters.shortDate(current.snapshot.goLive) })}` : ''}
                 </div>
               </div>
@@ -130,7 +130,7 @@ export default function ScopePage() {
       </div>
 
       <section aria-labelledby="scope-deliverables" className="overflow-hidden rounded-lg border bg-card">
-        <div className="flex flex-wrap items-center gap-2.5 border-b px-4 py-3.5">
+        <div className="flex flex-wrap items-center gap-2.5 border-b px-5 py-3.5">
           <h2 id="scope-deliverables" className="flex-1 text-[15px] font-semibold">
             {copy.deliverables.title}
           </h2>

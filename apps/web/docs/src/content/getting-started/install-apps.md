@@ -42,7 +42,7 @@ Some app pages show a note that a few of the app's features are not available ye
 Owners and admins can always open every installed app. Members need the app assigned to them. There are three ways to do that:
 
 - **When you install:** tick **Assign to all current members**. People who join later still need to be assigned.
-- **Per member:** open **Settings** → **Team Members**, select the member, and switch the app on under **App Access**.
+- **Per member:** open **Settings** → **Team members**, select the member, and switch the app on under **App Access**.
 - **Per role:** open **Settings** → **Roles & Permissions**, select a role, pick the app and tick **Members with this role can open** the app.
 
 What members can do inside the app depends on their role. See [Team and permissions](/settings/team-and-permissions).

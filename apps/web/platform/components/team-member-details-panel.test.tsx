@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const state = vi.hoisted(() => ({
@@ -70,12 +70,20 @@ vi.mock('@/components/team-member-panel/tabs/activity-tab', () => ({ ActivityTab
 vi.mock('@/lib/apps/app-registry', () => ({ APP_REGISTRY: {} }));
 vi.mock('@weldsuite/ui/components/drawer-field-settings', () => ({ DrawerFieldSettings: () => null }));
 vi.mock('@weldsuite/ui/components/page-tabs', () => ({
-  PageTabs: ({ tabs, children }: { tabs: Array<{ id: string; label: string }>; children?: ReactNode }) => (
+  PageTabs: ({
+    tabs,
+    children,
+    onTabChange,
+  }: {
+    tabs: Array<{ id: string; label: string }>;
+    children?: ReactNode;
+    onTabChange: (id: string) => void;
+  }) => (
     <div>
       {tabs.map((tab) => (
-        <span key={tab.id} data-testid={`tab-${tab.id}`}>
+        <button key={tab.id} type="button" data-testid={`tab-${tab.id}`} onClick={() => onTabChange(tab.id)}>
           {tab.label}
-        </span>
+        </button>
       ))}
       {children}
     </div>
@@ -171,5 +179,15 @@ describe('TeamMemberDetailsPanel', () => {
     expect(screen.getByTestId('tab-overview')).toBeTruthy();
     expect(screen.queryByTestId('tab-permissions')).toBeNull();
     expect(screen.queryByTestId('tab-working-hours')).toBeNull();
+  });
+
+  it.each([
+    [ann, 'projects.memberDetails.activity.joinedWorkspace'],
+    [bob, 'projects.memberDetails.activity.invitationSent'],
+  ])('shows when $name joined or was invited under Activity', (member, text) => {
+    const { container } = renderPanel(member, { context: 'settings', defaultExpanded: true });
+    fireEvent.click(screen.getByTestId('tab-activity'));
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(container.querySelector('time')).toHaveAttribute('datetime', '2026-01-01T00:00:00.000Z');
   });
 });

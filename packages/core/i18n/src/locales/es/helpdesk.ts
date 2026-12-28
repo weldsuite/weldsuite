@@ -232,6 +232,8 @@ export const helpdesk = {
     attachFailed: 'No se pudo adjuntar el activo',
     detachFailed: 'No se pudo desvincular el activo',
     untitled: 'Activo sin título',
+    stateReady: 'El registro está configurado',
+    stateNotSetUp: 'El registro aún no está configurado',
   },
   translation: {
     translate: 'Traducir',
@@ -269,6 +271,7 @@ export const helpdesk = {
       activeToggle: 'Activa: {name}',
       edit: 'Editar {name}',
       columns: { policy: 'Política', active: 'Activo' },
+      conditionCountOne: '{count} condición',
     },
     toast: {
       created: 'Política de SLA creada',
@@ -2301,7 +2304,7 @@ export const helpdesk = {
     setupTitle: 'Centro de ayuda',
     setupDesc: 'Crea una base de conocimientos pública para tus clientes.',
     enableTitle: 'Habilitar centro de ayuda',
-    enableDesc: 'Publica una base de conocimientos pública para tus clientes. Tu centro de ayuda estará disponible en el subdominio de tu espacio de trabajo en welddesk.org.',
+    enableDesc: 'Publica una base de conocimientos pública para tus clientes. Tu centro de ayuda tendrá su propia dirección web, que verás en estos ajustes cuando esté activado.',
     enableButton: 'Habilitar centro de ayuda',
     settingsTitle: 'Configuración del centro de ayuda',
     settingsDesc: 'Configura tu base de conocimientos pública.',

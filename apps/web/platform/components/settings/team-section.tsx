@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from "@weldsuite/ui/components/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { MEMBER_COLUMN_WIDTHS } from "@/components/settings/member-column-widths"
 import { toast } from "sonner"
 import { useAppApiClient } from '@/lib/api/use-app-api'
 import { InviteMemberDialog } from "@/components/invite-member-dialog"
@@ -58,11 +59,6 @@ export interface TeamMember {
   memberType?: "INTERNAL" | "EXTERNAL_GUEST" | "EMPLOYEE"
   hoursPerWeek?: string | null
   createdAt: Date
-  workspaces?: Array<{
-    id: string
-    name: string
-    slug: string
-  }>
 }
 
 function MemberAvatarWithPresence({ user }: Readonly<{ user: TeamMember }>) {
@@ -435,13 +431,13 @@ export function TeamSection({
       </div>
 
       <div className="rounded-md border border-border/70 overflow-hidden">
-        <Table>
+        {/* Fixed widths, shared with the pending invitations below, so the columns line up. */}
+        <Table className="min-w-[640px] table-fixed">
           <TableHeader className="[&_tr]:border-border/70">
             <TableRow>
-              <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.member')}</TableHead>
-              <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.email')}</TableHead>
+              <TableHead className={cn(MEMBER_COLUMN_WIDTHS.member, 'text-[13.5px]')}>{t('sweep.settings.team.table.member')}</TableHead>
+              <TableHead className={cn(MEMBER_COLUMN_WIDTHS.email, 'text-[13.5px]')}>{t('sweep.settings.team.table.email')}</TableHead>
               <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.role')}</TableHead>
-              {!isPersonal && <TableHead className="text-[13.5px]">{t('sweep.settings.team.table.teams')}</TableHead>}
               <TableHead className="w-12 text-[13.5px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -455,8 +451,8 @@ export function TeamSection({
                 <TableCell className="py-2">
                   <div className="flex items-center gap-2">
                     <MemberAvatarWithPresence user={user} />
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{user.name || t('sweep.settings.team.unknown')}</span>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-medium">{user.name || t('sweep.settings.team.unknown')}</span>
                       {user.workspaceRole === "OWNER" && (
                         <Crown className="h-3.5 w-3.5 text-amber-500" />
                       )}
@@ -484,32 +480,12 @@ export function TeamSection({
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="py-2 text-sm text-muted-foreground">
+                <TableCell className="truncate py-2 text-sm text-muted-foreground" title={user.email ?? undefined}>
                   {user.email}
                 </TableCell>
                 <TableCell className="py-2">
                   <MemberRoleBadge user={user} customRoleNameById={customRoleNameById} />
                 </TableCell>
-                {!isPersonal && (
-                  <TableCell className="py-2">
-                    <div className="flex flex-wrap gap-1">
-                      {user.workspaces && user.workspaces.length > 0 ? (
-                        user.workspaces.map((workspace) => (
-                          <span
-                            key={workspace.id}
-                            className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-secondary text-secondary-foreground"
-                          >
-                            {workspace.name}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-sm text-muted-foreground">
-                          {t('sweep.settings.team.noTeams')}
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
-                )}
                 <TableCell className="py-2" onClick={(e) => e.stopPropagation()}>
                   <div className="h-8 w-8 flex items-center justify-center">
                     {canManageMembers && user.workspaceRole !== "OWNER" && user.userId !== currentUserId && (
@@ -552,7 +528,7 @@ export function TeamSection({
             {filteredUsers.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={4}
                   className="h-24 text-center text-sm text-muted-foreground"
                 >
                   {t('sweep.settings.team.noMembersFound')}

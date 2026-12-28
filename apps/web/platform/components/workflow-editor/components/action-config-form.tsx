@@ -1071,7 +1071,8 @@ function PipelineStagePicker({
 }: Readonly<{
   pipeline: string | undefined;
   stageId: string | undefined;
-  onPipelineChange: (pipeline: string | undefined) => void;
+  /** Has to clear the stage in the same change: a stage belongs to one pipeline. */
+  onPipelineChange: (pipeline: string) => void;
   onStageChange: (stageId: string | undefined) => void;
   labels: { pipeline: string; stage: string; selectPipeline: string; selectStage: string; noStages: string };
 }>) {
@@ -1085,10 +1086,7 @@ function PipelineStagePicker({
       <FormField label={labels.pipeline}>
         <Select
           value={pipeline || undefined}
-          onValueChange={(value) => {
-            onPipelineChange(value);
-            onStageChange(undefined);
-          }}
+          onValueChange={onPipelineChange}
           disabled={loadingPipelines}
         >
           <SelectTrigger>
@@ -1189,7 +1187,7 @@ function DealForm({
       <PipelineStagePicker
         pipeline={config.pipeline as string | undefined}
         stageId={config.stageId as string | undefined}
-        onPipelineChange={(pipeline) => onChange({ ...config, pipeline })}
+        onPipelineChange={(pipeline) => onChange({ ...config, pipeline, stageId: undefined })}
         onStageChange={(stageId) => onChange({ ...config, stageId })}
         labels={{
           pipeline: df.labels.pipeline,
@@ -1240,7 +1238,7 @@ function MoveDealStageForm({
       <PipelineStagePicker
         pipeline={config.pipeline as string | undefined}
         stageId={config.stageId as string | undefined}
-        onPipelineChange={(pipeline) => onChange({ ...config, pipeline })}
+        onPipelineChange={(pipeline) => onChange({ ...config, pipeline, stageId: undefined })}
         onStageChange={(stageId) => onChange({ ...config, stageId })}
         labels={{
           pipeline: mf.labels.pipeline,

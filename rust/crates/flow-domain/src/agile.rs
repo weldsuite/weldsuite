@@ -377,6 +377,40 @@ fn increment(digits: &str) -> String {
     String::from_utf8(grown).unwrap_or_default()
 }
 
+/// What a status written straight onto a sprint (a create or a PATCH, not
+/// the start and complete actions) does to its lifecycle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SprintStamps {
+    /// It starts: `started` is published.
+    pub started: bool,
+    /// It completes: `completed` is published.
+    pub completed: bool,
+    /// `started_at` becomes now.
+    pub stamp_started: bool,
+    /// `completed_at` becomes now (`Some(true)`) or empty (`Some(false)`).
+    pub stamp_completed: Option<bool>,
+}
+
+/// The stamps of a sprint whose status goes from `before` (`None`: it is
+/// being created) to `after`; `has_started`: it has a `started_at`.
+pub fn sprint_stamps(before: Option<&str>, after: &str, has_started: bool) -> SprintStamps {
+    let created = before.is_none();
+    let completed = after == "completed" && before != Some("completed");
+    let started = (after == "active" && before != Some("active")) || (created && completed);
+    SprintStamps {
+        started,
+        completed,
+        stamp_started: (started || completed) && !has_started,
+        stamp_completed: if completed {
+            Some(true)
+        } else if after != "completed" && before == Some("completed") {
+            Some(false)
+        } else {
+            None
+        },
+    }
+}
+
 /// The `moveTo` values of `POST /api/sprints/:id/complete`.
 pub const CARRY_TARGETS: [&str; 2] = ["next", "backlog"];
 
@@ -1184,5 +1218,41 @@ mod tests {
         assert_eq!(day_text(0), "1970-01-01");
         let date = time::Date::from_calendar_date(2026, time::Month::November, 25).expect("date");
         assert_eq!(day_text(day_of_date(date)), "2026-11-25");
+    }
+
+    #[test]
+    fn a_status_written_on_a_sprint_stamps_its_lifecycle() {
+        let none = SprintStamps {
+            started: false,
+            completed: false,
+            stamp_started: false,
+            stamp_completed: None,
+        };
+        assert_eq!(sprint_stamps(None, "planned", false), none);
+        assert_eq!(sprint_stamps(Some("active"), "active", true), none);
+        let start = SprintStamps {
+            started: true,
+            stamp_started: true,
+            ..none
+        };
+        assert_eq!(sprint_stamps(None, "active", false), start);
+        assert_eq!(sprint_stamps(Some("planned"), "active", false), start);
+        assert_eq!(
+            sprint_stamps(Some("planned"), "completed", false),
+            SprintStamps {
+                completed: true,
+                stamp_started: true,
+                stamp_completed: Some(true),
+                ..none
+            }
+        );
+        assert_eq!(
+            sprint_stamps(Some("completed"), "active", true),
+            SprintStamps {
+                started: true,
+                stamp_completed: Some(false),
+                ..none
+            }
+        );
     }
 }

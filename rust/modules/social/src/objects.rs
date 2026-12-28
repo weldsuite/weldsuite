@@ -663,6 +663,7 @@ mod team_member_tests {
     fn admin(db: &PgPool) -> Caller {
         Caller {
             db: db.clone(),
+            workspace_id: "ws_1".to_owned(),
             user_id: "user_admin".to_owned(),
             clerk_org_id: None,
             events: EventContext::new("ws_test", "user_admin", EventSource::System),
@@ -697,6 +698,7 @@ mod team_member_tests {
         let bus = Arc::new(RecordingEventBus::new());
         let tracker = TaskTracker::new();
         let state = SocialState {
+            publishing: None,
             events: EntityEventPublisher::new(Some(bus.clone()), tracker.clone()),
         };
         let user_id = generate_id("user");
