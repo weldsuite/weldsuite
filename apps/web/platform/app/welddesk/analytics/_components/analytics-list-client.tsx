@@ -109,11 +109,11 @@ export function AnalyticsListClient({ reports }: Readonly<AnalyticsListClientPro
   };
 
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: t.helpdesk.analyticsReports.name, width: 'w-[400px]' },
-    { id: 'description', header: t.helpdesk.analyticsReports.description, width: 'flex-1 min-w-[180px]' },
-    { id: 'charts', header: t.helpdesk.analyticsReports.chartsLabel, width: 'w-[120px]' },
-    { id: 'created', header: t.helpdesk.analyticsReports.created, width: 'w-[150px]' },
-    { id: 'modified', header: t.helpdesk.analyticsReports.lastModified, width: 'w-[150px]' },
+    { id: 'name', header: t.helpdesk.analyticsReports.name, width: 'flex-1 min-w-0' },
+    { id: 'description', header: t.helpdesk.analyticsReports.description, width: 'flex-1 min-w-0' },
+    { id: 'charts', header: t.helpdesk.analyticsReports.chartsLabel, width: 'w-[120px] shrink-0' },
+    { id: 'created', header: t.helpdesk.analyticsReports.created, width: 'w-[150px] shrink-0' },
+    { id: 'modified', header: t.helpdesk.analyticsReports.lastModified, width: 'w-[150px] shrink-0' },
   ], [t]);
 
   const renderRow = useCallback((report: AnalyticsReport, handlers: RowHandlers<AnalyticsReport>) => {
@@ -123,7 +123,7 @@ export function AnalyticsListClient({ reports }: Readonly<AnalyticsListClientPro
         className="relative flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 border-b border-gray-200/70 dark:border-border group"
       >
         {/* Name */}
-        <div className="min-w-0 flex-1 md:w-[400px] md:flex-none @max-md/list:w-auto @max-md/list:flex-1">
+        <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-gray-900 dark:text-foreground truncate">{report.title}</p>
           {/* On a phone there are no columns: the details go under the name. */}
           <div className="mt-0.5 text-xs text-muted-foreground md:hidden @max-md/list:block">
@@ -135,24 +135,24 @@ export function AnalyticsListClient({ reports }: Readonly<AnalyticsListClientPro
         </div>
 
         {/* Description */}
-        <div className="hidden md:block @max-md/list:hidden flex-1 min-w-[180px]">
+        <div className="hidden md:block @max-md/list:hidden flex-1 min-w-0">
           <p className="text-sm text-muted-foreground truncate">{report.description || '—'}</p>
         </div>
 
         {/* Charts */}
-        <div className="hidden md:block @max-md/list:hidden w-[120px]">
+        <div className="hidden md:block @max-md/list:hidden w-[120px] shrink-0">
           <span className="text-sm text-muted-foreground">
             {plural(report.chartCount, t.helpdesk.analyticsReports.chartCountForms, getLocale())}
           </span>
         </div>
 
         {/* Created */}
-        <div className="hidden md:block @max-md/list:hidden w-[150px]">
+        <div className="hidden md:block @max-md/list:hidden w-[150px] shrink-0">
           <span className="text-sm tabular-nums">{formatDate(report.createdAt)}</span>
         </div>
 
         {/* Last Modified */}
-        <div className="hidden md:block @max-md/list:hidden w-[150px]">
+        <div className="hidden md:block @max-md/list:hidden w-[150px] shrink-0">
           <span className="text-sm tabular-nums">{formatDate(report.updatedAt)}</span>
         </div>
 

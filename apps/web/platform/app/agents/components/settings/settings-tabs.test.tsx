@@ -3,23 +3,23 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { en } from '@weldsuite/i18n/locales/en';
 import type { AgentWithRuns } from '@/hooks/queries/use-agent-queries';
 
-const state = vi.hoisted(() => ({ remove: vi.fn(), disable: vi.fn(), forget: vi.fn(), error: vi.fn() }));
+const state = vi.hoisted(() => ({ remove: vi.fn(), disable: vi.fn(), forget: vi.fn(), error: vi.fn(), addSkill: vi.fn(), addMemory: vi.fn(), addRoutine: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: state.error } }));
 vi.mock('@/hooks/queries/use-agent-parity-queries', () => {
   const list = (item: object) => () => ({ data: [item], isLoading: false, isError: false });
-  const mutation = (mutateAsync = vi.fn()) => () => ({ mutate: vi.fn(), mutateAsync, isPending: false });
+  const mutation = (mutateAsync = vi.fn(), mutate = vi.fn()) => () => ({ mutate, mutateAsync, isPending: false });
   return {
     useAgentRoutines: list({ id: 'r1', name: 'Digest', instructions: 'Send it', scheduleKind: 'cron', cronExpr: '0 8 * * *', enabled: true }),
-    useCreateAgentRoutine: mutation(),
+    useCreateAgentRoutine: mutation(state.addRoutine),
     useDeleteAgentRoutine: mutation(state.remove),
     useTestAgentRoutine: mutation(),
     useUpdateAgentRoutine: mutation(),
     useAgentSkills: list({ id: 's1', name: 'Refunds' }),
-    useCreateAgentSkill: mutation(),
+    useCreateAgentSkill: mutation(state.addSkill),
     useDisableAgentSkill: mutation(state.disable),
     useAgentMemories: list({ id: 'm1', content: 'Write in Dutch' }),
-    useCreateAgentMemory: mutation(),
+    useCreateAgentMemory: mutation(undefined, state.addMemory),
     useDeleteAgentMemory: mutation(state.forget),
   };
 });
@@ -78,5 +78,54 @@ describe('deleting', () => {
     confirm();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(remove).toHaveBeenLastCalledWith(id);
+  });
+});
+
+describe('adding', () => {
+  const type = (placeholder: string, value: string) => fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value } });
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('saves a skill and closes its form', async () => {
+    render(<Sheet tab="knowledge" />);
+    press(t.skills.add);
+    type(t.skills.namePlaceholder, 'Returns');
+    type(t.skills.instructionsPlaceholder, 'Ask for the order number first.');
+    press(t.skills.save);
+    await waitFor(() => expect(screen.queryByPlaceholderText(t.skills.namePlaceholder)).toBeNull());
+    expect(state.addSkill).toHaveBeenCalledWith({ name: 'Returns', instructions: 'Ask for the order number first.' });
+  });
+
+  it('drops a skill and a routine that are cancelled', () => {
+    const view = render(<Sheet tab="knowledge" />);
+    press(t.skills.add);
+    press(en.common.agents.actions.cancel);
+    expect(screen.queryByPlaceholderText(t.skills.namePlaceholder)).toBeNull();
+
+    view.rerender(<Sheet tab="routines" />);
+    press(t.routines.add);
+    press(en.common.agents.actions.cancel);
+    expect(screen.queryByPlaceholderText(t.routines.namePlaceholder)).toBeNull();
+  });
+
+  it('empties the memory box once the memory is saved', () => {
+    state.addMemory.mockImplementation((_text: string, options: { onSuccess: () => void }) => options.onSuccess());
+    render(<Sheet tab="knowledge" />);
+    type(t.memory.placeholder, ' Write short answers ');
+    press(t.memory.save);
+    expect(state.addMemory).toHaveBeenCalledWith('Write short answers', expect.anything());
+    expect(screen.getByPlaceholderText(t.memory.placeholder)).toHaveValue('');
+  });
+
+  it('creates a routine that asks for approval', async () => {
+    render(<Sheet tab="routines" />);
+    press(t.routines.add);
+    type(t.routines.namePlaceholder, 'Weekly report');
+    type(t.routines.instructionsPlaceholder, 'Count the open tickets and send them');
+    const [approval] = screen.getAllByRole('switch').filter((box) => box.closest('label')?.textContent?.includes(t.routines.requireApproval));
+    const before = approval.getAttribute('aria-checked') === 'true';
+    fireEvent.click(approval);
+    press(t.routines.create);
+    await waitFor(() => expect(screen.queryByPlaceholderText(t.routines.namePlaceholder)).toBeNull());
+    expect(state.addRoutine).toHaveBeenCalledWith(expect.objectContaining({ name: 'Weekly report', requireApproval: !before }));
   });
 });
