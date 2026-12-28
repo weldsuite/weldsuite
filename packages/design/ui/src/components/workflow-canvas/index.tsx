@@ -28,6 +28,7 @@ export {
   workflowToFlow,
   flowToWorkflow,
   autoLayoutNodes,
+  pushMainFlowBelowBranches,
   getNodeHeight,
   getTotalNodeHeight,
   getActionIcon,
