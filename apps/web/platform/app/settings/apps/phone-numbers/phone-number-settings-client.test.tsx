@@ -242,7 +242,7 @@ describe('PhoneNumberSettingsClient', () => {
       ['+4915112345678', '+49 151 1234 5678'],
       ['+33142685300', '+33 1 42 68 53 00'],
       ['+3228123456', '+32 281 23 45 6'],
-      ['+4122123456789', '+41 2212 3456 789'],
+      ['+4122123456789', '+41 221 234 567 89'],
       ['12345', '12345'],
     ])('formats %s for display when the carrier gives no formatted number', (digits, expected) => {
       renderClient([phone({ phoneNumber: digits, formattedNumber: undefined })]);

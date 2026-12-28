@@ -184,7 +184,8 @@ export function QuickAddPersonForm({ initialName, onCreated, onCancel }: Readonl
         </div>
       )}
 
-      <DialogFooter>
+      {/* Stays in view while the fields scroll in the dialog, over its padding. */}
+      <DialogFooter className="sticky -bottom-6 z-10 -mx-6 -mb-6 border-t bg-background px-6 py-4">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
           {t('crm.quickAddPerson.cancelButton')}
         </Button>

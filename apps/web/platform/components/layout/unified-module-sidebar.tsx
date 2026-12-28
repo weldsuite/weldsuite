@@ -36,6 +36,7 @@ import { WeldhrEntitySwitcher } from '@/app/weldhr/components/entity-switcher';
 import { WeldPanelProjectSwitcher } from '@/app/weldpanel/components/project-switcher';
 import { WeldPanelSidebarUsage } from '@/app/weldpanel/components/sidebar-usage';
 import { isAnalysisPath } from '@/app/weldpanel/lib/analysis-kinds';
+import { markCallHistory } from '@/app/weldcall/lib/call-sidebar';
 import { useSyncHrLegalEntity } from '@/hooks/use-current-legal-entity';
 
 interface UnifiedModuleSidebarProps {
@@ -201,6 +202,10 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
     case 'weldmerge':
       // Security follows the weldmerge-security flag.
       menuItems = weldmergeItems.adjust(staticItems);
+      break;
+    case 'weldcall':
+      // A call (`/weldcall/{id}`) is opened from History; New call (`/weldcall`) would match it as a child.
+      menuItems = markCallHistory(staticItems, pathname);
       break;
     case 'weldpanel':
       // Project switcher on top: every analytics screen reads the chosen project.

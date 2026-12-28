@@ -34,6 +34,7 @@ import { filesOfDraft, type ComposeFile } from '@/app/weldmail/lib/compose-file'
 import { forwardOfDraft, forwardRequest, type ForwardedOriginal } from '@/app/weldmail/lib/forwarded-original';
 import { ForwardedOriginalNote } from '@/app/weldmail/components/forwarded-original';
 import { formatLocalized } from '@/lib/i18n/date-locale';
+import { joinRecipientList, parseRecipientList } from '@/app/weldmail/lib/recipient-list';
 
 interface ComposePageProps {
   accountId?: string;
@@ -61,11 +62,8 @@ interface ComposeFormSnapshot {
   forward: ForwardedOriginal | null;
 }
 
-const parseRecipients = (str: string): string[] =>
-  str.split(/[,;]/).map((e) => e.trim()).filter((e) => e.length > 0);
-
 const parseOptionalRecipients = (str: string): string[] | undefined =>
-  (str ? parseRecipients(str) : undefined);
+  (str ? parseRecipientList(str) : undefined);
 
 const attachmentsOrUndefined = (attachments: MailAttachmentRef[]): MailAttachmentRef[] | undefined =>
   (attachments.length > 0 ? attachments : undefined);
@@ -81,7 +79,7 @@ function getInitialComposeValues(composeContext: ComposeContextValue) {
     return { to: [] as string[], subject: '', body: '', cc: '', bcc: '' };
   }
   return {
-    to: data.to ? parseRecipients(data.to) : [],
+    to: data.to ? parseRecipientList(data.to) : [],
     subject: data.subject || '',
     body: data.body || '',
     cc: data.cc || '',
@@ -111,8 +109,8 @@ function extractDraftFields(draft: MailDraftRow): LoadedDraftFields {
   const fields: LoadedDraftFields = { attachedFiles: files, otherAttachmentIds: otherIds, forward };
   if (draft.to && draft.to.length > 0) fields.to = draft.to;
   if (draft.subject) fields.subject = draft.subject;
-  if (draft.cc?.length) fields.cc = draft.cc.join(', ');
-  if (draft.bcc?.length) fields.bcc = draft.bcc.join(', ');
+  if (draft.cc?.length) fields.cc = joinRecipientList(draft.cc);
+  if (draft.bcc?.length) fields.bcc = joinRecipientList(draft.bcc);
   if (draftBody) fields.body = draftBody;
   if (draft.inReplyTo) fields.inReplyTo = draft.inReplyTo;
   if (draft.fromAddress) fields.fromAddress = draft.fromAddress;
@@ -182,8 +180,8 @@ function buildDraftFields(
   return {
     subject: form.subject,
     to: withPendingInput(form.toRecipients, form.toInput),
-    cc: parseRecipients(form.ccRecipients),
-    bcc: parseRecipients(form.bccRecipients),
+    cc: parseRecipientList(form.ccRecipients),
+    bcc: parseRecipientList(form.bccRecipients),
     body,
     htmlBody,
     inReplyTo: form.inReplyTo,
@@ -649,7 +647,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
     const currentBody = textareaRef.current?.innerHTML || body;
 
     const data = {
-      to: withPendingInput(toRecipients, toInput).join(', '),
+      to: joinRecipientList(withPendingInput(toRecipients, toInput)),
       subject,
       body: currentBody,
       cc: ccRecipients,

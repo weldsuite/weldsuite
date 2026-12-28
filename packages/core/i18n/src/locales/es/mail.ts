@@ -590,6 +590,8 @@ export const mail = {
     failedToForwardEmail: 'No se pudo reenviar el correo',
     markedAsRead: 'Marcado como leído',
     markedAsUnread: 'Marcado como no leído',
+    failedToMarkAsRead: 'No se pudo marcar como leído',
+    failedToMarkAsUnread: 'No se pudo marcar como no leído',
     markedAsImportant: 'Marcado como importante',
     starRemoved: 'Destacado quitado',
     starAdded: 'Destacado añadido',

@@ -305,6 +305,7 @@ mod tests {
             identity: Some(Arc::clone(identity) as Arc<dyn weldsuite_ports::Identity>),
             mail: None,
             plan_seat_limits: true,
+            vpn: None,
         }
     }
 

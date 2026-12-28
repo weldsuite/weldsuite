@@ -1538,6 +1538,7 @@ export const common = {
           stillWorking: 'Nog bezig — langere taken kunnen een paar minuten duren.',
           toolsFailed: '{count} mislukt',
           loadOlder: 'Eerdere berichten tonen',
+          newMessage: 'Nieuw bericht',
           loadingOlder: 'Laden…',
           loadOlderFailed: 'Eerdere berichten konden niet worden geladen.',
           delegation: {
@@ -1798,6 +1799,8 @@ export const common = {
             save: 'Vaardigheid opslaan',
             saved: 'Vaardigheid opgeslagen en ingeschakeld.',
             disable: 'Verwijderen',
+            removeTitle: '“{name}” verwijderen?',
+            removeDescription: 'De agent volgt deze vaardigheid niet meer.',
           },
           routines: {
             title: 'Geplande routines',
@@ -1827,6 +1830,8 @@ export const common = {
             pause: 'Pauzeren',
             resume: 'Hervatten',
             delete: 'Verwijderen',
+            deleteTitle: '“{name}” verwijderen?',
+            deleteDescription: 'De routine wordt niet meer uitgevoerd en is definitief weg.',
           },
           memory: {
             title: 'Geheugen',
@@ -1835,6 +1840,7 @@ export const common = {
             placeholder: 'bijv. Schrijf klanten altijd in het Nederlands',
             save: 'Onthouden',
             delete: 'Vergeten',
+            deleteTitle: 'Dit vergeten?',
           },
         },
       },

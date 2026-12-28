@@ -157,6 +157,7 @@ const APPS: &[(&str, &str)] = &[
     ("sip_trunk", "weldcall"),
     ("social_*", "weldsocial"),
     ("voip_*", "weldcall"),
+    ("vpn_*", "weldvpn"),
     ("welddata_*", "welddata"),
     ("workflow*", "weldconnect"),
     // The core platform.

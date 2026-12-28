@@ -1,5 +1,6 @@
 
 import * as React from 'react';
+import { Palette } from 'lucide-react';
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { WeldAgentIcon } from '@weldsuite/ui/components/weldagent-icon';
@@ -8,6 +9,7 @@ import { ClaudeLogo } from '@/components/claude-logo';
 import { classifyAgentIcon } from '@/lib/agent-icon';
 import { getTranslations } from '@/lib/i18n';
 import { useCan } from '@weldsuite/permissions/react';
+import { useChatVisualsGallery } from './use-chat-visuals-gallery';
 
 const AGENT_ICON_PALETTES = [
   'text-sky-600 dark:text-sky-300',
@@ -79,12 +81,16 @@ export function useAgentsSidebarItems(isActive: boolean): {
   // page, and /weldagent/agents requires weldagent:read.
   const { data: agents = [] } = useAgents(undefined, isActive && canReadAgents);
 
+  const galleryOn = useChatVisualsGallery();
+
   if (!isActive) {
     return { menuGroups: [] };
   }
 
   const generalItems: MenuItemProps[] = [
     { title: t.agents.sidebar.allAgents, href: '/agents', icon: WeldAgentIcon },
+    // Only where the page itself is on, for the people who design these visuals.
+    ...(galleryOn ? [{ title: t.ai.visuals.gallery.title, href: '/agents/visuals', icon: Palette }] : []),
   ];
 
   const agentItems: MenuItemProps[] = agents.map((agent) => ({

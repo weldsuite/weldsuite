@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useChannels } from '@/hooks/queries/use-weldchat-queries';
+import { SelectConversationState } from './components/select-conversation-state';
 import { ChatHomeSkeleton } from './skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
@@ -60,8 +61,8 @@ export default function ChatPage() {
 
   if (stayOnList) {
     return (
-      <div ref={pageRef} className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-        {t.weldchat.dm.selectConversation}
+      <div ref={pageRef} className="h-full">
+        <SelectConversationState />
       </div>
     );
   }

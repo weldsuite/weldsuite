@@ -258,7 +258,7 @@ function lastReplyLabel(iso: string | null | undefined): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' })
+    ? date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: 'numeric', minute: '2-digit' })
     : date.toLocaleDateString(getIntlLocale(getLocale()), { day: 'numeric', month: 'short' });
 }
 
@@ -558,7 +558,7 @@ function NoticeRow({
       data-message-id={message.id}
       {...rowProps}
       className={cn(
-        'group group/message relative border-l-2 border-l-transparent px-2 transition-colors hover:bg-muted/50',
+        'group group/message relative border-l-2 border-l-transparent px-2 md:pl-3.5 md:pr-4 transition-colors hover:bg-muted/50',
         compact ? 'pt-[3px]' : 'pt-[10px]',
       )}
     >
@@ -1204,7 +1204,8 @@ export function MessageItem({
         // Always reserve the 2px left border so the mention highlight only
         // changes color, not layout — otherwise mentioned messages would
         // shift relative to surrounding messages and the text "jumps".
-        'group group/message relative px-2 hover:bg-muted/50 transition-colors border-l-2 border-l-transparent',
+        // From `md` the avatars and your own bubbles line up with the message box.
+        'group group/message relative px-2 md:pl-3.5 md:pr-4 hover:bg-muted/50 transition-colors border-l-2 border-l-transparent',
         // Close within one author's run, a little more where the author changes.
         compact ? 'pt-[3px]' : 'pt-[10px]',
         isMentioned && 'bg-yellow-50/60 dark:bg-yellow-900/10 border-l-yellow-400 dark:border-l-yellow-500',

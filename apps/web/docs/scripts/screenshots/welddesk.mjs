@@ -220,7 +220,7 @@ export default [
     steps: async (page) => {
       await page.getByText(OPEN).first().click()
       await page.getByTestId('desk-inbox-timeline').getByText('send the broken one back').waitFor({ state: 'visible' })
-      await page.getByTestId('desk-inbox-composer-note').click()
+      await page.getByTestId('desk-email-note').click()
       await page.getByTestId('desk-inbox-composer-textarea').fill('Sarah can keep the broken mug. Noor, can you ask the carrier about the damaged box?')
       await page.mouse.move(160, 800)
     },

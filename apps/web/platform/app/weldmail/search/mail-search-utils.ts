@@ -36,6 +36,17 @@ export function buildMailSearchParams(opts: {
   return params;
 }
 
+/** The address of a search, which holds its word and filters. */
+export function searchAddress(query: string, filters: MailSearchFilters): string {
+  const params = new URLSearchParams();
+  const term = normalizeSearchQuery(query);
+  if (term) params.set('q', term);
+  if (filters.hasAttachments) params.set('attachments', '1');
+  if (filters.isStarred) params.set('starred', '1');
+  const search = params.toString();
+  return search ? `/weldmail/search?${search}` : '/weldmail/search';
+}
+
 /** Mailboxes in the order a message is most naturally "found" in. */
 const FOLDER_BY_LABEL: ReadonlyArray<readonly [label: string, folder: string]> = [
   ['TRASH', 'trash'],

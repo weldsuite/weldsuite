@@ -253,6 +253,12 @@ export function WeldAgentPanel({
       </DrawerHeader>
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
+        {isEmpty && (
+          <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
+            <p className="text-sm font-medium text-foreground">{t.emptyTitle}</p>
+            {!selectedAgent && <p className="max-w-xs text-sm text-muted-foreground">{t.emptyBody}</p>}
+          </div>
+        )}
         {!isEmpty && (
           <ChatVisualActionsProvider ask={isSending ? undefined : askAboutVisual}>
             <div className="flex flex-col gap-5">

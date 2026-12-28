@@ -12,6 +12,7 @@ import {
   Clock,
   Calendar,
   AlertCircle,
+  TriangleAlert,
   ChevronDown,
   ChevronUp,
   Plus,
@@ -87,7 +88,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { DEFAULT_LABEL_COLOR, LABEL_COLORS, type LabelColorValue } from '@/app/weldmail/lib/label-colors';
 
-function KeywordTagInput({
+export function KeywordTagInput({
   id,
   value,
   onChange,
@@ -115,15 +116,15 @@ function KeywordTagInput({
     return { tag, index, key: `${tag}-${occurrence}` };
   });
 
-  const addTag = (tag: string) => {
-    const trimmed = tag.trim();
-    if (!trimmed) return;
-    if (tags.includes(trimmed)) {
-      setInputValue('');
-      return;
-    }
-    const newTags = [...tags, trimmed];
-    onChange(newTags.join(', '));
+  // All at once: `tags` stays the same until the next render, so adding a pasted
+  // list one by one would keep only its last word.
+  const addTags = (added: string[]) => {
+    const newTags = [...new Set([...tags, ...added.map((tag) => tag.trim()).filter(Boolean)])];
+    if (newTags.length > tags.length) onChange(newTags.join(', '));
+  };
+
+  const commitInput = () => {
+    addTags([inputValue]);
     setInputValue('');
   };
 
@@ -135,7 +136,7 @@ function KeywordTagInput({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === ',' || e.key === 'Enter') {
       e.preventDefault();
-      addTag(inputValue);
+      commitInput();
     } else if (e.key === 'Backspace' && !inputValue && tags.length > 0) {
       removeTag(tags.length - 1);
     }
@@ -145,7 +146,7 @@ function KeywordTagInput({
     const val = e.target.value;
     if (val.includes(',')) {
       const parts = val.split(',');
-      parts.slice(0, -1).forEach((p) => addTag(p));
+      addTags(parts.slice(0, -1));
       setInputValue(parts.at(-1) ?? '');
     } else {
       setInputValue(val);
@@ -186,7 +187,7 @@ function KeywordTagInput({
         value={inputValue}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        onBlur={() => { if (inputValue.trim()) addTag(inputValue); }}
+        onBlur={commitInput}
         placeholder={tags.length === 0 ? placeholder : ''}
         className="flex-1 min-w-[80px] bg-transparent outline-none text-sm placeholder:text-muted-foreground"
       />
@@ -241,7 +242,8 @@ export function useMailSidebarItems(isActive: boolean): {
 
   // Map label name (lowercase) → accountIds that own this label (for unified mode cross-account check)
   const labelAccountMap = useMemo<Record<string, string[]>>(() => ({}), []);
-  const [showMore, setShowMore] = useState(false);
+  // Null until the button is used: the list then opens by itself on a mailbox under it.
+  const [showMoreChoice, setShowMoreChoice] = useState<boolean | null>(null);
 
   // Agent Auto-Labeling settings
   const [aiEnabled, setAiEnabled] = useState(false);
@@ -431,6 +433,13 @@ export function useMailSidebarItems(isActive: boolean): {
     setShowEditLabelDialog(false);
   };
 
+  const getMailUrl = (path: string) => {
+    if (isUnified) return `/weldmail/unified${path}`;
+    if (!resolvedAccountId) return '#';
+    return `/weldmail/${resolvedAccountId}${path}`;
+  };
+  const labelPath = (label: MailTypes.Label) => getMailUrl(`/${encodeURIComponent(label.name.toLowerCase())}`);
+
   const handleUpdateLabel = async () => {
     if (!editingLabel?.id) return;
     const name = editLabelName.trim();
@@ -477,6 +486,12 @@ export function useMailSidebarItems(isActive: boolean): {
       void queryClient.invalidateQueries({ queryKey: mailKeys.labelsAll() });
       toast.success(t.mail.sidebar.labelUpdated);
       closeEditLabelDialog();
+      // The address holds the name: follow the label when it (or a mail in it) is open.
+      const oldPath = labelPath(editingLabel);
+      const newPath = labelPath({ ...editingLabel, name: updated.name });
+      if (oldPath !== newPath && (pathname === oldPath || pathname?.startsWith(`${oldPath}/`))) {
+        router.replace(newPath + pathname.slice(oldPath.length));
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t.mail.sidebar.failedToUpdateLabel);
     }
@@ -509,12 +524,6 @@ export function useMailSidebarItems(isActive: boolean): {
   const hasEmailAccounts = localEmailAccounts.length > 0;
   const currentAccount = localEmailAccounts.find((acc) => acc.id === resolvedAccountId);
 
-  const getMailUrl = (path: string) => {
-    if (isUnified) return `/weldmail/unified${path}`;
-    if (!resolvedAccountId) return '#';
-    return `/weldmail/${resolvedAccountId}${path}`;
-  };
-  const labelPath = (label: MailTypes.Label) => getMailUrl(`/${encodeURIComponent(label.name.toLowerCase())}`);
 
   // The mails keep everything else; only the label goes. Its own view closes.
   const handleDeleteLabel = async () => {
@@ -552,7 +561,7 @@ export function useMailSidebarItems(isActive: boolean): {
     { title: t.mail.sidebar.important, href: getMailUrl('/important'), icon: AlertCircle, count: folderCounts['important'] || 0 },
     { title: t.mail.sidebar.allMail, href: getMailUrl('/all'), icon: Mail, count: folderCounts['all'] || 0 },
     { title: t.mail.sidebar.archive, href: getMailUrl('/archive'), icon: Archive, count: folderCounts['archive'] || 0 },
-    { title: t.mail.sidebar.spam, href: getMailUrl('/spam'), icon: AlertCircle, count: folderCounts['spam'] || 0 },
+    { title: t.mail.sidebar.spam, href: getMailUrl('/spam'), icon: TriangleAlert, count: folderCounts['spam'] || 0 },
     { title: t.mail.sidebar.trash, href: getMailUrl('/trash'), icon: Trash2, count: folderCounts['trash'] || 0 },
     { title: t.mail.sidebar.subscriptions, href: '/weldmail/subscriptions', icon: MailX, count: 0 },
   ];
@@ -563,6 +572,10 @@ export function useMailSidebarItems(isActive: boolean): {
     return resolvedAccountId ? [resolvedAccountId] : [];
   };
 
+  const isOpenItem = (item: { href: string }) =>
+    pathname === item.href || (pathname?.startsWith(item.href + '/') ?? false);
+
+  const showMore = showMoreChoice ?? lessMailboxItems.some(isOpenItem);
   const MoreToggleIcon = showMore ? ChevronUp : ChevronDown;
   const moreToggleLabel = showMore ? t.mail.sidebar.less : t.mail.sidebar.more;
 
@@ -600,7 +613,7 @@ export function useMailSidebarItems(isActive: boolean): {
       <SidebarMenu key={resolvedAccountId || 'no-account'}>
         {importantMailboxItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href || (pathname?.startsWith(item.href + '/') ?? false);
+          const isActive = isOpenItem(item);
           return (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild isActive={isActive}>
@@ -613,10 +626,11 @@ export function useMailSidebarItems(isActive: boolean): {
             </SidebarMenuItem>
           );
         })}
-        {showMore &&
-          lessMailboxItems.map((item) => {
+        {lessMailboxItems.map((item) => {
             const Icon = item.icon;
-            const isItemActive = pathname === item.href || (pathname?.startsWith(item.href + '/') ?? false);
+            const isItemActive = isOpenItem(item);
+            // Closed, "More" still shows the one that is open, so the menu says where you are.
+            if (!showMore && !isItemActive) return null;
             return (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild isActive={isItemActive}>
@@ -630,7 +644,7 @@ export function useMailSidebarItems(isActive: boolean): {
             );
           })}
         <SidebarMenuItem>
-          <SidebarMenuButton onClick={() => setShowMore(!showMore)}>
+          <SidebarMenuButton onClick={() => setShowMoreChoice(!showMore)}>
             <MoreToggleIcon className="h-4 w-4" />
             <span>{moreToggleLabel}</span>
           </SidebarMenuButton>

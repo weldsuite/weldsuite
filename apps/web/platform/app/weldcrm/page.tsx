@@ -285,7 +285,7 @@ export default function CrmTasksClient() {
   const intlLocale = localeConfig[language as keyof typeof localeConfig]?.intlLocale ?? 'en-US';
   // `isPending`, not `isLoading`: the latter is false while the persisted query
   // cache restores after a reload, which showed the empty task list first.
-  const { data: tasks = [], isPending: isLoading, error } = useCrmTasks(user?.id);
+  const { data: tasks = [], isPending: isLoading, error, refetch } = useCrmTasks(user?.id);
   const { data: membersData } = useWorkspaceMembers(1, 100);
   const [customerSearch, setCustomerSearch] = useState('');
   const { data: companiesData } = useCompanies({
@@ -1154,6 +1154,7 @@ export default function CrmTasksClient() {
           onDisplayedItemsChange={reportDisplayedTasks}
           isLoading={isLoading}
           error={error}
+          onRetry={() => void refetch()}
           headerColumns={headerColumns}
           filters={filterConfigs}
           groups={groupConfigs}

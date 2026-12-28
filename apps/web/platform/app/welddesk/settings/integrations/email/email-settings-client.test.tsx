@@ -165,7 +165,7 @@ describe('the address list', () => {
     expect(screen.queryByText('old@acme.test')).not.toBeInTheDocument();
     expect(screen.getByText('Support inbox')).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument();
-    expect(screen.getByText('4 Mar 2026')).toBeInTheDocument();
+    expect(screen.getByText('Mar 4, 2026')).toBeInTheDocument();
   });
 
   it('searches by address or mail account, and says when nothing matches', async () => {

@@ -78,7 +78,7 @@ export interface ConversationListProps {
   hideUnreadCount?: boolean;
   /** How many letters a row's avatar shows at most (2 by default; WeldMail shows 1). */
   avatarInitials?: 1 | 2;
-  /** How many lines a row's subject takes (1 by default; WeldChat's last message has 2, kept even when it is short). */
+  /** How many lines a row's subject takes (1 by default; WeldChat's last message has up to 2). */
   subjectLines?: 1 | 2;
 }
 
@@ -98,7 +98,7 @@ export interface ConversationListItemProps {
   hideUnreadCount?: boolean;
   /** How many letters the avatar shows at most (2 by default). */
   avatarInitials?: 1 | 2;
-  /** How many lines the subject takes (1 by default); with 2 both are kept, even for a short one. */
+  /** How many lines the subject takes at most (1 by default). */
   subjectLines?: 1 | 2;
   /**
    * A control at the row's bottom right, such as Pick up on a waiting call. It sits

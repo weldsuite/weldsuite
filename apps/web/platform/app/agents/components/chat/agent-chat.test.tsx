@@ -176,3 +176,46 @@ describe('AgentChat: opened while the agent is still answering', () => {
     expect(mocks.interval).toBe(false);
   });
 });
+
+describe('AgentChat: a reply that comes in', () => {
+  const newMessage = { name: en.common.agents.detail.chat.newMessage };
+
+  /** Scrolls the chat (2000px of it in a 500px window) to `scrollTop`. */
+  function scrollTo(container: HTMLElement, scrollTop: number) {
+    const scroller = container.querySelector<HTMLElement>('.overflow-y-auto')!;
+    Object.defineProperties(scroller, {
+      scrollHeight: { value: 2000, configurable: true },
+      clientHeight: { value: 500, configurable: true },
+      scrollTop: { value: scrollTop, writable: true, configurable: true },
+    });
+    fireEvent.scroll(scroller);
+  }
+
+  beforeEach(() => {
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    mocks.messages = [message('u1', 'user', 'Hello', 60_000), message('a1', 'assistant', 'Hi', 50_000)];
+  });
+
+  it('is scrolled to by a reader at the end', () => {
+    const view = render(chat());
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    mocks.messages = [...mocks.messages, message('a2', 'assistant', 'Done')];
+    view.rerender(chat());
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(screen.queryByRole('button', newMessage)).toBeNull();
+  });
+
+  it('leaves a reader who scrolled up in place, with a button to go to it', () => {
+    const view = render(chat());
+    scrollTo(view.container, 1500);
+    scrollTo(view.container, 400);
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    mocks.messages = [...mocks.messages, message('a2', 'assistant', 'Done')];
+    view.rerender(chat());
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', newMessage));
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', newMessage)).toBeNull();
+  });
+});

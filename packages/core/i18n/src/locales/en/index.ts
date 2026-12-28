@@ -94,6 +94,7 @@ import { flowPortfolio } from './flow-portfolio';
 import { projectPortal } from './project-portal';
 import { formsPortal } from './forms-portal';
 import { weldphotos } from './weldphotos';
+import { weldvpn } from './weldvpn';
 import { weldslides } from './weldslides';
 import { weldslidesPresent } from './weldslides-present';
 import { weldslidesFiles } from './weldslides-files';
@@ -204,6 +205,7 @@ export const en = {
   projectPortal,
   formsPortal,
   weldphotos,
+  weldvpn,
   weldslides,
   weldslidesPresent,
   weldslidesFiles,

@@ -239,14 +239,14 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold">{t.helpdesk.knowledgeEditor.articleSettings}</h3>
         <Badge className={cn(
-          "text-xs font-medium capitalize rounded-sm border-transparent",
+          "text-xs font-medium rounded-sm border-transparent",
           article.status === 'draft' && 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400',
           article.status === 'published' && 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400',
           article.status === 'archived' && 'bg-gray-50 text-gray-700 dark:bg-gray-900/20 dark:text-gray-400',
           article.status === 'review' && 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400',
           article.status === 'outdated' && 'bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400',
         )}>
-          {article.status}
+          {t.helpdesk.knowledge.statusLabels[article.status]}
         </Badge>
       </div>
 

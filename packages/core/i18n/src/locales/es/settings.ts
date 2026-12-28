@@ -1424,6 +1424,7 @@ export const settings = {
       boards: 'Pizarras (WeldBoard)',
       presentations: 'Presentaciones (WeldSlides)',
       photos: 'Fotos (WeldPhotos)',
+      vpn: 'Redes de oficina (WeldVPN)',
       sign_envelopes: 'Solicitudes de firma (WeldSign)',
       sign_templates: 'Plantillas de firma',
       forms: 'Formularios (WeldForms)',
