@@ -142,7 +142,10 @@ describe('AbsencesTab', () => {
     it('offers Report recovered for an open report, and says when a dated one moves', async () => {
       const user = userEvent.setup();
       renderTab('ongoing');
-      await user.click(within(screen.getByTestId('row-a_open')).getByRole('button', { name: t.reportRecovered }));
+      // Also under the name, for a list too narrow for the column.
+      const recover = within(screen.getByTestId('row-a_open')).getAllByRole('button', { name: t.reportRecovered });
+      expect(recover).toHaveLength(2);
+      await user.click(recover[1]!);
       expect(screen.getByRole('button', { name: 'recover a_open Anna de Vries' })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: /^recover/ }));
       expect(screen.queryByRole('button', { name: /^recover/ })).not.toBeInTheDocument();
