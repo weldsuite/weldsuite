@@ -225,7 +225,22 @@ function ImportsSection({ settings }: Readonly<{ settings: ReplenishmentSettings
   const [deleting, setDeleting] = useState<SalesHistoryImport | null>(null);
 
   const columns: ListTableColumn<SalesHistoryImport>[] = [
-    { id: 'file', header: t.columns.file, cell: (row) => <span className="font-medium">{row.fileName}</span> },
+    {
+      id: 'file',
+      header: t.columns.file,
+      // The dates the file covers go under its name: as a column of its own
+      // they left no room for the name.
+      cell: (row) => (
+        <div className="min-w-0">
+          <div className="truncate font-medium" title={row.fileName}>{row.fileName}</div>
+          {row.dateFrom && row.dateTo && (
+            <div className="text-xs text-muted-foreground">
+              {formatDate(row.dateFrom, locale)} – {formatDate(row.dateTo, locale)}
+            </div>
+          )}
+        </div>
+      ),
+    },
     {
       id: 'status',
       header: t.columns.status,
@@ -240,16 +255,11 @@ function ImportsSection({ settings }: Readonly<{ settings: ReplenishmentSettings
       id: 'rows',
       header: t.columns.rows,
       width: 'w-[150px]',
+      className: 'max-md:hidden',
       align: 'right',
       accessor: (row) => t.rowsSummary.replace('{imported}', String(row.rowsImported)).replace('{skipped}', String(row.rowsSkipped)),
     },
-    {
-      id: 'range',
-      header: t.columns.range,
-      width: 'w-[210px]',
-      accessor: (row) => (row.dateFrom && row.dateTo ? `${formatDate(row.dateFrom, locale)} – ${formatDate(row.dateTo, locale)}` : ''),
-    },
-    { id: 'uploaded', header: t.columns.uploaded, width: 'w-[120px]', accessor: (row) => formatDate(row.createdAt, locale) },
+    { id: 'uploaded', header: t.columns.uploaded, width: 'w-[120px]', className: 'max-md:hidden', accessor: (row) => formatDate(row.createdAt, locale) },
   ];
 
   const handleDelete = async () => {

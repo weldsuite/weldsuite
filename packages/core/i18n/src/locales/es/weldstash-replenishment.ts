@@ -349,7 +349,6 @@ export const weldstashReplenishment = {
       file: 'Archivo',
       status: 'Estado',
       rows: 'Filas',
-      range: 'Fechas',
       uploaded: 'Subido',
     },
     statuses: {

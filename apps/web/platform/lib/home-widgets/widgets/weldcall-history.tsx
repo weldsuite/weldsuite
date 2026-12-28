@@ -4,8 +4,8 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useVoipCalls } from '@/hooks/queries/use-voip-calls-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { CallCard, type CallRow, type CallStatus } from '@/components/home/app-cards';
-import { uiLocale } from '../common';
+import { CallCard, LoadFailedCard, type CallRow, type CallStatus } from '@/components/home/app-cards';
+import { uiLocale, retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldcallHistorySchema = z.object({
@@ -13,16 +13,16 @@ const weldcallHistorySchema = z.object({
 });
 export type WeldcallHistorySettings = z.infer<typeof weldcallHistorySchema>;
 
-interface ApiCall {
+export interface ApiCall {
   id: string;
   direction?: string;
   fromNumber?: string;
   toNumber?: string;
-  durationSeconds?: number;
-  hasRecording?: boolean;
-  recordingUrl?: string | null;
+  /** Seconds. */
+  duration?: number | null;
+  isRecorded?: boolean | null;
   status?: string;
-  startedAt?: string;
+  initiatedAt?: string;
   createdAt?: string;
 }
 
@@ -45,7 +45,7 @@ function mapStatus(s: string | undefined): CallStatus {
   }
 }
 
-function formatDuration(sec: number | undefined): string {
+function formatDuration(sec: number | null | undefined): string {
   if (typeof sec !== 'number' || sec < 0) return '00:00';
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -59,15 +59,15 @@ function formatDate(iso: string | undefined): string {
   return d.toLocaleString(uiLocale(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-function mapCall(api: ApiCall): CallRow {
+export function mapCall(api: ApiCall): CallRow {
   return {
     direction: mapDirection(api.direction),
     from: api.fromNumber ?? '—',
     to: api.toNumber ?? '—',
-    duration: formatDuration(api.durationSeconds),
-    isRecorded: !!(api.hasRecording || api.recordingUrl),
+    duration: formatDuration(api.duration),
+    isRecorded: api.isRecorded === true,
     status: mapStatus(api.status),
-    date: formatDate(api.startedAt ?? api.createdAt),
+    date: formatDate(api.initiatedAt ?? api.createdAt),
   };
 }
 
@@ -75,6 +75,8 @@ function Render({ settings }: Readonly<{ settings: WeldcallHistorySettings }>) {
   const res = useVoipCalls({ pageSize: settings.maxCount });
   const apiRows = ((res.data as { data?: ApiCall[] } | undefined)?.data ?? []) as ApiCall[];
   const rows = apiRows.map(mapCall).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <CallCard rows={rows} isLoading={res.isLoading} />;
 }
 

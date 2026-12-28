@@ -2,7 +2,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, usePathname, useRouter } from '@/lib/router';
 import { cn } from '@/lib/utils';
-import { Plus, Box } from 'lucide-react';
+import { Plus, Box, RotateCw } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useI18n } from '@/lib/i18n/provider';
 import type { InstalledApp } from '@/lib/api/apps';
@@ -134,12 +135,13 @@ function SortableAppItem({ app, href, icon, isActive, onClick, onHover, onHoverE
           // dnd-kit stamps role="button" on the node; the rail item navigates, so it stays a link.
           role={undefined}
           aria-label={app.name}
+          aria-current={isActive ? 'page' : undefined}
           onClick={onClick}
           onMouseEnter={onHover}
           onMouseLeave={onHoverEnd}
           onFocus={onHover}
           className={cn(
-            'group relative h-11.5 w-11.5 shrink-0 flex items-center justify-center rounded-lg transition-colors cursor-grab overflow-visible',
+            'group relative h-11.5 w-11.5 shrink-0 scroll-my-6 flex items-center justify-center rounded-lg transition-colors cursor-grab overflow-visible',
             isHomePage
               ? 'text-white/70 hover:text-white hover:bg-white/10'
               : 'hover:bg-accent hover:text-accent-foreground',
@@ -164,9 +166,11 @@ interface AppSidebarClientProps {
   installedApps: InstalledApp[];
   /** The installed apps have loaded (not the empty list shown while they load). */
   appsLoaded?: boolean;
+  /** Set when the installed apps could not be loaded: tries again. */
+  onRetryApps?: () => void;
 }
 
-export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly<AppSidebarClientProps>) {
+export function AppSidebarClient({ installedApps, appsLoaded = false, onRetryApps }: Readonly<AppSidebarClientProps>) {
   const pathname = usePathname();
   const router = useRouter();
   // Plain <a> tags (dnd-kit needs the node) are outside the router's rewrite.
@@ -217,6 +221,14 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
 
   // Fades out the app list's edges that have apps scrolled out of view.
   const appsScrollRef = useScrollEdgeFade<HTMLDivElement>();
+
+  // The open app may be below the fold: bring its icon into view when it changes
+  // (and when the apps arrive), clear of the faded edge.
+  const openAppCode = orderedApps.find((app) => pathname.startsWith(railAppHref(app.appCode, app.appType)))?.appCode;
+  useEffect(() => {
+    if (!mounted || !openAppCode) return;
+    appsScrollRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [mounted, openAppCode, appsScrollRef]);
 
   // Update when the rail's apps change (e.g., new app installed), and once when
   // the saved order loads after the first render.
@@ -359,6 +371,25 @@ export function AppSidebarClient({ installedApps, appsLoaded = false }: Readonly
           data-testid="app-sidebar-apps"
           className="flex-1 min-h-0 w-full flex flex-col items-center gap-2 py-1 overflow-y-auto overflow-x-hidden app-rail-scroll"
         >
+          {onRetryApps && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onRetryApps}
+                  aria-label={`${t.common.appsLoadFailed} ${t.common.actions.retry}`}
+                  className="h-11.5 w-11.5 shrink-0 rounded-lg text-destructive hover:text-destructive"
+                >
+                  <RotateCw className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>{t.common.appsLoadFailed}</p>
+                <p>{t.common.actions.retry}</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
           {mounted ? (
             <DndContext
               sensors={sensors}

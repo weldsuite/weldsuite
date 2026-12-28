@@ -21,6 +21,6 @@ export const weldreachCampaignsWidget = listWidget({
       meta: shortDate(c.updatedAt),
       href: `/weldreach/campaigns/${c.id}`,
     }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

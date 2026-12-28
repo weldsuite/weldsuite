@@ -167,3 +167,11 @@ export function useCurrentBreadcrumbs() {
   const { breadcrumbs } = useBreadcrumbContext();
   return breadcrumbs;
 }
+
+/**
+ * The module's own breadcrumbs, shown until a page sets its own, or null
+ * outside a provider.
+ */
+export function useBreadcrumbDefaults(): BreadcrumbSegment[] | null {
+  return useContext(BreadcrumbContext)?.defaultBreadcrumbs ?? null;
+}

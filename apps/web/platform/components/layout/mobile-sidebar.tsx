@@ -9,6 +9,7 @@ import {
   ArrowLeftRight,
   LogOut,
   Check,
+  RotateCw,
  Box } from 'lucide-react';
 import {
   Sheet,
@@ -23,6 +24,7 @@ import {
   CollapsibleTrigger,
 } from '@weldsuite/ui/components/collapsible';
 import { useMobileNav } from '@/contexts/mobile-nav-context';
+import { useMenuPathname } from '@/hooks/use-menu-pathname';
 import { cn } from '@/lib/utils';
 import type { InstalledApp } from '@/lib/api/apps';
 import { useI18n } from '@/lib/i18n/provider';
@@ -51,6 +53,8 @@ const iconMap: Record<string, React.ReactNode> = {
 
 interface MobileSidebarProps {
   installedApps: InstalledApp[];
+  /** Set when the installed apps could not be loaded: tries again. */
+  onRetryApps?: () => void;
 }
 
 interface RailIconProps {
@@ -98,8 +102,10 @@ function RailAppIcon({ appCode, name, icon, appType }: Readonly<RailIconProps>) 
   return <Icon className="h-6 w-6" />;
 }
 
-export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
+export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSidebarProps>) {
   const pathname = usePathname();
+  // Nothing in the module's menu is open on a page that does not exist.
+  const menuPathname = useMenuPathname();
   const router = useRouter();
   const { t } = useI18n();
   const st = useTranslations();
@@ -149,14 +155,14 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
 
   const isMenuItemActive = (href: string) => {
     const allMenuItems = moduleMenuItems.flatMap((g) => g.items);
-    const isExactMatch = pathname === href;
+    const isExactMatch = menuPathname === href;
     const isChildRoute =
-      pathname?.startsWith(href + '/') &&
+      menuPathname.startsWith(href + '/') &&
       !allMenuItems.some(
         (otherItem) =>
           otherItem.href !== href &&
           otherItem.href.length > href.length &&
-          (pathname === otherItem.href || pathname?.startsWith(otherItem.href + '/'))
+          (menuPathname === otherItem.href || menuPathname.startsWith(otherItem.href + '/'))
       );
     return isExactMatch || isChildRoute;
   };
@@ -200,7 +206,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
         onClick={onClick}
         title={title}
         className={cn(
-          'group relative h-12 w-12 flex items-center justify-center rounded-lg transition-colors flex-shrink-0 overflow-visible',
+          'group relative h-12 w-12 p-0 [&_svg]:!size-6 flex items-center justify-center rounded-lg transition-colors flex-shrink-0 overflow-visible',
           'hover:bg-accent hover:text-accent-foreground',
           isActive && 'bg-gray-200/60 dark:bg-accent/60',
           dashedBorder && 'border border-dashed border-gray-300 dark:border-border'
@@ -208,7 +214,7 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
       >
         <span
           className={cn(
-            'transition-all',
+            'shrink-0 transition-all',
             grayscaleWhenInactive && !isActive && 'grayscale opacity-60'
           )}
         >
@@ -280,6 +286,14 @@ export function MobileSidebar({ installedApps }: Readonly<MobileSidebarProps>) {
                 className="h-6 w-6"
               />
             ),
+          })}
+
+          {onRetryApps && renderRailButton({
+            isActive: false,
+            onClick: onRetryApps,
+            title: `${t.common.appsLoadFailed} ${t.common.actions.retry}`,
+            grayscaleWhenInactive: false,
+            children: <RotateCw className="h-5 w-5 text-destructive" />,
           })}
 
           {/* Installed Apps, WeldAgent included */}
