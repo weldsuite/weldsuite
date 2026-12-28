@@ -192,6 +192,11 @@ export interface FormRendererProps {
   mode?: 'live' | 'preview';
   /** Resume: start at this block (skips the welcome screen). */
   startAtBlockId?: string;
+  /**
+   * Which questions count towards a question's number: those on the respondent's
+   * path (the default), or `all` of the form, as the builder's list counts them.
+   */
+  numbering?: 'path' | 'all';
   /** Seeds the stable shuffle of randomized choices; default: random per mount. */
   seed?: string;
   /** Inside an iframe or a host page: no autofocus on first paint, no full-height layout. */

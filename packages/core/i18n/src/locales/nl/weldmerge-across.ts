@@ -20,7 +20,7 @@ export const weldmergeAcross = {
       pullRequests: 'Pull requests',
       updated: 'Bijgewerkt',
     },
-    pullRequestCount: '{count} pull requests',
+    pullRequestCountForms: { one: '{count} pull request', other: '{count} pull requests' },
     form: {
       title: 'Nieuwe release',
       team: 'Team',
@@ -201,7 +201,7 @@ export const weldmergeAcross = {
     },
     notFound: 'Dit item is niet meer beschikbaar.',
     digestOpen: 'Open je inbox',
-    shippedPullRequests: '{count} pull requests',
+    shippedPullRequestsForms: { one: '{count} pull request', other: '{count} pull requests' },
     slash: {
       merge: 'Deel een issue of pull request in dit kanaal',
       issue: 'Maak een WeldMerge-issue',

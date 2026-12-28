@@ -55,9 +55,10 @@ export default function WeldPassAuditPage() {
     {
       id: 'action',
       header: t('weldpass.audit.table.action'),
-      width: 'w-[280px]',
+      width: 'flex-1 @[640px]/list:w-[240px] @[640px]/list:flex-none',
       render: (event) => (
-        <Badge variant={TONES[event.action] ?? 'secondary'} className="max-w-full truncate" title={event.action}>
+        // Left aligned and free to wrap: a long action keeps its first words.
+        <Badge variant={TONES[event.action] ?? 'secondary'} className="max-w-full justify-start whitespace-normal text-left" title={event.action}>
           {actionText(event.action)}
         </Badge>
       ),
@@ -65,18 +66,26 @@ export default function WeldPassAuditPage() {
     {
       id: 'target',
       header: t('weldpass.audit.table.target'),
-      width: 'flex-1',
-      render: (event) =>
-        event.targetKey ? (
-          <span className="block truncate font-mono text-xs">{event.targetKey}</span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
+      // Under the action while the list is too narrow for both, with the person beside it.
+      width: 'order-last basis-full @[640px]/list:order-none @[640px]/list:min-w-[140px] @[640px]/list:flex-1 @[640px]/list:basis-0',
+      headerClassName: 'hidden @[640px]/list:block',
+      render: (event) => (
+        <span className="flex min-w-0 items-baseline gap-2 text-xs">
+          {event.targetKey ? (
+            <span className="truncate font-mono" title={event.targetKey}>
+              {event.targetKey}
+            </span>
+          ) : (
+            <span className="hidden text-muted-foreground @[640px]/list:inline">—</span>
+          )}
+          <span className="shrink-0 text-muted-foreground @[780px]/list:hidden">{nameOf(event.actorId)}</span>
+        </span>
+      ),
     },
     {
       id: 'actor',
       header: t('weldpass.audit.table.actor'),
-      width: 'w-[180px]',
+      width: 'hidden shrink-0 @[780px]/list:block @[780px]/list:w-[160px]',
       render: (event) => (
         <span className="block truncate text-sm" title={event.actorId}>
           {nameOf(event.actorId)}
@@ -86,7 +95,7 @@ export default function WeldPassAuditPage() {
     {
       id: 'ip',
       header: t('weldpass.audit.table.ip'),
-      width: 'w-[140px]',
+      width: 'hidden shrink-0 @[1000px]/list:block @[1000px]/list:w-[130px]',
       render: (event) => (
         <span className="text-xs text-muted-foreground">{event.ip ?? '—'}</span>
       ),
@@ -94,7 +103,7 @@ export default function WeldPassAuditPage() {
     {
       id: 'when',
       header: t('weldpass.audit.table.when'),
-      width: 'w-[140px]',
+      width: 'w-[110px] shrink-0',
       render: (event) => (
         <span className="text-xs">
           <TimeAgo value={event.createdAt} />
@@ -118,6 +127,7 @@ export default function WeldPassAuditPage() {
         isLoading={isLoading}
         error={error}
         columns={columns}
+        rowClassName="flex-wrap gap-y-1.5 @[640px]/list:flex-nowrap"
         hideTopBar
         emptyState={
           isSearchMiss

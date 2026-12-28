@@ -6,6 +6,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useI18n } from '@/lib/i18n/provider';
 import { formatNumber, formatPercent } from '../../lib/format';
 
+/** Up to this many bars each get a label under them; with more only every fifth does, so they never run together on a phone. */
+const LABEL_ALL_UP_TO = 12;
+
+function hasAxisLabel(index: number, count: number): boolean {
+  return count <= LABEL_ALL_UP_TO || index === 0 || (index + 1) % 5 === 0;
+}
+
 export function StickinessResultView({ result, compact = false }: Readonly<{ result: PanelStickinessResult; compact?: boolean }>) {
   const { t, language, format } = useI18n();
   const tx = t.weldpanel.explore.stickiness;
@@ -16,7 +23,13 @@ export function StickinessResultView({ result, compact = false }: Readonly<{ res
       <p className="text-sm text-muted-foreground">{format(tx.total, { count: formatNumber(result.total, language) })}</p>
       <ColumnBars
         height={208}
-        items={result.buckets.map((b) => ({ key: b.label, label: b.label, value: b.count, display: formatNumber(b.count, language), axisLabel: b.label }))}
+        items={result.buckets.map((b, index) => ({
+          key: b.label,
+          label: b.label,
+          value: b.count,
+          display: formatNumber(b.count, language),
+          axisLabel: hasAxisLabel(index, result.buckets.length) ? b.label : undefined,
+        }))}
         valueLabel={tx.columns.count}
         periodLabel={axis}
         label={axis}

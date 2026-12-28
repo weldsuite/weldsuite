@@ -121,6 +121,14 @@ function UsersList({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   // The shared list words its own first-load state in English only.
   if (isLoading && !data) return <PanelListSkeleton />;
+  // Nothing loaded is not the same as nobody yet: only the error, without the empty list under it.
+  if (error && !data) {
+    return (
+      <div className="px-4 pt-4">
+        <QueryErrorState error={error} onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   return (
     <>
