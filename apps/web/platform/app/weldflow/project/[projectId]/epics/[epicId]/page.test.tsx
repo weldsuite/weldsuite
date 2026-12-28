@@ -32,6 +32,7 @@ const m = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: m.toastError, success: vi.fn() } }));
 vi.mock('@/lib/router', () => ({
   useParams: () => ({ projectId: 'p1', epicId: 'e1' }),

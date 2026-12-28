@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, picture?: string | null) => picture ?? undefined }));
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -62,6 +62,15 @@ const load: CapacityResponse = {
   summary: { memberCount: 1, bookedHours: 20, capacityHours: 40, percent: 50, overbookedPersonWeeks: 0 },
 };
 
+// Radix Select needs these pointer methods, which jsdom lacks.
+beforeAll(() => {
+  const proto = window.HTMLElement.prototype as unknown as Record<string, unknown>;
+  proto.hasPointerCapture ??= () => false;
+  proto.setPointerCapture ??= () => undefined;
+  proto.releasePointerCapture ??= () => undefined;
+  proto.scrollIntoView ??= () => undefined;
+});
+
 function renderPage() {
   return render(
     <Provider>
@@ -123,10 +132,11 @@ describe('CapacityPage', () => {
 
   it('filters by skill and shows the load as people or skill groups', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Backend' }));
+    await userEvent.click(screen.getByRole('combobox', { name: en.flowPortfolio.capacity.skill }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Backend' }));
     expect(queries.calls.at(-1)).toMatchObject({ skill: 'Backend' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Skill' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Skill' }));
     expect(screen.getByText('Skill group')).toBeInTheDocument();
   });
 

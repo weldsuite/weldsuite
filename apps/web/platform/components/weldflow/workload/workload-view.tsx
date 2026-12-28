@@ -43,6 +43,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
+import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { dailyLoad, loadCategory, spreadTaskLoad } from './workload-math';
@@ -84,8 +85,15 @@ const TASK_COLORS = [
 /** Assignee id of the synthetic "Unassigned" bucket; never a real user id. */
 const UNASSIGNED_ID = '__unassigned__';
 
+/** A project role as the Members page writes it: "Owner", "Member"; a custom one with a capital. */
+function memberRoleLabel(role: string | null | undefined, labels: Record<string, { label: string } | string>, fallback: string): string {
+  if (!role) return fallback;
+  const known = labels[role.toLowerCase()];
+  return typeof known === 'object' ? known.label : role.charAt(0).toUpperCase() + role.slice(1);
+}
+
 // Transform API data to internal format
-function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: string, taskDates: TaskDates): { members: TeamMember[], tasks: Task[] } {
+function transformApiData(data: Projects.WorkloadOverview | null, roleLabel: (role: string | null | undefined) => string, taskDates: TaskDates): { members: TeamMember[], tasks: Task[] } {
   if (!data?.teamMembers) {
     return { members: [], tasks: [] };
   }
@@ -94,7 +102,7 @@ function transformApiData(data: Projects.WorkloadOverview | null, defaultRole: s
     id: member.userId,
     name: member.name,
     image: member.avatar,
-    role: member.role || defaultRole,
+    role: roleLabel(member.role),
     hoursPerDay: member.capacity ? member.capacity / 5 : 8, // Convert weekly capacity to daily (assuming 5-day week)
   }));
 
@@ -730,6 +738,7 @@ export interface WorkloadViewProps {
 
 export function WorkloadView({ initialData, error, projectId, leading }: Readonly<WorkloadViewProps>) {
   const st = useTranslations();
+  const { t } = useI18n();
   const { dateFnsLocale, formatMedium } = useDateLocale();
   const taskDates = useTaskDates();
   const { canWrite } = useProjectPermissions();
@@ -737,8 +746,8 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
   const canEditMilestones = !!projectId && canWrite;
   // Transform API data to internal format
   const { members: teamMembers, tasks } = useMemo(
-    () => transformApiData(initialData, st('sweep.weldflow.workloadView.defaultRole'), taskDates),
-    [initialData, st, taskDates]
+    () => transformApiData(initialData, (role) => memberRoleLabel(role, t.projects.memberDetails.roles, st('sweep.weldflow.workloadView.defaultRole')), taskDates),
+    [initialData, st, t, taskDates]
   );
   const [viewMode, setViewMode] = useState<'daily' | 'weekly' | 'monthly' | 'quarterly'>('monthly');
   const [zoom, setZoom] = useState(100);
@@ -1032,6 +1041,7 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomOut}
             className="h-7 w-7"
             onClick={() => setZoom((z) => Math.max(50, z - 25))}
             disabled={zoom <= 50}
@@ -1042,6 +1052,7 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t.uiLibrary.workflowCanvas.canvas.zoomIn}
             className="h-7 w-7"
             onClick={() => setZoom((z) => Math.min(200, z + 25))}
             disabled={zoom >= 200}
@@ -1063,6 +1074,7 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
                   "h-8 w-8 p-0 flex-shrink-0 shadow-none transition-opacity duration-200",
                   searchOpen && "opacity-0 pointer-events-none absolute"
                 )}
+                aria-label={st('sweep.weldflow.workloadView.searchMembersPlaceholder')}
                 onClick={() => setSearchOpen(true)}
               >
                 <Search className="h-4 w-4" />

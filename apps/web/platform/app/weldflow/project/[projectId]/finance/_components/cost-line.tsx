@@ -24,5 +24,5 @@ export function useLineText(line: CostLine): { title: string; meta: string } {
       }),
     };
   }
-  return { title: line.title ?? line.reference ?? line.id, meta: [line.reference, day].filter(Boolean).join(' · ') };
+  return { title: line.title || line.reference || copy.costs.untitled, meta: [line.reference, day].filter(Boolean).join(' · ') };
 }

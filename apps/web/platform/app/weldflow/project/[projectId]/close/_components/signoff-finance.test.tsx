@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 function setup(ui: React.ReactElement, overrides: Parameters<typeof contextValue>[0] = {}) {
-  render(<Providers value={contextValue(overrides)}>{ui}</Providers>);
+  return render(<Providers value={contextValue(overrides)}>{ui}</Providers>);
 }
 
 const ready = makeChecklist({
@@ -130,5 +130,18 @@ describe('FinanceCard', () => {
     expect(screen.getByText('Over budget')).toBeInTheDocument();
     expect(screen.getByText('0.7%')).toBeInTheDocument();
     expect(screen.getByText(/percentages only/)).toBeInTheDocument();
+  });
+
+  it('says once that no budget is set, and leaves the verdict out', () => {
+    const base = makeChecklist().finance;
+    const finance = { ...base, currency: null, budget: null, variance: null, variancePercent: null, overBudget: false, baseline: null };
+    const { unmount } = setup(<FinanceCard />, { checklist: makeChecklist({ finance }) });
+    expect(screen.getByText('Budget')).toBeInTheDocument();
+    expect(screen.getAllByText('No budget set')).toHaveLength(1);
+    expect(screen.getByText('€195,200')).toBeInTheDocument();
+    unmount();
+
+    setup(<FinanceCard />, { checklist: makeChecklist({ finance: { ...finance, amountsVisible: false, actual: null } }) });
+    expect(screen.getAllByText('No budget set')).toHaveLength(1);
   });
 });

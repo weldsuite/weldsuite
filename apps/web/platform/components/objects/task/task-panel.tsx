@@ -58,6 +58,7 @@ import { TaskDialog } from '@/app/weldcrm/task-dialog';
 import type { TaskRow } from '@weldsuite/app-api-client/domains/tasks';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { buildTaskUpdatePayload } from './task-update-payload';
+import { duplicatedFields } from './task-duplicate-fields';
 import type { TaskCommentRow } from '@weldsuite/core-api-client/domains/task-comments';
 import {
   useAddTaskComment,
@@ -162,7 +163,8 @@ export function toCrmTask(
           avatar: api.linkedPerson.avatar ?? undefined,
         }
       : null,
-    duration: api.duration ?? undefined,
+    // Imported tasks only have their estimate in hours.
+    duration: api.duration ?? (Number(api.estimatedHours) > 0 ? Math.round(Number(api.estimatedHours) * 60) : undefined),
     sourceType: api.sourceType ?? null,
     sourceId: api.sourceId ?? null,
     hrSource: api.hrSource ?? null,
@@ -545,23 +547,7 @@ export function TaskPanel(props: Readonly<ObjectPanelComponentProps>) {
     try {
       await duplicateMutation.mutateAsync({
         title: t('sweep.entities.taskCopyTitle', { title: apiTask.title }),
-        description: apiTask.description ?? undefined,
-        status: apiTask.status ?? 'todo',
-        priority: apiTask.priority ?? undefined,
-        ...(apiTask.type ? { type: apiTask.type } : {}),
-        ...(apiTask.projectId ? { projectId: apiTask.projectId } : {}),
-        ...(apiTask.stageId ? { stageId: apiTask.stageId } : {}),
-        ...(apiTask.parentTaskId ? { parentTaskId: apiTask.parentTaskId } : {}),
-        ...(apiTask.assigneeId ? { assigneeId: apiTask.assigneeId } : {}),
-        ...(apiTask.assigneeIds?.length ? { assigneeIds: apiTask.assigneeIds } : {}),
-        ...(apiTask.dueDate ? { dueDate: apiTask.dueDate } : {}),
-        ...(apiTask.startDate ? { startDate: apiTask.startDate } : {}),
-        ...(apiTask.duration == null ? {} : { duration: apiTask.duration }),
-        ...(apiTask.storyPoints == null ? {} : { storyPoints: apiTask.storyPoints }),
-        ...(apiTask.estimatedHours == null ? {} : { estimatedHours: String(apiTask.estimatedHours) }),
-        ...(apiTask.labels ? { labels: apiTask.labels } : {}),
-        ...(apiTask.tags ? { tags: apiTask.tags } : {}),
-        ...(apiTask.repeat ? { repeat: apiTask.repeat } : {}),
+        ...duplicatedFields(apiTask),
       });
       toast.success(t('sweep.entities.taskDuplicated'));
     } catch (err) {

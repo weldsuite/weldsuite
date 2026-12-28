@@ -159,7 +159,7 @@ export const flowGovernance = {
       current: 'Current',
       versionLine: 'v{version} · {date}',
       summary: '{count} deliverables · go-live {goLive} · budget {budget}',
-      summaryShort: '{count} deliverables',
+      summaryShort: { one: '{count} deliverable', other: '{count} deliverables' },
       empty: 'No baseline has been set yet. It is fixed when the plan is signed off.',
       history: 'Versions',
       byChange: 'Change request',

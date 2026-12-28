@@ -197,8 +197,8 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
         {/* Header */}
         <Card className="mb-4">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <MessageCircle className="h-5 w-5 text-muted-foreground" />
                 <div>
                   <h2 className="font-semibold">{t.projects.messages.projectChat}</h2>
@@ -207,14 +207,14 @@ export function MessagesClient({ projectId, initialMessages, error }: Readonly<M
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="relative">
+              <div className="flex items-center gap-2 max-md:w-full">
+                <div className="relative max-md:flex-1">
                   <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder={t.projects.messages.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-8 h-8 w-64"
+                    className="pl-8 h-8 w-full md:w-64"
                   />
                 </div>
                 <FilterButton>{t.projects.messages.filterBtn}</FilterButton>

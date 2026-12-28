@@ -185,7 +185,16 @@ function TimelineChart({
       <div className="min-w-[36rem]" role="group" aria-label={copy.timelineLabel}>
         <div className="grid grid-cols-[9rem_minmax(0,1fr)] items-end gap-x-3">
           <span />
-          <div className="relative h-6 border-b text-xs text-muted-foreground" aria-hidden>
+          <div className="relative h-10 border-b text-xs text-muted-foreground" aria-hidden>
+            {/* On a line of its own above the months, so it never covers their names. */}
+            {todayVisible ? (
+              <span
+                className="absolute top-0 whitespace-nowrap rounded bg-destructive/10 px-1 text-[10px] font-medium text-destructive"
+                style={{ left: `${pct(today)}%`, transform: `translateX(-${pct(today)}%)` }}
+              >
+                {copy.today}
+              </span>
+            ) : null}
             {ticks.map((tick) => (
               <span key={tick.day} className="absolute bottom-1 -translate-x-0 whitespace-nowrap" style={{ left: `${pct(tick.day)}%` }}>
                 {monthFormat.format(new Date(tick.day * 86_400_000))}
@@ -203,9 +212,6 @@ function TimelineChart({
             <li aria-hidden className="pointer-events-none absolute inset-y-0 left-[9.75rem] right-0 list-none">
               <div className="absolute inset-y-0" style={{ left: `${pct(today)}%` }}>
                 <div className="h-full w-px bg-destructive/70" />
-                <span className="absolute -top-1 left-1 -translate-y-full whitespace-nowrap rounded bg-destructive/10 px-1 text-[10px] font-medium text-destructive">
-                  {copy.today}
-                </span>
               </div>
             </li>
           ) : null}

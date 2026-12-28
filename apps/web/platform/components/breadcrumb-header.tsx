@@ -257,7 +257,9 @@ export function BreadcrumbHeader({
                         </>
                       )}
                       <BreadcrumbItem
-                        className={cn(isLast ? "min-w-0 max-w-[320px] shrink" : "min-w-[4ch] shrink-[999]", folds && "@max-[900px]:hidden")}
+                        className={cn(isLast ? "min-w-0 max-w-[320px] shrink" : "shrink-[8]", folds && "@max-[900px]:hidden")}
+                        // Shortens well before the current page does, but always keeps enough to be recognised.
+                        style={isLast ? undefined : { minWidth: `${Math.min(segment.label.length, 9)}ch` }}
                       >
                         {isLast || !segment.href ? (
                           <CurrentCrumb label={segment.label} asHeading={isLast && !pageHasOwnH1} />

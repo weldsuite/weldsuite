@@ -32,3 +32,9 @@ export function dueDateBounds(now: Date = new Date()): DueDateBounds {
     startOfNextWeek: midnight(1 + untilMonday),
   };
 }
+
+/** A task whose due date has passed while it is still open: its date is red in every list and in its panel. */
+export function isOverdue(task: { dueDate?: Date | null; status: string }, now: Date = new Date()): boolean {
+  if (!task.dueDate || task.status === 'done' || task.status === 'cancelled') return false;
+  return task.dueDate < dueDateBounds(now).startOfToday;
+}

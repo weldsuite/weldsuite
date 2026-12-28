@@ -72,7 +72,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { LabelOverflowList } from '../lib/label-overflow-list';
-import { dueDateBounds } from '../lib/due-date';
+import { dueDateBounds, isOverdue } from '../lib/due-date';
 import { withOtherGroup } from '../lib/with-other-group';
 import type { Projects } from '@/lib/api/types/apps/projects.types';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter, type SortState } from '@/components/entity-list';
@@ -1252,8 +1252,7 @@ export function MyTasksClient({
         key={task.id}
         className={cn(
           "relative flex items-center gap-4 py-3 pr-4 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer group",
-          !isSubtask && "border-b border-gray-200/70 dark:border-border",
-          task.status === 'done' && "opacity-50"
+          !isSubtask && "border-b border-gray-200/70 dark:border-border"
         )}
         style={{ paddingLeft: isSubtask ? 48 + depth * 32 : 16 }}
       >
@@ -1268,6 +1267,7 @@ export function MyTasksClient({
         {/* Checkbox */}
         <div className="relative z-[1] flex w-4 flex-shrink-0 items-center">
           <Checkbox
+            aria-label={t.projects.raid.tasks.markDone.replace('{title}', task.title)}
             checked={task.status === 'done'}
             onCheckedChange={() => toggleTaskStatus(task.id)}
             disabled={isPending}
@@ -1376,7 +1376,7 @@ export function MyTasksClient({
             <PopoverTrigger asChild>
               <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow">
                 {task.dueDate ? (
-                  <span className="font-normal tabular-nums">{formatDateShort(task.dueDate)}</span>
+                  <span className={cn("font-normal tabular-nums", isOverdue(task, taskDates.now()) && "text-red-600 dark:text-red-400")}>{formatDateShort(task.dueDate)}</span>
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 )}

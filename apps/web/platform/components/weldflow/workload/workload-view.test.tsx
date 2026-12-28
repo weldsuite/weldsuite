@@ -53,7 +53,7 @@ function show() {
       <WorkloadView
         projectId="p1"
         error={null}
-        initialData={{ teamMembers: [{ userId: 'u1', name: 'Ann', capacity: 40, tasks: [dated] }], unassigned: { tasks: [{ ...dated, id: 't2' }] } } as never}
+        initialData={{ teamMembers: [{ userId: 'u1', name: 'Ann', role: 'owner', capacity: 40, tasks: [dated] }, { userId: 'u2', name: 'Bo', role: 'reviewer', capacity: 40, tasks: [] }], unassigned: { tasks: [{ ...dated, id: 't2' }] } } as never}
       />
     </I18nProvider>,
   );

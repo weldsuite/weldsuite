@@ -6,7 +6,7 @@ export const ZOOMS: readonly Zoom[] = ['week', 'month', 'quarter'];
 export const PX_PER_DAY: Readonly<Record<Zoom, number>> = { week: 28, month: 10, quarter: 4 };
 
 export const ROW_HEIGHT = 38;
-export const HEADER_HEIGHT = 38;
+export const HEADER_HEIGHT = 44;
 const DAY_MS = 86_400_000;
 
 /** Days since 1970-01-01 of a `YYYY-MM-DD` date (or the date part of an ISO timestamp). */
@@ -92,13 +92,21 @@ export function arrowPath(type: DependencyType, from: Bar, to: Bar): { d: string
   return { d: `M ${x1} ${y1} H ${elbow} V ${y2} H ${x2}`, ax: x2, ay: y2 };
 }
 
+/** The days that get their number in the header: every day when there is room, else every Monday, else none. */
+export function dayTicks(timeline: Pick<Timeline, 'startDay' | 'endDay' | 'pxPerDay'>): number[] {
+  if (timeline.pxPerDay < PX_PER_DAY.month) return [];
+  const all = Array.from({ length: timeline.endDay - timeline.startDay + 1 }, (_, index) => timeline.startDay + index);
+  // Day 0 is Thursday 1970-01-01, so the Mondays are the days that leave 4.
+  return timeline.pxPerDay >= PX_PER_DAY.week ? all : all.filter((day) => day % 7 === 4);
+}
+
 export interface MonthTick {
   day: number;
-  /** `YYYY-MM` of the month that starts on `day`. */
+  /** `YYYY-MM` of the month `day` is in. */
   month: string;
 }
 
-/** The first day of every month the timeline covers. */
+/** Where every month on the timeline starts; the first one starts with the timeline itself. */
 export function monthTicks(timeline: Timeline): MonthTick[] {
   const ticks: MonthTick[] = [];
   const start = new Date(timeline.startDay * DAY_MS);
@@ -107,7 +115,7 @@ export function monthTicks(timeline: Timeline): MonthTick[] {
   for (let guard = 0; guard < 240; guard++) {
     const day = Math.floor(Date.UTC(year, month, 1) / DAY_MS);
     if (day > timeline.endDay) break;
-    if (day >= timeline.startDay) ticks.push({ day, month: `${year}-${String(month + 1).padStart(2, '0')}` });
+    ticks.push({ day: Math.max(day, timeline.startDay), month: `${year}-${String(month + 1).padStart(2, '0')}` });
     month += 1;
     if (month > 11) {
       month = 0;
