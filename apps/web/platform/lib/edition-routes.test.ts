@@ -246,15 +246,15 @@ describe('route availability', () => {
       '/settings/integrations/moneybird',
       '/settings/integrations/picqer',
       '/settings/integrations/odoo',
-      // Slack and Google Calendar show their workflow connection everywhere.
+      // Slack, Google Calendar and GitHub show their workflow connection everywhere.
       '/settings/integrations/slack',
       '/settings/integrations/google-calendar',
+      '/settings/integrations/github',
       '/settings/integrations/gmail',
       '/settings/integrations/google-sheets',
     ];
     const others = [
       '/settings/integrations/discord',
-      '/settings/integrations/github',
       '/settings/integrations/hubspot',
       '/settings/integrations/salesforce',
       '/settings/integrations/attio',

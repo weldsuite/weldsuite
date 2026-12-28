@@ -14,7 +14,13 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { IntegrationDetailLayout } from '@/components/settings';
-import { WorkflowConnectionSection } from '../workflow/workflow-connection-section';
+import { isFeatureAvailable } from '@/lib/edition';
+import { useWorkflowConnection } from '../workflow/use-workflow-connection';
+import {
+  WorkflowConnectionAction,
+  WorkflowConnectionSection,
+  WorkflowConnectionSectionView,
+} from '../workflow/workflow-connection-section';
 import { toast } from 'sonner';
 import {
   Select,
@@ -36,6 +42,7 @@ import {
   useRecoverInstallation,
 } from '@/hooks/queries/use-github-queries';
 import { getTranslations } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/provider';
 import type { GithubConnection, GithubRepoLink, DiscoverableInstallation } from '@weldsuite/core-api-client/schemas/github';
 import {
   Dialog,
@@ -410,7 +417,48 @@ const githubIcon = (
   />
 );
 
-export default function GithubSettingsPage() {
+/**
+ * GitHub on Settings → Integrations: the GitHub App and the repositories
+ * WeldFlow syncs, with the connection WeldConnect workflows use. Without
+ * `integration-sync` the edition syncs no repositories, so only the workflow
+ * connection is left; the App itself is connected in WeldMerge there.
+ */
+export default function GithubIntegrationPage() {
+  return isFeatureAvailable('integration-sync') ? <GithubSettingsPage /> : <GithubWorkflowPage />;
+}
+
+function GithubWorkflowPage() {
+  const t = getTranslations('settings');
+  const github = t.integrations.github;
+  const { format } = useI18n();
+  const copy = t.integrations.workflowConnections;
+  const workflow = useWorkflowConnection('github', 'GitHub');
+
+  return (
+    <IntegrationDetailLayout
+      name={github.title}
+      outsideEuCode="github"
+      description={format(copy.sectionDescription, { provider: 'GitHub' })}
+      category={t.integrations.list.categories.developerTools}
+      icon={githubIcon}
+      connected={false}
+      canManage={false}
+      headerAction={
+        <WorkflowConnectionAction state={workflow} connectLabel={copy.useInWorkflows} />
+      }
+      provider="GitHub"
+      resources={[
+        { label: t.integrations.website, href: 'https://github.com', icon: Globe },
+        { label: t.integrations.documentation, href: 'https://docs.github.com', icon: FileText },
+      ]}
+      overview={format(copy.overview, { provider: 'GitHub' })}
+    >
+      <WorkflowConnectionSectionView state={workflow} type="github" providerName="GitHub" showAction={false} />
+    </IntegrationDetailLayout>
+  );
+}
+
+function GithubSettingsPage() {
   const t = getTranslations('settings');
   const github = t.integrations.github;
 

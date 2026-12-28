@@ -2122,7 +2122,7 @@ export const settings = {
       toasts: {
         connectFailed: 'Impossible de démarrer la connexion. Veuillez réessayer.',
         connected: 'Intégration connectée',
-        needsInstall: 'Aucune installation de GitHub App trouvée pour cet espace de travail. Connectez-la d’abord depuis Paramètres → Intégrations → GitHub.',
+        needsInstall: 'Aucune installation de GitHub App trouvée pour cet espace de travail. Connectez-la d’abord depuis Paramètres → Intégrations → GitHub, ou dans les fournisseurs Git de WeldMerge.',
         disconnected: 'Intégration déconnectée',
         disconnectFailed: 'Impossible de déconnecter l’intégration',
         testSuccess: 'Test de connexion réussi',
