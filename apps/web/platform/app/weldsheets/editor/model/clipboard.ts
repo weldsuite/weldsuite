@@ -440,6 +440,19 @@ function spanOf(td: Element, attribute: 'colspan' | 'rowspan', most: number): nu
 
 const BLOCKS = new Set(['P', 'DIV', 'LI', 'UL', 'OL', 'TABLE', 'TR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE']);
 
+/** Text as HTML shows it: a line break in the source, with the indentation around it, is one space. */
+function onOneLine(source: string): string {
+  const lines = source.split(/[\r\n]+/);
+  const last = lines.length - 1;
+  return lines
+    .map((line, i) => {
+      const start = i > 0 ? line.trimStart() : line;
+      return i < last ? start.trimEnd() : start;
+    })
+    .filter((line, i) => line !== '' || i === 0 || i === last)
+    .join(' ');
+}
+
 /** What a cell reads as: a line break for each <br> and between blocks, while line breaks in the HTML's own source are only spaces. */
 function cellText(td: Element): string {
   let text = '';
@@ -449,7 +462,7 @@ function cellText(td: Element): string {
   const read = (node: Node) => {
     for (const child of Array.from(node.childNodes)) {
       if (child.nodeType === Node.TEXT_NODE) {
-        text += (child.textContent ?? '').replace(/[ \t]*[\r\n][ \t\r\n]*/g, ' ');
+        text += onOneLine(child.textContent ?? '');
       } else if (child.nodeType === Node.ELEMENT_NODE) {
         const tag = child.nodeName;
         if (tag === 'BR') text += '\n';
@@ -465,6 +478,8 @@ function cellText(td: Element): string {
   read(td);
   return text
     .replace(/\u00a0/g, ' ')
-    .replace(/ *\n */g, '\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .join('\n')
     .trim();
 }

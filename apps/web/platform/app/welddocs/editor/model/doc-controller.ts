@@ -557,15 +557,20 @@ export class DocController {
       const hit = hitTest(this.layout, pageIndex, x, y + dir * gap);
       if (!hit) return null;
       if (hit.story === sel.story && hit.pos === sel.head) continue;
-      const past = extend ? pastTable(this.doc, hit.story, sel.story, dir) : null;
-      if (past !== null) {
-        if (past === sel.head) continue;
-        return { story: sel.story, pos: past, affinity: 'forward' };
-      }
-      const reachable = hit.story === sel.story || (!extend && inFlow(hit.story) && inFlow(sel.story));
-      return reachable ? { story: hit.story, pos: hit.pos, affinity: hit.affinity } : null;
+      const spot = extend ? this.extendTo(hit, dir) : hit;
+      // Extending over a table can end where the selection already does.
+      if (extend && spot?.pos === sel.head) continue;
+      const reachable = spot?.story === sel.story || (!extend && inFlow(hit.story) && inFlow(sel.story));
+      return spot && reachable ? { story: spot.story, pos: spot.pos, affinity: spot.affinity } : null;
     }
     return null;
+  }
+
+  /** Where Shift takes a selection that runs to `hit`: a cell of a table in its own story takes it past the whole table. */
+  private extendTo(hit: CaretSpot, dir: 1 | -1): CaretSpot {
+    const { story } = this.selection;
+    const past = pastTable(this.doc, hit.story, story, dir);
+    return past === null ? hit : { story, pos: past, affinity: 'forward' };
   }
 
   /** A click on a page: places the caret (or extends with Shift); a double click selects a word, a triple click the paragraph. */

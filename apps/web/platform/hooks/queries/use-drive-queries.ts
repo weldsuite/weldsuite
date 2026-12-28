@@ -292,7 +292,7 @@ export function useCreateDriveFolder() {
  */
 export function useDuplicateDriveFolder() {
   const queryClient = useQueryClient();
-  const { folders, sheets, docs, boards, presentations } = useAppApi();
+  const { files, folders, sheets, docs, boards, presentations } = useAppApi();
 
   const copyDocument = async ({ kind, id, name, folderId }: DuplicatedFolderDocument): Promise<unknown> => {
     switch (kind) {
@@ -309,7 +309,13 @@ export function useDuplicateDriveFolder() {
       }
       case 'page': {
         const [html, copyId] = [await fetchDocumentHtml(id), await createDocument({ name, folderId })];
-        return putDocumentHtml(copyId, html);
+        try {
+          return await putDocumentHtml(copyId, html);
+        } catch (error) {
+          // An empty page under the original's name would pass for a copy.
+          await files.delete(copyId).catch(() => undefined);
+          throw error;
+        }
       }
     }
   };
