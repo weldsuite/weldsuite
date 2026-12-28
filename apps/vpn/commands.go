@@ -59,7 +59,7 @@ func connect(ctx context.Context) error {
 		return err
 	}
 	// Only administrators read what is in it: this computer's private key.
-	if err := os.MkdirAll(stateDir(), 0o700); err != nil {
+	if err := makeStateDir(); err != nil {
 		return err
 	}
 	member, err := readMembership()
@@ -93,7 +93,7 @@ func connect(ctx context.Context) error {
 	if err := member.write(); err != nil {
 		return err
 	}
-	if err := installService(ctx); err == nil {
+	if err = installService(ctx); err == nil {
 		err = up(ctx, member, admitted.SetupKey)
 	}
 	if err != nil {
@@ -238,6 +238,9 @@ func leave(ctx context.Context) error {
 		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
+	}
+	if err := removeProgram(); err != nil {
+		return err
 	}
 	if signOff != nil {
 		fmt.Println("This computer left WeldVPN. Remove it from the list in WeldSuite too.")

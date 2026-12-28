@@ -35,7 +35,7 @@ func runEngine(args []string) int {
 
 // engine runs one of the client's commands and answers what it printed.
 func engine(ctx context.Context, args ...string) (string, error) {
-	self, err := os.Executable()
+	self, err := engineProgram(args)
 	if err != nil {
 		return "", err
 	}
@@ -51,6 +51,15 @@ func engine(ctx context.Context, args ...string) (string, error) {
 		return "", &engineError{text: strings.TrimSpace(problem.String() + out.String()), err: err}
 	}
 	return out.String(), nil
+}
+
+// engineProgram is what runs a client command. The client registers its
+// service under the program that asks, so that one is the copy that stays.
+func engineProgram(args []string) (string, error) {
+	if len(args) > 1 && args[0] == "service" && args[1] == "install" {
+		return programFile(), nil
+	}
+	return os.Executable()
 }
 
 // engineError is a failed client command, with what it said.
@@ -86,8 +95,12 @@ func engineEnvironment() []string {
 	}
 }
 
-// installService registers and starts the background service.
+// installService puts the program in its place, and registers and starts the
+// background service from there.
 func installService(ctx context.Context) error {
+	if err := installProgram(ctx); err != nil {
+		return err
+	}
 	args := []string{
 		"service", "install",
 		"--service", serviceName,

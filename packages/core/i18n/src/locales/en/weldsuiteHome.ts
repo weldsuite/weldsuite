@@ -148,6 +148,7 @@ export const weldsuiteHome = {
     weldsheets: 'WeldSheets',
     weldslides: 'WeldSlides',
     weldphotos: 'WeldPhotos',
+    weldvpn: 'WeldVPN',
     weldboard: 'WeldBoard',
     weldforms: 'WeldForms',
     weldsign: 'WeldSign',

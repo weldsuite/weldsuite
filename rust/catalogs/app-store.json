@@ -1436,6 +1436,63 @@
     "websiteUrl": "https://weldsuite.eu"
   },
   {
+    "beta": true,
+    "category": "Productivity",
+    "code": "weldvpn",
+    "contactUrl": "mailto:support@weldsuite.eu",
+    "description": "Reach your office network from home: the printer, the files and the systems that only work inside.",
+    "documentationUrl": null,
+    "features": [
+      "One gateway per office on Linux, Windows or Mac, without changes to your router",
+      "You choose per office who may reach it",
+      "Computers join with a code you confirm in WeldSuite, with no password or key to share",
+      "Encrypted from the computer to the gateway with WireGuard",
+      "A second range of addresses, for homes and offices that use the same ones (needs a Linux gateway)",
+      "See every computer and whether it is online, and remove one at any time"
+    ],
+    "howItWorks": [
+      {
+        "description": "Give it a name, its network and the people who may reach it.",
+        "title": "Add your office"
+      },
+      {
+        "description": "Install WeldVPN on a computer that stays on in the office and confirm its code.",
+        "title": "Set up a gateway"
+      },
+      {
+        "description": "Your people install WeldVPN on their own computer, confirm the code and reach the office.",
+        "title": "Connect from home"
+      }
+    ],
+    "icon": "Waypoints",
+    "name": "WeldVPN",
+    "overview": "WeldVPN connects the computers of your people to your office network, wherever they are. Install it on one computer that stays on in the office, choose who may reach that office, and everyone else installs it on their own computer and signs in with WeldSuite. Printers, file servers and internal systems then work at home as they do at your desk. Only traffic for the office goes through it, and a person who leaves the workspace loses access straight away.",
+    "path": "/weldvpn",
+    "provider": "WeldSuite",
+    "releasedAt": "2026-12-28",
+    "screenshots": [
+      {
+        "alt": "The Utrecht workshop and the Venlo warehouse, both online, and the two computers Sanne reaches them from",
+        "url": "/app-store/weldvpn/1.webp"
+      },
+      {
+        "alt": "Two offices with their addresses, the people who may reach them and the gateway inside each",
+        "url": "/app-store/weldvpn/2.webp"
+      },
+      {
+        "alt": "Every computer and gateway in the workspace, whose it is and whether it is online",
+        "url": "/app-store/weldvpn/3.webp"
+      },
+      {
+        "alt": "A laptop waiting to be let in: its name and its code, to compare with the one on its screen",
+        "url": "/app-store/weldvpn/4.webp"
+      }
+    ],
+    "verified": true,
+    "version": "0.1.0",
+    "websiteUrl": "https://weldsuite.eu"
+  },
+  {
     "category": "Productivity",
     "code": "weldmerge",
     "contactUrl": "mailto:support@weldsuite.eu",

@@ -12,6 +12,11 @@ const (
 
 func stateDir() string { return "/var/lib/weldvpn" }
 
+// programFile is where the program stays; from there `sudo weldvpn` finds it.
+func programFile() string { return "/usr/local/bin/weldvpn" }
+
+func makeStateDir() error { return os.MkdirAll(stateDir(), 0o700) }
+
 func logFile() string { return "/var/log/weldvpn/weldvpn.log" }
 
 func needAdministrator() error {

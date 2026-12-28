@@ -1,0 +1,109 @@
+name: Release WeldVPN
+
+# Builds the WeldVPN program (apps/vpn) for Windows, macOS and Linux and puts
+# the files on the `weldvpn` release, where WeldSuite's "Add a computer" links
+# to (apps/web/platform/app/weldvpn/lib/downloads.ts). The links never change:
+# each run replaces the files.
+#
+# Started by hand. A run builds and attaches the files to the run itself; only
+# with `publish` on, from main, does it also replace the release's files.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version the program shows, e.g. 0.1.0'
+        required: true
+      publish:
+        description: 'Replace the downloads people get'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-weldvpn
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/vpn/go.mod
+          cache-dependency-path: apps/vpn/go.sum
+
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version: ${VERSION}"; exit 1; }
+
+      - name: Test
+        working-directory: apps/vpn
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Build
+        working-directory: apps/vpn
+        env:
+          VERSION: ${{ inputs.version }}
+          CGO_ENABLED: '0'
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          netbird=$(go list -m -f '{{.Version}}' github.com/netbirdio/netbird)
+          flags="-s -w -X main.version=${VERSION} -X github.com/netbirdio/netbird/version.version=${netbird#v}"
+          for target in windows/amd64 darwin/arm64 darwin/amd64 linux/amd64 linux/arm64; do
+            export GOOS="${target%/*}" GOARCH="${target#*/}"
+            name="weldvpn-${GOOS}-${GOARCH}"
+            [[ "$GOOS" == windows ]] && name="${name}.exe"
+            go build -trimpath -ldflags "$flags" -o "dist/${name}" .
+          done
+          cp NOTICE dist/NOTICE
+          cd dist && sha256sum weldvpn-* | tee SHA256SUMS
+
+      - name: Attach the files to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: weldvpn-${{ inputs.version }}
+          path: apps/vpn/dist
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Replace the downloads
+    needs: build
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download the files
+        uses: actions/download-artifact@v4
+        with:
+          name: weldvpn-${{ inputs.version }}
+          path: dist
+
+      - name: Put them on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          # Never the repository's "latest" release: that is the desktop app's.
+          gh release view weldvpn > /dev/null 2>&1 || gh release create weldvpn --target "$GITHUB_SHA" --latest=false --title 'WeldVPN' --notes ''
+          gh release upload weldvpn dist/* --clobber
+          gh release edit weldvpn --title "WeldVPN ${VERSION}" --latest=false --notes "WeldVPN ${VERSION}, built from ${GITHUB_SHA}. Get it from WeldVPN in WeldSuite, under Add a computer."

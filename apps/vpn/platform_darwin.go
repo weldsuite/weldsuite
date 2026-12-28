@@ -14,6 +14,12 @@ const (
 
 func stateDir() string { return "/var/db/weldvpn" }
 
+// programFile isn't in /usr/local/bin, which Homebrew gives to a person: the
+// service runs as root.
+func programFile() string { return "/Library/WeldVPN/weldvpn" }
+
+func makeStateDir() error { return os.MkdirAll(stateDir(), 0o700) }
+
 func logFile() string { return "/var/log/weldvpn/weldvpn.log" }
 
 func needAdministrator() error {

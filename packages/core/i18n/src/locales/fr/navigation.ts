@@ -248,6 +248,11 @@ export const navigation = {
       favorites: 'Favoris',
       trash: 'Corbeille',
     },
+    weldvpn: {
+      mine: 'Ma connexion',
+      offices: 'Bureaux',
+      devices: 'Appareils',
+    },
     weldslides: {
       presentations: 'Présentations',
     },
@@ -467,6 +472,7 @@ export const navigation = {
       weldinsights: 'Un tableau de bord avec les chiffres clés de chaque application WeldSuite que vous utilisez, à côté de la période précédente.',
       weldboard: "Esquissez des idées ensemble sur un tableau blanc en ligne, avec des notes, des formes et des modèles prêts à l'emploi.",
       weldphotos: 'Gardez vos photos et vidéos ensemble par date, et partagez des albums avec les membres de votre espace de travail.',
+      weldvpn: 'Accédez au réseau de votre bureau depuis chez vous ou en déplacement, sur vos propres ordinateurs.',
       weldmerge: 'Suivez les pull requests et les tickets de tous vos fournisseurs Git dans une seule boîte, à côté de votre propre suivi.',
       weldhr: 'Suivez vos employés, leurs horaires et leurs congés, et donnez à chacun sa propre page Mes RH.',
       weldreach: 'Envoyez des campagnes de prospection par e-mail et traitez toutes les réponses ensemble. Disponible sur demande.',

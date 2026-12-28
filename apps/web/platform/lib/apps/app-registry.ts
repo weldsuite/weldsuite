@@ -33,6 +33,7 @@ import {
   ClipboardList,
   Newspaper,
   Images,
+  Waypoints,
   type LucideIcon,
 } from 'lucide-react';
 import { getPermissionApp, normalizeAppCode } from '@weldsuite/permissions';
@@ -255,6 +256,17 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     logo: {
       iconLight: '/assets/images/weldphotos/logo-light.svg',
       iconDark: '/assets/images/weldphotos/logo-dark.svg',
+    },
+    sidebarIconClass: 'h-6 w-6 object-contain',
+  },
+  // WeldVPN. Icon-only logo like WeldPhotos: a filled rounded square with a
+  // shield and keyhole cut out.
+  weldvpn: {
+    lucideIcon: Waypoints,
+    icon: '/assets/images/weldvpn/icon.svg',
+    logo: {
+      iconLight: '/assets/images/weldvpn/logo-light.svg',
+      iconDark: '/assets/images/weldvpn/logo-dark.svg',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },

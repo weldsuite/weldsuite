@@ -1238,6 +1238,7 @@ export const settings = {
         boards: 'Whiteboards (WeldBoard)',
         presentations: 'Presentaties (WeldSlides)',
         photos: "Foto's (WeldPhotos)",
+        vpn: 'Kantoornetwerken (WeldVPN)',
         sign_envelopes: 'Ondertekenverzoeken (WeldSign)',
         sign_templates: 'Ondertekensjablonen',
         forms: 'Formulieren (WeldForms)',

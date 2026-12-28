@@ -249,6 +249,11 @@ export const navigation = {
         favorites: 'Favorieten',
         trash: 'Prullenbak',
       },
+      weldvpn: {
+        mine: 'Mijn verbinding',
+        offices: 'Kantoren',
+        devices: 'Apparaten',
+      },
       weldslides: {
         presentations: 'Presentaties',
       },
@@ -468,6 +473,7 @@ export const navigation = {
         weldinsights: 'Eén dashboard met de belangrijkste cijfers van elke WeldSuite-app die je gebruikt, naast de vorige periode.',
         weldboard: 'Schets samen ideeën op een online whiteboard met plaknotities, vormen en kant-en-klare sjablonen.',
         weldphotos: "Bewaar je foto's en video's bij elkaar op datum, en deel albums met de mensen in je werkruimte.",
+        weldvpn: 'Bereik het netwerk van je kantoor vanaf thuis of onderweg, op je eigen computers.',
         weldmerge: 'Volg pull requests en issues van al je Git-providers in één inbox, naast je eigen tracker.',
         weldhr: 'Houd je medewerkers, hun diensten en hun verlof bij, en geef iedereen een eigen Mijn HR-pagina.',
         weldreach: 'Stuur koude e-mailcampagnes naar nieuwe prospects en behandel alle antwoorden samen. Beschikbaar op aanvraag.',
