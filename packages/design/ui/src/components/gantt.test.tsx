@@ -62,7 +62,7 @@ describe('dragging a Gantt bar', () => {
     moveTo(500 + 3 * JANUARY_DAY);
     scrollLeft = 4 * JANUARY_DAY;
     act(() => void scroller.dispatchEvent(new Event('scroll')));
-    expect(screen.queryByText(`Jan 24, ${year}`)).not.toBeNull();
+    expect(screen.getByText(`Jan 24, ${year}`)).toBeTruthy();
     release(500 + 3 * JANUARY_DAY);
     expect(onMove).toHaveBeenCalledExactlyOnceWith('t1', new Date(year, 0, 24), new Date(year, 0, 27));
   });
@@ -82,7 +82,7 @@ describe('dragging a Gantt bar', () => {
     moveTo(560);
     expect(screen.queryByText(`Jan 17, ${year}`)).toBeNull();
     fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' });
-    expect(screen.queryByText(`Jan 17, ${year}`)).not.toBeNull();
+    expect(screen.getByText(`Jan 17, ${year}`)).toBeTruthy();
     release(560);
     expect(onMove).not.toHaveBeenCalled();
   });
