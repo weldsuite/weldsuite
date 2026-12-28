@@ -150,7 +150,7 @@ describe('Make deposit page', () => {
     entity.jurisdiction = 'NL';
     try {
       renderWithProviders(<MakeDepositPage />);
-      expect(screen.getByText(/isn't available for/)).toBeInTheDocument();
+      expect(screen.getByText(/not available for/)).toBeInTheDocument();
       expect(screen.queryByTestId('make-deposit')).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Back to the dashboard' })).toHaveAttribute('href', '/weldbooks/dashboard');
     } finally {

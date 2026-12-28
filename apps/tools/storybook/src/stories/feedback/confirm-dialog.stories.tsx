@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 
-import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ConfirmDialog, useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { DEFAULT_UI_LABELS, UiLabelsProvider } from '@weldsuite/ui/providers/ui-labels-provider';
 
@@ -56,6 +56,28 @@ export const Destructive: Story = {
           confirmLabel="Delete"
           onConfirm={() => setOpen(false)}
         />
+      </>
+    );
+  },
+};
+
+/** `useConfirmDialog` asks and waits for the answer, in place of the browser's `confirm()`. Here without a description. */
+export const Awaited: Story = {
+  render: () => {
+    const { confirm, confirmDialog } = useConfirmDialog();
+    const [deleted, setDeleted] = useState(false);
+    return (
+      <>
+        <Button
+          variant="destructive"
+          disabled={deleted}
+          onClick={async () => {
+            if (await confirm({ title: 'Delete list "Dealers"?', confirmLabel: 'Delete', variant: 'destructive' })) setDeleted(true);
+          }}
+        >
+          {deleted ? 'Deleted' : 'Delete list'}
+        </Button>
+        {confirmDialog}
       </>
     );
   },

@@ -83,7 +83,7 @@ describe('EntityInvoiceDetailsNotice', () => {
     env.canUpdate = false;
     renderNotice(['vatNumber', 'address']);
     const notice = screen.getByTestId('entity-invoice-details-notice');
-    expect(notice).toHaveTextContent('Every invoice must show your VAT number, Business address.');
+    expect(notice).toHaveTextContent('Every invoice must show your VAT number and Business address.');
     expect(notice).toHaveTextContent('Ask someone who can edit the company settings to add them.');
     expect(screen.queryByRole('button', { name: 'Add business details' })).not.toBeInTheDocument();
   });

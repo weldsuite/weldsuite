@@ -29,6 +29,7 @@ import {
   type BoardPresence,
   type ElementStyle,
   type Guide,
+  type LiveKind,
   type Op,
   type Point,
   type Rect,
@@ -124,6 +125,8 @@ export class BoardController {
   toolLocked = false;
   editing: TextEditing | null = null;
   transient: Transient = {};
+  /** The live element being used (scrolled, its source chosen), in front of the board; null for none. */
+  activeLive: string | null = null;
   readOnly = false;
   /** May add, move and resolve comment pins while read-only. */
   canComment = false;
@@ -144,6 +147,8 @@ export class BoardController {
   showGrid = true;
   /** Names by user id, for authors, assignees and peers. */
   names = new Map<string, string>();
+  /** What live data is called where only its place is drawn (while it loads, zoomed out, in an export). */
+  liveLabel: ((kind: LiveKind) => string) | undefined;
   /** Elements the find bar matched, ringed on the board while it is open. */
   findHits: ReadonlySet<string> = new Set();
   /** The canvas behind a board without a background of its own (dimmer in dark mode). */
@@ -331,6 +336,8 @@ export class BoardController {
   private pruneSelection(): void {
     for (const id of [...this.selection]) if (!this.board.get(id)) this.selection.delete(id);
     if (this.editing && !this.board.get(this.editing.id)) this.editing = null;
+    // Using live data goes with having it selected: anything that moves the selection on ends it.
+    if (this.activeLive && !(this.selection.size === 1 && this.selection.has(this.activeLive))) this.activeLive = null;
   }
 
   // ---------------------------------------------------------------- selection
@@ -355,10 +362,27 @@ export class BoardController {
     return selectionBounds(this.board, this.selection);
   }
 
+  /** Starts using a live element: it takes the pointer and the keys until something else is selected. */
+  useLive(id: string): void {
+    if (this.board.get(id)?.type !== 'live') return;
+    this.endEditing();
+    this.selection = new Set([id]);
+    this.activeLive = id;
+    this.changed();
+  }
+
+  /** Back to the board, with the live element still selected. */
+  leaveLive(): void {
+    if (!this.activeLive) return;
+    this.activeLive = null;
+    this.changed();
+  }
+
   // ---------------------------------------------------------------- tools
 
   setTool(tool: ToolKind, locked = false): void {
     this.tool = tool;
+    this.activeLive = null;
     this.toolLocked = locked;
     if (isDrawingTool(tool)) this.toolOptions = { ...this.toolOptions, drawingTool: tool };
     this.endEditing();

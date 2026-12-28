@@ -167,8 +167,8 @@ export const weldbooksUsSalesTaxDocuments = {
     },
     createCreditMemo: '{name} maken',
     creditMemoCreated: 'Concept {number} gemaakt.',
-    creditMemoFailed: 'De creditfactuur kon niet worden gemaakt.',
-    creditMemoNote: 'De belasting van een creditfactuur draait de belasting van de oorspronkelijke factuur terug, regel voor regel.',
+    creditMemoFailed: 'De {name} kon niet worden gemaakt.',
+    creditMemoNote: 'De belasting van een {name} draait de belasting van de oorspronkelijke factuur terug, regel voor regel.',
     viewOriginal: 'Oorspronkelijke factuur bekijken',
     marketplaceNote: 'Verkocht via een marktplaatsfaciliteerder: geen belasting berekend.',
   },
@@ -176,8 +176,8 @@ export const weldbooksUsSalesTaxDocuments = {
   form: {
     creditMemoTitle: '{name} bewerken',
     creditMemoNote:
-      'De belasting van een creditfactuur volgt de factuur die je crediteert. Pas aantallen of prijzen aan om een deel van een regel te crediteren, of verwijder regels die je niet crediteert.',
-    creditMemoUpdated: 'Creditfactuur bijgewerkt',
+      'De belasting van een {name} volgt de factuur die je crediteert. Pas aantallen of prijzen aan om een deel van een regel te crediteren, of verwijder regels die je niet crediteert.',
+    creditMemoUpdated: '{name} bijgewerkt',
     creditMemoSave: '{name} bijwerken',
   },
 

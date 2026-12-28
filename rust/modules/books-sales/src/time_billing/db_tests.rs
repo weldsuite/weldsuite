@@ -1130,7 +1130,7 @@ async fn costs_go_on_an_invoice_once_and_come_free_with_it() {
     assert_eq!(
         texts,
         [
-            "Theta · 24 nov · 1 h",
+            "Theta · 24 nov · 1 u",
             "Theta · Hosting · 20 nov",
             "Theta · Train · 21 nov"
         ]

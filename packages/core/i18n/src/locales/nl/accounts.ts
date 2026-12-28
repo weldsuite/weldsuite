@@ -6,7 +6,7 @@ export const accounts = {
     accountType: 'Rekeningtype',
     normalBalance: 'Normaal saldo',
     currentBalance: 'Huidig saldo',
-    description: 'Beheer uw financiële rekeningstructuur',
+    description: 'Beheer je financiële rekeningstructuur',
     descriptionField: 'Omschrijving',
     subtype: 'Subtype',
     isActive: 'Is actief',

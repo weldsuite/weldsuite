@@ -94,7 +94,7 @@ describe('the invoice lines preview, as the server groups them', () => {
 
     const byEntry = groupTimeLines(sample(), 'entry', 'nl');
     expect(byEntry).toHaveLength(4);
-    expect(byEntry[1]!.description).toBe('Project x · 25 nov · Work b · 4,5 h');
+    expect(byEntry[1]!.description).toBe('Project x · 25 nov · Work b · 4,5 u');
     expect(byEntry[1]!.quantity).toBe(4.5);
   });
 

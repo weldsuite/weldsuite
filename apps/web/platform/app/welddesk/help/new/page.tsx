@@ -513,12 +513,12 @@ export default function NewHelpArticlePage() {
     const file = e.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
-        alert(th.selectImageOnly);
+        toast.error(th.selectImageOnly);
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
-        alert(th.selectImageOnly5MB);
+        toast.error(th.selectImageOnly5MB);
         return;
       }
 
@@ -548,12 +548,12 @@ export default function NewHelpArticlePage() {
 
   const insertImageFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      alert(th.selectImageOnly);
+      toast.error(th.selectImageOnly);
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      alert(th.selectImageOnly10MB);
+      toast.error(th.selectImageOnly10MB);
       return;
     }
 

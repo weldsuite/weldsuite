@@ -75,18 +75,20 @@ export default function DepreciationRunPage() {
       </div>
 
       <Card>
-        <CardContent className="space-y-4 py-6">
+        <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">{tr.description}</p>
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="run-through">{tr.through}</Label>
-              <Input id="run-through" type="date" value={through} onChange={(event) => setThrough(event.target.value)} className="w-48" />
-              <p className="text-xs text-muted-foreground">{tr.throughHelp}</p>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="run-through">{tr.through}</Label>
+                <Input id="run-through" type="date" value={through} onChange={(event) => setThrough(event.target.value)} className="w-48" aria-describedby="run-through-help" />
+              </div>
+              <Button onClick={() => setConfirming(true)} disabled={!dateValid || run.isPending} data-testid="run-open">
+                {run.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                {run.isPending ? tr.running : tr.run}
+              </Button>
             </div>
-            <Button onClick={() => setConfirming(true)} disabled={!dateValid || run.isPending} data-testid="run-open">
-              {run.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-              {run.isPending ? tr.running : tr.run}
-            </Button>
+            <p id="run-through-help" className="text-xs text-muted-foreground">{tr.throughHelp}</p>
           </div>
           {!dateValid ? (
             <p className="text-sm text-destructive" role="alert">
@@ -105,22 +107,22 @@ export default function DepreciationRunPage() {
         <div className="space-y-4" data-testid="run-result">
           <h2 className="text-lg font-semibold">{fill(tr.resultTitle, { date: formatDate(result.through) })}</h2>
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Card>
-              <CardContent className="py-4">
+            <Card className="py-4">
+              <CardContent>
                 <dt className="text-xs text-muted-foreground">{tr.totalPosted}</dt>
                 <dd className="text-xl font-semibold tabular-nums" data-testid="run-total">
                   {formatMoney(result.totalPosted)}
                 </dd>
               </CardContent>
             </Card>
-            <Card>
-              <CardContent className="py-4">
+            <Card className="py-4">
+              <CardContent>
                 <dt className="text-xs text-muted-foreground">{tr.entries}</dt>
                 <dd className="text-xl font-semibold tabular-nums">{newEntries}</dd>
               </CardContent>
             </Card>
-            <Card>
-              <CardContent className="py-4">
+            <Card className="py-4">
+              <CardContent>
                 <dt className="text-xs text-muted-foreground">{tr.fullyDepreciated}</dt>
                 <dd className="text-xl font-semibold tabular-nums">{result.fullyDepreciatedAssetIds.length}</dd>
               </CardContent>

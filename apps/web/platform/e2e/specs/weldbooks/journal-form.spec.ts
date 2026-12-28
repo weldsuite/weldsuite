@@ -11,7 +11,7 @@
  *   4. The Add Line button appends a new table row.
  *   5. Cancelling navigates back to the journal list.
  *
- * Selectors: The date input is `input[type="date"]`. Debit/credit inputs
+ * Selectors: The date input is `#journal-date`. Debit/credit inputs
  * are `input[type="number"]` inside the table rows — they're selected
  * by their position within the <tbody> rows.
  */
@@ -25,13 +25,13 @@ test.describe('WeldBooks · journal entry form', () => {
     // Wait for the date input to confirm the journal form has rendered.
     // (The date input is the first direct form element and is always present
     // on this page regardless of i18n loading order.)
-    await expect(page.locator('input[type="date"]').first()).toBeVisible({
+    await expect(page.locator('#journal-date').first()).toBeVisible({
       timeout: 10_000,
     });
   });
 
   test('renders the date input and journal lines table', async ({ page }) => {
-    await expect(page.locator('input[type="date"]').first()).toBeVisible();
+    await expect(page.locator('#journal-date').first()).toBeVisible();
     // The table header should have "Debit" and "Credit" columns.
     await expect(page.getByRole('columnheader', { name: /debit/i })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: /credit/i })).toBeVisible();

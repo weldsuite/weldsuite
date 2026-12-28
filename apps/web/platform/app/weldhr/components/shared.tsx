@@ -20,11 +20,18 @@ import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/component
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrKpiUnit } from '@weldsuite/app-api-client/domains/weldhr';
 import { formatClock, useTimeFormat, type TimeFormat } from '@/app/weldcalendar/lib/calendar-format';
+import { isApiError, isNetworkError } from '@weldsuite/api-client/client';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useHrEmployees } from '@/hooks/queries/use-weldhr-queries';
 import { cn } from '@/lib/utils';
 
+/**
+ * What to tell the member about a failed request: the server's own words when
+ * it refused something (they say why), else `fallback`. A server fault or a
+ * lost connection only carries a technical text ("Internal server error").
+ */
 export function errorMessage(err: unknown, fallback: string): string {
+  if (isNetworkError(err) || (isApiError(err) && err.status >= 500)) return fallback;
   return err instanceof Error && err.message ? err.message : fallback;
 }
 

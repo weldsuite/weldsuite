@@ -20,8 +20,11 @@ import {
   Type,
   Undo2,
   Database,
+  DatabaseZap,
 } from 'lucide-react';
-import { pathToSvg, shapeOutline, STICKY_COLORS, PALETTE, type ConnectorRoute, type ShapeKind } from '@weldsuite/board-engine';
+import { pathToSvg, shapeOutline, STICKY_COLORS, PALETTE, type ConnectorRoute, type LiveKind, type ShapeKind } from '@weldsuite/board-engine';
+import { LIVE_BLOCK_ICONS } from '@/components/live-blocks/icons';
+import { Button } from '@weldsuite/ui/components/button';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import type { BoardController } from './model/board-controller';
@@ -84,6 +87,9 @@ interface ToolbarProps {
   onFile?: () => void;
   onTemplates: () => void;
   onRecords?: () => void;
+  /** The kinds of live data this person can add. */
+  liveTypes?: readonly LiveKind[];
+  onLive?: (kind: LiveKind) => void;
 }
 
 /** Each tool's single-key shortcut (`TOOL_KEYS`). */
@@ -101,7 +107,7 @@ const TOOL_SHORTCUTS: Partial<Record<ToolKind, Shortcut>> = {
   mindmap: ['M'],
 };
 
-export function Toolbar({ controller: c, onImage, onFile, onTemplates, onRecords }: ToolbarProps) {
+export function Toolbar({ controller: c, onImage, onFile, onTemplates, onRecords, liveTypes, onLive }: ToolbarProps) {
   const { t } = useI18n();
   const tt = t.weldboard.editor.tools;
   const ts = t.weldboard.editor.shapes;
@@ -266,6 +272,32 @@ export function Toolbar({ controller: c, onImage, onFile, onTemplates, onRecords
             <BarButton label={tt.records} side="bottom" className={TOOL_BUTTON} onClick={onRecords}>
               <Database />
             </BarButton>
+          )}
+          {onLive && !!liveTypes?.length && (
+            <BarPopover label={tt.live} tooltipSide="bottom" className={TOOL_BUTTON} trigger={<DatabaseZap />}>
+              {(close) => (
+                <div className="flex w-52 flex-col">
+                  {liveTypes.map((kind) => {
+                    const Icon = LIVE_BLOCK_ICONS[kind];
+                    return (
+                      <Button
+                        key={kind}
+                        variant="ghost"
+                        size="sm"
+                        className="justify-start font-normal"
+                        onClick={() => {
+                          close();
+                          onLive(kind);
+                        }}
+                      >
+                        <Icon className="size-4 text-muted-foreground" />
+                        {t.liveBlocks.types[kind]}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
+            </BarPopover>
           )}
         </>
       )}

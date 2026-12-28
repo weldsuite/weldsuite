@@ -51,6 +51,14 @@ import { repairRequest, useBankFeedConnect } from './use-bank-feed-connect';
 const WARNING_BOX =
   'border-amber-500/40 bg-amber-500/5 text-amber-900 dark:border-amber-400/30 dark:text-amber-200 *:data-[slot=alert-description]:text-amber-900/80 dark:*:data-[slot=alert-description]:text-amber-200/80';
 
+/** Until when the bank gives access, or since when it no longer does. */
+function ConsentDate({ expiresAt }: Readonly<{ expiresAt: string }>) {
+  const { t, format } = useFeedTexts();
+  const { formatDate } = useWeldbooksFormat();
+  const text = new Date(expiresAt) <= new Date() ? t.connection.accessEnded : t.connection.accessEnds;
+  return <> · {format(text, { date: formatDate(expiresAt) })}</>;
+}
+
 /** One bank connection: its health, accounts, pending transactions and the actions that repair or end it. */
 export function ConnectionCard({ connection }: Readonly<{ connection: BankFeedConnection }>) {
   const { t, format, plural, language, providerName } = useFeedTexts();
@@ -198,9 +206,7 @@ export function ConnectionCard({ connection }: Readonly<{ connection: BankFeedCo
             </div>
             <p className="text-sm text-muted-foreground">
               {format(t.connection.via, { provider: providerName(connection.provider) })} · {lastSynced}
-              {connection.consentExpiresAt && !ended
-                ? ` · ${format(t.connection.accessEnds, { date: formatDate(connection.consentExpiresAt) })}`
-                : ''}
+              {connection.consentExpiresAt && !ended ? <ConsentDate expiresAt={connection.consentExpiresAt} /> : null}
             </p>
           </div>
         </div>

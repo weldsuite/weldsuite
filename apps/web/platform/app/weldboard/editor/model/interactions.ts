@@ -275,6 +275,8 @@ export class Interactions {
   onVote: ((el: BoardElement, take: boolean) => boolean) | null = null;
   /** Opens what a file, link or image card points at (double-click). */
   onOpen: ((el: BoardElement) => void) | null = null;
+  /** Starts using live data: scrolling it, choosing its source (double-click, Enter). */
+  onUseLive: ((el: BoardElement) => void) | null = null;
   /** Opens a link from an element's link badge. */
   onOpenLink: ((url: string) => void) | null = null;
   /** Called to pick an image for the image tool. */
@@ -830,6 +832,10 @@ export class Interactions {
     }
     if ((hit.type === 'file' && hit.src) || (hit.type === 'link' && hit.link)) {
       this.onOpen?.(hit);
+      return;
+    }
+    if (hit.type === 'live') {
+      this.onUseLive?.(hit);
       return;
     }
     // Inside a group: the first double-click selects the element itself.

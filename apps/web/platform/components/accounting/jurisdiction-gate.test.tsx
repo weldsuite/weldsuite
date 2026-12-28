@@ -21,7 +21,7 @@ vi.mock('@/lib/i18n/provider', () => ({
     t: {
       accounting: {
         jurisdictionGate: {
-          title: "{feature} isn't available for {country} entities",
+          title: "{feature}: not available for {country} entities",
           description: 'Only offered where it applies.',
           back: 'Back to the dashboard',
           unknownCountry: 'these',
@@ -67,7 +67,7 @@ describe('JurisdictionGate', () => {
     };
     render(gate());
 
-    expect(screen.getByText("Sales Tax isn't available for Netherlands entities")).toBeInTheDocument();
+    expect(screen.getByText("Sales Tax: not available for Netherlands entities")).toBeInTheDocument();
     expect(screen.getByText('Only offered where it applies.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to the dashboard' })).toHaveAttribute('href', '/weldbooks/dashboard');
     expect(screen.queryByText('The screen')).not.toBeInTheDocument();
@@ -102,7 +102,7 @@ describe('JurisdictionGate', () => {
 describe('JurisdictionUnavailable', () => {
   it('falls back to a neutral country word and takes its own title and description', () => {
     const { rerender } = render(<JurisdictionUnavailable feature="Deposits" />);
-    expect(screen.getByText("Deposits isn't available for these entities")).toBeInTheDocument();
+    expect(screen.getByText("Deposits: not available for these entities")).toBeInTheDocument();
 
     rerender(<JurisdictionUnavailable feature="Deposits" title="Own title" description="Own text" />);
     expect(screen.getByText('Own title')).toBeInTheDocument();

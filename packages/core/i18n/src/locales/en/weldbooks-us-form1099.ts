@@ -452,7 +452,7 @@ export const weldbooksUs1099 = {
     reported: 'Reported',
     withheld: 'Withheld',
     filedOn: 'Filed',
-    blockersTitle: '{n} recipients cannot be filed yet',
+    blockersTitle: { one: '{count} recipient cannot be filed yet', other: '{count} recipients cannot be filed yet' },
     blockersHelp: 'Fix them on the vendor and refresh the filing, or leave them off the form.',
     needsTin: 'needs a TIN',
     needsAddress: 'needs an address',
@@ -519,7 +519,7 @@ export const weldbooksUs1099 = {
     replaced: 'Replaced',
     noTin: 'No TIN',
     total: 'Total',
-    adjusted: '{n} adjustments',
+    adjusted: { one: '{count} adjustment', other: '{count} adjustments' },
     withheld: 'Tax withheld {amount}',
     fileDirect: 'File directly with {state}',
     status: {

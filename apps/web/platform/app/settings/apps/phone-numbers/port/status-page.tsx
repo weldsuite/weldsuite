@@ -1,4 +1,5 @@
 import { Link, useParams } from '@tanstack/react-router';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
@@ -35,6 +36,8 @@ export default function PortStatusPage() {
   const { id } = useParams({ from: '/settings/apps/phone-numbers/port/$id/' });
   const t = getTranslations('porting');
   const ts = getTranslations('settings');
+  const tc = getTranslations('common');
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { data: order, isLoading } = usePortingOrder(id);
   const refresh = useRefreshPortingOrder(id);
   const cancel = useCancelPortingOrder();
@@ -61,7 +64,13 @@ export default function PortStatusPage() {
   };
 
   const handleCancel = async () => {
-    if (!confirm(t.cancelConfirm)) return;
+    const confirmed = await confirm({
+      title: t.cancelConfirm,
+      confirmLabel: tc.actions.confirm,
+      cancelLabel: tc.actions.back,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await cancel.mutateAsync(order.id);
       toast.success(t.cancelled);
@@ -139,6 +148,7 @@ export default function PortStatusPage() {
           )}
         </CardContent>
       </Card>
+      {confirmDialog}
     </div>
   );
 }

@@ -23,6 +23,16 @@ export function typedNumberText(value: number | string | null | undefined): stri
   return numberFieldText(value, amountLocale());
 }
 
+/** Whole cents as an amount field starts out, with both decimals: `3750,00` with a Dutch company. */
+export function typedCentsText(cents: number): string {
+  if (!Number.isFinite(cents)) return '';
+  return new Intl.NumberFormat(amountLocale(), {
+    useGrouping: false,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+}
+
 /** The amount typed in whole cents; NaN when it isn't an amount or has more than two decimals. */
 export function typedCents(text: string): number {
   const value = parseTypedNumber(text);

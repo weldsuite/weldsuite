@@ -40,7 +40,7 @@ Everything in WeldBooks belongs to an **entity**: the legal business whose books
 | [Set up a US company](/weldbooks/us/setup) | Entity type, tax classification, EIN, accounting method, fiscal year, tax lines, classes and locations |
 | [Sales tax](/weldbooks/us/sales-tax) | Agencies, the tax engine, rates and zones, product tax codes, tax on invoices and bills, use tax, the nexus monitor |
 | [Exemption certificates](/weldbooks/us/exemption-certificates) | Tax-exempt customers, expiry per state, the 90-day window for missing certificates |
-| [Sales tax returns](/weldbooks/us/sales-tax-returns) | The Sales Tax Center: periods, worksheet, checks, filing and payment |
+| [Sales tax returns](/weldbooks/us/sales-tax-returns) | The Sales tax center: periods, worksheet, checks, filing and payment |
 | [1099s](/weldbooks/us/1099) | Vendor tax info, W-9 requests, the 1099 Center, IRIS files, corrections, backup withholding |
 | [Bank feeds and reconciliation](/weldbooks/us/bank-feeds) | Bank connections, statement import, Undeposited Funds and deposits, statement reconciliation |
 | [Checks and ACH payments](/weldbooks/us/checks-and-ach) | Payment runs, check printing, NACHA files, approvals, holds, Positive Pay |

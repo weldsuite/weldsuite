@@ -73,7 +73,7 @@ export const weldstash = {
     newTitle: 'Nieuw product',
     editTitle: 'Product bewerken',
     searchPlaceholder: 'Producten zoeken…',
-    empty: 'Nog geen producten. Maak uw eerste aan.',
+    empty: 'Nog geen producten. Maak je eerste aan.',
     emptyDescription: 'Producten zijn de artikelen die je op voorraad hebt. Voeg er een toe om de voorraad per magazijn te volgen.',
     confirmDelete: 'Dit product verwijderen?',
     toastCreated: 'Product aangemaakt',

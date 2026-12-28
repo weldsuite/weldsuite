@@ -11,13 +11,15 @@ export interface ErrorBannerProps {
   error: string | null | undefined;
   /** Shows a close button. */
   onDismiss?: () => void;
+  /** Shows a retry button, for something that failed to load. */
+  onRetry?: () => void;
   /** Accessible name of the close button. Defaults to the `dismiss` label of `UiLabelsProvider`. */
   dismissLabel?: string;
   className?: string;
 }
 
-/** A failed action, shown above a form or in a dialog: red box, warning icon, optional close. */
-export function ErrorBanner({ error, onDismiss, dismissLabel, className }: Readonly<ErrorBannerProps>) {
+/** A failed action, shown above a form or in a dialog: red box, warning icon, optional retry and close. */
+export function ErrorBanner({ error, onDismiss, onRetry, dismissLabel, className }: Readonly<ErrorBannerProps>) {
   const labels = useUiLabels();
   if (!error) return null;
   return (
@@ -31,6 +33,15 @@ export function ErrorBanner({ error, onDismiss, dismissLabel, className }: Reado
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       {/* `overflow-wrap:anywhere`: a long unbroken message must wrap, not push a dialog wider. */}
       <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{error}</span>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="shrink-0 rounded-sm font-medium underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {labels.retry}
+        </button>
+      )}
       {onDismiss && (
         <button
           type="button"

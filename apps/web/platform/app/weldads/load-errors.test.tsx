@@ -12,6 +12,9 @@ vi.mock('@/hooks/queries/use-weldads-queries', () => ({
   useWeldAdsCampaigns: () => env.campaigns,
   useUpdateWeldAdsAccount: () => ({ mutateAsync: vi.fn() }),
   useUpdateWeldAdsCampaign: () => ({ mutateAsync: vi.fn() }),
+  isAddedByHand: () => false,
+  useCreateWeldAdsAccount: () => ({ mutateAsync: vi.fn() }),
+  useDeleteWeldAdsAccount: () => ({ mutateAsync: vi.fn() }),
   useDeleteWeldAdsConnection: () => ({ mutateAsync: vi.fn() }),
 }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
@@ -44,9 +47,8 @@ describe('the overview', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('has no ad accounts without a connection', () => {
-    env.connections = ok([]);
-    env.accounts = { ...failed(), isError: false };
+  it('counts none in a new workspace', () => {
+    env.accounts = ok([]);
     render(<WeldAdsOverviewPage />);
     expect(screen.getAllByText(/: 0$/)).toHaveLength(2);
   });
@@ -57,7 +59,7 @@ describe('the overview', () => {
     expect(screen.getByText(/: —$/)).toBeInTheDocument();
     await userEvent.click(retry());
     expect(env.campaigns.refetch).toHaveBeenCalledOnce();
-    expect(env.connections.refetch).not.toHaveBeenCalled();
+    expect(env.accounts.refetch).not.toHaveBeenCalled();
   });
 });
 
@@ -71,6 +73,14 @@ describe('the ad accounts', () => {
 });
 
 describe('the campaigns', () => {
+  it('offer to add the first ad account when there is none', () => {
+    env.accounts = ok([]);
+    env.campaigns = ok({ data: [] });
+    render(<WeldAdsCampaignsPage />);
+    expect(screen.getByRole('button', { name: 'Create campaign' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add ad account' })).toBeEnabled();
+  });
+
   it('offer a retry when they could not be read', async () => {
     env.campaigns = failed();
     render(<WeldAdsCampaignsPage />);

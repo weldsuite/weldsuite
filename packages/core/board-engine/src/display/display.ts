@@ -15,7 +15,7 @@ import { shapeOutline, textBox } from '../geometry/shapes';
 import type { Board } from '../model/board';
 import { DEFAULT_FONT, DEFAULT_FONT_SIZE, DEFAULT_STROKE, DEFAULT_TEXT } from '../model/defaults';
 import { plain } from '../model/text';
-import type { BoardElement, Marks, RecordRef, RichText } from '../model/types';
+import type { BoardElement, LiveKind, Marks, RecordRef, RichText } from '../model/types';
 import { fitText, layoutText, verticalOffset, wholeWordSize, type LaidLine, type LaidRun, type TextLayout, type TextStyle } from '../text/layout';
 
 export type DisplayItem =
@@ -60,6 +60,8 @@ export interface DisplayOptions {
   name?: (userId: string) => string | null;
   /** A WeldSuite record's current title and status. */
   record?: (ref: RecordRef) => RecordView | null;
+  /** What a kind of live data is called, in the reader's language. */
+  liveLabel?: (kind: LiveKind) => string;
   /** The address to load an image from (resolves `drive:` sources). */
   imageSrc?: (src: string) => string | null;
   /** Show who wrote each sticky. */
@@ -225,6 +227,8 @@ function rawDisplay(board: Board, el: BoardElement, options: DisplayOptions): Di
       return cardDisplay(el, options);
     case 'record':
       return recordDisplay(el, options);
+    case 'live':
+      return liveDisplay(el, options);
     case 'link':
       return cardLike(el, options, el.title || el.link || 'Link', [el.siteName, el.description].filter(Boolean).join(' · '), '#0ea5e9');
     case 'comment':
@@ -279,6 +283,23 @@ function recordDisplay(el: BoardElement, options: DisplayOptions): DisplayItem[]
   const title = view?.title ?? (el.record ? `${el.record.kind}` : 'Record');
   const subtitle = [view?.kindLabel ?? el.record?.kind, view?.subtitle, view?.status].filter(Boolean).join(' · ');
   return cardLike(el, options, title, subtitle, view?.color ?? '#6366f1');
+}
+
+const LIVE_LABELS: Record<LiveKind, string> = { crmList: 'CRM list', panelChart: 'WeldPanel chart', liveTable: 'Live table' };
+
+/**
+ * Where live data goes: an empty panel that says what kind it is. The data
+ * itself is only ever drawn by the editor, with the viewer's own access, so a
+ * thumbnail or an export made for someone else never holds any.
+ */
+function liveDisplay(el: BoardElement, options: DisplayOptions): DisplayItem[] {
+  const kind = el.live?.type ?? 'liveTable';
+  const label = options.liveLabel?.(kind) ?? LIVE_LABELS[kind];
+  const out: DisplayItem[] = [rectItem(el.x, el.y, el.w, el.h, 8, '#ffffff', '#d1d5db', 1, true)];
+  const style: TextStyle = { fontFamily: DEFAULT_FONT, fontSize: 14, color: '#6b7280', align: 'center' };
+  const layout = layoutText(plain(label), style, Math.max(1, el.w - 24), options.measurer);
+  if (layout.height <= el.h) out.push(...textItems(layout, el.x + 12, el.y + (el.h - layout.height) / 2, style.color));
+  return out;
 }
 
 /** The sticky's text colour at three quarters, for the author's name under the text. */

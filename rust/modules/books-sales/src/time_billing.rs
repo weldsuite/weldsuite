@@ -577,6 +577,16 @@ fn month_name(month: Month, locale: &str) -> String {
     )
 }
 
+/// The unit after the hours of a line: Dutch says `u` (uur), the others `h`.
+fn hour_unit(locale: &str) -> &'static str {
+    let parsed = weldsuite_i18n::Locale::parse(locale);
+    if parsed.is_some() && parsed == weldsuite_i18n::Locale::parse("nl") {
+        "u"
+    } else {
+        "h"
+    }
+}
+
 /// `24 Nov`, `24–26 Nov`, `28 Nov – 2 Dec`, `28 Dec 2025 – 2 Jan 2026`.
 pub(crate) fn date_range(first: Date, last: Date, locale: &str) -> String {
     let day = |d: Date| format!("{} {}", d.day(), month_name(d.month(), locale));
@@ -665,7 +675,7 @@ pub(crate) fn group_lines(entries: &[Priced], grouping: Grouping, locale: &str) 
             parts.extend(detail);
         }
         parts.retain(|p| !p.is_empty());
-        parts.push(format!("{hours} h"));
+        parts.push(format!("{hours} {}", hour_unit(locale)));
         lines.push((
             first,
             Line {
@@ -1396,7 +1406,7 @@ mod tests {
         assert_eq!(by_entry.len(), 4);
         assert_eq!(
             by_entry[1].description,
-            "Project x · 25 nov · Work b · 4,5 h"
+            "Project x · 25 nov · Work b · 4,5 u"
         );
         assert_eq!(by_entry[1].quantity, "4.5");
     }

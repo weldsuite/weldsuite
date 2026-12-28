@@ -3,7 +3,13 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 
-const m = vi.hoisted(() => ({ update: vi.fn(), createApproval: vi.fn(), approvalRequired: true }));
+const m = vi.hoisted(() => ({
+  update: vi.fn(),
+  createApproval: vi.fn(),
+  createAccount: vi.fn(),
+  approvalRequired: true,
+  accounts: [] as { id: string; platform: string; name: string; username?: string }[],
+}));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/i18n/provider', async () => {
@@ -11,15 +17,13 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: locale, format: (text: string) => text }) };
 });
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock('@/hooks/use-file-upload', () => ({ useFileUpload: () => ({ uploadFile: vi.fn(), isUploading: false }) }));
 vi.mock('@/hooks/queries/use-social-queries', () => {
-  const accounts = [
-    { id: 'a', platform: 'linkedin', name: 'Acme' },
-    { id: 'b', platform: 'instagram', name: 'Acme Shop' },
-  ];
   const mutation = (mutateAsync: unknown = vi.fn()) => ({ mutateAsync, isPending: false });
   return {
-    useSocialAccounts: () => ({ data: { data: accounts } }),
+    useSocialAccounts: () => ({ data: { data: m.accounts } }),
+    useCreateSocialAccount: () => mutation(m.createAccount),
     useSocialMedia: () => ({ data: { data: [] } }),
     useSocialTimezones: () => ({ data: { data: ['UTC'] } }),
     useSocialSettings: () => ({ data: { data: { defaultTimezone: 'UTC', defaultApprovalRequired: m.approvalRequired } } }),
@@ -33,6 +37,13 @@ vi.mock('@/hooks/queries/use-social-queries', () => {
 import { ComposerDialog } from './composer-dialog';
 
 const ts = en.social;
+const ACCOUNTS = [
+  { id: 'a', platform: 'linkedin', name: 'Acme' },
+  { id: 'b', platform: 'instagram', name: 'Acme Shop' },
+];
+beforeEach(() => {
+  m.accounts = ACCOUNTS;
+});
 const post = {
   id: 'spo_1',
   content: 'Hello',
@@ -81,5 +92,22 @@ describe('ComposerDialog with "Require approval" on', () => {
     open({ ...post, approvedAt: null });
     expect(submit()).toBeTruthy();
     expect(schedule()).toBeNull();
+  });
+});
+
+describe('ComposerDialog without accounts', () => {
+  it('adds one right there and picks it for the post', async () => {
+    m.approvalRequired = false;
+    m.accounts = [];
+    m.createAccount.mockImplementation(async () => {
+      m.accounts = [{ id: 'new', platform: 'facebook', name: 'Shop' }];
+      return { data: { id: 'new' } };
+    });
+    render(<ComposerDialog open onOpenChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: ts.accounts.addAccount }));
+    await userEvent.type(screen.getByLabelText(ts.accounts.name), 'Shop');
+    await userEvent.click(screen.getByRole('button', { name: ts.accounts.addAccount }));
+    expect(m.createAccount).toHaveBeenCalledWith({ platform: 'facebook', name: 'Shop' });
+    expect(await screen.findByRole('checkbox', { name: /Shop/ })).toBeChecked();
   });
 });

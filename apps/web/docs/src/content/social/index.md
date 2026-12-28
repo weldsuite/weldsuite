@@ -6,7 +6,7 @@ description: Plan your social media posts with drafts, a queue, a calendar, camp
 WeldSocial is where your team plans social media content: write posts, plan them on a date, group them in campaigns and have them approved before they go out. {% .lead %}
 
 {% callout title="WeldSocial does not publish" type="warning" %}
-WeldSocial is a planning tool. It does not send posts to Facebook, Instagram, X, LinkedIn, TikTok or any other network, and it cannot connect a new social account. Publish the planned posts on the networks yourself. Because nothing is published from WeldSocial, **Analytics** has no figures to show.
+WeldSocial is a planning tool. It does not send posts to Facebook, Instagram, X, LinkedIn, TikTok or any other network, and the accounts you add are not connected to it. Publish the planned posts on the networks yourself. Because nothing is published from WeldSocial, **Analytics** has no figures to show.
 {% /callout %}
 
 ---

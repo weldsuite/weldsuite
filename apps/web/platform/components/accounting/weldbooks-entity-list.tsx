@@ -185,7 +185,7 @@ export function WeldbooksListHeader<T>({ columns }: Readonly<{ columns: ColumnDe
     <div className="hidden h-[35px] items-center gap-4 border-b border-border/70 px-4 md:flex">
       {columns.map((column) => (
         <div key={column.id} className={column.width}>
-          <span className="text-xs font-medium text-muted-foreground">{column.header}</span>
+          <span className="block text-xs font-medium text-muted-foreground">{column.header}</span>
         </div>
       ))}
       <div className="w-[40px]" />

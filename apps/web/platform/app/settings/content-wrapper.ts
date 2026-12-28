@@ -38,9 +38,6 @@ export function getContentWrapperClassName(pathname: string): string {
   }
   // Plans page - allow internal width control
   if (pathname === '/settings/plans') return PAGE_PADDING_CLASS;
-  // WeldMerge: a wider column, its repository table has a team and an issue
-  // sync picker on every row.
-  if (pathname === '/settings/apps/weldmerge') return `${PAGE_PADDING_CLASS} w-full min-w-0 max-w-5xl mx-auto`;
   // The activity log: wider still, so its six columns (the description on one
   // line) fit without scrolling sideways.
   if (pathname === '/settings/activity') return `${PAGE_PADDING_CLASS} w-full min-w-0 max-w-6xl mx-auto`;
