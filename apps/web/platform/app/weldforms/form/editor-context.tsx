@@ -240,6 +240,7 @@ export function FormEditorProvider({ form, children }: Readonly<ProviderProps>) 
   const removeWithUndo = useCallback(
     (recipe: (def: FormDefinition) => FormDefinition, message: string) => {
       const before = historyRef.current.present;
+      const selectedBefore = selection;
       const definition = recipe(before.definition);
       if (!canEdit || definition === before.definition) return;
       const removed = { ...before, definition };
@@ -250,7 +251,7 @@ export function FormEditorProvider({ form, children }: Readonly<ProviderProps>) 
           onClick: () => {
             if (historyRef.current.present !== removed) return;
             setHistory((h) => undoHistory(h));
-            setSelection(selection);
+            setSelection(selectedBefore);
           },
         },
       });

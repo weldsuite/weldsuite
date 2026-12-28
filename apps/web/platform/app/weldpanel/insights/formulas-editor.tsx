@@ -56,11 +56,11 @@ export function formulasWithoutSeries(formulas: readonly PanelTrendFormula[], re
   });
 }
 
-/** Why a formula does not parse for `seriesCount` series, as `{ message, position }` (1-based), or null. */
-export function formulaProblem(expression: string, seriesCount: number): { message: string; code: ExpressionErrorCode | 'seriesRemoved'; params?: Record<string, string | number>; position: number } | null {
+/** Why a formula does not parse for `seriesCount` series, as `{ code, position }` (1-based), or null. */
+export function formulaProblem(expression: string, seriesCount: number): { message?: string; code: ExpressionErrorCode | 'seriesRemoved'; params?: Record<string, string | number>; position: number } | null {
   if (expression.trim() === '') return null;
   const gap = expression.indexOf(REMOVED_SERIES);
-  if (gap !== -1) return { message: 'The series used here was removed', code: 'seriesRemoved', position: gap + 1 };
+  if (gap !== -1) return { code: 'seriesRemoved', position: gap + 1 };
   const parsed = parseExpression(expression, { identifiers: 'series', seriesCount });
   return parsed.ok
     ? null
@@ -128,7 +128,7 @@ export function FormulasEditor({ formulas, onChange, formulaOnly, onFormulaOnlyC
                 <p id={errorId} className="text-xs text-destructive">
                   {format(tx.invalid, {
                     position: problem.position,
-                    message: format(expressionErrors[problem.code] ?? problem.message, problem.params ?? {}),
+                    message: format(expressionErrors[problem.code] ?? problem.message ?? problem.code, problem.params ?? {}),
                   })}
                 </p>
               )}
