@@ -28,6 +28,7 @@ import {
   useRemindInvitations,
   useRevokeInvitation,
 } from '@/hooks/queries/use-weldforms-results-queries';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 import { errorMessage } from '../results/form-gate';
 import { InviteDialog } from './invite-dialog';
 
@@ -231,9 +232,9 @@ function InvitationsTable({
   onSelectedChange: Dispatch<SetStateAction<string[]>>;
   onRevoke: (invitation: FormInvitation) => void;
 }>) {
-  const { t, format, language } = useI18n();
+  const { t, format } = useI18n();
   const te = t.weldformsResults.share.email;
-  const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
+  const { date } = usePreferredDateTime();
   const allSelected = invitations.length > 0 && invitations.every((i) => selected.includes(i.id));
   const { checkboxProps } = useShiftRangeSelect({
     isSelected: (id) => selected.includes(id),
@@ -290,14 +291,14 @@ function InvitationsTable({
                 <TableCell>
                   <SoftBadge tone={STATUS_TONE[invitation.status]}>{te.status[invitation.status]}</SoftBadge>
                 </TableCell>
-                <TableCell className="hidden text-sm tabular-nums md:table-cell" title={invitation.lastRemindedAt ? format(te.lastReminded, { date: date.format(new Date(invitation.lastRemindedAt)) }) : undefined}>
+                <TableCell className="hidden text-sm tabular-nums md:table-cell" title={invitation.lastRemindedAt ? format(te.lastReminded, { date: date(invitation.lastRemindedAt) }) : undefined}>
                   {invitation.remindersSent}
                 </TableCell>
                 <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
-                  {invitation.sentAt ? date.format(new Date(invitation.sentAt)) : t.weldformsResults.common.noValue}
+                  {invitation.sentAt ? date(invitation.sentAt) : t.weldformsResults.common.noValue}
                 </TableCell>
                 <TableCell className="hidden text-sm text-muted-foreground lg:table-cell">
-                  {activity ? date.format(new Date(activity)) : t.weldformsResults.common.noValue}
+                  {activity ? date(activity) : t.weldformsResults.common.noValue}
                 </TableCell>
                 <TableCell>
                   {remindable(invitation) && (

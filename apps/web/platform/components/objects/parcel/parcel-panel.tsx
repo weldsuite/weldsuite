@@ -19,6 +19,8 @@ import { SimpleObjectPanel, SectionHeader, type ObjectPanelComponentProps } from
 import { detailsTab } from '@/components/objects/_shared/focused-tabs';
 import { useCreateReturnLabel, useParcel, useRefreshTracking } from '@/hooks/queries/use-shipping-queries';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { createPreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
+import { getWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
 interface PanelField {
   label: string;
@@ -34,10 +36,7 @@ function formatAddress(address: ParcelAddress | null | undefined): string {
 }
 
 function formatDateTime(value: string | null | undefined, locale: string): string {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  return createPreferredDateTime(getWorkspaceFormat(), locale).dateTime(value);
 }
 
 function parcelFields(parcel: Parcel, locale: string): PanelField[] {

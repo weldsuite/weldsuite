@@ -16,6 +16,7 @@ import { PanelEntityList } from '@/components/panel-entity-list';
 import { useInfiniteParcels } from '@/hooks/queries/use-shipping-queries';
 import { useDebounce } from '@/hooks/use-debounce';
 import { getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { buildParcelColumns } from './config/parcel-columns';
 
@@ -47,14 +48,18 @@ function ShipmentsPageContent() {
   );
   const parcels = useInfiniteParcels(filters);
   const rows = useMemo<Parcel[]>(() => parcels.data?.pages.flatMap((page) => page.data ?? []) ?? [], [parcels.data]);
-  const columns = useMemo(() => buildParcelColumns(), []);
+  // The format is a dependency so the cells re-format when it changes.
+  const workspaceFormat = useWorkspaceFormat();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const columns = useMemo(() => buildParcelColumns(), [workspaceFormat]);
   const statusOptions = PARCEL_STATUSES.map((value) => ({ value, label: t.statuses[value] }));
 
   return (
     <PanelEntityList<Parcel>
       items={rows}
       isLoading={parcels.isLoading}
-      error={parcels.error as Error | null}
+      error={parcels.data ? null : parcels.error}
+      onRetry={() => void parcels.refetch()}
       columns={columns}
       onRowClick={(row) => openObjectPanel({ type: 'parcel', id: row.id })}
       objectPanel={{ type: 'parcel' }}

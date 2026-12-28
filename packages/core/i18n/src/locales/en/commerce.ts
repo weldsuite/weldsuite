@@ -1415,7 +1415,7 @@ export const commerce = {
       previewOpenHint: 'Open a product or a category in the preview to see this template.',
       pageNotFound: 'This page no longer exists.',
       pageLoadFailed: 'Could not load the page.',
-      panels: { sections: 'Sections', settings: 'Settings' },
+      panels: { choose: 'Panel', sections: 'Sections', preview: 'Preview', settings: 'Settings' },
       undoShortcut: 'Ctrl+Z',
       redoShortcut: 'Ctrl+Shift+Z',
     },

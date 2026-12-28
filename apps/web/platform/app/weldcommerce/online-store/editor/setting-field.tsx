@@ -10,7 +10,8 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useFormContext, type ControllerRenderProps } from 'react-hook-form';
 import type { SettingDefinition, SettingValues } from '@weldsuite/storefront-theme/catalog';
-import { Autocomplete } from '@weldsuite/ui/components/autocomplete';
+import { Autocomplete, type AutocompleteOption } from '@weldsuite/ui/components/autocomplete';
+import type { WeldstashProduct } from '@weldsuite/core-api-client/schemas/weldstash';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { ColorField } from '@weldsuite/ui/components/color-field';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
@@ -20,9 +21,11 @@ import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { RadioGroup, RadioGroupItem } from '@weldsuite/ui/components/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Textarea } from '@weldsuite/ui/components/textarea';
-import { useCommerceCategories } from '@/hooks/queries/use-commerce-queries';
+import { useProductsByIds } from '@/hooks/queries/use-commerce-orders-queries';
+import { useCommerceCategories, useCommerceCategoriesByIds, type CommerceCategory } from '@/hooks/queries/use-commerce-queries';
 import { useStoreMenus, useStorePages } from '@/hooks/queries/use-online-store-queries';
 import { useWeldstashProducts } from '@/hooks/queries/use-weldstash-queries';
+import { useDebounce } from '@/hooks/use-debounce';
 import { getTranslations } from '@/lib/i18n';
 import { pickLabel } from '../lib/labels';
 import { isImageUrl } from '../lib/settings-schema';
@@ -50,32 +53,67 @@ function asStrings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
-function useCategoryOptions() {
-  const categories = useCommerceCategories({ limit: 100 });
-  return {
-    loading: categories.isPending,
-    options: (categories.data?.data ?? []).map((category) => ({
-      value: category.id,
-      label: category.name,
-      description: category.path ?? undefined,
-    })),
-  };
-}
-
-function useProductOptions() {
-  const products = useWeldstashProducts({ limit: 100, status: 'active' });
-  return {
-    loading: products.isPending,
-    options: (products.data?.data ?? []).map((product) => ({
-      value: product.id,
-      label: product.name,
-      description: product.sku ?? undefined,
-    })),
-  };
-}
-
 type CatalogueKind = 'category' | 'product';
-type CatalogueOptions = ReturnType<typeof useCategoryOptions>;
+
+/** What one request can return. */
+const CATALOGUE_PAGE = 100;
+
+interface CatalogueSource {
+  options: AutocompleteOption[];
+  /** The chosen records a search leaves out, so they keep their name. */
+  chosen: AutocompleteOption[];
+  loading: boolean;
+  searching: boolean;
+  onSearchChange: (query: string) => void;
+}
+
+function categoryOption(category: CommerceCategory): AutocompleteOption {
+  return { value: category.id, label: category.name, description: category.path ?? undefined };
+}
+
+function productOption(product: WeldstashProduct): AutocompleteOption {
+  return { value: product.id, label: product.name, description: product.sku ?? undefined };
+}
+
+/** The typed search, and the same a moment later: what the server is asked. */
+function useCatalogueSearch() {
+  const [text, setText] = useState('');
+  const query = useDebounce(text.trim(), 300);
+  return { setText, params: query ? { search: query } : {}, waiting: text.trim() !== query };
+}
+
+/** The ids that are not among the listed records; none until the list is there. */
+function missingIds(rows: readonly { id: string }[] | undefined, value: readonly string[]): string[] {
+  return rows ? value.filter((id) => id !== '' && !rows.some((row) => row.id === id)) : [];
+}
+
+function useCategorySource(value: readonly string[]): CatalogueSource {
+  const { setText, params, waiting } = useCatalogueSearch();
+  const list = useCommerceCategories({ limit: CATALOGUE_PAGE, ...params });
+  const rows = list.data?.data;
+  const chosen = useCommerceCategoriesByIds(missingIds(rows, value));
+  return {
+    options: (rows ?? []).map(categoryOption),
+    chosen: chosen.flatMap((query) => (query.data ? [categoryOption(query.data.data)] : [])),
+    loading: list.isPending,
+    searching: list.isFetching || waiting,
+    onSearchChange: setText,
+  };
+}
+
+function useProductSource(value: readonly string[]): CatalogueSource {
+  const { setText, params, waiting } = useCatalogueSearch();
+  const list = useWeldstashProducts({ limit: CATALOGUE_PAGE, status: 'active', ...params });
+  const rows = list.data?.data;
+  const chosen = useProductsByIds(missingIds(rows, value));
+  return {
+    options: (rows ?? []).map(productOption),
+    chosen: chosen.flatMap((query) => (query.data ? [productOption(query.data.data)] : [])),
+    loading: list.isPending,
+    searching: list.isFetching || waiting,
+    onSearchChange: setText,
+  };
+}
 
 interface PickerProps {
   value: string;
@@ -85,17 +123,18 @@ interface PickerProps {
   'aria-invalid'?: boolean | 'true' | 'false';
 }
 
-function CatalogueAutocomplete({ kind, source, value, onChange, ...aria }: Readonly<PickerProps & { kind: CatalogueKind; source: CatalogueOptions }>) {
+function CatalogueAutocomplete({ kind, source, value, onChange, ...aria }: Readonly<PickerProps & { kind: CatalogueKind; source: CatalogueSource }>) {
   const t = getTranslations('commerce').onlineStore.fields;
   return (
     <Autocomplete
       {...aria}
       options={source.options}
-      loading={source.loading}
-      loadingText={t.loading}
+      selectedOption={source.chosen[0]}
+      onSearchChange={source.onSearchChange}
+      searching={source.searching}
       value={value}
       onValueChange={onChange}
-      placeholder={t.choose}
+      placeholder={source.loading ? t.loading : t.choose}
       searchPlaceholder={kind === 'category' ? t.searchCategories : t.searchProducts}
       emptyText={kind === 'category' ? t.noCategories : t.noProducts}
     />
@@ -103,16 +142,16 @@ function CatalogueAutocomplete({ kind, source, value, onChange, ...aria }: Reado
 }
 
 function CategoryChoice(props: Readonly<PickerProps>) {
-  return <CatalogueAutocomplete {...props} kind="category" source={useCategoryOptions()} />;
+  return <CatalogueAutocomplete {...props} kind="category" source={useCategorySource([props.value])} />;
 }
 
 function ProductChoice(props: Readonly<PickerProps>) {
-  return <CatalogueAutocomplete {...props} kind="product" source={useProductOptions()} />;
+  return <CatalogueAutocomplete {...props} kind="product" source={useProductSource([props.value])} />;
 }
 
 /**
- * One category or product, searched among the first hundred of the
- * catalogue. Mounted only for such a setting, so only it loads them.
+ * One category or product, searched on the server: a request answers at most
+ * a hundred. Mounted only for such a setting, so only it loads them.
  */
 export function CatalogueChoice({ kind, ...props }: Readonly<PickerProps & { kind: CatalogueKind }>) {
   return kind === 'category' ? <CategoryChoice {...props} /> : <ProductChoice {...props} />;
@@ -124,12 +163,15 @@ interface MultiPickerProps {
   id?: string;
 }
 
-function CatalogueMultiSelect({ kind, source, ...props }: Readonly<MultiPickerProps & { kind: CatalogueKind; source: CatalogueOptions }>) {
+function CatalogueMultiSelect({ kind, source, ...props }: Readonly<MultiPickerProps & { kind: CatalogueKind; source: CatalogueSource }>) {
   const t = getTranslations('commerce').onlineStore.fields;
   return (
     <MultiSelect
       {...props}
       options={source.options}
+      selectedOptions={source.chosen}
+      onSearchChange={source.onSearchChange}
+      searching={source.searching}
       placeholder={kind === 'category' ? t.chooseCategories : t.chooseProducts}
       searchPlaceholder={kind === 'category' ? t.searchCategories : t.searchProducts}
       emptyText={kind === 'category' ? t.noCategories : t.noProducts}
@@ -138,11 +180,11 @@ function CatalogueMultiSelect({ kind, source, ...props }: Readonly<MultiPickerPr
 }
 
 function CategoryChoices(props: Readonly<MultiPickerProps>) {
-  return <CatalogueMultiSelect {...props} kind="category" source={useCategoryOptions()} />;
+  return <CatalogueMultiSelect {...props} kind="category" source={useCategorySource(props.value)} />;
 }
 
 function ProductChoices(props: Readonly<MultiPickerProps>) {
-  return <CatalogueMultiSelect {...props} kind="product" source={useProductOptions()} />;
+  return <CatalogueMultiSelect {...props} kind="product" source={useProductSource(props.value)} />;
 }
 
 /** Several categories or products, in the order chosen. */

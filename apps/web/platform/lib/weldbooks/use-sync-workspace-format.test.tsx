@@ -8,6 +8,7 @@ const format = vi.hoisted(() => ({
   dateLocale: 'en-NL',
   language: 'en',
   dateFormat: null as string | null,
+  timeFormat: null as string | null,
 }));
 
 vi.mock('./use-weldbooks-format', () => ({
@@ -17,7 +18,7 @@ vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({ language: format.language }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
-  useUserPreferences: () => ({ data: { dateFormat: format.dateFormat } }),
+  useUserPreferences: () => ({ data: { dateFormat: format.dateFormat, timeFormat: format.timeFormat } }),
 }));
 
 function Reader({ onRender }: Readonly<{ onRender: (moneyLocale: string | undefined) => void }>) {
@@ -27,14 +28,15 @@ function Reader({ onRender }: Readonly<{ onRender: (moneyLocale: string | undefi
 
 afterEach(() => {
   cleanup();
-  Object.assign(format, { entityLocale: 'nl-NL', dateLocale: 'en-NL', language: 'en', dateFormat: null });
+  Object.assign(format, { entityLocale: 'nl-NL', dateLocale: 'en-NL', language: 'en', dateFormat: null, timeFormat: null });
 });
 
 describe('WorkspaceFormatSync', () => {
   it("publishes the legal entity's money locale, the date locale and the user's date format", () => {
     format.dateFormat = 'DD-MM-YYYY';
+    format.timeFormat = '24h';
     render(<WorkspaceFormatSync />);
-    expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'nl-NL', dateLocale: 'en-NL', dateFormat: 'DD-MM-YYYY' });
+    expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'nl-NL', dateLocale: 'en-NL', dateFormat: 'DD-MM-YYYY', timeFormat: '24h' });
   });
 
   it('falls back to the UI language for money when the entity has no locale', () => {
@@ -71,12 +73,12 @@ describe('LanguageFormatSync', () => {
     format.language = 'nl';
     format.entityLocale = 'de-DE';
     render(<LanguageFormatSync />);
-    expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'nl', dateLocale: 'nl', dateFormat: null });
+    expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'nl', dateLocale: 'nl', dateFormat: null, timeFormat: null });
   });
 
   it('formats a language ICU has no data for (Latin) as the locale it is configured with', () => {
     format.language = 'la';
     render(<LanguageFormatSync />);
-    expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'it-IT', dateLocale: 'it-IT', dateFormat: null });
+    expect(getWorkspaceFormat()).toEqual({ moneyLocale: 'it-IT', dateLocale: 'it-IT', dateFormat: null, timeFormat: null });
   });
 });

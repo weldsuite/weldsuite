@@ -35,6 +35,7 @@ vi.mock('@/app/weldcommerce/products/components/product-variants-section', () =>
   ),
 }));
 vi.mock('@/app/weldcommerce/products/components/product-prices-section', () => ({
+  usePricesDraft: () => ({}),
   ProductPricesSection: ({ productId, canEdit }: { productId: string; canEdit: boolean }) => (
     <div data-testid="prices-section">{`${productId}:${canEdit ? 'edit' : 'read'}`}</div>
   ),

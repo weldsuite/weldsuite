@@ -6,6 +6,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { useDeletePurchaseOrderLine } from '@/hooks/queries/use-purchasing-queries';
 import { formatMoney, toNumber } from '../../lib/numbers';
 import { NarrowDetails, labelled } from '../../components/narrow-details';
@@ -23,6 +24,7 @@ interface PoLinesTableProps {
 export function PoLinesTable({ orderId, currency, lines, editable }: Readonly<PoLinesTableProps>) {
   const t = getTranslations('weldstashPurchasing');
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const deleteLine = useDeletePurchaseOrderLine(orderId);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<PurchaseOrderLine | null>(null);

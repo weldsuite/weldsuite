@@ -22,6 +22,7 @@ interface MockProps<T extends { id: string }> {
   items: T[];
   isLoading: boolean;
   error?: Error | null;
+  onRetry?: () => void;
   columns: ColumnDef<T>[];
   groups?: GroupConfig<T>[];
   filters?: FilterConfig[];
@@ -89,7 +90,12 @@ export function PanelEntityList<T extends { id: string }>(props: Readonly<MockPr
   if (props.isLoading) {
     body = <p>loading</p>;
   } else if (props.error) {
-    body = <p role="alert">{props.error.message}</p>;
+    body = (
+      <div>
+        <p role="alert">{props.error.message}</p>
+        {props.onRetry && <button onClick={props.onRetry}>retry</button>}
+      </div>
+    );
   } else if (items.length === 0) {
     body = (
       <div data-testid="empty">

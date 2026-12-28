@@ -19,6 +19,7 @@ import { PageTabs } from '@weldsuite/ui/components/page-tabs';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { useParams, useRouter } from '@/lib/router';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { isFeatureAvailable } from '@/lib/edition';
 import {
   useApprovePurchaseOrder,
@@ -47,6 +48,7 @@ type Confirm = 'cancel' | 'close' | 'delete' | 'odoo' | null;
 function PurchaseOrderContent() {
   const t = getTranslations('weldstashPurchasing');
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const { orderId } = useParams() as { orderId: string };
   const router = useRouter();
   const { can } = usePermissions();

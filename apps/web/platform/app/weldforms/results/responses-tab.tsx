@@ -51,6 +51,7 @@ import { formatDuration } from './insights-tab';
 import { cellText, defaultVisibleKeys, fieldIndex, metaCell } from './response-cells';
 import { ResponseDrawer } from './response-drawer';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 
 const SORTS = ['newest', 'oldest', 'score_desc', 'score_asc'] as const;
 
@@ -79,7 +80,7 @@ function writeStoredColumns(formId: string, keys: string[] | null): void {
 }
 
 export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
-  const { t, format, language } = useI18n();
+  const { t, format } = useI18n();
   const tr = t.weldformsResults.results;
   const trr = tr.responses;
 
@@ -126,7 +127,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
   const canDelete = form.permissions.deleteResponses;
   const canExport = form.permissions.exportResponses;
   const dash = t.weldformsResults.common.noValue;
-  const dateTime = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
+  const { dateTime } = usePreferredDateTime();
 
   function setVisible(keys: string[] | null) {
     setStored(keys);
@@ -173,7 +174,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
         case 'number':
           return `#${meta.value}`;
         case 'date':
-          return dateTime.format(new Date(meta.value));
+          return dateTime(meta.value);
         case 'duration':
           return formatDuration(meta.value, tr.insights.durationFormat, format) ?? dash;
         case 'status':

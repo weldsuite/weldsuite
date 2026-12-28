@@ -18,6 +18,7 @@ import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import { CommerceEditorSkeleton, CommerceEditorSectionsSkeleton } from '@/app/weldcommerce/skeletons';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useAppAccess } from '@/hooks/use-app-access';
@@ -31,6 +32,7 @@ import {
 import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
 import { Link, useParams, useRouter, useSearchParams } from '@/lib/router';
+import { cn } from '@/lib/utils';
 import { createHistory } from '../lib/history';
 import type { PreviewMessage } from '../lib/bridge';
 import { OnlineStoreSettingsLink } from '../lib/settings-link';
@@ -53,6 +55,9 @@ import { EditorTopBar } from './top-bar';
 import { useAutosave } from './use-autosave';
 import { usePreviewBridge, type PreviewState } from './use-preview-bridge';
 import { VersionsSheet } from './versions-sheet';
+
+const PHONE_PANELS = ['sections', 'preview', 'settings'] as const;
+type PhonePanel = (typeof PHONE_PANELS)[number];
 
 /** Where the preview opens a view. The other templates need a product or a category: the person opens one in the preview. */
 export function previewPath(view: EditorView, pages: readonly StorePage[]): string | null {
@@ -171,6 +176,11 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
   const page = useStorePage(site.id, pageId, view.kind === 'page');
   const [publishing, setPublishing] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  // On a phone one panel shows at a time; what is selected opens its settings.
+  const [phonePanel, setPhonePanel] = useState<PhonePanel>('sections');
+  useEffect(() => {
+    if (selection) setPhonePanel('settings');
+  }, [selection]);
 
   const setView = useCallback(
     (next: EditorView) => {
@@ -328,11 +338,33 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
           {t.editor.readOnly}
         </InfoBanner>
       )}
+      <div className="border-b p-2 md:hidden">
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          className="w-full"
+          value={phonePanel}
+          onValueChange={(value) => {
+            if (value) setPhonePanel(value as PhonePanel);
+          }}
+          aria-label={t.editor.panels.choose}
+        >
+          {PHONE_PANELS.map((panel) => (
+            <ToggleGroupItem key={panel} value={panel} className="flex-1">
+              {t.editor.panels[panel]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
       <div className="flex min-h-0 flex-1">
-        <aside aria-label={t.editor.panels.sections} className="w-64 shrink-0 border-r lg:w-72">
+        <aside
+          aria-label={t.editor.panels.sections}
+          className={cn('w-full shrink-0 md:block md:w-64 md:border-r lg:w-72', phonePanel !== 'sections' && 'hidden')}
+        >
           {middle}
         </aside>
-        <main className="hidden min-w-0 flex-1 flex-col bg-muted/40 md:flex">
+        <main className={cn('min-w-0 flex-1 flex-col bg-muted/40 md:flex', phonePanel === 'preview' ? 'flex' : 'hidden')}>
           <PreviewArea
             url={bridge.url}
             state={bridge.state}
@@ -343,7 +375,10 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
             onRetry={() => void bridge.reload()}
           />
         </main>
-        <aside aria-label={t.editor.panels.settings} className="w-72 shrink-0 overflow-y-auto border-l lg:w-80">
+        <aside
+          aria-label={t.editor.panels.settings}
+          className={cn('w-full shrink-0 overflow-y-auto md:block md:w-72 md:border-l lg:w-80', phonePanel !== 'settings' && 'hidden')}
+        >
           <InspectorPanel siteId={site.id} readOnly={readOnly} />
         </aside>
       </div>

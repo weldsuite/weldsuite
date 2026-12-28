@@ -80,6 +80,16 @@ export const ADDRESS_KEYS = [
 
 export const MONEY_PATTERN = /^\d{1,12}(\.\d{1,2})?$/;
 
+/** An amount as typed, as the API takes it: "12,50" is written "12.50". */
+export function amountText(value: string): string {
+  return value.trim().replace(',', '.');
+}
+
+/** `amountText`, with null for a blank field. */
+export function amountOrNull(value: string): string | null {
+  return amountText(value) || null;
+}
+
 export function emptyAddress(): AddressValues {
   return { name: '', company: '', line1: '', line2: '', postalCode: '', city: '', region: '', country: '', phone: '', email: '' };
 }
@@ -173,12 +183,12 @@ export function isFreeLine(line: LineValues): boolean {
 /** Whether the server can price this line yet. */
 export function lineIsComplete(line: LineValues): boolean {
   if (!Number.isInteger(line.quantity) || line.quantity < 1) return false;
-  if (!isFreeLine(line)) return line.unitPrice.trim() === '' || MONEY_PATTERN.test(line.unitPrice.trim());
-  return line.name.trim() !== '' && MONEY_PATTERN.test(line.unitPrice.trim());
+  if (!isFreeLine(line)) return line.unitPrice.trim() === '' || MONEY_PATTERN.test(amountText(line.unitPrice));
+  return line.name.trim() !== '' && MONEY_PATTERN.test(amountText(line.unitPrice));
 }
 
 function toInputItem(line: LineValues): OrderInputItem {
-  const unitPrice = blankToNull(line.unitPrice);
+  const unitPrice = amountOrNull(line.unitPrice);
   if (isFreeLine(line)) return { name: line.name.trim(), quantity: line.quantity, unitPrice };
   const item: OrderInputItem = { quantity: line.quantity, unitPrice };
   if (line.variantId) item.variantId = line.variantId;
@@ -201,7 +211,7 @@ export function toOrderInput(values: OrderFormValues): OrderInput {
     currency: values.currency.trim().toUpperCase(),
     items: values.items.map(toInputItem),
     discountCode: blankToNull(values.discountCode),
-    shippingTotal: blankToNull(values.shippingTotal),
+    shippingTotal: amountOrNull(values.shippingTotal),
     billingAddress: cleanAddress(values.billingAddress),
     shippingAddress: cleanAddress(values.shippingAddress),
     customerReference: blankToNull(values.customerReference),
@@ -241,7 +251,7 @@ export function toQuoteRequest(values: OrderFormValues): QuoteRequest | null {
     items.push(toInputItem(line));
   });
   if (items.length === 0) return null;
-  const shipping = blankToNull(values.shippingTotal);
+  const shipping = amountOrNull(values.shippingTotal);
   return {
     input: {
       companyId: values.companyId,
@@ -288,7 +298,7 @@ export function toOrderPatch(values: OrderFormValues, order: Order): OrderPatch 
     customerName: blankToNull(values.customerName),
     customerEmail: blankToNull(values.customerEmail),
     customerPhone: blankToNull(values.customerPhone),
-    shippingTotal: blankToNull(values.shippingTotal),
+    shippingTotal: amountOrNull(values.shippingTotal),
     ...(itemsChanged ? { items } : {}),
     ...(code !== blankToNull(original.discountCode) ? { discountCode: code } : {}),
     ...(values.pricesIncludeTax !== original.pricesIncludeTax ? { pricesIncludeTax: values.pricesIncludeTax } : {}),
@@ -301,7 +311,7 @@ export function toOrderPatch(values: OrderFormValues, order: Order): OrderPatch 
 // ---------------------------------------------------------------------------
 
 const optionalMoney = (message: string) =>
-  z.string().refine((value) => value.trim() === '' || MONEY_PATTERN.test(value.trim()), message);
+  z.string().refine((value) => value.trim() === '' || MONEY_PATTERN.test(amountText(value)), message);
 
 function buildAddressSchema() {
   const t = getTranslations('commerce').orders.form;

@@ -79,7 +79,7 @@ export function EditorTopBar({
   };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
+    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2">
       <Button asChild variant="ghost" size="icon" className="size-8 shrink-0">
         <Link href="/weldcommerce/online-store" aria-label={t.back} title={t.back}>
           <ArrowLeft className="size-4" aria-hidden="true" />
@@ -87,7 +87,7 @@ export function EditorTopBar({
       </Button>
       <h1 className="hidden max-w-[12rem] truncate text-sm font-semibold lg:block">{storeName}</h1>
       <Select value={viewValue(view)} onValueChange={onSelectView}>
-        <SelectTrigger className="h-8 w-48 shrink-0" aria-label={t.view}>
+        <SelectTrigger className="h-8 w-auto min-w-0 flex-1 md:w-48 md:flex-none" aria-label={t.view}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -112,8 +112,10 @@ export function EditorTopBar({
         </SelectContent>
       </Select>
 
-      <div className="mx-auto flex items-center gap-1">
+      <div className="flex items-center gap-1 md:mx-auto">
+        {/* On a phone the preview is as wide as the screen. */}
         <ToggleGroup
+          className="max-md:hidden"
           type="single"
           variant="outline"
           size="sm"

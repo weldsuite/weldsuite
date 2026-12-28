@@ -5,6 +5,7 @@ import { z } from 'zod';
 import {
   createProductSchema,
   type CreateProductInput,
+  type UpdateProductInput,
   type WeldstashProduct,
 } from '@weldsuite/core-api-client/schemas/weldstash';
 import { useCreateWeldstashProduct, useUpdateWeldstashProduct } from '@/hooks/queries/use-weldstash-queries';
@@ -136,7 +137,13 @@ export function ProductDialog({
       if (isEdit && product) {
         // A blank SKU is "not given" to the form; on an edit that means the
         // person cleared it, which the API takes as an empty string.
-        const data = !values.sku && product.sku ? { ...parsed, sku: '' } : parsed;
+        // An emptied cost price and a removed last photo are cleared with null and an empty list.
+        const data: UpdateProductInput = {
+          ...parsed,
+          ...(!values.sku && product.sku ? { sku: '' } : {}),
+          ...(values.costPrice === undefined && product.costPrice != null ? { costPrice: null } : {}),
+          ...(images.length === 0 && product.images?.length ? { images: [], featuredImageUrl: null } : {}),
+        };
         await update.mutateAsync({ id: product.id, data });
         toast.success(t.products.toastUpdated);
       } else {
