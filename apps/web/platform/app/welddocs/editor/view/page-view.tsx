@@ -7,7 +7,7 @@ import { DocContextMenu } from '../context-menu';
 import { ChipBubble } from '../chip-bubble';
 import { ImageOverlay } from '../image-overlay';
 import { LiveBlocks } from '../live-blocks';
-import { LinkBubble, LinkEditor } from '../link-popover';
+import { LinkBubble, LinkEditor, type TextAnchor } from '../link-popover';
 import type { DocController } from '../model/doc-controller';
 import { PX_PER_PT, canvasLayout } from '../model/canvas-layout';
 import { FRAGMENT_TYPE, pastedImages } from '../model/clipboard';
@@ -303,14 +303,6 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
   const linkKey = caretLink ? `${controller.selection.story}:${controller.selection.head}:${caretLink.url}` : null;
   const showLinkBubble = !!caretLink && !!caretPx && linkKey !== dismissedLink;
 
-  // The record chip that is selected, for its bubble.
-  const picked = controller.dialog || controller.contextMenu || !controller.liveAvailable ? null : controller.chipAtSelection();
-  const chipKey = picked ? `chip:${controller.selection.story}:${picked.pos}` : null;
-  const chip = picked && chipKey !== dismissedLink ? picked : null;
-  const chipRect = chip ? rects[0] : undefined;
-  const chipPage = chipRect && pages[chipRect.page];
-  const chipPx = chipRect && chipPage ? { left: pageLeft(chipPage) + chipRect.x * scale, top: tops[chipRect.page]! + chipRect.y * scale, height: chipRect.height * scale } : null;
-
   return (
     <div className="relative" style={{ height: totalHeight, width: Math.max(canvas.width, 0) }} onKeyDownCapture={onKeyDownCapture}>
       {visible.map((index) => {
@@ -366,7 +358,13 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
       {showLinkBubble && caretLink && caretPx && (
         <LinkBubble controller={controller} at={caretPx} url={caretLink.url} onDismiss={() => setDismissedLink(linkKey)} />
       )}
-      {chip && caretPx && <ChipBubble controller={controller} at={chipPx ?? caretPx} chip={chip.chip} onDismiss={() => setDismissedLink(chipKey)} />}
+      <SelectedChip
+        controller={controller}
+        rect={rects[0]}
+        place={(r) => ({ left: pageLeft(pages[r.page]!) + r.x * scale, top: tops[r.page]! + r.y * scale, height: r.height * scale })}
+        dismissed={dismissedLink}
+        onDismiss={setDismissedLink}
+      />
       {/* Kept at the caret for the browser's input methods; it takes no clicks,
           or the second click of a double click lands on it instead of the page. */}
       <textarea
@@ -399,6 +397,29 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
       )}
     </div>
   );
+}
+
+type SelectionRect = ReturnType<DocController['selectionRects']>[number];
+
+interface SelectedChipProps {
+  controller: DocController;
+  /** The first box of the selection. */
+  rect: SelectionRect | undefined;
+  /** A box of a page in the scrolled area, in screen pixels. */
+  place: (rect: SelectionRect) => TextAnchor;
+  /** The bubble that was closed: hidden until the caret moves. */
+  dismissed: string | null;
+  onDismiss: (key: string) => void;
+}
+
+/** The bubble of the record chip that is selected, unless something else is open. */
+function SelectedChip({ controller, rect, place, dismissed, onDismiss }: Readonly<SelectedChipProps>) {
+  if (!rect || !controller.liveAvailable || controller.dialog || controller.contextMenu) return null;
+  const picked = controller.chipAtSelection();
+  if (!picked) return null;
+  const key = `chip:${controller.selection.story}:${picked.pos}`;
+  if (key === dismissed) return null;
+  return <ChipBubble controller={controller} at={place(rect)} chip={picked.chip} onDismiss={() => onDismiss(key)} />;
 }
 
 type PagePoint = { page: number; x: number; y: number };
