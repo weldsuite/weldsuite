@@ -617,6 +617,7 @@
   "Failed to dismiss checklist": "Tarkistuslistan hylkääminen epäonnistui",
   "Failed to download attachment": "Liitteen lataus epäonnistui",
   "Failed to duplicate chart": "Kaavion monistus epäonnistui",
+  "Failed to duplicate folder": "Kansion monistus epäonnistui",
   "Failed to duplicate report": "Raportin monistaminen epäonnistui",
   "Failed to duplicate rule": "Säännön monistus epäonnistui",
   "Failed to duplicate template": "Mallin monistus epäonnistui",

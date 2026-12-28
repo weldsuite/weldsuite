@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import {
   AlignVerticalJustifyCenter,
   ArrowDownAZ,
@@ -56,13 +56,13 @@ import {
 } from '@weldsuite/ui/components/alert-dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
+import { clickActed, useFittingGroups } from '@/components/shared/fitting-groups';
 import { useI18n } from '@/lib/i18n/provider';
 import { focusSheet, returnToSheet } from './focus-sheet';
 import { horizontalAlign } from './grid/renderer';
 import type { BorderKind, SheetController } from './model/sheet-controller';
 import { numberFormats, type NumberFormatKey } from './number-formats';
 import { formatShortcut } from './shortcuts';
-import { fitGroups } from './toolbar-fit';
 import { insertChart } from './model/charts';
 import { sortByColumn, toggleFilter } from './model/rules';
 import { toast } from 'sonner';
@@ -99,8 +99,6 @@ export function formatKeyOf(numFmt: string | undefined): NumberFormatKey | '' {
   }
   return CATEGORY_KEYS[formatCategory(numFmt)] ?? '';
 }
-
-const MORE_WIDTH = 28;
 
 export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller: SheetController; onSortRange: () => void; onCreatePivot: () => void }) {
   useSyncExternalStore(controller.subscribe, controller.getVersion);
@@ -354,40 +352,13 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
     },
   ];
 
-  // Groups that don't fit move behind a trailing "More" button. A hidden copy of
-  // the row is measured, so widths are known for groups that aren't shown.
-  const rootRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  const [visible, setVisible] = useState(groups.length);
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const read = () => setWidth(root.clientWidth);
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, []);
-
-  // Runs after every render: a group's width changes with its content (font size digits, filter label).
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => {
-    const measure = measureRef.current;
-    if (!measure || width === 0) return;
-    const widths = Array.from(measure.children, (child) => child.getBoundingClientRect().width);
-    const next = fitGroups(widths, width - 16, MORE_WIDTH);
-    if (next !== visible) setVisible(next);
-    if (next >= groups.length && moreOpen) setMoreOpen(false);
-  });
-
-  const shown = groups.slice(0, visible);
-  const overflow = groups.slice(visible);
+  // Groups that don't fit move behind a trailing "More" button.
+  const { rowRef, measureRef, fitting, moreOpen, setMoreOpen } = useFittingGroups(groups.length, { padding: 16 });
+  const shown = groups.slice(0, fitting);
+  const overflow = groups.slice(fitting);
 
   return (
-    <div ref={rootRef} className="relative flex h-12 shrink-0 items-center gap-0.5 overflow-hidden border-b bg-muted/30 px-2" role="toolbar" aria-label={t.weldsheets.title}>
+    <div ref={rowRef} className="relative flex h-12 shrink-0 items-center gap-0.5 overflow-hidden border-b bg-muted/30 px-2" role="toolbar" aria-label={t.weldsheets.title}>
       <div ref={measureRef} className="pointer-events-none invisible absolute top-0 left-2 flex w-max gap-0.5" aria-hidden inert>
         {groups.map((group, i) => (
           <Group key={group.key} divider={i > 0}>
@@ -416,9 +387,7 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
             // Done once a control has acted (a button, or a choice in one of its menus, which
             // bubbles here through the portal); a trigger that opens a menu or picker keeps it open.
             onClick={(e) => {
-              const target = e.target as HTMLElement;
-              const acted = target.closest('[role^="menuitem"]') ?? target.closest('button:not([aria-haspopup])');
-              if (acted) setMoreOpen(false);
+              if (clickActed(e.target)) setMoreOpen(false);
             }}
           >
             {overflow.map((group, i) => (

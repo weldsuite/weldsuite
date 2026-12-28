@@ -12,7 +12,16 @@ import { EntityList, EmptyStateIllustration, type GroupConfig, type HeaderColumn
 import { RowOverlayButton } from '@/components/shared/row-overlay-button';
 import { formatMediumDateNow } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import type { BoardMeta } from './store/board-store';
+
+/** The columns, for the header and the rows. A phone has room for the name and when it last changed. */
+const COLUMN = {
+  name: 'min-w-0 flex-1 md:min-w-[300px]',
+  project: 'hidden w-[180px] lg:block',
+  updated: 'w-[100px] md:w-[140px]',
+  created: 'hidden w-[140px] md:block',
+};
 
 export interface BoardListProps {
   boards: BoardMeta[];
@@ -59,10 +68,10 @@ export function BoardList({
 
   const headerColumns: HeaderColumn[] = useMemo(
     () => [
-      { id: 'name', header: th.columns.name, width: 'flex-1 min-w-[300px]' },
-      ...(projectName ? [{ id: 'project', header: th.columns.project, width: 'w-[180px]' }] : []),
-      { id: 'updated', header: th.columns.updated, width: 'w-[140px]' },
-      { id: 'created', header: th.columns.created, width: 'w-[140px]' },
+      { id: 'name', header: th.columns.name, width: COLUMN.name },
+      ...(projectName ? [{ id: 'project', header: th.columns.project, width: COLUMN.project }] : []),
+      { id: 'updated', header: th.columns.updated, width: COLUMN.updated },
+      { id: 'created', header: th.columns.created, width: COLUMN.created },
     ],
     [th, projectName],
   );
@@ -82,17 +91,17 @@ export function BoardList({
           className="group relative flex cursor-pointer items-center gap-4 border-b border-gray-200/70 px-4 py-3 hover:bg-gray-50 dark:border-border dark:hover:bg-secondary/50"
         >
           <RowOverlayButton label={name} onClick={() => onOpen(board)} />
-          <div className="min-w-[300px] flex-1">
+          <div className={COLUMN.name}>
             <p className="truncate text-sm font-medium text-gray-900 dark:text-foreground">{name}</p>
           </div>
           {projectName && (
-            <div className="w-[180px] truncate text-sm text-muted-foreground">{projectName(board)}</div>
+            <div className={cn(COLUMN.project, 'truncate text-sm text-muted-foreground')}>{projectName(board)}</div>
           )}
-          <div className="w-[140px]">
-            <span className="text-sm tabular-nums">{formatMediumDateNow(board.updatedAt)}</span>
+          <div className={COLUMN.updated}>
+            <span className="whitespace-nowrap text-sm tabular-nums">{formatMediumDateNow(board.updatedAt)}</span>
           </div>
-          <div className="w-[140px]">
-            <span className="text-sm tabular-nums">{formatMediumDateNow(board.createdAt)}</span>
+          <div className={COLUMN.created}>
+            <span className="whitespace-nowrap text-sm tabular-nums">{formatMediumDateNow(board.createdAt)}</span>
           </div>
           {/* h-7 holds the task row's 53px height on rows without a menu too. */}
           <div className="relative z-[1] flex h-7 w-[40px] items-center justify-end">
@@ -103,7 +112,7 @@ export function BoardList({
                     variant="ghost"
                     size="sm"
                     aria-label={format(th.moreActions, { name })}
-                    className="h-7 w-7 p-0 text-gray-400 opacity-0 hover:text-gray-600 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+                    className="h-7 w-7 p-0 text-gray-400 opacity-0 hover:text-gray-600 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
                   >
                     <EllipsisVertical className="h-3.5 w-3.5" />
                   </Button>

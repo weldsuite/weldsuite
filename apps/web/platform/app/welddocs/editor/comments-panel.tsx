@@ -11,7 +11,8 @@ import { CARD_ACTION, CommentCard, CommentMessage, DraftCommentCard, type Commen
 import { useRecordComments, type RecordCommentsState } from '@/components/record-comments/use-record-comments';
 import type { DocController } from './model/doc-controller';
 import { stackCards, type MarginCard } from './view/margin-cards';
-import { CARDS_WIDTH, PX_PER_PT, canvasLayout, pageTops, pagesHeight } from './view/page-view';
+import { PX_PER_PT, canvasLayout } from './model/canvas-layout';
+import { pageTops, pagesHeight } from './view/page-view';
 import { useDocScroll } from './view/scroll-context';
 
 export type { Person };
@@ -123,7 +124,7 @@ function MarginCards({
   const scale = controller.zoom * PX_PER_PT;
   const tops = pageTops(controller.pages, scale);
   const maxWidth = Math.max(...controller.pages.map((p) => p.width)) * scale;
-  const left = canvasLayout(canvasWidth, maxWidth, true).cardsLeft;
+  const { cardsLeft, cardsWidth } = canvasLayout(canvasWidth, maxWidth, true);
   const textTop = (at: { story: string; from: number } | null): number | null => {
     if (!at) return null;
     const r = caretRect(controller.layout, at.story, at.from);
@@ -155,7 +156,7 @@ function MarginCards({
 
   const byId = new Map(threads.map((th) => [th.root.id, th]));
   return (
-    <aside ref={asideRef} aria-label={label} className="absolute top-0" style={{ left, width: CARDS_WIDTH }}>
+    <aside ref={asideRef} aria-label={label} className="absolute top-0" style={{ left: cardsLeft, width: cardsWidth }}>
       {cards.map((c) => (
         <div key={c.id} ref={heights.ref(c.id)} data-comment-card="" className="absolute inset-x-0 transition-[top] duration-150 ease-out motion-reduce:transition-none" style={{ top: placed.get(c.id) }}>
           {c.id === DRAFT ? draft : renderThread(byId.get(c.id)!)}

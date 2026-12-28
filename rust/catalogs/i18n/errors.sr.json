@@ -617,6 +617,7 @@
   "Failed to dismiss checklist": "Није успело одбацивање контролне листе",
   "Failed to download attachment": "Преузимање прилога није успело",
   "Failed to duplicate chart": "Није успело дуплирање графикона",
+  "Failed to duplicate folder": "Дуплирање фасцикле није успело",
   "Failed to duplicate report": "Дуплирање извештаја није успело",
   "Failed to duplicate rule": "Није успело дуплирање правила",
   "Failed to duplicate template": "Није успело дуплирање шаблона",

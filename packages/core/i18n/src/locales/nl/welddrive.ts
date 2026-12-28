@@ -62,6 +62,14 @@ export const welddrive = {
   /** A document opened in the full-screen or project editor that couldn't be read. */
   documentLoadFailed: 'Dit document kon niet worden geladen. Er is niets aan veranderd. Probeer het zo opnieuw.',
 
+  documentStatus: {
+    saving: 'Opslaan…',
+    saved: 'Opgeslagen',
+    notSaved: 'Niet opgeslagen',
+    saveAgain: 'Opnieuw opslaan',
+    leftUnsaved: 'Uw laatste wijzigingen in het document konden niet worden opgeslagen',
+  },
+
   toolbar: {
     back: 'Terug',
     sort: 'Sorteren',
@@ -568,6 +576,9 @@ export const welddrive = {
     onlyDriveFilesDeleted: 'Alleen Drive-bestanden kunnen worden verwijderd',
     movedToTrash: 'Naar prullenbak verplaatst',
     failedToMoveToTrash: 'Verplaatsen naar prullenbak mislukt',
+    duplicatingFolder: '{name} dupliceren…',
+    itemNotCopied: '1 item kon niet worden gekopieerd',
+    itemsNotCopied: '{count} items konden niet worden gekopieerd',
     folderDuplicated: 'Map gedupliceerd',
     failedToDuplicateFolder: 'Dupliceren van map mislukt',
     fileRestored: 'Bestand hersteld',
@@ -618,6 +629,8 @@ export const welddrive = {
     moveToTrash: {
       title: 'Naar prullenbak',
       description: '"{name}" wordt naar de prullenbak verplaatst. U kunt het later herstellen vanuit de prullenbak.',
+      descriptionOne: 'Het geselecteerde item wordt naar de prullenbak verplaatst. U kunt het later herstellen vanuit de prullenbak.',
+      descriptionMany: 'De {count} geselecteerde items worden naar de prullenbak verplaatst. U kunt ze later herstellen vanuit de prullenbak.',
       confirmLabel: 'Naar prullenbak',
     },
     renameFile: {

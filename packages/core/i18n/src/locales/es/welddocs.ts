@@ -106,6 +106,7 @@ export const welddocs = {
     image: 'Imagen',
   },
   toolbar: {
+    more: 'Más',
     undo: 'Deshacer (Ctrl+Z)',
     redo: 'Rehacer (Ctrl+Y)',
     zoom: 'Zoom',

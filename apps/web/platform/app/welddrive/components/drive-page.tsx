@@ -76,7 +76,7 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { DriveFolderCard } from './drive-folder-card';
-import { useAllFiles, useDriveFile, useEveryDriveFile, useAllDriveFolders, useStarDriveFile, useUpdateDriveFile, useDeleteDriveFile, useMoveDriveFile, useCreateDriveFolder, useUpdateDriveFolder, useDeleteDriveFolder, useDriveTrash, useRestoreDriveFile, useRestoreDriveFolder, usePermanentDeleteDriveFile, usePermanentDeleteDriveFolder, useEmptyDriveTrash, useSharedWithMe } from '@/hooks/queries/use-drive-queries';
+import { useAllFiles, useDriveFile, useEveryDriveFile, useAllDriveFolders, useStarDriveFile, useUpdateDriveFile, useDeleteDriveFile, useMoveDriveFile, useDuplicateDriveFolder, useUpdateDriveFolder, useDeleteDriveFolder, useDriveTrash, useRestoreDriveFile, useRestoreDriveFolder, usePermanentDeleteDriveFile, usePermanentDeleteDriveFolder, useEmptyDriveTrash, useSharedWithMe } from '@/hooks/queries/use-drive-queries';
 import { useDriveUpload } from './use-drive-upload';
 import { isApiError } from '@weldsuite/api-client';
 import { toast } from 'sonner';
@@ -713,6 +713,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const handleShareFolder = useCallback((folder: DriveFolder) => setShareTarget({ kind: 'folder', folder }), []);
   const [contextMenu, setContextMenu] = useState<{ item: DriveItem; x: number; y: number } | null>(null);
   const [confirmPurgeSelection, setConfirmPurgeSelection] = useState(false);
+  const [confirmTrashSelection, setConfirmTrashSelection] = useState(false);
   // The trash row the person chose "Delete permanently" on, until they confirm.
   const [purgeItem, setPurgeItem] = useState<DriveItem | null>(null);
   const [confirmEmptyTrash, setConfirmEmptyTrash] = useState(false);
@@ -768,7 +769,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const updateMutation = useUpdateDriveFile();
   const deleteMutation = useDeleteDriveFile();
   const moveMutation = useMoveDriveFile();
-  const createFolderMutation = useCreateDriveFolder();
+  const duplicateFolderMutation = useDuplicateDriveFolder();
   const updateFolderMutation = useUpdateDriveFolder();
   const deleteFolderMutation = useDeleteDriveFolder();
   const restoreFileMutation = useRestoreDriveFile();
@@ -1263,14 +1264,21 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   }, [purgeItem, forgetItem, permanentDeleteFileMutation, permanentDeleteFolderMutation, t]);
 
   const handleDuplicateFolder = useCallback((folder: DriveFolder) => {
-    createFolderMutation.mutate(
-      { name: t.welddrive.folderActions.copyNameSuffix.replace('{name}', folder.name), parentId: folder.parentId || undefined, color: folder.color || undefined },
+    const toasts = t.welddrive.toasts;
+    // Copying what is in it can take a while.
+    const progress = toast.loading(toasts.duplicatingFolder.replace('{name}', folder.name));
+    duplicateFolderMutation.mutate(
+      { id: folder.id, name: t.welddrive.folderActions.copyNameSuffix.replace('{name}', folder.name) },
       {
-        onSuccess: () => toast.success(t.welddrive.toasts.folderDuplicated),
-        onError: () => toast.error(t.welddrive.toasts.failedToDuplicateFolder),
-      }
+        onSuccess: ({ failed }) => {
+          toast.success(toasts.folderDuplicated);
+          if (failed > 0) toast.warning(countLabel(failed, toasts.itemNotCopied, toasts.itemsNotCopied));
+        },
+        onError: () => toast.error(toasts.failedToDuplicateFolder),
+        onSettled: () => toast.dismiss(progress),
+      },
     );
-  }, [createFolderMutation, t]);
+  }, [duplicateFolderMutation, t]);
 
   // Handlers and mutations used by the per-row "more" menu
   const rowMenuActions = useMemo<DriveRowMenuActions>(() => ({
@@ -1668,12 +1676,15 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     if (failed > 0) toast.error(countLabel(failed, t.welddrive.toasts.itemFailed, t.welddrive.toasts.itemsFailed));
   }, [t]);
 
+  // A single file or folder asks first, so a selection does too.
+  const askBulkDelete = useCallback(() => {
+    if (selectedFiles.some(canChangeDriveFile) || selectedFolders.length > 0) setConfirmTrashSelection(true);
+    else toast.error(t.welddrive.toasts.onlyDriveItemsDeleted);
+  }, [selectedFiles, selectedFolders, t]);
+
   const handleBulkDelete = useCallback(() => {
+    setConfirmTrashSelection(false);
     const driveFiles = selectedFiles.filter(canChangeDriveFile);
-    if (driveFiles.length === 0 && selectedFolders.length === 0) {
-      toast.error(t.welddrive.toasts.onlyDriveItemsDeleted);
-      return;
-    }
     void runForEach(
       [
         ...driveFiles.map(f => deleteMutation.mutateAsync(f.id)),
@@ -1959,6 +1970,20 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       />
 
       <ConfirmDialog
+        open={confirmTrashSelection}
+        onOpenChange={setConfirmTrashSelection}
+        title={t.welddrive.confirmDialog.moveToTrash.title}
+        description={countLabel(
+          selectedFiles.filter(canChangeDriveFile).length + selectedFolders.length,
+          t.welddrive.confirmDialog.moveToTrash.descriptionOne,
+          t.welddrive.confirmDialog.moveToTrash.descriptionMany,
+        )}
+        confirmLabel={t.welddrive.confirmDialog.moveToTrash.confirmLabel}
+        variant="destructive"
+        onConfirm={handleBulkDelete}
+      />
+
+      <ConfirmDialog
         open={confirmPurgeSelection}
         onOpenChange={setConfirmPurgeSelection}
         title={t.welddrive.confirmDialog.deletePermanently.title}
@@ -2058,7 +2083,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         actions={rowMenuActions}
         onDownload={handleBulkDownload}
         onStar={handleBulkStar}
-        onDelete={handleBulkDelete}
+        onDelete={askBulkDelete}
         onRestore={handleBulkRestore}
         onDeletePermanently={() => setConfirmPurgeSelection(true)}
         onClear={clearSelection}

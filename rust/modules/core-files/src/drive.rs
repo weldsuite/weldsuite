@@ -35,8 +35,9 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Issues, Number, Presence};
 use weldsuite_schema::tenant::enums::SocialMediaStatus;
 use weldsuite_schema::tenant::{
-    files, mail_accounts, mail_attachments, mail_messages, meeting_bot_sessions, project_documents,
-    project_files, project_whiteboards, social_media, voip_calls,
+    docs, files, mail_accounts, mail_attachments, mail_messages, meeting_bot_sessions,
+    presentations, project_documents, project_files, project_whiteboards, sheets, social_media,
+    voip_calls, whiteboards,
 };
 
 use crate::search::{SearchType, build_result_url};
@@ -184,6 +185,63 @@ impl UrlBases {
             None => Value::Null,
         }
     }
+}
+
+/// When a document last changed, by the Drive file it lives in.
+#[derive(Debug, FromQueryResult, Serialize)]
+struct DocumentChange {
+    file_id: String,
+    #[serde(with = "weldsuite_schema::js::timestamp")]
+    updated_at: PrimitiveDateTime,
+}
+
+/// Drive rows with the last change of the sheet, document, board or
+/// presentation they stand for: that is saved on its own row, so the file's
+/// `updatedAt` only knows its renames and moves.
+pub(crate) async fn with_document_changes(
+    db: &DatabaseConnection,
+    mut rows: Vec<Value>,
+) -> Result<Vec<Value>, DbErr> {
+    let ids: Vec<String> = rows
+        .iter()
+        .filter(|row| weld_module_url(&row["metadata"]).is_some())
+        .filter_map(|row| text(row, "id").map(str::to_owned))
+        .collect();
+    if ids.is_empty() {
+        return Ok(rows);
+    }
+    macro_rules! changes_of {
+        ($table:ident) => {
+            $table::Entity::find()
+                .select_only()
+                .column($table::Column::FileId)
+                .column($table::Column::UpdatedAt)
+                .filter($table::Column::FileId.is_in(&ids))
+                .into_model::<DocumentChange>()
+                .all(db)
+        };
+    }
+    let (sheets, docs, boards, decks) = futures_util::try_join!(
+        changes_of!(sheets),
+        changes_of!(docs),
+        changes_of!(whiteboards),
+        changes_of!(presentations),
+    )?;
+    let mut changed = HashMap::new();
+    for change in [sheets, docs, boards, decks].into_iter().flatten() {
+        let at = serde_json::to_value(&change).map_err(|error| DbErr::Json(error.to_string()))?;
+        changed.insert(change.file_id, at["updated_at"].clone());
+    }
+    for row in &mut rows {
+        let Some(at) = text(row, "id").and_then(|id| changed.get(id)) else {
+            continue;
+        };
+        // ISO timestamps with milliseconds compare as strings.
+        if at.as_str() > text(row, "updatedAt") {
+            row["updatedAt"] = at.clone();
+        }
+    }
+    Ok(rows)
 }
 
 /// Drive rows (with their access fields) as `UnifiedFile`s
@@ -557,6 +615,7 @@ async fn aggregate_all_files(
         )
         .await?;
         let drive = caller.readable_rows(access, drive).await?;
+        let drive = with_document_changes(conn, drive).await?;
         out.extend(normalize_generic_files(
             with_file_access(access, drive),
             bases,
@@ -933,6 +992,7 @@ pub(crate) async fn shared(State(state): State<CoreFilesState>, caller: Caller) 
                     shared_files.iter().map(|s| s.row.clone()).collect(),
                 )
                 .await?;
+            let shared_rows = with_document_changes(&orm(&caller.db), shared_rows).await?;
             let files: Vec<Value> =
                 normalize_generic_files(with_file_access(&access, shared_rows), &bases)
                     .into_iter()

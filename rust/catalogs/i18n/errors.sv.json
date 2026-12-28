@@ -615,6 +615,7 @@
   "Failed to dismiss checklist": "Misslyckades med att avfärda checklistan",
   "Failed to download attachment": "Det gick inte att ladda ned bilagan",
   "Failed to duplicate chart": "Misslyckades med att duplicera diagram",
+  "Failed to duplicate folder": "Kunde inte duplicera mappen",
   "Failed to duplicate report": "Det gick inte att duplicera rapporten",
   "Failed to duplicate rule": "Misslyckades med att duplicera regel",
   "Failed to duplicate template": "Misslyckades med att duplicera mall",

@@ -174,6 +174,8 @@ export const weldsign = {
       accessCodeHint: 'Geef deze code zelf door aan de ondertekenaar, bijvoorbeeld telefonisch.',
       order: 'Volgorde',
       remove: 'Verwijderen',
+      removeTitle: 'Deze ontvanger verwijderen?',
+      removeDescription: 'De velden die voor "{name}" zijn geplaatst, worden ook verwijderd.',
       empty: 'Nog geen ontvangers.',
       saveFailed: '{name} kon niet worden opgeslagen',
       invalidEmail: 'Vul een geldig e-mailadres in',

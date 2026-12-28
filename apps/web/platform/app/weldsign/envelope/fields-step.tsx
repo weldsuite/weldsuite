@@ -99,14 +99,38 @@ export interface FieldEditor {
   save: () => Promise<void>;
 }
 
+/** How long after the last change the fields save themselves, in milliseconds. */
+const AUTOSAVE_DELAY = 1500;
+
+/** Whether two field sets are the same; the server keeps positions as rounded numbers. */
+function sameFields(a: DraftField[], b: DraftField[]): boolean {
+  const near = (x: number, y: number) => Math.abs(x - y) < 0.01;
+  return (
+    a.length === b.length &&
+    a.every((f, i) => {
+      const g = b[i]!;
+      return (
+        f.id === g.id && f.documentId === g.documentId && f.recipientId === g.recipientId && f.type === g.type && f.page === g.page &&
+        f.required === g.required && f.label === g.label && near(f.x, g.x) && near(f.y, g.y) && near(f.width, g.width) && near(f.height, g.height)
+      );
+    })
+  );
+}
+
 /**
- * The fields of a request or template while they are placed. Changes stay local
- * until `save`, and are saved when the editor goes away.
+ * The fields of a request or template while they are placed. Changes save
+ * themselves shortly after the last one, and when the editor goes away; closing
+ * the tab before that asks first. `save` saves right away.
  */
 export function useFieldEditor(envelope: SignEnvelopeDetail, editable: boolean): FieldEditor {
   const { t } = useI18n();
   const target = targetOf(envelope);
   const saveFields = useSaveSignFields(target, (err) => toast.error(`${t.weldsign.editor.saveFailed}: ${apiErrorMessage(err)}`));
+  // Saves in the background: editing goes on meanwhile, so unlike `saveFields` it replaces nothing here.
+  const autosave = useSaveSignFields(target, (err) => toast.error(`${t.weldsign.editor.saveFailed}: ${apiErrorMessage(err)}`));
+  /** The server's id of each field that is known here by another, so a later save updates it. */
+  const serverIds = useRef(new Map<string, string>());
+  const toServer = (list: DraftField[]) => list.map((f) => ({ ...f, id: serverIds.current.get(f.id) ?? f.id }));
 
   const signers = envelope.recipientList.filter((r) => r.role === 'signer');
   const colorOf = useMemo(() => {
@@ -119,9 +143,10 @@ export function useFieldEditor(envelope: SignEnvelopeDetail, editable: boolean):
   const [signerId, setSignerId] = useState<string | null>(signers[0]?.id ?? null);
   const [armed, setArmed] = useState<SignFieldType | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  // While a save is in flight the field set is frozen: the save replaces the
+  // While `save` is in flight the field set is frozen: the save replaces the
   // list with the server's copy, which would drop anything changed meanwhile.
-  const canEdit = editable && !saveFields.isPending;
+  const [saving, setSaving] = useState(false);
+  const canEdit = editable && !saving;
 
   // Keep the active signer valid when recipients change.
   useEffect(() => {
@@ -133,9 +158,13 @@ export function useFieldEditor(envelope: SignEnvelopeDetail, editable: boolean):
   // lost their document or recipient are dropped.
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
+  const fieldsRef = useRef(fields);
+  fieldsRef.current = fields;
   useEffect(() => {
     if (!dirtyRef.current) {
-      setFields(toDraft(envelope.fields));
+      // What a background save stored is what is here already: replacing it would deselect the field at hand.
+      const next = toDraft(envelope.fields);
+      if (!sameFields(toServer(fieldsRef.current), next)) setFields(next);
       return;
     }
     const documents = new Set(envelope.documents.map((d) => d.id));
@@ -148,15 +177,63 @@ export function useFieldEditor(envelope: SignEnvelopeDetail, editable: boolean):
     setDirty(true);
   }, []);
 
-  const persist = useCallback(
-    (list: DraftField[]) =>
-      saveFields.mutateAsync(list).then((saved) => {
-        setFields(toDraft(saved));
-        setDirty(false);
-        setSelectedId(null);
-      }),
-    [saveFields],
-  );
+  /** The background save in flight; the next save waits for it, so an older field set never lands last. */
+  const inFlight = useRef<Promise<void> | null>(null);
+  /** The field set a background save failed on: tried again only once it changes. */
+  const refused = useRef<DraftField[] | null>(null);
+
+  const persist = async (list: DraftField[]) => {
+    setSaving(true);
+    try {
+      await inFlight.current;
+      const saved = await saveFields.mutateAsync(toServer(list));
+      setFields(toDraft(saved));
+      setDirty(false);
+      setSelectedId(null);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveQuietly = () => {
+    if (inFlight.current || saving) return;
+    const list = fieldsRef.current;
+    inFlight.current = autosave
+      .mutateAsync(toServer(list))
+      .then(
+        (saved) => {
+          if (saved.length === list.length) list.forEach((f, i) => serverIds.current.set(f.id, saved[i]!.id));
+          // Changed meanwhile: still unsaved, and saved next.
+          if (fieldsRef.current === list) setDirty(false);
+        },
+        // The mutation's own onError reports the failure.
+        () => {
+          refused.current = list;
+        },
+      )
+      .finally(() => {
+        inFlight.current = null;
+      });
+  };
+  const saveQuietlyRef = useRef(saveQuietly);
+  saveQuietlyRef.current = saveQuietly;
+  const autosaving = autosave.isPending;
+  useEffect(() => {
+    if (!dirty || !canEdit || autosaving || refused.current === fields) return;
+    const timer = window.setTimeout(() => saveQuietlyRef.current(), AUTOSAVE_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [fields, dirty, canEdit, autosaving]);
+
+  // Closing the tab with unsaved changes: save them, and have the browser ask first.
+  useEffect(() => {
+    if (!dirty || !editable) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      saveQuietlyRef.current();
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty, editable]);
 
   // Save on the way out.
   const latest = useRef({ fields, dirty, editable });
@@ -166,7 +243,10 @@ export function useFieldEditor(envelope: SignEnvelopeDetail, editable: boolean):
   useEffect(
     () => () => {
       const { fields: last, dirty: unsaved, editable: canSave } = latest.current;
-      if (unsaved && canSave) saveRef.current.mutate(last);
+      if (!unsaved || !canSave) return;
+      const send = () => saveRef.current.mutate(toServer(last));
+      if (inFlight.current) void inFlight.current.then(send);
+      else send();
     },
     [],
   );
@@ -195,7 +275,7 @@ export function useFieldEditor(envelope: SignEnvelopeDetail, editable: boolean):
     canEdit,
     fields,
     dirty,
-    saving: saveFields.isPending,
+    saving,
     signers,
     signerId,
     setSignerId,
@@ -575,6 +655,10 @@ function FieldBox({
   onBoxChange: (box: Box) => void;
 }>) {
   const Icon = FIELD_ICONS[field.type];
+  const height = field.height * scale;
+  // On a page drawn small (a phone) a field is a few pixels high: its icon and name shrink with it.
+  const small = height < 20;
+  const textSize = Math.max(6, Math.min(11, height * 0.6));
 
   /**
    * Pointer drag: every move is applied to the box as it was when the pointer
@@ -618,24 +702,26 @@ function FieldBox({
       }}
       onKeyDown={(e) => e.key === 'Enter' && onSelect()}
       className={cn(
-        'absolute flex touch-none select-none items-center gap-1 overflow-hidden rounded-sm border-2 px-1 text-[11px] font-medium',
+        'absolute flex touch-none select-none items-center gap-1 overflow-hidden rounded-sm font-medium leading-none',
+        small ? 'border px-0.5' : 'border-2 px-1',
         editable && 'cursor-move',
       )}
       style={{
         left: field.x * scale,
         top: field.y * scale,
         width: field.width * scale,
-        height: field.height * scale,
+        height,
+        fontSize: textSize,
         borderColor: color.border,
         background: color.fill,
         color: color.border,
         boxShadow: selected ? `0 0 0 2px ${color.border}55` : undefined,
       }}
     >
-      {field.type !== 'checkbox' && field.height * scale >= 14 && (
+      {field.type !== 'checkbox' && height >= 6 && (
         <>
-          <Icon className="size-3 shrink-0" />
-          <span className="truncate">{field.label || label}</span>
+          <Icon className="shrink-0" style={{ width: textSize + 1, height: textSize + 1 }} />
+          <span className="truncate leading-tight">{field.label || label}</span>
         </>
       )}
       {selected && editable && (
