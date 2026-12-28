@@ -55,8 +55,7 @@ export interface ComparisonPoint {
 
 /**
  * What a click on the plot reports: the index of the point under the pointer,
- * empty for a click off the data. Recharts 2 (this library) and 3 (the
- * platform) both send it, so a handler written for either fits.
+ * empty for a click off the data.
  */
 export interface ChartClickState {
   activeTooltipIndex?: number | string | null;
@@ -71,9 +70,8 @@ export interface ChartLineBox {
 }
 
 /**
- * A line across the plot, which the chart draws itself. Recharts' own layers
- * (a `ReferenceLine` passed in) only work inside a chart from the same copy of
- * Recharts, and an app's copy is not this library's: they would draw nothing.
+ * A line across the plot, which the chart draws itself, so a caller needs no
+ * Recharts of its own to mark a date or a threshold.
  */
 export interface ChartReferenceLine {
   key: string;

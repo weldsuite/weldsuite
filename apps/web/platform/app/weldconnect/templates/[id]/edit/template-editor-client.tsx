@@ -28,9 +28,11 @@ import {
 import { Link } from '@/lib/router';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { useUpdateTemplate } from '@/hooks/queries/use-automation-queries';
 import { ActionConfigForm } from '@/components/workflow-editor/components/action-config-form';
 import { WorkflowCanvas, type WorkflowStep, type TriggerConfig } from '@weldsuite/ui/components/workflow-canvas';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { WELDCONNECT_ACTION_TYPES } from '@/app/weldconnect/mvp';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -155,6 +157,7 @@ export function TemplateEditorClient({
     };
   });
 
+  const isWide = useMediaQuery('(min-width: 1024px)');
   const updateTemplateMutation = useUpdateTemplate();
   const isSaving = updateTemplateMutation.isPending;
   const [editingStep, setEditingStep] = useState<WorkflowStep | null>(null);
@@ -273,22 +276,122 @@ export function TemplateEditorClient({
     setSelectedStepIndex(null);
   }, []);
 
+  const closePanel = () => {
+    setShowAddActionPanel(false);
+    setEditingStep(null);
+    setSelectedStepIndex(null);
+  };
+
+  const panel = (
+    <>
+      {showAddActionPanel && (
+        <>
+          {isWide && (
+            <div className="p-4 border-b">
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold">{tec.addStep}</h2>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAddActionPanel(false)}
+                >
+                  {tec.cancel}
+                </Button>
+              </div>
+            </div>
+          )}
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="p-4 space-y-4">
+              {Object.entries(categoryLabels).map(([category, label]) => {
+                const actions = sidebarActionTypes.filter(a => a.category === category);
+                if (actions.length === 0) return null;
+
+                return (
+                  <div key={category}>
+                    <h3 className="text-xs font-medium text-muted-foreground mb-2">{label}</h3>
+                    <div className="space-y-1">
+                      {actions.map(action => (
+                        <Button
+                          key={action.id}
+                          variant="ghost"
+                          onClick={() => handleAddStep(action.id)}
+                          className="w-full flex items-center gap-3 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-secondary text-left"
+                        >
+                          <div className="p-1.5 rounded bg-gray-100 dark:bg-secondary">
+                            <action.icon className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <div className="text-sm font-medium">{action.name}</div>
+                            <div className="text-xs text-muted-foreground">{action.description}</div>
+                          </div>
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        </>
+      )}
+      {!showAddActionPanel && editingStep && (
+        <>
+          <div className="p-4 border-b">
+            <div className="flex items-center justify-between">
+              <div>
+                <Input
+                  value={editingStep.name}
+                  onChange={(e) => handleStepNameChange(e.target.value)}
+                  className="font-semibold h-8 px-2 -ml-2"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  {tec.stepType.replace('{type}', editingStep.type)}
+                </p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50"
+                onClick={handleDeleteStep}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="p-4">
+              <ActionConfigForm
+                actionType={editingStep.type}
+                config={editingStep.config || {}}
+                onChange={handleStepConfigChange}
+                emailAccounts={emailAccounts}
+                workspaceMembers={workspaceMembers}
+                workflowSteps={template.steps}
+                currentStepIndex={selectedStepIndex ?? 0}
+              />
+            </div>
+          </ScrollArea>
+        </>
+      )}
+    </>
+  );
+
   return (
     <div className="flex flex-col h-screen bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 border-b bg-white dark:bg-background">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-2 px-4 py-2 border-b bg-white dark:bg-background">
+        <div className="flex min-w-0 items-center gap-3">
           <Link href="/weldconnect/templates">
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <ChevronLeft className="h-4 w-4" />
             </Button>
           </Link>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-semibold">{template.name}</h1>
+              <h1 className="truncate font-semibold">{template.name}</h1>
               <Badge variant="outline" className="text-xs">{tec.templateBadge}</Badge>
             </div>
-            <p className="text-xs text-muted-foreground">{template.description || tec.noDescription}</p>
+            <p className="truncate text-xs text-muted-foreground">{template.description || tec.noDescription}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -319,106 +422,32 @@ export function TemplateEditorClient({
           />
         </div>
 
-        {/* Right Panel - Step Config or Add Action */}
-        <div className="w-[400px] border-l bg-white dark:bg-background flex flex-col">
-          {showAddActionPanel && (
-            <>
-              <div className="p-4 border-b">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-semibold">{tec.addStep}</h2>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowAddActionPanel(false)}
-                  >
-                    {tec.cancel}
-                  </Button>
+        {/* Step settings or the list of steps to add: beside the canvas, or over it where there is no room for both. */}
+        {isWide ? (
+          <div className="w-[400px] border-l bg-white dark:bg-background flex flex-col">
+            {panel}
+            {!showAddActionPanel && !editingStep && (
+              <div className="flex-1 flex items-center justify-center text-center p-8">
+                <div>
+                  <Zap className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
+                  <p className="text-muted-foreground">
+                    {tec.selectStep}
+                  </p>
                 </div>
               </div>
-              <ScrollArea className="flex-1">
-                <div className="p-4 space-y-4">
-                  {Object.entries(categoryLabels).map(([category, label]) => {
-                    const actions = sidebarActionTypes.filter(a => a.category === category);
-                    if (actions.length === 0) return null;
-
-                    return (
-                      <div key={category}>
-                        <h3 className="text-xs font-medium text-muted-foreground mb-2">{label}</h3>
-                        <div className="space-y-1">
-                          {actions.map(action => (
-                            <Button
-                              key={action.id}
-                              variant="ghost"
-                              onClick={() => handleAddStep(action.id)}
-                              className="w-full flex items-center gap-3 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-secondary text-left"
-                            >
-                              <div className="p-1.5 rounded bg-gray-100 dark:bg-secondary">
-                                <action.icon className="h-4 w-4" />
-                              </div>
-                              <div>
-                                <div className="text-sm font-medium">{action.name}</div>
-                                <div className="text-xs text-muted-foreground">{action.description}</div>
-                              </div>
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </ScrollArea>
-            </>
-          )}
-          {!showAddActionPanel && editingStep && (
-            <>
-              <div className="p-4 border-b">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Input
-                      value={editingStep.name}
-                      onChange={(e) => handleStepNameChange(e.target.value)}
-                      className="font-semibold h-8 px-2 -ml-2"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {tec.stepType.replace('{type}', editingStep.type)}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50"
-                    onClick={handleDeleteStep}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-              <ScrollArea className="flex-1">
-                <div className="p-4">
-                  <ActionConfigForm
-                    actionType={editingStep.type}
-                    config={editingStep.config || {}}
-                    onChange={handleStepConfigChange}
-                    emailAccounts={emailAccounts}
-                    workspaceMembers={workspaceMembers}
-                    workflowSteps={template.steps}
-                    currentStepIndex={selectedStepIndex ?? 0}
-                  />
-                </div>
-              </ScrollArea>
-            </>
-          )}
-          {!showAddActionPanel && !editingStep && (
-            <div className="flex-1 flex items-center justify-center text-center p-8">
-              <div>
-                <Zap className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
-                <p className="text-muted-foreground">
-                  {tec.selectStep}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        ) : (
+          <Sheet open={showAddActionPanel || !!editingStep} onOpenChange={(open) => { if (!open) closePanel(); }}>
+            {/* `data-fullscreen-dialog`: the phone header steps aside, as it would cover the title and Close. */}
+            <SheetContent side="right" className="w-full gap-0 sm:max-w-md" aria-describedby={undefined} data-fullscreen-dialog="">
+              <SheetHeader className="border-b">
+                <SheetTitle>{showAddActionPanel ? tec.addStep : tec.stepSettings}</SheetTitle>
+              </SheetHeader>
+              {panel}
+            </SheetContent>
+          </Sheet>
+        )}
       </div>
     </div>
   );

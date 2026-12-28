@@ -111,7 +111,7 @@ export function MyAnnouncementsList() {
             <p className={cn('truncate', a.readAt ? 'font-medium' : 'font-semibold')}>{a.title}</p>
           </div>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground @lg:hidden">
+          <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground @min-[512px]:hidden">
             <span className="tabular-nums">{formatDate(a.publishedAt)}</span>
             {!a.readAt && <AnnouncementReadState announcement={a} />}
           </div>

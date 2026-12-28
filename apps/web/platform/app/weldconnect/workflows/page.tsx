@@ -1,4 +1,5 @@
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ConnectListSkeleton } from '@/app/weldconnect/skeletons';
 import { useWorkflows, type Workflow } from '@/hooks/queries/use-automation-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -13,7 +14,7 @@ function firstTriggerType(triggers: unknown[]): string | undefined {
 export default function WorkflowsPage() {
   const { t } = useI18n();
   // CRM sequences live in the same table; keep them out of WeldConnect's list.
-  const { data: workflowsResult, isLoading: isWorkflowsLoading } = useWorkflows({
+  const { data: workflowsResult, isLoading: isWorkflowsLoading, isError, refetch } = useWorkflows({
     category: 'workflow',
     excludeTags: SEQUENCE_WORKFLOW_TAG,
     limit: 100,
@@ -21,6 +22,15 @@ export default function WorkflowsPage() {
 
   if (isWorkflowsLoading) {
     return <ConnectListSkeleton />;
+  }
+
+  // An empty list would say that there is nothing; say that loading failed instead.
+  if (isError && !workflowsResult) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
   }
 
   const workflows = workflowsResult?.data ?? [];

@@ -170,10 +170,10 @@ export function MyDeclarationsList({
             {d.description}
           </p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground @min-[512px]:hidden">
             {formatDate(d.expenseDate)} · {formatMoney(d.amount, d.currency)}
           </p>
-          <div className="mt-1 @lg:hidden">
+          <div className="mt-1 @min-[512px]:hidden">
             <StatusBadge group="declaration" status={d.status} />
           </div>
         </div>

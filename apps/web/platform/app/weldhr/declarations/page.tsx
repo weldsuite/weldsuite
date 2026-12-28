@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Banknote, Paperclip, ReceiptText, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { cn } from '@/lib/utils';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrDeclarationListItem } from '@weldsuite/app-api-client/domains/weldhr';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
@@ -23,7 +24,7 @@ import {
   useMarkHrDeclarationPaid,
   useOpenHrDeclarationReceipt,
 } from '@/hooks/queries/use-weldhr-queries';
-import { emptyIcon, useHrBreadcrumbs } from '../components/page-kit';
+import { HR_COL, HrListContainer, emptyIcon, useHrBreadcrumbs } from '../components/page-kit';
 import { StatusBadge, errorMessage, formatDate, formatMoney } from '../components/shared';
 import { DeclarationDialog } from './components/declaration-dialog';
 import { DeclarationReviewDialog } from './components/review-dialog';
@@ -101,23 +102,94 @@ export default function WeldHrDeclarationsPage() {
       return rowsLeft;
     }, list);
 
+  /** Opens the receipt; null without one. */
+  const receiptButton = (d: HrDeclarationListItem) =>
+    d.hasReceipt ? (
+      // The file name on hover, so you know what you are about to open.
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-7 w-7"
+            aria-label={[t('weldhr.declarations.downloadReceipt'), d.receiptFileName].filter(Boolean).join(': ')}
+            disabled={openReceipt.isPending}
+            onClick={(e) => {
+              e.stopPropagation();
+              downloadReceipt(d);
+            }}
+          >
+            <Paperclip className="h-3.5 w-3.5" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p className="font-medium">{t('weldhr.declarations.downloadReceipt')}</p>
+          {d.receiptFileName && <p className="max-w-64 truncate opacity-80">{d.receiptFileName}</p>}
+        </TooltipContent>
+      </Tooltip>
+    ) : null;
+
+  /** What a reviewer can do with a declaration, in the row itself. */
+  const reviewButtons = (d: HrDeclarationListItem) => (
+    <>
+      {canApprove && d.status === 'pending' && (
+        <>
+          <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setReview({ declaration: d, decision: 'approved' }); }}>
+            {t('weldhr.declarations.approve')}
+          </Button>
+          <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setReview({ declaration: d, decision: 'rejected' }); }}>
+            {t('weldhr.declarations.reject')}
+          </Button>
+        </>
+      )}
+      {canApprove && d.status === 'approved' && (
+        <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setPayTarget(d); }}>
+          <Banknote className="mr-1 h-3.5 w-3.5" />
+          {t('weldhr.declarations.markPaid')}
+        </Button>
+      )}
+      {canUpdate && (d.status === 'pending' || d.status === 'approved') && (
+        <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setCancelTarget(d); }}>
+          <X className="mr-1 h-3.5 w-3.5" />
+          {t('weldhr.declarations.cancel')}
+        </Button>
+      )}
+    </>
+  );
+
   const columns: ColumnDef<HrDeclarationListItem>[] = [
     {
       id: 'employee',
       header: t('weldhr.declarations.table.employee'),
-      width: 'w-[160px]',
-      render: (d) => <span className="block truncate font-medium">{d.employeeName}</span>,
+      width: HR_COL.main,
+      render: (d) => (
+        <div className="min-w-0">
+          <p className="truncate font-medium">{d.employeeName}</p>
+          {/* What the hidden columns would show, once the list is too narrow for them. */}
+          <p className="truncate text-xs text-muted-foreground @min-[1152px]:hidden">
+            {formatDate(d.expenseDate)} · {t(`weldhr.declarations.category.${d.category}`)}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 @min-[512px]:hidden">
+            <span className="font-medium tabular-nums">{formatMoney(d.amount, d.currency)}</span>
+            <StatusBadge group="declaration" status={d.status} />
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 empty:hidden @min-[896px]:hidden">
+            {reviewButtons(d)}
+            {receiptButton(d)}
+          </div>
+        </div>
+      ),
     },
     {
       id: 'date',
       header: t('weldhr.declarations.table.date'),
-      width: 'w-[100px]',
+      width: cn(HR_COL.fixed, HR_COL.hideXl, 'w-[100px]'),
       render: (d) => <span className="tabular-nums">{formatDate(d.expenseDate)}</span>,
     },
     {
       id: 'category',
       header: t('weldhr.declarations.form.category'),
-      width: 'flex-1',
+      width: cn(HR_COL.fixed, HR_COL.hideXl, 'w-[120px]'),
       // The category only: the description made the rows busy. Hover shows it; search still finds it.
       render: (d) => (
         <span className="block truncate" title={d.description}>
@@ -128,77 +200,26 @@ export default function WeldHrDeclarationsPage() {
     {
       id: 'amount',
       header: t('weldhr.declarations.table.amount'),
-      width: 'w-[110px]',
+      width: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[110px]'),
       render: (d) => <span className="font-medium tabular-nums">{formatMoney(d.amount, d.currency)}</span>,
     },
     {
       id: 'receipt',
       header: t('weldhr.declarations.table.receipt'),
-      width: 'w-[70px]',
-      render: (d) =>
-        d.hasReceipt ? (
-          // The file name on hover, so you know what you are about to open.
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7"
-                aria-label={[t('weldhr.declarations.downloadReceipt'), d.receiptFileName].filter(Boolean).join(': ')}
-                disabled={openReceipt.isPending}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  downloadReceipt(d);
-                }}
-              >
-                <Paperclip className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p className="font-medium">{t('weldhr.declarations.downloadReceipt')}</p>
-              {d.receiptFileName && <p className="max-w-64 truncate opacity-80">{d.receiptFileName}</p>}
-            </TooltipContent>
-          </Tooltip>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
+      width: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[70px]'),
+      render: (d) => receiptButton(d) ?? <span className="text-muted-foreground">—</span>,
     },
     {
       id: 'status',
       header: t('weldhr.declarations.table.status'),
-      width: 'w-[110px]',
+      width: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[110px]'),
       render: (d) => <StatusBadge group="declaration" status={d.status} />,
     },
     {
       id: 'actions',
       header: '',
-      width: 'w-[210px]',
-      render: (d) => (
-        <div className="flex justify-end gap-1.5">
-          {canApprove && d.status === 'pending' && (
-            <>
-              <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setReview({ declaration: d, decision: 'approved' }); }}>
-                {t('weldhr.declarations.approve')}
-              </Button>
-              <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setReview({ declaration: d, decision: 'rejected' }); }}>
-                {t('weldhr.declarations.reject')}
-              </Button>
-            </>
-          )}
-          {canApprove && d.status === 'approved' && (
-            <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setPayTarget(d); }}>
-              <Banknote className="mr-1 h-3.5 w-3.5" />
-              {t('weldhr.declarations.markPaid')}
-            </Button>
-          )}
-          {canUpdate && (d.status === 'pending' || d.status === 'approved') && (
-            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); setCancelTarget(d); }}>
-              <X className="mr-1 h-3.5 w-3.5" />
-              {t('weldhr.declarations.cancel')}
-            </Button>
-          )}
-        </div>
-      ),
+      width: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[280px]'),
+      render: (d) => <div className="flex justify-end gap-1.5">{reviewButtons(d)}</div>,
     },
   ];
 
@@ -210,25 +231,27 @@ export default function WeldHrDeclarationsPage() {
 
   return (
     <>
-      <PanelEntityList<HrDeclarationListItem>
-        items={rows}
-        isLoading={isLoading}
-        error={error}
-        columns={columns}
-        groups={groups}
-        filters={filters}
-        applyFilters={applyFilters}
-        searchFields={['employeeName', 'description']}
-        searchPlaceholder={t('weldhr.declarations.searchPlaceholder')}
-        onEdit={canUpdate ? edit : undefined}
-        onDelete={canDelete ? (d) => setDeleteTarget(d) : undefined}
-        createButton={canCreate ? { label: t('weldhr.declarations.newDeclaration'), onClick: () => setCreating(true) } : undefined}
-        emptyState={{
-          icon: emptyIcon(ReceiptText),
-          title: t('weldhr.declarations.empty.title'),
-          description: t('weldhr.declarations.empty.description'),
-        }}
-      />
+      <HrListContainer>
+        <PanelEntityList<HrDeclarationListItem>
+          items={rows}
+          isLoading={isLoading}
+          error={error}
+          columns={columns}
+          groups={groups}
+          filters={filters}
+          applyFilters={applyFilters}
+          searchFields={['employeeName', 'description']}
+          searchPlaceholder={t('weldhr.declarations.searchPlaceholder')}
+          onEdit={canUpdate ? edit : undefined}
+          onDelete={canDelete ? (d) => setDeleteTarget(d) : undefined}
+          createButton={canCreate ? { label: t('weldhr.declarations.newDeclaration'), onClick: () => setCreating(true) } : undefined}
+          emptyState={{
+            icon: emptyIcon(ReceiptText),
+            title: t('weldhr.declarations.empty.title'),
+            description: t('weldhr.declarations.empty.description'),
+          }}
+        />
+      </HrListContainer>
 
       {creating && <DeclarationDialog onClose={() => setCreating(false)} />}
       {editing && <DeclarationDialog declaration={editing} onClose={() => setEditing(null)} />}

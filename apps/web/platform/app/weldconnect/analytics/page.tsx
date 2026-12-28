@@ -1,4 +1,5 @@
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import {
   useConnectDashboardStats,
   useExecutionTrends,
@@ -14,19 +15,28 @@ import { summarizeExecutions } from './analytics-utils';
 const TREND_PERIOD = 'month';
 
 export default function AnalyticsPage() {
-  const { data: dashboardResult, isLoading: isDashboardLoading } = useConnectDashboardStats();
-  const { data: trendsResult, isLoading: isTrendsLoading } = useExecutionTrends(TREND_PERIOD);
+  const dashboardQuery = useConnectDashboardStats();
+  const trendsQuery = useExecutionTrends(TREND_PERIOD);
   // Aggregates only (counts, by type, by workflow); the error log pages its own rows.
-  const { data: errorStats, isLoading: isErrorsLoading } = useWorkflowErrors({ limit: 1 });
-  const { data: performanceResult, isLoading: isPerformanceLoading } = usePerformanceMetrics();
-  const { data: slowResult, isLoading: isSlowLoading } = useSlowExecutions(10);
+  const errorsQuery = useWorkflowErrors({ limit: 1 });
+  const performanceQuery = usePerformanceMetrics();
+  const slowQuery = useSlowExecutions(10);
+  const queries = [dashboardQuery, trendsQuery, errorsQuery, performanceQuery, slowQuery];
 
-  const isLoading = isDashboardLoading || isTrendsLoading || isErrorsLoading || isPerformanceLoading || isSlowLoading;
+  const failed = queries.filter((query) => query.isError && query.data === undefined);
+  // Zeros in place of figures that did not load would read as "nothing failed".
+  if (failed.length > 0) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => failed.forEach((query) => void query.refetch())} />
+      </div>
+    );
+  }
 
-  const dashboard = dashboardResult?.data;
+  const dashboard = dashboardQuery.data?.data;
   const stats = dashboard ? summarizeExecutions(dashboard.executions) : null;
 
-  const rawPerformance = performanceResult?.data;
+  const rawPerformance = performanceQuery.data?.data;
   const performanceMetrics = rawPerformance
     ? {
         averageDuration: rawPerformance.averageDuration,
@@ -38,13 +48,13 @@ export default function AnalyticsPage() {
 
   return (
     <AnalyticsDashboardClient
-      isLoading={isLoading}
+      isLoading={queries.some((query) => query.isLoading)}
       stats={stats}
-      trends={trendsResult?.data ?? null}
+      trends={trendsQuery.data?.data ?? null}
       trendPeriod={TREND_PERIOD}
-      errorStats={errorStats ?? null}
+      errorStats={errorsQuery.data ?? null}
       performanceMetrics={performanceMetrics}
-      slowExecutions={slowResult?.data ?? []}
+      slowExecutions={slowQuery.data?.data ?? []}
     />
   );
 }

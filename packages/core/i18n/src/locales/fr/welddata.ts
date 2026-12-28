@@ -50,6 +50,7 @@ export const welddata = {
     description: 'Prospects enregistrés, regroupés en listes. Rien n’entre dans WeldCRM tant que vous ne l’avez pas converti.',
     empty: 'Aucune liste pour le moment. Enregistrez des prospects depuis Trouver des prospects pour créer votre première liste.',
     leadCount: '{count} prospects',
+    loadedCount: '{loaded} prospects chargés sur {total}',
     create: 'Nouvelle liste',
     namePlaceholder: 'Prospects T3',
     createDialogTitle: 'Nouvelle liste',

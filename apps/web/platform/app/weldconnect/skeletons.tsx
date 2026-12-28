@@ -235,15 +235,11 @@ export function ConnectTemplateEditorSkeleton() {
         <Skeleton className="h-8 w-20" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="hidden w-72 shrink-0 space-y-3 border-r p-4 md:block">
-          {Array.from({ length: 8 }, (_, i) => (
-            <Skeleton key={`item-${i}`} className="h-9 w-full" />
-          ))}
-        </div>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-10 bg-muted/30 pt-16">
           <Skeleton className="h-16 w-72 rounded-xl" />
           <Skeleton className="h-16 w-72 rounded-xl" />
         </div>
+        <div className="hidden w-[400px] shrink-0 border-l bg-background lg:block" />
       </div>
     </ScreenSkeleton>
   );
