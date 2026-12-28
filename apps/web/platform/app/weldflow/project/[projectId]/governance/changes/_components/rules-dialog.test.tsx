@@ -1,14 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import { interpolate } from '@weldsuite/i18n/provider';
 import type { ChangeControlResponse } from '@weldsuite/app-api-client/domains/flow-approvals';
 
+const mocks = vi.hoisted(() => ({ save: vi.fn(), language: 'en' }));
+
 vi.mock('@/lib/i18n/provider', () => ({
-  useI18n: () => ({ language: 'en', t: en, format: interpolate, plural: () => '' }),
+  useI18n: () => ({ language: mocks.language, t: en, format: interpolate, plural: () => '' }),
 }));
 vi.mock('@/hooks/queries/use-flow-approvals-queries', () => ({
-  useSetChangeControl: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSetChangeControl: () => ({ mutateAsync: mocks.save, isPending: false }),
   useSetProjectSponsor: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -47,6 +49,15 @@ describe('Approval rules gating', () => {
     expect(screen.getByText(en.flowApprovals.changes.rules.managerOnly)).toBeTruthy();
     expect(screen.queryByText('No change board')).toBeNull();
     expect(screen.queryByText(en.flowApprovals.changes.rules.noBoardWarning)).toBeNull();
+  });
+
+  it('saves a cost limit typed in the notation of the language', async () => {
+    mocks.language = 'nl';
+    render(<RulesForm projectId="p1" control={control()} members={members} canEdit onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Cost limit (EUR)'), { target: { value: '7.500' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save rules' }));
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledWith({ costLimit: 7500, scheduleLimitDays: 5, boardMemberIds: [] }));
+    mocks.language = 'en';
   });
 
   it('warns when no board is set', () => {
@@ -98,7 +109,7 @@ describe('change actions', () => {
 });
 
 describe('change form', () => {
-  const schema = changeFormSchema({ titleRequired: 'title', numberInvalid: 'number' });
+  const schema = changeFormSchema({ titleRequired: 'title', numberInvalid: 'number' }, 'en-US');
 
   it('needs a title and numbers where numbers go', () => {
     expect(schema.safeParse(emptyChangeForm()).success).toBe(false);
@@ -110,6 +121,7 @@ describe('change form', () => {
   it('builds the request body, keeping deliverable moves it has no control for', () => {
     const body = changeBodyFrom(
       { ...emptyChangeForm(), title: ' Move ', costDelta: '4000', goLive: '2026-12-09', milestoneMoves: [{ milestoneId: 'm1', to: '2026-11-28' }], addDeliverables: [{ title: 'Training' }] },
+      'en-US',
       { planChanges: { deliverables: [{ deliverableId: 'd1' }] }, scopeChanges: { remove: ['d2'] } },
     );
     expect(body).toEqual({
@@ -124,6 +136,6 @@ describe('change form', () => {
       },
       scopeChanges: { add: [{ title: 'Training' }], remove: ['d2'] },
     });
-    expect(changeBodyFrom(emptyChangeForm()).planChanges).toBeNull();
+    expect(changeBodyFrom(emptyChangeForm(), 'en-US').planChanges).toBeNull();
   });
 });

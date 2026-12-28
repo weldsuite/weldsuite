@@ -1136,7 +1136,7 @@ function AddEntryDialog({
   showAddDialog,
   setShowAddDialog,
   editingEntryId,
-  setEditingEntryId,
+  onClose,
   setShowCreateTaskDialog,
   newEntryDescription,
   setNewEntryDescription,
@@ -1166,7 +1166,8 @@ function AddEntryDialog({
   showAddDialog: boolean;
   setShowAddDialog: (open: boolean) => void;
   editingEntryId: string | null;
-  setEditingEntryId: (id: string | null) => void;
+  /** The dialog was closed without saving. */
+  onClose: () => void;
   setShowCreateTaskDialog: (open: boolean) => void;
   newEntryDescription: string;
   setNewEntryDescription: (value: string) => void;
@@ -1207,8 +1208,8 @@ function AddEntryDialog({
 
   return (
     <Dialog open={showAddDialog} onOpenChange={(open) => {
-      setShowAddDialog(open);
-      if (!open) setEditingEntryId(null);
+      if (open) setShowAddDialog(true);
+      else onClose();
     }}>
       <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false}>
         {/* Header */}
@@ -1218,7 +1219,8 @@ function AddEntryDialog({
             variant="ghost"
             size="icon"
             className="h-6 w-6 translate-x-[4px] hover:ring-[3px] hover:ring-accent dark:hover:ring-accent"
-            onClick={() => setShowAddDialog(false)}
+            onClick={onClose}
+            aria-label={st('common.actions.close')}
           >
             <X className="h-3.5 w-3.5 !text-gray-500 dark:!text-gray-400" strokeWidth={2.5} />
           </Button>
@@ -2036,17 +2038,7 @@ export default function TimesheetPage() {
       if (result.success) {
         toast.success(editingEntryId ? st('sweep.weldflow.timesheetPage.timeEntryUpdated') : st('sweep.weldflow.timesheetPage.timeEntryCreated'));
         setShowAddDialog(false);
-        setEditingEntryId(null);
-        setNewEntryTaskId('');
-        setNewEntryTaskName('');
-        setNewEntryHours('');
-        setNewEntryMinutes('');
-        setNewEntryDescription('');
-        setNewEntryBillable(true);
-        setNewEntryRoundTo('none');
-        setNewEntryStartTime('');
-        setNewEntryEndTime('');
-        setSelectedDate(null);
+        resetEntryForm();
         void loadData();
       } else if (result.status === 409) {
         // Approved and invoiced entries are locked server-side. Nothing was applied locally;
@@ -2061,6 +2053,27 @@ export default function TimesheetPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const resetEntryForm = () => {
+    setEditingEntryId(null);
+    setNewEntryTaskId('');
+    setNewEntryTaskName('');
+    setNewEntryHours('');
+    setNewEntryMinutes('');
+    setNewEntryDescription('');
+    setNewEntryBillable(true);
+    setNewEntryRoundTo('none');
+    setNewEntryStartTime('');
+    setNewEntryEndTime('');
+    setSelectedDate(null);
+  };
+
+  // Closing an edit drops it, so the next Log time starts a new, empty entry
+  // instead of changing the one that was open. A new entry's draft is kept.
+  const closeEntryDialog = () => {
+    setShowAddDialog(false);
+    if (editingEntryId) resetEntryForm();
   };
 
   // Open add dialog in edit mode for an existing entry
@@ -2591,7 +2604,7 @@ export default function TimesheetPage() {
         showAddDialog={showAddDialog}
         setShowAddDialog={setShowAddDialog}
         editingEntryId={editingEntryId}
-        setEditingEntryId={setEditingEntryId}
+        onClose={closeEntryDialog}
         setShowCreateTaskDialog={setShowCreateTaskDialog}
         newEntryDescription={newEntryDescription}
         setNewEntryDescription={setNewEntryDescription}

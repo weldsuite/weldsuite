@@ -124,7 +124,7 @@ fn date_compare(text: &str, op: fn(Expr, Expr) -> Expr) -> Expr {
 }
 
 /// `coalesce(sum(duration), 0)::float8`.
-fn minutes_sum() -> Expr {
+pub(crate) fn minutes_sum() -> Expr {
     cast_as(
         Func::coalesce([
             Expr::from(Func::sum(Expr::col((

@@ -115,6 +115,12 @@ function getStatusLabel(status: string | undefined, st: Translate) {
 
 type Translate = ReturnType<typeof useTranslations>;
 
+// The columns after the name follow the list's own width (`@container` on the
+// page): they move together first, then the company goes, so the name, which is
+// what people look for, is the last thing to shrink.
+const COLUMNS = 'flex shrink-0 items-center gap-4 @min-[900px]:gap-8 @min-[1280px]:gap-32';
+const COMPANY_COLUMN = 'hidden w-32 @min-[720px]:block';
+
 interface TaskItemActions {
   availableLabels: ProjectLabel[];
   onOpen: (task: Task) => void;
@@ -147,25 +153,25 @@ function TaskItem({ task, availableLabels, onOpen, onToggle, onDelete, st }: Rea
         className="h-4 w-4 shadow-none"
       />
 
-      <div className="flex-1 flex items-center gap-3">
+      <div className="min-w-0 flex-1 flex items-center gap-3">
         {task.number != null && (
           <TaskNumberBadge number={task.number} className="flex-shrink-0" />
         )}
         <span className={cn(
-          "text-sm",
+          "min-w-0 truncate text-sm",
           task.completed && "line-through text-gray-400"
         )}>
           {task.title}
         </span>
         {task.labels && task.labels.length > 0 && (
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="hidden min-w-0 shrink-[999] items-center gap-1 overflow-hidden @min-[720px]:flex">
             {task.labels.map(labelId => {
               const label = availableLabels.find(l => l.id === labelId);
               if (!label) return null;
               return (
                 <span
                   key={labelId}
-                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium text-white"
+                  className="inline-flex shrink-0 items-center px-1.5 py-0.5 rounded text-[10px] font-medium text-white"
                   style={{ backgroundColor: label.color }}
                 >
                   {label.name}
@@ -176,20 +182,20 @@ function TaskItem({ task, availableLabels, onOpen, onToggle, onDelete, st }: Rea
         )}
       </div>
 
-      <div className="flex items-center gap-32">
+      <div className={COLUMNS}>
         {/* Company - fixed width */}
-        <div className="w-32">
+        <div className={COMPANY_COLUMN}>
           {task.linkedCompany && (
             <Button
               variant="ghost"
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1.5 hover:bg-gray-100 dark:hover:bg-secondary px-2 py-0.5 -mx-2 rounded transition-colors"
+              className="flex max-w-full items-center gap-1.5 hover:bg-gray-100 dark:hover:bg-secondary px-2 py-0.5 -mx-2 rounded transition-colors"
             >
               <div
                 className="h-3 w-3 rounded-sm"
                 style={{ backgroundColor: task.linkedCompany.color || '#6B7280' }}
               />
-              <span className="text-xs text-gray-600 dark:text-muted-foreground">
+              <span className="truncate text-xs text-gray-600 dark:text-muted-foreground">
                 {task.linkedCompany.name}
               </span>
             </Button>
@@ -484,10 +490,10 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
   const completedCount = tasks.filter(t => t.completed).length;
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto p-8 max-w-[1600px] space-y-8">
+    <div className="@container min-h-screen bg-background">
+      <div className="mx-auto p-4 @min-[720px]:p-8 max-w-[1600px] space-y-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{st('sweep.weldflow.tasksView.title')}</h1>
             <div className="flex items-center gap-6 mt-3">
@@ -573,8 +579,8 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
                 <div className="flex-1 flex items-center gap-3 text-sm font-medium text-gray-500 dark:text-muted-foreground">
                   <div className="h-4 w-4"></div> {/* Checkbox space */}
                   <div className="flex-1"></div> {/* Task title space */}
-                  <div className="flex items-center gap-32">
-                    <span className="w-32">{st('sweep.weldflow.newTaskModal.company')}</span>
+                  <div className={COLUMNS}>
+                    <span className={COMPANY_COLUMN}>{st('sweep.weldflow.newTaskModal.company')}</span>
                     <span className="w-24">{st('sweep.weldflow.tasksView.status')}</span>
                     <span className="w-24">{st('sweep.weldflow.tasksView.due')}</span>
                     <span className="w-6">{st('sweep.weldflow.newTaskModal.assignee')}</span>

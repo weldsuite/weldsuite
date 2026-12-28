@@ -71,7 +71,8 @@ interface ProjectMember {
 interface MemberStats {
   tasksAssigned: number;
   tasksCompleted: number;
-  hoursLogged: number;
+  /** Null when only the project admins may see this member's hours. */
+  hoursLogged: number | null;
   recentTasks: { id: string; title: string; status: string; updatedAt?: string }[];
 }
 
@@ -351,10 +352,10 @@ export default function MemberDetailPage() {
           stats: [
             { label: t.projects.members.tasksAssigned, value: stats.tasksAssigned },
             { label: t.projects.members.tasksCompleted, value: stats.tasksCompleted },
-            { label: t.projects.members.estHours, value: stats.hoursLogged },
+            { label: t.projects.dashboard.hoursLogged, value: stats.hoursLogged ?? '–' },
           ],
           tabs: [
-            { id: 'activity', label: t.projects.members.recentActivity, content: <ActivityLog recentTasks={stats.recentTasks} /> },
+            { id: 'activity', label: t.projects.members.recentActivity, content: <ActivityLog recentTasks={stats.recentTasks ?? []} /> },
           ],
           defaultTab: 'activity',
         }}
