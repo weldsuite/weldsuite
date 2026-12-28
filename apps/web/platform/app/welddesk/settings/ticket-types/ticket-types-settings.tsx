@@ -186,11 +186,7 @@ export function TicketTypesSettings() {
     },
   ];
 
-  const listContent = isLoading ? (
-    <SettingsTabListSkeleton header={false} />
-  ) : isError && !ticketTypes ? (
-    <ErrorState onRetry={() => void refetch()} />
-  ) : (
+  let listContent = (
     <ListTable
       columns={columns}
       data={ticketTypes ?? []}
@@ -205,6 +201,8 @@ export function TicketTypesSettings() {
       headerWhenEmpty
     />
   );
+  if (isLoading) listContent = <SettingsTabListSkeleton header={false} />;
+  else if (isError && !ticketTypes) listContent = <ErrorState onRetry={() => void refetch()} />;
 
   return (
     <div className="flex-1 overflow-y-auto">

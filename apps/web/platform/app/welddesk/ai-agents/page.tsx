@@ -177,6 +177,24 @@ export default function VoiceAgentsPage() {
     },
   ];
 
+  let listContent = (
+    <ListTable
+      columns={columns}
+      data={agents}
+      // Framed like the other settings lists, and kept as a table (frame and
+      // column headers) with one line inside when there is nothing to list.
+      className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+      rowKey={(agent) => agent.id}
+      onRowClick={openEdit}
+      rowLabel={(agent) => format(tv.editAria, { name: agent.name })}
+      actions={actions}
+      emptyMessage={<span className="text-sm">{tv.emptyTitle}</span>}
+      headerWhenEmpty
+    />
+  );
+  if (isLoading) listContent = <SettingsTabListSkeleton header={false} />;
+  else if (isLoadingError) listContent = <ErrorState onRetry={() => void refetch()} />;
+
   return (
     <div className="h-full overflow-auto bg-background">
       <div className="space-y-6">
@@ -201,25 +219,7 @@ export default function VoiceAgentsPage() {
           .
         </p>
 
-        {isLoading ? (
-          <SettingsTabListSkeleton header={false} />
-        ) : isLoadingError ? (
-          <ErrorState onRetry={() => void refetch()} />
-        ) : (
-          <ListTable
-            columns={columns}
-            data={agents}
-            // Framed like the other settings lists, and kept as a table (frame and
-            // column headers) with one line inside when there is nothing to list.
-            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
-            rowKey={(agent) => agent.id}
-            onRowClick={openEdit}
-            rowLabel={(agent) => format(tv.editAria, { name: agent.name })}
-            actions={actions}
-            emptyMessage={<span className="text-sm">{tv.emptyTitle}</span>}
-            headerWhenEmpty
-          />
-        )}
+        {listContent}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
