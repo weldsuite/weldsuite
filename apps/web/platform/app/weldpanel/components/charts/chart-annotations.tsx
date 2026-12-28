@@ -258,7 +258,8 @@ function AnnotatedFrame({ scope, rows, children }: Readonly<ChartAnnotationsProp
   };
 
   return (
-    <div ref={wrapperRef} className="relative">
+    // A marker on the first or last point reaches past the plot, so the chart may draw outside its own box.
+    <div ref={wrapperRef} className="relative [&_.recharts-surface]:overflow-visible">
       {children(api)}
       {hoveredMark && hovered && <MarkCard mark={hoveredMark} at={hovered} chartWidth={wrapperRef.current?.clientWidth ?? 0} locale={language} />}
       {projectId !== '' && (creatingAt !== null || listing) && (

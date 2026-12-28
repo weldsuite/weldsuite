@@ -16,6 +16,7 @@ import { MetricPicker } from '@weldsuite/ui/components/metric-picker';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
 import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
 import {
+  formatShare,
   formatTrendEdge,
   formatTrendLabel,
   formatTrendSpan,
@@ -137,12 +138,11 @@ export default function WeldConnectDashboard() {
   }
 
   const count = new Intl.NumberFormat(locale);
-  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const formatCount = (value: number) => count.format(value);
   const runs = stats?.totalExecutions ?? 0;
   /** A run count's share of every run, under its figure. */
   const shareOfRuns = (value: number) =>
-    runs > 0 ? tf.shareOfExecutions.replace('{percent}', percent.format(value / runs)) : tf.noExecutionsYet;
+    runs > 0 ? tf.shareOfExecutions.replace('{percent}', formatShare(value, runs, locale)) : tf.noExecutionsYet;
 
   const metricLabels: Record<Metric, string> = {
     total: tc.seriesTotal,

@@ -220,7 +220,7 @@ function useListSearch(scopedVaultId: string | undefined) {
   return { search, pills, setSearch, changePills };
 }
 
-/** Passwords, or Passwords › Vaults › the vault when the list is the inside of one. */
+/** Passwords, or Vaults › the vault when the list is the inside of one. */
 function useListBreadcrumbs(
   tp: PasswordsT,
   scopedVaultId: string | undefined,
@@ -228,8 +228,7 @@ function useListBreadcrumbs(
   vaultLabel: (vault: WeldPassVault) => string,
 ) {
   usePassBreadcrumbs(
-    { label: tp('title'), href: scopedVaultId ? '/weldpass' : undefined },
-    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : null,
+    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : { label: tp('title') },
     scopedVault && { label: vaultLabel(scopedVault) },
   );
 }

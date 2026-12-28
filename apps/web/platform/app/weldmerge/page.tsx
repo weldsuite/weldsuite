@@ -19,6 +19,7 @@ import {
   useUpdateMergeInboxItem,
   type MergeInboxView,
 } from '@/hooks/queries/use-weldmerge-sync-queries';
+import { formatMediumDate } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { MergeSeverityBadge } from './security/components/security-badges';
@@ -159,7 +160,7 @@ export default function WeldMergeInboxPage() {
     return (
       <div className="flex h-full flex-col">
         {header}
-        <div className="p-6">
+        <div className="p-4">
           <EmptyState
             icon={GitPullRequest}
             title={tm.inbox.noConnectionTitle}
@@ -219,7 +220,7 @@ export default function WeldMergeInboxPage() {
                         ? `${item.pullRequest.repositoryFullName} #${item.pullRequest.number}`
                         : item.issue?.key}
                       {item.snoozedUntil &&
-                        ` · ${fill(tm.sync.inbox.snoozedUntil, { date: new Date(item.snoozedUntil).toLocaleDateString(language) })}`}
+                        ` · ${fill(tm.sync.inbox.snoozedUntil, { date: formatMediumDate(item.snoozedUntil, language) })}`}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
@@ -246,7 +247,7 @@ export default function WeldMergeInboxPage() {
       {selected ? (
         <InboxPreview item={selected} onBack={() => setSelectedId(null)} />
       ) : (
-        <div className="hidden h-full items-center justify-center text-sm text-muted-foreground md:flex">
+        <div className="hidden h-full w-full items-center justify-center p-6 text-center text-sm text-muted-foreground md:flex">
           {tm.inbox.selectItem}
         </div>
       )}

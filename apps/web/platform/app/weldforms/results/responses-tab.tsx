@@ -48,7 +48,7 @@ import { errorMessage } from './form-gate';
 import { FiltersPanel } from './filters-panel';
 import { EMPTY_FILTERS, activeFilterCount, toResponsesQuery, type ResponsesFilterState } from './filters';
 import { formatDuration } from './insights-tab';
-import { cellText, defaultVisibleKeys, fieldIndex, metaCell } from './response-cells';
+import { cellText, columnLabel, defaultVisibleKeys, fieldIndex, metaCell } from './response-cells';
 import { ResponseDrawer } from './response-drawer';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
@@ -152,7 +152,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
       delete rest.sort;
       const file = await exporter.mutateAsync({ ...rest, format: kind });
       saveBlob(file.blob, file.filename);
-      toast.success(trr.export, { id: toastId });
+      toast.success(trr.exported, { id: toastId });
     } catch (err) {
       toast.error(errorMessage(err, trr.exportFailed), { id: toastId });
     }
@@ -269,7 +269,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
                   onCheckedChange={(on) => toggleColumn(column, on === true)}
                   onSelect={(e) => e.preventDefault()}
                 >
-                  <span className="truncate">{column.label}</span>
+                  <span className="truncate">{columnLabel(column, trr.meta)}</span>
                 </DropdownMenuCheckboxItem>
               ))}
               <DropdownMenuSeparator />
@@ -315,7 +315,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
                   </TableHead>
                   {visibleColumns.map((column) => (
                     <TableHead key={column.key} className="whitespace-nowrap">
-                      {column.label}
+                      {columnLabel(column, trr.meta)}
                     </TableHead>
                   ))}
                   <TableHead className="w-28" />

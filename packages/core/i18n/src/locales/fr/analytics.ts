@@ -32,8 +32,9 @@ export const analytics: typeof en = {
   previousPeriod: 'Période précédente',
   asOf: 'Données de',
   refresh: 'Actualiser',
+  rangeCompare: '{range}, comparé à {previous}',
+  /** `{range}` is a range, or `rangeCompare`; only for a member in another time zone than the workspace. */
   description: '{range} (heure de {timeZone})',
-  descriptionCompare: '{range}, comparé à {previous} (heure de {timeZone})',
   empty: {
     title: 'Aucun chiffre sur cette période',
     description: 'Il n\'y a eu aucune activité sur cette période. Choisissez-en une autre.',

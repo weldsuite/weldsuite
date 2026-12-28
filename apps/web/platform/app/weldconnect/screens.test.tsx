@@ -100,6 +100,18 @@ describe('WeldConnect settings', () => {
 describe('WeldConnect analytics', () => {
   it('shows without any runs', () => {
     mount(<AnalyticsDashboardClient stats={null} trends={null} trendPeriod="day" errorStats={null} performanceMetrics={null} slowExecutions={[]} />);
-    expect(screen.getByRole('heading', { name: 'Analytics Dashboard' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument();
+    expect(screen.getByText('No executions yet')).toBeInTheDocument();
+    // Neither good nor bad news while there is nothing to count.
+    expect(document.querySelector('.text-red-600, .text-green-600')).toBeNull();
+  });
+
+  it('writes big numbers and long runs so they can be read', () => {
+    const stats = { totalExecutions: 5643, successfulExecutions: 5630, failedExecutions: 13, inProgressExecutions: 0 };
+    mount(<AnalyticsDashboardClient stats={stats} trends={null} trendPeriod="day" errorStats={null} performanceMetrics={{ averageDuration: 900, minDuration: 100, maxDuration: 3_726_000 }} slowExecutions={[]} />);
+    expect(screen.getByText('5,643')).toBeInTheDocument();
+    expect(screen.getByText('5,630 successful executions')).toBeInTheDocument();
+    expect(screen.getByText('99.8%')).toBeInTheDocument();
+    expect(screen.getByText(/Max 1h 2m/)).toBeInTheDocument();
   });
 });

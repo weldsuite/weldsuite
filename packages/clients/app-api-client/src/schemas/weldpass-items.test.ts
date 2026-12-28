@@ -355,6 +355,13 @@ describe('item form', () => {
     if (!result.success) expect(result.error.issues[0]?.message).toBe('Title is required');
   });
 
+  it('says how long a text may be, in the form’s own words', () => {
+    const messages = { titleRequired: 't', tooLong: (max: number) => `Maximaal ${max} tekens.` };
+    const tooLong = { ...emptyItemForm('login', 'v1'), title: 'x'.repeat(201) };
+    expect(createItemFormSchema(messages).safeParse(tooLong).error?.issues[0]?.message).toBe('Maximaal 200 tekens.');
+    expect(schema.safeParse(tooLong).error?.issues[0]?.message).toBe('Use at most 200 characters.');
+  });
+
   it('accepts an empty login apart from the title', () => {
     const values = { ...emptyItemForm('login', 'v1'), title: 'Acme' };
     expect(schema.safeParse(values).success).toBe(true);

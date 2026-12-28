@@ -11,9 +11,10 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import type { MergeReleaseDto, MergeReleaseStatus } from '@weldsuite/app-api-client/schemas/weldmerge-across';
 import { useMergeReleases } from '@/hooks/queries/use-weldmerge-across-queries';
 import { useMergeRepositories, useMergeTeams } from '@/hooks/queries/use-weldmerge-queries';
+import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter } from '@/lib/router';
-import { fill, relativeTime } from '../lib/format';
+import { relativeTime } from '../lib/format';
 import { WELDMERGE_SETTINGS_PATH } from '../lib/settings-path';
 import { ReleaseFormDialog } from './release-form-dialog';
 
@@ -69,7 +70,7 @@ export default function WeldMergeReleasesPage() {
       width: 'w-[9rem]',
       className: 'hidden sm:flex',
       cell: (release) => (
-        <span className="text-sm tabular-nums">{fill(tr.pullRequestCount, { count: release.pullRequestCount })}</span>
+        <span className="text-sm tabular-nums">{plural(release.pullRequestCount, tr.pullRequestCountForms, language)}</span>
       ),
     },
     {
@@ -105,7 +106,7 @@ export default function WeldMergeReleasesPage() {
     content = <ErrorState message={tr.loadFailed} retryLabel={tm.retry} onRetry={() => void releases.refetch()} />;
   } else if (noRepositories && rows.length === 0) {
     content = (
-      <div className="p-6">
+      <div className="p-4">
         <EmptyState
           icon={Rocket}
           title={tr.empty}

@@ -22,10 +22,10 @@ Build a workflow in the visual editor: pick a trigger, add steps, try it with a 
 ## Create the workflow
 
 1. Open **WeldConnect** → **Workflows**.
-2. Click **New Workflow**.
+2. Click **New workflow**.
 3. Enter a **Workflow Name** (for example "Welcome new leads") and create it.
 
-{% figure src="/images/help/weldconnect-create-workflow-dialog.png" alt="Create Workflow dialog over the Workflows page, with Welcome new leads typed as the Workflow Name" caption="Name the workflow and click Create Workflow; the editor opens next." /%}
+{% figure src="/images/help/weldconnect-create-workflow-dialog.png" alt="Create Workflow dialog over the Workflows page, with Welcome new leads typed as the Workflow Name" caption="Name the workflow and click Create workflow; the editor opens next." /%}
 
 The editor opens. It has three tabs: **Editor** (the canvas), **Executions** (this workflow's runs) and **Settings**.
 
@@ -82,7 +82,7 @@ The panel warns you when a field uses a variable that does not exist for this wo
 
 Use **WeldConnect** → **Variables** for values you reuse, like an API base URL or an API key.
 
-1. Click **Create Variable**.
+1. Click **New variable**.
 2. Enter a **Variable Name** in snake_case (for example `api_key`).
 3. Choose the **Scope**: **Global** (available to all workflows) or **Workflow** (only the workflow you select).
 4. Turn on **Secret** for API keys and passwords. A secret's value is never shown again after saving.

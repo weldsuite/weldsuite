@@ -27,7 +27,11 @@ const MARKER = /<!--welddocs:([A-Za-z0-9+/=]+)-->/;
 
 /** [from, to) of a story as clipboard data: HTML and text for other apps, the fragment itself for WeldDocs. */
 export function copyFragment(doc: DocModel, story: string, from: number, to: number): ClipboardPayload {
-  const content = doc.extract(story, from, to);
+  return copyContent(doc, doc.extract(story, from, to));
+}
+
+/** Content taken out of a document as clipboard data. */
+export function copyContent(doc: DocModel, content: Content): ClipboardPayload {
   const lists: Record<string, ListDef> = {};
   for (const [, props] of content.paras ?? []) addList(doc, props, lists);
   for (const s of Object.values(content.stories ?? {})) for (const [, props] of s.paras ?? []) addList(doc, props, lists);

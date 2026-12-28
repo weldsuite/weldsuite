@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 
 /*
  * The dashboard's chart is `ComparisonChart` from the UI library, which has no
@@ -78,6 +78,14 @@ describe('ComparisonChart', () => {
     expect(period).toHaveAttribute('data-dash', '');
     expect(period).not.toHaveAttribute('data-active-dot', 'false');
     expect(period).toHaveAttribute('data-stroke', 'var(--color-value)');
+  });
+
+  it('labels both ends of the period, and a single period once', () => {
+    renderChart();
+    expect(screen.getByTestId('x-axis')).toHaveAttribute('data-ticks', '["2026-01","2026-02"]');
+    cleanup();
+    renderChart(points.slice(0, 1));
+    expect(screen.getByTestId('x-axis')).toHaveAttribute('data-ticks', '["2026-01"]');
   });
 
   it('draws books with nothing booked as flat lines on the zero line, not as sample data', () => {

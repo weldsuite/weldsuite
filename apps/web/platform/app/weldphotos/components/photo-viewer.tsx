@@ -74,6 +74,8 @@ export interface PhotoViewerProps {
   photo: Photo;
   /** The photos it is among. */
   photos: readonly Photo[];
+  /** Where the open photo was in `photos`, when it is no longer among them. */
+  place?: number;
   onShow: (id: string) => void;
   onClose: () => void;
   onDownload: (photo: Photo) => void;
@@ -84,17 +86,20 @@ export interface PhotoViewerProps {
 }
 
 /** A photo over the whole screen: arrow keys, buttons or a swipe go to the next one. */
-export function PhotoViewer({ photo, photos, onShow, onClose, onDownload, onMore, actions }: Readonly<PhotoViewerProps>) {
+export function PhotoViewer({ photo, photos, place, onShow, onClose, onDownload, onMore, actions }: Readonly<PhotoViewerProps>) {
   const { t } = useI18n();
   const texts = t.weldphotos.viewer;
   const [showInfo, setShowInfo] = useState(false);
   const pressedAt = useRef<number | null>(null);
   const index = photos.findIndex((other) => other.id === photo.id);
-  const previous = index > 0 ? photos[index - 1] : undefined;
-  const next = index >= 0 ? photos[index + 1] : undefined;
+  // A photo that left the list was before the one now in its place.
+  const nextAt = index >= 0 ? index + 1 : place;
+  const previousAt = index >= 0 ? index - 1 : (place ?? 0) - 1;
+  const previous = previousAt >= 0 ? photos[previousAt] : undefined;
+  const next = nextAt === undefined ? undefined : photos[nextAt];
   usePreload([next, previous]);
 
-  const nearEnd = index >= photos.length - 5;
+  const nearEnd = (nextAt ?? 0) > photos.length - 5;
   useEffect(() => {
     if (nearEnd) onMore?.();
   }, [nearEnd, onMore]);

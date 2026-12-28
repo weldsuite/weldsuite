@@ -71,7 +71,6 @@ export const weldforms = {
     preview: 'Voorbeeld',
     publish: 'Publiceren',
     publishChanges: 'Wijzigingen publiceren',
-    published: 'Gepubliceerd',
     publishing: 'Publiceren…',
     reopen: 'Heropenen',
     closeForm: 'Formulier sluiten',

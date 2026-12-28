@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { ANIMATIONS, TRANSITIONS, animationPreset, transitionPreset, type EffectClass, type EffectNode, type EffectTrigger } from '@weldsuite/slides-engine';
 import { useI18n } from '@/lib/i18n/provider';
 import type { SlidesController } from '../model/slides-controller';
-import { CheckRow, FIELD, NumField, PanelSection, PanelShell } from './panel-ui';
+import { CheckRow, NumField, PanelSection, PanelShell, PickField } from './panel-ui';
 
 const TRIGGERS: EffectTrigger[] = ['click', 'withPrevious', 'afterPrevious'];
 /** The classes the picker offers (motion paths and media effects are made by import). */
@@ -36,26 +36,20 @@ export function AnimationsPanel({ controller: ctl }: { controller: SlidesControl
       {!ro && (
         <PanelSection title={tm.addAnimation}>
           {target ? (
-            <select
-              className={FIELD}
-              aria-label={tm.addAnimation}
+            <PickField<string>
+              label={tm.addAnimation}
+              hideLabel
               value=""
-              onChange={(e) => {
-                const [cls, preset] = e.target.value.split(':') as [EffectClass, string];
+              placeholder={tm.choosePreset}
+              groups={EFFECT_CLASSES_LIST.map((cls) => ({
+                label: tm.classes[cls],
+                options: ANIMATIONS.filter((a) => a.class === cls).map((a) => ({ value: `${cls}:${a.preset}`, label: (tm.animations as Record<string, string>)[a.preset] ?? a.preset })),
+              }))}
+              onChange={(value) => {
+                const [cls, preset] = value.split(':') as [EffectClass, string];
                 if (cls && preset) add(cls, preset);
               }}
-            >
-              <option value="">{tm.choosePreset}</option>
-              {EFFECT_CLASSES_LIST.map((cls) => (
-                <optgroup key={cls} label={tm.classes[cls]}>
-                  {ANIMATIONS.filter((a) => a.class === cls).map((a) => (
-                    <option key={`${cls}:${a.preset}`} value={`${cls}:${a.preset}`}>
-                      {(tm.animations as Record<string, string>)[a.preset] ?? a.preset}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            />
           ) : (
             <p className="text-muted-foreground">{tm.selectToAnimate}</p>
           )}
@@ -102,21 +96,23 @@ function EffectRow({ effect, index, count, name, controller: ctl }: { effect: Ef
       <p className="text-xs text-muted-foreground">
         {tm.classes[effect.class as 'entrance']} · {(tm.animations as Record<string, string>)[effect.preset] ?? effect.preset}
       </p>
-      <select className={FIELD} aria-label={tm.start} disabled={ro} value={effect.trigger} onChange={(e) => ctl.setEffect(effect.id, { trigger: e.target.value })}>
-        {TRIGGERS.map((trigger) => (
-          <option key={trigger} value={trigger}>
-            {tm.triggers[trigger as 'click']}
-          </option>
-        ))}
-      </select>
+      <PickField
+        label={tm.start}
+        hideLabel
+        disabled={ro}
+        value={effect.trigger}
+        options={TRIGGERS.map((trigger) => ({ value: trigger, label: tm.triggers[trigger as 'click'] }))}
+        onChange={(trigger) => ctl.setEffect(effect.id, { trigger })}
+      />
       {info?.options && (
-        <select className={FIELD} aria-label={tm.option} disabled={ro} value={effect.option ?? info.options[0]} onChange={(e) => ctl.setEffect(effect.id, { option: e.target.value })}>
-          {info.options.map((o) => (
-            <option key={o} value={o}>
-              {(tm.options as Record<string, string>)[o] ?? o}
-            </option>
-          ))}
-        </select>
+        <PickField<string>
+          label={tm.option}
+          hideLabel
+          disabled={ro}
+          value={effect.option ?? info.options[0] ?? ''}
+          options={info.options.map((o) => ({ value: o, label: (tm.options as Record<string, string>)[o] ?? o }))}
+          onChange={(option) => ctl.setEffect(effect.id, { option })}
+        />
       )}
       <div className="flex gap-2">
         <NumField label={tm.duration} value={(effect.duration ?? info?.duration ?? 500) / 1000} min={0} max={60} step={0.25} suffix="s" disabled={ro} onCommit={(s) => ctl.setEffect(effect.id, { duration: Math.round(s * 1000) })} />
@@ -164,13 +160,14 @@ export function TransitionsPanel({ controller: ctl }: { controller: SlidesContro
       </PanelSection>
       {current && preset?.options && (
         <PanelSection title={tm.option}>
-          <select className={FIELD} aria-label={tm.option} disabled={ro} value={current.option ?? preset.options[0]} onChange={(e) => ctl.setTransition({ ...current, option: e.target.value })}>
-            {preset.options.map((o) => (
-              <option key={o} value={o}>
-                {(tm.options as Record<string, string>)[o] ?? o}
-              </option>
-            ))}
-          </select>
+          <PickField<string>
+            label={tm.option}
+            hideLabel
+            disabled={ro}
+            value={current.option ?? preset.options[0] ?? ''}
+            options={preset.options.map((o) => ({ value: o, label: (tm.options as Record<string, string>)[o] ?? o }))}
+            onChange={(option) => ctl.setTransition({ ...current, option })}
+          />
         </PanelSection>
       )}
       {current && (

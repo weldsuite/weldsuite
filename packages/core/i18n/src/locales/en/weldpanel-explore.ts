@@ -88,6 +88,7 @@ export const weldpanelExplore = {
       labelPlaceholder: 'Conversion rate',
       remove: 'Remove formula {n}',
       invalid: 'Near character {position}: {message}',
+      completeHint: 'Correct the formula to see the results.',
       only: 'Show formulas only',
       onlyHint: 'Hide the series and show just the formulas.',
     },

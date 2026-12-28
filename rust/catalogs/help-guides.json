@@ -4180,7 +4180,7 @@
         },
         {
           "id": "create-the-workflow",
-          "text": "1. Open **WeldConnect** → **Workflows**.\n2. Click **New Workflow**.\n3. Enter a **Workflow Name** (for example \"Welcome new leads\") and create it.\n\nThe editor opens. It has three tabs: **Editor** (the canvas), **Executions** (this workflow's runs) and **Settings**.",
+          "text": "1. Open **WeldConnect** → **Workflows**.\n2. Click **New workflow**.\n3. Enter a **Workflow Name** (for example \"Welcome new leads\") and create it.\n\nThe editor opens. It has three tabs: **Editor** (the canvas), **Executions** (this workflow's runs) and **Settings**.",
           "title": "Create the workflow"
         },
         {
@@ -4195,7 +4195,7 @@
         },
         {
           "id": "use-data-from-earlier-steps",
-          "text": "Most fields accept **variables**: placeholders in double curly braces that are filled in when the step runs. Click **Variables** next to a field to pick one instead of typing it.\n\n| Variable | What it contains |\n| --- | --- |\n| `{{trigger.record.email}}` | A field of the record that started an Entity Event workflow |\n| `{{trigger.body.orderId}}` | A field of the JSON a webhook received |\n| `{{steps.<step>.contactId}}` | The output of an earlier step (each step lists its outputs in the picker) |\n| `{{loop.item}}` / `{{loop.index}}` | The current item and its position (starting at 0) inside a loop |\n| `{{variables.api_base_url}}` | A workflow variable or secret (see below) |\n\nThe panel warns you when a field uses a variable that does not exist for this workflow; it would be left empty when the step runs.\n\n### Variables and secrets\n\nUse **WeldConnect** → **Variables** for values you reuse, like an API base URL or an API key.\n\n1. Click **Create Variable**.\n2. Enter a **Variable Name** in snake_case (for example `api_key`).\n3. Choose the **Scope**: **Global** (available to all workflows) or **Workflow** (only the workflow you select).\n4. Turn on **Secret** for API keys and passwords. A secret's value is never shown again after saving.\n5. Enter the **Value** and save.\n\nUse it in any field as `{{variables.api_key}}`.",
+          "text": "Most fields accept **variables**: placeholders in double curly braces that are filled in when the step runs. Click **Variables** next to a field to pick one instead of typing it.\n\n| Variable | What it contains |\n| --- | --- |\n| `{{trigger.record.email}}` | A field of the record that started an Entity Event workflow |\n| `{{trigger.body.orderId}}` | A field of the JSON a webhook received |\n| `{{steps.<step>.contactId}}` | The output of an earlier step (each step lists its outputs in the picker) |\n| `{{loop.item}}` / `{{loop.index}}` | The current item and its position (starting at 0) inside a loop |\n| `{{variables.api_base_url}}` | A workflow variable or secret (see below) |\n\nThe panel warns you when a field uses a variable that does not exist for this workflow; it would be left empty when the step runs.\n\n### Variables and secrets\n\nUse **WeldConnect** → **Variables** for values you reuse, like an API base URL or an API key.\n\n1. Click **New variable**.\n2. Enter a **Variable Name** in snake_case (for example `api_key`).\n3. Choose the **Scope**: **Global** (available to all workflows) or **Workflow** (only the workflow you select).\n4. Turn on **Secret** for API keys and passwords. A secret's value is never shown again after saving.\n5. Enter the **Value** and save.\n\nUse it in any field as `{{variables.api_key}}`.",
           "title": "Use data from earlier steps"
         },
         {
@@ -5813,7 +5813,7 @@
         },
         {
           "id": "create-folders-and-documents",
-          "text": "The **New** menu also has:\n\n- **New Folder** (in **My Drive**): enter a **Folder name** and click **Create**. The folder is made inside the folder you have open.\n- **New document**: creates an **Untitled document** in the open folder and opens it in the document editor.\n\nFile and folder names can't contain `/ \\ : * ? \" < > |`, and two files in one folder can't share a name, whatever the capitals.",
+          "text": "The **New** menu also has:\n\n- **New folder** (in **My Drive**): enter a **Folder name** and click **Create**. The folder is made inside the folder you have open.\n- **New document**: creates an **Untitled document** in the open folder and opens it in the document editor.\n- **New spreadsheet** and **New whiteboard**: create an untitled one in the open folder and open it.\n\nFile and folder names can't contain `/ \\ : * ? \" < > |`, and two files in one folder can't share a name, whatever the capitals.",
           "title": "Create folders and documents"
         },
         {
@@ -10494,7 +10494,7 @@
         },
         {
           "id": "place-fields",
-          "text": "1. Under **Fields**, choose the **Signer** the field is for. Each signer has their own colour.\n2. Pick a field type.\n3. Click on a page to place it. Press Esc to stop placing.\n4. Drag a field to move it, or drag its corner to resize it.\n5. Click **Save**.\n\n| Field | What the signer does |\n| --- | --- |\n| **Signature** | Signs: draws, types or uploads a signature |\n| **Initials** | Adds their initials |\n| **Date signed** | Nothing: filled in with the signing date |\n| **Name** | Nothing: filled in with their name |\n| **Email** | Nothing: filled in with their email address |\n| **Text** | Types text |\n| **Checkbox** | Ticks a box |\n\nClick a placed field to change it under **Selected field**: who fills it in (**Filled in by**), whether it is **Required**, and for text and checkboxes a **Label** that the signer sees. New fields are required, except checkboxes. **Delete field** removes it.\n\nEvery signer needs at least one **Signature** field.",
+          "text": "1. Under **Fields**, choose the **Signer** the field is for. Each signer has their own colour.\n2. Pick a field type.\n3. Click on a page to place it. Press Esc to stop placing.\n4. Drag a field to move it, or drag its corner to resize it. With the keyboard, the arrow keys move the selected field and **Shift** with an arrow key resizes it.\n5. Click **Save**.\n\n| Field | What the signer does |\n| --- | --- |\n| **Signature** | Signs: draws, types or uploads a signature |\n| **Initials** | Adds their initials |\n| **Date signed** | Nothing: filled in with the signing date |\n| **Name** | Nothing: filled in with their name |\n| **Email** | Nothing: filled in with their email address |\n| **Text** | Types text |\n| **Checkbox** | Ticks a box |\n\nClick a placed field to change it under **Selected field**: who fills it in (**Filled in by**), whether it is **Required**, and for text and checkboxes a **Label** that the signer sees. New fields are required, except checkboxes. **Delete field** removes it.\n\nEvery signer needs at least one **Signature** field.",
           "title": "Place fields"
         },
         {

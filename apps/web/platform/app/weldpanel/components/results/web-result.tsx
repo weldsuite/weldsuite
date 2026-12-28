@@ -20,10 +20,10 @@ export function WebKpis({ result, loading }: Readonly<{ result: PanelWebResult |
   const totals = result?.totals;
   const previous = result?.previousTotals ?? null;
 
-  const note = (current: number | undefined, before: number | undefined) =>
+  const note = (current: number | undefined, before: number | undefined, lowerIsBetter = false) =>
     current !== undefined && before !== undefined && result?.previousTotals ? (
       <span className="inline-flex items-center gap-1">
-        <ChangeBadge current={current} previous={before} /> {tk.vsPrevious}
+        <ChangeBadge current={current} previous={before} lowerIsBetter={lowerIsBetter} /> {tk.vsPrevious}
       </span>
     ) : undefined;
 
@@ -35,7 +35,7 @@ export function WebKpis({ result, loading }: Readonly<{ result: PanelWebResult |
         { key: 'visitors', label: tk.visitors, value: totals ? formatNumber(totals.visitors, language) : '', note: note(totals?.visitors, previous?.visitors) },
         { key: 'visits', label: tk.visits, value: totals ? formatNumber(totals.visits, language) : '', note: note(totals?.visits, previous?.visits) },
         { key: 'pageviews', label: tk.pageviews, value: totals ? formatNumber(totals.pageviews, language) : '', note: note(totals?.pageviews, previous?.pageviews) },
-        { key: 'bounceRate', label: tk.bounceRate, value: totals ? formatPercent(totals.bounceRate, language) : '', note: note(totals?.bounceRate, previous?.bounceRate) },
+        { key: 'bounceRate', label: tk.bounceRate, value: totals ? formatPercent(totals.bounceRate, language) : '', note: note(totals?.bounceRate, previous?.bounceRate, true) },
         {
           key: 'visitDuration',
           label: tk.visitDuration,
