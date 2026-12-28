@@ -68,6 +68,7 @@ export default function HelpdeskWorkflowEditPage() {
 
   return (
     <HelpdeskWorkflowEditorClient
+      key={workflow.id}
       workflow={toHelpdeskWorkflow(workflow)}
       workspaceMembers={workspaceMembers}
       workflowVariables={workflowVariables}

@@ -131,6 +131,29 @@ pub(crate) struct ActionCtx<'a> {
     pub(crate) loop_scope: Option<(&'a Value, usize)>,
 }
 
+impl ActionCtx<'_> {
+    /// The page `path` of this workspace as a full link, which also opens
+    /// from an email or another service. An install that sets no
+    /// `PUBLIC_APP_URL` keeps the path.
+    pub(crate) fn app_link(&self, path: &str) -> String {
+        match self.deps.env.get("PUBLIC_APP_URL") {
+            Some(base) if !base.is_empty() => {
+                weldsuite_emails::workspace_app_url(base, Some(&self.info.workspace_id), path)
+            }
+            _ => path.to_owned(),
+        }
+    }
+}
+
+/// `link` as the path inside the app when it starts with `root`
+/// ([`ActionCtx::app_link`] of `/`), which is what a notification
+/// opens. Any other link stays as it is.
+fn app_path<'l>(root: &str, link: &'l str) -> &'l str {
+    link.strip_prefix(root.trim_end_matches('/'))
+        .filter(|path| path.starts_with('/'))
+        .unwrap_or(link)
+}
+
 type ActionResult = Result<Value, ActionError>;
 
 /// `executeAction(actionType, inputs, context)`.
@@ -748,7 +771,8 @@ async fn send_notification(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -> 
             .filter(|v| truthy(v))
             .map(|v| as_text(Some(v)))
     };
-    let action_url = optional("actionUrl");
+    let action_url =
+        optional("actionUrl").map(|link| app_path(&ctx.app_link("/"), &link).to_owned());
     let entity_type = optional("entityType");
     let entity_id = optional("entityId");
     let icon = optional("icon").unwrap_or_else(|| "workflow".into());
@@ -1523,6 +1547,24 @@ async fn fetch(
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_notification_opens_an_app_link_as_its_path() {
+        let root = "https://app.acme.test/w/org_1/";
+        let path = |link| app_path(root, link);
+        assert_eq!(
+            path("https://app.acme.test/w/org_1/weldflow/task/t1"),
+            "/weldflow/task/t1"
+        );
+        for kept in [
+            "/weldflow/task/t1",
+            "https://app.acme.test/w/org_12/weldcrm",
+            "https://example.com/a",
+        ] {
+            assert_eq!(path(kept), kept);
+        }
+        assert_eq!(app_path("/", "/weldcrm"), "/weldcrm");
+    }
 
     #[test]
     fn comparisons_follow_the_condition_step() {

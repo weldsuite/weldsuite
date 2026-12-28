@@ -8,13 +8,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/component
 import { Flag } from '@weldsuite/ui/components/flag';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
 import { cn } from '@/lib/utils';
-import { useUserPreferences, useUpdateTheme, useUpdateFontSize } from '@/hooks/queries/use-settings-queries';
+import { useUserPreferences, useUpdateTheme, useUpdateFontSize, useUpdateUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { useTheme } from '@/hooks/use-theme';
 import { toast } from 'sonner';
 import { pickerLanguages, languageNames, localeConfig, type Language } from '@/lib/i18n/locales';
 import { languageFlags } from '@/lib/i18n/language-flags';
 import { useI18n } from '@/lib/i18n/provider';
-import { useAppApiClient } from '@/lib/api/use-app-api';
 import { SettingsAppearanceSkeleton } from '@/app/settings/skeletons';
 
 type ThemePreference = 'light' | 'dark' | 'system';
@@ -24,7 +23,7 @@ export default function AppearanceSettingsPage() {
   const [fontSize, setFontSize] = React.useState([16]);
   const { setTheme: setAppTheme } = useTheme();
   const { language, setLanguage, t } = useI18n();
-  const { getClient } = useAppApiClient();
+  const savePreferences = useUpdateUserPreferences();
   const ta = t.settings.appearance;
   const [languageOpen, setLanguageOpen] = React.useState(false);
   const languageId = React.useId();
@@ -50,9 +49,9 @@ export default function AppearanceSettingsPage() {
     if (locale === language) return;
     try {
       setLanguage(locale);
-      const client = await getClient();
-      // app-api PUT /api/user-preferences (was /settings/preferences).
-      await client.put('/user-preferences', { language: locale });
+      // Refreshes the cached preferences too: the next load starts from them,
+      // and would switch back to the old language.
+      await savePreferences.mutateAsync({ language: locale });
     } catch {
       toast.error(ta.messages.languageError);
     }

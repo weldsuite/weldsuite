@@ -10934,6 +10934,7 @@ dependencies = [
  "weldsuite-crm-domain",
  "weldsuite-db",
  "weldsuite-desk-domain",
+ "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-flow-domain",
  "weldsuite-i18n",

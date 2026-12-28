@@ -10,9 +10,8 @@
 //! ```
 //!
 //! The server works out a line's amounts in whole cents, so both backends
-//! write the same text. Each change publishes `purchase_order` `updated`,
-//! as the header's own update does; the purchase order's totals are not
-//! recomputed.
+//! write the same text. Each change recomputes the purchase order's totals and
+//! publishes `purchase_order` `updated`, as the header's own update does.
 
 use std::sync::Arc;
 
@@ -24,8 +23,9 @@ use axum::routing::{delete, get, patch, post};
 use http::HeaderMap;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
+use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events::PURCHASE_ORDER_UPDATED;
-use weldsuite_db::orm;
+use weldsuite_db::{orm, utc_timestamp};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{Created, Data, List, NoContent, Pagination, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -33,6 +33,7 @@ use weldsuite_schema::tenant::{projects, purchase_order_items as items};
 
 use crate::crud::write_failed;
 use crate::po_receive::load_items;
+use crate::po_totals::recompute_po_totals;
 use crate::tables::{PURCHASE_ORDER_ITEMS, PURCHASE_ORDERS};
 use crate::{Caller, Refusal, StashState, internal, now, validate};
 
@@ -344,6 +345,13 @@ async fn check_project(caller: &Caller, project: &Field<String>) -> Result<(), R
     Ok(())
 }
 
+/// The header's totals after one of its lines changed.
+async fn refresh_totals(caller: &Caller, id: &str) -> Result<(), sea_orm::DbErr> {
+    let at = utc_timestamp(OffsetDateTime::now_utc());
+    recompute_po_totals(&orm(&caller.db), id, at).await?;
+    Ok(())
+}
+
 /// `publishPurchaseOrderUpdated`: the header's own update event.
 fn publish_updated(caller: &Caller, state: &StashState, order: &Value) {
     let id = order["id"].as_str().unwrap_or_default();
@@ -449,6 +457,9 @@ async fn create(
         Ok(row) => row,
         Err(error) => return write_failed(&error, FAILED),
     };
+    if let Err(error) = refresh_totals(&caller, &id).await {
+        return internal(&error, FAILED);
+    }
     publish_updated(&caller, &state, &order);
     Created(row).into_response()
 }
@@ -534,6 +545,9 @@ async fn update(
         Ok(None) => return Refusal::not_found(LINE, &item_id).respond(FAILED),
         Err(error) => return write_failed(&error, FAILED),
     };
+    if let Err(error) = refresh_totals(&caller, &id).await {
+        return internal(&error, FAILED);
+    }
     publish_updated(&caller, &state, &order);
     Data(row).into_response()
 }
@@ -555,6 +569,9 @@ async fn remove(
         .exec(&orm(&caller.db))
         .await
     {
+        return internal(&error, FAILED);
+    }
+    if let Err(error) = refresh_totals(&caller, &id).await {
         return internal(&error, FAILED);
     }
     publish_updated(&caller, &state, &order);

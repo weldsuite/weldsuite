@@ -4416,7 +4416,7 @@
                 "projectId": "prj_launch",
                 "taskId": "<id:task>",
                 "title": "Onboard Acme",
-                "url": "/weldflow/task/<id:task>"
+                "url": "https://app.acme.test/w/org_test/weldflow/task/<id:task>"
               }
             },
             "started": true,
@@ -5223,7 +5223,7 @@
               "projectId": "prj_launch",
               "taskId": "<id:task>",
               "title": "Onboard Acme",
-              "url": "/weldflow/task/<id:task>"
+              "url": "https://app.acme.test/w/org_test/weldflow/task/<id:task>"
             },
             "retry_count": 0,
             "status": "completed",
