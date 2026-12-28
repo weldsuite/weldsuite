@@ -6,6 +6,7 @@ import { FloatingSaveBarDock, FloatingSaveBarProvider } from '@weldsuite/ui/comp
 import { useI18n } from '@/lib/i18n/provider';
 import { isBusinessSettingsPath } from '@/lib/personal-settings';
 import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
+import { useCustomObject } from '@/hooks/queries/use-custom-objects-queries';
 import { buildBreadcrumbSegments } from './breadcrumbs';
 import { DESK_SETTINGS_GRID_CLASS, getContentWrapperClassName } from './content-wrapper';
 
@@ -66,6 +67,10 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
     if (isLeftOut) router.replace('/settings');
   }, [isLeftOut, router]);
 
+  // The object whose page is open, for the trail.
+  const objectId = /^\/settings\/custom-objects\/([^/]+)/.exec(pathname)?.[1];
+  const { data: customObject } = useCustomObject(objectId);
+
   // The same pages under the titles the menu gives them.
   const menu = isPersonal
     ? { ...ts.menu, teamMembers: ts.menu.members, businessSettings: ts.menu.workspaceDetails }
@@ -86,6 +91,7 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
     '/settings/apps/welddesk/asset-register': t.helpdesk.assets.settingsTitle,
     '/settings/apps/welddesk/bi-connector': t.deskBi.title,
     '/settings/apps/weldbooks/payment-runs': t.weldbooksUs.settingsPage.tabs.paymentRuns,
+    ...(customObject ? { [`/settings/custom-objects/${objectId}`]: customObject.labelPlural } : {}),
   });
   const memberPanelWidth = useMemberPanelWidth();
 

@@ -2206,6 +2206,8 @@ export const sweep = {
     "taskDeleted": "Task deleted",
     "taskDuplicated": "Task duplicated",
     "taskNotFound": "This task could not be found, or you do not have access to it.",
+    "recordNotFound": "This record could not be found. It may have been deleted, or you do not have access to it.",
+    "recordLoadFailed": "This record could not be loaded.",
     "tasksTab": "Tasks",
     "teamMemberFallback": "Team member",
     "ticketFallbackTitle": "Ticket",

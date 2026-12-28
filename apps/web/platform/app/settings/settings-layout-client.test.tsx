@@ -26,6 +26,7 @@ vi.mock('@/lib/i18n/provider', () => ({
     },
   }),
 }));
+vi.mock('@/hooks/queries/use-custom-objects-queries', () => ({ useCustomObject: () => ({ data: undefined }) }));
 vi.mock('./breadcrumbs', () => ({ buildBreadcrumbSegments: () => [] }));
 vi.mock('@/components/breadcrumb-header', () => ({ BreadcrumbHeader: () => null }));
 // The real ModuleContent also mounts the object-panel and drawer hosts; only

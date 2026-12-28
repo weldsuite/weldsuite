@@ -157,14 +157,23 @@ export interface EntityGridConfig<TEntity> {
   renderRowContextMenu?: (entity: TEntity) => React.ReactNode;
 }
 
+/** What the grid shows, for an export of the view. */
+export interface GridExportView<TEntity> {
+  /** The visible columns, in the order shown. */
+  columns: GridColumnDef<TEntity>[];
+  /** The rows the toolbar's filters let through (the export fetches more rows than the grid holds). */
+  filterRows: (rows: TEntity[]) => TEntity[];
+}
+
 // Actions that the grid can perform
 export interface EntityGridActions<TEntity> {
   onUpdateEntity: (id: string, updates: Record<string, unknown>) => Promise<{ success: boolean; error?: string }>;
   onDeleteEntity: (id: string) => Promise<{ success: boolean; error?: string }>;
   onBulkDelete?: (ids: string[]) => Promise<void>;
   onBulkStatusUpdate?: (ids: string[], status: string) => Promise<void>;
-  onExportCSV?: () => Promise<void>;
-  onExportExcel?: () => Promise<void>;
+  /** Exports the rows and columns of `view`, what the grid shows. */
+  onExportCSV?: (view: GridExportView<TEntity>) => Promise<void>;
+  onExportExcel?: (view: GridExportView<TEntity>) => Promise<void>;
   onImport?: () => void;
   onRowClick?: (entity: TEntity) => void;
   onAddToList?: (ids: string[], listId: string) => Promise<void>;

@@ -43,6 +43,9 @@ import { asText } from '@weldsuite/text';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 import { calendarDayInputValue, parseCalendarDay } from '@/lib/calendar-day';
+import { MemberSelect } from '@/components/team/member-select';
+import { FileFieldControl } from './file-field';
+import { formatFieldCurrency, formatFieldNumber } from './field-values';
 
 interface CustomFieldsSidebarSectionProps {
   entityType: string;
@@ -557,6 +560,21 @@ export function MultiSelectControl({
   );
 }
 
+/** A Person or File field: picking someone, or attaching a file, saves at once. */
+function ReferenceControl({ ctx }: Readonly<{ ctx: FieldContext }>) {
+  const { def, value, isSaving, onImmediateSave } = ctx;
+  return def.fieldType === 'file' ? (
+    <FileFieldControl label={def.name} value={value} disabled={isSaving} onChange={onImmediateSave} />
+  ) : (
+    <MemberSelect
+      value={asText(value)}
+      disabled={isSaving}
+      onChange={(userId) => onImmediateSave(userId || null)}
+      className="h-8"
+    />
+  );
+}
+
 const ROW_EDITOR_CLASS = 'flex items-center gap-1.5';
 const STACKED_EDITOR_CLASS = 'flex items-center gap-1.5 mt-0.5';
 
@@ -607,6 +625,9 @@ function RowCell({ ctx, placeholder }: Readonly<{ ctx: FieldContext; placeholder
           className="flex flex-wrap gap-1"
         />
       );
+    case 'user_ref':
+    case 'file':
+      return <ReferenceControl ctx={ctx} />;
     default:
       // date, text, textarea, email, phone, url, number, currency
       return isEditing ? (
@@ -724,6 +745,16 @@ function StackedField({ ctx }: Readonly<{ ctx: FieldContext }>) {
           />
         </LabeledField>
       );
+    // Person and file: a picker, saved at once
+    case 'user_ref':
+    case 'file':
+      return (
+        <LabeledField name={def.name}>
+          <div className="mt-0.5">
+            <ReferenceControl ctx={ctx} />
+          </div>
+        </LabeledField>
+      );
     default:
       // Date and text-like fields (text, textarea, email, phone, url, number, currency)
       if (isEditing) {
@@ -791,21 +822,10 @@ function renderDisplayValue(def: CustomFieldDefinition, value: unknown, hasValue
       );
 
     case 'number':
-      return <span className="text-sm">{Number(value).toLocaleString(getIntlLocale(getLocale()))}</span>;
+      return <span className="text-sm">{formatFieldNumber(value)}</span>;
 
-    case 'currency': {
-      const config = def.config as { currency?: string } | null;
-      const currency = config?.currency || 'EUR';
-      try {
-        const formatted = new Intl.NumberFormat(getIntlLocale(getLocale()), {
-          style: 'currency',
-          currency,
-        }).format(Number(value));
-        return <span className="text-sm">{formatted}</span>;
-      } catch {
-        return <span className="text-sm">{String(value)}</span>;
-      }
-    }
+    case 'currency':
+      return <span className="text-sm">{formatFieldCurrency(def, value)}</span>;
 
     default:
       return <span className="text-sm">{String(value)}</span>;

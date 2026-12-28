@@ -6,6 +6,7 @@ import { PreviewModeProvider, type PreviewMode } from '@/contexts/preview-mode-c
 import { PlatformShell } from '@/components/layout/platform-shell';
 import { previewInstalledApps } from '@/app/preview/help-docs/fixtures';
 import { useCustomObjects } from '@/hooks/queries/use-custom-objects-queries';
+import LayoutComponent from '@/app/weldobjects/layout';
 import type { InstalledApp } from '@/lib/api/apps';
 
 const PREVIEW_MODE: PreviewMode = { basePath: '/preview', token: 'preview' };
@@ -46,7 +47,9 @@ export const Route = createFileRoute('/preview/objects')({
         <PermissionProvider permissions={['*']} isLoading={false} role="OWNER">
           <div data-video-frame data-screenshot-frame className="h-screen w-screen overflow-hidden">
             <PlatformShell embedded>
-              <Outlet />
+              <LayoutComponent>
+                <Outlet />
+              </LayoutComponent>
             </PlatformShell>
           </div>
         </PermissionProvider>

@@ -28,6 +28,17 @@ describe('buildBreadcrumbSegments', () => {
     expect(labels('/settings/business')).toEqual([en.settings.title, 'Business Settings']);
   });
 
+  it('names a custom object, and never shows its id', () => {
+    const path = '/settings/custom-objects/cobj_mj4k2x9a7f3kq2wd';
+    const { title, menu } = en.settings;
+    expect(labels(path)).toEqual([title, menu.customObjects]);
+    expect(buildBreadcrumbSegments(path, title, menu, { [path]: 'Machines' })).toEqual([
+      { label: title, href: '/settings' },
+      { label: menu.customObjects, href: '/settings/custom-objects' },
+      { label: 'Machines' },
+    ]);
+  });
+
   it('follows the active locale', () => {
     const segments = buildBreadcrumbSegments('/settings/general', nl.settings.title, nl.settings.menu);
     expect(segments.at(-1)?.label).toBe(nl.settings.menu.businessSettings);

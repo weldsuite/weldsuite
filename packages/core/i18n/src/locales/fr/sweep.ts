@@ -2204,6 +2204,8 @@ export const sweep = {
     taskDeleted: 'Tâche supprimée',
     taskDuplicated: 'Tâche dupliquée',
     taskNotFound: "Cette tâche est introuvable ou vous n'y avez pas accès.",
+    recordNotFound: "Cette fiche est introuvable. Elle a peut-être été supprimée ou vous n’y avez pas accès.",
+    recordLoadFailed: "Cette fiche n’a pas pu être chargée.",
     tasksTab: 'Tâches',
     teamMemberFallback: "Membre de l'équipe",
     ticketFallbackTitle: 'Ticket',

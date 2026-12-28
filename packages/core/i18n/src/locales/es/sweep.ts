@@ -2204,6 +2204,8 @@ export const sweep = {
     taskDeleted: 'Tarea eliminada',
     taskDuplicated: 'Tarea duplicada',
     taskNotFound: 'No se pudo encontrar esta tarea o no tienes acceso a ella.',
+    recordNotFound: "No se pudo encontrar este registro. Puede que se haya eliminado o que no tengas acceso a él.",
+    recordLoadFailed: "No se pudo cargar este registro.",
     tasksTab: 'Tareas',
     teamMemberFallback: 'Miembro del equipo',
     ticketFallbackTitle: 'Ticket',

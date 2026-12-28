@@ -24,6 +24,7 @@ export const weldobjects = {
     addFields: 'Add fields',
     open: 'Open',
     deletedMany: '{count} records deleted',
+    search: 'Search {objects}…',
   },
 
   // Record detail (/objects/:slug/:recordId)
@@ -58,6 +59,14 @@ export const weldobjects = {
     cancel: 'Cancel',
     save: 'Save',
     saving: 'Saving…',
+  },
+
+  // A File field, in every form and panel
+  fileField: {
+    attach: 'Attach file',
+    remove: 'Remove {name}',
+    uploading: 'Uploading…',
+    uploadFailed: 'Could not upload {name}',
   },
 
   // Object creation dialog

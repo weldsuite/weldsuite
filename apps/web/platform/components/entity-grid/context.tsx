@@ -31,8 +31,9 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQueryClient } from '@tanstack/react-query';
 import { gridViewQueryKey } from '@/hooks/queries/use-settings-queries';
 import { useGridViewPersistence, type GridViewPayload } from './use-grid-view-persistence';
+import { applyColumnOrder, readStoredColumnOrder, writeStoredColumnOrder } from './column-order';
 import { reconcileSavedVisibility, reconcileSavedWidths, sameRecord } from './saved-view';
-import { matchesFilter } from './utils/grid-filter';
+import { filterGridRows } from './utils/grid-filter';
 import { caughtUpFields, dropFields, pickFields, type SavedUpdate } from './utils/optimistic-updates';
 
 // Create the context with a generic type
@@ -240,7 +241,12 @@ export function GridProvider<TEntity>({
   }, [config.columns, config.initialColumnWidths]);
 
   // State — apply saved visibility from server on first render
-  const [columns, setColumns] = useState<GridColumnDef<TEntity>[]>(() => applyInitialVisibility(config.columns));
+  // The order the user gave the columns, null while it is the config's own.
+  const [storedColumnOrder] = useState(() => readStoredColumnOrder(gridName));
+  const columnOrderRef = useRef(storedColumnOrder);
+  const [columns, setColumns] = useState<GridColumnDef<TEntity>[]>(() =>
+    applyColumnOrder(applyInitialVisibility(config.columns), storedColumnOrder),
+  );
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>(initialColumnWidths);
   const [tickedRows, setSelectedRows] = useState<Set<string>>(new Set());
   // editingCell lives in an external store (editing-store.ts) so that only the
@@ -358,7 +364,7 @@ export function GridProvider<TEntity>({
       // Keep any purely local columns (e.g. addColumn-created) that aren't in config
       const configIds = new Set(config.columns.map((c) => c.id));
       const localOnly = prev.filter((c) => !configIds.has(c.id));
-      return [...merged, ...localOnly];
+      return applyColumnOrder([...merged, ...localOnly], columnOrderRef.current);
     });
 
     // Also sync widths for new columns (prefer saved widths over defaults)
@@ -379,20 +385,10 @@ export function GridProvider<TEntity>({
   const getVisibleColumns = useCallback(() => visibleColumns, [visibleColumns]);
 
   // Filter entities based on active filters
-  const filteredEntities = useMemo(() => {
-    if (filters.length === 0) return entities;
-
-    return entities.filter((entity) => {
-      return filters.every((filter) => {
-        if (!filter.field || !filter.operator) return true;
-
-        const column = columns.find((c) => c.id === filter.field);
-        if (!column) return true;
-
-        return matchesFilter(column.getValue(entity), filter);
-      });
-    });
-  }, [entities, filters, columns]);
+  const filteredEntities = useMemo(
+    () => filterGridRows(entities, filters, columns),
+    [entities, filters, columns],
+  );
 
   // The ticked rows that are shown. Every action on the selection takes these,
   // so it never reaches a row that a search or filter hides.
@@ -631,25 +627,23 @@ export function GridProvider<TEntity>({
 
   // Handle move column
   const handleMoveColumn = useCallback((fieldId: string, direction: 'left' | 'right') => {
-    setColumns((prev) => {
-      const currentIndex = prev.findIndex((c) => c.id === fieldId);
-      if (currentIndex === -1) return prev;
+    const current = latestRef.current.columns;
+    const currentIndex = current.findIndex((c) => c.id === fieldId);
+    if (currentIndex === -1) return;
 
-      // The next column that is shown: changing places with a hidden one would
-      // look as if nothing happened.
-      const step = direction === 'left' ? -1 : 1;
-      let newIndex = currentIndex + step;
-      while (prev[newIndex]?.visible === false) newIndex += step;
-      if (newIndex < 0 || newIndex >= prev.length) return prev;
+    // The next column that is shown: changing places with a hidden one would
+    // look as if nothing happened.
+    const step = direction === 'left' ? -1 : 1;
+    let newIndex = currentIndex + step;
+    while (current[newIndex]?.visible === false) newIndex += step;
+    if (newIndex < 0 || newIndex >= current.length) return;
 
-      const newColumns = [...prev];
-      [newColumns[currentIndex], newColumns[newIndex]] = [
-        newColumns[newIndex],
-        newColumns[currentIndex],
-      ];
-      return newColumns;
-    });
-  }, []);
+    const order = current.map((c) => c.id);
+    [order[currentIndex], order[newIndex]] = [order[newIndex]!, order[currentIndex]!];
+    columnOrderRef.current = order;
+    writeStoredColumnOrder(gridName, order);
+    setColumns((prev) => applyColumnOrder(prev, order));
+  }, [gridName]);
 
   // Handle column resize
   const handleColumnResize = useCallback((fieldId: string, width: number) => {
@@ -668,8 +662,15 @@ export function GridProvider<TEntity>({
       const column = columns.find((c) => c.id === fieldId);
       if (!column) return '';
 
-      const allValues = entities.map((entity) => {
-        if (column.isCustom) {
+      // How many rows there are, not how many are loaded so far.
+      const total = pagination?.totalCount ?? pagination?.total;
+      if (calculationType === 'count' && filters.length === 0 && total !== undefined) {
+        return `${Math.max(total, entities.length)}`;
+      }
+
+      const allValues = filteredEntities.map((entity) => {
+        // Only a column added in the grid itself keeps its values here.
+        if (column.isCustom && column.id.startsWith('custom_')) {
           return customFieldData[config.getEntityId(entity)]?.[fieldId];
         }
         return column.getCalcValue ? column.getCalcValue(entity) : column.getValue(entity);
@@ -677,12 +678,12 @@ export function GridProvider<TEntity>({
 
       // One currency across the rows: show the figure in it.
       const codes = column.getCurrency
-        ? new Set(entities.map((entity) => column.getCurrency?.(entity)).filter(Boolean))
+        ? new Set(filteredEntities.map((entity) => column.getCurrency?.(entity)).filter(Boolean))
         : new Set<string>();
       const currencyCode = codes.size === 1 ? (codes.values().next().value as string) : undefined;
       return computeCalculation(allValues, fieldType, calculationType, currencyCode);
     },
-    [columns, entities, customFieldData, config]
+    [columns, entities, filteredEntities, filters, pagination, customFieldData, config]
   );
 
   // Build state object. editingCell is kept on the type for compat but always null

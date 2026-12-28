@@ -1251,7 +1251,7 @@ export function MyTasksClient({
       <div
         key={task.id}
         className={cn(
-          "relative flex items-center gap-4 py-3 pr-4 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer group",
+          "relative flex items-center gap-4 py-3 pr-4 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer group max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1.5",
           !isSubtask && "border-b border-gray-200/70 dark:border-border",
           task.status === 'done' && "opacity-50"
         )}
@@ -1275,7 +1275,7 @@ export function MyTasksClient({
         </div>
 
         {/* Task Title */}
-        <div className="min-w-[200px] flex-1 flex items-center gap-2">
+        <div className="min-w-[200px] flex-1 flex items-center gap-2 max-md:min-w-0 max-md:basis-[calc(100%-2rem)]">
           {task.number != null && (
             <TaskNumberBadge number={task.number} className="h-[18px] flex-shrink-0 py-0" />
           )}
@@ -1313,7 +1313,7 @@ export function MyTasksClient({
         </div>
 
         {/* Project */}
-        <div className="flex w-[140px] items-center">
+        <div className="flex w-[140px] items-center max-md:w-auto max-md:max-w-[140px]">
           {task.project ? (
             <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{task.project}</span>
           ) : (
@@ -1322,7 +1322,7 @@ export function MyTasksClient({
         </div>
 
         {/* Status */}
-        <div className="relative z-[1] flex w-[120px] items-center">
+        <div className="relative z-[1] flex w-[120px] items-center max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", status.color, status.bg)}>
@@ -1346,7 +1346,7 @@ export function MyTasksClient({
         </div>
 
         {/* Priority */}
-        <div className="relative z-[1] flex w-[100px] items-center">
+        <div className="relative z-[1] flex w-[100px] items-center max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>
@@ -1370,7 +1370,7 @@ export function MyTasksClient({
         </div>
 
         {/* Due Date */}
-        <div className="relative z-[1] flex w-[100px] items-center">
+        <div className="relative z-[1] flex w-[100px] items-center max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow">
@@ -1405,7 +1405,7 @@ export function MyTasksClient({
         </div>
 
         {/* Assignee(s) */}
-        <div className="relative z-[1] flex w-[120px] items-center">
+        <div className="relative z-[1] flex w-[120px] items-center max-md:w-auto">
           {(() => {
             // Derive full assignee list from assigneeIds + availableAssignees directory.
             // Falls back to enriched `assignees` or the single assignee when needed.
@@ -1534,7 +1534,7 @@ export function MyTasksClient({
         </div>
 
         {/* Actions */}
-        <div className="relative z-[1] w-[40px] flex justify-end">
+        <div className="relative z-[1] w-[40px] flex justify-end max-md:ml-auto">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent">
