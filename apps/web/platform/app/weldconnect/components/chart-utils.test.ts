@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatShare,
   formatTrendEdge,
   formatTrendLabel,
   formatTrendSpan,
@@ -39,18 +40,29 @@ describe('trend formatting', () => {
 });
 
 describe('trendSeries', () => {
-  const today = new Date(2026, 11, 20);
+  const today = new Date('2026-12-20T12:00:00Z');
   const run = (date: string) => ({ date, total: 2, success: 1, failure: 1 });
 
   it('fills the days without a run with zero', () => {
     const series = trendSeries([run('2026-12-18')], 'week', today);
-    expect(series.map((p) => p.date)).toEqual(['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']);
-    expect(series.map((p) => p.total)).toEqual([0, 0, 0, 0, 0, 2, 0, 0]);
+    expect(series.map((p) => p.date)).toEqual(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']);
+    expect(series.map((p) => p.total)).toEqual([0, 0, 0, 0, 2, 0, 0]);
+  });
+
+  it('leaves out the part of a day before the period', () => {
+    expect(trendSeries([run('2026-12-13')], 'week', today)).toHaveLength(7);
+  });
+
+  it('counts the days in UTC, as the server does', () => {
+    // 08:00 on 28 December in Sydney.
+    const early = new Date('2026-12-28T08:00:00+11:00');
+    const series = trendSeries([run('2026-12-20'), run('2026-12-21')], 'week', early);
+    expect([series[0]!.date, series.at(-1)!.date, series[0]!.total]).toEqual(['2026-12-21', '2026-12-27', 2]);
   });
 
   it('goes by month for a year', () => {
     const series = trendSeries([], 'year', today);
-    expect([series.length, series[0]!.date, series.at(-1)!.date]).toEqual([13, '2025-12-01', '2026-12-01']);
+    expect([series.length, series[0]!.date, series.at(-1)!.date]).toEqual([12, '2026-01-01', '2026-12-01']);
   });
 
   it('keeps a day the server dated differently', () => {
@@ -69,5 +81,15 @@ describe('the ends of the chart', () => {
   it('leave what is not a date as it is', () => {
     expect([formatTrendEdge('soon', 'year', 'en-US'), formatTrendTick('soon', 'week', 'en-US'), formatTrendLabel('soon', 'week', 'en-US')]).toEqual(['soon', 'soon', 'soon']);
     expect(formatTrendSpan('soon', '2026-12-01', 'week', 'en-US')).toBe('');
+  });
+});
+
+describe('formatShare', () => {
+  it('never rounds a few to none, or nearly all to all', () => {
+    expect(formatShare(13, 5643, 'en-US')).toBe('0.2%');
+    expect(formatShare(5630, 5643, 'en-US')).toBe('99.8%');
+    expect(formatShare(1, 5000, 'en-US')).toBe('<0.1%');
+    expect(formatShare(4999, 5000, 'en-US')).toBe('99.9%');
+    expect([formatShare(0, 0, 'en-US'), formatShare(5, 5, 'en-US')]).toEqual(['0%', '100%']);
   });
 });

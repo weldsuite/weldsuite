@@ -33,6 +33,7 @@ export const weldmergeReviewing = {
     empty: 'Geen gewijzigde bestanden',
     emptyDescription: 'De provider meldt geen wijzigingen voor deze pull request.',
     loadFailed: 'De wijzigingen konden niet bij de provider worden opgehaald.',
+    renamedOnly: 'Dit bestand is hernoemd. Er zijn geen regels gewijzigd.',
     noPatch: 'Deze diff is binair of te groot om hier te tonen. Open hem bij de provider.',
     largeDiff: 'Grote diff, {count} regels verborgen.',
     showDiff: 'Diff tonen',

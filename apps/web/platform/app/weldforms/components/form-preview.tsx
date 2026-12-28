@@ -20,12 +20,14 @@ interface Props {
   device?: PreviewDevice;
   /** Conversational layout: open at this block (a welcome screen or ending id opens at the start). */
   startAtBlockId?: string;
+  /** `all` numbers the questions as the builder's list does, skipped ones included. */
+  numbering?: 'path' | 'all';
   /** Remount key; change it to restart the preview. */
   resetKey?: string;
   className?: string;
 }
 
-export function FormPreview({ definition, theme, layout, device = 'desktop', startAtBlockId, resetKey, className }: Readonly<Props>) {
+export function FormPreview({ definition, theme, layout, device = 'desktop', startAtBlockId, numbering, resetKey, className }: Readonly<Props>) {
   const labels = useMemo(() => getRendererLabels(definition.presentation.language), [definition.presentation.language]);
   const effectiveLayout = layout ?? definition.presentation.layout;
   const start = effectiveLayout === 'conversational' ? startAtBlockId : undefined;
@@ -47,6 +49,7 @@ export function FormPreview({ definition, theme, layout, device = 'desktop', sta
         mode="preview"
         embedded
         startAtBlockId={start}
+        numbering={numbering}
         className="h-full"
       />
     </div>

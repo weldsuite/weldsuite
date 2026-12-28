@@ -70,7 +70,7 @@ function IssuesResults({
   }
   if (rows.length === 0) {
     return (
-    <div className="p-6">
+    <div className="p-4">
       <EmptyState
         icon={CircleDot}
         title={filtered ? tm.issues.noResultsTitle : tm.issues.emptyTitle}
@@ -217,17 +217,23 @@ export default function WeldMergeIssuesPage() {
 
   if ((teams.data ?? []).length === 0) {
     return (
-      <div className="p-6">
-        <EmptyState
-          icon={CircleDot}
-          title={tm.issues.noTeamsTitle}
-          description={tm.issues.noTeamsDescription}
-          action={
-            <Button asChild>
-              <Link href={WELDMERGE_SETTINGS_PATH}>{tm.issues.openSettings}</Link>
-            </Button>
-          }
-        />
+      <div className="flex h-full flex-col">
+        <div className="border-b px-4 py-3">
+          <h1 className="text-lg font-semibold">{tm.issues.title}</h1>
+          <p className="text-sm text-muted-foreground">{tm.issues.description}</p>
+        </div>
+        <div className="p-4">
+          <EmptyState
+            icon={CircleDot}
+            title={tm.issues.noTeamsTitle}
+            description={tm.issues.noTeamsDescription}
+            action={
+              <Button asChild>
+                <Link href={WELDMERGE_SETTINGS_PATH}>{tm.issues.openSettings}</Link>
+              </Button>
+            }
+          />
+        </div>
       </div>
     );
   }
@@ -238,7 +244,10 @@ export default function WeldMergeIssuesPage() {
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="mr-2 text-lg font-semibold">{tm.issues.title}</h1>
+          <div className="mr-2">
+            <h1 className="text-lg font-semibold">{tm.issues.title}</h1>
+            <p className="text-sm text-muted-foreground">{tm.issues.description}</p>
+          </div>
           <FilterSelect
             value={teamId}
             onChange={changeTeam}

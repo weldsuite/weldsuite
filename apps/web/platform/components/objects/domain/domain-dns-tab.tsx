@@ -56,6 +56,7 @@ import {
   type HostDnsRecord,
 } from '@/hooks/queries/use-host-queries';
 import { dnsRecordProblems } from '@/app/weldhost/lib/dns-record-check';
+import { lockReasonText } from '@/app/weldhost/lib/domain-text';
 import { hostErrorMessage, isManagedByWeldReach } from '@/app/weldhost/lib/weldreach';
 
 /**
@@ -632,7 +633,7 @@ export function DomainDnsTab({
             const lockLabel = managedByWeldReach ? tw.recordBadge : getLockLabel(systemLock, td);
             const lockTooltip = managedByWeldReach
               ? tw.recordManagedHint
-              : locks.map((l) => l.reason).join('\n\n') || td.recordLocked;
+              : locks.map((l) => lockReasonText(l, t.host)).join('\n\n') || td.recordLocked;
             const hasPriority =
               record.priority !== null && record.priority !== undefined;
             const valueLabel = hasPriority

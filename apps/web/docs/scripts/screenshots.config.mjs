@@ -94,7 +94,7 @@ screenshotManifest.push(
   weldformsShot('weldforms-share.png', '/frm_preview_event/share', 'text=Public link'),
   weldformsShot('weldforms-integrations.png', '/frm_preview_feedback/integrations', 'text=WeldCRM'),
   weldformsShot('weldforms-results-summary.png', '/frm_preview_feedback/results?tab=summary', 'text=How likely are you to recommend us'),
-  weldformsShot('weldforms-results-responses.png', '/frm_preview_feedback/results?tab=responses', 'text=Submitted at'),
+  weldformsShot('weldforms-results-responses.png', '/frm_preview_feedback/results?tab=responses', 'text="Submitted"'),
   weldformsShot('weldforms-results-insights.png', '/frm_preview_feedback/results?tab=insights', 'text=Where people drop off'),
   weldformsShot('weldforms-limits.png', '/settings', 'text=Completed responses'),
 )

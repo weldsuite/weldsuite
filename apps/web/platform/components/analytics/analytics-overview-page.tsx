@@ -25,6 +25,7 @@ import {
   formatDayRange,
   formatKpiValue,
   isEmptyValue,
+  namesTimeZone,
 } from './analytics-format';
 import { dimensionLabel, metricLabel } from './analytics-labels';
 import { AnalyticsSeriesCard } from './analytics-series-card';
@@ -141,14 +142,13 @@ export function AnalyticsOverviewPage({
 
   const { range: answered } = data;
   const previous = answered.previous;
-  const rangeText = formatDayRange(locale, answered.from, answered.to);
-  const description = previous
-    ? fillTemplate(ta.descriptionCompare, {
-        range: rangeText,
-        previous: formatDayRange(locale, previous.from, previous.to),
-        timeZone: answered.timeZone,
-      })
-    : fillTemplate(ta.description, { range: rangeText, timeZone: answered.timeZone });
+  const days = formatDayRange(locale, answered.from, answered.to);
+  const rangeText = previous
+    ? fillTemplate(ta.rangeCompare, { range: days, previous: formatDayRange(locale, previous.from, previous.to) })
+    : days;
+  const description = namesTimeZone(answered.timeZone)
+    ? fillTemplate(ta.description, { range: rangeText, timeZone: answered.timeZone })
+    : rangeText;
 
   const asOf = <AsOfStamp asOf={data.asOf} onRefresh={() => void refetch()} refreshing={isFetching} />;
 
