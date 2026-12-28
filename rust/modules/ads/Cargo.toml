@@ -25,6 +25,7 @@ weldsuite-schema = { workspace = true }
 time = { workspace = true, features = ["macros", "parsing", "formatting"] }
 
 [dev-dependencies]
+weldsuite-testkit = { workspace = true }
 tower = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 

@@ -10184,6 +10184,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -10362,6 +10363,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -10511,6 +10513,7 @@ dependencies = [
  "tracing",
  "url",
  "weldsuite-auth",
+ "weldsuite-books",
  "weldsuite-books-domain",
  "weldsuite-catalogs",
  "weldsuite-commerce-domain",
@@ -10526,6 +10529,7 @@ dependencies = [
  "weldsuite-ports",
  "weldsuite-schema",
  "weldsuite-subscribers",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -10544,6 +10548,7 @@ dependencies = [
  "tokio",
  "tracing",
  "weldsuite-auth",
+ "weldsuite-books",
  "weldsuite-books-domain",
  "weldsuite-catalogs",
  "weldsuite-db",
@@ -10553,6 +10558,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -10575,7 +10581,9 @@ dependencies = [
  "tokio",
  "tracing",
  "weldsuite-auth",
+ "weldsuite-books",
  "weldsuite-books-domain",
+ "weldsuite-books-sales",
  "weldsuite-catalogs",
  "weldsuite-db",
  "weldsuite-digipoort",
@@ -10585,6 +10593,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -10780,6 +10789,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
  "weldsuite-video-rooms",
 ]
 
@@ -11313,6 +11323,7 @@ dependencies = [
  "weldsuite-ports",
  "weldsuite-schema",
  "weldsuite-subscribers",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -11545,6 +11556,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "time",
+ "tokio",
  "tracing",
  "weldsuite-auth",
  "weldsuite-catalogs",
@@ -11555,6 +11567,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -12012,6 +12025,7 @@ dependencies = [
  "serde",
  "serde_json",
  "time",
+ "tokio",
  "tracing",
  "weldsuite-auth",
  "weldsuite-catalogs",
@@ -12022,6 +12036,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -12997,6 +13012,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -13108,6 +13124,24 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-ports",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-testkit"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "http",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tower",
+ "weldsuite-auth",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-kit",
+ "weldsuite-permissions",
+ "weldsuite-ports",
 ]
 
 [[package]]
