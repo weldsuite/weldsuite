@@ -267,6 +267,7 @@ export const weldhrSelf = {
         descriptionPlaceholder: 'What was this expense for?',
         receipt: 'Receipt (optional)',
         receiptHint: 'JPEG, PNG, WebP or PDF, up to 10 MB.',
+        removeReceipt: 'Remove file',
         submit: 'Submit declaration',
         submitting: 'Submitting…',
         submittedToast: 'Declaration submitted',

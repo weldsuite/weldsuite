@@ -11,6 +11,7 @@ import type { HrLeaveBalance } from '@weldsuite/app-api-client/domains/weldhr';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useHrLeaveBalances, useSetHrLeaveAllowance } from '@/hooks/queries/use-weldhr-queries';
+import { cn } from '@/lib/utils';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { EmployeePicker, errorMessage, todayIso } from '../../components/shared';
@@ -18,6 +19,20 @@ import { HrTabCardTableSkeleton } from '../../skeletons';
 
 const CURRENT_YEAR = Number(todayIso().slice(0, 4));
 const YEARS = [CURRENT_YEAR - 1, CURRENT_YEAR, CURRENT_YEAR + 1];
+
+/** "24,5" or "24.5" → 24.5, an empty box → null (no allowance of their own); undefined when it is no number of days. */
+function parseDays(input: string): number | null | undefined {
+  const text = input.trim().replace(',', '.');
+  if (text === '') return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(text)) return undefined;
+  const days = Number(text);
+  return days <= 366 ? days : undefined;
+}
+
+/** What the box starts with: the allowance, or nothing when the leave is unlimited. */
+function allowanceText(balance: HrLeaveBalance): string {
+  return balance.allowance === null ? '' : String(balance.allowance);
+}
 
 export function BalancesTab() {
   const t = useTranslations();
@@ -34,11 +49,24 @@ export function BalancesTab() {
   const { data: balances, isLoading, error } = useHrLeaveBalances(employeeId ?? undefined, year);
   const setAllowance = useSetHrLeaveAllowance();
 
-  async function saveAllowance(leaveTypeId: string) {
-    if (!employeeId) return;
+  const editDays = parseDays(editValue);
+
+  /** Closes the box; an allowance typed for one person or year is never saved for another. */
+  function stopEditing() {
+    setEditingTypeId(null);
+    setFailure(null);
+  }
+
+  async function saveAllowance(balance: HrLeaveBalance) {
+    if (!employeeId || editDays === undefined) return;
+    // Nothing typed: a default (or unlimited) stays the default instead of becoming a fixed number.
+    if (editValue === allowanceText(balance)) {
+      stopEditing();
+      return;
+    }
     setFailure(null);
     try {
-      await setAllowance.mutateAsync({ employeeId, leaveTypeId, year, days: Number(editValue) || 0 });
+      await setAllowance.mutateAsync({ employeeId, leaveTypeId: balance.leaveTypeId, year, days: editDays });
       setEditingTypeId(null);
     } catch (err) {
       setFailure(errorMessage(err, t('weldhr.leave.balances.saveFailed')));
@@ -48,22 +76,46 @@ export function BalancesTab() {
   function renderAllowance(balance: HrLeaveBalance) {
     if (editingTypeId === balance.leaveTypeId) {
       return (
-        <div className="flex items-center gap-1">
-          <Input
-            type="number"
-            min={0}
-            step={0.5}
-            value={editValue}
-            onChange={(e) => setEditValue(e.target.value)}
-            className="h-7 w-20"
-          />
-          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => void saveAllowance(balance.leaveTypeId)}>
-            <Check className="h-3.5 w-3.5" />
-          </Button>
-          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingTypeId(null)}>
-            <X className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+        <form
+          className="space-y-1"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveAllowance(balance);
+          }}
+        >
+          <div className="flex items-center gap-1">
+            <Input
+              autoFocus
+              inputMode="decimal"
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && stopEditing()}
+              aria-label={`${t('weldhr.leave.balances.allowanceDays')}: ${balance.name}`}
+              aria-invalid={editDays === undefined}
+              aria-describedby={`allowance-hint-${balance.leaveTypeId}`}
+              className="h-7 w-20"
+            />
+            <Button
+              type="submit"
+              size="icon"
+              variant="ghost"
+              className="h-7 w-7"
+              aria-label={t('weldhr.leave.balances.save')}
+              disabled={editDays === undefined || setAllowance.isPending}
+            >
+              <Check className="h-3.5 w-3.5" />
+            </Button>
+            <Button type="button" size="icon" variant="ghost" className="h-7 w-7" aria-label={t('weldhr.common.cancel')} onClick={stopEditing}>
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+          <p
+            id={`allowance-hint-${balance.leaveTypeId}`}
+            className={cn('max-w-[240px] whitespace-normal text-xs', editDays === undefined ? 'text-destructive' : 'text-muted-foreground')}
+          >
+            {t(editDays === undefined ? 'weldhr.leave.balances.invalidDays' : 'weldhr.leave.balances.emptyHint')}
+          </p>
+        </form>
       );
     }
     if (balance.allowance === null) return t('weldhr.leave.balances.unlimited');
@@ -153,9 +205,11 @@ export function BalancesTab() {
                         size="icon"
                         variant="ghost"
                         className="h-7 w-7"
+                        aria-label={`${t('weldhr.leave.balances.editAllowance')}: ${balance.name}`}
                         onClick={() => {
+                          setFailure(null);
                           setEditingTypeId(balance.leaveTypeId);
-                          setEditValue(String(balance.allowance ?? 0));
+                          setEditValue(allowanceText(balance));
                         }}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -184,14 +238,20 @@ export function BalancesTab() {
             onChange={(id, label) => {
               setEmployeeId(id);
               setEmployeeLabel(label);
-              setEditingTypeId(null);
+              stopEditing();
             }}
           />
         </div>
         <div className="w-28 space-y-1">
           <label className="text-xs text-muted-foreground">{t('weldhr.leave.balances.year')}</label>
-          <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-            <SelectTrigger className="w-full">
+          <Select
+            value={String(year)}
+            onValueChange={(v) => {
+              setYear(Number(v));
+              stopEditing();
+            }}
+          >
+            <SelectTrigger className="w-full" aria-label={t('weldhr.leave.balances.year')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

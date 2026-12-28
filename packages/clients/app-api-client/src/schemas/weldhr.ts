@@ -374,7 +374,8 @@ export const setHrLeaveAllowanceSchema = z.object({
   employeeId: id,
   leaveTypeId: id,
   year: z.number().int().min(2000).max(2100),
-  days: z.number().min(0).max(366),
+  /** `null` takes the employee's own allowance away: back to the leave type's default. */
+  days: z.number().min(0).max(366).nullable(),
 });
 
 export const createHrLeaveRequestSchema = z.object({

@@ -74,6 +74,15 @@ describe('WeldHR sidebar', () => {
     expect(groupNames(sidebar(HR_MANAGER, { hasEmployee: undefined }))).not.toContain('My HR');
   });
 
+  it('shows where you are on My HR to someone without an employee record', () => {
+    for (const pathname of ['/weldhr/me', '/weldhr/me/tasks']) {
+      const groups = sidebar(HR_MANAGER, { hasEmployee: false, pathname });
+      expect(groupNames(groups)).toEqual(['My HR', 'Team', 'Time', 'Expenses', 'Payroll']);
+      expect(hrefs(groups[0])).toEqual(['/weldhr/me']);
+    }
+    expect(groupNames(sidebar(HR_MANAGER, { hasEmployee: false, pathname: '/weldhr/meetings' }))).not.toContain('My HR');
+  });
+
   it('keeps only the current page under a collapsed My HR', () => {
     const onTimeOff = sidebar(HR_MANAGER, { collapsed: true, pathname: '/weldhr/me/time-off' });
     expect(onTimeOff[0]!.collapsed).toBe(true);
