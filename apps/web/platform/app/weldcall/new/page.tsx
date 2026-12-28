@@ -9,6 +9,7 @@ import {
   ClipboardType,
   PhoneOff,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useCall } from '@/contexts/call-context';
 import { WeldCallGate } from '../components/weldcall-gate';
 import { CallNewCallSkeleton } from '../skeletons';
@@ -54,6 +55,7 @@ function NoNumberNotice({ tn, onConfigure }: Readonly<{ tn: NewCallStrings; onCo
 function NewCallContent() {
   const navigate = useNavigate();
   const {
+    isDialerOpen,
     setIsDialerOpen,
     setInitialDialerNumber,
     phoneNumbers,
@@ -97,7 +99,13 @@ function NewCallContent() {
   }
 
   return (
-    <div className="flex flex-1 flex-col overflow-auto">
+    // The dialer floats at the bottom right (340px and its margins): beside it, not under it, where there is room.
+    <div
+      className={cn(
+        'flex flex-1 flex-col overflow-auto transition-[padding] duration-300 motion-reduce:transition-none',
+        isDialerOpen && 'lg:pr-[372px]',
+      )}
+    >
       <div data-testid="weldcall-landing" className="flex flex-1 flex-col items-center">
         {/* Hero and dial row, centred a little above the middle; the no-number notice sits at the bottom. */}
         <div className="flex w-full flex-1 flex-col items-center justify-center pb-12">
