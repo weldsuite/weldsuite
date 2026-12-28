@@ -38,6 +38,6 @@ export const weldboundCampaignsWidget = listWidget({
         href: editable ? `/weldbound/campaigns/${c.id}` : `/weldbound/campaigns/${c.id}/report`,
       };
     });
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

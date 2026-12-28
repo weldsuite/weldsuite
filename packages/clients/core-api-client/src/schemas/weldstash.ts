@@ -44,7 +44,11 @@ export const createProductSchema = z.object({
   taxClass: z.string().max(50).nullable().optional(),
 });
 
-export const updateProductSchema = createProductSchema.partial();
+export const updateProductSchema = createProductSchema.partial().extend({
+  // `null` clears the column; leaving the key out leaves it alone.
+  costPrice: z.number().min(0).nullable().optional(),
+  featuredImageUrl: z.string().max(500).nullable().optional(),
+});
 
 // ============================================================================
 // Suppliers (`parties` table — role = 'supplier')

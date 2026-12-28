@@ -38,14 +38,14 @@ export default function WeldDeskSettingsLayout({ children }: Readonly<{ children
 
   return (
     <div className={`min-h-full ${DESK_SETTINGS_GRID_CLASS}`}>
-      <aside className="hidden md:flex md:justify-end">
+      <aside className="hidden xl:flex xl:justify-end">
         <div className="w-60 border-r border-border pl-8 pt-[72px]">
           <DeskSettingsNav className="sticky top-6" />
         </div>
       </aside>
       <div className={DESK_SETTINGS_PAGE_CLASS}>
-        {/* The column is hidden on narrow screens; the picker takes its place. */}
-        <DeskSettingsPicker className="mb-6 md:hidden" />
+        {/* The column is hidden on phones and tablets; the picker takes its place. */}
+        <DeskSettingsPicker className="mb-6 xl:hidden" />
         {content}
       </div>
     </div>

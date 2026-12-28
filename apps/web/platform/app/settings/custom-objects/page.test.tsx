@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { CustomObject } from '@/hooks/queries/use-custom-objects-queries';
 
 const m = vi.hoisted(() => ({
-  objects: { data: undefined as unknown, isLoading: false },
+  objects: { data: undefined, isLoading: false } as { data: unknown; isLoading: boolean; isError?: boolean; refetch?: () => void },
   push: vi.fn(),
 }));
 
@@ -95,5 +95,14 @@ describe('CustomObjectsSettingsPage', () => {
     render(<CustomObjectsSettingsPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Machines' }));
     expect(m.push).toHaveBeenCalledWith('/settings/custom-objects/obj_1');
+  });
+
+  it('says that loading failed, and tries again (TASK-972)', () => {
+    const refetch = vi.fn();
+    m.objects = { data: undefined, isLoading: false, isError: true, refetch };
+    render(<CustomObjectsSettingsPage />);
+    expect(screen.queryByText(t.settings.emptyTitle)).not.toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(refetch).toHaveBeenCalled();
   });
 });

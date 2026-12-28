@@ -5,6 +5,7 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 
 import { cn } from "../lib/utils"
+import { FocusReturnMark, useFocusReturn } from "../hooks/use-focus-return"
 import { buttonVariants } from "./button"
 
 // Radix's AlertDialog.Content intentionally Omits `onInteractOutside` and
@@ -63,8 +64,11 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
   className,
+  children,
+  onCloseAutoFocus,
   ...props
 }: AlertDialogContentProps) {
+  const { markFocus, returnFocus } = useFocusReturn()
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -75,7 +79,14 @@ function AlertDialogContent({
           className
         )}
         {...(props as React.ComponentProps<typeof AlertDialogPrimitive.Content>)}
-      />
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
+      >
+        <FocusReturnMark onMark={markFocus} />
+        {children}
+      </AlertDialogPrimitive.Content>
     </AlertDialogPortal>
   )
 }

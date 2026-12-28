@@ -63,9 +63,10 @@ vi.mock('@/lib/desktop', () => ({ getDesktop: () => ({ tabs: { open: state.openT
 
 vi.mock('@/lib/desktop-chrome', () => ({ usePinnedTab: () => state.pinnedTab }));
 
-vi.mock('@/hooks/use-scroll-edge-fade', () => ({
-  useScrollEdgeFade: () => () => {},
-}));
+vi.mock('@/hooks/use-scroll-edge-fade', async () => {
+  const { useRef } = await import('react');
+  return { useScrollEdgeFade: () => useRef(null) };
+});
 
 vi.mock('@/lib/edition', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/edition')>()),
@@ -192,5 +193,29 @@ describe('AppSidebarClient', () => {
     );
 
     expect(state.setOrder).not.toHaveBeenCalled();
+  });
+
+  it('marks the open app and brings its icon into view', () => {
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      render(<AppSidebarClient installedApps={[mail, crm]} appsLoaded />);
+      expect(screen.getByTestId('app-nav-weldcrm')).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByTestId('app-nav-weldmail')).not.toHaveAttribute('aria-current');
+      expect(scrolled).toEqual([screen.getByTestId('app-nav-weldcrm')]);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('says when the apps could not be loaded and tries again', () => {
+    const onRetryApps = vi.fn();
+    render(<AppSidebarClient installedApps={[]} onRetryApps={onRetryApps} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /could not be loaded/ }));
+    expect(onRetryApps).toHaveBeenCalledTimes(1);
   });
 });

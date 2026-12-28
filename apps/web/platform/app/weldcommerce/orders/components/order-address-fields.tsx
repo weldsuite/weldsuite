@@ -38,7 +38,7 @@ export function OrderAddressFields({ name }: Readonly<{ name: AddressName }>) {
   const form = useFormContext<OrderFormValues>();
 
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-2">
+    <fieldset className="grid content-start items-start gap-3 sm:grid-cols-2">
       <legend className="mb-2 text-sm font-medium">{name === 'billingAddress' ? t.billing : t.shipping}</legend>
       {FIELDS.map(({ key, type, wide }) => (
         <FormField

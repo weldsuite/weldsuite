@@ -44,6 +44,7 @@ import { ForwardMessageDialog } from './forward-message-dialog';
 import { ReplacePinDialog } from './replace-pin-dialog';
 import { PinDurationDialog } from './pin-duration-dialog';
 import { DeleteMessageDialog } from './delete-message-dialog';
+import { messageCopyText } from '../lib/render-message-blocks';
 import { useMessageMenuPermissions } from '../hooks/use-message-menu-permissions';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
@@ -62,10 +63,12 @@ interface MessageContextMenuProps {
   message: ChatMessage;
   channelId: string;
   readBy?: ReadByUser[];
+  /** User or agent id to name, for the mentions in copied text. */
+  membersMap?: Map<string, string>;
   children: ReactNode;
 }
 
-export function MessageContextMenu({ message, channelId, readBy, children }: Readonly<MessageContextMenuProps>) {
+export function MessageContextMenu({ message, channelId, readBy, membersMap, children }: Readonly<MessageContextMenuProps>) {
   const { t } = useI18n();
   const workspaceUrl = useWorkspaceUrl();
   const st = useTranslations();
@@ -109,7 +112,7 @@ export function MessageContextMenu({ message, channelId, readBy, children }: Rea
   };
 
   const handleCopyText = () => {
-    navigator.clipboard.writeText(message.content ?? '').then(
+    navigator.clipboard.writeText(messageCopyText(message.content ?? '', membersMap)).then(
       () => toast.success(t.weldchat.messageContextMenu.messageTextCopied),
       () => toast.error(t.sweep.shared.failedToCopy),
     );

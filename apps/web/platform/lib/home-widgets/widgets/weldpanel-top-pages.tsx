@@ -13,7 +13,7 @@ export const weldpanelTopPagesWidget = listWidget({
   emptyKind: 'top-pages',
   columns: (h) => ({ title: h.page, meta: h.visitors }),
   useRows: (maxCount) => {
-    const { project, isLoading: projectLoading } = useCurrentProject();
+    const { project, isLoading: projectLoading, isError: projectFailed } = useCurrentProject();
     const projectId = project?.id ?? '';
     const spec = useMemo(
       () => ({
@@ -34,6 +34,10 @@ export const weldpanelTopPagesWidget = listWidget({
       meta: p.visitors.toLocaleString(uiLocale()),
       href: '/weldpanel',
     }));
-    return { rows, isLoading: projectLoading || (projectId !== '' && query.isLoading) };
+    return {
+      rows,
+      isLoading: projectLoading || (projectId !== '' && query.isLoading),
+      isError: projectFailed || (projectId !== '' && query.isError),
+    };
   },
 });

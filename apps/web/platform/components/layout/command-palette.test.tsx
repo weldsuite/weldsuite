@@ -19,7 +19,11 @@ const access = vi.hoisted(() => ({
 const route = vi.hoisted(() => ({ pathname: '/' }));
 
 /** What each `useGlobalSearch` call asked for: the opt-in WeldBooks types are searched by a request that names them. */
-const search = vi.hoisted(() => ({ calls: [] as Array<{ q: string; types?: string[]; enabled?: boolean }> }));
+const search = vi.hoisted(() => ({
+  calls: [] as Array<{ q: string; types?: string[]; enabled?: boolean }>,
+  failed: false,
+  refetch: vi.fn(),
+}));
 
 const WELDCRM = {
   id: 'weldcrm',
@@ -86,6 +90,9 @@ vi.mock('@/hooks/use-personal-workspace', () => ({
 vi.mock('@/hooks/queries/use-global-search-queries', () => ({
   useGlobalSearch: (q: string, opts?: { enabled?: boolean; types?: string[] }) => {
     search.calls.push({ q, types: opts?.types, enabled: opts?.enabled });
+    if (search.failed) {
+      return { data: undefined, isFetching: false, isPlaceholderData: false, isError: opts?.enabled ?? true, refetch: search.refetch };
+    }
     if (opts?.types?.includes('bank_transaction')) {
       return {
         data:
@@ -218,6 +225,8 @@ describe('CommandPalette', () => {
     setCommandPaletteOpen(false);
     window.localStorage.clear();
     search.calls = [];
+    search.failed = false;
+    search.refetch.mockClear();
     setRuntimeConfig(null);
   });
 
@@ -449,5 +458,16 @@ describe('CommandPalette', () => {
     expect(await screen.findByTestId('command-palette')).toBeVisible();
     await user.keyboard('{Escape}');
     expect(screen.queryByTestId('command-palette')).not.toBeInTheDocument();
+  });
+
+  it('says when searching failed, and searches again on request', async () => {
+    search.failed = true;
+    const user = userEvent.setup();
+    render(<CommandPalette />);
+    openWithShortcut();
+    await user.type(await screen.findByTestId('cmdk-input'), 'zzqq');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Searching did not work.');
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(search.refetch).toHaveBeenCalled();
   });
 });

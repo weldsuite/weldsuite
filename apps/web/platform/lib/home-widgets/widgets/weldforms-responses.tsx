@@ -27,6 +27,6 @@ export const weldformsResponsesWidget = listWidget({
         meta: shortDate(f.lastResponseAt),
         href: `/weldforms/${f.id}/results`,
       }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

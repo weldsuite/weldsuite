@@ -30,6 +30,13 @@ function StockPageContent() {
     [router, searchParams],
   );
 
+  const clearLowStock = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('lowStockOnly');
+    const qs = params.toString();
+    router.replace(qs ? `/weldstash/stock?${qs}` : '/weldstash/stock');
+  }, [router, searchParams]);
+
   const filters = useMemo(() => {
     const f: { limit: number; search?: string; warehouseId?: string; lowStockOnly?: boolean } = {
       limit: 50,
@@ -43,6 +50,8 @@ function StockPageContent() {
   const {
     data: infiniteData,
     isLoading,
+    error,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -61,8 +70,12 @@ function StockPageContent() {
     <StockList
       stock={rows}
       isLoading={isLoading}
+      // A failed reload or next page keeps the rows on screen.
+      error={infiniteData ? null : error}
+      onRetry={() => void refetch()}
       search={search}
       onSearchChange={setSearch}
+      onClearLowStock={lowStockOnly ? clearLowStock : undefined}
       onLoadMore={handleLoadMore}
       hasMore={!!hasNextPage}
       isFetchingMore={isFetchingNextPage}

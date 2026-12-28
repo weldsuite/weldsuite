@@ -34,6 +34,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { mailApi } from '../lib/api-client';
 import { absoluteMailUrl, buildMailItemUrl, currentMailHref } from '../lib/mail-urls';
+import { requestMailAction } from '../lib/mail-action';
 import { hasLabel } from '../lib/message-labels';
 import { SNOOZE_PRESETS } from '../lib/snooze-presets';
 import {
@@ -243,11 +244,14 @@ const DATE_WITHIN_DAYS: Record<MailFilterDateWithin, number> = {
   '1d': 1, '3d': 3, '1w': 7, '2w': 14, '1m': 30, '2m': 60, '6m': 180, '1y': 365,
 };
 
+/** The period the form shows until another one is chosen. */
+const DEFAULT_DATE_WITHIN: MailFilterDateWithin = '1d';
+
 function mailFilterHasSize(f: MailFilter): boolean {
   return !!f.sizeValue && Number(f.sizeValue) > 0;
 }
 function mailFilterHasDate(f: MailFilter): boolean {
-  return !!f.dateWithin && !!f.dateWithinDate;
+  return !!f.dateWithinDate || !!f.dateWithin;
 }
 
 function countActiveFilters(f: MailFilter): number {
@@ -294,11 +298,12 @@ function sizeMatches(bytes: number | null | undefined, f: MailFilter): boolean {
   return (f.sizeOp ?? 'gt') === 'lt' ? bytes < threshold : bytes > threshold;
 }
 
+// A period without a date is one up to today.
 function dateWithinMatches(date: Date | null | undefined, f: MailFilter): boolean {
   if (!mailFilterHasDate(f)) return true;
   if (!date) return false;
-  const days = DATE_WITHIN_DAYS[f.dateWithin!];
-  const diff = Math.abs(date.getTime() - f.dateWithinDate!.getTime());
+  const days = DATE_WITHIN_DAYS[f.dateWithin ?? DEFAULT_DATE_WITHIN];
+  const diff = Math.abs(date.getTime() - (f.dateWithinDate?.getTime() ?? Date.now()));
   return diff <= days * 24 * 60 * 60 * 1000;
 }
 
@@ -728,28 +733,28 @@ export function MessageList({
         {/* Reply / Reply all / Forward */}
         <ContextMenuItem onClick={() => {
           router.push(threadMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'reply', messageId: thread.latestMessageId } })), 100);
+          requestMailAction('reply', thread.latestMessageId);
         }}>
           <Reply className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.reply}
         </ContextMenuItem>
         <ContextMenuItem onClick={() => {
           router.push(threadMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'replyAll', messageId: thread.latestMessageId } })), 100);
+          requestMailAction('replyAll', thread.latestMessageId);
         }}>
           <ReplyAll className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.replyAll}
         </ContextMenuItem>
         <ContextMenuItem onClick={() => {
           router.push(threadMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'forward', messageId: thread.latestMessageId } })), 100);
+          requestMailAction('forward', thread.latestMessageId);
         }}>
           <Forward className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.forward}
         </ContextMenuItem>
         <ContextMenuItem onClick={() => {
           router.push(threadMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'forwardAttachment', messageId: thread.latestMessageId } })), 100);
+          requestMailAction('forwardAttachment', thread.latestMessageId);
         }}>
           <Paperclip className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.forwardAsAttachment}
@@ -928,28 +933,28 @@ export function MessageList({
         {/* Reply / Reply all / Forward */}
         <ContextMenuItem onClick={() => {
           router.push(itemMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'reply', messageId: item.id } })), 100);
+          requestMailAction('reply', item.id);
         }}>
           <Reply className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.reply}
         </ContextMenuItem>
         <ContextMenuItem onClick={() => {
           router.push(itemMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'replyAll', messageId: item.id } })), 100);
+          requestMailAction('replyAll', item.id);
         }}>
           <ReplyAll className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.replyAll}
         </ContextMenuItem>
         <ContextMenuItem onClick={() => {
           router.push(itemMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'forward', messageId: item.id } })), 100);
+          requestMailAction('forward', item.id);
         }}>
           <Forward className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.forward}
         </ContextMenuItem>
         <ContextMenuItem onClick={() => {
           router.push(itemMessageUrl);
-          setTimeout(() => window.dispatchEvent(new CustomEvent('mail:action', { detail: { action: 'forwardAttachment', messageId: item.id } })), 100);
+          requestMailAction('forwardAttachment', item.id);
         }}>
           <Paperclip className="h-4 w-4 mr-0.5" />
           {t.mail.messageList.forwardAsAttachment}
@@ -1199,7 +1204,7 @@ export function MessageList({
           <div className={filterRowClass}>
             <span className={filterLabelClass}>{t.mail.messageList.filterDateWithin}</span>
             <div className="flex items-center gap-2">
-              <Select value={draftFilter.dateWithin ?? '1d'} onValueChange={(v) => updateDraft({ dateWithin: v as MailFilterDateWithin })}>
+              <Select value={draftFilter.dateWithin ?? DEFAULT_DATE_WITHIN} onValueChange={(v) => updateDraft({ dateWithin: v as MailFilterDateWithin })}>
                 <SelectTrigger className="h-8 text-sm flex-1" aria-label={t.mail.messageList.filterDateWithin}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="1d">{t.mail.messageList.filterWithin1Day}</SelectItem>
@@ -1240,7 +1245,7 @@ export function MessageList({
                   <button
                     type="button"
                     aria-label={t.common.ui.form.clear}
-                    onClick={() => updateDraft({ dateWithinDate: undefined })}
+                    onClick={() => updateDraft({ dateWithin: undefined, dateWithinDate: undefined })}
                     className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-sm hover:bg-accent"
                   >
                     <X className="h-3 w-3" />

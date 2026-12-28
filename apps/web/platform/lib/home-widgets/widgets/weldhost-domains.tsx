@@ -4,8 +4,8 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useDomains } from '@/hooks/queries/use-host-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { HostCard, type DomainRow } from '@/components/home/app-cards';
-import { uiLocale } from '../common';
+import { HostCard, LoadFailedCard, type DomainRow } from '@/components/home/app-cards';
+import { uiLocale, retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 import { publicDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
 
@@ -56,6 +56,8 @@ function Render({ settings }: Readonly<{ settings: WeldhostDomainsSettings }>) {
   const res = useDomains({ pageSize: settings.maxCount });
   const apiRows = ((res.data as { data?: ApiDomain[] } | undefined)?.data ?? []) as ApiDomain[];
   const rows = apiRows.map(mapDomain).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <HostCard rows={rows} isLoading={res.isLoading} />;
 }
 

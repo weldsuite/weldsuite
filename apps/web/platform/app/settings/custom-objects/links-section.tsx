@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import {
@@ -53,10 +54,10 @@ function slugify(value: string): string {
  * single stored id can do. That's why `entity_ref` isn't offered in the field
  * editor for custom objects.
  */
-export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
+export function LinksSection({ object, canChange = true }: Readonly<{ object: CustomObject; canChange?: boolean }>) {
   const { t: i18n } = useI18n();
   const t = i18n.weldobjects;
-  const { data: links } = useCustomObjectLinks(object.id);
+  const { data: links, isError, refetch } = useCustomObjectLinks(object.id);
   const { data: targets } = useLinkTargets();
   const createLink = useCreateCustomObjectLink();
   const deleteLink = useDeleteCustomObjectLink();
@@ -146,6 +147,8 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
     },
   ];
 
+  if (isError && !links) return <ErrorState onRetry={() => void refetch()} />;
+
   const actions: ListTableAction<CustomObjectLink>[] = [
     {
       id: 'delete',
@@ -158,12 +161,14 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button size="sm" onClick={() => setDialogOpen(true)}>
-          <Plus />
-          {t.links.add}
-        </Button>
-      </div>
+      {canChange && (
+        <div className="flex justify-end">
+          <Button size="sm" onClick={() => setDialogOpen(true)}>
+            <Plus />
+            {t.links.add}
+          </Button>
+        </div>
+      )}
 
       <ListTable
         columns={columns}
@@ -172,7 +177,7 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
         // column headers) with one line inside when there is nothing to list.
         className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(link) => link.id}
-        actions={actions}
+        actions={canChange ? actions : undefined}
         emptyMessage={<span className="text-sm">{t.links.emptyTitle}</span>}
         headerWhenEmpty
       />

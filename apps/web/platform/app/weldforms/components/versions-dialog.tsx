@@ -4,6 +4,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { useI18n } from '@/lib/i18n/provider';
 import { useFormVersions } from '@/hooks/queries/use-weldforms-queries';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 
 interface Props {
   formId: string;
@@ -13,10 +14,10 @@ interface Props {
 
 /** Published versions, newest first, with who published them and how many responses each collected. */
 export function VersionsDialog({ formId, open, onOpenChange }: Readonly<Props>) {
-  const { t, format, language, plural } = useI18n();
+  const { t, format, plural } = useI18n();
   const tv = t.weldforms.versions;
   const versions = useFormVersions(open ? formId : '');
-  const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
+  const dateFormat = usePreferredDateTime();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -36,7 +37,7 @@ export function VersionsDialog({ formId, open, onOpenChange }: Readonly<Props>) 
                   <div className="min-w-0">
                     <div className="font-medium">{format(tv.version, { number: version.number })}</div>
                     <div className="truncate text-xs text-muted-foreground">
-                      {dateFormat.format(new Date(version.publishedAt))} · {version.publishedBy.name ?? version.publishedBy.email ?? ''}
+                      {dateFormat.dateTime(version.publishedAt)} · {version.publishedBy.name ?? version.publishedBy.email ?? ''}
                     </div>
                   </div>
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground">

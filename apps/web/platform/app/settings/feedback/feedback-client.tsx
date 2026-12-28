@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useState, useTransition } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import {
   Select,
   SelectContent,
@@ -43,6 +44,7 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
   const [filter, setFilter] = useState<'all' | FeatureType>('all');
   const [sortBy, setSortBy] = useState<'votes' | 'newest' | 'oldest'>('votes');
   const [submitDialogOpen, setSubmitDialogOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isPending, startTransition] = useTransition();
   const { getClient } = useAppApiClient();
 
@@ -57,42 +59,31 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
     return client.get<{ data?: FeatureRequestWithVote[] }>(`/feature-requests${query}`);
   };
 
-  const refreshRequests = () => {
+  const loadRequests = (type: 'all' | FeatureType, sort: string) => {
     startTransition(async () => {
-      const result = await fetchRequests({
-        type: filter === 'all' ? undefined : filter,
-        sortBy,
-      });
-      if (result.data) {
-        setRequests(result.data);
+      try {
+        const result = await fetchRequests({ type: type === 'all' ? undefined : type, sortBy: sort });
+        setLoadFailed(false);
+        if (result.data) {
+          setRequests(result.data);
+        }
+      } catch {
+        // The list on screen belongs to the previous filter: say so instead of showing it.
+        setLoadFailed(true);
       }
     });
   };
 
+  const refreshRequests = () => loadRequests(filter, sortBy);
+
   const handleFilterChange = (value: string) => {
     setFilter(value as 'all' | FeatureType);
-    startTransition(async () => {
-      const result = await fetchRequests({
-        type: value === 'all' ? undefined : value,
-        sortBy,
-      });
-      if (result.data) {
-        setRequests(result.data);
-      }
-    });
+    loadRequests(value as 'all' | FeatureType, sortBy);
   };
 
   const handleSortChange = (value: string) => {
     setSortBy(value as 'votes' | 'newest' | 'oldest');
-    startTransition(async () => {
-      const result = await fetchRequests({
-        type: filter === 'all' ? undefined : filter,
-        sortBy: value,
-      });
-      if (result.data) {
-        setRequests(result.data);
-      }
-    });
+    loadRequests(filter, value);
   };
 
   const handleVoteUpdate = (updatedRequest: FeatureRequestWithVote) => {
@@ -113,6 +104,8 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
         <span className="text-sm text-muted-foreground">{ts.loading}</span>
       </div>
     );
+  } else if (loadFailed) {
+    requestList = <ErrorState onRetry={refreshRequests} />;
   } else if (requests.length === 0) {
     requestList = (
       <div className="flex h-24 items-center justify-center rounded-lg border text-sm text-muted-foreground">

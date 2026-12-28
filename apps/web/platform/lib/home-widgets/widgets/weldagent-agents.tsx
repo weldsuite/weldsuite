@@ -33,6 +33,6 @@ export const weldagentAgentsWidget = listWidget({
           href: `/agents/${a.id}`,
         };
       });
-    return { rows, isLoading: canRead && query.isLoading };
+    return { rows, isLoading: canRead && query.isLoading, isError: canRead && query.isError };
   },
 });

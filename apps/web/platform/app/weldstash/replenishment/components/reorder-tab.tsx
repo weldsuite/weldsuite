@@ -20,13 +20,14 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { plural } from '@/lib/i18n/plural';
 import { useDismissPlan, useInfinitePlans } from '@/hooks/queries/use-replenishment-queries';
 import { useWeldstashSuppliersById } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate, formatMoney, formatNumber } from '../../lib/numbers';
 import { NarrowDetails, labelled } from '../../components/narrow-details';
 import { OdooManagedBadge } from '../../components/odoo-managed-badge';
-import { addDays, effectiveQuantity, groupBySupplier, lineValue, quantityHint, todayUtc, urgencyOf } from '../lib/reorder';
+import { addDays, effectiveQuantity, formatTotals, groupBySupplier, lineValue, quantityHint, todayUtc, totalsByCurrency, urgencyOf } from '../lib/reorder';
 import { CreateOrdersDialog } from './create-orders-dialog';
 import { EMPTY_PLAN_FILTERS, PlanFilters, planFilterQuery, type PlanFilterState } from './plan-filters';
 
@@ -42,6 +43,7 @@ interface ReorderTabProps {
 export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabProps>) {
   const t = getTranslations('weldstashReplenishment').reorder;
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const { can } = usePermissions();
   const [filters, setFilters] = useState<PlanFilterState>(EMPTY_PLAN_FILTERS);
   const search = useDebounce(filters.search, 300);
@@ -83,7 +85,6 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
   const groups: ListTableGroup<ReplenishmentPlan>[] = groupBySupplier(plans).map((group, index) => {
     const ids = group.plans.map((p) => p.id);
     const allSelected = ids.every((id) => selected.has(id));
-    const value = group.plans.reduce((sum, p) => sum + lineValue(p, effectiveQuantity(p, edits)), 0);
     return {
       id: group.supplierId ?? 'none',
       sortOrder: index,
@@ -100,7 +101,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
           <span className="font-medium">{group.supplierName ?? t.noSupplier}</span>
           {group.supplierId ? (
             <span className="text-xs font-normal text-muted-foreground tabular-nums">
-              {formatMoney(value, group.plans[0]?.currency, locale)}
+              {formatTotals(totalsByCurrency(group.plans, edits), locale)}
             </span>
           ) : (
             <span className="text-xs font-normal text-muted-foreground">{t.noSupplierHint}</span>
@@ -237,7 +238,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
     }
   };
 
-  const valueOfSelection = selectedPlans.reduce((sum, p) => sum + lineValue(p, effectiveQuantity(p, edits)), 0);
+  const valueOfSelection = formatTotals(totalsByCurrency(selectedPlans, edits), locale);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -249,7 +250,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
               <span className="text-sm text-muted-foreground tabular-nums">
                 {plural(selectedPlans.length, t.selected, getLocale()).replace(
                   '{value}',
-                  formatMoney(valueOfSelection, selectedPlans[0]?.currency, locale),
+                  valueOfSelection,
                 )}
               </span>
             )}

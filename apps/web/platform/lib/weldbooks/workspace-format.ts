@@ -21,6 +21,8 @@ export interface WorkspaceFormat {
   dateLocale?: string;
   /** The user's `dateFormat` preference (e.g. `DD-MM-YYYY`). */
   dateFormat?: string | null;
+  /** The user's `timeFormat` preference (`12h` or `24h`). */
+  timeFormat?: string | null;
 }
 
 let current: WorkspaceFormat = {};
@@ -42,11 +44,13 @@ export function setWorkspaceFormat(next: WorkspaceFormat): void {
     moneyLocale: supported(next.moneyLocale),
     dateLocale: supported(next.dateLocale),
     dateFormat: next.dateFormat ?? null,
+    timeFormat: next.timeFormat ?? null,
   };
   if (
     value.moneyLocale === current.moneyLocale &&
     value.dateLocale === current.dateLocale &&
-    value.dateFormat === (current.dateFormat ?? null)
+    value.dateFormat === (current.dateFormat ?? null) &&
+    value.timeFormat === (current.timeFormat ?? null)
   ) {
     return;
   }

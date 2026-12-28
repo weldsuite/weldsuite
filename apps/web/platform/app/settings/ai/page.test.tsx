@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { AiProviderState, AiSettings } from '@weldsuite/app-api-client/schemas/ai-settings';
 
 const permissions = vi.hoisted(() => ({ granted: new Set<string>() }));
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({
     can: (permission: string) => permissions.granted.has(permission),

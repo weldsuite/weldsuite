@@ -10,7 +10,8 @@ const m = vi.hoisted(() => ({
   objectId: 'obj_1' as string | undefined,
   object: { data: undefined as unknown, isLoading: false },
   fields: { data: undefined as unknown },
-  impact: { data: undefined as unknown },
+  impact: { data: undefined as unknown, isFetching: false, isError: false, refetch: vi.fn() },
+  can: vi.fn((_permission: string) => true),
   push: vi.fn(),
   updateObject: vi.fn(),
   deleteObject: vi.fn(),
@@ -21,6 +22,9 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock('sonner', () => ({ toast: m.toast }));
+vi.mock('@weldsuite/permissions/react', () => ({
+  usePermissionsMaybe: () => ({ isLoading: false, isOwner: false, can: m.can }),
+}));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: m.push }),
   useParams: () => (m.objectId === undefined ? null : { objectId: m.objectId }),
@@ -117,7 +121,8 @@ beforeEach(() => {
   m.objectId = 'obj_1';
   m.object = { data: object(), isLoading: false };
   m.fields = { data: [] };
-  m.impact = { data: undefined };
+  m.impact = { data: { recordCount: 1, fieldCount: 0, linkCount: 0, relationCount: 2 }, isFetching: false, isError: false, refetch: vi.fn() };
+  m.can.mockReset().mockReturnValue(true);
   for (const fn of [m.push, m.updateObject, m.deleteObject, m.createField, m.updateField, m.deleteField]) {
     fn.mockReset();
     if (fn !== m.push) fn.mockResolvedValue(undefined);
@@ -341,11 +346,11 @@ describe('CustomObjectDetailPage', () => {
     });
 
     it('deletes the object after showing the impact', async () => {
-      m.impact = { data: { recordCount: 7, fieldCount: 2, linkCount: 1, relationCount: 3 } };
+      m.impact.data = { recordCount: 7, fieldCount: 2, linkCount: 1, relationCount: 3 };
       const user = await openSettings();
       await user.click(screen.getByRole('button', { name: t.settings.deleteObject.replace('{object}', 'Machines') }));
       const dialog = await screen.findByRole('dialog');
-      expect(dialog).toHaveTextContent('7 record(s), 2 field(s) and 3 relationship(s)');
+      expect(dialog).toHaveTextContent('7 records, 2 fields and 3 relationships');
       fireEvent.click(within(dialog).getByRole('button', { name: t.settings.deleteObjectConfirm }));
       await waitFor(() => expect(m.deleteObject).toHaveBeenCalledWith({ id: 'obj_1', slug: 'machines' }));
       await waitFor(() => expect(m.toast.success).toHaveBeenCalledWith(t.settings.objectDeleted));
@@ -357,7 +362,7 @@ describe('CustomObjectDetailPage', () => {
       const user = await openSettings();
       await user.click(screen.getByRole('button', { name: t.settings.deleteObject.replace('{object}', 'Machines') }));
       const dialog = await screen.findByRole('dialog');
-      expect(dialog).toHaveTextContent('0 record(s)');
+      expect(dialog).toHaveTextContent('1 record, 0 fields and 2 relationships');
       fireEvent.click(within(dialog).getByRole('button', { name: t.settings.deleteObjectConfirm }));
       await waitFor(() => expect(m.toast.error).toHaveBeenCalledWith('In use'));
       expect(m.push).not.toHaveBeenCalled();
@@ -371,5 +376,56 @@ describe('CustomObjectDetailPage', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: t.settings.deleteObjectConfirm }));
       await waitFor(() => expect(m.toast.error).toHaveBeenCalledWith(t.errors.deleteFailed));
     });
+
+    it('waits for the count before it can delete (TASK-976)', async () => {
+      m.impact = { ...m.impact, data: undefined, isFetching: true };
+      const user = await openSettings();
+      await user.click(screen.getByRole('button', { name: t.settings.deleteObject.replace('{object}', 'Machines') }));
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toHaveTextContent(t.settings.deleteCounting);
+      expect(within(dialog).getByRole('button', { name: t.settings.deleteObjectConfirm })).toBeDisabled();
+    });
+
+    it('offers to count again when counting failed', async () => {
+      m.impact = { ...m.impact, data: undefined, isError: true };
+      const user = await openSettings();
+      await user.click(screen.getByRole('button', { name: t.settings.deleteObject.replace('{object}', 'Machines') }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByRole('button', { name: t.settings.deleteObjectConfirm })).toBeDisabled();
+      await user.click(within(dialog).getByRole('button', { name: en.common.actions.retry }));
+      expect(m.impact.refetch).toHaveBeenCalled();
+    });
+
+    it('keeps what is being typed when a save brings the object back (TASK-961)', async () => {
+      m.object = { data: object(), isLoading: false };
+      const user = userEvent.setup();
+      const view = render(<CustomObjectDetailPage />);
+      await openTab(user, t.settings.settingsTab);
+      const singular = screen.getByDisplayValue('Machine');
+      await user.clear(singular);
+      await user.type(singular, 'Device');
+      const plural = screen.getByDisplayValue('Machines');
+      await user.clear(plural);
+      await user.type(plural, 'Devi');
+      // The first save answers while the plural is still being typed.
+      m.object = { data: object({ labelSingular: 'Device', icon: 'Cpu' }), isLoading: false };
+      view.rerender(<CustomObjectDetailPage />);
+      expect(plural).toHaveValue('Devi');
+      expect(singular).toHaveValue('Device');
+      expect(screen.getByDisplayValue('Cpu')).toBeInTheDocument();
+    });
+  });
+
+  it('is for looking only without the rights to change it (TASK-986)', async () => {
+    m.can.mockReturnValue(false);
+    m.fields = { data: [field()] };
+    const user = userEvent.setup();
+    render(<CustomObjectDetailPage />);
+    expect(screen.getByText(en.settings.readOnlyNotice)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t.settings.addField })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: ROW_MENU })).not.toBeInTheDocument();
+    await openTab(user, t.settings.settingsTab);
+    expect(screen.getByDisplayValue('Machine')).toBeDisabled();
+    expect(screen.getByRole('button', { name: t.settings.deleteObject.replace('{object}', 'Machines') })).toBeDisabled();
   });
 });

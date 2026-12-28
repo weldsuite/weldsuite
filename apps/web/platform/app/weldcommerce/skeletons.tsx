@@ -160,8 +160,8 @@ export function CommerceEditorSkeleton() {
       <div className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
         <Skeleton className="size-8 shrink-0" />
         <Skeleton className="hidden h-4 w-32 lg:block" />
-        <Skeleton className="h-8 w-48 shrink-0" />
-        <div className="mx-auto flex items-center gap-1">
+        <Skeleton className="h-8 min-w-0 flex-1 md:w-48 md:flex-none" />
+        <div className="mx-auto hidden items-center md:flex gap-1">
           <Skeleton className="size-8" />
           <Skeleton className="size-8" />
           <Skeleton className="size-8" />
@@ -171,13 +171,13 @@ export function CommerceEditorSkeleton() {
         <Skeleton className="h-8 w-20" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="w-64 shrink-0 border-r lg:w-72">
+        <div className="w-full shrink-0 md:w-64 md:border-r lg:w-72">
           <CommerceEditorSectionsSkeleton />
         </div>
         <div className="hidden min-w-0 flex-1 bg-muted/40 p-4 md:block">
           <Skeleton className="h-full w-full" />
         </div>
-        <div className="hidden w-72 shrink-0 border-l p-4 sm:block lg:w-80">
+        <div className="hidden w-72 shrink-0 border-l p-4 md:block lg:w-80">
           <FormSkeleton fields={4} actions={false} />
         </div>
       </div>

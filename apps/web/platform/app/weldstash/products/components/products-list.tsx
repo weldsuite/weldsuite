@@ -14,6 +14,8 @@ import { ProductDialog } from './product-dialog';
 interface ProductsListProps {
   products: WeldstashProduct[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
   onLoadMore?: () => void;
@@ -24,6 +26,8 @@ interface ProductsListProps {
 export function ProductsList({
   products,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
   onLoadMore,
@@ -56,6 +60,8 @@ export function ProductsList({
       <PanelEntityList<WeldstashProduct>
         items={products}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         onRowClick={(p) => openObjectPanel({ type: 'product', id: p.id })}
         objectPanel={{ type: 'product' }}

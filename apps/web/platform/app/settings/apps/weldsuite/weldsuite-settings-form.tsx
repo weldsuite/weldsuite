@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Check, ChevronDown, Trash2 } from 'lucide-react';
 import { normalizeAppCode } from '@weldsuite/permissions';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Label } from '@weldsuite/ui/components/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
@@ -255,7 +255,7 @@ export default function WeldsuiteSettingsForm() {
         <SlotEditor slotIndex={1} value={slots[1]} onChange={setSlot(1)} />
       </div>
 
-      <FloatingSaveBar
+      <SettingsSaveBar
         dirty={dirty}
         saving={update.isPending}
         onSave={handleSave}

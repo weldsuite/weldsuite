@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -23,7 +24,7 @@ vi.mock('@/hooks/queries/use-commerce-queries', () => ({
   },
 }));
 
-import { ProductPricesSection } from './product-prices-section';
+import { ProductPricesSection, usePricesDraft } from './product-prices-section';
 
 const stored: ProductPrice = { id: 'pp1', productId: 'prod_1', variantId: null, currency: 'USD', price: '12.00', compareAtPrice: null };
 
@@ -120,6 +121,33 @@ describe('ProductPricesSection', () => {
     expect(screen.queryByRole('button', { name: 'Add a currency' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(screen.getByLabelText('Price — This product').matches(':disabled')).toBe(true);
+  });
+
+  it('keeps what was typed when the tab is left and opened again', async () => {
+    function Panel() {
+      const draft = usePricesDraft();
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(!open)}>
+            Other tab
+          </button>
+          {open && <ProductPricesSection productId="prod_1" basePrice="10.00" baseCurrency="EUR" canEdit draft={draft} />}
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    render(<Panel />);
+    await user.click(screen.getByRole('button', { name: 'Add a currency' }));
+    await user.type(screen.getAllByLabelText('Price — This product')[1], '9,95');
+    await user.click(screen.getByRole('button', { name: 'Other tab' }));
+    expect(screen.queryByLabelText('Price — This product')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Other tab' }));
+    expect(screen.getAllByLabelText('Price — This product')[1]).toHaveProperty('value', '9,95');
+    // A row added now is a row of its own.
+    await user.click(screen.getByRole('button', { name: 'Add a currency' }));
+    await user.type(screen.getAllByLabelText('Price — This product')[2], '5');
+    expect(screen.getAllByLabelText('Price — This product')[1]).toHaveProperty('value', '9,95');
   });
 
   it('says so when the prices cannot be loaded', () => {

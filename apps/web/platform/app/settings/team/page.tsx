@@ -14,6 +14,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { MemberDetailPanel } from '@/components/settings/member-detail-panel';
 import { PendingInvitationsSection } from '@/components/settings/pending-invitations-section';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
@@ -67,13 +68,22 @@ export default function TeamSettingsPage() {
   // guests are listed alongside internal employees (each row gets its own
   // "Guest" / role badge so they're easy to tell apart). Every page of the
   // API's list, so search, filters and paging cover the whole team.
-  const { data: members, isLoading: loading } = useAllTeamMembers(
+  const {
+    data: members,
+    isLoading: loading,
+    isError: membersFailed,
+    refetch: refetchMembers,
+  } = useAllTeamMembers(
     { status: 'ACTIVE', memberType: 'all' },
     { enabled: canReadMembers },
   );
 
   // Fetch pending invitations for the separate section
-  const { data: pendingResponse } = usePendingMembers(canReadMembers && canManageMembers);
+  const {
+    data: pendingResponse,
+    isError: pendingFailed,
+    refetch: refetchPending,
+  } = usePendingMembers(canReadMembers && canManageMembers);
 
   const removeMember = useRemoveMember();
   const resendInvite = useResendInvite();
@@ -140,6 +150,15 @@ export default function TeamSettingsPage() {
     );
   }
 
+  if (membersFailed && !members) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-semibold tracking-tight">{st('sweep.settings.team.title')}</h1>
+        <ErrorState onRetry={() => void refetchMembers()} />
+      </div>
+    );
+  }
+
   return (
     <>
       <TeamSection
@@ -152,6 +171,13 @@ export default function TeamSettingsPage() {
         onDeleteMember={setDeletingMemberId}
         onMemberInvited={refreshMembers}
       />
+
+      {canManageMembers && pendingFailed && !pendingResponse && (
+        <div className="mt-8 space-y-4">
+          <h2 className="text-lg font-semibold tracking-tight">{ts.pendingInvitations}</h2>
+          <ErrorState onRetry={() => void refetchPending()} />
+        </div>
+      )}
 
       {canManageMembers && (
         <PendingInvitationsSection

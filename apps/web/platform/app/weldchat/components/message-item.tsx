@@ -1195,7 +1195,7 @@ export function MessageItem({
   );
 
   return (
-    <MessageContextMenu message={message} channelId={resolvedChannelId} readBy={readBy}>
+    <MessageContextMenu message={message} channelId={resolvedChannelId} readBy={readBy} membersMap={membersMap}>
     <div
       ref={rowRef}
       data-message-id={message.id}
@@ -1243,6 +1243,7 @@ export function MessageItem({
           message={message}
           channelId={resolvedChannelId}
           readBy={readBy}
+          membersMap={membersMap}
           side={layout === 'mine' ? 'left' : 'right'}
           onOpenChange={(open) => {
             setMenuOpen(open);

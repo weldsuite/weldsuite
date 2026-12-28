@@ -446,7 +446,7 @@ export const weldsuiteHome = {
       registrar: 'Registrador',
       name: 'Nombre',
       size: 'Tamaño',
-      modifiedBy: 'Modificado por',
+      uploadedBy: 'Subido por',
       direction: 'Dirección',
       recording: 'Grabación',
       event: 'Evento',

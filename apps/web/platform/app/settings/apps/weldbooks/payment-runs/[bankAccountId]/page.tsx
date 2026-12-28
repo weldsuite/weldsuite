@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Label } from '@weldsuite/ui/components/label';
 import {
   Select,
@@ -117,7 +117,7 @@ function SettingsForm({ settings, accounts, canEdit }: Readonly<SettingsFormProp
       <PositivePaySection form={form} settings={settings} canEdit={canEdit} />
 
       {canEdit ? (
-        <FloatingSaveBar
+        <SettingsSaveBar
           formId="payment-settings"
           dirty={formState.isDirty}
           saving={update.isPending}

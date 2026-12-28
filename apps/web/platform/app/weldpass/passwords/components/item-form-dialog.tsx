@@ -195,7 +195,8 @@ export function ItemFormDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && requestClose()}>
-      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
+      {/* `requestClose` asks, for Cancel and the cross too. */}
+      <DialogContent confirmDiscard={false} className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {editing ? tp('form.editTitle', { title: item?.title ?? '' }) : tp('form.addTitle')}

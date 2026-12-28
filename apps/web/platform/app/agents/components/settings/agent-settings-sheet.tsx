@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { getTranslations } from '@/lib/i18n';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 import type { AgentWithRuns } from '@/hooks/queries/use-agent-queries';
 import { AgentAvatar } from '../agent-avatar';
 import { errorMessage } from '../chat/labels';
@@ -103,7 +105,14 @@ function SettingsTabList({ tab, tabs }: Readonly<{ tab: SettingsTab; tabs: reado
 
 export function AgentSettingsSheet({ agent, open, onOpenChange, tab, onTabChange }: Readonly<AgentSettingsSheetProps>) {
   const t = getTranslations('common').agents.detail.settings;
+  const unsaved = getTranslations('common').unsavedChanges;
   const form = useAgentForm(agent);
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  const changeOpen = (next: boolean) => {
+    if (!next && form.dirty) setConfirmClose(true);
+    else onOpenChange(next);
+  };
 
   const save = async () => {
     try {
@@ -115,61 +124,78 @@ export function AgentSettingsSheet({ agent, open, onOpenChange, tab, onTabChange
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-xl">
-        <SheetHeader className="space-y-0 border-b px-5 py-4 text-left">
-          <div className="flex items-center gap-3 pr-6">
-            <AgentAvatar agent={agent} size="sm" />
-            <div className="min-w-0">
-              <SheetTitle className="truncate text-base">{agent.name}</SheetTitle>
-              <SheetDescription className="text-xs">{t.description}</SheetDescription>
+    <>
+      <Sheet open={open} onOpenChange={changeOpen}>
+        <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-xl">
+          <SheetHeader className="space-y-0 border-b px-5 py-4 text-left">
+            <div className="flex items-center gap-3 pr-6">
+              <AgentAvatar agent={agent} size="sm" />
+              <div className="min-w-0">
+                <SheetTitle className="truncate text-base">{agent.name}</SheetTitle>
+                <SheetDescription className="text-xs">{t.description}</SheetDescription>
+              </div>
             </div>
-          </div>
-        </SheetHeader>
+          </SheetHeader>
 
-        <Tabs
-          value={tab}
-          onValueChange={(value) => onTabChange(value as SettingsTab)}
-          className="flex min-h-0 flex-1 flex-col gap-0"
-        >
-          <SettingsTabList tab={tab} tabs={settingsTabsOf(agent)} />
+          <Tabs
+            value={tab}
+            onValueChange={(value) => onTabChange(value as SettingsTab)}
+            className="flex min-h-0 flex-1 flex-col gap-0"
+          >
+            <SettingsTabList tab={tab} tabs={settingsTabsOf(agent)} />
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
-            <TabsContent value="general" className="mt-0">
-              <GeneralTab agent={agent} form={form} />
-            </TabsContent>
-            <TabsContent value="access" className="mt-0">
-              <AccessTab form={form} agent={agent} />
-            </TabsContent>
-            <TabsContent value="team" className="mt-0">
-              <TeamTab agent={agent} />
-            </TabsContent>
-            <TabsContent value="routines" className="mt-0">
-              <RoutinesTab agent={agent} />
-            </TabsContent>
-            <TabsContent value="knowledge" className="mt-0">
-              <KnowledgeTab agentId={agent.id} />
-            </TabsContent>
-            <TabsContent value="activity" className="mt-0">
-              <ActivityTab agent={agent} />
-            </TabsContent>
-          </div>
-        </Tabs>
-
-        {form.dirty && (
-          <div className="flex items-center justify-between gap-3 border-t bg-background px-5 py-3 animate-in fade-in slide-in-from-bottom-1">
-            <span className="text-xs text-muted-foreground">{t.unsaved}</span>
-            <div className="flex gap-2">
-              <Button size="sm" variant="ghost" disabled={form.saving} onClick={form.reset}>
-                {t.discard}
-              </Button>
-              <Button size="sm" disabled={form.saving} onClick={() => void save()}>
-                {form.saving ? t.saving : t.save}
-              </Button>
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
+              <TabsContent value="general" className="mt-0">
+                <GeneralTab agent={agent} form={form} />
+              </TabsContent>
+              <TabsContent value="access" className="mt-0">
+                <AccessTab form={form} agent={agent} />
+              </TabsContent>
+              <TabsContent value="team" className="mt-0">
+                <TeamTab agent={agent} />
+              </TabsContent>
+              <TabsContent value="routines" className="mt-0">
+                <RoutinesTab agent={agent} />
+              </TabsContent>
+              <TabsContent value="knowledge" className="mt-0">
+                <KnowledgeTab agentId={agent.id} />
+              </TabsContent>
+              <TabsContent value="activity" className="mt-0">
+                <ActivityTab agent={agent} />
+              </TabsContent>
             </div>
-          </div>
-        )}
-      </SheetContent>
-    </Sheet>
+          </Tabs>
+
+          {form.dirty && (
+            <div className="flex items-center justify-between gap-3 border-t bg-background px-5 py-3 animate-in fade-in slide-in-from-bottom-1">
+              <span className="text-xs text-muted-foreground">{t.unsaved}</span>
+              <div className="flex gap-2">
+                <Button size="sm" variant="ghost" disabled={form.saving} onClick={form.reset}>
+                  {t.discard}
+                </Button>
+                <Button size="sm" disabled={form.saving} onClick={() => void save()}>
+                  {form.saving ? t.saving : t.save}
+                </Button>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+      <ConfirmDialog
+        open={confirmClose}
+        onOpenChange={setConfirmClose}
+        variant="destructive"
+        title={unsaved.title}
+        description={unsaved.description}
+        confirmLabel={unsaved.leave}
+        cancelLabel={unsaved.stay}
+        onConfirm={() => {
+          form.reset();
+          setConfirmClose(false);
+          onOpenChange(false);
+        }}
+      />
+      <UnsavedChangesGuard dirty={form.dirty} />
+    </>
   );
 }

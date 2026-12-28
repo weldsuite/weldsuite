@@ -5,7 +5,7 @@
  */
 
 import type { PlanUrgency, ReplenishmentPlan } from '@weldsuite/app-api-client/schemas/replenishment';
-import { toNumber, toNumberOrNull } from '../../lib/numbers';
+import { formatMoney, toNumber, toNumberOrNull } from '../../lib/numbers';
 
 /** Days of cover above which an item counts as overstocked. */
 export const OVERSTOCK_DAYS = 180;
@@ -18,6 +18,30 @@ export function effectiveQuantity(plan: Pick<ReplenishmentPlan, 'id' | 'suggeste
 /** What a row's quantity costs: quantity x the supplier's unit cost (0 when no cost is known). */
 export function lineValue(plan: Pick<ReplenishmentPlan, 'unitCost'>, quantity: number): number {
   return Math.round(quantity * toNumber(plan.unitCost) * 100) / 100;
+}
+
+export interface CurrencyTotal {
+  currency: string | null;
+  total: number;
+}
+
+/** What the plans cost, one total per currency (amounts in different currencies don't add up), in the order first met. */
+export function totalsByCurrency(plans: readonly ReplenishmentPlan[], edits: Readonly<Record<string, number>>): CurrencyTotal[] {
+  const totals = new Map<string | null, number>();
+  for (const plan of plans) {
+    const currency = plan.currency ?? null;
+    totals.set(currency, (totals.get(currency) ?? 0) + lineValue(plan, effectiveQuantity(plan, edits)));
+  }
+  // A line without a known cost adds nothing: it doesn't get a "0.00" of its own.
+  const entries = [...totals].map(([currency, total]) => ({ currency, total: Math.round(total * 100) / 100 }));
+  const worth = entries.filter((entry) => entry.total > 0);
+  return worth.length > 0 ? worth : entries.slice(0, 1);
+}
+
+/** The totals as text: "€ 5.154,00 + US$ 42,95". */
+export function formatTotals(totals: readonly CurrencyTotal[], locale?: string): string {
+  if (totals.length === 0) return formatMoney(0, null, locale);
+  return totals.map(({ currency, total }) => formatMoney(total, currency, locale)).join(' + ');
 }
 
 export interface SupplierGroup {

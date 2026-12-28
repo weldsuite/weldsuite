@@ -5,6 +5,7 @@ import { z } from 'zod';
 import {
   createProductSchema,
   type CreateProductInput,
+  type UpdateProductInput,
   type WeldstashProduct,
 } from '@weldsuite/core-api-client/schemas/weldstash';
 import { useCreateWeldstashProduct, useUpdateWeldstashProduct } from '@/hooks/queries/use-weldstash-queries';
@@ -43,6 +44,15 @@ const productFormSchema = createProductSchema.extend({
 });
 
 type FormValues = z.input<typeof productFormSchema>;
+
+/** What an edit emptied, in the API's terms: what a form leaves out is kept, so clearing has to be said. */
+function clearedFields(product: WeldstashProduct, values: FormValues, images: ProductImage[]): UpdateProductInput {
+  return {
+    ...(!values.sku && product.sku ? { sku: '' } : {}),
+    ...(values.costPrice === undefined && product.costPrice != null ? { costPrice: null } : {}),
+    ...(images.length === 0 && product.images?.length ? { images: [], featuredImageUrl: null } : {}),
+  };
+}
 
 /**
  * Create + edit form for a product. With the list on the simple table there is
@@ -134,9 +144,7 @@ export function ProductDialog({
       };
       const parsed = createProductSchema.parse(withMedia) as CreateProductInput;
       if (isEdit && product) {
-        // A blank SKU is "not given" to the form; on an edit that means the
-        // person cleared it, which the API takes as an empty string.
-        const data = !values.sku && product.sku ? { ...parsed, sku: '' } : parsed;
+        const data: UpdateProductInput = { ...parsed, ...clearedFields(product, values, images) };
         await update.mutateAsync({ id: product.id, data });
         toast.success(t.products.toastUpdated);
       } else {

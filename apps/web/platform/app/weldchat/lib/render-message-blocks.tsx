@@ -16,6 +16,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import {
   MAX_EMPHASIS_CHARS,
+  messagePlainText,
   renderMessageContent,
   type InlineFileRenderer,
 } from './render-message-content';
@@ -444,4 +445,46 @@ export function renderMessageBlocks(
   const ctx: RenderContext = { members, files };
   // A blank line's worth between blocks; a list hugs the sentence that introduces it.
   return <div className="[&>*+*]:mt-4 [&>p+ol]:mt-1 [&>p+ul]:mt-1">{blocks.map((block, i) => renderBlock(block, ctx, `b${i}`))}</div>;
+}
+
+function copiedList(block: Extract<MessageBlock, { kind: 'list' }>, members?: Map<string, string>): string {
+  return block.items
+    .map((item, i) => {
+      const marker = block.ordered ? `${block.start + i}. ` : '- ';
+      const text = item.map((inner) => copiedBlock(inner, members)).join('\n');
+      return marker + text.replaceAll('\n', `\n${' '.repeat(marker.length)}`);
+    })
+    .join('\n');
+}
+
+function copiedBlock(block: MessageBlock, members?: Map<string, string>): string {
+  switch (block.kind) {
+    case 'table':
+      // Tabs, so it pastes into a spreadsheet as cells.
+      return [block.header, ...block.rows]
+        .map((row) => row.map((cell) => messagePlainText(cell, members)).join('\t'))
+        .join('\n');
+    case 'list':
+      return copiedList(block, members);
+    case 'code':
+      return block.text;
+    case 'quote':
+      return block.blocks.map((inner) => copiedBlock(inner, members)).join('\n\n');
+    case 'rule':
+      return '---';
+    default:
+      return messagePlainText(block.text, members);
+  }
+}
+
+/**
+ * A message as it reads on screen, for the clipboard: names instead of mention
+ * tokens, and no Markdown markers around bold text, headings or code.
+ */
+export function messageCopyText(text: string, members?: Map<string, string>): string {
+  if (text.length > MAX_EMPHASIS_CHARS) return messagePlainText(text, members);
+  return parseMessageBlocks(text)
+    .map((block) => copiedBlock(block, members))
+    .join('\n\n')
+    .trim();
 }

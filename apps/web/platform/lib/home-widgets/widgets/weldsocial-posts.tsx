@@ -38,7 +38,7 @@ export const weldsocialUpcomingWidget = listWidget({
       .sort((a, b) => (a.scheduledAt ?? '').localeCompare(b.scheduledAt ?? ''))
       .slice(0, maxCount)
       .map((p) => ({ id: p.id, ...describe(p), meta: shortDateTime(p.scheduledAt), href: '/social/queue' }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });
 
@@ -59,6 +59,6 @@ export const weldsocialApprovalsWidget = listWidget({
       meta: p.scheduledAt ? shortDateTime(p.scheduledAt) : shortDate(p.createdAt),
       href: '/social/approvals',
     }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { WeldAgentMessage } from '@/hooks/queries/use-weldagent-queries';
@@ -105,6 +105,43 @@ describe('AgentChat: a message that could not be sent', () => {
     render(chat());
     expect(field().value).toBe('a long request');
     expect(screen.getByText(failed)).toBeTruthy();
+  });
+});
+
+describe('AgentChat: a message that is not sent yet', () => {
+  it('is still there after looking at another agent', () => {
+    const first = render(chat('conv_draft'));
+    fireEvent.change(field(), { target: { value: 'half a que' } });
+    first.unmount();
+
+    const other = render(chat('conv_other'));
+    expect(field().value).toBe('');
+    other.unmount();
+
+    render(chat('conv_draft'));
+    expect(field().value).toBe('half a que');
+    expect(screen.queryByText(failed)).toBeNull();
+  });
+});
+
+describe('AgentChat: a chat that cannot be opened', () => {
+  it('says so, with a way to try again', () => {
+    const retry = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AgentChat
+          agentId="agt_1"
+          agentName="Ada"
+          needsSetup={false}
+          conversationId={null}
+          openFailed
+          onRetryOpen={retry}
+          onOpenRoutines={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(retry).toHaveBeenCalledOnce();
   });
 });
 
