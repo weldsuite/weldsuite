@@ -39,13 +39,13 @@ export default function WeldHrDashboardPage() {
 function DashboardContent() {
   const t = useTranslations();
   useHrBreadcrumbs();
-  const { data, isLoading, error } = useHrDashboard();
+  const { data, isLoading, error, refetch } = useHrDashboard();
 
   if (isLoading) return <HrDashboardSkeleton />;
 
   return (
     <DashboardPage title={t('weldhr.title')}>
-      <ErrorBanner error={error ? errorMessage(error, t('weldhr.dashboard.loadFailed')) : null} />
+      <ErrorBanner error={error ? errorMessage(error, t('weldhr.dashboard.loadFailed')) : null} onRetry={() => void refetch()} />
 
       {data && (
         <>

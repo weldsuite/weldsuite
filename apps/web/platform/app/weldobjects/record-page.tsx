@@ -33,6 +33,7 @@ import { asText } from '@weldsuite/text';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 import { ObjectRecordSkeleton } from './skeletons';
+import { usePageTitle } from '@/hooks/use-page-title';
 
 /** Render one stored value for display. Mirrors the input coercions. */
 function displayValue(
@@ -154,6 +155,8 @@ export default function CustomObjectRecordPage() {
   );
 
   const grouped = React.useMemo(() => groupFields(fieldDefs ?? []), [fieldDefs]);
+
+  usePageTitle([object?.labelPlural ?? '', record?.title ?? '']);
 
   if (objectLoading || recordLoading) {
     return <ObjectRecordSkeleton />;

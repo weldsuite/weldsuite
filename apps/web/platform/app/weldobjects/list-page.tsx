@@ -25,6 +25,7 @@ import { RecordFormDialog } from './record-form-dialog';
 import { ObjectImportDialog } from './object-import-dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { ObjectListSkeleton } from './skeletons';
+import { usePageTitle } from '@/hooks/use-page-title';
 
 /** Records fetched per page. */
 const PAGE_SIZE = 50;
@@ -61,6 +62,8 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
 
   const { data: object, isLoading: objectLoading } = useCustomObjectBySlug(slug);
   const { data: fieldDefs } = useCustomFields(object?.entityKey, !!object);
+  // The page draws its own header, so no breadcrumb trail names the browser tab.
+  usePageTitle([object?.labelPlural ?? '']);
 
   const {
     data: pages,

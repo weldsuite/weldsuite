@@ -230,7 +230,7 @@ describe('CommandPalette', () => {
     setRuntimeConfig(null);
   });
 
-  it('opens a centered dialog of commands from Ctrl+K, not a record list', async () => {
+  it('opens a dialog of commands from Ctrl+K, not a record list', async () => {
     render(
       <>
         <CommandPaletteTrigger />
@@ -244,7 +244,9 @@ describe('CommandPalette', () => {
     openWithShortcut();
 
     const dialog = await screen.findByTestId('command-palette');
-    expect(dialog.className).toContain('top-[50%]');
+    // Held at the top, so the field stays put while the list shrinks.
+    expect(dialog.className).toContain('translate-y-0');
+    expect(dialog.className).not.toContain('top-[50%]');
     expect(dialog.className).toContain('left-[50%]');
     expect(screen.getByTestId('cmdk-input')).toHaveFocus();
     expect(screen.getByText('WeldCRM')).toBeVisible();

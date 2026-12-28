@@ -5,7 +5,7 @@
  * Covers step 1 (enter domain) only — later steps require a real domain
  * reservation against Cloudflare, which is exercised at the API layer.
  * Also verifies both entry points into the wizard: the sidebar route and
- * the "Add External Domain" action button on the domains list.
+ * the "Add external domain" action button on the domains list.
  */
 
 import { test, expect } from '../../fixtures';
@@ -16,7 +16,7 @@ test.describe('WeldHost · add external domain wizard', () => {
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
     await expect(
-      page.getByRole('heading', { name: 'Add External Domain' }),
+      page.getByRole('heading', { name: 'Add external domain' }),
     ).toBeVisible({ timeout: 10_000 });
 
     // Domain + registrar inputs are interactive.
@@ -28,17 +28,17 @@ test.describe('WeldHost · add external domain wizard', () => {
     await expect(page.locator('#registrar')).toBeVisible();
   });
 
-  test('domains list exposes an Add External Domain button that opens the wizard', async ({ page }) => {
+  test('domains list exposes an Add external domain button that opens the wizard', async ({ page }) => {
     await page.goto('/weldhost/domains');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
-    const addExternalBtn = page.getByRole('button', { name: 'Add External Domain' });
+    const addExternalBtn = page.getByRole('button', { name: 'Add external domain' });
     await expect(addExternalBtn).toBeVisible({ timeout: 10_000 });
     await addExternalBtn.click();
 
     await expect(page).toHaveURL(/\/weldhost\/domains\/external/, { timeout: 10_000 });
     await expect(
-      page.getByRole('heading', { name: 'Add External Domain' }),
+      page.getByRole('heading', { name: 'Add external domain' }),
     ).toBeVisible({ timeout: 10_000 });
   });
 });

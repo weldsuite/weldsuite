@@ -718,7 +718,7 @@ export const weldforms = {
     operations: 'Opérations',
   },
   workspaceSettings: {
-    title: 'Paramètres de WeldForms',
+    title: 'WeldForms',
     description: 'Thèmes, valeurs par défaut des invitations et image de marque pour chaque formulaire de cet espace de travail.',
     readOnly: 'Vous pouvez consulter ces paramètres mais pas les modifier.',
     themes: 'Thèmes',

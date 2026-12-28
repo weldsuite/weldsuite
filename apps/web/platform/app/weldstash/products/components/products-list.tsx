@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Package } from 'lucide-react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -35,7 +36,9 @@ export function ProductsList({
   isFetchingMore,
 }: Readonly<ProductsListProps>) {
   const t = getTranslations('weldstash');
+  const ts = getTranslations('common');
   const deleteMut = useDeleteWeldstashProduct();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { open: openObjectPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldstash/products');
 
@@ -46,7 +49,12 @@ export function ProductsList({
   const columns = useMemo(() => buildWeldstashProductColumns(), []);
 
   const handleDelete = async (product: WeldstashProduct) => {
-    if (!confirm(t.products.confirmDelete)) return;
+    const confirmed = await confirm({
+      title: t.products.confirmDelete,
+      confirmLabel: ts.actions.delete,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteMut.mutateAsync(product.id);
       toast.success(t.products.toastDeleted);
@@ -94,6 +102,7 @@ export function ProductsList({
           product={editing}
         />
       )}
+      {confirmDialog}
     </>
   );
 }

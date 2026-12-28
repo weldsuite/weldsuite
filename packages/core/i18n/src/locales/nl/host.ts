@@ -12,7 +12,7 @@ export const host = {
 
     dashboard: {
       title: 'Dashboard',
-      hostDashboard: 'Host Dashboard',
+      hostDashboard: 'Host dashboard',
       // Action items
       domainsExpiringSoon: '{count} domeinen verlopen binnenkort',
       sslCertificatesToRenew: '{count} SSL-certificaten te vernieuwen',
@@ -25,13 +25,13 @@ export const host = {
     domains: {
       title: 'Domeinen',
       domain: 'Domein',
-      newDomain: 'Nieuw Domein',
-      addDomain: 'Domein Toevoegen',
+      newDomain: 'Nieuw domein',
+      addDomain: 'Domein toevoegen',
       domainName: 'Domeinnaam',
       registrar: 'Registrar',
       registrationDate: 'Registratiedatum',
       expirationDate: 'Vervaldatum',
-      autoRenew: 'Automatisch Vernieuwen',
+      autoRenew: 'Automatisch vernieuwen',
       status: 'Status',
       noDomains: 'Geen domeinen gevonden',
       type: 'Type',
@@ -392,7 +392,7 @@ export const host = {
 
     // Domain registration
     registration: {
-      title: 'Nieuw Domein Registreren',
+      title: 'Nieuw domein registreren',
       subtitle: 'Vind en registreer het perfecte domein voor uw bedrijf',
       heroTitle: 'Vind een domein voor',
       heroTagline: 'De eerste stap naar iets groots.',
@@ -459,13 +459,13 @@ export const host = {
       firstName: 'Voornaam',
       lastName: 'Achternaam',
       email: 'E-mail',
-      organization: 'Organisatie (Optioneel)',
+      organization: 'Organisatie (optioneel)',
       phone: 'Telefoonnummer',
       address: 'Adres',
       streetAddress: 'Straatnaam en huisnummer',
-      addressLine2: 'Adresregel 2 (Optioneel)',
+      addressLine2: 'Adresregel 2 (optioneel)',
       city: 'Stad',
-      stateProvince: 'Provincie (Optioneel)',
+      stateProvince: 'Provincie (optioneel)',
       postalCode: 'Postcode',
       country: 'Land',
       selectCountry: 'Selecteer land',
@@ -824,13 +824,13 @@ export const host = {
     ssl: {
       title: 'SSL-certificaten',
       certificate: 'Certificaat',
-      newCertificate: 'Nieuw Certificaat',
-      installCertificate: 'Certificaat Installeren',
-      renewCertificate: 'Certificaat Vernieuwen',
+      newCertificate: 'Nieuw certificaat',
+      installCertificate: 'Certificaat installeren',
+      renewCertificate: 'Certificaat vernieuwen',
       issuer: 'Uitgever',
-      validFrom: 'Geldig Vanaf',
-      validUntil: 'Geldig Tot',
-      commonName: 'Gemeenschappelijke Naam',
+      validFrom: 'Geldig vanaf',
+      validUntil: 'Geldig tot',
+      commonName: 'Gemeenschappelijke naam',
       noCertificates: 'Geen certificaten gevonden',
     },
 
@@ -838,7 +838,7 @@ export const host = {
     dns: {
       title: 'DNS-beheer',
       dnsRecords: 'DNS-records',
-      addRecord: 'Record Toevoegen',
+      addRecord: 'Record toevoegen',
       recordType: 'Recordtype',
       name: 'Naam',
       value: 'Waarde',
@@ -846,13 +846,13 @@ export const host = {
       priority: 'Prioriteit',
       noRecords: 'Geen DNS-records gevonden',
       types: {
-        a: 'A Record',
-        aaaa: 'AAAA Record',
-        cname: 'CNAME Record',
-        mx: 'MX Record',
-        txt: 'TXT Record',
-        srv: 'SRV Record',
-        ns: 'NS Record',
+        a: 'A-record',
+        aaaa: 'AAAA-record',
+        cname: 'CNAME-record',
+        mx: 'MX-record',
+        txt: 'TXT-record',
+        srv: 'SRV-record',
+        ns: 'NS-record',
       },
     },
 
@@ -865,7 +865,7 @@ export const host = {
       databases: 'Databases',
       emailAccounts: 'E-mailaccounts',
       ftpAccounts: 'FTP-accounts',
-      upgradeplan: 'Plan Upgraden',
+      upgradeplan: 'Plan upgraden',
     },
 
     // Analytics
@@ -881,9 +881,9 @@ export const host = {
     // Settings
     settings: {
       title: 'Instellingen',
-      general: 'Algemene Instellingen',
+      general: 'Algemene instellingen',
       nameservers: 'Naamservers',
-      whoisPrivacy: 'WHOIS Privacy',
+      whoisPrivacy: 'WHOIS-privacy',
       domainLock: 'Domeinvergrendeling',
       notifications: 'Meldingen',
     },

@@ -37,14 +37,14 @@ export default function WeldHrPayrollHomePage() {
 function PayrollHome() {
   const t = useTranslations();
   useHrBreadcrumbs({ label: t('weldhr.payroll.title') });
-  const { data, isLoading, error } = useHrPayrollOverview();
+  const { data, isLoading, error, refetch } = useHrPayrollOverview();
 
   if (isLoading) return <HrPayrollHomeSkeleton />;
 
   return (
     // No settings button: pay schedules are in Settings → Apps → WeldHR.
     <DashboardPage title={t('weldhr.payroll.title')}>
-      <ErrorBanner error={error ? errorMessage(error, t('weldhr.payroll.home.loadFailed')) : null} />
+      <ErrorBanner error={error ? errorMessage(error, t('weldhr.payroll.home.loadFailed')) : null} onRetry={() => void refetch()} />
       {data && <HomeBody overview={data} />}
     </DashboardPage>
   );

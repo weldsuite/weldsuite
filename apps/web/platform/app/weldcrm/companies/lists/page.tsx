@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from '@/lib/router';
 import { useLists, useCreateList, useDeleteList } from '@/hooks/queries/use-lists-queries';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -30,6 +31,7 @@ export default function CompanyListsPage() {
   const { data, isPending } = useLists('company');
   const create = useCreateList();
   const del = useDeleteList();
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const [isNewOpen, setIsNewOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -105,10 +107,14 @@ export default function CompanyListsPage() {
                     className="h-7 w-7"
                     onClick={async (e) => {
                       e.stopPropagation();
-                      if (confirm(t('sweep.weldcrm.companyLists.deleteConfirm', { name: list.name }))) {
-                        await del.mutateAsync(list.id);
-                        toast.success(t('sweep.weldcrm.companyLists.deleteSuccess'));
-                      }
+                      const confirmed = await confirm({
+                        title: t('sweep.weldcrm.companyLists.deleteConfirm', { name: list.name }),
+                        confirmLabel: t('common.actions.delete'),
+                        variant: 'destructive',
+                      });
+                      if (!confirmed) return;
+                      await del.mutateAsync(list.id);
+                      toast.success(t('sweep.weldcrm.companyLists.deleteSuccess'));
                     }}
                   >
                     <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -146,6 +152,7 @@ export default function CompanyListsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

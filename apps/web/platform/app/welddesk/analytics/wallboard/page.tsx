@@ -23,6 +23,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
 import { RankedBars, RankedBarsColumnHeadings, type RankedBarsColumns } from '@weldsuite/ui/components/ranked-bars';
+import { usePresence } from '@/contexts/presence-context';
 import { StatusDot } from '@weldsuite/ui/components/status-dot';
 import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -270,13 +271,18 @@ function TeamLoad({ teams, t }: Readonly<{ teams: DeskWallboard['teams']; t: Wal
   );
 }
 
-/** An agent's avatar with a dot for whether they take conversations: green, or amber when away. */
+/**
+ * An agent's avatar with their status dot, the same as everywhere else in the
+ * app. Amber too when they are here but take no conversations.
+ */
 function AgentAvatar({ agent }: Readonly<{ agent: DeskWallboard['agents'][number] }>) {
+  const { presenceMap } = usePresence();
+  const presence = presenceMap[agent.id]?.status ?? 'offline';
   return (
     <span className="relative flex">
       <MemberAvatar userId={agent.id} name={agent.name} className="size-5" fallbackClassName="text-[9px]" aria-hidden />
       <StatusDot
-        status={agent.away ? 'away' : 'online'}
+        status={agent.away && presence === 'online' ? 'away' : presence}
         size="sm"
         showTooltip
         className="absolute -right-0.5 -bottom-0.5 box-content"

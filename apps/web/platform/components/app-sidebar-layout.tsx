@@ -668,7 +668,7 @@ function SidebarSubItemRow({ subItem, pathname }: Readonly<{ subItem: MenuItemPr
         )}
       >
         <SidebarMenuSubButton asChild isActive={isSubActive} className="flex-1 hover:bg-transparent">
-          <Link href={subItem.href}>
+          <Link href={subItem.href} aria-current={isSubActive ? 'page' : undefined}>
             <span>{subItem.title}</span>
           </Link>
         </SidebarMenuSubButton>
@@ -894,7 +894,7 @@ function SidebarItemContent({ item, isActive, pathname, hasContextMenu }: Readon
             "transition-[width,height] group-hover/item:pr-7 group-has-[[data-state=open]]/item:pr-7",
         )}
       >
-        <Link href={item.href} onClick={() => {
+        <Link href={item.href} aria-current={isActive ? 'page' : undefined} onClick={() => {
           if (item.href.startsWith('/settings') && !pathname?.startsWith('/settings')) {
             sessionStorage.setItem('settings-return-url', pathname || '/');
           }

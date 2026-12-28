@@ -659,7 +659,7 @@ export const weldforms = {
   },
 
   workspaceSettings: {
-    title: 'WeldForms settings',
+    title: 'WeldForms',
     description: 'Themes, invitation defaults and branding for every form in this workspace.',
     readOnly: 'You can look at these settings but not change them.',
     themes: 'Themes',

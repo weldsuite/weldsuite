@@ -145,6 +145,7 @@ export interface InstalledAppRef {
   appCode: string;
   name: string;
   appType?: 'system' | 'user' | 'object';
+  icon?: string;
 }
 
 export interface SidebarPage {
@@ -268,7 +269,8 @@ export function pagesForModule(
 export function navigationCommandsForApps(
   apps: InstalledAppRef[],
   pagesForApp: (appCode: string) => SidebarPage[],
-  iconForApp: (appCode: string) => PaletteIcon,
+  /** The app's own logo, as the rail shows it. */
+  iconForApp: (app: InstalledAppRef) => PaletteIcon,
   canSee: CommandAccess['canSee'],
 ): PaletteCommand[] {
   const commands: PaletteCommand[] = [];
@@ -296,8 +298,7 @@ export function navigationCommandsForApps(
       group: 'navigation',
       showWhenEmpty: true,
       href: root,
-      // A hook-built sidebar's first page ("My tasks", "Overview") doesn't stand for the app.
-      icon: (!CUSTOM_SIDEBAR_PAGES[app.appCode] && rootPage?.icon) || iconForApp(app.appCode),
+      icon: iconForApp(app),
     });
 
     const seenPages = new Set<string>();
@@ -564,7 +565,7 @@ export function actionCommands(
 }
 
 /** WeldAgent, listed after the installed apps like on the rail (when the edition offers it). */
-export function agentNavigationCommands(t: TranslationsType): PaletteCommand[] {
+export function agentNavigationCommands(t: TranslationsType, icon: PaletteIcon = Bot): PaletteCommand[] {
   if (!isModuleOffered('agent')) return [];
   return [
     {
@@ -575,7 +576,7 @@ export function agentNavigationCommands(t: TranslationsType): PaletteCommand[] {
       group: 'navigation',
       showWhenEmpty: true,
       href: '/agents',
-      icon: Bot,
+      icon,
     },
   ];
 }

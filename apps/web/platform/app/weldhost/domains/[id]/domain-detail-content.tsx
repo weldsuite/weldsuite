@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from '@/lib/utils';
+import { useConfirmDialog } from "@weldsuite/ui/components/confirm-dialog";
 import { Button } from "@weldsuite/ui/components/button";
 import { Badge } from "@weldsuite/ui/components/badge";
 import { Input } from "@weldsuite/ui/components/input";
@@ -199,6 +200,7 @@ export function DomainDetailContent({
   const canRemove = (isOwner || can('domains:delete')) && canRemoveDomain(domain);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [renewOpen, setRenewOpen] = useState(false);
+  const { confirm, confirmDialog } = useConfirmDialog();
   const canRenew =
     (isOwner || can('domains:update')) && canRenewDomain(domain) && isFeatureAvailable('domain-purchase');
   const status = statusPill[domain.status] ?? statusPill.active;
@@ -273,14 +275,19 @@ export function DomainDetailContent({
   }, [td, tw, domain.id, updateDnsRecord]);
 
   const handleDeleteRecord = useCallback(async (record: HostDnsRecord) => {
-    if (!window.confirm(td.deleteConfirm.replace('{type}', record.type).replace('{name}', record.name))) return;
+    const confirmed = await confirm({
+      title: td.deleteConfirm.replace('{type}', record.type).replace('{name}', record.name),
+      confirmLabel: t.common.actions.delete,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteDnsRecord.mutateAsync({ id: record.id, domainId: domain.id });
       toast.success(td.dnsRecordDeleted);
     } catch (err) {
       toast.error(hostErrorMessage(err, td.failedToDeleteRecord, tw));
     }
-  }, [td, tw, domain.id, deleteDnsRecord]);
+  }, [td, tw, t, confirm, domain.id, deleteDnsRecord]);
 
   const tabs: PageTab[] = [
     { id: 'dns', label: td.dnsRecords, icon: ListCollapse, count: dnsRecords.length },
@@ -884,6 +891,7 @@ export function DomainDetailContent({
           </div>
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }

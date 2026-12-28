@@ -1140,3 +1140,12 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
     min-height: 0 !important;
   }
 }
+
+/*
+ * Buttons that only show while the pointer is over their row show for the
+ * keyboard too: Tab must not land on something invisible.
+ */
+:is(button, a, [role='button']).opacity-0:not(.pointer-events-none):focus-visible,
+.opacity-0:not(.pointer-events-none):has(:is(button, a, [role='button']):focus-visible) {
+  opacity: 1;
+}

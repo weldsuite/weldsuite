@@ -39,7 +39,7 @@ import { usePinnedTab } from '@/lib/desktop-chrome';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { isModuleOffered } from '@/lib/edition';
-import { WELDAGENT_RAIL_CODE, railAppHref, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
+import { WELDAGENT_RAIL_CODE, railAppHref, railIconInactiveClass, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
 import { useScrollEdgeFade } from '@/hooks/use-scroll-edge-fade';
 import { usePreviewInstalledAppsOverride } from '@/contexts/preview-installed-apps-context';
 
@@ -149,7 +149,7 @@ function SortableAppItem({ app, href, icon, isActive, onClick, onHover, onHoverE
             isDragging && 'opacity-50 cursor-grabbing z-50'
           )}
         >
-          <span className={cn('transition-all', !isActive && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+          <span className={cn('transition-all', !isActive && railIconInactiveClass(app.appType))}>
             {icon}
           </span>
           <RailIconCorner badgeCount={badgeCount} showBeta={showBeta} />
@@ -346,7 +346,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false, onRetryApp
                 isActive('/') && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60')
               )}
             >
-              <span className={cn('transition-all', !isActive('/') && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+              <span className={cn('transition-all', !isActive('/') && railIconInactiveClass())}>
                 <img
                   src="/assets/images/weldsuite/logo-light.png"
                   alt="WeldSuite"
@@ -468,7 +468,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false, onRetryApp
                           isActive(appPath) && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60')
                         )}
                       >
-                        <span className={cn('transition-all', !isActive(appPath) && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+                        <span className={cn('transition-all', !isActive(appPath) && railIconInactiveClass(app.appType))}>
                           {icon}
                         </span>
                         <RailIconCorner

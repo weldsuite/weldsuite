@@ -1,5 +1,6 @@
 
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
+import { toast } from 'sonner';
 import { useAutosizeTextarea } from '@/hooks/use-autosize-textarea';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Button } from '@weldsuite/ui/components/button';
@@ -231,13 +232,13 @@ export function ChangelogEditorClient(_props: Readonly<ChangelogEditorClientProp
     if (file) {
       // Check if file is an image
       if (!file.type.startsWith('image/')) {
-        alert(tc.selectImageOnly);
+        toast.error(tc.selectImageOnly);
         return;
       }
 
       // Check file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        alert(tc.imageSizeLimit);
+        toast.error(tc.imageSizeLimit);
         return;
       }
 
