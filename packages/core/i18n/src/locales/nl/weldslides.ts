@@ -986,6 +986,7 @@ export const weldslides: typeof en = {
     loadFailed: 'De huisstijl kon niet worden geladen.',
     retry: 'Opnieuw proberen',
     invalidColor: 'Gebruik zes hexadecimale cijfers, zoals 4F46E5.',
+    general: 'Algemeen',
   },
 
   templateCategories: {

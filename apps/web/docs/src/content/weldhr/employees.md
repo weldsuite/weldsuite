@@ -9,7 +9,7 @@ The **Employees** page is your staff directory. Each employee has a record with 
 
 ## Before you start
 
-An employee record belongs to a workspace member: the person's WeldSuite account. That link is what lets them use **My HR**. To add someone who isn't in the workspace yet, invite them first in **Settings** → **Team Members**, see [Team and permissions](/settings/team-and-permissions), or invite them from their employee record later.
+An employee record belongs to a workspace member: the person's WeldSuite account. That link is what lets them use **My HR**. To add someone who isn't in the workspace yet, invite them first in **Settings** → **Team members**, see [Team and permissions](/settings/team-and-permissions), or invite them from their employee record later.
 
 New employees join the legal entity selected at the top of the WeldHR sidebar. Switch the entity there first to add someone to another one.
 

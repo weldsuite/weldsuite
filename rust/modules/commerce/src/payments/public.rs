@@ -24,6 +24,7 @@ use http::{HeaderValue, StatusCode};
 use serde_json::Value;
 use weldsuite_catalogs::entity_events::COMMERCE_PAYMENT_CONNECTION_CONNECTED;
 use weldsuite_commerce_domain::payments::service;
+use weldsuite_core_domain::oauth_state as state;
 use weldsuite_db::{PgPool, Workspaces};
 use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event};
 use weldsuite_ports::OutboundHttp;
@@ -31,7 +32,6 @@ use weldsuite_ports::OutboundHttp;
 use super::connection::{Save, save};
 use super::registry::{Registry, workspace_of};
 use super::settle::{Settle, settle_after_apply};
-use super::state;
 use crate::config::PaymentsConfig;
 
 /// What the public routes need from the server.

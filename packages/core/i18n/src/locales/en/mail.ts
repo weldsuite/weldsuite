@@ -631,6 +631,8 @@ export const mail = {
       failedToForwardEmail: 'Failed to forward email',
       markedAsRead: 'Marked as read',
       markedAsUnread: 'Marked as unread',
+      failedToMarkAsRead: 'Failed to mark as read',
+      failedToMarkAsUnread: 'Failed to mark as unread',
       markedAsImportant: 'Marked as important',
       starRemoved: 'Star removed',
       starAdded: 'Star added',

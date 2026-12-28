@@ -3,7 +3,7 @@ import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { SettingRow } from '@weldsuite/ui/components/settings-layout';
 import { useAiProviderName } from '@/components/ai/ai-meta-badge';
 import { useI18n } from '@/lib/i18n/provider';
-import { DEFAULT_VALUE, featureChoices, overrideToValue } from './ai-view';
+import { DEFAULT_VALUE, featureChoices, modelName, overrideToValue } from './ai-view';
 
 /**
  * One feature on the Per feature list: Default, a provider, or a specific
@@ -43,14 +43,14 @@ export function FeatureRow({
     label:
       choice.kind === 'provider'
         ? ta.features.provider.replace('{provider}', providerName(choice.provider))
-        : `${providerName(choice.provider)} · ${choice.label}`,
+        : `${providerName(choice.provider)} · ${modelName(choice.label ?? choice.value)}`,
   }));
 
   return (
     <div data-testid={`ai-feature-${feature.id}`}>
       <SettingRow
         label={label}
-        description={`${ta.features.runsOn.replace('{model}', feature.effective.model)} · ${
+        description={`${ta.features.runsOn.replace('{model}', modelName(feature.effective.model))} · ${
           feature.effective.region === 'eu' ? ta.badge.eu : ta.badge.outsideEu
         }`}
       >

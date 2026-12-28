@@ -708,6 +708,67 @@
     "websiteUrl": "https://weldsuite.eu/products/commerce"
   },
   {
+    "category": "Operations",
+    "code": "weldstash",
+    "contactUrl": "mailto:support@weldsuite.eu",
+    "description": "Know what is in stock in every warehouse, reorder it in time, and pick, pack and ship your orders.",
+    "documentationUrl": "https://help.weldsuite.eu/weldstash",
+    "features": [
+      "Stock per product and warehouse: on hand, allocated and available",
+      "Every stock adjustment and receipt kept as a movement",
+      "Replenishment that forecasts demand and suggests what to order from which supplier",
+      "Purchase orders with approval and receiving in parts",
+      "Pick lists from your orders, with barcode entry and packing slips",
+      "PostNL and DHL Parcel labels with tracking",
+      "Stock from Odoo, Picqer, Shopify and WooCommerce through integrations"
+    ],
+    "howItWorks": [
+      {
+        "description": "Set up where you keep stock, and link each product to the suppliers that sell it.",
+        "title": "Add your warehouses and products"
+      },
+      {
+        "description": "Adjust stock after a count, or receive it on a purchase order.",
+        "title": "Book your opening stock"
+      },
+      {
+        "description": "Turn on replenishment and turn its suggestions into draft purchase orders.",
+        "title": "Reorder in time"
+      },
+      {
+        "description": "Generate a pick list for an order, pack it and print the shipping label.",
+        "title": "Pick, pack and ship"
+      }
+    ],
+    "icon": "Warehouse",
+    "name": "WeldStash",
+    "overview": "WeldStash is your warehouse in WeldSuite. See what is on hand, allocated and available in each warehouse, let replenishment work out what to buy before it runs out, and turn its suggestions into draft purchase orders. Orders become pick lists your team picks shelf by shelf, and PostNL or DHL Parcel labels come out of the same screen. WeldCommerce uses the same product catalogue, so your shop and your warehouse work from one list.",
+    "path": "/weldstash",
+    "provider": "WeldSuite",
+    "releasedAt": "2026-12-28",
+    "screenshots": [
+      {
+        "alt": "Stock of every bike and accessory per warehouse: on hand, allocated to orders and available",
+        "url": "/app-store/weldstash/1.webp"
+      },
+      {
+        "alt": "What to reorder before it runs out, grouped by supplier, with one supplier selected for a draft purchase order",
+        "url": "/app-store/weldstash/2.webp"
+      },
+      {
+        "alt": "Purchase orders with their supplier, status and total, from draft to received",
+        "url": "/app-store/weldstash/3.webp"
+      },
+      {
+        "alt": "A dealer's order being picked shelf by shelf, with two of four lines done",
+        "url": "/app-store/weldstash/4.webp"
+      }
+    ],
+    "verified": true,
+    "version": "1.0.0",
+    "websiteUrl": "https://weldsuite.eu/products/stash"
+  },
+  {
     "category": "Sales & Marketing",
     "code": "weldads",
     "contactUrl": "mailto:support@weldsuite.eu",
@@ -1429,6 +1490,63 @@
       {
         "alt": "Four albums side by side, two of them shared",
         "url": "/app-store/weldphotos/4.webp"
+      }
+    ],
+    "verified": true,
+    "version": "0.1.0",
+    "websiteUrl": "https://weldsuite.eu"
+  },
+  {
+    "beta": true,
+    "category": "Productivity",
+    "code": "weldvpn",
+    "contactUrl": "mailto:support@weldsuite.eu",
+    "description": "Reach your office network from home: the printer, the files and the systems that only work inside.",
+    "documentationUrl": null,
+    "features": [
+      "One gateway per office on Linux, Windows or Mac, without changes to your router",
+      "You choose per office who may reach it",
+      "Computers join with a code you confirm in WeldSuite, with no password or key to share",
+      "Encrypted from the computer to the gateway with WireGuard",
+      "A second range of addresses, for homes and offices that use the same ones (needs a Linux gateway)",
+      "See every computer and whether it is online, and remove one at any time"
+    ],
+    "howItWorks": [
+      {
+        "description": "Give it a name, its network and the people who may reach it.",
+        "title": "Add your office"
+      },
+      {
+        "description": "Install WeldVPN on a computer that stays on in the office and confirm its code.",
+        "title": "Set up a gateway"
+      },
+      {
+        "description": "Your people install WeldVPN on their own computer, confirm the code and reach the office.",
+        "title": "Connect from home"
+      }
+    ],
+    "icon": "Waypoints",
+    "name": "WeldVPN",
+    "overview": "WeldVPN connects the computers of your people to your office network, wherever they are. Install it on one computer that stays on in the office, choose who may reach that office, and everyone else installs it on their own computer and signs in with WeldSuite. Printers, file servers and internal systems then work at home as they do at your desk. Only traffic for the office goes through it, and a person who leaves the workspace loses access straight away.",
+    "path": "/weldvpn",
+    "provider": "WeldSuite",
+    "releasedAt": "2026-12-28",
+    "screenshots": [
+      {
+        "alt": "The Utrecht workshop and the Venlo warehouse, both online, and the two computers Sanne reaches them from",
+        "url": "/app-store/weldvpn/1.webp"
+      },
+      {
+        "alt": "Two offices with their addresses, the people who may reach them and the gateway inside each",
+        "url": "/app-store/weldvpn/2.webp"
+      },
+      {
+        "alt": "Every computer and gateway in the workspace, whose it is and whether it is online",
+        "url": "/app-store/weldvpn/3.webp"
+      },
+      {
+        "alt": "A laptop waiting to be let in: its name and its code, to compare with the one on its screen",
+        "url": "/app-store/weldvpn/4.webp"
       }
     ],
     "verified": true,

@@ -38,8 +38,8 @@ use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_ai::{
-    Ai, AiCall, AiError, BillingMode, ChatRequest, ChatResponse, Feature, KeySource, LedgerTag,
-    Message, Task, Tier, Usage, billing,
+    Ai, AiCall, AiError, BillingMode, ChatRequest, ChatResponse, Feature, FinishReason, KeySource,
+    LedgerTag, Message, Task, Tier, Usage, billing,
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::{credit_transactions, workspaces};
@@ -479,6 +479,18 @@ async fn call_model(
     ai.chat(call, request()?).await.map_err(failure)
 }
 
+/// A model that thinks first can spend all of `maxTokens` before it writes a
+/// word. The step fails then, or the steps after it would send an empty text.
+/// Not retried: the same limit gives the same answer, and costs again.
+fn refuse_cut_off(text: &str, finish: FinishReason) -> Result<(), ActionError> {
+    if finish == FinishReason::Length && text.trim().is_empty() {
+        return Err(ActionError::fatal(
+            "The AI reached Max Tokens before it wrote any text. Set a higher Max Tokens on this step, or leave it empty.",
+        ));
+    }
+    Ok(())
+}
+
 async fn run_generate(ai: &Ai, scope: &Scope, input: &GenerateInput) -> ActionResult {
     let planned = Planned {
         call: scope.call(Task::Draft, OP_GENERATE, input.model.as_deref()),
@@ -492,6 +504,7 @@ async fn run_generate(ai: &Ai, scope: &Scope, input: &GenerateInput) -> ActionRe
         default_output: GENERATE_OUTPUT_TOKENS_ESTIMATE,
     };
     let answer = call_model(ai, scope, &planned, || input.request()).await?;
+    refuse_cut_off(&answer.text, answer.finish_reason)?;
     Ok(json!({
         "text": answer.text,
         "model": answer.served.model,
@@ -655,6 +668,15 @@ mod tests {
         assert_eq!(error.name, "GatewayConfigError");
         assert!(!error.non_retryable);
         assert_eq!(error.message, crate::generate::NOT_CONFIGURED);
+    }
+
+    #[test]
+    fn an_answer_cut_off_before_any_text_fails_the_step() {
+        let error = refuse_cut_off(" \n", FinishReason::Length).unwrap_err();
+        assert!(error.non_retryable);
+        assert!(error.message.contains("Max Tokens"), "{}", error.message);
+        assert_eq!(refuse_cut_off("Half a sent", FinishReason::Length), Ok(()));
+        assert_eq!(refuse_cut_off("", FinishReason::Stop), Ok(()));
     }
 
     #[tokio::test]

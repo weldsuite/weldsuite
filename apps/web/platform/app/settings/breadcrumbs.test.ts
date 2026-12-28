@@ -12,9 +12,9 @@ describe('buildBreadcrumbSegments', () => {
   });
 
   it('uses the translated menu title instead of the raw segment', () => {
-    expect(labels('/settings/api-keys')).toEqual([en.settings.title, 'API Keys']);
-    expect(labels('/settings/team')).toEqual([en.settings.title, 'Team Members']);
-    expect(labels('/settings/activity')).toEqual([en.settings.title, 'Activity Log']);
+    expect(labels('/settings/api-keys')).toEqual([en.settings.title, 'API keys']);
+    expect(labels('/settings/team')).toEqual([en.settings.title, 'Team members']);
+    expect(labels('/settings/activity')).toEqual([en.settings.title, 'Activity log']);
   });
 
   it('labels the single sign-on page in the active locale', () => {
@@ -24,8 +24,8 @@ describe('buildBreadcrumbSegments', () => {
   });
 
   it('labels the legacy /settings/general alias like Business Settings', () => {
-    expect(labels('/settings/general')).toEqual([en.settings.title, 'Business Settings']);
-    expect(labels('/settings/business')).toEqual([en.settings.title, 'Business Settings']);
+    expect(labels('/settings/general')).toEqual([en.settings.title, 'Business settings']);
+    expect(labels('/settings/business')).toEqual([en.settings.title, 'Business settings']);
   });
 
   it('leaves the id of a role or custom object out until its page has named it', () => {
@@ -60,19 +60,19 @@ describe('buildBreadcrumbSegments', () => {
   });
 
   it('labels the entities pages and leaves the entity id out', () => {
-    expect(labels('/settings/entities')).toEqual([en.settings.title, 'Entities']);
+    expect(labels('/settings/entities')).toEqual([en.settings.title, 'Bookkeeping & payroll']);
     expect(buildBreadcrumbSegments('/settings/entities/ent_123/edit', en.settings.title, en.settings.menu)).toEqual([
       { label: en.settings.title, href: '/settings' },
-      { label: 'Entities', href: '/settings/entities' },
+      { label: 'Bookkeeping & payroll', href: '/settings/entities' },
       { label: 'Edit entity' },
     ]);
-    expect(labels('/settings/entities/add')).toEqual([en.settings.title, 'Entities', 'New entity']);
+    expect(labels('/settings/entities/add')).toEqual([en.settings.title, 'Bookkeeping & payroll', 'New entity']);
   });
 
   it('puts an entity\'s invoice templates and their designer under the entity, without the ids', () => {
     expect(buildBreadcrumbSegments('/settings/entities/ent_123/invoice-templates', en.settings.title, en.settings.menu)).toEqual([
       { label: en.settings.title, href: '/settings' },
-      { label: 'Entities', href: '/settings/entities' },
+      { label: 'Bookkeeping & payroll', href: '/settings/entities' },
       { label: 'Edit entity', href: '/settings/entities/ent_123/edit' },
       { label: 'Invoice templates' },
     ]);
@@ -80,7 +80,7 @@ describe('buildBreadcrumbSegments', () => {
       buildBreadcrumbSegments('/settings/entities/ent_123/invoice-templates/itpl_9', en.settings.title, en.settings.menu),
     ).toEqual([
       { label: en.settings.title, href: '/settings' },
-      { label: 'Entities', href: '/settings/entities' },
+      { label: 'Bookkeeping & payroll', href: '/settings/entities' },
       { label: 'Edit entity', href: '/settings/entities/ent_123/edit' },
       { label: 'Invoice templates', href: '/settings/entities/ent_123/invoice-templates' },
       { label: 'Edit template' },

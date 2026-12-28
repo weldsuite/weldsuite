@@ -26,7 +26,7 @@ The payroll **Overview** shows a checklist, **Get ready for your first run**: ad
 
 The employer is the legal entity that pays the salaries. It must be a legal entity in the Netherlands or the United States; add one in **Settings → Legal entities** first if needed.
 
-1. Go to **Settings → Entities** and open the **Payroll employers** tab.
+1. Go to **Settings → Bookkeeping & payroll** and open the **Payroll employers** tab.
 2. Click **Add employer**.
 3. Choose the **Legal entity**. Its name, country, currency and address are used. The legal entity can't change after you create the employer.
 4. Under **Registration number**, enter the loonheffingennummer (Netherlands) or the EIN (United States), or pick one the entity already has.

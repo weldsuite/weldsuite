@@ -17,7 +17,8 @@ export const weldsuiteHome = {
     noConfigurableSettings: 'Geen instellingen voor deze widget.',
     leavePagePrompt: 'Je hebt niet-opgeslagen wijzigingen. Toch verlaten?',
     delete: 'Verwijderen',
-    pickAWidget: 'Kies een widget...',
+    pickAWidget: 'Niets gekozen',
+    previewEmpty: 'Hier zie je het voorbeeld zodra je een widget kiest.',
   },
   empty: {
     title: 'Je homepagina is leeg',
@@ -148,6 +149,7 @@ export const weldsuiteHome = {
     weldsheets: 'WeldSheets',
     weldslides: 'WeldSlides',
     weldphotos: 'WeldPhotos',
+    weldvpn: 'WeldVPN',
     weldboard: 'WeldBoard',
     weldforms: 'WeldForms',
     weldsign: 'WeldSign',
@@ -265,6 +267,7 @@ export const weldsuiteHome = {
     metricMail: 'E-mail',
     metricMeetings: 'Meetings',
     metricCalls: 'Oproepen',
+    all: 'Alle',
   },
   sidebar: {
     general: 'Algemeen',

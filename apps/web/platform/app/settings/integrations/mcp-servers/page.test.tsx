@@ -20,11 +20,9 @@ vi.mock('@/lib/api/use-app-api', () => ({
   }),
 }));
 vi.mock('@/components/settings', () => ({
-  IntegrationDetailLayout: ({ children, onConnect, connectLabel }: { children: ReactNode; onConnect: () => void; connectLabel: string }) => (
+  IntegrationDetailLayout: ({ children, headerAction }: { children: ReactNode; headerAction: ReactNode }) => (
     <div>
-      <button type="button" onClick={onConnect}>
-        layout-{connectLabel}
-      </button>
+      {headerAction}
       {children}
     </div>
   ),
@@ -141,7 +139,7 @@ describe('McpServersPage', () => {
       const user = userEvent.setup();
       renderPage();
       await screen.findByText(tm.noServers);
-      await user.click(screen.getByRole('button', { name: `layout-${tm.addServer}` }));
+      await user.click(screen.getByRole('button', { name: tm.addServer }));
       const dialog = await screen.findByRole('dialog');
       expect(within(dialog).queryByPlaceholderText(tm.dialog.tokenPlaceholder)).not.toBeInTheDocument();
       await user.type(within(dialog).getByPlaceholderText(tm.dialog.namePlaceholder), 'New');

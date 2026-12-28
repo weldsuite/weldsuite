@@ -133,6 +133,8 @@ weldsuite-permissions = { path = "crates/permissions" }
 weldsuite-pipeline = { path = "crates/pipeline" }
 weldsuite-ports = { path = "crates/ports" }
 weldsuite-video-rooms = { path = "crates/video-rooms" }
+weldsuite-vpn = { path = "modules/vpn" }
+weldsuite-vpn-control = { path = "crates/vpn-control" }
 weldsuite-realtime = { path = "crates/realtime" }
 weldsuite-record-access = { path = "crates/record-access" }
 weldsuite-reach = { path = "modules/reach" }

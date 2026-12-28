@@ -5,20 +5,22 @@
 //!
 //! The statements are the worker's, text for text: every value is computed
 //! and rounded in SQL, and the only parameters are period timestamps, bound
-//! as text and cast with `::timestamp` like Drizzle does. Periods are whole
-//! UTC days, `start` inclusive and `end` exclusive. They stay SQL (ADR
+//! as text and cast with `::timestamp` like Drizzle does, and the workspace's
+//! time zone. Periods are whole days in that time zone (UTC when the workspace
+//! has none), `start` inclusive and `end` exclusive. They stay SQL (ADR
 //! DATA-019, "What stays SQL"): bucket series from `generate_series`,
 //! `percentile_cont`, filtered aggregates, run by [`rows`].
 
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QuerySelect};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use sqlx::Row;
 use sqlx::postgres::PgRow;
 use time::{Date, Month, OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, orm_error};
+use weldsuite_desk_domain::report_schedule::ReportZone;
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::js_number;
-use weldsuite_schema::tenant::desk_conversations;
+use weldsuite_schema::tenant::{desk_conversations, workspace_settings};
 
 use crate::Caller;
 
@@ -83,12 +85,38 @@ fn first_of(year: i32, month: u8, fallback: i64) -> i64 {
 // ── periods ─────────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Period {
+pub(super) struct Period<'z> {
     pub(super) range: &'static str,
-    /// UTC midnight, inclusive.
+    /// The first day, as the UTC midnight of its calendar date.
     pub(super) start: i64,
-    /// UTC midnight, exclusive.
+    /// The day after the last one, as the UTC midnight of its calendar date.
     pub(super) end: i64,
+    /// Whose midnights the days start at.
+    zone: &'z ReportZone,
+}
+
+impl Period<'_> {
+    /// The moment the first day starts.
+    pub(super) fn starts_at(self) -> i64 {
+        self.zone.day_start(self.start)
+    }
+
+    /// The moment the last day ends.
+    pub(super) fn ends_at(self) -> i64 {
+        self.zone.day_start(self.end)
+    }
+}
+
+/// The time zone of the workspace, which its reports count in.
+pub(super) async fn zone_of(db: &PgPool) -> Result<ReportZone, DbErr> {
+    let name: Option<Option<String>> = workspace_settings::Entity::find()
+        .select_only()
+        .column(workspace_settings::Column::Timezone)
+        .filter(workspace_settings::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(ReportZone::of(name.flatten().as_deref()))
 }
 
 /// `deskReportRangeOf`: a known key, else the last 30 days.
@@ -111,17 +139,28 @@ fn last_days(range: &str) -> Option<i64> {
     }
 }
 
-/// `deskReportPeriod`: the days a range covers on `now`'s UTC calendar.
-/// `all_time` starts on the day of `first_activity` (the oldest
-/// conversation), today when there is none.
-pub(super) fn period_of(range: &'static str, now: i64, first_activity: Option<i64>) -> Period {
+/// `deskReportPeriod`: the days a range covers on the calendar of
+/// `zone` at `now`. `all_time` starts on the day of `first_activity` (the
+/// moment of the oldest conversation), today when there is none.
+pub(super) fn period_of<'z>(
+    range: &'static str,
+    now: i64,
+    first_activity: Option<i64>,
+    zone: &'z ReportZone,
+) -> Period<'z> {
+    let now = zone.wall_clock(now);
     let today = now.div_euclid(DAY_MS) * DAY_MS;
     let tomorrow = today + DAY_MS;
     let at = OffsetDateTime::from_unix_timestamp(now.div_euclid(1000))
         .unwrap_or(OffsetDateTime::UNIX_EPOCH);
     let year = at.year();
     let month = u8::from(at.month());
-    let period = |start: i64, end: i64| Period { range, start, end };
+    let period = |start: i64, end: i64| Period {
+        range,
+        start,
+        end,
+        zone,
+    };
     if let Some(days) = last_days(range) {
         return period(today - (days - 1) * DAY_MS, tomorrow);
     }
@@ -136,7 +175,8 @@ pub(super) fn period_of(range: &'static str, now: i64, first_activity: Option<i6
         "this_year" => period(first_of(year, 1, today), tomorrow),
         "last_year" => period(first_of(year - 1, 1, today), first_of(year, 1, tomorrow)),
         "all_time" => {
-            let first = first_activity.map_or(today, |at| at.div_euclid(DAY_MS) * DAY_MS);
+            let first =
+                first_activity.map_or(today, |at| zone.wall_clock(at).div_euclid(DAY_MS) * DAY_MS);
             period(first.min(today), tomorrow)
         }
         _ => period(today - 29 * DAY_MS, tomorrow),
@@ -144,12 +184,13 @@ pub(super) fn period_of(range: &'static str, now: i64, first_activity: Option<i6
 }
 
 /// The period of the same length just before `period`.
-pub(super) fn previous_of(period: Period) -> Period {
+pub(super) fn previous_of(period: Period<'_>) -> Period<'_> {
     let length = period.end - period.start;
     Period {
         range: period.range,
         start: period.start - length,
         end: period.start,
+        zone: period.zone,
     }
 }
 
@@ -224,7 +265,7 @@ impl Unit {
 /// `deskReportUnit`: the unit asked for, made coarser until the period fits
 /// in [`MAX_BUCKETS`].
 #[allow(clippy::cast_precision_loss)]
-fn unit_of(group_by: Option<&str>, period: Period) -> Unit {
+fn unit_of(group_by: Option<&str>, period: Period<'_>) -> Unit {
     let span = (period.end - period.start) as f64;
     let mut index = UNITS
         .iter()
@@ -239,7 +280,7 @@ fn unit_of(group_by: Option<&str>, period: Period) -> Unit {
 /// The overview's series: days up to three months, weeks up to a year, then
 /// months.
 #[allow(clippy::cast_precision_loss)]
-pub(super) fn overview_unit(period: Period) -> Unit {
+pub(super) fn overview_unit(period: Period<'_>) -> Unit {
     let days = (period.end - period.start) as f64 / DAY_MS as f64;
     if days <= 92.0 {
         Unit::Day
@@ -252,7 +293,7 @@ pub(super) fn overview_unit(period: Period) -> Unit {
 
 // ── SQL ─────────────────────────────────────────────────────────────────────
 
-/// Period timestamps, bound in the order they are numbered.
+/// Period timestamps and the time zone, bound in the order they are numbered.
 #[derive(Default)]
 pub(super) struct Binds(Vec<String>);
 
@@ -270,14 +311,30 @@ impl Binds {
     }
 
     /// `inPeriod`.
-    pub(super) fn in_period(&mut self, column: &str, period: Period) -> String {
-        let start = self.ts(period.start);
-        let end = self.ts(period.end);
+    pub(super) fn in_period(&mut self, column: &str, period: Period<'_>) -> String {
+        let start = self.ts(period.starts_at());
+        let end = self.ts(period.ends_at());
         format!("({column} >= {start} and {column} < {end})")
     }
 
-    /// `trunc(unit, …)` of the period's start, to its end, as `buckets(bucket)`.
-    pub(super) fn buckets(&mut self, unit: Unit, period: Period) -> String {
+    /// `column` on the wall clock of the period's time zone.
+    pub(super) fn local(&mut self, column: &str, period: Period<'_>) -> String {
+        let zone = self.text(period.zone.name());
+        format!("({column} at time zone 'UTC' at time zone {zone}::text)")
+    }
+
+    /// The bucket `column` falls in, on the period's wall clock.
+    pub(super) fn trunc(&mut self, unit: Unit, column: &str, period: Period<'_>) -> String {
+        format!(
+            "date_trunc('{}', {})",
+            unit.name(),
+            self.local(column, period)
+        )
+    }
+
+    /// The buckets from the period's start to its end, on its wall clock, as
+    /// `buckets(bucket)`.
+    pub(super) fn buckets(&mut self, unit: Unit, period: Period<'_>) -> String {
         let start = self.ts(period.start);
         let end = self.ts(period.end);
         format!(
@@ -292,10 +349,6 @@ impl Binds {
             interval = unit.interval(),
         )
     }
-}
-
-pub(super) fn trunc(unit: Unit, column: &str) -> String {
-    format!("date_trunc('{}', {column})", unit.name())
 }
 
 fn label_of(unit: Unit, column: &str) -> String {
@@ -323,10 +376,9 @@ where
     row.try_get(column).map_err(orm_error)
 }
 
-/// The worker's day of `to_char(at, 'YYYY-MM-DD')`, read back as a `Date`
-/// at midnight UTC: its time value in milliseconds.
-pub(super) fn day_of(at: PrimitiveDateTime) -> i64 {
-    at.date().midnight().assume_utc().unix_timestamp() * 1000
+/// The time value of a stored timestamp, in milliseconds.
+pub(super) fn moment_of(at: PrimitiveDateTime) -> i64 {
+    at.assume_utc().unix_timestamp() * 1000
 }
 
 /// A number as JSON the way JavaScript prints it: integral values without a
@@ -347,7 +399,7 @@ pub(super) fn opt_int(value: Option<i32>) -> Value {
     value.map_or(Value::Null, Value::from)
 }
 
-/// The day of the oldest conversation, for `all_time`.
+/// The moment of the oldest conversation, for `all_time`.
 async fn first_activity(db: &PgPool) -> Result<Option<i64>, DbErr> {
     let first: Option<Option<PrimitiveDateTime>> = desk_conversations::Entity::find()
         .select_only()
@@ -355,17 +407,22 @@ async fn first_activity(db: &PgPool) -> Result<Option<i64>, DbErr> {
         .into_tuple()
         .one(&orm(db))
         .await?;
-    Ok(first.flatten().map(day_of))
+    Ok(first.flatten().map(moment_of))
 }
 
-async fn resolve_period(db: &PgPool, range: Option<&str>, now: i64) -> Result<Period, DbErr> {
+async fn resolve_period<'z>(
+    db: &PgPool,
+    range: Option<&str>,
+    now: i64,
+    zone: &'z ReportZone,
+) -> Result<Period<'z>, DbErr> {
     let range = range_of(range);
     let first = if range == "all_time" {
         first_activity(db).await?
     } else {
         None
     };
-    Ok(period_of(range, now, first))
+    Ok(period_of(range, now, first, zone))
 }
 
 // ── chart data (the report builder) ─────────────────────────────────────────
@@ -754,7 +811,7 @@ fn count_like(measure: Measure, aggregation: Option<&str>) -> bool {
     }
 }
 
-fn where_of(binds: &mut Binds, spec: Spec, period: Period) -> String {
+fn where_of(binds: &mut Binds, spec: Spec, period: Period<'_>) -> String {
     let in_period = binds.in_period(spec.time, period);
     match spec.filter {
         Some(filter) => format!("{in_period} and {filter}"),
@@ -770,7 +827,7 @@ async fn series_data(
     db: &PgPool,
     spec: Spec,
     query: &ChartQuery,
-    period: Period,
+    period: Period<'_>,
 ) -> Result<Vec<Value>, DbErr> {
     let unit = spec
         .unit
@@ -779,6 +836,7 @@ async fn series_data(
     let value = value_sql(spec.measure, aggregation);
     let mut binds = Binds::default();
     let buckets = binds.buckets(unit, period);
+    let bucket = binds.trunc(unit, spec.time, period);
     let filter = where_of(&mut binds, spec, period);
     let sql = format!(
         "with {buckets},
@@ -791,7 +849,6 @@ async fn series_data(
       select {label} as label, d.value
       from buckets b left join data d on d.bucket = b.bucket
       order by b.bucket",
-        bucket = trunc(unit, spec.time),
         from = spec.source.from(),
         label = label_of(unit, "b.bucket"),
     );
@@ -822,7 +879,7 @@ async fn dimension_data(
     spec: Spec,
     dim: Dim,
     query: &ChartQuery,
-    period: Period,
+    period: Period<'_>,
 ) -> Result<Vec<Value>, DbErr> {
     let dimension = dimension(dim);
     let value = value_sql(spec.measure, query.aggregation.as_deref());
@@ -869,7 +926,8 @@ pub(super) async fn chart_data(
     let Some(spec) = query.metric.as_deref().and_then(metric_spec) else {
         return Ok(Vec::new());
     };
-    let period = resolve_period(db, query.time_range.as_deref(), now).await?;
+    let zone = zone_of(db).await?;
+    let period = resolve_period(db, query.time_range.as_deref(), now, &zone).await?;
     match spec.dimension {
         Some(dim) => dimension_data(db, spec, dim, query, period).await,
         None => series_data(db, spec, query, period).await,
@@ -880,7 +938,7 @@ pub(super) async fn chart_data(
 
 /// The KPI aggregates of one period, as SQL select items suffixed
 /// `_<suffix>`.
-fn kpi_columns(binds: &mut Binds, period: Period, s: &str) -> String {
+fn kpi_columns(binds: &mut Binds, period: Period<'_>, s: &str) -> String {
     let created = binds.in_period(CREATED, period);
     let resolved_in = binds.in_period(RESOLVED, period);
     let answered = format!(
@@ -922,7 +980,7 @@ enum Group {
     Team,
 }
 
-async fn people(db: &PgPool, period: Period, group: Group) -> Result<Vec<Value>, DbErr> {
+async fn people(db: &PgPool, period: Period<'_>, group: Group) -> Result<Vec<Value>, DbErr> {
     let mut binds = Binds::default();
     let created = binds.in_period(CREATED, period);
     let resolved_in = binds.in_period(RESOLVED, period);
@@ -970,7 +1028,7 @@ async fn people(db: &PgPool, period: Period, group: Group) -> Result<Vec<Value>,
     Ok(out)
 }
 
-async fn counts_by(db: &PgPool, period: Period, column: &str) -> Result<Vec<Value>, DbErr> {
+async fn counts_by(db: &PgPool, period: Period<'_>, column: &str) -> Result<Vec<Value>, DbErr> {
     let mut binds = Binds::default();
     let in_period = binds.in_period(CREATED, period);
     let sql = format!(
@@ -1014,14 +1072,15 @@ pub(super) fn pair(value: Value, previous: Value) -> Value {
 /// `deskReportsOverview`.
 #[allow(clippy::too_many_lines)] // one statement per block of the overview
 pub(super) async fn overview(db: &PgPool, range: Option<&str>, now: i64) -> Result<Value, DbErr> {
-    let period = resolve_period(db, range, now).await?;
+    let zone = zone_of(db).await?;
+    let period = resolve_period(db, range, now, &zone).await?;
     let previous = previous_of(period);
     let unit = overview_unit(period);
 
     let mut binds = Binds::default();
     let current = kpi_columns(&mut binds, period, "cur");
     let before = kpi_columns(&mut binds, previous, "prev");
-    let touched_rows = touched(&mut binds, previous.start);
+    let touched_rows = touched(&mut binds, previous.starts_at());
     let totals_sql = format!(
         "select {current}, {before},
           count(*) filter (where c.state = 'open')::int as open,
@@ -1037,8 +1096,8 @@ pub(super) async fn overview(db: &PgPool, range: Option<&str>, now: i64) -> Resu
     let in_period_met = binds.in_period("s.started_at", period);
     let in_previous = binds.in_period("s.started_at", previous);
     let in_previous_met = binds.in_period("s.started_at", previous);
-    let since = binds.ts(previous.start);
-    let until = binds.ts(period.end);
+    let since = binds.ts(previous.starts_at());
+    let until = binds.ts(period.ends_at());
     let sla_sql = format!(
         "select met_cur, breached_cur,
           round(100.0 * met_cur / nullif(met_cur + breached_cur, 0), 1)::float8 as rate_cur,
@@ -1057,6 +1116,9 @@ pub(super) async fn overview(db: &PgPool, range: Option<&str>, now: i64) -> Resu
 
     let mut binds = Binds::default();
     let buckets = binds.buckets(unit, period);
+    let created_bucket = binds.trunc(unit, CREATED, period);
+    let resolved_bucket = binds.trunc(unit, RESOLVED, period);
+    let answered_bucket = binds.trunc(unit, ANSWERED, period);
     let created_in = binds.in_period(CREATED, period);
     let resolved_in = binds.in_period(RESOLVED, period);
     let answered_in = binds.in_period(ANSWERED, period);
@@ -1085,9 +1147,6 @@ pub(super) async fn overview(db: &PgPool, range: Option<&str>, now: i64) -> Resu
         left join resolved rs on rs.bucket = b.bucket
         left join answered an on an.bucket = b.bucket
         order by b.bucket",
-        created_bucket = trunc(unit, CREATED),
-        resolved_bucket = trunc(unit, RESOLVED),
-        answered_bucket = trunc(unit, ANSWERED),
         label = label_of(unit, "b.bucket"),
     );
     let series_rows = rows(db, &series_sql, binds).await?;
@@ -1157,24 +1216,57 @@ mod tests {
     const NOW: i64 = 1_773_576_000_000;
 
     #[test]
-    fn periods_are_whole_utc_days() {
-        let p = period_of("last_7_days", NOW, None);
+    fn periods_are_whole_days() {
+        let utc = ReportZone::default();
+        let p = period_of("last_7_days", NOW, None, &utc);
         assert_eq!(date_key(p.start), "2026-03-09");
         assert_eq!(date_key(p.end), "2026-03-16");
-        let p = period_of("this_quarter", NOW, None);
+        let p = period_of("this_quarter", NOW, None, &utc);
         assert_eq!(date_key(p.start), "2026-01-01");
-        let p = period_of("last_year", NOW, None);
+        let p = period_of("last_year", NOW, None, &utc);
         assert_eq!(date_key(p.start), "2025-01-01");
         assert_eq!(date_key(p.end), "2026-01-01");
-        let p = previous_of(period_of("last_7_days", NOW, None));
+        let p = previous_of(period_of("last_7_days", NOW, None, &utc));
         assert_eq!(date_key(p.start), "2026-03-02");
         assert_eq!(date_key(p.end), "2026-03-09");
         assert_eq!(range_of(Some("next_decade")), "last_30_days");
     }
 
     #[test]
+    fn days_start_at_the_workspaces_midnight() {
+        let zone = ReportZone::of(Some("Europe/Amsterdam"));
+        // 2026-03-31T22:30:00Z, half past midnight on 1 April in Amsterdam.
+        let now = 1_774_996_200_000;
+        let p = period_of("today", now, None, &zone);
+        assert_eq!(date_key(p.start), "2026-04-01");
+        assert_eq!(iso_of(p.starts_at()), "2026-03-31T22:00:00.000Z");
+        assert_eq!(iso_of(p.ends_at()), "2026-04-01T22:00:00.000Z");
+        // The clocks went forward on 29 March.
+        let p = period_of("last_7_days", now, None, &zone);
+        assert_eq!(iso_of(p.starts_at()), "2026-03-25T23:00:00.000Z");
+        // The first conversation came in after midnight there, on 1 March.
+        let p = period_of("all_time", now, Some(1_772_321_400_000), &zone);
+        assert_eq!(date_key(p.start), "2026-03-01");
+        assert_eq!(ReportZone::of(Some("Mars/Olympus")).name(), "UTC");
+        assert_eq!(ReportZone::of(None).name(), "UTC");
+    }
+
+    #[test]
+    fn buckets_are_cut_on_the_wall_clock() {
+        let zone = ReportZone::of(Some("Europe/Amsterdam"));
+        let p = period_of("today", NOW, None, &zone);
+        let mut binds = Binds::default();
+        assert_eq!(
+            binds.trunc(Unit::Day, CREATED, p),
+            "date_trunc('day', (c.created_at at time zone 'UTC' at time zone $1::text))"
+        );
+        assert_eq!(binds.0, ["Europe/Amsterdam"]);
+    }
+
+    #[test]
     fn units_get_coarser_to_fit() {
-        let p = period_of("last_365_days", NOW, None);
+        let utc = ReportZone::default();
+        let p = period_of("last_365_days", NOW, None, &utc);
         assert_eq!(unit_of(Some("hour"), p), Unit::Day);
         assert_eq!(unit_of(Some("week"), p), Unit::Week);
         assert_eq!(unit_of(None, p), Unit::Day);

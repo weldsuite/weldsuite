@@ -55,4 +55,40 @@ describe('WorkflowCanvas', () => {
     const triggerTop = open(12);
     await waitFor(() => expect(triggerTop()).toBeCloseTo(48));
   });
+
+  it('keeps the steps after a condition below its branches while steps are added', async () => {
+    const step = (id: string, type: string, parentBranchId?: string) =>
+      ({ id, type, name: id, config: {}, inputs: {}, parentBranchId }) as unknown as WorkflowStep;
+    const canvas = (steps: WorkflowStep[]) => (
+      <WorkflowCanvas
+        trigger={{ id: 'trigger', type: 'webhook', name: '', isEnabled: true, config: {} }}
+        steps={steps}
+        onSelectTrigger={noop}
+        onSelectStep={noop}
+        onDeleteStep={noop}
+        onStepsChange={noop}
+        onAddStep={noop}
+        labels={{ selectTrigger: 'Select a trigger', triggerLabels: {}, actionLabels: {} } as WorkflowCanvasLabels}
+      />
+    );
+    const condition = step('c1', 'condition');
+    const yes = step('yes', 'delay', 'c1_if');
+    const no = step('no', 'delay', 'c1_if_not');
+    const { container, rerender } = render(canvas([condition, yes, no]));
+    const top = (id: string) =>
+      Number(/translate\([^,]+,\s*(-?[\d.]+)px\)/.exec(container.querySelector<HTMLElement>(`[data-id="${id}"]`)?.style.transform ?? '')?.[1]);
+    await waitFor(() => expect(top('yes')).toBeGreaterThan(top('c1')));
+
+    rerender(canvas([condition, step('after', 'delay'), yes, no]));
+    await waitFor(() => expect(top('after')).toBeGreaterThanOrEqual(top('yes') + NODE.height));
+
+    rerender(canvas([condition, step('between', 'delay'), step('after', 'delay'), yes, no]));
+    await waitFor(() => expect(top('between')).toBeGreaterThanOrEqual(top('yes') + NODE.height));
+    expect(top('after')).toBeGreaterThanOrEqual(top('between') + NODE.height);
+
+    rerender(canvas([condition, step('between', 'delay'), step('after', 'delay'), yes, step('yes2', 'delay', 'c1_if'), no]));
+    await waitFor(() => expect(top('yes2')).toBeGreaterThan(top('yes')));
+    expect(top('between')).toBeGreaterThanOrEqual(top('yes2') + NODE.height);
+    expect(top('after')).toBeGreaterThanOrEqual(top('between') + NODE.height);
+  });
 });

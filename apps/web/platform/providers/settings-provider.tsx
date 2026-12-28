@@ -33,11 +33,9 @@ const sectionToRoute: Record<string, string> = {
   'plans': '/settings/plans',
   'business': '/settings/business',
   'security': '/settings/security',
-  'privacy': '/settings/privacy',
   'activity': '/settings/activity',
   'integrations': '/settings/integrations',
   'export': '/settings/export',
-  'advanced': '/settings/advanced',
   'helpdesk-settings': '/settings/apps/welddesk',
 };
 

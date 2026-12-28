@@ -1,5 +1,6 @@
 //! WeldSocial: accounts, posts, campaigns, media, approvals, team members,
-//! settings and analytics under `/api`.
+//! settings and analytics under `/api`, and publishing the posts
+//! ([`publishing`]).
 
 mod accounts;
 mod analytics;
@@ -8,6 +9,7 @@ mod crud;
 mod js;
 mod objects;
 mod posts;
+pub mod publishing;
 mod settings;
 mod table;
 #[rustfmt::skip]
@@ -32,16 +34,23 @@ use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Issues, json_body};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
+pub use publishing::connect::{SocialPublicState, public_router};
+pub use publishing::sweep::{PublishTick, run_publish};
+pub use publishing::{AppKeys, Publishing};
+
 /// What the WeldSocial handlers share.
 #[derive(Clone)]
 pub struct SocialState {
     pub events: EntityEventPublisher,
+    /// Publishing to the networks; `None` where no app is set up.
+    pub publishing: Option<Arc<Publishing>>,
 }
 
 impl std::fmt::Debug for SocialState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("SocialState")
             .field("events", &self.events)
+            .field("publishing", &self.publishing)
             .finish()
     }
 }
@@ -69,6 +78,7 @@ where
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
     pub(crate) user_id: String,
+    pub(crate) workspace_id: String,
     /// The workspace's Clerk org id, the key of its settings row.
     pub(crate) clerk_org_id: Option<String>,
     pub(crate) events: EventContext,
@@ -103,6 +113,7 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
             Ok(Self {
                 db: tenant.db.clone(),
                 user_id: auth.user_id.clone(),
+                workspace_id: tenant.workspace_id.clone(),
                 clerk_org_id: tenant.clerk_org_id.clone(),
                 events: EventContext::for_request(auth, tenant),
             })

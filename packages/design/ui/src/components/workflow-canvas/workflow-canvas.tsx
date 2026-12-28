@@ -26,7 +26,7 @@ import { TriggerNode } from './trigger-node';
 import { ActionNode, PlaceholderNode } from './action-node';
 import { ConditionNode, ConditionBranchNode } from './condition-node';
 import { SubAgentNode } from './sub-agent-node';
-import { workflowToFlow, autoLayoutNodes, getNodeHeight, getNodeWidth, getTotalNodeHeight, toSlotPosition, NODE_HEIGHT, NODE_WIDTH, type FlowNodeData } from './flow-utils';
+import { workflowToFlow, autoLayoutNodes, pushMainFlowBelowBranches, getNodeHeight, getNodeWidth, getTotalNodeHeight, toSlotPosition, NODE_HEIGHT, NODE_WIDTH, type FlowNodeData } from './flow-utils';
 import type { WorkflowStep, TriggerConfig, WorkflowCanvasLabels, VariableItem } from './types';
 import { useUiLabels } from '../../providers/ui-labels-provider';
 import { ZoomControls } from '@weldsuite/ui/components/zoom-controls';
@@ -497,6 +497,8 @@ function WorkflowCanvasInner({
     );
 
     let finalNodes = needsLayout ? autoLayoutNodes(positionedNodes, newEdges) : positionedNodes;
+    const hasNewStep = newStepNodes.some((n) => !currentNodes.some((existing) => existing.id === n.id));
+    if (hasNewStep) finalNodes = pushMainFlowBelowBranches(finalNodes);
     let finalEdges: Edge[] = [...newEdges];
 
     if (showAddPlaceholder) {

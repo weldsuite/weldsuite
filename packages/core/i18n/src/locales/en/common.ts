@@ -1544,6 +1544,7 @@ export const common = {
           stillWorking: 'Still working — longer tasks can take a few minutes.',
           toolsFailed: '{count} failed',
           loadOlder: 'Show earlier messages',
+          newMessage: 'New message',
           loadingOlder: 'Loading…',
           loadOlderFailed: 'Could not load earlier messages.',
           delegation: {
@@ -1804,6 +1805,8 @@ export const common = {
             save: 'Save skill',
             saved: 'Skill saved and enabled.',
             disable: 'Remove',
+            removeTitle: 'Remove “{name}”?',
+            removeDescription: 'The agent no longer follows this skill.',
           },
           routines: {
             title: 'Scheduled routines',
@@ -1833,6 +1836,8 @@ export const common = {
             pause: 'Pause',
             resume: 'Resume',
             delete: 'Delete',
+            deleteTitle: 'Delete “{name}”?',
+            deleteDescription: 'The routine stops running and is gone for good.',
           },
           memory: {
             title: 'Memory',
@@ -1841,6 +1846,7 @@ export const common = {
             placeholder: 'e.g. Always write to customers in Dutch',
             save: 'Remember',
             delete: 'Forget',
+            deleteTitle: 'Forget this?',
           },
         },
       },

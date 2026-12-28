@@ -2813,6 +2813,13 @@ export const weldconnect = {
     actionUrlDesc: 'Enlace opcional al hacer clic en la notificación',
     chatChannel: 'Canal',
     chatMessage: 'Mensaje',
+    githubRepository: 'Repositorio',
+    githubIssueNumber: 'Número de incidencia / PR',
+    spreadsheet: 'Hoja de cálculo',
+    columnValues: 'Valores de las columnas',
+    sheetRow: 'Número de fila o columna de búsqueda',
+    eventStart: 'Inicio',
+    eventEnd: 'Fin',
     assignmentStrategy: 'Estrategia de asignación',
     strategies: {
       specific_agent: 'Agente específico',

@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+const outsideEu = vi.hoisted(() => ({ switchedOff: false }));
+vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
+  useOutsideEuServiceFor: () => null,
+  useOutsideEuSwitchedOff: () => outsideEu.switchedOff,
+}));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
   const { interpolate } = await import('@weldsuite/i18n/provider');

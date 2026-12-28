@@ -7,6 +7,11 @@ describe('the App Store listing', () => {
     expect(appStoreListing('weldnothing')).toBeUndefined();
   });
 
+  // Missing here, a new workspace can't install it (TASK-1415).
+  it('lists WeldStash', () => {
+    expect(appStoreListing('weldstash')?.path).toBe('/weldstash');
+  });
+
   it('lists every app once', () => {
     const codes = APP_STORE.map((app) => app.code);
     expect(new Set(codes).size).toBe(codes.length);

@@ -57,6 +57,7 @@ import { Calendar } from '@weldsuite/ui/components/calendar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
 import { cn } from '@/lib/utils';
+import { formatFileSize } from '@/lib/format-file-size';
 import { MAIL_EDITOR_PARAGRAPH_CLASSES } from '../lib/editor-styles';
 import { DarkImageOverlay } from './dark-image-overlay';
 import { useI18n } from '@/lib/i18n/provider';
@@ -866,7 +867,7 @@ export function ComposeSurface({
                     {attachmentCountLabel(attachedFiles.length, t.mail.floatingCompose.attachmentCount, t.mail.floatingCompose.attachmentCountPlural)}
                   </span>
                   <span className="text-sm text-muted-foreground">
-                    {(attachedFiles.reduce((acc, file) => acc + file.size, 0) / 1024).toFixed(2)} KB
+                    {formatFileSize(attachedFiles.reduce((acc, file) => acc + file.size, 0))}
                   </span>
                 </div>
                 <div className="flex items-start gap-3 flex-wrap">

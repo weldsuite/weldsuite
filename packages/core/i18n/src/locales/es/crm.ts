@@ -2176,7 +2176,7 @@ export const crm = {
     },
   },
   quickAddPerson: {
-    dialogTitle: 'Añadir persona',
+    dialogTitle: 'Nueva persona',
     dialogDescription: 'Crea una nueva persona. Podrás vincularla a una empresa después.',
     fieldFirstName: 'Nombre',
     fieldLastName: 'Apellido',

@@ -154,7 +154,8 @@ describe('the ticket types list', () => {
     expect(screen.getAllByText('0')).toHaveLength(2);
     expect(screen.getByText('Bug').closest('div')?.previousElementSibling).toHaveStyle({ color: 'rgb(255, 0, 0)' });
     expect(screen.getByRole('switch', { name: 'Turn Question on or off' })).not.toBeChecked();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/welddesk/inbox');
+    // No back arrow: the pages next to it in the menu have none.
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });
 

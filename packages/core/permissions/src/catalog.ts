@@ -452,6 +452,23 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
     ],
   },
 
+  // ── Office networks (WeldVPN) ─────────────────────────────────────────
+  // These open the app. Which office someone reaches is set per office
+  // (vpn:manage), never by a role.
+  {
+    key: 'vpn',
+    label: 'Office networks (WeldVPN)',
+    permissions: [
+      { key: 'vpn:read', label: 'View WeldVPN', description: 'The offices they may reach and their own devices.' },
+      { key: 'vpn:connect', label: 'Connect devices', description: 'Add and remove their own computers and phones.' },
+      {
+        key: 'vpn:manage',
+        label: 'Administer WeldVPN',
+        description: 'Add offices and gateways, choose who may reach an office, and remove any device.',
+      },
+    ],
+  },
+
   // ── E-signatures (WeldSign) ───────────────────────────────────────────
   // Without `sign_envelopes:manage` a person sees the envelopes they sent and
   // the ones they are a recipient of; with it, every envelope in the
@@ -1092,6 +1109,8 @@ const LEGACY_ADMIN_PERMISSIONS: string[] = [
   'presentations:delete', 'presentations:share', 'presentations:manage',
   // WeldPhotos — their own photos and what others share; an admin sees no more
   'photos:read', 'photos:create', 'photos:update', 'photos:delete',
+  // WeldVPN — admins also run offices, gateways and everyone's devices (vpn:manage)
+  'vpn:read', 'vpn:connect', 'vpn:manage',
   // WeldSign — admins also see every envelope and edit the settings (sign_envelopes:manage)
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void', 'sign_envelopes:manage',
@@ -1257,6 +1276,8 @@ const LEGACY_MEMBER_PERMISSIONS: string[] = [
   'presentations:delete', 'presentations:share',
   // WeldPhotos — their own photos and the albums shared with them
   'photos:read', 'photos:create', 'photos:update', 'photos:delete',
+  // WeldVPN — connect their own devices to the offices opened to them
+  'vpn:read', 'vpn:connect',
   // WeldSign — send and track their own signature requests; shared templates are read-only
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void',

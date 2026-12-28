@@ -1,5 +1,5 @@
 //! Purchase order numbers for the purchase orders WeldStash creates itself
-//! (draft POs from reorder suggestions): `PO-YYYYMMDD-XXXX`, the UTC date
+//! (draft POs from reorder suggestions) and those created without one: `PO-YYYYMMDD-XXXX`, the UTC date
 //! and four characters from an alphabet without look-alikes (no `0`/`O`,
 //! `1`/`I`). `po_number` has no unique index, so uniqueness is checked
 //! against every purchase order of the workspace, deleted ones included.
@@ -34,7 +34,6 @@ pub(crate) fn po_number_prefix(date: Date) -> String {
 
 /// One new purchase order number, not used by any purchase order of the
 /// workspace. Runs on the pool (`orm`) or inside a transaction (`OrmConn`).
-#[allow(dead_code)] // the replenishment routes number several orders at once
 pub(crate) async fn generate_po_number<C: ConnectionTrait>(db: &C) -> Result<String, DbErr> {
     let mut numbers = generate_po_numbers(db, 1).await?;
     Ok(numbers.pop().unwrap_or_else(|| fallback(&today_prefix())))

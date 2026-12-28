@@ -35,6 +35,7 @@ import {
   Clock,
   Hourglass,
   Images,
+  MonitorSmartphone,
   BookImage,
   Heart,
   Trash2,
@@ -67,6 +68,7 @@ import {
   Package,
   FolderTree,
   Warehouse,
+  Waypoints,
   Boxes,
   ClipboardList,
   PackageCheck,
@@ -445,6 +447,22 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldphotos.albums, href: '/weldphotos/albums', icon: BookImage, permission: 'photos:read' },
           { title: t.navigation.moduleSidebar.weldphotos.favorites, href: '/weldphotos/favorites', icon: Heart, permission: 'photos:read' },
           { title: t.navigation.moduleSidebar.weldphotos.trash, href: '/weldphotos/trash', icon: Trash2, permission: 'photos:delete' },
+        ],
+      },
+    ],
+  },
+  // WeldVPN: everyone's own offices and devices, then what vpn:manage runs.
+  weldvpn: {
+    appName: 'WeldVPN',
+    appIcon: Waypoints,
+    appLogo: getAppLogoConfig('weldvpn'),
+    getMenuItems: (t) => [
+      {
+        group: t.navigation.moduleSidebar.groups.general,
+        items: [
+          { title: t.navigation.moduleSidebar.weldvpn.mine, href: '/weldvpn', icon: Waypoints, permission: 'vpn:read' },
+          { title: t.navigation.moduleSidebar.weldvpn.offices, href: '/weldvpn/offices', icon: Building2, permission: 'vpn:manage' },
+          { title: t.navigation.moduleSidebar.weldvpn.devices, href: '/weldvpn/devices', icon: MonitorSmartphone, permission: 'vpn:manage' },
         ],
       },
     ],

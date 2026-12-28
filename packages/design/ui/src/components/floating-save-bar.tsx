@@ -8,6 +8,9 @@ import { cn } from "../lib/utils"
 import { useUiLabels } from "../providers/ui-labels-provider"
 import { Button } from "./button"
 
+/** The bar's height (54px), the 32px under it and a gap. */
+const TOAST_BOTTOM_ABOVE_BAR = "98px"
+
 const DockContext = React.createContext<{
   dock: HTMLElement | null
   setDock: (element: HTMLElement | null) => void
@@ -90,9 +93,21 @@ export function FloatingSaveBar({
 }: Readonly<FloatingSaveBarProps>) {
   const labels = useUiLabels()
   const dock = React.useContext(DockContext)?.dock
+  const visible = dirty || saving
+
+  // Toasts show in the same corner: lift them above the bar (`--toast-bottom`
+  // in `Toaster`), so a failed save's message never covers Save.
+  React.useLayoutEffect(() => {
+    if (!visible) return
+    const root = document.documentElement
+    root.style.setProperty("--toast-bottom", TOAST_BOTTOM_ABOVE_BAR)
+    return () => {
+      root.style.removeProperty("--toast-bottom")
+    }
+  }, [visible])
 
   // Nothing to save: no bar. It stays up while a save runs, so the spinner shows.
-  if (!dirty && !saving) return null
+  if (!visible) return null
 
   const bar = (
     <div

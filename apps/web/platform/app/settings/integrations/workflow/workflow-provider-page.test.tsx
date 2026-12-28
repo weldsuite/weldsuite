@@ -17,6 +17,7 @@ vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
   useOutsideEuServices: () => ({ data: undefined }),
   useOutsideEuServiceFor: () => null,
+  useOutsideEuSwitchedOff: () => false,
 }));
 vi.mock('@/hooks/queries/use-workflow-integration-queries', () => ({
   useIntegrationCatalog: () => ({

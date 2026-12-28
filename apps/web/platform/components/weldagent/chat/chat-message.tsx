@@ -39,7 +39,7 @@ const MARKDOWN_COMPONENTS: Components = {
   // A wide table scrolls inside the reply instead of widening the chat.
   table: ({ node: _node, ...props }) => (
     <div className="my-2 overflow-x-auto rounded-lg border">
-      <table {...props} className="my-0 w-full text-[13px]" />
+      <table {...props} className="my-0! w-full text-[13px]" />
     </div>
   ),
 };

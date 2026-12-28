@@ -5622,7 +5622,7 @@ export const weldbooksUs = {
   },
   settingsPage: {
     title: 'WeldBooks',
-    description: 'Dimensions, taux de taxe, taxe de vente et paiements fournisseurs d’une entité juridique.',
+    description: 'La façon dont WeldBooks comptabilise pour une entité juridique.',
     tabs: {
       dimensions: 'Dimensions',
       taxRates: 'Taux de taxe',

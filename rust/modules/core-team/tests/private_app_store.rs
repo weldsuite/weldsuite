@@ -61,6 +61,7 @@ fn app(master: &PgPool, tenant: &PgPool, org: &'static str) -> Router {
         identity: None,
         mail: None,
         plan_seat_limits: false,
+        vpn: None,
     };
     let resolved = ResolvedPermissions {
         permissions: vec!["*".to_owned()],

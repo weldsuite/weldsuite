@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { Button } from '@weldsuite/ui/components/button';
@@ -47,17 +47,23 @@ export function VersionHistorySheet({
   const restoreVersion = useRestoreKnowledgePageVersion();
 
   const [label, setLabel] = useState('');
+  const creatingRef = useRef(false);
   const [restoreTarget, setRestoreTarget] = useState<KnowledgePageVersionSummary | null>(null);
 
   const versions = data?.data ?? [];
 
   const handleCreate = async () => {
+    // Enter reaches this while the button is blocked.
+    if (creatingRef.current) return;
+    creatingRef.current = true;
     try {
       await createVersion.mutateAsync({ pageId, label: label.trim() || undefined });
       setLabel('');
       toast.success(t.versions.createSuccess);
     } catch {
       toast.error(t.versions.createError);
+    } finally {
+      creatingRef.current = false;
     }
   };
 

@@ -251,6 +251,11 @@ export const navigation = {
         favorites: 'Favorites',
         trash: 'Trash',
       },
+      weldvpn: {
+        mine: 'My connection',
+        offices: 'Offices',
+        devices: 'Devices',
+      },
       weldslides: {
         presentations: 'Presentations',
       },
@@ -471,6 +476,7 @@ export const navigation = {
         weldinsights: 'One dashboard with the headline numbers of every WeldSuite app you use, next to the previous period.',
         weldboard: 'Sketch ideas together on an online whiteboard with sticky notes, shapes and ready made templates.',
         weldphotos: 'Keep your photos and videos together by date, and share albums with the people in your workspace.',
+        weldvpn: 'Reach the network in your office from home or on the road, on your own computers.',
         weldmerge: 'Follow pull requests and issues from all your git providers in one inbox, next to your own tracker.',
         weldhr: 'Keep track of your employees, their shifts and their leave, and give everyone a My HR page of their own.',
         weldreach: 'Send cold email campaigns to new prospects and handle all the replies together. Available on request.',
@@ -549,5 +555,7 @@ export const navigation = {
       clearFilters: 'Clear filters',
       status: 'Status',
       notInstalled: 'Not installed',
+      versionLabel: 'Version {version}',
+      assignFailed: '{name} is installed, but it could not be assigned to all members. You can give members access in Settings, Team.',
     }
   };

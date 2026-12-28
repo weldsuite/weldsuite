@@ -1,4 +1,5 @@
 
+import { roleDisplayName } from '@/app/settings/roles/system-role';
 import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import {
@@ -171,7 +172,7 @@ export function CreateRoleDialog({
                   <SelectItem value="__none__">{t('sweep.settings.createRole.blankPermissions')}</SelectItem>
                   {roles.map((role) => (
                     <SelectItem key={role.id} value={role.id}>
-                      {role.name} {role.isSystemRole ? `(${t('sweep.settings.createRole.systemTag')})` : ''}
+                      {roleDisplayName(role, t)} {role.isSystemRole ? `(${t('sweep.settings.createRole.systemTag')})` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>

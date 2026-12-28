@@ -70,6 +70,7 @@ export const flowAgile = {
     list: 'List',
     backlog: 'Backlog',
     sprints: 'Sprints',
+    flow: 'Flow',
     customReports: 'Custom reports',
     board: 'Board',
     report: 'Report',

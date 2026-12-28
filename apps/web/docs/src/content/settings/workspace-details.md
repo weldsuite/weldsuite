@@ -3,7 +3,7 @@ title: Workspace details and branding
 description: Change your workspace's name, identifier, logo, time zone and company details, set up a brand kit, or delete the workspace.
 ---
 
-**Settings** → **Business Settings** holds the details of your workspace and your company. The **Brand kit** next to it holds your logos, colours and fonts. {% .lead %}
+**Settings** → **Business settings** holds the details of your workspace and your company. The **Brand kit** next to it holds your logos, colours and fonts. {% .lead %}
 
 Owners and admins can change these settings. Some actions are for the owner only; this page says which.
 
@@ -13,7 +13,7 @@ Owners and admins can change these settings. Some actions are for the owner only
 
 The name shows across WeldSuite and to your team.
 
-1. Open **Settings** → **Business Settings**.
+1. Open **Settings** → **Business settings**.
 2. Under **Workspace name**, change the **Name**.
 3. Click **Save**.
 
@@ -40,7 +40,7 @@ WeldSuite can't undo an identifier change for you, and old links don't redirect.
 
 ## Logo, time zone and company details
 
-The rest of **Business Settings** describes your company. Fill in what you need and click **Save Changes** at the bottom.
+The rest of **Business settings** describes your company. Fill in what you need and click **Save Changes** at the bottom.
 
 | Section | What it holds |
 | --- | --- |
@@ -77,7 +77,7 @@ Only the owner can delete a workspace. Deleting it:
 - Deletes every record in the workspace: customers, tickets, mail, projects, files and more.
 - Cancels the paid subscription.
 
-1. Open **Settings** → **Business Settings** and scroll to **Danger zone**.
+1. Open **Settings** → **Business settings** and scroll to **Danger zone**.
 2. Click **Delete workspace**.
 3. Type the workspace identifier to confirm.
 4. Click **Permanently delete workspace**.

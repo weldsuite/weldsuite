@@ -807,5 +807,19 @@
     "rust": true,
     "rustOnly": true,
     "worker": "photos-api"
+  },
+  {
+    "apps": [
+      "weldvpn"
+    ],
+    "binding": "VPN_API",
+    "devPort": 8832,
+    "id": "vpn",
+    "prefixes": [
+      "/api/vpn"
+    ],
+    "rust": true,
+    "rustOnly": true,
+    "worker": "vpn-api"
   }
 ]

@@ -384,10 +384,10 @@ export function ForwardMessageDialog({
                     e.preventDefault();
                     handleSelect(it);
                   }}
-                  className="w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-left outline-hidden hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground"
+                  className="w-full flex items-center justify-start gap-2 rounded-sm px-2 py-1.5 text-sm text-left outline-hidden hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground"
                 >
                   <TargetKindIcon kind={it.kind} className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>{it.name}</span>
+                  <span className="min-w-0 truncate">{it.name}</span>
                 </Button>
               ))}
             </PopoverContent>

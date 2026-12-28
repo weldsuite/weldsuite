@@ -1146,6 +1146,43 @@ export function workflowToFlow(
   return { nodes, edges };
 }
 
+/**
+ * Moves main-flow steps down that sit on top of the step before them. Existing
+ * nodes keep their place while steps are added, so a step added after a
+ * condition or a loop (or one more step inside a branch) would otherwise end up
+ * over the branches until the workflow is opened again.
+ */
+export function pushMainFlowBelowBranches(nodes: Node[]): Node[] {
+  const result = nodes.map((node) => ({ ...node }));
+  const mainSteps = result.filter(
+    (n) => (n.type === 'action' || n.type === 'condition') && !(n.data as FlowNodeData)?.step?.parentBranchId,
+  );
+
+  let previousMoved = false;
+  for (let i = 1; i < mainSteps.length; i++) {
+    const above = getBoundingBox(getContainingSubtree(mainSteps[i - 1]!.id, result));
+    const step = mainSteps[i]!;
+    const subtree = getContainingSubtree(step.id, result);
+    const box = getBoundingBox(subtree);
+
+    const sharesColumn = box.minX < above.maxX && above.minX < box.maxX;
+    const minTop: number = previousMoved ? above.maxY + NODE_GAP_Y : above.maxY;
+    previousMoved = sharesColumn && box.minY < minTop;
+    if (!previousMoved) continue;
+
+    const deltaY = above.maxY + NODE_GAP_Y - box.minY;
+    const movedIds = new Set(subtree.map((n) => n.id));
+    for (const node of result) {
+      const isSubAgent = node.type === 'sub_agent' && node.id.startsWith(`${step.id}_sub_`); // i18n-ignore: a node id prefix
+      if (movedIds.has(node.id) || isSubAgent) {
+        node.position = { ...node.position, y: node.position.y + deltaY };
+      }
+    }
+  }
+
+  return result;
+}
+
 // Convert React Flow nodes and edges back to workflow data
 export function flowToWorkflow(
   nodes: Node[],

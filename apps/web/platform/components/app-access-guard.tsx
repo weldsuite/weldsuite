@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePathname, useRouter } from '@/lib/router';
@@ -174,6 +174,9 @@ function notifyUnavailableApp(
   }
 }
 
+// Page code: only downloaded by who opens such a settings page.
+const SettingsLayout = lazy(() => import('@/app/settings/layout'));
+
 export function AppAccessGuard({ children }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
   const router = useRouter();
@@ -209,6 +212,16 @@ export function AppAccessGuard({ children }: Readonly<{ children: React.ReactNod
     router.replace(redirect.to);
   }, [offered, pathname, installedApps, isLoading, router, perms, isGuest, isEmployeeMember, isNotFound, t, canManageApps]);
 
-  if (!offered) return <EditionUnavailablePage />;
+  if (!offered) {
+    if (!pathname?.startsWith('/settings/')) return <EditionUnavailablePage />;
+    // A settings page keeps its top bar, so it still says where you are.
+    return (
+      <Suspense fallback={null}>
+        <SettingsLayout>
+          <EditionUnavailablePage />
+        </SettingsLayout>
+      </Suspense>
+    );
+  }
   return <>{children}</>;
 }

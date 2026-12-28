@@ -25,7 +25,7 @@ WeldCRM remembers how you sorted **Companies** and **People** for the next time 
 - Click **+** at the end of the column headers to add a hidden column back.
 - On **Companies**, **+** also offers **Create new attribute**: a field of your own, such as Contract end date, added to every company.
 
-Fields of your own for people, and for both at once, are managed in **Settings → Custom Fields**.
+Fields of your own for people, and for both at once, are managed in **Settings → Custom fields**.
 
 ---
 

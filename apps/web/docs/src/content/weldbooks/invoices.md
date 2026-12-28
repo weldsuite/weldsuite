@@ -59,7 +59,7 @@ A draft is finalized first, so check it before you send. WeldSuite sends the e-m
 
 The online link opens the invoice on **pay.weldsuite.eu**, where your customer can view it, download the PDF and pay. See [Get paid online and send reminders](/weldbooks/get-paid).
 
-To change the standard texts, go to **Settings** → **Entities**, open the entity, and use **E-mail texts** on the **WeldBooks** tab. There is a text per e-mail (**Invoice**, **Quote**, **Reminder 1** to **Reminder 3**, **Credit note**) in Dutch and in English.
+To change the standard texts, go to **Settings** → **Bookkeeping & payroll**, open the entity, and use **E-mail texts** on the **WeldBooks** tab. There is a text per e-mail (**Invoice**, **Quote**, **Reminder 1** to **Reminder 3**, **Credit note**) in Dutch and in English.
 
 ### See what happened
 

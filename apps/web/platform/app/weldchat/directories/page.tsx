@@ -189,7 +189,7 @@ export default function DirectoriesPage() {
           <span className="block truncate text-sm text-gray-600 dark:text-muted-foreground">{item.email}</span>
         </div>
         <div className="w-[120px] flex-shrink-0">
-          <span className={cn('text-sm', !item.isInvited && item.lastMessageAt ? undefined : 'text-muted-foreground')}>
+          <span className="block truncate text-sm text-gray-600 dark:text-muted-foreground">
             {item.isInvited ? t.dmCreate.invited : formatRelative(item.lastMessageAt, st)}
           </span>
         </div>

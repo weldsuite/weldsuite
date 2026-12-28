@@ -37,7 +37,7 @@ export default function SlackIntegrationPage() {
       }
       connected={false}
       canManage={false}
-      headerAction={<WorkflowConnectionAction state={workflow} />}
+      headerAction={<WorkflowConnectionAction state={workflow} outsideEuCode="slack" />}
       provider="Slack"
       resources={[
         { label: settings.website, href: 'https://slack.com', icon: Globe },

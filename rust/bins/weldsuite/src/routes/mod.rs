@@ -152,6 +152,10 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     } else {
         router
     };
+    let router = match vpn_state(state) {
+        Some(vpn) => router.nest("/vpn", weldsuite_vpn::router(vpn, &state.permissions)),
+        None => router,
+    };
     let router = if mounts("know") {
         let know = weldsuite_know::KnowState {
             events: state.infra.events.clone(),
@@ -1381,6 +1385,52 @@ fn didww_client() -> Option<weldsuite_didww::Didww> {
         .clone()
 }
 
+/// WeldVPN's control server, once for the process; `None` unless it is
+/// configured (`WELDVPN_*`). A key that doesn't import already stopped the
+/// start (`crate::edition`).
+fn vpn_control() -> Option<weldsuite_vpn_control::VpnControl> {
+    static CONTROL: OnceLock<Option<weldsuite_vpn_control::VpnControl>> = OnceLock::new();
+    CONTROL
+        .get_or_init(|| {
+            let settings =
+                weldsuite_vpn_control::Settings::from_lookup(&|name| std::env::var(name).ok())
+                    .ok()
+                    .flatten()?;
+            Some(weldsuite_vpn_control::VpnControl::new(
+                settings,
+                shared_outbound()?,
+            ))
+        })
+        .clone()
+}
+
+/// WeldVPN's state; `None` where it isn't served: without its control
+/// server, the cache devices wait in, or the platform that confirms them.
+fn vpn_state(state: &AppState) -> Option<weldsuite_vpn::VpnState> {
+    if !mounts(crate::edition::VPN_MODULE) {
+        return None;
+    }
+    let app_url = std::env::var("PUBLIC_APP_URL").ok()?;
+    let app_url = app_url.trim().trim_end_matches('/');
+    if app_url.is_empty() {
+        return None;
+    }
+    Some(weldsuite_vpn::VpnState {
+        events: state.infra.events.clone(),
+        control: vpn_control()?,
+        cache: state.infra.cache.clone()?,
+        app_url: app_url.to_owned(),
+    })
+}
+
+/// `/api/vpn/enrol/*` and `/api/vpn/jwks.json`, before authentication.
+fn vpn_public(state: &AppState) -> Router<AppState> {
+    match vpn_state(state) {
+        Some(vpn) => Router::new().nest("/api/vpn", weldsuite_vpn::public_router(vpn)),
+        None => Router::new(),
+    }
+}
+
 /// WeldReach (`weldsuite-reach`): reach-api's `/api/reach/*`, behind the
 /// `weldreach` app-access gate.
 fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
@@ -1568,11 +1618,72 @@ impl weldsuite_ports::DynOutboundHttp for NoOutbound {
     }
 }
 
-/// WeldSocial's handle on the app: events.
+/// WeldSocial's handle on the app: events, and publishing where an app at a
+/// network is set up.
 fn social_state(state: &AppState) -> weldsuite_social::SocialState {
     weldsuite_social::SocialState {
         events: state.infra.events.clone(),
+        publishing: social_publishing(state.workspaces.master()),
     }
+}
+
+/// WeldSuite's apps at the social networks (ADR SOC-009), from
+/// `SOCIAL_META_APP_ID` and `SOCIAL_META_APP_SECRET` (Facebook, Instagram)
+/// and `SOCIAL_LINKEDIN_CLIENT_ID` and `SOCIAL_LINKEDIN_CLIENT_SECRET`. None
+/// without any of them: accounts are then added by hand, for planning.
+pub(crate) fn social_publishing(
+    master: &weldsuite_db::PgPool,
+) -> Option<Arc<weldsuite_social::Publishing>> {
+    let env = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
+    let app = |id: &str, secret: &str| {
+        env(id)
+            .zip(env(secret))
+            .map(|(id, secret)| weldsuite_social::AppKeys { id, secret })
+    };
+    let meta = app("SOCIAL_META_APP_ID", "SOCIAL_META_APP_SECRET");
+    let linkedin = app("SOCIAL_LINKEDIN_CLIENT_ID", "SOCIAL_LINKEDIN_CLIENT_SECRET");
+    if meta.is_none() && linkedin.is_none() {
+        return None;
+    }
+    let public_url = env("PUBLIC_URL");
+    let (Some(public_url), Some(state_secret), Some(http), Some(media_http)) = (
+        public_url,
+        env("INTERNAL_API_SECRET"),
+        shared_outbound(),
+        connect_http(),
+    ) else {
+        tracing::warn!("WeldSocial publishing is off: it needs PUBLIC_URL and INTERNAL_API_SECRET");
+        return None;
+    };
+    Some(Arc::new(weldsuite_social::Publishing {
+        keyring: weldsuite_db::Keyring {
+            v1: env("DATABASE_ENCRYPTION_KEY"),
+            v2: env("DATABASE_ENCRYPTION_KEY_V2"),
+        },
+        app_url: env("PUBLIC_APP_URL").unwrap_or_else(|| public_url.clone()),
+        public_url,
+        state_secret,
+        meta,
+        linkedin,
+        http,
+        media_http,
+        master: master.clone(),
+    }))
+}
+
+/// The address the social networks send a member back to, ahead of the
+/// session: its signed state says whose connection it is.
+fn social_public(state: &AppState) -> Router<AppState> {
+    let publishing = mounts("social")
+        .then(|| social_publishing(state.workspaces.master()))
+        .flatten();
+    publishing.map_or_else(Router::new, |publishing| {
+        weldsuite_social::public_router(weldsuite_social::SocialPublicState {
+            events: state.infra.events.clone(),
+            workspaces: Arc::clone(&state.workspaces),
+            publishing,
+        })
+    })
 }
 
 /// WeldMeet (`weldsuite-meet`): meet-api's `/api/meetings`,
@@ -2359,8 +2470,10 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(chat_public(state))
         .merge(bound_public(state))
         .merge(reach_public(state))
+        .merge(vpn_public(state))
         .merge(books::public(state))
         .merge(commerce_public(state))
+        .merge(social_public(state))
         .merge(host::public(state))
         .merge(flow_public(state))
         .merge(slides_public(state))
@@ -3248,6 +3361,7 @@ fn core_team_state(state: &AppState) -> weldsuite_core_team::CoreTeamState {
         mail: state.infra.mail.clone(),
         // A plan's member limit only where plans can be bought (Mollie).
         plan_seat_limits: state.edition.plan_billing,
+        vpn: vpn_control(),
     }
 }
 

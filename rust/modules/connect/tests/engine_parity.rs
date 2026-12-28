@@ -380,10 +380,13 @@ async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_doma
         // The worker's tests bind no push.
         push_http: None,
         runs: Some(Arc::clone(&runs) as Arc<dyn WorkflowRuns>),
-        env: Arc::new(HashMap::from([(
-            "TELNYX_API_KEY".to_owned(),
-            "telnyx-key".to_owned(),
-        )])),
+        env: Arc::new(HashMap::from([
+            ("TELNYX_API_KEY".to_owned(), "telnyx-key".to_owned()),
+            (
+                "PUBLIC_APP_URL".to_owned(),
+                "https://app.acme.test".to_owned(),
+            ),
+        ])),
         events: weldsuite_events::EntityEventPublisher::new(
             Some(Arc::clone(&bus) as Arc<dyn weldsuite_ports::DynEventBus>),
             weldsuite_events::TaskTracker::new(),

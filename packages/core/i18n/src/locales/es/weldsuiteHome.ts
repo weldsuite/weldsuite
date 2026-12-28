@@ -17,7 +17,8 @@ export const weldsuiteHome = {
     noConfigurableSettings: 'No hay configuración para este widget.',
     leavePagePrompt: 'Tienes cambios sin guardar. ¿Salir de todas formas?',
     delete: 'Eliminar',
-    pickAWidget: 'Elige un widget...',
+    pickAWidget: 'Ninguno elegido',
+    previewEmpty: 'La vista previa aparecerá aquí cuando elijas un widget.',
   },
   empty: {
     title: 'Tu inicio está vacío',
@@ -148,6 +149,7 @@ export const weldsuiteHome = {
     weldsheets: 'WeldSheets',
     weldslides: 'WeldSlides',
     weldphotos: 'WeldPhotos',
+    weldvpn: 'WeldVPN',
     weldboard: 'WeldBoard',
     weldforms: 'WeldForms',
     weldsign: 'WeldSign',
@@ -358,6 +360,7 @@ export const weldsuiteHome = {
     metricMail: 'Correo',
     metricMeetings: 'Reuniones',
     metricCalls: 'Llamadas',
+    all: 'Todos',
   },
   sidebar: {
     general: 'General',

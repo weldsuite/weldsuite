@@ -659,6 +659,9 @@ export const platformSyncMap: EntitySyncMap = {
   // WeldPhotos: photoKeys in use-photo-queries.ts. An album event also changes which photos are seen.
   photo: inv(['weldphotos']),
   photo_album: inv(['weldphotos']),
+  // WeldVPN: vpnKeys in use-vpn-queries.ts.
+  vpn_office: inv(['weldvpn']),
+  vpn_device: inv(['weldvpn']),
   brand_kit: inv(['brand-kit']),
   // A connected table added, changed or removed: the data sources panel.
   sheet_data_source: inv(['weldsheets', 'data-sources']),

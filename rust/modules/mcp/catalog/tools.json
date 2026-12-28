@@ -6667,7 +6667,7 @@
       },
       "sprintId": {
        "type": "string",
-       "description": "Filter by sprint ID"
+       "description": "Filter by sprint ID, or \"none\" for the backlog: tasks in no sprint"
       },
       "milestoneId": {
        "type": "string",
@@ -6858,7 +6858,7 @@
        "type": "number"
       },
       "storyPoints": {
-       "type": "number"
+       "type": "integer"
       },
       "labels": {
        "type": "array",
@@ -7093,7 +7093,7 @@
        "type": "number"
       },
       "storyPoints": {
-       "type": "number"
+       "type": "integer"
       },
       "labels": {
        "type": "array",

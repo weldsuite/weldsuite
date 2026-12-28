@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { Search, Paperclip, Star, X, AlertCircle, Loader2, Mail } from 'lucide-react';
@@ -9,13 +9,14 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { MemberAvatar } from '@/components/member-avatar';
 import { cn } from '@/lib/utils';
-import { Link } from '@/lib/router';
+import { Link, useRouter, useSearchParams } from '@/lib/router';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useMailSearch } from '@/hooks/queries/use-mail-search-queries';
 import { getLabelDisplayName } from '../lib/label-config';
 import {
   MAIL_SEARCH_DEBOUNCE_MS,
   normalizeSearchQuery,
+  searchAddress,
   toMailSearchResult,
 } from './mail-search-utils';
 import { formatLocalized } from '@/lib/i18n/date-locale';
@@ -28,12 +29,24 @@ export function SearchClient() {
     { label: t.mail.search.title },
   ]);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [hasAttachments, setHasAttachments] = useState(false);
-  const [isStarred, setIsStarred] = useState(false);
+  // The word and the filters are in the address too, so Back from a result
+  // opens the same search again.
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '');
+  const [hasAttachments, setHasAttachments] = useState(() => searchParams.get('attachments') === '1');
+  const [isStarred, setIsStarred] = useState(() => searchParams.get('starred') === '1');
 
   const debouncedQuery = useDebounce(searchQuery, MAIL_SEARCH_DEBOUNCE_MS);
   const filters = useMemo(() => ({ hasAttachments, isStarred }), [hasAttachments, isStarred]);
+
+  const address = searchAddress(debouncedQuery, filters);
+  const writtenAddress = useRef(address);
+  useEffect(() => {
+    if (address === writtenAddress.current) return;
+    writtenAddress.current = address;
+    router.replace(address);
+  }, [address, router]);
 
   const search = useMailSearch(debouncedQuery, filters);
   const hasQuery = normalizeSearchQuery(debouncedQuery).length > 0;

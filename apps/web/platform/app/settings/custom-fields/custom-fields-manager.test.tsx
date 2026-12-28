@@ -13,6 +13,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/components/entity-list', () => ({ FilterPills: () => null }));
 vi.mock('@/components/settings/expanding-search-input', () => ({ ExpandingSearchInput: () => null }));
+vi.mock('@/hooks/queries/use-custom-objects-queries', () => ({ useCustomObjects: () => ({ data: [] }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const field = {

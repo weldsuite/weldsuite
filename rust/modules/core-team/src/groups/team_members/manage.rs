@@ -304,6 +304,21 @@ async fn release_removed_user_id(db: &PgPool, user_id: &str) -> Result<(), DbErr
     Ok(())
 }
 
+/// Ends what a removed member could still use without signing in: their API
+/// keys and their devices on the office network.
+async fn revoke_member_access(caller: &Caller, state: &CoreTeamState, user_id: &str) {
+    revoke_member_keys(caller, state, user_id).await;
+    if let Some(vpn) = &state.vpn
+        && let Err(error) = vpn
+            .workspace(&caller.workspace_id)
+            .remove_person(user_id)
+            .await
+    {
+        // WeldVPN's own list of offices removes them on its next read.
+        tracing::error!(%error, "team members: a removed member's devices are still on the VPN");
+    }
+}
+
 /// `revokeRemovedMemberKeys`: a removed member's personal API keys, with
 /// their master registry entries. Best effort: logged, never surfaced.
 async fn revoke_member_keys(caller: &Caller, state: &CoreTeamState, user_id: &str) {
@@ -374,7 +389,7 @@ async fn sync_team(state: &CoreTeamState, caller: &Caller) -> TeamResult<Respons
                 .exec_with_returning(&db)
                 .await?;
             for member in departed {
-                revoke_member_keys(caller, state, &member.user_id).await;
+                revoke_member_access(caller, state, &member.user_id).await;
             }
         }
         let mut pending = soft_delete_members()
@@ -1070,7 +1085,7 @@ async fn remove_member(
         .await?;
     // A cancelled invitation never signed in: no keys to revoke.
     if status != "PENDING" {
-        revoke_member_keys(caller, state, &member.user_id).await;
+        revoke_member_access(caller, state, &member.user_id).await;
     }
     Ok(NoContent.into_response())
 }

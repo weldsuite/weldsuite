@@ -219,7 +219,8 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
           {!isDm && !isGroupDm && !isRecordChat && channel.topic && (
             <span
               data-testid="chat-channel-topic"
-              className="hidden md:block min-w-0 truncate border-l pl-2 text-sm text-muted-foreground"
+              // The topic gives way first: the name is only cut when there is no topic left to cut.
+              className="hidden md:block min-w-0 shrink-[999] truncate border-l pl-2 text-sm text-muted-foreground"
               title={channel.topic}
             >
               {channel.topic}

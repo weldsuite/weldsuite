@@ -16,20 +16,8 @@ import { Textarea } from '@weldsuite/ui/components/textarea';
 import { toast } from 'sonner';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
+import { OBJECT_SLUG_MAX_LENGTH, objectSlug } from './object-slug';
 import { useCreateCustomObject } from '@/hooks/queries/use-custom-objects-queries';
-
-/** Max slug length — mirrors CUSTOM_OBJECT_SLUG_MAX_LENGTH on the server. */
-const SLUG_MAX_LENGTH = 24;
-
-/** Derive a URL/API slug from the plural label. */
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_|_$/g, '')
-    .replace(/^(\d)/, 'o$1')
-    .slice(0, SLUG_MAX_LENGTH);
-}
 
 /** Naive singularisation — a starting point the user can correct. */
 function singularize(value: string): string {
@@ -72,11 +60,11 @@ export function CreateObjectDialog({
   // Derive slug and singular from the plural until the user overrides either.
   function handlePluralChange(value: string) {
     setLabelPlural(value);
-    if (!slugTouched) setSlug(slugify(value));
+    if (!slugTouched) setSlug(objectSlug(value));
     if (!singularTouched) setLabelSingular(singularize(value));
   }
 
-  const slugValid = /^[a-z][a-z0-9_]*$/.test(slug) && slug.length <= SLUG_MAX_LENGTH;
+  const slugValid = /^[a-z][a-z0-9_]*$/.test(slug) && slug.length <= OBJECT_SLUG_MAX_LENGTH;
   const canSubmit = labelPlural.trim() && labelSingular.trim() && slugValid && !submitting;
 
   async function handleSubmit() {
@@ -140,7 +128,7 @@ export function CreateObjectDialog({
                 setSlugTouched(true);
                 setSlug(e.target.value.toLowerCase());
               }}
-              maxLength={SLUG_MAX_LENGTH}
+              maxLength={OBJECT_SLUG_MAX_LENGTH}
               className={!slugValid && slug ? 'border-destructive' : undefined}
             />
             {/* The permanence warning is the important part of this dialog. A

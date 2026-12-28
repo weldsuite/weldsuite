@@ -152,7 +152,7 @@ describe('the policies list', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      within(rows[1]!).getByText(`1 conditions · First response 45m · ${t.hours.options.always.title}`),
+      within(rows[1]!).getByText(`1 condition · First response 45m · ${t.hours.options.always.title}`),
     ).toBeInTheDocument();
     expect(within(rows[1]!).queryByText(t.list.defaultBadge)).not.toBeInTheDocument();
     expect(

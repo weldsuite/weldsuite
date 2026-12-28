@@ -90,6 +90,11 @@ where
             "/projects/{project_id}/summary",
             get(project_summary).route_layer(gate.resolve()),
         )
+        // Cycle time and cumulative flow, EU and self-hosted only.
+        .route(
+            "/projects/{project_id}/flow",
+            get(crate::project_flow_report::report).route_layer(need("projects:read")),
+        )
         .route(
             "/reports",
             get(list_reports).route_layer(need("projects:read")),

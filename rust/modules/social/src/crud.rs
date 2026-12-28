@@ -542,7 +542,7 @@ async fn update(
     Data(json!({ "id": id })).into_response()
 }
 
-async fn remove(
+pub(crate) async fn remove(
     crud: Handler,
     State(state): State<SocialState>,
     caller: Caller,

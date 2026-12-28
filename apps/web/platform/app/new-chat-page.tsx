@@ -238,7 +238,8 @@ function ChatSession() {
           </div>
 
           {/* Composer — same component and spot as the home page's. */}
-          <div className="flex-shrink-0 px-6 pb-6">
+          {/* Ends level with the message box of the WeldAgent panel beside it (its 12px and border). */}
+          <div className="flex-shrink-0 px-6 pb-[13px]">
             <div className="mx-auto w-full max-w-3xl">
               {errorBanner && (
                 <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">

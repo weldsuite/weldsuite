@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { useConfirmDialog } from './confirm-dialog';
+import { ConfirmDialog, useConfirmDialog } from './confirm-dialog';
 
 function Harness({ onAnswer }: Readonly<{ onAnswer: (confirmed: boolean) => void }>) {
   const { confirm, confirmDialog } = useConfirmDialog();
@@ -44,5 +44,18 @@ describe('useConfirmDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Ask' }));
     await user.keyboard('{Escape}');
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith(false));
+  });
+});
+
+const dialog = (error?: string | null) => (
+  <ConfirmDialog open onOpenChange={vi.fn()} title="Delete it?" onConfirm={vi.fn()} error={error} />
+);
+
+describe('ConfirmDialog', () => {
+  it('says why the last try failed, in the dialog itself', () => {
+    const { rerender } = render(dialog());
+    expect(screen.queryByRole('alert')).toBeNull();
+    rerender(dialog('It is still in use.'));
+    expect(within(screen.getByRole('dialog')).getByRole('alert').textContent).toContain('It is still in use.');
   });
 });

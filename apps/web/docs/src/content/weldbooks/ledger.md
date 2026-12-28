@@ -79,7 +79,7 @@ You can **Reopen** a closed period later. Closing and reopening are recorded in 
 
 ## Lock dates
 
-Lock dates stop changes to the books up to a date, for example after you filed a VAT return or after your accountant closed the year. Set them on the entity: go to **Settings** → **Entities**, open the entity, and find **Lock dates** on the **Details** tab.
+Lock dates stop changes to the books up to a date, for example after you filed a VAT return or after your accountant closed the year. Set them on the entity: go to **Settings** → **Bookkeeping & payroll**, open the entity, and find **Lock dates** on the **Details** tab.
 
 | Lock date | What it locks |
 | --- | --- |

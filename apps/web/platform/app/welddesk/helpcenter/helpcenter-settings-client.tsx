@@ -198,11 +198,12 @@ export function HelpcenterSettingsClient({ initialSettings }: Readonly<Props>) {
   // Setup / enable screen
   if (!isEnabled) {
     return (
-      <div className="flex flex-col h-full">
-        <div className="flex items-center px-4 h-[53px] border-b border-gray-200 dark:border-border bg-white dark:bg-background flex-shrink-0">
-          <h2 className="text-base font-medium text-gray-900 dark:text-foreground">{th.setupTitle}</h2>
+      <div className="min-w-0 space-y-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{th.setupTitle}</h1>
+          <p className="text-muted-foreground">{th.setupDesc}</p>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
+        <div className="flex flex-col items-center justify-center rounded-lg border px-6 py-16 text-center">
           <EmptyStateIllustration>
             <BookOpen className="h-12 w-12 text-gray-300 dark:text-muted-foreground" />
           </EmptyStateIllustration>
@@ -219,10 +220,13 @@ export function HelpcenterSettingsClient({ initialSettings }: Readonly<Props>) {
 
   // Settings UI (enabled)
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center gap-3 px-4 h-[53px] border-b border-gray-200 dark:border-border bg-white dark:bg-background flex-shrink-0">
-        <h2 className="text-base font-medium text-gray-900 dark:text-foreground">{th.settingsTitle}</h2>
-        <div className="ml-auto flex items-center gap-2">
+    <div className="min-w-0 space-y-8">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-64">
+          <h1 className="text-2xl font-semibold tracking-tight">{th.settingsTitle}</h1>
+          <p className="text-muted-foreground">{th.settingsDesc}</p>
+        </div>
+        <div className="flex items-center gap-2">
           {settings.defaultSubdomain && (
             <a
               href={`https://${settings.defaultSubdomain}`}
@@ -239,7 +243,6 @@ export function HelpcenterSettingsClient({ initialSettings }: Readonly<Props>) {
             size="sm"
             onClick={handleSave}
             disabled={!hasChanges || updateMutation.isPending}
-            className="h-8 px-3.5 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-200"
           >
             {updateMutation.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
             {th.saveChanges}
@@ -247,7 +250,6 @@ export function HelpcenterSettingsClient({ initialSettings }: Readonly<Props>) {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-6 max-w-3xl space-y-8">
 
       {/* General */}
       <Section title={th.sectionGeneral}>
@@ -586,7 +588,6 @@ export function HelpcenterSettingsClient({ initialSettings }: Readonly<Props>) {
           />
         </div>
       </Section>
-      </div>
     </div>
   );
 }

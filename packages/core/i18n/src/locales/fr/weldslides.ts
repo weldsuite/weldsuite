@@ -941,6 +941,7 @@ export const weldslides = {
     loadFailed: 'Impossible de charger la charte graphique.',
     retry: 'Réessayer',
     invalidColor: 'Utilisez six chiffres hexadécimaux, par exemple 4F46E5.',
+    general: 'Général',
   },
   templateCategories: {
     business: 'Entreprise',

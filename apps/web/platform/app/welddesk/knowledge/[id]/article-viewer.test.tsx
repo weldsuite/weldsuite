@@ -74,3 +74,10 @@ describe('Was this article helpful?', () => {
     expect(client.post).toHaveBeenCalledTimes(2);
   });
 });
+
+it('writes the status in words and offers to load a failed article again', async () => {
+  client.get.mockRejectedValueOnce(new Error('offline'));
+  const user = open();
+  await user.click(await screen.findByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('Draft')).toBeInTheDocument();
+});

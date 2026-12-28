@@ -10120,6 +10120,8 @@ dependencies = [
  "weldsuite-subscribers",
  "weldsuite-trust-services",
  "weldsuite-video-rooms",
+ "weldsuite-vpn",
+ "weldsuite-vpn-control",
 ]
 
 [[package]]
@@ -10953,6 +10955,7 @@ dependencies = [
  "weldsuite-crm-domain",
  "weldsuite-db",
  "weldsuite-desk-domain",
+ "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-flow-domain",
  "weldsuite-i18n",
@@ -11072,10 +11075,12 @@ dependencies = [
  "form_urlencoded",
  "futures-util",
  "hex",
+ "hmac",
  "http",
  "sea-orm",
  "serde",
  "serde_json",
+ "sha2 0.11.1",
  "sqlx",
  "time",
  "tokio",
@@ -11309,6 +11314,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-vpn-control",
 ]
 
 [[package]]
@@ -13047,12 +13053,14 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+ "url",
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -13217,6 +13225,51 @@ dependencies = [
  "tokio",
  "tracing",
  "weldsuite-kit",
+ "weldsuite-ports",
+]
+
+[[package]]
+name = "weldsuite-vpn"
+version = "0.0.0"
+dependencies = [
+ "aws-lc-rs",
+ "axum",
+ "base64 0.22.1",
+ "hex",
+ "http",
+ "http-body-util",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "weldsuite-auth",
+ "weldsuite-catalogs",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-kit",
+ "weldsuite-permissions",
+ "weldsuite-ports",
+ "weldsuite-schema",
+ "weldsuite-vpn-control",
+]
+
+[[package]]
+name = "weldsuite-vpn-control"
+version = "0.0.0"
+dependencies = [
+ "aws-lc-rs",
+ "base64 0.22.1",
+ "hex",
+ "jsonwebtoken 11.1.0",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "time",
+ "tokio",
  "weldsuite-ports",
 ]
 

@@ -362,25 +362,24 @@ function DeleteDepartmentDialog({
   }
 
   return (
-    <>
-      <ConfirmDialog
-        open
-        onOpenChange={(open) => !open && onClose()}
-        title={t('weldhr.settings.departments.deleteTitle')}
-        description={description}
-        confirmLabel={t('weldhr.common.delete')}
-        cancelLabel={t('weldhr.common.cancel')}
-        variant="destructive"
-        onConfirm={async () => {
-          try {
-            await deleteDept.mutateAsync(department.id);
-            onClose();
-          } catch (err) {
-            setFailure(errorMessage(err, t('weldhr.common.deleteFailed')));
-          }
-        }}
-      />
-      <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
-    </>
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('weldhr.settings.departments.deleteTitle')}
+      description={description}
+      confirmLabel={t('weldhr.common.delete')}
+      cancelLabel={t('weldhr.common.cancel')}
+      variant="destructive"
+      error={failure}
+      onConfirm={async () => {
+        setFailure(null);
+        try {
+          await deleteDept.mutateAsync(department.id);
+          onClose();
+        } catch (err) {
+          setFailure(errorMessage(err, t('weldhr.common.deleteFailed')));
+        }
+      }}
+    />
   );
 }

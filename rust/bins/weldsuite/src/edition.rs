@@ -419,6 +419,9 @@ pub(crate) struct EditionConfig {
     /// The chosen video provider has its credentials
     /// (`weldsuite_video_rooms::configured`); without them WeldMeet is hidden.
     pub(crate) video_configured: bool,
+    /// WeldVPN's control server is configured (`WELDVPN_*`); without it
+    /// [`VPN_MODULE`] isn't offered.
+    pub(crate) vpn_configured: bool,
     /// A collab-rooms service is configured (`COLLAB_ROOMS_URLS`).
     pub(crate) live_editing: bool,
     /// What the deployment offers of WeldMail's addresses.
@@ -512,6 +515,7 @@ impl Default for EditionConfig {
             public_env: BTreeMap::new(),
             video: ClientSettings::default(),
             video_configured: false,
+            vpn_configured: false,
             live_editing: false,
             mail: MailOffer::default(),
             ai: None,
@@ -536,6 +540,9 @@ impl Default for EditionConfig {
 /// The module that needs a video service: hidden from `/config.json`'s
 /// `modules` when none is configured.
 pub(crate) const VIDEO_MODULE: &str = "meet";
+
+/// WeldVPN: neither served nor offered without its control server.
+pub(crate) const VPN_MODULE: &str = "vpn";
 
 impl EditionConfig {
     /// `EDITION`, `PUBLIC_ENV` (a JSON object of strings, as the chart
@@ -576,6 +583,13 @@ impl EditionConfig {
         if let Err(problem) = crate::billing::PhoneCheckSettings::from_lookup(lookup) {
             problems.push(problem.to_owned());
         }
+        let vpn_configured = match weldsuite_vpn_control::Settings::from_lookup(lookup) {
+            Ok(settings) => settings.is_some(),
+            Err(problem) => {
+                problems.push(problem);
+                false
+            }
+        };
         let digipoort = digipoort_offered(lookup, problems);
         let mobile_min_versions = lookup("MOBILE_MIN_VERSIONS")
             .filter(|raw| !raw.trim().is_empty())
@@ -604,6 +618,7 @@ impl EditionConfig {
             mobile_min_versions,
             video: weldsuite_video_rooms::client_settings(lookup),
             video_configured: weldsuite_video_rooms::configured(lookup),
+            vpn_configured,
             live_editing: lookup("COLLAB_ROOMS_URLS")
                 .is_some_and(|urls| urls.split(',').any(|url| !url.trim().is_empty())),
             mail,
@@ -731,10 +746,12 @@ impl EditionConfig {
 
     /// Whether `/config.json` offers `module`: WeldMeet only with a video
     /// service ([`VIDEO_MODULE`]), WeldAgent only with an AI provider
-    /// ([`AI_MODULE`]). The routes stay mounted either way.
+    /// ([`AI_MODULE`]); their routes stay mounted either way. WeldVPN only
+    /// with its control server ([`VPN_MODULE`]).
     pub(crate) fn offers(&self, module: &str) -> bool {
         (module != VIDEO_MODULE || self.video_configured)
             && (module != AI_MODULE || self.ai.is_some())
+            && (module != VPN_MODULE || self.vpn_configured)
     }
 }
 
@@ -1272,6 +1289,21 @@ mod tests {
         ]);
         assert!(problems.is_empty(), "{problems:?}");
         assert!(livekit.offers(VIDEO_MODULE));
+    }
+
+    #[test]
+    fn offers_weldvpn_only_with_its_control_server() {
+        let (none, _) = read(&[]);
+        assert!(!none.offers(VPN_MODULE));
+        // A key that doesn't import stops the start instead of the first use.
+        let (broken, problems) = read(&[
+            ("WELDVPN_API_URL", "http://weldvpn"),
+            ("WELDVPN_PUBLIC_URL", "https://vpn.example.eu"),
+            ("WELDVPN_SIGNING_KEY", "nonsense"),
+        ]);
+        assert!(!broken.offers(VPN_MODULE));
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(problems[0].contains("WELDVPN_SIGNING_KEY"), "{problems:?}");
     }
 
     #[test]

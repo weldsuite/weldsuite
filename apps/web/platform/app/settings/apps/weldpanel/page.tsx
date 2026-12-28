@@ -7,9 +7,10 @@
  */
 
 import { useSearch } from '@tanstack/react-router';
+import { Code, Download, Gauge } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
+import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { isHrefOffered } from '@/lib/edition-routes';
@@ -30,6 +31,12 @@ export default function WeldPanelSettingsPage() {
   const requestedTab: SettingsTab = SETTINGS_TABS.includes(search.tab as SettingsTab) ? (search.tab as SettingsTab) : 'usage';
   const tab: SettingsTab = requestedTab === 'api' && !apiOffered ? 'usage' : requestedTab;
 
+  const tabs: PageTab[] = [
+    { id: 'usage', label: ts.tabs.usage, icon: Gauge },
+    { id: 'exports', label: t.weldpanel.collab.exports.tab, icon: Download },
+    ...(apiOffered ? [{ id: 'api', label: t.weldpanel.collab.api.tab, icon: Code }] : []),
+  ];
+
   return (
     <div className="min-w-0 space-y-6">
       <div>
@@ -37,25 +44,22 @@ export default function WeldPanelSettingsPage() {
         <p className="text-muted-foreground">{ts.description}</p>
       </div>
       {canManage ? (
-        <Tabs value={tab} onValueChange={(value) => router.replace(`/settings/apps/weldpanel?tab=${value}`)} className="gap-4">
-          <TabsList>
-            <TabsTrigger value="usage">{ts.tabs.usage}</TabsTrigger>
-            <TabsTrigger value="exports">{t.weldpanel.collab.exports.tab}</TabsTrigger>
-            {apiOffered && <TabsTrigger value="api">{t.weldpanel.collab.api.tab}</TabsTrigger>}
-          </TabsList>
-          <TabsContent value="usage">
-            <UsageView />
-          </TabsContent>
-          <TabsContent value="exports" className="space-y-4">
-            <ProjectPicker />
-            <ExportsView />
-          </TabsContent>
-          {apiOffered && (
-            <TabsContent value="api">
-              <ApiAccessView />
-            </TabsContent>
+        <>
+          <PageTabs
+            tabs={tabs}
+            activeTab={tab}
+            onTabChange={(id) => router.replace(`/settings/apps/weldpanel?tab=${id}`)}
+            overflow="dropdown"
+          />
+          {tab === 'usage' && <UsageView />}
+          {tab === 'exports' && (
+            <div className="space-y-4">
+              <ProjectPicker />
+              <ExportsView />
+            </div>
           )}
-        </Tabs>
+          {tab === 'api' && <ApiAccessView />}
+        </>
       ) : (
         <EmptyState title={ts.title} description={ts.noPermission} />
       )}

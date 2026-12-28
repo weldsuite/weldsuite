@@ -362,32 +362,24 @@ export default function McpServersPage() {
         category="AI"
         icon={mcpIcon}
         connected={connected}
-        isLoading={isLoading}
-        isWorking={isSaving || deleteMutation.isPending}
-        connectLabel={tm.addServer}
-        disconnectLabel={tm.dialog.cancel}
-        onConnect={openCreate}
-        onDisconnect={undefined}
-        canManage={!connected}
+        headerAction={
+          <Button onClick={openCreate} disabled={isLoading}>
+            <Plus />
+            {tm.addServer}
+          </Button>
+        }
         provider="WeldSuite"
         resources={[
           { label: ts.integrations.website, href: 'https://modelcontextprotocol.io', icon: Globe },
           { label: ts.integrations.documentation, href: 'https://modelcontextprotocol.io/docs', icon: FileText },
         ]}
-        overview={tm.description}
+        overview={tm.overview}
       >
-        {/* Add Server button always visible in content area */}
-        <div className="flex items-center justify-between mb-4">
-          {connected && (
-            <h2 className="text-[0.7rem] font-semibold text-muted-foreground tracking-wider uppercase">
-              {tm.connectedServers}
-            </h2>
-          )}
-          <Button onClick={openCreate} size="sm" className={connected ? '' : 'ml-auto'}>
-            <Plus />
-            {tm.addServer}
-          </Button>
-        </div>
+        {connected && (
+          <h2 className="mb-4 text-[0.7rem] font-semibold text-muted-foreground tracking-wider uppercase">
+            {tm.connectedServers}
+          </h2>
+        )}
 
         {isError && !data && <ErrorState onRetry={() => void refetch()} />}
         {data && (

@@ -239,6 +239,8 @@ export const helpdesk = {
       attachFailed: 'Could not attach the asset',
       detachFailed: 'Could not detach the asset',
       untitled: 'Untitled asset',
+      stateReady: 'The register is set up',
+      stateNotSetUp: 'The register is not set up yet',
     },
 
     // Inbox AI translation (Global only).
@@ -281,6 +283,7 @@ export const helpdesk = {
         activeToggle: 'Active: {name}',
         edit: 'Edit {name}',
         columns: { policy: 'Policy', active: 'Active' },
+        conditionCountOne: '{count} condition',
       },
       toast: {
         created: 'SLA policy created',
@@ -1908,7 +1911,7 @@ export const helpdesk = {
         this_quarter: 'This quarter',
         this_year: 'This year',
       },
-      utcNote: 'Days are counted in UTC. Times are calendar time; SLA achievement counts business hours.',
+      utcNote: 'Days are counted in the workspace’s time zone. Times are calendar time; SLA achievement counts business hours.',
       vsPrevious: 'vs. previous period',
       loadError: 'Failed to load the reports',
       empty: 'No conversations in this period yet.',
@@ -2433,7 +2436,7 @@ export const helpdesk = {
       setupTitle: 'Help Center',
       setupDesc: 'Create a public knowledge base for your customers.',
       enableTitle: 'Enable Help Center',
-      enableDesc: 'Publish a public knowledge base for your customers. Your help center will be available at your workspace subdomain on welddesk.org.',
+      enableDesc: 'Publish a public knowledge base for your customers. Your help center gets its own web address, which you find in these settings once it is on.',
       enableButton: 'Enable Help Center',
       // Settings header
       settingsTitle: 'Help Center Settings',
@@ -3245,7 +3248,7 @@ export const helpdesk = {
       soundNotificationsDesc: 'Play a sound when receiving new messages',
       // More section
       moreSection: 'More',
-      savedReplies: 'Saved Replies',
+      savedReplies: 'Saved replies',
       savedRepliesDesc: 'Create reusable response templates for common questions',
       manage: 'Manage',
       ticketTypes: 'Ticket types',
@@ -3259,8 +3262,8 @@ export const helpdesk = {
     ticketTypesPage: {
       helpdeskBreadcrumb: 'WeldDesk',
       settingsBreadcrumb: 'Settings',
-      breadcrumb: 'Ticket Types',
-      title: 'Ticket Types',
+      breadcrumb: 'Ticket types',
+      title: 'Ticket types',
       description: 'Configure ticket types with custom fields for different request categories.',
       createType: 'Create Type',
       noTicketTypesTitle: 'No ticket types yet',
@@ -3320,8 +3323,8 @@ export const helpdesk = {
     savedRepliesPage: {
       helpdeskBreadcrumb: 'WeldDesk',
       settingsBreadcrumb: 'Settings',
-      breadcrumb: 'Saved Replies',
-      title: 'Saved Replies',
+      breadcrumb: 'Saved replies',
+      title: 'Saved replies',
       description: "Create reusable response templates for common questions. Use variables like {{customer.name}} for personalization.",
       createReply: 'Create Reply',
       createFirstReply: 'Create First Reply',
@@ -4719,7 +4722,7 @@ export const helpdesk = {
         createTitle: 'Schedule a report',
         editTitle: 'Edit schedule',
         description: 'The report is emailed to the recipients at the time you choose.',
-        utcNote: 'Reports count whole UTC days, whatever time zone you send in.',
+        utcNote: 'Reports count whole days in the workspace’s time zone, whatever time zone you send in.',
         name: 'Name',
         namePlaceholder: 'Weekly support overview',
         report: 'Report',
@@ -4792,7 +4795,7 @@ export const helpdesk = {
         missed: 'Missed',
         abandoned: 'Abandoned',
         byHour: 'Calls by hour of day',
-        byHourDescription: 'Hours are UTC.',
+        byHourDescription: 'In the workspace’s time zone.',
       },
       table: {
         agents: 'Per agent',

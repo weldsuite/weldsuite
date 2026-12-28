@@ -1,3 +1,4 @@
+import { useRef, type MouseEvent } from 'react';
 import { toast } from 'sonner';
 import { ChevronLeft, Loader2, PanelRight } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
@@ -26,12 +27,18 @@ export function ConversationHeader({ conversation, messages, liveCall = false, o
   const manage = useManageDeskConversation();
   const isClosed = conversation.state === 'closed';
 
-  const toggleClose = async () => {
+  // A double click is one click: the second one would close and reopen, or send the change twice.
+  const busyRef = useRef(false);
+  const toggleClose = async (event: MouseEvent) => {
+    if (busyRef.current || event.detail > 1) return;
+    busyRef.current = true;
     try {
       await manage.mutateAsync({ id: conversation.id, data: { action: isClosed ? 'open' : 'close' } });
       toast.success(isClosed ? t.header.reopenSuccess : t.header.closeSuccess);
     } catch {
       toast.error(t.header.manageError);
+    } finally {
+      busyRef.current = false;
     }
   };
 
@@ -72,7 +79,7 @@ export function ConversationHeader({ conversation, messages, liveCall = false, o
           variant={isClosed ? 'outline' : 'default'}
           size="sm"
           className="h-8"
-          onClick={() => void toggleClose()}
+          onClick={(event) => void toggleClose(event)}
           disabled={manage.isPending}
           data-testid="desk-inbox-close"
         >

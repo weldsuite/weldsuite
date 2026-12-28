@@ -16,7 +16,7 @@ Go to **Purchases** → **Inbox**. There are two ways in:
 
 ### Set up the inbox address
 
-If the page shows **No inbox address yet**, click **Set up the address**. This opens the entity's **WeldBooks** tab in **Settings** → **Entities**.
+If the page shows **No inbox address yet**, click **Set up the address**. This opens the entity's **WeldBooks** tab in **Settings** → **Bookkeeping & payroll**.
 
 1. Under **Inbox address**, type the **E-mail address**.
 2. Click **Save address**.

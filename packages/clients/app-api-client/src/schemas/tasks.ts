@@ -72,7 +72,7 @@ export const createTaskSchema = z.object({
   estimateMinutes: z.number().int().optional(),
   estimatedHours: z.string().optional(),
   duration: z.number().optional(),
-  storyPoints: z.number().optional(),
+  storyPoints: z.number().int().optional(),
   labels: z.array(z.string()).optional(),
   tags: z.array(z.string()).optional(),
   customerId: z.string().nullable().optional(),

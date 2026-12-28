@@ -42,14 +42,14 @@ describe('UsageMetersSection', () => {
     expect(screen.getByText('2,500 of 3,000')).toBeTruthy();
     expect(screen.getByText('1,234 · Unlimited')).toBeTruthy();
     expect(screen.getByText('including CRM sequences')).toBeTruthy();
-    expect(screen.getByText('Then 5 tokens per 1,000')).toBeTruthy();
+    expect(screen.getByText('Then 5 credits per 1,000')).toBeTruthy();
     // Only the limited meter has a bar, and it reads as a progress bar with a value.
     const bar = screen.getByRole('progressbar', { name: 'Emails sent' });
     expect(bar.getAttribute('aria-valuenow')).toBe('83');
     expect(screen.queryByRole('progressbar', { name: 'Workflow runs' })).toBeNull();
   });
 
-  it('shows the tokens spent past the allowance only when there are some', () => {
+  it('shows the credits spent past the allowance only when there are some', () => {
     render(
       <UsageMetersSection
         period={period}
@@ -60,7 +60,7 @@ describe('UsageMetersSection', () => {
         ]}
       />,
     );
-    expect(screen.getAllByText('5 tokens spent past the allowance this month')).toHaveLength(1);
+    expect(screen.getAllByText('5 credits spent past the allowance this month')).toHaveLength(1);
   });
 
   it('notes that shadow-mode usage is counted but not charged', () => {

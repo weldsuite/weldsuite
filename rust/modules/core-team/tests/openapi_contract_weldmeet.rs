@@ -50,6 +50,7 @@ fn state(tenant: &PgPool) -> CoreTeamState {
         identity: None,
         mail: None,
         plan_seat_limits: false,
+        vpn: None,
     }
 }
 
