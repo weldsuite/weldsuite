@@ -50,6 +50,7 @@ const POST_REFACTOR_APPS: Record<string, string[]> = {
   weldboard: ['boards'],
   weldslides: ['presentations'],
   weldphotos: ['photos'],
+  weldvpn: ['vpn'],
 };
 
 /**

@@ -358,6 +358,8 @@
   "presentation_settings",
   "photo",
   "photo_album",
+  "vpn_office",
+  "vpn_device",
   "bound_campaign",
   "bound_subscription",
   "bound_topic",

@@ -97,6 +97,7 @@ import { createLiveBlocksApi } from '@weldsuite/app-api-client/domains/live-bloc
 import { createDocsApi } from '@weldsuite/app-api-client/domains/docs';
 import { createBoardsApi } from '@weldsuite/app-api-client/domains/boards';
 import { createPhotosApi } from '@weldsuite/app-api-client/domains/photos';
+import { createVpnApi } from '@weldsuite/app-api-client/domains/vpn';
 import { createBrandKitApi, createPresentationsApi } from '@weldsuite/app-api-client/domains/presentations';
 import { createWeldSignApi } from '@weldsuite/app-api-client/domains/weldsign';
 import { createWeldPanelApi } from '@weldsuite/app-api-client/domains/weldpanel';
@@ -313,6 +314,8 @@ export function useAppApi() {
       boards: createBoardsApi(lazyClient),
       // WeldPhotos (rust/modules/photos); originals go up through the storage API.
       photos: createPhotosApi(lazyClient),
+      // WeldVPN (rust/modules/vpn): offices, people's devices and letting one in.
+      vpn: createVpnApi(lazyClient),
       // WeldSlides records (rust/modules/slides): decks, versions, publication, shows and AI; a deck's content goes over its room socket.
       presentations: createPresentationsApi(lazyClient),
       // The workspace brand kit (core-platform), used by WeldSlides first.

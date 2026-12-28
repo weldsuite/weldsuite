@@ -69,6 +69,7 @@ fn app(
         identity: Some(Arc::new(identity)),
         mail: Some(Arc::clone(mail) as _),
         plan_seat_limits: false,
+        vpn: None,
     };
     let resolved = ResolvedPermissions {
         permissions: vec!["*".to_owned()],
