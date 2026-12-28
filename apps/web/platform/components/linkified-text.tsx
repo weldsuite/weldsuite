@@ -2,13 +2,22 @@ import { Fragment } from 'react';
 
 const WEB_ADDRESS = /(https?:\/\/[^\s<>"]+)/gi;
 /** Punctuation that, after an address, belongs to the sentence and not to the address. */
-const SENTENCE_PUNCTUATION = '.,;:!?)]\'"';
+const SENTENCE_PUNCTUATION = '.,;:!?\'"';
+const OPENING: Readonly<Record<string, string>> = { ')': '(', ']': '[' };
+
+/** Whether the last character of an address belongs to the sentence: a closing bracket only when nothing in the address opens it. */
+function endsWithSentence(address: string): boolean {
+  const last = address.charAt(address.length - 1);
+  const opening = OPENING[last];
+  if (!opening) return last !== '' && SENTENCE_PUNCTUATION.includes(last);
+  return address.split(last).length > address.split(opening).length;
+}
 
 /** The address without the punctuation of the sentence behind it. */
 function trimAddress(address: string): string {
-  let end = address.length;
-  while (end > 0 && SENTENCE_PUNCTUATION.includes(address.charAt(end - 1))) end -= 1;
-  return address.slice(0, end);
+  let trimmed = address;
+  while (endsWithSentence(trimmed)) trimmed = trimmed.slice(0, -1);
+  return trimmed;
 }
 
 /** Plain text in which web addresses are links. Line breaks are the caller's (`whitespace-pre-line`). */

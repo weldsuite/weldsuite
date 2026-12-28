@@ -10,6 +10,14 @@ describe('LinkifiedText', () => {
     expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['https://example.com/a?b=1', 'http://example.org/x']);
   });
 
+  it('keeps a bracket that belongs to the address', () => {
+    render(<LinkifiedText text="(see https://en.wikipedia.org/wiki/Mercury_(planet)). And https://example.com/[a]" />);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      'https://en.wikipedia.org/wiki/Mercury_(planet)',
+      'https://example.com/[a]',
+    ]);
+  });
+
   it('never links another scheme', () => {
     render(<LinkifiedText text="javascript:alert(1)" />);
     expect(screen.queryByRole('link')).toBeNull();
