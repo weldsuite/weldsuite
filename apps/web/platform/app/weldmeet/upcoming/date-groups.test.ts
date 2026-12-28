@@ -14,6 +14,11 @@ describe('upcoming date groups', () => {
     expect(groupsOf(new Date(2026, 11, 20, 10, 0), saturday)).toEqual(['tomorrow']);
   });
 
+  it('counts from Monday: on Sunday the next days are next week', () => {
+    const sunday = new Date(2026, 11, 27, 9, 0);
+    expect(groupsOf(new Date(2026, 11, 29, 10, 0), sunday)).toEqual(['next-week']);
+  });
+
   it('puts the first days of next month in one group when next week runs into it', () => {
     const now = new Date(2026, 11, 28, 9, 0); // Monday 28 December
     expect(groupsOf(new Date(2027, 0, 2, 10, 0), now)).toHaveLength(1);

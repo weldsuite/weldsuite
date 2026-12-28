@@ -97,6 +97,7 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
           <Button
             variant="ghost"
             onClick={goToPrevMonth}
+            aria-label={t('bookingPortal.calendar.previousMonth')}
             className="p-1 rounded-md hover:bg-black/[0.05] dark:hover:bg-black/20 transition-colors"
           >
             <ChevronLeft className="h-4 w-4 text-muted-foreground" />
@@ -104,6 +105,7 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
           <Button
             variant="ghost"
             onClick={goToNextMonth}
+            aria-label={t('bookingPortal.calendar.nextMonth')}
             className="p-1 rounded-md hover:bg-black/[0.05] dark:hover:bg-black/20 transition-colors"
           >
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
