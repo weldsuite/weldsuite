@@ -9,7 +9,8 @@
  */
 
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from '@tanstack/react-router';
+import { Link, Navigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { KeyRound } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
@@ -54,7 +55,7 @@ export default function WeldPassProjectsRoute() {
 function WeldPassProjectsPage() {
   const t = useTranslations();
   usePassBreadcrumbs({ label: t('weldpass.projects') });
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { can } = usePermissions();
   const { data: projects, isLoading, error } = useWeldPassProjects();
   const [creating, setCreating] = useState(false);

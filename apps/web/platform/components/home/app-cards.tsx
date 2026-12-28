@@ -635,7 +635,7 @@ export function FlowCard({
                   </svg>
                 )}
               </span>
-              <span className={cn('flex-1 min-w-0 text-sm font-medium truncate', isDone ? 'line-through text-gray-400' : 'text-foreground')}>
+              <span className={cn('flex-1 min-w-0 text-sm font-medium truncate', isDone ? 'line-through text-muted-foreground' : 'text-foreground')}>
                 {task.title}
               </span>
               <span className="@max-lg:hidden w-[100px] text-sm text-muted-foreground truncate">{task.project}</span>
@@ -1663,7 +1663,7 @@ export function CrmCard({
             {/* Title */}
             <span className={cn(
               'flex-1 min-w-0 text-sm font-medium truncate',
-              isDone ? 'line-through text-gray-400' : 'text-gray-900 dark:text-foreground'
+              isDone ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-foreground'
             )}>
               {task.title}
             </span>
@@ -1680,7 +1680,7 @@ export function CrmCard({
                   <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">{task.company}</span>
                 </>
               ) : (
-                <span className="text-sm text-gray-400">—</span>
+                <span className="text-sm text-muted-foreground">—</span>
               )}
             </div>
 
@@ -1698,7 +1698,7 @@ export function CrmCard({
                   {task.priority && tc.crmPriority[task.priority]}
                 </span>
               ) : (
-                <span className="text-[12px] text-gray-400">—</span>
+                <span className="text-[12px] text-muted-foreground">—</span>
               )}
             </div>
 
@@ -1707,7 +1707,7 @@ export function CrmCard({
               {task.due ? (
                 <span className="text-sm tabular-nums">{task.due}</span>
               ) : (
-                <span className="text-sm text-gray-400">—</span>
+                <span className="text-sm text-muted-foreground">—</span>
               )}
             </div>
 
@@ -2485,7 +2485,7 @@ export function ChatCard({
                   #{a.channel}
                 </span>
               ) : (
-                <span className="text-sm text-gray-400">—</span>
+                <span className="text-sm text-muted-foreground">—</span>
               )}
             </div>
 

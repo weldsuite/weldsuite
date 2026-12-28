@@ -117,7 +117,7 @@ const CellWrapper: React.FC<{
 
   if (onClick && !hasControls) {
     return (
-      <button type="button" aria-label={label} onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
+      <button type="button" data-row-overlay="" aria-label={label} onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
         <span style={CELL_CONTENT_STYLE}>{children}</span>
       </button>
     );
@@ -130,6 +130,7 @@ const CellWrapper: React.FC<{
           type="button"
           aria-label={label}
           onClick={onClick}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
         />
       )}

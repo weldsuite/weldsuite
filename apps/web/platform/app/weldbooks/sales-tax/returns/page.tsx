@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { CalendarX, Loader2 } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -95,7 +96,7 @@ function ReturnsContent() {
   const tc = t.weldbooksUs.salesTax.center;
   const tp = tc.periodsPage;
   const { can } = usePermissions();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { formatDate, formatMoney } = useWeldbooksFormat();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');

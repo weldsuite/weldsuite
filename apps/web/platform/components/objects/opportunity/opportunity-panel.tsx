@@ -357,7 +357,7 @@ function SelectPropertyRow({
             {value ? (
               <span className="-ml-1.5 flex min-w-0 max-w-full">{renderBadge(value)}</span>
             ) : (
-              <span className="text-muted-foreground/70">
+              <span className="text-muted-foreground">
                 {t('sweep.entities.setFieldPlaceholder', { label })}
               </span>
             )}

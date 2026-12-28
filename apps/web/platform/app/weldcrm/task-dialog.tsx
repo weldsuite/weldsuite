@@ -463,7 +463,7 @@ function DetailRow({ icon: Icon, label, children, className, ...props }: Readonl
 
 /** A row's value when nothing is set: "None", "Never", "Unassigned". */
 function EmptyValue({ children }: Readonly<{ children: ReactNode }>) {
-  return <span className="truncate text-muted-foreground/70">{children}</span>;
+  return <span className="truncate text-muted-foreground">{children}</span>;
 }
 
 function StatusPopover({
@@ -1673,7 +1673,7 @@ export function TaskDialog({
                 }}
                 onKeyDown={(e) => handleKeyDown(e, true)}
                 placeholder={tCrm.taskDialog.placeholderTaskName}
-                className="w-full text-base font-medium border-none outline-none bg-transparent placeholder:text-gray-400 resize-none overflow-y-auto max-h-[200px] block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
+                className="w-full text-base font-medium border-none outline-none bg-transparent placeholder:text-muted-foreground resize-none overflow-y-auto max-h-[200px] block break-words [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
                 rows={1}
               />
             </div>
@@ -1708,7 +1708,7 @@ export function TaskDialog({
                   className="h-full w-full text-sm text-gray-600 dark:text-muted-foreground border-none outline-none bg-transparent overflow-y-auto max-h-[350px] min-h-[120px] leading-5 break-words whitespace-pre-wrap [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700 [&_img]:max-w-full [&_img]:max-h-[200px] [&_img]:rounded-md [&_img]:my-1 [&_img]:block [&_a]:text-primary [&_a]:underline"
                 />
                 {!description && (
-                  <span className="pointer-events-none absolute left-0 top-0 text-sm text-gray-400 leading-5">
+                  <span className="pointer-events-none absolute left-0 top-0 text-sm text-muted-foreground leading-5">
                     {tCrm.taskDialog.placeholderDescription}
                   </span>
                 )}

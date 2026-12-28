@@ -153,7 +153,7 @@ export function TranscriptTabContent({
                   )}>
                     {segment.speakerName || segment.speaker || t('sweep.weldcrm.transcriptTab.speakerNumber', { number: speakerId })}
                   </span>
-                  <span className="ml-auto text-xs font-mono text-gray-400 dark:text-muted-foreground">
+                  <span className="ml-auto text-xs font-mono text-muted-foreground">
                     {segment.timestamp || formatSegmentTime(segment.start)}
                   </span>
                 </button>
