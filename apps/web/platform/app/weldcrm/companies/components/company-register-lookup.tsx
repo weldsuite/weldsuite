@@ -58,6 +58,19 @@ export function fillFromKvk(details: CompanyRegisterDetails): CompanyRegisterFil
   };
 }
 
+/** What a search hit alone says: no postcode or house number. */
+export function fillFromKvkMatch(match: KvkMatch): CompanyRegisterFill {
+  const place = match.street || match.city;
+  return {
+    source: 'kvk',
+    name: orUndefined(match.name),
+    registrationNumber: orUndefined(match.kvkNumber),
+    primaryAddress: place
+      ? compactAddress({ line1: match.street, street: match.street, city: match.city, country: match.country })
+      : undefined,
+  };
+}
+
 export function fillFromVat(check: VatCheck): CompanyRegisterFill {
   return {
     source: 'vies',
@@ -85,7 +98,7 @@ export function CompanyRegisterLookup({ onFill }: Readonly<Props>) {
   const [selected, setSelected] = useState<AutocompleteOption | undefined>();
   const [isFetching, setIsFetching] = useState(false);
   // What each listed option stands for, so a pick needs no second search.
-  const hits = useRef(new Map<string, { kind: 'kvk'; match: KvkMatch } | { kind: 'vat'; check: VatCheck }>());
+  const hits = useRef(new Map<string, { kind: 'kvk'; match: KvkMatch; details: boolean } | { kind: 'vat'; check: VatCheck }>());
 
   const fail = useCallback(
     (error: unknown) => {
@@ -129,7 +142,7 @@ export function CompanyRegisterLookup({ onFill }: Readonly<Props>) {
         const found = await searchKvk(q);
         return found.results.map((match) => {
           const optionValue = `kvk:${match.kvkNumber}:${match.branchNumber ?? ''}`;
-          hits.current.set(optionValue, { kind: 'kvk', match });
+          hits.current.set(optionValue, { kind: 'kvk', match, details: found.details });
           const place = [match.street, match.city].filter(Boolean).join(', ');
           return {
             value: optionValue,
@@ -161,6 +174,11 @@ export function CompanyRegisterLookup({ onFill }: Readonly<Props>) {
       setSelected({ value: picked, label });
       if (hit.kind === 'vat') {
         onFill(fillFromVat(hit.check));
+        return;
+      }
+      // The paid details are off: the hit is all there is.
+      if (!hit.details) {
+        onFill(fillFromKvkMatch(hit.match));
         return;
       }
       setIsFetching(true);

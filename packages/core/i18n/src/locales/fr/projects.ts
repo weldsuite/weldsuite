@@ -2226,6 +2226,8 @@ export const projects = {
     customFieldsLabel: 'Champs personnalisés',
     changeColorTitle: 'Changer la couleur',
     changeIconTitle: 'Changer l’icône',
+    appearanceColor: 'Couleur',
+    appearanceIcon: 'Icône',
     statusPlanning: 'Planification',
     statusActive: 'Actif',
     statusOnHold: 'En pause',

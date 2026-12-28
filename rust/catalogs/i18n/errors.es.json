@@ -1640,6 +1640,7 @@
   "Issue": "Incidencia",
   "Key": "Clave",
   "Key must be at most {0} characters": "La clave debe tener como máximo {0} caracteres",
+  "KvK company details are switched off. Fill them in by hand.": "Los datos de empresas del KvK están desactivados. Rellénalos a mano.",
   "KvK registration": "Registro en la KvK",
   "Label": "Etiqueta",
   "Label name is required": "El nombre de la etiqueta es obligatorio",

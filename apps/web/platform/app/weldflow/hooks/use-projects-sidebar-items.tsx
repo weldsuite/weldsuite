@@ -78,6 +78,11 @@ function resolveProjectIcon(iconLabel: string | null | undefined): LucideIcon {
   return (iconLabel ? findIconByLabel(iconLabel) : undefined) || FolderKanban;
 }
 
+/** My Tasks is the module's own address, which every other page starts with: only these pages light it up. */
+function isMyTasksPath(pathname: string | null): boolean {
+  return pathname === '/weldflow' || pathname === '/weldflow/my-tasks' || (pathname ?? '').startsWith('/weldflow/task/');
+}
+
 export function useProjectsSidebarItems(isActive: boolean): {
   menuGroups: MenuGroupProps[];
   dialogs: React.ReactNode;
@@ -440,7 +445,7 @@ export function useProjectsSidebarItems(isActive: boolean): {
 
   // Define all available general pages
   const allGeneralPages: Array<{ id: string } & MenuItemProps> = [
-    { id: 'my-tasks', title: t.projects.sidebar.myTasks, href: '/weldflow', icon: SquareCheck, actions: [] },
+    { id: 'my-tasks', title: t.projects.sidebar.myTasks, href: '/weldflow', icon: SquareCheck, actions: [], isActive: isMyTasksPath(pathname) },
     {
       id: 'reviews',
       title: t.projects.sidebar.myReviews,

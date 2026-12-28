@@ -3543,6 +3543,8 @@ export const sweep = {
       duplicate: 'Dupliquer',
       duplicateFailedToast: 'Échec de la duplication du tableau blanc',
       duplicatedToast: 'Tableau blanc dupliqué',
+      inProject: 'Dans quel projet ?',
+      viewOnly: 'Vous pouvez seulement consulter ce projet. Demandez l’accès à un administrateur du projet pour ajouter des tableaux blancs.',
       emptyDescription: 'Créez votre premier tableau blanc pour commencer.',
       emptyTitle: 'Aucun tableau blanc trouvé',
       last3Months: '3 derniers mois',

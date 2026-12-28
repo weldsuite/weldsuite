@@ -160,6 +160,12 @@ function SprintMenu({ sprint, projectId, canWrite, withBoard }: Readonly<{ sprin
   );
 }
 
+/** One place per part of a sprint's header row, so status, dates and points line up from sprint to sprint. */
+const HEADER_STATUS = 'flex w-20 shrink-0 justify-start max-md:w-auto';
+const HEADER_DATES = 'w-52 shrink-0 truncate max-xl:w-40 max-md:hidden';
+const HEADER_POINTS = 'w-56 shrink-0 truncate tabular-nums max-xl:w-40 max-md:w-auto';
+const HEADER_ACTION = 'flex w-28 shrink-0 justify-end max-md:w-auto';
+
 function GoalText({ goal }: Readonly<{ goal: string | null | undefined }>) {
   const { t, format } = useI18n();
   if (!goal) return null;
@@ -184,16 +190,21 @@ export function ActiveSprintHeader({
   const total = sumPoints(items);
   const done = sumPoints(items.filter((item) => item.status === 'done'));
   const remaining = remainingLabel(daysLeft(sprint.endDate, new Date()), copy, plural);
+  const when = [dates, remaining].filter(Boolean).join(' · ');
 
   return (
     <div className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
       <GoalText goal={sprint.goal} />
-      <SoftBadge tone="success">{t.flowAgile.sprintStatus.active}</SoftBadge>
-      {dates || remaining ? <span className="max-md:hidden">{[dates, remaining].filter(Boolean).join(' · ')}</span> : null}
-      <span className="tabular-nums">{format(copy.pointsProgress, { done, total })}</span>
+      <span className={HEADER_STATUS}>
+        <SoftBadge tone="success">{t.flowAgile.sprintStatus.active}</SoftBadge>
+      </span>
+      <span className={HEADER_DATES} title={when}>{when}</span>
+      <span className={HEADER_POINTS}>{format(copy.pointsProgress, { done, total })}</span>
+      <span className={HEADER_ACTION}>
       <Link href={sprintBoardHref(projectId, sprint.id)} className="font-medium text-primary hover:underline">
         {copy.openBoard}
       </Link>
+      </span>
       <SprintMenu sprint={sprint} projectId={projectId} canWrite={canWrite} withBoard />
     </div>
   );
@@ -241,20 +252,24 @@ export function PlannedSprintHeader({
   return (
     <div className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
       <GoalText goal={sprint.goal} />
-      <SoftBadge tone="neutral">{t.flowAgile.sprintStatus.planned}</SoftBadge>
-      {dates ? <span className="max-md:hidden">{dates}</span> : null}
-      <span title={planTitle} className={cn('inline-flex items-center gap-1 tabular-nums', plan.over && 'font-medium text-amber-700 dark:text-amber-300')}>
-        {plan.over ? <AlertTriangle aria-hidden className="h-3.5 w-3.5" /> : null}
+      <span className={HEADER_STATUS}>
+        <SoftBadge tone="neutral">{t.flowAgile.sprintStatus.planned}</SoftBadge>
+      </span>
+      <span className={HEADER_DATES}>{dates}</span>
+      <span title={planTitle} className={cn(HEADER_POINTS, plan.over && 'font-medium text-amber-700 dark:text-amber-300')}>
+        {plan.over ? <AlertTriangle aria-hidden className="mr-1 inline h-3.5 w-3.5 align-text-bottom" /> : null}
         {planText}
         {plan.over ? <span className="sr-only">{` · ${copy.overForecast}`}</span> : null}
       </span>
       {/* Only one sprint runs at a time: while one is active, say so where Start sprint would be. */}
-      {canWrite && blockedBy ? <span>{blockedBy}</span> : null}
-      {canWrite && !blockedBy ? (
-        <Button type="button" size="sm" className="h-6 px-2 text-xs" onClick={start} disabled={startSprint.isPending}>
-          {copy.startSprint}
-        </Button>
-      ) : null}
+      <span className={HEADER_ACTION}>
+        {canWrite && blockedBy ? <span className="truncate" title={blockedBy}>{blockedBy}</span> : null}
+        {canWrite && !blockedBy ? (
+          <Button type="button" size="sm" className="h-6 px-2 text-xs" onClick={start} disabled={startSprint.isPending}>
+            {copy.startSprint}
+          </Button>
+        ) : null}
+      </span>
       <SprintMenu sprint={sprint} projectId={projectId} canWrite={canWrite} withBoard={false} />
     </div>
   );

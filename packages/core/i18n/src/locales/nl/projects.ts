@@ -2171,6 +2171,8 @@ export const projects = {
       customFieldsLabel: 'Aangepaste velden',
       changeColorTitle: 'Kleur wijzigen',
       changeIconTitle: 'Pictogram wijzigen',
+      appearanceColor: 'Kleur',
+      appearanceIcon: 'Pictogram',
       // Status options
       statusPlanning: 'Planning',
       statusActive: 'Actief',

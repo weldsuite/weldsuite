@@ -14,13 +14,6 @@ const permissions = vi.hoisted(() => ({ allowed: new Set<string>() }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissionsMaybe: () => ({ can: (permission: string) => permissions.allowed.has(permission) }),
 }));
-vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
-  useWeldbooksFormat: () => ({
-    formatMoney: (value: string | number | null | undefined, currency?: string | null) => `${currency} ${Number(value ?? 0).toFixed(2)}`,
-    formatNumber: (value: string | number | null | undefined) => String(Number(value ?? 0)),
-    formatDate: (value: string) => value,
-  }),
-}));
 vi.mock('@/hooks/queries/use-project-control-queries', () => ({
   useProjectMilestones: () => ({ data: [{ id: 'mil_1', name: 'Design approved', dueDate: null, status: 'pending' }], isSuccess: true }),
 }));
@@ -73,9 +66,9 @@ describe('the installments of a project', () => {
   it('lists what is invoiced when, and what of the price is left', async () => {
     renderWithProviders(<InstallmentsSection projectId="prj_1" />);
     const start = await rowOf('Start');
-    expect(start).toHaveTextContent('EUR 3000.00');
+    expect(start).toHaveTextContent('€3,000');
     expect(start).toHaveTextContent('30% of the price');
-    expect(start).toHaveTextContent('2026-01-05');
+    expect(start).toHaveTextContent('Jan 5');
     expect(within(start).getByRole('link', { name: 'Invoice INV-7' })).toHaveAttribute('href', '/weldbooks/invoices/inv_1');
     // An invoiced installment can't be changed or invoiced again.
     expect(within(start).queryByRole('button')).not.toBeInTheDocument();
@@ -84,7 +77,7 @@ describe('the installments of a project', () => {
     expect(design).toHaveTextContent('When "Design approved" is completed');
     expect(design).toHaveTextContent(copy.status.due);
     expect(design).toHaveTextContent(copy.blocked.noCustomer);
-    expect(screen.getByText(/EUR 5000\.00 is not in an installment yet/)).toBeInTheDocument();
+    expect(screen.getByText(/€5,000 is not in an installment yet/)).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith(PATH);
   });
 

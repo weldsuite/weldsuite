@@ -155,7 +155,6 @@ export function ChangeDialog({ projectId, currency, change, open, onOpenChange, 
                 <Plus aria-hidden />
                 {copy.form.addDeliverable}
               </Button>
-              <p className="text-xs text-muted-foreground">{copy.form.deliverablesGap}</p>
             </fieldset>
           </div>
           <DialogFooter className="border-t px-6 py-4">

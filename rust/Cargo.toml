@@ -121,6 +121,7 @@ weldsuite-mollie = { path = "crates/mollie" }
 weldsuite-outside-eu = { path = "crates/outside-eu" }
 weldsuite-square = { path = "crates/square" }
 weldsuite-sign = { path = "modules/sign" }
+weldsuite-testkit = { path = "crates/testkit" }
 weldsuite-trust-services = { path = "crates/trust-services" }
 weldsuite-social = { path = "modules/social" }
 weldsuite-staff-domain = { path = "crates/staff-domain" }

@@ -6,11 +6,12 @@ import { BreadcrumbHeader, BreadcrumbSegment } from '@/components/breadcrumb-hea
 import { useAppApi } from '@/lib/api/use-app-api';
 import { boardsQueryKey } from '@/app/weldboard/store/use-board-store';
 import { useProject } from '@/hooks/queries/use-projects-queries';
+import { useSprint } from '@/hooks/queries/use-flow-agile-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCurrentBreadcrumbsMaybe } from '@/contexts/breadcrumb-context';
 
 /** A record id in the path (`file_…`, `rpt_…`): shortprefix_ then the generated part. */
-const ID_SEGMENT = /^[a-z]{2,8}_[a-z0-9]{6,}$/i;
+const ID_SEGMENT = /^[a-z]{2,8}_\w+$/i;
 
 interface ProjectsHeaderProps {
   onWeldAgentToggle?: (isOpen: boolean) => void;
@@ -44,6 +45,11 @@ export function ProjectsHeader({ onWeldAgentToggle, onCalendarToggle, onNotifica
   });
   const whiteboardName = whiteboardData?.data?.name;
 
+  // The sprint's name, for its Board, Report and Retro pages.
+  const sprintsIndex = projectIndex >= 0 ? pathParts.indexOf('sprints') : -1;
+  const sprintId = pathParts[sprintsIndex - 1] === projectId ? pathParts[sprintsIndex + 1] : undefined;
+  const sprintName = useSprint(projectId ?? '', sprintId ?? '').data?.name;
+
   // A page that opens one item (a sheet, a document, a report) names it as
   // its last breadcrumb: that name stands for the item's id in the path.
   const pageCrumbs = useCurrentBreadcrumbsMaybe();
@@ -52,6 +58,9 @@ export function ProjectsHeader({ onWeldAgentToggle, onCalendarToggle, onNotifica
   const segments: BreadcrumbSegment[] = useMemo(() => {
     const tabNames = t.projects.projectLayout.tabs;
     const routeLabels: Record<string, string> = {
+      // `/weldflow/projects` lists all of them, as in the menu.
+      'projects': t.projects.projectLayout.routeLabels.allProjects,
+      'invoicing': t.weldbooksContactPage.flow.finance.tab,
       'all-projects': t.projects.projectLayout.routeLabels.allProjects,
       // Project tabs, named as in the tab bar.
       'table': tabNames.sheets,
@@ -124,6 +133,11 @@ export function ProjectsHeader({ onWeldAgentToggle, onCalendarToggle, onNotifica
         continue;
       }
 
+      if (part === sprintId) {
+        result.push({ label: sprintName || '...', href });
+        continue;
+      }
+
       // Resolve whiteboard ID to name
       if (part === whiteboardId) {
         result.push({ label: whiteboardName || '...', href });
@@ -143,7 +157,7 @@ export function ProjectsHeader({ onWeldAgentToggle, onCalendarToggle, onNotifica
     }
 
     return result;
-  }, [pathParts, projectId, projectName, whiteboardId, whiteboardName, itemName, t]);
+  }, [pathParts, projectId, projectName, whiteboardId, whiteboardName, sprintId, sprintName, itemName, t]);
 
   return (
     <BreadcrumbHeader

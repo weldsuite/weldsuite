@@ -42,6 +42,9 @@ pub struct KvkMatch {
     pub kind: String,
     pub street: Option<String>,
     pub city: Option<String>,
+    /// `NL` for an address in the Netherlands (`binnenlandsAdres`).
+    #[serde(default)]
+    pub country: Option<String>,
 }
 
 /// What a query asks the Zoeken API for.
@@ -192,6 +195,10 @@ pub fn parse_search(body: &Value) -> Vec<KvkMatch> {
                         a.get("binnenlandsAdres")
                             .or_else(|| a.get("buitenlandsAdres"))
                     });
+                    let country = hit
+                        .get("adres")
+                        .and_then(|a| a.get("binnenlandsAdres"))
+                        .map(|_| "NL".to_owned());
                     let street = address.and_then(|a| {
                         field(a, "straatnaam").or_else(|| field(a, "straatHuisnummer"))
                     });
@@ -205,6 +212,7 @@ pub fn parse_search(body: &Value) -> Vec<KvkMatch> {
                         kind: field(hit, "type").unwrap_or_default(),
                         street,
                         city,
+                        country,
                     })
                 })
                 .collect()

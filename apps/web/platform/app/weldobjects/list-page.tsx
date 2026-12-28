@@ -87,7 +87,8 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
   const [createOpen, setCreateOpen] = React.useState(false);
   const [importOpen, setImportOpen] = React.useState(false);
   const { can } = usePermissions();
-  const canImport = can(`weldobjects:${slug}:create`);
+  const canCreate = can(`weldobjects:${slug}:create`);
+  const canUpdate = can(`weldobjects:${slug}:update`);
   const canDelete = can(`weldobjects:${slug}:delete`);
   const [recordToDelete, setRecordToDelete] = React.useState<CustomObjectRecord | null>(null);
 
@@ -253,7 +254,7 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
               columns,
               getEntityId: (record) => record.id,
               getEntityName: (record) => record.title ?? record.id,
-              enableInlineEditing: true,
+              enableInlineEditing: canUpdate,
               enableRowSelection: true,
               renderRowContextMenu,
               enableExport: true,
@@ -274,10 +275,9 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
               onDeleteEntity: deleteOne,
               onBulkDelete: canDelete ? deleteMany : undefined,
               onRowClick: (record) => router.push(`/objects/${slug}/${record.id}`),
-              onCreateEntity: () => setCreateOpen(true),
+              ...(canCreate && { onCreateEntity: () => setCreateOpen(true), onImport: () => setImportOpen(true) }),
               onExportCSV: (view) => exportRecords('csv', view),
               onExportExcel: (view) => exportRecords('xlsx', view),
-              onImport: canImport ? () => setImportOpen(true) : undefined,
             }}
             entities={records}
             searchParams={{ search, sort, sortDir }}

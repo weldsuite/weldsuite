@@ -221,7 +221,6 @@ export const flowApprovals = {
       addMilestone: 'Move a milestone',
       milestone: 'Milestone',
       newDate: 'New date',
-      deliverablesGap: 'Moving or removing deliverables becomes available once the deliverable list is connected.',
       scopeAdd: 'Deliverables to add',
       addDeliverable: 'Add a deliverable',
       deliverableTitle: 'Title',

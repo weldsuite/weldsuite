@@ -77,6 +77,9 @@ export const flowAgileSprints = {
     notFoundDescription: 'Puede que se haya eliminado.',
     backToSprints: 'Volver al Embudo',
     unavailable: 'Los sprints no están disponibles en esta edición.',
+    turnedOffTitle: 'Este proyecto no se planifica en sprints',
+    turnedOffDescription: 'Elige una forma de trabajo con sprints en la configuración del proyecto para usar esta página.',
+    openSettings: 'Abrir la configuración del proyecto',
   },
   report: {
     live: 'Cifras en directo. Se congelan al completar el sprint.',

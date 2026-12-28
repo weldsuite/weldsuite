@@ -3,7 +3,7 @@
  * registers (`/api/companies/lookup/*`, `rust/modules/crm/src/company_lookup.rs`).
  *
  * - KvK (the Netherlands): searching is free; the details of the company the
- *   user picks are a paid call, capped per workspace per day.
+ *   user picks are a paid call, off unless the install allows them.
  * - VIES (the EU): a VAT number's validity, and the name and address where the
  *   member state discloses them.
  */
@@ -29,12 +29,16 @@ export const kvkMatchSchema = z.object({
   kind: z.string(),
   street: z.string().nullish(),
   city: z.string().nullish(),
+  /** `NL` for an address in the Netherlands. */
+  country: z.string().nullish(),
 });
 export type KvkMatch = z.infer<typeof kvkMatchSchema>;
 
 export const kvkSearchSchema = z.object({
   /** `false` when the install has no KvK key: the form leaves KvK out. */
   available: z.boolean(),
+  /** `false` when the paid details are off: a pick is filled in from its hit. */
+  details: z.boolean().default(false),
   results: z.array(kvkMatchSchema),
 });
 export type KvkSearch = z.infer<typeof kvkSearchSchema>;

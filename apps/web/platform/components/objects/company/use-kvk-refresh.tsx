@@ -2,7 +2,7 @@
  * "Refresh from KvK" for an existing company: reads its entry in the Dutch
  * trade register and shows what differs, so the user picks what to take over.
  * Nothing is saved before that. Render `dialog` once next to the trigger;
- * `available` is false without a KvK key on the install, without the right to
+ * `available` is false when the install has no (paid) KvK details, without the right to
  * change companies, or for a company that has no KvK number.
  */
 
@@ -23,7 +23,7 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { fillFromKvk, type CompanyRegisterFill } from '@/app/weldcrm/companies/components/company-register-lookup';
-import { useCompanyLookup, useKvkAvailable } from '@/hooks/queries/use-company-lookup-queries';
+import { useCompanyLookup, useKvkDetailsAvailable } from '@/hooks/queries/use-company-lookup-queries';
 
 const TEXT_FIELDS = [
   { key: 'name', label: 'sweep.entities.fieldName' },
@@ -96,7 +96,7 @@ export function useKvkRefresh(
   onSave: (patch: Record<string, unknown>) => Promise<void>,
 ): { available: boolean; refresh: () => Promise<void>; dialog: ReactNode } {
   const t = useTranslations();
-  const kvkAvailable = useKvkAvailable();
+  const detailsAvailable = useKvkDetailsAvailable();
   const canUpdate = useCan('companies:update');
   const { kvkDetails } = useCompanyLookup();
   const [changes, setChanges] = useState<KvkChange[] | null>(null);
@@ -114,7 +114,7 @@ export function useKvkRefresh(
   }, [company, kvkDetails, kvkNumber, t]);
 
   return {
-    available: kvkAvailable && canUpdate && kvkNumber !== null,
+    available: detailsAvailable && canUpdate && kvkNumber !== null,
     refresh,
     dialog: changes ? (
       <KvkRefreshDialog changes={changes} onClose={() => setChanges(null)} onSave={onSave} />

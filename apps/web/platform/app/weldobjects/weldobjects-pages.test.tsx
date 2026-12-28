@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '@weldsuite/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const { client, push, search, toast, url, defs, exportToCSV, exportToExcel } = vi.hoisted(() => ({
+const { client, push, search, toast, url, defs, denied, exportToCSV, exportToExcel } = vi.hoisted(() => ({
+  denied: new Set<string>(),
   exportToCSV: vi.fn(),
   exportToExcel: vi.fn(),
   url: { search: '' },
@@ -27,7 +29,7 @@ vi.mock('@/lib/api/use-app-api', () => {
   return { useAppApiClient: () => ({ getClient }), useAppApi: () => ({ search: { search } }) };
 });
 vi.mock('sonner', () => ({ toast }));
-vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: (key: string) => !denied.has(key) }) }));
 vi.mock('@/hooks/use-custom-fields', () => ({
   useCustomFields: () => ({
     data: [{ id: 'f1', slug: 'model', name: 'Model', fieldType: 'text', required: false, sortOrder: 0 }, ...defs.extra],
@@ -74,6 +76,7 @@ beforeEach(() => {
   localStorage.clear();
   url.search = '';
   defs.extra = [];
+  denied.clear();
   machines = [record('rec_1', 'Laser cutter')];
   panels = [];
   client.get.mockImplementation((path: string) => {
@@ -445,5 +448,109 @@ describe('a rating and a date on the page of a record', () => {
     show(<CustomObjectRecordPage />);
     expect(await screen.findByText('★★☆')).toBeInTheDocument();
     expect(screen.getByText('Mar 4, 2027')).toBeInTheDocument();
+  });
+});
+
+describe('changing a record from its page', () => {
+  const save = async () => userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
+
+  it('saves what was typed and closes the form', async () => {
+    client.patch.mockResolvedValue({ data: machines[0] });
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const model = within(await screen.findByRole('dialog')).getByRole('textbox');
+    await userEvent.clear(model);
+    await userEvent.type(model, 'L-200');
+    await save();
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(client.patch).toHaveBeenCalledWith('/objects/machines/records/rec_1', { fields: { model: 'L-200' } });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the form open and says why when it is refused', async () => {
+    client.patch.mockRejectedValue(new Error('Model is taken'));
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await screen.findByRole('dialog');
+    await save();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Model is taken'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('sends nothing while a required field is empty', async () => {
+    defs.extra = [{ id: 'f2', slug: 'serial', name: 'Serial', fieldType: 'text', required: true, sortOrder: 1 }];
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await screen.findByRole('dialog');
+    await save();
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Serial'));
+    expect(client.patch).not.toHaveBeenCalled();
+  });
+
+  it('deletes it after asking and goes back to the list', async () => {
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(client.delete).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/objects/machines'));
+    expect(client.delete).toHaveBeenCalledWith('/objects/machines/records/rec_1');
+  });
+
+  it('stays and says why when it cannot be deleted', async () => {
+    client.delete.mockRejectedValue(new Error('Still linked to parts'));
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Still linked to parts'));
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe('someone who may only read the records', () => {
+  beforeEach(() => {
+    for (const action of ['create', 'update', 'delete']) denied.add(`weldobjects:machines:${action}`);
+  });
+
+  it('gets no buttons on a record that would be refused', async () => {
+    panels = [panel('many_to_many', [bolt])];
+    show(<CustomObjectRecordPage />);
+    expect(await screen.findByText('Bolt')).toBeInTheDocument();
+    for (const name of ['Edit', 'Delete', 'Unlink Bolt', /link a record/i]) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it('gets no new record and no delete in the list', async () => {
+    show(<CustomObjectListPage />);
+    fireEvent.contextMenu(await screen.findByRole('button', { name: 'Laser cutter' }));
+    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Open']);
+    expect(screen.queryByText('New Machine')).not.toBeInTheDocument();
+  });
+});
+
+describe('when there is nothing to show', () => {
+  const objects = (data: unknown[]) => {
+    const answer = client.get.getMockImplementation()!;
+    client.get.mockImplementation((path: string) =>
+      path.startsWith('/custom-objects') ? Promise.resolve({ data }) : answer(path),
+    );
+  };
+
+  it('says that the object does not exist', async () => {
+    objects([]);
+    show(<CustomObjectListPage />);
+    expect(await screen.findByRole('heading', { name: 'Object not found' })).toBeInTheDocument();
+  });
+
+  it('says that the record does not exist and leads back to the list', async () => {
+    const answer = client.get.getMockImplementation()!;
+    client.get.mockImplementation((path: string) =>
+      path.endsWith('/rec_1') ? Promise.reject(new ApiError('Not found', 404)) : answer(path),
+    );
+    show(<CustomObjectRecordPage />);
+    expect(await screen.findByRole('heading', { name: 'Record not found' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /machines/i }));
+    expect(push).toHaveBeenCalledWith('/objects/machines');
   });
 });

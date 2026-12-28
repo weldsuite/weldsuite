@@ -1,12 +1,13 @@
 //! Company lookup: fill in a new company from a public register.
 //!
-//! - **The Netherlands, KvK** ([`kvk`]): searching (Zoeken) is free; the
-//!   details of the company the user picks (Basisprofiel, or the
-//!   Vestigingsprofiel of a branch) cost WeldSuite €0.02 a call. Each
-//!   workspace gets [`DEFAULT_DAILY_PROFILE_LIMIT`] paid calls a day
-//!   (`KVK_DAILY_LIMIT`), and an answer is cached for a week across
-//!   workspaces (it is public register data), so the same company is paid
-//!   for once. Without `KVK_API_KEY` the KvK lookup is off and says so.
+//! - **The Netherlands, KvK** ([`kvk`]): searching (Zoeken) is free, and is
+//!   all that is used by default: a pick is filled in from the search hit.
+//!   The details of a company (Basisprofiel, or the Vestigingsprofiel of a
+//!   branch) cost WeldSuite €0.02 a call, so they are off until
+//!   `KVK_DAILY_LIMIT` gives each workspace a number of paid calls a day. An
+//!   answer is then cached for a week across workspaces (it is public
+//!   register data), so the same company is paid for once. Without
+//!   `KVK_API_KEY` the KvK lookup is off and says so.
 //! - **The EU, VIES** ([`vat`]): a VAT number's validity and, where the
 //!   member state discloses them, the name and address.
 //!
@@ -25,8 +26,8 @@ use weldsuite_ports::{Cache, CacheExt, DynCache, OutboundHttp};
 pub use kvk::{KvkConfig, KvkMatch, KvkQuery, is_branch_number, is_kvk_number};
 pub use vat::VatCheck;
 
-/// Paid KvK calls per workspace per day.
-pub const DEFAULT_DAILY_PROFILE_LIMIT: i64 = 100;
+/// Paid KvK calls per workspace per day: none, unless `KVK_DAILY_LIMIT` says so.
+pub const DEFAULT_DAILY_PROFILE_LIMIT: i64 = 0;
 /// Free KvK searches per workspace per day (KvK allows 100 a second for the
 /// whole install, which one workspace's script should not use up).
 pub const DAILY_SEARCH_LIMIT: i64 = 2_000;
@@ -99,6 +100,8 @@ pub struct CompanyDetails {
 #[serde(rename_all = "camelCase")]
 pub struct KvkSearch {
     pub available: bool,
+    /// Whether [`CompanyLookup::kvk_details`] may be asked for a hit.
+    pub details: bool,
     pub results: Vec<KvkMatch>,
 }
 
@@ -107,6 +110,8 @@ pub struct KvkSearch {
 pub enum LookupError {
     /// `KVK_API_KEY` is not set.
     NotConfigured,
+    /// The paid KvK details are switched off (`KVK_DAILY_LIMIT` unset or 0).
+    DetailsOff,
     /// The workspace used up today's lookups.
     Limited,
     /// The register could not be reached or answered with an error.
@@ -146,7 +151,7 @@ fn today() -> String {
 
 impl CompanyLookup {
     /// `KVK_API_KEY`, `KVK_API_URL` (default production) and
-    /// `KVK_DAILY_LIMIT` from `env`.
+    /// `KVK_DAILY_LIMIT` (default 0: no paid calls) from `env`.
     pub fn from_env(
         env: impl Fn(&str) -> Option<String>,
         http: Option<OutboundHttp>,
@@ -177,6 +182,11 @@ impl CompanyLookup {
     /// Whether the KvK lookup is set up.
     pub fn kvk_available(&self) -> bool {
         self.kvk.is_some() && self.http.is_some()
+    }
+
+    /// Whether the paid KvK details may be used.
+    fn details_available(&self) -> bool {
+        self.kvk_available() && self.daily_profile_limit > 0
     }
 
     fn kvk_parts(&self) -> Result<(&OutboundHttp, &KvkConfig), LookupError> {
@@ -238,12 +248,14 @@ impl CompanyLookup {
         let Ok((http, config)) = self.kvk_parts() else {
             return Ok(KvkSearch {
                 available: false,
+                details: false,
                 results: Vec::new(),
             });
         };
         let Some(query) = KvkQuery::parse(query) else {
             return Ok(KvkSearch {
                 available: true,
+                details: self.details_available(),
                 results: Vec::new(),
             });
         };
@@ -251,6 +263,7 @@ impl CompanyLookup {
         if let Some(results) = self.cached::<Vec<KvkMatch>>(&key).await {
             return Ok(KvkSearch {
                 available: true,
+                details: self.details_available(),
                 results,
             });
         }
@@ -260,13 +273,16 @@ impl CompanyLookup {
         self.remember(&key, &results, SEARCH_TTL).await;
         Ok(KvkSearch {
             available: true,
+            details: self.details_available(),
             results,
         })
     }
 
     /// The details of `kvk_number` (its Basisprofiel), or of its branch
     /// `branch_number` (the Vestigingsprofiel). A paid call unless cached;
-    /// `None` when KvK doesn't know the number.
+    /// `None` when KvK doesn't know the number. With the paid calls off it
+    /// asks KvK nothing: the counter alone would let calls through while the
+    /// cache is down.
     pub async fn kvk_details(
         &self,
         workspace_id: &str,
@@ -274,6 +290,9 @@ impl CompanyLookup {
         branch_number: Option<&str>,
     ) -> Result<Option<CompanyDetails>, LookupError> {
         let (http, config) = self.kvk_parts()?;
+        if !self.details_available() {
+            return Err(LookupError::DetailsOff);
+        }
         let key = format!(
             "lookup:kvk:profile:v1:{kvk_number}:{}",
             branch_number.unwrap_or("-")
@@ -383,6 +402,38 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_paid_details_are_off_unless_a_limit_is_set() {
+        let fake = fake(
+            200,
+            r#"{"resultaten":[{"kvkNummer":"68750110","naam":"Test BV Donald"}]}"#,
+        );
+        for limit in [None, Some("0"), Some("many")] {
+            let lookup = CompanyLookup::from_env(
+                |name| match name {
+                    "KVK_API_KEY" => Some("test-key".to_owned()),
+                    "KVK_DAILY_LIMIT" => limit.map(str::to_owned),
+                    _ => None,
+                },
+                Some(OutboundHttp(Arc::clone(&fake) as Arc<dyn DynOutboundHttp>)),
+                // No cache, so nothing is counted either.
+                None,
+            );
+            let search = lookup.kvk_search("ws_1", "Donald").await.expect("search");
+            assert!(search.available && !search.details);
+            assert_eq!(search.results.len(), 1);
+            for branch in [None, Some("000038509504")] {
+                assert!(matches!(
+                    lookup.kvk_details("ws_1", "68750110", branch).await,
+                    Err(LookupError::DetailsOff)
+                ));
+            }
+        }
+        let urls = calls(&fake);
+        assert_eq!(urls.len(), 3);
+        assert!(urls.iter().all(|url| url.contains("/v2/zoeken?")));
+    }
+
+    #[tokio::test]
     async fn searches_and_caches() {
         let fake = fake(
             200,
@@ -390,7 +441,7 @@ mod tests {
         );
         let lookup = lookup(&fake, "100");
         let first = lookup.kvk_search("ws_1", "Donald").await.expect("search");
-        assert!(first.available);
+        assert!(first.available && first.details);
         assert_eq!(first.results.len(), 1);
         let again = lookup.kvk_search("ws_2", "donald").await.expect("search");
         assert_eq!(again, first);

@@ -23,7 +23,7 @@ describe('the day of a cost line (TASK-1075)', () => {
       title: 'Wheels',
       meta: 'INV-12 · Oct 7, 2026',
     });
-    expect(renderHook(() => useLineText(line({}))).result.current).toEqual({ title: 'c1', meta: 'Oct 7, 2026' });
+    expect(renderHook(() => useLineText(line({}))).result.current).toEqual({ title: en.flowFinance.costs.untitled, meta: 'Oct 7, 2026' });
   });
 
   it('is left out for booked hours, which cover a week', () => {

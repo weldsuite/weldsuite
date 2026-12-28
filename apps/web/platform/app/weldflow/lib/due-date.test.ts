@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { dueDateBounds, localDay } from './due-date';
+import { dueDateBounds, isOverdue, localDay } from './due-date';
 
 beforeAll(() => { vi.stubEnv('TZ', 'Europe/Amsterdam'); });
 afterAll(() => { vi.unstubAllEnvs(); });
@@ -23,6 +23,15 @@ describe('dueDateBounds', () => {
 
   it('reaches the Monday after next on a Sunday', () => {
     expect(days('2026-03-08T12:00:00')).toEqual(['2026-03-08', '2026-03-09', '2026-03-16']);
+  });
+
+  it('is overdue from the day after the due date, unless the task is closed', () => {
+    const now = new Date('2026-12-28T10:00:00');
+    const due = new Date('2026-12-27T00:00:00');
+    expect(isOverdue({ dueDate: due, status: 'todo' }, now)).toBe(true);
+    expect(isOverdue({ dueDate: new Date('2026-12-28T00:00:00'), status: 'todo' }, now)).toBe(false);
+    expect(isOverdue({ status: 'todo' }, now)).toBe(false);
+    for (const status of ['done', 'cancelled']) expect(isOverdue({ dueDate: due, status }, now)).toBe(false);
   });
 
   it('stays on midnight when the clocks change', () => {

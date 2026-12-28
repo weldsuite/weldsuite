@@ -6,6 +6,7 @@ import {
   buildTimeline,
   dateOfDay,
   dayOf,
+  dayTicks,
   filterRows,
   layoutBars,
   linksOfTask,
@@ -124,9 +125,17 @@ describe('arrowPath', () => {
 describe('month ticks and non-working bands', () => {
   const timeline = { startDay: dayOf('2026-10-20'), endDay: dayOf('2027-01-10'), pxPerDay: 10, width: 0 };
 
-  it('ticks the first of each month inside the range', () => {
-    expect(monthTicks(timeline).map((tick) => tick.month)).toEqual(['2026-11', '2026-12', '2027-01']);
-    expect(dateOfDay(monthTicks(timeline)[0].day)).toBe('2026-11-01');
+  it('starts with the month the range opens in, then ticks the first of each month', () => {
+    expect(monthTicks(timeline).map((tick) => tick.month)).toEqual(['2026-10', '2026-11', '2026-12', '2027-01']);
+    expect(monthTicks(timeline)[0].day).toBe(timeline.startDay);
+    expect(dateOfDay(monthTicks(timeline)[1].day)).toBe('2026-11-01');
+  });
+
+  it('numbers every day in Week view, the Mondays in Month view and none in Quarter view', () => {
+    const range = { startDay: dayOf('2026-11-05'), endDay: dayOf('2026-11-18') };
+    expect(dayTicks({ ...range, pxPerDay: PX_PER_DAY.week })).toHaveLength(14);
+    expect(dayTicks({ ...range, pxPerDay: PX_PER_DAY.month }).map(dateOfDay)).toEqual(['2026-11-09', '2026-11-16']);
+    expect(dayTicks({ ...range, pxPerDay: PX_PER_DAY.quarter })).toEqual([]);
   });
 
   it('shades weekends and holidays, but not on a zoomed-out chart', () => {

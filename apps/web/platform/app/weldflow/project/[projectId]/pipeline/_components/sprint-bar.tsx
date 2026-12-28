@@ -5,6 +5,7 @@ import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSprintReport } from '@/hooks/queries/use-flow-agile-queries';
 import { SprintPicker } from '@/components/weldflow/agile/sprint-picker';
+import { daysLeft } from '@/app/weldflow/lib/backlog';
 import { sprintDay } from '@/app/weldflow/lib/sprint-metrics';
 import { intlLocaleOf, shortDate } from '../../gantt/dependencies/_lib/format';
 import { SprintActions } from './sprint-actions';
@@ -38,13 +39,16 @@ function SprintSummary({ sprint }: Readonly<{ sprint: Sprint }>) {
   const { t, format } = useI18n();
   const copy = t.flowAgileSprints.bar;
   const dates = useSprintDates();
-  const day = sprint.status === 'active' ? sprintDay(sprint) : null;
+  const active = sprint.status === 'active';
+  const ended = active && daysLeft(sprint.endDate, new Date()) === 0;
+  const day = active && !ended ? sprintDay(sprint) : null;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       <SprintStatusBadge status={sprint.status} />
       <span className="text-muted-foreground tabular-nums">
         {dates(sprint)}
         {day ? ` · ${format(copy.day, { day: day.day, total: day.total })}` : ''}
+        {ended ? ` · ${t.flowAgileBacklog.sprint.ended}` : ''}
       </span>
       {sprint.goal ? <span className="min-w-0 max-w-md truncate" title={sprint.goal}>{format(copy.goal, { goal: sprint.goal })}</span> : null}
       {sprint.status === 'planned' ? <span className="text-muted-foreground">{copy.plannedHint}</span> : null}
@@ -110,6 +114,7 @@ export function SprintBar({
             <SprintActions
               projectId={projectId}
               sprint={sprint}
+              activeSprint={sprints.find((entry) => entry.status === 'active')}
               onCompleted={(result) => onSprintChange?.(result.nextSprintId)}
             />
           </div>
