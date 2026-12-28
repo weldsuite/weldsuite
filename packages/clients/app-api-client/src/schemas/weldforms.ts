@@ -136,6 +136,8 @@ export const formSettingsSchema = z.object({
   allowedEmbedDomains: z.array(z.string().min(1).max(255)).max(50).default([]),
   /** Email the respondent a copy of their answers; only ever to a verified address. */
   sendReceipt: z.boolean().default(false),
+  /** The browser tab's title and the title of link previews; the form's own title when null. */
+  pageTitle: z.string().trim().max(120).nullable().default(null),
 });
 export type FormSettings = z.infer<typeof formSettingsSchema>;
 export type FormSettingsInput = z.input<typeof formSettingsSchema>;
@@ -159,7 +161,7 @@ export const formSummarySchema = z.object({
   folderId: z.string().nullable(),
   layout: z.enum(FORM_LAYOUTS),
   publicId: z.string().nullable(),
-  /** `https://forms.weldsuite.org/f/<publicId>` (the deployment's portal origin). */
+  /** `https://forms.weldsuite.org/f/<publicId>` (the deployment's portal origin), or on the workspace's primary domain `https://<domain>/<path>`. */
   publicUrl: z.string().nullable(),
   access: z.enum(FORM_ACCESS_LEVELS),
   respondentMode: z.enum(FORM_RESPONDENT_MODES),
@@ -175,6 +177,8 @@ export const formSummarySchema = z.object({
 export type FormSummary = z.infer<typeof formSummarySchema>;
 
 export const formDetailSchema = formSummarySchema.extend({
+  /** The form's address on the workspace's own domains (`contact` in `forms.acme.com/contact`); null without one. */
+  path: z.string().nullable(),
   definition: formDefinitionSchema,
   settings: formSettingsSchema,
   themeId: z.string().nullable(),
@@ -230,6 +234,15 @@ export const updateFormSchema = z.object({
   access: z.enum(FORM_ACCESS_LEVELS).optional(),
 });
 export type UpdateFormInput = z.infer<typeof updateFormSchema>;
+
+/** `contact`, `contact-us`: lowercase letters and digits with single hyphens between them. */
+export const FORM_PATH_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Errors: 400 `VALIDATION_ERROR` / `PATH_RESERVED`, 409 `PATH_TAKEN` / `FORM_NOT_PUBLISHED`. Null clears it. */
+export const setFormPathSchema = z.object({
+  path: z.string().trim().toLowerCase().min(1).max(64).regex(FORM_PATH_PATTERN).nullable(),
+});
+export type SetFormPathInput = z.infer<typeof setFormPathSchema>;
 
 export const duplicateFormSchema = z.object({ title: z.string().trim().min(1).max(255).optional() });
 export type DuplicateFormInput = z.infer<typeof duplicateFormSchema>;
@@ -859,6 +872,10 @@ export const publicFormSchema = z.object({
   }),
   /** Members-only forms: where the portal sends the respondent (the platform fill page). */
   membersUrl: z.string().nullable(),
+  /** The browser tab's title, when it isn't the form's own. */
+  pageTitle: z.string().nullable(),
+  /** The tab icon of the custom domain the form was asked for on. */
+  faviconUrl: z.string().nullable(),
 });
 export type PublicForm = z.infer<typeof publicFormSchema>;
 
@@ -1018,6 +1035,10 @@ export const formDomainSchema = z.object({
   lastCheckedAt: z.string().nullable(),
   verifiedAt: z.string().nullable(),
   homeFormPublicId: z.string().nullable(),
+  /** The tab icon of every form on this domain. */
+  faviconUrl: z.string().nullable(),
+  /** The WeldHost domain whose DNS the member may have written (`publish-dns`); null for any other. */
+  weldHostDomainId: z.string().nullable(),
   /** `https://<hostname>` */
   url: z.string(),
   dnsRecords: z.array(formDomainDnsRecordSchema),
@@ -1028,6 +1049,8 @@ export type FormDomain = z.infer<typeof formDomainSchema>;
 /** `GET /api/forms/domains/config`: `available` is false when the install has cert-manager off. */
 export const formDomainsConfigSchema = z.object({
   available: z.boolean(),
+  /** Whether the workspace's plan may add a domain. */
+  planAllows: z.boolean(),
   cnameTarget: z.string().nullable(),
   apexAddresses: z.array(z.string()),
   portalUrl: z.string(),
@@ -1035,15 +1058,16 @@ export const formDomainsConfigSchema = z.object({
 });
 export type FormDomainsConfig = z.infer<typeof formDomainsConfigSchema>;
 
-/** Errors: 400 `VALIDATION_ERROR` / `HOST_RESERVED`, 409 `HOST_TAKEN` / `TOO_MANY_DOMAINS`, 503 `FEATURE_UNAVAILABLE`. */
+/** Errors: 400 `VALIDATION_ERROR` / `HOST_RESERVED`, 403 `PLAN_REQUIRED`, 409 `HOST_TAKEN` / `TOO_MANY_DOMAINS`, 503 `FEATURE_UNAVAILABLE`. */
 export const addFormDomainSchema = z.object({
   hostname: z.string().trim().min(1).max(253),
 });
 export type AddFormDomainInput = z.infer<typeof addFormDomainSchema>;
 
-/** The form shown at the domain's root; null clears it. */
+/** The form shown at the domain's root and its tab icon (https); null clears either. */
 export const updateFormDomainSchema = z.object({
-  homeFormPublicId: z.string().max(60).nullable(),
+  homeFormPublicId: z.string().max(60).nullable().optional(),
+  faviconUrl: z.url({ protocol: /^https$/ }).max(2000).nullable().optional(),
 });
 export type UpdateFormDomainInput = z.infer<typeof updateFormDomainSchema>;
 

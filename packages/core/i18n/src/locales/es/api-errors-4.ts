@@ -619,4 +619,12 @@ export const apiErrors: Record<string, string> = {
   "The message is too large": "El mensaje es demasiado grande",
   "The {0} plan does not include WeldCall. Release your phone numbers first: {1}.": "El plan {0} no incluye WeldCall. Libera primero tus números de teléfono: {1}.",
   "Your workspace moves to the {0} plan, which does not include WeldCall, so you can't buy a phone number.": "Tu espacio de trabajo pasará al plan {0}, que no incluye WeldCall, así que no puedes comprar un número de teléfono.",
+  "Publish the form before you choose its address.": "Publica el formulario antes de elegir su dirección.",
+  "Use lowercase letters, numbers and single hyphens, such as contact-us.": "Usa letras minúsculas, números y guiones simples, como contacto-ventas.",
+  "This address is reserved; choose another.": "Esta dirección está reservada; elige otra.",
+  "Another form already uses this address.": "Otro formulario ya usa esta dirección.",
+  "Your plan does not include custom domains for forms.": "Tu plan no incluye dominios propios para formularios.",
+  "WeldHost doesn't manage this domain's DNS. Add the records where its DNS is managed.": "WeldHost no gestiona el DNS de este dominio. Añade los registros donde se gestiona su DNS.",
+  "Other DNS records are in the way. Remove them in WeldHost, then try again.": "Hay otros registros DNS que lo impiden. Quítalos en WeldHost y vuelve a intentarlo.",
+  "The DNS records could not be written; try again.": "No se pudieron escribir los registros DNS; inténtalo de nuevo.",
 };

@@ -414,6 +414,10 @@ fn settings_patch(issues: &mut Issues, s: &Map<String, Value>) -> Map<String, Va
             .into_option()
             .map(Value::Bool),
     );
+    put(
+        "pageTitle",
+        nullable_text(issues.text_with(s, "pageTitle", Presence::Nullish, max(120))),
+    );
     out
 }
 
@@ -437,6 +441,14 @@ pub(crate) fn update_form(issues: &mut Issues, b: &Map<String, Value>) -> Update
             .choice(b, "access", Presence::Optional, FORM_ACCESS_LEVELS)
             .into_option(),
     }
+}
+
+/// `setFormPathSchema`: lower-cased; [`crate::paths`] checks the rest.
+pub(crate) fn set_path(issues: &mut Issues, b: &Map<String, Value>) -> Option<String> {
+    issues
+        .text_with(b, "path", Presence::Nullable, trimmed(1, 64))
+        .into_option()
+        .map(|path| path.to_lowercase())
 }
 
 /// `duplicateFormSchema`.

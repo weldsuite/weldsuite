@@ -4,8 +4,9 @@
 //! sweep never open a tenant database.
 //!
 //! A domain serves every form of its workspace at `/f/<publicId>` and
-//! `/i/<publicId>.<token>`, and optionally one chosen form (its home form)
-//! at `/`. Forms of other workspaces are a 404 there, from the moment it is
+//! `/i/<publicId>.<token>`, a form with a path of its own also at `/<path>`
+//! ([`crate::paths`]), and optionally one chosen form (its home form) at `/`.
+//! Its favicon is on all of them. Forms of other workspaces are a 404 there, from the moment it is
 //! added ([`host_allows`]). Once
 //! a workspace marks an active domain primary, `publicUrl` and invitation
 //! links use it ([`link_base`]); the install's portal URL keeps working.
@@ -16,7 +17,8 @@
 //! 1. **Ownership**: a TXT record `_weldforms.<host>` with
 //!    `weldforms-verify=<token>`, so no workspace can take another's domain.
 //! 2. **Routing**: a CNAME to the install's forms target, or for an apex
-//!    domain A records to its ingress addresses.
+//!    domain A records to its ingress addresses. WeldHost writes both records
+//!    itself for a domain whose DNS it keeps ([`crate::domain_dns`]).
 //! 3. **Certificate**: cert-manager issues one over HTTP-01; the host's
 //!    `Ingress` sends everything to the forms portal.
 
@@ -139,6 +141,7 @@ pub(crate) fn present(cert: Option<&CertManagerHosts>, row: &domains::Model) -> 
         "lastCheckedAt": row.last_checked_at.map(iso),
         "verifiedAt": row.verified_at.map(iso),
         "homeFormPublicId": row.home_form_public_id,
+        "faviconUrl": row.favicon_url,
         "url": format!("https://{}", row.hostname),
         "dnsRecords": dns_records(cert, row),
         "createdAt": iso(row.created_at),
@@ -154,6 +157,7 @@ pub(crate) fn event_data(row: &domains::Model) -> Value {
         "status": row.status,
         "sslStatus": row.ssl_status,
         "homeFormPublicId": row.home_form_public_id,
+        "faviconUrl": row.favicon_url,
     })
 }
 
@@ -284,6 +288,8 @@ pub(crate) struct HostEntry {
     pub(crate) home_form_public_id: Option<String>,
     /// Live: ownership, routing and certificate in place.
     pub(crate) active: bool,
+    #[serde(default)]
+    pub(crate) favicon_url: Option<String>,
 }
 
 /// A domain by its host name, whatever its status; `None` for a host no
@@ -307,6 +313,7 @@ pub(crate) async fn lookup_host(
             active: row.status == "active",
             workspace_id: row.workspace_id,
             home_form_public_id: row.home_form_public_id,
+            favicon_url: row.favicon_url,
         });
     if let Ok(raw) = serde_json::to_string(&entry)
         && let Err(error) = cache.put_boxed(&key, &raw, Some(CACHE_TTL)).await
@@ -316,17 +323,42 @@ pub(crate) async fn lookup_host(
     Ok(entry)
 }
 
+/// Where a workspace's form links point.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct LinkBase {
+    /// `https://<host>`, without a trailing slash.
+    pub(crate) url: String,
+    /// The workspace's own domain, where forms can have a path.
+    pub(crate) custom: bool,
+}
+
+impl LinkBase {
+    /// A form's public link: its path on a custom domain, else
+    /// `/f/<publicId>`; `None` before the first publish.
+    pub(crate) fn form_url(&self, public_id: Option<&str>, path: Option<&str>) -> Option<String> {
+        let public_id = public_id?;
+        Some(match path.filter(|_| self.custom) {
+            Some(path) => format!("{}/{path}", self.url),
+            None => format!("{}/f/{public_id}", self.url),
+        })
+    }
+}
+
 /// Where a workspace's form links point: `https://<primary domain>` when it
 /// has an active primary one, else the install's portal. Never fails: a
 /// problem is logged and the portal answered.
-pub(crate) async fn link_base(svc: &Svc, master: Option<&PgPool>, workspace_id: &str) -> String {
-    let fallback = portal_url(&svc.env);
+pub(crate) async fn link_base(svc: &Svc, master: Option<&PgPool>, workspace_id: &str) -> LinkBase {
+    let fallback = LinkBase {
+        url: portal_url(&svc.env),
+        custom: false,
+    };
+    let own = |url| LinkBase { url, custom: true };
     let Some(master) = master else {
         return fallback;
     };
     let key = base_key(workspace_id);
     if let Ok(Some(raw)) = svc.cache.get_boxed(&key).await {
-        return if raw.is_empty() { fallback } else { raw };
+        return if raw.is_empty() { fallback } else { own(raw) };
     }
     let primary = domains::Entity::find()
         .filter(domains::Column::WorkspaceId.eq(workspace_id))
@@ -345,11 +377,11 @@ pub(crate) async fn link_base(svc: &Svc, master: Option<&PgPool>, workspace_id: 
     if let Err(error) = svc.cache.put_boxed(&key, &cached, Some(CACHE_TTL)).await {
         tracing::warn!(%error, "forms: the domain cache write failed");
     }
-    base.unwrap_or(fallback)
+    base.map_or(fallback, own)
 }
 
 /// [`link_base`] of a member's or a job's workspace.
-pub(crate) async fn base_of(ctx: &crate::common::Ctx) -> String {
+pub(crate) async fn base_of(ctx: &crate::common::Ctx) -> LinkBase {
     link_base(&ctx.svc, ctx.master.as_ref(), &ctx.workspace_id).await
 }
 
@@ -450,6 +482,32 @@ mod tests {
     }
 
     #[test]
+    fn links_use_a_path_on_an_own_domain_only() {
+        let own = LinkBase {
+            url: "https://forms.acme.test".to_owned(),
+            custom: true,
+        };
+        let portal = LinkBase {
+            url: "https://forms.install.test".to_owned(),
+            custom: false,
+        };
+        let url = |base: &LinkBase, path| base.form_url(Some("abc"), path);
+        assert_eq!(
+            url(&own, Some("contact")).as_deref(),
+            Some("https://forms.acme.test/contact")
+        );
+        assert_eq!(
+            url(&own, None).as_deref(),
+            Some("https://forms.acme.test/f/abc")
+        );
+        assert_eq!(
+            url(&portal, Some("contact")).as_deref(),
+            Some("https://forms.install.test/f/abc")
+        );
+        assert_eq!(own.form_url(None, Some("contact")), None);
+    }
+
+    #[test]
     fn apex_heuristic() {
         assert!(looks_like_apex("example.com"));
         assert!(!looks_like_apex("forms.example.com"));
@@ -512,6 +570,7 @@ mod tests {
                 verified_at: Set(None),
                 home_form_public_id: Set(Some("home123".to_owned())),
                 created_by_user_id: Set(None),
+                favicon_url: Set(None),
             })
             .exec(&orm(master))
             .await
@@ -586,6 +645,7 @@ mod tests {
                     workspace_id: ours.clone(),
                     home_form_public_id: Some("home123".to_owned()),
                     active: true,
+                    favicon_url: None,
                 })
             );
             let waiting = lookup_host(&master, &svc.cache, &pending)
@@ -601,11 +661,11 @@ mod tests {
             let svc = svc(&cache);
             let workspace = fresh("ws_p");
             assert_eq!(
-                link_base(&svc, Some(&master), &workspace).await,
+                link_base(&svc, Some(&master), &workspace).await.url,
                 "https://forms.install.test"
             );
             assert_eq!(
-                link_base(&svc, None, &workspace).await,
+                link_base(&svc, None, &workspace).await.url,
                 "https://forms.install.test"
             );
 
@@ -613,17 +673,13 @@ mod tests {
             insert(&master, &workspace, &host, "active", true).await;
             // Cached until a change forgets it.
             assert_eq!(
-                link_base(&svc, Some(&master), &workspace).await,
+                link_base(&svc, Some(&master), &workspace).await.url,
                 "https://forms.install.test"
             );
             forget(&svc.cache, &workspace, std::slice::from_ref(&host)).await;
             assert_eq!(
-                link_base(&svc, Some(&master), &workspace).await,
+                link_base(&svc, Some(&master), &workspace).await.url,
                 format!("https://{host}")
-            );
-            assert_eq!(
-                crate::common::public_form_url(&format!("https://{host}"), Some("abc")),
-                Some(format!("https://{host}/f/abc"))
             );
         }
 

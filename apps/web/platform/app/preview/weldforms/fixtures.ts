@@ -413,6 +413,7 @@ const settingsDefaults: FormDetail['settings'] = {
   closedMessage: null,
   allowedEmbedDomains: [],
   sendReceipt: false,
+  pageTitle: null,
 };
 
 export interface FormRecord {
@@ -482,6 +483,7 @@ export function buildFormDetail(init: DetailInit): FormDetail {
     createdAt: init.createdAt,
     updatedAt: init.updatedAt,
     definition: init.definition,
+    path: null,
     settings,
     themeId: init.themeId,
     revision: init.revision,

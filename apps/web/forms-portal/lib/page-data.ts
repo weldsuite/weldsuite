@@ -6,7 +6,7 @@ import { frameAncestors } from '@/lib/csp'
 import type { Locale, PortalStrings } from '@/lib/i18n'
 import { dictionaryFor, localeFromRequest } from '@/lib/server/dictionaries'
 import { formCacheKey, requestHost } from '@/lib/host'
-import { fetchHomeForm, fetchPublicForm } from '@/lib/server/forms-api'
+import { fetchFormAtPath, fetchHomeForm, fetchPublicForm } from '@/lib/server/forms-api'
 
 export interface PageData {
   locale: Locale
@@ -93,16 +93,16 @@ async function formPage(request: Request, data: FormPageInput): Promise<FormPage
 
 export type HomePageData = (PageData & { kind: 'landing' }) | FormPageData
 
-/** The home form of each custom domain, kept as long as a form. */
-const homes = new Map<string, { at: number; publicId: string | null }>()
+/** The form at each address of a custom domain (`host/`, `host/contact`), kept as long as a form. */
+const addresses = new Map<string, { at: number; publicId: string | null }>()
 
-async function homeForm(request: Request): Promise<string | null> {
-  const host = requestHost(request) ?? ''
-  const hit = homes.get(host)
+async function formAt(request: Request, path: string, fetchId: () => Promise<string | null>): Promise<string | null> {
+  const key = `${requestHost(request) ?? ''}/${path}`
+  const hit = addresses.get(key)
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.publicId
-  const publicId = await fetchHomeForm(request)
-  if (homes.size >= MAX_CACHED) homes.delete(homes.keys().next().value as string)
-  homes.set(host, { at: Date.now(), publicId })
+  const publicId = await fetchId()
+  if (addresses.size >= MAX_CACHED) addresses.delete(addresses.keys().next().value as string)
+  addresses.set(key, { at: Date.now(), publicId })
   return publicId
 }
 
@@ -112,8 +112,24 @@ async function homeForm(request: Request): Promise<string | null> {
  */
 export const getHomePage = createServerFn({ method: 'GET' }).handler(async (): Promise<HomePageData> => {
   const request = getRequest()
-  const publicId = await homeForm(request)
+  const publicId = await formAt(request, '', () => fetchHomeForm(request))
   if (publicId) return formPage(request, { publicId })
   const locale = localeFromRequest(request.headers.get('cookie'), request.headers.get('accept-language'))
   return { kind: 'landing', ...(await pageData(locale)) }
 })
+
+/**
+ * `/<path>` on a workspace's custom domain (`forms.acme.com/contact`): the form
+ * its owner gave that address; not found anywhere else.
+ */
+export const getPathPage = createServerFn({ method: 'GET' })
+  .validator((input: { path: string; embed?: string }) => input)
+  .handler(async ({ data }): Promise<FormPageData> => {
+    const request = getRequest()
+    // Typed by hand or read off paper: `/Contact` is `/contact`.
+    const path = data.path.toLowerCase()
+    // Requests for files (`/apple-touch-icon.png`) never reach forms-api.
+    const publicId = /^[a-z0-9-]{1,64}$/.test(path) ? await formAt(request, path, () => fetchFormAtPath(request, path)) : null
+    // An empty id is one no form has, so the page is "not found" in the reader's language.
+    return formPage(request, { publicId: publicId ?? '', ...(data.embed ? { embed: data.embed } : {}) })
+  })

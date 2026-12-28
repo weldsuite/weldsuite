@@ -21,10 +21,12 @@ use weldsuite_schema::tenant::{
 use crate::access::{Grants, Relation, form_permissions};
 use crate::common::{
     Ctx, Fail, FormsResult, forms_error, forms_error_with, instant, int, js_slice, not_found,
-    opt_text, parse_ms, public_form_url, row_json, rows_json, text,
+    opt_text, parse_ms, row_json, rows_json, text,
 };
+use crate::domains::LinkBase;
 use crate::members::{bare_ref, member_ref, member_refs};
 use crate::model::{FormSettings, blank_definition, parsed_definition, template_definition};
+use crate::paths::paths_of;
 use crate::public_cache::{drop_public_cache, refresh_public_cache};
 
 // ---------------------------------------------------------------------------
@@ -32,8 +34,9 @@ use crate::public_cache::{drop_public_cache, refresh_public_cache};
 // ---------------------------------------------------------------------------
 
 /// `toSummary(ctx, row, owner)`.
-/// `base` is the workspace's link base ([`crate::domains::base_of`]).
-pub(crate) fn to_summary(base: &str, row: &Value, owner: &Value) -> Value {
+/// `base` is the workspace's link base ([`crate::domains::base_of`]) and
+/// `path` the form's own path, which its link uses on a custom domain.
+pub(crate) fn to_summary(base: &LinkBase, path: Option<&str>, row: &Value, owner: &Value) -> Value {
     let settings = FormSettings::parse(&row["settings"]);
     let layout = row["definition"]["presentation"]["layout"]
         .as_str()
@@ -46,7 +49,7 @@ pub(crate) fn to_summary(base: &str, row: &Value, owner: &Value) -> Value {
         "folderId": row["folderId"],
         "layout": layout,
         "publicId": public_id,
-        "publicUrl": public_form_url(base, public_id.as_deref()),
+        "publicUrl": base.form_url(public_id.as_deref(), path),
         "access": row["access"],
         "respondentMode": settings.respondent_mode,
         "owner": owner,
@@ -100,8 +103,13 @@ pub(crate) async fn detail_of(
         None => None,
     };
     let base = crate::domains::base_of(ctx).await;
-    let mut detail = to_summary(&base, row, &owner);
+    let path = paths_of(ctx, opt_text(row, "publicId").into_iter().collect())
+        .await?
+        .into_values()
+        .next();
+    let mut detail = to_summary(&base, path.as_deref(), row, &owner);
     if let Value::Object(fields) = &mut detail {
+        fields.insert("path".to_owned(), json!(path));
         fields.insert(
             "definition".to_owned(),
             parsed_definition(&row["definition"]),
@@ -264,6 +272,18 @@ pub(crate) async fn list_forms(
     .await?;
     let next = offset + i64::try_from(rows.len()).unwrap_or_default();
     let base = crate::domains::base_of(ctx).await;
+    // The install's own address has no paths to show.
+    let paths = if base.custom {
+        paths_of(
+            ctx,
+            rows.iter()
+                .filter_map(|row| opt_text(row, "publicId"))
+                .collect(),
+        )
+        .await?
+    } else {
+        HashMap::new()
+    };
     let summaries = rows
         .iter()
         .map(|row| {
@@ -272,7 +292,8 @@ pub(crate) async fn list_forms(
                 .get(owner_id)
                 .cloned()
                 .unwrap_or_else(|| bare_ref(owner_id));
-            to_summary(&base, row, &owner)
+            let path = row["publicId"].as_str().and_then(|id| paths.get(id));
+            to_summary(&base, path.map(String::as_str), row, &owner)
         })
         .collect();
     Ok((summaries, total, (next < total).then(|| next.to_string())))

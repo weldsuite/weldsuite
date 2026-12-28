@@ -29,6 +29,7 @@ import type {
   GenerateFormInput,
   ListFormsQuery,
   SetFormAccessInput,
+  SetFormPathInput,
   SuggestBlocksInput,
   UpdateFormDomainInput,
   UpdateFormFolderInput,
@@ -120,6 +121,19 @@ export function useUpdateForm(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateFormInput) => weldforms.update(id, input),
+    onSuccess: (res) => {
+      queryClient.setQueryData(weldformsKeys.form(id), res);
+      void queryClient.invalidateQueries({ queryKey: weldformsKeys.lists() });
+    },
+  });
+}
+
+/** The form's address on the workspace's own domains; it changes `publicUrl` too. */
+export function useSetFormPath(id: string) {
+  const { weldforms } = useAppApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SetFormPathInput) => weldforms.setPath(id, input),
     onSuccess: (res) => {
       queryClient.setQueryData(weldformsKeys.form(id), res);
       void queryClient.invalidateQueries({ queryKey: weldformsKeys.lists() });
@@ -454,6 +468,16 @@ export function useRefreshFormDomain() {
   });
 }
 
+/** Has WeldHost write the domain's DNS records. */
+export function usePublishFormDomainDns() {
+  const { weldforms } = useAppApi();
+  const invalidate = useInvalidateDomains();
+  return useMutation({
+    mutationFn: (id: string) => weldforms.publishDomainDns(id),
+    onSuccess: invalidate,
+  });
+}
+
 export function useMakeFormDomainPrimary() {
   const { weldforms } = useAppApi();
   const invalidate = useInvalidateDomains();
@@ -481,7 +505,15 @@ export function useRemoveFormDomain() {
   });
 }
 
-/** The server's error code (`HOST_TAKEN`, `HOST_RESERVED`, `TOO_MANY_DOMAINS`, `DOMAIN_NOT_ACTIVE`, `VALIDATION_ERROR`, `FEATURE_UNAVAILABLE`), when it sent one. */
+/** The records in the way of a `DNS_CONFLICT` (`A forms.acme.com 192.0.2.1`). */
+export function formDomainDnsConflicts(err: unknown): string[] {
+  if (!isApiError(err)) return [];
+  const body = err.body as { error?: { details?: { records?: unknown } } } | undefined;
+  const records = body?.error?.details?.records;
+  return Array.isArray(records) ? records.filter((r): r is string => typeof r === 'string') : [];
+}
+
+/** The server's error code (`HOST_TAKEN`, `PLAN_REQUIRED`, `DNS_CONFLICT`, `PATH_TAKEN`, …), when it sent one. */
 export function formDomainErrorCode(err: unknown): string | null {
   if (!isApiError(err)) return null;
   const body = err.body as { error?: { code?: string } } | undefined;

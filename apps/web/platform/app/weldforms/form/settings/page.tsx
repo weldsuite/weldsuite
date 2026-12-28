@@ -17,6 +17,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DateTimePicker } from '@weldsuite/ui/components/date-time-picker';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { Input } from '@weldsuite/ui/components/input';
 import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
@@ -263,6 +264,9 @@ function ResponsesSection() {
       </FormField>
       <FormField label={ts.closedMessage} helpText={ts.closedMessageHelp} htmlFor="settings-closed-message">
         <Textarea id="settings-closed-message" value={settings.closedMessage ?? ''} onChange={(e) => editor.patchSettings({ closedMessage: e.target.value === '' ? null : e.target.value })} rows={2} maxLength={1000} disabled={disabled} />
+      </FormField>
+      <FormField label={ts.pageTitle} helpText={ts.pageTitleHelp} htmlFor="settings-page-title">
+        <Input id="settings-page-title" value={settings.pageTitle ?? ''} onChange={(e) => editor.patchSettings({ pageTitle: e.target.value === '' ? null : e.target.value })} placeholder={editor.form.title} maxLength={120} disabled={disabled} />
       </FormField>
     </>
   );

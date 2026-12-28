@@ -61,6 +61,7 @@ import type {
   RemindFormInvitationsInput,
   RemindFormInvitationsResult,
   SetFormAccessInput,
+  SetFormPathInput,
   SubmitSessionResult,
   SuggestBlocksInput,
   SuggestBlocksResult,
@@ -121,6 +122,10 @@ export function createWeldFormsApi(api: ClientApi) {
     },
     setAccess(id: string, input: SetFormAccessInput): Promise<DataResponse<FormAccessEntry[]>> {
       return api.put(`${forms}/${id}/access`, input);
+    },
+    /** The form's address on the workspace's own domains; null clears it. */
+    setPath(id: string, input: SetFormPathInput): Promise<DataResponse<FormDetail>> {
+      return api.put(`${forms}/${id}/path`, input);
     },
 
     // ── Responses ──────────────────────────────────────────────────────
@@ -282,6 +287,10 @@ export function createWeldFormsApi(api: ClientApi) {
     /** Re-checks DNS and the certificate now. */
     refreshDomain(id: string): Promise<DataResponse<FormDomain>> {
       return api.post(`/forms/domains/${id}/refresh`);
+    },
+    /** Writes the domain's DNS records in WeldHost; 409 `DNS_CONFLICT` with the records in the way (`details.records`). */
+    publishDomainDns(id: string): Promise<DataResponse<FormDomain>> {
+      return api.post(`/forms/domains/${id}/publish-dns`);
     },
     /** 409 `DOMAIN_NOT_ACTIVE` unless the domain is active. */
     makeDomainPrimary(id: string): Promise<DataResponse<FormDomain>> {

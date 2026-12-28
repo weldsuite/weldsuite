@@ -85,7 +85,7 @@ function page<T>(items: T[], search: URLSearchParams, defaultLimit = 50): MockRe
   };
 }
 
-const SUMMARY_OMIT = ['definition', 'settings', 'themeId', 'revision', 'publishedVersion', 'permissions', 'moderation'] as const;
+const SUMMARY_OMIT = ['path', 'definition', 'settings', 'themeId', 'revision', 'publishedVersion', 'permissions', 'moderation'] as const;
 
 function toSummary(detail: FormDetail): FormSummary {
   const copy: Obj = { ...detail };

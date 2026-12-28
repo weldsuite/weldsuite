@@ -29,7 +29,7 @@ function imageOf(media: FormMedia | undefined): string | null {
 /** Title, description and image of a published form. */
 export function formMeta(form: PublicForm): FormMeta {
   const def = form.definition
-  const title = (def ? plain(form.title, def) : form.title) || form.branding.workspaceName
+  const title = form.pageTitle || (def ? plain(form.title, def) : form.title) || form.branding.workspaceName
   if (!def) return { title, description: '', image: form.branding.logoUrl }
 
   const description =

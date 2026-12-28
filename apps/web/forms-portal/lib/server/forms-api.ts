@@ -96,3 +96,17 @@ export async function fetchHomeForm(request: Request): Promise<string | null> {
   const id = body?.data?.homeFormPublicId
   return typeof id === 'string' && id.length > 0 ? id : null
 }
+
+/**
+ * The form at a path of a custom domain (`GET /host/forms/:path`): its public
+ * id, or null when the host is no custom domain or has nothing there.
+ */
+export async function fetchFormAtPath(request: Request, path: string): Promise<string | null> {
+  const res = await callFormsApi(request, `/host/forms/${encodeURIComponent(path)}`)
+  if (res.status === 404) return null
+  // A failure must not be remembered as "nothing here".
+  if (!res.ok) throw new Error(`forms-api answered ${res.status} for a form's address`)
+  const body = (await res.json().catch(() => null)) as { data?: { publicId?: unknown } } | null
+  const id = body?.data?.publicId
+  return typeof id === 'string' && id.length > 0 ? id : null
+}

@@ -118,6 +118,7 @@ function makeEditor({ settings = {}, canEdit = true, access = 'workspace', permi
       closesAt: null,
       responseLimit: null,
       closedMessage: null,
+      pageTitle: null,
       allowedEmbedDomains: [],
       ...settings,
     },
@@ -362,7 +363,7 @@ describe('WeldForms form Settings tab', () => {
 
     it('patches the closed message, or null when emptied', () => {
       setup({ settings: { closedMessage: 'Closed' } }, 'responses');
-      const textarea = screen.getByRole('textbox');
+      const textarea = screen.getByLabelText(ts.closedMessage);
       expect((textarea as HTMLTextAreaElement).value).toBe('Closed');
 
       fireEvent.change(textarea, { target: { value: 'Thanks, we are done' } });
@@ -374,7 +375,16 @@ describe('WeldForms form Settings tab', () => {
     it('disables the fields when the member cannot edit', () => {
       setup({ canEdit: false }, 'responses');
       expect(screen.getByRole('spinbutton')).toBeDisabled();
-      expect(screen.getByRole('textbox')).toBeDisabled();
+      for (const box of screen.getAllByRole('textbox')) expect(box).toBeDisabled();
+    });
+
+    it('keeps a page title and clears it to none', () => {
+      setup({ settings: { pageTitle: 'T' } }, 'responses');
+      const title = screen.getByLabelText(ts.pageTitle);
+      fireEvent.change(title, { target: { value: 'Talk to Acme' } });
+      expect(patchSettings).toHaveBeenCalledWith({ pageTitle: 'Talk to Acme' });
+      fireEvent.change(title, { target: { value: '' } });
+      expect(patchSettings).toHaveBeenCalledWith({ pageTitle: null });
     });
   });
 
