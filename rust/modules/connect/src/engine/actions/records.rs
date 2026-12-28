@@ -601,7 +601,7 @@ pub(super) async fn create_task(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>
     let project = get(&task, &["projectId"]);
     let url = match &project {
         Value::String(p) if !p.is_empty() => {
-            json!(format!("/weldflow/task/{}", js_string(Some(&id))))
+            json!(ctx.app_link(&format!("/weldflow/task/{}", js_string(Some(&id)))))
         }
         _ => Value::Null,
     };
