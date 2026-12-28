@@ -34,6 +34,21 @@ exports their text to `rust/catalogs/help-guides.json`, which the server
 embeds. Run it after changing a guide and commit the JSON with it; Lint fails
 when the export is stale.
 
+## Updates from pull requests
+
+`.github/workflows/help-center.yml` reads every pull request and comments when
+it makes a help page wrong: a renamed label, or, with the AI part on, any
+change a user notices. After the merge, the update joins the open "help center
+updates" pull request; merging that one publishes it. Where a page needs a new
+screenshot it holds `{% screenshot shows="…" /%}`, which shows nothing on the
+site: replace it with a `figure`. The agent is in `scripts/help-agent`; try it
+on any change, without AI:
+
+```bash
+echo '{"number":1,"title":"Try","body":""}' > pull.json
+node apps/web/docs/scripts/help-agent/agent.mjs draft --range main..HEAD --pull pull.json --out draft.json --comment comment.md
+```
+
 ## Running it
 
 ```bash
