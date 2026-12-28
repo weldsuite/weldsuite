@@ -281,6 +281,12 @@ export const common = {
       couldNotInvite: 'Kon {email} niet uitnodigen',
       tryAgainLater: 'Probeer het later opnieuw',
       fillAtLeastOne: 'Vul minimaal één uitnodiging in',
+      incompleteInvites: 'Niet alle uitnodigingen zijn compleet. Vul aan wat ontbreekt of maak de regel leeg.',
+      missing: {
+        email: 'E-mailadres ontbreekt.',
+        name: 'Naam ontbreekt.',
+        roleId: 'Rol ontbreekt.',
+      },
       notEnoughSeats: 'Niet genoeg plekken beschikbaar',
       notEnoughSeatsDescription: 'Je hebt {available} beschikbaar, maar probeert {requested} uit te nodigen.',
       sendFailed: 'Uitnodigingen versturen mislukt',

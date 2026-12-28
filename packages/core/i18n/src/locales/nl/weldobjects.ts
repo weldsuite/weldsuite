@@ -114,8 +114,15 @@ export const weldobjects = {
     deleteObject: '{object} verwijderen',
     deleteObjectTitle: '{object} verwijderen?',
     deleteObjectBody:
-      'Dit verwijdert definitief {records} record(s), {fields} veld(en) en {relations} relatie(s).',
+      'Dit verwijdert definitief {records}, {fields} en {relations}.',
     deleteObjectConfirm: 'Alles verwijderen',
+    deleteCounts: {
+      records: { one: '{count} record', other: '{count} records' },
+      fields: { one: '{count} veld', other: '{count} velden' },
+      relations: { one: '{count} relatie', other: '{count} relaties' },
+    },
+    deleteCounting: 'Tellen wat er wordt verwijderd…',
+    deleteCountFailed: 'Kon niet tellen wat er wordt verwijderd.',
     objectDeleted: 'Object verwijderd',
     deleteFieldTitle: 'Veld verwijderen?',
     deleteFieldBody: 'Waarden in “{field}” worden uit elk record verwijderd.',

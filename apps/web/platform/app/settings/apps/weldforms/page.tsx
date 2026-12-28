@@ -11,7 +11,7 @@ import { useCan } from '@weldsuite/permissions/react';
 import { formThemeTokensSchema, type FormThemeTokens } from '@weldsuite/forms-engine';
 import type { FormsWorkspaceSettings, FormTheme } from '@weldsuite/app-api-client/schemas/weldforms';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -301,7 +301,7 @@ function GeneralSection({ settings, canManage }: Readonly<{ settings: FormsWorks
       </Section>
 
       {canManage && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           dirty={dirty}
           saving={update.isPending}
           onSave={() => void save()}

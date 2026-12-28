@@ -1,6 +1,7 @@
 export const settings = {
   title: 'Paramètres',
   general: 'Général',
+  readOnlyNotice: 'Vous pouvez consulter ces paramètres, mais pas les modifier. Adressez-vous à un administrateur si nécessaire.',
   company: 'Entreprise',
   accounting: 'Comptabilité',
   taxes: 'Taxes',
@@ -3980,6 +3981,10 @@ export const settings = {
     noTemplatesForEntity: 'Aucun modèle pour {entity} pour le moment.',
     searchPlaceholder: 'Rechercher des modèles',
     noMatch: 'Aucun modèle ne correspond à votre recherche.',
+    deleteDialog: {
+      title: 'Supprimer le modèle « {name} » ?',
+      description: 'Il ne sera plus proposé à la création d’un enregistrement. Les enregistrements créés avec ce modèle restent tels quels. Cette action est irréversible.',
+    },
     openMenu: 'Ouvrir le menu',
     menu: {
       edit: 'Modifier',

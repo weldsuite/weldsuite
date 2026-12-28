@@ -319,6 +319,12 @@ export const common = {
     couldNotInvite: 'Impossible d’inviter {email}',
     tryAgainLater: 'Veuillez réessayer plus tard',
     fillAtLeastOne: 'Veuillez remplir au moins une invitation',
+    incompleteInvites: 'Certaines invitations sont incomplètes. Complétez ce qui manque ou videz la ligne.',
+    missing: {
+      email: 'L’adresse e-mail manque.',
+      name: 'Le nom manque.',
+      roleId: 'Le rôle manque.',
+    },
     notEnoughSeats: 'Pas assez de sièges disponibles',
     notEnoughSeatsDescription: 'Vous avez {available} de disponible(s) mais tentez d’inviter {requested}.',
     sendFailed: 'Échec de l’envoi des invitations',

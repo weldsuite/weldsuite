@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { ReplenishmentSettings, SalesHistoryImport } from '@weldsuite/app-api-client/schemas/replenishment';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
@@ -197,7 +197,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
             </div>
 
             {canManage ? (
-              <FloatingSaveBar
+              <SettingsSaveBar
                 formId="weldstash-replenishment-settings"
                 dirty={form.formState.isDirty}
                 saving={update.isPending}

@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import type { BrandKit, BrandKitInput } from '@weldsuite/app-api-client/schemas/presentations';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
@@ -234,7 +234,7 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
         </div>
       ) : null}
       {!ro && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           formId="brand-kit"
           dirty={dirty}
           saving={save.isPending}

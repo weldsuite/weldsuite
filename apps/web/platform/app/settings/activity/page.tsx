@@ -13,6 +13,7 @@ import {
   TableRow,
 } from '@weldsuite/ui/components/table';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import {
   ChevronDown,
@@ -191,7 +192,7 @@ export default function ActivitySettingsPage() {
     [activeFilters, searchQuery, page],
   );
 
-  const { data, isLoading } = useAuditLogs(queryFilters);
+  const { data, isLoading, isError, refetch } = useAuditLogs(queryFilters);
 
   useEffect(() => {
     setPage(1);
@@ -257,7 +258,14 @@ export default function ActivitySettingsPage() {
                 </TableRow>
               ))
             )}
-            {!isLoading && logs.length === 0 && (
+            {isError && !data && (
+              <TableRow>
+                <TableCell colSpan={COLUMN_COUNT}>
+                  <ErrorState onRetry={() => void refetch()} className="border-0 bg-transparent" />
+                </TableCell>
+              </TableRow>
+            )}
+            {data && logs.length === 0 && (
               <TableRow>
                 <TableCell colSpan={COLUMN_COUNT} className="h-32 text-center text-muted-foreground">
                   {ts.noLogs}

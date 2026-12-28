@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from 'react';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { getTranslations } from '@/lib/i18n';
 import { EmailAccountsList } from './email-accounts-list';
 import { SetupAddAccount } from '@/app/weldmail/setup/setup-add-account';
@@ -37,7 +38,7 @@ function matchesFilter(account: MailAccount, filter: ActiveFilter): boolean {
 }
 
 export default function EmailAccountsSettingsPage() {
-  const { data, isLoading } = useMailAppSettings();
+  const { data, isLoading, isError, refetch } = useMailAppSettings();
   const ts = getTranslations('settings');
   const ta = ts.weldmail.accounts;
   const [searchQuery, setSearchQuery] = useState('');
@@ -82,6 +83,7 @@ export default function EmailAccountsSettingsPage() {
   );
 
   if (isLoading) return <SettingsTabTableSkeleton />;
+  if (isError && !data) return <ErrorState onRetry={() => void refetch()} />;
 
   const q = searchQuery.trim().toLowerCase();
   const filteredAccounts = accounts.filter(

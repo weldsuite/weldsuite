@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 
@@ -87,5 +87,17 @@ describe('ObjectTemplatesManager', () => {
     m.type = 'company';
     render(<ObjectTemplatesManager />);
     expect(screen.getByText(/^No templates yet for /)).toBeInTheDocument();
+  });
+
+  it('asks before deleting a template, naming it (TASK-995)', async () => {
+    m.mutation.mutateAsync.mockReset().mockResolvedValue(undefined);
+    render(<ObjectTemplatesManager />);
+    await userEvent.click(screen.getAllByRole('button', { name: tot.openMenu })[0]);
+    await userEvent.click(await screen.findByRole('menuitem', { name: tot.menu.delete }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Supplier');
+    expect(m.mutation.mutateAsync).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: tot.menu.delete }));
+    expect(m.mutation.mutateAsync).toHaveBeenCalledWith('a');
   });
 });

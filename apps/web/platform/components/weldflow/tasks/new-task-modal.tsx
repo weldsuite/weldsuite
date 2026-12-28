@@ -90,6 +90,7 @@ export function NewTaskModal({ isOpen, onClose, onSave }: Readonly<NewTaskModalP
       <DialogContent
         className="max-w-md p-0 gap-0"
         showCloseButton={false}
+        confirmDiscard
         onOpenAutoFocus={(e) => {
           // Start in the task name rather than on the header's close button.
           e.preventDefault();

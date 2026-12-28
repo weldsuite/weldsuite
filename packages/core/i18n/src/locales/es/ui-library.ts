@@ -51,6 +51,12 @@ export const uiLibrary = {
   commentInput: {
     placeholder: 'Añadir un comentario...',
   },
+  dialog: {
+    discardTitle: '¿Descartar lo que has escrito?',
+    discardDescription: 'Aún no se ha guardado. Si cierras esta ventana ahora, se perderá.',
+    discard: 'Descartar',
+    keepEditing: 'Seguir editando',
+  },
   datePicker: {
     placeholder: 'Elige una fecha',
   },

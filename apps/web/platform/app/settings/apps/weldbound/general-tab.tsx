@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import type { BoundSettings } from '@weldsuite/app-api-client/schemas/bound';
 import { useCan } from '@weldsuite/permissions/react';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
@@ -328,7 +328,7 @@ export function GeneralTab() {
       </fieldset>
 
       {canUpdate && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           formId="weldbound-settings"
           dirty={form.formState.isDirty}
           saving={update.isPending}

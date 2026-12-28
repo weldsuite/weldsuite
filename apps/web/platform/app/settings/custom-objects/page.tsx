@@ -6,9 +6,12 @@ import { useRouter } from '@/lib/router';
 import { Button } from '@weldsuite/ui/components/button';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { useI18n } from '@/lib/i18n/provider';
+import { ReadOnlyNotice } from '@/components/settings/read-only-notice';
+import { useMayChange } from '@/hooks/use-may-change';
 import { useCustomObjects, type CustomObject } from '@/hooks/queries/use-custom-objects-queries';
 import { CreateObjectDialog } from './create-object-dialog';
 
@@ -28,7 +31,8 @@ export default function CustomObjectsSettingsPage() {
   const router = useRouter();
   const { t: i18n } = useI18n();
   const t = i18n.weldobjects;
-  const { data: objects, isLoading } = useCustomObjects();
+  const { data: objects, isLoading, isError, refetch } = useCustomObjects();
+  const canChange = useMayChange('weldobjects:manage');
   const [createOpen, setCreateOpen] = React.useState(false);
 
   const columns: ListTableColumn<CustomObject>[] = [
@@ -69,25 +73,31 @@ export default function CustomObjectsSettingsPage() {
     },
   ];
 
-  const content = isLoading ? (
-    <div className="space-y-3">
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-    </div>
-  ) : (
-    <ListTable
-      columns={columns}
-      data={objects ?? []}
-      // Framed like the other settings lists, and kept as a table (frame and
-      // column headers) with one line inside when there is nothing to list.
-      className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
-      rowKey={(object) => object.id}
-      rowLabel={(object) => object.labelPlural}
-      onRowClick={(object) => router.push(`/settings/custom-objects/${object.id}`)}
-      emptyMessage={<span className="text-sm">{t.settings.emptyTitle}</span>}
-      headerWhenEmpty
-    />
-  );
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className="space-y-3">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+      );
+    }
+    if (isError && !objects) return <ErrorState onRetry={() => void refetch()} />;
+    return (
+      <ListTable
+        columns={columns}
+        data={objects ?? []}
+        // Framed like the other settings lists, and kept as a table (frame and
+        // column headers) with one line inside when there is nothing to list.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(object) => object.id}
+        rowLabel={(object) => object.labelPlural}
+        onRowClick={(object) => router.push(`/settings/custom-objects/${object.id}`)}
+        emptyMessage={<span className="text-sm">{t.settings.emptyTitle}</span>}
+        headerWhenEmpty
+      />
+    );
+  };
 
   return (
     <div className="space-y-6 p-6">
@@ -96,13 +106,17 @@ export default function CustomObjectsSettingsPage() {
           <h1 className="text-2xl font-semibold">{t.settings.title}</h1>
           <p className="text-sm text-muted-foreground">{t.settings.subtitle}</p>
         </div>
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus />
-          {t.settings.newObject}
-        </Button>
+        {canChange && (
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus />
+            {t.settings.newObject}
+          </Button>
+        )}
       </div>
 
-      {content}
+      {!canChange && <ReadOnlyNotice />}
+
+      {renderContent()}
 
       <CreateObjectDialog open={createOpen} onOpenChange={setCreateOpen} />
     </div>

@@ -5,7 +5,20 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "../lib/utils"
+import { FocusReturnMark, useFocusReturn } from "../hooks/use-focus-return"
+import { useTypedInput } from "../hooks/use-typed-input"
 import { useUiLabels } from "../providers/ui-labels-provider"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./alert-dialog"
+import { buttonVariants } from "./button"
 
 function Dialog({
   ...props
@@ -47,15 +60,59 @@ function DialogOverlay({
   )
 }
 
+/** A window someone fills in and submits, as opposed to one that saves as you type or only searches. */
+const FILLED_IN_WINDOW = "form, [data-slot=dialog-footer]"
+
+type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> & {
+  showCloseButton?: boolean
+  /**
+   * Whether a click beside the window, or Escape, asks before it throws away
+   * what was typed. When not set, a window with a form or a `DialogFooter`
+   * asks. Set it for a window that saves by itself (`false`), or one that has
+   * its own buttons at the bottom (`true`). Its own Cancel and close buttons
+   * never ask.
+   */
+  confirmDiscard?: boolean
+}
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  confirmDiscard,
+  onInteractOutside,
+  onEscapeKeyDown,
+  onCloseAutoFocus,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean
-}) {
+}: DialogContentProps) {
   const labels = useUiLabels()
+  const { markFocus, returnFocus } = useFocusReturn()
+  const { watch, hasTypedInput } = useTypedInput()
+  const contentRef = React.useRef<HTMLElement | null>(null)
+  const closeRef = React.useRef<HTMLButtonElement>(null)
+  const [asking, setAsking] = React.useState(false)
+
+  const watchContent = React.useCallback(
+    (content: HTMLElement) => {
+      contentRef.current = content
+      const stopWatching = watch(content)
+      return () => {
+        contentRef.current = null
+        stopWatching()
+        setAsking(false)
+      }
+    },
+    [watch]
+  )
+
+  const askFirst = (event: Event) => {
+    if (event.defaultPrevented) return
+    const asks = confirmDiscard ?? contentRef.current?.querySelector(FILLED_IN_WINDOW) != null
+    if (!asks || !hasTypedInput()) return
+    event.preventDefault()
+    setAsking(true)
+  }
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -66,7 +123,22 @@ function DialogContent({
           className
         )}
         {...props}
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          askFirst(event)
+        }}
+        onEscapeKeyDown={(event) => {
+          onEscapeKeyDown?.(event)
+          askFirst(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
       >
+        <FocusReturnMark onMark={markFocus} onOpen={watchContent} />
+        {/* Closes the window the way its own close button does, whether or not it shows one. */}
+        <DialogPrimitive.Close ref={closeRef} hidden tabIndex={-1} />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
@@ -77,6 +149,23 @@ function DialogContent({
             <span className="sr-only">{labels.close}</span>
           </DialogPrimitive.Close>
         )}
+        <AlertDialog open={asking} onOpenChange={setAsking}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{labels.dialog.discardTitle}</AlertDialogTitle>
+              <AlertDialogDescription>{labels.dialog.discardDescription}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{labels.dialog.keepEditing}</AlertDialogCancel>
+              <AlertDialogAction
+                className={buttonVariants({ variant: "destructive" })}
+                onClick={() => closeRef.current?.click()}
+              >
+                {labels.dialog.discard}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogPrimitive.Content>
     </DialogPortal>
   )

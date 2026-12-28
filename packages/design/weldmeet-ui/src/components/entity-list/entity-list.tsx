@@ -485,7 +485,7 @@ export function EntityList<T extends { id: string }>({
       {!hideTopBar && (
       <div className={cn("flex items-center justify-between gap-2 px-3 py-1.5 md:px-4 min-h-[53px] border-b border-border", topBarClassName)}>
         <div className="hidden md:flex items-center gap-2">
-          {!isMobile && !hideFilter && (
+          {!isMobile && !hideFilter && filterConfigs.length > 0 && (
             <FilterPills
               filters={activeFilters}
               filterConfigs={filterConfigs}

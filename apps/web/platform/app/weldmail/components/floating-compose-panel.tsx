@@ -597,8 +597,8 @@ function FloatingComposeOpen({
       toast.error(t.mail.composePage.noAccountSelected);
       return;
     }
-    // A forward has the original to send, so it needs no text of its own.
-    if (!composeData.forward && !userWrittenText(editorHtml)) {
+    // A forward has the original to send and a file can go on its own: neither needs text.
+    if (!composeData.forward && attachedFiles.length === 0 && !userWrittenText(editorHtml)) {
       toast.error(t.mail.composePage.enterMessage);
       return;
     }

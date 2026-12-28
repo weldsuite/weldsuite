@@ -242,7 +242,7 @@ export default function UnifiedMessagePage() {
   return (
     <MessageDetail
       // A reply being written belongs to its conversation: another one starts without it.
-      key={threadId}
+      key={threadId ?? selectedMessage.id}
       message={selectedMessage}
       thread={threadMessages}
       accountId={resolvedAccountId}

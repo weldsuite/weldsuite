@@ -724,6 +724,7 @@ export const weldchat = {
       channelHeader: 'Kanaal',
       whenHeader: 'Wanneer',
       typeLabel: 'Type',
+      groupBy: 'Groeperen op',
       groupByType: 'Type',
       groupByNone: 'Geen',
       otherGroup: 'Overig',
@@ -821,6 +822,7 @@ export const weldchat = {
       noLinkedEntity: 'Geen gekoppelde entiteit.',
     },
     bookmarksGroupBy: {
+      groupBy: 'Groeperen op',
       channel: 'Kanaal',
       none: 'Geen',
     },

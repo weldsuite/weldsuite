@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import type { LegalEntity, UpdateLegalEntityInput } from '@weldsuite/app-api-client/schemas/legal-entities';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -363,7 +363,7 @@ export function GeneralTab({ entity, canEdit }: Readonly<GeneralTabProps>) {
         </fieldset>
 
         {canEdit && (
-          <FloatingSaveBar
+          <SettingsSaveBar
             formId="legal-entity-general"
             dirty={form.formState.isDirty}
             saving={update.isPending}

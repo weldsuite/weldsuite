@@ -1211,7 +1211,7 @@ function AddEntryDialog({
       if (open) setShowAddDialog(true);
       else onClose();
     }}>
-      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false} confirmDiscard>
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-border">
           <DialogTitle className="text-base font-semibold">{editingEntryId ? tt.editTimeEntry : tt.logTime}</DialogTitle>
@@ -1523,7 +1523,7 @@ function StartTimerDialog({
 
   return (
     <Dialog open={showTimerDialog} onOpenChange={setShowTimerDialog}>
-      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[600px] p-0 gap-0 overflow-hidden" showCloseButton={false} confirmDiscard>
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-border">
           <DialogTitle className="text-base font-semibold">{tt.startTimer}</DialogTitle>

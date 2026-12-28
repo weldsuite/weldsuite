@@ -51,6 +51,8 @@ import { WorkspaceSlugCard } from './workspace-slug-card';
 import { WorkspaceNameSection } from './workspace-name-section';
 import { DeleteWorkspaceSection } from './delete-workspace-section';
 import { useCurrentMember } from '@/hooks/use-current-member';
+import { ReadOnlyNotice } from '@/components/settings/read-only-notice';
+import { useMayChange } from '@/hooks/use-may-change';
 import { LogoUpload } from './logo-upload';
 import { businessSettingsPayload, type BusinessSettingsFormValues } from './business-settings-payload';
 import { SettingsGeneralSkeleton } from '@/app/settings/skeletons';
@@ -130,6 +132,7 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
   const { organization } = useOrganization();
   const updateMutation = useUpdateWorkspaceSettings();
   const isSaving = updateMutation.isPending;
+  const canChange = useMayChange('general:update');
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [timezoneOpen, setTimezoneOpen] = useState(false);
   // What the API returned, before the form's defaults: a save sends only what differs from it.
@@ -220,10 +223,12 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
       // Only the fields the member changed: an untouched field never clears
       // what the default legal entity holds (TASK-1464).
       const payload = businessSettingsPayload(data, loadedValues.current);
-      if (Object.keys(payload).length > 0) await updateMutation.mutateAsync(payload);
+      const changed = Object.keys(payload).length > 0;
+      if (changed) await updateMutation.mutateAsync(payload);
       loadedValues.current = data;
       form.reset(data);
-      toast.success(t.settings.messages.settingsSaved);
+      // Enter in an unchanged form saves nothing, so it doesn't say it did.
+      if (changed) toast.success(t.settings.messages.settingsSaved);
       return true;
     } catch (error) {
       console.error('Error saving settings:', error);
@@ -272,6 +277,8 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
           <p className="text-muted-foreground">{ts.description}</p>
         </div>
 
+        {!canChange && <ReadOnlyNotice />}
+
         {notice}
 
         {/* Workspace name */}
@@ -284,6 +291,7 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
 
         <Separator />
 
+        <fieldset disabled={!canChange} className="min-w-0 space-y-8">
         {/* Company Logo */}
         <LogoUpload
           currentLogoUrl={logoUrl}
@@ -615,6 +623,8 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
             </div>
           </div>
         </div>
+
+        </fieldset>
 
         <FloatingSaveBar
           formId="business-settings"
