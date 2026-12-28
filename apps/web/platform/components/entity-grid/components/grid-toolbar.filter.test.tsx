@@ -160,4 +160,16 @@ describe('GridToolbar export', () => {
       expect(view.columns.map((column) => column.id)).toEqual(['name', 'status']);
     }
   });
+
+  it('leaves out a filter that has no value yet', async () => {
+    const onExportCSV = vi.fn((_view: GridExportView<unknown>) => Promise.resolve());
+    renderToolbar({ onExportCSV });
+    await addStatusFilter();
+    await findValueList();
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'sweep.entities.importExport' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /csv/i }));
+    await waitFor(() => expect(onExportCSV).toHaveBeenCalledOnce());
+    expect(onExportCSV.mock.calls[0]![0].filterFields).toEqual([]);
+  });
 });

@@ -110,7 +110,10 @@ export function GridToolbar({
   const exportView = (): GridExportView<unknown> => ({
     columns: visibleColumns,
     filterRows: (rows) => filterGridRows(rows, filters, columns),
-    filterFields: filters.map((filter) => filter.field),
+    // A filter still being built (no value yet) lets every row through: it does not count.
+    filterFields: filters
+      .filter((f) => f.operator && (!operatorNeedsValue(f.operator) || filterValueList(f.value).length > 0))
+      .map((f) => f.field),
   });
 
   const handleExportCSV = async () => {
