@@ -3546,6 +3546,7 @@ export const sweep = {
       "duplicateFailedToast": "Dupliceren van whiteboard mislukt",
       "duplicatedToast": "Whiteboard gedupliceerd",
       "inProject": "In welk project?",
+      "viewOnly": "Je kunt dit project alleen bekijken. Vraag een projectbeheerder om toegang om whiteboards toe te voegen.",
       "emptyDescription": "Maak uw eerste whiteboard om te beginnen.",
       "emptyTitle": "Geen whiteboards gevonden",
       "last3Months": "Laatste 3 maanden",

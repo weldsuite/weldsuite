@@ -3546,6 +3546,7 @@ export const sweep = {
       "duplicateFailedToast": "Failed to duplicate whiteboard",
       "duplicatedToast": "Whiteboard duplicated",
       "inProject": "In which project?",
+      "viewOnly": "You can only view this project. Ask a project admin for access to add whiteboards.",
       "emptyDescription": "Create your first whiteboard to get started.",
       "emptyTitle": "No whiteboards found",
       "last3Months": "Last 3 months",
