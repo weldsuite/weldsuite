@@ -18,7 +18,7 @@ use sea_orm::prelude::BigDecimal;
 use sea_orm::sea_query::{Expr, Func, OnConflict, Query, SelectStatement};
 use sea_orm::{
     ActiveValue, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, Insert, JoinType,
-    QueryFilter, QuerySelect, UpdateMany,
+    QueryFilter, QueryOrder, QuerySelect, UpdateMany,
 };
 use sqlx::{Acquire, PgConnection, Postgres};
 use time::{OffsetDateTime, PrimitiveDateTime};
@@ -556,6 +556,111 @@ async fn audit_and_roll_up_on<C: ConnectionTrait>(
             .await?;
     }
     Ok(())
+}
+
+/// The stock a putaway task lands.
+pub(crate) struct Landing {
+    pub(crate) product_id: String,
+    pub(crate) warehouse_id: String,
+    pub(crate) location_id: String,
+    pub(crate) quantity: i64,
+    pub(crate) reason: String,
+    pub(crate) task_id: String,
+    pub(crate) task_number: Option<String>,
+    pub(crate) user_id: String,
+}
+
+/// Add a putaway's stock to its location, with the audit row and the product's
+/// total. A putaway names no lot, so a product that tracks lots lands as well.
+/// `db` is a transaction's connection.
+pub(crate) async fn land_putaway<C: ConnectionTrait>(
+    db: &C,
+    landing: &Landing,
+) -> Result<(), LedgerError> {
+    use inventory::Column;
+    let quantity = i32::try_from(landing.quantity).map_err(|_| out_of_range("quantity"))?;
+    let now = weldsuite_db::utc_now();
+    let bucket: Option<(String, Option<String>, i32, Option<i32>)> = inventory::Entity::find()
+        .select_only()
+        .columns([
+            Column::Id,
+            Column::VariantId,
+            Column::QuantityOnHand,
+            Column::QuantityAllocated,
+        ])
+        .filter(Column::WarehouseId.eq(landing.warehouse_id.as_str()))
+        .filter(Column::ProductId.eq(landing.product_id.as_str()))
+        .filter(Column::LocationId.eq(landing.location_id.as_str()))
+        .filter(Column::DeletedAt.is_null())
+        .order_by_asc(Column::CreatedAt)
+        .order_by_asc(Column::Id)
+        .lock_exclusive()
+        .into_tuple()
+        .one(db)
+        .await?;
+    let (inventory_id, variant_id, previous) =
+        if let Some((id, variant_id, on_hand, allocated)) = bucket {
+            let new = on_hand
+                .checked_add(quantity)
+                .ok_or_else(|| out_of_range("quantity_on_hand"))?;
+            inventory::Entity::update_many()
+                .col_expr(Column::QuantityOnHand, Expr::value(new))
+                .col_expr(
+                    Column::QuantityAvailable,
+                    Expr::value(new - allocated.unwrap_or(0)),
+                )
+                .col_expr(Column::UpdatedAt, Expr::value(now))
+                .filter(Column::Id.eq(id.as_str()))
+                .exec(db)
+                .await?;
+            (id, variant_id, on_hand)
+        } else {
+            let id = generate_id("inv");
+            inventory::Entity::insert(inventory::ActiveModel {
+                id: ActiveValue::Set(id.clone()),
+                warehouse_id: ActiveValue::Set(landing.warehouse_id.clone()),
+                location_id: ActiveValue::Set(Some(landing.location_id.clone())),
+                product_id: ActiveValue::Set(landing.product_id.clone()),
+                quantity_on_hand: ActiveValue::Set(quantity),
+                quantity_allocated: ActiveValue::Set(Some(0)),
+                quantity_available: ActiveValue::Set(Some(quantity)),
+                quantity_incoming: ActiveValue::Set(Some(0)),
+                quantity_outgoing: ActiveValue::Set(Some(0)),
+                status: ActiveValue::Set(Some("available".to_owned())),
+                is_quarantined: ActiveValue::Set(Some(false)),
+                quality_status: ActiveValue::Set(Some("passed".to_owned())),
+                received_date: ActiveValue::Set(Some(now)),
+                created_at: ActiveValue::Set(now),
+                updated_at: ActiveValue::Set(now),
+                ..Default::default()
+            })
+            .exec_without_returning(db)
+            .await?;
+            (id, None, 0)
+        };
+    let previous = i64::from(previous);
+    let adjustment = Audit {
+        inventory_id: &inventory_id,
+        product_id: &landing.product_id,
+        variant_id: variant_id.as_deref(),
+        warehouse_id: &landing.warehouse_id,
+        location_id: Some(&landing.location_id),
+        lot_number: None,
+        kind: "increase",
+        previous,
+        adjustment: landing.quantity,
+        new: previous + landing.quantity,
+        batch_number: None,
+        reason: Some(&landing.reason),
+        reason_code: None,
+        notes: None,
+        performed_by: Some(&landing.user_id),
+        source_type: "putaway",
+        source_id: Some(&landing.task_id),
+        source_number: landing.task_number.as_deref(),
+    }
+    .row(&generate_id("adj"), now)?;
+    audit_and_roll_up_on(db, adjustment, landing.product_id.clone(), variant_id, now).await
 }
 
 /// What the audit row records.

@@ -2096,6 +2096,7 @@
     "This provider does not support issue sync",
     "This provider has no issue sync: only \"off\" is accepted",
     "This publishable key cannot be used from this origin",
+    "This putaway task is already completed or cancelled",
     "This range is older than the history your plan includes.",
     "This record is managed by WeldReach. Disconnect the domain in WeldReach first.",
     "This report is already published",

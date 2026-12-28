@@ -2485,6 +2485,7 @@
   "This provider does not support issue sync": "Deze provider ondersteunt geen issuesynchronisatie",
   "This provider has no issue sync: only \"off\" is accepted": "Deze provider heeft geen issuesynchronisatie: alleen \"off\" wordt geaccepteerd",
   "This publishable key cannot be used from this origin": "Deze publiceerbare sleutel kan niet vanaf deze origin worden gebruikt",
+  "This putaway task is already completed or cancelled": "Deze wegzettaak is al voltooid of geannuleerd",
   "This range is older than the history your plan includes.": "Deze periode ligt verder terug dan de geschiedenis die je abonnement bevat.",
   "This record is managed by WeldReach. Disconnect the domain in WeldReach first.": "Dit record wordt beheerd door WeldReach. Ontkoppel eerst het domein in WeldReach.",
   "This report is already published": "Dit rapport is al gepubliceerd",

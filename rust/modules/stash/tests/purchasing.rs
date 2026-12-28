@@ -1981,3 +1981,43 @@ async fn an_order_refuses_a_bad_date_and_a_negative_amount() {
         assert_eq!(body["error"]["issues"][0]["path"], json!([key]), "{body}");
     }
 }
+
+#[tokio::test]
+async fn a_putaway_completed_twice_lands_its_stock_once() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let h = harness(db.clone(), ALL);
+    let product = fx.product("p", false).await;
+    let warehouse = fx.warehouse("w", false).await;
+    let location = fx.location("loc", &warehouse).await;
+    let (status, body) = h
+        .call(
+            "POST",
+            "/putaway",
+            Some(json!({ "warehouseId": warehouse, "productId": product, "quantity": 3 })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let task = body["data"]["id"].as_str().expect("task").to_owned();
+
+    let path = format!("/putaway/{task}/complete");
+    let done = || h.call("PATCH", &path, Some(json!({ "locationId": location })));
+    let (first, second) = tokio::join!(done(), done());
+    let mut statuses = [first.0, second.0];
+    statuses.sort();
+    assert_eq!(statuses, [StatusCode::OK, StatusCode::CONFLICT]);
+    assert_eq!(fx.on_hand(&product, &warehouse).await, 3);
+    // The product's own total follows.
+    let total: i32 = sqlx::query_scalar("select inventory_quantity from products where id = $1")
+        .bind(&product)
+        .fetch_one(&db)
+        .await
+        .expect("product");
+    assert_eq!(total, 3);
+
+    // A completed task is not started again.
+    let (status, _) = h
+        .call("PATCH", &format!("/putaway/{task}/start"), None)
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+}
