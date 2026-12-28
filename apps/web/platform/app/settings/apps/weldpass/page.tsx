@@ -70,6 +70,9 @@ function OfflineCopySetting() {
   );
 }
 
+/** Revoke stays in view at the right edge when the table is wider than the screen. */
+const REVOKE_COLUMN = 'sticky right-0 bg-background';
+
 function DevicesSection() {
   const { t } = useI18n();
   const td = t.settings.weldpass.devices;
@@ -98,7 +101,7 @@ function DevicesSection() {
       {devices && (
         // A focusable, named section (a region landmark), so the table scrolls by keyboard on a narrow screen.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <section tabIndex={0} aria-labelledby="weldpass-devices-caption" className="rounded-md border">
+        <section tabIndex={0} aria-labelledby="weldpass-devices-caption" className="@container overflow-hidden rounded-md border">
           <Table>
             <caption id="weldpass-devices-caption" className="sr-only">
               {td.caption}
@@ -106,13 +109,11 @@ function DevicesSection() {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">{td.name}</TableHead>
-                {canManage && <TableHead scope="col">{td.owner}</TableHead>}
-                <TableHead scope="col">{td.platform}</TableHead>
-                <TableHead scope="col">{td.appVersion}</TableHead>
-                <TableHead scope="col">{td.added}</TableHead>
+                <TableHead scope="col" className="hidden @lg:table-cell">{td.platform}</TableHead>
+                <TableHead scope="col" className="hidden @xl:table-cell">{td.added}</TableHead>
                 <TableHead scope="col">{td.lastSync}</TableHead>
                 <TableHead scope="col">{td.status}</TableHead>
-                <TableHead scope="col">
+                <TableHead scope="col" className={REVOKE_COLUMN}>
                   <span className="sr-only">{td.revoke}</span>
                 </TableHead>
               </TableRow>
@@ -120,7 +121,7 @@ function DevicesSection() {
             <TableBody>
               {devices.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={canManage ? 8 : 7} className="h-24 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
                     {td.empty}
                   </TableCell>
                 </TableRow>
@@ -129,17 +130,29 @@ function DevicesSection() {
                 const active = !device.revokedAt;
                 return (
                   <TableRow key={device.id}>
-                    <TableHead scope="row" className="whitespace-nowrap font-medium">
-                      {device.name}
+                    {/* The owner sits under the name and the version under the platform:
+                        columns of their own do not fit the settings width. */}
+                    <TableHead scope="row" className="h-auto max-w-40 py-2 font-medium">
+                      <span className="block truncate" title={device.name}>
+                        {device.name}
+                      </span>
+                      {canManage && (
+                        <span className="block truncate text-xs font-normal text-muted-foreground">
+                          <span className="sr-only">{td.owner}: </span>
+                          {device.userName || device.userEmail || device.userId}
+                        </span>
+                      )}
                     </TableHead>
-                    {canManage && (
-                      <TableCell className="whitespace-nowrap">
-                        {device.userName || device.userEmail || device.userId}
-                      </TableCell>
-                    )}
-                    <TableCell>{td.platforms[device.platform]}</TableCell>
-                    <TableCell>{device.appVersion ?? '—'}</TableCell>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell className="hidden @lg:table-cell">
+                      <span className="block">{td.platforms[device.platform]}</span>
+                      {device.appVersion && (
+                        <span className="block text-xs text-muted-foreground">
+                          <span className="sr-only">{td.appVersion}: </span>
+                          {device.appVersion}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="hidden whitespace-nowrap @xl:table-cell">
                       <TimeAgo value={device.createdAt} />
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
@@ -150,7 +163,7 @@ function DevicesSection() {
                         {active ? td.statusActive : td.statusRevoked}
                       </SoftBadge>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className={`${REVOKE_COLUMN} text-right`}>
                       {active && (
                         <Button
                           variant="outline"
@@ -223,7 +236,7 @@ export default function WeldPassSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
         <p className="text-muted-foreground">{ts.description}</p>
       </div>
-      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} />
+      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} overflow="dropdown" />
       {activeTab === 'offline' && (
         <div className="space-y-8">
           <OfflineCopySetting />

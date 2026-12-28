@@ -149,12 +149,12 @@ export default function AddEntityPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="col-span-2">
+      <div className="grid grid-cols-2 items-start gap-4">
+        <div className="col-span-2 space-y-2">
           <Label>{te.displayName}</Label>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={te.displayNamePlaceholders[jurisdictionCode] ?? te.displayNamePlaceholder} />
         </div>
-        <div className="col-span-2">
+        <div className="col-span-2 space-y-2">
           <Label>{te.legalName}</Label>
           <Input
             value={legalName}
@@ -163,7 +163,7 @@ export default function AddEntityPage() {
           />
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label>{te.entityType}</Label>
           <Select value={entityType} onValueChange={setEntityType}>
             <SelectTrigger><SelectValue /></SelectTrigger>
@@ -175,12 +175,12 @@ export default function AddEntityPage() {
           </Select>
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label>{te.jurisdiction}</Label>
           {jurisdictionPicker}
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label>{te.baseCurrency}</Label>
           <Select value={baseCurrency} onValueChange={setBaseCurrency}>
             <SelectTrigger><SelectValue /></SelectTrigger>
@@ -190,7 +190,7 @@ export default function AddEntityPage() {
           </Select>
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label>{isIndia ? st('sweep.weldbooks.createEntity.gstinLabel') : te.vatNumber}</Label>
           <Input
             value={vatNumber}
@@ -203,7 +203,7 @@ export default function AddEntityPage() {
           />
         </div>
 
-        <div className="col-span-2">
+        <div className="col-span-2 space-y-2">
           <Label>{isIndia ? st('sweep.weldbooks.createEntity.panLabel') : te.registrationNumber}</Label>
           <Input
             value={registrationNumber}
@@ -224,7 +224,7 @@ export default function AddEntityPage() {
           )}
         </div>
 
-        <div className="col-span-2">
+        <div className="col-span-2 space-y-2">
           <Label>{isIndia ? st('sweep.weldbooks.createEntity.bankAccountLabel') : te.ibanLabel}</Label>
           <Input
             value={iban}
@@ -233,7 +233,7 @@ export default function AddEntityPage() {
             // i18n-ignore: format sample
             placeholder={isIndia ? te.accountNumberIfscPlaceholder : 'NL91 ABNA 0417 1643 00'}
           />
-          {ibanInvalid && <p className="mt-1 text-sm text-destructive">{t.accounting.contacts.ibanInvalid}</p>}
+          {ibanInvalid && <p className="text-sm text-destructive">{t.accounting.contacts.ibanInvalid}</p>}
         </div>
 
         <label className="flex items-center gap-2 col-span-2">

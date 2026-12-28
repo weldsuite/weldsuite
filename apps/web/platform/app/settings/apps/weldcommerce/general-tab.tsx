@@ -104,7 +104,7 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
         <form onSubmit={save} noValidate className="max-w-2xl space-y-10">
           <fieldset disabled={!canUpdate} className="space-y-10 border-0 p-0">
             <SettingsSection title={t.sectionNumbering} description={t.sectionNumberingDescription}>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid items-start gap-4 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="orderNumberPrefix"

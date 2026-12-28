@@ -116,6 +116,7 @@ export const helpdesk = {
     notSet: {
       title: 'No hay horario comercial definido',
       description: 'Hasta que lo guardes, las políticas de SLA con "Horario comercial del servicio de asistencia" cuentan las 24 horas, incluidas noches, fines de semana y festivos.',
+      saveShown: 'Guardar este horario',
     },
     slaNote: 'Cada política elige qué horas cuentan en',
     slaLink: 'Políticas de SLA',

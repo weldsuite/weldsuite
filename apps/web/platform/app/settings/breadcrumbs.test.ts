@@ -28,6 +28,16 @@ describe('buildBreadcrumbSegments', () => {
     expect(labels('/settings/business')).toEqual([en.settings.title, 'Business Settings']);
   });
 
+  it('leaves the id of a role or custom object out until its page has named it', () => {
+    expect(labels('/settings/custom-objects/cobj_1')).toEqual([en.settings.title, en.settings.menu.customObjects]);
+    expect(labels('/settings/desktop')).toEqual([en.settings.title, en.settings.menu.desktopApp]);
+    const named = buildBreadcrumbSegments('/settings/roles/role_1', en.settings.title, en.settings.menu, {
+      '/settings/roles': 'Roles',
+      '/settings/roles/role_1': 'Bookkeeper',
+    });
+    expect(named.slice(1)).toEqual([{ label: 'Roles', href: '/settings/roles' }, { label: 'Bookkeeper' }]);
+  });
+
   it('follows the active locale', () => {
     const segments = buildBreadcrumbSegments('/settings/general', nl.settings.title, nl.settings.menu);
     expect(segments.at(-1)?.label).toBe(nl.settings.menu.businessSettings);

@@ -119,6 +119,7 @@ export const helpdesk = {
       notSet: {
         title: 'Er zijn geen openingstijden ingesteld',
         description: 'Zolang je ze niet opslaat, telt SLA-beleid op "Openingstijden van de helpdesk" de klok rond, ook nachten, weekenden en feestdagen.',
+        saveShown: 'Deze tijden opslaan',
       },
       slaNote: 'Beleid kiest welke uren meetellen onder',
       slaLink: 'SLA-beleid',

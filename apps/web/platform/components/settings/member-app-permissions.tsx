@@ -21,7 +21,7 @@ import {
   PermissionSectionNav,
   SectionIcon,
   WORKSPACE_SECTION_ID,
-  extraActionLabel,
+  extraPermissionLabel,
   filterSections,
   usePermissionSections,
   type MatrixPermission,
@@ -232,8 +232,8 @@ export function MemberAppPermissions({
               }
               renderExtra={(perm, object) => (
                 <span className="flex items-center gap-1.5 text-sm">
-                  {renderToggle(perm, `${extraActionLabel(perm.action, t)} ${object.objectName}`)}
-                  <span className="text-muted-foreground">{extraActionLabel(perm.action, t)}</span>
+                  {renderToggle(perm, `${extraPermissionLabel(perm, object, t)} ${object.objectName}`)}
+                  <span className="text-muted-foreground">{extraPermissionLabel(perm, object, t)}</span>
                 </span>
               )}
             />

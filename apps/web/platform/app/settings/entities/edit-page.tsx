@@ -9,6 +9,7 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
@@ -92,7 +93,8 @@ interface EntitySchemaMessages {
   br: BrEntityErrorMessages;
 }
 
-function createEntitySchema(messages: EntitySchemaMessages, isUs: boolean, isBr: boolean) {
+/** `ownCompanyFields`: the form shows the address and contact fields, so what they hold is checked. */
+function createEntitySchema(messages: EntitySchemaMessages, isUs: boolean, isBr: boolean, ownCompanyFields: boolean) {
   // The US values are only checked on a US entity; other jurisdictions carry unused defaults.
   const us: z.ZodType<UsEntityValues, UsEntityValues> = isUs
     ? createUsEntitySchema(messages, { requireType: false })
@@ -104,7 +106,9 @@ function createEntitySchema(messages: EntitySchemaMessages, isUs: boolean, isBr:
     entityType: z.string(),
     fiscalYearStart: z.string(),
     address: addressSchema,
-    email: z.string().trim().email(messages.invalidEmail).optional().or(z.literal('')),
+    email: ownCompanyFields
+      ? z.string().trim().email(messages.invalidEmail).optional().or(z.literal(''))
+      : z.string().optional(),
     phone: z.string().optional(),
     website: z.string().optional(),
     bankName: z.string().optional(),
@@ -137,7 +141,7 @@ function createEntitySchema(messages: EntitySchemaMessages, isUs: boolean, isBr:
       { br: ['br'], cnpj: ['taxId'], ie: ['registrationNumber'] },
     );
     const cep = values.address.postalCode?.trim();
-    if (cep && !normalizeCep(cep)) {
+    if (ownCompanyFields && cep && !normalizeCep(cep)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['address', 'postalCode'], message: messages.br.cep });
     }
   });
@@ -206,6 +210,9 @@ interface EntityPayloadOptions {
   isBr: boolean;
   ibanBanking: boolean;
   taxIdField: 'vatNumber' | 'einOrSsn';
+  /** Whether the form changed them: Legal entities keeps more of an address and a contact than this form knows. */
+  addressChanged: boolean;
+  contactChanged: boolean;
 }
 
 /**
@@ -270,15 +277,17 @@ function ownerVatNumberPayload(values: EntityFormValues): Pick<UpdateAccountingE
 function entityUpdatePayload(
   values: EntityFormValues,
   entity: AccountingEntity,
-  { isUs, isBr, ibanBanking, taxIdField }: EntityPayloadOptions,
+  { isUs, isBr, ibanBanking, taxIdField, addressChanged, contactChanged }: EntityPayloadOptions,
 ): UpdateAccountingEntityInput {
   const taxIdentifiers = changedTaxIdentifiers(values, entity, { isUs, taxIdField });
 
   const payload: UpdateAccountingEntityInput = {
     name: values.name.trim(),
     legalName: trimmed(values.legalName),
-    address: cleanPostalAddress(values.address) ?? {},
-    contact: compact({ email: values.email, phone: values.phone, website: values.website }),
+    ...(addressChanged ? { address: cleanPostalAddress(values.address) ?? {} } : {}),
+    ...(contactChanged
+      ? { contact: compact({ email: values.email, phone: values.phone, website: values.website }) }
+      : {}),
     bankDetails: bankDetailsPayload(values, entity, ibanBanking),
   };
   if (isUs) {
@@ -313,6 +322,7 @@ export default function EditEntityPage() {
   const { data: jurisdictions } = useAccountingJurisdictions();
   const canUpdate = useCan('entities:update');
   const canRevealTaxIds = useCan('tax_ids:reveal');
+  const canSeeLegalEntities = useCan('legal_entities:read');
 
   const entity = entityQuery.data;
   const jurisdictionCode = entity?.jurisdictionCode?.toUpperCase() ?? null;
@@ -393,6 +403,7 @@ export default function EditEntityPage() {
           active={activeTab === 'details'}
           canUpdate={canUpdate}
           canRevealTaxIds={canRevealTaxIds}
+          canSeeLegalEntities={canSeeLegalEntities}
           language={language || 'en'}
           taxIdField={terminology.taxId === 'ein' ? 'einOrSsn' : 'vatNumber'}
           taxIdLabel={labels.taxId}
@@ -416,6 +427,8 @@ interface EntityDetailsFormProps {
   active: boolean;
   canUpdate: boolean;
   canRevealTaxIds: boolean;
+  /** The address and contact details are edited in Legal entities; only who can't open that edits them here. */
+  canSeeLegalEntities: boolean;
   language: string;
   taxIdField: 'vatNumber' | 'einOrSsn';
   taxIdLabel: string;
@@ -430,6 +443,7 @@ function EntityDetailsForm({
   active,
   canUpdate,
   canRevealTaxIds,
+  canSeeLegalEntities,
   language,
   taxIdField,
   taxIdLabel,
@@ -469,8 +483,9 @@ function EntityDetailsForm({
         },
         isUs,
         isBr,
+        !canSeeLegalEntities,
       ),
-    [isBr, t.weldbooksBr.entity.errors, t.accounting.contacts.ibanInvalid, te.nameRequired, te.invalidEmail, tu.entityTypeRequired, tu.classificationRequired, tu.einInvalidFormat, tu.einInvalidPrefix, tu.ssnInvalid, tn.numberInvalid, isUs],
+    [canSeeLegalEntities, isBr, t.weldbooksBr.entity.errors, t.accounting.contacts.ibanInvalid, te.nameRequired, te.invalidEmail, tu.entityTypeRequired, tu.classificationRequired, tu.einInvalidFormat, tu.einInvalidPrefix, tu.ssnInvalid, tn.numberInvalid, isUs],
   );
   const initial = useMemo(() => toFormValues(entity, taxIdField, usEntityTypes), [entity, taxIdField, usEntityTypes]);
 
@@ -491,8 +506,18 @@ function EntityDetailsForm({
   }, [language]);
   const disabled = !canUpdate || updateEntity.isPending;
 
+  // Read while rendering: react-hook-form only tracks what a render reads.
+  const { dirtyFields, errors } = form.formState;
+
   const submit = async (values: EntityFormValues) => {
-    const payload = entityUpdatePayload(values, entity, { isUs, isBr, ibanBanking, taxIdField });
+    const payload = entityUpdatePayload(values, entity, {
+      isUs,
+      isBr,
+      ibanBanking,
+      taxIdField,
+      addressChanged: Boolean(dirtyFields.address),
+      contactChanged: Boolean(dirtyFields.email || dirtyFields.phone || dirtyFields.website),
+    });
 
     try {
       const res = await updateEntity.mutateAsync({ id: entity.id, data: payload });
@@ -513,7 +538,6 @@ function EntityDetailsForm({
     }
   };
 
-  const errors = form.formState.errors;
   const state = form.watch('address.state');
   const entityType = form.watch('entityType');
   // Only a sole trader files VAT under another number than their VAT ID.
@@ -660,44 +684,62 @@ function EntityDetailsForm({
           />
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{te.address}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Controller
-              control={form.control}
-              name="address"
-              render={({ field }) => (
-                <AddressFields idPrefix="entity-address" value={field.value} onChange={field.onChange} disabled={disabled} />
-              )}
-            />
-            {errors.address?.postalCode?.message && (
-              <p className="mt-2 text-sm text-destructive">{errors.address.postalCode.message}</p>
-            )}
-          </CardContent>
-        </Card>
+        {canSeeLegalEntities ? (
+          <InfoBanner
+            variant="neutral"
+            title={te.companyDetailsTitle}
+            action={
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/settings/legal-entities/$id" params={{ id: entity.id }}>
+                  {te.openLegalEntity}
+                </Link>
+              </Button>
+            }
+          >
+            {te.companyDetailsDescription}
+          </InfoBanner>
+        ) : (
+          <>
+            <Card>
+              <CardHeader>
+                <CardTitle>{te.address}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Controller
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <AddressFields idPrefix="entity-address" value={field.value} onChange={field.onChange} disabled={disabled} />
+                  )}
+                />
+                {errors.address?.postalCode?.message && (
+                  <p className="mt-2 text-sm text-destructive">{errors.address.postalCode.message}</p>
+                )}
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{te.contact}</CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="entity-email">{te.email}</Label>
-              <Input id="entity-email" type="email" disabled={disabled} {...form.register('email')} />
-              {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="entity-phone">{te.phone}</Label>
-              <Input id="entity-phone" type="tel" disabled={disabled} {...form.register('phone')} />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="entity-website">{te.website}</Label>
-              <Input id="entity-website" type="url" disabled={disabled} {...form.register('website')} />
-            </div>
-          </CardContent>
-        </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>{te.contact}</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="entity-email">{te.email}</Label>
+                  <Input id="entity-email" type="email" disabled={disabled} {...form.register('email')} />
+                  {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="entity-phone">{te.phone}</Label>
+                  <Input id="entity-phone" type="tel" disabled={disabled} {...form.register('phone')} />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="entity-website">{te.website}</Label>
+                  <Input id="entity-website" type="url" disabled={disabled} {...form.register('website')} />
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
 
         {!isUs && (
           <Card>

@@ -43,6 +43,7 @@ import { useAppLicence } from '@/components/partner/use-app-licence';
 import { isNotLicensedError } from '@/lib/partner/api-errors';
 import { AppAccessControls } from '../app-access-controls';
 import { getConsolidatedCategory } from '../app-categories';
+import { appDescription } from '../app-description';
 import { isOutsidePlan, PlanLockNotice } from '../plan-lock';
 import { useAppAccessGate } from '../use-app-access-gate';
 import { AppGallery } from './app-gallery';
@@ -102,7 +103,7 @@ function AppIcon({ code, size }: Readonly<{ code: string; size: 'lg' | 'md' | 's
 
 
 /** One of the other apps: icon, name and maker, the tagline under it, an arrow on hover. */
-function OtherAppCard({ app, byLabel }: Readonly<{ app: AvailableApp; byLabel: string }>) {
+function OtherAppCard({ app, byLabel, description }: Readonly<{ app: AvailableApp; byLabel: string; description: string }>) {
   return (
     <Link href={`/appstore/${app.code}`} className="group relative flex flex-col gap-3.5 overflow-hidden rounded-2xl border border-border p-5">
       <span aria-hidden className="pointer-events-none absolute inset-0 bg-muted opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-80" />
@@ -116,7 +117,7 @@ function OtherAppCard({ app, byLabel }: Readonly<{ app: AvailableApp; byLabel: s
         </div>
         <ArrowRight aria-hidden className="size-3.5 shrink-0 -translate-x-0.5 text-foreground opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
       </div>
-      <p className="relative line-clamp-2 text-sm leading-5 font-medium text-muted-foreground">{app.description}</p>
+      <p className="relative line-clamp-2 text-sm leading-5 font-medium text-muted-foreground">{description}</p>
     </Link>
   );
 }
@@ -315,7 +316,7 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
                       </h1>
                       {betaAppCodes?.has(app.code) && <BetaBadge variant="inline" />}
                     </div>
-                    <p className={cn('pt-3 text-xl leading-[26px] font-medium tracking-[-0.01em] text-foreground', installControls && 'pb-7')}>{app.description}</p>
+                    <p className={cn('pt-3 text-xl leading-[26px] font-medium tracking-[-0.01em] text-foreground', installControls && 'pb-7')}>{appDescription(app, t.appstore.descriptions)}</p>
                     {installControls}
                   </div>
                 </div>
@@ -417,7 +418,7 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
                 <h3 className={cn(OVERLINE, 'col-[2/-2]')}>{format(t.appstore.otherApps, { category: categoryLabel[group] ?? group })}</h3>
                 <div className="col-[2/-2] grid gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
                   {otherApps.map((other) => (
-                    <OtherAppCard key={other.code} app={other} byLabel={format(t.appstore.byProvider, { provider: other.provider })} />
+                    <OtherAppCard key={other.code} app={other} byLabel={format(t.appstore.byProvider, { provider: other.provider })} description={appDescription(other, t.appstore.descriptions)} />
                   ))}
                 </div>
               </aside>

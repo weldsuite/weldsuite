@@ -130,12 +130,14 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
   const isDark = resolvedTheme === 'dark';
   const [showWorkspaces, setShowWorkspaces] = React.useState(false);
   const activeAppRef = React.useRef<HTMLButtonElement>(null);
+  const activeItemRef = React.useRef<HTMLButtonElement>(null);
 
-  // Scroll active app icon into view when the menu opens
+  // Scroll the active app icon and the open page's menu item into view when the menu opens
   React.useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
         activeAppRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        activeItemRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
       }, 150);
       return () => clearTimeout(timer);
     }
@@ -424,6 +426,8 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
                       return (
                         <Button
                           key={item.href}
+                          ref={isActive ? activeItemRef : undefined}
+                          aria-current={isActive ? 'page' : undefined}
                           variant="ghost"
                           onClick={() => handleMenuItemClick(item.href)}
                           className={cn(
