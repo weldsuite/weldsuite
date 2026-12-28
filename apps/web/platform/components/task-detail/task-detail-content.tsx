@@ -93,7 +93,7 @@ import { EmojiPicker } from '@/app/weldchat/components/emoji-picker';
 import { MentionAutocomplete, type MentionSelection } from '@/app/weldchat/components/mention-autocomplete';
 import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useLinkedRepos } from '@/hooks/queries/use-github-queries';
-import { readDraft } from '@/lib/unsent-drafts';
+import { subtaskDrafts } from '@/lib/unsent-drafts';
 import { InlineSubtaskInput } from './inline-subtask-input';
 import { TaskDurationField } from './task-duration-field';
 import { TaskSourceHr } from './task-source-hr';
@@ -2085,12 +2085,12 @@ export function SubtasksSection({
   const t = useTranslations();
   const subtaskDraftKey = `subtask:${currentTaskId ?? ''}`;
   const [collapsed, setCollapsed] = useState(false);
-  const [isAdding, setIsAdding] = useState(() => readDraft(subtaskDraftKey) !== null);
+  const [isAdding, setIsAdding] = useState(() => subtaskDrafts.read(subtaskDraftKey) !== null);
   // The panel stays mounted while it moves between tasks: the field belongs to the task it was opened for.
   const [addingFor, setAddingFor] = useState(subtaskDraftKey);
   if (addingFor !== subtaskDraftKey) {
     setAddingFor(subtaskDraftKey);
-    setIsAdding(readDraft(subtaskDraftKey) !== null);
+    setIsAdding(subtaskDrafts.read(subtaskDraftKey) !== null);
   }
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   // `subtasks` can carry the whole subtree (rows below depth 0); the count

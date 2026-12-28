@@ -43,7 +43,7 @@ import { THREAD_SUGGESTION_DEPTH, stashThreadDraft, takeThreadDraft } from './re
 import { TypingIndicator } from './typing-indicator';
 import { useClipRecorder } from '@/hooks/weldchat/use-clip-recorder';
 import { useDraftAutosave } from '@/hooks/weldchat/use-draft-autosave';
-import { keepDraft, readDraft } from '@/lib/unsent-drafts';
+import { createDraftStore } from '@/lib/unsent-drafts';
 import { useKeepFailedMessage } from '@/hooks/weldchat/use-keep-failed-message';
 import type { ChatAttachment, ChatClipAttachment } from '@weldsuite/db/schema';
 import { renderChatTokens, encodeEntityToken, dropFileTokens, fileTokenIds } from '../lib/render-tokens';
@@ -189,6 +189,8 @@ interface KeptMessage {
   content: string;
   attachments: MessageAttachment[];
 }
+
+const keptMessages = createDraftStore<KeptMessage>();
 
 /** Bar positions of the recording waveform; each bar keeps its slot as the levels scroll. */
 const WAVEFORM_SLOTS = Array.from({ length: 60 }, (_, slot) => slot);
@@ -339,7 +341,7 @@ export function MessageInput({
 
   // No channel to keep a draft in yet: what was typed for this record comes back.
   useEffect(() => {
-    const kept = unsentKey ? readDraft<KeptMessage>(unsentKey) : null;
+    const kept = unsentKey ? keptMessages.read(unsentKey) : null;
     if (!kept || !editorRef.current || editorHasContent(editorRef.current)) return;
     for (const att of kept.attachments) knownFilesRef.current.set(att.id, att);
     const placed = new Set(fileTokenIds(kept.content));
@@ -350,7 +352,7 @@ export function MessageInput({
   useEffect(() => {
     if (!unsentKey) return;
     const empty = !content.trim() && allAttachments.length === 0;
-    keepDraft<KeptMessage>(unsentKey, empty ? null : { content, attachments: allAttachments });
+    keptMessages.keep(unsentKey, empty ? null : { content, attachments: allAttachments });
   }, [unsentKey, content, allAttachments]);
   useEffect(() => {
     const map = new Map<string, string>();
@@ -649,9 +651,9 @@ export function MessageInput({
       const target = replyTo;
       Promise.resolve(onSubmitOverride({ content: trimmed, mentions: extractMentions(trimmed), attachments: outgoing })).catch(() => {
         const editor = editorRef.current;
-        if (!editor && unsentKey && !readDraft<KeptMessage>(unsentKey)) {
+        if (!editor && unsentKey && !keptMessages.read(unsentKey)) {
           // Another record is open by now: the message waits for the person to come back.
-          keepDraft<KeptMessage>(unsentKey, { content: trimmed, attachments: outgoing });
+          keptMessages.keep(unsentKey, { content: trimmed, attachments: outgoing });
         }
         if (!editor || editorHasContent(editor)) return;
         knownFilesRef.current = files;

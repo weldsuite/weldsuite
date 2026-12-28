@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { keepDraft, readDraft } from '@/lib/unsent-drafts';
+import { subtaskDrafts } from '@/lib/unsent-drafts';
 import { Input } from '@weldsuite/ui/components/input';
 
 interface InlineSubtaskInputProps {
@@ -29,7 +29,7 @@ interface InlineSubtaskInputProps {
  * alone would let typed characters land in the chat instead.
  */
 export function InlineSubtaskInput({ placeholder, draftKey, onSubmit, onCancel }: Readonly<InlineSubtaskInputProps>) {
-  const [title, setTitle] = useState(() => readDraft<string>(draftKey) ?? '');
+  const [title, setTitle] = useState(() => subtaskDrafts.read(draftKey) ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
   // Set once the field has been cancelled, so Escape + blur only close it once.
   const doneRef = useRef(false);
@@ -43,7 +43,7 @@ export function InlineSubtaskInput({ placeholder, draftKey, onSubmit, onCancel }
 
   const changeTitle = (next: string) => {
     setTitle(next);
-    keepDraft(draftKey, next.trim() ? next : null);
+    subtaskDrafts.keep(draftKey, next.trim() ? next : null);
   };
 
   const submit = () => {
@@ -58,7 +58,7 @@ export function InlineSubtaskInput({ placeholder, draftKey, onSubmit, onCancel }
   const cancel = () => {
     if (doneRef.current) return;
     doneRef.current = true;
-    keepDraft(draftKey, null);
+    subtaskDrafts.keep(draftKey, null);
     onCancel();
   };
 
