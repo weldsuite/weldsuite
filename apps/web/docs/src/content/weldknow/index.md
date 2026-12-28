@@ -33,6 +33,8 @@ The sidebar has up to three sections:
 | **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |
 | **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |
 
+Below the sections you find [**Analytics**](/weldknow/analytics) and, if you may restore pages, **Trash**.
+
 Point at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.
 
 When WeldKnow is still empty it offers **New teamspace** (when there is no teamspace yet) or **New page** (when there are no pages yet).
@@ -68,6 +70,7 @@ If WeldKnow says you don't have access, ask a workspace admin to give your role 
 | --- | --- |
 | [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |
 | [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |
+| [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |
 
 ---
 

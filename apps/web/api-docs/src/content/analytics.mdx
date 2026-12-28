@@ -1,12 +1,12 @@
 export const metadata = {
   title: 'App analytics',
   description:
-    'Read the business numbers of WeldSuite apps through the external API: the metric catalogue of WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign, WeldCommerce, WeldReach, WeldHR and WeldAds, and any metric as a total, a series or a breakdown.',
+    'Read the business numbers of WeldSuite apps through the external API: the metric catalogue of WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign, WeldCommerce, WeldReach, WeldHR, WeldAds, WeldCall, WeldMeet, WeldCalendar, WeldMerge, WeldKnow, WeldChat and WeldData, and any metric as a total, a series or a breakdown.',
 }
 
 # App analytics
 
-Every app with an Analytics page counts its numbers from one metric catalogue: won deals and pipeline in WeldCRM, mail received and reply times in WeldMail, stock and picking in WeldStash, responses in WeldForms, signature requests in WeldSign, sales in WeldCommerce, outreach in WeldReach, headcount and absence in WeldHR, campaigns in WeldAds. Through the API an integration lists those metrics and reads any of them for a date range: as a total compared with the previous period, as a series by day, week or month, or broken down by a dimension such as owner or warehouse. Everything is read-only and requires the `analytics:read` scope. {{ className: 'lead' }}
+Every app with an Analytics page counts its numbers from one metric catalogue: won deals and pipeline in WeldCRM, mail received and reply times in WeldMail, stock and picking in WeldStash, responses in WeldForms, signature requests in WeldSign, sales in WeldCommerce, outreach in WeldReach, headcount and absence in WeldHR, campaigns in WeldAds, phone calls in WeldCall, meetings in WeldMeet, bookings and events in WeldCalendar, pull requests and issues in WeldMerge, pages in WeldKnow, messages in WeldChat, leads in WeldData. Through the API an integration lists those metrics and reads any of them for a date range: as a total compared with the previous period, as a series by day, week or month, or broken down by a dimension such as owner or warehouse. Everything is read-only and requires the `analytics:read` scope. {{ className: 'lead' }}
 
 <ResourceVersionBanner />
 
@@ -29,7 +29,7 @@ Days, weeks and months are cut in the workspace's time zone. In a partner-manage
 
 <Properties>
   <Property name="id" type="string">`<app>.<name>`, e.g. `crm.won_value` or `stash.units_out`.</Property>
-  <Property name="app" type="string">The app: `weldcrm`, `weldmail`, `weldstash`, `weldforms`, `weldsign`, `weldcommerce`, `weldreach`, `weldhr` or `weldads`.</Property>
+  <Property name="app" type="string">The app: `weldcrm`, `weldmail`, `weldstash`, `weldforms`, `weldsign`, `weldcommerce`, `weldreach`, `weldhr`, `weldads`, `weldcall`, `weldmeet`, `weldcalendar`, `weldmerge`, `weldknow`, `weldchat` or `welddata`.</Property>
   <Property name="labelKey" type="string">The key of the metric's label in WeldSuite's translations.</Property>
   <Property name="description" type="string">What the metric counts, in one sentence.</Property>
   <Property name="kind" type="string">`count`, `money`, `ratio` or `duration`; it decides the shape of each value.</Property>
@@ -69,7 +69,7 @@ A value has the metric's `kind`:
     ### Optional query parameters
 
     <Properties>
-      <Property name="app" type="string">Only this app: `weldcrm`, `weldmail`, `weldstash`, `weldforms`, `weldsign`, `weldcommerce`, `weldreach`, `weldhr` or `weldads`.</Property>
+      <Property name="app" type="string">Only this app: `weldcrm`, `weldmail`, `weldstash`, `weldforms`, `weldsign`, `weldcommerce`, `weldreach`, `weldhr`, `weldads`, `weldcall`, `weldmeet`, `weldcalendar`, `weldmerge`, `weldknow`, `weldchat` or `welddata`.</Property>
     </Properties>
 
   </Col>

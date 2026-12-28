@@ -111,7 +111,7 @@ export const history = [
   ran(30, 'Workshop prep', people.emma, [people.alex, people.mateo, people.sofia], at(-10, 11, 0), 33),
 ]
 
-const mockRoutes = fixtures([
+export const mockRoutes = fixtures([
   [/^GET \/api\/meetings\/upcoming$/, () => ({ data: upcoming.slice(0, 3) })],
   [/^GET \/api\/meetings\/recordings$/, () => ({ data: [] })],
   [/^GET \/api\/meetings$/, ({ url }) => list(url.searchParams.get('view') === 'history' ? history : upcoming)],

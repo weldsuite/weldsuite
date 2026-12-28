@@ -4,29 +4,7 @@
 // support video (`../videos/weldchat-channels-and-messages.mjs`); `extend` adds
 // a longer conversation and the workspace's members.
 import chatVideo, { CHANNELS } from '../videos/weldchat-channels-and-messages.mjs'
-import { minutesAgo, moduleShot } from './shot.mjs'
-
-/** Answers `handlers` first and hands every other call on to `base` (a video's `mockRoutes`). */
-const extend = (base, handlers) => async (page, env) => {
-  await base(page, env)
-  const platformOrigin = new URL(env.platformBase).origin
-  await page.route(
-    (url) => url.pathname.startsWith('/api/') && url.origin !== platformOrigin,
-    async (route) => {
-      const request = route.request()
-      const url = new URL(request.url())
-      const signature = `${request.method()} ${url.pathname}`
-      const match = handlers.find(([m]) => (typeof m === 'string' ? m === signature : m.test(signature)))
-      if (!match) return route.fallback()
-      const body = await match[1]({ url })
-      await route.fulfill({
-        status: 200,
-        headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-    },
-  )
-}
+import { extend, minutesAgo, moduleShot } from './shot.mjs'
 
 const PEOPLE = {
   alex: ['Alex Morgan', 'alex@acme.example', 'OWNER'],
@@ -102,7 +80,7 @@ const channels = CHANNELS.map((ch) =>
     : ch,
 )
 
-const fuller = extend(chatVideo.mockRoutes, [
+export const fuller = extend(chatVideo.mockRoutes, [
   ['GET /api/channels', () => ({ data: channels, pagination: { totalCount: channels.length, hasMore: false, cursor: null } })],
   ['GET /api/channels/ch_general/messages', () => ({ data: { messages: [...general].reverse(), hasMore: false } })],
   ['GET /api/team-members', () => ({ data: members, pagination: { totalCount: members.length, hasMore: false, cursor: null } })],

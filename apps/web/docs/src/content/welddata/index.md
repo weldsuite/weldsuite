@@ -26,6 +26,7 @@ Nothing enters WeldCRM until you convert it, so you can collect and review leads
 | Sidebar item | What it holds |
 | --- | --- |
 | **Find Leads** | The search, with filters on the left and results on the right |
+| **Analytics** | How many leads you save and convert, and what they cost |
 | **Lists** | Your saved lists. **New list** creates one. |
 
 ---
@@ -36,6 +37,7 @@ Nothing enters WeldCRM until you convert it, so you can collect and review leads
 | --- | --- |
 | [Find and save leads](/welddata/find-leads) | Search with filters and keywords, and save results in a list |
 | [Lists, enrichment and CRM](/welddata/lists-and-enrichment) | Work a list, find emails and phone numbers, and move leads to WeldCRM |
+| [Analytics](/welddata/analytics) | Leads saved and converted, and the credits they cost |
 
 ---
 

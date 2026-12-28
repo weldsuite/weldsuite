@@ -222,7 +222,7 @@ const accounts = {
 }
 
 /** Fresh per page: opening an inbox item marks it read, as the server would. */
-function mockRoutes(page, env) {
+export function mockRoutes(page, env) {
   const read = new Set(inbox.filter((i) => i.read).map((i) => i.id))
   return fixtures([
     [/^GET \/api\/merge\/teams$/, () => ({ data: teams })],
