@@ -2,19 +2,22 @@
 
 use std::sync::Arc;
 
+use futures_util::StreamExt;
 use livekit::{
     ParticipantKind, Room, RoomEvent, RoomOptions,
     options::TrackPublishOptions,
-    track::{LocalAudioTrack, LocalTrack, TrackSource},
+    track::{LocalAudioTrack, LocalTrack, RemoteAudioTrack, RemoteTrack, TrackSource},
     webrtc::{
         audio_frame::AudioFrame,
         audio_source::{AudioSourceOptions, RtcAudioSource, native::NativeAudioSource},
+        audio_stream::native::NativeAudioStream,
     },
 };
 use tokio::sync::mpsc;
 
 use crate::{
     audio::{FRAME_SAMPLES, OUTPUT_RATE},
+    listen::INPUT_RATE,
     media::{BoxFuture, Joined, MediaEvent, RoomConnector, RoomHandle},
 };
 
@@ -95,6 +98,14 @@ impl RoomConnector for LiveKitConnector {
                         {
                             Some(MediaEvent::MemberJoined)
                         }
+                        RoomEvent::TrackSubscribed {
+                            track: RemoteTrack::Audio(track),
+                            participant,
+                            ..
+                        } if participant.kind() == ParticipantKind::Sip => {
+                            hear(&track, tx.clone());
+                            None
+                        }
                         RoomEvent::Disconnected { .. } => Some(MediaEvent::Disconnected),
                         _ => None,
                     };
@@ -111,6 +122,23 @@ impl RoomConnector for LiveKitConnector {
             Ok((handle, rx))
         })
     }
+}
+
+/// Passes the caller's audio on, frame by frame, until the track or the
+/// session ends. The session drops it unless it is listening.
+fn hear(track: &RemoteAudioTrack, tx: mpsc::UnboundedSender<MediaEvent>) {
+    let mut frames = NativeAudioStream::new(
+        track.rtc_track(),
+        i32::try_from(INPUT_RATE).unwrap_or(16_000),
+        1,
+    );
+    tokio::spawn(async move {
+        while let Some(frame) = frames.next().await {
+            if tx.send(MediaEvent::Audio(frame.data.into_owned())).is_err() {
+                break;
+            }
+        }
+    });
 }
 
 struct LiveKitRoom {

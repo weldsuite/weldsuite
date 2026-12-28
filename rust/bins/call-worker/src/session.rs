@@ -10,6 +10,7 @@ use std::{
     time::Duration,
 };
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use tokio::{
     sync::mpsc,
     time::{Instant, MissedTickBehavior, interval, sleep_until, timeout},
@@ -20,9 +21,11 @@ use crate::{
     audio::{self, AudioCache, FRAME_SAMPLES, Pcm},
     engine::{Engine, Out},
     gather::GatherSpec,
+    listen::{INPUT_RATE, ListenSpec},
     media::{AudioFetcher, BoxFuture, MediaEvent, RoomConnector, RoomHandle},
     protocol::{
-        EventBody, GatherRequest, JoinRequest, LeftReason, PlayRequest, RoomInfo, Source, ToneName,
+        ConverseRequest, EventBody, GatherRequest, JoinRequest, LeftReason, PlayRequest, RoomInfo,
+        Source, ToneName, UtteranceReason,
     },
     reporter::EventSink,
 };
@@ -46,6 +49,7 @@ pub(crate) struct Deps {
 pub(crate) enum Command {
     Play(PlayRequest),
     Gather(GatherRequest),
+    Converse(ConverseRequest),
     Stop,
     Leave(LeftReason),
 }
@@ -194,6 +198,7 @@ async fn pump(
                     debug!(room, "dtmf");
                     report(deps, room, engine.digit(&digit));
                 }
+                Some(MediaEvent::Audio(frame)) => report(deps, room, engine.heard(&frame)),
                 Some(MediaEvent::CallerLeft) => return LeftReason::SipLeft,
                 Some(MediaEvent::MemberJoined) => {
                     if leave_at.is_none() {
@@ -206,6 +211,7 @@ async fn pump(
             command = commands.recv() => match command {
                 Some(Command::Play(request)) => play(room, deps, &mut engine, request).await,
                 Some(Command::Gather(request)) => gather(room, deps, &mut engine, request).await,
+                Some(Command::Converse(request)) => converse(room, deps, &mut engine, request).await,
                 Some(Command::Stop) => engine.stop(),
                 Some(Command::Leave(reason)) => return reason,
                 None => return LeftReason::Requested,
@@ -228,8 +234,35 @@ fn report(deps: &Deps, room: &str, outs: Vec<Out>) {
                 digits,
                 reason,
             },
+            Out::Utterance {
+                command_id,
+                samples,
+                interrupted,
+            } => utterance(command_id, samples, interrupted),
         };
         deps.sink.emit(room, body);
+    }
+}
+
+/// The event of a finished converse. Audio that cannot be written is told as
+/// silence: the server asks again.
+fn utterance(command_id: String, samples: Option<Vec<i16>>, interrupted: bool) -> EventBody {
+    let duration_ms = samples
+        .as_ref()
+        .map_or(0, |s| s.len() as u64 * 1000 / u64::from(INPUT_RATE));
+    let audio = samples
+        .and_then(|s| audio::encode_wav(&s, INPUT_RATE).ok())
+        .map(|wav| STANDARD.encode(wav));
+    EventBody::Utterance {
+        command_id,
+        reason: if audio.is_some() {
+            UtteranceReason::Speech
+        } else {
+            UtteranceReason::Silence
+        },
+        audio,
+        duration_ms,
+        interrupted,
     }
 }
 
@@ -283,7 +316,36 @@ async fn gather(room: &str, deps: &Deps, engine: &mut Engine, request: GatherReq
     engine.start_gather(request.command_id, spec, prompt);
 }
 
-/// The PCM of a source: a tone, or recorded audio from the cache or the server.
+async fn converse(room: &str, deps: &Deps, engine: &mut Engine, request: ConverseRequest) {
+    let prompt = match &request.prompt {
+        None => None,
+        Some(source) => match resolve(deps, source).await {
+            Ok(pcm) => Some(pcm),
+            Err(message) => {
+                // Nothing was said, so there is nothing to listen for.
+                warn!(room, command_id = %request.command_id, %message, "converse prompt failed");
+                engine.stop();
+                deps.sink.emit(
+                    room,
+                    EventBody::Error {
+                        command_id: Some(request.command_id),
+                        message,
+                    },
+                );
+                return;
+            }
+        },
+    };
+    let spec = ListenSpec {
+        end_silence: request.end_silence_ms.div_ceil(10),
+        max_utterance: request.max_utterance_ms.div_ceil(10),
+        no_speech: request.no_speech_ms.div_ceil(10),
+    };
+    engine.start_converse(request.command_id, spec, prompt);
+}
+
+/// The PCM of a source: a tone, audio that came with the command, or recorded
+/// audio from the cache or the server.
 async fn resolve(deps: &Deps, source: &Source) -> Result<Pcm, String> {
     match source {
         Source::Tone {
@@ -292,6 +354,12 @@ async fn resolve(deps: &Deps, source: &Source) -> Result<Pcm, String> {
         Source::Tone {
             name: ToneName::Beep,
         } => Ok(audio::beep()),
+        Source::Inline { wav } => {
+            let bytes = STANDARD
+                .decode(wav)
+                .map_err(|_| "inline audio is not base64".to_owned())?;
+            audio::decode_wav(&bytes).map_err(|e| e.to_string())
+        }
         Source::Audio { url } => {
             let key = audio::cache_key(url);
             let cached = deps
@@ -727,6 +795,82 @@ mod tests {
                 ..
             }
         )));
+    }
+
+    fn converse_request(prompt: Option<Source>) -> ConverseRequest {
+        ConverseRequest {
+            command_id: "v1".into(),
+            prompt,
+            end_silence_ms: 300,
+            max_utterance_ms: 5_000,
+            no_speech_ms: 1_000,
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_converse_speaks_inline_audio_and_reports_what_the_caller_said() {
+        let f = start(false, Ok(vec![]));
+        advance(20).await;
+        let prompt = Source::Inline {
+            wav: STANDARD.encode(wav_bytes(1_600)),
+        };
+        f.handle
+            .send(Command::Converse(converse_request(Some(prompt))));
+        advance(150).await;
+        let loud = f.room.loud_frames.load(Ordering::SeqCst);
+        assert!((9..=11).contains(&loud), "{loud} loud frames");
+        for _ in 0..50 {
+            f.media
+                .send(MediaEvent::Audio(vec![4_000; 160]))
+                .expect("send");
+            advance(10).await;
+        }
+        advance(500).await;
+        let Some(EventBody::Utterance {
+            command_id,
+            reason,
+            audio: Some(audio),
+            duration_ms,
+            interrupted,
+        }) = f.sink.bodies().pop()
+        else {
+            panic!("{:?}", f.sink.bodies());
+        };
+        assert_eq!((command_id.as_str(), interrupted), ("v1", false));
+        assert_eq!(reason, UtteranceReason::Speech);
+        assert!((500..=900).contains(&duration_ms), "{duration_ms} ms");
+        let wav = STANDARD.decode(audio).expect("base64");
+        let reader = hound::WavReader::new(std::io::Cursor::new(wav)).expect("wav");
+        assert_eq!(reader.spec().sample_rate, 16_000);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_silent_caller_is_reported_without_audio() {
+        let f = start(false, Ok(vec![]));
+        advance(20).await;
+        f.handle.send(Command::Converse(converse_request(None)));
+        advance(1_100).await;
+        assert!(f.sink.bodies().contains(&EventBody::Utterance {
+            command_id: "v1".into(),
+            reason: UtteranceReason::Silence,
+            audio: None,
+            duration_ms: 0,
+            interrupted: false,
+        }));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_broken_reply_reports_an_error_for_the_command() {
+        let f = start(false, Ok(vec![]));
+        advance(20).await;
+        let prompt = Source::Inline { wav: "%%%".into() };
+        f.handle
+            .send(Command::Converse(converse_request(Some(prompt))));
+        advance(2_000).await;
+        assert!(matches!(
+            f.sink.bodies().last(),
+            Some(EventBody::Error { command_id: Some(id), .. }) if id == "v1"
+        ));
     }
 
     #[tokio::test(start_paused = true)]

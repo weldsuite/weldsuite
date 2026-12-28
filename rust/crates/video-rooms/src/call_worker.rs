@@ -1,6 +1,6 @@
 //! The call worker's internal HTTP API (`rust/bins/call-worker`), as the
 //! [`DynCallWorker`] port: `PUT /v1/rooms/{room}`, `POST .../play`,
-//! `.../gather`, `.../stop`, `DELETE /v1/rooms/{room}` and `GET /v1/rooms`,
+//! `.../gather`, `.../converse`, `.../stop`, `DELETE /v1/rooms/{room}` and `GET /v1/rooms`,
 //! each with `Authorization: Bearer <CALL_WORKER_SECRET>`. The bodies are the
 //! wire types of `weldsuite_ports::call_worker`, pinned by the shared JSON
 //! fixtures.
@@ -9,7 +9,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 use weldsuite_ports::call_worker::{
-    DynCallWorker, GatherRequest, JoinRequest, JoinResponse, PlayRequest, RoomsResponse, WorkerRoom,
+    ConverseRequest, DynCallWorker, GatherRequest, JoinRequest, JoinResponse, PlayRequest, RoomsResponse, WorkerRoom,
 };
 use weldsuite_ports::video_rooms::VideoError;
 use weldsuite_ports::{BoxFuture, HttpRequest, HttpResponse, OutboundHttp};
@@ -172,6 +172,24 @@ impl DynCallWorker for HttpCallWorker {
         })
     }
 
+    fn converse<'a>(
+        &'a self,
+        worker_url: &'a str,
+        room: &'a str,
+        request: &'a ConverseRequest,
+    ) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(async move {
+            self.call(
+                "make the call worker converse with the caller",
+                "POST",
+                Self::room_url(worker_url, room, "converse"),
+                Some(request),
+            )
+            .await
+            .map(|_| ())
+        })
+    }
+
     fn stop<'a>(
         &'a self,
         worker_url: &'a str,
@@ -310,6 +328,13 @@ mod tests {
                 .await
                 .expect("gathering");
         }
+        for name in [fixture!("converse.json"), fixture!("converse-silent.json")] {
+            let request: ConverseRequest = serde_json::from_str(name).expect("converse");
+            client
+                .converse(REPLICA, "in-r", &request)
+                .await
+                .expect("conversing");
+        }
         client.stop(REPLICA, "in-r").await.expect("stopped");
         let sent = fake.requests();
         let urls: Vec<_> = sent
@@ -324,6 +349,8 @@ mod tests {
                 ("POST", "http://10.0.0.7:8090/v1/rooms/in-r/play"),
                 ("POST", "http://10.0.0.7:8090/v1/rooms/in-r/gather"),
                 ("POST", "http://10.0.0.7:8090/v1/rooms/in-r/gather"),
+                ("POST", "http://10.0.0.7:8090/v1/rooms/in-r/converse"),
+                ("POST", "http://10.0.0.7:8090/v1/rooms/in-r/converse"),
                 ("POST", "http://10.0.0.7:8090/v1/rooms/in-r/stop"),
             ]
         );
@@ -333,6 +360,8 @@ mod tests {
             fixture!("play-audio.json"),
             fixture!("gather.json"),
             fixture!("gather-silent.json"),
+            fixture!("converse.json"),
+            fixture!("converse-silent.json"),
             fixture!("stop.json"),
         ];
         for (request, fixture) in sent.iter().zip(fixtures) {

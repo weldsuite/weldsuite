@@ -1,0 +1,10 @@
+{
+  "commandId": "cmd_05",
+  "prompt": {
+    "kind": "inline",
+    "wav": "UklGRkQAAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YSAAAAAAAOgDAAAY/AAA6AMAABj8AADoAwAAGPwAAOgDAAAY/A=="
+  },
+  "endSilenceMs": 700,
+  "maxUtteranceMs": 25000,
+  "noSpeechMs": 8000
+}
