@@ -32,6 +32,20 @@ describe('LiveBlock', () => {
   });
 });
 
+describe('LiveBlock with a size of its own', () => {
+  it('fills the element around it and scrolls inside', () => {
+    render(
+      <div style={{ height: 200 }}>
+        <LiveBlock icon={Table} title="T" fill>
+          <p>rows</p>
+        </LiveBlock>
+      </div>,
+    );
+    expect(screen.getByRole('region', { name: 'T' }).className).toContain('h-full');
+    expect(screen.getByText('rows').parentElement!.hasAttribute('data-fill')).toBe(true);
+  });
+});
+
 describe('LiveBlockTable', () => {
   it('draws a table in a region that takes focus, and links a row by its first cell', () => {
     render(

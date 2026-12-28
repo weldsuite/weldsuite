@@ -155,7 +155,7 @@ describe('PaymentRunsPage', () => {
     routes([run()]);
     renderWithProviders(<PaymentRunsPage />);
 
-    expect(await screen.findByText(/isn't available for/)).toBeInTheDocument();
+    expect(await screen.findByText(/not available for/)).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 

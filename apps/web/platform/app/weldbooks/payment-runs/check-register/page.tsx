@@ -29,6 +29,18 @@ const STATUSES: readonly CheckStatus[] = ['to_print', 'printed', 'cleared', 'voi
 /** A register row, with the `id` the list keys on. */
 type CheckRow = CheckRegisterRow & { id: string };
 
+/** What was withheld from the check. Cut short with dots, and readable in full on hover, before the check number is. */
+function WithholdingChip({ text }: Readonly<{ text: string }>) {
+  return (
+    <span
+      title={text}
+      className="min-w-0 truncate rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:bg-amber-950 dark:text-amber-400"
+    >
+      {text}
+    </span>
+  );
+}
+
 export default function CheckRegisterPage() {
   const { t } = useI18n();
   const tp = t.weldbooksUs.payments;
@@ -91,6 +103,7 @@ export default function CheckRegisterPage() {
       width: 'min-w-[200px] flex-1 gap-2',
       render: (row) => (
         <RowTitle
+          keepWhole
           chips={
             <>
               {row.status === 'voided' && row.voidedAt ? (
@@ -99,11 +112,11 @@ export default function CheckRegisterPage() {
                 </span>
               ) : null}
               {row.backupWithholdingAmount ? (
-                <RowChip tone="amber">
-                  {tr.withholdingLine
+                <WithholdingChip
+                  text={tr.withholdingLine
                     .replace('{gross}', formatMoney(row.grossAmount))
                     .replace('{withheld}', formatMoney(row.backupWithholdingAmount))}
-                </RowChip>
+                />
               ) : null}
             </>
           }

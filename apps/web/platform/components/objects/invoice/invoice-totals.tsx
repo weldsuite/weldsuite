@@ -4,6 +4,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { isBrBreakdown } from '@/lib/weldbooks/br-fiscal';
 import { groupTaxBreakdown } from '@/lib/weldbooks/document-tax';
 import { useJurisdictionLabels } from '@/lib/weldbooks/use-jurisdiction';
+import { openBalance } from '@/lib/weldbooks/open-balance';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { BrTaxSummary } from '@/app/weldbooks/invoices/components/br-fields';
 import { TaxBreakdownList } from '@/app/weldbooks/invoices/components/tax-breakdown';
@@ -66,10 +67,10 @@ export function InvoiceTotals({ invoice, isCreditMemo }: Readonly<{ invoice: Inv
             <span>-{formatMoney(invoice.amountPaid, invoice.currency)}</span>
           </div>
         )}
-        {invoice.balanceDue && Number(invoice.balanceDue) > 0 && (
+        {Number(openBalance(invoice)) > 0 && (
           <div className="flex justify-between font-semibold">
             <span>{isCreditMemo ? ti.creditRemaining : ti.balanceDue}</span>
-            <span>{formatMoney(invoice.balanceDue, invoice.currency)}</span>
+            <span>{formatMoney(openBalance(invoice), invoice.currency)}</span>
           </div>
         )}
       </div>

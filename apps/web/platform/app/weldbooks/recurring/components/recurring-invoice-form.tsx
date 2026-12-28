@@ -327,9 +327,9 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel, leave
           <div className="space-y-2">
             <Label htmlFor="recurring-contact">{tr.customer}</Label>
             {noCustomers ? (
-              <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border px-3 py-1.5">
+              <div className="flex items-center justify-between gap-3 min-h-9 rounded-md border border-dashed border-border pr-1 pl-3">
                 <span className="text-sm text-muted-foreground">{t.accounting.contacts.noCustomersYet}</span>
-                <Button type="button" variant="outline" size="sm" onClick={() => setAddCustomerOpen(true)}>
+                <Button type="button" variant="outline" size="sm" className="h-7" onClick={() => setAddCustomerOpen(true)}>
                   {t.accounting.contacts.addCustomerTitle}
                 </Button>
               </div>

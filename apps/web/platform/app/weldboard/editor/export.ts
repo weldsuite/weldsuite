@@ -87,7 +87,7 @@ export async function renderArea(ctx: ExportContext, r: Rect, scale: number, bac
   const g = canvas.getContext('2d')!;
   g.fillStyle = background;
   g.fillRect(0, 0, w, h);
-  const items = boardDisplay(c.board, { measurer: c.measurer, name: (id) => c.names.get(id) ?? null, imageSrc: (src) => src, showAuthors: c.showAuthors }, ctx.only);
+  const items = boardDisplay(c.board, { measurer: c.measurer, name: (id) => c.names.get(id) ?? null, imageSrc: (src) => src, showAuthors: c.showAuthors, liveLabel: c.liveLabel }, ctx.only);
   const images = await loadAll(imageSources(items), ctx.loadImage);
   const renderer = new BoardRenderer(c, {
     loadImage: async () => null,
@@ -118,7 +118,7 @@ async function toDataUrl(url: string): Promise<string | null> {
 
 async function svgOf(ctx: ExportContext, r: Rect): Promise<string> {
   const c = ctx.controller;
-  const items = boardDisplay(c.board, { measurer: c.measurer, name: (id) => c.names.get(id) ?? null, imageSrc: (src) => src, showAuthors: c.showAuthors }, ctx.only);
+  const items = boardDisplay(c.board, { measurer: c.measurer, name: (id) => c.names.get(id) ?? null, imageSrc: (src) => src, showAuthors: c.showAuthors, liveLabel: c.liveLabel }, ctx.only);
   // Embed images, so the SVG opens anywhere.
   const sources = imageSources(items);
   const embedded = new Map<string, string>();

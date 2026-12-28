@@ -5,7 +5,7 @@ screenshots_todo:
   - file: weldbooks-us-add-certificate.png
     shows: Add an exemption certificate form with a customer, two states, reason Resale and a scan on file
   - file: weldbooks-us-certificate-reports.png
-    shows: Sales Tax Center → Certificates with the Expiring and Missing tabs
+    shows: Sales tax center → Certificates with the Expiring and Missing tabs
 ---
 
 Customers who buy for resale, nonprofits and government buyers often don't pay sales tax. They give you an exemption certificate, and WeldBooks stops charging them tax in the states the certificate covers. {% .lead %}
@@ -66,7 +66,7 @@ Some states tax a purchase differently depending on whether the buyer uses it fo
 
 ## Expiring and missing certificates
 
-Open the **Sales Tax Center** and go to **Certificates**.
+Open the **Sales tax center** and go to **Certificates**.
 
 ### Expiring
 

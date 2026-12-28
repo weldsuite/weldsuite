@@ -118,7 +118,6 @@ export function ReportToolbar({
           <ToggleGroup
             type="single"
             variant="outline"
-            size="sm"
             value={basis}
             aria-labelledby="report-basis-label"
             onValueChange={(value) => {
@@ -293,7 +292,7 @@ function ReportExportMenu({ controls }: Readonly<{ controls: ReportExportControl
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={controls.disabled || controls.busy !== null}>
+        <Button variant="outline" disabled={controls.disabled || controls.busy !== null}>
           {controls.busy ? (
             <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden />
           ) : (

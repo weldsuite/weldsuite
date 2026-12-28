@@ -25,6 +25,11 @@ export interface LiveBlockProps {
   refreshLabel?: string;
   /** Data is being fetched while the block already shows some. */
   refreshing?: boolean;
+  /**
+   * Take the height of the element around it, which then needs one, and scroll
+   * inside: for a block with a size of its own, as on a whiteboard.
+   */
+  fill?: boolean;
   /** More buttons, at the end of the header. */
   actions?: ReactNode;
   children: ReactNode;
@@ -46,6 +51,7 @@ export function LiveBlock({
   onRefresh,
   refreshLabel,
   refreshing = false,
+  fill = false,
   actions,
   children,
   className,
@@ -54,9 +60,9 @@ export function LiveBlock({
     <section
       aria-label={title}
       aria-busy={refreshing}
-      className={cn('w-full min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground', className)}
+      className={cn('w-full min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground', fill && 'flex h-full flex-col', className)}
     >
-      <header className="flex min-h-10 items-center gap-2 border-b bg-muted/30 py-1 pr-1.5 pl-3">
+      <header className="flex min-h-10 shrink-0 items-center gap-2 border-b bg-muted/30 py-1 pr-1.5 pl-3">
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 truncate text-sm font-medium" title={title}>
           {title}
@@ -87,7 +93,7 @@ export function LiveBlock({
           {actions}
         </span>
       </header>
-      {children}
+      {fill ? <div className="group/fill flex min-h-0 flex-1 flex-col overflow-auto" data-fill="">{children}</div> : children}
     </section>
   );
 }
@@ -161,7 +167,7 @@ export function LiveBlockTable({ label, columns, rows, footer }: Readonly<LiveBl
         aria-label={label}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll container needs focus to scroll by keyboard
         tabIndex={0}
-        className="max-h-96 overflow-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="max-h-96 overflow-auto overscroll-x-contain group-data-fill/fill:max-h-none group-data-fill/fill:min-h-0 group-data-fill/fill:flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
         <table className="w-full table-auto! border-separate border-spacing-0 text-sm">
           <thead>
@@ -171,7 +177,8 @@ export function LiveBlockTable({ label, columns, rows, footer }: Readonly<LiveBl
                   key={column.key}
                   scope="col"
                   className={cn(
-                    'sticky top-0 z-10 border-b bg-card px-3 py-2 text-xs font-medium whitespace-nowrap text-muted-foreground',
+                    // The shadow closes the hairline rows would show through above it when the block is scaled.
+                    'sticky top-0 z-10 border-b bg-card shadow-[0_-1px_0_var(--card)] px-3 py-2 text-xs font-medium whitespace-nowrap text-muted-foreground',
                     column.align === 'end' ? 'text-right' : 'text-left',
                   )}
                 >
@@ -214,7 +221,7 @@ export function LiveBlockTable({ label, columns, rows, footer }: Readonly<LiveBl
           </tbody>
         </table>
       </div>
-      {footer && <div className="border-t px-3 py-2 text-xs text-muted-foreground">{footer}</div>}
+      {footer && <div className="shrink-0 border-t px-3 py-2 text-xs text-muted-foreground">{footer}</div>}
     </>
   );
 }

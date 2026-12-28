@@ -38,7 +38,7 @@ You manage the rates of each entity under **Settings** → **Apps** → **WeldBo
 
 ## Calculate a VAT return
 
-1. Go to **Reports** → **VAT Returns**.
+1. Go to **Reports** → **VAT returns**.
 2. Click **Calculate new return**.
 3. Choose the **Period type** (**Quarterly**, **Monthly** or **Annual**), the **Year**, and the **Quarter** or **Month**.
 4. Click **Calculate**.
@@ -93,7 +93,7 @@ To keep filed periods from changing by accident, set the **Tax lock date** on th
 
 ### Webshop sales missing from a return
 
-Invoices for webshop orders that were booked from 21 November 2026 until WeldBooks was corrected can be missing from the VAT return, although they are in your ledger. Sales to businesses in other EU countries can be missing from box 3b and the ICP declaration too. **Reports** → **VAT Returns** then shows **Webshop sales missing from your VAT return**.
+Invoices for webshop orders that were booked from 21 November 2026 until WeldBooks was corrected can be missing from the VAT return, although they are in your ledger. Sales to businesses in other EU countries can be missing from box 3b and the ICP declaration too. **Reports** → **VAT returns** then shows **Webshop sales missing from your VAT return**.
 
 1. If you filed one of these periods outside WeldBooks, first set the **Tax lock date** on the entity to the end of that period.
 2. Click **Add to the VAT return** and confirm. Each invoice or credit note goes into the period it is dated in. Your ledger stays the same. An invoice to an EU business without a VAT number gets the number the customer ordered with.
@@ -111,7 +111,7 @@ A return that is not filed can be removed with **Delete** in the **More actions*
 
 When you made 0%-rated supplies to businesses in other EU countries, you also file the ICP declaration (EC sales list).
 
-1. On **Reports** → **VAT Returns**, find **EC sales list (ICP)**.
+1. On **Reports** → **VAT returns**, find **EC sales list (ICP)**.
 2. Click **Calculate ICP** and choose the period.
 3. Check the customers and their totals.
 
@@ -137,7 +137,7 @@ While the scheme is on:
 
 - New invoices carry no VAT, whatever rate the product, template or hours came with. The exemption note is printed on the invoice, also on the PDF you e-mail.
 - The VAT on your purchases is part of the cost.
-- You don't calculate a VAT return, and **VAT Returns** says so. A period that is only partly under the scheme still has one.
+- You don't calculate a VAT return, and **VAT returns** says so. A period that is only partly under the scheme still has one.
 
 A credit note for an invoice from before the scheme keeps its VAT.
 
@@ -161,7 +161,7 @@ With the EU-KOR you charge no VAT to consumers in the EU countries you registere
 
 From the start date, new invoices to customers without a VAT number in those countries start without VAT. The same card shows this year's turnover in the whole EU and per country, and warns from 80% of a limit on. Sales to consumers in other EU countries count as Dutch turnover until they pass €10,000 in a year. When you pass €100,000, the scheme ends at once: sign off with the Belastingdienst and enter the date under **Ended on**.
 
-To send the quarterly statement, go to **Reports** → **VAT Returns** → **EU-KOR turnover statement**, choose the quarter, and copy the turnover per country to the form of the Belastingdienst. It is due on the last day of the month after the quarter, also without turnover. It stays under **Important dates** on your home page until you click **Mark as filed**.
+To send the quarterly statement, go to **Reports** → **VAT returns** → **EU-KOR turnover statement**, choose the quarter, and copy the turnover per country to the form of the Belastingdienst. It is due on the last day of the month after the quarter, also without turnover. It stays under **Important dates** on your home page until you click **Mark as filed**.
 
 {% figure src="/images/help/weldbooks-eu-kor-statement.png" alt="The EU-KOR turnover statement of a quarter, with turnover for the Netherlands, Germany and France" caption="Turnover without VAT per country, ready to copy." /%}
 
@@ -180,13 +180,13 @@ From that date, an invoice to a customer without a VAT number in another EU coun
 
 ### The €10,000 threshold
 
-Without an OSS registration, **Reports** → **VAT Returns** → **OSS return** shows this year's sales to consumers in other EU countries against the threshold. WeldBooks counts booked invoices to customers without a VAT number, without VAT. It counts every line, also services that the law leaves out, so the figure can be higher than what counts for you.
+Without an OSS registration, **Reports** → **VAT returns** → **OSS return** shows this year's sales to consumers in other EU countries against the threshold. WeldBooks counts booked invoices to customers without a VAT number, without VAT. It counts every line, also services that the law leaves out, so the figure can be higher than what counts for you.
 
 The invoice form warns you from 80% of the threshold on, and when an invoice passes it. You can still send the invoice.
 
 ### The OSS return
 
-1. Go to **Reports** → **VAT Returns** and click **OSS return**.
+1. Go to **Reports** → **VAT returns** and click **OSS return**.
 2. Choose the **Quarter**. The page opens on the last quarter that ended.
 3. Check the turnover and VAT per country and rate, and click **Copy** to take the figures with you.
 4. Enter them in the OSS return in Mijn Belastingdienst Zakelijk, and pay.

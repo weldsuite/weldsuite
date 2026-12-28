@@ -72,6 +72,28 @@ export const WideAndLong: Story = {
   },
 };
 
+/** With a size of its own, as on a whiteboard: it takes the height around it and scrolls inside. */
+export const FillsItsBox: Story = {
+  args: {
+    fill: true,
+    children: (
+      <LiveBlockTable
+        label="Key accounts"
+        columns={columns}
+        rows={Array.from({ length: 30 }, (_, i) => ({ ...rows[i % rows.length]!, key: String(i) }))}
+        footer="Showing the first 30 of 58"
+      />
+    ),
+  },
+  decorators: [
+    (Story) => (
+      <div className="h-72">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const Refreshing: Story = {
   args: {
     refreshing: true,

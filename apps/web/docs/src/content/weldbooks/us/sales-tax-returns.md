@@ -1,22 +1,22 @@
 ---
 title: Sales tax returns
-description: Prepare each state's sales tax return in the WeldBooks Sales Tax Center, check it against your books, record the filing and the payment, and handle changes after filing.
+description: Prepare each state's sales tax return in the WeldBooks Sales tax center, check it against your books, record the filing and the payment, and handle changes after filing.
 screenshots_todo:
   - file: weldbooks-us-sales-tax-center.png
-    shows: Sales Tax Center overview with estimated tax due, overdue periods, due within 14 days and two agency cards
+    shows: Sales tax center overview with estimated tax due, overdue periods, due within 14 days and two agency cards
   - file: weldbooks-us-return-worksheet.png
     shows: A calculated return with the stepper, the worksheet (gross sales, deductions, taxable sales, tax due) and Tax by location
   - file: weldbooks-us-pre-file-check.png
     shows: The Checks tab of a reviewed return with the pre-file check and the liability check
 ---
 
-The Sales Tax Center lists every filing period of every state agency you are registered with. For each period WeldBooks builds the return worksheet from your books, checks it, and records the filing and the payment. You file the return yourself on the state's website. {% .lead %}
+The Sales tax center lists every filing period of every state agency you are registered with. For each period WeldBooks builds the return worksheet from your books, checks it, and records the filing and the payment. You file the return yourself on the state's website. {% .lead %}
 
 ---
 
-## The Sales Tax Center
+## The Sales tax center
 
-Open the **Sales Tax Center** in WeldBooks. Its tabs are **Overview**, **Returns**, **Reports**, **Certificates** and **Nexus**.
+Open the **Sales tax center** in WeldBooks. Its tabs are **Overview**, **Returns**, **Reports**, **Certificates** and **Nexus**.
 
 The **Overview** shows:
 

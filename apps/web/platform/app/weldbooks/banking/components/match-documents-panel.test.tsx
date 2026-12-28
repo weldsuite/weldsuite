@@ -77,6 +77,23 @@ describe('MatchDocumentsPanel', () => {
     polyfillRadixSelect();
   });
 
+  it('can be cancelled where it is a form of its own', async () => {
+    const onCancel = vi.fn();
+    renderWithProviders(
+      <MatchDocumentsPanel
+        lineId="btx_1"
+        lineAmount="149.50"
+        currency="EUR"
+        ledgerAccounts={accounts}
+        readOnly={false}
+        onMatched={vi.fn()}
+        onCancel={onCancel}
+      />,
+    );
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
   it('lists the open invoices for money coming in and searches them', async () => {
     renderPanel();
     expect(screen.getByRole('heading', { name: 'Match to invoices' })).toBeInTheDocument();

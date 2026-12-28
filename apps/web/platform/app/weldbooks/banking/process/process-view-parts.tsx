@@ -4,6 +4,7 @@
  */
 
 import type { ComponentProps, ReactNode, RefObject } from 'react';
+import { Landmark } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { Label } from '@weldsuite/ui/components/label';
@@ -15,8 +16,9 @@ import type { BankLine, MatchDocumentsResult, MatchSuggestion } from '@/lib/api/
 import type { CategorizeInput, RuleFormPrefill } from '@/lib/api/domains/weldbooks-processing';
 import { useI18n } from '@/lib/i18n/provider';
 import { isPaymentProviderAccount } from '@/lib/weldbooks/online-payments';
+import { AddBankAccountButton } from '../components/add-bank-account-button';
+import { BankAccountOption } from '../components/bank-account-option';
 import { MatchDocumentsPanel } from '../components/match-documents-panel';
-import { maskedAccountNumber } from '../components/routing-number';
 import { CategoryForm } from './category-form';
 import { ConnectionsStrip } from './connections-strip';
 import { ActionGrid, HintRow, LineHeader, ResultBanner, type ActionId } from './line-parts';
@@ -34,7 +36,11 @@ export function NoAccounts() {
   const { t } = useI18n();
   return (
     <div className="p-6">
-      <EmptyState title={t.weldbooksConnected.processing.noAccounts} />
+      <EmptyState
+        icon={Landmark}
+        title={t.weldbooksConnected.processing.noAccounts}
+        action={<AddBankAccountButton />}
+      />
     </div>
   );
 }
@@ -47,30 +53,29 @@ export function ProcessHeader({
   const { t } = useI18n();
   const tp = t.weldbooksConnected.processing;
 
-  const accountLabel = (account: BankAccounts[number]) => {
-    // The Mollie money account has no IBAN: say what it is instead.
-    if (isPaymentProviderAccount(account)) return t.weldbooksPayments.bankAccount.providerOption.replace('{name}', account.name);
-    return `${account.name} — ${account.accountNumberLast4 ? maskedAccountNumber(account.accountNumberLast4) : (account.iban ?? '')}`;
-  };
-
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
         <span className="text-[13px] text-muted-foreground">{tp.eyebrow}</span>
         <h1 className="text-[28px] font-semibold leading-9 tracking-tight">{tp.title}</h1>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:max-w-full">
         <Label htmlFor="process-account" className="text-xs text-muted-foreground">
           {tp.accountLabel}
         </Label>
         <Select value={selectedAccountId} onValueChange={onSelectAccount}>
-          <SelectTrigger id="process-account" className="w-full sm:w-80">
+          <SelectTrigger id="process-account" className="w-full min-w-0 sm:w-[28rem] sm:max-w-full">
             <SelectValue placeholder={tp.selectAccount} />
           </SelectTrigger>
           <SelectContent>
             {bankAccounts.map((account) => (
               <SelectItem key={account.id} value={account.id}>
-                {accountLabel(account)}
+                {/* The Mollie money account has no IBAN: say what it is instead. */}
+                {isPaymentProviderAccount(account) ? (
+                  <span className="truncate">{t.weldbooksPayments.bankAccount.providerOption.replace('{name}', account.name)}</span>
+                ) : (
+                  <BankAccountOption account={account} />
+                )}
               </SelectItem>
             ))}
           </SelectContent>
@@ -219,6 +224,7 @@ function ModePanel(p: Readonly<ModePanelProps>) {
             ledgerAccounts={p.ledgerAccounts}
             readOnly={!p.canUpdate}
             onMatched={p.onDocumentsLinked}
+            onCancel={close}
           />
         </div>
       );

@@ -6,7 +6,7 @@
  */
 
 import { fromCents, toCents } from '@/lib/weldbooks/bank-link-math';
-import { typedCents } from '@/lib/weldbooks/typed-amount';
+import { typedCents, typedCentsText } from '@/lib/weldbooks/typed-amount';
 import type { CategorizeInput, CategorizeLineInput } from '@/lib/api/domains/weldbooks-processing';
 
 /** The server takes 1 to 100 rows. */
@@ -73,5 +73,5 @@ export function buildCategorizeInput(rows: readonly SplitRow[]): CategorizeInput
 /** A new row after the last one starts with whatever is left to book (never below zero). */
 export function nextRowAmount(lineAmount: string | number, rows: readonly SplitRow[]): string {
   const left = remainderCents(lineAmount, rows);
-  return left > 0 ? fromCents(left) : '';
+  return left > 0 ? typedCentsText(left) : '';
 }

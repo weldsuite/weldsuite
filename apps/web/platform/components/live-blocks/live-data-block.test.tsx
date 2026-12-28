@@ -119,6 +119,21 @@ describe('LiveDataBlock', () => {
     expect(screen.queryByText('Key accounts')).toBeNull();
   });
 
+  it('leaves its buttons out where it cannot be clicked', async () => {
+    api.liveBlocks.crmList.mockResolvedValue({ data: companies() });
+    const client = new QueryClient();
+    render(
+      <I18nProvider>
+        <QueryClientProvider client={client}>
+          <LiveDataBlock type="crmList" source={LIST} onSourceChange={vi.fn()} fill hideActions />
+        </QueryClientProvider>
+      </I18nProvider>,
+    );
+    await screen.findByText('Acme');
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('link', { name: t.open })).toBeNull();
+  });
+
   it('says a deleted source is not available', async () => {
     api.liveBlocks.crmList.mockRejectedValue(new ApiError('Not found', 404));
     show(LIST);
