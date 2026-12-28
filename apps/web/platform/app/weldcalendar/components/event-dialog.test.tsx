@@ -33,8 +33,14 @@ vi.mock('./location-autocomplete', () => ({
 }));
 // The real picker queries people / members; the dialog only needs its props API.
 vi.mock('./guest-search-input', () => ({
-  GuestSearchInput: ({ onSelect }: { onSelect: (g: { id: string; name: string; email: string }) => void }) => (
+  GuestSearchInput: ({ value, onChange, onSelect, onBlurAway }: {
+    value: string;
+    onChange: (value: string) => void;
+    onSelect: (g: { id: string; name: string; email: string }) => void;
+    onBlurAway?: () => void;
+  }) => (
     <>
+      <input aria-label="guest-search" value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlurAway} />
       <button type="button" onClick={() => onSelect({ id: 'member-1', name: 'Ada Lovelace', email: 'ada@example.com' })}>
         pick-ada
       </button>
@@ -364,5 +370,40 @@ describe('EventDialog guests', () => {
 
     await waitFor(() => expect(updateEvent).toHaveBeenCalledTimes(1));
     expect(updateEvent.mock.calls[0][0].data.attendees).toEqual([]);
+  });
+});
+
+describe('EventDialog, an address typed in the guest field (TASK-1078)', () => {
+  function typeGuest(text: string) {
+    fireEvent.click(screen.getByRole('button', { name: /add.*(guest|participant)/i }));
+    fireEvent.change(screen.getByLabelText('guest-search'), { target: { value: text } });
+  }
+
+  it('invites it when the event is saved without picking it', async () => {
+    renderDialog();
+    typeGuest('ann@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(createEvent).toHaveBeenCalledTimes(1));
+    expect(createEvent.mock.calls[0][0].attendees).toEqual([expect.objectContaining({ email: 'ann@example.com' })]);
+  });
+
+  it('does not save while it is not an address yet', async () => {
+    renderDialog();
+    typeGuest('ann@');
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalled());
+    expect(createEvent).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('guest-search')).toHaveValue('ann@');
+  });
+
+  it('adds it to the list when the field loses focus, and keeps unfinished text', () => {
+    renderDialog();
+    typeGuest('ann@');
+    fireEvent.blur(screen.getByLabelText('guest-search'));
+    expect(screen.getByLabelText('guest-search')).toHaveValue('ann@');
+    fireEvent.change(screen.getByLabelText('guest-search'), { target: { value: 'ann@example.com' } });
+    fireEvent.blur(screen.getByLabelText('guest-search'));
+    expect(screen.queryByLabelText('guest-search')).toBeNull();
+    expect(screen.getByText('ann@example.com')).toBeInTheDocument();
   });
 });
