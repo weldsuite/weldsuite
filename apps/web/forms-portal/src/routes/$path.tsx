@@ -12,7 +12,7 @@ export const Route = createFileRoute('/$path')({
   loaderDeps: ({ search }) => ({ embed: typeof (search as Record<string, unknown>).embed === 'string' ? ((search as Record<string, unknown>).embed as string) : undefined }),
   loader: ({ params, deps }) => getPathPage({ data: { path: params.path, ...(deps.embed ? { embed: deps.embed } : {}) } }),
   head: ({ loaderData }) => {
-    if (!loaderData || loaderData.kind !== 'ready') return { meta: [{ name: 'robots', content: 'noindex' }] }
+    if (loaderData?.kind !== 'ready') return { meta: [{ name: 'robots', content: 'noindex' }] }
     const { form, strings } = loaderData
     const meta = formMeta(form)
     return {
