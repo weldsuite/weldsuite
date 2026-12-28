@@ -473,6 +473,7 @@ import { Route as PreviewObjectsSlugRecordIdRouteImport } from './routes/preview
 import { Route as PreviewSettingsAppsWelddeskRouteRouteImport } from './routes/preview/settings/apps/welddesk/route'
 import { Route as PreviewSettingsCustomObjectsObjectIdRouteImport } from './routes/preview/settings/custom-objects/$objectId'
 import { Route as PreviewSettingsTeamIndexRouteImport } from './routes/preview/settings/team/index'
+import { Route as PreviewSocialAccountsIndexRouteImport } from './routes/preview/social/accounts/index'
 import { Route as PreviewSocialApprovalsIndexRouteImport } from './routes/preview/social/approvals/index'
 import { Route as PreviewSocialCalendarIndexRouteImport } from './routes/preview/social/calendar/index'
 import { Route as PreviewSocialDashboardIndexRouteImport } from './routes/preview/social/dashboard/index'
@@ -3230,6 +3231,12 @@ const PreviewSettingsTeamIndexRoute =
     path: '/team/',
     getParentRoute: () => PreviewSettingsRouteRoute,
   } as any)
+const PreviewSocialAccountsIndexRoute =
+  PreviewSocialAccountsIndexRouteImport.update({
+    id: '/accounts/',
+    path: '/accounts/',
+    getParentRoute: () => PreviewSocialRouteRoute,
+  } as any)
 const PreviewSocialApprovalsIndexRoute =
   PreviewSocialApprovalsIndexRouteImport.update({
     id: '/approvals/',
@@ -5821,6 +5828,7 @@ export interface FileRoutesByFullPath {
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
   '/preview/objects/$slug/': typeof PreviewObjectsSlugIndexRoute
   '/preview/settings/team/': typeof PreviewSettingsTeamIndexRoute
+  '/preview/social/accounts/': typeof PreviewSocialAccountsIndexRoute
   '/preview/social/approvals/': typeof PreviewSocialApprovalsIndexRoute
   '/preview/social/calendar/': typeof PreviewSocialCalendarIndexRoute
   '/preview/social/dashboard/': typeof PreviewSocialDashboardIndexRoute
@@ -6558,6 +6566,7 @@ export interface FileRoutesByTo {
   '/preview/appstore/$code': typeof PreviewAppstoreCodeIndexRoute
   '/preview/objects/$slug': typeof PreviewObjectsSlugIndexRoute
   '/preview/settings/team': typeof PreviewSettingsTeamIndexRoute
+  '/preview/social/accounts': typeof PreviewSocialAccountsIndexRoute
   '/preview/social/approvals': typeof PreviewSocialApprovalsIndexRoute
   '/preview/social/calendar': typeof PreviewSocialCalendarIndexRoute
   '/preview/social/dashboard': typeof PreviewSocialDashboardIndexRoute
@@ -7378,6 +7387,7 @@ export interface FileRoutesById {
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
   '/preview/objects/$slug/': typeof PreviewObjectsSlugIndexRoute
   '/preview/settings/team/': typeof PreviewSettingsTeamIndexRoute
+  '/preview/social/accounts/': typeof PreviewSocialAccountsIndexRoute
   '/preview/social/approvals/': typeof PreviewSocialApprovalsIndexRoute
   '/preview/social/calendar/': typeof PreviewSocialCalendarIndexRoute
   '/preview/social/dashboard/': typeof PreviewSocialDashboardIndexRoute
@@ -8200,6 +8210,7 @@ export interface FileRouteTypes {
     | '/preview/appstore/$code/'
     | '/preview/objects/$slug/'
     | '/preview/settings/team/'
+    | '/preview/social/accounts/'
     | '/preview/social/approvals/'
     | '/preview/social/calendar/'
     | '/preview/social/dashboard/'
@@ -8937,6 +8948,7 @@ export interface FileRouteTypes {
     | '/preview/appstore/$code'
     | '/preview/objects/$slug'
     | '/preview/settings/team'
+    | '/preview/social/accounts'
     | '/preview/social/approvals'
     | '/preview/social/calendar'
     | '/preview/social/dashboard'
@@ -9756,6 +9768,7 @@ export interface FileRouteTypes {
     | '/preview/appstore/$code/'
     | '/preview/objects/$slug/'
     | '/preview/settings/team/'
+    | '/preview/social/accounts/'
     | '/preview/social/approvals/'
     | '/preview/social/calendar/'
     | '/preview/social/dashboard/'
@@ -13430,6 +13443,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/settings/team/'
       preLoaderRoute: typeof PreviewSettingsTeamIndexRouteImport
       parentRoute: typeof PreviewSettingsRouteRoute
+    }
+    '/preview/social/accounts/': {
+      id: '/preview/social/accounts/'
+      path: '/accounts'
+      fullPath: '/preview/social/accounts/'
+      preLoaderRoute: typeof PreviewSocialAccountsIndexRouteImport
+      parentRoute: typeof PreviewSocialRouteRoute
     }
     '/preview/social/approvals/': {
       id: '/preview/social/approvals/'
@@ -17876,6 +17896,7 @@ const PreviewSettingsRouteRouteWithChildren =
 
 interface PreviewSocialRouteRouteChildren {
   PreviewSocialIndexRoute: typeof PreviewSocialIndexRoute
+  PreviewSocialAccountsIndexRoute: typeof PreviewSocialAccountsIndexRoute
   PreviewSocialApprovalsIndexRoute: typeof PreviewSocialApprovalsIndexRoute
   PreviewSocialCalendarIndexRoute: typeof PreviewSocialCalendarIndexRoute
   PreviewSocialDashboardIndexRoute: typeof PreviewSocialDashboardIndexRoute
@@ -17885,6 +17906,7 @@ interface PreviewSocialRouteRouteChildren {
 
 const PreviewSocialRouteRouteChildren: PreviewSocialRouteRouteChildren = {
   PreviewSocialIndexRoute: PreviewSocialIndexRoute,
+  PreviewSocialAccountsIndexRoute: PreviewSocialAccountsIndexRoute,
   PreviewSocialApprovalsIndexRoute: PreviewSocialApprovalsIndexRoute,
   PreviewSocialCalendarIndexRoute: PreviewSocialCalendarIndexRoute,
   PreviewSocialDashboardIndexRoute: PreviewSocialDashboardIndexRoute,

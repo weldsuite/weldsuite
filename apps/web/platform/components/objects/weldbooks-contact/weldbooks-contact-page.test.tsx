@@ -200,7 +200,7 @@ describe('the contact page: header and tiles', () => {
     expect(await screen.findByText('Contact person: Eva van Dijk')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'finance@vandijk.test' })).toHaveAttribute('href', 'mailto:finance@vandijk.test');
     expect(screen.getByText('pays in 14 days')).toBeInTheDocument();
-    expect(await screen.findByText('reminders: on')).toBeInTheDocument();
+    expect(await screen.findByText('Reminders: on')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: copy.header.openInCrm })).toBeInTheDocument();
   });
 

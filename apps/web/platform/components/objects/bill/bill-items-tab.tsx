@@ -70,7 +70,6 @@ function ColumnHeaders({ withTax }: Readonly<{ withTax: boolean }>) {
       <Cell className="w-[64px]">{tb.discountPercent}</Cell>
       <Cell className="w-[88px]">{tb.tax}</Cell>
       <Cell className="w-[104px]">{withTax ? td.bill.lineCostWithTax : tb.lineTotal}</Cell>
-      <span className="w-[40px] flex-shrink-0" />
     </div>
   );
 }
@@ -98,7 +97,7 @@ function LineItemRow({
   const quantity = item.quantity ? formatNumber(item.quantity) : '-';
 
   return (
-    <TabListRow label={item.description}>
+    <TabListRow label={item.description} menuGutter={false}>
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm">{item.description}</div>
         {flags.length > 0 ? <div className="truncate text-xs text-muted-foreground">{flags.join(' · ')}</div> : null}

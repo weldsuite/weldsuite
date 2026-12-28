@@ -46,7 +46,7 @@ function blockingLines(err: unknown): Array<{ lineId: string; partyId: string; n
 
 export default function Form1099FilingPage() {
   const { id } = useParams({ strict: false }) as { id: string };
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tf = t.weldbooksUs.form1099.filing;
   const { can } = usePermissions();
   const { formatMoney, formatDate } = useWeldbooksFormat();
@@ -263,7 +263,7 @@ export default function Form1099FilingPage() {
       {open.length > 0 || blockers.length > 0 ? (
         <Alert variant="destructive" data-testid="filing-blockers">
           <AlertTriangle aria-hidden />
-          <AlertTitle>{tf.blockersTitle.replace('{n}', String((blockers.length > 0 ? blockers : open).length))}</AlertTitle>
+          <AlertTitle>{plural((blockers.length > 0 ? blockers : open).length, tf.blockersTitle)}</AlertTitle>
           <AlertDescription>
             <p className="mb-1">{tf.blockersHelp}</p>
             <ul className="space-y-0.5">

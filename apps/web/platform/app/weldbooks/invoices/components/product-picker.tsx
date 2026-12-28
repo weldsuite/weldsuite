@@ -51,10 +51,10 @@ export function ProductPicker({ id, value, selectedLabel, onSelect }: Readonly<P
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-xs">
-        {td.product}
-      </Label>
+      <Label htmlFor={id}>{td.product}</Label>
       <Autocomplete
+        id={id}
+        className="px-3 font-normal"
         options={options}
         value={value}
         onValueChange={(next) => onSelect(next ? (byId.get(next) ?? null) : null)}

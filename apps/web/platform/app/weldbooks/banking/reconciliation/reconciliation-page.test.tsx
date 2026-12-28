@@ -70,7 +70,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
   }),
 }));
 vi.mock('@/hooks/queries/use-weldbooks-banking-queries', () => ({
-  useBankAccounts: () => ({ data: { data: bankAccounts } }),
+  useBankAccounts: () => ({ data: { data: bankAccounts }, isSuccess: true }),
   useInfiniteBankLines: (filters?: { bankAccountId?: string }) => {
     if (filters) paging.filters.push(filters);
     const rows = filters ? lines.filter((l) => l.bankAccountId === filters.bankAccountId) : [];
@@ -91,6 +91,8 @@ vi.mock('@/hooks/queries/use-weldbooks-banking-queries', () => ({
 vi.mock('../components/match-documents-panel', () => ({
   MatchDocumentsPanel: ({ lineId }: { lineId: string }) => <div data-testid="match-documents" data-line-id={lineId} />,
 }));
+
+vi.mock('../components/bank-account-form-dialog', () => ({ BankAccountFormDialog: () => null }));
 
 import BankReconciliationPage from './page';
 import { panelOpen } from '@/components/objects/_shared/object-panel-test-mock';
@@ -123,6 +125,18 @@ describe('Bank reconciliation page', () => {
     paging.filters.length = 0;
     fetchedLine.line = undefined;
     panelOpen.mockReset();
+  });
+
+  it('offers to add a bank account when there is none, instead of an empty list', () => {
+    permissions.add('banking:create');
+    const [first] = bankAccounts.splice(0);
+    try {
+      renderWithProviders(<BankReconciliationPage />);
+      expect(screen.getByRole('button', { name: 'Add bank account' })).toBeInTheDocument();
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    } finally {
+      bankAccounts.push(first);
+    }
   });
 
   it('opens on the only bank account without choosing it', () => {

@@ -143,7 +143,7 @@ describe('1099 Center', () => {
   it('is for US entities: another jurisdiction gets a notice and no request', async () => {
     jurisdiction.value = { isResolved: true, isError: false, features: { form1099: false } };
     renderPage();
-    expect(await screen.findByText(/isn't available for/)).toBeTruthy();
+    expect(await screen.findByText(/not available for/)).toBeTruthy();
     expect(api.get).not.toHaveBeenCalled();
   });
 
@@ -157,7 +157,7 @@ describe('1099 Center', () => {
   it('waits for the jurisdiction before deciding', () => {
     jurisdiction.value = { isResolved: false, isError: false, features: { form1099: false } };
     renderPage();
-    expect(screen.queryByText(/isn't available for/)).toBeNull();
+    expect(screen.queryByText(/not available for/)).toBeNull();
     expect(screen.getByText('Loading jurisdiction')).toBeInTheDocument();
     expect(api.get).not.toHaveBeenCalled();
   });

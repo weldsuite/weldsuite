@@ -32,7 +32,7 @@ export function AdsOverviewSkeleton() {
   );
 }
 
-/** Ad accounts (`/weldads/accounts`): the title with Disconnect, then a bordered list of accounts with a switch. */
+/** Ad accounts (`/weldads/accounts`): the title with Add ad account, then a bordered list of accounts with a switch. */
 export function AdsAccountsSkeleton() {
   return (
     <ScreenSkeleton className="space-y-6 p-6">

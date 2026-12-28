@@ -785,7 +785,7 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       await fillIn(user);
 
       const notice = screen.getByTestId('entity-invoice-details-notice');
-      expect(notice).toHaveTextContent('VAT number, IBAN');
+      expect(notice).toHaveTextContent('VAT number and IBAN');
       expect(notice).toHaveTextContent('save this invoice as a draft');
       // A draft is allowed without them (books-api only refuses to finalize or send).
       expect(screen.getByRole('button', { name: 'Create draft' })).toBeEnabled();

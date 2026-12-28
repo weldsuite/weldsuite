@@ -1,27 +1,17 @@
-// WeldAds: the campaigns list (weldads/index.md). WeldAds does not connect to an
+// WeldAds: the campaigns list and the ad accounts (weldads/index.md). WeldAds does not connect to an
 // ad platform, so the campaigns live only in WeldSuite and their figures stay empty.
 import { change, count, dayPoints, metric, money, overview, row, sum } from './analytics-fixture.mjs'
 import { daysAgo, fixtures, list, moduleShot } from './shot.mjs'
 
-// The workspace's connection from earlier, with the ad accounts it brought.
+// What adding the ad accounts by hand made: a connection per platform, without a platform user.
 const connections = [
-  {
-    id: 'adc_1',
-    platform: 'facebook',
-    status: 'active',
-    metaUserId: null,
-    metaUserName: 'Alex Morgan',
-    tokenExpiresAt: null,
-    lastSyncAt: daysAgo(40),
-    lastError: null,
-    createdAt: daysAgo(220),
-    updatedAt: daysAgo(40),
-  },
+  { id: 'adc_1', platform: 'facebook', status: 'active', createdAt: daysAgo(40), updatedAt: daysAgo(40) },
+  { id: 'adc_2', platform: 'google', status: 'active', createdAt: daysAgo(40), updatedAt: daysAgo(40) },
 ]
 
 const adAccounts = [
-  { id: 'ada_1', connectionId: 'adc_1', platformAccountId: '1001', name: 'Acme Studio, shop', currency: 'EUR', timezone: 'Europe/Amsterdam', status: 'active', isSelected: true },
-  { id: 'ada_2', connectionId: 'adc_1', platformAccountId: '1002', name: 'Acme Studio, workshops', currency: 'EUR', timezone: 'Europe/Amsterdam', status: 'active', isSelected: true },
+  { id: 'ada_1', connectionId: 'adc_1', platformAccountId: 'ada_1', name: 'Acme Studio, shop', currency: 'EUR', timezone: null, status: null, isSelected: true },
+  { id: 'ada_2', connectionId: 'adc_2', platformAccountId: 'ada_2', name: 'Acme Studio, workshops', currency: 'EUR', timezone: null, status: null, isSelected: true },
 ]
 
 const campaign = (n, name, accountId, status, objective, budget) => ({
@@ -89,6 +79,7 @@ const analytics = overview('weldads', {
 
 export default [
   moduleShot('weldads-campaigns.png', '/weldads/campaigns', 'text=Spring collection launch', { mockRoutes }),
+  moduleShot('weldads-accounts.png', '/weldads/accounts', 'text=Acme Studio, workshops', { mockRoutes }),
   moduleShot('weldads-analytics.png', '/weldads/analytics', 'text=Lifetime budget', {
     selector: '[data-video-frame]',
     mockRoutes,

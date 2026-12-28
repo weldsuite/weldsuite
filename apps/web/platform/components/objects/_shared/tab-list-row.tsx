@@ -33,6 +33,7 @@ export function TabListRow({
   onOpen,
   menuLabel,
   menu,
+  menuGutter = true,
   children,
   className,
 }: Readonly<{
@@ -44,6 +45,8 @@ export function TabListRow({
   menuLabel?: string;
   /** `DropdownMenuItem`s of the row menu; the gutter stays empty without them. */
   menu?: ReactNode;
+  /** False leaves the gutter out, for rows that never have a menu and line up with something below them. */
+  menuGutter?: boolean;
   /** The row's cells. */
   children: ReactNode;
   /** Extra classes for the row, e.g. less padding in a narrow side panel. */
@@ -61,6 +64,7 @@ export function TabListRow({
       {children}
       {/* h-7 = the menu button's height: it sets the row's height, so the row is
           as tall with the button hidden and whatever its cells hold. */}
+      {menuGutter && (
       <div className="relative z-[1] w-[40px] h-7 flex items-center justify-end flex-shrink-0">
         {menu && (
         <DropdownMenu>
@@ -78,6 +82,7 @@ export function TabListRow({
         </DropdownMenu>
         )}
       </div>
+      )}
     </div>
   );
 }

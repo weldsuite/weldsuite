@@ -27,7 +27,7 @@ export const liveBlocks = {
       panelChart: 'Choose a saved insight',
       liveTable: 'Choose a table',
     },
-    hint: 'Everyone who opens this page sees the data with their own access.',
+    hint: 'Everyone sees the data with their own access.',
     search: 'Search…',
     noResults: 'Nothing found.',
     cancel: 'Cancel',

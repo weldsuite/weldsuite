@@ -5,7 +5,7 @@
  * functions, in whole cents, so the screen and the request agree to the cent.
  */
 import { fromCents } from '@/lib/weldbooks/bank-link-math';
-import { typedCents } from '@/lib/weldbooks/typed-amount';
+import { typedCents, typedCentsText } from '@/lib/weldbooks/typed-amount';
 import type {
   BankCandidate,
   BookDocumentInput,
@@ -63,7 +63,7 @@ export function newReviewLine(defaults: Partial<ReviewLine> = {}): ReviewLine {
 /** A number as the amount field shows it: no trailing zeros beyond cents. */
 function amountText(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '';
-  return fromCents(Math.round(value * 100));
+  return typedCentsText(Math.round(value * 100));
 }
 
 /** The lines the prefill reads from the document (gross amounts, history for category, VAT and project). */

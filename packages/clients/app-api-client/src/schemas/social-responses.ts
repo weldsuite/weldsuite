@@ -30,6 +30,7 @@ export const socialAccountSchema = z.object({
   platformAccountId: z.string(),
   name: z.string(),
   username: z.string().nullable().optional(),
+  profileUrl: z.string().nullable().optional(),
   avatarUrl: z.string().nullable().optional(),
   status: z.enum(['active', 'inactive', 'expired', 'error', 'pending_reauth']),
   postpeerIntegrationId: z.string().nullable().optional(),

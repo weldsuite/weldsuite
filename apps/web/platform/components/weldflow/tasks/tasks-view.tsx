@@ -390,7 +390,7 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
   const now = taskDates.now();
   const isToday = (date: Date) => isSameDay(date, now);
   const isTomorrow = (date: Date) => isSameDay(date, addDays(now, 1));
-  const isThisWeek = (date: Date) => isSameWeek(date, now);
+  const isThisWeek = (date: Date) => isSameWeek(date, now, { weekStartsOn: 1 });
   // After tomorrow, so a task sits in one section only.
   const isUpcoming = (date: Date) => date >= startOfDay(addDays(now, 2));
   const overdueTasks = filteredTasks.filter(t => 

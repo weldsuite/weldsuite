@@ -237,6 +237,8 @@ function TimelineTitle({ item }: Readonly<{ item: TimelineItem }>) {
       </Link>
     );
   }
+  // Without a title of its own the event is its type, once.
+  if (label === typeLabel) return target;
   // A payment has no page of its own: it reads as text and is on the document it settled.
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">

@@ -689,7 +689,8 @@ function WorkspaceStep({
                   variant="outline"
                   role="combobox"
                   aria-expanded={countryOpen}
-                  className="w-full justify-between font-normal"
+                  // The fill of the fields around it, not the button's own.
+                  className="w-full justify-between bg-transparent font-normal"
                   data-testid="onboarding-country-combobox"
                 >
                   {selectedCountry ? selectedCountry.name : copy.selectCountry}

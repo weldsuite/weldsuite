@@ -16,6 +16,7 @@ import { makeConnector, makeFrame, makeShape, makeSticky } from './model/default
 import { compareOrder, isOrderKey, keyBetween, keysBetween } from './model/order';
 import { isElement } from './model/schema';
 import { formatRich, insertRich, plain } from './model/text';
+import type { BoardElement } from './model/types';
 import { applyOp } from './ops/apply';
 import { isWellFormedOp } from './ops/shape';
 import { transform } from './ops/transform';
@@ -334,6 +335,49 @@ describe('legacy WeldFlow whiteboards', () => {
     applyOp(board, op);
     expect(board.get('3')).toMatchObject({ x: 50, text: { text: 'Changed' } });
     expect(board.get('1')).toBeUndefined();
+  });
+});
+
+describe('live data', () => {
+  const live = { id: 'l', type: 'live', order: 'a0', x: 0, y: 0, w: 480, h: 320, live: { type: 'crmList', source: '{"kind":"crm_list","listId":"lst_1"}' } };
+
+  it('holds a kind and a reference, and nothing else', () => {
+    expect(isElement(live)).toBe(true);
+    expect(isElement({ ...live, live: { type: 'crmList', source: '' } })).toBe(true);
+    expect(isElement({ ...live, live: { ...live.live, title: 'Key accounts' } })).toBe(false);
+    expect(isElement({ ...live, live: { type: 'spreadsheet', source: '' } })).toBe(false);
+    expect(isElement({ ...live, live: { type: 'crmList', source: 'x'.repeat(1001) } })).toBe(false);
+    expect(isElement({ ...live, title: 'Key accounts' })).toBe(false);
+    expect(isElement({ ...live, type: 'sticky' })).toBe(false);
+  });
+
+  it('is drawn and exported as an empty panel, without its reference', async () => {
+    const board = Board.create();
+    applyOp(board, { type: 'create', elements: [live as BoardElement] });
+    const view = elementBounds(board, board.get('l')!);
+    const svg = displayToSvg(boardDisplay(board, { measurer }), { view });
+    expect(svg).toContain('CRM list');
+    expect(svg).not.toContain('lst_1');
+    expect(displayToSvg(boardDisplay(board, { measurer, liveLabel: () => 'CRM-lijst' }), { view })).toContain('CRM-lijst');
+    expect(boardToPlainText(board)).toBe('');
+    // Too low for its label: only the panel.
+    applyOp(board, { type: 'set', id: 'l', patch: { h: 8 } });
+    expect(boardDisplay(board, { measurer })).toHaveLength(1);
+  });
+
+  it('goes along in a copy, and changes source as one value', () => {
+    const board = Board.create();
+    applyOp(board, { type: 'create', elements: [live as BoardElement] });
+    const fragment = fragmentFromText(fragmentToText(makeFragment(board, ['l'])))!;
+    const { op, ids } = placeFragment(board, fragment, { x: 1000, y: 0, makeId: counterIds('p') });
+    expect(validateOp(board, op)).toBeNull();
+    applyOp(board, op);
+    expect(board.get(ids[0]!)!.live).toEqual(live.live);
+    const change: Op = { type: 'set', id: 'l', patch: { live: { type: 'crmList', source: '{"kind":"crm_list","listId":"lst_2"}' } } };
+    expect(isWellFormedOp(change)).toBe(true);
+    const undo = applyOp(board, change);
+    applyOp(board, undo);
+    expect(board.get('l')!.live).toEqual(live.live);
   });
 });
 

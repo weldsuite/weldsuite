@@ -80,6 +80,8 @@ export interface ContextActions {
   onCopyLink?: (id: string) => void;
   onPresentFrom?: (frameId: string) => void;
   onOpenRecord?: (el: BoardElement) => void;
+  /** Starts using live data: scrolling it, choosing its source. */
+  onUseLive?: (el: BoardElement) => void;
   onExportSelection?: () => void;
   onRenameFrame?: (id: string) => void;
   onAltText?: (id: string) => void;
@@ -503,6 +505,12 @@ function SelectionMenuItems({ c, actions }: { c: BoardController; actions: Conte
       )}
       {single?.type === 'frame' && actions.onPresentFrom && <DropdownMenuItem onSelect={() => actions.onPresentFrom!(single.id)}>{ta.presentFromHere}</DropdownMenuItem>}
       {single?.type === 'record' && actions.onOpenRecord && <DropdownMenuItem onSelect={() => actions.onOpenRecord!(single)}>{ta.openRecord}</DropdownMenuItem>}
+      {single?.type === 'live' && actions.onUseLive && (
+        <DropdownMenuItem onSelect={() => actions.onUseLive!(single)}>
+          {ta.useLive}
+          {keys(['Enter'])}
+        </DropdownMenuItem>
+      )}
       {single?.type === 'image' && actions.onAltText && <DropdownMenuItem onSelect={() => actions.onAltText!(single.id)}>{ta.altText}</DropdownMenuItem>}
       {single?.type === 'image' && actions.onCrop && !single.locked && <DropdownMenuItem onSelect={() => actions.onCrop!(single.id)}>{ta.crop}</DropdownMenuItem>}
       {single?.type === 'image' && single.crop && <DropdownMenuItem onSelect={() => setAll(c, [single], { crop: null })}>{ta.resetCrop}</DropdownMenuItem>}

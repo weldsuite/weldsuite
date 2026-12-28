@@ -52,7 +52,7 @@ export const flowReporting = {
     cancel: 'Annuleren',
     summary: 'Samenvatting',
     summaryHint: 'Wat een opdrachtgever in 30 seconden moet weten',
-    summaryRequired: 'Schrijf een samenvatting voordat u publiceert.',
+    summaryRequired: 'Schrijf een samenvatting voordat je publiceert.',
     done: 'Gedaan in deze periode',
     next: 'Gepland',
     addLine: 'Regel toevoegen',

@@ -505,7 +505,7 @@ const scrollTo = (text, offset) => async (page) => {
 /** Fills the date range with the form's last three weeks, so the inputs show dates, not a placeholder. */
 const lastThreeWeeks = async (page) => {
   const iso = (days) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10)
-  const inputs = page.locator('input[type="date"]')
+  const inputs = page.locator('input[aria-haspopup="dialog"]')
   await inputs.nth(0).fill(iso(20))
   await inputs.nth(1).fill(iso(0))
   await page.locator('body').click({ position: { x: 1000, y: 200 } }).catch(() => {})

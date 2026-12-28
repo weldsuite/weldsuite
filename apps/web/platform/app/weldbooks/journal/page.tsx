@@ -129,8 +129,14 @@ export default function JournalEntriesPage() {
     {
       id: 'debit',
       header: tjp.colDebit,
-      width: 'hidden shrink-0 @4xl/list:flex w-[130px]',
-      render: (e) => <RowAmount>{fmt(e.totalDebit)}</RowAmount>,
+      // Debit and credit are the same total: a narrow list keeps this one, with the date under it.
+      width: 'flex shrink-0 w-[130px]',
+      render: (e) => (
+        <span className="flex min-w-0 flex-col @max-4xl/list:items-end">
+          <RowAmount>{fmt(e.totalDebit)}</RowAmount>
+          <RowDate className="text-xs text-muted-foreground @4xl/list:hidden">{formatDate(e.date)}</RowDate>
+        </span>
+      ),
     },
     {
       id: 'credit',

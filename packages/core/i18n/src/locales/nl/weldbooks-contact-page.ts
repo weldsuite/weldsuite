@@ -14,8 +14,8 @@ export const weldbooksContactPage = {
     supplier: 'Leverancier',
     contactPerson: 'Contactpersoon',
     paysIn: 'betaalt binnen {days} dagen',
-    remindersOn: 'herinneringen: aan',
-    remindersPaused: 'herinneringen: gepauzeerd',
+    remindersOn: 'Herinneringen: aan',
+    remindersPaused: 'Herinneringen: gepauzeerd',
     openInCrm: 'Openen in WeldCRM',
   },
   actions: {

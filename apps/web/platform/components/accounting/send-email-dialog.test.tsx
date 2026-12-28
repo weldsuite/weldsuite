@@ -48,7 +48,7 @@ describe('SendEmailDialog', () => {
     expect(screen.getByRole('heading', { name: 'Send invoice' })).toBeInTheDocument();
     expect(
       screen.getByText(
-        'WeldSuite sends this e-mail in the name of Acme B.V.. If your customer replies, the answer goes to the e-mail address of Acme B.V..',
+        'WeldSuite sends this e-mail in the name of Acme B.V. If your customer replies, the answer goes to the e-mail address of Acme B.V.',
       ),
     ).toBeInTheDocument();
   });

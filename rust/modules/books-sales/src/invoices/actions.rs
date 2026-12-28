@@ -274,6 +274,11 @@ async fn change_status(
     if wanted == "cancelled" {
         invoices::Entity::update_many()
             .col_expr(invoices::Column::Status, Expr::value("cancelled"))
+            // Nothing is owed on it any more.
+            .col_expr(
+                invoices::Column::BalanceDue,
+                Expr::value(BigDecimal::from(0)),
+            )
             .col_expr(invoices::Column::UpdatedAt, Expr::value(utc_now()))
             .filter(invoices::Column::Id.eq(id))
             .exec(&orm(db))
@@ -324,8 +329,8 @@ async fn change_status(
     );
     let mut out = fields_of(&invoice);
     out.insert("status".into(), json!(wanted));
+    out.insert("balanceDue".into(), json!("0.00"));
     if wanted == "uncollectible" {
-        out.insert("balanceDue".into(), json!("0.00"));
         out.insert("writeOffEntryId".into(), json!(journal_entry_id));
         out.insert("vatRelief".into(), js::number_value(vat_relief));
     }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Publication, PublicationAccess } from '@weldsuite/app-api-client/schemas/presentations';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -162,7 +163,7 @@ export function PublishDialog({ deckId, name, canEdit, onClose }: { deckId: stri
                 <label htmlFor="publish-expiry" className="font-medium">
                   {tp.expires}
                 </label>
-                <input id="publish-expiry" type="date" className={FIELD} value={expires} disabled={!canEdit} onChange={(e) => setExpires(e.target.value)} />
+                <DateInput id="publish-expiry" className={FIELD} value={expires} disabled={!canEdit} onChange={(e) => setExpires(e.target.value)} />
                 <span className="text-xs text-muted-foreground">{tp.expiresHint}</span>
               </div>
             </div>

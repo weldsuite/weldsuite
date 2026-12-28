@@ -70,7 +70,7 @@ export function stopTimerOp(): Op {
 // ---------------------------------------------------------------- voting
 
 /** Element types a round counts when it is not limited to some elements. */
-const VOTABLE = new Set<BoardElement['type']>(['sticky', 'shape', 'card', 'image', 'record', 'link', 'text', 'file']);
+const VOTABLE = new Set<BoardElement['type']>(['sticky', 'shape', 'card', 'image', 'record', 'live', 'link', 'text', 'file']);
 
 /** Whether `el` may be voted on in `session`. */
 export function canVoteOn(session: VotingSession | null | undefined, el: BoardElement | undefined): boolean {

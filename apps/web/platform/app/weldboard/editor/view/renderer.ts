@@ -7,6 +7,7 @@
  */
 
 import {
+  corners,
   elementDisplay,
   isCollapsedAway,
   type BoardElement,
@@ -102,6 +103,7 @@ export class BoardRenderer {
     const c = this.c;
     if (el.type === 'connector') return [el, el.start?.el ? c.board.get(el.start.el) : null, el.end?.el ? c.board.get(el.end.el) : null];
     if (el.type === 'record') return [el, this.recordVersion];
+    if (el.type === 'live') return [el, c.liveLabel];
     if (el.type === 'sticky' || el.type === 'card') return [el, c.showAuthors, c.names.size];
     return [el];
   }
@@ -118,6 +120,7 @@ export class BoardRenderer {
       // The renderer draws images itself, from its own cache.
       imageSrc: (src) => src,
       showAuthors: c.showAuthors,
+      liveLabel: c.liveLabel,
     });
     this.cache.set(el.id, { el, deps, items });
     return items;
@@ -144,24 +147,71 @@ export class BoardRenderer {
     ctx.save();
     ctx.scale(cam.zoom, cam.zoom);
     ctx.translate(-cam.x, -cam.y);
-    const view = c.visible();
-    const pad = 64 / cam.zoom;
-    const visible = c.index.query({ x: view.x - pad, y: view.y - pad, w: view.w + pad * 2, h: view.h + pad * 2 });
-    const lod = { text: cam.zoom >= 0.12, shadows: cam.zoom >= 0.25 && visible.size < 600 };
-    const me = c.options.userId;
-    const privateMode = !!c.board.props.privateMode;
+    const visible = this.inView();
+    const lod = this.detail(visible.size);
     for (const el of c.board.paintOrder()) {
-      if (!visible.has(el.id) || options.hidden?.has(el.id)) continue;
-      if (this.notOnCanvas(el)) continue;
-      if (privateMode && othersSticky(el, me)) {
-        this.drawHidden(ctx, el);
-        continue;
-      }
-      ctx.globalAlpha = options.faded?.has(el.id) ? 0.3 : 1;
-      this.drawItems(ctx, this.itemsFor(el), lod);
+      if (visible.has(el.id) && !options.hidden?.has(el.id)) this.drawElement(ctx, el, lod, options.faded);
     }
     ctx.globalAlpha = 1;
     ctx.restore();
+  }
+
+  /**
+   * What lies over live data, for the canvas on top of it: live data is HTML
+   * above the board's canvas, so whatever is stacked over an element of
+   * `live` is drawn once more here, cut to that element's box. The boxes are
+   * taken in paint order and each is cleared first, so where two overlap only
+   * what is over the upper one is left. Takes a cleared context.
+   */
+  drawOverLive(ctx: CanvasRenderingContext2D, live: ReadonlySet<string>, options: { faded?: ReadonlySet<string> } = {}): void {
+    if (!live.size) return;
+    const c = this.c;
+    const cam = c.camera;
+    const order = c.board.paintOrder();
+    const lod = this.detail(this.inView().size);
+    ctx.save();
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-cam.x, -cam.y);
+    order.forEach((el, i) => {
+      if (!live.has(el.id)) return;
+      const box = c.boundsOf(el);
+      const near = c.index.query(box);
+      ctx.save();
+      ctx.beginPath();
+      corners(el).forEach((p, n) => (n ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.clip();
+      ctx.clearRect(box.x, box.y, box.w, box.h);
+      for (const above of order.slice(i + 1)) {
+        if (near.has(above.id) && !live.has(above.id)) this.drawElement(ctx, above, lod, options.faded);
+      }
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  /** Ids in view, with some room around it for shadows and thick lines. */
+  private inView(): Set<string> {
+    const view = this.c.visible();
+    const pad = 64 / this.c.camera.zoom;
+    return this.c.index.query({ x: view.x - pad, y: view.y - pad, w: view.w + pad * 2, h: view.h + pad * 2 });
+  }
+
+  /** How much detail to draw with `count` elements in view at this zoom. */
+  private detail(count: number): { text: boolean; shadows: boolean } {
+    const { zoom } = this.c.camera;
+    return { text: zoom >= 0.12, shadows: zoom >= 0.25 && count < 600 };
+  }
+
+  private drawElement(ctx: CanvasRenderingContext2D, el: BoardElement, lod: { text: boolean; shadows: boolean }, faded?: ReadonlySet<string>): void {
+    if (this.notOnCanvas(el)) return;
+    ctx.globalAlpha = 1;
+    if (this.c.board.props.privateMode && othersSticky(el, this.c.options.userId)) {
+      this.drawHidden(ctx, el);
+      return;
+    }
+    if (faded?.has(el.id)) ctx.globalAlpha = 0.3;
+    this.drawItems(ctx, this.itemsFor(el), lod);
   }
 
   /** Folded into a collapsed mind-map node, or a comment pin (pins are drawn on the overlay, on top of everything). */

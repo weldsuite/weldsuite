@@ -1,7 +1,7 @@
 //! WeldAds: the workspace's ad platform connections (`/api/ad-connections`,
-//! listed and disconnected), the ad accounts they hold (`/api/ad-accounts`)
-//! and the campaigns on them (`/api/ad-campaigns`), created and edited in
-//! WeldSuite, with an analytics overview (`/api/ads-analytics`).
+//! listed and disconnected), the ad accounts they hold or people added by hand
+//! (`/api/ad-accounts`) and the campaigns on them (`/api/ad-campaigns`), created
+//! and edited in WeldSuite, with an analytics overview (`/api/ads-analytics`).
 
 mod accounts;
 mod analytics;
@@ -60,8 +60,16 @@ where
             get(accounts::list).route_layer(accounts_read()),
         )
         .route(
+            "/ad-accounts",
+            post(accounts::create).route_layer(accounts_update()),
+        )
+        .route(
             "/ad-accounts/{id}",
             patch(accounts::update).route_layer(accounts_update()),
+        )
+        .route(
+            "/ad-accounts/{id}",
+            delete(accounts::remove).route_layer(accounts_update()),
         )
         .route(
             "/ad-campaigns",
