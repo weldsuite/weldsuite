@@ -275,7 +275,7 @@ function ThreadMessageContent({ threadMsg }: Readonly<{ threadMsg: EmailMessage 
   } else if (threadMsg.bodyText) {
     mainContent = <div className="whitespace-pre-wrap wrap-anywhere">{threadMsg.bodyText}</div>;
   } else {
-    mainContent = <div className="text-gray-400 italic">{t.mail.messageDetail.noContent}</div>;
+    mainContent = <div className="text-muted-foreground italic">{t.mail.messageDetail.noContent}</div>;
   }
 
   return (
@@ -854,7 +854,7 @@ function MessageBodyContent({ messageId, mainContent, isHtml, bodyHtml, bodyText
   }
   if (bodyHtml) return <IsolatedHtmlContent html={bodyHtml} linkProtection={{ messageId }} />;
   if (bodyText) return <div className="whitespace-pre-wrap wrap-anywhere">{bodyText}</div>;
-  return <div className="text-gray-400 italic">{t.mail.messageDetail.noContent}</div>;
+  return <div className="text-muted-foreground italic">{t.mail.messageDetail.noContent}</div>;
 }
 
 function QuotedContent({ messageId, quotedContent, isHtml, showQuoted, onToggle }: Readonly<{
@@ -907,7 +907,7 @@ function AttachmentsSection({ hasLoadedAttachments, otherAttachments }: Readonly
           </div>
         )
       ) : (
-        <div className="text-sm text-gray-400">{t.mail.messageDetail.loadingAttachments}</div>
+        <div className="text-sm text-muted-foreground">{t.mail.messageDetail.loadingAttachments}</div>
       )}
     </div>
   );

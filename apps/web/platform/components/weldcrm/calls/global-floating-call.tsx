@@ -217,7 +217,7 @@ export function GlobalFloatingCall() {
                         <User className="h-3 w-3 text-white" />
                       </div>
                       <span className="text-[13px] font-semibold text-gray-900 dark:text-foreground">{segment.speakerName || segment.speaker}</span>
-                      <span className="text-[11px] font-mono text-gray-400 ml-auto">{formatTimestamp(segment.start)}</span>
+                      <span className="text-[11px] font-mono text-muted-foreground ml-auto">{formatTimestamp(segment.start)}</span>
                     </div>
                     <p className="text-[13px] text-gray-600 dark:text-muted-foreground leading-relaxed">{segment.text}</p>
                   </button>

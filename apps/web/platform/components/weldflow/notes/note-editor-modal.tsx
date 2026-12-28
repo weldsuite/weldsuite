@@ -214,7 +214,7 @@ export function NoteEditorModal({
             {/* Content Editor */}
             <div className="space-y-4">
               {content === '' && (
-                <div className="flex items-start gap-3 text-sm text-gray-400">
+                <div className="flex items-start gap-3 text-sm text-muted-foreground">
                   <span>{st('sweep.weldflow.noteEditorModal.startTypingOr')}</span>
                   <Button variant="link" className="text-blue-600 hover:underline">
                     {st('sweep.weldflow.noteEditorModal.createATemplate')}
@@ -225,7 +225,7 @@ export function NoteEditorModal({
               <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full min-h-[400px] border-none outline-none bg-transparent resize-none text-base leading-relaxed placeholder:text-gray-400"
+                className="w-full min-h-[400px] border-none outline-none bg-transparent resize-none text-base leading-relaxed placeholder:text-muted-foreground"
                 placeholder={content === '' ? "" : st('sweep.weldflow.noteEditorModal.writeYourNotePlaceholder')}
                 onBlur={handleSave}
               />
@@ -238,7 +238,7 @@ export function NoteEditorModal({
                   <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">
                     {st('sweep.weldflow.noteEditorModal.favoriteTemplates')}
                   </h3>
-                  <p className="text-sm text-gray-400">
+                  <p className="text-sm text-muted-foreground">
                     {st('sweep.weldflow.noteEditorModal.favoriteTemplatesDesc')}
                   </p>
                 </div>
@@ -249,11 +249,11 @@ export function NoteEditorModal({
                   </h3>
                   <div className="space-y-2">
                     <Button variant="ghost" className="flex items-center gap-2 text-sm text-gray-700 hover:text-gray-900">
-                      <span className="text-gray-400">📄</span>
+                      <span className="text-muted-foreground">📄</span>
                       {st('sweep.weldflow.noteEditorModal.viewAllTemplates')}
                     </Button>
                     <Button variant="ghost" className="flex items-center gap-2 text-sm text-gray-700 hover:text-gray-900">
-                      <span className="text-gray-400">📄</span>
+                      <span className="text-muted-foreground">📄</span>
                       {st('sweep.weldflow.noteEditorModal.createNewTemplate')}
                     </Button>
                   </div>

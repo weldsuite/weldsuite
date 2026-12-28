@@ -40,6 +40,8 @@ export function RecordFormDialog({
   const t = i18n.weldobjects;
   const [values, setValues] = React.useState<Record<string, unknown>>(initialValues ?? {});
   const [submitting, setSubmitting] = React.useState(false);
+  // Files on their way: saving now would leave them out.
+  const [uploads, setUploads] = React.useState(0);
 
   // Reset whenever the dialog opens so a cancelled edit doesn't leak its
   // half-typed state into the next one.
@@ -122,6 +124,7 @@ export function RecordFormDialog({
                         setValues((prev) => ({ ...prev, [field.slug]: next }))
                       }
                       disabled={submitting}
+                      onUploadingChange={(uploading) => setUploads((count) => count + (uploading ? 1 : -1))}
                     />
                   </div>
                 ))}
@@ -134,7 +137,7 @@ export function RecordFormDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t.form.cancel}
           </Button>
-          <Button onClick={handleSubmit} disabled={submitting}>
+          <Button onClick={handleSubmit} disabled={submitting || uploads > 0}>
             {submitting ? t.form.saving : t.form.save}
           </Button>
         </DialogFooter>

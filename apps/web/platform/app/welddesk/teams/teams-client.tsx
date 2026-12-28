@@ -168,6 +168,7 @@ export function TeamsClient({ teams }: Readonly<TeamsClientProps>) {
           type="button"
           aria-label={team.name}
           onClick={() => router.push(`/welddesk/teams/${team.id}`)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         />
         {/* Actions */}

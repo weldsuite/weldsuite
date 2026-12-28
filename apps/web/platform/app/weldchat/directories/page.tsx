@@ -13,7 +13,7 @@ import { StatusDot } from '@weldsuite/ui/components/status-dot';
 import { RowOverlayButton } from '@/components/shared/row-overlay-button';
 import { usePresence } from '@/contexts/presence-context';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useDmChannels, useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -77,7 +77,7 @@ interface DirectoryItem {
 export default function DirectoriesPage() {
   const t = getTranslations('weldchat');
   const st = useTranslations();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
   const debouncedSearch = useDebounce(searchQuery, 300);

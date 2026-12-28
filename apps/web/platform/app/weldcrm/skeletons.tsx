@@ -56,9 +56,9 @@ export function CrmRecordGridSkeleton() {
 /** Company lists (`/weldcrm/companies/lists`): title row, then a grid of list cards. */
 export function CrmCompanyListsSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-5xl space-y-6 p-6">
+    <ScreenSkeleton className="space-y-6 p-6">
       <PageHeaderSkeleton />
-      <CardGridSkeleton count={6} icon={false} lines={1} className="sm:grid-cols-1 md:grid-cols-2" />
+      <CardGridSkeleton count={6} icon={false} lines={1} className="sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
     </ScreenSkeleton>
   );
 }

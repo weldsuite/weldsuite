@@ -244,7 +244,7 @@ function CustomerChatView({
                 defaultValue={ticket.bodyText || ticket.preview || ''}
                 placeholder={tp.addDescriptionPlaceholder}
                 rows={1}
-                className="block w-full text-[14px] leading-relaxed text-gray-700 dark:text-foreground/80 bg-transparent border-none outline-none resize-none p-0 m-0 placeholder:text-gray-400 dark:placeholder:text-muted-foreground"
+                className="block w-full text-[14px] leading-relaxed text-gray-700 dark:text-foreground/80 bg-transparent border-none outline-none resize-none p-0 m-0 placeholder:text-muted-foreground"
                 style={{ fieldSizing: 'content' } as React.CSSProperties}
               />
             </div>
@@ -255,7 +255,7 @@ function CustomerChatView({
           {messages.length > 0 && (
             <div className="flex items-center justify-center mb-6">
               <div className="h-px flex-1 bg-gray-200 dark:bg-accent" />
-              <span className="px-3 text-[11px] font-medium text-gray-400 dark:text-muted-foreground uppercase tracking-wider">
+              <span className="px-3 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 {messages[0]?.timestamp
                   ? format(new Date(messages[0].timestamp), 'EEEE, MMMM d')
                   : format(new Date(), 'EEEE, MMMM d')}
@@ -475,7 +475,7 @@ function ActivityTimeline({ notes }: Readonly<{ notes: InternalNote[] }>) {
                               <span className="text-[14px] font-medium text-foreground">{note.author}</span>
                               <span className="text-[14px] text-muted-foreground">{getActionLabel(note.type)}</span>
                               <span className="flex-1" />
-                              <span className="text-[12px] text-muted-foreground/60 flex-shrink-0">
+                              <span className="text-[12px] text-muted-foreground flex-shrink-0">
                                 {formatDistanceToNow(new Date(note.timestamp), { addSuffix: true }).replace('about ', '')}
                               </span>
                             </div>
@@ -510,7 +510,7 @@ function ActivityTimeline({ notes }: Readonly<{ notes: InternalNote[] }>) {
                           <p className="flex-1 text-[14px] text-muted-foreground">
                             {highlightSystemText(note.text, note.type)}
                           </p>
-                          <span className="text-[12px] text-muted-foreground/60 flex-shrink-0 ml-3">
+                          <span className="text-[12px] text-muted-foreground flex-shrink-0 ml-3">
                             {formatDistanceToNow(new Date(note.timestamp), { addSuffix: true }).replace('about ', '')}
                           </span>
                         </div>
@@ -726,7 +726,7 @@ function TrackerView({
                   </Button>
                 ))}
               </div>
-              <p className="text-[11px] text-muted-foreground/60 mt-2 px-0.5">
+              <p className="text-[11px] text-muted-foreground mt-2 px-0.5">
                 {linkedReports.length !== 1
                   ? tp.customerCountPlural.replace('{count}', String(linkedReports.length))
                   : tp.customerCountSingular.replace('{count}', String(linkedReports.length))}
@@ -738,7 +738,7 @@ function TrackerView({
           {linkedReports.length > 0 && notes.length > 0 && (
             <div className="flex items-center gap-3 mb-5">
               <div className="flex-1 h-px bg-border" />
-              <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">{tp.activityDivider}</span>
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">{tp.activityDivider}</span>
               <div className="flex-1 h-px bg-border" />
             </div>
           )}

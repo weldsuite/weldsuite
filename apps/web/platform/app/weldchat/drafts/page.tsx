@@ -78,7 +78,7 @@ function DraftPreview({
       </span>
     );
   }
-  return <span className="text-sm text-gray-400 italic">{noContentLabel}</span>;
+  return <span className="text-sm text-muted-foreground italic">{noContentLabel}</span>;
 }
 
 function formatRelative(

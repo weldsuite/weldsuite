@@ -315,6 +315,7 @@ export function CallHistoryList({
         type="button"
         aria-label={`${tc.actions.viewDetails}: ${call.fromNumberFormatted || formatPhoneNumber(call.fromNumber || '')}`}
         onClick={() => handleCallClick(call)}
+        data-row-overlay=""
         className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
       {/* Direction */}
@@ -392,7 +393,7 @@ export function CallHistoryList({
             <span className="whitespace-nowrap">{formatLocalized(new Date(call.initiatedAt), 'p')}</span>
           </span>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="text-muted-foreground">—</span>
         )}
       </div>
 

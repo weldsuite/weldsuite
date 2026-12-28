@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => state.navigate }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => state.navigate }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
   return {

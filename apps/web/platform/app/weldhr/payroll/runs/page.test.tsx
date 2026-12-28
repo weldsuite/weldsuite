@@ -26,7 +26,7 @@ const runs = [
   run({ id: 'r2', kind: 'correction', status: 'paid' }),
 ];
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => navigate }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true, isLoading: false }) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@/components/panel-entity-list', () => import('@/components/panel-entity-list-test-mock'));

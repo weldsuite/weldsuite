@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { formatCount } from '@weldsuite/ui/components/count-badge';
-import type { MenuGroupProps } from '@/components/app-sidebar-layout';
+import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { useTodoSummary } from '@/hooks/queries/use-weldbooks-todo-queries';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
@@ -9,6 +9,7 @@ import { usePathname, useSearchParams } from '@/lib/router';
 import { isWeldbooksHrefVisible, WELDBOOKS_TAX_HREF } from '@/lib/weldbooks/jurisdiction-menu';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 
+const OVERVIEW_HREF = '/weldbooks';
 const TAX_HREF = WELDBOOKS_TAX_HREF;
 const CONTACTS_HREF = '/weldbooks/contacts';
 const CUSTOMERS_HREF = '/weldbooks/customers';
@@ -19,6 +20,13 @@ const TRANSACTIONS_HREF = '/weldbooks/banking/transactions';
 /** The processing view (`books-bank-processing`): where the Transactions item leads on the Rust backend. */
 const PROCESS_HREF = '/weldbooks/banking/process';
 const RECONCILIATION_HREF = '/weldbooks/banking/reconciliation';
+const ACCOUNTS_HREF = '/weldbooks/banking';
+/** Pages without a menu item of their own (or whose item another country has), and the item they are reached from. */
+const PARENT_ITEMS: ReadonlyArray<{ page: string; item: string }> = [
+  { page: '/weldbooks/dashboard', item: OVERVIEW_HREF },
+  { page: '/weldbooks/credit-notes', item: '/weldbooks/invoices' },
+  { page: '/weldbooks/payment-runs', item: '/weldbooks/purchases/pay' },
+];
 /** Questions to and from the accountant (`books-questions`). */
 const QUESTIONS_HREF = '/weldbooks/questions';
 const ACCOUNTANT_COLLAPSED_KEY = 'weldbooks:sidebar:accountant-collapsed';
@@ -51,6 +59,26 @@ function writeAccountantCollapsed(collapsed: boolean) {
   }
 }
 
+/** Whether the page is `base` or under it. */
+function isUnder(pathname: string, base: string): boolean {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
+/**
+ * Marks the item of a page that has none of its own. Overview is `/weldbooks`, which every other page
+ * is under: it only stands for itself, so a page nothing leads to highlights nothing.
+ */
+function withParentItems(groups: MenuGroupProps[], pathname: string): MenuGroupProps[] {
+  const shown = new Set(groups.flatMap((group) => group.items.map((item) => item.href)));
+  const parent = PARENT_ITEMS.find(({ page }) => isUnder(pathname, page) && !shown.has(page))?.item;
+  const mark = (item: MenuItemProps): MenuItemProps => {
+    if (item.href === parent) return { ...item, isActive: true };
+    if (item.href === OVERVIEW_HREF) return { ...item, isActive: pathname === OVERVIEW_HREF };
+    return item;
+  };
+  return groups.map((group) => ({ ...group, items: group.items.map(mark) }));
+}
+
 /** The contact form is one route for both roles: `?role=supplier` makes it the new-supplier form. */
 export function isSupplierContactForm(pathname: string, role: string | null): boolean {
   return pathname.startsWith(`${CUSTOMERS_HREF}/add`) && role === 'supplier'; // i18n-ignore: URL path
@@ -58,7 +86,7 @@ export function isSupplierContactForm(pathname: string, role: string | null): bo
 
 /** The pages that are the one Contacts list: the list itself and the old customer and supplier routes. */
 function isContactsPath(pathname: string): boolean {
-  return [CONTACTS_HREF, CUSTOMERS_HREF, SUPPLIERS_HREF].some((base) => pathname === base || pathname.startsWith(`${base}/`));
+  return [CONTACTS_HREF, CUSTOMERS_HREF, SUPPLIERS_HREF].some((base) => isUnder(pathname, base));
 }
 
 /**
@@ -84,6 +112,7 @@ function isContactsPath(pathname: string): boolean {
  * - Questions (under Accountant) is shown only where the edition has them (`books-questions`);
  * - where the edition has the processing view (`books-bank-processing`) the
  *   Transactions item opens it, and the separate reconciliation item goes;
+ * - only the item of the page itself is highlighted, or the one it is reached from (`PARENT_ITEMS`);
  * - groups left without items are dropped.
  *
  * Until the jurisdiction is known the gated items stay hidden, so a US entity
@@ -126,7 +155,7 @@ export function useWeldbooksSidebarItems(enabled: boolean) {
         count > 0 ? { badge: formatCount(count), badgeLabel: label.replace('{count}', String(count)) } : {};
       const transactionsActive = pathname.startsWith(PROCESS_HREF) || pathname.startsWith(TRANSACTIONS_HREF);
       const accountantGroup = t.navigation.moduleSidebar.groups.accountant;
-      return groups
+      const adjusted = groups
         .map((group) => {
           const items = group.items
             .filter(
@@ -147,6 +176,8 @@ export function useWeldbooksSidebarItems(enabled: boolean) {
                   ...counted(bankLines, menuCopy.bankBadge),
                 };
               }
+              // Transactions is under Accounts in the address, but is its own page.
+              if (item.href === ACCOUNTS_HREF && transactionsActive) return { ...item, isActive: false };
               return item;
             });
           if (group.group !== accountantGroup || items.length === 0) return { ...group, items };
@@ -160,6 +191,7 @@ export function useWeldbooksSidebarItems(enabled: boolean) {
           };
         })
         .filter((group) => group.items.length > 0 || group.onToggleCollapse !== undefined);
+      return withParentItems(adjusted, pathname);
     },
     [
       enabled,
