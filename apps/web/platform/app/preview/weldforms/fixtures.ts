@@ -470,7 +470,8 @@ export const PREVIEW_DOMAINS_CONFIG: FormDomainsConfig = {
 };
 
 export function publicUrlFor(publicId: string, path: string | null = null): string {
-  return `${PREVIEW_DOMAIN.url}/${path ?? `f/${publicId}`}`;
+  const address = path ?? `f/${publicId}`;
+  return `${PREVIEW_DOMAIN.url}/${address}`;
 }
 
 interface DetailInit {
