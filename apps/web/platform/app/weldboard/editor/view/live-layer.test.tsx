@@ -160,7 +160,7 @@ describe('what lies over live data', () => {
   it('is drawn over it, cut to its box, and only what is stacked above', () => {
     vi.stubGlobal('Path2D', class { moveTo() {} lineTo() {} bezierCurveTo() {} quadraticCurveTo() {} closePath() {} });
     const { c } = setup([
-      makeSticky(120, 120, { order: 'a0', text: undefined }, { id: 'below', text: 'below' }),
+      makeSticky(120, 120, { order: 'a0' }, { id: 'below', text: 'below' }),
       live('l', 'a1'),
       makeSticky(150, 150, { order: 'a2' }, { id: 'above', text: 'above' }),
       makeSticky(5000, 5000, { order: 'a3' }, { id: 'far', text: 'far' }),
