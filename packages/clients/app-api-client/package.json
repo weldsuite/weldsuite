@@ -19,6 +19,7 @@
     "./schemas/tasks": "./src/schemas/tasks.ts",
     "./schemas/projects": "./src/schemas/projects.ts",
     "./schemas/live-blocks": "./src/schemas/live-blocks.ts",
+    "./schemas/record-views": "./src/schemas/record-views.ts",
     "./schemas/flow-responses": "./src/schemas/flow-responses.ts",
     "./schemas/project-control": "./src/schemas/project-control.ts",
     "./schemas/flow-approvals": "./src/schemas/flow-approvals.ts",

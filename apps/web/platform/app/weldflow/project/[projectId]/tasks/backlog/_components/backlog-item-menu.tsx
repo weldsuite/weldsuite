@@ -1,10 +1,10 @@
 /**
  * The right-click menu of a backlog row (the ⋮ button opens the same menu):
- * Open, Change type, Move to sprint, Set epic, Turn into an epic, Delete.
+ * Open, Change type, Move to sprint, Set epic, Set release, Turn into an epic, Delete.
  * With a selection, an action on a selected row applies to the whole selection.
  */
 
-import { ArrowUpToLine, Check, Layers, Shapes, Trash2, ExternalLink, Flag, Sparkles } from 'lucide-react';
+import { ArrowUpToLine, Check, Layers, Shapes, Trash2, ExternalLink, Flag, Rocket, Sparkles } from 'lucide-react';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -101,6 +101,29 @@ function SetEpicSub({ item, env, targets, epics }: Readonly<SubMenuProps & { epi
   );
 }
 
+function SetReleaseSub({ item, env, targets }: Readonly<SubMenuProps>) {
+  const { t } = useI18n();
+  const copy = t.flowReleases;
+  const releases = env.releases.filter((release) => release.id !== item.releaseId);
+  if (releases.length === 0 && !item.releaseId) return null;
+  return (
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>
+        <Rocket className="h-3.5 w-3.5" />
+        {copy.field.set}
+      </ContextMenuSubTrigger>
+      <ContextMenuSubContent className="w-56">
+        {item.releaseId ? <ContextMenuItem onSelect={() => env.actions.setRelease(targets, null)}>{copy.field.none}</ContextMenuItem> : null}
+        {releases.map((release) => (
+          <ContextMenuItem key={release.id} onSelect={() => env.actions.setRelease(targets, release.id)}>
+            <span className="truncate">{release.name}</span>
+          </ContextMenuItem>
+        ))}
+      </ContextMenuSubContent>
+    </ContextMenuSub>
+  );
+}
+
 export function BacklogItemMenu({ item }: Readonly<{ item: BacklogItem }>) {
   const { t } = useI18n();
   const copy = t.flowAgileBacklog.menu;
@@ -124,6 +147,7 @@ export function BacklogItemMenu({ item }: Readonly<{ item: BacklogItem }>) {
           <ChangeTypeSub item={item} env={env} targets={targets} label={label} title={copy.changeType} />
           {env.usesSprints ? <MoveToSprintSub item={item} env={env} targets={targets} sprints={sprints} /> : null}
           <SetEpicSub item={item} env={env} targets={targets} epics={epics} />
+          <SetReleaseSub item={item} env={env} targets={targets} />
           {canBecomeEpic ? (
             <ContextMenuItem onSelect={() => actions.turnIntoEpic(item.id)}>
               <Sparkles className="h-3.5 w-3.5" />

@@ -18948,7 +18948,7 @@
    "definition": {
     "name": "list_analytics_metrics",
     "title": "List analytics metrics",
-    "description": "List the business numbers WeldSuite's apps count (WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign) that the user may read: each metric's id, what it counts, its kind (count, money, ratio, duration), how it can be grouped (by day, week or month, or by a dimension such as owner or warehouse) and filtered. Call it to pick a metric id for get_analytics_metric.",
+    "description": "List the business numbers WeldSuite's apps count (WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign, WeldCommerce, WeldReach, WeldHR, WeldAds) that the user may read: each metric's id, what it counts, its kind (count, money, ratio, duration), how it can be grouped (by day, week or month, or by a dimension such as owner or warehouse) and filtered. Call it to pick a metric id for get_analytics_metric.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -18959,7 +18959,11 @@
         "weldmail",
         "weldstash",
         "weldforms",
-        "weldsign"
+        "weldsign",
+        "weldcommerce",
+        "weldreach",
+        "weldhr",
+        "weldads"
        ],
        "description": "Only this app's metrics; every app the user may read when left out"
       }
@@ -19038,7 +19042,7 @@
       },
       "mailboxId": {
        "type": "string",
-       "description": "Filter, where the metric takes it. WeldMail: only this mailbox (its id)"
+       "description": "Filter, where the metric takes it. WeldMail or WeldReach: only this mailbox (its id)"
       },
       "warehouseId": {
        "type": "string",
@@ -19047,6 +19051,22 @@
       "formId": {
        "type": "string",
        "description": "Filter, where the metric takes it. WeldForms: only this form (its id)"
+      },
+      "channelId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldCommerce: only orders of this sales channel (its id)"
+      },
+      "campaignId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldReach: only this campaign (its id)"
+      },
+      "departmentId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldHR: only this department (its id)"
+      },
+      "adAccountId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldAds: only this ad account (its id)"
       }
      },
      "required": [

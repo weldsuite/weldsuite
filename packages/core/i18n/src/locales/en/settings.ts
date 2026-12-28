@@ -497,6 +497,7 @@ export const settings = {
         task_comment: 'Comment',
         project_milestone: 'Milestone',
         project_sprint: 'Sprint',
+        project_release: 'Release',
         project_document: 'Document',
         project_member: 'Project member',
         project_time_entry: 'Time entry',

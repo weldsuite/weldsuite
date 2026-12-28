@@ -9,7 +9,7 @@ import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from '@weldsuite/i18n/provider';
-import type { EpicRollup, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
+import type { EpicRollup, ProjectRelease, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
 import type { BacklogItem } from '@/app/weldflow/lib/backlog';
 import { deliveryModel } from '@/app/weldflow/lib/delivery';
 import type { BacklogEnv } from './backlog-context';
@@ -23,6 +23,7 @@ export function makeItem(over: Partial<BacklogItem> & { id: string }): BacklogIt
     priority: 'medium',
     sprintId: null,
     epicId: null,
+    releaseId: null,
     storyPoints: null,
     assigneeId: null,
     assigneeName: null,
@@ -57,6 +58,23 @@ export function makeEpic(over: Partial<EpicRollup> & { id: string }): EpicRollup
   return { title: `Epic ${over.id}`, type: 'epic', status: 'todo', items: 0, done: 0, points: 0, donePoints: 0, ...over };
 }
 
+export function makeRelease(over: Partial<ProjectRelease> & { id: string }): ProjectRelease {
+  return {
+    projectId: 'p1',
+    name: `Release ${over.id}`,
+    description: null,
+    status: 'planned',
+    targetDate: null,
+    releasedAt: null,
+    releasedBy: null,
+    releaseNotes: null,
+    createdAt: '2026-10-01T08:00:00.000Z',
+    updatedAt: '2026-10-01T08:00:00.000Z',
+    progress: { items: 0, done: 0, points: 0, pointsDone: 0 },
+    ...over,
+  };
+}
+
 /** The delivery model the hooks return for a project on this approach. */
 export function deliveryFor(approach: 'scrum' | 'kanban' | 'tasklist', available = true) {
   return { ...deliveryModel({ delivery: { approach } }, available), isLoading: false };
@@ -74,6 +92,8 @@ export function makeEnv(over: Partial<BacklogEnv> = {}): BacklogEnv {
     sprints: [],
     epics: [],
     epicsById: new Map(),
+    releases: [],
+    releasesById: new Map(),
     selected,
     toggleSelected: vi.fn(),
     checkboxProps: (id: string) => ({ 'data-range-select': 'backlog', 'data-range-id': id, onMouseDown: vi.fn(), onClick: vi.fn() }),
@@ -83,6 +103,7 @@ export function makeEnv(over: Partial<BacklogEnv> = {}): BacklogEnv {
       changeType: vi.fn(),
       moveToSprint: vi.fn(),
       setEpic: vi.fn(),
+      setRelease: vi.fn(),
       turnIntoEpic: vi.fn(),
       requestDelete: vi.fn(),
     },

@@ -82,6 +82,39 @@ Drag a column's edge to change its width.
 
 ---
 
+## Live WeldSuite data
+
+Mention a deal or show a whole list in your document, and it stays up to date by itself.
+
+### Mention a record
+
+1. Choose **Insert → Person, company, deal or task…**.
+2. Search for the record. Narrow the search by **Type of record**.
+3. Click **Insert** next to it.
+
+The record appears in the text with its name and, when it has one, its status. Both change when the record does. Click it and choose **Open** to open the record, or hold Ctrl (⌘ on a Mac) and click it.
+
+### Show a list, chart or table
+
+| Live data | Shows |
+| --- | --- |
+| **CRM list** | A list of companies or people from WeldCRM |
+| **WeldPanel chart** | A saved insight from WeldPanel |
+| **Live table** | A connected table from a WeldSheets spreadsheet, or the records of one of your own objects |
+
+1. Choose **Insert → Live data** and pick what to add.
+2. Search for the list, insight or table and click it. For a spreadsheet, pick the spreadsheet first and then one of its connected tables.
+
+Click the live data to scroll through it and open its records. The buttons at its top right refresh it, open the source in a new tab, or choose another source. Drag the bar at the bottom to make it taller or shorter, or click **Delete block** to remove it. Press Escape or click the text when you're done.
+
+It shows the first 50 rows and loads again when the records change. A chart gets new numbers when you open the document or refresh it. You only see the kinds of live data for apps your workspace uses and data you can read. Live data can't go in a header, a footer or a footnote.
+
+{% callout title="Everyone sees the data with their own access" %}
+The document stores where the data comes from, not the data itself. Someone who can't see a record sees **Not available** in its place, and someone who can't see a source sees **No access**. A file you download or print is different: it holds [what you see at that moment](/welddocs/import-and-export#live-data-in-a-file).
+{% /callout %}
+
+---
+
 ## Pages
 
 Open **File → Page setup**:

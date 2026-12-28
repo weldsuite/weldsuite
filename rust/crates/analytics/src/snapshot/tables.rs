@@ -238,6 +238,7 @@ pub static TABLES: &[SnapshotTable] = &[
     SnapshotTable::of::<tenant::project_phases::Entity>("project_phase"),
     SnapshotTable::of::<tenant::project_pipeline_stages::Entity>("project_pipeline_stage"),
     SnapshotTable::of::<tenant::project_raid_items::Entity>("project_raid_item"),
+    SnapshotTable::of::<tenant::project_releases::Entity>("project_release"),
     SnapshotTable::of::<tenant::project_requests::Entity>("project_request"),
     SnapshotTable::of::<tenant::project_scope::Entity>("project_scope"),
     SnapshotTable::of::<tenant::sprints::Entity>("project_sprint"),

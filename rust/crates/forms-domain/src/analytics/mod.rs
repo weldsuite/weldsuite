@@ -42,6 +42,7 @@ mod responses;
 
 use std::sync::LazyLock;
 
+use async_trait::async_trait;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
@@ -49,7 +50,7 @@ use sea_orm::sea_query::{Expr, Func, Query};
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use time::OffsetDateTime;
 use weldsuite_analytics::metric::OverviewLayout;
-use weldsuite_analytics::{AccessScope, AnalyticsApp, Catalogue, RowAccess, Via};
+use weldsuite_analytics::{AccessScope, AnalyticsApp, AppContext, Catalogue, RowAccess, Via};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{form_access, form_responses, forms};
 
@@ -171,6 +172,27 @@ static CATALOGUE: LazyLock<Catalogue<FormsAnalytics>> = LazyLock::new(|| {
 /// rather than the first request.
 pub fn catalogue() -> &'static Catalogue<FormsAnalytics> {
     &CATALOGUE
+}
+
+/// What the shared serving code asks of the app
+/// ([`weldsuite_analytics::Served`]).
+#[async_trait]
+impl AppContext for FormsAnalytics {
+    fn catalogue() -> &'static Catalogue<Self> {
+        catalogue()
+    }
+
+    fn layout() -> &'static OverviewLayout {
+        &LAYOUT
+    }
+
+    fn db(&self) -> &PgPool {
+        &self.db
+    }
+
+    async fn earliest_day(&self, zone: &TimeZone) -> Result<Option<Date>, DbErr> {
+        earliest_day(&self.db, zone).await
+    }
 }
 
 /// The first day of the oldest response in `zone`, where `all_time` starts;

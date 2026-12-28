@@ -21,6 +21,7 @@ import {
   footnoteStoryId,
   headerSection,
   headerStoryId,
+  type ChipObject,
   type HeaderKind,
   type HeaderVariant,
   type ObjectData,
@@ -41,6 +42,11 @@ import { paginate } from './paginate';
 
 export interface DocLayoutOptions {
   measurer: TextMeasurer;
+  /**
+   * What a chip shows (a record's name as its reader may see it); null for
+   * its stored label. Call `invalidateAll` when the answers change.
+   */
+  chipText?: (chip: ChipObject) => string | null;
 }
 
 /**
@@ -79,6 +85,7 @@ export class DocLayout {
       measurer: this.measurer,
       styles: this.styles,
       tabInterval: 36,
+      ...(options.chipText ? { chipText: options.chipText } : {}),
       footnoteNumber: (id) => this.footnoteNumber(id),
       layoutTable: (tableId, width) => layoutTable(this.doc, tableId, width, this),
     };

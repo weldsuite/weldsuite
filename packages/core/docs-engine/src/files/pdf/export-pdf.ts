@@ -294,6 +294,10 @@ class Exporter {
         case 'image':
           await this.drawImage(c, item);
           break;
+        case 'live':
+          // Exports put a snapshot in its place (`snapshotLive`); one that did not still keeps its room.
+          c.fillRect(item.x, item.y, item.width, item.height, PLACEHOLDER);
+          break;
         case 'text':
           await this.drawText(c, item);
           addLink(links, c, item, dest);

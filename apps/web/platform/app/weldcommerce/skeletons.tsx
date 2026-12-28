@@ -1,3 +1,4 @@
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import {
   CardGridSkeleton,
   DashboardPageSkeleton,
@@ -181,6 +182,17 @@ export function CommerceEditorSkeleton() {
           <FormSkeleton fields={4} actions={false} />
         </div>
       </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldcommerce/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function CommerceAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }

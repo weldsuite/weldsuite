@@ -289,6 +289,7 @@ async fn insert_task(
             C::SourceType,
             C::SourceId,
             C::EpicId,
+            C::ReleaseId,
             C::AcceptanceCriteria,
         ])
         .values([
@@ -336,6 +337,8 @@ async fn insert_task(
             // FLOW-023: the epic (checked by the caller) and the item's
             // acceptance criteria.
             Expr::val(text(data, "epicId").filter(|e| !e.is_empty())),
+            // The release (checked by the caller).
+            Expr::val(text(data, "releaseId").filter(|r| !r.is_empty())),
             Expr::val(text(data, "acceptanceCriteria")),
         ])
         .map_err(|error| DbErr::Custom(error.to_string()))?

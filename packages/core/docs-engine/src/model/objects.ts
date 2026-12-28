@@ -109,14 +109,44 @@ export interface FieldObject {
   format?: string;
 }
 
+/** WeldSuite records a chip shows live. Stored in documents: never rename one. */
+export const RECORD_CHIP_TYPES = ['task', 'project', 'company', 'person', 'opportunity', 'ticket'] as const;
+export type RecordChipType = (typeof RECORD_CHIP_TYPES)[number];
+
 /** A person, record or date shown as a chip, rendered live from the record. */
 export interface ChipObject {
   kind: 'chip';
-  /** What it points to: `person`, `date`, or a WeldSuite object type (`customer`, `task`, …). */
+  /** What it points to: a {@link RecordChipType}, `date`, or another file's own kind of chip. */
   type: string;
   ref: string;
-  /** Text shown until (or when) the record cannot be read. */
+  /**
+   * Text of a chip that points at no record. A record's chip stores none:
+   * its name belongs to whoever may see the record (`DocLayoutOptions.chipText`).
+   */
   label: string;
+}
+
+export function isRecordChip(chip: Pick<ChipObject, 'type'>): boolean {
+  return (RECORD_CHIP_TYPES as readonly string[]).includes(chip.type);
+}
+
+/** What a live block shows: a CRM list, a saved report, or a sheet's or object's table. Stored: never rename one. */
+export const LIVE_OBJECT_TYPES = ['crmList', 'panelChart', 'liveTable'] as const;
+export type LiveObjectType = (typeof LIVE_OBJECT_TYPES)[number];
+
+/**
+ * A block of WeldSuite data on a line of its own, as wide as the column. The
+ * document holds only where the data lives; every reader loads it with their
+ * own access.
+ */
+export interface LiveObject {
+  kind: 'live';
+  id: string;
+  type: LiveObjectType;
+  /** The stored source reference; empty until one is picked. */
+  source: string;
+  /** Points. */
+  height: number;
 }
 
 /** An equation, kept as LaTeX source. */
@@ -134,6 +164,7 @@ export type ObjectData =
   | RuleObject
   | FieldObject
   | ChipObject
+  | LiveObject
   | EquationObject;
 
 export type ObjectKind = ObjectData['kind'];
@@ -143,6 +174,7 @@ export type ObjectPatch = Patch<Omit<ImageObject, 'kind' | 'id'>> &
   Patch<Omit<SectionBreakObject, 'kind' | 'id'>> &
   Patch<Omit<FieldObject, 'kind'>> &
   Patch<Omit<ChipObject, 'kind'>> &
+  Patch<Pick<LiveObject, 'source'>> &
   Patch<Omit<EquationObject, 'kind'>>;
 
 export const IMMUTABLE_OBJECT_KEYS = new Set(['kind', 'id']);

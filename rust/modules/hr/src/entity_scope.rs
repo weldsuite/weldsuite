@@ -73,6 +73,11 @@ impl Scope {
         self.0.condition(column)
     }
 
+    /// The condition itself, for the metrics of `weldsuite-hr-domain`.
+    pub(crate) fn into_condition(self) -> EntityScopeCondition {
+        self.0
+    }
+
     /// `employeeIdIn(column, scope)`: `column in (select id from
     /// hr_employees where <scope on legal_entity_id>)`; no filter for
     /// [`Scope::ALL`].

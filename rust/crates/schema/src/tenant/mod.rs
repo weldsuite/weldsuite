@@ -390,6 +390,7 @@ pub mod project_pipeline_stages;
 pub mod project_raci;
 pub mod project_raid_assessments;
 pub mod project_raid_items;
+pub mod project_releases;
 pub mod project_requests;
 pub mod project_scope;
 pub mod project_stakeholders;
@@ -1011,6 +1012,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<project_raci::Entity>(&project_raci::DDL),
         crate::snapshot::table::<project_raid_assessments::Entity>(&project_raid_assessments::DDL),
         crate::snapshot::table::<project_raid_items::Entity>(&project_raid_items::DDL),
+        crate::snapshot::table::<project_releases::Entity>(&project_releases::DDL),
         crate::snapshot::table::<project_requests::Entity>(&project_requests::DDL),
         crate::snapshot::table::<project_scope::Entity>(&project_scope::DDL),
         crate::snapshot::table::<project_stakeholders::Entity>(&project_stakeholders::DDL),
@@ -1815,6 +1817,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(project_raid_assessments::Entity::find().all(db)).await?)
         }
         "project_raid_items" => json(Box::pin(project_raid_items::Entity::find().all(db)).await?),
+        "project_releases" => json(Box::pin(project_releases::Entity::find().all(db)).await?),
         "project_requests" => json(Box::pin(project_requests::Entity::find().all(db)).await?),
         "project_scope" => json(Box::pin(project_scope::Entity::find().all(db)).await?),
         "project_stakeholders" => {

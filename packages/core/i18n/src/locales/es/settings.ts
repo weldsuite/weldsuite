@@ -475,6 +475,7 @@ export const settings = {
       task_comment: 'Comentario',
       project_milestone: 'Hito',
       project_sprint: 'Sprint',
+      project_release: 'Versión',
       project_document: 'Documento',
       project_member: 'Miembro del proyecto',
       project_time_entry: 'Registro de tiempo',

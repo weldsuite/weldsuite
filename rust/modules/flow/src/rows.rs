@@ -3,9 +3,9 @@
 //! returns `numeric` as a string), for `weldsuite_db::js_row`. `$a` is the
 //! table's alias. Everything else reads rows through the entities.
 
-/// A `tasks` row. `epic_id` (EU and self-hosted only, FLOW-023) is left out
-/// while null, as the entity leaves `epicId` out: the rows answer as
-/// TypeScript's do.
+/// A `tasks` row. `epic_id` (FLOW-023) and `release_id` are left out while
+/// null, as the entity leaves `epicId` and `releaseId` out: the rows answer
+/// as TypeScript's do.
 macro_rules! task_json {
     ($a:literal) => {
         concat!(
@@ -13,7 +13,9 @@ macro_rules! task_json {
             $a,
             ") - (case when ",
             $a,
-            ".epic_id is null then 'epic_id' else '' end)::text) || jsonb_build_object(",
+            ".epic_id is null then 'epic_id' else '' end)::text - (case when ",
+            $a,
+            ".release_id is null then 'release_id' else '' end)::text) || jsonb_build_object(",
             "'progress', ",
             $a,
             ".progress::text, ",

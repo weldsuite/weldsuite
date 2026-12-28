@@ -21,6 +21,7 @@ import type {
   UpdateDocInput,
   UpdateDocVersionInput,
 } from '../schemas/docs';
+import type { ResolveRecordViewsInput, ResolveRecordViewsResult } from '../schemas/record-views';
 
 const base = '/docs';
 
@@ -50,6 +51,10 @@ export function createDocsApi(api: ClientApi) {
     /** The document as the room holds it now (for downloads, printing and exports of a read-only document). */
     snapshot<Snapshot = DocSnapshotLike>(id: string): Promise<DataResponse<DocSnapshotResponse<Snapshot>>> {
       return api.get(`${base}/${id}/snapshot`);
+    },
+    /** What record chips show, for the records the caller may see. */
+    records(input: ResolveRecordViewsInput): Promise<DataResponse<ResolveRecordViewsResult>> {
+      return api.post(`${base}/records`, input);
     },
 
     // ---- Version history ----

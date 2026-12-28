@@ -47,6 +47,12 @@ Choose **File → Download** and pick a format:
 
 Word and PDF files include the headers, footers, sections and pictures. If a picture cannot be fetched, the download goes ahead without it and tells you.
 
+### Live data in a file
+
+A file can't stay up to date by itself. So when you download or print a document with [live WeldSuite data](/welddocs/write-and-format#live-weldsuite-data), it holds what you see at that moment: each record with its name and status, and each list or table as a normal table with the date and a link to the source. A WeldPanel chart becomes a table of its numbers.
+
+Check the file before you send it to someone who may not see that data in WeldSuite.
+
 To download an earlier version as a Word file, use **File → Version history**. See [Share and collaborate](/welddocs/share-and-collaborate).
 
 ---

@@ -154,6 +154,7 @@ export const navigation = {
         overview: 'Overview',
         campaigns: 'Campaigns',
         accounts: 'Ad accounts',
+        analytics: 'Analytics',
       },
       weldcommerce: {
         overview: 'Overview',
@@ -162,6 +163,7 @@ export const navigation = {
         orders: 'Orders',
         discounts: 'Discounts',
         onlineStore: 'Online store',
+        analytics: 'Analytics',
       },
       weldstash: {
         overview: 'Overview',
@@ -298,6 +300,7 @@ export const navigation = {
         payrollEmployees: 'Payroll employees',
         filings: 'Filings',
         payrollSettings: 'Payroll settings',
+        analytics: 'Analytics',
         groups: {
           myHr: 'My HR',
           team: 'Team',

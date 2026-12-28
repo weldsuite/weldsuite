@@ -1,6 +1,6 @@
 ---
 title: Sprints, backlog and epics
-description: Run a Scrum, Kanban or Hybrid project in WeldFlow with a backlog, item types, story points, sprints, sprint reports, retrospectives and epics.
+description: Run a Scrum, Kanban or Hybrid project in WeldFlow with a backlog, item types, story points, sprints, sprint reports, retrospectives, epics and releases.
 ---
 
 Pick an agile delivery approach for a project, and WeldFlow adds a backlog, item types and story points, and for Scrum and Hybrid, sprints with reports and retros. {% .lead %}
@@ -46,7 +46,7 @@ In a Scrum, Kanban or Hybrid project every item has a type:
 
 Under **Settings → Item types** you choose whether you call a story a **PBI** or a **User story**, turn the **Feature level** on or off, and switch types on or off.
 
-In the task panel, an agile item also has a **Type**, **Epic**, **Sprint**, **Story points**, **Acceptance criteria** and the project's **Definition of Done**.
+In the task panel, an agile item also has a **Type**, **Epic**, **Sprint**, **Release**, **Story points**, **Acceptance criteria** and the project's **Definition of Done**.
 
 ---
 
@@ -58,8 +58,8 @@ The backlog is ordered by priority: the top item is the next to pick up. Drag it
 
 - **Add an item**: type a title at the bottom of the backlog or a sprint and press **Enter**. Start the title with **/epic**, **/bug**, **/task** or **/spike** to set its type.
 - **Estimate**: open an item and set its **Story points**. The backlog shows how many items have no estimate yet.
-- **Item menu**: **Open**, **Change type**, **Move to sprint**, **Back to the backlog**, **Set epic**, **Turn into an epic** (for work too big for one sprint) and **Delete**.
-- **Several at once**: tick the items, then use **Set type**, **Move to sprint**, **Set epic** or **Delete** in the bar that appears.
+- **Item menu**: **Open**, **Change type**, **Move to sprint**, **Back to the backlog**, **Set epic**, **Set release**, **Turn into an epic** (for work too big for one sprint) and **Delete**.
+- **Several at once**: tick the items, then use **Set type**, **Move to sprint**, **Set epic**, **Set release** or **Delete** in the bar that appears.
 
 ---
 
@@ -103,6 +103,27 @@ An epic groups items that belong to one outcome.
 3. Pick an epic in the list to show only its items, or **Items without an epic**.
 
 **Open epic page** shows the epic's progress, a **Burnup** chart of the points done against its scope, its items grouped by sprint, and the risks, issues and milestones linked to it from the RAID log.
+
+---
+
+## Releases
+
+A release groups the items that ship together, with a target date and release notes. An item is in one release at most: its fix version.
+
+1. On the **Tasks** tab, open **Releases** and click **New release**. Give it a name and, if you like, a **Target date** and a **Description**.
+2. Put items in it: set **Release** on the item, or use **Set release** in an item's menu on the backlog.
+3. On the backlog, open the **Releases** menu to show only the items of one release, or **Items without a release**. **Group by release** shows the releases instead of the sprints; drag an item to another release to move it.
+
+A release's page shows its progress, its items and its notes. If you use WeldMerge, each item lists the merged pull requests that name it in their title or branch, such as **TASK-263**. You only see them when you may see pull requests in WeldMerge.
+
+### Release it
+
+1. Open the release and click **Release**.
+2. If items aren't finished, choose what happens to them: **Move to another release**, **Take out of the release** or **Keep in this release**.
+3. Check the **Release notes**. WeldFlow drafts them from the finished items: what is new, what was fixed and the other changes. You can edit them now and later.
+4. Click **Release**.
+
+**Reopen** makes a release planned again. Deleting a release keeps its items in the project.
 
 ---
 

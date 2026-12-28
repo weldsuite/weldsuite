@@ -100,6 +100,7 @@ export function ProjectsHeader({ onWeldAgentToggle, onCalendarToggle, onNotifica
       // Agile delivery (flow-agile): views and pages inside the existing tabs.
       'backlog': t.flowAgile.views.backlog,
       'epics': t.flowAgile.routeLabels.epics,
+      'releases': t.flowReleases.view,
       'report': t.flowAgile.views.report,
       'retro': t.flowAgile.views.retro,
     };

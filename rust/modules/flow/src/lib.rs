@@ -79,6 +79,7 @@ mod project_delivery;
 pub mod project_finance;
 mod project_lessons;
 mod project_phases;
+mod project_releases;
 mod project_requests;
 mod project_schedule;
 mod project_scope;
@@ -274,6 +275,10 @@ where
         (
             "/project-phases",
             project_phases::router(state.clone(), gate),
+        ),
+        (
+            "/project-releases",
+            project_releases::router(state.clone(), gate),
         ),
         (
             "/project-requests",

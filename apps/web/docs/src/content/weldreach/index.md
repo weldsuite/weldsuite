@@ -59,6 +59,7 @@ A campaign needs at least one ready mailbox to launch. Open **Mailboxes & domain
 | **Prospects** | Everyone you may email, in lists, with the result of the address check |
 | **Inbox** | Every reply to your campaigns, labelled and ready to answer |
 | **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |
+| **Analytics** | What you sent and what came back, per campaign and mailbox |
 
 Settings are in **Settings → Apps → WeldReach**.
 
@@ -72,6 +73,7 @@ Settings are in **Settings → Apps → WeldReach**.
 | [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |
 | [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |
 | [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |
+| [Analytics](/weldreach/analytics) | Emails sent, replies, reply and bounce rate per campaign and mailbox |
 | [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |
 
 ---

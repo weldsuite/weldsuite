@@ -9,6 +9,8 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+# The app's Analytics overview (ADR EVT-023).
+weldsuite-analytics = { workspace = true }
 weldsuite-auth = { workspace = true }
 # The tax codes a product's `taxClass` may name (sales_tax::tax_codes).
 weldsuite-books-domain = { workspace = true }

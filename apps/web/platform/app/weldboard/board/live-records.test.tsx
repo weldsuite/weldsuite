@@ -16,7 +16,7 @@ vi.mock('@/components/live-blocks/live-data-block', () => ({
 }));
 
 import { renderLiveData } from './live-data';
-import { useRecordViews } from './records';
+import { useBoardRecords } from './records';
 
 const card = (id: string, kind: 'task' | 'company', ref: string): BoardElement => ({ id, type: 'record', order: `a${id}`, x: 0, y: 0, w: 280, h: 96, record: { kind, id: ref } });
 
@@ -38,7 +38,7 @@ describe('the record cards on a board', () => {
     const board = Board.fromSnapshot(emptySnapshot());
     applyOp(board, { type: 'create', elements: [card('1', 'task', 't1'), card('2', 'company', 'c1'), card('3', 'task', 't1')] });
     const c = new BoardController(board, { userId: 'alice', userName: 'Alice', measurer: new MetricsMeasurer() });
-    const { result } = renderHook(() => useRecordViews(c, 'brd_1'), { wrapper });
+    const { result } = renderHook(() => useBoardRecords(c, 'brd_1'), { wrapper });
     await waitFor(() => expect(result.current.record({ kind: 'task', id: 't1' })).toMatchObject({ title: 'Call Acme', subtitle: '#7', status: 'todo' }));
     expect(result.current.record({ kind: 'company', id: 'c1' })).toBeNull();
     // Each record once, however many cards it has.
