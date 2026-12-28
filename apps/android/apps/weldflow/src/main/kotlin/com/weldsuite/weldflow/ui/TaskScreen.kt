@@ -45,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.weldsuite.weldflow.Delivery
 import com.weldsuite.weldflow.FlowLogic
 import com.weldsuite.weldflow.FlowRepository
 import com.weldsuite.weldflow.FlowRoute
@@ -65,7 +68,10 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
@@ -94,6 +100,14 @@ class TaskViewModel(private val repository: FlowRepository, private val projectI
     val members = Loader(viewModelScope) { repository.members(projectId) }
     val subtasks = Loader(viewModelScope) { repository.subtasks(taskId) }
 
+    /** The project, for its delivery setting: whether tasks have a type, an epic and points. */
+    val project = Loader(viewModelScope) { repository.project(projectId) }
+
+    private val epicTitleFlow = MutableStateFlow<String?>(null)
+
+    /** The title of the epic or feature that holds the task. */
+    val epicTitle: StateFlow<String?> = epicTitleFlow.asStateFlow()
+
     /** The signed-in person's entries on this task, for "You logged …". */
     val entries = Loader(viewModelScope) { repository.timeEntries(taskId = taskId) }
     val timer = repository.timer
@@ -104,6 +118,13 @@ class TaskViewModel(private val repository: FlowRepository, private val projectI
     init {
         reload()
         members.load()
+        project.load()
+        viewModelScope.launch {
+            task.state.map { it.data?.epicId }.distinctUntilChanged().collectLatest { id ->
+                epicTitleFlow.value = null
+                epicTitleFlow.value = id?.let { runCatching { repository.task(it).title }.getOrNull() }
+            }
+        }
         viewModelScope.launch { runCatching { repository.refreshTimer() } }
         viewModelScope.launch { repository.changes.drop(1).collect { reload() } }
     }
@@ -164,6 +185,8 @@ fun TaskScreen(
     val state by model.task.state.collectAsStateWithLifecycle()
     val refreshing by model.task.refreshing.collectAsStateWithLifecycle()
     val members by model.members.state.collectAsStateWithLifecycle()
+    val project by model.project.state.collectAsStateWithLifecycle()
+    val epicTitle by model.epicTitle.collectAsStateWithLifecycle()
     var statusSheet by rememberSaveable { mutableStateOf(false) }
     RealtimeRefresh(env, FLOW_TOPICS) { model.reload() }
     val task = state.data
@@ -205,9 +228,9 @@ fun TaskScreen(
                                 Text(task.description, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.tagged("task-description"))
                             }
                         }
-                        Details(task, members.data.orEmpty())
+                        Details(task, members.data.orEmpty(), project.data?.delivery, epicTitle) { open(FlowRoute.Task(projectId, it)) }
                         TimeCard(model, task, notify)
-                        if (task.subtaskCount > 0) Subtasks(model, projectId, open)
+                        if (task.subtaskCount > 0) Subtasks(model, projectId, project.data?.delivery, open)
                         if (task.tags.isNotEmpty()) {
                             SectionCard(stringResource(R.string.weldflow_task_tags)) {
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -242,9 +265,16 @@ fun TaskScreen(
 }
 
 @Composable
-private fun Details(task: TaskItem, members: List<com.weldsuite.weldflow.ProjectMember>) {
+private fun Details(
+    task: TaskItem,
+    members: List<com.weldsuite.weldflow.ProjectMember>,
+    delivery: Delivery?,
+    epicTitle: String?,
+    onOpenEpic: (String) -> Unit,
+) {
     val locale = appLocale()
     SectionCard(stringResource(R.string.weldflow_task_details)) {
+        if (delivery?.usesItemTypes == true) AgileDetails(task, delivery, epicTitle, onOpenEpic)
         FlowLogic.assigneeDisplay(task, members)?.let { DetailRow(stringResource(R.string.weldflow_task_assignee), it, Modifier.tagged("task-assignee")) }
         FlowLogic.day(task.dueDate)?.let { DetailRow(stringResource(R.string.weldflow_task_due_date), longDate(it, locale), Modifier.tagged("task-due")) }
         DetailRow(stringResource(R.string.weldflow_task_priority), priorityName(task.priority))
@@ -255,8 +285,36 @@ private fun Details(task: TaskItem, members: List<com.weldsuite.weldflow.Project
     }
 }
 
+/** What an item has in a project with item types: its type, its epic (a tap opens it) and its story points. */
 @Composable
-private fun Subtasks(model: TaskViewModel, projectId: String, open: (FlowRoute) -> Unit) {
+private fun AgileDetails(task: TaskItem, delivery: Delivery, epicTitle: String?, onOpenEpic: (String) -> Unit) {
+    val type = FlowLogic.itemType(task, delivery)
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}.tagged("task-type"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+    ) {
+        Text(
+            stringResource(R.string.weldflow_task_type),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        ItemTypeBadge(type, delivery, Modifier.clearAndSetSemantics {})
+        Text(itemTypeName(type, delivery), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+    }
+    if (task.epicId != null && epicTitle != null) {
+        DetailRow(
+            stringResource(R.string.weldflow_task_epic),
+            epicTitle,
+            Modifier.clickable(role = Role.Button) { onOpenEpic(task.epicId) }.tagged("task-epic"),
+        )
+    }
+    task.storyPoints?.let { DetailRow(stringResource(R.string.weldflow_task_points), it.toString(), Modifier.tagged("task-points")) }
+}
+
+@Composable
+private fun Subtasks(model: TaskViewModel, projectId: String, delivery: Delivery?, open: (FlowRoute) -> Unit) {
     val state by model.subtasks.state.collectAsStateWithLifecycle()
     SectionCard(stringResource(R.string.weldflow_task_subtasks), padded = false) {
         val list = state.data
@@ -272,7 +330,7 @@ private fun Subtasks(model: TaskViewModel, projectId: String, open: (FlowRoute) 
                 modifier = Modifier.fillMaxWidth().clickable(onClick = model.subtasks::load).padding(Tokens.Spacing.l).tagged("subtasks-retry"),
             )
             else -> list.forEach { child ->
-                TaskRow(child, showProject = false, modifier = Modifier.tagged("subtask-row")) { open(FlowRoute.Task(projectId, child.id)) }
+                TaskRow(child, showProject = false, modifier = Modifier.tagged("subtask-row"), delivery = delivery) { open(FlowRoute.Task(projectId, child.id)) }
             }
         }
     }

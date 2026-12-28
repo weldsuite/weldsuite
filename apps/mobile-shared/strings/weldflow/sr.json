@@ -49,6 +49,16 @@
     "low": "Низак",
     "none": "Нема"
   },
+  "itemType": {
+    "epic": "Епик",
+    "feature": "Функционалност",
+    "pbi": "PBI",
+    "story": "Корисничка прича",
+    "bug": "Грешка",
+    "task": "Задатак",
+    "spike": "Спајк",
+    "subtask": "Подзадатак"
+  },
   "tabs": {
     "home": "Почетна",
     "projects": "Пројекти",
@@ -110,6 +120,30 @@
     "noTasksTitle": "Нема задатака",
     "noTasksDescription": "Овај пројекат нема задатака који одговарају изабраном филтеру.",
     "newTask": "Нови задатак"
+  },
+  "sprint": {
+    "title": "Спринт",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} до {end}",
+    "day": "Дан {day} од {total}",
+    "goal": "Циљ: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Сви",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} поен",
+      "few": "{count} поена",
+      "other": "{count} поена"
+    },
+    "move": "Премести",
+    "moveItem": "Move {title}",
+    "moveTo": "Премести у",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Беле табле",
@@ -195,7 +229,10 @@
     "labelExists": "Ознака са тим називом већ постоји.",
     "labelCreateFailed": "Ознака није могла да се направи",
     "createSubmit": "Креирај задатак",
-    "saveSubmit": "Сачувај измене"
+    "saveSubmit": "Сачувај измене",
+    "type": "Тип",
+    "epic": "Епик",
+    "points": "Поени приче"
   },
   "time": {
     "title": "Време",

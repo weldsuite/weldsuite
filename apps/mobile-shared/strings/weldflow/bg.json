@@ -49,6 +49,16 @@
     "low": "Нисък",
     "none": "Няма"
   },
+  "itemType": {
+    "epic": "Епик",
+    "feature": "Функционалност",
+    "pbi": "PBI",
+    "story": "Потребителска история",
+    "bug": "Грешка",
+    "task": "Задача",
+    "spike": "Спайк",
+    "subtask": "Подзадача"
+  },
   "tabs": {
     "home": "Начало",
     "projects": "Проекти",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Няма задачи",
     "noTasksDescription": "Този проект няма задачи, съвпадащи с избрания филтър.",
     "newTask": "Нова задача"
+  },
+  "sprint": {
+    "title": "Спринт",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} до {end}",
+    "day": "Ден {day} от {total}",
+    "goal": "Цел: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Всички",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} точка",
+      "other": "{count} точки"
+    },
+    "move": "Преместване",
+    "moveItem": "Move {title}",
+    "moveTo": "Преместване в",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Бели дъски",
@@ -191,7 +224,10 @@
     "labelExists": "Етикет с това име вече съществува.",
     "labelCreateFailed": "Етикетът не можа да бъде създаден",
     "createSubmit": "Създаване на задача",
-    "saveSubmit": "Запазване на промените"
+    "saveSubmit": "Запазване на промените",
+    "type": "Вид",
+    "epic": "Епик",
+    "points": "Точки за история"
   },
   "time": {
     "title": "Време",

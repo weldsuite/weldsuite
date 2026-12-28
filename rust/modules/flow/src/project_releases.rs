@@ -262,6 +262,7 @@ async fn pull_requests(
         .filter(
             merge_repositories::Column::Id.is_in(pulls.iter().map(|p| p.repository_id.as_str())),
         )
+        .filter(merge_repositories::Column::DeletedAt.is_null())
         .into_tuple::<(String, String)>()
         .all(&orm(db))
         .await?
@@ -269,6 +270,10 @@ async fn pull_requests(
         .collect();
     let mut found: HashMap<i64, Vec<Value>> = HashMap::new();
     for pull in pulls {
+        // As in WeldMerge's own list: not from a repository that was removed.
+        let Some(repository) = repositories.get(&pull.repository_id) else {
+            continue;
+        };
         let mut mentioned = task_numbers(&pull.title);
         mentioned.extend(task_numbers(pull.head_ref.as_deref().unwrap_or_default()));
         let row = json!({
@@ -276,7 +281,7 @@ async fn pull_requests(
             "number": pull.number,
             "title": pull.title,
             "url": pull.url,
-            "repository": repositories.get(&pull.repository_id),
+            "repository": repository,
             "mergedAt": pull.merged_at.map(weldsuite_events::iso_timestamp),
         });
         for number in mentioned.intersection(numbers) {

@@ -49,6 +49,16 @@
     "low": "Baixa",
     "none": "Cap"
   },
+  "itemType": {
+    "epic": "Èpica",
+    "feature": "Funcionalitat",
+    "pbi": "PBI",
+    "story": "Història d'usuari",
+    "bug": "Error",
+    "task": "Tasca",
+    "spike": "Spike",
+    "subtask": "Subtasca"
+  },
   "tabs": {
     "home": "Inici",
     "projects": "Projectes",
@@ -110,6 +120,30 @@
     "noTasksTitle": "Cap tasca",
     "noTasksDescription": "Aquest projecte no té cap tasca que coincideixi amb el filtre seleccionat.",
     "newTask": "Tasca nova"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} a {end}",
+    "day": "Dia {day} de {total}",
+    "goal": "Objectiu: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Tothom",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} punt",
+      "other": "{count} punts",
+      "many": "{count} punts"
+    },
+    "move": "Mou",
+    "moveItem": "Move {title}",
+    "moveTo": "Mou a",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Taulers",
@@ -195,7 +229,10 @@
     "labelExists": "Ja existeix una etiqueta amb aquest nom.",
     "labelCreateFailed": "No s'ha pogut crear l'etiqueta",
     "createSubmit": "Crea una tasca",
-    "saveSubmit": "Desa els canvis"
+    "saveSubmit": "Desa els canvis",
+    "type": "Tipus",
+    "epic": "Èpica",
+    "points": "Punts d'història"
   },
   "time": {
     "title": "Hora",

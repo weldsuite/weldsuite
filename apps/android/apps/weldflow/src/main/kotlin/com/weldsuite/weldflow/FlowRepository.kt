@@ -1,5 +1,7 @@
 package com.weldsuite.weldflow
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +24,8 @@ import org.weldsuite.api.weldflow.models.BoardSummary as ApiBoard
 import org.weldsuite.api.weldflow.models.Label as ApiLabel
 import org.weldsuite.api.weldflow.models.Project as ApiProject
 import org.weldsuite.api.weldflow.models.ProjectMember as ApiMember
+import org.weldsuite.api.weldflow.models.Sprint as ApiSprint
+import org.weldsuite.api.weldflow.models.Stage as ApiStage
 import org.weldsuite.api.weldflow.models.Task as ApiTask
 import org.weldsuite.api.weldflow.models.TimeEntry as ApiTimeEntry
 import org.weldsuite.api.weldflow.models.Timer as ApiTimer
@@ -100,6 +104,46 @@ class FlowRepository(private val env: AppEnvironment) {
             )
         }
         return Page(page.data.map(::task), page.pagination.totalCount, page.pagination.hasMore, page.pagination.cursor)
+    }
+
+    /**
+     * The project's active sprint with the board's columns, all its items and
+     * the epics they name. Without a sprint (or in a project that doesn't use
+     * them) the rest isn't asked for.
+     */
+    suspend fun sprintBoard(projectId: String): SprintBoard = coroutineScope {
+        val delivery = async { project(projectId).delivery }
+        val active = async { apiCall { api.listSprints(projectId = projectId, status = "active", limit = 1) }.data.firstOrNull()?.let(::sprint) }
+        val sprint = active.await()?.takeIf { delivery.await().usesSprints } ?: return@coroutineScope SprintBoard(delivery.await(), sprint = null)
+        val stages = async { apiCall { api.listProjectStages(projectId = projectId) }.data.sortedBy { it.position }.map(::stage) }
+        val epics = async { apiCall { api.listEpics(projectId = projectId) }.data.associate { it.id to it.title } }
+        SprintBoard(delivery.await(), sprint, stages.await(), sprintItems(projectId, sprint.id), epics.await())
+    }
+
+    private suspend fun sprintItems(projectId: String, sprintId: String): List<TaskItem> {
+        var items = emptyList<TaskItem>()
+        var cursor: String? = null
+        repeat(FlowLogic.SPRINT_MAX_PAGES) {
+            val page = apiCall {
+                api.listProjectTasks(
+                    projectId = projectId,
+                    sprintId = sprintId,
+                    pageSize = FlowLogic.SPRINT_PAGE,
+                    limit = FlowLogic.SPRINT_PAGE,
+                    cursor = cursor,
+                )
+            }
+            items = FlowLogic.merge(items, page.data.map(::task), TaskItem::id)
+            cursor = page.pagination.cursor
+            if (!page.pagination.hasMore || cursor == null) return items
+        }
+        return items
+    }
+
+    /** Moves a task to a board column; the server gives it that column's status. */
+    suspend fun moveTask(taskId: String, stageId: String) {
+        apiCall { api.updateTask(id = taskId, updateTaskRequest = UpdateTaskRequest(stageId = stageId)) }
+        changed()
     }
 
     /** The signed-in person's tasks; offset-paged from page 1. */
@@ -272,7 +316,18 @@ class FlowRepository(private val env: AppEnvironment) {
             completedTasks = api.completedTasks,
             openTasks = api.openTasks,
             progress = FlowLogic.progress(api.progress),
+            delivery = api.settings?.delivery.let { delivery ->
+                Delivery(
+                    approach = delivery?.approach ?: "tasklist",
+                    userStories = delivery?.itemTypes?.naming == "story",
+                    featureLevel = delivery?.itemTypes?.featureLevel ?: false,
+                )
+            },
         )
+
+        fun sprint(api: ApiSprint) = Sprint(api.id, api.name, api.goal?.takeIf { it.isNotBlank() }, api.startDate, api.endDate)
+
+        fun stage(api: ApiStage) = Stage(api.id, api.name, api.color, api.systemStatus)
 
         fun task(api: ApiTask) = TaskItem(
             id = api.id,
@@ -294,6 +349,11 @@ class FlowRepository(private val env: AppEnvironment) {
             estimatedHours = api.estimatedHours?.takeIf { it.isNotBlank() },
             subtaskCount = api.subtaskCount ?: 0,
             completedSubtaskCount = api.completedSubtaskCount ?: 0,
+            parentTaskId = api.parentTaskId?.takeIf { it.isNotBlank() },
+            type = api.type,
+            storyPoints = api.storyPoints,
+            epicId = api.epicId?.takeIf { it.isNotBlank() },
+            stageId = api.stageId?.takeIf { it.isNotBlank() },
         )
 
         fun member(api: ApiMember) = ProjectMember(api.id, api.userId, api.user?.name, api.user?.email)

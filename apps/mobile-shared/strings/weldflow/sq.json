@@ -49,6 +49,16 @@
     "low": "E ulët",
     "none": "Asnjë"
   },
+  "itemType": {
+    "epic": "Epik",
+    "feature": "Veçori",
+    "pbi": "PBI",
+    "story": "Histori përdoruesi",
+    "bug": "Gabim",
+    "task": "Detyra",
+    "spike": "Spike",
+    "subtask": "Nëndetyrë"
+  },
   "tabs": {
     "home": "Kreu",
     "projects": "Projektet",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Pa detyra",
     "noTasksDescription": "Ky projekt nuk ka detyra që përputhen me filtrin e zgjedhur.",
     "newTask": "Detyrë e re"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} deri {end}",
+    "day": "Dita {day} nga {total}",
+    "goal": "Qëllimi: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Të gjithë",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} pikë",
+      "other": "{count} pikë"
+    },
+    "move": "Zhvendos",
+    "moveItem": "Move {title}",
+    "moveTo": "Zhvendos te",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tabela të bardha",
@@ -191,7 +224,10 @@
     "labelExists": "Një etiketë me atë emër ekziston tashmë.",
     "labelCreateFailed": "Etiketa nuk mund të krijohej",
     "createSubmit": "Krijo detyrë",
-    "saveSubmit": "Ruaj ndryshimet"
+    "saveSubmit": "Ruaj ndryshimet",
+    "type": "Lloji",
+    "epic": "Epik",
+    "points": "Pikë historie"
   },
   "time": {
     "title": "Koha",

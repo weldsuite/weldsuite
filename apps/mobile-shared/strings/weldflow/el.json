@@ -49,6 +49,16 @@
     "low": "Χαμηλή",
     "none": "Κανένα"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Δυνατότητα",
+    "pbi": "PBI",
+    "story": "Ιστορία χρήστη",
+    "bug": "Σφάλμα",
+    "task": "Εργασία",
+    "spike": "Spike",
+    "subtask": "Υποεργασία"
+  },
   "tabs": {
     "home": "Αρχική",
     "projects": "Έργα",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Χωρίς εργασίες",
     "noTasksDescription": "Αυτό το έργο δεν έχει εργασίες που να ταιριάζουν με το επιλεγμένο φίλτρο.",
     "newTask": "Νέα εργασία"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} έως {end}",
+    "day": "Ημέρα {day} από {total}",
+    "goal": "Στόχος: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Όλοι",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} πόντος",
+      "other": "{count} πόντοι"
+    },
+    "move": "Μετακίνηση",
+    "moveItem": "Move {title}",
+    "moveTo": "Μετακίνηση σε",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Πίνακες λευκού",
@@ -191,7 +224,10 @@
     "labelExists": "Υπάρχει ήδη ετικέτα με αυτό το όνομα.",
     "labelCreateFailed": "Η ετικέτα δεν μπόρεσε να δημιουργηθεί",
     "createSubmit": "Δημιουργία εργασίας",
-    "saveSubmit": "Αποθήκευση αλλαγών"
+    "saveSubmit": "Αποθήκευση αλλαγών",
+    "type": "Τύπος",
+    "epic": "Epic",
+    "points": "Πόντοι ιστορίας"
   },
   "time": {
     "title": "Ώρα",

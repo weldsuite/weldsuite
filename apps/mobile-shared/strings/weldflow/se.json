@@ -49,6 +49,16 @@
     "low": "Vuolit",
     "none": "Ii makkárge"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Fiidur",
+    "pbi": "PBI",
+    "story": "Geavaheaddji čilgehus",
+    "bug": "Bug",
+    "task": "Bargu",
+    "spike": "Spike",
+    "subtask": "Vuolit bargu"
+  },
   "tabs": {
     "home": "Ruoktu",
     "projects": "Prošeavttat",
@@ -110,6 +120,30 @@
     "noTasksTitle": "Ii bargut",
     "noTasksDescription": "Dán prošeavttas eai leat bargguid mat heivvašedje válljejuvvon siivvui.",
     "newTask": "Ođđa bargu"
+  },
+  "sprint": {
+    "title": "Sprinta",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start}–{end}",
+    "day": "Beaivi {day} {total}:s",
+    "goal": "Mihttu: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Buohkat",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} čuokkis",
+      "two": "{count} čuokkis",
+      "other": "{count} čuokkis"
+    },
+    "move": "Sirdde",
+    "moveItem": "Move {title}",
+    "moveTo": "Sirdde",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Whiteboards",
@@ -195,7 +229,10 @@
     "labelExists": "Dán nama merken gávdno juo.",
     "labelCreateFailed": "Merkema ii sáhttán ráhkaduvvot",
     "createSubmit": "Ráhkat barggu",
-    "saveSubmit": "Vurke rievdadusaid"
+    "saveSubmit": "Vurke rievdadusaid",
+    "type": "Šládja",
+    "epic": "Epic",
+    "points": "Story-čuoggát"
   },
   "time": {
     "title": "Áigi",

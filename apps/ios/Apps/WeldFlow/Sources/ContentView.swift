@@ -148,6 +148,8 @@ struct ContentView: View {
         switch route {
         case let .project(projectID):
             ProjectView(env: env, store: store, projectID: projectID, open: open)
+        case let .sprintBoard(projectID):
+            SprintView(env: env, store: store, projectID: projectID, userID: person.id, open: open)
         case let .boards(projectID):
             BoardsView(env: env, store: store, projectID: projectID, open: open)
         case let .board(boardID, name, legacy):

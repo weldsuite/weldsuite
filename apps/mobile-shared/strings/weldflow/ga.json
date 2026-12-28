@@ -49,6 +49,16 @@
     "low": "Íseal",
     "none": "Dada"
   },
+  "itemType": {
+    "epic": "Eipic",
+    "feature": "Gné",
+    "pbi": "PBI",
+    "story": "Scéal úsáideora",
+    "bug": "Fabht",
+    "task": "Tasc",
+    "spike": "Spík",
+    "subtask": "Fomhír"
+  },
   "tabs": {
     "home": "Baile",
     "projects": "Tionscadail",
@@ -116,6 +126,32 @@
     "noTasksTitle": "Gan tascanna",
     "noTasksDescription": "Níl aon tasc sa tionscadal seo a mheaitseálann an scagaire roghnaithe.",
     "newTask": "Tasc nua"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} go {end}",
+    "day": "Lá {day} de {total}",
+    "goal": "Sprioc: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Gach duine",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} phointe",
+      "two": "{count} phointe",
+      "few": "{count} phointe",
+      "many": "{count} bpointe",
+      "other": "{count} pointe"
+    },
+    "move": "Bog",
+    "moveItem": "Move {title}",
+    "moveTo": "Bog chuig",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Cláir bhána",
@@ -203,7 +239,10 @@
     "labelExists": "Tá lipéad leis an ainm sin ann cheana.",
     "labelCreateFailed": "Níorbh fhéidir an lipéad a chruthú",
     "createSubmit": "Cruthaigh tasc",
-    "saveSubmit": "Sábháil na hathruithe"
+    "saveSubmit": "Sábháil na hathruithe",
+    "type": "Cineál",
+    "epic": "Eipic",
+    "points": "Pointí scéil"
   },
   "time": {
     "title": "Am",

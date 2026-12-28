@@ -59,6 +59,14 @@
         <item quantity="other">%1$d opgaver</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Bug</string>
+    <string name="weldflow_item_type_epic">Epic</string>
+    <string name="weldflow_item_type_feature">Feature</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">User story</string>
+    <string name="weldflow_item_type_subtask">Underopgave</string>
+    <string name="weldflow_item_type_task">Opgave</string>
     <string name="weldflow_more_account">Konto</string>
     <string name="weldflow_more_notifications">Push-notifikationer</string>
     <string name="weldflow_more_notifications_off">Aktivér</string>
@@ -131,6 +139,27 @@
     <string name="weldflow_settings_privacy_policy">Privatlivspolitik</string>
     <string name="weldflow_settings_terms">Servicevilkår</string>
     <string name="weldflow_settings_title">Indstillinger</string>
+    <string name="weldflow_sprint_column_empty">No items in this column</string>
+    <string name="weldflow_sprint_dates">%1$s til %2$s</string>
+    <string name="weldflow_sprint_day">Dag %1$s af %2$s</string>
+    <string name="weldflow_sprint_everyone">Alle</string>
+    <string name="weldflow_sprint_goal">Mål: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s of %2$s items</string>
+    <string name="weldflow_sprint_load_error">Couldn\'t load the sprint.</string>
+    <string name="weldflow_sprint_mine">My items</string>
+    <string name="weldflow_sprint_move">Flyt</string>
+    <string name="weldflow_sprint_move_failed">Could not move the item</string>
+    <string name="weldflow_sprint_move_item">Move %1$s</string>
+    <string name="weldflow_sprint_move_to">Flyt til</string>
+    <string name="weldflow_sprint_none">No active sprint</string>
+    <string name="weldflow_sprint_none_description">Start a sprint in WeldSuite on the web and its items show here.</string>
+    <string name="weldflow_sprint_open">Sprint board</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d point</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s of %2$s points</string>
+    <string name="weldflow_sprint_title">Sprint</string>
     <string name="weldflow_tabs_home">Start</string>
     <string name="weldflow_tabs_more">Mere</string>
     <string name="weldflow_tabs_my_tasks">Mine opgaver</string>
@@ -153,6 +182,7 @@
     <string name="weldflow_task_due_date">Forfaldsdato</string>
     <string name="weldflow_task_edit">Rediger opgave</string>
     <string name="weldflow_task_edit_title">Rediger opgave</string>
+    <string name="weldflow_task_epic">Epic</string>
     <string name="weldflow_task_estimate">Estimat</string>
     <string name="weldflow_task_estimate_hours">%1$s t</string>
     <string name="weldflow_task_estimated_hours">Estimerede timer</string>
@@ -174,6 +204,7 @@
     <string name="weldflow_task_no_members">Dette projekt har endnu ingen medlemmer.</string>
     <string name="weldflow_task_not_found">Opgave ikke fundet</string>
     <string name="weldflow_task_one_hour">1 time</string>
+    <string name="weldflow_task_points">Story points</string>
     <string name="weldflow_task_priority">Prioritet</string>
     <string name="weldflow_task_save_submit">Gem ændringer</string>
     <string name="weldflow_task_start_date">Startdato</string>
@@ -184,6 +215,7 @@
     <string name="weldflow_task_title">Titel</string>
     <string name="weldflow_task_title_placeholder">Opgavens titel</string>
     <string name="weldflow_task_title_required">Titel er påkrævet</string>
+    <string name="weldflow_task_type">Type</string>
     <string name="weldflow_task_unassigned">Ikke tildelt</string>
     <string name="weldflow_task_update_failed">Opgaven kunne ikke opdateres</string>
     <string name="weldflow_task_status_backlog">Backlog</string>

@@ -59,6 +59,14 @@
         <item quantity="other">%1$d Aufgaben</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Bug</string>
+    <string name="weldflow_item_type_epic">Epic</string>
+    <string name="weldflow_item_type_feature">Feature</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">User Story</string>
+    <string name="weldflow_item_type_subtask">Ënneraufgab</string>
+    <string name="weldflow_item_type_task">Aufgab</string>
     <string name="weldflow_more_account">Konto</string>
     <string name="weldflow_more_notifications">Push-Notifikatiounen</string>
     <string name="weldflow_more_notifications_off">Aktivéieren</string>
@@ -131,6 +139,27 @@
     <string name="weldflow_settings_privacy_policy">Dateschutzrichtlinn</string>
     <string name="weldflow_settings_terms">Notzungsbedéngungen</string>
     <string name="weldflow_settings_title">Astellungen</string>
+    <string name="weldflow_sprint_column_empty">No items in this column</string>
+    <string name="weldflow_sprint_dates">%1$s bis %2$s</string>
+    <string name="weldflow_sprint_day">Dag %1$s vun %2$s</string>
+    <string name="weldflow_sprint_everyone">Jiddereen</string>
+    <string name="weldflow_sprint_goal">Zil: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s of %2$s items</string>
+    <string name="weldflow_sprint_load_error">Couldn\'t load the sprint.</string>
+    <string name="weldflow_sprint_mine">My items</string>
+    <string name="weldflow_sprint_move">Réckelen</string>
+    <string name="weldflow_sprint_move_failed">Could not move the item</string>
+    <string name="weldflow_sprint_move_item">Move %1$s</string>
+    <string name="weldflow_sprint_move_to">Réckelen an</string>
+    <string name="weldflow_sprint_none">No active sprint</string>
+    <string name="weldflow_sprint_none_description">Start a sprint in WeldSuite on the web and its items show here.</string>
+    <string name="weldflow_sprint_open">Sprint board</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="one">%1$d Punkt</item>
+        <item quantity="other">%1$d Punkten</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s of %2$s points</string>
+    <string name="weldflow_sprint_title">Sprint</string>
     <string name="weldflow_tabs_home">Startsäit</string>
     <string name="weldflow_tabs_more">Méi</string>
     <string name="weldflow_tabs_my_tasks">Meng Aufgaben</string>
@@ -153,6 +182,7 @@
     <string name="weldflow_task_due_date">Fälligkeetsdatum</string>
     <string name="weldflow_task_edit">Aufgab änneren</string>
     <string name="weldflow_task_edit_title">Aufgab änneren</string>
+    <string name="weldflow_task_epic">Epic</string>
     <string name="weldflow_task_estimate">Schätzung</string>
     <string name="weldflow_task_estimate_hours">%1$s h</string>
     <string name="weldflow_task_estimated_hours">Geschate Stonnen</string>
@@ -174,6 +204,7 @@
     <string name="weldflow_task_no_members">Dëse Projet huet nach keng Memberen.</string>
     <string name="weldflow_task_not_found">Aufgab net fonnt</string>
     <string name="weldflow_task_one_hour">1 Stonn</string>
+    <string name="weldflow_task_points">Story Points</string>
     <string name="weldflow_task_priority">Prioritéit</string>
     <string name="weldflow_task_save_submit">Ännerungen späicheren</string>
     <string name="weldflow_task_start_date">Startdatum</string>
@@ -184,6 +215,7 @@
     <string name="weldflow_task_title">Titel</string>
     <string name="weldflow_task_title_placeholder">Aufgabetitel</string>
     <string name="weldflow_task_title_required">Den Titel ass erfuerderlech</string>
+    <string name="weldflow_task_type">Typ</string>
     <string name="weldflow_task_unassigned">Net zougewisen</string>
     <string name="weldflow_task_update_failed">D\'Aufgab konnt net aktualiséiert ginn</string>
     <string name="weldflow_task_status_backlog">Backlog</string>
