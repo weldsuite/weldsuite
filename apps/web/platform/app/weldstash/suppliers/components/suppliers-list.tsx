@@ -92,7 +92,7 @@ export function SuppliersList({
             </EmptyStateIllustration>
           ),
           title: ts.weldstash.suppliers.empty,
-          description: ts.weldstash.suppliers.searchPlaceholder,
+          description: ts.weldstash.suppliers.emptyDescription,
           action: {
             label: ts.weldstash.suppliers.newSupplier,
             onClick: () => setCreateOpen(true),

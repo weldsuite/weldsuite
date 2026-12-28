@@ -264,7 +264,7 @@ export const uiLibrary: typeof en = {
         conditionNotMet: 'Voorwaarde niet voldaan',
         forEachItem: 'Voor elk item',
       },
-      lockedTriggerSummary: 'Persoon toegevoegd aan sequentie',
+      lockedTriggerSummary: 'Persoon toegevoegd aan reeks',
     },
     actionNode: {
       categories: {

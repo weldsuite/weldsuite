@@ -111,14 +111,14 @@ export function RuleEditor({ plan, rule, canManage }: Readonly<RuleEditorProps>)
         />
 
         {method === 'min_max' && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
             {optionalNumber('minQty', t.min, '0', t.minHint)}
             {optionalNumber('maxQty', t.max, '0', t.maxHint)}
           </div>
         )}
 
         {method !== 'off' && (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid items-start gap-3 sm:grid-cols-3">
             {method === 'auto' && optionalNumber('serviceLevelPct', t.serviceLevel, t.defaultPlaceholder)}
             {optionalNumber('reviewPeriodDays', t.reviewPeriod, t.defaultPlaceholder)}
             {optionalNumber('leadTimeDaysOverride', t.leadTime, t.defaultPlaceholder)}

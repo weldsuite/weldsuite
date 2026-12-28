@@ -92,7 +92,7 @@ export function WarehousesList({
             </EmptyStateIllustration>
           ),
           title: ts.weldstash.warehouses.empty,
-          description: ts.weldstash.warehouses.searchPlaceholder,
+          description: ts.weldstash.warehouses.emptyDescription,
           action: {
             label: ts.weldstash.warehouses.newWarehouse,
             onClick: () => setCreateOpen(true),

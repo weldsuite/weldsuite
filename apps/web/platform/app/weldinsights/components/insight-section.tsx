@@ -12,6 +12,7 @@ import { getAppLucideIcon } from '@/lib/apps/app-registry';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { InsightSectionSkeleton } from '../skeletons';
 import type { InsightApp } from '../lib/insight-apps';
 
@@ -54,6 +55,8 @@ export interface InsightSectionProps {
 export function InsightSection({ insight, range, compare }: Readonly<InsightSectionProps>) {
   const { t } = useI18n();
   const { intlLocale: locale } = useDateLocale();
+  // Draws the amounts again once the person's number format is known.
+  useWorkspaceFormat();
   const { data, isPending, refetch } = useAnalyticsMetrics(insight.apiPrefix, { range, compare, headlines: true });
 
   const name = getFirstPartyAppName(insight.app) ?? insight.app;

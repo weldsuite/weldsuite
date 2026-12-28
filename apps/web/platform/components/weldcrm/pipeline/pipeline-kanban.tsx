@@ -95,6 +95,7 @@ import {
 import { useTranslations } from '@weldsuite/i18n/client';
 import { secureRandom } from '@/lib/random';
 import { dealCurrencySymbol, getCurrencyOptions } from '@/lib/crm/deal-format';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { toast } from 'sonner';
 
 type FieldInputType = 'text' | 'number' | 'date' | 'select' | 'textarea';
@@ -235,6 +236,8 @@ export function PipelineKanban({
   hideHeader,
 }: Readonly<PipelineKanbanProps>) {
   const t = useTranslations();
+  // Draws the amounts again once the person's number format is known.
+  useWorkspaceFormat();
   const { getClient } = useAppApiClient();
   const createStageMutation = useCreatePipelineStage();
   const updateStageMutation = useUpdatePipelineStage();
@@ -372,8 +375,8 @@ export function PipelineKanban({
   // settings live on the shared pipeline row, not per-user):
   //  - the settings are workspace-wide, so one user's change is everyone's;
   //  - the route is gated on `pipelines:update`, which MEMBER does not hold
-  //    (it has `pipelines:read` only). Members get a 403 that the catch swallows,
-  //    leaving them exactly where they are today — in-memory only.
+  //    (it has `pipelines:read` only). Members get a 403: the change stays
+  //    in memory for them, and a message says that it was not saved.
   const updateViewSettings = async (updates: Partial<PipelineViewSettings>) => {
     const newSettings = { ...viewSettings, ...updates };
     setViewSettings(newSettings);
@@ -384,7 +387,9 @@ export function PipelineKanban({
         const client = await getClient();
         await client.patch(`/pipelines/${pipelineId}`, { settings: newSettings });
       } catch (error) {
+        // The change stays on this screen, so say that it is gone after a reload.
         console.error('Failed to save view settings:', error);
+        toast.error(t('sweep.weldcrm.pipelineKanban.saveSettingsFailed'));
       }
     }
   };
@@ -771,6 +776,7 @@ export function PipelineKanban({
       // Revert the optimistic update on error
       setStages(prevStages => prevStages.filter(s => s.id !== tempStageId));
       console.error('Failed to create stage:', error);
+      toast.error(t('sweep.weldcrm.pipelineKanban.addStageFailed'));
     }
   };
 
@@ -1095,7 +1101,7 @@ export function PipelineKanban({
       >
           <div
             ref={calculationScrollRef}
-            className="flex gap-4 h-11 overflow-x-scroll overflow-y-hidden scrollbar-visible px-6 py-0"
+            className="flex gap-4 h-11 overflow-x-scroll overflow-y-hidden scrollbar-visible px-4 py-0"
             onScroll={(e) => {
               if (stagesScrollRef.current) {
                 stagesScrollRef.current.scrollLeft = e.currentTarget.scrollLeft;
@@ -1107,7 +1113,7 @@ export function PipelineKanban({
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     {stageCalculations[stage.id] ? (
-                      <Button variant="ghost" className="w-full h-11 flex items-center justify-between px-2 hover:bg-gray-50 dark:hover:bg-secondary/30 transition-colors cursor-pointer">
+                      <Button variant="ghost" className="w-[calc(100%+1rem)] -mx-2 h-11 flex items-center justify-between px-2 hover:bg-gray-50 dark:hover:bg-secondary/30 transition-colors cursor-pointer">
                         <span className="text-sm text-gray-600 dark:text-muted-foreground">
                           {stageCalculations[stage.id].type === 'total' && t('sweep.weldcrm.pipelineKanban.calcTotal')}
                           {stageCalculations[stage.id].type === 'average' && t('sweep.weldcrm.pipelineKanban.calcAvg')}
@@ -1131,7 +1137,7 @@ export function PipelineKanban({
                         </span>
                       </Button>
                     ) : (
-                      <Button variant="ghost" className="w-full h-11 text-sm text-gray-400 hover:text-gray-600 dark:text-muted-foreground dark:hover:text-muted-foreground flex items-center justify-start gap-1 pl-2 hover:bg-gray-100 dark:hover:bg-background transition-colors">
+                      <Button variant="ghost" className="w-[calc(100%+1rem)] -mx-2 h-11 text-sm text-gray-400 hover:text-gray-600 dark:text-muted-foreground dark:hover:text-muted-foreground flex items-center justify-start gap-1 px-2 has-[>svg]:px-2 hover:bg-gray-100 dark:hover:bg-background transition-colors">
                         <Plus className="h-3 w-3" />
                         {t('sweep.weldcrm.pipelineKanban.addCalculation')}
                       </Button>

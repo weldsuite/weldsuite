@@ -10,6 +10,7 @@
  * WeldCommerce product list. Elsewhere it is WeldStash's panel, unchanged.
  */
 
+import { StatusBadge } from '@/app/weldcommerce/products/config/product-columns';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
@@ -219,12 +220,7 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
       statusBadges={
         product && (
           <>
-            <Badge
-              variant={product.status === 'active' ? 'default' : 'secondary'}
-              className="capitalize"
-            >
-              {product.status}
-            </Badge>
+            <StatusBadge status={product.status} />
             {product.brand && <Badge variant="outline">{product.brand}</Badge>}
             {product.trackInventory === false && (
               <Badge variant="outline">{t.panel.notTracked}</Badge>

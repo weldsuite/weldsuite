@@ -20,6 +20,7 @@ import { errorMessage, todayIso } from '../../components/shared';
 import { RECEIPT_ACCEPT, parseAmount, receiptProblem } from '../../declarations/components/receipt-field';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { HrDateInput } from '@/app/weldhr/components/date-fields';
+import { FileField } from '@/app/weldhr/components/file-field';
 
 function buildSchema(t: (path: string) => string) {
   return z.object({
@@ -66,9 +67,8 @@ export function MyDeclarationDialog({ onClose }: Readonly<{ onClose: () => void 
     setReceipt(problem ? null : file);
   }
 
-  /** Go on without a receipt: also empties the browser's file box, which keeps a refused file's name. */
+  /** Go on without a receipt. */
   function removeReceipt() {
-    if (receiptInput.current) receiptInput.current.value = '';
     pickReceipt(null);
     receiptInput.current?.focus();
   }
@@ -96,7 +96,7 @@ export function MyDeclarationDialog({ onClose }: Readonly<{ onClose: () => void 
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader className="mb-2">
           <DialogTitle>{t('weldhr.me.declarations.form.title')}</DialogTitle>
         </DialogHeader>
@@ -203,15 +203,14 @@ export function MyDeclarationDialog({ onClose }: Readonly<{ onClose: () => void 
             <div className="grid gap-2">
               <Label htmlFor="my-hr-declaration-receipt">{t('weldhr.me.declarations.form.receipt')}</Label>
               <div className="flex items-center gap-2">
-                <Input
+                <FileField
                   ref={receiptInput}
                   id="my-hr-declaration-receipt"
-                  type="file"
                   accept={RECEIPT_ACCEPT}
-                  aria-invalid={Boolean(receiptError)}
-                  aria-describedby="my-hr-declaration-receipt-hint"
-                  className="min-w-0 flex-1"
-                  onChange={(e) => pickReceipt(e.target.files?.[0] ?? null)}
+                  fileName={receipt?.name ?? null}
+                  invalid={Boolean(receiptError)}
+                  describedBy="my-hr-declaration-receipt-hint"
+                  onPick={pickReceipt}
                 />
                 {(receipt || receiptError) && (
                   <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={removeReceipt} disabled={isSubmitting}>

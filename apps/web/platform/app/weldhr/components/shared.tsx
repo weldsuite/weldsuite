@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Check, ChevronDown, Loader2, X } from 'lucide-react';
 import { MemberAvatar } from '@/components/member-avatar';
+import { LinkedRecordStatus } from '@/components/objects/_shared/linked-record-row';
+import { HR_EMPLOYEE_STATUS_TONE } from '@/components/objects/hr-employee/hr-employee-tabs';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -220,17 +222,11 @@ export function initials(name: string): string {
 // Badges
 // ---------------------------------------------------------------------------
 
-type Tone = 'default' | 'secondary' | 'destructive' | 'outline';
+type Tone = 'success' | 'secondary' | 'destructive' | 'outline';
 
 const STATUS_TONE: Record<string, Tone> = {
-  // employees
-  onboarding: 'outline',
-  active: 'default',
-  on_leave: 'secondary',
-  offboarding: 'outline',
-  terminated: 'destructive',
   // attendance
-  present: 'default',
+  present: 'success',
   late: 'outline',
   absent: 'destructive',
   excused: 'secondary',
@@ -238,7 +234,7 @@ const STATUS_TONE: Record<string, Tone> = {
   half_day: 'secondary',
   // leave
   pending: 'outline',
-  approved: 'default',
+  approved: 'success',
   rejected: 'destructive',
   cancelled: 'secondary',
   // sick reports (`completed` is shared with checklists below)
@@ -247,22 +243,26 @@ const STATUS_TONE: Record<string, Tone> = {
   paid: 'secondary',
   // coaching / evaluations
   open: 'outline',
-  acknowledged: 'default',
+  acknowledged: 'success',
   closed: 'secondary',
   draft: 'secondary',
   submitted: 'outline',
   // milestones
   planned: 'secondary',
   in_progress: 'outline',
-  achieved: 'default',
+  achieved: 'success',
   missed: 'destructive',
   // checklists / portal
-  completed: 'default',
+  completed: 'success',
   invited: 'outline',
   revoked: 'destructive',
   // open shifts (open / cancelled are shared with the groups above)
   full: 'secondary',
 };
+
+function employeeStatusTone(status: string) {
+  return HR_EMPLOYEE_STATUS_TONE[status as keyof typeof HR_EMPLOYEE_STATUS_TONE] ?? 'gray';
+}
 
 /**
  * Status chip. `group` picks the i18n namespace under `weldhr.status.*`
@@ -271,8 +271,11 @@ const STATUS_TONE: Record<string, Tone> = {
  */
 export function StatusBadge({ group, status }: Readonly<{ group: string; status: string }>) {
   const t = useTranslations();
-  const label = t(`weldhr.status.${group}.${status}`);
-  return <Badge variant={STATUS_TONE[status] ?? 'secondary'}>{label.startsWith('weldhr.') ? status : label}</Badge>;
+  const translated = t(`weldhr.status.${group}.${status}`);
+  const label = translated.startsWith('weldhr.') ? status : translated;
+  // The same chip as in the employee's panel.
+  if (group === 'employee') return <LinkedRecordStatus tone={employeeStatusTone(status)}>{label}</LinkedRecordStatus>;
+  return <Badge variant={STATUS_TONE[status] ?? 'secondary'}>{label}</Badge>;
 }
 
 /** Colour band classes for an evaluation score. */

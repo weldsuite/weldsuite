@@ -86,7 +86,7 @@ export function LeaveRequestDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader className="mb-2">
           <DialogTitle>{t('weldhr.me.leave.form.title')}</DialogTitle>
         </DialogHeader>

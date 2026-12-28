@@ -123,3 +123,22 @@ describe('a currency cell', () => {
     expect(commit).not.toHaveBeenCalled();
   });
 });
+
+describe('a rating cell', () => {
+  it('shows stars and saves the one clicked', async () => {
+    const rated: EntityGridConfig<Row> = {
+      ...config,
+      columns: [columns[0]!, { ...columns[1]!, type: 'rating', maxRating: 3 }],
+    };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GridProvider config={rated} entities={[{ id: 'a', name: 'Acme', size: 1 }]} actions={actions}>
+          <GridTable />
+        </GridProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole('button', { name: '1/3' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: '3/3' }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith('a', expect.objectContaining({ size: 3 })));
+  });
+});

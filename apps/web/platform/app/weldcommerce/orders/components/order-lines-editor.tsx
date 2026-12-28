@@ -5,9 +5,9 @@
  * price and as each line's total, with its problem in words.
  */
 
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { useFieldArray, useFormContext } from 'react-hook-form';
+import { useFieldArray, useFormContext, type ControllerRenderProps, type UseFormReturn } from 'react-hook-form';
 import { Button } from '@weldsuite/ui/components/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
@@ -16,6 +16,7 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import type { OrderQuote } from '@/hooks/queries/use-commerce-orders-queries';
 import { getTranslations } from '@/lib/i18n';
 import { fill } from '../../lib/text';
+import { amountHint } from '../../lib/amount';
 import { money } from '../../lib/orders';
 import type { LineValues, OrderFormValues } from '../../lib/order-form';
 import { OrderLinePickerDialog } from './order-line-picker-dialog';
@@ -34,6 +35,27 @@ export function quotedLinesByIndex(quote: OrderQuote | undefined, lineIndexes: n
     if (index !== undefined) byIndex.set(index, line);
   });
   return byIndex;
+}
+
+/**
+ * An amount that can't be read says so when its field is left, not only on
+ * submit: until then the total leaves its line out. A blank field waits for
+ * the submit, and a shown error goes as soon as the amount is right.
+ */
+export function checkAmountOnLeave(
+  form: UseFormReturn<OrderFormValues>,
+  field: ControllerRenderProps<OrderFormValues, `items.${number}.unitPrice` | 'shippingTotal'>,
+): Pick<ComponentProps<typeof Input>, 'onBlur' | 'onChange'> {
+  return {
+    onBlur: () => {
+      field.onBlur();
+      if (field.value.trim() !== '') void form.trigger(field.name);
+    },
+    onChange: (event) => {
+      field.onChange(event);
+      if (form.getFieldState(field.name).error) void form.trigger(field.name);
+    },
+  };
 }
 
 function lineTitle(line: LineValues): string {
@@ -123,10 +145,11 @@ function LineRow({
             <FormControl>
               <Input
                 {...field}
+                {...checkAmountOnLeave(form, field)}
                 inputMode="decimal"
                 autoComplete="off"
                 disabled={disabled}
-                placeholder={quoted && !isFree ? quoted.unitPrice : undefined}
+                placeholder={quoted && !isFree ? amountHint(quoted.unitPrice) : undefined}
                 title={isFree ? undefined : t.catalogPrice}
               />
             </FormControl>

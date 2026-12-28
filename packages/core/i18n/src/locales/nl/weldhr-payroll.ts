@@ -159,7 +159,6 @@ export const weldhrPayroll = {
     home: {
       settingsLink: 'Loon-instellingen',
       loadFailed: 'Kon de salarisverwerking niet laden.',
-      viewAll: 'Alles bekijken',
       employerIssues: 'Instellingen van de werkgever',
       kpis: {
         onPayroll: 'Medewerkers in loon',
@@ -187,7 +186,10 @@ export const weldhrPayroll = {
         ready: {
           title: 'Maak hun gegevens compleet',
           description: 'Elke medewerker heeft een salaris, loonheffingsgegevens en een bankrekening nodig.',
-          descriptionCount: '{count} medewerkers in loon zijn nog niet gereed. Bekijk wat er ontbreekt.',
+          descriptionCount: {
+            one: '{count} medewerker in loon is nog niet gereed. Bekijk wat er ontbreekt.',
+            other: '{count} medewerkers in loon zijn nog niet gereed. Bekijk wat er ontbreekt.',
+          },
           cta: 'Gereedheid bekijken',
         },
       },

@@ -25,7 +25,7 @@ You can't type a new number into the list. To change a level, adjust it as descr
 
 ## Find low stock
 
-Every product has a **Low stock at** level, set on the product (5 unless you change it). A product counts as low on stock in a warehouse when its stock on hand there is at or below that level.
+Every product has a **Low stock at** level, set on the product (5 unless you change it; leave it empty to never count the product as low). A product counts as low on stock in a warehouse when its stock on hand there is at or below that level.
 
 On the WeldStash **Overview**, the **Low-stock items** card shows how many there are. Click it to open the stock list with just those items.
 

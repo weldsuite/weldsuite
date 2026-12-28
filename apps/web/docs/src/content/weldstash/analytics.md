@@ -31,7 +31,7 @@ The numbers are read when you open the page. **Refresh** reads them again.
 | **Pick lists completed** | How many pick lists were finished in the range. |
 | **Pick time** | How long a pick list took, from the start of picking to its completion: the median, with the average under it. Shorter is better. |
 | **Stock value** | What the stock you hold right now is worth at cost: the item's cost in that warehouse, else the product's cost price. Stock without a cost adds nothing. It shows the state right now and doesn't change with the range. |
-| **Low stock items** | The products at or below their low-stock level right now (5 when the product sets none), counted once per warehouse that holds them: the same number as the low-stock card on the WeldStash overview. It doesn't change with the range. |
+| **Low stock items** | The products at or below their low-stock level right now (a product without a level never counts), counted once per warehouse that holds them: the same number as the low-stock card on the WeldStash overview. It doesn't change with the range. |
 | **Out of stock items** | The products with nothing on hand right now, counted once per warehouse. It doesn't change with the range. |
 
 Below the numbers, charts show the units in and out day by day. Bars show the numbers per warehouse, the adjustments per type (**Increase**, **Decrease**, **Correction**, **Damage**, **Return**, **Received**, **Shipped** and **Cycle count**) and the pick lists per picker.

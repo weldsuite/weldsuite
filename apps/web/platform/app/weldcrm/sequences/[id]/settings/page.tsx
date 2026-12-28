@@ -1,5 +1,6 @@
 
 import { useParams } from '@/lib/router';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { WorkflowSettingsContent } from '@/app/weldconnect/workflows/[id]/settings/page';
 import { useSequence } from '@/hooks/queries/use-sequences-queries';
@@ -13,6 +14,16 @@ export default function SequenceSettingsPage() {
   const workflowId = params.id as string;
   const t = useTranslations();
   const { data: sequenceResp, isLoading, error, refetch } = useSequence(workflowId);
+
+  // Before the early returns below: a hook runs on every render.
+  useBreadcrumbs(
+    [
+      { label: t('crm.sequences.breadcrumbCRM'), href: '/weldcrm' },
+      { label: t('crm.sequences.breadcrumbSequences'), href: '/weldcrm/sequences' },
+      { label: sequenceResp?.data?.name ?? '' },
+    ],
+    { enabled: !!sequenceResp?.data },
+  );
 
   if (error && !sequenceResp) {
     return isNotFoundError(error) ? (

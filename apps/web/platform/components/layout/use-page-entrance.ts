@@ -3,15 +3,15 @@ import { useRouterState } from '@tanstack/react-router';
 import { MOTION_EASE, motionDisabled } from '@weldsuite/ui/lib/motion';
 
 /**
- * Which page a path is, for the entrance below: its app, section and record.
- * Deeper parts are tabs of that record, whose header stays where it is.
+ * Which page a route is, for the entrance below: its fixed path up to the
+ * first param, three parts at most. What a param picks (the open conversation
+ * beside an inbox's list, a project, one of its tabs) changes inside a page
+ * that stays on screen, so it isn't a new page.
  */
-export function pageOf(pathname: string): string {
-  return pathname
-    .split('/')
-    .filter((part) => part && part !== 'preview')
-    .slice(0, 3)
-    .join('/');
+export function pageOf(routePath: string): string {
+  const parts = routePath.split('/').filter((part) => part && part !== 'preview');
+  const firstParam = parts.findIndex((part) => part.startsWith('$'));
+  return parts.slice(0, firstParam === -1 ? 3 : Math.min(firstParam, 3)).join('/');
 }
 
 /**
@@ -21,7 +21,7 @@ export function pageOf(pathname: string): string {
  */
 export function usePageEntrance<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const page = useRouterState({ select: (state) => pageOf(state.matches.at(-1)?.pathname ?? '') });
+  const page = useRouterState({ select: (state) => pageOf(state.matches.at(-1)?.fullPath ?? '') });
 
   useLayoutEffect(() => {
     if (motionDisabled()) return;

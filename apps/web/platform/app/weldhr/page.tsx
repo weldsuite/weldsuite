@@ -90,11 +90,9 @@ function DashboardContent() {
             <SectionCard
               title={t('weldhr.dashboard.onLeave.title')}
               action={
-                <Link to="/weldhr/leave">
-                  <Button variant="ghost" size="sm">
-                    {t('weldhr.dashboard.links.leave')}
-                  </Button>
-                </Link>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/weldhr/leave">{t('weldhr.common.viewAll')}</Link>
+                </Button>
               }
             >
               {data.today.onLeave.length === 0 ? (

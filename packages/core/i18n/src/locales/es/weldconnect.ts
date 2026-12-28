@@ -1839,6 +1839,8 @@ export const weldconnect = {
       workflowDetails: 'Detalles del flujo de trabajo',
       checklist: 'Lista de verificación',
       checklistDescription: 'Asegúrate de que todos los problemas estén resueltos antes de publicar',
+      sequenceChecklistDescription: 'Asegúrate de que todos los problemas estén resueltos antes de iniciar',
+      noStepsYet: 'Todavía no hay pasos. Añade el primer paso.',
       selectTrigger: 'Seleccionar disparador',
       triggerBadge: 'Disparador',
       triggerNeedsConfig: 'Este disparador aún necesita ser configurado',
@@ -1848,6 +1850,7 @@ export const weldconnect = {
       helpfulResources: 'Recursos útiles',
       documentation: 'Documentación',
       documentationHint: 'Aprende a configurar flujos de trabajo',
+      sequenceDocumentationHint: 'Aprende a configurar secuencias',
     },
     subAgentDialog: {
       addSubAgent: 'Añadir subagente',

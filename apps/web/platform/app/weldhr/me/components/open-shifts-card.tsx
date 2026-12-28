@@ -44,7 +44,7 @@ import { cn } from '@/lib/utils';
 import { HR_COL, HrListContainer, emptyIcon } from '../../components/page-kit';
 import { errorMessage, listLoadError, formatDateTime, formatWeekdayDate, useFormatTime } from '../../components/shared';
 
-const REQUEST_TONE = { approved: 'default', rejected: 'destructive' } as const;
+const REQUEST_TONE = { approved: 'success', rejected: 'destructive' } as const;
 
 /** My sign-up for the shift, unless it was withdrawn (then it is as if I never signed up). */
 export function activeRequest(shift: HrSelfOpenShift) {

@@ -744,7 +744,7 @@ function DirectBillingSettings() {
               <p className="font-medium">{subscription?.planName || planLimits?.planName || ts.free}</p>
               <div className="flex items-center gap-2 mt-1">
                 {subscription && (
-                  <Badge variant={subscription.status === 'active' ? 'default' : 'secondary'} className="rounded-sm text-xs">
+                  <Badge variant={subscription.status === 'active' ? 'success' : 'secondary'} className="rounded-sm text-xs">
                     {subscription.cancelAtPeriodEnd ? ts.canceling : subscriptionStatusLabel(subscription.status, ts)}
                   </Badge>
                 )}

@@ -19,7 +19,7 @@ import type {
   ShippingRateInput,
 } from '@/hooks/queries/use-commerce-channels-queries';
 import { getLocale, getTranslations } from '@/lib/i18n';
-import { MONEY_PATTERN, amountText } from './order-form';
+import { MONEY_PATTERN, amountText } from './amount';
 
 /** The channel types staff create by hand; Shopify, WooCommerce and bol channels come from a connection. */
 export const CREATABLE_CHANNEL_TYPES: readonly ChannelType[] = ['storefront', 'manual'];

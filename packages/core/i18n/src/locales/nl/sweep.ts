@@ -1682,6 +1682,7 @@ export const sweep = {
     "agentsLabel": "Agents",
     "all": "Alle",
     "allFieldsShown": "Alle velden zichtbaar",
+    "showAllFields": "Alles tonen",
     "apply": "Toepassen",
     "archive": "Archiveren",
     "archiveUpdateFailed": "Archiefstatus bijwerken mislukt",
@@ -1711,7 +1712,6 @@ export const sweep = {
     "choosePerson": "Persoon kiezen",
     "chooseRecord": "Record kiezen",
     "clear": "Wissen",
-    "clearAll": "Alles wissen",
     "clearAllFilters": "Alle filters wissen",
     "clearSort": "Sortering wissen",
     "close": "Sluiten",
@@ -1729,7 +1729,8 @@ export const sweep = {
     "companyDeleteDescription": "Het bedrijf wordt verwijderd. Dit kun je niet ongedaan maken.",
     "companyDeleteOpenDealsOne": "Dit bedrijf heeft 1 open deal. De deal blijft zonder bedrijf op het pipelinebord staan. Het bedrijf toch verwijderen?",
     "companyDeleteOpenDealsOther": "Dit bedrijf heeft {count} open deals. De deals blijven zonder bedrijf op het pipelinebord staan. Het bedrijf toch verwijderen?",
-    "companyDeleteBulkOpenDeals": "{count} van de geselecteerde bedrijven hebben open deals (in totaal {deals}). De deals blijven zonder bedrijf op het pipelinebord staan. De bedrijven toch verwijderen?",
+    "companyDeleteBulkOpenDeals": "Open deals (in totaal {deals}): {names}. De deals blijven zonder bedrijf op het pipelinebord staan.",
+    "namesAndMore": "{names} en nog {count}",
     "companyLabel": "Bedrijf",
     "companyLinked": "{name} gekoppeld",
     "compose": "Opstellen",
@@ -3637,6 +3638,8 @@ export const sweep = {
       "newList": "Nieuwe lijst",
       "emptyState": "Nog geen lijsten. Maak er een aan om bedrijven te groeperen.",
       "memberCountOne": "{count} lid",
+      "typeStatic": "Vaste lijst",
+      "typeDynamic": "Werkt zichzelf bij",
       "memberCountOther": "{count} leden",
       "deleteConfirm": "Lijst \"{name}\" verwijderen?",
       "deleteSuccess": "Lijst verwijderd",
@@ -3705,7 +3708,7 @@ export const sweep = {
     },
     "sequences": {
       "parentLabel": "CRM",
-      "listLabel": "Sequenties"
+      "listLabel": "Reeksen"
     },
     "sequenceEditorWrapper": {
       "variableGroups": {
@@ -3983,6 +3986,8 @@ export const sweep = {
       "customFormula": "Aangepaste formule",
       "delete": "Verwijderen",
       "renameStageFailed": "Fase hernoemen mislukt",
+      "addStageFailed": "De fase kon niet worden toegevoegd. Probeer het opnieuw.",
+      "saveSettingsFailed": "Deze wijziging van het bord is niet opgeslagen. Na het herladen van de pagina is die weg.",
       "deleteStageBlocked": "Kan \"{name}\" niet verwijderen: er zitten nog {count} deal(s) in. Verplaats ze eerst naar een andere fase.",
       "stageDeleted": "Fase verwijderd",
       "deleteStageFailed": "Fase verwijderen mislukt",

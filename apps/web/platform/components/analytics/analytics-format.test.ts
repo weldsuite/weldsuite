@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { AnalyticsValue } from '@weldsuite/app-api-client/schemas/analytics';
+import { setWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import {
   currencyFractionDigits,
+  formatAxisTick,
   formatBucketStart,
   formatDuration,
   formatKpiValue,
@@ -116,5 +118,16 @@ describe('metric labels', () => {
   it('names a dimension or shows its key', () => {
     expect(dimensionLabel({ owner: 'owner' }, 'owner')).toBe('owner');
     expect(dimensionLabel({ owner: 'owner' }, 'pipeline')).toBe('pipeline');
+  });
+});
+
+describe('amounts in the number format of the workspace', () => {
+  afterEach(() => setWorkspaceFormat({}));
+
+  it('follow it, while counts follow the language', () => {
+    setWorkspaceFormat({ moneyLocale: 'nl-NL' });
+    expect(formatMoney('en-US', { currency: 'EUR', minor: 1234567 })).toMatch(/12\.345,67/);
+    expect(formatAxisTick('en-US', 'money', 1.5, 'EUR')).toMatch(/1,5/);
+    expect(formatValue('en-US', { kind: 'count', value: 1234 })).toBe('1,234');
   });
 });

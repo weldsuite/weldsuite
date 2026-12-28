@@ -19,10 +19,6 @@ export const weldhrPeople = {
       empty: 'Nobody is on leave today.',
       until: 'until {date}',
     },
-    links: {
-      leave: 'Leave',
-      coaching: 'Coaching',
-    },
   },
 
   employees: {

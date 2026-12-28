@@ -31,11 +31,7 @@ export default function WeldHrLeavePage() {
   return (
     <HrTabsPage tabs={tabs} activeTab={tab} onTabChange={setTab}>
       {tab === 'requests' && <RequestsTab />}
-      {tab === 'calendar' && (
-        <TabBody>
-          <CalendarTab />
-        </TabBody>
-      )}
+      {tab === 'calendar' && <CalendarTab />}
       {tab === 'balances' && (
         <TabBody>
           <BalancesTab />
