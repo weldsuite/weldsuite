@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check } from 'lucide-react';
+import { GlideIndicator } from '@weldsuite/ui/components/glide-indicator';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { fillTemplate, formatNumber } from '@weldsuite/ui/lib/ui-text';
 import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
@@ -92,9 +93,9 @@ function TabInner({
         />
       )}
       {isActive && (
-        <span
+        <GlideIndicator
           className={cn(
-            'absolute -bottom-px h-[2px] bg-foreground z-20',
+            'absolute -bottom-px h-[2px] bg-foreground z-20 forced-colors:bg-[CanvasText]',
             isFirst ? 'left-0 right-2' : 'left-2 right-2',
           )}
         />
@@ -288,7 +289,7 @@ function OverflowTabs({
   return (
     <div className="relative w-full min-w-0">
       <div ref={rowRef} className={cn('flex items-center w-full min-w-0', innerClassName)}>
-        <div ref={listRef} role="tablist" className="flex items-center gap-2 min-w-0">
+        <div ref={listRef} role="tablist" data-glide className="flex items-center gap-2 min-w-0">
           {visibleIndices.map((tabIndex, pos) => {
             const tab = tabs[tabIndex];
             if (!tab) return null;
@@ -338,7 +339,7 @@ function OverflowTabs({
                     )}
                   </span>
                   {overflowActive ? (
-                    <span className="absolute -bottom-px h-[2px] bg-foreground left-2 right-2 z-20" />
+                    <GlideIndicator className="absolute -bottom-px h-[2px] bg-foreground left-2 right-2 z-20 forced-colors:bg-[CanvasText]" />
                   ) : (
                     <span className="absolute -bottom-px h-[2px] bg-muted-foreground/40 opacity-0 group-hover/tab:opacity-100 group-data-[state=open]/tab:opacity-100 transition-opacity left-2 right-2 z-20" />
                   )}
@@ -475,7 +476,7 @@ export function PageTabs({
           innerClassName,
         )}
       >
-        <div role="tablist" className="flex items-center gap-2">
+        <div role="tablist" data-glide className="flex items-center gap-2">
           {tabs.map((tab, index) => {
             const isActive = activeTab === tab.id;
             const isFirst = index === 0;
