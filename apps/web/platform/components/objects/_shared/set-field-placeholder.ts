@@ -16,7 +16,7 @@ const PLAIN_FIRST_WORD = /^\p{Lu}\p{Ll}+(?=$|[\s.])/u;
  * use `sweep.entities.setFieldPlaceholder` for those.
  */
 export function setFieldPlaceholder(t: Translate, label: string): string {
-  const name = label.replace(/\.+$/, '');
+  const name = label.endsWith('.') ? label.slice(0, -1) : label;
   const lower = CAPITAL_NOUNS.has(getLocale())
     ? name
     : name.replace(PLAIN_FIRST_WORD, (word) => word.toLocaleLowerCase());

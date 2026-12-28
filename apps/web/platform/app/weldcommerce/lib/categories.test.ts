@@ -113,6 +113,10 @@ describe('rule checks', () => {
     ]);
   });
 
+  it('refuses a number that may be a thousand or one', () => {
+    expect(ruleProblem({ column: 'inventoryQuantity', relation: 'greater_than', condition: '1,000' })).toBe('number');
+  });
+
   it('trims the values it sends', () => {
     expect(cleanRules([{ column: 'name', relation: 'contains', condition: ' shirt ' }])).toEqual([
       { column: 'name', relation: 'contains', condition: 'shirt' },

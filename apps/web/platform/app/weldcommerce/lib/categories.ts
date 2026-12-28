@@ -102,13 +102,18 @@ export function withColumn(rule: CategoryRule, column: CategoryRuleColumn): Cate
 
 export type RuleProblem = 'condition' | 'number';
 
+/** "1,000" is one to one person and a thousand to another. */
+const AMBIGUOUS_NUMBER = /^-?\d+,\d{3}$/;
+
 /**
  * What a rule compares with, as the server takes it: a number is written with
- * a point, so "49,95" is sent as "49.95". Text, and what isn't a number, stay as typed.
+ * a point, so "49,95" is sent as "49.95". Text, and what isn't a number for
+ * certain, stay as typed, so the field reports the latter.
  */
 function cleanCondition(rule: CategoryRule): string {
   const condition = rule.condition.trim();
   if (!isNumberColumn(rule.column) || Number.isFinite(Number(condition))) return condition;
+  if (AMBIGUOUS_NUMBER.test(condition)) return condition;
   const plain = condition.replace(',', '.');
   if (Number.isFinite(Number(plain))) return plain;
   return amountText(condition);
