@@ -69,3 +69,11 @@ export function formHeadMeta(meta: FormMeta, url: string | null, siteName: strin
   if (url) tags.push({ property: 'og:url', content: url })
   return tags
 }
+
+/** The tab icon of the custom domain, from the loader data of the page's routes; null: WeldForms' own. */
+export function faviconOf(loaderData: readonly unknown[]): string | null {
+  for (const data of loaderData as ReadonlyArray<{ kind?: string; form?: PublicForm } | undefined>) {
+    if (data?.kind === 'ready') return data.form?.faviconUrl ?? null
+  }
+  return null
+}

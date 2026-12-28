@@ -2,7 +2,8 @@
 import { HeadContent, Outlet, Scripts, createRootRoute, useMatches } from '@tanstack/react-router'
 import { MessageScreen } from '@/components/message-screen'
 import { PortalProvider, usePortal } from '@/components/portal-context'
-import { getPageData, type FormPageData, type PageData } from '@/lib/page-data'
+import { getPageData, type PageData } from '@/lib/page-data'
+import { faviconOf } from '@/lib/seo'
 import appCss from '@/styles.css?url'
 
 export const Route = createRootRoute({
@@ -33,22 +34,9 @@ function useLanguage(): PageData {
   return root
 }
 
-/** The tab icon the form's custom domain has; null: WeldForms' own. */
-function useFavicon(): string | null {
-  return useMatches({
-    select: (matches) => {
-      for (const match of matches) {
-        const data = match.loaderData as Partial<FormPageData> | undefined
-        if (data?.kind === 'ready') return data.form?.faviconUrl ?? null
-      }
-      return null
-    },
-  })
-}
-
 function RootDocument({ children }: Readonly<{ children: React.ReactNode }>) {
   const { locale, strings } = useLanguage()
-  const favicon = useFavicon()
+  const favicon = useMatches({ select: (matches) => faviconOf(matches.map((match) => match.loaderData)) })
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
