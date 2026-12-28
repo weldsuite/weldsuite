@@ -137,7 +137,17 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
   const { open: openObjectPanel } = useObjectPanel();
   const cacheLead = useSetAtom(welddataLeadCacheAtom);
 
-  const { data: leadsResp, isLoading: leadsLoading } = useWelddataLeads(listId);
+  const {
+    leads,
+    totalCount,
+    isLoading: leadsLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useWelddataLeads(listId);
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   const { data: columns } = useWelddataColumns(listId);
   const { data: cells } = useWelddataCells(listId);
   const convertLead = useConvertLead();
@@ -181,7 +191,6 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
     }
   }
 
-  const leads = useMemo(() => leadsResp?.data ?? [], [leadsResp]);
   const displayLeads = useRowsWithCompanyLogos(leads, leadLogoDomain);
 
   // The lead panel reads leads from this cache, so the panel's previous / next
@@ -200,14 +209,15 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
   // How many cells the pending run choice would touch: total vs only-missing
   // (everything not already in a `done` state).
   const runCounts = useMemo(() => {
-    const total = leads.length;
+    // The run covers the whole list, also the leads that are not loaded yet.
+    const total = totalCount;
     if (!runChoice) return { total, missing: total };
     let done = 0;
     for (const lead of leads) {
       if (cellMap[`${runChoice.columnId}:${lead.id}`]?.status === 'done') done++;
     }
     return { total, missing: total - done };
-  }, [runChoice, leads, cellMap]);
+  }, [runChoice, leads, totalCount, cellMap]);
 
   const convertOne = useCallback(async (lead: WelddataLead) => {
     try {
@@ -563,7 +573,17 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
               config={config2}
               actions={actions}
               entities={displayLeads}
-              pagination={{ page: 1, pageSize: leads.length || 50, totalCount: leads.length, totalPages: 1 }}
+              pagination={{ page: 1, pageSize: leads.length || 50, totalCount, totalPages: 1, hasMore: hasNextPage }}
+              onLoadMore={handleLoadMore}
+              hasMore={hasNextPage}
+              isFetchingMore={isFetchingNextPage}
+              toolbarActions={
+                <span className="whitespace-nowrap text-[13px] tabular-nums text-muted-foreground" role="status">
+                  {leads.length < totalCount
+                    ? t('welddata.listsPage.loadedCount', { loaded: leads.length, total: totalCount })
+                    : t('welddata.listsPage.leadCount', { count: totalCount })}
+                </span>
+              }
               listName={listName}
               objectPanel={{ type: 'welddata-lead' }}
             />

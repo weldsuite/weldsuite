@@ -51,7 +51,7 @@ export function MyLeaveBalancesList() {
             <span className="truncate font-medium">{b.name}</span>
           </p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground @min-[512px]:hidden">
             {t('weldhr.me.timeOff.balances.remaining')}: {days(b.remaining)}
           </p>
         </div>

@@ -1,7 +1,5 @@
 /**
- * `PanelLineChart` draws with the library's `ComparisonChart`, which is built
- * from the library's own copy of Recharts. A `ReferenceLine` from this app's
- * copy, passed in as a child, draws nothing there; so thresholds and
+ * `PanelLineChart` draws with the library's `ComparisonChart`: thresholds and
  * annotation markers go in as data the library chart draws itself.
  */
 import { describe, expect, it, vi } from 'vitest';

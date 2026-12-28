@@ -11,6 +11,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { cn } from '@/lib/utils';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrPayrollFiling } from '@weldsuite/app-api-client/domains/weldhr-payroll';
 import { PanelEntityList, type ColumnDef, type GroupConfig } from '@/components/panel-entity-list';
@@ -22,7 +23,7 @@ import {
   useRefreshHrPayrollFilingStatus,
   useSubmitHrPayrollFiling,
 } from '@/hooks/queries/use-weldhr-payroll-queries';
-import { emptyIcon, useHrBreadcrumbs } from '../../components/page-kit';
+import { HR_COL, HrListContainer, emptyIcon, useHrBreadcrumbs } from '../../components/page-kit';
 import { errorMessage, formatDate } from '../../components/shared';
 import { FilingSheet } from '../components/filing-sheet';
 import { MarkFiledDialog } from '../components/mark-filed-dialog';
@@ -95,48 +96,64 @@ function FilingsList() {
     {
       id: 'kind',
       header: t('weldhr.payroll.filings.table.kind'),
-      width: 'flex-1',
+      width: HR_COL.main,
       render: (filing) => (
-        <span className="block truncate">
-          <span className="font-medium">{kindLabel(filing)}</span>
-          <span className="text-muted-foreground"> · {filing.employerName}</span>
-        </span>
+        <div className="min-w-0">
+          <span className="block @min-[896px]:truncate">
+            <span className="font-medium">{kindLabel(filing)}</span>
+            <span className="text-muted-foreground"> · {filing.employerName}</span>
+          </span>
+          {/* What the hidden columns would show, once the list is too narrow for them. */}
+          <div className="text-xs tabular-nums text-muted-foreground @min-[896px]:hidden">
+            <p>{periodRange(filing.periodStart, filing.periodEnd)}</p>
+            {filing.dueDate && (
+              <p>
+                {t('weldhr.payroll.filings.table.dueDate')}: {formatDate(filing.dueDate)}
+              </p>
+            )}
+            {filing.paymentReference && <p className="truncate font-mono">{filing.paymentReference}</p>}
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 @min-[672px]:hidden">
+            <span className="font-medium tabular-nums @min-[512px]:hidden">{formatDecimal(filing.amountDue, countryCurrency(filing.country))}</span>
+            <FilingStatusBadge status={filing.status} />
+          </div>
+        </div>
       ),
     },
     {
       id: 'period',
       header: t('weldhr.payroll.common.period'),
-      width: 'w-[210px]',
+      width: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[200px]'),
       render: (filing) => <span className="tabular-nums">{periodRange(filing.periodStart, filing.periodEnd)}</span>,
     },
     {
       id: 'due',
       header: t('weldhr.payroll.filings.table.dueDate'),
-      width: 'w-[110px]',
+      width: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[110px]'),
       render: (filing) => <span className={filing.dueDate ? 'tabular-nums' : 'tabular-nums text-muted-foreground'}>{formatDate(filing.dueDate)}</span>,
     },
     {
       id: 'amount',
       header: t('weldhr.payroll.filings.table.amountDue'),
-      width: 'w-[120px]',
+      width: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[120px]'),
       render: (filing) => <span className="font-medium tabular-nums">{formatDecimal(filing.amountDue, countryCurrency(filing.country))}</span>,
     },
     {
       id: 'reference',
       header: t('weldhr.payroll.filings.paymentReference'),
-      width: 'w-[170px]',
+      width: cn(HR_COL.fixed, HR_COL.hideXl, 'w-[170px]'),
       render: (filing) => <span className="block truncate font-mono text-xs text-muted-foreground">{filing.paymentReference ?? '—'}</span>,
     },
     {
       id: 'status',
       header: t('weldhr.payroll.common.status'),
-      width: 'w-[110px]',
+      width: cn(HR_COL.fixed, HR_COL.hideMd, 'w-[110px]'),
       render: (filing) => <FilingStatusBadge status={filing.status} />,
     },
     {
       id: 'actions',
       header: '',
-      width: 'w-[44px]',
+      width: cn(HR_COL.fixed, 'w-[44px]'),
       render: (filing) => {
         const closed = filing.status === 'accepted' || filing.status === 'filed';
         // The file carries full BSNs / SSNs, so the API serves it to payroll:manage only (and audits it).
@@ -265,22 +282,24 @@ function FilingsList() {
         </div>
       )}
       <div className="min-h-0 flex-1">
-        <PanelEntityList<HrPayrollFiling>
-          items={filings ?? []}
-          isLoading={isLoading}
-          error={error}
-          columns={columns}
-          groups={groups}
-          filters={[]}
-          leftActionButtons={filters}
-          searchFields={['employerName']}
-          onRowClick={setSelected}
-          emptyState={{
-            icon: emptyIcon(FileText),
-            title: t('weldhr.payroll.filings.empty.title'),
-            description: t('weldhr.payroll.filings.empty.description'),
-          }}
-        />
+        <HrListContainer>
+          <PanelEntityList<HrPayrollFiling>
+            items={filings ?? []}
+            isLoading={isLoading}
+            error={error}
+            columns={columns}
+            groups={groups}
+            filters={[]}
+            leftActionButtons={filters}
+            searchFields={['employerName']}
+            onRowClick={setSelected}
+            emptyState={{
+              icon: emptyIcon(FileText),
+              title: t('weldhr.payroll.filings.empty.title'),
+              description: t('weldhr.payroll.filings.empty.description'),
+            }}
+          />
+        </HrListContainer>
       </div>
 
       {selected && <FilingSheet filing={filings?.find((filing) => filing.id === selected.id) ?? selected} onClose={() => setSelected(null)} />}

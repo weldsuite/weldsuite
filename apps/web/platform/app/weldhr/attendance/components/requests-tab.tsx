@@ -137,13 +137,13 @@ export function RequestsTab() {
         <div className="min-w-0">
           <p className="truncate font-medium">{r.employeeName}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground @4xl:hidden">
+          <p className="truncate text-xs text-muted-foreground @min-[896px]:hidden">
             {formatWeekdayDate(r.startsAt)} · {timeRange(r)} · {formatMinutes(lengthMinutes(r))}
             {r.workType && <> · {r.workType}</>}
           </p>
           {r.note && <p className="truncate text-xs text-muted-foreground @7xl:hidden">{r.note}</p>}
           {r.status !== 'pending' && (
-            <div className="mt-1 @lg:hidden">
+            <div className="mt-1 @min-[512px]:hidden">
               <StatusBadge group="shiftRequest" status={r.status} />
             </div>
           )}

@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { personKeys } from '@/components/objects/person/use-person-data';
@@ -22,7 +23,6 @@ import type {
   WelddataLead,
   WelddataList,
 } from '@weldsuite/app-api-client/schemas/welddata';
-import { asText } from '@weldsuite/text';
 import { withQuery } from '@/lib/with-query';
 
 export interface AiModel {
@@ -50,8 +50,7 @@ const welddataKeys = {
   filters: () => [...welddataKeys.all, 'filters'] as const,
   lists: () => [...welddataKeys.all, 'lists'] as const,
   list: (id: string) => [...welddataKeys.all, 'list', id] as const,
-  leads: (listId: string, filters?: Record<string, unknown>) =>
-    [...welddataKeys.all, 'leads', listId, filters] as const,
+  leads: (listId: string) => [...welddataKeys.all, 'leads', listId] as const,
   columns: (listId: string) => [...welddataKeys.all, 'columns', listId] as const,
   cells: (listId: string) => [...welddataKeys.all, 'cells', listId] as const,
   models: () => [...welddataKeys.all, 'models'] as const,
@@ -179,22 +178,42 @@ export function useDeleteWelddataList() {
 // Saved leads
 // ---------------------------------------------------------------------------
 
-export function useWelddataLeads(listId: string, filters?: Record<string, unknown>, enabled = true) {
+/** The most rows the API gives per page. */
+const LEADS_PAGE_SIZE = 100;
+/** Up to this many leads load on their own; a longer list goes on while scrolling. */
+const LEADS_AUTOLOAD_MAX = 1000;
+
+/**
+ * A list's saved leads, newest first, page by page.
+ *
+ * The grid sorts, totals and selects the rows it has, so a list of up to
+ * `LEADS_AUTOLOAD_MAX` leads is loaded completely without scrolling.
+ */
+export function useWelddataLeads(listId: string) {
   const { getClient } = useAppApiClient();
-  return useQuery({
-    queryKey: welddataKeys.leads(listId, filters),
-    queryFn: async () => {
+  const query = useInfiniteQuery({
+    queryKey: welddataKeys.leads(listId),
+    enabled: !!listId,
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
       const client = await getClient();
-      const params = new URLSearchParams();
-      for (const [k, v] of Object.entries(filters ?? {})) {
-        if (v === undefined || v === null || v === '') continue;
-        params.set(k, asText(v));
-      }
-      const q = params.toString();
-      return client.get<ListResponse<WelddataLead>>(withQuery(`/welddata/lists/${listId}/leads`, q));
+      const params = new URLSearchParams({ limit: String(LEADS_PAGE_SIZE) });
+      if (pageParam) params.set('cursor', pageParam);
+      return client.get<ListResponse<WelddataLead>>(withQuery(`/welddata/lists/${listId}/leads`, params.toString()));
     },
-    enabled: !!listId && enabled,
+    getNextPageParam: (last) => (last.pagination.hasMore ? last.pagination.cursor : null),
   });
+
+  const { data, hasNextPage, isFetching, isError, fetchNextPage } = query;
+  const leads = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
+  // A failed page waits for the person to scroll instead of being asked for again and again.
+  const autoload = hasNextPage && !isFetching && !isError && leads.length < LEADS_AUTOLOAD_MAX;
+  useEffect(() => {
+    if (autoload) void fetchNextPage();
+    // `leads.length` too: a page that arrives at once never shows a render with `autoload` off.
+  }, [autoload, leads.length, fetchNextPage]);
+
+  return { ...query, leads, totalCount: data?.pages[0]?.pagination.totalCount ?? leads.length };
 }
 
 export function useAddLeads() {
@@ -212,7 +231,7 @@ export function useAddLeads() {
     onSuccess: (_d, v) => {
       qc.invalidateQueries({ queryKey: welddataKeys.lists() });
       qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
-      qc.invalidateQueries({ queryKey: [...welddataKeys.all, 'leads', v.listId] });
+      qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
     },
   });
 }
@@ -227,7 +246,7 @@ export function useRemoveLead() {
     },
     onSuccess: (_d, v) => {
       qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
-      qc.invalidateQueries({ queryKey: [...welddataKeys.all, 'leads', v.listId] });
+      qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
     },
   });
 }
@@ -253,7 +272,7 @@ export function useConvertLead() {
       return res.data;
     },
     onSuccess: (_d, v) => {
-      qc.invalidateQueries({ queryKey: [...welddataKeys.all, 'leads', v.listId] });
+      qc.invalidateQueries({ queryKey: welddataKeys.leads(v.listId) });
       qc.invalidateQueries({ queryKey: welddataKeys.list(v.listId) });
     },
   });

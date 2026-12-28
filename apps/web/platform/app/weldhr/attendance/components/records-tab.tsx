@@ -163,7 +163,7 @@ export function RecordsTab() {
           <div className="min-w-0">
             <p className="truncate font-medium">{r.employeeName}</p>
             {/* The times and worked hours, once the list is too narrow for their own columns. */}
-            <p className="truncate text-xs text-muted-foreground @4xl:hidden">
+            <p className="truncate text-xs text-muted-foreground @min-[896px]:hidden">
               {formatTime(r.clockIn)} – {formatTime(r.clockOut)} · {formatMinutes(r.workedMinutes)}
               {summary && <> · {summary}</>}
             </p>
