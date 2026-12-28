@@ -6,9 +6,14 @@ name: Release WeldVPN
 # each run replaces the files.
 #
 # Started by hand. A run builds and attaches the files to the run itself; only
-# with `publish` on, from main, does it also replace the release's files.
+# with `publish` on, from main, does it also replace the release's files. On a
+# pull request that changes the program, it only tests and builds.
 
 on:
+  pull_request:
+    paths:
+      - 'apps/vpn/**'
+      - '.github/workflows/release-weldvpn.yml'
   workflow_dispatch:
     inputs:
       version:
@@ -22,8 +27,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # A pull request's build has no version of its own.
+  VERSION: ${{ inputs.version || '0.0.0' }}
+
 concurrency:
-  group: release-weldvpn
+  group: release-weldvpn-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -42,8 +51,6 @@ jobs:
           cache-dependency-path: apps/vpn/go.sum
 
       - name: Check the version
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version: ${VERSION}"; exit 1; }
@@ -57,7 +64,6 @@ jobs:
       - name: Build
         working-directory: apps/vpn
         env:
-          VERSION: ${{ inputs.version }}
           CGO_ENABLED: '0'
         run: |
           set -euo pipefail
@@ -76,7 +82,7 @@ jobs:
       - name: Attach the files to this run
         uses: actions/upload-artifact@v4
         with:
-          name: weldvpn-${{ inputs.version }}
+          name: weldvpn-${{ env.VERSION }}
           path: apps/vpn/dist
           if-no-files-found: error
           retention-days: 90
@@ -93,14 +99,13 @@ jobs:
       - name: Download the files
         uses: actions/download-artifact@v4
         with:
-          name: weldvpn-${{ inputs.version }}
+          name: weldvpn-${{ env.VERSION }}
           path: dist
 
       - name: Put them on the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           # Never the repository's "latest" release: that is the desktop app's.
