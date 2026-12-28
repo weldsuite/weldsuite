@@ -94,7 +94,12 @@ function SlideStrip({ controller: ctl, inSheet }: { controller: SlidesController
                 </li>
               )}
               {drop === slide.id && <li role="presentation" aria-hidden className="-mt-1 mb-1 h-0.5 rounded bg-primary" />}
-              <ContextMenu>
+              {/* The menu works on the selected slides, so opening it on another slide selects that one first. */}
+              <ContextMenu
+                onOpenChange={(open) => {
+                  if (open && !ctl.selectedSlides.includes(slide.id)) ctl.goToSlide(slide.id);
+                }}
+              >
                 <ContextMenuTrigger asChild>
                   <li
                     id={`slide-${slide.id}`}

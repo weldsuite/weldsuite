@@ -83,6 +83,11 @@ export function useFormResponses(id: string, params: Omit<ListFormResponsesQuery
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => (last.pagination?.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
     enabled: enabled && id !== '',
+    // A new search or filter keeps the answers on screen until its own arrive; another form's answers never stay.
+    placeholderData: (previous, previousQuery) => {
+      const formKey = weldformsKeys.form(id);
+      return formKey.every((part, i) => previousQuery?.queryKey[i] === part) ? previous : undefined;
+    },
   });
   const pages = query.data?.pages ?? [];
   return {

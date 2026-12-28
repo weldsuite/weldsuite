@@ -13,10 +13,12 @@ const upload = vi.hoisted(() => ({
   forgetUpload: vi.fn(),
   canResume: vi.fn(),
   createFile: vi.fn(),
+  createFolder: vi.fn(),
 }));
 vi.mock('@/hooks/use-file-upload', () => ({ useFileUpload: () => upload }));
 vi.mock('@/hooks/queries/use-drive-queries', () => ({
   useCreateDriveFile: () => ({ mutateAsync: upload.createFile }),
+  useCreateDriveFolder: () => ({ mutateAsync: upload.createFolder }),
 }));
 vi.mock('@/lib/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/auth')>()),
@@ -25,6 +27,13 @@ vi.mock('@/lib/auth', async (importOriginal) => ({
 
 const stored = { fileName: 'film.mp4', fileKey: 'k', fileSize: 3, mimeType: 'video/mp4', url: 'u' };
 const film = () => new File(['abc'], 'film.mp4', { type: 'video/mp4' });
+
+/** A file as a folder picker gives it. */
+const inFolder = (path: string) => {
+  const file = new File(['abc'], path.split('/').at(-1)!, { type: 'text/plain' });
+  Object.defineProperty(file, 'webkitRelativePath', { value: path });
+  return file;
+};
 
 function setup() {
   render(<Toaster />);
@@ -56,6 +65,33 @@ describe('useDriveUpload', () => {
     const uploadFiles = setup();
     await act(() => uploadFiles([film()], 'dfo_2'));
     expect(upload.createFile).toHaveBeenCalledWith(expect.objectContaining({ folderId: 'dfo_2' }));
+  });
+
+  it('makes the chosen folder and the folders in it, each once', async () => {
+    upload.createFolder.mockImplementation(async ({ name }: { name: string }) => ({ data: { id: `new_${name}` } }));
+    const uploadFiles = setup();
+    await act(() => uploadFiles(['Work/readme.txt', 'Work/a/b/readme.txt', 'Work/a/readme.txt', 'Work/12:30/x.txt'].map(inFolder)));
+    expect(upload.createFolder.mock.calls.map(([folder]) => folder)).toEqual([
+      { name: 'Work', parentId: 'dfo_1' },
+      { name: 'a', parentId: 'new_Work' },
+      { name: 'b', parentId: 'new_a' },
+      { name: '12_30', parentId: 'new_Work' },
+    ]);
+    expect(upload.createFile.mock.calls.map(([file]) => [file.originalName, file.folderId])).toEqual([
+      ['readme.txt', 'new_Work'],
+      ['readme.txt', 'new_b'],
+      ['readme.txt', 'new_a'],
+      ['x.txt', 'new_12_30'],
+    ]);
+  });
+
+  it('leaves the files of a folder that could not be made, and says so once', async () => {
+    upload.createFolder.mockRejectedValue(new Error('no'));
+    const uploadFiles = setup();
+    await act(() => uploadFiles([inFolder('Work/a.txt'), inFolder('Work/b.txt')]));
+    expect(await screen.findAllByText("Couldn't create the folder. Try again.")).toHaveLength(1);
+    expect(upload.uploadFile).not.toHaveBeenCalled();
+    expect(upload.createFile).not.toHaveBeenCalled();
   });
 
   it('shows how far it is, waits for the connection and can be cancelled', async () => {

@@ -61,13 +61,13 @@ export function Toolbar({ controller }: { controller: DocController }) {
 
   return (
     <div
-      className="flex h-12 shrink-0 items-center border-b bg-muted/30"
+      className="flex shrink-0 items-start border-b bg-muted/30 @3xl/editor:h-12 @3xl/editor:items-center"
       role="toolbar"
       aria-label={t.welddocs.title}
       onMouseDown={keepTypingFocus}
     >
-      {/* The controls scroll on a narrow window. */}
-      <div className="flex h-full min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-2">
+      {/* On a phone the controls wrap, so none is out of sight; on a wider window that is still too narrow they scroll. */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5 px-2 py-1.5 @3xl/editor:h-full @3xl/editor:flex-nowrap @3xl/editor:overflow-x-auto @3xl/editor:py-0">
         <IconButton label={tt.undo} onClick={() => controller.undo()} disabled={ro || !controller.canUndo}>
           <Undo2 />
         </IconButton>
@@ -190,7 +190,8 @@ export function Toolbar({ controller }: { controller: DocController }) {
         </IconButton>
       </div>
       <ToolbarZoom
-        className="pr-2"
+        // A phone has it under View.
+        className="hidden pr-2 @3xl/editor:flex"
         zoom={controller.zoom}
         labels={{ group: tt.zoom, zoomOut: tt.zoomOut, zoomIn: tt.zoomIn, reset: tt.zoomReset }}
         canZoomOut={controller.zoom > ZOOMS[0]! + 0.001}

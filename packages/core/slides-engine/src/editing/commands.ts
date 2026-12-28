@@ -162,6 +162,98 @@ export function duplicateElements(p: Presentation, ids: string[], offset = 12, m
   return { op, ids: tops.map((el) => map.get(el.id)!) };
 }
 
+/** Elements taken out of a deck, to paste into it or another one: see `copyElements`. */
+export interface CopiedElements {
+  /** The elements, each followed by what is in it (a group's contents, whose `parent` is the group). */
+  elements: ElementNode[];
+  /** Their stories: a text box's text, a table element's table. */
+  text: Record<string, Content>;
+}
+
+/**
+ * The elements `ids` with everything in them (a group's contents, a table's
+ * cells, the text), in stacking order. An element of a group the copy leaves
+ * out stands on its own, and a connector's end glued to one is a free end.
+ */
+export function copyElements(p: Presentation, ids: string[]): CopiedElements {
+  const chosen = new Set(ids);
+  const elements: ElementNode[] = [];
+  const text: Record<string, Content> = {};
+  const owners = unique(ids.flatMap((id) => p.get(id, 'element')?.owner ?? []));
+  const inside = new Set(ids.flatMap((id) => (p.get(id, 'element')?.type === 'group' ? p.descendants(id) : [])));
+  // Paint order lists a group right before what is in it.
+  for (const el of owners.flatMap((owner) => p.paintOrder(owner))) {
+    if (!chosen.has(el.id) && !inside.has(el.id)) continue;
+    elements.push(structuredClone(el));
+    for (const sid of ownedStoryIds(el)) {
+      const story = p.text.stories.get(sid);
+      if (story) text[sid] = p.text.extract(sid, 0, story.length);
+    }
+  }
+  const copied = new Set(elements.map((el) => el.id));
+  for (const el of elements) {
+    if (el.parent && !copied.has(el.parent)) delete el.parent;
+    if (el.start?.el && !copied.has(el.start.el)) el.start = { x: el.start.x, y: el.start.y };
+    if (el.end?.el && !copied.has(el.end.el)) el.end = { x: el.end.x, y: el.end.y };
+  }
+  return { elements, text };
+}
+
+/**
+ * Pastes copied elements on top of `owner` under new ids, each moved by what
+ * `offset` says for it (what is in a group moves with the group). Returns the
+ * op and the ids of the top-level copies.
+ */
+export function pasteElements(
+  p: Presentation,
+  owner: string,
+  copied: CopiedElements,
+  offset: (el: ElementNode) => { dx: number; dy: number } = () => ({ dx: 0, dy: 0 }),
+  makeId: MakeId = newId,
+): { op: Op; ids: string[] } {
+  if (!copied.elements.length) return { op: batch([]), ids: [] };
+  const map = new Map(copied.elements.map((el) => [el.id, makeId()]));
+  const byId = new Map(copied.elements.map((el) => [el.id, el]));
+  const topOf = (el: ElementNode): ElementNode => {
+    let top = el;
+    const seen = new Set<string>();
+    while (top.parent && byId.has(top.parent) && !seen.has(top.id)) {
+      seen.add(top.id);
+      top = byId.get(top.parent)!;
+    }
+    return top;
+  };
+  const tops = copied.elements.filter((el) => topOf(el) === el);
+  const siblings = p.elements(owner);
+  const keys = keysAt(siblings, siblings.length, tops.length);
+  const nodes: ElementNode[] = [];
+  const text: Record<string, Content> = {};
+  for (const el of copied.elements) {
+    const { dx, dy } = offset(topOf(el));
+    const copy: ElementNode = { ...structuredClone(el), id: map.get(el.id)!, kind: 'element', owner, x: el.x + dx, y: el.y + dy };
+    const top = tops.indexOf(el);
+    if (top >= 0) {
+      copy.order = keys[top]!;
+      delete copy.parent;
+    } else copy.parent = map.get(el.parent!)!;
+    for (const side of ['start', 'end'] as const) {
+      const at = copy[side];
+      if (!at) continue;
+      const glued = at.el ? map.get(at.el) : undefined;
+      copy[side] = { x: at.x + dx, y: at.y + dy, ...(glued ? { el: glued, ...(at.site === undefined ? {} : { site: at.site }) } : {}) };
+    }
+    nodes.push(copy);
+    const [from] = ownedStoryIds(el);
+    const [to] = ownedStoryIds(copy);
+    const content = from ? copied.text[from] : undefined;
+    if (!to || !content) continue;
+    const fresh = freshIds(content, makeId);
+    text[to] = copy.type === 'table' ? renameTopTable(fresh, copy.id) : withFinalPara(fresh);
+  }
+  const op: Op = Object.keys(text).length ? { type: 'create', nodes, text } : { type: 'create', nodes };
+  return { op, ids: tops.map((el) => map.get(el.id)!) };
+}
+
 /** Groups elements of one owner and level: a new group at the topmost one's place. */
 export function groupElements(p: Presentation, ids: string[], makeId: MakeId = newId): { op: Op; group: string | null } {
   const chosen = unique(ids).map((id) => p.get(id, 'element')).filter((el): el is ElementNode => el !== undefined);

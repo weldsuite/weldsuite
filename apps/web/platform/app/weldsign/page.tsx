@@ -78,7 +78,7 @@ export default function WeldSignHome() {
     {
       id: 'title',
       header: th.table.title,
-      width: 'flex-1',
+      width: 'min-w-[160px] flex-1',
       render: (envelope) => <span className="block truncate font-medium">{envelope.title}</span>,
     },
     {
@@ -90,7 +90,7 @@ export default function WeldSignHome() {
     {
       id: 'recipients',
       header: th.table.recipients,
-      width: 'hidden md:block md:w-[240px]',
+      width: 'hidden @2xl/list:block w-[180px] @4xl/list:w-[240px]',
       render: (envelope) => {
         const total = envelope.recipients.signers + envelope.recipients.cc;
         if (total === 0) return <span className="text-sm text-muted-foreground">{th.noRecipients}</span>;
@@ -106,7 +106,7 @@ export default function WeldSignHome() {
     {
       id: 'documents',
       header: th.table.documents,
-      width: 'hidden lg:block lg:w-[90px]',
+      width: 'hidden @4xl/list:block w-[90px]',
       render: (envelope) => (
         <span className="text-sm tabular-nums text-muted-foreground">
           {plural(envelope.documentCount, th.documentCount)}
@@ -116,7 +116,7 @@ export default function WeldSignHome() {
     {
       id: 'updated',
       header: th.table.updated,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden @lg/list:block w-[120px]',
       render: (envelope) => (
         <time dateTime={envelope.updatedAt} className="text-sm tabular-nums text-muted-foreground">
           {dateFormat.format(new Date(envelope.updatedAt))}
