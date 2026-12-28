@@ -27,7 +27,7 @@ function operationText(op) {
  * @returns {string | null} null when there is nothing to say
  */
 export function commentFor(draft) {
-  if (draft.operations.length === 0 && !draft.changelog) return null
+  if (draft.operations.length === 0 && draft.doubtful.length === 0 && !draft.changelog) return null
   const pages = new Set(draft.operations.map((op) => op.file)).size
   const parts = [MARKER, '### Help center']
   if (pages > 0) {
@@ -35,8 +35,15 @@ export function commentFor(draft) {
       `This change affects ${pages} help ${pages === 1 ? 'page' : 'pages'}. When this pull request is merged, the update below goes into the open "Help center updates" pull request. Merging that one publishes it.`,
       ...draft.operations.map(operationText),
     )
-  } else {
+  } else if (draft.doubtful.length === 0) {
     parts.push('No help page needs an update.')
+  }
+  if (draft.doubtful.length > 0) {
+    const lines = draft.doubtful.map(({ file, from, to }) => `${file}: "${from}" is now "${to}"?`)
+    parts.push(
+      'Please check these pages. They show a label that this change renames in one place, while other buttons keep the old name. They are not updated automatically.',
+      fence(lines.join('\n')),
+    )
   }
   if (draft.skipped.length > 0) {
     parts.push('Left out:', fence(draft.skipped.map(({ file, reason }) => `${file}: ${reason}`).join('\n')))

@@ -98,33 +98,34 @@ const LOCALE_SECTIONS = {
 }
 
 /**
- * Guides that show a renamed label the way guides write one, in bold. Only
- * where the label can't mean something else: the old text is gone from its
- * locale file, and the guide is in that file's part of the help center.
+ * Guides that show a renamed label the way guides write one, in bold.
+ * `edits` are sure: the guide is in the label's part of the help center, and
+ * no other text on those screens still has the old label. The rest is
+ * `doubtful`: the guide may mean another button with the same name.
  *
  * @param {Rename[]} renames
  * @param {import('./guides.mjs').Guide[]} guides
- * @param {(file: string) => string} localeSource the locale file after the change
+ * @param {(lang: string, label: string) => string[]} filesWith the locale files that have the label after the change
  */
-export function renameEdits(renames, guides, localeSource) {
+export function renameEdits(renames, guides, filesWith) {
   /** @type {{ file: string, from: string, to: string }[]} */
   const edits = []
+  /** @type {typeof edits} */
+  const doubtful = []
   const seen = new Set()
   for (const { lang, from, to, file } of renames) {
     const section = sectionOf(file)
-    if (!section || seen.has(`${lang}\n${section}\n${from}`)) continue
-    // Two new names for one old one: which is meant takes a reader.
-    if (new Set(renames.filter((r) => r.from === from && r.file === file).map((r) => r.to)).size > 1) continue
-    const stillThere = localeSource(file)
-      .split('\n')
-      .some((line) => localeEntry(line)?.value === from)
-    if (stillThere) continue
-    seen.add(`${lang}\n${section}\n${from}`)
-    for (const guide of guides) {
-      if (guide.lang === lang && guide.section === section && guide.source.includes(`**${from}**`)) {
-        edits.push({ file: guide.file, from, to })
-      }
-    }
+    const id = [lang, section, from].join('\n')
+    if (!section || seen.has(id)) continue
+    seen.add(id)
+    const showing = guides.filter((guide) => guide.lang === lang && guide.section === section && guide.source.includes(`**${from}**`))
+    if (showing.length === 0) continue
+    const names = renames.filter((other) => other.lang === lang && other.from === from && sectionOf(other.file) === section)
+    // A file of no one app (common.ts) has texts any screen can show.
+    const elsewhere = filesWith(lang, from).some((other) => [section, null].includes(sectionOf(other)))
+    const isSure = !elsewhere && new Set(names.map((rename) => rename.to)).size === 1
+    const found = isSure ? edits : doubtful
+    found.push(...showing.map((guide) => ({ file: guide.file, from, to })))
   }
-  return { edits }
+  return { edits, doubtful }
 }

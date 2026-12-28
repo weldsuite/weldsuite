@@ -174,6 +174,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           collect() {
             local open tip
+            # A new page from an earlier attempt is still on disk.
+            git clean -fdq -- apps/web/docs/src
             git fetch --quiet origin main
             tip=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
             open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq 'length') || return 1

@@ -76,7 +76,22 @@ describe('a renamed setting', () => {
 
   it('is left alone while another string still has the old label', async () => {
     const head = commit({ [`${LOCALES}/en/weldcrm.ts`]: locale('Measure time', 'Track time') })
-    expect((await draft({ repo, change: { from: base, to: head }, pull })).operations).toEqual([])
+    const saved = await draft({ repo, change: { from: base, to: head }, pull })
+    expect(saved.operations).toEqual([])
+    expect(commentFor(saved)).toContain('"Track time" is now "Measure time"?')
+  })
+
+  it.each(['weldcrm-lists', 'common'])('is only pointed out while %s.ts still has the old label', async (name) => {
+    write({ [`${LOCALES}/en/${name}.ts`]: "export const x = {\n  y: 'Track time',\n};\n" })
+    const saved = await draft({ repo, change: { from: base, to: rename() }, pull })
+    expect(saved.operations.map(({ file }) => file)).toEqual([`${NL}/weldcrm/settings.md`])
+    expect(saved.doubtful.map(({ file }) => file)).toEqual([`${EN}/weldcrm/settings.md`])
+  })
+
+  it('does not care about the same label in another app', async () => {
+    write({ [`${LOCALES}/en/weldflow.ts`]: "export const x = {\n  y: 'Track time',\n};\n" })
+    const saved = await draft({ repo, change: { from: base, to: rename() }, pull })
+    expect(saved.operations).toHaveLength(2)
   })
 
   it('needs nothing when the pull request updated the guide itself', async () => {

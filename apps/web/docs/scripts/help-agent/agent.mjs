@@ -27,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { diffForPrompt, parseDiff, visibleFiles } from './diff.mjs'
 import { loadGuides } from './guides.mjs'
-import { renameEdits, renamesOf } from './labels.mjs'
+import { localeEntry, renameEdits, renamesOf } from './labels.mjs'
 import { draftWithModel } from './model.mjs'
 import { applyOperations, readerOf, writeFiles } from './operations.mjs'
 import { commentFor, commitMessageFor, updatesBody } from './report.mjs'
@@ -36,6 +36,7 @@ import { commentFor, commitMessageFor, updatesBody } from './report.mjs'
  * @typedef {{ number: number, title: string, body: string }} Pull
  * @typedef {{
  *   pull: Pull, operations: import('./operations.mjs').Operation[], skipped: { file: string, reason: string }[],
+ *   doubtful: { file: string, from: string, to: string }[],
  *   changelog: { en: string, nl: string } | null, reason: string, cost: number,
  * }} Draft
  */
@@ -59,6 +60,23 @@ function fileAt(repo, commit, file) {
 function changedFiles(repo, { from, to }) {
   if (![from, to].every((commit) => /^[0-9a-f]{40}$/.test(commit))) throw new Error('from and to must be full commit ids')
   return parseDiff(git(repo, ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--unified=1', from, to, '--']))
+}
+
+/** The locale files that have a label at a commit. @param {string} repo @param {string} commit */
+const labelFinder = (repo, commit) => (/** @type {string} */ lang, /** @type {string} */ label) => {
+  const dir = `packages/core/i18n/src/locales/${lang}/`
+  try {
+    // Quotes in a locale file are escaped: look for the longest part without one.
+    const part = label.split(/['"\\]/).sort((a, b) => b.length - a.length)[0] ?? label
+    const found = git(repo, ['grep', '-F', '--no-color', '-z', '-e', part, commit, '--', dir])
+    return found.split('\n').flatMap((line) => {
+      const [name = '', text = ''] = line.split('\0')
+      return localeEntry(text)?.value === label ? [name.slice(commit.length + 1)] : []
+    })
+  } catch {
+    // git grep ends with 1 when nothing matches.
+    return []
+  }
 }
 
 /** The same change has the same hash, wherever its lines moved to. @param {import('./diff.mjs').DiffFile[]} files */
@@ -85,7 +103,7 @@ export async function draft({ repo, change, pull, apiKey, model = draftWithModel
   }
 
   const renames = renamesOf(files)
-  const { edits } = renameEdits(renames, guides, (file) => fileAt(repo, to, file) ?? '')
+  const { edits, doubtful } = renameEdits(renames, guides, labelFinder(repo, to))
   /** @type {import('./operations.mjs').Operation[]} */
   const labels = edits.map(({ file, from, to: label }) => ({
     type: 'replace',
@@ -108,7 +126,7 @@ export async function draft({ repo, change, pull, apiKey, model = draftWithModel
     }
   }
   const { applied, skipped } = applyOperations([...labels, ...ai.operations], site)
-  return { pull, operations: applied, skipped, changelog: ai.changelog, reason: ai.reason, cost: ai.cost }
+  return { pull, operations: applied, skipped, doubtful, changelog: ai.changelog, reason: ai.reason, cost: ai.cost }
 }
 
 /** Writes a draft into the guides of `repo`. @param {string} repo @param {Draft} saved */
