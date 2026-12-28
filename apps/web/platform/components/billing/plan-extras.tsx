@@ -122,6 +122,27 @@ export function PlanExtras({
   );
 }
 
+/** What ordering more of an extra means: the lines above the button, and the button. */
+function useOrderChoice(item: BillingExtraItem, extras: BillingExtras, withdrawUntil: string | null) {
+  const { t, format } = useI18n();
+  const te = t.settings.billing.extras;
+  const money = (cents: number) => formatPlanPrice(cents, extras.currency);
+
+  return (added: number) => {
+    const terms = { now: money(item.chargeNow * added), date: formatDate(extras.nextChargeAt), amount: money(item.price * added) };
+    const paysNow = item.chargeNow > 0;
+    return {
+      lines: [
+        format(paysNow ? te.payNow : te.payLater, terms),
+        ...(extras.includesVat ? [] : [te.vatAdded]),
+        te.cancelTerms,
+        ...(withdrawUntil ? [format(te.withdrawTerms, { date: formatDate(withdrawUntil) })] : []),
+      ],
+      confirm: format(paysNow ? te.orderNow : t.settings.billing.consumer.orderPerMonth, terms),
+    };
+  };
+}
+
 /** What choosing `quantity` means, as the dialog says it: the lines above the button, and the button. */
 function useChoice(item: BillingExtraItem, extras: BillingExtras, withdrawUntil: string | null, quantity: number) {
   const { t, format } = useI18n();
@@ -129,23 +150,10 @@ function useChoice(item: BillingExtraItem, extras: BillingExtras, withdrawUntil:
   const tc = t.settings.billing.consumer;
   const money = (cents: number) => formatPlanPrice(cents, extras.currency);
   const date = formatDate(extras.nextChargeAt);
+  const order = useOrderChoice(item, extras, withdrawUntil);
 
   if (quantity === wantedOf(item)) return { lines: [], confirm: te.change };
-  if (quantity > item.quantity) {
-    const added = quantity - item.quantity;
-    const now = money(item.chargeNow * added);
-    const amount = money(item.price * added);
-    const paysNow = item.chargeNow > 0;
-    return {
-      lines: [
-        paysNow ? format(te.payNow, { now, date, amount }) : format(te.payLater, { date, amount }),
-        ...(extras.includesVat ? [] : [te.vatAdded]),
-        te.cancelTerms,
-        ...(withdrawUntil ? [format(te.withdrawTerms, { date: formatDate(withdrawUntil) })] : []),
-      ],
-      confirm: paysNow ? format(te.orderNow, { now, amount }) : format(tc.orderPerMonth, { amount }),
-    };
-  }
+  if (quantity > item.quantity) return order(quantity - item.quantity);
   if (quantity === item.quantity) {
     return { lines: [format(te.keeps, { count: quantity, date })], confirm: te.keep };
   }
@@ -217,8 +225,8 @@ function ExtraDialog({
           <DialogDescription>
             {te.dialogDescription}{' '}
             {format(extras.includesVat ? te.perMonth : te.perMonthExclVat, {
-                  amount: formatPlanPrice(item.price, extras.currency),
-                })}.
+              amount: formatPlanPrice(item.price, extras.currency),
+            })}.
           </DialogDescription>
         </DialogHeader>
 
