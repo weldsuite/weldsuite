@@ -41,6 +41,7 @@ import {
 } from '@weldsuite/ui/components/command';
 import { ChartArrangementButtons, useChartArrangement } from '@/components/analytics/chart-arrangement';
 import { cn } from '@/lib/utils';
+import { paletteColor } from '@weldsuite/ui/lib/chart-palette';
 import {
   Area,
   AreaChart,
@@ -65,6 +66,7 @@ import {
 import {
   ChartConfig,
   ChartContainer,
+  ChartLegend,
   ChartTooltip,
   ChartTooltipContent,
 } from '@weldsuite/ui/components/chart';
@@ -1042,21 +1044,70 @@ function renderCenterLabel(viewBox: LabelViewBox, value: number, valueClassName:
   );
 }
 
+/** Room above the highest point and the top value. */
+const VALUE_CHART_MARGIN = { left: 0, right: 12, top: 20, bottom: 0 } as const;
+/** With more bars than this their values would run into each other; the scale says enough. */
+const MAX_BAR_VALUES = 12;
+
+function formatValue(value: unknown): string {
+  return typeof value === 'number'
+    ? value.toLocaleString(getIntlLocale(getLocale()), { maximumFractionDigits: 1, notation: Math.abs(value) >= 100_000 ? 'compact' : 'standard' })
+    : String(value ?? '');
+}
+
+/** The scale on the left. A function, not a component: Recharts only knows its own elements. */
+function valueAxis() {
+  return <YAxis tickLine={false} axisLine={false} tickMargin={4} width={44} tickFormatter={formatValue} />;
+}
+
+function barValues(points: ChartDataPoint[]) {
+  if (points.length > MAX_BAR_VALUES) return null;
+  return <LabelList dataKey="value" position="top" className="fill-foreground" fontSize={12} formatter={formatValue} />;
+}
+
+const sliceColor = (point: ChartDataPoint, index: number) => point.fill ?? paletteColor(index);
+
+/** Each part its own colour. */
+function sliceCells(points: ChartDataPoint[]) {
+  return points.map((point, index) => <Cell key={`${point.label}-${index}`} fill={sliceColor(point, index)} />);
+}
+
+/** What each colour stands for, with its value. */
+function SliceLegend({ points }: Readonly<{ points: ChartDataPoint[] }>) {
+  return (
+    <ul className="flex max-h-24 flex-wrap items-center justify-center gap-x-4 gap-y-1 overflow-y-auto pt-3 text-xs">
+      {points.map((point, index) => (
+        <li key={`${point.label}-${index}`} className="flex items-center gap-1.5">
+          <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: sliceColor(point, index) }} />
+          <span className="text-muted-foreground">{point.label}</span>
+          <span className="font-medium tabular-nums">{formatValue(point.value)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function sliceLegend(points: ChartDataPoint[]) {
+  return <ChartLegend content={<SliceLegend points={points} />} />;
+}
+
 function renderAreaChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={{ stroke: "hsl(var(--border))", strokeWidth: 1 }} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent labelFormatter={String} />} />
-      <Area dataKey="value" type={chart.smoothCurve ? "natural" : "linear"} fill={chart.fillArea ? chart.color : "transparent"} fillOpacity={chart.fillArea ? 0.2 : 0} stroke={chart.color} strokeWidth={2} dot={chart.showDataLabels} />
+      <Area dataKey="value" type={chart.smoothCurve ? "monotone" : "linear"} fill={chart.fillArea ? chart.color : "transparent"} fillOpacity={chart.fillArea ? 0.2 : 0} stroke={chart.color} strokeWidth={2} dot={chart.showDataLabels} />
     </AreaChart>
   );
 }
 
 function renderAreaLinearChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 12, right: 12 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent indicator="dot" labelKey="label" />} />
       <Area dataKey="value" type="linear" fill={chart.color} fillOpacity={0.4} stroke={chart.color} />
@@ -1066,53 +1117,64 @@ function renderAreaLinearChart(chart: AnalyticsChart, points: ChartDataPoint[]) 
 
 function renderAreaStackedChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 12, right: 12 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent indicator="dot" labelKey="label" />} />
-      <Area dataKey="value" type="natural" fill={chart.color} fillOpacity={0.4} stroke={chart.color} />
+      <Area dataKey="value" type="monotone" fill={chart.color} fillOpacity={0.4} stroke={chart.color} />
     </AreaChart>
   );
 }
 
 function renderBarMultipleChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points}>
+    <BarChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={formatTick} />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent indicator="dashed" />} />
-      <Bar dataKey="value" fill={chart.color} radius={4} />
+      <Bar dataKey="value" fill={chart.color} radius={4} maxBarSize={64}>
+        {barValues(points)}
+      </Bar>
     </BarChart>
   );
 }
 
 function renderBarMixedChart(points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points} layout="vertical" margin={{ left: 0 }}>
+    <BarChart accessibilityLayer data={points} layout="vertical" margin={{ left: 0, right: 40 }}>
       <YAxis dataKey="label" type="category" tickLine={false} tickMargin={10} axisLine={false} width={80} />
       <XAxis dataKey="value" type="number" hide />
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel />} />
       {/* `layout` lives on BarChart (recharts v3 removed it from Bar); already set above. */}
-      <Bar dataKey="value" radius={5} />
+      <Bar dataKey="value" radius={5} maxBarSize={40}>
+        {sliceCells(points)}
+        <LabelList dataKey="value" position="right" className="fill-foreground" fontSize={12} formatter={formatValue} />
+      </Bar>
     </BarChart>
   );
 }
 
 function renderBarStackedChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points}>
+    <BarChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={formatTick} />
       <ChartTooltip wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel />} />
-      <Bar dataKey="value" fill={chart.color} radius={4} />
+      <Bar dataKey="value" fill={chart.color} radius={4} maxBarSize={64}>
+        {barValues(points)}
+      </Bar>
     </BarChart>
   );
 }
 
 function renderBarNegativeChart(points: ChartDataPoint[]) {
   return (
-    <BarChart accessibilityLayer data={points}>
+    <BarChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel hideIndicator />} />
       <Bar dataKey="value">
         <LabelList position="top" dataKey="label" fillOpacity={1} />
@@ -1127,10 +1189,11 @@ function renderBarNegativeChart(points: ChartDataPoint[]) {
 function renderPieLabelChart(points: ChartDataPoint[]) {
   return (
     <PieChart>
-      <ChartTooltip wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent nameKey="name" hideLabel />} />
-      <Pie data={points} dataKey="value" nameKey="name">
-        <LabelList dataKey="label" className="fill-background" stroke="none" fontSize={12} />
+      <ChartTooltip wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent nameKey="label" hideLabel />} />
+      <Pie data={points} dataKey="value" nameKey="label" strokeWidth={2}>
+        {sliceCells(points)}
       </Pie>
+      {sliceLegend(points)}
     </PieChart>
   );
 }
@@ -1140,12 +1203,14 @@ function renderPieDonutChart(points: ChartDataPoint[], totalLabel: string) {
 
   return (
     <PieChart>
-      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel />} />
-      <Pie data={points} dataKey="value" nameKey="name" innerRadius={60} strokeWidth={5}>
+      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent nameKey="label" hideLabel />} />
+      <Pie data={points} dataKey="value" nameKey="label" innerRadius="60%" outerRadius="90%" strokeWidth={2}>
+        {sliceCells(points)}
         <RechartsLabel
-          content={({ viewBox }) => renderCenterLabel(viewBox, total, "fill-foreground text-3xl font-bold", totalLabel)}
+          content={({ viewBox }) => renderCenterLabel(viewBox, total, "fill-foreground text-2xl font-bold", totalLabel)}
         />
       </Pie>
+      {sliceLegend(points)}
     </PieChart>
   );
 }
@@ -1163,9 +1228,12 @@ function renderRadarLinesChart(chart: AnalyticsChart, points: ChartDataPoint[]) 
 
 function renderRadialSimpleChart(points: ChartDataPoint[]) {
   return (
-    <RadialBarChart data={points} innerRadius={30} outerRadius={110}>
-      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel nameKey="name" />} />
-      <RadialBar dataKey="value" background />
+    <RadialBarChart data={points} innerRadius="20%" outerRadius="100%">
+      <ChartTooltip cursor={false} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent hideLabel nameKey="label" />} />
+      <RadialBar dataKey="value" background>
+        {sliceCells(points)}
+      </RadialBar>
+      {sliceLegend(points)}
     </RadialBarChart>
   );
 }
@@ -1188,11 +1256,12 @@ function renderRadialTextChart(points: ChartDataPoint[], totalLabel: string) {
 
 function renderDefaultChart(chart: AnalyticsChart, points: ChartDataPoint[]) {
   return (
-    <AreaChart accessibilityLayer data={points} margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
+    <AreaChart accessibilityLayer data={points} margin={VALUE_CHART_MARGIN}>
       <CartesianGrid vertical={false} />
+      {valueAxis()}
       <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={formatTick} />
       <ChartTooltip cursor={{ stroke: "hsl(var(--border))", strokeWidth: 1 }} wrapperStyle={TOOLTIP_WRAPPER_STYLE} content={<ChartTooltipContent labelFormatter={String} />} />
-      <Area dataKey="value" type="natural" fill={chart.color} fillOpacity={0.2} stroke={chart.color} strokeWidth={2} />
+      <Area dataKey="value" type="monotone" fill={chart.color} fillOpacity={0.2} stroke={chart.color} strokeWidth={2} />
     </AreaChart>
   );
 }

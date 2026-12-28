@@ -158,7 +158,7 @@ export function MemberDetailClient({ memberData }: Readonly<MemberDetailClientPr
       sortable: true,
       render: (ticket) => (
         <span className="text-sm tabular-nums">
-          {formatLocalized(ticket.createdAt, 'MMM d, yyyy · h:mm a')}
+          {formatLocalized(ticket.createdAt, 'MMM d, yyyy · p')}
         </span>
       ),
     },

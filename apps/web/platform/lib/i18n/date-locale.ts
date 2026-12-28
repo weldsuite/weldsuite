@@ -16,6 +16,7 @@ import { nl } from 'date-fns/locale/nl';
 import { ptBR } from 'date-fns/locale/pt-BR';
 import { localeConfig, registerLocaleDependency, type Language } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
+import { uses24HourClock, useUses24HourClock } from '@/lib/i18n/clock';
 
 type MonthWidth = 'narrow' | 'abbreviated' | 'wide';
 
@@ -115,12 +116,34 @@ export async function loadDateFnsLocale(language: Language): Promise<void> {
 // `loadLocale` waits for it, so a language switch re-renders once, words and dates together.
 registerLocaleDependency(loadDateFnsLocale);
 
-export function getDateFnsLocale(language: Language): Locale {
-  return loadedDateFnsLocales[language] ?? enUS;
+/** Each locale with its time patterns (`p`, `pp`, `PPp`) on a 24-hour clock. */
+const twentyFourHourLocales = new WeakMap<Locale, Locale>();
+
+function on24HourClock(locale: Locale): Locale {
+  let adapted = twentyFourHourLocales.get(locale);
+  if (!adapted) {
+    adapted = {
+      ...locale,
+      formatLong: {
+        ...locale.formatLong,
+        time: ({ width }: { width?: string } = {}) => (width === 'short' ? 'HH:mm' : 'HH:mm:ss'),
+      } as Locale['formatLong'],
+    };
+    twentyFourHourLocales.set(locale, adapted);
+  }
+  return adapted;
 }
 
+/** The date-fns locale of a language, on the clock the user chose. */
+export function getDateFnsLocale(language: Language): Locale {
+  const locale = loadedDateFnsLocales[language] ?? enUS;
+  return uses24HourClock() ? on24HourClock(locale) : locale;
+}
+
+/** The `Intl` tag of a language; with a 24-hour preference it asks for that clock (`-u-hc-h23`). */
 export function getIntlLocale(language: Language): string {
-  return localeConfig[language]?.intlLocale ?? 'en-US';
+  const tag = localeConfig[language]?.intlLocale ?? 'en-US';
+  return uses24HourClock() ? `${tag}-u-hc-h23` : tag;
 }
 
 /** Whether a language writes the time of day on a 12-hour clock ("2:30 PM"). */
@@ -137,7 +160,8 @@ const DAY_IN_WORDS = /^(?:(EEE|EEEE), )?(MMM|MMMM) dd?(, yyyy)?((?:,? | · )(?:H
  * language writes them: `EEE, MMM d` is "Mon, Dec 28" in English and
  * "ma 28 dec" in Dutch, where date-fns would keep the American order.
  */
-function formatInLanguage(date: Date | number, pattern: string, language: Language, locale: Locale): string {
+function formatInLanguage(date: Date | number, asked: string, language: Language, locale: Locale): string {
+  const pattern = uses24HourClock() ? asked.replace('h:mm a', 'HH:mm') : asked;
   const inWords = language === 'en' ? null : DAY_IN_WORDS.exec(pattern);
   if (!inWords) return dateFnsFormat(date, pattern, { locale });
   const [, weekday, month, year, time] = inWords;
@@ -228,9 +252,11 @@ export function formatMonthYear(value: DateInput, language: Language): string {
  */
 export function useDateLocale() {
   const { language } = useI18n();
+  const clock = useUses24HourClock();
   // A lookup, not memoised: the locale may finish loading while `language` stays the same.
   const dateFnsLocale = getDateFnsLocale(language);
-  const intlLocale = useMemo(() => getIntlLocale(language), [language]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `getIntlLocale` reads the clock
+  const intlLocale = useMemo(() => getIntlLocale(language), [language, clock]);
 
   const formatShort = useCallback((value: DateInput) => formatShortDate(value, language), [language]);
   const formatMedium = useCallback((value: DateInput) => formatMediumDate(value, language), [language]);

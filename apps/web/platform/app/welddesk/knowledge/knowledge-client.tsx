@@ -54,6 +54,9 @@ import { plural } from '@/lib/i18n/plural';
 interface KnowledgeClientProps {
   items: Article[];
   isLoading?: boolean;
+  /** The articles could not be loaded. */
+  error?: Error | null;
+  onRetry?: () => void;
 }
 
 // Status: the standard soft badge tone (the label is `helpdesk.knowledge.statusLabels`).
@@ -176,6 +179,8 @@ function flattenTree(
 export function KnowledgeClient({
   items,
   isLoading = false,
+  error = null,
+  onRetry,
 }: Readonly<KnowledgeClientProps>) {
   const { t } = useI18n();
   const st = useTranslations();
@@ -617,7 +622,8 @@ export function KnowledgeClient({
       <EntityList<FlatNode>
         items={visibleNodes}
         isLoading={isLoading}
-        error={null}
+        error={error}
+        onRetry={onRetry}
         headerColumns={headerColumns}
         filters={filterConfigs}
         groups={groupConfigs}

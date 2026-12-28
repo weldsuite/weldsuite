@@ -1,5 +1,9 @@
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
+import { Sheet, SheetContent, SheetTitle } from '@weldsuite/ui/components/sheet';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { WysiwygEditor, DefaultToolbar } from '@/components/wysiwyg-editor/wysiwyg-editor';
 import type { ToolbarProps } from '@/components/wysiwyg-editor/wysiwyg-editor';
@@ -49,6 +53,8 @@ interface DocumentEditorPageProps {
   // ── Side panel ────────────────────────────────────────────────────────
   /** Optional side panel (e.g. article settings) */
   sidePanel?: React.ReactNode;
+  /** Names the side panel: on a phone it is behind a button with this name. */
+  sidePanelLabel?: string;
 
   // ── Refs ───────────────────────────────────────────────────────────────
   /** Ref to the content editable div */
@@ -77,28 +83,41 @@ export function DocumentEditorPage({
   toolbarRight,
   renderToolbar,
   sidePanel,
+  sidePanelLabel,
   contentRef,
   titleRef,
   className,
 }: Readonly<DocumentEditorPageProps>) {
+  // Beside the text on a phone, the panel left a strip two words wide to write in.
+  const panelInSheet = useIsMobile() && Boolean(sidePanel);
+  const [panelOpen, setPanelOpen] = useState(false);
+
   const defaultToolbarRenderer = useCallback((toolbarProps: ToolbarProps) => (
     <div className="bg-background sticky top-0 z-10 w-full border-b">
       {/* The formatting buttons wrap onto a second row when the row is narrow (a side
           panel open at 1280px): a sideways scroll with its scrollbar hidden hid them. */}
-      <div className="flex items-center gap-2 px-3 py-2">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+      <div className="flex items-center gap-2 px-3 py-2 max-md:flex-wrap">
+        {/* On a phone the formatting buttons get a row of their own, under the others. */}
+        <div className="flex items-center gap-2 min-w-0 flex-1 max-md:contents">
           {toolbarLeft}
-          {toolbarLeft && <div className="w-px h-5 bg-border mx-1" />}
-          <DefaultToolbar {...toolbarProps} />
+          {toolbarLeft && <div className="w-px h-5 bg-border mx-1 max-md:hidden" />}
+          <div className="contents max-md:order-last max-md:flex max-md:basis-full max-md:flex-wrap">
+            <DefaultToolbar {...toolbarProps} />
+          </div>
         </div>
-        {toolbarRight && (
+        {(toolbarRight || panelInSheet) && (
           <div className="flex items-center gap-2 ml-auto flex-shrink-0">
+            {panelInSheet && (
+              <Button variant="outline" size="icon" className="size-8" aria-label={sidePanelLabel} onClick={() => setPanelOpen(true)}>
+                <SlidersHorizontal className="size-4" />
+              </Button>
+            )}
             {toolbarRight}
           </div>
         )}
       </div>
     </div>
-  ), [toolbarLeft, toolbarRight]);
+  ), [toolbarLeft, toolbarRight, panelInSheet, sidePanelLabel]);
 
   return (
     <div className={cn('flex flex-col h-full bg-background', className)}>
@@ -125,12 +144,21 @@ export function DocumentEditorPage({
         </div>
 
         {/* Optional side panel */}
-        {sidePanel && (
+        {sidePanel && !panelInSheet && (
           <div className="w-80 border-l bg-muted/30 overflow-y-auto flex-shrink-0">
             {sidePanel}
           </div>
         )}
       </div>
+
+      {panelInSheet && (
+        <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
+          <SheetContent side="right" className="w-full gap-0 overflow-y-auto pt-10 sm:max-w-sm">
+            <SheetTitle className="sr-only">{sidePanelLabel}</SheetTitle>
+            {sidePanel}
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 }
