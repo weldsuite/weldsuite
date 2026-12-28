@@ -452,7 +452,7 @@ export const weldbooksUs1099 = {
     reported: 'Gemeld',
     withheld: 'Ingehouden',
     filedOn: 'Ingediend',
-    blockersTitle: '{n} ontvangers kunnen nog niet worden ingediend',
+    blockersTitle: { one: '{count} ontvanger kan nog niet worden ingediend', other: '{count} ontvangers kunnen nog niet worden ingediend' },
     blockersHelp: 'Vul ze aan bij de leverancier en ververs de indiening, of laat ze van het formulier af.',
     needsTin: 'TIN ontbreekt',
     needsAddress: 'adres ontbreekt',
@@ -519,7 +519,7 @@ export const weldbooksUs1099 = {
     replaced: 'Vervangen',
     noTin: 'Geen TIN',
     total: 'Totaal',
-    adjusted: '{n} correcties',
+    adjusted: { one: '{count} correctie', other: '{count} correcties' },
     withheld: 'Ingehouden belasting {amount}',
     fileDirect: 'Direct indienen bij {state}',
     status: {

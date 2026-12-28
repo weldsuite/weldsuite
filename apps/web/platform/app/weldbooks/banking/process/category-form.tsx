@@ -19,6 +19,7 @@ import type { CategorizeInput } from '@/lib/api/domains/weldbooks-processing';
 import { useI18n } from '@/lib/i18n/provider';
 import { fromCents } from '@/lib/weldbooks/bank-link-math';
 import { taxRateLabel, taxRatesFor, type TaxRateDirection } from '@/lib/weldbooks/tax-rate-options';
+import { typedCentsText } from '@/lib/weldbooks/typed-amount';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { directionOf, type LineDirection } from './process-model';
 import {
@@ -74,7 +75,7 @@ export function CategoryForm({
   const { formatMoney } = useWeldbooksFormat();
   const ids = useId();
   const direction = directionOf(line);
-  const [rows, setRows] = useState<SplitRow[]>(() => [newSplitRow(fromCents(lineCents(line.amount)))]);
+  const [rows, setRows] = useState<SplitRow[]>(() => [newSplitRow(typedCentsText(lineCents(line.amount)))]);
 
   const options = useMemo<AutocompleteOption[]>(
     () =>

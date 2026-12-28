@@ -11,7 +11,7 @@ screenshots_todo:
   - file: weldbooks-us-invoice-sales-tax.png
     shows: A US invoice with the sales tax panel open, showing state, county and city components and a line's Sales tax options
   - file: weldbooks-us-nexus-monitor.png
-    shows: Sales Tax Center → Nexus with a state approaching and one over its threshold
+    shows: Sales tax center → Nexus with a state approaching and one over its threshold
 ---
 
 WeldBooks charges sales tax only in the states where you tell it you are registered, at the rate for the address you ship to. You choose how the rate is found: rates you keep yourself, or a tax provider that looks up every address. {% .lead %}
@@ -32,7 +32,7 @@ WeldBooks does not decide where you have to register. The [nexus monitor](#where
 
 ## Register in a state
 
-1. In WeldBooks, open **Sales tax agencies**. From the Sales Tax Center you can also click **Set up agencies** when you have none yet.
+1. In WeldBooks, open **Sales tax agencies**. From the Sales tax center you can also click **Set up agencies** when you have none yet.
 2. Click **Register in a state** and choose the state.
 3. WeldBooks shows the state **at a glance**: who runs the tax, its online portal, whether it taxes at the seller's or the buyer's address, whether it is a Streamlined Sales Tax member, whether you may report on a cash basis, the usual due day and any discount for filing on time. These are the usual rules: check them against your registration notice.
 4. On the **Registration** step, fill in:
@@ -188,7 +188,7 @@ If you have no active registration in the delivery state, WeldBooks still accrue
 
 ## Where you may need to register
 
-In most states you have to collect sales tax once your sales into the state pass a threshold (economic nexus). Open the **Sales Tax Center** and go to **Nexus** to see your sales into each state against its threshold.
+In most states you have to collect sales tax once your sales into the state pass a threshold (economic nexus). Open the **Sales tax center** and go to **Nexus** to see your sales into each state against its threshold.
 
 - **Register now**: over the threshold, with no registration in WeldBooks.
 - **Approaching**: at 80% or more of a threshold.

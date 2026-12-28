@@ -18,8 +18,8 @@ function Stat({
   testId,
 }: Readonly<{ label: string; value: string; hint?: string; tone?: 'default' | 'warning'; testId: string }>) {
   return (
-    <Card>
-      <CardContent className="space-y-1 p-4">
+    <Card className="py-4">
+      <CardContent className="space-y-1 px-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
         <p
           className={cn('text-2xl font-semibold tabular-nums', tone === 'warning' && 'text-amber-600 dark:text-amber-400')}

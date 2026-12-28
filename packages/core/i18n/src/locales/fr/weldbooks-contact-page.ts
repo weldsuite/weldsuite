@@ -5,8 +5,8 @@ export const weldbooksContactPage = {
     supplier: 'Fournisseur',
     contactPerson: 'Personne de contact',
     paysIn: 'paie sous {days} jours',
-    remindersOn: 'relances : activées',
-    remindersPaused: 'relances : suspendues',
+    remindersOn: 'Relances : activées',
+    remindersPaused: 'Relances : suspendues',
     openInCrm: 'Ouvrir dans WeldCRM',
   },
   actions: {

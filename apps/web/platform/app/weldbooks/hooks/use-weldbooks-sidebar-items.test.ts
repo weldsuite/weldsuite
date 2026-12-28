@@ -122,7 +122,7 @@ describe('useWeldbooksSidebarItems', () => {
     expect(hrefs(groups)).not.toContain('/weldbooks/sales-tax');
   });
 
-  it('shows the tax return, labelled GST Returns, for an Indian entity', () => {
+  it('shows the tax return, labelled GST returns, for an Indian entity', () => {
     jurisdiction = known(
       { ...NO_JURISDICTION_FEATURES, gstReturn: true },
       { ...DEFAULT_TERMINOLOGY, tax: 'gst', taxId: 'gstin', registrationId: 'pan' },
@@ -130,7 +130,7 @@ describe('useWeldbooksSidebarItems', () => {
     const groups = adjust();
     expect(hrefs(groups)).not.toContain('/weldbooks/sales-tax');
     const tax = groups.flatMap((g) => g.items).find((i) => i.href === '/weldbooks/vat');
-    expect(tax?.title).toBe('GST Returns');
+    expect(tax?.title).toBe('GST returns');
   });
 
   it('shows the apuração, labelled Taxes, and the received NF-e inbox for a Brazilian entity', () => {
@@ -195,7 +195,7 @@ describe('the owner-first menu', () => {
     expect(titles(g.reports)).toEqual([
       'Profit & loss',
       'Balance sheet',
-      'VAT Returns',
+      'VAT returns',
       'Aged receivables',
       'Aged payables',
       'Cash flow',

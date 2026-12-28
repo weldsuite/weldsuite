@@ -26,6 +26,8 @@ import {
   useCreateBankTransaction,
 } from '@/hooks/queries/use-accounting-queries';
 import type { Account, BankAccount } from '@/lib/api/domains/weldbooks';
+import { isValidIban } from '@/lib/weldbooks/identifiers';
+import { useI18n } from '@/lib/i18n/provider';
 import { ledgerCategoryAccounts } from './categorize-bank-transaction-panel';
 
 interface BankTransactionFormDialogProps {
@@ -53,6 +55,7 @@ export function BankTransactionFormDialog({
   bankAccountId: lockedBankAccountId,
 }: Readonly<BankTransactionFormDialogProps>) {
   const t = useTranslations();
+  const { t: texts } = useI18n();
   const { data: accountsRes } = useAccountingBankAccounts();
   const accounts = (accountsRes?.data ?? []) as BankAccount[];
   const { data: ledgerRes } = useAccountingAccounts();
@@ -65,6 +68,7 @@ export function BankTransactionFormDialog({
   const [description, setDescription] = useState('');
   const [counterpartyName, setCounterpartyName] = useState('');
   const [counterpartyIban, setCounterpartyIban] = useState('');
+  const [ibanRefused, setIbanRefused] = useState(false);
   const [reference, setReference] = useState('');
   const [categoryAccountId, setCategoryAccountId] = useState('');
 
@@ -77,6 +81,7 @@ export function BankTransactionFormDialog({
     setDescription('');
     setCounterpartyName('');
     setCounterpartyIban('');
+    setIbanRefused(false);
     setReference('');
     setCategoryAccountId('');
   }, [open, lockedBankAccountId]);
@@ -93,6 +98,11 @@ export function BankTransactionFormDialog({
 
   const handleSubmit = () => {
     if (!canSubmit) return;
+    if (counterpartyIban.trim() && !isValidIban(counterpartyIban)) {
+      setIbanRefused(true);
+      document.getElementById('bt-iban')?.focus();
+      return;
+    }
     const signedAmount = direction === 'out' ? -Math.abs(amountNumber) : Math.abs(amountNumber);
     createMutation.mutate(
       {
@@ -126,7 +136,7 @@ export function BankTransactionFormDialog({
 
         <div className="space-y-3 py-2">
           {lockedBankAccountId ? null : (
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="bt-account">{t('sweep.weldbooks.bankTransactionForm.accountLabel')}</Label>
               <Select value={bankAccountId} onValueChange={setBankAccountId}>
                 <SelectTrigger id="bt-account">
@@ -150,7 +160,7 @@ export function BankTransactionFormDialog({
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="bt-date">{t('sweep.weldbooks.bankTransactionForm.dateLabel')}</Label>
               <Input
                 id="bt-date"
@@ -159,7 +169,7 @@ export function BankTransactionFormDialog({
                 onChange={(e) => setDate(e.target.value)}
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="bt-direction">{t('sweep.weldbooks.bankTransactionForm.directionLabel')}</Label>
               <Select value={direction} onValueChange={(v) => setDirection(v as 'in' | 'out')}>
                 <SelectTrigger id="bt-direction">
@@ -173,7 +183,7 @@ export function BankTransactionFormDialog({
             </div>
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="bt-amount">{t('sweep.weldbooks.bankTransactionForm.amountLabel')}</Label>
             <Input
               id="bt-amount"
@@ -188,7 +198,7 @@ export function BankTransactionFormDialog({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="bt-description">{t('sweep.weldbooks.bankTransactionForm.descriptionLabel')}</Label>
             <Input
               id="bt-description"
@@ -198,7 +208,7 @@ export function BankTransactionFormDialog({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="bt-counterparty">{t('sweep.weldbooks.bankTransactionForm.counterpartyLabel')}</Label>
             <Input
               id="bt-counterparty"
@@ -209,16 +219,26 @@ export function BankTransactionFormDialog({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="bt-iban">{t('sweep.weldbooks.bankTransactionForm.ibanLabel')}</Label>
               <Input
                 id="bt-iban"
                 value={counterpartyIban}
-                onChange={(e) => setCounterpartyIban(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setCounterpartyIban(e.target.value.toUpperCase());
+                  setIbanRefused(false);
+                }}
                 placeholder="NL91 ABNA 0417 1643 00" // i18n-ignore: IBAN sample
+                aria-invalid={ibanRefused || undefined}
+                aria-describedby={ibanRefused ? 'bt-iban-error' : undefined}
               />
+              {ibanRefused ? (
+                <p id="bt-iban-error" className="text-xs text-destructive" role="alert">
+                  {texts.accounting.contacts.ibanInvalid}
+                </p>
+              ) : null}
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="bt-reference">{t('sweep.weldbooks.bankTransactionForm.referenceLabel')}</Label>
               <Input
                 id="bt-reference"
@@ -228,7 +248,7 @@ export function BankTransactionFormDialog({
             </div>
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="bt-category">{t('sweep.weldbooks.bankTransactionForm.categoryLabel')}</Label>
             <Select
               value={categoryAccountId || '__none__'}

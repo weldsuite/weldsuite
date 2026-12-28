@@ -18,11 +18,13 @@ import {
   type InvoiceWithTax,
   type TaxSyncResult,
 } from '@/lib/api/domains/weldbooks-sales-tax-preview';
+import { listText } from '@/lib/i18n/list-text';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { useDocumentTexts } from '@/lib/weldbooks/use-document-texts';
 import { missingFieldsFromError } from '@/lib/weldbooks/invoice-requirements';
 import { useEntityInvoiceDetails } from '@/lib/weldbooks/use-entity-invoice-details';
+import { useJurisdictionLabels } from '@/lib/weldbooks/use-jurisdiction';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useDescribeError } from '@/app/weldbooks/invoices/components/sales-tax-error-notice';
 
@@ -33,6 +35,7 @@ export function useInvoiceWorkflow(invoice: InvoiceWithTax | undefined) {
   const { t } = useI18n();
   const ti = t.accounting.invoiceDetail;
   const td = useDocumentTexts();
+  const { labels } = useJurisdictionLabels();
   const { formatMoney } = useWeldbooksFormat();
   const describeError = useDescribeError();
   const router = useRouter();
@@ -63,7 +66,7 @@ export function useInvoiceWorkflow(invoice: InvoiceWithTax | undefined) {
       missing.length > 0
         ? t.accounting.entityInvoiceDetails.issueDescription.replace(
             '{fields}',
-            missing.map((field) => invoiceDetails.labels[field]).join(', '),
+            listText(missing.map((field) => invoiceDetails.labels[field])),
           )
         : describeError(err);
     toast.error(title, { description });
@@ -115,7 +118,7 @@ export function useInvoiceWorkflow(invoice: InvoiceWithTax | undefined) {
         // The draft mirrors the invoice: open it to credit part of it, or finalize it as it is.
         router.push(`/weldbooks/invoices/${res.data.id}/edit`);
       },
-      onError: (err) => toast.error(td.detail.creditMemoFailed, { description: describeError(err) }),
+      onError: (err) => toast.error(td.detail.creditMemoFailed.replace('{name}', labels.creditNote.toLowerCase()), { description: describeError(err) }),
     });
   };
 

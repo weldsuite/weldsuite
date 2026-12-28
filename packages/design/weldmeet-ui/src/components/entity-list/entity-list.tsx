@@ -621,7 +621,8 @@ export function EntityList<T extends { id: string }>({
                       {sortIcon}
                     </button>
                   ) : (
-                    <span className="text-xs font-medium text-muted-foreground">
+                    // A block, so its line is as high in a plain cell as in a flex one and all titles share a baseline.
+                    <span className="block text-xs font-medium text-muted-foreground">
                       {column.header}
                     </span>
                   )}

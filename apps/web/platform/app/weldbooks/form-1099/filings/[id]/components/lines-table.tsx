@@ -58,7 +58,7 @@ export function LinesTable({
   onDownloadCopies,
   onMarkDelivered,
 }: Readonly<LinesTableProps>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tl = t.weldbooksUs.form1099.lines;
   const { formatMoney, formatDate } = useWeldbooksFormat();
   const editable = isEditableFiling(filing.status);
@@ -135,7 +135,7 @@ export function LinesTable({
                         <span>{formatMoney(amount)}</span>
                       </p>
                       {line.adjustments && line.adjustments.length > 0 ? (
-                        <p className="text-xs text-muted-foreground">{tl.adjusted.replace('{n}', String(line.adjustments.length))}</p>
+                        <p className="text-xs text-muted-foreground">{plural(line.adjustments.length, tl.adjusted)}</p>
                       ) : null}
                       {withheld > 0 ? <p className="text-xs text-muted-foreground">{tl.withheld.replace('{amount}', formatMoney(withheld))}</p> : null}
                     </>

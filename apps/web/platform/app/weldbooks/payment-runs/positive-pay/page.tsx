@@ -62,6 +62,7 @@ export default function PositivePayPage() {
 
   const settings = settingsQuery.data;
   const formats = formatsQuery.data ?? [];
+  const defaultFormat = formats.find((f) => f.id === settings?.positivePayFormat)?.label;
   const activeFormatId = format === BANK_DEFAULT ? (settings?.positivePayFormat ?? '') : format;
   const activeFormat = formats.find((f) => f.id === activeFormatId);
   const datesValid = ISO_DAY.test(from) && ISO_DAY.test(to) && from <= to;
@@ -121,7 +122,7 @@ export default function PositivePayPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={BANK_DEFAULT}>
-                    {tpp.formatDefault.replace('{format}', formats.find((f) => f.id === settings?.positivePayFormat)?.label ?? '')}
+                    {defaultFormat ? tpp.formatDefault.replace('{format}', defaultFormat) : tpp.formatDefaultUnknown}
                   </SelectItem>
                   {formats.map((f) => (
                     <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>

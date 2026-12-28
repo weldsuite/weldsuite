@@ -125,7 +125,10 @@ export const weldbooksIn = {
     warnings: {
       unsplit_tax:
         'Er is {amount} GST geboekt tegen een tarief zonder CGST/SGST/IGST-splitsing, omdat de plaats van levering niet bekend was. Dit staat in geen van de onderstaande rubrieken. Stel de plaats van levering op die facturen in.',
-      missing_hsn: '{count} factuurregels hebben geen HSN/SAC-code. Vul de codes in voordat u tabel 12 indient.',
+      missing_hsn: {
+        one: '{count} factuurregel heeft geen HSN/SAC-code. Vul de code in voordat u tabel 12 indient.',
+        other: '{count} factuurregels hebben geen HSN/SAC-code. Vul de codes in voordat u tabel 12 indient.',
+      },
       missing_place_of_supply: '{count} facturen hebben geen plaats van levering.',
       tax_on_other_documents:
         '{count} regels uit de belastingadministratie van journaalposten of andere documenten zitten in de totalen maar niet in de factuurtabellen.',

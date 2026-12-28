@@ -72,7 +72,7 @@ export default function BrApuracaoPage() {
     <div className="p-4 sm:p-6 space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">{ta.title}</h1>
+          <h1 className="text-2xl font-semibold">{t.navigation.moduleSidebar.weldbooks.taxNav.tributos}</h1>
           <p className="max-w-3xl text-sm text-muted-foreground">{ta.description}</p>
         </div>
         {features.spedEcd && (
@@ -84,7 +84,7 @@ export default function BrApuracaoPage() {
       </div>
 
       <Card>
-        <CardContent className="flex flex-wrap items-end gap-3 pt-6">
+        <CardContent className="flex flex-wrap items-end gap-3">
           <Button
             type="button"
             variant="outline"
@@ -171,7 +171,10 @@ function Worksheet({
 }: Readonly<{ sheet: BrApuracaoResult; canBook: boolean; booking: boolean; onBook: () => void }>) {
   const { t } = useI18n();
   const ta = t.weldbooksBr.apuracao;
-  const { formatMoney: fmt, formatDate } = useWeldbooksFormat();
+  const { formatMoney: fmt, formatDate, entityLocale } = useWeldbooksFormat();
+  // In the notation of the amounts beside them.
+  const percent = (value: number) =>
+    `${new Intl.NumberFormat(entityLocale ?? undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)}%`;
   const regimes = t.weldbooksBr.entity.regimes as Record<string, string>;
   const isBooked = sheet.status === 'booked';
   const withheld = Object.entries(sheet.withheldByCustomers).filter(([, amount]) => amount > 0);
@@ -191,7 +194,7 @@ function Worksheet({
   return (
     <div className="space-y-6">
       <Card>
-        <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">{regimes[sheet.regime] ?? sheet.regime}</Badge>
@@ -258,7 +261,7 @@ function Worksheet({
             {sheet.simples.fatorR !== null && (
               <div>
                 <dt className="text-muted-foreground">{ta.simples.fatorR}</dt>
-                <dd className="tabular-nums">{(sheet.simples.fatorR * 100).toFixed(2)}%</dd>
+                <dd className="tabular-nums">{percent(sheet.simples.fatorR * 100)}</dd>
               </div>
             )}
           </dl>
@@ -279,8 +282,8 @@ function Worksheet({
                   <TableCell>{(t.weldbooksBr.entity.anexos as Record<string, string>)[line.anexo] ?? line.anexo}</TableCell>
                   <TableCell className={NUM}>{fmt(line.revenue)}</TableCell>
                   <TableCell className={NUM}>{line.faixa}</TableCell>
-                  <TableCell className={NUM}>{line.nominalRate.toFixed(2)}%</TableCell>
-                  <TableCell className={NUM}>{line.effectiveRate.toFixed(2)}%</TableCell>
+                  <TableCell className={NUM}>{percent(line.nominalRate)}</TableCell>
+                  <TableCell className={NUM}>{percent(line.effectiveRate)}</TableCell>
                   <TableCell className={NUM}>{fmt(line.amount)}</TableCell>
                 </TableRow>
               ))}

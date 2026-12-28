@@ -459,9 +459,9 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
           <div className="space-y-2">
             <Label htmlFor="contactId">{labels.supplier}</Label>
             {noSuppliers ? (
-              <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border px-3 py-1.5">
+              <div className="flex items-center justify-between gap-3 min-h-9 rounded-md border border-dashed border-border pr-1 pl-3">
                 <span className="text-sm text-muted-foreground">{t.accounting.contacts.noSuppliersYet}</span>
-                <Button type="button" variant="outline" size="sm" onClick={() => setAddSupplierOpen(true)}>
+                <Button type="button" variant="outline" size="sm" className="h-7" onClick={() => setAddSupplierOpen(true)}>
                   {t.accounting.contacts.addSupplierTitle}
                 </Button>
               </div>

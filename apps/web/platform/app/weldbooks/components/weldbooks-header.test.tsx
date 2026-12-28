@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 
-const env = vi.hoisted(() => ({ pathname: '/weldbooks', search: '', segments: [] as Array<{ label: string }> }));
+const env = vi.hoisted(() => ({ pathname: '/weldbooks', search: '', segments: [] as Array<{ label: string }>, tax: 'vat' }));
 
 vi.mock('@/lib/router', () => ({
   usePathname: () => env.pathname,
@@ -12,6 +12,7 @@ vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
   return { useI18n: () => ({ t: english, language: 'en' }) };
 });
+vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({ useCurrentJurisdiction: () => ({ terminology: { tax: env.tax } }) }));
 vi.mock('@/components/breadcrumb-header', () => ({
   BreadcrumbHeader: ({ segments }: { segments: Array<{ label: string }> }) => {
     env.segments = segments;
@@ -31,6 +32,7 @@ describe('WeldbooksHeader breadcrumbs', () => {
   beforeEach(() => {
     env.segments = [];
     env.search = '';
+    env.tax = 'vat';
   });
 
   it('puts the new-supplier form under Suppliers, the new-customer form under Customers', () => {
@@ -42,9 +44,25 @@ describe('WeldbooksHeader breadcrumbs', () => {
 
   it('names the pages that used to fall back to their URL', () => {
     expect(labelsFor('/weldbooks/received-nfe')).toEqual(['WeldBooks', en.navigation.moduleSidebar.weldbooks.receivedNfe]);
-    expect(labelsFor('/weldbooks/dashboard/builder')).toEqual(['WeldBooks', 'Dashboard', 'Dashboard builder']);
+    expect(labelsFor('/weldbooks/dashboard/builder')).toEqual(['WeldBooks', 'Overview', 'Dashboard builder']);
     expect(labelsFor('/weldbooks/settings/invoice-templates')).toEqual(['WeldBooks', 'Settings', 'Invoice templates']);
-    expect(labelsFor('/weldbooks/banking/feeds/callback')).toEqual(['WeldBooks', 'Bank accounts', 'Bank Feeds', 'Bank connection']);
+    expect(labelsFor('/weldbooks/banking/feeds/callback')).toEqual(['WeldBooks', 'Bank accounts', 'Bank feeds', 'Bank connection']);
+  });
+
+  it('has the name of the menu for a page of the menu', () => {
+    const nav = en.navigation.moduleSidebar.weldbooks;
+    expect(labelsFor('/weldbooks/documents')).toEqual(['WeldBooks', nav.inbox]);
+    expect(labelsFor('/weldbooks/accounts')).toEqual(['WeldBooks', nav.chartOfAccounts]);
+    expect(labelsFor('/weldbooks/reports/profit-loss')).toEqual(['WeldBooks', 'Reports', nav.profitLoss]);
+    expect(labelsFor('/weldbooks/purchases/pay')).toEqual(['WeldBooks', 'Purchases', nav.payBills]);
+  });
+
+  it("names the tax return after the country's own tax", () => {
+    expect(labelsFor('/weldbooks/vat')).toEqual(['WeldBooks', 'VAT returns']);
+    env.tax = 'gst';
+    expect(labelsFor('/weldbooks/vat')).toEqual(['WeldBooks', 'GST returns']);
+    env.tax = 'tributos';
+    expect(labelsFor('/weldbooks/vat')).toEqual(['WeldBooks', 'Taxes (apuração)']);
   });
 
   it('calls the banking page "Bank accounts" and the 1099 page by its title', () => {

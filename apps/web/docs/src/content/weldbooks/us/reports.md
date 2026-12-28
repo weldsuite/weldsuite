@@ -67,7 +67,7 @@ The **Tax calendar** lists every tax due date of the year for the entity, with w
 
 Due dates follow the federal rules and move to the next business day when they fall on a weekend or a legal holiday. Use **Previous year** and **Next year** to move between years.
 
-Click **Mark done** on a deadline when you have met it, optionally with a note such as a confirmation number. Sales tax returns you mark filed in the [Sales Tax Center](/weldbooks/us/sales-tax-returns) are marked done automatically. A deadline links to the screen where you handle it, such as the sales tax returns or the 1099 forms.
+Click **Mark done** on a deadline when you have met it, optionally with a note such as a confirmation number. Sales tax returns you mark filed in the [Sales tax center](/weldbooks/us/sales-tax-returns) are marked done automatically. A deadline links to the screen where you handle it, such as the sales tax returns or the 1099 forms.
 
 Owners and admins get a reminder 14 days and 3 days before each deadline. State deadlines can differ from the federal ones, and extensions change the dates: check them with your tax preparer.
 
