@@ -5,7 +5,7 @@ import { createBlankDefinition, createField, createPageBreak, type FormDefinitio
 import { FlowDiagram } from './flow-diagram';
 
 vi.mock('@/lib/i18n/provider', () => ({
-  useI18n: () => ({ t: en }),
+  useI18n: () => ({ t: en, language: 'en' }),
 }));
 
 const q1 = createField('short_text', { ref: 'q1', title: 'Your name' });
@@ -32,7 +32,7 @@ function definition(extra: Partial<FormDefinition> = {}): FormDefinition {
 }
 
 describe('FlowDiagram', () => {
-  it('draws the start, question and ending cards with type labels and rule summaries', () => {
+  it('draws the start, question and ending cards with the type and the rules on the second line', () => {
     render(<FlowDiagram definition={definition()} selectedId={null} onSelect={vi.fn()} />);
 
     expect(screen.getByText(en.weldforms.logic.startTitle)).toBeTruthy();
@@ -42,8 +42,17 @@ describe('FlowDiagram', () => {
     expect(screen.getByText('Thanks')).toBeTruthy();
     expect(screen.getByText('Second ending')).toBeTruthy();
     expect(screen.getAllByText(en.weldforms.properties.ending)).toHaveLength(2);
-    expect(screen.getByText(en.weldforms.properties.logicCount.replace('{count}', '2'))).toBeTruthy();
-    expect(screen.getByText(en.weldforms.properties.noLogic)).toBeTruthy();
+    const { blockTypes, properties } = en.weldforms;
+    expect(screen.getByText(`${blockTypes.short_text} · ${properties.logicCount.replace('{count}', '2')}`)).toBeTruthy();
+    expect(screen.getByText(`${blockTypes.email} · ${properties.noLogic}`)).toBeTruthy();
+    // A cut-off question is readable on hover.
+    expect(screen.getByTitle('1. Your name')).toBeTruthy();
+  });
+
+  it('counts a single rule in the singular', () => {
+    const [rule] = definition().logic;
+    render(<FlowDiagram definition={definition({ logic: [{ ...rule!, otherwise: null }] })} selectedId={null} onSelect={vi.fn()} />);
+    expect(screen.getByText(new RegExp('1 rule on this question'))).toBeTruthy();
   });
 
   it('shows the welcome title on the start card and labels untitled blocks', () => {
@@ -51,7 +60,7 @@ describe('FlowDiagram', () => {
     const def = definition({ blocks: [untitled], logic: [], endingRules: [], welcome: { ...base.welcome, title: 'Hello there' } as FormDefinition['welcome'] });
     render(<FlowDiagram definition={def} selectedId={null} onSelect={vi.fn()} />);
 
-    expect(screen.getByText('Hello there')).toBeTruthy();
+    expect(screen.getByText(`${en.weldforms.logic.start} · Hello there`)).toBeTruthy();
     expect(screen.getByText(`1. ${en.weldforms.outline.untitled}`)).toBeTruthy();
   });
 

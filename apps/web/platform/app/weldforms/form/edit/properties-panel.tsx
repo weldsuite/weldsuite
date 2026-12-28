@@ -23,6 +23,7 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { Input } from '@weldsuite/ui/components/input';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { plural } from '@weldsuite/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { MediaField } from '../../components/media-fields';
 import { PropSection, ToggleRow } from '../../components/prop-controls';
@@ -182,7 +183,7 @@ function EndingProperties({ ending, disabled }: Readonly<{ ending: FormEnding; d
 
   const canRemove = !disabled && def.endings.length > 1;
   const remove = () => {
-    editor.editDefinition((d) => removeEnding(d, ending.id));
+    editor.removeWithUndo((d) => removeEnding(d, ending.id), t.weldforms.editor.endingDeleted);
     editor.select(null);
   };
 
@@ -229,7 +230,7 @@ function EndingProperties({ ending, disabled }: Readonly<{ ending: FormEnding; d
 }
 
 function BlockProperties({ block, disabled }: Readonly<{ block: Block; disabled: boolean }>) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const tp = t.weldforms.properties;
   const editor = useFormEditor();
   const navigate = useNavigate();
@@ -312,7 +313,7 @@ function BlockProperties({ block, disabled }: Readonly<{ block: Block; disabled:
 
       {topIndex !== -1 && (
         <PropSection title={tp.logic}>
-          <p className="text-sm text-muted-foreground">{logicRules === 0 ? tp.noLogic : tp.logicCount.replace('{count}', String(logicRules))}</p>
+          <p className="text-sm text-muted-foreground">{logicRules === 0 ? tp.noLogic : plural(logicRules, { one: tp.logicCountOne, other: tp.logicCount.replace('{count}', String(logicRules)) }, language)}</p>
           <Button
             type="button"
             variant="outline"
@@ -334,10 +335,11 @@ function BlockProperties({ block, disabled }: Readonly<{ block: Block; disabled:
 
 /** Removes a block and selects its neighbour, as the outline's row menu does. */
 function useRemoveBlock(block: Block): () => void {
+  const { t } = useI18n();
   const editor = useFormEditor();
   return () => {
     const next = selectionAfterRemoval(editor.definition, block.id);
-    editor.editDefinition((d) => removeBlock(d, block.id));
+    editor.removeWithUndo((d) => removeBlock(d, block.id), t.weldforms.editor.questionDeleted);
     editor.select(next ? { kind: 'block', id: next } : null);
   };
 }

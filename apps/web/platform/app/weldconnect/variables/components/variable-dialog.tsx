@@ -205,7 +205,7 @@ export function VariableDialog({ open, onOpenChange, variable, mode = 'create' }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {mode === 'edit'

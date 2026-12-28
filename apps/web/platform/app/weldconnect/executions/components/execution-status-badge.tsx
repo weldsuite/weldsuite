@@ -54,10 +54,10 @@ export function ExecutionStatusBadge({ status, className }: Readonly<ExecutionSt
   const label = (t.weldconnect.executions.statuses as Record<string, string>)[normalized] ?? normalized;
 
   return (
-    <span className={cn('inline-flex', className)}>
+    <span className={cn('inline-flex min-w-0 max-w-full', className)} title={label}>
       <StatusChip tone={config.tone}>
-        <Icon className={cn('h-3 w-3 mr-1', normalized === 'running' && 'animate-spin')} />
-        {label}
+        <Icon className={cn('h-3 w-3 mr-1 shrink-0', normalized === 'running' && 'animate-spin')} />
+        <span className="truncate">{label}</span>
       </StatusChip>
     </span>
   );

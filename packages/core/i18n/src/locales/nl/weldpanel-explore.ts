@@ -15,6 +15,7 @@ export const weldpanelExplore = {
     numberTooLarge: 'Dat getal is te groot',
     operatorBetweenNumberAndName: 'Zet een operator tussen een getal en een naam',
     unexpectedCharacter: 'Onverwacht teken "{char}"',
+    seriesRemoved: 'De reeks die hier stond is verwijderd; zet een andere letter op de plaats van het vraagteken',
     unmatchedClosingParenthesis: 'Haakje sluiten zonder haakje openen',
     expectedOperator: 'Een operator werd verwacht',
     formulaTooLong: 'De formule is te lang',

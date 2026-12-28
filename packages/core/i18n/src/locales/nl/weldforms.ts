@@ -40,6 +40,8 @@ export const weldforms = {
   editor: {
     undo: 'Ongedaan maken',
     redo: 'Opnieuw',
+    questionDeleted: 'Vraag verwijderd',
+    endingDeleted: 'Einde verwijderd',
     saving: 'Opslaan…',
     saved: 'Opgeslagen',
     saveFailed: 'Je wijzigingen konden niet worden opgeslagen.',
@@ -287,7 +289,8 @@ export const weldforms = {
     removeBlock: 'Verwijderen',
     logic: 'Logica',
     noLogic: 'Geen regels op deze vraag.',
-    logicCount: '{count} regel(s) op deze vraag.',
+    logicCountOne: '1 regel op deze vraag.',
+    logicCount: '{count} regels op deze vraag.',
     editLogic: 'Logica bewerken',
   },
 

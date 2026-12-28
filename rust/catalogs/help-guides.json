@@ -7068,7 +7068,7 @@
         },
         {
           "id": "add-the-domain",
-          "text": "1. Open **WeldHost** and click **External Domains** in the sidebar, or **Add External Domain** above the domains list.\n2. Enter the domain name, for example `example.com`.\n3. Optionally enter your **Current Registrar**, then click **Continue**.\n\nWeldHost shows the verification record you need to add at your current DNS provider.",
+          "text": "1. Open **WeldHost** and click **Add External Domain** in the sidebar or above the domains list.\n2. Enter the domain name, for example `example.com`.\n3. Optionally enter your **Current Registrar**, then click **Continue**.\n\nWeldHost shows the verification record you need to add at your current DNS provider.",
           "title": "Add the domain"
         },
         {

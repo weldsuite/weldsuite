@@ -255,4 +255,25 @@ describe('ItemFormDialog', () => {
     expect(await screen.findByText('vault is locked')).toBeInTheDocument();
     expect(props.onSaved).not.toHaveBeenCalled();
   });
+
+  it('asks before Escape or Cancel throws away what was typed', async () => {
+    const user = userEvent.setup();
+    const props = renderForm();
+    await user.type(screen.getByLabelText(p('fields.title')), 'Router');
+
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: 'common.unsavedChanges.stay' }));
+    expect(props.onClose).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(p('fields.title'))).toHaveValue('Router');
+
+    await user.click(screen.getByRole('button', { name: p('common.cancel') }));
+    await user.click(await screen.findByRole('button', { name: 'common.unsavedChanges.leave' }));
+    expect(props.onClose).toHaveBeenCalled();
+  });
+
+  it('closes an untouched form at once', async () => {
+    const props = renderForm();
+    await userEvent.setup().keyboard('{Escape}');
+    expect(props.onClose).toHaveBeenCalled();
+  });
 });

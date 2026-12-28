@@ -9,7 +9,7 @@ Connect a domain registered elsewhere, such as at GoDaddy, Namecheap or TransIP,
 
 ## Add the domain
 
-1. Open **WeldHost** and click **External Domains** in the sidebar, or **Add External Domain** above the domains list.
+1. Open **WeldHost** and click **Add External Domain** in the sidebar or above the domains list.
 2. Enter the domain name, for example `example.com`.
 3. Optionally enter your **Current Registrar**, then click **Continue**.
 

@@ -1718,6 +1718,8 @@ export const weldconnect = {
       settingsLabel: 'Instellingen',
       deleteStep: 'Stap verwijderen',
       addStepAfterCondition: 'Stap toevoegen na deze voorwaarde',
+      deleteBranchTitle: 'Deze stap en alles eronder verwijderen?',
+      deleteBranchDescription: 'De stappen in de vertakkingen worden ook verwijderd: {steps}.',
       addStepAfterLoop: 'Stap toevoegen na deze lus',
       requiredFieldsTitle: 'Nog invullen',
       requiredFieldsHint: 'Vul deze velden in zodat deze stap kan draaien:',
@@ -1946,6 +1948,7 @@ export const weldconnect = {
   // Sjabloon-editor pagina
   templateEditorPage: {
     templateNotFound: 'Sjabloon niet gevonden',
+    back: 'Terug naar sjablonen',
   },
 
   // Flow-editor knooppuntlabels / bediening

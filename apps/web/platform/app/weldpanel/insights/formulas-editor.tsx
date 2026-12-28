@@ -6,7 +6,7 @@
  */
 
 import { Plus, X } from 'lucide-react';
-import { parseExpression, type ExpressionErrorCode } from '@weldsuite/panel-domain/expression';
+import { parseExpression, SERIES_LETTERS, type ExpressionErrorCode } from '@weldsuite/panel-domain/expression';
 import type { PanelTrendFormula } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
@@ -33,9 +33,34 @@ function formulaKey(formula: PanelTrendFormula): number {
   return key;
 }
 
-/** Why a formula does not parse for `seriesCount` series, as `{ message, position }` (1-based), or null. */
-export function formulaProblem(expression: string, seriesCount: number): { message: string; code: ExpressionErrorCode; params?: Record<string, string | number>; position: number } | null {
+/** Stands in a formula where a series was that has since been removed. */
+const REMOVED_SERIES = '?';
+
+/**
+ * The formulas after series `removed` (0-based) is taken out: the series after
+ * it move up a letter and the formulas follow them. Where a formula used the
+ * removed series itself a question mark is left, which has to be filled in
+ * before the report runs again.
+ */
+export function formulasWithoutSeries(formulas: readonly PanelTrendFormula[], removed: number): PanelTrendFormula[] {
+  return formulas.map((formula) => {
+    const expression = formula.expression.replace(/[$\w]+/g, (word) => {
+      const index = word.length === 1 ? (SERIES_LETTERS as readonly string[]).indexOf(word.toUpperCase()) : -1;
+      if (index < removed) return word;
+      return index === removed ? REMOVED_SERIES : (SERIES_LETTERS[index - 1] ?? word);
+    });
+    if (expression === formula.expression) return formula;
+    const next = { ...formula, expression };
+    formulaKeys.set(next, formulaKey(formula));
+    return next;
+  });
+}
+
+/** Why a formula does not parse for `seriesCount` series, as `{ code, position }` (1-based), or null. */
+export function formulaProblem(expression: string, seriesCount: number): { message?: string; code: ExpressionErrorCode | 'seriesRemoved'; params?: Record<string, string | number>; position: number } | null {
   if (expression.trim() === '') return null;
+  const gap = expression.indexOf(REMOVED_SERIES);
+  if (gap !== -1) return { code: 'seriesRemoved', position: gap + 1 };
   const parsed = parseExpression(expression, { identifiers: 'series', seriesCount });
   return parsed.ok
     ? null
@@ -103,7 +128,7 @@ export function FormulasEditor({ formulas, onChange, formulaOnly, onFormulaOnlyC
                 <p id={errorId} className="text-xs text-destructive">
                   {format(tx.invalid, {
                     position: problem.position,
-                    message: format(expressionErrors[problem.code] ?? problem.message, problem.params ?? {}),
+                    message: format(expressionErrors[problem.code] ?? problem.message ?? problem.code, problem.params ?? {}),
                   })}
                 </p>
               )}

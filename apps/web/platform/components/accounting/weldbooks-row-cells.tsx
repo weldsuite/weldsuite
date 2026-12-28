@@ -123,7 +123,7 @@ export function StatusChip({
   return (
     <span
       className={cn(
-        'inline-flex items-center whitespace-nowrap rounded px-2 py-0.5 text-[12px] font-medium',
+        'inline-flex max-w-full items-center whitespace-nowrap rounded px-2 py-0.5 text-[12px] font-medium',
         TONE_CLASSES[tone ?? statusTone(status)],
       )}
     >

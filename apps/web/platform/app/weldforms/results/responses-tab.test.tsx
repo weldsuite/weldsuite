@@ -82,4 +82,15 @@ describe('ResponsesTab', () => {
     fireEvent.change(value, { target: { value: 'support' } });
     expect(value).toHaveValue('support');
   });
+
+  it('unticks an answer that a search hides, so deleting never takes it along', async () => {
+    api.responses.mockReset();
+    api.responses.mockResolvedValueOnce(page([response, { ...response, id: 'fre_2', number: 2 }])).mockResolvedValue(page([{ ...response, id: 'fre_2', number: 2 }]));
+    setup();
+    fireEvent.click(await screen.findByRole('checkbox', { name: tr.responses.selectRow.replace('{number}', '1') }));
+    expect(screen.getByRole('button', { name: tr.responses.deleteSelected.replace('{count}', '1') })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: tr.responses.searchPlaceholder }), { target: { value: 'sup' } });
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: tr.responses.selectRow.replace('{number}', '1') })).not.toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument();
+  });
 });

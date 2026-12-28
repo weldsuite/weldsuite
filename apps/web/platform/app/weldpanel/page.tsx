@@ -415,7 +415,7 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   if (unavailable) {
     return (
-      <DashboardShell title={to.title} toolbar={<ListToolbar leading={rangePicker} actionButtons={liveVisitors} />}>
+      <DashboardShell title={to.title} toolbar={<ListToolbar wrapOnMobile leading={rangePicker} actionButtons={liveVisitors} />}>
         <QueryErrorState error={error} />
         <InstallStatus projectId={project.id} paused={project.status === 'paused'} showLink />
       </DashboardShell>
@@ -425,7 +425,7 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
   // A project that never received an event: the install instructions, not a page of zeros.
   if (noTraffic && filters.length === 0 && !isFetching) {
     return (
-      <DashboardShell title={to.title} toolbar={<ListToolbar leading={rangePicker} actionButtons={liveVisitors} />}>
+      <DashboardShell title={to.title} toolbar={<ListToolbar wrapOnMobile leading={rangePicker} actionButtons={liveVisitors} />}>
         <InstallStatus projectId={project.id} paused={project.status === 'paused'} showLink />
         <EmptyState icon={ChartSpline} title={to.waitingTitle} description={to.waitingDescription} />
       </DashboardShell>
@@ -434,7 +434,7 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   const listProps = { result, loading: isLoading, filters, onToggle: toggleFilter };
   const toolbar = (
-    <ListToolbar
+    <ListToolbar wrapOnMobile
       leading={
         <>
           {rangePicker}
