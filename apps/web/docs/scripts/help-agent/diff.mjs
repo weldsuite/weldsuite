@@ -27,7 +27,7 @@ export function parseDiff(diff) {
       return [
         {
           path: file.replace(/^[ab]\//, ''),
-          status: from === '/dev/null' ? 'added' : to === '/dev/null' ? 'deleted' : 'modified',
+          status: statusOf(from, to),
           text: body.join('\n').trimEnd(),
           added: body.filter((line) => line.startsWith('+')).map((line) => line.slice(1)),
           removed: body.filter((line) => line.startsWith('-')).map((line) => line.slice(1)),
@@ -36,9 +36,25 @@ export function parseDiff(diff) {
     })
 }
 
+/** @param {string | undefined} from @param {string | undefined} to @returns {DiffFile['status']} */
+function statusOf(from, to) {
+  if (from === '/dev/null') return 'added'
+  return to === '/dev/null' ? 'deleted' : 'modified'
+}
+
 const CONTENT = 'apps/web/docs/src/content'
-const IGNORED =
-  /(^|\/)(tests?|__tests__|e2e|fixtures|preview|scripts|stories|benches)\/|\.(test|spec|stories|gen)\.[a-z]+$|_tests?\.rs$|\/tests\.rs$|\.(css|json|toml|lock|snap|sql|md|png|jpg|svg|mp4)$/
+/** Folders and files that hold no screen or rule. */
+const IGNORED_FOLDERS = new Set(['test', 'tests', '__tests__', 'e2e', 'fixtures', 'preview', 'scripts', 'stories', 'benches'])
+const IGNORED_NAME = /\.(?:test|spec|stories|gen)\.[a-z]+$|(?:^|_)tests?\.rs$/
+const CODE = /\.(?:tsx?|jsx?|mjs|rs)$/
+const PLATFORM_SCREENS = ['app', 'components', 'src'].map((folder) => `apps/web/platform/${folder}/`)
+
+/** @param {string} path */
+function isIgnored(path) {
+  const parts = path.split('/')
+  const name = parts.pop() ?? ''
+  return !CODE.test(name) || IGNORED_NAME.test(name) || parts.some((part) => IGNORED_FOLDERS.has(part))
+}
 
 /**
  * What a change to this file can mean for a user; null when they can't see it.
@@ -47,8 +63,8 @@ const IGNORED =
  */
 export function kindOf(path) {
   if (path.startsWith('packages/core/i18n/src/locales/en/')) return 'strings'
-  if (IGNORED.test(path)) return null
-  if (/^apps\/web\/(?:platform\/(?:app|components|src)|(?!docs\/|api-docs\/|admin\/)[\w-]*portal)\//.test(path)) return 'screen'
+  if (isIgnored(path)) return null
+  if (PLATFORM_SCREENS.some((folder) => path.startsWith(folder)) || /^apps\/web\/[\w-]+-portal\//.test(path)) return 'screen'
   if (/^rust\/modules\/[^/]+\/src\//.test(path)) return 'rule'
   return null
 }

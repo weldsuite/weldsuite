@@ -16,9 +16,10 @@ const signed = (text, sign) => text.split('\n').map((line) => `${sign} ${line}`)
 
 /** @param {import('./operations.mjs').Operation} op */
 function operationText(op) {
-  if (op.type === 'create') return `**New page** \`${op.file}\`\n\n${fence(op.source, 'markdown')}`
-  const everywhere = op.all ? ' (everywhere on the page)' : ''
-  return `\`${op.file}\`${everywhere}\n\n${fence(`${signed(op.find, '-')}\n${signed(op.replace, '+')}`, 'diff')}`
+  if (op.type === 'create') return ['**New page** `' + op.file + '`', fence(op.source, 'markdown')].join('\n\n')
+  const where = '`' + op.file + '`' + (op.all ? ' (everywhere on the page)' : '')
+  const change = [signed(op.find, '-'), signed(op.replace, '+')].join('\n')
+  return [where, fence(change, 'diff')].join('\n\n')
 }
 
 /**

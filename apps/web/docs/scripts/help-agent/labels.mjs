@@ -6,14 +6,16 @@
 
 const LOCALE_FILE = /^packages\/core\/i18n\/src\/locales\/(en|nl)\/([\w-]+)\.ts$/
 
-const ENTRY = /^\s*(?:'([^']+)'|"([^"]+)"|([\w$]+))\s*:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"),?\s*$/
+const KEY = /^(?:(['"])([^'"]+)\1|([\w$]+)): */
+const VALUE = /^(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"),?$/
 
 /** A `key: 'value'` line of a locale file. @param {string} line */
 export function localeEntry(line) {
-  const match = ENTRY.exec(line)
-  if (!match) return null
-  const value = match[4] ?? match[5] ?? ''
-  return { key: match[1] ?? match[2] ?? match[3] ?? '', value: value.replaceAll(/\\(.)/g, '$1') }
+  const text = line.trim()
+  const key = KEY.exec(text)
+  const value = key && VALUE.exec(text.slice(key[0].length))
+  if (!value) return null
+  return { key: key[2] ?? key[3] ?? '', value: (value[1] ?? value[2] ?? '').replaceAll(/\\(.)/g, '$1') }
 }
 
 /** Values that read as a label on screen: short, and no sentence or placeholder. @param {string} value */
@@ -22,42 +24,51 @@ export function isLabel(value) {
 }
 
 /**
- * Labels renamed in the English and Dutch text. Within a run of changed lines, a
- * removed and an added line with the same key are one rename.
+ * The runs of changed lines in a diff: what each removed and what it added.
+ * @param {string} text
+ */
+function changedRuns(text) {
+  /** @type {{ removed: string[], added: string[] }[]} */
+  const runs = []
+  let previous = ' '
+  for (const line of text.split('\n')) {
+    const sign = line[0] ?? ' '
+    const startsRun = sign === '-' ? previous !== '-' : sign === '+' && previous !== '-' && previous !== '+'
+    if (startsRun) runs.push({ removed: [], added: [] })
+    if (sign === '-') runs.at(-1)?.removed.push(line.slice(1))
+    if (sign === '+') runs.at(-1)?.added.push(line.slice(1))
+    previous = sign
+  }
+  return runs
+}
+
+/** Entries that kept their key and got another value. @param {{ removed: string[], added: string[] }} run */
+function changedEntries({ removed, added }) {
+  const old = removed.flatMap((line) => localeEntry(line) ?? [])
+  return added.flatMap((line) => {
+    const entry = localeEntry(line)
+    const index = old.findIndex(({ key }) => key === entry?.key)
+    if (!entry || index < 0) return []
+    const [before] = old.splice(index, 1)
+    return before && before.value !== entry.value ? [{ key: entry.key, from: before.value, to: entry.value }] : []
+  })
+}
+
+/**
+ * Labels renamed in the English and Dutch text. Within a run of changed
+ * lines, a removed and an added line with the same key are one rename.
  * @param {import('./diff.mjs').DiffFile[]} files
  * @returns {Rename[]}
  */
 export function renamesOf(files) {
-  /** @type {Rename[]} */
-  const renames = []
-  for (const file of files) {
+  return files.flatMap((file) => {
     const lang = LOCALE_FILE.exec(file.path)?.[1]
-    if (!lang) continue
-    /** @type {{ key: string, value: string }[]} */
-    let removed = []
-    let adding = false
-    for (const line of file.text.split('\n')) {
-      const entry = localeEntry(line.slice(1))
-      if (line.startsWith('-')) {
-        if (adding) removed = []
-        adding = false
-        if (entry) removed.push(entry)
-      } else if (line.startsWith('+')) {
-        adding = true
-        const index = entry ? removed.findIndex((old) => old.key === entry.key) : -1
-        const old = removed[index]
-        if (!entry || !old) continue
-        removed.splice(index, 1)
-        if (old.value !== entry.value && isLabel(old.value) && isLabel(entry.value)) {
-          renames.push({ lang, key: entry.key, from: old.value, to: entry.value, file: file.path })
-        }
-      } else {
-        removed = []
-        adding = false
-      }
-    }
-  }
-  return renames
+    if (!lang) return []
+    return changedRuns(file.text)
+      .flatMap(changedEntries)
+      .filter(({ from, to }) => isLabel(from) && isLabel(to))
+      .map((change) => ({ lang, ...change, file: file.path }))
+  })
 }
 
 /** The help sections of an app's files: `weldcrm`, `settings`. Null when it can be any. @param {string} path */

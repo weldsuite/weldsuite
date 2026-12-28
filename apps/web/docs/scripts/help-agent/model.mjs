@@ -153,14 +153,17 @@ export async function draftWithModel({ repo, apiKey, pull, diff, renames, guides
     return answer
   }
   const text = pullText(pull, diff, renames)
-  const english = guides.filter((guide) => guide.lang === 'en')
+  const pageList = guides
+    .filter((guide) => guide.lang === 'en')
+    .map((guide) => [guide.path, guide.title, guide.description].join(' | '))
+    .join('\n')
   // The page list comes first: it is the same every time, and Mistral charges
   // a repeated start of a prompt less.
   const triage = await run({
     name: 'triage',
     schema: TRIAGE_SCHEMA,
     system: TRIAGE_SYSTEM,
-    user: `Help pages:\n${english.map((g) => `${g.path} | ${g.title} | ${g.description}`).join('\n')}\n\n${text}`,
+    user: `Help pages:\n${pageList}\n\n${text}`,
     maxTokens: 1_500,
   })
   const wanted = new Set(triage.guides.slice(0, MAX_GUIDES))
@@ -170,8 +173,9 @@ export async function draftWithModel({ repo, apiKey, pull, diff, renames, guides
   }
   const languages = languagesOf(repo)
   const pages = affected.map((g) => `<page file="${g.file}" language="${g.lang}">\n${g.source}\n</page>`)
+  const inLanguages = languages.map(({ name, lang }) => `${name} (${lang})`).join(', ')
   const request = triage.newPage
-    ? `Also write a new page at ${triage.newPage.path}, "${triage.newPage.title}", in: ${languages.map((l) => `${l.name} (${l.lang})`).join(', ')}.`
+    ? `Also write a new page at ${triage.newPage.path}, "${triage.newPage.title}", in: ${inLanguages}.`
     : 'Write no new pages.'
   const draft = await run({
     name: 'draft',

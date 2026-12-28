@@ -102,6 +102,7 @@ const REVIEWED = [
     reason: 'Dev/CI scripts that intentionally resolve tools from PATH.',
     files: [
       'apps/web/docs/scripts/capture-screenshots-all.mjs',
+      'apps/web/docs/scripts/help-agent/agent.mjs',
       'scripts/lint-sonar-new.mjs',
       'scripts/sonar-changed.mjs',
       'scripts/rust-differ-fixtures.ts',
