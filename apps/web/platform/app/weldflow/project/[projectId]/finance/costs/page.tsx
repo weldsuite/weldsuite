@@ -8,7 +8,7 @@ import { LIST_CELL_CLASS, LIST_MENU_CELL_CLASS, LIST_ROW_CLASS, ListText, ListTi
 import { SubNavToolbar } from '@/app/weldflow/components/sub-nav';
 import { useProjectCosts, useProjectFinance } from '@/hooks/queries/use-project-finance-queries';
 import { cn } from '@/lib/utils';
-import { useLineText } from '../_components/cost-line';
+import { useCostDay, useLineText } from '../_components/cost-line';
 import { FinanceListIllustration } from '../_components/finance-list-illustration';
 import { FinanceErrorState, PercentOnlyNotice, SourceBadge, useFinanceEnv } from '../_components/finance-parts';
 import { COST_FILTER_FIELDS, toCostQuery } from '../_lib/cost-filters';
@@ -31,7 +31,7 @@ const COLUMN_WIDTHS = {
 function Row({ line, currency }: Readonly<{ line: CostLine; currency: string | null }>) {
   const { intlLocale } = useFinanceEnv();
   const { title, meta } = useLineText(line);
-  const date = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${line.date}T00:00:00Z`));
+  const date = useCostDay(line.date);
   const committed = Number(line.committed) === 0 ? null : `+ ${formatMoney(line.committed, currency, intlLocale, 2)}`;
   // The date has its own column, so a bill or purchase shows only its reference here.
   const details = line.source === 'time' ? meta : line.reference;

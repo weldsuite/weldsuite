@@ -137,7 +137,14 @@ async fn decorate(db: &PgPool, rows: Vec<Value>) -> Result<Vec<Value>, DbErr> {
 
 // ── GET / ───────────────────────────────────────────────────────────────────
 
-const DERIVED_STATUSES: [&str; 5] = ["on-track", "at-risk", "off-track", "on-hold", "completed"];
+const DERIVED_STATUSES: [&str; 6] = [
+    "planning",
+    "on-track",
+    "at-risk",
+    "off-track",
+    "on-hold",
+    "completed",
+];
 
 /// `normalizeProjectStatus`: any spelling of a canonical status to its
 /// stored form; unknown values unchanged.
@@ -319,7 +326,8 @@ fn derived_status() -> Expr {
         .case(word(Column::Health, "off_track"), "off-track")
         .case(word(Column::Health, "critical"), "off-track")
         .finally("on-track");
-    let status = Expr::case(word(Column::Status, "on_hold"), "on-hold")
+    let status = Expr::case(word(Column::Status, "planning"), "planning")
+        .case(word(Column::Status, "on_hold"), "on-hold")
         .case(word(Column::Status, "completed"), "completed")
         .case(word(Column::Status, "archived"), "completed")
         .case(word(Column::Status, "cancelled"), "off-track")

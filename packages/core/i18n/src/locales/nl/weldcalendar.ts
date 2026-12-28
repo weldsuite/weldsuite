@@ -237,6 +237,7 @@ export const weldcalendar = {
 
     // Calendar View (main)
     calendarView: {
+      eventsLoadFailed: 'Je afspraken konden niet worden geladen',
       today: 'Vandaag',
       searchPlaceholder: 'Evenementen zoeken...',
       newEvent: 'Nieuw evenement',

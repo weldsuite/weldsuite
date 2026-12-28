@@ -53,6 +53,16 @@ import type { Task as CrmTask } from '@/hooks/use-crm-tasks';
 // Fixed zoom stops. Module scope so the array identity is stable across renders.
 const zoomLevels = [0.025, 0.05, 0.1, 0.15, 0.25, 0.33, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5];
 
+/** Room kept around the cards when the view is fitted to them. */
+const FIT_MARGIN = 24;
+/** Smaller than this and the cards can't be told apart. */
+const MIN_FIT_ZOOM = 0.15;
+
+/** The step of `zoomLevels` closest to a scale in between. */
+function nearestZoomIndex(scale: number): number {
+  return zoomLevels.reduce((prev, curr, index) => (Math.abs(curr - scale) < Math.abs(zoomLevels[prev] - scale) ? index : prev), 0);
+}
+
 // Types for goals data
 interface MissionCardType {
   id: string;
@@ -541,9 +551,11 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
     return allPositioned;
   };
 
-  // Organize goals on initial load
+  // Organize goals on initial load. The first load ends once the view is fitted to them (below).
+  const organizedRef = useRef(false);
   useEffect(() => {
-    if (isInitialLoad && goals.length > 0) {
+    if (isInitialLoad && goals.length > 0 && !organizedRef.current) {
+      organizedRef.current = true;
       // Check if goals need positioning (have invalid x/y)
       const needsOrganizing = goals.some(g =>
         typeof g.x !== 'number' || typeof g.y !== 'number' ||
@@ -557,8 +569,6 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
           setGoals(organizedGoals);
         }
       }
-
-      setIsInitialLoad(false);
     }
   }, [isInitialLoad, goals, mission]);
 
@@ -651,7 +661,7 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
   }, [commentsHeight]);
 
   
-  // Center the canvas view on the content
+  // Fit the canvas view to the content, zoomed out as far as that takes
   const centerCanvasView = useCallback(() => {
     if (!canvasRef.current) return;
 
@@ -699,12 +709,22 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
     const contentCenterX = (minX + maxX) / 2;
     const contentCenterY = (minY + maxY) / 2;
 
+    // Zoom out when the cards don't fit, never in past 100%
+    const fit = Math.min(
+      1,
+      (rect.width - FIT_MARGIN * 2) / (maxX - minX),
+      (rect.height - FIT_MARGIN * 2) / (maxY - minY),
+    );
+    const scale = Math.max(fit, MIN_FIT_ZOOM);
+
     // Calculate pan position to center content in viewport
-    const newX = viewportCenterX - contentCenterX;
-    const newY = viewportCenterY - contentCenterY;
+    const newX = viewportCenterX - contentCenterX * scale;
+    const newY = viewportCenterY - contentCenterY * scale;
 
     if (Number.isFinite(newX) && Number.isFinite(newY)) {
       setPanPosition({ x: newX, y: newY });
+      setZoom(scale);
+      setZoomIndex(nearestZoomIndex(scale));
     }
   }, [mission, goals]);
 
@@ -1318,9 +1338,7 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
       setPanPosition(prev => zoomPanAroundCenter(prev, rect, scaleRatio));
       
       // Update zoom index to nearest level for UI display
-      const nearestIndex = zoomLevels.reduce((prev, curr, index) => {
-        return Math.abs(curr - newScale) < Math.abs(zoomLevels[prev] - newScale) ? index : prev;
-      }, 0);
+      const nearestIndex = nearestZoomIndex(newScale);
       
       setZoomIndex(nearestIndex);
       setZoom(newScale);
@@ -2038,8 +2056,6 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
               variant="ghost"
               onClick={(e) => {
                 e.stopPropagation();
-                setZoom(1);
-                setZoomIndex(8);
                 centerCanvasView();
               }}
               className="w-9 h-9 flex items-center justify-center hover:bg-muted transition-colors"

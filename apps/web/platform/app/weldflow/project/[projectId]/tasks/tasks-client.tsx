@@ -315,26 +315,26 @@ const PRIORITY_SORT_ORDER = ['low', 'medium', 'high', 'urgent', 'critical'];
 const ENTITY_HIDE_WHEN_COMPACT = '@max-[820px]:hidden';
 const ENTITY_HIDE_WHEN_NARROW = '@max-[560px]:hidden';
 const ENTITY_NARROW_TITLE = '@max-[560px]:min-w-0';
-const ENTITY_NARROW_PRIORITY = '@max-[560px]:w-[80px]';
-const ENTITY_NARROW_DUE = '@max-[560px]:w-[68px]';
+const ENTITY_NARROW_PRIORITY = '@max-[560px]:w-[92px]';
+const ENTITY_NARROW_DUE = '@max-[560px]:w-[76px]';
 const ENTITY_NARROW_ACTIONS = '@max-[560px]:w-[28px]';
 const ENTITY_NARROW_GAP = '@max-[560px]:gap-2';
 
-// The project board gets narrow too: next to the open project chat on a
-// 1280px screen it is under 500px wide, and the assignee and part of the due
-// date fell off its clipped right edge. Below 560px it drops the counts and the
-// assignee and tightens up like entity mode, but keeps the status (its groups
-// need not be statuses). From md up only: phones wrap the row instead.
-const PROJECT_HIDE_WHEN_NARROW = 'md:@max-[560px]:hidden';
-const PROJECT_NARROW_TITLE = 'md:@max-[560px]:min-w-0';
-const PROJECT_NARROW_STATUS = 'md:@max-[560px]:w-[96px]';
-const PROJECT_NARROW_PRIORITY = 'md:@max-[560px]:w-[80px]';
-const PROJECT_NARROW_DUE = 'md:@max-[560px]:w-[68px]';
-const PROJECT_NARROW_ACTIONS = 'md:@max-[560px]:w-[28px]';
-const PROJECT_NARROW_GAP = 'md:@max-[560px]:gap-2';
-// Below 480px (a 1180px laptop with the chat open) the fixed columns left the
-// name 0 to 16px, so the priority goes too.
-const PROJECT_HIDE_WHEN_TIGHT = 'md:@max-[480px]:hidden';
+// The project board gets narrow too: next to the open project chat it is about
+// 760px wide on a 1480px screen and under 500px on a 1280px one. The name gets
+// the room first: below 860px the counts and the assignee go, below 700px the
+// rest tightens up like entity mode, but the status stays (its groups need not
+// be statuses). From md up only: phones wrap the row instead.
+const PROJECT_HIDE_WHEN_NARROW = 'md:@max-[860px]:hidden';
+const PROJECT_NARROW_TITLE = 'md:@max-[860px]:min-w-0';
+const PROJECT_NARROW_STATUS = 'md:@max-[700px]:w-[112px]';
+const PROJECT_NARROW_PRIORITY = 'md:@max-[700px]:w-[92px]';
+const PROJECT_NARROW_DUE = 'md:@max-[700px]:w-[76px]';
+const PROJECT_NARROW_ACTIONS = 'md:@max-[700px]:w-[28px]';
+const PROJECT_NARROW_GAP = 'md:@max-[700px]:gap-2';
+// Below 560px (a small laptop with the chat open) the fixed columns left the
+// name next to nothing, so the priority goes too.
+const PROJECT_HIDE_WHEN_TIGHT = 'md:@max-[560px]:hidden';
 // What sits beside the name in its own cell and can't shrink gives way first.
 const HIDE_BESIDE_NAME_WHEN_NARROW = '@max-[560px]:hidden';
 
@@ -1899,8 +1899,8 @@ export function TasksClient({
         <div className={cn("relative z-[1] w-[120px] max-md:w-auto", byMode(isEntityMode, ENTITY_HIDE_WHEN_COMPACT, PROJECT_NARROW_STATUS))}>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", statusFallback.color, statusFallback.bg)}>
-                {stage ? stageLabel(stage.name, stage.systemStatus) : statusFallback.label}
+              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex max-w-full items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", statusFallback.color, statusFallback.bg)}>
+                <span className="truncate leading-normal">{stage ? stageLabel(stage.name, stage.systemStatus) : statusFallback.label}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-1" align="start">
@@ -1919,8 +1919,8 @@ export function TasksClient({
         <div className={cn("relative z-[1] w-[100px] max-md:w-auto", byMode(isEntityMode, ENTITY_NARROW_PRIORITY, cn(PROJECT_NARROW_PRIORITY, PROJECT_HIDE_WHEN_TIGHT)))}>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>
-                {priority.label}
+              <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex max-w-full items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>
+                <span className="truncate leading-normal">{priority.label}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-1" align="start">
@@ -2194,7 +2194,6 @@ export function TasksClient({
 
   return (
     <>
-      {viewSwitch ? <div className="overflow-x-auto border-b border-border px-3 py-2 md:hidden">{viewSwitch}</div> : null}
       <DndContext
         sensors={dndSensors}
         collisionDetection={closestCenter}

@@ -28,6 +28,7 @@ import {
 import { DateTimeField } from './date-time-field';
 import { LocationAutocomplete } from './location-autocomplete';
 import { GuestSearchInput } from './guest-search-input';
+import { inviteGuestId, readPendingGuest } from './guest-invite';
 import {
   useCreateCalendarEvent,
   useUpdateCalendarEvent,
@@ -312,11 +313,20 @@ export function EventDialog({ open, onOpenChange, event, defaultStart, defaultEn
       return;
     }
 
+    // An address typed in the guest field counts, also when it wasn't picked from the list.
+    const pendingGuest = readPendingGuest(guestSearch, (values.attendees ?? []).map((a) => a.email));
+    if (pendingGuest.unclear) {
+      toast.error(t.eventDialog.invalidGuestEmail);
+      setGuestsActive(true);
+      return;
+    }
+    const invited: FormAttendee[] = [...(values.attendees ?? []), ...(pendingGuest.email ? [{ email: pendingGuest.email }] : [])];
+
     // Editing: '' (not undefined) is what clears a value the user emptied.
     const clearable = (next: string | null | undefined, previous: string | null | undefined) =>
       next || (isEdit && previous ? '' : undefined);
 
-    const guests = (values.attendees ?? []).map((a) => ({
+    const guests = invited.map((a) => ({
       email: a.email,
       name: a.name ?? undefined,
       status: a.status ?? undefined,
@@ -640,7 +650,14 @@ export function EventDialog({ open, onOpenChange, event, defaultStart, defaultEn
                   onChange={setGuestSearch}
                   selectedIds={guestIds}
                   onSelect={addGuest}
-                  onBlurAway={() => { setGuestsActive(false); setGuestSearch(''); }}
+                  onBlurAway={() => {
+                    const { email, unclear } = readPendingGuest(guestSearch, attendees.map((a) => a.email));
+                    // Unfinished text stays in view, so nobody is left out unnoticed.
+                    if (unclear) return;
+                    if (email) addGuest({ id: inviteGuestId(email), name: email, email });
+                    setGuestsActive(false);
+                    setGuestSearch('');
+                  }}
                 />
               </div>
             ) : (

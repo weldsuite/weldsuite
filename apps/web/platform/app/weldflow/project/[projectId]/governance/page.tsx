@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import { useParams } from '@/lib/router';
+import { parseCalendarDay } from '@/lib/calendar-day';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { EmptyStateIllustration } from '@/components/entity-list';
@@ -86,7 +87,8 @@ function useCopy() {
 }
 
 function dateText(iso: string | null | undefined): string {
-  return iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '-';
+  const day = parseCalendarDay(iso);
+  return day ? day.toLocaleDateString(getIntlLocale(getLocale()), { day: 'numeric', month: 'short' }) : '-';
 }
 
 /**

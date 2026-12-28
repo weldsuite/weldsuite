@@ -4,6 +4,7 @@
  * board order, who may change a lesson, and the verdict on the final finance.
  */
 
+import { parseCalendarDay } from '@/lib/calendar-day';
 import { RAID_CLOSED_STATUSES, RAID_KINDS } from '@weldsuite/app-api-client/schemas/project-control';
 import type { RaidKind } from '@weldsuite/app-api-client/domains/project-control';
 import type {
@@ -189,6 +190,6 @@ export function formatPeriod(period: string, intlLocale: string): string {
 
 /** A timestamp as a date in the user's language. */
 export function formatDay(iso: string | null, intlLocale: string): string {
-  if (!iso) return '';
-  return new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+  const day = parseCalendarDay(iso);
+  return day ? new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric' }).format(day) : '';
 }
