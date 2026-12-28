@@ -104,11 +104,14 @@ func connect(ctx context.Context) error {
 	return report(ctx, member)
 }
 
+// daemonFlag says where the background service listens.
+const daemonFlag = "--daemon-addr"
+
 // up connects, joining first when there is a key.
 func up(ctx context.Context, member *membership, key string) error {
 	args := []string{
 		"up",
-		"--daemon-addr", daemonAddress,
+		daemonFlag, daemonAddress,
 		"--management-url", member.ServerURL,
 		"--hostname", member.Name,
 		"--interface-name", interfaceName,
@@ -161,7 +164,7 @@ type engineStatus struct {
 }
 
 func readStatus(ctx context.Context) (*engineStatus, error) {
-	text, err := engine(ctx, "status", "--json", "--daemon-addr", daemonAddress)
+	text, err := engine(ctx, "status", "--json", daemonFlag, daemonAddress)
 	if err != nil {
 		return nil, err
 	}
@@ -207,7 +210,7 @@ func disconnect(ctx context.Context) error {
 	if err := needAdministrator(); err != nil {
 		return err
 	}
-	if _, err := engine(ctx, "down", "--daemon-addr", daemonAddress); err != nil {
+	if _, err := engine(ctx, "down", daemonFlag, daemonAddress); err != nil {
 		return fmt.Errorf("WeldVPN couldn't disconnect: %w", err)
 	}
 	fmt.Println("Disconnected.")
@@ -226,7 +229,7 @@ func leave(ctx context.Context) error {
 	}
 	// Best effort: what matters is that the service and the keys are gone. A
 	// computer that couldn't sign off stays in WeldSuite's list, offline.
-	_, signOff := engine(ctx, "logout", "--daemon-addr", daemonAddress)
+	_, signOff := engine(ctx, "logout", daemonFlag, daemonAddress)
 	_, _ = engine(ctx, "service", "stop", "--service", serviceName)
 	if _, err := engine(ctx, "service", "uninstall", "--service", serviceName); err != nil && !said(err, "not installed") {
 		return fmt.Errorf("WeldVPN couldn't remove its background service: %w", err)

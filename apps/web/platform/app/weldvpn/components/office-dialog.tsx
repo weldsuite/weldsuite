@@ -12,9 +12,6 @@ import { useWorkspaceMemberDirectory } from '@/hooks/queries/use-settings-querie
 import { useVpnMutations } from '@/hooks/queries/use-vpn-queries';
 import { useI18n } from '@/lib/i18n/provider';
 
-/** Shown in the empty field. */
-const EXAMPLE_RANGE = '192.168.1.0/24';
-
 /** Adds an office, or changes the name and people of `office`. `onCreated` gets a new one. */
 export function OfficeDialog({ office, onClose, onCreated }: Readonly<{ office?: ManagedVpnOffice; onClose: () => void; onCreated?: (office: ManagedVpnOffice) => void }>) {
   const { t } = useI18n();
@@ -77,7 +74,6 @@ export function OfficeDialog({ office, onClose, onCreated }: Readonly<{ office?:
                 id={`${id}-addresses`}
                 {...form.register('addresses')}
                 required
-                placeholder={EXAMPLE_RANGE}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="none"

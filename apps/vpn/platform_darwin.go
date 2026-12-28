@@ -29,6 +29,10 @@ func needAdministrator() error {
 	return nil
 }
 
-func openBrowser(page string) { _ = exec.Command("open", page).Start() }
+// openBrowser names the program in full: this runs as root, which must not
+// take one from whatever folder comes first.
+func openBrowser(page string) { _ = exec.Command("/usr/bin/open", page).Start() }
 
-func holdWindow() {}
+func holdWindow() {
+	// Only Windows closes the window with the program.
+}

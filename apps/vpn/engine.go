@@ -104,7 +104,7 @@ func installService(ctx context.Context) error {
 	args := []string{
 		"service", "install",
 		"--service", serviceName,
-		"--daemon-addr", daemonAddress,
+		daemonFlag, daemonAddress,
 		"--config", configFile(),
 		"--log-file", logFile(),
 		"--disable-update-notifications",

@@ -28,6 +28,10 @@ func needAdministrator() error {
 
 // openBrowser does nothing: under sudo there is no desktop to open one on, and
 // a gateway often has none. The address is on the screen.
-func openBrowser(string) {}
+func openBrowser(string) {
+	// See above.
+}
 
-func holdWindow() {}
+func holdWindow() {
+	// Only Windows closes the window with the program.
+}

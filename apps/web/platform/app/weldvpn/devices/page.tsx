@@ -13,6 +13,9 @@ import { RemoveDeviceDialog } from '../components/remove-device-dialog';
 import { useMemberNames } from '../lib/use-member-names';
 import { VpnDevicesSkeleton } from '../skeletons';
 
+const nameCell = (device: VpnDevice) => <span className="truncate font-medium">{device.name}</span>;
+const statusCell = (device: VpnDevice) => <OnlineBadge online={device.online} />;
+
 /** Every device in the workspace, gateways included (`vpn:manage`). */
 export default function VpnDevicesPage() {
   const { t } = useI18n();
@@ -26,7 +29,7 @@ export default function VpnDevicesPage() {
   const officeNames = useMemo(() => new Map((offices.data ?? []).map((office) => [office.id, office.name])), [offices.data]);
   const columns = useMemo<ListTableColumn<VpnDevice>[]>(
     () => [
-      { id: 'name', header: texts.name, cell: (device) => <span className="truncate font-medium">{device.name}</span> },
+      { id: 'name', header: texts.name, cell: nameCell },
       {
         id: 'owner',
         header: texts.owner,
@@ -36,7 +39,7 @@ export default function VpnDevicesPage() {
         },
       },
       { id: 'system', header: texts.system, className: 'max-md:hidden', accessor: (device) => device.system },
-      { id: 'status', header: texts.status, width: 'w-[90px]', cell: (device) => <OnlineBadge online={device.online} /> },
+      { id: 'status', header: texts.status, width: 'w-[90px]', cell: statusCell },
     ],
     [texts, officeNames, nameOf],
   );
