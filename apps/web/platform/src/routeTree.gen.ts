@@ -479,6 +479,7 @@ import { Route as PreviewAppstoreCodeIndexRouteImport } from './routes/preview/a
 import { Route as PreviewObjectsSlugIndexRouteImport } from './routes/preview/objects/$slug/index'
 import { Route as PreviewObjectsSlugRecordIdRouteImport } from './routes/preview/objects/$slug/$recordId'
 import { Route as PreviewSettingsAppsWelddeskRouteRouteImport } from './routes/preview/settings/apps/welddesk/route'
+import { Route as PreviewSettingsBillingIndexRouteImport } from './routes/preview/settings/billing/index'
 import { Route as PreviewSettingsCustomObjectsObjectIdRouteImport } from './routes/preview/settings/custom-objects/$objectId'
 import { Route as PreviewSettingsTeamIndexRouteImport } from './routes/preview/settings/team/index'
 import { Route as PreviewSocialAccountsIndexRouteImport } from './routes/preview/social/accounts/index'
@@ -3274,6 +3275,12 @@ const PreviewSettingsAppsWelddeskRouteRoute =
     path: '/apps/welddesk',
     getParentRoute: () => PreviewSettingsRouteRoute,
   } as any)
+const PreviewSettingsBillingIndexRoute =
+  PreviewSettingsBillingIndexRouteImport.update({
+    id: '/billing/',
+    path: '/billing/',
+    getParentRoute: () => PreviewSettingsRouteRoute,
+  } as any)
 const PreviewSettingsCustomObjectsObjectIdRoute =
   PreviewSettingsCustomObjectsObjectIdRouteImport.update({
     id: '/custom-objects/$objectId',
@@ -5932,6 +5939,7 @@ export interface FileRoutesByFullPath {
   '/preview/agents/$id/': typeof PreviewAgentsIdIndexRoute
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
   '/preview/objects/$slug/': typeof PreviewObjectsSlugIndexRoute
+  '/preview/settings/billing/': typeof PreviewSettingsBillingIndexRoute
   '/preview/settings/team/': typeof PreviewSettingsTeamIndexRoute
   '/preview/social/accounts/': typeof PreviewSocialAccountsIndexRoute
   '/preview/social/approvals/': typeof PreviewSocialApprovalsIndexRoute
@@ -6683,6 +6691,7 @@ export interface FileRoutesByTo {
   '/preview/agents/$id': typeof PreviewAgentsIdIndexRoute
   '/preview/appstore/$code': typeof PreviewAppstoreCodeIndexRoute
   '/preview/objects/$slug': typeof PreviewObjectsSlugIndexRoute
+  '/preview/settings/billing': typeof PreviewSettingsBillingIndexRoute
   '/preview/settings/team': typeof PreviewSettingsTeamIndexRoute
   '/preview/social/accounts': typeof PreviewSocialAccountsIndexRoute
   '/preview/social/approvals': typeof PreviewSocialApprovalsIndexRoute
@@ -7519,6 +7528,7 @@ export interface FileRoutesById {
   '/preview/agents/$id/': typeof PreviewAgentsIdIndexRoute
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
   '/preview/objects/$slug/': typeof PreviewObjectsSlugIndexRoute
+  '/preview/settings/billing/': typeof PreviewSettingsBillingIndexRoute
   '/preview/settings/team/': typeof PreviewSettingsTeamIndexRoute
   '/preview/social/accounts/': typeof PreviewSocialAccountsIndexRoute
   '/preview/social/approvals/': typeof PreviewSocialApprovalsIndexRoute
@@ -8357,6 +8367,7 @@ export interface FileRouteTypes {
     | '/preview/agents/$id/'
     | '/preview/appstore/$code/'
     | '/preview/objects/$slug/'
+    | '/preview/settings/billing/'
     | '/preview/settings/team/'
     | '/preview/social/accounts/'
     | '/preview/social/approvals/'
@@ -9108,6 +9119,7 @@ export interface FileRouteTypes {
     | '/preview/agents/$id'
     | '/preview/appstore/$code'
     | '/preview/objects/$slug'
+    | '/preview/settings/billing'
     | '/preview/settings/team'
     | '/preview/social/accounts'
     | '/preview/social/approvals'
@@ -9943,6 +9955,7 @@ export interface FileRouteTypes {
     | '/preview/agents/$id/'
     | '/preview/appstore/$code/'
     | '/preview/objects/$slug/'
+    | '/preview/settings/billing/'
     | '/preview/settings/team/'
     | '/preview/social/accounts/'
     | '/preview/social/approvals/'
@@ -13669,6 +13682,13 @@ declare module '@tanstack/react-router' {
       path: '/apps/welddesk'
       fullPath: '/preview/settings/apps/welddesk'
       preLoaderRoute: typeof PreviewSettingsAppsWelddeskRouteRouteImport
+      parentRoute: typeof PreviewSettingsRouteRoute
+    }
+    '/preview/settings/billing/': {
+      id: '/preview/settings/billing/'
+      path: '/billing'
+      fullPath: '/preview/settings/billing/'
+      preLoaderRoute: typeof PreviewSettingsBillingIndexRouteImport
       parentRoute: typeof PreviewSettingsRouteRoute
     }
     '/preview/settings/custom-objects/$objectId': {
@@ -18185,6 +18205,7 @@ interface PreviewSettingsRouteRouteChildren {
   PreviewSettingsIndexRoute: typeof PreviewSettingsIndexRoute
   PreviewSettingsAppsWelddeskRouteRoute: typeof PreviewSettingsAppsWelddeskRouteRouteWithChildren
   PreviewSettingsCustomObjectsObjectIdRoute: typeof PreviewSettingsCustomObjectsObjectIdRoute
+  PreviewSettingsBillingIndexRoute: typeof PreviewSettingsBillingIndexRoute
   PreviewSettingsTeamIndexRoute: typeof PreviewSettingsTeamIndexRoute
   PreviewSettingsAppsPhoneNumbersIndexRoute: typeof PreviewSettingsAppsPhoneNumbersIndexRoute
   PreviewSettingsAppsWeldhrIndexRoute: typeof PreviewSettingsAppsWeldhrIndexRoute
@@ -18197,6 +18218,7 @@ const PreviewSettingsRouteRouteChildren: PreviewSettingsRouteRouteChildren = {
     PreviewSettingsAppsWelddeskRouteRouteWithChildren,
   PreviewSettingsCustomObjectsObjectIdRoute:
     PreviewSettingsCustomObjectsObjectIdRoute,
+  PreviewSettingsBillingIndexRoute: PreviewSettingsBillingIndexRoute,
   PreviewSettingsTeamIndexRoute: PreviewSettingsTeamIndexRoute,
   PreviewSettingsAppsPhoneNumbersIndexRoute:
     PreviewSettingsAppsPhoneNumbersIndexRoute,

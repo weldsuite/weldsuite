@@ -7,6 +7,8 @@ description: Choose a plan, add seats, buy credits for AI and other services, se
 
 The workspace owner changes the plan and payment details. Admins can view the **Billing** page.
 
+{% figure src="/images/help/settings-billing.png" alt="Settings Billing page with the current plan, the seats in use with Manage seats, the credit balance with Top up, and the first monthly allowances" caption="Billing shows your plan, the seats and credits you have, and what you used this month." /%}
+
 ---
 
 ## Plans
@@ -106,6 +108,8 @@ Two things have a fixed price: a web search by an agent costs 3 credits, and tra
 | **Agent browser minutes** | A minute in which an agent uses its browser |
 | **Webhook deliveries** | An attempt to deliver an event to one of your webhooks |
 | **Secret reads** | A secret revealed or exported from a WeldPass project |
+
+{% figure src="/images/help/settings-monthly-allowances.png" alt="Monthly allowances with a row per feature: 8,420 of 30,000 workflow runs, 46 of 200 signature requests, and minutes without a limit, each with a note that it is only counted" caption="Each feature shows what you used and, where your plan has a limit, how much is included. The numbers here are an example." /%}
 
 An allowance per user is shared: what one person doesn't use, a colleague can.
 

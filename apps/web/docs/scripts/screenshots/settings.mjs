@@ -1,6 +1,7 @@
-// Settings: the settings home and Team Members (settings/index.md, settings/team-and-permissions.md).
+// Settings: the settings home, Team Members and Billing (settings/index.md, settings/team-and-permissions.md,
+// settings/billing-and-credits.md).
 import teamVideo from '../videos/settings-team-and-permissions.mjs'
-import { daysAgo, list, moduleShot } from './shot.mjs'
+import { daysAgo, daysFromNow, list, moduleShot } from './shot.mjs'
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -129,12 +130,76 @@ const installableApps = [
   ['welddrive', 'WeldDrive'],
 ].map(([appCode, appName]) => ({ appCode, appName }))
 
+// The billing page of a plan for work, its monthly allowances counted but not charged.
+const subscription = {
+  id: 'sub_acme',
+  provider: 'mollie',
+  planId: 'plan_business',
+  planName: 'Business',
+  planSlug: 'business',
+  status: 'active',
+  cycle: 'monthly',
+  // Not on the page itself: it says that a paid period runs, which gives Manage seats.
+  pricePerCycle: 0,
+  currency: 'EUR',
+  flatPrice: false,
+  priceIncludesVat: false,
+  purchasedSeats: 10,
+  usedSeats: activeMembers.length,
+  currentPeriodStart: daysAgo(12),
+  currentPeriodEnd: daysFromNow(18),
+  cancelAtPeriodEnd: false,
+  stripeCustomerId: null,
+  stripeSubscriptionId: null,
+  scheduledChange: null,
+  outstanding: null,
+  paymentMethodRequired: null,
+  paidPlanRequired: false,
+  trialExpiredAt: null,
+  scheduledDeletionAt: null,
+  isLocked: false,
+  extras: null,
+}
+const meter = (key, used, allowance = null) => ({
+  meter: key,
+  used,
+  allowance,
+  blocksCharged: 0,
+  tokensCharged: 0,
+  mode: 'shadow',
+})
+const month = new Date()
+const monthStart = (add) => new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + add, 1)).toISOString()
+const planLimits = {
+  planId: 'plan_business',
+  planName: 'Business',
+  purchasedSeats: 10,
+  currentUsage: { memberCount: activeMembers.length, creditsBalance: 4280 },
+  meters: [
+    meter('workflow_runs', 8420, 30000),
+    meter('sign_requests', 46, 200),
+    meter('emails', 12650, 30000),
+    meter('form_responses', 1310, 25000),
+    meter('transcription_minutes', 540),
+    meter('recording_minutes', 310),
+    meter('call_minutes', 865),
+    meter('agent_browser_minutes', 74),
+    meter('webhook_deliveries', 2190),
+    meter('secret_reads', 128),
+  ],
+  usagePeriod: { start: monthStart(0), end: monthStart(1) },
+}
+
 const mockRoutes = withMoreFixtures(teamVideo.mockRoutes, [
   ['GET /api/settings/profile', () => ({ data: profile })],
   ['GET /api/working-hours', () => ({ data: { workingHours } })],
   ['GET /api/roles/installable-apps', () => ({ data: installableApps })],
   ['GET /api/roles/role_sales', () => ({ data: salesRole })],
   ['GET /api/team-members', ({ url }) => list(url.searchParams.get('status') === 'PENDING' ? pendingMembers : activeMembers)],
+  ['GET /api/billing/subscription', () => ({ data: subscription })],
+  ['GET /api/billing/limits', () => ({ data: planLimits })],
+  ['GET /api/billing/invoices', () => list([])],
+  ['GET /api/credits/balance', () => ({ data: { currentBalance: 4280, isLow: false } })],
 ])
 
 // The Settings shell (`app/preview/settings/`) marks its frame `data-video-frame`.
@@ -149,6 +214,12 @@ export default [
     steps: async (page) => {
       await page.getByRole('button', { name: /WeldCRM\s*\d+\/\d+/ }).click()
       await page.getByText('Members with this role can open', { exact: false }).first().waitFor({ state: 'visible' })
+    },
+  }),
+  settingsShot('settings-billing.png', '/settings/billing', 'text=Monthly allowances'),
+  settingsShot('settings-monthly-allowances.png', '/settings/billing', 'text=Monthly allowances', {
+    steps: async (page) => {
+      await page.getByRole('heading', { name: 'Monthly allowances' }).evaluate((el) => el.scrollIntoView({ block: 'start' }))
     },
   }),
 ]
