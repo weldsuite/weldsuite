@@ -81,6 +81,15 @@ export const analytics = {
     picker: 'picker',
     form: 'form',
     sender: 'sender',
+    product: 'product',
+    country: 'country',
+    campaign: 'campaign',
+    label: 'label',
+    department: 'department',
+    employment_type: 'employment type',
+    leave_type: 'leave type',
+    account: 'ad account',
+    objective: 'objective',
   },
   metrics: {
     /** WeldCRM (`rust/crates/crm-domain/src/analytics`). */
@@ -129,6 +138,42 @@ export const analytics = {
       declined: 'Declined',
       timeToSign: 'Time to sign',
       outstanding: 'Outstanding',
+    },
+    /** WeldCommerce (`rust/crates/commerce-domain/src/analytics.rs`). */
+    commerce: {
+      revenue: 'Revenue',
+      orders: 'Orders',
+      averageOrderValue: 'Average order value',
+      productRevenue: 'Product revenue',
+      unitsSold: 'Units sold',
+      refunds: 'Refunds',
+      cancellationRate: 'Cancellation rate',
+      awaitingFulfilment: 'Awaiting fulfilment',
+    },
+    /** WeldReach (`rust/crates/reach-domain/src/analytics.rs`). */
+    reach: {
+      sent: 'Emails sent',
+      replies: 'Replies',
+      interested: 'Interested replies',
+      replyRate: 'Reply rate',
+      bounceRate: 'Bounce rate',
+      unsubscribed: 'Unsubscribed',
+    },
+    /** WeldHR (`rust/crates/hr-domain/src/analytics.rs`). */
+    hr: {
+      headcount: 'Headcount',
+      newHires: 'New hires',
+      leavers: 'Leavers',
+      absenceRate: 'Sickness absence',
+      sickReports: 'Sick reports',
+      leaveDays: 'Leave days',
+    },
+    /** WeldAds (`rust/crates/ads-domain/src/analytics.rs`). */
+    ads: {
+      campaignsCreated: 'Campaigns created',
+      activeCampaigns: 'Active campaigns',
+      dailyBudget: 'Daily budget',
+      lifetimeBudget: 'Lifetime budget',
     },
   } as AnalyticsMetricLabels,
   /** Labels of the rows a breakdown keys by a raw value (WeldStash's adjustment `type`). */

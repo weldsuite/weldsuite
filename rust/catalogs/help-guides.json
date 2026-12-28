@@ -1262,6 +1262,39 @@
     },
     {
       "app": "WeldAds",
+      "description": "See how many ad campaigns are active and what they may spend, per ad account and objective.",
+      "path": "/weldads/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldAds sidebar shows your campaigns at a glance: how many are active, what they may spend, and on which ad accounts.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldAds sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Active campaigns** | How many campaigns are **Active** right now. It doesn't change with the range. |\n| **Daily budget** | The daily budgets of the active campaigns together, right now. Amounts in different currencies are shown apart. |\n| **Lifetime budget** | The lifetime budgets of the active campaigns together, right now. |\n| **Campaigns created** | How many campaigns were made in WeldAds in the range, whatever their status now. |\n\nBelow the numbers, a chart shows the campaigns created over time. Bars show the budgets and active campaigns per ad account, and the active campaigns per objective.\n\n**Budgets are not spending**\nWeldAds doesn't connect to an ad platform, so it can't show what a campaign spent or how many people saw or clicked it. The budgets are what you allowed the active campaigns to spend.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-campaigns-count",
+          "text": "Everyone who may open **Analytics** and read campaigns sees every campaign. To open Analytics at all, a role needs the WeldAds **Analytics** permission; without permission to read campaigns the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose campaigns count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [WeldAds](/weldads)\n- [Team and permissions](/settings/team-and-permissions)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldAds",
       "description": "Keep a record of your ad campaigns, their objectives and budgets in WeldSuite. WeldAds does not connect to any ad platform.",
       "path": "/weldads",
       "sections": [
@@ -1272,7 +1305,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of ad accounts, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of ad accounts, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |\n| **Analytics** | How many campaigns are active and what they may spend, see [Analytics](/weldads/analytics) |",
           "title": "Where things are"
         },
         {
@@ -3902,6 +3935,39 @@
     },
     {
       "app": "WeldCommerce",
+      "description": "See what you sold, what sells best and what was refunded, with revenue, orders, average order value, units sold, refunds and cancellations.",
+      "path": "/weldcommerce/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldCommerce sidebar shows how your sales are doing, on one page: what you sold and for how much, which products and channels bring it in, and what was refunded or cancelled.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldCommerce sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Revenue** | What the orders placed in the range come to, VAT and shipping included. Refunds are not taken off. Amounts in different currencies are shown apart and never added up. |\n| **Orders** | How many orders were placed in the range, from every channel. |\n| **Average order value** | What one of those orders comes to on average, per currency. |\n| **Units sold** | How many units those orders hold. |\n| **Refunds** | What was paid back to customers in the range through WeldCommerce's payments, on the day of the refund, whenever the order was placed. Refunds you make in Shopify or WooCommerce itself are not in it. |\n| **Cancellation rate** | The share of the orders placed in the range that has been cancelled since. Lower is better. |\n| **Awaiting fulfilment** | How many orders still have something to pick, pack or ship: the same number as on the WeldCommerce overview. It shows the state right now and doesn't change with the range. |\n\nCancelled orders, and orders whose payment failed, count as no sale: they are in none of the first four numbers.\n\nBelow the numbers, charts show the revenue, orders and refunds over time. Bars show your best products by revenue and by units, and the revenue per sales channel, per source (such as **Storefront**, **Manual** or **Shopify**) and per country the orders go to. Product revenue is what the order lines come to, without shipping.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-orders-count",
+          "text": "Everyone who may open **Analytics** and read orders sees the numbers of all orders. To open Analytics at all, a role needs the WeldCommerce **Analytics** permission; without permission to read orders the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose orders count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Orders and payments](/weldcommerce/orders-and-payments)\n- [Products and categories](/weldcommerce/products-and-categories)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldCommerce",
       "description": "Sell your products through your own online store and by hand, with orders, discount codes and online payments in one place.",
       "path": "/weldcommerce",
       "sections": [
@@ -3922,7 +3988,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What you find there |\n| --- | --- |\n| **Overview** | Products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days per currency, and the most recent orders |\n| **Orders** | Every order, with filters, and **New order** |\n| **Products** | Your catalogue, the same products WeldStash keeps stock of |\n| **Categories** | Groups of products, by hand or by rules |\n| **Discounts** | Discount codes and how often they were used |\n| **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |\n\nYou only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).",
+          "text": "| Sidebar item | What you find there |\n| --- | --- |\n| **Overview** | Products, open orders, orders awaiting fulfilment and unpaid orders, revenue of the last 30 days per currency, and the most recent orders |\n| **Orders** | Every order, with filters, and **New order** |\n| **Products** | Your catalogue, the same products WeldStash keeps stock of |\n| **Categories** | Groups of products, by hand or by rules |\n| **Discounts** | Discount codes and how often they were used |\n| **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |\n| **Analytics** | What you sold, what sells best and what was refunded, see [Analytics](/weldcommerce/analytics) |\n\nYou only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).",
           "title": "Where things are"
         },
         {
@@ -7268,6 +7334,39 @@
     },
     {
       "app": "WeldHR",
+      "description": "See your headcount, who joined and left, sickness absence and leave, per department, type of employment and leave type.",
+      "path": "/weldhr/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldHR sidebar shows how your team changes, on one page: how many people work for you, who joined and left, how much sickness there is and how much leave is taken.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldHR sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Headcount** | How many employees you have right now, people who are being onboarded, on leave or about to leave included. Terminated employees don't count. It doesn't change with the range. |\n| **New hires** | How many employees started in the range, by their start date. |\n| **Leavers** | How many employees left in the range, by their end date, up to today. |\n| **Sickness absence** | The share of the days people were employed in the range that they were reported sick. Lower is better. |\n| **Sick reports** | How many sick reports started in the range. |\n| **Leave days** | How many days the approved leave that starts in the range takes, rounded to whole days. |\n\nSickness absence counts calendar days, weekends included, and whole days: someone who works part-time or goes home sick at noon counts for a full day. It is a signal to follow over time, not the figure your occupational health service or statistics office calculates. An open sick report counts up to today.\n\nStart and end dates come from the employee record. An employee without an end date is not a leaver, even when their status is **Terminated**, so fill it in when someone leaves.\n\nBelow the numbers, charts show the new hires, leavers, sickness and leave over time. Bars show the headcount per department and employment type, the sickness and leavers per department, and the leave days per leave type.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-records-count",
+          "text": "The numbers cover the legal entity chosen at the top of the WeldHR sidebar, and only entities you have access to. To open Analytics at all, a role needs the WeldHR **Analytics** permission and permission to read employees. The sickness numbers also need permission to read sick reports, and the leave days permission to read leave; without it those numbers are left out. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose records count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Employees and departments](/weldhr/employees)\n- [Leave and sick reports](/weldhr/leave-and-absence)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldHR",
       "description": "Post news for your employees in WeldHR, choose who sees it, and check who has read it.",
       "path": "/weldhr/announcements",
       "sections": [
@@ -7465,7 +7564,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar group | Pages | For |\n| --- | --- | --- |\n| **My HR** | **Overview**, **Time off**, **Expenses**, **Schedule**, **Payroll**, **Tasks**, **Performance**, **Announcements** | Every employee, for their own records |\n| **Team** | **Dashboard**, **Employees**, **Announcements** | HR and managers |\n| **Time** | **Attendance**, **Absenteeism**, **Leave** | HR and managers |\n| **Expenses** | **Declarations** | HR, managers and finance |\n| **Payroll** | **Overview**, **Pay runs**, **Payroll employees**, **Filings** | Payroll staff |\n\nThe **Dashboard** shows the headcount, who is clocked in and on leave today, the leave requests waiting for approval, upcoming starts and who's on leave today.\n\nPeople who only have access to their own records see just the **My HR** group, and WeldHR opens on their **Overview**.",
+          "text": "| Sidebar group | Pages | For |\n| --- | --- | --- |\n| **My HR** | **Overview**, **Time off**, **Expenses**, **Schedule**, **Payroll**, **Tasks**, **Performance**, **Announcements** | Every employee, for their own records |\n| **Team** | **Dashboard**, **Employees**, **Announcements**, **Analytics** | HR and managers |\n| **Time** | **Attendance**, **Absenteeism**, **Leave** | HR and managers |\n| **Expenses** | **Declarations** | HR, managers and finance |\n| **Payroll** | **Overview**, **Pay runs**, **Payroll employees**, **Filings** | Payroll staff |\n\nThe **Dashboard** shows the headcount, who is clocked in and on leave today, the leave requests waiting for approval, upcoming starts and who's on leave today.\n\nPeople who only have access to their own records see just the **My HR** group, and WeldHR opens on their **Overview**.",
           "title": "Where things are"
         },
         {
@@ -7480,7 +7579,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Employees and departments](/weldhr/employees) | Add employees, link them to workspace accounts, personal data, departments |\n| [Announcements](/weldhr/announcements) | Post news to the team and see who read it |\n| [Attendance and shifts](/weldhr/attendance) | Clock-in records, shifts, open shifts, requests, CSV import |\n| [Leave and sick reports](/weldhr/leave-and-absence) | Leave requests, approvals, balances, leave types, sick reports |\n| [Expense declarations](/weldhr/expenses) | Review and pay out expense claims |\n| [My HR](/weldhr/my-hr) | What employees see and do themselves |\n| [Set up and run payroll](/weldhr/payroll) | Employers, pay schedules, payroll employees, pay runs, filings |\n| [Dutch payroll](/weldhr/payroll-nl) | Loonheffingen, SEPA payments and the loonaangifte |\n| [US payroll](/weldhr/payroll-us) | Federal and state taxes, NACHA payments and filings |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Employees and departments](/weldhr/employees) | Add employees, link them to workspace accounts, personal data, departments |\n| [Announcements](/weldhr/announcements) | Post news to the team and see who read it |\n| [Attendance and shifts](/weldhr/attendance) | Clock-in records, shifts, open shifts, requests, CSV import |\n| [Leave and sick reports](/weldhr/leave-and-absence) | Leave requests, approvals, balances, leave types, sick reports |\n| [Analytics](/weldhr/analytics) | Headcount, new hires and leavers, sickness absence and leave |\n| [Expense declarations](/weldhr/expenses) | Review and pay out expense claims |\n| [My HR](/weldhr/my-hr) | What employees see and do themselves |\n| [Set up and run payroll](/weldhr/payroll) | Employers, pay schedules, payroll employees, pay runs, filings |\n| [Dutch payroll](/weldhr/payroll-nl) | Loonheffingen, SEPA payments and the loonaangifte |\n| [US payroll](/weldhr/payroll-us) | Federal and state taxes, NACHA payments and filings |",
           "title": "Guides"
         },
         {
@@ -7718,7 +7817,7 @@
         },
         {
           "id": "what-the-dashboard-shows",
-          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
+          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n| WeldCommerce | **Analytics** in WeldCommerce |\n| WeldReach | **Analytics** in WeldReach |\n| WeldHR | **Analytics** in WeldHR |\n| WeldAds | **Analytics** in WeldAds |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
           "title": "What the dashboard shows"
         },
         {
@@ -9943,6 +10042,39 @@
     },
     {
       "app": "WeldReach",
+      "description": "See how your outreach does, with emails sent, replies, interested replies, reply rate, bounce rate and opt-outs per campaign and mailbox.",
+      "path": "/weldreach/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldReach sidebar shows what your outreach brings in, on one page: how much you sent, who replied, and which campaigns and mailboxes do best.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldReach sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Emails sent** | How many emails went out in the range, follow-ups and your answers from the inbox included. Warmup emails don't count. |\n| **Replies** | How many replies people wrote in the range, on the day each came in. Automatic replies and bounces don't count. |\n| **Interested replies** | How many of those replies are labelled **Interested** or **Meeting request**. |\n| **Reply rate** | The replies out of the emails sent in the range. |\n| **Bounce rate** | The prospects whose email bounced, out of the emails sent in the range. Lower is better. |\n| **Unsubscribed** | How many prospects opted out of a campaign in the range. |\n\nA reply counts on the day it comes in, so a reply to an email you sent before the range counts too. Both rates stop at 100%.\n\nBelow the numbers, charts show the emails sent and the replies day by day. Bars show the emails, replies and reply rate per campaign, the replies per label and the bounce rate per mailbox.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-campaigns-count",
+          "text": "Everyone who may open **Analytics** and read campaigns sees every campaign and mailbox. To open Analytics at all, a role needs the WeldReach **Analytics** permission; without permission to read campaigns the page stays empty. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose campaigns count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Campaigns](/weldreach/campaigns)\n- [Inbox and replies](/weldreach/inbox)\n- [Mailboxes and warmup](/weldreach/mailboxes-and-warmup)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldReach",
       "description": "Write a WeldReach sequence, add prospects and mailboxes, set the schedule, launch the campaign and follow the results.",
       "path": "/weldreach/campaigns",
       "sections": [
@@ -10069,12 +10201,12 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |\n\nSettings are in **Settings → Apps → WeldReach**.",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | Today's sending, replies, reply and bounce rates, a 14-day chart and the health of your mailboxes |\n| **Campaigns** | Your campaigns, their sequences, prospects, mailboxes, schedule and stats |\n| **Prospects** | Everyone you may email, in lists, with the result of the address check |\n| **Inbox** | Every reply to your campaigns, labelled and ready to answer |\n| **Mailboxes & domains** | The domains and mailboxes your campaigns send from, with their status and sending |\n| **Analytics** | What you sent and what came back, per campaign and mailbox |\n\nSettings are in **Settings → Apps → WeldReach**.",
           "title": "Where things are"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Connect a mailbox, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Mailboxes and warmup](/weldreach/mailboxes-and-warmup) | Connect a mailbox, sending limits and mailbox health |\n| [Prospects](/weldreach/prospects) | Add and import prospects, address checks and lists |\n| [Campaigns](/weldreach/campaigns) | Write the sequence, add prospects and mailboxes, schedule, launch and read the stats |\n| [Inbox and replies](/weldreach/inbox) | Labels, answering replies and adding people to WeldCRM |\n| [Analytics](/weldreach/analytics) | Emails sent, replies, reply and bounce rate per campaign and mailbox |\n| [WeldReach settings](/weldreach/settings) | Sender identity, sending defaults and suppression list |",
           "title": "Guides"
         },
         {

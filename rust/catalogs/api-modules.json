@@ -326,6 +326,7 @@
     "prefixes": [
       "/api/categories",
       "/api/commerce",
+      "/api/commerce-analytics",
       "/api/commerce-buyers",
       "/api/commerce-channels",
       "/api/commerce-company-settings",
@@ -624,7 +625,8 @@
     "prefixes": [
       "/api/ad-accounts",
       "/api/ad-campaigns",
-      "/api/ad-connections"
+      "/api/ad-connections",
+      "/api/ads-analytics"
     ],
     "rust": true,
     "rustOnly": false,

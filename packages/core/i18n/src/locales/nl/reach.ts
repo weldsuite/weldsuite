@@ -94,6 +94,7 @@ export const reach = {
     prospects: 'Prospects',
     inbox: 'Inbox',
     mailboxes: 'Mailboxen & domeinen',
+    analytics: 'Analyse',
     settings: 'Instellingen',
     setup: 'Instellen',
   },

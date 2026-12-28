@@ -9,13 +9,18 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+weldsuite-ads-domain = { workspace = true }
 weldsuite-analytics = { workspace = true }
 weldsuite-catalogs = { workspace = true }
+weldsuite-commerce-domain = { workspace = true }
 weldsuite-crm-domain = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-forms-domain = { workspace = true }
+weldsuite-hr-domain = { workspace = true }
+weldsuite-legal-entities = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
 weldsuite-permissions = { workspace = true }
+weldsuite-reach-domain = { workspace = true }
 weldsuite-sign-domain = { workspace = true }
 weldsuite-stash-domain = { workspace = true }
 jiff = { workspace = true }

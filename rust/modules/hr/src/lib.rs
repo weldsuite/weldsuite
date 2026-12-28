@@ -45,6 +45,7 @@ pub mod books;
 
 // Directory, lifecycle, declarations, absences, announcements, My HR (core).
 mod absences;
+mod analytics;
 mod announcements;
 mod assignments;
 mod custom_fields;
@@ -152,6 +153,7 @@ where
         .layer(gate.require([EMPLOYEES_SELF]));
     Router::new()
         .merge(dashboard::routes(gate))
+        .merge(analytics::routes(gate))
         .merge(employees::routes(gate))
         .merge(assignments::routes(gate))
         .merge(lifecycle::routes(gate))

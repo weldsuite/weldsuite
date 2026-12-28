@@ -70,6 +70,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Prospects', href: '/weldreach/prospects' },
           { title: 'Campaigns', href: '/weldreach/campaigns' },
           { title: 'Inbox and replies', href: '/weldreach/inbox' },
+          { title: 'Analytics', href: '/weldreach/analytics' },
           { title: 'WeldReach settings', href: '/weldreach/settings' },
         ],
       },
@@ -97,7 +98,10 @@ export const groups: Array<NavGroup> = [
       },
       {
         title: 'WeldAds',
-        links: [{ title: 'Overview', href: '/weldads' }],
+        links: [
+          { title: 'Overview', href: '/weldads' },
+          { title: 'Analytics', href: '/weldads/analytics' },
+        ],
       },
     ],
   },
@@ -344,6 +348,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Attendance and shifts', href: '/weldhr/attendance' },
           { title: 'Leave and sick reports', href: '/weldhr/leave-and-absence' },
           { title: 'Expense declarations', href: '/weldhr/expenses' },
+          { title: 'Analytics', href: '/weldhr/analytics' },
           { title: 'My HR', href: '/weldhr/my-hr' },
           { title: 'Set up and run payroll', href: '/weldhr/payroll' },
           { title: 'Dutch payroll', href: '/weldhr/payroll-nl' },
@@ -357,6 +362,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Products and categories', href: '/weldcommerce/products-and-categories' },
           { title: 'Orders and payments', href: '/weldcommerce/orders-and-payments' },
           { title: 'Online store', href: '/weldcommerce/online-store' },
+          { title: 'Analytics', href: '/weldcommerce/analytics' },
         ],
       },
       {

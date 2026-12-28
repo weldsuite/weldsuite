@@ -10,6 +10,9 @@ publish.workspace = true
 
 [dependencies]
 weldsuite-i18n = { workspace = true }
+# The app's Analytics overview (ADR EVT-023).
+weldsuite-analytics = { workspace = true }
+weldsuite-hr-domain = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-books-domain = { workspace = true }
 weldsuite-catalogs = { workspace = true }

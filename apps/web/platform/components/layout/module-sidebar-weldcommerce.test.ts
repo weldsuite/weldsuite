@@ -17,7 +17,7 @@ describe('WeldCommerce module menu', () => {
     expect(getModuleKey('/weldcommerce/online-store')).toBe('weldcommerce');
   });
 
-  it('lists the overview, the orders, the catalogue, the discounts and the online store, each behind its read permission', () => {
+  it('lists the overview, the orders, the catalogue, the discounts, the online store and the analytics, each behind its read permission', () => {
     expect(items(en).map((item) => [item.href, item.permission])).toEqual([
       ['/weldcommerce', undefined],
       ['/weldcommerce/orders', 'orders:read'],
@@ -25,6 +25,7 @@ describe('WeldCommerce module menu', () => {
       ['/weldcommerce/categories', 'categories:read'],
       ['/weldcommerce/discounts', 'discounts:read'],
       ['/weldcommerce/online-store', 'websites:read'],
+      ['/weldcommerce/analytics', 'weldcommerce:analytics:read'],
     ]);
   });
 
@@ -54,7 +55,7 @@ describe('WeldCommerce module menu', () => {
   });
 
   it('translates the section names', () => {
-    expect(items(en).map((item) => item.title)).toEqual(['Overview', 'Orders', 'Products', 'Categories', 'Discounts', 'Online store']);
+    expect(items(en).map((item) => item.title)).toEqual(['Overview', 'Orders', 'Products', 'Categories', 'Discounts', 'Online store', 'Analytics']);
     expect(items(nl as unknown as typeof en).map((item) => item.title)).toEqual([
       'Overzicht',
       'Orders',
@@ -62,6 +63,7 @@ describe('WeldCommerce module menu', () => {
       'Categorieën',
       'Kortingen',
       'Webwinkel',
+      'Analyse',
     ]);
   });
 });

@@ -11,24 +11,27 @@
 //! WeldInsights' dashboard does not come through here: the browser calls
 //! each app's `POST /api/<app>-analytics/metrics` with `headlines: true`.
 
-use jiff::Timestamp;
-use jiff::civil::Date;
 use serde_json::{Value, json};
+use weldsuite_ads_domain::analytics::{self as ads, AdsAnalytics};
 use weldsuite_analytics::{
-    AccessScope, AnalyticsAllowances, AnalyticsApp, AnalyticsError, MetricsRequest,
-    MetricsResponse, OverviewResponse, Preset, RangeKey, Run, Via, Window, load_analytics_plan,
-    workspace_time_zone,
+    AccessScope, AnalyticsApp, AnalyticsError, AppContext, MetricsRequest, MetricsResponse,
+    OverviewResponse, Served, Via,
 };
 use weldsuite_catalogs::permission_keys::{
-    ACTIVITIES_SCOPE_ALL, FORM_RESPONSES_READ, FORMS_MANAGE, LEADS_SCOPE_ALL,
-    OPPORTUNITIES_SCOPE_ALL, SIGN_ENVELOPES_MANAGE,
+    ABSENCES_READ, ACTIVITIES_SCOPE_ALL, AD_CAMPAIGNS_READ, EMPLOYEES_READ, FORM_RESPONSES_READ,
+    FORMS_MANAGE, LEADS_SCOPE_ALL, LEAVE_READ, OPPORTUNITIES_SCOPE_ALL, ORDERS_READ,
+    REACH_CAMPAIGNS_READ, SIGN_ENVELOPES_MANAGE,
 };
+use weldsuite_commerce_domain::analytics::{self as commerce, CommerceAnalytics};
 use weldsuite_crm_domain::analytics::{self as crm, CrmAnalytics, SeeAll};
 use weldsuite_db::PgPool;
 use weldsuite_forms_domain::analytics::{self as forms, FormsAccess, FormsAnalytics};
+use weldsuite_hr_domain::analytics::{self as hr, HrAnalytics};
+use weldsuite_legal_entities::EntityScopeCondition;
 use weldsuite_mail_domain::access::MailPrincipal;
 use weldsuite_mail_domain::analytics::{self as mail, MailAnalytics};
-use weldsuite_permissions::{Grants, has_app_permission};
+use weldsuite_permissions::{Grants, ResolvedPermissions, has_app_permission};
+use weldsuite_reach_domain::analytics::{self as reach, ReachAnalytics};
 use weldsuite_sign_domain::analytics::{self as sign, SignAnalytics};
 use weldsuite_stash_domain::analytics::{self as stash, StashAnalytics};
 
@@ -40,11 +43,25 @@ pub enum App {
     Stash,
     Forms,
     Sign,
+    Commerce,
+    Reach,
+    Hr,
+    Ads,
 }
 
 impl App {
     /// Every app with a catalogue, in the order WeldInsights lists them.
-    pub const ALL: [Self; 5] = [Self::Crm, Self::Mail, Self::Stash, Self::Forms, Self::Sign];
+    pub const ALL: [Self; 9] = [
+        Self::Crm,
+        Self::Mail,
+        Self::Stash,
+        Self::Forms,
+        Self::Sign,
+        Self::Commerce,
+        Self::Reach,
+        Self::Hr,
+        Self::Ads,
+    ];
 
     pub fn analytics(self) -> AnalyticsApp {
         match self {
@@ -53,6 +70,10 @@ impl App {
             Self::Stash => stash::APP,
             Self::Forms => forms::APP,
             Self::Sign => sign::APP,
+            Self::Commerce => commerce::APP,
+            Self::Reach => reach::APP,
+            Self::Hr => hr::APP,
+            Self::Ads => ads::APP,
         }
     }
 
@@ -83,25 +104,30 @@ impl App {
     /// what each metric counts, its groupings and filters.
     pub fn catalogue(self) -> Value {
         match self {
-            Self::Crm => crm::catalogue().json(),
-            Self::Mail => mail::catalogue().json(),
-            Self::Stash => stash::catalogue().json(),
-            Self::Forms => forms::catalogue().json(),
-            Self::Sign => sign::catalogue().json(),
+            Self::Crm => catalogue_json::<CrmAnalytics>(),
+            Self::Mail => catalogue_json::<MailAnalytics>(),
+            Self::Stash => catalogue_json::<StashAnalytics>(),
+            Self::Forms => catalogue_json::<FormsAnalytics>(),
+            Self::Sign => catalogue_json::<SignAnalytics>(),
+            Self::Commerce => catalogue_json::<CommerceAnalytics>(),
+            Self::Reach => catalogue_json::<ReachAnalytics>(),
+            Self::Hr => catalogue_json::<HrAnalytics>(),
+            Self::Ads => catalogue_json::<AdsAnalytics>(),
         }
     }
 
     /// The ids of its headline metrics, what WeldInsights shows of it.
     pub fn headlines(self) -> Vec<&'static str> {
-        let ids = |specs: &mut dyn Iterator<Item = &'static weldsuite_analytics::MetricSpec>| {
-            specs.map(|spec| spec.id).collect::<Vec<_>>()
-        };
         match self {
-            Self::Crm => ids(&mut crm::catalogue().headlines()),
-            Self::Mail => ids(&mut mail::catalogue().headlines()),
-            Self::Stash => ids(&mut stash::catalogue().headlines()),
-            Self::Forms => ids(&mut forms::catalogue().headlines()),
-            Self::Sign => ids(&mut sign::catalogue().headlines()),
+            Self::Crm => headline_ids::<CrmAnalytics>(),
+            Self::Mail => headline_ids::<MailAnalytics>(),
+            Self::Stash => headline_ids::<StashAnalytics>(),
+            Self::Forms => headline_ids::<FormsAnalytics>(),
+            Self::Sign => headline_ids::<SignAnalytics>(),
+            Self::Commerce => headline_ids::<CommerceAnalytics>(),
+            Self::Reach => headline_ids::<ReachAnalytics>(),
+            Self::Hr => headline_ids::<HrAnalytics>(),
+            Self::Ads => headline_ids::<AdsAnalytics>(),
         }
     }
 
@@ -109,21 +135,14 @@ impl App {
     pub fn listing(self) -> Value {
         json!({ "app": self.code(), "metrics": self.catalogue() })
     }
+}
 
-    /// The first day of the app's oldest record, where `all_time` starts.
-    async fn earliest_day(
-        self,
-        db: &PgPool,
-        zone: &jiff::tz::TimeZone,
-    ) -> Result<Option<Date>, AnalyticsError> {
-        Ok(match self {
-            Self::Crm => crm::earliest_day(db, zone).await?,
-            Self::Mail => mail::earliest_day(db, zone).await?,
-            Self::Stash => stash::earliest_day(db, zone).await?,
-            Self::Forms => forms::earliest_day(db, zone).await?,
-            Self::Sign => sign::earliest_day(db, zone).await?,
-        })
-    }
+fn catalogue_json<Ctx: AppContext>() -> Value {
+    Ctx::catalogue().json()
+}
+
+fn headline_ids<Ctx: AppContext>() -> Vec<&'static str> {
+    Ctx::catalogue().headlines().map(|spec| spec.id).collect()
 }
 
 /// Who asks, and through what.
@@ -167,47 +186,12 @@ impl Asker<'_> {
         self.user_id.map(str::to_owned)
     }
 
-    /// The range in the workspace's zone.
-    async fn window(
-        &self,
-        app: App,
-        range: Option<&str>,
-        compare: bool,
-    ) -> Result<Window, AnalyticsError> {
-        let range = RangeKey::parse(range)?;
-        let zone = workspace_time_zone(self.db).await?;
-        let earliest = if range == RangeKey::Preset(Preset::AllTime) {
-            app.earliest_day(self.db, &zone).await?
-        } else {
-            None
-        };
-        Ok(Window::resolve(
-            range,
-            zone,
-            Timestamp::now(),
-            earliest,
-            compare,
-        ))
-    }
-
-    /// The workspace's analytics allowances; the free plan's when the plan
-    /// can't be read.
-    async fn plan(&self) -> AnalyticsAllowances {
-        let free = AnalyticsAllowances {
-            history_months: Some(12),
-            report_builder: false,
-            scheduled_reports: false,
-            exports: false,
-        };
-        let Some(master) = self.master else {
-            return free;
-        };
-        match load_analytics_plan(master, self.workspace_id).await {
-            Ok(allowances) => allowances,
-            Err(error) => {
-                tracing::warn!(%error, "[insights-domain] the plan could not be read; free plan's analytics");
-                free
-            }
+    /// `ctx`'s metrics for this caller.
+    fn served<Ctx>(&self, (ctx, scope): (Ctx, AccessScope)) -> Served<Ctx> {
+        Served {
+            ctx,
+            scope,
+            master: self.master.cloned(),
         }
     }
 
@@ -264,6 +248,94 @@ impl Asker<'_> {
             sign::scope(self.workspace_id, self.owner(), self.via, see_all),
         )
     }
+
+    /// WeldCommerce: every order to whoever may read orders.
+    fn commerce(&self) -> (CommerceAnalytics, AccessScope) {
+        (
+            CommerceAnalytics {
+                db: self.db.clone(),
+                orders: self.holds(ORDERS_READ, App::Commerce),
+            },
+            commerce::scope(self.workspace_id, self.owner(), self.via),
+        )
+    }
+
+    /// WeldReach: no record is kept from anyone who may open the app.
+    fn reach(&self) -> (ReachAnalytics, AccessScope) {
+        (
+            ReachAnalytics {
+                db: self.db.clone(),
+                campaigns: self.holds(REACH_CAMPAIGNS_READ, App::Reach),
+            },
+            reach::scope(self.workspace_id, self.owner(), self.via),
+        )
+    }
+
+    /// WeldHR: the employees of the legal entities where they act with their
+    /// workspace role, and the records they may read of them; a caller
+    /// without a user, every entity's.
+    async fn hr(&self) -> Result<(HrAnalytics, AccessScope), AnalyticsError> {
+        let entities = match (self.user_id, self.grants) {
+            (Some(user), Some(grants)) => {
+                let permissions = ResolvedPermissions {
+                    permissions: grants.permissions.clone(),
+                    denies: grants.denies.clone(),
+                    ..ResolvedPermissions::default()
+                };
+                hr::entities_of(self.db, user, permissions).await?
+            }
+            // Someone whose permissions we don't know: nobody's records.
+            (Some(_), None) => EntityScopeCondition::Nothing,
+            (None, _) => EntityScopeCondition::All,
+        };
+        let ctx = HrAnalytics {
+            db: self.db.clone(),
+            entities,
+            employees: self.holds(EMPLOYEES_READ, App::Hr),
+            absences: self.holds(ABSENCES_READ, App::Hr),
+            leave: self.holds(LEAVE_READ, App::Hr),
+        };
+        let scope = ctx.scope(self.workspace_id, self.owner(), self.via);
+        Ok((ctx, scope))
+    }
+
+    /// WeldAds: every campaign to whoever may read campaigns.
+    fn ads(&self) -> (AdsAnalytics, AccessScope) {
+        (
+            AdsAnalytics {
+                db: self.db.clone(),
+                campaigns: self.holds(AD_CAMPAIGNS_READ, App::Ads),
+            },
+            ads::scope(self.workspace_id, self.owner(), self.via),
+        )
+    }
+}
+
+/// `app`'s metrics for `asker` ([`Served`]), as `$served` in `$answer`: each
+/// app has its own context type.
+macro_rules! with_app {
+    ($asker:expr, $app:expr, $served:ident => $answer:expr) => {{
+        if !$asker.may_read($app) {
+            return Err(AnalyticsError::Forbidden);
+        }
+        macro_rules! answer {
+            ($caller:expr) => {{
+                let $served = $asker.served($caller);
+                $answer
+            }};
+        }
+        match $app {
+            App::Crm => answer!($asker.crm()),
+            App::Mail => answer!($asker.mail().await?),
+            App::Stash => answer!($asker.stash()),
+            App::Forms => answer!($asker.forms().await?),
+            App::Sign => answer!($asker.sign()),
+            App::Commerce => answer!($asker.commerce()),
+            App::Reach => answer!($asker.reach()),
+            App::Hr => answer!($asker.hr().await?),
+            App::Ads => answer!($asker.ads()),
+        }
+    }};
 }
 
 /// `POST /v1/analytics/query`, MCP's `get_analytics_metric` and WeldAgent's:
@@ -274,51 +346,7 @@ pub async fn metrics(
     app: App,
     request: &MetricsRequest,
 ) -> Result<MetricsResponse, AnalyticsError> {
-    if !asker.may_read(app) {
-        return Err(AnalyticsError::Forbidden);
-    }
-    request.check()?;
-    let window = asker
-        .window(app, request.range.as_deref(), request.compare())
-        .await?;
-    let plan = asker.plan().await;
-    macro_rules! answer {
-        ($catalogue:expr, $ctx:expr, $scope:expr) => {
-            $catalogue
-                .metrics(
-                    &Run {
-                        ctx: &$ctx,
-                        scope: &$scope,
-                        window: &window,
-                        plan: &plan,
-                    },
-                    request,
-                )
-                .await
-        };
-    }
-    match app {
-        App::Crm => {
-            let (ctx, scope) = asker.crm();
-            answer!(crm::catalogue(), ctx, scope)
-        }
-        App::Mail => {
-            let (ctx, scope) = asker.mail().await?;
-            answer!(mail::catalogue(), ctx, scope)
-        }
-        App::Stash => {
-            let (ctx, scope) = asker.stash();
-            answer!(stash::catalogue(), ctx, scope)
-        }
-        App::Forms => {
-            let (ctx, scope) = asker.forms().await?;
-            answer!(forms::catalogue(), ctx, scope)
-        }
-        App::Sign => {
-            let (ctx, scope) = asker.sign();
-            answer!(sign::catalogue(), ctx, scope)
-        }
-    }
+    with_app!(asker, app, served => served.metrics(request).await)
 }
 
 /// `app`'s whole overview page for the asker, as its
@@ -329,48 +357,7 @@ pub async fn overview(
     range: Option<&str>,
     compare: bool,
 ) -> Result<OverviewResponse, AnalyticsError> {
-    if !asker.may_read(app) {
-        return Err(AnalyticsError::Forbidden);
-    }
-    let window = asker.window(app, range, compare).await?;
-    let plan = asker.plan().await;
-    macro_rules! answer {
-        ($catalogue:expr, $layout:expr, $ctx:expr, $scope:expr) => {
-            $catalogue
-                .overview(
-                    &Run {
-                        ctx: &$ctx,
-                        scope: &$scope,
-                        window: &window,
-                        plan: &plan,
-                    },
-                    &$layout,
-                )
-                .await
-        };
-    }
-    match app {
-        App::Crm => {
-            let (ctx, scope) = asker.crm();
-            answer!(crm::catalogue(), crm::LAYOUT, ctx, scope)
-        }
-        App::Mail => {
-            let (ctx, scope) = asker.mail().await?;
-            answer!(mail::catalogue(), mail::LAYOUT, ctx, scope)
-        }
-        App::Stash => {
-            let (ctx, scope) = asker.stash();
-            answer!(stash::catalogue(), stash::LAYOUT, ctx, scope)
-        }
-        App::Forms => {
-            let (ctx, scope) = asker.forms().await?;
-            answer!(forms::catalogue(), forms::LAYOUT, ctx, scope)
-        }
-        App::Sign => {
-            let (ctx, scope) = asker.sign();
-            answer!(sign::catalogue(), sign::LAYOUT, ctx, scope)
-        }
-    }
+    with_app!(asker, app, served => served.overview(range, compare).await)
 }
 
 #[cfg(test)]
@@ -502,5 +489,18 @@ mod tests {
         assert!(key.crm().1.sees_all());
         assert!(key.sign().1.sees_all());
         assert!(key.stash().1.sees_all());
+        assert!(key.commerce().0.orders);
+        assert!(key.ads().0.campaigns);
+        let (hr, scope) = key.hr().await.expect("no database is read");
+        assert!(hr.employees && hr.absences && hr.leave);
+        assert!(scope.sees_all());
+
+        // Analytics alone opens no orders and no campaigns.
+        let analyst = grants(&["weldcommerce:analytics:read", "weldads:analytics:read"]);
+        let member = asker(&db, Some(&analyst));
+        assert!(!member.commerce().0.orders);
+        assert!(!member.ads().0.campaigns);
+        let seller = grants(&["orders:read"]);
+        assert!(asker(&db, Some(&seller)).commerce().0.orders);
     }
 }

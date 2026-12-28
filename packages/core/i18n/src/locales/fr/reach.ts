@@ -80,6 +80,7 @@ export const reach = {
     prospects: 'Prospects',
     inbox: 'Boîte de réception',
     mailboxes: 'Boîtes mail et domaines',
+    analytics: 'Analyse',
     settings: 'Paramètres',
     setup: 'Configuration',
   },
