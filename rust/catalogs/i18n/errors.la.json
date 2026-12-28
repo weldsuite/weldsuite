@@ -616,6 +616,7 @@
   "Failed to dismiss checklist": "Index inspiciendorum dimitti non potuit",
   "Failed to download attachment": "Adnexum deponi non potuit",
   "Failed to duplicate chart": "Tabula duplicari non potuit",
+  "Failed to duplicate folder": "Plica duplicari non potuit",
   "Failed to duplicate report": "Relatio duplicari non potuit",
   "Failed to duplicate rule": "Regula duplicari non potuit",
   "Failed to duplicate template": "Exemplar formae duplicari non potuit",

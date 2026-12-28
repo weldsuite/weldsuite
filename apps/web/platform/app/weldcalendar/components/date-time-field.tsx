@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { format } from 'date-fns';
 import { Button } from '@weldsuite/ui/components/button';
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { cn } from '@/lib/utils';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { WEEK_STARTS_ON, formatClock } from '../lib/calendar-format';
 import type { TimeFormat } from '../lib/calendar-format';
 
@@ -22,7 +22,7 @@ const atMinutes = (day: Date, minutes: number) => {
 
 /** "Mon, Oct 5"; a date in another year trades the weekday for the year ("Oct 5, 2027") to stay as short. */
 function formatDay(date: Date): string {
-  return format(date, date.getFullYear() === new Date().getFullYear() ? 'EEE, MMM d' : 'MMM d, yyyy');
+  return formatLocalized(date, date.getFullYear() === new Date().getFullYear() ? 'EEE, MMM d' : 'MMM d, yyyy');
 }
 
 /**

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { AtSign, Check, PhoneMissed, Reply, User, type LucideIcon } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { cn } from '@/lib/utils';
@@ -112,7 +113,7 @@ export default function ActivityPage() {
     return v ?? 'all';
   }, [activeFilters]);
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useChatActivity(serverFilter);
   const { mutate: markRead } = useMarkActivityRead();
   const { data: membersData } = useWorkspaceMembers();
@@ -350,6 +351,14 @@ export default function ActivityPage() {
       <span className="hidden md:inline">{t.markAllRead}</span>
     </Button>
   );
+
+  if (isError && !data) {
+    return (
+      <div className="flex-1 p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">

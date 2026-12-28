@@ -24,7 +24,9 @@ use weldsuite_schema::tenant::{
     sheet_versions, sheets, whiteboards,
 };
 
-use crate::drive_access::{DriveFileRef, is_module_file, moved_item_access, new_item_access};
+use crate::drive_access::{
+    DriveFileRef, DriveGeneralAccess, asked_item_access, is_module_file, moved_item_access,
+};
 
 /// A row as Drizzle returns it: the entity serializes as the TypeScript
 /// route's JSON.
@@ -228,6 +230,8 @@ pub struct NewFile {
     pub entity_id: Option<String>,
     pub metadata: Option<Value>,
     pub uploaded_by_id: String,
+    /// Who else may open it; `None` for the default. Not for a record's file.
+    pub general_access: Option<DriveGeneralAccess>,
 }
 
 /// `a || null`: JavaScript's falsy strings (empty) are no value.
@@ -258,7 +262,7 @@ pub async fn create_file(db: &PgPool, file: &NewFile, now: &str) -> Result<Value
     let general_access = match truthy(file.entity_type.as_ref()) {
         // A record's file: its module decides who opens it.
         Some(_) => None,
-        None => new_item_access(db, folder_id),
+        None => asked_item_access(db, file.general_access, folder_id),
     };
     let db = orm(db);
     files_table::Entity::insert(files_table::ActiveModel {

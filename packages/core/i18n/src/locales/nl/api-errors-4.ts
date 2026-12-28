@@ -261,6 +261,7 @@ export const apiErrors: Record<string, string> = {
   "This file is already a spreadsheet": "Dit bestand is al een spreadsheet",
   "This file type is not allowed": "Dit bestandstype is niet toegestaan",
   "This folder holds files you cannot change, so it cannot be deleted permanently. Their owners can move or delete them first": "Deze map bevat bestanden die je niet kunt wijzigen en kan dus niet definitief worden verwijderd. De eigenaren kunnen ze eerst verplaatsen of verwijderen",
+  "This folder is too large to duplicate at once": "Deze map is te groot om in één keer te dupliceren",
   "This form cannot send emails right now. Try again later.": "Dit formulier kan nu geen e-mails versturen. Probeer het later opnieuw.",
   "This form does not ask for a verified email.": "Dit formulier vraagt niet om een geverifieerd e-mailadres.",
   "This form has no published version to go back to.": "Dit formulier heeft geen gepubliceerde versie om naar terug te gaan.",

@@ -3,6 +3,7 @@ import { Navigate } from '@tanstack/react-router';
 import { BookOpen, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useCan } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
 import { useRouter } from '@/lib/router';
@@ -25,10 +26,10 @@ export default function WeldKnowIndexPage() {
   const t = getTranslations('weldknow');
   const router = useRouter();
   const canCreate = useCan('knowledge:create');
-  const { data: spacesData, isLoading: spacesLoading } = useKnowledgeSpaces();
+  const { data: spacesData, isLoading: spacesLoading, refetch: refetchSpaces } = useKnowledgeSpaces();
   // `isFetching`, not `isLoading`: after a delete this route mounts while the
   // tree is being refetched, and the stale tree still lists the deleted page.
-  const { data: treeData, isFetching: treeFetching } = useKnowledgePageTree();
+  const { data: treeData, isFetching: treeFetching, refetch: refetchTree } = useKnowledgePageTree();
   const createPage = useCreateKnowledgePage();
   const [showCreateSpace, setShowCreateSpace] = useState(false);
 
@@ -55,6 +56,20 @@ export default function WeldKnowIndexPage() {
     spaces.find((s) => s.kind === 'personal' && s.canWrite) ?? spaces.find((s) => s.canWrite);
 
   if (treeFetching || spacesLoading) return <WeldKnowPageSkeleton />;
+
+  // Not loaded is not the same as nothing there.
+  if (!spacesData || !treeData) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <ErrorState
+          onRetry={() => {
+            void refetchSpaces();
+            void refetchTree();
+          }}
+        />
+      </div>
+    );
+  }
 
   if (latestPageId) {
     return <Navigate to="/weldknow/page/$pageId" params={{ pageId: latestPageId }} replace />;

@@ -62,6 +62,14 @@ export const welddrive = {
   /** A document opened in the full-screen or project editor that couldn't be read. */
   documentLoadFailed: "This document couldn't be loaded. Nothing in it has changed. Try again in a moment.",
 
+  documentStatus: {
+    saving: 'Saving…',
+    saved: 'Saved',
+    notSaved: 'Not saved',
+    saveAgain: 'Save again',
+    leftUnsaved: "Your last changes to the document couldn't be saved",
+  },
+
   toolbar: {
     back: 'Back',
     sort: 'Sort',
@@ -568,6 +576,9 @@ export const welddrive = {
     onlyDriveFilesDeleted: 'Only Drive files can be deleted',
     movedToTrash: 'Moved to trash',
     failedToMoveToTrash: 'Failed to move to trash',
+    duplicatingFolder: 'Duplicating {name}…',
+    itemNotCopied: "1 item couldn't be copied",
+    itemsNotCopied: "{count} items couldn't be copied",
     folderDuplicated: 'Folder duplicated',
     failedToDuplicateFolder: 'Failed to duplicate folder',
     fileRestored: 'File restored',
@@ -618,6 +629,8 @@ export const welddrive = {
     moveToTrash: {
       title: 'Move to trash',
       description: '"{name}" will be moved to trash. You can restore it later from the trash.',
+      descriptionOne: 'The selected item will be moved to trash. You can restore it later from the trash.',
+      descriptionMany: 'The {count} selected items will be moved to trash. You can restore them later from the trash.',
       confirmLabel: 'Move to trash',
     },
     renameFile: {

@@ -79,6 +79,7 @@ import { FilterPills } from '@/components/entity-list';
 import type { FilterConfig, ActiveFilter } from '@/components/entity-list';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatShortDateNow } from '@/lib/i18n/date-locale';
+import { ListLoadError } from '@/app/weldflow/components/list-load-error';
 import { useStageLabel } from '@/app/weldflow/lib/stage-labels';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { buildStatusToStageId } from '@/app/weldflow/lib/stage-resolution';
@@ -1658,6 +1659,7 @@ const ALL_OPEN = 'all';
  * the next planned one.
  */
 export default function Page() {
+  const { t } = useI18n();
   const params = useParams();
   const projectId = params.projectId as string;
   const pathname = usePathname();
@@ -1682,6 +1684,11 @@ export default function Page() {
   // Wait for the delivery setting and the sprint list, so the board loads once, for the right sprint.
   const waiting = delivery.isLoading || (delivery.usesSprints && sprints.isLoading);
   if (waiting) return <FlowProjectBoardSkeleton />;
+  // Without the sprint list the board can't tell which sprint to show. Mounting it anyway
+  // asks for the list again, which put this page back to loading, over and over.
+  if (delivery.usesSprints && sprints.isError && !sprints.data) {
+    return <ListLoadError message={t.projects.pipeline.failedToLoadData} retryLabel={t.projects.tasks.retry} onRetry={() => void sprints.refetch()} />;
+  }
 
   return (
     <div className="h-full min-h-0 flex flex-col">

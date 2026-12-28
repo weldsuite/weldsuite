@@ -77,6 +77,7 @@ describe('a project’s invoicing figures', () => {
     api.get.mockResolvedValue({ data: { ...finance, unbilled: [], unbilledCosts: [] } });
     const { unmount } = renderWithProviders(<ProjectInvoicingPage />);
     await screen.findByText(copy.invoiced);
+    expect(screen.getByText(copy.unbilled).closest('[data-slot="card"]')).toHaveTextContent('0 h');
     expect(screen.queryByRole('link', { name: copy.createInvoice })).not.toBeInTheDocument();
     unmount();
 

@@ -33,6 +33,8 @@ export function rememberClip(json: string): void {
 
 /** Pastes what was last copied in this editor, moved a little more each time; false when there is nothing. */
 export function pasteRemembered(ctl: SlidesController): boolean {
+  const slides = lastClip ? parseSlides(lastClip.json) : null;
+  if (slides) return ctl.pasteSlides(slides);
   const copied = lastClip ? parseClip(lastClip.json) : null;
   if (!lastClip || !copied) return false;
   lastClip.times++;
@@ -50,6 +52,23 @@ export function copySelection(ctl: SlidesController): { json: string; text: stri
     .filter(Boolean);
   const clip: Clip = { v: 2, ...copied };
   return { json: JSON.stringify(clip), text: texts.join('\n\n') };
+}
+
+/** The slides selected in the list as clipboard data: they are named by id, and pasted as copies into the same deck. */
+export function copySlides(ctl: SlidesController): string {
+  return JSON.stringify({ v: 2, slides: ctl.selectedSlides });
+}
+
+/** The slides copied to the clipboard, or null when it holds something else. */
+export function parseSlides(json: string): string[] | null {
+  try {
+    const value = JSON.parse(json) as { v?: unknown; slides?: unknown };
+    if (value?.v !== 2 || !Array.isArray(value.slides)) return null;
+    const ids = value.slides.filter((id): id is string => typeof id === 'string');
+    return ids.length ? ids : null;
+  } catch {
+    return null;
+  }
 }
 
 function isElement(value: unknown): value is ElementNode {

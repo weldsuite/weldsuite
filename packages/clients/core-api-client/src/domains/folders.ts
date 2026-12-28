@@ -9,6 +9,7 @@ import type {
   CreateFolderInput,
   UpdateDriveFolderInput,
   DriveFolder,
+  DuplicatedFolder,
 } from '../schemas/folders';
 import type { DriveItemSharing, ShareDriveItemInput } from '../schemas/drive-shares';
 
@@ -29,6 +30,10 @@ export function createFoldersApi(api: ClientApi) {
     },
     update(id: string, input: UpdateDriveFolderInput): Promise<DataResponse<DriveFolder>> {
       return api.patch<DataResponse<DriveFolder>>(`/folders/${id}`, input);
+    },
+    /** Copies the folder, as `name` next to it, with the files and folders in it the caller can see. */
+    duplicate(id: string, input: { name: string }): Promise<DataResponse<DuplicatedFolder>> {
+      return api.post<DataResponse<DuplicatedFolder>>(`/folders/${id}/duplicate`, input);
     },
     delete(id: string): Promise<DataResponse<{ deleted: boolean }>> {
       return api.delete<DataResponse<{ deleted: boolean }>>(`/folders/${id}`);

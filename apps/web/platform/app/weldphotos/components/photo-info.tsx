@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Aperture, CalendarDays, FileImage, MapPin } from 'lucide-react';
 import type { Photo } from '@weldsuite/app-api-client/schemas/photos';
@@ -27,8 +27,33 @@ export function PhotoInfo({ photo }: Readonly<{ photo: Photo }>) {
   const [description, setDescription] = useState(photo.description ?? '');
   const [takenAt, setTakenAt] = useState(fieldDate(photo.takenAt));
 
+  // What is stored, or on its way there, so nothing is sent twice.
+  const saved = useRef({ description: photo.description ?? '', takenAt: fieldDate(photo.takenAt) });
   const save = (input: Parameters<typeof update.mutate>[0]['input']) =>
-    update.mutate({ id: photo.id, input }, { onError: () => toast.error(t.weldphotos.errors.save) });
+    // Not `mutate`'s own `onError`: that stays silent once the viewer has closed.
+    void update.mutateAsync({ id: photo.id, input }).catch(() => toast.error(t.weldphotos.errors.save));
+
+  const saveDescription = () => {
+    const next = description.trim();
+    if (!canEdit || next === saved.current.description) return;
+    saved.current.description = next;
+    save({ description: next || null });
+  };
+  const saveTakenAt = () => {
+    if (!canEdit || !takenAt || takenAt === saved.current.takenAt) return;
+    saved.current.takenAt = takenAt;
+    save({ takenAt: `${takenAt}:00.000Z` });
+  };
+
+  // Escape, or going to the next photo, takes the fields away without a blur: what was typed is saved then.
+  const saveAll = useRef(() => undefined as void);
+  useEffect(() => {
+    saveAll.current = () => {
+      saveDescription();
+      saveTakenAt();
+    };
+  });
+  useEffect(() => () => saveAll.current(), []);
 
   const facts = [
     photo.width && photo.height ? `${photo.width} × ${photo.height}` : null,
@@ -47,9 +72,7 @@ export function PhotoInfo({ photo }: Readonly<{ photo: Photo }>) {
             rows={3}
             placeholder={texts.descriptionPlaceholder}
             onChange={(event) => setDescription(event.target.value)}
-            onBlur={() => {
-              if (description.trim() !== (photo.description ?? '')) save({ description: description.trim() || null });
-            }}
+            onBlur={saveDescription}
           />
         </div>
       ) : (
@@ -64,8 +87,8 @@ export function PhotoInfo({ photo }: Readonly<{ photo: Photo }>) {
             value={takenAt}
             onChange={(event) => setTakenAt(event.target.value)}
             onBlur={() => {
-              if (!takenAt) setTakenAt(fieldDate(photo.takenAt));
-              else if (takenAt !== fieldDate(photo.takenAt)) save({ takenAt: `${takenAt}:00.000Z` });
+              if (takenAt) saveTakenAt();
+              else setTakenAt(saved.current.takenAt);
             }}
           />
         </div>

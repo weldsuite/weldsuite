@@ -35,12 +35,6 @@ function maskedCredentials(carrier: CarrierAccount): string {
     .join(' · ');
 }
 
-/** The credentials column: nothing to show on WeldSuite's contract. */
-function credentialsText(carrier: CarrierAccount, noCredentials: string): string {
-  if (carrier.contract === 'weldsuite') return '—';
-  return carrier.hasCredentials ? maskedCredentials(carrier) : noCredentials;
-}
-
 /** The carrier accounts table's columns. */
 function carrierColumns(): ListTableColumn<CarrierAccount>[] {
   const ts = getTranslations('weldstash').shipping;
@@ -49,35 +43,43 @@ function carrierColumns(): ListTableColumn<CarrierAccount>[] {
     {
       id: 'carrier',
       header: t.colCarrier,
-      width: 'w-[130px]',
+      width: 'w-[110px]',
       cell: (row) => <span className="font-medium">{row.carrierName}</span>,
     },
-    { id: 'name', header: t.colName, cell: (row) => <span className="truncate">{row.name}</span> },
+    {
+      id: 'name',
+      header: t.colName,
+      width: 'min-w-[120px] flex-1',
+      // The saved credentials sit under the name: a column of their own does not fit the settings width.
+      cell: (row) => (
+        <div className="min-w-0">
+          <p className="truncate">{row.name}</p>
+          {row.contract !== 'weldsuite' && (
+            <p className="truncate font-mono text-xs text-muted-foreground">
+              <span className="sr-only">{t.colCredentials}: </span>
+              {row.hasCredentials ? maskedCredentials(row) : t.noCredentials}
+            </p>
+          )}
+        </div>
+      ),
+    },
     {
       id: 'contract',
       header: t.colContract,
-      width: 'w-[160px]',
+      width: 'w-[130px]',
+      className: 'hidden @lg:flex',
       cell: (row) => <SoftBadge tone={row.contract === 'weldsuite' ? 'success' : 'neutral'}>{ts.contracts[row.contract]}</SoftBadge>,
     },
     {
       id: 'status',
       header: t.colStatus,
-      width: 'w-[210px]',
+      width: 'w-[150px]',
+      className: 'hidden @md:flex',
       cell: (row) => (
         <span className="flex flex-wrap gap-1">
           {row.isDefault ? <SoftBadge tone="success">{t.default}</SoftBadge> : null}
           <SoftBadge tone={row.isActive ? 'neutral' : 'warning'}>{row.isActive ? t.active : t.inactive}</SoftBadge>
           {row.settings.sandbox ? <SoftBadge tone="warning">{t.sandbox}</SoftBadge> : null}
-        </span>
-      ),
-    },
-    {
-      id: 'credentials',
-      header: t.colCredentials,
-      width: 'w-[220px]',
-      cell: (row) => (
-        <span className="truncate font-mono text-xs text-muted-foreground">
-          {credentialsText(row, t.noCredentials)}
         </span>
       ),
     },
@@ -158,7 +160,7 @@ export function CarriersSection() {
         <ListTable<CarrierAccount>
           columns={columns}
           data={rows}
-          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          className="@container overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
           emptyMessage={<span className="text-sm">{t.empty}</span>}
           headerWhenEmpty
           rowKey={(row) => row.id}

@@ -5,7 +5,7 @@ import type { Meeting } from '@/hooks/queries/use-weldmeet-queries';
 
 let granted: string[];
 let meetings: Partial<Meeting>[];
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => vi.fn() }));
 vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
   useMeetings: () => ({ data: { data: meetings }, isLoading: false }),
   useCancelMeeting: () => ({ mutateAsync: vi.fn() }),

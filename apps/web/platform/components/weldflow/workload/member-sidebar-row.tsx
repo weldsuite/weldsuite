@@ -23,7 +23,7 @@ export interface MemberSidebarRowProps {
 
 /**
  * A member in the member list of the workload views (timeline and capacity):
- * chevron, avatar, name and figures. Clicking the row opens what the member carries.
+ * chevron, avatar (not on a phone, where the name needs the room), name and figures. Clicking the row opens what the member carries.
  */
 export function MemberSidebarRow({
   userId,
@@ -45,12 +45,12 @@ export function MemberSidebarRow({
         aria-expanded={isExpanded}
         aria-label={toggleLabel}
         onClick={onToggle}
-        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 text-left"
+        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 text-left max-md:gap-2 max-md:pr-1 max-md:pl-2"
       >
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground transition-colors hover:bg-black/5 dark:hover:bg-white/5">
           {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
         </span>
-        <MemberAvatar userId={userId} name={name} picture={image} className="-ml-1 h-[30px] w-[30px]" fallbackClassName="text-xs" />
+        <MemberAvatar userId={userId} name={name} picture={image} className="-ml-1 h-[30px] w-[30px] max-md:hidden" fallbackClassName="text-xs" />
         <span className="-ml-1 block min-w-0 flex-1 -space-y-px">
           <span className="block truncate text-sm font-medium">{name}</span>
           {subtitle ? <span className="block truncate text-xs text-muted-foreground">{subtitle}</span> : null}

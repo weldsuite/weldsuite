@@ -119,6 +119,7 @@ export const helpdesk = {
       notSet: {
         title: 'No business hours are set',
         description: 'Until you save them, SLA policies set to "Helpdesk business hours" count around the clock, nights, weekends and holidays included.',
+        saveShown: 'Save these hours',
       },
       slaNote: 'Policies choose which hours they count on under',
       slaLink: 'SLA policies',

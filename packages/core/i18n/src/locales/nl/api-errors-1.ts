@@ -592,6 +592,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to dismiss checklist": "Checklist sluiten mislukt",
   "Failed to download attachment": "Bijlage downloaden mislukt",
   "Failed to duplicate chart": "Grafiek dupliceren mislukt",
+  "Failed to duplicate folder": "Map dupliceren mislukt",
   "Failed to duplicate report": "Rapport dupliceren mislukt",
   "Failed to duplicate rule": "Regel dupliceren mislukt",
   "Failed to serve the app icon": "Het app-pictogram kon niet worden geleverd",

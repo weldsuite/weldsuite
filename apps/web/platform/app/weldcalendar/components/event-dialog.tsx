@@ -28,6 +28,7 @@ import {
 import { DateTimeField } from './date-time-field';
 import { LocationAutocomplete } from './location-autocomplete';
 import { GuestSearchInput } from './guest-search-input';
+import { inviteGuestId, readPendingGuest } from './guest-invite';
 import {
   useCreateCalendarEvent,
   useUpdateCalendarEvent,
@@ -302,6 +303,24 @@ export function EventDialog({ open, onOpenChange, event, defaultStart, defaultEn
     }
   };
 
+  /** The guests as the API takes them; null when the text in the guest field is not an address yet. */
+  const guestsToSave = (listed: readonly FormAttendee[]): NonNullable<CalendarEventInput['attendees']> | null => {
+    // An address typed in the guest field counts, also when it wasn't picked from the list.
+    const pending = readPendingGuest(guestSearch, listed.map((a) => a.email));
+    if (pending.unclear) {
+      toast.error(t.eventDialog.invalidGuestEmail);
+      setGuestsActive(true);
+      return null;
+    }
+    const invited: FormAttendee[] = pending.email ? [...listed, { email: pending.email }] : [...listed];
+    return invited.map((a) => ({
+      email: a.email,
+      name: a.name ?? undefined,
+      status: a.status ?? undefined,
+      role: a.role ?? undefined,
+    }));
+  };
+
   const onSubmit = async (values: EventFormValues) => {
     const times = normalizeEventTimes(values.startTime, values.endTime, values.allDay);
     if (!times.ok) {
@@ -312,16 +331,12 @@ export function EventDialog({ open, onOpenChange, event, defaultStart, defaultEn
       return;
     }
 
+    const guests = guestsToSave(values.attendees ?? []);
+    if (!guests) return;
+
     // Editing: '' (not undefined) is what clears a value the user emptied.
     const clearable = (next: string | null | undefined, previous: string | null | undefined) =>
       next || (isEdit && previous ? '' : undefined);
-
-    const guests = (values.attendees ?? []).map((a) => ({
-      email: a.email,
-      name: a.name ?? undefined,
-      status: a.status ?? undefined,
-      role: a.role ?? undefined,
-    }));
 
     const payload: CalendarEventInput = {
       calendarId: values.calendarId || defaultCalendarId,
@@ -346,25 +361,19 @@ export function EventDialog({ open, onOpenChange, event, defaultStart, defaultEn
       attendees: isEdit || guests.length ? guests : undefined,
     };
 
-    if (isEdit && event?.id) {
-      if (hasAttendees || guests.length > 0) {
-        // Added / removed guests count too: the dialog is how the user decides
-        // whether they are mailed. The meeting is created after it is answered.
-        setPendingPayload(payload);
-        setShowUpdateDialog(true);
-        return;
-      }
-      const eventId = event.id;
-      const saved = await runSave(() =>
-        persistEvent(payload, async (data) => (await updateEvent.mutateAsync({ id: eventId, data })).data),
-      );
-      if (saved) onOpenChange(false);
-    } else {
-      const saved = await runSave(() =>
-        persistEvent(payload, async (data) => (await createEvent.mutateAsync(data)).data),
-      );
-      if (saved) onOpenChange(false);
+    const eventId = isEdit ? event?.id : undefined;
+    if (eventId && (hasAttendees || guests.length > 0)) {
+      // Added / removed guests count too: the dialog is how the user decides
+      // whether they are mailed. The meeting is created after it is answered.
+      setPendingPayload(payload);
+      setShowUpdateDialog(true);
+      return;
     }
+    const saved = await runSave(() =>
+      persistEvent(payload, async (data) =>
+        (eventId ? await updateEvent.mutateAsync({ id: eventId, data }) : await createEvent.mutateAsync(data)).data),
+    );
+    if (saved) onOpenChange(false);
   };
 
   const handleUpdateConfirm = async (sendNotification: boolean) => {
@@ -640,7 +649,14 @@ export function EventDialog({ open, onOpenChange, event, defaultStart, defaultEn
                   onChange={setGuestSearch}
                   selectedIds={guestIds}
                   onSelect={addGuest}
-                  onBlurAway={() => { setGuestsActive(false); setGuestSearch(''); }}
+                  onBlurAway={() => {
+                    const { email, unclear } = readPendingGuest(guestSearch, attendees.map((a) => a.email));
+                    // Unfinished text stays in view, so nobody is left out unnoticed.
+                    if (unclear) return;
+                    if (email) addGuest({ id: inviteGuestId(email), name: email, email });
+                    setGuestsActive(false);
+                    setGuestSearch('');
+                  }}
                 />
               </div>
             ) : (

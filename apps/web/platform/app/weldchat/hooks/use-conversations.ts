@@ -10,6 +10,9 @@ export interface Conversations {
   entries: ConversationEntry[];
   /** The first answers are still on their way. */
   isLoading: boolean;
+  /** Nothing to show because loading failed: not the same as having no conversations. */
+  failed: boolean;
+  retry: () => void;
   /** More followed record chats are on the server. */
   hasMoreRecordChats: boolean;
   loadMoreRecordChats: () => void;
@@ -54,6 +57,11 @@ export function useConversations(enabled = true): Conversations {
   return {
     entries,
     isLoading: enabled && (channels.isLoading || dms.isLoading),
+    failed: (channels.isError && !channels.data) || (dms.isError && !dms.data),
+    retry: () => {
+      if (channels.isError) void channels.refetch();
+      if (dms.isError) void dms.refetch();
+    },
     hasMoreRecordChats: !!records.hasNextPage,
     loadMoreRecordChats: () => {
       void records.fetchNextPage();

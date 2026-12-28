@@ -72,3 +72,22 @@ export interface DriveFolder {
   /** The general access in force, counting the folders above it (app-api reads only). */
   effectiveAccess?: DriveGeneralAccess;
 }
+
+/** A document in a duplicated folder, which its own module copies into `folderId`. */
+export interface DuplicatedFolderDocument {
+  /** `page`: a document from before WeldDocs, by its Drive file's id. */
+  kind: 'sheet' | 'doc' | 'board' | 'presentation' | 'page';
+  id: string;
+  name: string;
+  folderId: string;
+}
+
+/** What POST /api/folders/:id/duplicate answers. */
+export interface DuplicatedFolder {
+  folder: DriveFolder;
+  filesCopied: number;
+  /** Files that could not be copied, or that belong to a record in another module. */
+  filesFailed: number;
+  /** Left for the caller to copy. */
+  documents: DuplicatedFolderDocument[];
+}

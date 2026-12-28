@@ -36,6 +36,7 @@
 
 mod access;
 mod groups;
+mod members;
 pub mod topup;
 
 use std::sync::Arc;

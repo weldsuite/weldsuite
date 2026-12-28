@@ -1,10 +1,13 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { subtaskDrafts } from '@/lib/unsent-drafts';
 import { Input } from '@weldsuite/ui/components/input';
 
 interface InlineSubtaskInputProps {
   placeholder: string;
+  /** Where a title that isn't submitted yet waits while another task is open. Mount the field per key. */
+  draftKey: string;
   /**
    * Called with the trimmed, non-empty title when the user presses Enter. The
    * field then clears and keeps focus so the next subtask can be typed straight
@@ -25,21 +28,29 @@ interface InlineSubtaskInputProps {
  * panel grabs focus whenever its channel resolves, so relying on the browser
  * alone would let typed characters land in the chat instead.
  */
-export function InlineSubtaskInput({ placeholder, onSubmit, onCancel }: Readonly<InlineSubtaskInputProps>) {
-  const [title, setTitle] = useState('');
+export function InlineSubtaskInput({ placeholder, draftKey, onSubmit, onCancel }: Readonly<InlineSubtaskInputProps>) {
+  const [title, setTitle] = useState(() => subtaskDrafts.read(draftKey) ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
   // Set once the field has been cancelled, so Escape + blur only close it once.
   const doneRef = useRef(false);
 
+  // A title that came back with its task doesn't take focus: nobody asked for the field just now.
+  const cameBackRef = useRef(title !== '');
+
   useEffect(() => {
-    inputRef.current?.focus();
+    if (!cameBackRef.current) inputRef.current?.focus();
   }, []);
+
+  const changeTitle = (next: string) => {
+    setTitle(next);
+    subtaskDrafts.keep(draftKey, next.trim() ? next : null);
+  };
 
   const submit = () => {
     const trimmed = title.trim();
     if (!trimmed || doneRef.current) return;
     // Clear synchronously so a quick second Enter can't submit the same title twice.
-    setTitle('');
+    changeTitle('');
     onSubmit(trimmed);
     inputRef.current?.focus();
   };
@@ -47,6 +58,7 @@ export function InlineSubtaskInput({ placeholder, onSubmit, onCancel }: Readonly
   const cancel = () => {
     if (doneRef.current) return;
     doneRef.current = true;
+    subtaskDrafts.keep(draftKey, null);
     onCancel();
   };
 
@@ -58,7 +70,7 @@ export function InlineSubtaskInput({ placeholder, onSubmit, onCancel }: Readonly
       aria-label={placeholder}
       autoComplete="off"
       className="h-8 text-sm"
-      onChange={(e) => setTitle(e.target.value)}
+      onChange={(e) => changeTitle(e.target.value)}
       onKeyDown={(e) => {
         // Keep the keystroke inside the field: panel/global shortcuts and the
         // surrounding chat must never see it.

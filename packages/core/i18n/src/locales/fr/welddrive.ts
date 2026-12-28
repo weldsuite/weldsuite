@@ -55,6 +55,14 @@ export const welddrive = {
   /** A document opened in the full-screen or project editor that couldn't be read. */
   documentLoadFailed: 'Impossible de charger ce document. Rien n’y a été modifié. Réessayez dans un instant.',
 
+  documentStatus: {
+    saving: 'Enregistrement…',
+    saved: 'Enregistré',
+    notSaved: 'Non enregistré',
+    saveAgain: 'Réessayer l’enregistrement',
+    leftUnsaved: 'Vos dernières modifications du document n’ont pas pu être enregistrées',
+  },
+
   toolbar: {
     back: 'Retour',
     sort: 'Trier',
@@ -539,6 +547,9 @@ export const welddrive = {
     onlyDriveFilesDeleted: 'Seuls les fichiers du Drive peuvent être supprimés',
     movedToTrash: 'Mis à la corbeille',
     failedToMoveToTrash: 'Échec du déplacement vers la corbeille',
+    duplicatingFolder: 'Duplication de {name}…',
+    itemNotCopied: '1 élément n’a pas pu être copié',
+    itemsNotCopied: '{count} éléments n’ont pas pu être copiés',
     folderDuplicated: 'Dossier dupliqué',
     failedToDuplicateFolder: 'Échec de la duplication du dossier',
     fileRestored: 'Fichier restauré',
@@ -588,6 +599,8 @@ export const welddrive = {
     moveToTrash: {
       title: 'Mettre à la corbeille',
       description: '« {name} » sera mis à la corbeille. Vous pourrez le restaurer plus tard depuis la corbeille.',
+      descriptionOne: 'L’élément sélectionné sera mis à la corbeille. Vous pourrez le restaurer plus tard depuis la corbeille.',
+      descriptionMany: 'Les {count} éléments sélectionnés seront mis à la corbeille. Vous pourrez les restaurer plus tard depuis la corbeille.',
       confirmLabel: 'Mettre à la corbeille',
     },
     renameFile: {

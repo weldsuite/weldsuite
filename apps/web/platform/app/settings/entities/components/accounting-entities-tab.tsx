@@ -1,7 +1,7 @@
 /** Settings → Entities — the WeldBooks legal entities (the Accounting tab). */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
@@ -41,7 +41,7 @@ interface EntityRow {
 }
 
 export function AccountingEntitiesTab() {
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const te = t.accounting.entities;
@@ -111,6 +111,8 @@ export function AccountingEntitiesTab() {
       id: 'jurisdiction',
       header: te.colJurisdiction,
       width: 'w-[150px]',
+      // Narrow tables (a phone) keep the name, the switch and the menu.
+      className: 'hidden @lg:flex',
       cell: (e) => (
         <div className="min-w-0">
           <RowText>{`${e.jurisdictionCode} · ${e.baseCurrency}`}</RowText>
@@ -122,6 +124,7 @@ export function AccountingEntitiesTab() {
       id: 'taxIds',
       header: te.colTaxIds,
       width: 'w-[170px]',
+      className: 'hidden @xl:flex',
       cell: (e) => {
         const terminology = jurisdictionOf(e)?.terminology ?? DEFAULT_TERMINOLOGY;
         const parts = [
@@ -144,7 +147,7 @@ export function AccountingEntitiesTab() {
           {
             id: 'kor',
             header: te.colKor,
-            width: 'w-[110px]',
+            width: 'w-[64px] @lg:w-[110px]',
             cell: (e: EntityRow) =>
               jurisdictionOf(e)?.features.smallBusinessScheme ? (
                 <div title={korActiveOn(e.jurisdictionSettings?.kor, localToday()) ? te.korEnabled : te.korDisabled}>
@@ -183,7 +186,7 @@ export function AccountingEntitiesTab() {
         data={rows}
         // Like the other settings lists: framed, and kept as a table with one
         // line inside when there is nothing to list.
-        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        className="@container overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(e) => e.id}
         rowLabel={(e) => e.name}
         onRowClick={openEntity}

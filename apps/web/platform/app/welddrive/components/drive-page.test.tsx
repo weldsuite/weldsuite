@@ -41,6 +41,8 @@ const server = vi.hoisted(() => ({
   folders: [] as unknown[],
   trash: { files: [] as unknown[], folders: [] as unknown[] },
   shared: { files: [] as unknown[], folders: [] as unknown[] },
+  /** What duplicating a folder answers. */
+  duplicated: {} as unknown,
   /** Calls that fail, and with what. */
   fails: {} as Record<string, unknown>,
   calls: [] as unknown[][],
@@ -101,8 +103,10 @@ vi.mock('@/lib/api/use-app-api', () => {
     ),
     folders: Object.assign(
       Object.fromEntries(['create', 'update', 'delete', 'shares'].map((n) => [n, call(`folders.${n}`)])),
-      { listAll: call('folders.listAll', () => ({ success: true, data: server.folders })) },
+      { listAll: call('folders.listAll', () => ({ success: true, data: server.folders })), duplicate: call('folders.duplicate', () => ({ data: server.duplicated })) },
     ),
+    sheets: { create: call('sheets.create') },
+    boards: { create: call('boards.create') },
     drive: {
       all: list,
       shared: call('drive.shared', () => ({ data: server.shared })),
@@ -454,8 +458,32 @@ describe('what a selection offers', () => {
     fireEvent.click(await row('Marketing'));
     fireEvent.click(await row('Offer.pdf'), { ctrlKey: true });
     await userEvent.click(bar(words.page.selection.delete)!);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('2');
+    expect(called('files.delete')).toEqual([]);
+    await userEvent.click(within(dialog).getByRole('button', { name: words.confirmDialog.moveToTrash.confirmLabel }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(words.toasts.itemFailed));
     expect(toast.success).toHaveBeenCalledWith(words.toasts.itemMovedToTrash);
+  });
+
+  it('duplicates a folder with what is in it, each document through its module', async () => {
+    server.duplicated = {
+      folder: folder('d9', 'Copy'),
+      filesCopied: 2,
+      filesFailed: 0,
+      documents: [
+        { kind: 'sheet', id: 'sht_1', name: 'Budget', folderId: 'd9' },
+        { kind: 'board', id: 'brd_1', name: 'Ideas', folderId: 'd9' },
+      ],
+    };
+    server.fails = { 'boards.create': new Error('boom') };
+    show();
+    fireEvent.contextMenu(await row('Marketing'));
+    await userEvent.click(await screen.findByRole('menuitem', { name: words.page.actions.duplicate }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(words.toasts.folderDuplicated));
+    expect(called('folders.duplicate')).toEqual([[expect.any(String), { name: words.folderActions.copyNameSuffix.replace('{name}', 'Marketing') }]]);
+    expect(called('sheets.create')).toEqual([[{ name: 'Budget', folderId: 'd9', copyFromSheetId: 'sht_1' }]]);
+    expect(toast.warning).toHaveBeenCalledWith(words.toasts.itemNotCopied);
   });
 
   it('restores or deletes for good in the trash', async () => {
@@ -541,6 +569,7 @@ describe('Details', () => {
     await userEvent.click(screen.getByText('describe'));
     expect(called('files.update')).toEqual([['f1', { description: 'Signed copy' }]]);
     await userEvent.click(bar(words.page.selection.delete)!);
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: words.confirmDialog.moveToTrash.confirmLabel }));
     await waitFor(() => expect(screen.queryByText(words.fileDetail.fields.mime)).not.toBeInTheDocument());
   });
 });

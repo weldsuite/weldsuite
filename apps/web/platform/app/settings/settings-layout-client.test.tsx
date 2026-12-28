@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
+import { useSettingsPageName } from './page-name';
 import { SettingsLayoutClient } from './settings-layout-client';
 
 const env = vi.hoisted(() => ({ pathname: '/settings/team', isPersonal: false, replace: vi.fn() }));
@@ -15,7 +16,7 @@ vi.mock('@/hooks/use-personal-workspace', () => ({
 vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({
     t: {
-      settings: { title: 'Settings', menu: {}, welddesk: {} },
+      settings: { title: 'Settings', menu: {}, welddesk: {}, roles: { title: 'Roles' }, feedback: { title: 'Feedback' } },
       helpdesk: {
         teamsSettings: { title: 'Teams' },
         routing: { title: 'Routing' },
@@ -26,13 +27,16 @@ vi.mock('@/lib/i18n/provider', () => ({
     },
   }),
 }));
-vi.mock('./breadcrumbs', () => ({ buildBreadcrumbSegments: () => [] }));
-vi.mock('@/components/breadcrumb-header', () => ({ BreadcrumbHeader: () => null }));
+vi.mock('@/components/breadcrumb-header', () => ({
+  BreadcrumbHeader: ({ segments }: { segments: { label: string }[] }) => (
+    <nav>{segments.map((segment) => segment.label).join(' > ')}</nav>
+  ),
+}));
 // The real ModuleContent also mounts the object-panel and drawer hosts; only
 // the `aside` slot matters here.
 vi.mock('@/components/layout/module-content', () => ({
   ModuleContent: ({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) => (
-    <div>
+    <div data-module-content="" data-testid="scroll-area">
       {children}
       <div data-testid="aside">{aside}</div>
     </div>
@@ -98,5 +102,45 @@ describe('SettingsLayoutClient company pages', () => {
     render(<SettingsLayoutClient>page</SettingsLayoutClient>);
     expect(screen.getByText('page')).toBeInTheDocument();
     expect(env.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe('SettingsLayoutClient page changes', () => {
+  afterEach(() => {
+    env.pathname = '/settings/team';
+  });
+
+  function RolePage({ name }: Readonly<{ name?: string }>) {
+    useSettingsPageName('/settings/roles/role_1', name);
+    return null;
+  }
+
+  it('names a role in the breadcrumb once it has loaded, and never shows its id', () => {
+    env.pathname = '/settings/roles/role_1';
+    const { rerender } = render(
+      <SettingsLayoutClient>
+        <RolePage />
+      </SettingsLayoutClient>,
+    );
+    expect(screen.getByRole('navigation')).toHaveTextContent(/^Settings > Roles$/);
+
+    rerender(
+      <SettingsLayoutClient>
+        <RolePage name="Bookkeeper" />
+      </SettingsLayoutClient>,
+    );
+    expect(screen.getByRole('navigation')).toHaveTextContent(/^Settings > Roles > Bookkeeper$/);
+  });
+
+  it('opens the next page at its top', () => {
+    const { rerender } = render(<SettingsLayoutClient>page</SettingsLayoutClient>);
+    const area = screen.getByTestId('scroll-area');
+    area.scrollTop = 400;
+    rerender(<SettingsLayoutClient>same page, new data</SettingsLayoutClient>);
+    expect(area.scrollTop).toBe(400);
+
+    env.pathname = '/settings/billing';
+    rerender(<SettingsLayoutClient>next page</SettingsLayoutClient>);
+    expect(area.scrollTop).toBe(0);
   });
 });

@@ -116,6 +116,7 @@ export const helpdesk = {
     notSet: {
       title: 'Aucune heure d’ouverture n’est définie',
       description: 'Tant que vous ne les enregistrez pas, les politiques de SLA réglées sur « Heures d’ouverture du service d’assistance » comptent 24 h sur 24, nuits, week-ends et jours fériés compris.',
+      saveShown: 'Enregistrer ces heures',
     },
     slaNote: 'Chaque politique choisit les heures qui comptent dans',
     slaLink: 'Politiques de SLA',

@@ -3,16 +3,11 @@ import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Input } from '@weldsuite/ui/components/input';
-import { usePreviewMode } from '@/contexts/preview-mode-context';
-import { useFileUpload } from '@/hooks/use-file-upload';
 import { useI18n } from '@/lib/i18n/provider';
-import { fileToDataUrl, insertImage } from './model/image-actions';
+import { insertImage } from './model/image-actions';
 import type { DocController } from './model/doc-controller';
 import { focusDialogItself } from './ui';
-
-/** Largest image a document takes (bigger ones belong in WeldDrive as files). */
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
+import { IMAGE_TYPES, useInsertImageFile } from './use-insert-image-file';
 
 /**
  * Insert an image: upload one (to WeldDrive storage in a workspace; inside
@@ -21,8 +16,8 @@ const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'imag
 export function ImageDialog({ controller, onClose }: { controller: DocController; onClose: () => void }) {
   const { t } = useI18n();
   const ti = t.welddocs.image;
-  const preview = usePreviewMode();
-  const { uploadFile, isUploading } = useFileUpload({ folder: 'welddocs', maxFileSize: MAX_IMAGE_BYTES, allowedTypes: IMAGE_TYPES });
+  const insertFiles = useInsertImageFile(controller);
+  const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState('');
   const urlId = useId();
@@ -41,20 +36,10 @@ export function ImageDialog({ controller, onClose }: { controller: DocController
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-      toast.error(ti.unsupported);
-      return;
-    }
-    if (preview) {
-      await insert(await fileToDataUrl(file));
-      return;
-    }
-    const result = await uploadFile(file);
-    if (!result) {
-      toast.error(ti.failed);
-      return;
-    }
-    await insert(result.url);
+    setUploading(true);
+    const ok = await insertFiles([file]);
+    setUploading(false);
+    if (ok) onClose();
   };
 
   return (
@@ -64,8 +49,8 @@ export function ImageDialog({ controller, onClose }: { controller: DocController
           <DialogTitle>{ti.title}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-4 text-sm">
-          <Button variant="outline" disabled={busy || isUploading} onClick={() => fileInput.current?.click()}>
-            {isUploading ? ti.uploading : ti.upload}
+          <Button variant="outline" disabled={busy || uploading} onClick={() => fileInput.current?.click()}>
+            {uploading ? ti.uploading : ti.upload}
           </Button>
           <input
             ref={fileInput}

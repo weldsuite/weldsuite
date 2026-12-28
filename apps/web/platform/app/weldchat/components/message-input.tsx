@@ -43,6 +43,7 @@ import { THREAD_SUGGESTION_DEPTH, stashThreadDraft, takeThreadDraft } from './re
 import { TypingIndicator } from './typing-indicator';
 import { useClipRecorder } from '@/hooks/weldchat/use-clip-recorder';
 import { useDraftAutosave } from '@/hooks/weldchat/use-draft-autosave';
+import { createDraftStore } from '@/lib/unsent-drafts';
 import { useKeepFailedMessage } from '@/hooks/weldchat/use-keep-failed-message';
 import type { ChatAttachment, ChatClipAttachment } from '@weldsuite/db/schema';
 import { renderChatTokens, encodeEntityToken, dropFileTokens, fileTokenIds } from '../lib/render-tokens';
@@ -104,6 +105,11 @@ interface MessageInputProps {
    * conversation, so it never turns up in another composer.
    */
   saveDraft?: boolean;
+  /**
+   * For a composer without a channel yet: where its unsent text waits while
+   * the person looks at another record. Mount the composer per key.
+   */
+  unsentKey?: string;
   /**
    * Take focus when the composer mounts or moves to another channel/thread
    * (default). Off for a record's side chat, which mounts next to the record's
@@ -178,6 +184,14 @@ interface UnsentMessage {
   replyTo: ReplyTo | null;
 }
 
+/** What a composer without a channel keeps while another record is open. */
+interface KeptMessage {
+  content: string;
+  attachments: MessageAttachment[];
+}
+
+const keptMessages = createDraftStore<KeptMessage>();
+
 /** Bar positions of the recording waveform; each bar keeps its slot as the levels scroll. */
 const WAVEFORM_SLOTS = Array.from({ length: 60 }, (_, slot) => slot);
 
@@ -201,6 +215,7 @@ export function MessageInput({
   onSubmitOverride,
   agentsJoinOnSend,
   saveDraft = true,
+  unsentKey,
   autoFocus = true,
 }: Readonly<MessageInputProps>) {
   const { t } = useI18n();
@@ -323,6 +338,22 @@ export function MessageInput({
   });
 
   const membersMap = useRef(new Map<string, string>());
+
+  // No channel to keep a draft in yet: what was typed for this record comes back.
+  useEffect(() => {
+    const kept = unsentKey ? keptMessages.read(unsentKey) : null;
+    if (!kept || !editorRef.current || editorHasContent(editorRef.current)) return;
+    for (const att of kept.attachments) knownFilesRef.current.set(att.id, att);
+    const placed = new Set(fileTokenIds(kept.content));
+    setContent(kept.content);
+    setAttachments(kept.attachments.filter((att) => !placed.has(att.id)));
+    loadContentIntoEditor(editorRef.current, kept.content, membersMap.current, knownFilesRef.current);
+  }, [unsentKey]);
+  useEffect(() => {
+    if (!unsentKey) return;
+    const empty = !content.trim() && allAttachments.length === 0;
+    keptMessages.keep(unsentKey, empty ? null : { content, attachments: allAttachments });
+  }, [unsentKey, content, allAttachments]);
   useEffect(() => {
     const map = new Map<string, string>();
     for (const m of membersData?.data ?? []) {
@@ -620,6 +651,10 @@ export function MessageInput({
       const target = replyTo;
       Promise.resolve(onSubmitOverride({ content: trimmed, mentions: extractMentions(trimmed), attachments: outgoing })).catch(() => {
         const editor = editorRef.current;
+        if (!editor && unsentKey && !keptMessages.read(unsentKey)) {
+          // Another record is open by now: the message waits for the person to come back.
+          keptMessages.keep(unsentKey, { content: trimmed, attachments: outgoing });
+        }
         if (!editor || editorHasContent(editor)) return;
         knownFilesRef.current = files;
         setContent(trimmed);
@@ -651,7 +686,7 @@ export function MessageInput({
       () => returnFailedMessage({ content: trimmed, strip: attachments, inline, replyTo }),
     );
     clearInput();
-  }, [content, channelId, parentId, attachments, uploadingCount, sendMessage, editMessage, editingMessage, setEditingMessage, onTypingSend, replyTo, setReplyTo, handleCreateTaskCommand, clearInput, cancelEditing, returnFailedMessage, onSubmitOverride, t, mergeComposer]);
+  }, [content, channelId, parentId, attachments, uploadingCount, sendMessage, editMessage, editingMessage, setEditingMessage, onTypingSend, replyTo, setReplyTo, handleCreateTaskCommand, clearInput, cancelEditing, returnFailedMessage, onSubmitOverride, unsentKey, t, mergeComposer]);
 
   // /merge <term>: share the picked issue or pull request as a card.
   const handleMergePick = useCallback(

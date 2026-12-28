@@ -15,7 +15,7 @@
  * entity via `counterpartyId` / `personId`.
  */
 
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useAuth } from '@/lib/auth';
 import { useState, useMemo, useCallback } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -51,6 +51,7 @@ import {
 import { VideoCameraIcon } from '../components/video-camera-icon';
 import { isToday, isYesterday } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { toast } from 'sonner';
 import { TabEmptyIllustration } from '@/components/objects/_shared/tab-empty-state';
 import {
@@ -266,7 +267,7 @@ export interface MeetingHistoryListProps {
 export function MeetingHistoryList({ filter, className, emptyStateClassName }: Readonly<MeetingHistoryListProps>) {
   const t = getTranslations('weldmeet');
   const { intlLocale } = useDateLocale();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const [sortState, setSortState] = useState<SortState | null>(null);
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
@@ -285,7 +286,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
   const { download: downloadRecording } = useDownloadRecording();
 
   const listParams = useMemo<MeetingListParams>(() => ({ ...filter, include: 'lastSession' }), [filter]);
-  const { data, isLoading } = useMeetings(listParams);
+  const { data, isLoading, isError, refetch } = useMeetings(listParams);
   const { data: recordings } = useRecordingsList();
   const { mutateAsync: deleteMeeting } = useDeleteMeeting();
   const { mutate: updateMeeting } = useUpdateMeeting();
@@ -622,6 +623,11 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
   return (
     <div className={cn('flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden', className)}>
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden subtle-scrollbar">
+        {isError && !data ? (
+          <div className="p-4">
+            <ErrorState message={t.historyPage.loadFailed} onRetry={() => void refetch()} />
+          </div>
+        ) : (
         <EntityList<MeetingWithRecording>
           items={sortedMeetings}
           isLoading={isLoading}
@@ -669,6 +675,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
             description: t.historyPage.noResultsHint,
           }}
         />
+        )}
       </div>
       {/* Delete recording */}
       {deleteRecordingTarget && (

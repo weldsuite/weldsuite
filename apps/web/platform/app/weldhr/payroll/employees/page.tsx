@@ -1,7 +1,7 @@
 /** WeldHR Payroll — Employees: who is ready for the next run, and what is still missing. */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { UserRoundCheck } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -32,7 +32,7 @@ function PayrollEmployees() {
   const t = useTranslations();
   const labels = usePayrollLabels();
   useHrBreadcrumbs({ label: t('weldhr.payroll.title'), href: '/weldhr/payroll' }, { label: t('weldhr.payroll.employees.title') });
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
 
   const [employerId, setEmployerId] = useState<string>(ALL);
   const { data: employers } = useHrPayrollEmployers();

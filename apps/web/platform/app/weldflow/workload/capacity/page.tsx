@@ -60,9 +60,9 @@ export default function CapacityPage() {
   return (
     <WorkloadShell>
       {/* The same bar as the timeline's toolbar, so switching views keeps it in place, with the view's controls in it. */}
-      <div className="flex items-center gap-2 border-b bg-background px-4 pt-[10px] pb-[10px]">
+      <div className="flex shrink-0 items-center gap-2 border-b bg-background px-4 pt-[10px] pb-[10px] max-md:overflow-x-auto max-md:[&>*]:shrink-0">
         <WorkloadViewSwitch />
-        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 max-md:flex-nowrap max-md:[&>*]:shrink-0">
           <div className="flex items-center gap-2">
             <Label htmlFor="cap-weeks" className="text-[13px] font-normal">
               {copy.weeks}
@@ -93,7 +93,7 @@ export default function CapacityPage() {
               </button>
             ))}
           </div>
-          <div role="group" aria-label={copy.skill} className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label={copy.skill} className="flex flex-wrap gap-1.5 max-md:flex-nowrap max-md:[&>*]:shrink-0">
             {[null, ...skills].map((name) => (
               <button
                 key={name ?? '__all'}
@@ -131,8 +131,10 @@ export default function CapacityPage() {
       </div>
 
       {/* Edge to edge under the toolbar, like the timeline: the heatmap fills the page, the requests sit in a column on the right. */}
-      <div className="flex min-h-0 flex-1">
-        <div className="flex min-w-0 flex-1 flex-col">
+      <div className="@container flex min-h-0 flex-1">
+        {/* Too narrow for two columns, on a phone: the requests go under the heatmap. */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col @2xl:flex-row">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {error ? (
             <div role="alert" className="flex items-center gap-3 border-b px-4 py-3 text-sm">
               {t.flowPortfolio.common.loadFailed}
@@ -148,6 +150,7 @@ export default function CapacityPage() {
           )}
         </div>
         {showRequests ? <RequestsPanel requests={requests} isLoading={open.isLoading} canBook={canBook} nameOf={nameOf} /> : null}
+        </div>
       </div>
 
       <RequestDialog open={requesting} onClose={() => setRequesting(false)} />

@@ -6,14 +6,14 @@ import { DocContextMenu } from '../context-menu';
 import { ImageOverlay } from '../image-overlay';
 import { LinkBubble, LinkEditor } from '../link-popover';
 import type { DocController } from '../model/doc-controller';
-import { FRAGMENT_TYPE } from '../model/clipboard';
+import { PX_PER_PT, canvasLayout } from '../model/canvas-layout';
+import { FRAGMENT_TYPE, pastedImages } from '../model/clipboard';
+import { useInsertImageFile } from '../use-insert-image-file';
 import { selectedImage } from '../model/image-actions';
 import { handleKey } from '../model/keyboard';
 import { PageContent } from './page-content';
 import { ColumnHandles } from './table-handles';
 
-/** Screen pixels per point at 100 %. */
-export const PX_PER_PT = 96 / 72;
 const PAGE_GAP = 12;
 const PAD_TOP = 16;
 /** Pages rendered above and below the visible ones. */
@@ -51,32 +51,6 @@ export function pagesHeight(tops: readonly number[]): number {
   return tops[tops.length - 1]! + PAD_TOP;
 }
 
-/** The comment cards beside the pages: how wide they are, and how far from the page. */
-export const CARDS_WIDTH = 300;
-export const CARDS_GAP = 24;
-/** Space kept between the pages or the cards and the canvas's edges. */
-const EDGE = 16;
-
-/**
- * Where things go across the canvas (the scrolled area) this wide, with the
- * widest page `maxWidth` wide: the pages centred, or moved left as far as
- * the comment cards on their right need (`cards`), as in Google Docs.
- */
-export function canvasLayout(canvasWidth: number, maxWidth: number, cards: boolean) {
-  const span = Math.max(canvasWidth, maxWidth + 2 * EDGE);
-  const centred = Math.max(EDGE, (span - maxWidth) / 2);
-  const left = cards ? Math.max(EDGE, Math.min(centred, canvasWidth - maxWidth - CARDS_GAP - CARDS_WIDTH - EDGE)) : centred;
-  const shift = centred - left;
-  return {
-    /** Where a page this wide starts. */
-    pageLeft: (width: number) => Math.max(EDGE, (span - width) / 2 - shift),
-    /** Where the comment cards start. */
-    cardsLeft: left + maxWidth + CARDS_GAP,
-    /** How wide the content is, cards included (wider than the canvas scrolls sideways). */
-    width: cards ? left + maxWidth + CARDS_GAP + CARDS_WIDTH + EDGE : maxWidth + 2 * EDGE,
-  };
-}
-
 /** Focus is on nothing, or in a toolbar drop-down or popover (a menu, the table grid, the colours). */
 export function focusIsNowhereOrInPopup(): boolean {
   const active = document.activeElement;
@@ -111,7 +85,10 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const update = () => setViewport({ top: el.scrollTop, height: el.clientHeight, width: el.clientWidth });
+    const update = () => {
+      setViewport({ top: el.scrollTop, height: el.clientHeight, width: el.clientWidth });
+      controller.setCanvasWidth(el.clientWidth);
+    };
     update();
     el.addEventListener('scroll', update, { passive: true });
     const ro = new ResizeObserver(update);
@@ -120,7 +97,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
       el.removeEventListener('scroll', update);
       ro.disconnect();
     };
-  }, [scrollRef]);
+  }, [scrollRef, controller]);
 
   const visible: number[] = [];
   for (let i = 0; i < pages.length; i++) {
@@ -289,9 +266,17 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
     }
   };
 
+  const insertImageFile = useInsertImageFile(controller);
+
   const onPaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
     const data = e.clipboardData;
+    const images = pastedImages(data);
+    if (images.length > 0) {
+      pastePlain.current = false;
+      void insertImageFile(images);
+      return;
+    }
     controller.paste({ html: data.getData('text/html'), text: data.getData('text/plain'), json: data.getData(FRAGMENT_TYPE) }, pastePlain.current);
     pastePlain.current = false;
   };

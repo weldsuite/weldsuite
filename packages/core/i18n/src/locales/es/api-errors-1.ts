@@ -592,6 +592,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to dismiss checklist": "No se pudo descartar la lista de tareas",
   "Failed to download attachment": "No se pudo descargar el archivo adjunto",
   "Failed to duplicate chart": "No se pudo duplicar el gráfico",
+  "Failed to duplicate folder": "No se pudo duplicar la carpeta",
   "Failed to duplicate report": "No se pudo duplicar el informe",
   "Failed to duplicate rule": "No se pudo duplicar la regla",
   "Failed to serve the app icon": "No se pudo servir el icono de la app",

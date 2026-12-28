@@ -17,6 +17,7 @@ import {
   Pause,
   X,
   Check,
+  CalendarClock,
 } from "lucide-react";
 import { Button } from "@weldsuite/ui/components/button";
 import { Input } from "@weldsuite/ui/components/input";
@@ -63,7 +64,7 @@ import { projectKeys } from "@/hooks/queries/use-projects-queries";
 import { useTopic } from "@weldsuite/realtime/react";
 import { TeamMemberDetailsPanel, type TeamMemberDetail } from "@/components/team-member-details-panel";
 
-type TableStatus = "on-track" | "at-risk" | "off-track" | "on-hold" | "completed";
+type TableStatus = "planning" | "on-track" | "at-risk" | "off-track" | "on-hold" | "completed";
 
 /** The longest project name the API takes (`createProjectSchema`). */
 const PROJECT_NAME_MAX = 255;
@@ -91,7 +92,7 @@ interface Project {
 
 function mapApiStatusToTableStatus(apiStatus: string): TableStatus {
   const statusMap: Record<string, TableStatus> = {
-    'planning': 'on-track',
+    'planning': 'planning',
     'active': 'on-track',
     'on_hold': 'on-hold',
     'on-hold': 'on-hold',
@@ -186,6 +187,7 @@ export function AllProjectsClient({
   const { formatShort } = useDateLocale();
 
   const statusConfig: Record<TableStatus, { label: string; color: string; bg: string; icon: React.ElementType }> = useMemo(() => ({
+    'planning': { label: t.allProjects.statusPlanning, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950', icon: CalendarClock },
     'on-track': { label: t.allProjects.statusOnTrack, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950', icon: CheckCircle2 },
     'at-risk': { label: t.allProjects.statusAtRisk, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950', icon: AlertCircle },
     'off-track': { label: t.allProjects.statusOffTrack, color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950', icon: XCircle },
@@ -430,6 +432,7 @@ export function AllProjectsClient({
       field: 'status',
       label: t.allProjects.filterStatus,
       options: [
+        { value: 'planning', label: t.allProjects.statusPlanning },
         { value: 'on-track', label: t.allProjects.statusOnTrack },
         { value: 'at-risk', label: t.allProjects.statusAtRisk },
         { value: 'off-track', label: t.allProjects.statusOffTrack },
@@ -491,7 +494,7 @@ export function AllProjectsClient({
   }, [setSortState]);
 
   const priorityOrder = useMemo(() => ['low', 'medium', 'high', 'critical'], []);
-  const statusOrder = useMemo(() => ['on-track', 'at-risk', 'off-track', 'on-hold', 'completed'], []);
+  const statusOrder = useMemo(() => ['planning', 'on-track', 'at-risk', 'off-track', 'on-hold', 'completed'], []);
 
   const sortedProjects = useMemo(() => {
     if (!sortState) return projects;

@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
-import type { Fill } from '@weldsuite/slides-engine';
 import type { SlidesController } from '../model/slides-controller';
 
 /** True inside the sheet a panel opens in on a narrow screen: it then fills the sheet instead of sitting beside the slide. */
@@ -81,12 +80,12 @@ export function NumField({ label, value, onCommit, min, max, step = 1, suffix, d
   );
 }
 
-/** A row of toggle buttons, one pressed. */
-export function Choice<T extends string>({ label, value, options, onChange, disabled }: { label: string; value: T | undefined; options: { value: T; label: string }[]; onChange: (value: T) => void; disabled?: boolean }) {
+/** A row of toggle buttons, one pressed; `stacked` puts them under one another, for labels too long for a third of the panel. */
+export function Choice<T extends string>({ label, value, options, onChange, disabled, stacked }: { label: string; value: T | undefined; options: { value: T; label: string }[]; onChange: (value: T) => void; disabled?: boolean; stacked?: boolean }) {
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <div className="flex overflow-hidden rounded-md border">
+      <div className={`flex overflow-hidden rounded-md border ${stacked ? 'flex-col divide-y' : ''}`}>
         {options.map((o) => (
           <button
             key={o.value}
@@ -94,7 +93,7 @@ export function Choice<T extends string>({ label, value, options, onChange, disa
             aria-pressed={value === o.value}
             disabled={disabled}
             onClick={() => onChange(o.value)}
-            className={`h-8 flex-1 truncate px-2 text-xs hover:bg-accent disabled:opacity-50 ${value === o.value ? 'bg-accent font-medium' : ''}`}
+            className={`${stacked ? 'min-h-8 py-1.5 text-start' : 'h-8 flex-1 truncate'} px-2 text-xs hover:bg-accent disabled:opacity-50 ${value === o.value ? 'bg-accent font-medium' : ''}`}
           >
             {o.label}
           </button>
@@ -117,17 +116,18 @@ export function CheckRow({ label, checked, onChange, disabled }: { label: string
   );
 }
 
-/** The `#rrggbb` of a solid fill whose colour is plain RGB; undefined for theme colours and other fills. */
-export function solidHex(fill: Fill | undefined): string | undefined {
-  return fill?.type === 'solid' && fill.color.rgb ? `#${fill.color.rgb}` : undefined;
-}
-
+/** A colour picker with a button that takes the colour off. Without a colour the field shows none (struck through), not the picker's own first colour. */
 export function ColorRow({ label, value, none, noneLabel, onPick, onNone, themeNote }: { label: string; value: string | undefined; none: boolean; noneLabel: string; onPick: (hex: string) => void; onNone: () => void; themeNote?: string }) {
   return (
     <div className="flex items-end gap-2">
       <div className="flex flex-1 flex-col gap-1">
         <span className="text-xs text-muted-foreground">{label}</span>
-        <input type="color" aria-label={label} className="h-8 w-full cursor-pointer rounded-md border bg-background p-0.5" value={value ?? '#4f46e5'} onChange={(e) => onPick(e.target.value)} title={themeNote} />
+        <span className="relative block">
+          <input type="color" aria-label={label} className="block h-8 w-full cursor-pointer rounded-md border bg-background p-0.5" value={value ?? '#4f46e5'} onChange={(e) => onPick(e.target.value)} title={themeNote} />
+          {value === undefined && (
+            <span aria-hidden data-slot="no-color" className="pointer-events-none absolute inset-0.5 rounded bg-white" style={{ backgroundImage: 'linear-gradient(to top right, transparent calc(50% - 1px), #dc2626 calc(50% - 1px), #dc2626 calc(50% + 1px), transparent calc(50% + 1px))' }} />
+          )}
+        </span>
       </div>
       <button type="button" className={`h-8 rounded-md border px-2 text-xs hover:bg-accent ${none ? 'bg-accent' : ''}`} aria-pressed={none} onClick={onNone}>
         {noneLabel}

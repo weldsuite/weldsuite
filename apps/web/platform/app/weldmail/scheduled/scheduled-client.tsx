@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { format, formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
@@ -41,7 +42,7 @@ export function ScheduledClient() {
     { label: t.mail.scheduled.title }
   ]);
 
-  const { data, isLoading } = useScheduledEmails();
+  const { data, isLoading, isError, refetch } = useScheduledEmails();
   const qc = useQueryClient();
 
   const scheduledEmails: ScheduledEmail[] = (data?.data || []) as ScheduledEmail[];
@@ -100,6 +101,15 @@ export function ScheduledClient() {
   const upcomingLater = shownEmails.filter((email) => !isToday(email));
 
   if (isLoading) return <MailScheduledSkeleton />;
+
+  // Never "0 emails" when the list could not be loaded: they are still going out.
+  if (isError && !data) {
+    return (
+      <div className="p-6 max-w-6xl mx-auto">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   const renderEmailCard = (email: ScheduledEmail, showDate: boolean) => {
     const isSending = sendingIds.has(email.id);

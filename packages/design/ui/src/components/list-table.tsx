@@ -432,7 +432,7 @@ export function ListTable<T>({
           )}
           style={widthInlineStyle(col.width)}
         >
-          <span className="text-xs font-medium text-muted-foreground">{col.header}</span>
+          <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">{col.header}</span>
         </div>
       ))}
       {showActions ? <div className="w-[40px]" /> : null}

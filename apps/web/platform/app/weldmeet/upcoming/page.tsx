@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useAuth } from '@/lib/auth';
 import { useMeetings, useCancelMeeting, useUpdateMeeting, type Meeting } from '@/hooks/queries/use-weldmeet-queries';
 import { useState, useMemo, useCallback } from 'react';
@@ -35,6 +35,7 @@ import { VideoCameraIcon } from '../components/video-camera-icon';
 import { format, addYears, isToday, isTomorrow } from 'date-fns';
 import { isInUpcomingDateGroup, matchesUpcomingDateFilter, type UpcomingDateGroup } from './date-groups';
 import { cn } from '@/lib/utils';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { toast } from 'sonner';
 import {
   EntityList,
@@ -97,7 +98,7 @@ export default function UpcomingMeetingsPage() {
   const { intlLocale } = useDateLocale();
   const navLabels = getTranslations('navigation').moduleSidebar.weldmeet;
   useBreadcrumbs([{ label: navLabels.upcoming }]);
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { orgId } = useAuth();
   const workspaceId = useWorkspaceId() || orgId;
   const [sortState, setSortState] = useState<SortState | null>(null);
@@ -107,7 +108,7 @@ export default function UpcomingMeetingsPage() {
   const cancelMeeting = useCancelMeeting();
   const canManage = useCanManageMeeting();
 
-  const { data, isLoading } = useMeetings({ pageSize: 50, view: 'upcoming', include: 'lastSession' });
+  const { data, isLoading, isError, refetch } = useMeetings({ pageSize: 50, view: 'upcoming', include: 'lastSession' });
   const { mutate: updateMeeting } = useUpdateMeeting();
 
   const handleRename = () => {
@@ -393,6 +394,11 @@ export default function UpcomingMeetingsPage() {
   return (
     <div className="flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden">
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden subtle-scrollbar">
+        {isError && !data ? (
+          <div className="p-4">
+            <ErrorState message={t.upcomingPage.loadFailed} onRetry={() => void refetch()} />
+          </div>
+        ) : (
         <EntityList<Meeting>
           items={sortedMeetings}
           isLoading={isLoading}
@@ -436,6 +442,7 @@ export default function UpcomingMeetingsPage() {
             description: t.upcomingPage.noResultsHint,
           }}
         />
+        )}
       </div>
 
       <CancelMeetingDialog
