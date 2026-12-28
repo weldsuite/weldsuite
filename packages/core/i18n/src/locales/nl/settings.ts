@@ -495,6 +495,7 @@ export const settings = {
         task_comment: 'Opmerking',
         project_milestone: 'Mijlpaal',
         project_sprint: 'Sprint',
+        project_release: 'Release',
         project_document: 'Document',
         project_member: 'Projectlid',
         project_time_entry: 'Tijdregistratie',

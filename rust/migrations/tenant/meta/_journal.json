@@ -2108,6 +2108,13 @@
       "when": 1798395375255,
       "tag": "0300_crm_signals",
       "breakpoints": true
+    },
+    {
+      "idx": 301,
+      "version": "7",
+      "when": 1798472792037,
+      "tag": "0301_project_releases",
+      "breakpoints": true
     }
   ]
 }

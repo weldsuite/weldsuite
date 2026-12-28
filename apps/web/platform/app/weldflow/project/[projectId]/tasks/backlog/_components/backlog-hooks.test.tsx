@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { ApiError } from '@weldsuite/api-client';
 import type { DragEndEvent } from '@dnd-kit/core';
-import { makeItem, makeSprint, makeEpic } from './backlog-test-fixtures';
+import { makeEpic, makeItem, makeRelease, makeSprint } from './backlog-test-fixtures';
 import { useBacklogData } from './use-backlog-data';
 import { useBacklogDnd } from './use-backlog-dnd';
 
@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   items: { data: undefined as unknown },
   sprints: { data: undefined as unknown },
   epics: { data: undefined as unknown },
+  releases: { data: undefined as unknown },
   updateAgile: vi.fn(),
   reorder: vi.fn(),
   toastError: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock('@/hooks/queries/use-flow-agile-backlog-queries', () => ({
 vi.mock('@/hooks/queries/use-flow-agile-queries', () => ({
   useProjectSprints: () => m.sprints,
   useProjectEpics: () => m.epics,
+  useProjectReleases: () => m.releases,
   useUpdateTaskAgile: () => ({ mutateAsync: m.updateAgile }),
 }));
 
@@ -71,6 +73,27 @@ describe('useBacklogData', () => {
     expect(result.current.forecast).toBe(10);
   });
 
+  it('lays them out by release, with a released one only while it holds open items', () => {
+    m.items = {
+      data: [makeItem({ id: 'a', releaseId: 'r1', sprintId: 's1' }), makeItem({ id: 'b', releaseId: 'r2' }), makeItem({ id: 'c', releaseId: 'r3', status: 'done' }), makeItem({ id: 'd' })],
+    };
+    m.sprints = { data: [] };
+    m.epics = { data: [] };
+    m.releases = {
+      data: [makeRelease({ id: 'r3', status: 'released' }), makeRelease({ id: 'r2', status: 'released' }), makeRelease({ id: 'r1' })],
+    };
+    const { result } = renderHook(() =>
+      useBacklogData({ projectId: 'p1', available: true, usesSprints: true, enabledTypes: ['story'], filter: EMPTY, byRelease: true }),
+    );
+    expect(result.current.releases.map((release) => release.id)).toEqual(['r1', 'r2']);
+    expect(Object.fromEntries(Object.entries(result.current.sections).map(([id, list]) => [id, list.map((item) => item.id)]))).toEqual({
+      r1: ['a'],
+      r2: ['b'],
+      backlog: ['d'],
+    });
+    expect(result.current.releasesById.get('r3')?.id).toBe('r3');
+  });
+
   it('has no sprint sections on a project without sprints, and copes with no data', () => {
     m.items = { data: undefined };
     m.sprints = { data: undefined };
@@ -95,7 +118,7 @@ describe('useBacklogDnd', () => {
   const itemsById = new Map(items.map((item) => [item.id, item]));
   const sprints = [makeSprint({ id: 's1', name: 'Sprint 1', status: 'active' })];
 
-  function setup() {
+  function setup(releases?: ReturnType<typeof makeRelease>[]) {
     const client = new QueryClient();
     client.setQueryData(['items', 'p1'], [
       { id: 'a', sprintId: 's1', position: 0 },
@@ -108,7 +131,7 @@ describe('useBacklogDnd', () => {
         <I18nProvider initialLanguage="en">{children}</I18nProvider>
       </QueryClientProvider>
     );
-    const hook = renderHook(() => useBacklogDnd({ projectId: 'p1', sections, itemsById, allSprints: sprints }), { wrapper });
+    const hook = renderHook(() => useBacklogDnd({ projectId: 'p1', sections, itemsById, allSprints: sprints, releases }), { wrapper });
     return { client, invalidate, ...hook };
   }
 
@@ -139,6 +162,19 @@ describe('useBacklogDnd', () => {
     await act(() => result.current.onDragEnd(dragEnd('a', 'backlog')));
     expect(m.updateAgile).toHaveBeenCalledWith({ taskId: 'a', input: { sprintId: null } });
     expect(m.reorder).toHaveBeenCalledWith(['c', 'a']);
+  });
+
+  it('sets the release when the sections are releases, and leaves the order alone', async () => {
+    // The sections stand for releases here: `s1` is one.
+    const { result, client } = setup([makeRelease({ id: 's1', name: '2.4' })]);
+    await act(() => result.current.onDragEnd(dragEnd('c', 'b')));
+    await act(() => result.current.onDragEnd(dragEnd('a', 'b')));
+    expect(m.updateAgile.mock.calls).toEqual([[{ taskId: 'c', input: { releaseId: 's1' } }]]);
+    expect(m.reorder).not.toHaveBeenCalled();
+    const cached = client.getQueryData<Array<{ id: string; releaseId?: string }>>(['items', 'p1']);
+    expect(cached?.find((task) => task.id === 'c')?.releaseId).toBe('s1');
+    expect(result.current.announcements.onDragOver?.({ active: { id: 'c' }, over: { id: 's1' } } as never)).toContain('2.4');
+    expect(result.current.announcements.onDragOver?.({ active: { id: 'a' }, over: { id: 'backlog' } } as never)).toContain('No release');
   });
 
   it('only reorders within a section', async () => {

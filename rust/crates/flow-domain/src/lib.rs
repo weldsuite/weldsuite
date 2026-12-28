@@ -31,6 +31,7 @@ pub mod project_portal;
 pub mod project_templates;
 pub mod raid;
 pub mod recurrence;
+pub mod releases;
 pub mod risk;
 pub mod schedule;
 pub mod scope;

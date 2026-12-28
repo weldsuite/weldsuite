@@ -1122,6 +1122,8 @@ fn references(data: &Map<String, Value>) -> TaskReferences {
         sprint_id: get("sprintId"),
         milestone_id: get("milestoneId"),
         deliverable_id: get("deliverableId"),
+        // `/v1` has no releases yet.
+        release_id: None,
         stage_id: get("stageId"),
         parent_task_id: None,
     }

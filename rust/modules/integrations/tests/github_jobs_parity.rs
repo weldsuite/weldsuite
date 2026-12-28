@@ -156,7 +156,7 @@ fn normalise(value: &Value) -> Value {
 /// Columns only the Rust schema has (added after the Drizzle schema froze,
 /// ADR DATA-019), by table: the TypeScript fixture never saw them, so a row
 /// leaves them out while they are null, as the API answers do.
-const RUST_ONLY_COLUMNS: &[(&str, &str)] = &[("tasks", "epic_id")];
+const RUST_ONLY_COLUMNS: &[(&str, &str)] = &[("tasks", "epic_id"), ("tasks", "release_id")];
 
 fn without_rust_only(table: &str, mut row: Value) -> Value {
     if let Value::Object(fields) = &mut row {

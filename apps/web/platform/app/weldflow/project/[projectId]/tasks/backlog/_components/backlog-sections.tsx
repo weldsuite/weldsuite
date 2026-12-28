@@ -2,19 +2,22 @@
  * The Backlog as one list in the task list's design: a group per sprint (the
  * active one first, then the planned ones) and the ordered backlog last, each
  * a drop target with its own add-item row that folds from its name, plus the
- * delete confirmation.
+ * delete confirmation. Grouped by release, the groups are the releases and the
+ * items without one.
  */
 
 import { useState, type ReactNode } from 'react';
 import { DndContext, DragOverlay } from '@dnd-kit/core';
-import type { ItemType, ItemTypeNaming, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
+import type { ItemType, ItemTypeNaming, ProjectRelease, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EntityList, type GroupConfig } from '@/components/entity-list';
 import { BACKLOG_SECTION, countUnestimated, sumPoints, type BacklogItem } from '@/app/weldflow/lib/backlog';
 import { QuickCreateItem } from '@/components/weldflow/agile/quick-create-item';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 import { SectionDropZone, SectionEmptyRow } from './backlog-list';
 import { BacklogRowOverlay, SortableBacklogRow, useBacklogColumns } from './backlog-row';
+import { ReleaseStatusBadge, releasesHref, useReleaseDate } from '../../releases/_components/release-parts';
 import { ActiveSprintHeader, PlannedSprintHeader } from './sprint-sections';
 import { useBacklogDnd } from './use-backlog-dnd';
 
@@ -23,7 +26,8 @@ interface CreateProps {
   types: readonly ItemType[];
   naming: ItemTypeNaming;
   featureLevel: boolean;
-  createInSection: (sprintId: string | null) => (input: { title: string; type: ItemType }) => Promise<void>;
+  /** Adds an item to a sprint or release, or with null to neither. */
+  createInSection: (sectionId: string | null) => (input: { title: string; type: ItemType }) => Promise<void>;
 }
 
 /** The toolbar of the list: the view switch and pickers, the search and New sprint. */
@@ -73,7 +77,7 @@ export function DeleteBacklogItemsDialog({
 }
 
 /** The add-item row under a section's rows. */
-function AddItemRow({ placeholder, sprintId, ...create }: Readonly<CreateProps & { placeholder: string; sprintId: string | null }>) {
+function AddItemRow({ placeholder, target, ...create }: Readonly<CreateProps & { placeholder: string; target: string | null }>) {
   if (!create.canWrite) return null;
   return (
     <div className="border-b border-gray-200/70 dark:border-border">
@@ -82,7 +86,7 @@ function AddItemRow({ placeholder, sprintId, ...create }: Readonly<CreateProps &
         naming={create.naming}
         featureLevel={create.featureLevel}
         placeholder={placeholder}
-        onCreate={create.createInSection(sprintId)}
+        onCreate={create.createInSection(target)}
       />
     </div>
   );
@@ -101,6 +105,24 @@ function BacklogHeader({ items }: Readonly<{ items: readonly BacklogItem[] }>) {
   );
 }
 
+/** The right-hand side of a release's header row: its status, date and points, and its page. */
+function ReleaseHeader({ release, projectId }: Readonly<{ release: ProjectRelease; projectId: string }>) {
+  const { t, format } = useI18n();
+  const copy = t.flowReleases;
+  const date = useReleaseDate()(release);
+  const { progress } = release;
+  return (
+    <div className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
+      <ReleaseStatusBadge release={release} />
+      {date ? <span className="max-md:hidden">{date}</span> : null}
+      <span className="tabular-nums">{format(copy.itemsDone, { done: progress.done, total: progress.items })}</span>
+      <Link href={releasesHref(projectId, release.id)} className="font-medium text-primary hover:underline">
+        {copy.field.open}
+      </Link>
+    </div>
+  );
+}
+
 /** The sprints and the backlog as one list of drop targets, with the drag overlay. */
 export function BacklogBoard({
   projectId,
@@ -111,6 +133,7 @@ export function BacklogBoard({
   activeSprint,
   plannedSprints,
   forecast,
+  releases,
   filtering,
   toolbar,
   ...createProps
@@ -124,6 +147,8 @@ export function BacklogBoard({
     activeSprint: Sprint | undefined;
     plannedSprints: readonly Sprint[];
     forecast: number | null;
+    /** The releases to group by; left out, the list is grouped by sprint. */
+    releases?: readonly ProjectRelease[];
     filtering: boolean;
     toolbar: BacklogToolbar;
   }
@@ -131,7 +156,7 @@ export function BacklogBoard({
   const { t, format } = useI18n();
   const copy = t.flowAgileBacklog;
   const columns = useBacklogColumns(createProps.canWrite);
-  const dnd = useBacklogDnd({ projectId, sections, itemsById, allSprints });
+  const dnd = useBacklogDnd({ projectId, sections, itemsById, allSprints, releases });
   // Folded sections show their header row only; each one folds from its name.
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const toggleFolded = (id: string) =>
@@ -143,10 +168,12 @@ export function BacklogBoard({
   const draggingItem = dnd.draggingId ? itemsById.get(dnd.draggingId) : undefined;
 
   // The sections in list order, and the items of each in that order.
-  const order: { id: string; label: string; sprint?: Sprint }[] = [];
-  if (usesSprints && activeSprint) order.push({ id: activeSprint.id, label: activeSprint.name, sprint: activeSprint });
-  if (usesSprints) for (const sprint of plannedSprints) order.push({ id: sprint.id, label: sprint.name, sprint });
-  order.push({ id: BACKLOG_SECTION, label: copy.backlog.sectionTitle });
+  const order: { id: string; label: string; sprint?: Sprint; release?: ProjectRelease }[] = [];
+  const bySprint = usesSprints && !releases;
+  for (const release of releases ?? []) order.push({ id: release.id, label: release.name, release });
+  if (bySprint && activeSprint) order.push({ id: activeSprint.id, label: activeSprint.name, sprint: activeSprint });
+  if (bySprint) for (const sprint of plannedSprints) order.push({ id: sprint.id, label: sprint.name, sprint });
+  order.push({ id: BACKLOG_SECTION, label: releases ? t.flowReleases.backlog.noneSection : copy.backlog.sectionTitle });
 
   const sectionOf = new Map<string, string>();
   const items: BacklogItem[] = [];
@@ -173,12 +200,25 @@ export function BacklogBoard({
         </SectionDropZone>
       ),
     };
+    if (section.release) {
+      const { release } = section;
+      return {
+        ...base,
+        rightContent: <ReleaseHeader release={release} projectId={projectId} />,
+        emptyContent: <SectionEmptyRow>{filtering ? copy.backlog.noMatches : t.flowReleases.backlog.emptySection}</SectionEmptyRow>,
+        footer:
+          release.status === 'planned' ? (
+            <AddItemRow {...createProps} target={release.id} placeholder={format(copy.quick.placeholderSprint, { name: release.name })} />
+          ) : undefined,
+      };
+    }
     if (!section.sprint) {
+      const empty = releases ? t.flowReleases.backlog.emptyNone : copy.backlog.dropBacklog;
       return {
         ...base,
         rightContent: <BacklogHeader items={sectionItems} />,
-        emptyContent: <SectionEmptyRow>{filtering ? copy.backlog.noMatches : copy.backlog.dropBacklog}</SectionEmptyRow>,
-        footer: <AddItemRow {...createProps} sprintId={null} placeholder={copy.quick.placeholder} />,
+        emptyContent: <SectionEmptyRow>{filtering ? copy.backlog.noMatches : empty}</SectionEmptyRow>,
+        footer: <AddItemRow {...createProps} target={null} placeholder={copy.quick.placeholder} />,
       };
     }
     const sprint = section.sprint;
@@ -203,7 +243,7 @@ export function BacklogBoard({
       ),
       emptyContent: <SectionEmptyRow>{copy.sprint.emptySprint}</SectionEmptyRow>,
       footer: (
-        <AddItemRow {...createProps} sprintId={sprint.id} placeholder={format(copy.quick.placeholderSprint, { name: sprint.name })} />
+        <AddItemRow {...createProps} target={sprint.id} placeholder={format(copy.quick.placeholderSprint, { name: sprint.name })} />
       ),
     };
   });

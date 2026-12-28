@@ -1,11 +1,11 @@
 //! Project-scoped references on a task (`@weldsuite/flow-domain/task-relations`):
-//! its sprint, milestone, deliverable, pipeline stage and parent must belong
-//! to the task's own project.
+//! its sprint, milestone, deliverable, release, pipeline stage and parent must
+//! belong to the task's own project.
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{
-    milestones, project_deliverables, project_pipeline_stages, sprints, tasks,
+    milestones, project_deliverables, project_pipeline_stages, project_releases, sprints, tasks,
 };
 
 /// The references a body may set; `None` (or empty) is "not set".
@@ -14,6 +14,7 @@ pub struct TaskReferences {
     pub sprint_id: Option<String>,
     pub milestone_id: Option<String>,
     pub deliverable_id: Option<String>,
+    pub release_id: Option<String>,
     pub stage_id: Option<String>,
     pub parent_task_id: Option<String>,
 }
@@ -36,6 +37,11 @@ const DELIVERABLE: [project_deliverables::Column; 3] = [
     project_deliverables::Column::Id,
     project_deliverables::Column::ProjectId,
     project_deliverables::Column::DeletedAt,
+];
+const RELEASE: [project_releases::Column; 3] = [
+    project_releases::Column::Id,
+    project_releases::Column::ProjectId,
+    project_releases::Column::DeletedAt,
 ];
 const STAGE: [project_pipeline_stages::Column; 3] = [
     project_pipeline_stages::Column::Id,
@@ -66,7 +72,7 @@ async fn exists_in_project<E: EntityTrait>(
 }
 
 /// `findInvalidTaskReference(db, projectId, refs)`: the message of the
-/// first invalid reference (sprint, milestone, deliverable, stage, parent), or
+/// first invalid reference (sprint, milestone, deliverable, release, stage, parent), or
 /// `None`.
 pub async fn find_invalid_task_reference(
     db: &PgPool,
@@ -117,6 +123,20 @@ pub async fn find_invalid_task_reference(
             )));
         }
     }
+    if let Some(release_id) = set(refs.release_id.as_ref()) {
+        let Some(project_id) = project_id.filter(|id| !id.is_empty()) else {
+            return Ok(Some(
+                "A task without a project cannot be added to a release".to_owned(),
+            ));
+        };
+        if !exists_in_project::<project_releases::Entity>(db, RELEASE, release_id, project_id)
+            .await?
+        {
+            return Ok(Some(format!(
+                "Release {release_id} not found in this project"
+            )));
+        }
+    }
     if let Some(stage_id) = set(refs.stage_id.as_ref()) {
         let Some(project_id) = project_id.filter(|id| !id.is_empty()) else {
             return Ok(Some(
@@ -164,6 +184,7 @@ pub fn changed_task_references(existing: &TaskReferences, data: &TaskReferences)
         sprint_id: changed(&data.sprint_id, &existing.sprint_id),
         milestone_id: changed(&data.milestone_id, &existing.milestone_id),
         deliverable_id: changed(&data.deliverable_id, &existing.deliverable_id),
+        release_id: changed(&data.release_id, &existing.release_id),
         stage_id: changed(&data.stage_id, &existing.stage_id),
         parent_task_id: changed(&data.parent_task_id, &existing.parent_task_id),
     }

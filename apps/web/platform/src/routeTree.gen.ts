@@ -830,9 +830,11 @@ import { Route as WeldflowProjectProjectIdScopeValueIndexRouteImport } from './r
 import { Route as WeldflowProjectProjectIdSprintsSprintIdIndexRouteImport } from './routes/weldflow/project/$projectId/sprints/$sprintId/index'
 import { Route as WeldflowProjectProjectIdTableFileIdIndexRouteImport } from './routes/weldflow/project/$projectId/table/$fileId/index'
 import { Route as WeldflowProjectProjectIdTasksBacklogIndexRouteImport } from './routes/weldflow/project/$projectId/tasks/backlog/index'
+import { Route as WeldflowProjectProjectIdTasksReleasesIndexRouteImport } from './routes/weldflow/project/$projectId/tasks/releases/index'
 import { Route as WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRouteImport } from './routes/weldflow/project/$projectId/whiteboard/$whiteboardId/index'
 import { Route as WeldflowProjectProjectIdSprintsSprintIdReportIndexRouteImport } from './routes/weldflow/project/$projectId/sprints/$sprintId/report/index'
 import { Route as WeldflowProjectProjectIdSprintsSprintIdRetroIndexRouteImport } from './routes/weldflow/project/$projectId/sprints/$sprintId/retro/index'
+import { Route as WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRouteImport } from './routes/weldflow/project/$projectId/tasks/releases/$releaseId/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -5348,6 +5350,12 @@ const WeldflowProjectProjectIdTasksBacklogIndexRoute =
     path: '/tasks/backlog/',
     getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
   } as any)
+const WeldflowProjectProjectIdTasksReleasesIndexRoute =
+  WeldflowProjectProjectIdTasksReleasesIndexRouteImport.update({
+    id: '/tasks/releases/',
+    path: '/tasks/releases/',
+    getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
+  } as any)
 const WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute =
   WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRouteImport.update({
     id: '/whiteboard/$whiteboardId/',
@@ -5365,6 +5373,12 @@ const WeldflowProjectProjectIdSprintsSprintIdRetroIndexRoute =
     id: '/retro/',
     path: '/retro/',
     getParentRoute: () => WeldflowProjectProjectIdSprintsSprintIdRouteRoute,
+  } as any)
+const WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute =
+  WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRouteImport.update({
+    id: '/tasks/releases/$releaseId/',
+    path: '/tasks/releases/$releaseId/',
+    getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -6189,9 +6203,11 @@ export interface FileRoutesByFullPath {
   '/weldflow/project/$projectId/sprints/$sprintId/': typeof WeldflowProjectProjectIdSprintsSprintIdIndexRoute
   '/weldflow/project/$projectId/table/$fileId/': typeof WeldflowProjectProjectIdTableFileIdIndexRoute
   '/weldflow/project/$projectId/tasks/backlog/': typeof WeldflowProjectProjectIdTasksBacklogIndexRoute
+  '/weldflow/project/$projectId/tasks/releases/': typeof WeldflowProjectProjectIdTasksReleasesIndexRoute
   '/weldflow/project/$projectId/whiteboard/$whiteboardId/': typeof WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId/report/': typeof WeldflowProjectProjectIdSprintsSprintIdReportIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId/retro/': typeof WeldflowProjectProjectIdSprintsSprintIdRetroIndexRoute
+  '/weldflow/project/$projectId/tasks/releases/$releaseId/': typeof WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -6929,9 +6945,11 @@ export interface FileRoutesByTo {
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdIndexRoute
   '/weldflow/project/$projectId/table/$fileId': typeof WeldflowProjectProjectIdTableFileIdIndexRoute
   '/weldflow/project/$projectId/tasks/backlog': typeof WeldflowProjectProjectIdTasksBacklogIndexRoute
+  '/weldflow/project/$projectId/tasks/releases': typeof WeldflowProjectProjectIdTasksReleasesIndexRoute
   '/weldflow/project/$projectId/whiteboard/$whiteboardId': typeof WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId/report': typeof WeldflowProjectProjectIdSprintsSprintIdReportIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId/retro': typeof WeldflowProjectProjectIdSprintsSprintIdRetroIndexRoute
+  '/weldflow/project/$projectId/tasks/releases/$releaseId': typeof WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -7756,9 +7774,11 @@ export interface FileRoutesById {
   '/weldflow/project/$projectId/sprints/$sprintId/': typeof WeldflowProjectProjectIdSprintsSprintIdIndexRoute
   '/weldflow/project/$projectId/table/$fileId/': typeof WeldflowProjectProjectIdTableFileIdIndexRoute
   '/weldflow/project/$projectId/tasks/backlog/': typeof WeldflowProjectProjectIdTasksBacklogIndexRoute
+  '/weldflow/project/$projectId/tasks/releases/': typeof WeldflowProjectProjectIdTasksReleasesIndexRoute
   '/weldflow/project/$projectId/whiteboard/$whiteboardId/': typeof WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId/report/': typeof WeldflowProjectProjectIdSprintsSprintIdReportIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId/retro/': typeof WeldflowProjectProjectIdSprintsSprintIdRetroIndexRoute
+  '/weldflow/project/$projectId/tasks/releases/$releaseId/': typeof WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -8584,9 +8604,11 @@ export interface FileRouteTypes {
     | '/weldflow/project/$projectId/sprints/$sprintId/'
     | '/weldflow/project/$projectId/table/$fileId/'
     | '/weldflow/project/$projectId/tasks/backlog/'
+    | '/weldflow/project/$projectId/tasks/releases/'
     | '/weldflow/project/$projectId/whiteboard/$whiteboardId/'
     | '/weldflow/project/$projectId/sprints/$sprintId/report/'
     | '/weldflow/project/$projectId/sprints/$sprintId/retro/'
+    | '/weldflow/project/$projectId/tasks/releases/$releaseId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -9324,9 +9346,11 @@ export interface FileRouteTypes {
     | '/weldflow/project/$projectId/sprints/$sprintId'
     | '/weldflow/project/$projectId/table/$fileId'
     | '/weldflow/project/$projectId/tasks/backlog'
+    | '/weldflow/project/$projectId/tasks/releases'
     | '/weldflow/project/$projectId/whiteboard/$whiteboardId'
     | '/weldflow/project/$projectId/sprints/$sprintId/report'
     | '/weldflow/project/$projectId/sprints/$sprintId/retro'
+    | '/weldflow/project/$projectId/tasks/releases/$releaseId'
   id:
     | '__root__'
     | '/'
@@ -10150,9 +10174,11 @@ export interface FileRouteTypes {
     | '/weldflow/project/$projectId/sprints/$sprintId/'
     | '/weldflow/project/$projectId/table/$fileId/'
     | '/weldflow/project/$projectId/tasks/backlog/'
+    | '/weldflow/project/$projectId/tasks/releases/'
     | '/weldflow/project/$projectId/whiteboard/$whiteboardId/'
     | '/weldflow/project/$projectId/sprints/$sprintId/report/'
     | '/weldflow/project/$projectId/sprints/$sprintId/retro/'
+    | '/weldflow/project/$projectId/tasks/releases/$releaseId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -16004,6 +16030,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldflowProjectProjectIdTasksBacklogIndexRouteImport
       parentRoute: typeof WeldflowProjectProjectIdRouteRoute
     }
+    '/weldflow/project/$projectId/tasks/releases/': {
+      id: '/weldflow/project/$projectId/tasks/releases/'
+      path: '/tasks/releases'
+      fullPath: '/weldflow/project/$projectId/tasks/releases/'
+      preLoaderRoute: typeof WeldflowProjectProjectIdTasksReleasesIndexRouteImport
+      parentRoute: typeof WeldflowProjectProjectIdRouteRoute
+    }
     '/weldflow/project/$projectId/whiteboard/$whiteboardId/': {
       id: '/weldflow/project/$projectId/whiteboard/$whiteboardId/'
       path: '/whiteboard/$whiteboardId'
@@ -16024,6 +16057,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldflow/project/$projectId/sprints/$sprintId/retro/'
       preLoaderRoute: typeof WeldflowProjectProjectIdSprintsSprintIdRetroIndexRouteImport
       parentRoute: typeof WeldflowProjectProjectIdSprintsSprintIdRouteRoute
+    }
+    '/weldflow/project/$projectId/tasks/releases/$releaseId/': {
+      id: '/weldflow/project/$projectId/tasks/releases/$releaseId/'
+      path: '/tasks/releases/$releaseId'
+      fullPath: '/weldflow/project/$projectId/tasks/releases/$releaseId/'
+      preLoaderRoute: typeof WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRouteImport
+      parentRoute: typeof WeldflowProjectProjectIdRouteRoute
     }
   }
 }
@@ -17182,7 +17222,9 @@ interface WeldflowProjectProjectIdRouteRouteChildren {
   WeldflowProjectProjectIdMembersMemberIdIndexRoute: typeof WeldflowProjectProjectIdMembersMemberIdIndexRoute
   WeldflowProjectProjectIdTableFileIdIndexRoute: typeof WeldflowProjectProjectIdTableFileIdIndexRoute
   WeldflowProjectProjectIdTasksBacklogIndexRoute: typeof WeldflowProjectProjectIdTasksBacklogIndexRoute
+  WeldflowProjectProjectIdTasksReleasesIndexRoute: typeof WeldflowProjectProjectIdTasksReleasesIndexRoute
   WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute: typeof WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute
+  WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute: typeof WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute
 }
 
 const WeldflowProjectProjectIdRouteRouteChildren: WeldflowProjectProjectIdRouteRouteChildren =
@@ -17250,8 +17292,12 @@ const WeldflowProjectProjectIdRouteRouteChildren: WeldflowProjectProjectIdRouteR
       WeldflowProjectProjectIdTableFileIdIndexRoute,
     WeldflowProjectProjectIdTasksBacklogIndexRoute:
       WeldflowProjectProjectIdTasksBacklogIndexRoute,
+    WeldflowProjectProjectIdTasksReleasesIndexRoute:
+      WeldflowProjectProjectIdTasksReleasesIndexRoute,
     WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute:
       WeldflowProjectProjectIdWhiteboardWhiteboardIdIndexRoute,
+    WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute:
+      WeldflowProjectProjectIdTasksReleasesReleaseIdIndexRoute,
   }
 
 const WeldflowProjectProjectIdRouteRouteWithChildren =

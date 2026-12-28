@@ -15,6 +15,12 @@ export const BACKLOG_SECTION = 'backlog';
 /** The `epicId` filter value of "Items without an epic". */
 export const NO_EPIC = 'none';
 
+/** The `releaseId` filter value of "Items without a release". */
+export const NO_RELEASE = 'none';
+
+/** What the sections of the Backlog stand for: sprints, or releases when grouped by release. */
+export type SectionField = 'sprintId' | 'releaseId';
+
 /** One task as a backlog row needs it. */
 export interface BacklogItem {
   id: string;
@@ -25,6 +31,7 @@ export interface BacklogItem {
   priority: string;
   sprintId: string | null;
   epicId: string | null;
+  releaseId: string | null;
   storyPoints: number | null;
   assigneeId: string | null;
   assigneeName: string | null;
@@ -45,6 +52,7 @@ export function toBacklogItem(task: ApiTask, featureLevel: boolean): BacklogItem
     priority: task.priority,
     sprintId: task.sprintId ?? null,
     epicId: task.epicId ?? null,
+    releaseId: task.releaseId ?? null,
     storyPoints: task.storyPoints ?? null,
     assigneeId: task.assigneeId ?? assignee?.id ?? null,
     assigneeName: assignee?.name ?? null,
@@ -63,20 +71,24 @@ export function isOpenStatus(status: string): boolean {
 export interface BacklogFilter {
   /** An epic's id, `NO_EPIC` for items without one, null for all. */
   epicId: string | null;
+  /** A release's id, `NO_RELEASE` for items without one, null for all. */
+  releaseId?: string | null;
   search: string;
   /** Only items of this type. */
   type?: ItemType | null;
 }
 
-export const EMPTY_FILTER: BacklogFilter = { epicId: null, search: '', type: null };
+export const EMPTY_FILTER: BacklogFilter = { epicId: null, releaseId: null, search: '', type: null };
 
 export function isFiltering(filter: BacklogFilter): boolean {
-  return filter.epicId !== null || filter.search.trim() !== '' || !!filter.type;
+  return filter.epicId !== null || !!filter.releaseId || filter.search.trim() !== '' || !!filter.type;
 }
 
 function matches(item: BacklogItem, filter: BacklogFilter): boolean {
   if (filter.epicId === NO_EPIC && item.epicId) return false;
   if (filter.epicId && filter.epicId !== NO_EPIC && item.epicId !== filter.epicId) return false;
+  if (filter.releaseId === NO_RELEASE && item.releaseId) return false;
+  if (filter.releaseId && filter.releaseId !== NO_RELEASE && item.releaseId !== filter.releaseId) return false;
   if (filter.type && item.type !== filter.type) return false;
   const query = filter.search.trim().toLowerCase();
   if (query) {
@@ -94,22 +106,25 @@ function byPosition(a: BacklogItem, b: BacklogItem): number {
  * The items of each section, ordered by position. Epics and features hold items
  * and are never planned, so they are not rows; done and cancelled items leave
  * the backlog (a sprint keeps what it holds). An item in a sprint that is not
- * among `sprintIds` (a completed one) shows nowhere.
+ * among `sectionIds` (a completed one) shows nowhere. With `releaseId` as the
+ * `field`, the sections are releases instead, by the same rules.
  */
 export function buildSections(
   items: readonly BacklogItem[],
-  sprintIds: readonly string[],
+  sectionIds: readonly string[],
   filter: BacklogFilter = EMPTY_FILTER,
+  field: SectionField = 'sprintId',
 ): Record<string, BacklogItem[]> {
   const sections: Record<string, BacklogItem[]> = { [BACKLOG_SECTION]: [] };
-  for (const id of sprintIds) sections[id] = [];
+  for (const id of sectionIds) sections[id] = [];
   for (const item of items) {
     if (isContainerType(item.type) || !matches(item, filter)) continue;
-    if (item.sprintId === null) {
+    const sectionId = item[field];
+    if (sectionId === null) {
       if (isOpenStatus(item.status)) sections[BACKLOG_SECTION]?.push(item);
       continue;
     }
-    sections[item.sprintId]?.push(item);
+    sections[sectionId]?.push(item);
   }
   for (const list of Object.values(sections)) list.sort(byPosition);
   return sections;
@@ -302,8 +317,8 @@ export function dropItem(
   };
 }
 
-/** The sprint a section stands for: the backlog is no sprint. */
-export function sectionSprintId(sectionId: string): string | null {
+/** The sprint or release a section stands for: the backlog is neither. */
+export function sectionValue(sectionId: string): string | null {
   return sectionId === BACKLOG_SECTION ? null : sectionId;
 }
 

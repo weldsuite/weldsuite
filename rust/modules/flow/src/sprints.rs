@@ -472,7 +472,9 @@ async fn remove(
             let in_sprint = delete_sprint(&caller.db, &id).await?;
             let unlinked: Vec<String> = in_sprint.iter().map(|task| task.id.clone()).collect();
             caller.publish(&state, PROJECT_SPRINT_DELETED, &id, &json!({ "id": id }));
-            crate::sprint_lifecycle::publish_moves(&state, &caller, &in_sprint, &unlinked, None);
+            crate::sprint_lifecycle::publish_moves(
+                &state, &caller, "sprintId", &in_sprint, &unlinked, None,
+            );
             Ok(NoContent.into_response())
         }
         .await,

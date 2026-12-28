@@ -58,6 +58,8 @@ export interface TaskRow {
   storyPoints?: number | null;
   /** The epic or feature the item belongs to (EU and self-hosted only; ADR FLOW-023). */
   epicId?: string | null;
+  /** The release the item ships in (EU and self-hosted only). */
+  releaseId?: string | null;
   acceptanceCriteria?: string | null;
   dependsOn?: string[] | null;
   blocks?: string[] | null;
