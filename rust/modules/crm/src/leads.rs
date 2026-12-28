@@ -451,6 +451,19 @@ pub(crate) async fn convert(
     )
 }
 
+/// What a conversion answers.
+fn converted(id: &str, customer_id: Option<String>, opportunity_id: Option<String>) -> Response {
+    let mut body = Map::new();
+    body.insert("leadId".into(), json!(id));
+    if let Some(customer) = customer_id {
+        body.insert("customerId".into(), json!(customer));
+    }
+    if let Some(deal) = opportunity_id {
+        body.insert("opportunityId".into(), json!(deal));
+    }
+    Data(Value::Object(body)).into_response()
+}
+
 #[allow(clippy::too_many_lines)] // conversion, as TypeScript has it
 async fn run_convert(
     state: &CrmState,
@@ -462,6 +475,15 @@ async fn run_convert(
     let Some(lead) = live(caller, id, scope.as_deref()).await? else {
         return Ok(ApiError::not_found("Lead", Some(id)).into_response());
     };
+    if lead.get("convertedAt").is_some_and(|at| !at.is_null()) {
+        // Converting again must not add a second customer and deal.
+        let made = |key: &str| lead.get(key).and_then(Value::as_str).map(str::to_owned);
+        return Ok(converted(
+            id,
+            made("convertedToCustomerId"),
+            made("convertedToOpportunityId"),
+        ));
+    }
     // One instant: the rows' text and the lead's `timestamp`.
     let at = time::OffsetDateTime::now_utc();
     let now = weldsuite_events::iso_timestamp(at);
@@ -481,6 +503,10 @@ async fn run_convert(
         let mut values = Map::new();
         values.insert("id".into(), json!(party_id));
         values.insert("kind".into(), json!(kind));
+        let name = ["companyName", "fullName", "email"]
+            .into_iter()
+            .find_map(|key| text(key).filter(|name| !js_trim(name).is_empty()));
+        values.insert("displayName".into(), json!(name));
         values.insert("role".into(), json!("customer"));
         if let Some(address) = lead.get("address") {
             values.insert("billingAddress".into(), address.clone());
@@ -588,15 +614,7 @@ async fn run_convert(
             }),
         );
     }
-    let mut body = Map::new();
-    body.insert("leadId".into(), json!(id));
-    if let Some(customer) = customer_id {
-        body.insert("customerId".into(), json!(customer));
-    }
-    if let Some(deal) = opportunity_id {
-        body.insert("opportunityId".into(), json!(deal));
-    }
-    Ok(Data(Value::Object(body)).into_response())
+    Ok(converted(id, customer_id, opportunity_id))
 }
 
 /// `String(value)` of a JSON value.

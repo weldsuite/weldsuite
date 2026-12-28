@@ -1357,12 +1357,16 @@ async fn bill_from_received(
         })
         .collect();
 
-    BILLS.insert_raw(db, BILLS.values(&bill)).await?;
+    let mut tx = db.begin().await.map_err(Refusal::from)?;
+    BILLS.insert_raw(&mut *tx, BILLS.values(&bill)).await?;
     for record in &item_records {
         if let Value::Object(props) = record {
-            BILL_ITEMS.insert_raw(db, BILL_ITEMS.values(props)).await?;
+            BILL_ITEMS
+                .insert_raw(&mut *tx, BILL_ITEMS.values(props))
+                .await?;
         }
     }
+    tx.commit().await.map_err(Refusal::from)?;
     let role = contact_role.unwrap_or_else(|| "none".into());
     if role == "none" || role == "customer" {
         parties::Entity::update_many()

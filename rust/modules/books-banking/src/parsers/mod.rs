@@ -246,8 +246,8 @@ pub(crate) fn parse_bank_file(
     }
     let last4 = options.account_last4.as_deref();
     Ok(match detected.as_str() {
-        "mt940" => mt940::parse(text),
-        "camt053" => camt053::parse(text),
+        "mt940" => mt940::parse(text, last4),
+        "camt053" => camt053::parse(text, last4),
         "ofx" | "qfx" | "qbo" => ofx::parse(text, &detected, last4),
         "bai2" => bai2::parse(text, last4),
         _ => return parse_csv(text, options),
@@ -430,6 +430,77 @@ pub(crate) fn select_section<T>(
         ),
     }));
     None
+}
+
+/// One statement of an MT940 or CAMT.053 file. Banks put one per booking day
+/// in an export, and an export of several accounts holds the statements of
+/// each.
+#[derive(Debug, Default)]
+pub(crate) struct Statement {
+    /// The account it is of, as the file writes it.
+    pub(crate) account: Option<String>,
+    pub(crate) iban: Option<String>,
+    pub(crate) opening_balance: Option<f64>,
+    pub(crate) closing_balance: Option<f64>,
+    /// The day of the closing balance (`YYYY-MM-DD`).
+    pub(crate) closing_date: Option<String>,
+    pub(crate) transactions: Vec<Txn>,
+}
+
+/// Put every statement of one account in `result`: the only account in the
+/// file, or the one ending in `account_last4`. The balances are those the
+/// period opened and closed with.
+pub(crate) fn join_statements(
+    result: &mut ParseResult,
+    statements: Vec<Statement>,
+    account_last4: Option<&str>,
+) {
+    let mut accounts: Vec<String> = Vec::new();
+    for statement in &statements {
+        if let Some(account) = &statement.account
+            && !accounts.contains(account)
+        {
+            accounts.push(account.clone());
+        }
+    }
+    let wanted = if accounts.is_empty() {
+        None
+    } else {
+        let Some(at) = select_section(
+            &accounts,
+            |account| Some(account.as_str()),
+            account_last4,
+            &mut result.errors,
+        ) else {
+            return;
+        };
+        accounts.get(at)
+    };
+    // A statement that names no account belongs with the one before it.
+    let mut current = accounts.first();
+    let mut mine: Vec<Statement> = Vec::new();
+    for statement in statements {
+        if let Some(account) = &statement.account {
+            current = accounts.iter().find(|a| *a == account);
+        }
+        if current == wanted {
+            mine.push(statement);
+        }
+    }
+    // Some banks put the newest day first.
+    if mine.iter().all(|s| s.closing_date.is_some()) {
+        mine.sort_by(|a, b| a.closing_date.cmp(&b.closing_date));
+    }
+    result.account_iban = mine.iter().find_map(|s| s.iban.clone());
+    result.opening_balance = mine.iter().find_map(|s| s.opening_balance);
+    if let Some(last) = mine.iter().rfind(|s| s.closing_balance.is_some()) {
+        result.closing_balance = last.closing_balance;
+        result.balance_date.clone_from(&last.closing_date);
+    }
+    result.transactions = mine.into_iter().flat_map(|s| s.transactions).collect();
+    if !result.transactions.is_empty() {
+        result.set_date_range();
+    }
 }
 
 #[cfg(test)]

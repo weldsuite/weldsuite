@@ -22,6 +22,7 @@ use sea_orm::{
     QuerySelect, QueryTrait,
 };
 use serde_json::{Map, Value, json};
+use sqlx::PgPool;
 use time::OffsetDateTime;
 use weldsuite_books_domain::bank_categorize::{Categorize, categorize};
 use weldsuite_books_domain::bank_matching::{
@@ -807,7 +808,97 @@ fn last4(value: &str) -> String {
     String::from_utf16_lossy(&units[units.len().saturating_sub(4)..])
 }
 
+/// What the bank account's number ends in, or its IBAN: which account of a
+/// file with several is meant.
+fn account_ending(account: &Value) -> Option<String> {
+    text(account, "accountNumberLast4")
+        .filter(|n| !n.is_empty())
+        .map(str::to_owned)
+        .or_else(|| crate::parsers::last4_of(text(account, "iban")))
+}
+
+/// The day the newest imported statement of the account runs to, of those
+/// that carry a closing balance and were not undone.
+async fn newest_statement_day(db: &PgPool, account_id: &str) -> Result<Option<String>, DbErr> {
+    let ranges: Vec<Option<Value>> = bank_import_batches::Entity::find()
+        .select_only()
+        .column(bank_import_batches::Column::DateRange)
+        .filter(bank_import_batches::Column::BankAccountId.eq(account_id))
+        .filter(bank_import_batches::Column::ClosingBalance.is_not_null())
+        .filter(bank_import_batches::Column::ImportedCount.gt(0))
+        .filter(bank_import_batches::Column::Status.ne("undone"))
+        .filter(bank_import_batches::Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(ranges
+        .into_iter()
+        .flatten()
+        .filter_map(|range| {
+            range["to"]
+                .as_str()
+                .map(|day| day.chars().take(10).collect())
+        })
+        .max())
+}
+
+fn cast_date(value: Expr) -> Expr {
+    sea_orm::ExprTrait::cast_as(value, "date")
+}
+
+/// The account's balance now, after importing a file that closed on
+/// `closing`. Statements are not always imported in order: `None` when a
+/// later one already set the balance, and lines dated after this file (typed
+/// in, or from a file without balances) still count on top of its closing.
+async fn balance_after(
+    db: &PgPool,
+    account_id: &str,
+    batch_id: &str,
+    parse: &ParseResult,
+    closing: f64,
+) -> Result<Option<f64>, DbErr> {
+    let last_line = parse.date_range.as_ref().map(|(_, to)| to.clone());
+    let Some(day) = parse.balance_date.clone().max(last_line) else {
+        return Ok(Some(closing));
+    };
+    let day: String = day.chars().take(10).collect();
+    if newest_statement_day(db, account_id)
+        .await?
+        .is_some_and(|newest| newest > day)
+    {
+        return Ok(None);
+    }
+    let later: Option<Option<sea_orm::prelude::BigDecimal>> = bank_transactions::Entity::find()
+        .select_only()
+        .expr_as(bank_transactions::Column::Amount.sum(), "later")
+        .filter(bank_transactions::Column::BankAccountId.eq(account_id))
+        .filter(bank_transactions::Column::DeletedAt.is_null())
+        .filter(sea_orm::ExprTrait::gt(
+            cast_date(bank_transactions::Column::Date.into_expr()),
+            cast_date(Expr::val(day)),
+        ))
+        .filter(
+            Condition::any()
+                .add(bank_transactions::Column::ImportBatchId.is_null())
+                .add(bank_transactions::Column::ImportBatchId.ne(batch_id)),
+        )
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    let later = later
+        .flatten()
+        .map_or(0.0, |sum| js_number(&sum.to_plain_string()));
+    Ok(Some(closing + later))
+}
+
 /// `fileProblem(parse, account)`: why a file can't go into this account.
+fn plain_iban(iban: &str) -> String {
+    iban.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .collect::<String>()
+        .to_ascii_uppercase()
+}
+
 fn file_problem(parse: &ParseResult, account: &Value) -> Option<(&'static str, String, Value)> {
     let name = text(account, "name").unwrap_or_default();
     let file_number = parse
@@ -820,6 +911,23 @@ fn file_problem(parse: &ParseResult, account: &Value) -> Option<(&'static str, S
         && last4(file_number).to_lowercase() != last4(bank_last4).to_lowercase()
     {
         let file_last4 = last4(file_number);
+        return Some((
+            "ACCOUNT_MISMATCH",
+            format!(
+                "This file is for the account ending {file_last4}, but {name} ends in {bank_last4}. Pick the right bank account, or import anyway."
+            ),
+            json!({ "fileAccountLast4": file_last4, "bankAccountLast4": bank_last4 }),
+        ));
+    }
+    // An MT940 or CAMT.053 file names its account by IBAN.
+    let file_iban = parse.account_iban.as_deref().map(plain_iban);
+    let bank_iban = text(account, "iban")
+        .map(plain_iban)
+        .filter(|iban| !iban.is_empty());
+    if let (Some(file_iban), Some(bank_iban)) = (file_iban, bank_iban)
+        && file_iban != bank_iban
+    {
+        let (file_last4, bank_last4) = (last4(&file_iban), last4(&bank_iban));
         return Some((
             "ACCOUNT_MISMATCH",
             format!(
@@ -886,10 +994,7 @@ async fn preview_file(caller: &Caller, data: FileBody) -> Reply {
             Some(account) => csv_format_for(data.csv_format.as_ref(), account),
             None => data.csv_format.clone(),
         },
-        account_last4: account
-            .as_ref()
-            .and_then(|a| text(a, "accountNumberLast4"))
-            .map(str::to_owned),
+        account_last4: account.as_ref().and_then(account_ending),
     };
     let parse = match parse_bank_file(&data.content, data.format.as_deref(), &options) {
         Ok(parse) => parse,
@@ -1001,7 +1106,7 @@ async fn import_file(caller: &Caller, state: &BooksState, data: FileBody) -> Rep
     let options = ParseOptions {
         file_name: data.file_name.clone(),
         csv_format: csv_format_for(data.csv_format.as_ref(), &account),
-        account_last4: text(&account, "accountNumberLast4").map(str::to_owned),
+        account_last4: account_ending(&account),
     };
     let parse = match parse_bank_file(&data.content, data.format.as_deref(), &options) {
         Ok(parse) => parse,
@@ -1116,9 +1221,12 @@ async fn import_file(caller: &Caller, state: &BooksState, data: FileBody) -> Rep
         let mut set = Map::new();
         set.insert("lastImportDate".to_owned(), json!(stamp));
         set.insert("updatedAt".to_owned(), json!(stamp));
-        if let Some(closing) = closing {
+        if let Some(closing) = closing
+            && let Some(balance) =
+                balance_after(&caller.db, &account_id, &batch_id, &parse, closing).await?
+        {
             set.insert("lastImportBalance".to_owned(), json!(number_text(closing)));
-            set.insert("currentBalance".to_owned(), json!(number_text(closing)));
+            set.insert("currentBalance".to_owned(), json!(to_fixed(balance, 2)));
         }
         if let Some(layout) = &remember {
             let mut settings = account
@@ -1892,6 +2000,9 @@ async fn remove(
 
 #[cfg(test)]
 mod contact_filter_tests;
+
+#[cfg(test)]
+mod import_tests;
 
 #[cfg(test)]
 mod review_filter_tests;
