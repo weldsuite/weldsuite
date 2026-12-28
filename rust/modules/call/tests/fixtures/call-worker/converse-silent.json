@@ -1,0 +1,7 @@
+{
+  "commandId": "cmd_06",
+  "prompt": null,
+  "endSilenceMs": 700,
+  "maxUtteranceMs": 25000,
+  "noSpeechMs": 8000
+}

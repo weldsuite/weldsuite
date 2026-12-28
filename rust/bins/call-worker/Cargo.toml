@@ -15,7 +15,7 @@
 
 [package]
 name = "weldsuite-call-worker"
-description = "The WeldCall call worker: joins LiveKit call rooms as a hidden participant, plays audio and collects keypresses for the server"
+description = "The WeldCall call worker: joins LiveKit call rooms as a hidden participant, plays audio, collects keypresses and hears the caller for the server"
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.99"
@@ -36,8 +36,11 @@ tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "signal",
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
-# Decodes the greetings (16 kHz mono 16-bit WAV).
+# Decodes the greetings and writes what the caller said (16 kHz mono 16-bit WAV).
 hound = "3.5.1"
+# Spoken replies and what the caller said travel inside the JSON.
+base64 = "0.22.1"
+futures-util = { version = "0.3", default-features = false }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["env-filter", "fmt", "json"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }

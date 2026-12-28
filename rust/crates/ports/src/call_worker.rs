@@ -1,8 +1,8 @@
 //! The call worker: the process that sits in an inbound call's room and plays
-//! audio into it and reads the caller's keypresses (ADR CALL-011, TASK-400).
+//! audio into it, reads the caller's keypresses and hears what they say (ADR CALL-011, TASK-400).
 //! The server decides everything (routes, queues, voicemail); the worker is a
 //! media actuator it commands over internal HTTP, and that reports back
-//! (`play_ended`, `gather_done`, `left`) to the server's
+//! (`play_ended`, `gather_done`, `utterance`, `left`) to the server's
 //! `/internal/call-worker/events`.
 //!
 //! The worker is a separate binary outside the Cargo workspace
@@ -81,6 +81,10 @@ pub enum AudioSource {
     Audio {
         url: String,
     },
+    /// A mono 16-bit WAV in base64, sent along: a reply that is spoken once.
+    Inline {
+        wav: String,
+    },
 }
 
 /// `POST /v1/rooms/{room}/play`: replaces whatever the room is playing.
@@ -110,6 +114,22 @@ pub struct GatherRequest {
     pub tries: u32,
 }
 
+/// `POST /v1/rooms/{room}/converse`: play a prompt (the caller interrupts it
+/// by speaking) and hear one utterance. Replaces whatever the room is doing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConverseRequest {
+    pub command_id: String,
+    /// `None` listens at once.
+    pub prompt: Option<AudioSource>,
+    /// Silence that ends what the caller is saying.
+    pub end_silence_ms: u32,
+    /// The longest the caller is listened to.
+    pub max_utterance_ms: u32,
+    /// How long the caller may take to begin after the prompt.
+    pub no_speech_ms: u32,
+}
+
 /// A room the worker holds (`GET /v1/rooms`, and the resume request).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -132,6 +152,14 @@ pub enum GatherReason {
     Valid,
     Timeout,
     Invalid,
+}
+
+/// How a converse ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UtteranceReason {
+    Speech,
+    Silence,
 }
 
 /// Why the worker is no longer in a room.
@@ -162,6 +190,18 @@ pub enum WorkerEventKind {
         command_id: String,
         digits: Option<String>,
         reason: GatherReason,
+    },
+    /// A `converse` finished.
+    #[serde(rename_all = "camelCase")]
+    Utterance {
+        command_id: String,
+        reason: UtteranceReason,
+        /// What the caller said, a 16 kHz mono 16-bit WAV in base64; `None`
+        /// when they said nothing.
+        audio: Option<String>,
+        duration_ms: u64,
+        /// The caller spoke before the prompt was over.
+        interrupted: bool,
     },
     Left {
         reason: LeftReason,
@@ -232,6 +272,14 @@ pub trait DynCallWorker: Send + Sync {
         request: &'a GatherRequest,
     ) -> BoxFuture<'a, Result<(), VideoError>>;
 
+    /// Play a prompt and hear what the caller says.
+    fn converse<'a>(
+        &'a self,
+        worker_url: &'a str,
+        room: &'a str,
+        request: &'a ConverseRequest,
+    ) -> BoxFuture<'a, Result<(), VideoError>>;
+
     /// Stop the audio, stay in the room.
     fn stop<'a>(
         &'a self,
@@ -273,6 +321,11 @@ pub enum WorkerCommand {
         worker_url: String,
         room: String,
         request: GatherRequest,
+    },
+    Converse {
+        worker_url: String,
+        room: String,
+        request: ConverseRequest,
     },
     Stop {
         worker_url: String,
@@ -374,6 +427,20 @@ impl DynCallWorker for FakeCallWorker {
         Box::pin(std::future::ready(result))
     }
 
+    fn converse<'a>(
+        &'a self,
+        worker_url: &'a str,
+        room: &'a str,
+        request: &'a ConverseRequest,
+    ) -> BoxFuture<'a, Result<(), VideoError>> {
+        let result = self.record(WorkerCommand::Converse {
+            worker_url: worker_url.to_owned(),
+            room: room.to_owned(),
+            request: request.clone(),
+        });
+        Box::pin(std::future::ready(result))
+    }
+
     fn stop<'a>(
         &'a self,
         worker_url: &'a str,
@@ -468,6 +535,15 @@ mod tests {
         let silent: GatherRequest = round_trips(fixture!("gather-silent.json"));
         assert_eq!(silent.prompt, None);
 
+        let converse: ConverseRequest = round_trips(fixture!("converse.json"));
+        assert!(matches!(converse.prompt, Some(AudioSource::Inline { .. })));
+        assert_eq!(
+            (converse.end_silence_ms, converse.no_speech_ms),
+            (700, 8000)
+        );
+        let silent: ConverseRequest = round_trips(fixture!("converse-silent.json"));
+        assert_eq!(silent.prompt, None);
+
         let rooms: RoomsResponse = round_trips(fixture!("rooms-response.json"));
         assert_eq!(rooms.rooms.len(), 1);
     }
@@ -515,6 +591,25 @@ mod tests {
                 WorkerEventKind::GatherDone { digits: None, reason: r, .. } if r == reason
             ));
         }
+        let spoken: WorkerEvent = round_trips(fixture!("event-utterance-speech.json"));
+        assert!(matches!(
+            spoken.kind,
+            WorkerEventKind::Utterance {
+                reason: UtteranceReason::Speech,
+                audio: Some(_),
+                interrupted: true,
+                ..
+            }
+        ));
+        let silent: WorkerEvent = round_trips(fixture!("event-utterance-silence.json"));
+        assert!(matches!(
+            silent.kind,
+            WorkerEventKind::Utterance {
+                reason: UtteranceReason::Silence,
+                audio: None,
+                ..
+            }
+        ));
         let left: WorkerEvent = round_trips(fixture!("event-left.json"));
         assert_eq!(
             left.kind,

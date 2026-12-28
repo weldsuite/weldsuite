@@ -1317,6 +1317,8 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
             .map(crate::billing::phone_number_billing),
         recordings: state.infra.files.clone(),
         ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
+        voice_agent: weldsuite_call::voice_agent_enabled(&|name: &str| std::env::var(name).ok())
+            && state.ai.as_ref().is_some_and(|ai| ai.config().speaks()),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         worker: shared_outbound().and_then(|http| {
             weldsuite_video_rooms::HttpCallWorker::from_env(|name| std::env::var(name).ok(), http)

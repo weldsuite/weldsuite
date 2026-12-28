@@ -406,6 +406,14 @@ impl AiConfig {
         }
     }
 
+    /// Whether the install's provider speaks and hears: what an AI agent on a
+    /// phone call needs (`Task::Speak`).
+    pub fn speaks(&self) -> bool {
+        self.default_provider.is_some_and(|provider| {
+            crate::catalog::task_model(provider, crate::Task::Speak, crate::Tier::Free).is_some()
+        })
+    }
+
     /// `/config.json`'s `ai` block: `{ defaultProvider, providers: [{ id,
     /// region, keySources }] }`, or `None` when AI is off. The install
     /// provider comes first and runs on the install's key (`weldsuite`); the

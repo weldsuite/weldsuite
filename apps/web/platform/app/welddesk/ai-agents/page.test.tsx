@@ -20,6 +20,8 @@ const api = vi.hoisted(() => ({
   delete: vi.fn<(path: string) => Promise<unknown>>(),
 }));
 
+const edition = vi.hoisted(() => ({ voiceAgent: true }));
+vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => edition.voiceAgent }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
@@ -109,7 +111,10 @@ describe('the voice agents list', () => {
     agents = [];
     renderPage();
     expect(await screen.findByText(tv.emptyTitle)).toBeInTheDocument();
-    for (const column of Object.values(tv.columns)) expect(screen.getByText(column)).toBeInTheDocument();
+    const { sync, ...columns } = tv.columns;
+    // Telnyx's column shows only with a Telnyx assistant in the list.
+    expect(screen.queryByText(sync)).not.toBeInTheDocument();
+    for (const column of Object.values(columns)) expect(screen.getByText(column)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: tv.newAgent })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: tv.phoneSettings })).toHaveAttribute('href', '/settings/apps/welddesk/phone');
   });
@@ -147,6 +152,7 @@ describe('the editor', () => {
       greeting: null,
       enabled: false,
       forwardToE164: '+31207654321',
+      voice: null,
     });
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(tv.created));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -212,6 +218,34 @@ describe('the editor', () => {
     const dialog = within(await screen.findByRole('dialog'));
     fireEvent.click(dialog.getByRole('button', { name: en.common.actions.cancel }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
+describe('the voice of an agent', () => {
+  it('is saved where the server speaks, the standard one as none', async () => {
+    edition.voiceAgent = true;
+    agents[0]!.voice = 'voice_3145';
+    renderPage();
+    await screen.findByText('Support AI');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Support AI' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByLabelText(tv.voice)).toHaveTextContent('Lotte');
+    fireEvent.keyDown(dialog.getByLabelText(tv.voice), { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: tv.voiceDefault }));
+    fireEvent.click(dialog.getByRole('button', { name: en.common.actions.save }));
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/desk/phone/agents/va_1', expect.objectContaining({ voice: null })));
+  });
+
+  it('is left alone elsewhere', async () => {
+    edition.voiceAgent = false;
+    renderPage();
+    await screen.findByText('Support AI');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Support AI' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.queryByLabelText(tv.voice)).not.toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: en.common.actions.save }));
+    await waitFor(() => expect(api.patch).toHaveBeenCalled());
+    expect(api.patch.mock.calls[0]![1]).not.toHaveProperty('voice');
   });
 });
 

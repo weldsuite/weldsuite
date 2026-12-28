@@ -128,6 +128,12 @@ export const EDITION_FEATURES = [
    */
   'call-inbound',
   /**
+   * An AI agent that answers calls on carrier numbers. Unavailable until the
+   * operator switches it on, on an AI provider that speaks: the route editor
+   * then doesn't offer it on those numbers.
+   */
+  'call-voice-agent',
+  /**
    * Reporting a WeldAgent reply to WeldSuite (the mobile app's "Report this
    * reply", which Google Play asks for). Offered on WeldSuite's own install only.
    */

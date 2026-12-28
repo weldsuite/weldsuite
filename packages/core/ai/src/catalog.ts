@@ -45,6 +45,7 @@ export type AiCapability =
   | "stream"
   | "embed"
   | "stt"
+  | "tts"
   | "ocr"
   | "computer_use";
 
@@ -84,6 +85,7 @@ export const AI_CAPABILITIES: readonly AiCapability[] = [
   "stream",
   "embed",
   "stt",
+  "tts",
   "ocr",
   "computer_use",
 ];
@@ -236,6 +238,14 @@ export const AI_MODELS: readonly AiModelEntry[] = [
     context: null,
     retires: null,
   },
+  {
+    id: thirdParty.mistral.speak,
+    provider: "mistral",
+    label: "Voxtral Mini TTS 3",
+    capabilities: ["tts"],
+    context: null,
+    retires: null,
+  },
   // Anthropic (opt-in, outside the EU).
   {
     id: thirdParty.anthropic.haiku55,
@@ -297,7 +307,7 @@ export interface AiTaskModels {
 
 /**
  * Each provider's task map. A task a provider leaves out isn't served by it:
- * the resolver goes on to the next rule. Embeddings and transcription are
+ * the resolver goes on to the next rule. Embeddings and speech, both ways, are
  * Mistral's only (and the install's own models on `compat`), and nobody
  * serves `rerank` on the Kubernetes editions (EU search keeps its own order).
  *
@@ -344,6 +354,10 @@ export const PROVIDER_TASKS: Readonly<
     transcribe: {
       free: thirdParty.mistral.transcribe,
       quality: thirdParty.mistral.transcribe,
+    },
+    speak: {
+      free: thirdParty.mistral.speak,
+      quality: thirdParty.mistral.speak,
     },
   },
   anthropic: {
@@ -412,7 +426,7 @@ export const PROVIDER_TASKS: Readonly<
 /**
  * What a task needs of a model, on top of the feature's needs: a chat model
  * for the chat tasks, file input for OCR (Mistral OCR, or a chat model with
- * native file input), embeddings, speech to text.
+ * native file input), embeddings, speech to text, text to speech.
  */
 export const TASK_NEEDS: Readonly<Record<AiTask, AiCapability[]>> = {
   classify: ["stream"],
@@ -426,6 +440,7 @@ export const TASK_NEEDS: Readonly<Record<AiTask, AiCapability[]>> = {
   rerank: [],
   transcribe: ["stt"],
   ocr: ["file_input"],
+  speak: ["tts"],
 };
 
 export interface AiFeatureEntry {
@@ -508,11 +523,11 @@ export const AI_FEATURES: readonly AiFeatureEntry[] = [
   },
   // WeldChat's clip transcripts: transcription, so on the install provider.
   { id: "chat", tasks: ["transcribe"], needs: [], overridable: true },
-  // WeldCall's recorded calls: summaries may move, transcription stays on the
-  // install provider.
+  // WeldCall's recorded calls and its voice agent: summaries and the agent's
+  // answers may move, speech stays on the install provider.
   {
     id: "call",
-    tasks: ["summarize", "transcribe"],
+    tasks: ["summarize", "transcribe", "copilot", "speak"],
     needs: [],
     overridable: true,
   },

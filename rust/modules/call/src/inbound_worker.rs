@@ -3,7 +3,8 @@
 //! behind the bearer secret the worker and the server share
 //! (`CALL_WORKER_SECRET`).
 //!
-//! - **Events** (`joined`, `play_ended`, `gather_done`, `left`, `error`)
+//! - **Events** (`joined`, `play_ended`, `gather_done`, `utterance`, `left`,
+//!   `error`)
 //!   drive the call's stage machine (`inbound_flow`). The worker retries a
 //!   delivery that failed, and its `seq` restarts at 1 per process, so an
 //!   event is told apart by `(workerId, room, seq)`; one is remembered only
@@ -11,7 +12,7 @@
 //! - **Resume** is sent once when a worker starts. The server lists the
 //!   media server's live `in-` rooms, reads each room's metadata for its
 //!   workspace and call, and opens only those tenants: a call still in a
-//!   stage with audio (menu, queue, ringing a member, voicemail prompt) gets
+//!   stage with audio (menu, queue, ringing a member, voicemail prompt, AI agent) gets
 //!   the room placed again and the stage's audio replayed. Nothing iterates
 //!   workspaces.
 
@@ -25,7 +26,7 @@ use weldsuite_ports::call_worker::{ResumeRequest, WorkerEvent, WorkerEventKind};
 
 use crate::call_rooms::{is_inbound_room, parse_inbound_metadata};
 use crate::inbound_flow::{
-    Live, STAGE_MENU, STAGE_QUEUE, STAGE_RINGING_MEMBER, STAGE_VOICEMAIL_PROMPT,
+    Live, STAGE_AI_AGENT, STAGE_MENU, STAGE_QUEUE, STAGE_RINGING_MEMBER, STAGE_VOICEMAIL_PROMPT,
 };
 use crate::{CallState, PublicCtx, internal, internal::same, livekit_inbound};
 
@@ -46,7 +47,13 @@ fn event_key(event: &WorkerEvent) -> String {
 fn replays(stage: Option<&str>) -> bool {
     matches!(
         stage,
-        Some(STAGE_MENU | STAGE_QUEUE | STAGE_RINGING_MEMBER | STAGE_VOICEMAIL_PROMPT)
+        Some(
+            STAGE_MENU
+                | STAGE_QUEUE
+                | STAGE_RINGING_MEMBER
+                | STAGE_VOICEMAIL_PROMPT
+                | STAGE_AI_AGENT
+        )
     )
 }
 
@@ -124,6 +131,15 @@ pub(crate) async fn handle(state: &CallState, event: &WorkerEvent) -> Result<(),
             if command_id == "menu" {
                 live.on_gather_done(digits.as_deref(), *reason).await?;
             }
+        }
+        WorkerEventKind::Utterance {
+            command_id,
+            reason,
+            audio,
+            ..
+        } => {
+            live.on_utterance(command_id, *reason, audio.as_deref())
+                .await?;
         }
         WorkerEventKind::Left { reason } => live.on_worker_lost(*reason).await?,
         WorkerEventKind::Error {
@@ -239,6 +255,7 @@ mod tests {
         assert!(replays(Some("queue")));
         assert!(replays(Some("ringing_member")));
         assert!(replays(Some("voicemail_prompt")));
+        assert!(replays(Some("ai_agent")));
         assert!(!replays(Some("voicemail")));
         assert!(!replays(Some("answering")));
         assert!(!replays(Some("connected")));

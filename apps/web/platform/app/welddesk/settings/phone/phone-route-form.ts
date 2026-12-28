@@ -37,6 +37,9 @@ export const DEFAULT_MAX_WAIT_SECONDS = 300;
 export const DEFAULT_LANGUAGE = 'en-US';
 export const COMMON_LANGUAGES = ['en-US', 'en-GB', 'nl-NL', 'nl-BE', 'de-DE', 'fr-FR', 'es-ES', 'it-IT', 'pt-PT'] as const;
 
+/** The languages an AI voice agent on a carrier number speaks: the ones its fixed sentences exist in. */
+export const VOICE_AGENT_LANGUAGES = ['en-US', 'en-GB', 'nl-NL', 'nl-BE', 'fr-FR', 'es-ES'] as const;
+
 export interface MenuChoiceValues {
   /** Identifies the row in the editor, so removing another row never reuses its inputs. Not sent. */
   uid: string;
@@ -156,17 +159,23 @@ export function routeToValues(route: DeskPhoneRoute | undefined): PhoneRouteForm
   };
 }
 
-/** Whether the unanswered action runs: ring agents, or a keypad choice that rings agents. */
+/**
+ * Whether the unanswered action runs: ring agents, an AI voice agent that
+ * hands the caller over to them (asked only for carrier numbers; Telnyx's
+ * agent transfers by itself), or a keypad choice that rings agents.
+ */
 export function usesQueue(values: Pick<PhoneRouteFormValues, 'action' | 'menuChoices'>): boolean {
   return (
-    values.action === 'agents' || (values.action === 'menu' && values.menuChoices.some((c) => c.action === 'agents'))
+    values.action === 'agents' ||
+    values.action === 'ai_agent' ||
+    (values.action === 'menu' && values.menuChoices.some((c) => c.action === 'agents'))
   );
 }
 
 /** Whether a voicemail can be left: a voicemail route, a voicemail choice, or "when nobody answers" = voicemail. */
 export function usesVoicemail(values: PhoneRouteFormValues): boolean {
   if (values.action === 'voicemail') return true;
-  if (values.action === 'agents') return values.whenUnanswered === 'voicemail';
+  if (values.action === 'agents' || values.action === 'ai_agent') return values.whenUnanswered === 'voicemail';
   if (values.action === 'menu') {
     return (
       values.menuChoices.some((c) => c.action === 'voicemail') ||
@@ -238,6 +247,7 @@ function menuOptions(values: PhoneRouteFormValues, speech: RouteSpeech): RouteMe
 function options(values: PhoneRouteFormValues, speech: RouteSpeech): DeskPhoneRouteOptionsInput | null {
   const out: DeskPhoneRouteOptionsInput = {};
   if (values.action === 'agents') agentOptions(values, speech, out);
+  if (values.action === 'ai_agent' && values.departmentId) out.departmentId = values.departmentId;
   out.language = values.language.trim() || DEFAULT_LANGUAGE;
   if (usesQueue(values)) queueOptions(values, out);
   if (usesVoicemail(values)) voicemailOptions(values, speech, out);
@@ -253,7 +263,13 @@ export function valuesToInput(
 ): UpsertDeskPhoneRoute {
   switch (values.action) {
     case 'ai_agent':
-      return { voipPhoneNumberId, action: 'ai_agent', voiceAgentId: values.voiceAgentId };
+      return {
+        voipPhoneNumberId,
+        action: 'ai_agent',
+        voiceAgentId: values.voiceAgentId,
+        // Telnyx's assistant keeps its own language and transfer.
+        ...(speech.recorded ? { options: options(values, speech) } : {}),
+      };
     case 'forward':
       return { voipPhoneNumberId, action: 'forward', forwardToE164: values.forwardToE164.trim() };
     case 'hangup':

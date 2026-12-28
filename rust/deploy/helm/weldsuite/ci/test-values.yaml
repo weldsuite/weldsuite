@@ -49,6 +49,7 @@ config:
     sipOutboundTrunkId: ST_example
     sipInboundTrunkId: ST_inbound_example
     sipDispatchRuleId: SDR_example
+    voiceAgents: true
     callWorker:
       enabled: true
     didww:

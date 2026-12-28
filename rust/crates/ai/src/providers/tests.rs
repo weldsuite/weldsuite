@@ -582,6 +582,45 @@ async fn embeddings_and_transcription_run_on_mistral() {
 }
 
 #[tokio::test]
+async fn speech_runs_on_mistral_and_comes_back_as_16_bit() {
+    let fake = FakeProvider::new();
+    let ai = Ai::fake(config(), fake.clone());
+    let call = AiCall::new("ws_1", Feature::Call, Task::Speak, Tier::Free);
+    let speech = Speech {
+        text: "Goedemorgen, waarmee kan ik u helpen?".to_owned(),
+        voice: "voice_3145".to_owned(),
+        language: Some("nl".to_owned()),
+    };
+    let spoken = ai.speak(&call, speech.clone()).await.expect("speech");
+    assert_eq!(spoken.served.model, "mistral/voxtral-mini-tts-3-0");
+    assert!((spoken.duration_seconds - 0.1).abs() < 1e-9);
+    assert_eq!(
+        crate::wav::decode(&spoken.wav).map(|(samples, rate)| (samples.len(), rate)),
+        Some((2400, 24_000))
+    );
+    let sent = &fake.calls()[0];
+    assert_eq!(sent.url, "https://api.mistral.ai/v1/audio/speech");
+    assert_eq!(
+        sent.body,
+        json!({
+            "model": "voxtral-mini-tts-3-0",
+            "input": "Goedemorgen, waarmee kan ik u helpen?",
+            "voice_id": "voice_3145",
+            "response_format": "wav",
+            "stream": false,
+            "language": "nl",
+        })
+    );
+
+    // An answer without audio is the provider's failure.
+    let silent = Ai::fake(
+        config(),
+        FakeProvider::new().reply(HttpResponse::new(200, b"{}".to_vec())),
+    );
+    assert!(silent.speak(&call, speech).await.is_err());
+}
+
+#[tokio::test]
 async fn keys_are_checked_with_a_model_list() {
     let fake = FakeProvider::new()
         .reply_status(401, r#"{"error":{"message":"Incorrect API key"}}"#)

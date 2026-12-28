@@ -842,6 +842,7 @@ impl Config {
         }
         let ai = weldsuite_ai::AiConfig::from_lookup(&lookup, &mut problems);
         let mut edition = crate::edition::EditionConfig::from_lookup(&lookup, &mut problems);
+        edition.call_voice_agent &= ai.speaks();
         edition.ai = ai.describe();
         let sandbox = weldsuite_sandbox::SandboxConfig::from_lookup(&lookup, &mut problems);
         edition.sandbox = sandbox.is_some();
