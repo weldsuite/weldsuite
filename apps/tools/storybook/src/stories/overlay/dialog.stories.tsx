@@ -52,3 +52,27 @@ export const Default: Story = {
     </Dialog>
   ),
 };
+
+/**
+ * Type in the field, then click beside the window or press Escape: it asks
+ * before the text is thrown away. Cancel and the close button never ask.
+ */
+export const AsksBeforeDiscarding: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">New company</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New company</DialogTitle>
+          <DialogDescription>Type a name, then click beside this window.</DialogDescription>
+        </DialogHeader>
+        <Input aria-label="Name" placeholder="Name" />
+        <DialogFooter>
+          <Button type="submit">Add company</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};

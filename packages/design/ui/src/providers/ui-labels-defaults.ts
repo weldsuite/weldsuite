@@ -70,6 +70,13 @@ export const DATE_PICKER_LABELS = {
   placeholder: "Pick a date",
 }
 
+export const DIALOG_LABELS = {
+  discardTitle: "Discard what you typed?",
+  discardDescription: "It is not saved yet. If you close this window now, it is lost.",
+  discard: "Discard",
+  keepEditing: "Keep editing",
+}
+
 export const DRAWER_FIELD_SETTINGS_LABELS = {
   visibleFields: "Visible fields",
   configureVisibleFields: "Configure visible fields",

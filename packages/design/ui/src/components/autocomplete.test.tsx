@@ -51,6 +51,25 @@ describe("Autocomplete", () => {
     expect(onValueChange).toHaveBeenCalledWith("")
   })
 
+  it("opens with an empty search again after a search was left with Escape", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(trigger())
+    await user.keyboard("acm")
+    await user.keyboard("{Escape}")
+    await user.click(trigger())
+    expect(screen.getByRole("option", { name: "Globex" })).toBeTruthy()
+  })
+
+  it("keeps showing an option picked from a server search once the search is cleared", async () => {
+    const user = userEvent.setup()
+    render(<Harness options={[]} debounceMs={0} onSearch={async () => [{ value: "9", label: "Initech" }]} />)
+    await user.click(trigger())
+    await user.keyboard("ini")
+    await user.click(await screen.findByRole("option", { name: "Initech" }))
+    expect(trigger().textContent).toContain("Initech")
+  })
+
   it("with onSearchChange, hands over the text, shows the options as given and resets on close", async () => {
     const user = userEvent.setup()
     const onSearchChange = vi.fn()
