@@ -1,4 +1,4 @@
-//! `/api/social-posts`: the planned posts (CRUD).
+//! `/api/social-posts`: the planned posts (CRUD), and publishing one now.
 
 use std::sync::Arc;
 
@@ -6,16 +6,20 @@ use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
-use axum::routing::patch;
+use axum::routing::{patch, post};
 use http::HeaderMap;
-use sea_orm::{ColumnTrait, Condition};
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter};
 use serde_json::{Map, Value, json};
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
 use weldsuite_catalogs::entity_events as ev;
-use weldsuite_core_domain::social_approval::{self, Approval};
+use weldsuite_core_domain::social_approval::{self, Approval, approval_required};
+use weldsuite_core_domain::social_release;
+use weldsuite_db::orm;
 use weldsuite_kit::validation::{Issues, Presence};
-use weldsuite_kit::{ApiError, Data};
+use weldsuite_kit::{ApiError, Created, Data, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_schema::tenant::social_posts;
+use weldsuite_schema::tenant::{social_accounts, social_posts};
 
 use crate::crud::{
     self, Crud, Filter, Partial, Standard, event, field, or_default, update_or_existing,
@@ -23,7 +27,7 @@ use crate::crud::{
 };
 use crate::js::js_date_iso;
 use crate::objects::{OPT, POSTS, messages, string, strings};
-use crate::{Caller, SocialState, now, tables};
+use crate::{Caller, SocialState, now, publishing, tables};
 
 const POST_TYPES: [&str; 6] = ["post", "story", "reel", "thread", "carousel", "poll"];
 
@@ -116,6 +120,126 @@ fn post_edit(data: &mut Map<String, Value>) -> Result<Vec<&'static str>, ()> {
     Ok(trusted)
 }
 
+/// The time a write plans the post for: the one it sets, or the stored one
+/// when it only sets the status.
+fn planned_at(data: &Map<String, Value>, existing: &Value) -> Option<OffsetDateTime> {
+    let at = match data.get("scheduledAt") {
+        Some(at) => at,
+        None if data.contains_key("status") => existing.get("scheduledAt")?,
+        None => return None,
+    };
+    OffsetDateTime::parse(at.as_str()?, &Rfc3339).ok()
+}
+
+/// Has the publishing job come by at the post's time.
+async fn plan(state: &SocialState, caller: &Caller, data: &Map<String, Value>, existing: &Value) {
+    if let Some(at) = planned_at(data, existing) {
+        publishing::mark(state.publishing.as_ref(), &caller.workspace_id, at).await;
+    }
+}
+
+/// `POST /api/social-posts`. Planning the post here releases it for
+/// publishing, unless it needs an approval first.
+async fn create(
+    State(state): State<SocialState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let crud = &POSTS_CRUD;
+    let mut data = match crud::read_body(crud, &headers, &body, false) {
+        Ok(data) => data,
+        Err(response) => return *response,
+    };
+    let id = generate_id(crud.id_prefix);
+    let Ok(trusted) = post_prepare(&caller, &id, &mut data) else {
+        return crate::internal(&"Invalid time value", crud.messages.create);
+    };
+    let required = match approval_required(&caller.db, caller.clerk_org_id.as_deref()).await {
+        Ok(required) => required,
+        Err(error) => return crate::internal(&error, crud.messages.create),
+    };
+    social_release::by_member(&mut data, &Value::Null, &caller.user_id, required);
+    if let Err(error) = crud::insert_row(&caller, crud.table, &id, &data, &trusted).await {
+        return crud::write_failed(&error, crud.messages.create);
+    }
+    plan(&state, &caller, &data, &Value::Null).await;
+    caller.publish(&state, crud.created, &id, &post_created(&id, &data));
+    Created(json!({ "id": id })).into_response()
+}
+
+/// Whether one of the accounts was connected at its network.
+async fn any_connected(caller: &Caller, targets: &Value) -> Result<bool, DbErr> {
+    let ids: Vec<&str> = targets
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let count = social_accounts::Entity::find()
+        .filter(social_accounts::Column::Id.is_in(ids))
+        .filter(social_accounts::Column::DeletedAt.is_null())
+        .filter(social_accounts::Column::AccessToken.is_not_null())
+        .count(&orm(&caller.db))
+        .await?;
+    Ok(count > 0)
+}
+
+/// `POST /api/social-posts/:id/publish`: plans the post for now, so the
+/// publishing job sends it within a minute. For a failed post it is the
+/// retry: accounts that have the post are skipped.
+async fn publish_now(
+    State(state): State<SocialState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
+    const FAILED: &str = "Failed to publish the post";
+    let crud = &POSTS_CRUD;
+    let existing = match crud.table.find_live(&caller.db, &id).await {
+        Ok(Some(row)) => row,
+        Ok(None) => return ApiError::not_found(crud.resource, Some(&id)).into_response(),
+        Err(error) => return crate::internal(&error, FAILED),
+    };
+    if !matches!(
+        existing["status"].as_str(),
+        Some("draft" | "approved" | "scheduled" | "failed")
+    ) {
+        return ApiError::conflict("This post can't be published now").into_response();
+    }
+    match any_connected(&caller, &existing["targetAccountIds"]).await {
+        Ok(true) => {}
+        Ok(false) => {
+            return ApiError::conflict("None of the accounts of this post is connected")
+                .into_response();
+        }
+        Err(error) => return crate::internal(&error, FAILED),
+    }
+    match approval_required(&caller.db, caller.clerk_org_id.as_deref()).await {
+        Ok(true) if existing["approvedAt"].is_null() => {
+            return ApiError::conflict("This post needs an approval first").into_response();
+        }
+        Ok(_) => {}
+        Err(error) => return crate::internal(&error, FAILED),
+    }
+    let metadata = social_release::released(existing.get("metadata"), &caller.user_id);
+    let mut data = Map::new();
+    data.insert("status".to_owned(), json!("scheduled"));
+    data.insert("scheduledAt".to_owned(), json!(now()));
+    data.insert("lastPublishError".to_owned(), Value::Null);
+    data.insert("metadata".to_owned(), metadata);
+    if let Err(error) = crud::patch_row(&caller, crud.table, &id, &data, &["scheduledAt"]).await {
+        return crud::write_failed(&error, FAILED);
+    }
+    plan(&state, &caller, &data, &existing).await;
+    caller.publish(
+        &state,
+        crud.updated,
+        &id,
+        &post_updated(&id, &data, &existing),
+    );
+    Data(json!({ "id": id, "status": "scheduled" })).into_response()
+}
+
 /// `PATCH /api/social-posts/:id`. With "Require approval" on, changing the
 /// text, media or accounts of an approved post takes its approval away, and
 /// a planned one goes back to pending approval.
@@ -136,6 +260,9 @@ async fn update(
         Ok(None) => return ApiError::not_found(crud.resource, Some(&id)).into_response(),
         Err(error) => return crate::internal(&error, crud.messages.update),
     };
+    if existing["status"] == "publishing" {
+        return ApiError::conflict("This post is being published").into_response();
+    }
     let Ok(mut trusted) = post_edit(&mut data) else {
         return crate::internal(&"Invalid time value", crud.messages.update);
     };
@@ -155,9 +282,15 @@ async fn update(
         }
         Err(error) => return crate::internal(&error, crud.messages.update),
     };
+    let required = match approval_required(&caller.db, caller.clerk_org_id.as_deref()).await {
+        Ok(required) => required,
+        Err(error) => return crate::internal(&error, crud.messages.update),
+    };
+    social_release::by_member(&mut data, &existing, &caller.user_id, required);
     if let Err(error) = crud::patch_row(&caller, crud.table, &id, &data, &trusted).await {
         return crud::write_failed(&error, crud.messages.update);
     }
+    plan(&state, &caller, &data, &existing).await;
     if let Some(approval_id) = &requested {
         caller.publish(
             &state,
@@ -244,10 +377,18 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
         &POSTS_CRUD,
         gate,
         Standard {
-            create: true,
+            create: false,
             remove: true,
             update: false,
         },
+    )
+    .route(
+        "/",
+        post(create).route_layer(gate.require([POSTS.create.to_owned()])),
+    )
+    .route(
+        "/{id}/publish",
+        post(publish_now).route_layer(gate.require([POSTS.update.to_owned()])),
     )
     .route(
         "/{id}",
@@ -278,5 +419,19 @@ mod tests {
             Value::Object(data),
             json!({ "targetAccountIds": ["a"], "scheduledAt": "2027-01-04T09:00:00.000Z" })
         );
+    }
+
+    #[test]
+    fn planning_by_status_alone_takes_the_stored_time() {
+        // Such a release never told the publishing job about its time.
+        let existing = json!({ "status": "draft", "scheduledAt": "2027-01-04T09:00:00.000Z" });
+        let at = OffsetDateTime::parse("2027-01-04T09:00:00Z", &Rfc3339).ok();
+        let plans = body(json!({ "status": "scheduled" }));
+        assert_eq!(planned_at(&plans, &existing), at);
+        assert_eq!(planned_at(&plans, &Value::Null), None);
+        let moved = body(json!({ "scheduledAt": "2027-01-04T09:00:00.000Z" }));
+        assert_eq!(planned_at(&moved, &Value::Null), at);
+        let text = body(json!({ "content": "Hello" }));
+        assert_eq!(planned_at(&text, &existing), None);
     }
 }

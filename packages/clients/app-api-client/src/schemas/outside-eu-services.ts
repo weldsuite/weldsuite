@@ -27,6 +27,8 @@ export const outsideEuServiceIdSchema = z.enum([
   'notion',
   'airtable',
   'asana',
+  'meta-social',
+  'linkedin',
 ]);
 export type OutsideEuServiceId = z.infer<typeof outsideEuServiceIdSchema>;
 

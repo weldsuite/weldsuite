@@ -1,12 +1,19 @@
 //! `/api/social-accounts`: the accounts posts are planned for, added by hand
-//! (CRUD; the OAuth tokens old rows hold are never shown).
+//! here or connected at their network ([`crate::publishing::connect`]). CRUD;
+//! OAuth tokens are never shown, and never written from a body.
 
 use std::sync::Arc;
 
 use axum::Router;
-use sea_orm::{ColumnTrait, Condition};
+use axum::extract::{Path, State};
+use axum::response::Response;
+use axum::routing::delete;
+use sea_orm::sea_query::Expr;
+use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events as ev;
+use weldsuite_core_domain::social_release;
+use weldsuite_db::orm;
 use weldsuite_kit::validation::{Issues, Presence, Text, js_url_parses};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::social_accounts;
@@ -16,6 +23,7 @@ use crate::crud::{
     update_or_existing_or,
 };
 use crate::objects::{OPT, POSTS, messages, string};
+use crate::publishing::connect;
 use crate::{Caller, SocialState, tables};
 
 fn account_schema(issues: &mut Issues, body: &Map<String, Value>, partial: Partial) {
@@ -61,6 +69,7 @@ fn account_prepare(
     id: &str,
     data: &mut Map<String, Value>,
 ) -> Result<Vec<&'static str>, ()> {
+    social_release::strip_connection(data, true);
     if data.get("connectedByUserId").is_none_or(Value::is_null) {
         data.insert("connectedByUserId".to_owned(), json!(caller.user_id));
     }
@@ -70,6 +79,12 @@ fn account_prepare(
     if let Some(name) = account_name(data).map(str::to_owned) {
         data.insert("name".to_owned(), json!(name));
     }
+    Ok(Vec::new())
+}
+
+#[allow(clippy::unnecessary_wraps)] // a crud::Edit
+fn account_edit(data: &mut Map<String, Value>) -> Result<Vec<&'static str>, ()> {
+    social_release::strip_connection(data, false);
     Ok(Vec::new())
 }
 
@@ -123,7 +138,7 @@ static ACCOUNTS: Crud = Crud {
     updated: ev::SOCIAL_ACCOUNT_UPDATED,
     updated_event: account_updated,
     guard: None,
-    edit: None,
+    edit: Some(account_edit),
     deleted: ev::SOCIAL_ACCOUNT_DELETED,
 };
 
@@ -135,8 +150,37 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
         gate,
         Standard {
             create: true,
-            remove: true,
+            remove: false,
             update: true,
         },
     )
+    .route(
+        "/{id}",
+        delete(remove).route_layer(gate.require([POSTS.delete.to_owned()])),
+    )
+    .merge(connect::routes(gate))
+}
+
+/// `DELETE /api/social-accounts/:id`: its tokens go with it.
+async fn remove(state: State<SocialState>, caller: Caller, Path(id): Path<String>) -> Response {
+    let db = caller.db.clone();
+    let response = crud::remove(&ACCOUNTS, state, caller, Path(id.clone())).await;
+    if response.status().is_success() {
+        let forgotten = social_accounts::Entity::update_many()
+            .col_expr(
+                social_accounts::Column::AccessToken,
+                Expr::val(None::<String>),
+            )
+            .col_expr(
+                social_accounts::Column::RefreshToken,
+                Expr::val(None::<String>),
+            )
+            .filter(social_accounts::Column::Id.eq(id))
+            .exec(&orm(&db))
+            .await;
+        if let Err(error) = forgotten {
+            return crate::internal(&error, ACCOUNTS.messages.delete);
+        }
+    }
+    response
 }

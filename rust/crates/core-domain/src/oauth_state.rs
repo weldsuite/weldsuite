@@ -1,6 +1,7 @@
-//! The signed `state` of the Mollie Connect redirect: HMAC-SHA256 over the
-//! claims (workspace, user, where to return to), valid ten minutes. The
-//! callback is public, so this is what says whose connection it is.
+//! The signed `state` of an OAuth redirect (Mollie Connect, the social
+//! networks): HMAC-SHA256 over the claims (workspace, user, where to return
+//! to), valid ten minutes. The callback is public, so this is what says whose
+//! connection it is.
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -20,7 +21,8 @@ fn mac(secret: &str) -> Option<Hmac<Sha256>> {
 }
 
 /// `payload.signature`, both base64url; the claims plus `exp`.
-pub(crate) fn sign(secret: &str, claims: &Map<String, Value>) -> Option<String> {
+#[must_use]
+pub fn sign(secret: &str, claims: &Map<String, Value>) -> Option<String> {
     let mut claims = claims.clone();
     claims.insert("exp".to_owned(), json!(now() + TTL_SECONDS));
     let payload = URL_SAFE_NO_PAD.encode(Value::Object(claims).to_string());
@@ -33,7 +35,8 @@ pub(crate) fn sign(secret: &str, claims: &Map<String, Value>) -> Option<String> 
 }
 
 /// The claims of a state this secret signed that has not expired.
-pub(crate) fn verify(secret: &str, token: &str) -> Option<Map<String, Value>> {
+#[must_use]
+pub fn verify(secret: &str, token: &str) -> Option<Map<String, Value>> {
     if secret.is_empty() {
         return None;
     }

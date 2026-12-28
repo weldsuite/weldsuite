@@ -159,7 +159,7 @@ Settings of one record (a project's settings, a workflow's settings, a
 campaign's settings tab) are not app settings and stay with the record. So does
 everyday work that only sounds like configuration, such as opening and closing
 WeldBooks fiscal periods or the accounts WeldSocial plans posts for
-(`/social/accounts`, added by hand).
+(`/social/accounts`, added by hand, or connected where our app at the network is set up).
 
 ## Checks
 

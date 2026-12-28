@@ -60,6 +60,7 @@ fn harness() -> Option<Harness> {
     let org = weldsuite_kit::generate_id("org");
     let state = SocialState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
+        publishing: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {
