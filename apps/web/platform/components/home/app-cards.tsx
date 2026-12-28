@@ -2249,14 +2249,14 @@ export function MeetCard({
   return (
     <CardShell action={isDemo ? <DemoBadge /> : null}>
       <TableHeader>
-        <HeaderCell className="w-[90px]">{tc.headers.when}</HeaderCell>
+        <HeaderCell className="w-[90px] @md:w-[130px]">{tc.headers.when}</HeaderCell>
         <HeaderCell className="flex-1">{tc.headers.title}</HeaderCell>
         <HeaderCell className="w-[50px] text-right">{tc.headers.duration}</HeaderCell>
         <HeaderCell className="@max-md:hidden w-[40px] text-right">{tc.headers.attendeesShort}</HeaderCell>
       </TableHeader>
       {rows.map((m) => (
         <div key={m.title} className={ROW_CLASS}>
-          <div className="w-[90px] text-xs text-muted-foreground tabular-nums truncate">{m.time}</div>
+          <div className="w-[90px] shrink-0 text-xs text-muted-foreground tabular-nums @md:w-[130px]">{m.time}</div>
           <div className="flex-1 min-w-0">
             <div className="text-sm font-medium text-foreground truncate">{m.title}</div>
             <div className="text-[11px] text-muted-foreground ">{tc.meetStatus[m.status as keyof typeof tc.meetStatus] ?? m.status}</div>
@@ -2831,40 +2831,40 @@ export function CallCard({
     <CardShell action={isDemo ? <DemoBadge /> : null}>
       <FitContent>
       <TableHeader>
-        <HeaderCell className="w-4 @3xl:w-[80px]"><span className="@max-3xl:sr-only">{tc.headers.direction}</span></HeaderCell>
-        <HeaderCell className="@max-3xl:min-w-0 @max-3xl:flex-1 @3xl:w-[100px]">{tc.headers.from}<span className="@3xl:hidden"> / {tc.headers.to}</span></HeaderCell>
-        <HeaderCell className="@max-3xl:hidden flex-1">{tc.headers.to}</HeaderCell>
+        <HeaderCell className="w-4 @4xl:w-[80px]"><span className="@max-4xl:sr-only">{tc.headers.direction}</span></HeaderCell>
+        <HeaderCell className="@max-4xl:min-w-0 @max-4xl:flex-1 @4xl:w-[140px]">{tc.headers.from}<span className="@4xl:hidden"> / {tc.headers.to}</span></HeaderCell>
+        <HeaderCell className="@max-4xl:hidden flex-1">{tc.headers.to}</HeaderCell>
         <HeaderCell className="@max-lg:hidden w-[50px]">{tc.headers.duration}</HeaderCell>
-        <HeaderCell className="@max-3xl:hidden w-[70px]">{tc.headers.recording}</HeaderCell>
+        <HeaderCell className="@max-4xl:hidden w-[70px]">{tc.headers.recording}</HeaderCell>
         <HeaderCell className="@max-lg:hidden w-[80px]">{tc.headers.status}</HeaderCell>
-        <HeaderCell className="w-[100px]">{tc.headers.date}</HeaderCell>
+        <HeaderCell className="w-[84px] @lg:w-[150px]">{tc.headers.date}</HeaderCell>
       </TableHeader>
       {rows.map((c) => {
         const status = CALL_STATUS[c.status];
         return (
           <div key={c.from + c.date} className={ROW_CLASS}>
             {/* Direction */}
-            <div className="w-4 @3xl:w-[80px] flex items-center gap-2">
+            <div className="w-4 @4xl:w-[80px] flex items-center gap-2">
               {c.direction === 'inbound' ? (
                 <PhoneIncoming className="h-4 w-4 text-green-600 shrink-0" />
               ) : (
                 <PhoneOutgoing className="h-4 w-4 text-blue-600 shrink-0" />
               )}
-              <span className="@max-3xl:sr-only text-sm truncate">{tc.callDirection[c.direction]}</span>
+              <span className="@max-4xl:sr-only text-sm truncate">{tc.callDirection[c.direction]}</span>
             </div>
 
             {/* From — mono phone; with the number called under it on a narrow card */}
-            <div className="@max-3xl:flex-1 @3xl:w-[100px] min-w-0">
+            <div className="@max-4xl:flex-1 @4xl:w-[140px] min-w-0">
               <span className="font-mono text-sm text-gray-700 dark:text-muted-foreground truncate block">
                 {c.from}
               </span>
-              <span className="font-mono text-xs text-muted-foreground truncate block @3xl:hidden">
+              <span className="font-mono text-xs text-muted-foreground truncate block @4xl:hidden">
                 {c.to}
               </span>
             </div>
 
             {/* To — mono phone, flex-1 */}
-            <div className="@max-3xl:hidden flex-1 min-w-0">
+            <div className="@max-4xl:hidden flex-1 min-w-0">
               <span className="font-mono text-sm text-gray-700 dark:text-muted-foreground truncate block">
                 {c.to}
               </span>
@@ -2876,7 +2876,7 @@ export function CallCard({
             </div>
 
             {/* Recording — Recorded red pill or No gray pill */}
-            <div className="@max-3xl:hidden w-[70px]">
+            <div className="@max-4xl:hidden w-[70px]">
               {c.isRecorded ? (
                 <span className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950">
                   {tc.callRecorded}
@@ -2899,9 +2899,9 @@ export function CallCard({
               </span>
             </div>
 
-            {/* Date */}
-            <div className="w-[100px]">
-              <span className="text-sm tabular-nums truncate block">
+            {/* Date, in full: over two lines on a phone */}
+            <div className="w-[84px] shrink-0 @lg:w-[150px]">
+              <span className="block text-xs tabular-nums @lg:text-sm">
                 {c.date}
               </span>
             </div>

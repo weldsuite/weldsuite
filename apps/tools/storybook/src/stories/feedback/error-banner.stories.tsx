@@ -40,6 +40,11 @@ export const Dismissible: Story = {
   },
 };
 
+/** `onRetry` puts a Retry button behind the message. */
+export const WithRetry: Story = {
+  args: { error: 'Could not load the payroll runs.', onRetry: () => undefined },
+};
+
 /** A long unbroken message wraps instead of widening its container. */
 export const LongMessage: Story = {
   args: {

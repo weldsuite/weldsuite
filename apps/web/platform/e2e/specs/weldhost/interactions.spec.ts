@@ -36,16 +36,16 @@ test.describe('WeldHost · domains', () => {
 });
 
 // ---------------------------------------------------------------------------
-// /weldhost/domains — Register Domain CTA navigates to /register
+// /weldhost/domains — Register domain CTA navigates to /register
 // ---------------------------------------------------------------------------
 
 test.describe('WeldHost · domains list CTAs', () => {
-  test('"Register Domain" button is visible and navigates to /weldhost/domains/register', async ({ page }) => {
+  test('"Register domain" button is visible and navigates to /weldhost/domains/register', async ({ page }) => {
     await page.goto('/weldhost/domains');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
     // The EntityList createButton is rendered as a visible button with the
-    // label "Register Domain" (from domains-client.tsx createButton.label).
+    // label "Register domain" (from domains-client.tsx createButton.label).
     const registerBtn = page.getByRole('button', { name: /register domain/i });
     await expect(registerBtn).toBeVisible({ timeout: 10_000 });
 
@@ -109,11 +109,11 @@ test.describe('WeldHost · domain register hero', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('WeldHost · purchase cancel page CTAs', () => {
-  test('"Go to Domains" button navigates back to /weldhost/domains', async ({ page }) => {
+  test('"Go to domains" button navigates back to /weldhost/domains', async ({ page }) => {
     await page.goto('/weldhost/domains/purchase/cancel');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
-    // The cancel page renders two buttons: "Try Again" and "Go to Domains".
+    // The cancel page renders two buttons: "Try again" and "Go to domains".
     const goToDomainsBtn = page.getByRole('button', { name: /go to domains/i });
     await expect(goToDomainsBtn).toBeVisible({ timeout: 10_000 });
 
@@ -121,7 +121,7 @@ test.describe('WeldHost · purchase cancel page CTAs', () => {
     await expect(page).toHaveURL(/\/weldhost\/domains/, { timeout: 10_000 });
   });
 
-  test('"Try Again" button navigates to /weldhost/domains/register', async ({ page }) => {
+  test('"Try again" button navigates to /weldhost/domains/register', async ({ page }) => {
     await page.goto('/weldhost/domains/purchase/cancel');
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 

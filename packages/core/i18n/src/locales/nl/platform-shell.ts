@@ -32,15 +32,15 @@ export const platformShell = {
     expiresTodayTitle: 'Deze WeldSuite-licentie verloopt vandaag',
     expiresTomorrowTitle: 'Deze WeldSuite-licentie verloopt morgen',
     expiresInDaysTitle: 'Deze WeldSuite-licentie verloopt over {count} dagen',
-    expiringBody: 'Vraag uw beheerder om hem te verlengen, zodat er niets stilvalt.',
+    expiringBody: 'Vraag je beheerder om hem te verlengen, zodat er niets stilvalt.',
     graceTitle: 'Deze WeldSuite-licentie is verlopen op {date}',
     graceBody:
-      'Alles blijft werken tot {readOnlyDate}. Daarna wordt elke werkruimte alleen-lezen. Vraag uw beheerder de licentie te verlengen.',
+      'Alles blijft werken tot {readOnlyDate}. Daarna wordt elke werkruimte alleen-lezen. Vraag je beheerder de licentie te verlengen.',
     expiredTitle: 'Deze WeldSuite-installatie is alleen-lezen',
     expiredBody:
-      'De licentie is verlopen op {date}. U kunt uw gegevens bekijken en exporteren. Vraag uw beheerder de licentie te verlengen.',
+      'De licentie is verlopen op {date}. Je kunt je gegevens bekijken en exporteren. Vraag je beheerder de licentie te verlengen.',
     errorTitle: 'Deze installatie is alleen-lezen',
-    errorBody: 'De licentie van deze WeldSuite-installatie is verlopen, dus wijzigingen zijn gepauzeerd. Vraag uw beheerder de licentie te verlengen.',
+    errorBody: 'De licentie van deze WeldSuite-installatie is verlopen, dus wijzigingen zijn gepauzeerd. Vraag je beheerder de licentie te verlengen.',
   },
   defaultMeetingTitle: 'Vergadering',
   objectTabs: {

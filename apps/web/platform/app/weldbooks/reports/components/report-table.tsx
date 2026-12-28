@@ -92,7 +92,7 @@ export function ReportTable({
               <TableRow key={row.key} className={cn(row.kind === 'total' && 'border-t-2')}>
                 <TableCell
                   className={cn('sticky left-0 z-10 bg-background', strong && 'font-semibold')}
-                  style={{ paddingLeft: `${0.5 + row.depth * 1.25}rem` }}
+                  style={{ paddingLeft: `${0.75 + row.depth * 1.25}rem` }}
                 >
                   {renderLabel && row.kind === 'account' ? (
                     renderLabel(row)

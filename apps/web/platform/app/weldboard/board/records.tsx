@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@weldsuite/ui/components/input';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+import { recordTopics } from '@/components/live-blocks/sources';
+import { useRefreshOnEvents } from '@/components/live-blocks/use-live-source';
 import { useProjects } from '@/hooks/queries/use-projects-queries';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
@@ -46,6 +48,16 @@ const SEARCH_TYPE: Record<RecordKind, SearchEntityType> = {
 const KIND_OF = new Map<string, RecordKind>(Object.entries(SEARCH_TYPE).map(([kind, type]) => [type, kind as RecordKind]));
 const KINDS = Object.keys(SEARCH_TYPE) as RecordKind[];
 
+/** The kind of record as the live blocks know it, for the events that change one. */
+const DATA_TYPE = {
+  task: 'tasks',
+  project: 'projects',
+  company: 'companies',
+  person: 'people',
+  opportunity: 'opportunities',
+  ticket: 'tickets',
+} as const satisfies Record<RecordKind, string>;
+
 const refKey = (ref: RecordRef) => `${ref.kind}:${ref.id}`;
 
 /**
@@ -78,6 +90,9 @@ export function useRecordViews(c: BoardController | null, boardId: string): { re
     staleTime: 60_000,
     placeholderData: (prev) => prev,
   });
+  // A task moved on or a deal renamed shows on everyone's board without a reload.
+  const topics = useMemo(() => [...new Set(refs.map((ref) => ref.kind))].flatMap((kind) => recordTopics(DATA_TYPE[kind])), [refs]);
+  useRefreshOnEvents(topics, () => void views.refetch());
   const data = views.data;
   const record = useMemo(
     () => (ref: RecordRef): RecordView | null => {

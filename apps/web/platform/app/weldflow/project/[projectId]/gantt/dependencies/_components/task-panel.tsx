@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Button } from '@weldsuite/ui/components/button';
 import type { DependencyType, ProjectSchedule, ScheduleTask, TaskDependency } from '@weldsuite/app-api-client/domains/project-schedule';
 import { cn } from '@/lib/utils';
@@ -140,7 +141,7 @@ function ImpactSection({ projectId, schedule, task, canWrite }: Readonly<{ proje
       </h2>
       <label className="mt-3 grid gap-1 text-xs text-muted-foreground">
         {copy.startLabel}
-        <input type="date" className={FIELD_CLASS} value={startDate} disabled={!task.scheduled && !canWrite} onChange={(event) => setStartDate(event.target.value)} />
+        <DateInput className={FIELD_CLASS} value={startDate} disabled={!task.scheduled && !canWrite} onChange={(event) => setStartDate(event.target.value)} />
       </label>
 
       {changed && preview.isLoading && <p className="mt-3 text-sm text-muted-foreground">{copy.loading}</p>}

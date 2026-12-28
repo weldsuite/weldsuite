@@ -229,7 +229,7 @@ export function BankAccountFormDialog({
         </DialogHeader>
 
         <div className="space-y-3 py-2">
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="ba-name">{t('sweep.weldbooks.name')}</Label>
             <Input
               id="ba-name"
@@ -242,7 +242,7 @@ export function BankAccountFormDialog({
           </div>
 
           {isUs ? (
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="ba-type">{tf.typeLabel}</Label>
               <Select value={values.accountType} onValueChange={(v) => changeAccountType(v as BankAccountType)}>
                 <SelectTrigger id="ba-type" data-testid="bank-account-type">
@@ -264,7 +264,7 @@ export function BankAccountFormDialog({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="ba-iban">{t('sweep.weldbooks.bankAccountForm.ibanLabel')}</Label>
                 <Input
                   id="ba-iban"
@@ -277,7 +277,7 @@ export function BankAccountFormDialog({
                   <p className="mt-1 text-xs text-destructive" role="alert">{i18n.accounting.contacts.ibanInvalid}</p>
                 ) : null}
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="ba-bic">{t('sweep.weldbooks.bankAccountForm.bicLabel')}</Label>
                 <Input
                   id="ba-bic"
@@ -291,7 +291,7 @@ export function BankAccountFormDialog({
 
           {isUs && hasRoutingNumber(values.accountType) ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="ba-routing">{tf.routingLabel}</Label>
                 <Input
                   id="ba-routing"
@@ -310,7 +310,7 @@ export function BankAccountFormDialog({
                   <p className="mt-1 text-xs text-destructive" role="alert">{tf.routingChecksum}</p>
                 ) : null}
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="ba-account-number">{tf.accountNumberLabel}</Label>
                 {hasStoredNumber && !replacingAccountNumber ? (
                   <div className="flex items-center gap-2 h-9">
@@ -354,7 +354,7 @@ export function BankAccountFormDialog({
           ) : null}
 
           {isUs && !hasRoutingNumber(values.accountType) ? (
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="ba-card-number">{tf.cardNumberLabel}</Label>
               {hasStoredNumber && !replacingAccountNumber ? (
                 <div className="flex items-center gap-2 h-9">
@@ -379,7 +379,7 @@ export function BankAccountFormDialog({
           ) : null}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="ba-bank">{t('sweep.weldbooks.bankAccountForm.bankNameLabel')}</Label>
               <Input
                 id="ba-bank"
@@ -388,7 +388,7 @@ export function BankAccountFormDialog({
                 placeholder={isUs ? 'Chase' : 'ABN AMRO'} // i18n-ignore: example bank names
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="ba-holder">{t('sweep.weldbooks.bankAccountForm.accountHolderLabel')}</Label>
               <Input
                 id="ba-holder"

@@ -48,11 +48,11 @@ vi.mock('@/hooks/queries/use-host-queries', () => {
 const tx = en.host.externalDomain;
 
 function typeDomain(value: string) {
-  fireEvent.change(screen.getByLabelText(/Domain Name/), { target: { value } });
+  fireEvent.change(screen.getByLabelText(/Domain name/), { target: { value } });
 }
 
 function submit() {
-  fireEvent.submit(screen.getByLabelText(/Domain Name/).closest('form')!);
+  fireEvent.submit(screen.getByLabelText(/Domain name/).closest('form')!);
 }
 
 describe('ExternalDomainClient, step 1', () => {
@@ -69,7 +69,7 @@ describe('ExternalDomainClient, step 1', () => {
     submit();
 
     expect(document.getElementById('domain-error')).toHaveTextContent(tx.errorInvalidDomain);
-    expect(screen.getByLabelText(/Domain Name/)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/Domain name/)).toHaveAttribute('aria-invalid', 'true');
     expect(mutateAsync).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
   });

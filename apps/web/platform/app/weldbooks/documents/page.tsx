@@ -615,14 +615,14 @@ export default function DocumentInboxPage() {
           {stats.map((s) => (
             <Card
               key={s.status}
-              className="cursor-pointer hover:border-primary/50"
+              className="cursor-pointer py-3 hover:border-primary/50"
               onClick={() =>
                 setFilters([
                   { id: `f-${s.status}`, field: 'status', operator: 'is', value: s.status },
                 ])
               }
             >
-              <CardContent className="pt-4 pb-3">
+              <CardContent className="px-4">
                 <p className="text-xs text-muted-foreground">{statusLabels[s.status] ?? s.status}</p>
                 <p className="text-xl font-semibold">{s.count}</p>
               </CardContent>
@@ -1070,8 +1070,8 @@ function OcrResultView({ result, matchedContactId, td }: Readonly<{ result: OcrR
       )}
 
       {/* Totals */}
-      <Card>
-        <CardContent className="pt-4 space-y-2 text-sm">
+      <Card className="py-4">
+        <CardContent className="space-y-2 text-sm">
           <div className="flex justify-between">
             <span>{td.ocrSubtotal}</span>
             <span>{result.subtotal != null ? fmt(result.subtotal, result.currency) : '-'}</span>

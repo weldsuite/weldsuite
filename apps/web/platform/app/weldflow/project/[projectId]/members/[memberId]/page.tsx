@@ -42,6 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Button } from '@weldsuite/ui/components/button';
@@ -136,6 +137,7 @@ function ActivityLog({ recentTasks }: Readonly<{ recentTasks: MemberStats['recen
 
 export default function MemberDetailPage() {
   const { t } = useI18n();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const params = useParams();
   const router = useRouter();
   const { user } = useUser();
@@ -212,7 +214,12 @@ export default function MemberDetailPage() {
       return;
     }
 
-    if (!confirm(t.projects.members.confirmRemoveMember.replace('{name}', member.user?.name || t.projects.members.unknown))) return;
+    const confirmed = await confirm({
+      title: t.projects.members.confirmRemoveMember.replace('{name}', member.user?.name || t.projects.members.unknown),
+      confirmLabel: t.common.actions.remove,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
 
     const result = await membersApi.remove(projectId, member.userId);
 
@@ -424,6 +431,7 @@ export default function MemberDetailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </>
   );
 }

@@ -39,6 +39,7 @@ export interface SocialAccount {
   platformAccountId: string;
   name: string;
   username?: string | null;
+  profileUrl?: string | null;
   avatarUrl?: string | null;
   status: 'active' | 'inactive' | 'expired' | 'error' | 'pending_reauth';
   postpeerIntegrationId?: string | null;
@@ -48,6 +49,14 @@ export interface SocialAccount {
   lastSyncAt?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** An account to plan posts for; nothing is connected to its network. */
+export interface CreateSocialAccount {
+  platform: SocialPlatform;
+  name: string;
+  username?: string;
+  profileUrl?: string;
 }
 
 export interface SocialPost {
@@ -156,6 +165,9 @@ export function createSocialApi(api: ClientApi) {
       },
       get(id: string): Promise<DataResponse<SocialAccount>> {
         return api.get<DataResponse<SocialAccount>>(`/social-accounts/${id}`);
+      },
+      create(data: CreateSocialAccount): Promise<DataResponse<{ id: string }>> {
+        return api.post<DataResponse<{ id: string }>>('/social-accounts', data);
       },
       remove(id: string): Promise<void> {
         return api.delete<void>(`/social-accounts/${id}`);

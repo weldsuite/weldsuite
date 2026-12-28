@@ -101,7 +101,7 @@ describe('GstReturnPage', { timeout: 30_000 }, () => {
   it('starts on the current month and shows the entity GSTIN', () => {
     renderWithProviders(<GstReturnPage />);
 
-    expect(screen.getByRole('heading', { name: 'GST return' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'GST returns' })).toBeInTheDocument();
     expect(screen.getByText('27AABCU9603R1ZN')).toBeInTheDocument();
     expect(env.periods.at(-1)).toEqual({ periodStart: '2026-10-01', periodEnd: '2026-10-31' });
     expect(screen.getByText(/Nothing is submitted from WeldBooks/)).toBeInTheDocument();

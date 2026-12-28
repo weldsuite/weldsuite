@@ -398,7 +398,8 @@ export function InvoiceSalesSections({
   const online = isOnlinePaymentsAvailable() && !isCreditMemo;
   if (!email && !reminders && !online && !isQuotesAvailable()) return null;
   // A draft has nothing to tell and nothing to remind about yet.
-  const sent = invoice.status !== 'draft';
+  // Neither has a cancelled one: the customer has nothing to open or pay.
+  const sent = invoice.status !== 'draft' && invoice.status !== 'cancelled';
   return (
     <div className="@container space-y-4 px-4 pt-4" data-testid="invoice-sales-sections">
       <InvoiceConnections invoice={invoice} onOpenPayments={onOpenPayments} />

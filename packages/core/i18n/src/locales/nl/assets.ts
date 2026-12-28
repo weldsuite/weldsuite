@@ -27,7 +27,7 @@ export const assets = {
     totalAssets: 'Totaal Activa',
     activeAssets: 'Actieve vaste activa',
     totalAccumulated: 'Totaal gecumuleerd',
-    managementDescription: 'Beheer de vaste activa en afschrijvingen van uw bedrijf',
+    managementDescription: 'Beheer de vaste activa en afschrijvingen van je bedrijf',
     categories: {
       buildings: 'Gebouwen',
       vehicles: 'Voertuigen',
@@ -62,7 +62,7 @@ export const assets = {
       assetCreated: 'Activum succesvol aangemaakt',
       assetUpdated: 'Activum succesvol bijgewerkt',
       assetDeleted: 'Activum succesvol verwijderd',
-      confirmDelete: 'Weet u zeker dat u dit activum wilt verwijderen?',
+      confirmDelete: 'Weet je zeker dat je dit activum wilt verwijderen?',
       failedToLoad: 'Laden van activa mislukt',
       failedToCreate: 'Aanmaken van activum mislukt',
       failedToDelete: 'Verwijderen van activum mislukt'

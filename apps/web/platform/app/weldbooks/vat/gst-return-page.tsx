@@ -40,7 +40,7 @@ export default function GstReturnPage() {
   return (
     <div className="p-6 space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{tg.title}</h1>
+        <h1 className="text-2xl font-semibold">{t.navigation.moduleSidebar.weldbooks.taxNav.gst}</h1>
         <p className="text-sm text-muted-foreground max-w-3xl">{tg.description}</p>
         {gstin && (
           <p className="text-sm text-muted-foreground">
@@ -135,9 +135,15 @@ function Warnings({
   texts: tg,
   money,
 }: Readonly<{ warnings: GstWarning[]; texts: Texts; money: (value: number) => string }>) {
+  const { plural } = useI18n();
   if (warnings.length === 0) return null;
-  const message = (w: GstWarning): string =>
-    tg.warnings[w.code].replace('{count}', String(w.count)).replace('{amount}', money(w.amount ?? 0));
+  const message = (w: GstWarning): string => {
+    const text = tg.warnings[w.code];
+    return (typeof text === 'string' ? text.replace('{count}', String(w.count)) : plural(w.count, text)).replace(
+      '{amount}',
+      money(w.amount ?? 0),
+    );
+  };
   return (
     <div className="space-y-2" data-testid="gst-warnings">
       {warnings.map((w) => (

@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { ImagePlus, Loader2 } from 'lucide-react';
+import { ImagePlus, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { usePermissions } from '@weldsuite/permissions/react';
 import {
   Dialog,
   DialogContent,
@@ -42,6 +43,7 @@ import {
   TIMEZONES,
 } from '@/lib/timezones';
 import { isMediaUrl, toastError } from '../lib/feedback';
+import { AddAccountDialog } from './add-account-dialog';
 
 interface SocialPost {
   id: string;
@@ -110,6 +112,8 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
   const [timezone, setTimezone] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
   const [showUrlField, setShowUrlField] = useState(false);
+  const [addingAccount, setAddingAccount] = useState(false);
+  const { can } = usePermissions();
 
   const { data: accountsData } = useSocialAccounts();
   const { data: mediaData } = useSocialMedia();
@@ -384,9 +388,17 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
           <div className="space-y-1.5">
             <Label>{t.social.accounts.connectedAccounts}</Label>
             {accounts.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {st('sweep.miscA.composerDialog.noAccountsHint')}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm text-muted-foreground">
+                  {st('sweep.miscA.composerDialog.noAccountsHint')}
+                </p>
+                {can('posts:create') && (
+                  <Button type="button" variant="outline" size="sm" onClick={() => setAddingAccount(true)}>
+                    <Plus className="mr-1.5 h-4 w-4" />
+                    {t.social.accounts.addAccount}
+                  </Button>
+                )}
+              </div>
             ) : (
               <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border p-2">
                 {accounts.map((account: SocialAccount) => {
@@ -599,6 +611,11 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
             </Button>
           )}
         </DialogFooter>
+        <AddAccountDialog
+          open={addingAccount}
+          onOpenChange={setAddingAccount}
+          onAdded={(id) => toggleAccount(id, true)}
+        />
       </DialogContent>
     </Dialog>
   );

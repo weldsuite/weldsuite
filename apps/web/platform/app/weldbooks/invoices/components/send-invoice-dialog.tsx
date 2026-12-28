@@ -11,6 +11,7 @@ import { SendEmailDialog } from '@/components/accounting/send-email-dialog';
 import { useSendInvoice } from '@/hooks/queries/use-accounting-queries';
 import { isInvoiceEmailAvailable, useEmailInvoice } from '@/hooks/queries/use-weldbooks-sales-queries';
 import { salesTaxErrorCode } from '@/lib/api/domains/weldbooks-sales-tax-preview';
+import { listText } from '@/lib/i18n/list-text';
 import { useI18n } from '@/lib/i18n/provider';
 import { missingFieldsFromError } from '@/lib/weldbooks/invoice-requirements';
 import { useEntityInvoiceDetails } from '@/lib/weldbooks/use-entity-invoice-details';
@@ -141,7 +142,7 @@ function MarkAsSentDialog({
           missing.length > 0
             ? t.accounting.entityInvoiceDetails.issueDescription.replace(
                 '{fields}',
-                missing.map((field) => invoiceDetails.labels[field]).join(', '),
+                listText(missing.map((field) => invoiceDetails.labels[field])),
               )
             : describeError(err);
         toast.error(ts.sendFailed, { description });

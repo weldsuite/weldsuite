@@ -17,6 +17,7 @@ import { daysOverdue, isOpenForPayment, isUndelivered, viewCount } from '@/lib/w
 import { NewCreditNoteDialog } from './components/new-credit-note-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useI18n } from '@/lib/i18n/provider';
+import { openBalance } from '@/lib/weldbooks/open-balance';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { applyExclusions, pillValue } from '@/lib/weldbooks/list-filters';
 import { INVOICE_VIEWS, isOpenInvoice, useFillFilteredList } from '@/lib/weldbooks/list-views';
@@ -298,7 +299,7 @@ function salesListColumns(tl: ListCopy, formatMoney: (value: string | number | n
       id: 'balanceDue',
       header: tl.colBalance,
       width: 'hidden shrink-0 @5xl/list:flex w-[110px]',
-      render: (inv) => <RowAmount>{formatMoney(inv.balanceDue, inv.currency)}</RowAmount>,
+      render: (inv) => <RowAmount>{formatMoney(openBalance(inv), inv.currency)}</RowAmount>,
     },
     {
       id: 'daysOverdue',

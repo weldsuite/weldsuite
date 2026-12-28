@@ -26,7 +26,7 @@ export const liveBlocks = {
       panelChart: 'Choisissez une analyse enregistrée',
       liveTable: 'Choisissez un tableau',
     },
-    hint: 'Chaque personne qui ouvre cette page voit les données avec ses propres accès.',
+    hint: 'Chaque personne voit les données avec ses propres accès.',
     search: 'Rechercher…',
     noResults: 'Aucun résultat.',
     cancel: 'Annuler',

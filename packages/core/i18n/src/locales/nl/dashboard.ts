@@ -1,9 +1,9 @@
 export const dashboard = {
     title: 'Dashboard',
-    description: 'Overzicht van uw bedrijfscijfers en prestaties',
+    description: 'Overzicht van je bedrijfscijfers en prestaties',
     overview: 'Overzicht',
     recentActivity: 'Recente activiteit',
-    recentActivityDescription: 'Laatste transacties en updates binnen uw bedrijf',
+    recentActivityDescription: 'Laatste transacties en updates binnen je bedrijf',
     quickActions: 'Snelle acties',
     quickStats: 'Snelle Statistieken',
     quickStatsDescription: 'Belangrijke prestatie-indicatoren in één oogopslag',

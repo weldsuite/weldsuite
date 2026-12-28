@@ -44,7 +44,6 @@ describe('PaymentMethodsSection', () => {
     for (const mock of Object.values(mocks)) mock.mockReset();
     location.href = 'http://localhost/settings/billing';
     vi.stubGlobal('location', location);
-    vi.stubGlobal('confirm', () => true);
   });
 
   afterEach(() => {
@@ -103,6 +102,10 @@ describe('PaymentMethodsSection', () => {
     const triggers = screen.getAllByRole('button', { name: ts.rowActions });
     await user.click(triggers[0]);
     await user.click(await screen.findByRole('menuitem', { name: en.common.actions.remove }));
+    // Asked in the app's own dialog, and nothing goes out before the answer.
+    expect(await screen.findByText(ts.removeConfirm)).toBeVisible();
+    expect(mocks.removeMethod).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: en.common.actions.remove }));
 
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('In use by the subscription'));
     expect(mocks.removeMethod).toHaveBeenCalledWith('pm_1');

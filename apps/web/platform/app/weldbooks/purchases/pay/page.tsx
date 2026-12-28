@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useCan } from '@weldsuite/permissions/react';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
+import { JurisdictionGate } from '@/components/accounting/jurisdiction-gate';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { RecordLink } from '@/components/object-panel/record-link';
 import { accountingKeys, useAccountingBankAccounts } from '@/hooks/queries/use-accounting-queries';
@@ -40,6 +41,7 @@ import { plural } from '@/lib/i18n/plural';
 import { getLocale } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
+import { offersSepaBatches } from '@/lib/weldbooks/jurisdiction-menu';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { BatchesList } from './batches-list';
 import { downloadBatchFile } from './download-batch-file';
@@ -51,12 +53,17 @@ export function payableAccounts(accounts: readonly BankAccount[]): BankAccount[]
 }
 
 export default function PayBillsPage() {
+  const { t } = useI18n();
   // The bills, payments and bank lines a file touches open as stacked panels.
   useObjectPanelUrlSync('/weldbooks/purchases/pay');
 
   // The Rust backend only (`books-sepa-batches`); the route guard shows the same page for a direct URL.
   if (!isSepaBatchesAvailable()) return <EditionUnavailablePage />;
-  return <PayBills />;
+  return (
+    <JurisdictionGate when={({ features }) => offersSepaBatches(features)} feature={t.navigation.moduleSidebar.weldbooks.payBills}>
+      <PayBills />
+    </JurisdictionGate>
+  );
 }
 
 type PayTexts = ReturnType<typeof useI18n>['t']['weldbooksReceipts']['pay'];
@@ -417,7 +424,7 @@ function PayBills() {
   return (
     <PageColumn className="space-y-8 py-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold leading-tight">{tp.title}</h1>
+        <h1 className="text-2xl font-semibold leading-tight">{t.navigation.moduleSidebar.weldbooks.payBills}</h1>
         <p className="text-sm text-muted-foreground">{tp.description}</p>
       </header>
 

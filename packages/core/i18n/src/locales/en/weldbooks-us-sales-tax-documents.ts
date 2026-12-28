@@ -167,8 +167,8 @@ export const weldbooksUsSalesTaxDocuments = {
     },
     createCreditMemo: 'Create {name}',
     creditMemoCreated: 'Draft {number} created.',
-    creditMemoFailed: 'The credit memo could not be created.',
-    creditMemoNote: 'The tax of a credit memo reverses the tax of the original invoice, line by line.',
+    creditMemoFailed: 'The {name} could not be created.',
+    creditMemoNote: 'The tax of a {name} reverses the tax of the original invoice, line by line.',
     viewOriginal: 'View the original invoice',
     marketplaceNote: 'Sold through a marketplace facilitator: no tax charged.',
   },
@@ -176,8 +176,8 @@ export const weldbooksUsSalesTaxDocuments = {
   form: {
     creditMemoTitle: 'Edit {name}',
     creditMemoNote:
-      'The tax of a credit memo follows the invoice it credits. Change quantities or prices to credit part of a line, or remove lines you do not credit.',
-    creditMemoUpdated: 'Credit memo updated',
+      'The tax of a {name} follows the invoice it credits. Change quantities or prices to credit part of a line, or remove lines you do not credit.',
+    creditMemoUpdated: '{name} updated',
     creditMemoSave: 'Update {name}',
   },
 
