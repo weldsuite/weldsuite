@@ -3,7 +3,6 @@ import { ExternalLink, Loader2, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid, type FieldGridField } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { MergeFindingSkeleton } from '@/app/weldmerge/skeletons';
@@ -15,6 +14,7 @@ import {
   useMergeFinding,
   useUpdateMergeFinding,
 } from '@/hooks/queries/use-merge-security-queries';
+import { RecordLoadError } from '@/components/shared/record-load-error';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useParams, useRouter } from '@/lib/router';
 import { LinkIssuePopover } from '../../../components/link-issue-popover';
@@ -44,11 +44,7 @@ function FindingDetailView() {
 
   if (query.isLoading) return <MergeFindingSkeleton />;
   if (query.isError || !query.data) {
-    return (
-      <div className="p-6">
-        <ErrorState message={td.notFound} retryLabel={tm.retry} onRetry={() => void query.refetch()} />
-      </div>
-    );
+    return <RecordLoadError error={query.error} notFound={td.notFound} backHref={FINDINGS_PATH} backLabel={td.back} onRetry={() => void query.refetch()} />;
   }
   const finding = query.data;
 

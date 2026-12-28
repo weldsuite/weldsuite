@@ -46,7 +46,8 @@ export function formatBucket(bucket: string, interval: PanelInterval, locale: st
   if (!y || !m || !d) return bucket;
   const date = new Date(Date.UTC(y, m - 1, d, timePart ? Number(timePart.slice(0, 2)) : 0));
   let options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', timeZone: 'UTC' };
-  if (interval === 'hour') options = { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' };
+  // With its day: a range of several days has every hour several times.
+  if (interval === 'hour') options = { ...options, hour: '2-digit', minute: '2-digit' };
   else if (interval === 'month') options = { month: 'short', year: 'numeric', timeZone: 'UTC' };
   return new Intl.DateTimeFormat(locale, options).format(date);
 }

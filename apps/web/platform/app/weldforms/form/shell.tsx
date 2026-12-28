@@ -6,15 +6,16 @@
  * tabs share.
  */
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useParams } from '@tanstack/react-router';
-import { ChevronLeft, CircleAlert } from 'lucide-react';
+import { ChevronLeft, CircleAlert, Redo2, Undo2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { WeldformsFormShellSkeleton } from '@/app/weldforms/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { isApiError } from '@weldsuite/api-client';
+import { isEditableTarget } from '@/app/weldcalendar/lib/escape-guard';
 import { InlineTextEditor } from '@/components/shared/inline-text-editor';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
@@ -73,6 +74,42 @@ function SaveIndicator({ state, onRetry }: Readonly<{ state: SaveState; onRetry:
   );
 }
 
+/** The tabs that edit the draft, where Undo and Redo belong. */
+const DRAFT_TABS: readonly FormTab[] = ['edit', 'logic', 'design', 'settings'];
+
+/** Undo and Redo of the draft, as buttons and as Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z and Ctrl+Y. */
+function HistoryButtons() {
+  const { t } = useI18n();
+  const { undo, redo, canUndo, canRedo } = useFormEditor();
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+      // A text field undoes its own typing, and a window in front has nothing to do with the form.
+      if (isEditableTarget(event.target) || (event.target instanceof Element && event.target.closest('[role="dialog"]'))) return;
+      const key = event.key.toLowerCase();
+      const isRedo = (key === 'z' && event.shiftKey) || (key === 'y' && event.ctrlKey);
+      if (key !== 'z' && !isRedo) return;
+      event.preventDefault();
+      if (isRedo) redo();
+      else undo();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [undo, redo]);
+
+  return (
+    <div className="hidden items-center sm:flex">
+      <Button type="button" variant="ghost" size="icon-sm" onClick={undo} disabled={!canUndo} aria-label={t.weldforms.editor.undo} title={t.weldforms.editor.undo}>
+        <Undo2 className="size-4" />
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" onClick={redo} disabled={!canRedo} aria-label={t.weldforms.editor.redo} title={t.weldforms.editor.redo}>
+        <Redo2 className="size-4" />
+      </Button>
+    </div>
+  );
+}
+
 function Frame({ children }: Readonly<{ children: ReactNode }>) {
   const { t } = useI18n();
   const editor = useFormEditor();
@@ -104,8 +141,9 @@ function Frame({ children }: Readonly<{ children: ReactNode }>) {
             <ChevronLeft className="!size-[18px]" />
           </Link>
         </Button>
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="-ml-[3px] flex min-w-0 max-w-md">
+        {/* On a phone the name has the first line to itself; the badges and buttons go under it. */}
+        <div className="flex min-w-0 flex-1 items-center gap-3 max-sm:contents">
+          <div className="-ml-[3px] flex min-w-0 max-w-md max-sm:max-w-none max-sm:grow max-sm:basis-[calc(100%-40px)]">
             {canEdit ? (
               <InlineTextEditor
                 value={draft.title || t.weldforms.untitled}
@@ -124,6 +162,7 @@ function Frame({ children }: Readonly<{ children: ReactNode }>) {
           {canEdit && <SaveIndicator state={editor.saveState} onRetry={() => void editor.flush()} />}
         </div>
         <div className="ml-auto flex items-center gap-1.5">
+          {canEdit && DRAFT_TABS.includes(active) && <HistoryButtons />}
           <FormActions />
         </div>
       </header>

@@ -34,7 +34,8 @@ export interface ActivityItem {
 /** Column widths, shared by the header and the rows. Detail and time drop out on narrow screens. */
 const COLUMNS = {
   workflow: "flex-1",
-  status: "w-[120px] shrink-0",
+  // Fits "Waiting for approval" with its icon in every language; a phone cuts it off.
+  status: "w-[120px] shrink-0 sm:w-[200px]",
   detail: "hidden w-[220px] shrink-0 lg:flex",
   time: "hidden w-[110px] shrink-0 justify-end sm:flex",
 }

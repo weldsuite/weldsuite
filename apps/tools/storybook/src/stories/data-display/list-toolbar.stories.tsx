@@ -301,6 +301,41 @@ export const NarrowWithManyControls: Story = {
 };
 
 /**
+ * The same controls with `wrapOnMobile`, for a page that needs them all: below
+ * the `md` breakpoint they get lines of their own above the button. Look at it
+ * on a phone-sized viewport.
+ */
+export const WrapOnMobile: Story = {
+  name: 'Phone: the controls wrap',
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <div className="rounded-md border">
+      <ListToolbar
+        wrapOnMobile
+        leading={
+          <>
+            <Button variant="outline" size="sm" className="h-8 shadow-none">
+              Last 30 days
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 shadow-none">
+              Compared to previous period
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 shadow-none">
+              Filter
+            </Button>
+          </>
+        }
+        actionButtons={
+          <Button variant="outline" size="sm" className="h-8 shadow-none">
+            Watch recordings
+          </Button>
+        }
+      />
+    </div>
+  ),
+};
+
+/**
  * A detail page's toolbar: a back button first (`leading`), the app's own
  * filter pills (`filterSlot`, here a stand-in), search and a picker on the right.
  */

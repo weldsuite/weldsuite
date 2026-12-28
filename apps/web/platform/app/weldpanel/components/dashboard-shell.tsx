@@ -9,8 +9,11 @@
 import type { ReactNode } from 'react';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
 
-/** The lists' grid: as "Your overview" on the WeldBooks dashboard, two across, a wider gap above. */
-export const DASHBOARD_LIST_GRID = 'grid gap-x-12 gap-y-14 pt-10 md:grid-cols-2';
+/**
+ * The lists' grid: as "Your overview" on the WeldBooks dashboard, two across, a wider gap above. Measured by the
+ * column (`PageColumn belowToolbar` is the container), as the side menu takes a part of the window.
+ */
+export const DASHBOARD_LIST_GRID = 'grid gap-x-12 gap-y-14 pt-10 *:min-w-0 @4xl:grid-cols-2';
 
 /** `title` is the page's hidden heading; leave it out under a title row that already names the page (a page's performance report). */
 export function DashboardShell({ title, toolbar, children }: Readonly<{ title?: string; toolbar: ReactNode; children: ReactNode }>) {

@@ -120,7 +120,7 @@ function HealthReport() {
       id: 'title',
       header: tp('table.name'),
       width: 'flex-1 min-w-[160px]',
-      render: (entry) => <span className="block truncate font-medium">{entry.title}</span>,
+      render: (entry) => <span className="block truncate font-medium" title={entry.title}>{entry.title}</span>,
     },
     {
       id: 'issues',

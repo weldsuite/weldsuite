@@ -49,12 +49,12 @@ import { withRangeSelected } from '@/lib/range-selection';
 import { plural } from '@weldsuite/i18n/plural';
 import { getLocale } from '@weldsuite/i18n';
 
-/** Shared by the header and the rows. A phone keeps the columns that tell the records apart. */
+/** Shared by the header and the rows; only the name shrinks, or the two stop lining up. A phone keeps the columns that tell the records apart. */
 const COLUMN_WIDTHS = {
-  name: 'flex-1 min-w-0 md:min-w-[250px]',
-  trigger: 'w-[150px] max-md:hidden',
+  name: 'flex-1 min-w-0 md:min-w-[100px]',
+  trigger: 'w-[150px] shrink-0 @max-[500px]/workflows:hidden',
   status: 'w-[110px] shrink-0',
-  lastModified: 'w-[120px] max-md:hidden',
+  lastModified: 'w-[120px] shrink-0 @max-[700px]/workflows:hidden',
 } as const;
 
 interface Workflow {
@@ -990,6 +990,7 @@ export function WorkflowsClient({
         isLoading={false}
         error={null}
         headerColumns={headerColumns}
+        listClassName="@container/workflows"
         filters={filterConfigs}
         groups={groupConfigs}
         maxFilters={5}

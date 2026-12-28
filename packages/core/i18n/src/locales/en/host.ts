@@ -646,6 +646,7 @@ export const host = {
       },
       backToList: 'Back to list',
       copyDomain: 'Copy domain',
+      copyValue: 'Copy value',
       visitDomain: 'Visit domain',
       moreActions: 'More actions',
       close: 'Close',

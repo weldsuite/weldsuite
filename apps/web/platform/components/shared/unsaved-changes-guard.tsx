@@ -8,10 +8,16 @@ import { useBlocker } from '@tanstack/react-router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 
-export function UnsavedChangesGuard({ dirty }: Readonly<{ dirty: boolean }>) {
+interface UnsavedChangesGuardProps {
+  dirty: boolean;
+  /** Which moves to ask about, by their paths; all of them when left out. */
+  asksFor?: (current: string, next: string) => boolean;
+}
+
+export function UnsavedChangesGuard({ dirty, asksFor }: Readonly<UnsavedChangesGuardProps>) {
   const t = useTranslations();
   const { proceed, reset, status } = useBlocker({
-    shouldBlockFn: () => dirty,
+    shouldBlockFn: ({ current, next }) => dirty && (asksFor?.(current.pathname, next.pathname) ?? true),
     withResolver: true,
     enableBeforeUnload: dirty,
   });

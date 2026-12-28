@@ -1,6 +1,8 @@
 
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { useCallback } from 'react';
+import { Globe } from 'lucide-react';
+import { RecordLoadError } from '@/components/shared/record-load-error';
 import { DomainDetailContent } from "./domain-detail-content";
 import {
   useDomain,
@@ -21,7 +23,7 @@ export default function DomainDetailPage() {
   const id = params.id as string;
   const returnUrl = searchParams.get('returnUrl');
 
-  const { data: domainData, isLoading: domainLoading } = useDomain(id);
+  const { data: domainData, isLoading: domainLoading, error: domainError, refetch: refetchDomain } = useDomain(id);
   const { data: dnsData, isLoading: dnsLoading } = useDnsZones(id);
 
   const zone = dnsData?.data ?? null;
@@ -44,7 +46,16 @@ export default function DomainDetailPage() {
   const domainResponseFallback = domainData as unknown as { domain?: Domain } | undefined;
   const domain = domainData?.data ?? domainResponseFallback?.domain;
   if (!domain) {
-    return <div className="flex items-center justify-center p-8 text-muted-foreground">{t.host.domainDetail.domainNotFound}</div>;
+    return (
+      <RecordLoadError
+        error={domainError}
+        icon={Globe}
+        notFound={t.host.domainDetail.domainNotFound}
+        backHref="/weldhost/domains"
+        backLabel={t.host.domainDetail.backToList}
+        onRetry={() => void refetchDomain()}
+      />
+    );
   }
 
   const records = recordsData?.data?.records ?? [];

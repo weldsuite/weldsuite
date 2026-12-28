@@ -284,6 +284,12 @@ export function DropdownField({ field, value, onChange, error, inputId, describe
           setOpen(true);
           setActive(0);
         }}
+        // The field keeps the focus after a choice, so a click has to open the list again.
+        onClick={() => {
+          if (open) return;
+          setOpen(true);
+          setActive(0);
+        }}
         onBlur={() => {
           setOpen(false);
           setQuery('');

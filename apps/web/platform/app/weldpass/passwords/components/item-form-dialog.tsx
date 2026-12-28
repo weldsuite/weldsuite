@@ -64,6 +64,7 @@ import {
   type CustomFieldFormValue,
   type TemplateChoice,
 } from '@weldsuite/app-api-client/schemas/weldpass-templates';
+import { useTranslations } from '@weldsuite/i18n/client';
 import { usePasswordsT } from '../lib/use-passwords-t';
 import { useTemplateChoices } from '../lib/use-template-choices';
 import { CustomFieldsEditor } from './custom-fields-editor';
@@ -71,6 +72,7 @@ import { ItemTypeIcon } from './item-type-icon';
 import { TemplatePicker } from './template-picker';
 import { PasswordGenerator, StrengthMeter } from './password-generator';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 
 const TYPES: WeldPassItemType[] = ['login', 'note', 'card'];
 
@@ -92,12 +94,14 @@ export function ItemFormDialog({
   onSaved: () => void;
 }>) {
   const tp = usePasswordsT();
+  const t = useTranslations();
   const createItem = useCreateWeldPassItem();
   const updateItem = useUpdateWeldPassItem();
 
   const [failure, setFailure] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [confirmingClose, setConfirmingClose] = useState(false);
   /** The template picked under each type, so switching type and back keeps it. */
   const [templateByType, setTemplateByType] = useState<
     Partial<Record<WeldPassItemType, string | null>>
@@ -133,6 +137,15 @@ export function ItemFormDialog({
   const { choices } = useTemplateChoices(!editing);
   const typeChoices = choices.filter((choice) => choice.type === type);
   const customFieldsHeadingId = useId();
+  // An open generator counts: its password may already have been copied to a website.
+  const unsaved = form.formState.isDirty || generating;
+
+  /** Escape, a click outside, the cross and Cancel: asks first when something was typed. */
+  function requestClose() {
+    if (pending) return;
+    if (unsaved) setConfirmingClose(true);
+    else onClose();
+  }
 
   function setCustomFields(next: CustomFieldFormValue[]) {
     form.setValue('customFields', next, {
@@ -181,7 +194,7 @@ export function ItemFormDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && requestClose()}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
@@ -520,7 +533,7 @@ export function ItemFormDialog({
             </section>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+              <Button type="button" variant="outline" onClick={requestClose} disabled={pending}>
                 {tp('common.cancel')}
               </Button>
               <Button type="submit" disabled={pending}>
@@ -530,6 +543,16 @@ export function ItemFormDialog({
             </DialogFooter>
           </form>
         </Form>
+        <ConfirmDialog
+          open={confirmingClose}
+          onOpenChange={setConfirmingClose}
+          variant="destructive"
+          title={t('common.unsavedChanges.title')}
+          description={t('common.unsavedChanges.description')}
+          confirmLabel={t('common.unsavedChanges.leave')}
+          cancelLabel={t('common.unsavedChanges.stay')}
+          onConfirm={onClose}
+        />
       </DialogContent>
     </Dialog>
   );

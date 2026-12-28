@@ -27,6 +27,8 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
+// The page asks before unsaved work is lost; that guard needs a router.
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: ({ dirty }: { dirty: boolean }) => (dirty ? <output data-testid="unsaved" /> : null) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: state.replace }),
@@ -275,5 +277,14 @@ describe('Insights', () => {
       render(<InsightsPage />);
       expect(screen.getByRole('link', { name: en.weldpanel.analytics.common.open }).getAttribute('href')).toBe('/weldpanel/funnels?report=wpr_1');
     });
+  });
+
+  it('counts a change as unsaved work once the person touched the report', async () => {
+    render(<InsightsPage />);
+    expect(screen.queryByTestId('unsaved')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: ti.addSeries }));
+    expect(screen.getByTestId('unsaved')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: ti.removeSeries.replace('{letter}', 'B') }));
+    expect(screen.queryByTestId('unsaved')).toBeNull();
   });
 });

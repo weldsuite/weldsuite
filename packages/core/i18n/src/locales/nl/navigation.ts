@@ -304,7 +304,7 @@ export const navigation = {
       weldhost: {
         myDomains: 'Mijn domeinen',
         registerDomain: 'Domein registreren',
-        externalDomains: 'Externe domeinen',
+        externalDomains: 'Extern domein toevoegen',
       },
       weldconnect: {
         overview: 'Overzicht',

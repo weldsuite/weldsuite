@@ -13,11 +13,15 @@ import type { PanelDateRange } from '@weldsuite/app-api-client/schemas/weldpanel
 import { Button } from '@weldsuite/ui/components/button';
 import { EditorPanelBody, EditorPanelCloseButton, EditorSidePanel } from '@weldsuite/ui/components/editor-side-panel';
 import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
+import { useCan } from '@weldsuite/permissions/react';
+import { UnsavedChangesGuard } from '@/components/shared/unsaved-changes-guard';
 import { useI18n } from '@/lib/i18n/provider';
-import type { AnalysisDraft } from '../lib/analysis-kinds';
+import { isAnalysisPath, type AnalysisDraft } from '../lib/analysis-kinds';
 import { ReportTypeSwitcher } from './analysis-kind-menu';
 import { DateRangePicker } from './date-range-picker';
 import { LabeledField } from './labeled-field';
+import { useReportChanges } from './use-report-changes';
+import type { SavedReportState } from './use-saved-report';
 
 export interface ReportLayoutProps {
   /** The page name, for the screen-reader heading. */
@@ -27,6 +31,10 @@ export interface ReportLayoutProps {
    * switcher (which takes the draft's events and filters along) before `actions`.
    */
   draft?: AnalysisDraft;
+  /** What a report keeps besides its draft and period, such as the chart type. */
+  view?: unknown;
+  /** The report the builder was opened with: leaving with unsaved changes asks first. */
+  saved?: SavedReportState;
   /** Save as report, Add to dashboard, Annotations: left of the row. */
   actions: ReactNode;
   /** Right of the row: the date range, and any other control of the whole report. */
@@ -38,7 +46,28 @@ export interface ReportLayoutProps {
   children: ReactNode;
 }
 
-export function ReportLayout({ title, draft, actions, controls, sidebar, dateRange, children }: Readonly<ReportLayoutProps>) {
+interface LeaveGuardProps extends Pick<ReportLayoutProps, 'draft' | 'view' | 'saved'> {
+  period?: PanelDateRange;
+}
+
+/** Asks before a report with unsaved changes is left. */
+function ReportLeaveGuard({ draft, view, saved, period }: Readonly<LeaveGuardProps>) {
+  const canCreate = useCan('panel_reports:create');
+  const canUpdate = useCan('panel_reports:update');
+  const report = saved?.report;
+  // On a new analysis the period is only a way of looking; a saved report keeps it.
+  const changed = useReportChanges([draft, view, report ? period : null], saved?.applied ?? 0);
+  if (!changed || !(canCreate || (report && canUpdate))) return null;
+  return (
+    <UnsavedChangesGuard
+      dirty
+      // Saving as a new report changes only the query. Another type of a new analysis takes its events and filters along.
+      asksFor={(current, next) => current !== next && (report !== undefined || !isAnalysisPath(next.replace(/^\/w\/[^/]+/, '')))}
+    />
+  );
+}
+
+export function ReportLayout({ title, draft, view, saved, actions, controls, sidebar, dateRange, children }: Readonly<ReportLayoutProps>) {
   const { t } = useI18n();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarToggle = sidebar && (
@@ -50,12 +79,14 @@ export function ReportLayout({ title, draft, actions, controls, sidebar, dateRan
 
   return (
     <div className="relative flex h-full overflow-hidden">
+      {draft && <ReportLeaveGuard draft={draft} view={view} saved={saved} period={dateRange?.value} />}
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="sr-only">{title}</h1>
         <ListToolbar
+          wrapOnMobile
           leading={
             draft ? (
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2 max-md:flex-wrap">
                 <ReportTypeSwitcher draft={draft} />
                 <div className="h-5 w-px shrink-0 bg-border" aria-hidden="true" />
                 {actions}

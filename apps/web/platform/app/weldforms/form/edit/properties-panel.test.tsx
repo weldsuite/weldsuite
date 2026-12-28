@@ -45,6 +45,9 @@ function fakeEditor(over: { definition?: FormDefinition; selection?: Selection; 
     editDefinition: vi.fn((recipe: (d: FormDefinition) => FormDefinition) => {
       fake.definition = recipe(fake.definition);
     }),
+    removeWithUndo: vi.fn((recipe: (d: FormDefinition) => FormDefinition) => {
+      fake.definition = recipe(fake.definition);
+    }),
   };
   return fake as unknown as FormEditor;
 }
