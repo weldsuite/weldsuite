@@ -69,7 +69,12 @@ function AlbumDialogs({ album, open, onClose }: Readonly<{ album: PhotoAlbum; op
         label={texts.name}
         defaultValue={album.name}
         onConfirm={async (name) => {
-          await update.mutateAsync({ id: album.id, input: { name: name.slice(0, 200) } }).catch(failed);
+          try {
+            await update.mutateAsync({ id: album.id, input: { name: name.slice(0, 200) } });
+          } catch {
+            failed();
+            return false;
+          }
         }}
       />
       <ConfirmDialog

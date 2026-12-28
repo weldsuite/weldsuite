@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Heart, Images, Upload } from 'lucide-react';
 import type { PhotoFilter } from '@weldsuite/app-api-client/schemas/photos';
 import { Button } from '@weldsuite/ui/components/button';
@@ -43,10 +43,21 @@ function MonthSelect({ filter, month, onChange }: Readonly<{ filter: PhotoFilter
 function PhotoSearchField({ value, onChange }: Readonly<{ value?: string; onChange: (value?: string) => void }>) {
   const { t } = useI18n();
   const [text, setText] = useState(value ?? '');
+  // The search this field put in the address itself.
+  const sent = useRef(value);
+  useEffect(() => {
+    if (value === sent.current) return;
+    // The address changed elsewhere (the menu, Back): show what it says.
+    sent.current = value;
+    setText(value ?? '');
+  }, [value]);
   useEffect(() => {
     const next = text.trim() || undefined;
     if (next === value) return;
-    const timer = setTimeout(() => onChange(next), 300);
+    const timer = setTimeout(() => {
+      sent.current = next;
+      onChange(next);
+    }, 300);
     return () => clearTimeout(timer);
   }, [text, value, onChange]);
   return <SearchInput type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={t.weldphotos.toolbar.search} aria-label={t.weldphotos.toolbar.search} className="w-48 max-md:w-full" />;

@@ -5,7 +5,7 @@ import { canStack, typeOf, CHART_TYPE_LIST } from '../model/charts';
 import { cropSideBox, NO_CROP } from '../model/crop';
 import { firstCellProps } from '../model/table-edit';
 import type { SlidesController } from '../model/slides-controller';
-import { CheckRow, Choice, ColorRow, FIELD, NumField, PanelSection } from './panel-ui';
+import { CheckRow, Choice, ColorRow, FIELD, NumField, PanelSection, PickField } from './panel-ui';
 
 const btn = 'h-8 touch-manipulation rounded-md border px-3 text-sm hover:bg-accent disabled:opacity-50 [@media(pointer:coarse)]:h-11';
 
@@ -102,9 +102,11 @@ export function TableSection({ controller: ctl }: { controller: SlidesController
   );
 }
 
+const LEGENDS = ['none', 'bottom', 'top', 'right'] as const;
+
 interface ChartLook {
   title?: string;
-  legend?: string;
+  legend?: (typeof LEGENDS)[number];
   stacking?: string;
   xTitle?: string;
   yTitle?: string;
@@ -129,29 +131,23 @@ export function ChartSection({ controller: ctl }: { controller: SlidesController
   const round = type === 'pie' || type === 'doughnut';
   return (
     <PanelSection title={tc.section}>
-      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-        {tc.type}
-        <select className={FIELD} value={type} disabled={ro} onChange={(e) => ctl.setChartLook(id, { type: e.target.value as typeof type })}>
-          {CHART_TYPE_LIST.map((c) => (
-            <option key={c} value={c}>
-              {t.weldslides.chartTypes[c]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <PickField
+        label={tc.type}
+        value={type}
+        disabled={ro}
+        options={CHART_TYPE_LIST.map((c) => ({ value: c, label: t.weldslides.chartTypes[c] }))}
+        onChange={(next) => ctl.setChartLook(id, { type: next })}
+      />
       {text(tc.title, 'title', look.title)}
       {!round && text(tc.xTitle, 'xTitle', look.xTitle)}
       {!round && text(tc.yTitle, 'yTitle', look.yTitle)}
-      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-        {tc.legend}
-        <select className={FIELD} value={look.legend ?? 'bottom'} disabled={ro} onChange={(e) => ctl.setChartLook(id, { legend: e.target.value as 'none' })}>
-          {(['none', 'bottom', 'top', 'left', 'right'] as const).map((l) => (
-            <option key={l} value={l}>
-              {t.weldslides.legends[l]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <PickField
+        label={tc.legend}
+        value={look.legend ?? 'bottom'}
+        disabled={ro}
+        options={LEGENDS.map((l) => ({ value: l, label: t.weldslides.legends[l] }))}
+        onChange={(legend) => ctl.setChartLook(id, { legend })}
+      />
       {canStack(type) && (
         <>
           <CheckRow label={tc.stacked} checked={look.stacking === 'stacked'} disabled={ro} onChange={(on) => ctl.setChartLook(id, { stacking: on ? 'stacked' : null })} />

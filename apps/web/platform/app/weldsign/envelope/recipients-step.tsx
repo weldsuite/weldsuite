@@ -20,7 +20,7 @@ import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { Command, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@weldsuite/ui/components/command';
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@weldsuite/ui/components/dropdown-menu';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -710,7 +710,8 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
       <PopoverContent align="start" className="w-[340px] p-0">
         <Command shouldFilter={false}>
           <CommandInput value={query} onValueChange={setQuery} placeholder={canReadPeople ? tr.search : tr.searchTeammates} />
-          <CommandList>
+          {/* The last row stays in view under the people, who scroll behind it. */}
+          <CommandList className="scroll-pb-12">
             {contacts.length > 0 && (
               <CommandGroup heading={tr.contacts}>
                 {contacts.map((candidate) => (
@@ -725,8 +726,7 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
                 ))}
               </CommandGroup>
             )}
-            {(contacts.length > 0 || teammates.length > 0) && <CommandSeparator />}
-            <CommandGroup>
+            <CommandGroup className={cn('sticky bottom-0 bg-popover', (contacts.length > 0 || teammates.length > 0) && 'border-t')}>
               <CommandItem value="new-recipient" onSelect={() => choose(newDraft(search))}>
                 <UserPlus />
                 <span className="truncate">{search ? format(tr.newNamed, { query: search }) : tr.newRecipient}</span>

@@ -68,6 +68,8 @@ export function Ruler({ controller, scrollRef }: { controller: DocController; sc
   // An indent marker sits on the nearest tick, centred on its 1px line (a tick is drawn from its x to x + 1).
   const atTick = (value: number) => onTick(value, s.marginLeft) * scale + 0.5;
 
+  const markers = [values.indentLeft, values.indentFirst, values.indentRight].map(atTick);
+
   const startDrag = (kind: Handle) => (e: React.PointerEvent) => {
     if (controller.readOnly) return;
     e.preventDefault();
@@ -93,7 +95,7 @@ export function Ruler({ controller, scrollRef }: { controller: DocController; sc
     <div ref={rulerRef} className="relative h-6 shrink-0 overflow-hidden border-b bg-muted/30 select-none" aria-hidden>
       <div className="absolute top-0 h-full bg-background" style={{ left, width }}>
         {rulerTicks(s.marginLeft, s.pageWidth, scale).map((tick) => (
-          <RulerTick key={tick.at} tick={tick} />
+          <RulerTick key={tick.at} tick={tick} covered={markers.some((x) => Math.abs(x - tick.x) < NUMBER_ROOM)} />
         ))}
         <HandleMark x={values.marginLeft * scale} title={tr.leftMargin} onPointerDown={startDrag('marginLeft')} kind="margin" />
         <HandleMark x={values.marginRight * scale} title={tr.rightMargin} onPointerDown={startDrag('marginRight')} kind="margin" />
@@ -146,11 +148,14 @@ function rulerTicks(marginLeft: number, pageWidth: number, scale: number): Tick[
   return ticks;
 }
 
+/** A number closer than this to an indent marker (pixels) would lie under it, so it is left out. */
+const NUMBER_ROOM = 8;
+
 const TICK_HEIGHT: Record<Tick['kind'], string> = { number: 'h-1.5', half: 'h-1.5', quarter: 'h-[3px]' };
 
-function RulerTick({ tick }: { tick: Tick }) {
+function RulerTick({ tick, covered }: { tick: Tick; covered: boolean }) {
   const line = <div className={`absolute bottom-0 w-px bg-muted-foreground/60 ${TICK_HEIGHT[tick.kind]}`} style={{ left: tick.x }} />;
-  if (tick.kind !== 'number') return line;
+  if (tick.kind !== 'number' || covered) return line;
   return (
     <>
       {/* Centred on the 1px line under it. */}

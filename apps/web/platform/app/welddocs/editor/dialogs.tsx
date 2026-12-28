@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { A4, LETTER, isCollapsed } from '@weldsuite/docs-engine';
+import { A4, LETTER } from '@weldsuite/docs-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useI18n } from '@/lib/i18n/provider';
@@ -198,7 +198,7 @@ function fromCm(cm: number): number {
 function WordCountDialog({ controller, onClose }: { controller: DocController; onClose: () => void }) {
   const { t, format, language } = useI18n();
   const tw = t.welddocs.wordCount;
-  const selection = !isCollapsed(controller.selection);
+  const selection = controller.hasSelection;
   const stats = controller.stats(selection);
   const n = (v: number) => format('{v}', { v: v.toLocaleString(getIntlLocale(language)) });
   return (

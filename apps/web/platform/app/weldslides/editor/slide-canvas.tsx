@@ -15,12 +15,14 @@ import {
   outerBox,
   resizeBox,
   rotatePoint,
+  scaleBoxes,
   snapBox,
   touchesMarquee,
   type Box,
   type BoxLike,
   type Guide,
   type Handle,
+  type PlacedBox,
 } from './model/geometry';
 import { copySelection, copySlides, CLIP_TYPE, parseClip, parseSlides, pasteCopied, pasteIntoText, pasteText, rememberClip } from './model/clipboard';
 import { CanvasContextMenu, type CanvasMenuActions } from './context-menu';
@@ -43,7 +45,7 @@ const HANDLE_CURSOR: Record<Handle, string> = { nw: 'nwse-resize', se: 'nwse-res
 
 type Gesture =
   | { kind: 'move'; x: number; y: number; ids: string[]; box: Box; others: Box[]; applied: { dx: number; dy: number }; moved: boolean }
-  | { kind: 'resize'; handle: Handle; x: number; y: number; starts: { id: string; box: BoxLike; type: string }[]; union: BoxLike; moved: boolean }
+  | { kind: 'resize'; handle: Handle; x: number; y: number; single: ElementNode | null; starts: PlacedBox[]; union: BoxLike; moved: boolean }
   | { kind: 'rotate'; id: string; box: BoxLike; moved: boolean }
   | { kind: 'marquee'; x: number; y: number; add: boolean; base: string[] }
   | { kind: 'text'; owner: string; anchor: number }
@@ -116,9 +118,17 @@ export function SlideCanvas({ controller: ctl, keyHooks, onFiles, menuActions }:
     ctl.fitScale = fit;
   }, [ctl, fit]);
 
+  // A press beside the slide lets go of what is selected, and keeps the keyboard with the slide.
+  const onBesidePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    ctl.clearSelection();
+    ctl.returnFocus();
+  };
+
   return (
     <div ref={scroller} className="relative min-h-0 min-w-0 flex-1 overflow-auto bg-muted/60" data-slot="slide-scroller">
-      <div className="flex min-h-full min-w-full items-center justify-center" style={{ padding: PAD, width: Math.max(size.w, W * scale + PAD * 2), height: Math.max(size.h, H * scale + PAD * 2) }}>
+      <div className="flex min-h-full min-w-full items-center justify-center" onPointerDown={onBesidePointerDown} style={{ padding: PAD, width: Math.max(size.w, W * scale + PAD * 2), height: Math.max(size.h, H * scale + PAD * 2) }}>
         {pageId && <CanvasSlide controller={ctl} slideId={pageId} scale={scale} keyHooks={keyHooks} onFiles={onFiles} menuActions={menuActions} />}
       </div>
     </div>
@@ -253,9 +263,11 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
         return;
       }
       if (handle !== 'rotate' && els.length) {
-        const starts = els.map((el) => ({ id: el.id, box: { x: el.x, y: el.y, w: el.w, h: el.h, rotation: el.rotation }, type: el.type }));
-        const union = els.length === 1 ? starts[0]!.box : (ctl.selectionBox() as BoxLike);
-        gesture.current = { kind: 'resize', handle: handle as Handle, x: p.x, y: p.y, starts, union, moved: false };
+        const single = els.length === 1 ? els[0]! : null;
+        const union = single ? { x: single.x, y: single.y, w: single.w, h: single.h, rotation: single.rotation } : (ctl.selectionBox() as BoxLike);
+        // What is in a group is resized with it.
+        const starts = ctl.boxesOf(els.map((el) => el.id)).filter((b) => b.id !== single?.id);
+        gesture.current = { kind: 'resize', handle: handle as Handle, x: p.x, y: p.y, single, starts, union, moved: false };
         return;
       }
     }
@@ -357,17 +369,10 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
         const dx = p.x - g.x;
         const dy = p.y - g.y;
         if (!g.moved && Math.hypot(dx, dy) * scale < DRAG_SLOP) return;
-        const picture = g.starts.length === 1 && g.starts[0]!.type === 'picture';
+        const picture = g.single?.type === 'picture';
         const next = resizeBox(g.union, g.handle, dx, dy, { keepAspect: e.shiftKey || picture, fromCenter: e.altKey });
-        const boxes =
-          g.starts.length === 1
-            ? [{ id: g.starts[0]!.id, x: next.x, y: next.y, w: next.w, h: next.h }]
-            : g.starts.map((s) => {
-                const sx = next.w / g.union.w;
-                const sy = next.h / g.union.h;
-                return { id: s.id, x: next.x + (s.box.x - g.union.x) * sx, y: next.y + (s.box.y - g.union.y) * sy, w: s.box.w * sx, h: s.box.h * sy };
-              });
-        ctl.setBoxes(boxes, { join: g.moved });
+        const scaled = scaleBoxes(g.starts, g.union, next);
+        ctl.setBoxes(g.single ? [{ id: g.single.id, x: next.x, y: next.y, w: next.w, h: next.h }, ...scaled] : scaled, { join: g.moved });
         g.moved = true;
         return;
       }
@@ -541,7 +546,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
   const tableGeo = tableEl ? ctl.tableGeometryOf(tableEl) : null;
   const range = ctl.cellRange && tableEl && ctl.cellRange.table === tableEl.id ? normalizeRange(ctl.cellRange) : null;
   const cropEl = ctl.cropping ? ctl.element(ctl.cropping) : undefined;
-  const showHandles = !ctl.readOnly && !editing && selectedEls.length > 0 && selectedEls.every((el) => el.type !== 'group' && el.type !== 'table') && !cropEl;
+  const showHandles = !ctl.readOnly && !editing && selectedEls.length > 0 && selectedEls.every((el) => el.type !== 'table') && !cropEl;
   const hs = 9 / scale;
   const line = 1.5;
 

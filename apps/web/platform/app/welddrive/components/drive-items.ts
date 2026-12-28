@@ -237,6 +237,18 @@ export function parentFolderId(folder: DriveFolder | undefined, folders: DriveFo
   return folders.find((f) => f.id === folder?.parentId)?.id ?? null;
 }
 
+/** The folders `folder` lies in, outermost first (without `folder` itself). */
+export function folderAncestors(folder: DriveFolder | undefined, folders: DriveFolder[]): DriveFolder[] {
+  const byId = new Map(folders.map((f) => [f.id, f]));
+  const path: DriveFolder[] = [];
+  let next = byId.get(folder?.parentId ?? '');
+  while (next && next.id !== folder?.id && !path.includes(next)) {
+    path.unshift(next);
+    next = byId.get(next.parentId ?? '');
+  }
+  return path;
+}
+
 /** Does opening the file show the preview? Documents and other apps' records open in their own page. */
 export function opensInPreview(file: Pick<UnifiedFile, 'isWeldDoc' | 'navigateTo' | 'fileType'>): boolean {
   return !file.isWeldDoc && !file.navigateTo && file.fileType !== 'document';

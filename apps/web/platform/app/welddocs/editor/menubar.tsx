@@ -66,7 +66,7 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 @3xl/editor:flex-nowrap" role="menubar">
+    <div className="flex flex-wrap items-center gap-0.5 @5xl/editor:flex-nowrap" role="menubar">
       <TopMenu label={tm.file}>
         <Item onSelect={() => navigate({ to: home }).catch(() => undefined)}>{tm.openHome}</Item>
         {onRename && !ro && <Item onSelect={onRename}>{tm.rename}</Item>}
@@ -322,7 +322,7 @@ function TopMenu({ label, children }: { label: string; children: ReactNode }) {
   return (
     <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="px-2 font-normal @3xl/editor:px-2.5 data-[state=open]:bg-accent dark:data-[state=open]:bg-accent/50" onMouseDown={(e) => e.preventDefault()}>
+        <Button variant="ghost" size="sm" className="px-2 font-normal @5xl/editor:px-2.5 data-[state=open]:bg-accent dark:data-[state=open]:bg-accent/50" onMouseDown={(e) => e.preventDefault()}>
           {label}
         </Button>
       </DropdownMenuTrigger>

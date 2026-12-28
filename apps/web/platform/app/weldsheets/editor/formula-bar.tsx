@@ -3,6 +3,7 @@ import { formatRange, parseRange, type Range } from '@weldsuite/sheets-engine';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
+import { focusSheet } from './focus-sheet';
 import { FormulaAssistPopup, useFormulaAssist } from './formula-assist';
 import { clampToGrid, primaryRange } from './model/selection';
 import type { SheetController } from './model/sheet-controller';
@@ -191,10 +192,18 @@ function NameBox({ controller, label }: { controller: SheetController; label: st
     }
     setDraft(null);
     if (!target) return true;
+    // An edit still open ends here, as on a click on another cell: what is typed next belongs to the target.
+    if (!controller.commitEdit()) return true;
     controller.setActiveSheet(target.sheetId);
     const r = clampToGrid(target.range, sheet.rowCount, sheet.colCount);
     controller.select({ ranges: [target.range], active: { row: r.r1, col: r.c1 }, anchor: { row: r.r1, col: r.c1 } });
     return true;
+  };
+
+  // The grid takes the focus itself only when the selection changes: not for the cell it is on already.
+  const leave = (box: HTMLInputElement) => {
+    box.blur();
+    focusSheet();
   };
 
   return (
@@ -210,13 +219,13 @@ function NameBox({ controller, label }: { controller: SheetController; label: st
           if (e.key === 'Enter') {
             e.preventDefault();
             e.stopPropagation();
-            if (go()) e.currentTarget.blur();
+            if (go()) leave(e.currentTarget);
             else e.currentTarget.select();
           } else if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
             setDraft(null);
-            e.currentTarget.blur();
+            leave(e.currentTarget);
           }
         }}
         onBlur={() => setDraft(null)}

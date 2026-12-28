@@ -328,3 +328,35 @@ describe('what the toolbar and panels show', () => {
     expect(ctl.fillHex({ type: 'none' })).toBeUndefined();
   });
 });
+
+describe('resizing a group', () => {
+  it('scales what is in it, a table with its columns', () => {
+    const ctl = controller();
+    const [a, b] = ctl.insert([rect(100, 100), rect(400, 300)]);
+    ctl.select([a!, b!]);
+    ctl.group();
+    const group = ctl.selected[0]!;
+    // 100,100 to 600,400: twice as wide, half as high.
+    ctl.setBox(group, { x: 0, y: 0, w: 1000, h: 150 });
+    expect(ctl.element(a!)).toMatchObject({ x: 0, y: 0, w: 400, h: 50 });
+    expect(ctl.element(b!)).toMatchObject({ x: 600, y: 100, w: 400, h: 50 });
+    ctl.undo();
+    expect(ctl.element(b!)).toMatchObject({ x: 400, y: 300, w: 200, h: 100 });
+  });
+});
+
+describe('finding', () => {
+  it('starts at the first match, then goes on to the next', () => {
+    const ctl = controller();
+    ctl.insert([{ ...newTextBox({ x: 0, y: 0, w: 300, h: 50 }), text: plainContent('needle one') }]);
+    ctl.insert([{ ...newTextBox({ x: 0, y: 100, w: 300, h: 50 }), text: plainContent('needle two') }]);
+    ctl.clearSelection();
+    ctl.openFind();
+    ctl.setFind({ query: 'needle' });
+    const [first, second] = ctl.find!.matches;
+    expect(ctl.find!.index).toBe(0);
+    expect(ctl.selected).toEqual([first!.owner]);
+    ctl.findStep(1);
+    expect(ctl.selected).toEqual([second!.owner]);
+  });
+});

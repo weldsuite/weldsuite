@@ -58,7 +58,7 @@ export function useSheetMutations() {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: listKey });
   const create = useMutation({
-    mutationFn: ({ name, firstTabName }: { name: string; firstTabName: string }) => directory!.create(name, firstTabName),
+    mutationFn: ({ name, firstTabName, folderId }: { name: string; firstTabName: string; folderId?: string | null }) => directory!.create(name, firstTabName, folderId),
     onSuccess: invalidate,
   });
   const rename = useMutation({
