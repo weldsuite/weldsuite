@@ -32,7 +32,7 @@ describe('planLimitsSchema', () => {
       'utf8',
     );
     const lists = [...script.matchAll(/'(\[[^']+\])'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as string[]);
-    expect(lists.map((list) => list.length)).toEqual([13, 8, 7]);
+    expect(lists.map((list) => list.length)).toEqual([14, 8, 7]);
     const apps = lists.flat();
     expect(new Set(apps).size).toBe(apps.length);
     expect(planLimitsSchema.strict().safeParse({ apps }).error).toBeUndefined();

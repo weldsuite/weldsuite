@@ -16,6 +16,24 @@ New workspaces on the hosted install no longer get Free. They start with a
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
 
+## Run order — WeldPhotos in the business plans (2026-12, EU)
+
+WeldPhotos came after the packages, so no plan row lists it and a workspace on
+Starter, Business or Business+ sees it as not in its plan. Starter gets it, and
+with it Business and Business+; Enterprise has every app.
+
+1. **Run `2026-12-eu-weldphotos.sql`** against the EU master (commands in its
+   header; dry run first, and keep its output, which has the old lists). It
+   needs no release: WeldPhotos is live. A running server picks it up within 15
+   seconds. While no row lists apps, it changes nothing.
+
+**Rollback.** WeldPhotos locks again for these plans; photos and albums stay.
+
+```sql
+UPDATE plans SET features = jsonb_set(features, '{limits,apps}', (features #> '{limits,apps}') - 'weldphotos'), updated_at = now()
+ WHERE slug IN ('starter', 'business', 'business-plus') AND features #> '{limits,apps}' IS NOT NULL;
+```
+
 ## Run order — Business at €40 (2026-12, EU)
 
 Business goes from €39 to €40 per user per month, and from €372 to €384 per
