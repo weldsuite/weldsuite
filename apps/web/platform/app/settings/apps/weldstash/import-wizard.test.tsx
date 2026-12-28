@@ -41,8 +41,8 @@ describe('ImportWizard', () => {
 
     const csv = 'date,sku,quantity\n2026-01-05,W-1,3\n';
     const file = new File([csv], 'sales.csv', { type: 'text/csv' });
-    // jsdom's File has no text().
-    Object.defineProperty(file, 'text', { value: () => Promise.resolve(csv) });
+    // jsdom's File has no arrayBuffer().
+    Object.defineProperty(file, 'arrayBuffer', { value: () => Promise.resolve(new TextEncoder().encode(csv).buffer) });
     await user.upload(screen.getByLabelText('Choose a CSV file'), file);
     await user.click(await screen.findByRole('button', { name: 'Upload 1 rows' }));
     expect(env.createImport).toHaveBeenCalledWith('sales.csv');
@@ -68,7 +68,7 @@ const GOOD_CSV = 'date,sku,quantity,warehouse\n2026-01-05,W-1,3,MAIN\n2026-01-06
 
 async function chooseFile(user: ReturnType<typeof userEvent.setup>, csv: string, name = 'sales.csv') {
   const file = new File([csv], name, { type: 'text/csv' });
-  Object.defineProperty(file, 'text', { value: () => Promise.resolve(csv) });
+  Object.defineProperty(file, 'arrayBuffer', { value: () => Promise.resolve(new TextEncoder().encode(csv).buffer) });
   await user.upload(screen.getByLabelText('Choose a CSV file'), file);
 }
 
@@ -142,7 +142,7 @@ describe('ImportWizard steps', () => {
     expect(await screen.findByText('This file has no rows to import.')).toBeInTheDocument();
 
     const broken = new File(['x'], 'broken.csv', { type: 'text/csv' });
-    Object.defineProperty(broken, 'text', { value: () => Promise.reject(new Error('unreadable')) });
+    Object.defineProperty(broken, 'arrayBuffer', { value: () => Promise.reject(new Error('unreadable')) });
     await user.upload(screen.getByLabelText('Choose a CSV file'), broken);
     expect(await screen.findByText('Could not read this file.')).toBeInTheDocument();
   });
