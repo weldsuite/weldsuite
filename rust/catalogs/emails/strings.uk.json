@@ -274,10 +274,16 @@
     },
     "kicker": "Використання",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "листів кампанії",
       "emails": "листів",
       "form_responses": "відповідей у формах",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "запитів на підпис",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "запусків робочих процесів"
     },
     "near": {

@@ -567,7 +567,13 @@
       "campaign_emails": "лістоў кампаній",
       "sign_requests": "запытаў на подпіс",
       "workflow_runs": "запускаў працоўных працэсаў",
-      "form_responses": "адказаў на формы"
+      "form_responses": "адказаў на формы",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "«{workspace}» выкарыстала 80% ліміту «{meter}» у гэтым месяцы",

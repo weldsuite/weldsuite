@@ -14,8 +14,8 @@ use http::HeaderMap;
 use sea_orm::sea_query::extension::postgres as pg;
 use sea_orm::sea_query::{Alias, Expr, Func, Query};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
-    QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter,
+    QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
@@ -23,6 +23,7 @@ use weldsuite_catalogs::entity_events::{
     WORKFLOW_EXECUTION_CANCELLED, WORKFLOW_EXECUTION_CREATED, WORKFLOW_EXECUTION_UPDATED,
 };
 use weldsuite_catalogs::permission_keys as perm;
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Presence, Text, js_date_iso};
@@ -148,6 +149,16 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
         .route("/{id}/retry", post(retry).route_layer(create()))
 }
 
+/// The runs the plan shows: the recent ones, and any that isn't done.
+pub(crate) fn shown_runs(history: &PlanHistory) -> Condition {
+    let recent = history.shown(History::WorkflowRuns, runs_table::Column::StartedAt);
+    recent.map_or_else(Condition::all, |recent| {
+        Condition::any()
+            .add(recent)
+            .add(runs_table::Column::CompletedAt.is_null())
+    })
+}
+
 async fn get_execution(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
     runs_table::Entity::find_by_id(id)
         .one(&orm(db))
@@ -156,7 +167,7 @@ async fn get_execution(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
         .transpose()
 }
 
-async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
+async fn list(caller: Caller, history: PlanHistory, RawQuery(query): RawQuery) -> Response {
     let query = query.as_deref();
     let limit = page_limit(query, 25, 100);
     let workflow_id = query_truthy(query, "workflowId");
@@ -192,6 +203,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
         Some(workflow_id) => runs_table::Column::WorkflowId.eq(workflow_id),
         None => not_sequence_run(),
     });
+    filtered = filtered.filter(shown_runs(&history));
     if !statuses.is_empty() {
         filtered = filtered.filter(runs_table::Column::Status.is_in(statuses.clone()));
     }
@@ -227,10 +239,11 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     }
 }
 
-async fn recent(caller: Caller, RawQuery(query): RawQuery) -> Response {
+async fn recent(caller: Caller, history: PlanHistory, RawQuery(query): RawQuery) -> Response {
     let limit = page_limit(query.as_deref(), 10, 100);
     let rows = runs_table::Entity::find()
         .filter(not_sequence_run())
+        .filter(shown_runs(&history))
         .order_by_desc(runs_table::Column::StartedAt)
         .limit(u64::try_from(limit).unwrap_or(0))
         .all(&orm(&caller.db))
@@ -320,13 +333,14 @@ async fn trends(caller: Caller, RawQuery(query): RawQuery) -> Response {
     Data(json!({ "trends": trends })).into_response()
 }
 
-async fn slow(caller: Caller, RawQuery(query): RawQuery) -> Response {
+async fn slow(caller: Caller, history: PlanHistory, RawQuery(query): RawQuery) -> Response {
     let limit = page_limit(query.as_deref(), 10, 50);
     let rows = runs_table::Entity::find()
         .filter(runs_table::Column::Status.eq("completed"))
         .filter(runs_table::Column::Duration.is_not_null())
         .filter(not_sequence_run())
         .filter(not_test_run())
+        .filter(shown_runs(&history))
         .order_by_desc(runs_table::Column::Duration)
         .limit(u64::try_from(limit).unwrap_or(0))
         .all(&orm(&caller.db))

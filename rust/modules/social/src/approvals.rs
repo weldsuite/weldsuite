@@ -71,6 +71,7 @@ static APPROVALS: Crud = Crud {
     table: &tables::SOCIAL_APPROVALS,
     resource: "Social approval",
     id_prefix: "sap",
+    plan_count: None,
     gates: POSTS,
     messages: messages(
         "Failed to list social approvals",

@@ -22,6 +22,7 @@ use weldsuite_catalogs::entity_events::{
     DNS_RECORD_CREATED, DNS_RECORD_DELETED, DNS_RECORD_UPDATED, DNS_ZONE_CREATED, DNS_ZONE_DELETED,
     DNS_ZONE_UPDATED, DOMAIN_CREATED, DOMAIN_DELETED, DOMAIN_UPDATED,
 };
+use weldsuite_core_domain::plan_counts::Count;
 use weldsuite_db::orm;
 use weldsuite_host_domain::dns_host::{Dns, RecordInput};
 use weldsuite_host_domain::record_check::invalid_record;
@@ -32,7 +33,6 @@ use weldsuite_kit::validation::Issues;
 use weldsuite_schema::tenant::enums::{HostDomainRegistrationStatus, HostDomainStatus};
 use weldsuite_schema::tenant::{dns_records, dns_zones, domains};
 
-use crate::ExternalApiState;
 use crate::crud::{
     Answer, Caller, Fail, created, dates, field, list_query, no_content, now, ok, soft_delete,
     text, with_id, with_updated,
@@ -45,7 +45,7 @@ use crate::schemas_gen::{
 use crate::session::not_found;
 use crate::simple::{coerce_dates, scoped};
 use crate::tables_gen::{DNS_RECORDS, DNS_ZONES, DOMAINS};
-use crate::zod;
+use crate::{ExternalApiState, room_for_one_more, zod};
 
 type S = State<ExternalApiState>;
 
@@ -291,6 +291,7 @@ async fn create_zone(
     body: Bytes,
 ) -> Answer {
     let parsed = zod::json(&CREATE_DNS_ZONE, &headers, &body)?;
+    room_for_one_more(&state, &caller, Count::DnsZones).await?;
     let id = generate_id("zone");
     // `{ id, createdAt, updatedAt, domainId, ...body }`: the body's
     // `domainId` (required) wins over the path's.

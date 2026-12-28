@@ -567,7 +567,13 @@
       "campaign_emails": "kampanya e-postası",
       "sign_requests": "imza istekleri",
       "workflow_runs": "iş akışı çalıştırmaları",
-      "form_responses": "form yanıtları"
+      "form_responses": "form yanıtları",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "\"{workspace}\" bu ay {meter} kullanım hakkının %80'ini kullandı",

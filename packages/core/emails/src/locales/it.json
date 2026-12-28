@@ -567,7 +567,13 @@
       "campaign_emails": "email di campagna",
       "sign_requests": "richieste di firma",
       "workflow_runs": "esecuzioni di flussi di lavoro",
-      "form_responses": "risposte ai moduli"
+      "form_responses": "risposte ai moduli",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "\"{workspace}\" ha usato l'80% del suo contingente di {meter} questo mese",

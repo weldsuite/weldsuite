@@ -149,6 +149,7 @@ static CAMPAIGNS: Crud = Crud {
     table: &tables::SOCIAL_CAMPAIGNS,
     resource: "Social campaign",
     id_prefix: "scm",
+    plan_count: None,
     gates: Gates {
         read: perm::CAMPAIGNS_READ,
         create: perm::CAMPAIGNS_CREATE,
@@ -228,6 +229,7 @@ static TEAM_MEMBERS: Crud = Crud {
     table: &tables::SOCIAL_TEAM_MEMBERS,
     resource: "Social team member",
     id_prefix: "stm",
+    plan_count: None,
     gates: POSTS,
     messages: messages(
         "Failed to list social team members",
@@ -523,6 +525,7 @@ static MEDIA: Crud = Crud {
     table: &tables::SOCIAL_MEDIA,
     resource: "Social media asset",
     id_prefix: "smed",
+    plan_count: None,
     gates: POSTS,
     messages: messages(
         "Failed to list social media assets",

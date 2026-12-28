@@ -307,6 +307,7 @@ mod tests {
             sandboxes: service.clone(),
             session: weldsuite_sandbox::SessionKey::new("ws_1", "agt_1", session),
             computer_use: false,
+            usage: None,
         };
         let a = access(turn_session_id());
         let b = access(turn_session_id());

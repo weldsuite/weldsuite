@@ -30,6 +30,7 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ActiveValue::Set, ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_desk_domain::phone::{IngestPhone, ingest_desk_phone};
 use weldsuite_schema::master::telnyx_porting_order_index as porting_index;
@@ -1337,7 +1338,7 @@ impl CallEvent<'_> {
                 return Ok(());
             };
             let (cost, transaction) = credits::settle_call(
-                &master,
+                MeterContext::new(&master, self.hook.state.cache.as_ref()),
                 &workspace,
                 self.call_id,
                 seconds,

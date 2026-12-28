@@ -16,6 +16,7 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_chat_domain::unreadable_record_chat_ids;
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_db::orm;
 use weldsuite_kit::Data;
 use weldsuite_kit::escape_like;
@@ -222,7 +223,7 @@ fn read_search(
 }
 
 /// `GET /api/chat-search?q=`: messages of the channels the caller can read.
-async fn search(caller: Caller, RawQuery(raw): RawQuery) -> Response {
+async fn search(caller: Caller, history: PlanHistory, RawQuery(raw): RawQuery) -> Response {
     let query = match validate_query(raw.as_deref(), read_search) {
         Ok(query) => query,
         Err(error) => return error.respond(""),
@@ -297,6 +298,9 @@ async fn search(caller: Caller, RawQuery(raw): RawQuery) -> Response {
         }
         if let Some(author) = query.author_id.as_deref().filter(|a| !a.is_empty()) {
             hits = hits.filter(Column::AuthorId.eq(author));
+        }
+        if let Some(shown) = history.shown(History::Chat, Column::CreatedAt) {
+            hits = hits.filter(shown);
         }
         if let Some(after) = after.as_deref() {
             hits = hits.filter(Column::CreatedAt.gte(timestamp_of(after)?));

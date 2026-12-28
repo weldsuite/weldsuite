@@ -2,7 +2,8 @@ import { isApiError } from '@weldsuite/api-client';
 
 /**
  * The API's own words when the plan has no room for one more (403
- * `PLAN_LIMIT_REACHED`: a mail address, a shared mailbox, an API key),
+ * `PLAN_LIMIT_REACHED`: a mail address, a shared mailbox, an API key, an
+ * active workflow, …),
  * translated by the server; `null` for any other failure.
  */
 export function planLimitMessage(err: unknown): string | null {

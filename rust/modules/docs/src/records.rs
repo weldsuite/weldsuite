@@ -458,9 +458,14 @@ pub(crate) async fn list_versions(
     doc_id: &str,
     limit: i64,
     after: Option<&Value>,
+    shown: Option<Expr>,
 ) -> Result<Vec<Value>, DbErr> {
     use doc_versions::Column;
-    let mut query = doc_versions::Entity::find().filter(Column::DocId.eq(doc_id));
+    let mut query = doc_versions::Entity::find().filter(
+        Condition::all()
+            .add(Column::DocId.eq(doc_id))
+            .add_option(shown),
+    );
     if let Some(last) = after
         && let Some(stamp) = last["createdAt"].as_str()
     {
@@ -483,9 +488,17 @@ pub(crate) async fn list_versions(
     rows.into_iter().map(version_json).collect()
 }
 
-pub(crate) async fn count_versions(db: &PgPool, doc_id: &str) -> Result<i64, DbErr> {
+pub(crate) async fn count_versions(
+    db: &PgPool,
+    doc_id: &str,
+    shown: Option<Expr>,
+) -> Result<i64, DbErr> {
     let count = doc_versions::Entity::find()
-        .filter(doc_versions::Column::DocId.eq(doc_id))
+        .filter(
+            Condition::all()
+                .add(doc_versions::Column::DocId.eq(doc_id))
+                .add_option(shown),
+        )
         .count(&orm(db))
         .await?;
     Ok(count_of(count))

@@ -567,7 +567,13 @@
       "campaign_emails": "порука кампање",
       "sign_requests": "захтева за потпис",
       "workflow_runs": "покретања радних токова",
-      "form_responses": "одговора на обрасце"
+      "form_responses": "одговора на обрасце",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "„{workspace}“ је искористио 80% квоте ({meter}) за овај месец",

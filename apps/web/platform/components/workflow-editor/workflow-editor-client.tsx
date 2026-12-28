@@ -109,6 +109,7 @@ import {
   type ConditionStepConfig,
 } from '@weldsuite/ui/components/workflow-canvas';
 import { buildAllVariables, getStepOutputVariables } from '@weldsuite/ui/components/workflow-canvas/parts/variable-picker';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { getWorkflowIssueCodes, isUnsupportedWorkflowError } from '@/app/weldconnect/mvp';
 import type { RecordFieldDef } from '@/app/weldconnect/record-fields';
 import { deriveWebhookStatus } from '@/app/weldconnect/webhooks/webhook-utils';
@@ -3802,7 +3803,8 @@ export function WorkflowEditorClient({
     const messages = tec.publishIssues as Record<string, string>;
     const specific = getWorkflowIssueCodes(err).map((code) => messages[code]).find(Boolean);
     if (specific) return specific;
-    return isUnsupportedWorkflowError(err) ? tec.toasts.publishUnsupported : tec.toasts.publishFailed;
+    if (isUnsupportedWorkflowError(err)) return tec.toasts.publishUnsupported;
+    return planLimitMessage(err) ?? tec.toasts.publishFailed;
   };
 
   const handlePause = () => {

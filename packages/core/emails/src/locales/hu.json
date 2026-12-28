@@ -567,7 +567,13 @@
       "campaign_emails": "kampány-e-mail",
       "sign_requests": "aláírási kérés",
       "workflow_runs": "munkafolyamat-futtatás",
-      "form_responses": "űrlapválasz"
+      "form_responses": "űrlapválasz",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "A(z) „{workspace}” elhasználta a havi {meter} keretének 80%-át",

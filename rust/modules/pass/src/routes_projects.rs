@@ -11,8 +11,9 @@ use http::{HeaderMap, HeaderValue, StatusCode};
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
+use weldsuite_core_domain::meters::{Meter, MeterContext, MeterUse, record_done};
 use weldsuite_kit::validation::{Field, Issues, Presence};
-use weldsuite_kit::{ApiError, List, NoContent, Pagination};
+use weldsuite_kit::{ApiError, List, NoContent, Pagination, generate_id};
 
 use crate::audit::{AuditEntry, list_audit_events, record_audit, require_audit};
 use crate::dotenv::{parse_dotenv, render_dotenv};
@@ -577,6 +578,21 @@ pub(crate) async fn patch_secret(
     )
 }
 
+/// Counts secrets handed out for the plan's allowance (`secret_reads`).
+async fn count_reads(caller: &Caller, secrets: usize) {
+    let Some(master) = &caller.master else { return };
+    record_done(
+        MeterContext::new(master, None),
+        MeterUse {
+            workspace_id: &caller.workspace_id,
+            meter: Meter::SecretReads,
+            quantity: i64::try_from(secrets).unwrap_or(i64::MAX),
+            idempotency_key: &generate_id("read"),
+        },
+    )
+    .await;
+}
+
 pub(crate) async fn reveal_secret(
     caller: Caller,
     State(state): State<PassState>,
@@ -601,6 +617,7 @@ pub(crate) async fn reveal_secret(
                     .target(&secret.key),
             )
             .await?;
+            count_reads(&caller, 1).await;
             Ok(ok(merge(secret.json, json!({ "value": value }))))
         }
         .await,
@@ -814,6 +831,7 @@ pub(crate) async fn export_secrets(
                     })),
             )
             .await?;
+            count_reads(&caller, values.len()).await;
             if format == "dotenv" {
                 let mut response = (StatusCode::OK, render_dotenv(&values)).into_response();
                 let headers = response.headers_mut();

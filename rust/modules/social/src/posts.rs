@@ -341,6 +341,7 @@ static POSTS_CRUD: Crud = Crud {
     table: &tables::SOCIAL_POSTS,
     resource: "Social post",
     id_prefix: "spo",
+    plan_count: None,
     gates: POSTS,
     messages: messages(
         "Failed to list social posts",

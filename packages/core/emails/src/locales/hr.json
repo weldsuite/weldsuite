@@ -567,7 +567,13 @@
       "campaign_emails": "e-pošta kampanja",
       "sign_requests": "zahtjeva za potpis",
       "workflow_runs": "izvođenja tijeka rada",
-      "form_responses": "odgovora na obrasce"
+      "form_responses": "odgovora na obrasce",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "Radni prostor „{workspace}” iskoristio je 80% svoje kvote ({meter}) ovaj mjesec",

@@ -159,6 +159,7 @@ export const social = {
       expired: 'Cela a pris trop de temps. Réessayez.',
       no_accounts: 'Il n’y a aucune page ni aucun compte sur lequel vous pouvez publier.',
       service_off: 'Un administrateur doit d’abord autoriser ce service dans Paramètres, Services hors UE.',
+      plan_limit: 'Votre offre n’a pas assez de place pour tous les comptes. Supprimez-en un que vous n’utilisez plus ou choisissez une offre plus grande.',
     },
     publishNow: 'Publier maintenant',
     publishStarted: 'La publication part dans la minute',

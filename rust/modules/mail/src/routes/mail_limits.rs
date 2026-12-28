@@ -1,6 +1,7 @@
-//! How many mail addresses and shared mailboxes a plan for private people
-//! allows (`limits.counts` of the plan row), checked when one is made. A plan
-//! for work isn't held to its counts yet, so [`MailLimits::load`] finds none.
+//! How many mail addresses and shared mailboxes a plan allows
+//! (`limits.counts` of the plan row, [`weldsuite_core_domain::plan_counts`]),
+//! checked when one is made. A plan for private people is always held to
+//! them; a plan for work once the install enforces the count.
 //!
 //! - **Addresses** (`mail_accounts`) are the live mailboxes and email groups,
 //!   shared ones included.
@@ -10,59 +11,61 @@
 //! A workspace over a limit (its plan became smaller) keeps what it has and
 //! adds nothing.
 
-use http::StatusCode;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect};
-use serde_json::{Value, json};
-use weldsuite_core_domain::plan_catalogue::load_private_allowances;
+use serde_json::Value;
+use weldsuite_core_domain::plan_counts::{Count, PlanCounts, counts_enforce, refusal};
 use weldsuite_db::orm;
-use weldsuite_kit::ApiError;
 use weldsuite_mail_domain::access::AccountAccess;
 use weldsuite_schema::tenant::{mail_accounts, mail_groups};
 
 use crate::util::{MailError, MailResult, strings};
 use crate::{Caller, MailState};
 
-/// The limits of a plan for private people; `None` is unlimited.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct MailLimits {
-    pub(crate) addresses: Option<i64>,
-    pub(crate) shared: Option<i64>,
-}
+/// The workspace's count limits.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct MailLimits(PlanCounts);
 
 /// Whether more than one person has the mailbox.
 pub(crate) fn is_shared_mailbox(access: &AccountAccess) -> bool {
     access.is_shared || access.assigned_user_ids.len() > 1
 }
 
-/// 403 `PLAN_LIMIT_REACHED`, naming the count and its limit.
-fn reached(count: &str, limit: i64, message: String) -> MailError {
-    MailError::api(
-        ApiError::new(StatusCode::FORBIDDEN, "PLAN_LIMIT_REACHED", message)
-            .with_details(json!({ "count": count, "limit": limit })),
-    )
-}
-
 impl MailLimits {
-    /// The caller's limits; `None` on a plan for work.
+    /// The caller's limits; `None` without a master database.
     pub(crate) async fn load(state: &MailState, caller: &Caller) -> MailResult<Option<Self>> {
         let Some(master) = caller.bindings.master(state) else {
             return Ok(None);
         };
-        let allowances = load_private_allowances(&master, &caller.workspace_id).await?;
-        Ok(allowances.map(|allowances| {
-            let limit = |key: &str| allowances.counts.get(key).copied();
-            Self {
-                addresses: limit("mail_accounts"),
-                shared: limit("shared_mailboxes"),
-            }
-        }))
+        Ok(Some(Self(
+            PlanCounts::load(&master, &caller.workspace_id).await?,
+        )))
+    }
+
+    /// A plan for private people, whose `mail_accounts` limit covers every
+    /// address; a plan for work limits the free addresses by itself
+    /// (`mail_weldmail`).
+    pub(crate) fn is_private(&self) -> bool {
+        self.0.private
+    }
+
+    /// The most addresses the plan allows; `None` is unlimited.
+    pub(crate) fn addresses(&self) -> Option<i64> {
+        self.0.limit(Count::MailAccounts)
+    }
+
+    /// 403 `PLAN_LIMIT_REACHED` when the plan has no room for one more.
+    fn check(&self, count: Count, used: i64) -> MailResult<()> {
+        match self.0.stops(count, used, counts_enforce()) {
+            Some(limit) => Err(MailError::api(refusal(count, limit))),
+            None => Ok(()),
+        }
     }
 
     /// Refuses one more address past the limit.
     pub(crate) async fn room_for_address(&self, caller: &Caller) -> MailResult<()> {
-        let Some(limit) = self.addresses else {
+        if self.addresses().is_none() {
             return Ok(());
-        };
+        }
         let db = orm(&caller.db);
         let mailboxes = mail_accounts::Entity::find()
             .filter(mail_accounts::Column::DeletedAt.is_null())
@@ -72,16 +75,10 @@ impl MailLimits {
             .filter(mail_groups::Column::DeletedAt.is_null())
             .count(&db)
             .await?;
-        if i64::try_from(mailboxes + groups).unwrap_or(i64::MAX) < limit {
-            return Ok(());
-        }
-        Err(reached(
-            "mail_accounts",
-            limit,
-            format!(
-                "Your plan's limit for email addresses is {limit}. Delete one or choose a larger plan to add another."
-            ),
-        ))
+        self.check(
+            Count::MailAccounts,
+            i64::try_from(mailboxes + groups).unwrap_or(i64::MAX),
+        )
     }
 
     /// Refuses `access` on the mailbox `id` (or a new one) when that makes a
@@ -92,26 +89,10 @@ impl MailLimits {
         id: Option<&str>,
         access: &AccountAccess,
     ) -> MailResult<()> {
-        let Some(limit) = self.shared.filter(|_| is_shared_mailbox(access)) else {
-            return Ok(());
-        };
-        if limit == 0 {
-            return Err(reached(
-                "shared_mailboxes",
-                limit,
-                "Shared mailboxes aren't included in your plan.".to_owned(),
-            ));
-        }
-        if shared_mailboxes(caller, id).await? < limit {
+        if self.0.limit(Count::SharedMailboxes).is_none() || !is_shared_mailbox(access) {
             return Ok(());
         }
-        Err(reached(
-            "shared_mailboxes",
-            limit,
-            format!(
-                "Your plan's limit for shared mailboxes is {limit}. Make another one private first."
-            ),
-        ))
+        self.check(Count::SharedMailboxes, shared_mailboxes(caller, id).await?)
     }
 }
 

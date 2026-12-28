@@ -106,6 +106,13 @@ pub(crate) async fn turn_sandbox(
         session_id,
     )
     .await
+    .map(|access| {
+        access.counting(crate::tools::ToolUsage::new(
+            env.master.clone(),
+            env.cache.clone(),
+            Some(ai),
+        ))
+    })
 }
 
 impl std::fmt::Debug for RunEnv {

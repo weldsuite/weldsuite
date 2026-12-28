@@ -58,6 +58,7 @@ use weldsuite_catalogs::permission_keys::{
     LEGAL_ENTITIES_CREATE, LEGAL_ENTITIES_DELETE, LEGAL_ENTITIES_MANAGE, LEGAL_ENTITIES_READ,
     LEGAL_ENTITIES_REVEAL, LEGAL_ENTITIES_UPDATE,
 };
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{Keyring, orm};
 use weldsuite_kit::validation::{Invalid, json_body};
 use weldsuite_kit::{ApiError, Created, Data, NoContent};
@@ -332,19 +333,24 @@ async fn run_usage(caller: &Caller, id: &str) -> TeamResult<Response> {
 async fn create(
     State(state): State<CoreTeamState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    answer(run_create(&state, &caller, &headers, &body).await)
+    answer(run_create(&state, &caller, &room, &headers, &body).await)
 }
 
 async fn run_create(
     state: &CoreTeamState,
     caller: &Caller,
+    room: &PlanRoom,
     headers: &HeaderMap,
     body: &Bytes,
 ) -> TeamResult<Response> {
     let input = schemas::parse_create_legal_entity(&body_json(headers, body)?).map_err(invalid)?;
+    room.for_one_more(Count::BooksCompanies)
+        .await
+        .map_err(TeamError::api)?;
     let row = le::create_legal_entity(&caller.db, &input)
         .await
         .map_err(|error| failure(&error))?;

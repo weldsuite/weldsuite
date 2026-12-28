@@ -274,10 +274,16 @@
     },
     "kicker": "Forbrug",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "kampagne-e-mails",
       "emails": "e-mails",
       "form_responses": "formularsvar",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "signaturanmodninger",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "workflow-kørsler"
     },
     "near": {

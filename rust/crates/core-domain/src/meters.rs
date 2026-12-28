@@ -86,15 +86,37 @@ pub enum Meter {
     CampaignEmails,
     /// A completed WeldForms response.
     FormResponses,
+    /// A minute of a meeting's transcript. Paid per minute from the wallet
+    /// past the allowance ([`cover_done`]).
+    TranscriptionMinutes,
+    /// A minute of a meeting recorded in the cloud.
+    RecordingMinutes,
+    /// A minute of a call in the app, an inbound call or one to a
+    /// destination at the flat rate or less. Paid per minute from the wallet
+    /// past the allowance ([`cover_done`]).
+    CallMinutes,
+    /// A minute in which an agent used its browser.
+    AgentBrowserMinutes,
+    /// An attempt to deliver an event to one of the workspace's own webhooks.
+    WebhookDeliveries,
+    /// A secret of a WeldPass project handed out in the clear: one per
+    /// secret, also in an export.
+    SecretReads,
 }
 
 impl Meter {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 11] = [
         Self::WorkflowRuns,
         Self::SignRequests,
         Self::Emails,
         Self::CampaignEmails,
         Self::FormResponses,
+        Self::TranscriptionMinutes,
+        Self::RecordingMinutes,
+        Self::CallMinutes,
+        Self::AgentBrowserMinutes,
+        Self::WebhookDeliveries,
+        Self::SecretReads,
     ];
 
     /// The meter's key in `rust/catalogs/plan-limits.json`.
@@ -105,6 +127,12 @@ impl Meter {
             Self::Emails => "emails",
             Self::CampaignEmails => "campaign_emails",
             Self::FormResponses => "form_responses",
+            Self::TranscriptionMinutes => "transcription_minutes",
+            Self::RecordingMinutes => "recording_minutes",
+            Self::CallMinutes => "call_minutes",
+            Self::AgentBrowserMinutes => "agent_browser_minutes",
+            Self::WebhookDeliveries => "webhook_deliveries",
+            Self::SecretReads => "secret_reads",
         }
     }
 
@@ -929,6 +957,125 @@ pub async fn record_done_as(
     now: OffsetDateTime,
 ) -> MeterDecision {
     Box::pin(record(ctx, item, mode, now, Timing::Done)).await
+}
+
+/// How much of a use that has its own price the plan's allowance covers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Covered {
+    /// This many of the uses, which cost nothing; the rest is charged at the
+    /// service's own price. 0 in shadow mode and on a plan that states no
+    /// allowance, so everything is charged as before.
+    Uses(i64),
+    /// Counted and covered before (a retry): what that charged stands.
+    Repeat,
+}
+
+/// Counts a use that happened and has its own price (a call's minutes at the
+/// destination's rate), and answers how much of it the allowance covers.
+/// Unlike [`record_done`] nothing is charged here, and a plan's block price
+/// for the meter isn't used: the caller charges the rest at the service's
+/// price. When that charge fails, [`give_back`] the use, so a retry finds
+/// the allowance again. When the engine can't tell, nothing is covered.
+pub async fn cover_done(ctx: MeterContext<'_>, item: MeterUse<'_>) -> Covered {
+    let mode = meters_enforce().mode(item.meter);
+    Box::pin(cover_done_as(ctx, item, mode, OffsetDateTime::now_utc())).await
+}
+
+/// [`cover_done`] with the mode and the time given.
+pub async fn cover_done_as(
+    ctx: MeterContext<'_>,
+    item: MeterUse<'_>,
+    mode: MeterMode,
+    now: OffsetDateTime,
+) -> Covered {
+    let MeterUse {
+        workspace_id,
+        meter,
+        quantity,
+        idempotency_key,
+    } = item;
+    if quantity <= 0 || workspace_id.is_empty() {
+        return Covered::Uses(0);
+    }
+    let limit = match enforced_limit(ctx, workspace_id, meter, mode).await {
+        Ok(limit) => limit,
+        Err(error) => {
+            tracing::warn!(%error, workspace = workspace_id, meter = meter.key(), "[meters] plan not read; nothing covered");
+            None
+        }
+    };
+    let key = use_key(workspace_id, meter, idempotency_key);
+    if seen_before(ctx, &key).await {
+        return if limit.is_some() {
+            Covered::Repeat
+        } else {
+            Covered::Uses(0)
+        };
+    }
+    let period = period_of(now);
+    let after = match count(ctx.master, workspace_id, meter, &period, quantity).await {
+        Ok((after, _)) => after,
+        Err(error) => {
+            tracing::error!(%error, workspace = workspace_id, meter = meter.key(), "[meters] use not counted; nothing covered");
+            forget(ctx, &key).await;
+            return Covered::Uses(0);
+        }
+    };
+    let Some(limit) = limit else {
+        return Covered::Uses(0);
+    };
+    let before = after - quantity;
+    let warnings = crossings(before, after, limit.allowance);
+    if (warnings.0 || warnings.1)
+        && let Err(error) = stamp_warnings(ctx.master, workspace_id, meter, &period, warnings).await
+    {
+        tracing::warn!(%error, workspace = workspace_id, meter = meter.key(), "[meters] warning not stamped");
+    }
+    Covered::Uses((limit.allowance - before).clamp(0, quantity))
+}
+
+/// The meter's limit, when this workspace is held to it: none in shadow mode
+/// or when the plan states none.
+async fn enforced_limit(
+    ctx: MeterContext<'_>,
+    workspace_id: &str,
+    meter: Meter,
+    mode: MeterMode,
+) -> Result<Option<PooledLimit>, DbErr> {
+    let plan = meter_plan(ctx, workspace_id).await?;
+    Ok(plan
+        .limit(meter)
+        .filter(|_| mode.on_plan(plan.private).applies(plan.spends)))
+}
+
+/// How many more uses of `meter` the allowance covers this month, for a
+/// check before the use ([`cover_done`] settles it after). 0 whenever
+/// [`cover_done`] would cover nothing, also when the engine can't tell.
+pub async fn left_to_cover(ctx: MeterContext<'_>, workspace_id: &str, meter: Meter) -> i64 {
+    let mode = meters_enforce().mode(meter);
+    left_to_cover_as(ctx, workspace_id, meter, mode, OffsetDateTime::now_utc()).await
+}
+
+/// [`left_to_cover`] with the mode and the time given.
+pub async fn left_to_cover_as(
+    ctx: MeterContext<'_>,
+    workspace_id: &str,
+    meter: Meter,
+    mode: MeterMode,
+    now: OffsetDateTime,
+) -> i64 {
+    let left = async {
+        let Some(limit) = enforced_limit(ctx, workspace_id, meter, mode).await? else {
+            return Ok(0);
+        };
+        let (used, _) = read_row(ctx.master, workspace_id, meter, &period_of(now)).await?;
+        Ok::<_, DbErr>((limit.allowance - used).max(0))
+    }
+    .await;
+    left.unwrap_or_else(|error| {
+        tracing::warn!(%error, workspace = workspace_id, meter = meter.key(), "[meters] allowance not read; nothing covered");
+        0
+    })
 }
 
 /// Takes back a use [`record_use`] allowed that didn't happen after all

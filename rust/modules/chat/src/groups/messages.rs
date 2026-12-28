@@ -23,6 +23,7 @@ use weldsuite_catalogs::entity_events::{
 };
 use weldsuite_chat_domain::send::live_message_channel;
 use weldsuite_chat_domain::{can_access_channel, can_access_message, is_channel_moderator};
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_core_domain::storage_quota::{NewUpload, StorageContext, reserve};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Presence, js_date_iso};
@@ -88,7 +89,11 @@ fn forbidden_channel() -> ChatError {
 
 /// `GET /?channelId=`: one channel's top-level messages (or a thread's
 /// replies with `parentId`), newest first.
-pub(super) async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
+pub(super) async fn list(
+    caller: Caller,
+    history: PlanHistory,
+    RawQuery(raw): RawQuery,
+) -> Response {
     let q = query_map(raw.as_deref());
     let limit = list_limit(q.get("limit"));
     let Some(channel) = q.get("channelId").filter(|c| !c.is_empty()).cloned() else {
@@ -122,7 +127,8 @@ pub(super) async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
         use chat_messages::Column;
         let mut filters = Condition::all()
             .add(Column::DeletedAt.is_null())
-            .add(Column::ChannelId.eq(&channel));
+            .add(Column::ChannelId.eq(&channel))
+            .add_option(history.shown(History::Chat, Column::CreatedAt));
         if let Some(author) = &author {
             filters = filters.add(Column::AuthorId.eq(author));
         }

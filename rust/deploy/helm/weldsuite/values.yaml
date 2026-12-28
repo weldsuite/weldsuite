@@ -624,6 +624,14 @@ config:
     # comma-separated list of meter keys (emails,sign_requests). Load the
     # plans' meters (scripts/pricing/2026-12-eu-meters.sql) first.
     metersEnforce: ""
+    # COUNTS_ENFORCE (ADR BILL-017): the plan's limits on how many of
+    # something a workspace has (email domains, shared mailboxes, DNS zones,
+    # active workflows, social profiles, warehouses, online stores, companies,
+    # bank connections) that refuse one more. Empty or false: only logged
+    # (shadow); true: all of them; or a comma-separated list of count keys
+    # (dns_zones,warehouses). What a workspace already has always stays. Load
+    # the plans' counts (scripts/pricing/2026-12-eu-counts.sql) first.
+    countsEnforce: ""
     # UNUSED_FREE_DELETION: warn the members of a private person's Free
     # workspace that nobody has used for ten months, twice, and delete it after
     # a year, in the workspace-deletion job. It deletes customer data for good:

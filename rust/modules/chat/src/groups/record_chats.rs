@@ -28,6 +28,7 @@ use weldsuite_chat_domain::agents::{agent_viewer_for, inaccessible_agent_ids};
 use weldsuite_chat_domain::entity::{self, Provider, can_access_entity, can_post_in_record_chat};
 use weldsuite_chat_domain::members::{AddMembers, add_channel_members, channel_row};
 use weldsuite_chat_domain::text::{mention_bodies, slugify_channel_name};
+use weldsuite_core_domain::plan_history::PlanHistory;
 use weldsuite_db::{orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
@@ -918,6 +919,7 @@ async fn channel(
 /// replies with `parentId`). Empty while nobody has written yet.
 async fn record_messages(
     caller: Caller,
+    history: PlanHistory,
     Path((entity_type, entity_id)): Path<(String, String)>,
     RawQuery(raw): RawQuery,
 ) -> Response {
@@ -933,7 +935,7 @@ async fn record_messages(
         Err(error) => return ChatError::respond(error, "Failed to list chat messages"),
     };
     let query = thread_query(&channel_id, raw.as_deref());
-    super::messages::list(caller, RawQuery(Some(query))).await
+    super::messages::list(caller, history, RawQuery(Some(query))).await
 }
 
 /// The channel's message list query: only `parentId`, `cursor` and `limit`

@@ -65,6 +65,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE,
 };
+use weldsuite_core_domain::plan_counts::{Count, check_count_as, counts_enforce};
 use weldsuite_core_domain::plan_limits::is_private_workspace;
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_events::iso_timestamp;
@@ -472,6 +473,22 @@ pub(crate) async fn refuse_own_domain_on_private_plan(
     Ok(())
 }
 
+/// Refuses one more email domain past the plan's limit.
+pub(crate) async fn room_for_own_domain(state: &MailState, caller: &Caller) -> MailResult<()> {
+    let Some(master) = caller.bindings.master(state) else {
+        return Ok(());
+    };
+    check_count_as(
+        &master,
+        &caller.db,
+        &caller.workspace_id,
+        Count::CustomEmailDomains,
+        counts_enforce(),
+    )
+    .await
+    .map_err(MailError::api)
+}
+
 /// Whether the workspace proved `row`'s domain is its own on an earlier
 /// lookup.
 fn ownership_proven(row: &Value) -> bool {
@@ -531,6 +548,9 @@ pub(crate) async fn ensure_provisioned(
                 "Add {domain} under Settings › WeldMail › Domains, or in WeldHost › Domains, before creating an email account on it."
             )
         }));
+    }
+    if row.is_none() {
+        room_for_own_domain(state, caller).await?;
     }
     let zone = weldhost::writable_zone(state, caller, domain).await?;
     let mut outcome = match &zone {
@@ -1075,6 +1095,7 @@ async fn create(
                 "Domain {domain} is already registered"
             )));
         }
+        room_for_own_domain(&state, &caller).await?;
         let adapter = domains_adapter(&state)?;
         let token = uuid::Uuid::new_v4().simple().to_string();
         // A new token cannot resolve yet: no lookup, and no MTA call.

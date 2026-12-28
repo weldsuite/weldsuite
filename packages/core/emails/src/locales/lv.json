@@ -567,7 +567,13 @@
       "campaign_emails": "kampaņu e-pasti",
       "sign_requests": "parakstīšanas pieprasījumi",
       "workflow_runs": "darbplūsmu izpildes",
-      "form_responses": "veidlapu atbildes"
+      "form_responses": "veidlapu atbildes",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "Darbvieta \"{workspace}\" šomēnes ir izmantojusi 80% no saviem resursiem ({meter})",

@@ -11,8 +11,17 @@
 //! resolved model can use a computer ([`model_can_use_computer`]): Claude or
 //! GPT-5, which the workspace enabled outside the EU; never on Mistral.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
 use serde_json::Value;
-use weldsuite_ai::{Ai, AiCall, Capability, Message, Part, Role};
+use sqlx::PgPool;
+use weldsuite_ai::{Ai, AiCall, BillingMode, Capability, Message, Part, Role};
+use weldsuite_core_domain::credits::resolve_internal_workspace_id;
+use weldsuite_core_domain::meters::{Meter, MeterContext, MeterUse, record_done};
+use weldsuite_core_domain::service_rates::{self, Service, ServiceUse};
+use weldsuite_kit::generate_id;
+use weldsuite_ports::DynCache;
 use weldsuite_sandbox::tools::{BROWSER_GRANT, COMPUTER_GRANT};
 use weldsuite_sandbox::{Sandboxes, SessionKey, ToolOutput};
 
@@ -26,6 +35,81 @@ pub struct SandboxAccess {
     pub session: SessionKey,
     /// The turn's model can use a computer: `computer_use` is offered.
     pub computer_use: bool,
+    /// Counts and charges what the tools use.
+    pub usage: Option<ToolUsage>,
+}
+
+/// What a session's tools use: the minutes in which it used its browser
+/// (`agent_browser_minutes`, ADR BILL-017), and its web searches, charged at
+/// [`Service::WebSearch`] where AI is paid from the wallet.
+#[derive(Clone)]
+pub struct ToolUsage {
+    master: PgPool,
+    cache: Option<Arc<dyn DynCache>>,
+    /// Searches are charged: not on an install that only meters AI
+    /// (`AI_BILLING=display`), whose wallets are empty.
+    charges: bool,
+    /// The last minute counted (unix time / 60): a turn without a cache
+    /// counts a minute once too.
+    counted: Arc<AtomicI64>,
+}
+
+impl std::fmt::Debug for ToolUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToolUsage").finish_non_exhaustive()
+    }
+}
+
+impl ToolUsage {
+    /// Without a master database nothing is counted.
+    pub fn new(
+        master: Option<PgPool>,
+        cache: Option<Arc<dyn DynCache>>,
+        ai: Option<&Ai>,
+    ) -> Option<Self> {
+        Some(Self {
+            master: master?,
+            cache,
+            charges: ai.is_none_or(|ai| ai.config().billing == BillingMode::Credits),
+            counted: Arc::new(AtomicI64::new(0)),
+        })
+    }
+
+    fn search<'a>(session: &'a SessionKey, key: &'a str) -> ServiceUse<'a> {
+        ServiceUse {
+            workspace_ref: &session.workspace_id,
+            service: Service::WebSearch,
+            quantity: 1,
+            idempotency_key: key,
+        }
+    }
+
+    /// The browser was used now, in `session`.
+    async fn browser_used(&self, session: &SessionKey) {
+        let minute = time::OffsetDateTime::now_utc().unix_timestamp() / 60;
+        if self.counted.swap(minute, Ordering::Relaxed) == minute {
+            return;
+        }
+        let workspace_id =
+            match resolve_internal_workspace_id(&self.master, &session.workspace_id).await {
+                Ok(Some(id)) => id,
+                Ok(None) => return,
+                Err(error) => {
+                    tracing::warn!(%error, "[weldagent] browser minute not counted");
+                    return;
+                }
+            };
+        record_done(
+            MeterContext::new(&self.master, self.cache.as_ref()),
+            MeterUse {
+                workspace_id: &workspace_id,
+                meter: Meter::AgentBrowserMinutes,
+                quantity: 1,
+                idempotency_key: &format!("browser:{}:{minute}", session.pod_name()),
+            },
+        )
+        .await;
+    }
 }
 
 impl SandboxAccess {
@@ -52,7 +136,15 @@ impl SandboxAccess {
             sandboxes,
             session: SessionKey::new(call.workspace_id.clone(), agent_id, session_id),
             computer_use,
+            usage: None,
         })
+    }
+
+    /// With what the tools use counted and charged by `usage`.
+    #[must_use]
+    pub fn counting(mut self, usage: Option<ToolUsage>) -> Self {
+        self.usage = usage;
+        self
     }
 
     /// Ends the turn's sandbox session now, for a session that is only this
@@ -107,9 +199,35 @@ pub(super) async fn execute(
     args: &Value,
 ) -> Result<ToolOutput, ToolError> {
     let access = access.ok_or_else(unavailable)?;
-    weldsuite_sandbox::tools::execute(&access.sandboxes, &access.session, id, args)
+    let search = access
+        .usage
+        .as_ref()
+        .filter(|usage| usage.charges && id == "web.search");
+    if let Some(usage) = search
+        && !service_rates::can_pay(&usage.master, ToolUsage::search(&access.session, "")).await
+    {
+        return Err(ToolError::Failed(
+            "The workspace has no credits left for a web search.".to_owned(),
+        ));
+    }
+    let output = weldsuite_sandbox::tools::execute(&access.sandboxes, &access.session, id, args)
         .await
-        .map_err(ToolError::Failed)
+        .map_err(ToolError::Failed)?;
+    if uses_browser(id)
+        && let Some(usage) = &access.usage
+    {
+        usage.browser_used(&access.session).await;
+    }
+    if let Some(usage) = search {
+        let key = generate_id("wsr");
+        service_rates::charge_done(&usage.master, ToolUsage::search(&access.session, &key)).await;
+    }
+    Ok(output)
+}
+
+/// Whether `id` opens or drives the browser.
+fn uses_browser(id: &str) -> bool {
+    matches!(id, "browser.open" | "browser.act")
 }
 
 /// What a sandbox tool answers where the turn has no sandbox.
@@ -222,6 +340,7 @@ mod tests {
             sandboxes: service.clone(),
             session: SessionKey::new("ws_1", "agt_1", "conv_1"),
             computer_use,
+            usage: None,
         }
     }
 

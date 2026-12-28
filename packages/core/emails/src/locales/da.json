@@ -567,7 +567,13 @@
       "campaign_emails": "kampagne-e-mails",
       "sign_requests": "signaturanmodninger",
       "workflow_runs": "workflow-kørsler",
-      "form_responses": "formularsvar"
+      "form_responses": "formularsvar",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "\"{workspace}\" har brugt 80 % af sine {meter} denne måned",

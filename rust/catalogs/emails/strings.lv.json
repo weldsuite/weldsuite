@@ -274,10 +274,16 @@
     },
     "kicker": "Izmantošana",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "kampaņu e-pasti",
       "emails": "e-pasti",
       "form_responses": "veidlapu atbildes",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "parakstīšanas pieprasījumi",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "darbplūsmu izpildes"
     },
     "near": {

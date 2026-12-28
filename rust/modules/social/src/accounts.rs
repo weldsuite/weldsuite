@@ -12,6 +12,7 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events as ev;
+use weldsuite_core_domain::plan_counts::Count;
 use weldsuite_core_domain::social_release;
 use weldsuite_db::orm;
 use weldsuite_kit::validation::{Issues, Presence, Text, js_url_parses};
@@ -113,6 +114,7 @@ static ACCOUNTS: Crud = Crud {
     table: &tables::SOCIAL_ACCOUNTS,
     resource: "Social account",
     id_prefix: "sac",
+    plan_count: Some(Count::SocialProfiles),
     gates: POSTS,
     messages: messages(
         "Failed to list social accounts",

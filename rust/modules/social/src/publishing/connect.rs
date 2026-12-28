@@ -25,6 +25,7 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events as ev;
 use weldsuite_core_domain::oauth_state;
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{Keyring, PgPool, Workspaces, encrypt_field, orm, utc_now, utc_timestamp};
 use weldsuite_events::{EntityEventPublisher, EventContext, iso_timestamp, publish_entity_event};
 use weldsuite_kit::portal::tokens::random_token;
@@ -247,7 +248,15 @@ async fn finish(
         return Err("no_accounts");
     }
     let ctx = EventContext::from_ids(&tenant.workspace_id, tenant.clerk_org_id.as_deref(), user);
+    let room = PlanRoom::of(state.workspaces.master().clone(), &tenant);
+    let mut stored = 0;
     for account in &found {
+        // Connecting one again takes no more room.
+        if !is_added(&tenant.db, account).await
+            && room.for_one_more(Count::SocialProfiles).await.is_err()
+        {
+            continue;
+        }
         let (id, is_new) = store(&tenant.db, &publishing.keyring, account, user)
             .await
             .map_err(|error| {
@@ -263,6 +272,10 @@ async fn finish(
             "id": id, "name": account.name, "platform": account.platform, "status": "active",
         });
         publish_entity_event(&state.events, &ctx, event, &id, &data);
+        stored += 1;
+    }
+    if stored == 0 {
+        return Err("plan_limit");
     }
     super::mark(
         Some(publishing),
@@ -270,7 +283,10 @@ async fn finish(
         OffsetDateTime::now_utc(),
     )
     .await;
-    Ok(found.len())
+    if stored < found.len() {
+        return Err("plan_limit");
+    }
+    Ok(stored)
 }
 
 /// When a member connected the account; `None` for one added by hand.
@@ -301,6 +317,14 @@ async fn row_of(db: &PgPool, found: &Found) -> Result<Option<social_accounts::Mo
             .one(&db)
             .await?;
     Ok(by_hand.filter(|row| connected_at(row.metadata.as_ref()).is_none()))
+}
+
+/// Whether the workspace has this account already, not a removed one. When
+/// that can't be read, storing it says so.
+pub(super) async fn is_added(db: &PgPool, found: &Found) -> bool {
+    row_of(db, found)
+        .await
+        .map_or(true, |row| row.is_some_and(|row| row.deleted_at.is_none()))
 }
 
 fn short(text: &str, max: usize) -> String {

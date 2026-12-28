@@ -18,6 +18,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::permission_keys as perm;
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Number, Presence};
 use weldsuite_kit::{ApiError, Data};
@@ -28,7 +29,7 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::executions::{
-    js, not_sequence, not_sequence_of, not_sequence_run, not_test_run, test_flag,
+    js, not_sequence, not_sequence_of, not_sequence_run, not_test_run, shown_runs, test_flag,
 };
 use crate::{Caller, ConnectState, Refusal, internal, validate, validate_query};
 
@@ -180,7 +181,7 @@ fn or_text(value: &Value, fallback: &str) -> Value {
     }
 }
 
-async fn search(caller: Caller, RawQuery(query): RawQuery) -> Response {
+async fn search(caller: Caller, history: PlanHistory, RawQuery(query): RawQuery) -> Response {
     let read = validate_query(query.as_deref(), |issues, q| {
         let term = issues
             .text(q, "q", Presence::Optional, None, None)
@@ -277,6 +278,7 @@ async fn search(caller: Caller, RawQuery(query): RawQuery) -> Response {
             .join(JoinType::LeftJoin, run_workflow())
             .filter(workflows::Column::Name.like(&pattern))
             .filter(not_sequence())
+            .filter(shown_runs(&history))
             .order_by_desc(runs::Column::StartedAt)
             .limit(5)
             .into_tuple::<(String, String, Option<String>)>()
@@ -445,7 +447,7 @@ fn error_workflow() -> RelationDef {
         .into()
 }
 
-async fn errors(caller: Caller, RawQuery(query): RawQuery) -> Response {
+async fn errors(caller: Caller, history: PlanHistory, RawQuery(query): RawQuery) -> Response {
     let read = validate_query(query.as_deref(), |issues, q| {
         let workflow_id = issues
             .text(q, "workflowId", Presence::Optional, None, None)
@@ -503,7 +505,8 @@ async fn errors(caller: Caller, RawQuery(query): RawQuery) -> Response {
     #[allow(clippy::cast_possible_truncation)]
     let (page, limit) = (page.max(1.0) as i64, limit.clamp(1.0, 100.0) as i64);
     let workflow_id = workflow_id.filter(|w| !w.is_empty());
-    let base = || counted_errors(workflow_id.as_ref());
+    let shown = history.shown(History::WorkflowRuns, error_logs::Column::OccurredAt);
+    let base = || counted_errors(workflow_id.as_ref()).add_option(shown.clone());
     let filtered = || match status.as_str() {
         "unacknowledged" => base().add(error_logs::Column::AcknowledgedAt.is_null()),
         "acknowledged" => base().add(error_logs::Column::AcknowledgedAt.is_not_null()),

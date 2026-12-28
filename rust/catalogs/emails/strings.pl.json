@@ -274,10 +274,16 @@
     },
     "kicker": "Wykorzystanie",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "wiadomości kampanii",
       "emails": "wiadomości e-mail",
       "form_responses": "odpowiedzi w formularzach",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "prośby o podpis",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "uruchomienia przepływów"
     },
     "near": {

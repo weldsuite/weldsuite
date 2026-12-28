@@ -38,6 +38,7 @@ use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::CALL_UPDATED;
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_ports::call_rooms::{
@@ -1176,10 +1177,13 @@ impl<'a> Live<'a> {
                         credits::check(&master, &self.workspace_id, required)
                             .await
                             .map_err(|error| error.to_string())?;
-                    if required > 0 && !available {
+                    let ctx = MeterContext::new(&master, self.state.cache.as_ref());
+                    let included = credits::included_minutes(ctx, &self.workspace_id, rate).await;
+                    if required > 0 && !available && included == 0 {
                         return refuse("not enough credits").await;
                     }
-                    max_duration_secs = credits::covered_secs(balance, rate, MAX_DURATION_SECS);
+                    max_duration_secs =
+                        credits::covered_secs_with(included, balance, rate, MAX_DURATION_SECS);
                 }
                 Rate::Blocked => return refuse("the destination is blocked").await,
             }
