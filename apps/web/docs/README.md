@@ -36,21 +36,13 @@ when the export is stale.
 
 ## Updates from pull requests
 
-`.github/workflows/help-center.yml` reads every pull request and comments when
-it makes a help page wrong: a renamed label, or, with the AI part on, any
-change a user notices. After the merge, the update joins the open "help center
-updates" pull request; merging that one publishes it. Where a page needs a new
+A change to the product updates its guides in the same pull request. What was
+missed is caught once a day: the `help-center-updates` skill
+(`.claude/skills/help-center-updates`) reads the pull requests merged since its
+last run and corrects the guides in one open pull request, "help center
+updates". Merging that one publishes the pages. Where a page needs a new
 screenshot it holds `{% screenshot shows="…" /%}`, which shows nothing on the
-site: replace it with a `figure`. The agent is in `scripts/help-agent`; try it
-on any change, without AI:
-
-```bash
-mkdir -p .help-center
-jq -n --arg from "$(git merge-base origin/main HEAD)" --arg to "$(git rev-parse HEAD)" \
-  '{ number: 1, title: "Try", body: "", $from, $to }' > .help-center/pull.json
-node apps/web/docs/scripts/help-agent/agent.mjs draft
-cat .help-center/comment.md
-```
+site: replace it with a `figure`.
 
 ## Running it
 

@@ -30,7 +30,7 @@ See [Your profile and preferences](/getting-started/your-profile).
 | Page | What you do there | Guide |
 | --- | --- | --- |
 | **Team members** | Invite people, change their role, give them access to apps. | [Team and permissions](/settings/team-and-permissions) |
-| **Roles & Permissions** | Create roles and set what each role can do per app. | [Team and permissions](/settings/team-and-permissions#roles) |
+| **Roles & permissions** | Create roles and set what each role can do per app. | [Team and permissions](/settings/team-and-permissions#roles) |
 | **Single sign-on** | Let your team sign in with your own identity provider. | [Single sign-on](/settings/single-sign-on) |
 | **AI** | Choose AI providers and see what AI is used. | [AI and services outside the EU](/settings/ai) |
 | **Services outside the EU** | Allow services that process data outside the EU. | [AI and services outside the EU](/settings/ai#services-outside-the-eu) |

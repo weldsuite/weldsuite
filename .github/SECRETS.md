@@ -2,8 +2,7 @@
 
 The GitHub secrets and environments this repository's workflows use. The
 repository is public and holds no deploy secrets: only the `handoff`
-environment (the deploy bot), the `help-center` environment and the release
-environments below.
+environment (the deploy bot) and the release environments below.
 
 Deploys run in the private repo **`weldsuite/weldsuite-deploy`** (ADR
 OPS-018): its EU workflows pin the EU clusters, and Flux rolls them out. EU
@@ -31,19 +30,6 @@ hand-off it was made for; it allows branch `main` and holds:
 
 The repository variable `DEPLOYS_PRIVATE` must be `true`, or nothing is
 handed on.
-
-## Help center environment (public)
-
-`help-center.yml` drafts help center updates from pull requests. Its AI part is
-off until the repository variable `HELP_CENTER_AI` is `true`. The environment
-`help-center` allows branch `main` only and holds:
-
-| Name | Kind | Value |
-|---|---|---|
-| `MISTRAL_API_KEY` | secret | A key of a Mistral workspace of its own, with a monthly spending limit. At the limit Mistral answers 402 and only the free part goes on |
-
-The repository setting "Allow GitHub Actions to create and approve pull
-requests" must be on for the "help center updates" pull request.
 
 ## Release environments (public)
 
