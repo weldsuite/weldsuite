@@ -32,7 +32,8 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { format, addDays, startOfDay } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Select,
@@ -172,7 +173,7 @@ const MAX_SCHEDULE_DAYS = 365;
 
 // "Oct 20, 9:00 AM", with the year once it is not this year's.
 function formatScheduledTime(date: Date): string {
-  return format(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
+  return formatLocalized(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, p' : 'MMM d, yyyy, p');
 }
 
 // "Schedule for Oct 20, 9:00 AM" once a time is picked.

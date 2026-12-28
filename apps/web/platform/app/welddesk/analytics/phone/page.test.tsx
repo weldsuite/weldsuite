@@ -45,6 +45,8 @@ vi.mock('recharts', () => ({
   Bar: () => null,
   BarChart: () => null,
   CartesianGrid: () => null,
+  ComposedChart: () => null,
+  Line: () => null,
   XAxis: () => null,
   YAxis: () => null,
 }));

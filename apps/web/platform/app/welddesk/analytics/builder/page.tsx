@@ -394,13 +394,15 @@ export default function HelpdeskAnalyticsBuilderPage() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50/50 dark:bg-background/50">
+    <div className="flex h-full flex-col overflow-y-auto lg:h-screen lg:flex-row lg:overflow-hidden bg-gray-50/50 dark:bg-background/50">
 
       {/* Center - Preview */}
-      <div className="flex-1 flex flex-col relative overflow-visible">
+      <div className="flex shrink-0 flex-col relative overflow-visible lg:shrink lg:min-w-0 lg:flex-1">
         <div className="w-full h-full flex flex-col overflow-visible">
+          {/* On a phone the picker and the label are a row above the preview; beside the settings they float over it. */}
+          <div className="flex items-center justify-between gap-2 px-4 pt-4 lg:contents">
           {/* Chart Type Selector - Top Left */}
-          <div className="absolute top-6 left-6 z-10">
+          <div className="lg:absolute lg:top-6 lg:left-6 z-10">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-9 px-3 bg-white dark:bg-background border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-background shadow-none focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-gray-200 focus-visible:border-gray-200 data-[state=open]:border-gray-300">
@@ -431,13 +433,14 @@ export default function HelpdeskAnalyticsBuilderPage() {
           </div>
 
           {/* Preview Label - Top Right */}
-          <div className="absolute top-6 right-6 z-10 pointer-events-none">
+          <div className="lg:absolute lg:top-6 lg:right-6 z-10 pointer-events-none">
             <Button variant="secondary" size="sm" className="pointer-events-none">
               {t.helpdesk.analyticsReports.preview}
             </Button>
           </div>
+          </div>
 
-          <div className="flex-1 flex items-center justify-center p-8 overflow-visible">
+          <div className="flex-1 flex items-center justify-center p-4 lg:p-8 overflow-visible">
             <div className="w-full max-w-3xl relative z-20 overflow-visible">
                 <Card className="border-gray-200/50 dark:border-border/50 shadow-none overflow-visible">
                   <CardHeader className="pb-3">
@@ -774,7 +777,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
       </div>
 
       {/* Right Sidebar - Settings */}
-      <div className="w-[360px] bg-white dark:bg-background border-l border-gray-200/50 dark:border-border/50 flex flex-col overflow-hidden">
+      <div className="flex shrink-0 flex-col bg-white dark:bg-background border-t lg:w-[360px] lg:overflow-hidden lg:border-t-0 lg:border-l border-gray-200/50 dark:border-border/50">
         {/* Header */}
         <div className="px-5 py-4 border-b border-gray-100 dark:border-border/50 flex-shrink-0">
           <h2 className="text-sm font-semibold text-gray-900 dark:text-foreground">{t.helpdesk.analyticsReports.chartConfiguration}</h2>

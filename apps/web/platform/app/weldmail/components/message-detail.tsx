@@ -641,7 +641,7 @@ function DraftReplyCard({ draft, className, deleteButtonClassName, onOpen, onDel
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-xs text-muted-foreground">{format(new Date(draft.updatedAt), 'MMM d, h:mm a')}</span>
+          <span className="text-xs text-muted-foreground">{formatLocalized(new Date(draft.updatedAt), 'MMM d, p')}</span>
           <Button
             variant="ghost"
             onClick={(e) => {

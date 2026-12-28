@@ -27,7 +27,7 @@ export default function KnowledgePage() {
 
   // One row per article: language versions open from the article's editor. All of
   // them, as the tree searches and counts what it was given.
-  const { data, isLoading } = useAllArticles({
+  const { data, isLoading, error, refetch } = useAllArticles({
     search,
     status,
     originals: '1',
@@ -55,6 +55,8 @@ export default function KnowledgePage() {
     <KnowledgeClient
       items={items}
       isLoading={isLoading}
+      error={data ? null : error}
+      onRetry={() => void refetch()}
     />
   );
 }

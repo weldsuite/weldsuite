@@ -12,7 +12,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { mailApi } from '../lib/api-client';
@@ -138,12 +139,12 @@ export function ScheduledClient() {
                   {showDate && (
                     <div className="flex items-center gap-1 text-sm tabular-nums">
                       <Calendar className="h-3 w-3 text-muted-foreground" />
-                      <span>{format(new Date(email.scheduledFor), 'PPP')}</span>
+                      <span>{formatLocalized(new Date(email.scheduledFor), 'PPP')}</span>
                     </div>
                   )}
                   <div className={cn("flex items-center gap-1 text-sm tabular-nums", getStatusColor(email.scheduledFor))}>
                     <Clock className="h-3 w-3" />
-                    <span>{format(new Date(email.scheduledFor), 'h:mm a')}</span>
+                    <span>{formatLocalized(new Date(email.scheduledFor), 'p')}</span>
                     <span className="text-muted-foreground">
                       ({formatDistanceToNow(new Date(email.scheduledFor), { addSuffix: true })})
                     </span>
