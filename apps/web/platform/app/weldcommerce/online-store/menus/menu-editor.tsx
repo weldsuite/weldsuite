@@ -233,7 +233,16 @@ function ChildLinks({ index, siteId, parentName, mover, full }: Readonly<{ index
   );
 }
 
-export function MenuEditor({ siteId, menu }: Readonly<{ siteId: string; menu: StoreMenu }>) {
+export function MenuEditor({
+  siteId,
+  menu,
+  onDirtyChange,
+}: Readonly<{
+  siteId: string;
+  menu: StoreMenu;
+  /** Whether there are changes that are not saved; false again when the editor goes away. */
+  onDirtyChange?: (dirty: boolean) => void;
+}>) {
   const t = getTranslations('commerce').onlineStore.menus;
   const save = useSaveStoreMenu();
   const form = useForm<MenuFormValues>({ resolver: zodResolver(buildMenuSchema()), defaultValues: toMenuFormValues(menu) });
@@ -244,6 +253,12 @@ export function MenuEditor({ siteId, menu }: Readonly<{ siteId: string; menu: St
   const pendingFocus = useRef<{ key: string; fallback?: string } | null>(null);
   const full = countLinks(items ?? []) >= 100;
   const itemsError = form.formState.errors.items?.root?.message ?? form.formState.errors.items?.message;
+
+  const { isDirty } = form.formState;
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+    return () => onDirtyChange?.(false);
+  }, [isDirty, onDirtyChange]);
 
   useEffect(() => {
     const pending = pendingFocus.current;
@@ -334,7 +349,7 @@ export function MenuEditor({ siteId, menu }: Readonly<{ siteId: string; menu: St
             {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {t.save}
           </Button>
-          {form.formState.isDirty && <span className="text-sm text-muted-foreground">{t.unsaved}</span>}
+          {isDirty && <span className="text-sm text-muted-foreground">{t.unsaved}</span>}
         </div>
         <p role="status" className="sr-only">
           {status}

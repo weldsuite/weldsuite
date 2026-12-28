@@ -14,6 +14,8 @@ import { WarehouseDialog } from './warehouse-dialog';
 interface WarehousesListProps {
   warehouses: WeldstashWarehouse[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
   onLoadMore?: () => void;
@@ -24,6 +26,8 @@ interface WarehousesListProps {
 export function WarehousesList({
   warehouses,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
   onLoadMore,
@@ -57,6 +61,8 @@ export function WarehousesList({
       <PanelEntityList<WeldstashWarehouse>
         items={warehouses}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         onRowClick={(w) => openObjectPanel({ type: 'warehouse', id: w.id })}
         objectPanel={{ type: 'warehouse' }}

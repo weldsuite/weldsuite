@@ -14,6 +14,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { usePlan, usePlanDemand, useRestorePlan } from '@/hooks/queries/use-replenishment-queries';
 import { formatDate, formatMoney, formatNumber, toNumberOrNull } from '../../lib/numbers';
 import { OdooManagedBadge } from '../../components/odoo-managed-badge';
@@ -25,6 +26,7 @@ import { RuleEditor } from './rule-editor';
 export function PlanPanel({ planId, onClose }: Readonly<{ planId: string | null; onClose: () => void }>) {
   const t = getTranslations('weldstashReplenishment').panel;
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const { can } = usePermissions();
   const detail = usePlan(planId);
   const demand = usePlanDemand(planId);

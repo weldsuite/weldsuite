@@ -75,7 +75,7 @@ describe('ApprovalThreshold', () => {
     const user = userEvent.setup();
     render(<ApprovalThreshold companyId="cmp_1" canEdit />);
     await user.clear(screen.getByLabelText('Amount'));
-    await user.type(screen.getByLabelText('Amount'), '12,5');
+    await user.type(screen.getByLabelText('Amount'), '12,555');
     await user.clear(screen.getByLabelText('Currency'));
     await user.type(screen.getByLabelText('Currency'), 'e');
     await user.click(screen.getByRole('button', { name: 'Save' }));

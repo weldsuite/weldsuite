@@ -10,13 +10,16 @@ import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { BoundReport } from '@weldsuite/app-api-client/schemas/bound';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@weldsuite/ui/components/chart';
+import { clockOptions } from '@/lib/i18n/use-preferred-date-time';
 import { useReachFormat } from '@/lib/reach/format';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
 const MAX_TABLE_ROWS = 200;
 
 export function TimelineChart({ timeline }: Readonly<{ timeline: BoundReport['timeline'] }>) {
   const t = useTranslations();
   const format = useReachFormat();
+  const { timeFormat } = useWorkspaceFormat();
 
   const config = useMemo(
     () =>
@@ -26,7 +29,7 @@ export function TimelineChart({ timeline }: Readonly<{ timeline: BoundReport['ti
       }) satisfies ChartConfig,
     [t],
   );
-  const hourFormat = useMemo(() => new Intl.DateTimeFormat(format.locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }), [format.locale]);
+  const hourFormat = useMemo(() => new Intl.DateTimeFormat(format.locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', ...clockOptions(timeFormat) }), [format.locale, timeFormat]);
   const label = (value: string) => {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? value : hourFormat.format(date);

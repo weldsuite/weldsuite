@@ -126,7 +126,7 @@ describe('shipping rate form', () => {
     expect(schema.safeParse(valid).success).toBe(true);
     expect(schema.safeParse({ ...valid, countries: [] }).success).toBe(false);
     expect(schema.safeParse({ ...valid, price: 'abc' }).success).toBe(false);
-    expect(schema.safeParse({ ...valid, freeShippingThreshold: '1,5' }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, freeShippingThreshold: '1,555' }).success).toBe(false);
   });
 
   it('sends amounts with two decimals and a blank threshold as null', () => {

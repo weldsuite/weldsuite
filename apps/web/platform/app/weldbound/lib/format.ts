@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { isApiError } from '@weldsuite/api-client';
 import { useDateLocale } from '@/lib/i18n/date-locale';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 
 /** Fills `{name}` placeholders: `fill('Row {row}', { row: 3 })`. */
 export function fill(template: string, values: Readonly<Record<string, string | number>>): string {
@@ -19,24 +20,12 @@ export function isNotFoundError(error: unknown): boolean {
   return isApiError(error) && error.status === 404;
 }
 
-/** Dates and numbers in the language chosen in Settings. */
+/** Dates, times and numbers in the format and language chosen in Settings. */
 export function useBoundFormat() {
-  const { intlLocale, formatMedium } = useDateLocale();
-  const dateTimeFormat = useMemo(
-    () => new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' }),
-    [intlLocale],
-  );
+  const { intlLocale } = useDateLocale();
+  const { date, dateTime } = usePreferredDateTime();
   const numberFormat = useMemo(() => new Intl.NumberFormat(intlLocale), [intlLocale]);
 
-  const date = useCallback((value: string | null | undefined) => (value ? formatMedium(value) : ''), [formatMedium]);
-  const dateTime = useCallback(
-    (value: string | null | undefined) => {
-      if (!value) return '';
-      const parsed = new Date(value);
-      return Number.isNaN(parsed.getTime()) ? '' : dateTimeFormat.format(parsed);
-    },
-    [dateTimeFormat],
-  );
   const number = useCallback((value: number) => numberFormat.format(value), [numberFormat]);
 
   return { date, dateTime, number };

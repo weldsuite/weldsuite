@@ -1408,7 +1408,7 @@ export const commerce = {
       previewOpenHint: 'Open een product of een categorie in het voorbeeld om dit sjabloon te zien.',
       pageNotFound: 'Deze pagina bestaat niet meer.',
       pageLoadFailed: 'De pagina kon niet worden geladen.',
-      panels: { sections: 'Secties', settings: 'Instellingen' },
+      panels: { choose: 'Paneel', sections: 'Secties', preview: 'Voorbeeld', settings: 'Instellingen' },
       undoShortcut: 'Ctrl+Z',
       redoShortcut: 'Ctrl+Shift+Z',
     },

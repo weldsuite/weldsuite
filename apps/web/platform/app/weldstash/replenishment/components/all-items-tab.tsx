@@ -20,6 +20,7 @@ import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { useDebounce } from '@/hooks/use-debounce';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { useInfinitePlans, useRestorePlan } from '@/hooks/queries/use-replenishment-queries';
 import { formatDate, formatMoney, formatNumber, toNumberOrNull } from '../../lib/numbers';
 import { NarrowDetails, labelled } from '../../components/narrow-details';
@@ -55,6 +56,7 @@ export function sortPlans(plans: readonly ReplenishmentPlan[], sort: PlanSort): 
 export function AllItemsTab({ onOpenPlan, onOpenSettings }: Readonly<{ onOpenPlan: (planId: string) => void; onOpenSettings: () => void }>) {
   const t = getTranslations('weldstashReplenishment').items;
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const { can } = usePermissions();
   const [filters, setFilters] = useState<PlanFilterState>(EMPTY_PLAN_FILTERS);
   const [sort, setSort] = useState<PlanSort>('runsOut');

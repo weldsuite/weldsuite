@@ -44,6 +44,8 @@ export interface PanelEntityListProps<T extends { id: string }> {
   items: T[];
   isLoading: boolean;
   error?: Error | null;
+  /** Adds a "Try again" button to the failed-to-load message. */
+  onRetry?: () => void;
   columns: ColumnDef<T>[];
 
   /** Row click — typically opens the object panel for this record. */
@@ -118,6 +120,7 @@ export function PanelEntityList<T extends { id: string }>({
   items,
   isLoading,
   error,
+  onRetry,
   columns,
   onRowClick,
   objectPanel,
@@ -256,6 +259,7 @@ export function PanelEntityList<T extends { id: string }>({
       items={items}
       isLoading={isLoading}
       error={error}
+      onRetry={onRetry}
       columns={columns}
       headerColumns={headerColumns}
       renderRow={renderRow}
