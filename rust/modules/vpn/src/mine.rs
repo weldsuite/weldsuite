@@ -11,11 +11,11 @@ use crate::{Caller, Outcome, VpnState};
 
 pub(crate) async fn overview(State(state): State<VpnState>, caller: Caller) -> Outcome {
     let snapshot = caller.vpn(&state).snapshot().await?;
-    let offices: Vec<Value> = snapshot
-        .offices()
+    let mut reachable = snapshot.offices();
+    reachable.retain(|office| office.people.contains(&caller.user_id));
+    let offices: Vec<Value> = reachable
         .iter()
-        .filter(|office| office.people.contains(&caller.user_id))
-        .map(|office| office_json(office, &snapshot))
+        .map(|office| office_json(office, &reachable, &snapshot))
         .collect();
     let devices: Vec<Value> = snapshot
         .devices()

@@ -45,9 +45,6 @@ pub struct Office {
     /// The same network under a second range, for people whose own network
     /// has the office's addresses.
     pub alias: Lan,
-    /// Whether the office is reached at its own addresses too. Not when
-    /// another office of the workspace has the same ones.
-    pub direct: bool,
     /// The ids of the people who may reach it, in order.
     pub people: Vec<String>,
 }
@@ -79,6 +76,17 @@ pub struct Snapshot {
     peers: Vec<Peer>,
 }
 
+impl Office {
+    /// Whether its own addresses say which office is meant, for someone who
+    /// reaches `offices`. Not when another of them has the same ones: then
+    /// only the second addresses do.
+    pub fn is_direct(&self, offices: &[Self]) -> bool {
+        !offices
+            .iter()
+            .any(|other| other.id != self.id && other.lan.overlaps(self.lan))
+    }
+}
+
 impl Snapshot {
     /// The offices, by name.
     pub fn offices(&self) -> Vec<Office> {
@@ -92,7 +100,6 @@ impl Snapshot {
                     name: network.name.clone(),
                     lan: ranges.lan,
                     alias: ranges.alias,
-                    direct: ranges.direct,
                     people: self.people_of(&network.id),
                 })
             })
@@ -159,7 +166,6 @@ impl Snapshot {
 struct Ranges {
     lan: Lan,
     alias: Lan,
-    direct: bool,
 }
 
 impl Ranges {
@@ -168,7 +174,6 @@ impl Ranges {
         Some(Self {
             lan: Lan::parse(value["lan"].as_str()?)?,
             alias: Lan::parse(value["alias"].as_str()?)?,
-            direct: value["direct"].as_bool()?,
         })
     }
 
@@ -176,7 +181,6 @@ impl Ranges {
         json!({
             "lan": self.lan.to_string(),
             "alias": self.alias.to_string(),
-            "direct": self.direct,
         })
         .to_string()
     }
@@ -223,7 +227,6 @@ impl Workspace<'_> {
         let ranges = Ranges {
             lan: new.lan,
             alias,
-            direct: !taken.iter().any(|lan| lan.overlaps(new.lan)),
         };
         let id = self
             .put(
@@ -252,11 +255,13 @@ impl Workspace<'_> {
             .ensure_group(&snapshot.groups, &gateway_group(id))
             .await?;
         let lan = self.ensure_group(&snapshot.groups, &lan_group(id)).await?;
-        let direct = ranges.direct.then_some(("addresses", ranges.lan));
-        for (name, range) in direct
-            .into_iter()
-            .chain([("second addresses", ranges.alias)])
-        {
+        // Both, also when another office has the same addresses: a gateway
+        // passes on what its own range allows, after it swapped a second
+        // address for the real one.
+        for (name, range) in [
+            ("addresses", ranges.lan),
+            ("second addresses", ranges.alias),
+        ] {
             self.put(
                 "POST",
                 &format!("networks/{id}/resources"),
@@ -358,7 +363,6 @@ impl Workspace<'_> {
             let ranges = Ranges {
                 lan: office.lan,
                 alias: office.alias,
-                direct: office.direct,
             };
             self.put(
                 "PUT",

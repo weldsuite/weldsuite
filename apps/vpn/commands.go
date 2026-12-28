@@ -161,7 +161,7 @@ type engineStatus struct {
 }
 
 func readStatus(ctx context.Context) (*engineStatus, error) {
-	text, err := engine(ctx, "status", "--output", "json", "--daemon-addr", daemonAddress)
+	text, err := engine(ctx, "status", "--json", "--daemon-addr", daemonAddress)
 	if err != nil {
 		return nil, err
 	}

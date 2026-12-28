@@ -203,7 +203,7 @@ fn workspace() -> Vec<(&'static str, u16, Value)> {
             200,
             json!([{
                 "id": "n1", "name": "Head office",
-                "description": "{\"lan\":\"192.168.1.0/24\",\"alias\":\"10.208.0.0/24\",\"direct\":true}",
+                "description": "{\"lan\":\"192.168.1.0/24\",\"alias\":\"10.208.0.0/24\"}",
             }]),
         ),
         (
@@ -314,7 +314,7 @@ async fn an_office_nobody_may_reach_has_no_policy() {
 }
 
 #[tokio::test]
-async fn a_second_office_with_the_same_addresses_gets_only_its_second_range() {
+async fn a_second_office_with_the_same_addresses_gets_a_second_range_of_its_own() {
     let server = Arc::new(Server {
         answers: workspace(),
         ..Server::default()
@@ -333,7 +333,7 @@ async fn a_second_office_with_the_same_addresses_gets_only_its_second_range() {
         .filter(|(call, _)| call.ends_with("/resources"))
         .map(|(_, body)| body["address"].clone())
         .collect();
-    assert_eq!(ranges, [json!("10.208.1.0/24")]);
+    assert_eq!(ranges, [json!("192.168.1.0/24"), json!("10.208.1.0/24")]);
 }
 
 #[tokio::test]

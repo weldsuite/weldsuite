@@ -3,21 +3,21 @@
 use serde_json::{Value, json};
 use weldsuite_vpn_control::{Device, Office, Snapshot};
 
-/// An office as someone who may reach it sees it.
-pub(crate) fn office_json(office: &Office, snapshot: &Snapshot) -> Value {
+/// An office as someone who reaches `offices`, this one among them, sees it.
+pub(crate) fn office_json(office: &Office, offices: &[Office], snapshot: &Snapshot) -> Value {
     json!({
         "id": office.id,
         "name": office.name,
         "addresses": office.lan.to_string(),
         "secondAddresses": office.alias.to_string(),
-        "direct": office.direct,
+        "direct": office.is_direct(offices),
         "online": gateways(office, snapshot).any(|device| device.peer.connected),
     })
 }
 
 /// An office as someone who manages it sees it.
 pub(crate) fn managed_office_json(office: &Office, snapshot: &Snapshot) -> Value {
-    let mut value = office_json(office, snapshot);
+    let mut value = office_json(office, &snapshot.offices(), snapshot);
     value["people"] = json!(office.people);
     value["gateways"] = gateways(office, snapshot)
         .map(|device| device_json(&device))
