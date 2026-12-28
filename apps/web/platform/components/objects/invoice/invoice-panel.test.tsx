@@ -113,6 +113,7 @@ vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({
     entityCurrency: 'USD',
     formatMoney: (value: number | string | null | undefined) => `$${Number(value ?? 0).toFixed(2)}`,
+    formatUnitPrice: (value: number | string | null | undefined) => `$${Number(value ?? 0).toFixed(2)}`,
     formatNumber: (value: number | string | null | undefined) => String(Number(value ?? 0)),
     formatDate: (value: string | null | undefined) => value ?? '-',
     formatDateTime: (value: string | null | undefined) => `at ${value}`,

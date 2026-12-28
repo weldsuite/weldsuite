@@ -302,9 +302,9 @@ export default function UnbilledTimePage() {
         listWidth={320}
         isDetailSelected={showDetail}
         list={<CustomerList customers={customers} selectedKey={customerKey(selected)} onSelect={select} />}
-        detailClassName="overflow-y-auto"
+        detailClassName="@container overflow-y-auto"
       >
-        <div className="mx-auto grid max-w-6xl gap-6 p-4 sm:p-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="mx-auto grid max-w-6xl gap-6 p-4 sm:p-6 @4xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-4">
             <Button type="button" variant="ghost" size="sm" className="-ml-2 md:hidden" onClick={() => setShowDetail(false)}>
               <ArrowLeft className="mr-1 h-4 w-4" aria-hidden />
@@ -321,7 +321,7 @@ export default function UnbilledTimePage() {
             />
           </div>
 
-          <aside className="min-w-0 space-y-4 xl:sticky xl:top-4 xl:self-start">
+          <aside className="min-w-0 space-y-4 @4xl:sticky @4xl:top-4 @4xl:self-start">
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{copy.grouping}</p>
               <SegmentedControl

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { useCanAny } from '@weldsuite/permissions/react';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { getTranslations } from '@/lib/i18n';
 import { useRouter, useSearchParams } from '@/lib/router';
@@ -19,7 +20,7 @@ export default function AgentsPage() {
   const t = getTranslations('common').agents;
   useBreadcrumbs([{ label: t.pageTitle }]);
   const router = useRouter();
-  const { data: agents = [], isLoading } = useAgents();
+  const { data: agents = [], isLoading, isError: agentsFailed, refetch } = useAgents();
   const { create, isPending } = useCreateAndOpenAgent();
   const canCreate = useCanAny(['weldagent:create', 'weldagent:manage']);
   useCreateIntent(() => void create(), { ready: canCreate && !isPending });
@@ -37,6 +38,14 @@ export default function AgentsPage() {
     // Gone, not theirs, or the lookup failed: the plain overview.
     else router.replace('/agents');
   }, [conv, linked, linkedResolved, router]);
+
+  if (agentsFailed && agents.length === 0) {
+    return (
+      <div className="flex h-full flex-1 items-center justify-center p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   return (
     <AgentOverview

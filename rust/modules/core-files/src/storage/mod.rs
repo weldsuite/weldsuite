@@ -69,8 +69,9 @@ use signing::{
 };
 use upload::{
     MAX_UPLOAD_BYTES, PendingUpload, UPLOAD_RESERVED_FOR, UPLOAD_TOKEN_PREFIX, UPLOAD_TOKEN_TTL,
-    build_upload_key, generate_upload_token, is_always_public, now_millis, read_upload_request,
+    generate_upload_token, is_always_public, now_millis, read_upload_request,
 };
+pub(crate) use upload::{UploadRequest, build_upload_key};
 
 /// `PRIVATE_OBJECT_PATH`: where private objects are served.
 pub(crate) const PRIVATE_OBJECT_PATH: &str = "/api/storage/private/";

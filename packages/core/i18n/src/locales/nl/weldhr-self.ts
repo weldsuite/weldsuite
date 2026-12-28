@@ -268,6 +268,7 @@ export const weldhrSelf = {
         descriptionPlaceholder: 'Waar was deze uitgave voor?',
         receipt: 'Bonnetje (optioneel)',
         receiptHint: 'JPEG, PNG, WebP of PDF, maximaal 10 MB.',
+        removeReceipt: 'Bestand verwijderen',
         submit: 'Declaratie indienen',
         submitting: 'Indienen…',
         submittedToast: 'Declaratie ingediend',

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -57,6 +57,7 @@ vi.mock('../../invoices/components/product-picker', () => ({
   ),
 }));
 
+import { setWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { QuoteForm } from './quote-form';
 import { renderWithProviders } from '../../invoices/components/test-utils';
 import type { QuoteDetail } from '@/lib/api/domains/weldbooks-sales';
@@ -70,6 +71,7 @@ async function fillBasics(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('QuoteForm', () => {
+  afterEach(() => setWorkspaceFormat({}));
   beforeEach(() => {
     env.push.mockReset();
     env.toast.success.mockReset();
@@ -121,6 +123,22 @@ describe('QuoteForm', () => {
     const preview = screen.getByTestId('quote-preview');
     expect(within(preview).getByText('€217.80')).toBeInTheDocument();
     expect(screen.getAllByText('€180.00').length).toBeGreaterThan(0);
+    // The preview shows how it gets there, as the document does.
+    expect(within(preview).getByText('€37.80')).toBeInTheDocument();
+    expect(within(preview).getAllByText('€180.00').length).toBeGreaterThan(0);
+  });
+
+  it('reads and shows prices in the notation of the company', async () => {
+    setWorkspaceFormat({ moneyLocale: 'nl-NL' });
+    const user = userEvent.setup();
+    env.salesApi.createQuote.mockResolvedValue({ data: { id: 'q_new' } });
+    renderWithProviders(<QuoteForm mode="add" />);
+    await fillBasics(user);
+    await user.clear(screen.getByLabelText('Unit price'));
+    await user.type(screen.getByLabelText('Unit price'), '1.234,56');
+    await user.click(screen.getByRole('button', { name: 'Create quote' }));
+    await waitFor(() => expect(env.salesApi.createQuote).toHaveBeenCalledTimes(1));
+    expect(env.salesApi.createQuote.mock.calls[0][0].lines[0]).toMatchObject({ unitPrice: 1234.56 });
   });
 
   it('creates the quote and opens it in its panel on the list', async () => {
@@ -185,7 +203,7 @@ describe('QuoteForm', () => {
       expect(screen.getByRole('heading', { level: 1, name: 'Edit quote' })).toBeInTheDocument();
       expect(screen.getByLabelText('Name of the quote')).toHaveValue('Nieuwe website');
       expect(screen.getByLabelText('Valid until')).toHaveValue('2026-12-01');
-      expect(screen.getByLabelText('Discount %')).toHaveValue('10.00');
+      expect(screen.getByLabelText('Discount %')).toHaveValue('10');
       await user.click(screen.getByRole('button', { name: 'Save quote' }));
       await waitFor(() => expect(env.salesApi.updateQuote).toHaveBeenCalledTimes(1));
       expect(env.salesApi.updateQuote).toHaveBeenCalledWith('q_1', {

@@ -226,18 +226,21 @@ export function DomainDetailContent({
     }
   }, [searchParams, domain.id, td]);
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /** The switch saves at once: a domain must not expire because a second button was missed. */
+  const handleAutoRenewChange = async (enabled: boolean) => {
+    setAutoRenew(enabled);
     try {
-      await toggleAutoRenewMutation.mutateAsync({ domainId: domain.id, enabled: autoRenew });
+      await toggleAutoRenewMutation.mutateAsync({ domainId: domain.id, enabled });
+      toast.success(td.settingsSaved);
     } catch {
+      setAutoRenew(!enabled);
       toast.error(td.failedToSaveSettings);
     }
   };
 
-  const copyToClipboard = (text: string) => {
+  const copyToClipboard = useCallback((text: string) => {
     copyText(text, () => toast.success(td.copiedToClipboard));
-  };
+  }, [td]);
 
   const handleAddRecord = async (formData: FormData) => {
     const parsed = parseRecordForm(formData, td);
@@ -293,7 +296,8 @@ export function DomainDetailContent({
     { id: 'name', header: td.name, width: 'hidden flex-1 min-w-0 @[760px]/list:block' },
     { id: 'value', header: td.value, width: 'hidden flex-1 min-w-0 @[760px]/list:block' },
     { id: 'ttl', header: td.ttl, width: 'flex-1 @[760px]/list:w-[80px] @[760px]/list:flex-none' },
-    { id: 'status', header: td.status, width: 'w-[70px] shrink-0' },
+    // Over the Edit and delete buttons, which need no heading.
+    { id: 'actions', header: '', width: 'w-[70px] shrink-0' },
   ], [td]);
 
   const dnsFilterConfigs: FilterConfig[] = useMemo(() => [
@@ -439,12 +443,24 @@ export function DomainDetailContent({
 
         {/* Value */}
         <div className="order-4 min-w-0 basis-full @[760px]/list:order-none @[760px]/list:flex-1 @[760px]/list:basis-0">
-          <span
-            className="block break-all font-mono text-sm text-muted-foreground @[760px]/list:truncate"
-            title={record.value}
-          >
-            {record.value}
-          </span>
+          <div className="flex min-w-0 items-start gap-1 @[760px]/list:items-center">
+            <span
+              className="min-w-0 break-all font-mono text-sm text-muted-foreground @[760px]/list:truncate"
+              title={record.value}
+            >
+              {record.value}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 shrink-0 p-0"
+              onClick={() => copyToClipboard(record.value)}
+              aria-label={td.copyValue}
+              title={td.copyValue}
+            >
+              <Copy className="h-3.5 w-3.5 text-muted-foreground" />
+            </Button>
+          </div>
           {record.priority !== null && record.priority !== undefined && (
             <span className="text-xs text-muted-foreground">{td.priority}: {record.priority}</span>
           )}
@@ -489,6 +505,7 @@ export function DomainDetailContent({
     deleteDnsRecord.isPending,
     handleUpdateRecord,
     handleDeleteRecord,
+    copyToClipboard,
     td,
     tw,
   ]);
@@ -812,34 +829,25 @@ export function DomainDetailContent({
               {/* Settings Tab */}
               {activeTab === 'settings' && (
                 <div className="space-y-6">
-                  <form onSubmit={handleSaveSettings} className="space-y-6">
-                    <div className="flex items-center justify-between p-4 rounded-lg border">
-                      <div>
-                        <p className="font-medium">{td.autoRenewalTitle}</p>
-                        <p className="text-sm text-muted-foreground mt-0.5">
-                          {isExternalDomain
-                            ? td.autoRenewalNotAvailable
-                            : td.autoRenewalDescription}
-                        </p>
-                      </div>
-                      <Switch
-                        // An external domain renews at its own registrar, never here: off.
-                        checked={!isExternalDomain && autoRenew}
-                        onCheckedChange={setAutoRenew}
-                        disabled={isExternalDomain}
-                      />
+                  <div className="flex items-center justify-between gap-4 p-4 rounded-lg border">
+                    <div>
+                      <p className="font-medium">{td.autoRenewalTitle}</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        {isExternalDomain
+                          ? td.autoRenewalNotAvailable
+                          : td.autoRenewalDescription}
+                      </p>
                     </div>
+                    <Switch
+                      aria-label={td.autoRenewalTitle}
+                      // An external domain renews at its own registrar, never here: off.
+                      checked={!isExternalDomain && autoRenew}
+                      onCheckedChange={(enabled) => void handleAutoRenewChange(enabled)}
+                      disabled={isExternalDomain || toggleAutoRenewMutation.isPending}
+                    />
+                  </div>
 
-                    {!isExternalDomain && (
-                      <div className="flex justify-end">
-                        <Button type="submit" disabled={toggleAutoRenewMutation.isPending}>
-                          {toggleAutoRenewMutation.isPending ? td.saving : td.saveSettings}
-                        </Button>
-                      </div>
-                    )}
-                  </form>
-
-                  {!isExternalDomain && !autoRenew && domain.expiresAt && (
+                  {!isExternalDomain && !autoRenew && !toggleAutoRenewMutation.isPending && domain.expiresAt && (
                     <div className="p-4 rounded-lg border border-yellow-200 bg-yellow-50">
                       <div className="flex gap-3">
                         <AlertTriangle className="h-5 w-5 text-yellow-600 shrink-0 mt-0.5" />

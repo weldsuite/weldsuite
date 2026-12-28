@@ -378,6 +378,85 @@ describe('clipboard', () => {
     ]);
   });
 
+  it('keeps the columns beside a cell merged down', () => {
+    expect(parseHtmlTable('<table><tr><td rowspan="2" colspan="2">m</td><td>b</td></tr><tr><td>c</td></tr><tr><td>d</td></tr></table>')).toEqual([
+      ['m', '', 'b'],
+      ['', '', 'c'],
+      ['d'],
+    ]);
+  });
+
+  it('reads line breaks in a cell, but not those of the HTML source or of a table inside it', () => {
+    expect(parseHtmlTable('<table><tr><td>one<br>two\n   words</td><td><p>a</p><p>b</p></td><td><table><tr><td>in</td></tr></table></td></tr></table>')).toEqual([
+      ['one\ntwo words', 'a\nb', 'in'],
+    ]);
+  });
+
+  /** A1:B1 holding 1 and =A1*2, copied. */
+  const copiedRow = () => {
+    const { ctl } = make();
+    ctl.setInput(0, 0, '1');
+    ctl.setInput(0, 1, '=A1*2');
+    ctl.select({ ranges: [{ r1: 0, c1: 0, r2: 0, c2: 1 }], active: { row: 0, col: 0 }, anchor: { row: 0, col: 0 } });
+    return { ctl, payload: copySelection(ctl) };
+  };
+  const block = (r1: number, c1: number, r2: number, c2: number) => ({ ranges: [{ r1, c1, r2, c2 }], active: { row: r1, col: c1 }, anchor: { row: r1, col: c1 } });
+
+  it('repeats a copied block over a selection it fits into', () => {
+    const { ctl, payload } = copiedRow();
+    ctl.select(block(2, 0, 4, 3));
+    pasteInto(ctl, payload.text, payload.html);
+    for (const row of [2, 3, 4]) {
+      expect(ctl.engine.getCell(ctl.activeSheetId, row, 1)?.f).toBe(`A${row + 1}*2`);
+      expect(ctl.engine.getCell(ctl.activeSheetId, row, 3)?.f).toBe(`C${row + 1}*2`);
+    }
+    expect(ctl.selection.ranges[0]).toEqual({ r1: 2, c1: 0, r2: 4, c2: 3 });
+  });
+
+  it('repeats a copied row down a single selected column', () => {
+    const { ctl, payload } = copiedRow();
+    ctl.select(block(2, 0, 3, 0));
+    pasteInto(ctl, payload.text, payload.html);
+    expect(value(ctl, 3, 0)).toBe(1);
+    expect(value(ctl, 3, 1)).toBe(2);
+    expect(value(ctl, 4, 0)).toBeNull();
+  });
+
+  it('pastes once where the block does not fit, or was cut', () => {
+    const { ctl, payload } = copiedRow();
+    ctl.select(block(2, 0, 3, 2));
+    pasteInto(ctl, payload.text, payload.html);
+    expect(value(ctl, 2, 1)).toBe(2);
+    expect(value(ctl, 3, 0)).toBeNull();
+
+    ctl.select(block(0, 0, 0, 1));
+    const cut = copySelection(ctl, true);
+    ctl.select(block(5, 0, 6, 1));
+    pasteInto(ctl, cut.text, cut.html);
+    expect(value(ctl, 5, 0)).toBe(1);
+    expect(value(ctl, 6, 0)).toBeNull();
+  });
+
+  it('pastes a copied column into a whole selected column once', () => {
+    const { ctl } = make();
+    ctl.setInput(0, 0, 'a');
+    ctl.setInput(1, 0, 'b');
+    const last = ctl.sheet.rowCount - 1;
+    ctl.select(block(0, 0, last, 0));
+    const payload = copySelection(ctl);
+    ctl.select(block(0, 2, last, 2));
+    pasteInto(ctl, payload.text, payload.html);
+    expect(value(ctl, 1, 2)).toBe('b');
+    expect(value(ctl, 2, 2)).toBeNull();
+  });
+
+  it('repeats text from elsewhere too', () => {
+    const { ctl } = make();
+    ctl.select(block(0, 0, 3, 1));
+    pasteInto(ctl, 'x\ty', null);
+    expect(value(ctl, 3, 1)).toBe('y');
+  });
+
   it('copies and pastes inside WeldSheets with relative formulas and styles', () => {
     const { ctl } = make();
     ctl.setInput(0, 0, '1');

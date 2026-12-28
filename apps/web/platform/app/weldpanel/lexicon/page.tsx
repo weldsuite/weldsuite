@@ -5,7 +5,7 @@
  * in the row.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { BookOpen, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
@@ -52,6 +52,16 @@ function DescriptionCell({ entry, canEdit, onChange }: Readonly<{ entry: Lexicon
   );
 }
 
+/** A switch with its column's name above it on a phone, where the list has no column header. */
+function PhoneLabelled({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span aria-hidden className="text-[11px] leading-none text-muted-foreground md:hidden">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 function Lexicon({ projectId }: Readonly<{ projectId: string }>) {
   const { t, language } = useI18n();
   const tl = t.weldpanel.analytics.lexicon;
@@ -87,7 +97,7 @@ function Lexicon({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'name',
       header: tl.columns.name,
-      width: 'flex-1 min-w-[160px]',
+      width: 'flex-1 min-w-[100px]',
       render: (entry) => (
         <span className={entry.hidden ? 'block truncate font-mono text-sm opacity-60' : 'block truncate font-mono text-sm'} title={entry.name}>
           {entry.name}
@@ -116,13 +126,13 @@ function Lexicon({ projectId }: Readonly<{ projectId: string }>) {
       id: 'hidden',
       header: tl.columns.hidden,
       width: 'w-[80px] shrink-0',
-      render: (entry) => <Switch checked={entry.hidden} disabled={!canEdit} onCheckedChange={(hidden) => void change(entry, { hidden })} aria-label={tl.hiddenLabel.replace('{name}', entry.name)} />,
+      render: (entry) => <PhoneLabelled label={tl.columns.hidden}><Switch checked={entry.hidden} disabled={!canEdit} onCheckedChange={(hidden) => void change(entry, { hidden })} aria-label={tl.hiddenLabel.replace('{name}', entry.name)} /></PhoneLabelled>,
     },
     {
       id: 'verified',
       header: tl.columns.verified,
       width: 'w-[80px] shrink-0',
-      render: (entry) => <Switch checked={entry.verified} disabled={!canEdit} onCheckedChange={(verified) => void change(entry, { verified })} aria-label={tl.verifiedLabel.replace('{name}', entry.name)} />,
+      render: (entry) => <PhoneLabelled label={tl.columns.verified}><Switch checked={entry.verified} disabled={!canEdit} onCheckedChange={(verified) => void change(entry, { verified })} aria-label={tl.verifiedLabel.replace('{name}', entry.name)} /></PhoneLabelled>,
     },
   ];
 

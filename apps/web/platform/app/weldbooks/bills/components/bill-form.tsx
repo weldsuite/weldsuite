@@ -17,14 +17,6 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@weldsuite/ui/components/table';
-import {
   useAccountingCustomer,
   useAccountingCustomers,
   useAccountingTaxRates,
@@ -57,6 +49,17 @@ import { WELD_TAX_CODES } from '@/lib/weldbooks/tax-codes';
 import { useLeaveGuard } from '@/app/weldbooks/components/use-leave-guard';
 import { DimensionSelects } from '@/app/weldbooks/invoices/components/dimension-selects';
 import { QuickAddContactDialog } from '@/app/weldbooks/customers/components/quick-add-contact-dialog';
+import {
+  LineCell,
+  LineRemoveCell,
+  LineRow,
+  LineTable,
+  LineTableBody,
+  LineTableHead,
+  LineTableHeader,
+} from '@/app/weldbooks/components/line-table';
+import { cn } from '@/lib/utils';
+import { TableRow } from '@weldsuite/ui/components/table';
 import { AccountCombobox } from '@/app/weldbooks/journal/components/account-combobox';
 import { ProjectSelect } from '@/components/weldflow/project-select';
 import { DocumentTaxPanel } from '@/app/weldbooks/invoices/components/document-tax-panel';
@@ -84,13 +87,12 @@ import { toTaxFormLine } from '@/lib/weldbooks/document-tax-form';
 export type { BillPayload };
 
 /**
- * Line amount inputs keep a readable width (the table scrolls instead of
- * squeezing them), drop the browser spinner and select their value on focus,
+ * Line amount inputs drop the browser spinner and select their value on focus,
  * so typing over the default 1 replaces it instead of making it 13.
  */
 const LINE_NUMBER_INPUT =
-  'min-w-[5rem] text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
-const LINE_SELECT_TRIGGER = 'w-full min-w-[10rem]';
+  'tabular-nums @4xl:text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+const LINE_SELECT_TRIGGER = 'w-full min-w-0 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate';
 const selectOnFocus = (e: FocusEvent<HTMLInputElement>) => e.currentTarget.select();
 
 const addressSchema = z.object({
@@ -107,8 +109,8 @@ function createBillFormSchema(st: (key: string) => string, brMessages: { line: B
   const lineItemSchema = z
     .object({
     description: z.string().min(1, st('sweep.weldbooks.billForm.descriptionRequired')),
-    quantity: z.coerce.number<number>().min(0.01, st('sweep.weldbooks.billForm.quantityMin')),
-    unitPrice: z.coerce.number<number>().min(0, st('sweep.weldbooks.billForm.unitPriceMin')),
+    quantity: z.coerce.number<number>(st('sweep.weldbooks.billForm.quantityMin')).min(0.01, st('sweep.weldbooks.billForm.quantityMin')),
+    unitPrice: z.coerce.number<number>(st('sweep.weldbooks.billForm.unitPriceMin')).min(0, st('sweep.weldbooks.billForm.unitPriceMin')),
     unit: z.string().optional(),
     discountPercent: z.coerce.number<number>().min(0).max(100).optional(),
     taxRateId: z.string().optional(),
@@ -599,23 +601,24 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
             </p>
           )}
           {salesTax && <p className="mb-3 text-xs text-muted-foreground">{td.bill.costNote}</p>}
-          <Table>
-            <TableHeader>
+          <LineTable>
+            <LineTableHeader>
               <TableRow>
-                <TableHead className="w-[250px]">{tb.description}</TableHead>
-                <TableHead className="w-[80px]">{tb.qty}</TableHead>
-                <TableHead className="w-[110px]">{tb.unitPrice}</TableHead>
-                <TableHead className="w-[80px]">{tb.discountPercent}</TableHead>
-                <TableHead className="w-[150px]">{salesTax ? td.bill.vendorTax : labels.taxRate}</TableHead>
-                <TableHead className="w-[150px]">{tb.account}</TableHead>
-                <TableHead className="w-[110px] text-right">{lineCostLabel}</TableHead>
-                <TableHead className="w-[40px]" />
+                <LineTableHead>{tb.description}</LineTableHead>
+                <LineTableHead className="w-[80px]">{tb.qty}</LineTableHead>
+                <LineTableHead className="w-[110px]">{tb.unitPrice}</LineTableHead>
+                <LineTableHead className="w-[80px]">{tb.discountPercent}</LineTableHead>
+                <LineTableHead className="w-[15%]">{salesTax ? td.bill.vendorTax : labels.taxRate}</LineTableHead>
+                <LineTableHead className="w-[18%]">{tb.account}</LineTableHead>
+                <LineTableHead className="w-[110px] text-right">{lineCostLabel}</LineTableHead>
+                <LineTableHead className="w-[52px]" />
               </TableRow>
-            </TableHeader>
-            <TableBody>
+            </LineTableHeader>
+            <LineTableBody>
               {fields.map((field, index) => {
                 const line = watchedItems?.[index];
                 const calculated = lineTax(index);
+                const lineErrors = form.formState.errors.items?.[index];
                 const lineTotal = salesTax ? calculated?.lineTotalWithTax : calculated?.lineTotal;
                 const account = accounts.find((acc) => acc.id === line?.accountId);
                 const accountBox = account?.form1099Box
@@ -625,10 +628,9 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                   : null;
                 return (
                   <Fragment key={field.id}>
-                    <TableRow>
-                      <TableCell>
+                    <LineRow className={cn(showLineOptions && 'border-b-0 @4xl:border-b')}>
+                      <LineCell label={tb.description}>
                         <Input
-                          className="min-w-[12rem]"
                           placeholder={tb.description}
                           aria-label={tb.description}
                           {...form.register(`items.${index}.description`)}
@@ -638,30 +640,44 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                             {form.formState.errors.items[index].description?.message}
                           </p>
                         )}
-                      </TableCell>
-                      <TableCell>
+                      </LineCell>
+                      <LineCell label={tb.qty} className="col-span-2">
                         <Input
                           type="number"
-                          step="0.01"
+                          step="any"
                           min="0"
                           className={LINE_NUMBER_INPUT}
                           onFocus={selectOnFocus}
                           aria-label={tb.qty}
+                          aria-invalid={Boolean(lineErrors?.quantity)}
+                          aria-describedby={lineErrors?.quantity ? `bill-${index}-quantity-error` : undefined}
                           {...form.register(`items.${index}.quantity`, { valueAsNumber: true })}
                         />
-                      </TableCell>
-                      <TableCell>
+                        {lineErrors?.quantity && (
+                          <p id={`bill-${index}-quantity-error`} className="text-xs text-destructive mt-1">
+                            {lineErrors.quantity.message}
+                          </p>
+                        )}
+                      </LineCell>
+                      <LineCell label={tb.unitPrice} className="col-span-2">
                         <Input
                           type="number"
-                          step="0.01"
+                          step="any"
                           min="0"
                           className={LINE_NUMBER_INPUT}
                           onFocus={selectOnFocus}
                           aria-label={tb.unitPrice}
+                          aria-invalid={Boolean(lineErrors?.unitPrice)}
+                          aria-describedby={lineErrors?.unitPrice ? `bill-${index}-unitPrice-error` : undefined}
                           {...form.register(`items.${index}.unitPrice`, { valueAsNumber: true })}
                         />
-                      </TableCell>
-                      <TableCell>
+                        {lineErrors?.unitPrice && (
+                          <p id={`bill-${index}-unitPrice-error`} className="text-xs text-destructive mt-1">
+                            {lineErrors.unitPrice.message}
+                          </p>
+                        )}
+                      </LineCell>
+                      <LineCell label={tb.discountPercent} className="col-span-2">
                         <Input
                           type="number"
                           step="0.01"
@@ -674,8 +690,8 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                             valueAsNumber: true,
                           })}
                         />
-                      </TableCell>
-                      <TableCell>
+                      </LineCell>
+                      <LineCell label={salesTax ? td.bill.vendorTax : labels.taxRate} className="@md:col-span-3">
                         {salesTax ? (
                           <Input
                             type="number"
@@ -708,8 +724,8 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                             </SelectContent>
                           </Select>
                         )}
-                      </TableCell>
-                      <TableCell>
+                      </LineCell>
+                      <LineCell label={tb.account} className="@md:col-span-3">
                         <AccountCombobox
                           accounts={accounts}
                           aria-label={tb.account}
@@ -721,11 +737,11 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                           emptyText={t.accounting.journalEntry.noAccountFound}
                           className={LINE_SELECT_TRIGGER}
                         />
-                      </TableCell>
-                      <TableCell className="text-right font-medium">
+                      </LineCell>
+                      <LineCell label={lineCostLabel} className="font-medium tabular-nums @4xl:text-right">
                         {formatMoney(lineTotal ?? 0, displayCurrency)}
-                      </TableCell>
-                      <TableCell>
+                      </LineCell>
+                      <LineRemoveCell>
                         {fields.length > 1 && (
                           <Button
                             type="button"
@@ -737,12 +753,12 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                             <Trash2 className="h-4 w-4 text-muted-foreground" />
                           </Button>
                         )}
-                      </TableCell>
-                    </TableRow>
+                      </LineRemoveCell>
+                    </LineRow>
 
                     {showLineOptions && (
-                      <TableRow className="bg-muted/30 hover:bg-muted/30" data-testid={`bill-line-${index}-options`}>
-                        <TableCell colSpan={8}>
+                      <LineRow className="@4xl:bg-muted/30 @4xl:hover:bg-muted/30" data-testid={`bill-line-${index}-options`}>
+                        <LineCell colSpan={8}>
                           {br && line && (
                             <div className="mb-3">
                               <BrLineFields
@@ -856,14 +872,14 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                               />
                             </div>
                           </div>
-                        </TableCell>
-                      </TableRow>
+                        </LineCell>
+                      </LineRow>
                     )}
                   </Fragment>
                 );
               })}
-            </TableBody>
-          </Table>
+            </LineTableBody>
+          </LineTable>
 
           <Separator className="my-4" />
 

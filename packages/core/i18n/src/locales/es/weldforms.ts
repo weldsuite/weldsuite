@@ -30,6 +30,8 @@ export const weldforms = {
   editor: {
     undo: 'Deshacer',
     redo: 'Rehacer',
+    questionDeleted: 'Pregunta eliminada',
+    endingDeleted: 'Final eliminado',
     saving: 'Guardando…',
     saved: 'Guardado',
     saveFailed: 'No se pudieron guardar tus cambios.',
@@ -289,7 +291,8 @@ export const weldforms = {
     removeBlock: 'Quitar',
     logic: 'Lógica',
     noLogic: 'No hay reglas en esta pregunta.',
-    logicCount: '{count} regla(s) en esta pregunta.',
+    logicCountOne: '1 regla en esta pregunta.',
+    logicCount: '{count} reglas en esta pregunta.',
     editLogic: 'Editar lógica',
   },
   choices: {

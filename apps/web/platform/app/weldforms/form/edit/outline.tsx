@@ -194,7 +194,7 @@ function BlockRow({ block, depth, number, selected, issueCount, canEdit, first, 
               variant="destructive"
               onSelect={() => {
                 const next = selectionAfterRemoval(editor.definition, block.id);
-                editor.editDefinition((d) => removeBlock(d, block.id));
+                editor.removeWithUndo((d) => removeBlock(d, block.id), t.weldforms.editor.questionDeleted);
                 if (selected) editor.select(next ? { kind: 'block', id: next } : null);
               }}
             >

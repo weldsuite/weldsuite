@@ -27,6 +27,8 @@ export interface SavedReportState {
   wrongKindPath: string | null;
   /** The stored spec could not be read back. */
   invalid: boolean;
+  /** Goes up each time the page takes over the stored report: on opening it and after saving it. */
+  applied: number;
   /** Point the URL at a (newly saved) report. */
   open: (report: PanelReportDto) => void;
 }
@@ -45,6 +47,7 @@ export function useSavedReport({ kind, apply }: UseSavedReportOptions): SavedRep
   const reportId = params.get('report') ?? '';
   const { data: report, isLoading, isError } = useWeldPanelReport(reportId);
   const [invalid, setInvalid] = useState(false);
+  const [applied, setApplied] = useState(0);
 
   // A remount cancels the pending forget; leaving the page lets it run.
   useEffect(() => {
@@ -70,6 +73,7 @@ export function useSavedReport({ kind, apply }: UseSavedReportOptions): SavedRep
     const spec = report.spec;
     const range = spec.dateRange as PanelDateRange | undefined;
     setInvalid(!apply(spec, range));
+    setApplied((count) => count + 1);
     // A link to a report of another project switches to that project.
     select(report.projectId);
     // `apply` and `select` only set state; applying once per report is the point.
@@ -83,6 +87,7 @@ export function useSavedReport({ kind, apply }: UseSavedReportOptions): SavedRep
     isError: reportId !== '' && isError,
     wrongKindPath: report && report.kind !== kind ? (REPORT_BUILDER_PATHS[report.kind] ?? null) : null,
     invalid,
+    applied,
     open: (saved) => router.replace(`${REPORT_BUILDER_PATHS[kind]}?report=${encodeURIComponent(saved.id)}`),
   };
 }

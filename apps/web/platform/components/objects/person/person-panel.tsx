@@ -59,6 +59,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { EditableEntityAvatar } from '@/components/objects/editable-entity-avatar';
+import { CrmRecordLoadFailed } from '@/components/objects/_shared/crm-record-load-failed';
 import { ConfigureTabsSubmenu } from '@/components/objects/_shared/configure-tabs-submenu';
 import { SendForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { useComposeSafe } from '@/contexts/compose-context';
@@ -798,6 +799,14 @@ export function PersonPanel({ extraTabs, ...props }: Readonly<PersonPanelProps>)
   // panel (see EntityDetailView), and leave out the divider line above it.
   const channelQuery = usePersonChannel(id);
   const chatIsEmpty = !channelQuery.data?.data;
+
+  if (!person && personQuery.isError) {
+    return (
+      <EntityDetailView {...shell.entityDetailViewProps} title={st('sweep.shared.entityType.person')}>
+        <CrmRecordLoadFailed error={personQuery.error} onRetry={() => void personQuery.refetch()} />
+      </EntityDetailView>
+    );
+  }
 
   return (
     <EntityDetailView

@@ -15,8 +15,19 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrShift } from '@weldsuite/app-api-client/domains/weldhr';
-import { useCreateHrShift, useUpdateHrShift } from '@/hooks/queries/use-weldhr-queries';
-import { CompanyPicker, EmployeePicker, errorMessage, instantAt, minutesAfter } from '../../components/shared';
+import { usePermissions } from '@weldsuite/permissions/react';
+import {
+  useAllHrAbsences,
+  useCreateHrShift,
+  useHrLeaveRequests,
+  useHrShifts,
+  useUpdateHrShift,
+} from '@/hooks/queries/use-weldhr-queries';
+import { formatClockRange, useTimeFormat } from '@/app/weldcalendar/lib/calendar-format';
+import { CompanyPicker, EmployeePicker, errorMessage, formatDate, instantAt, minutesAfter, shiftIsoDate } from '../../components/shared';
+import { timeOffOverlaps, toTimeOff } from './schedule-model';
+import { useTimeOffText } from './schedule-parts';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { HrDateInput, HrTimeInput } from '@/app/weldhr/components/date-fields';
 
@@ -49,6 +60,62 @@ export function shiftWindow(start: string, end: string, breakStart: string, brea
     hasBreak,
     breakValid: !hasBreak || breakInside,
   };
+}
+
+/**
+ * What stands in the way of the shift as filled in: leave or sickness (the
+ * shift can still be planned) and another shift at the same time (the server
+ * refuses that one, so it says so before you press Save).
+ */
+function ShiftConflicts({
+  employeeId,
+  startsAt,
+  endsAt,
+  exceptShiftId,
+}: Readonly<{ employeeId: string; startsAt: string; endsAt: string; exceptShiftId?: string }>) {
+  const t = useTranslations();
+  const { can } = usePermissions();
+  const timeFormat = useTimeFormat();
+  const timeOffText = useTimeOffText();
+  const from = dateOf(startsAt);
+  // A shift until midnight does not touch the next day.
+  const to = dateOf(new Date(new Date(endsAt).getTime() - 60_000).toISOString());
+
+  const { data: leave } = useHrLeaveRequests({ employeeId, status: 'approved,pending', from, to }, { enabled: can('leave:read') });
+  const { data: absences } = useAllHrAbsences({ from, to }, { enabled: can('absences:read') });
+  // The day before too: a night shift that ends this morning.
+  const { data: shifts } = useHrShifts({ employeeId, from: shiftIsoDate(from, -1), to });
+
+  const timeOff = toTimeOff(leave ?? [], absences?.data ?? []).filter(
+    (item) => item.employeeId === employeeId && timeOffOverlaps(item, from, to),
+  );
+  const start = new Date(startsAt);
+  const end = new Date(endsAt);
+  const overlapping = (shifts ?? []).filter(
+    (other) =>
+      other.employeeId === employeeId &&
+      other.id !== exceptShiftId &&
+      new Date(other.startsAt) < end &&
+      new Date(other.endsAt) > start,
+  );
+
+  // The status region is there before its text, so screen readers announce what appears in it.
+  return (
+    <output className="block space-y-2 empty:hidden">
+      {timeOff.map((item) => (
+        <InfoBanner key={item.id} variant="warning">
+          {t('weldhr.attendance.schedule.form.timeOffWarning', { timeOff: timeOffText(item).title })}
+        </InfoBanner>
+      ))}
+      {overlapping.map((other) => (
+        <InfoBanner key={other.id} variant="danger">
+          {t('weldhr.attendance.schedule.form.overlapWarning', {
+            shift: `${formatDate(dateOf(other.startsAt))}, ${formatClockRange(new Date(other.startsAt), new Date(other.endsAt), timeFormat)}`,
+          })}
+        </InfoBanner>
+      ))}
+    </output>
+  );
 }
 
 export function ShiftDialog({
@@ -187,6 +254,15 @@ export function ShiftDialog({
               {endsNextDay && <p className="text-xs text-muted-foreground">{t('weldhr.attendance.schedule.form.nextDay')}</p>}
             </div>
           </div>
+
+          {employeeId && date && start && end && (
+            <ShiftConflicts
+              employeeId={employeeId}
+              startsAt={instantAt(date, start)}
+              endsAt={instantAt(date, start, shiftMinutes)}
+              exceptShiftId={shift?.id}
+            />
+          )}
 
           <div className="space-y-1.5">
             <div className="grid grid-cols-2 gap-3">

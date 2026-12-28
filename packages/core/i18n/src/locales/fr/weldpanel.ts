@@ -2345,6 +2345,7 @@ export const weldpanel = {
       numberTooLarge: 'Ce nombre est trop grand',
       operatorBetweenNumberAndName: 'Placez un opérateur entre un nombre et un nom',
       unexpectedCharacter: 'Caractère inattendu « {char} »',
+      seriesRemoved: 'La série utilisée ici a été retirée ; mettez une autre lettre à la place du point d’interrogation',
       unmatchedClosingParenthesis: 'Parenthèse fermante sans correspondance',
       expectedOperator: 'Un opérateur était attendu',
       formulaTooLong: 'La formule est trop longue',

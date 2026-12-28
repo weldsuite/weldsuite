@@ -14,7 +14,8 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useDeleteHrAbsence, useHrDepartments, useInfiniteHrAbsences } from '@/hooks/queries/use-weldhr-queries';
 import { useEmployeeFilterOptions } from '../../components/filter-options';
-import { emptyIcon } from '../../components/page-kit';
+import { cn } from '@/lib/utils';
+import { HR_COL, HrListContainer, emptyIcon } from '../../components/page-kit';
 import { DayCount, errorMessage, formatDate } from '../../components/shared';
 import { AbsenceDialog } from './absence-dialog';
 import { RecoverDialog } from './recover-dialog';
@@ -63,31 +64,69 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
       ]
     : [];
 
+  const recoverable = status === 'ongoing' && canUpdate;
+
+  function recoverCell(r: HrAbsence) {
+    if (r.endDate !== null) {
+      // Recovered, but the last sick day (today or later) has not passed yet (TASK-1471).
+      return (
+        <span className="block truncate text-xs text-muted-foreground">
+          {t('weldhr.absenteeism.recoveredMovesAfter', { date: formatDate(r.endDate) })}
+        </span>
+      );
+    }
+    return (
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 px-2 text-xs"
+        onClick={(e) => {
+          e.stopPropagation();
+          setRecoverTarget(r);
+        }}
+      >
+        {t('weldhr.absenteeism.reportRecovered')}
+      </Button>
+    );
+  }
+
   const columns: ColumnDef<HrAbsence>[] = [
     {
       id: 'employee',
       header: t('weldhr.absenteeism.table.employee'),
-      // Fixed widths up to the note, so the columns sit in the same place on both tabs
-      // (Ongoing has an extra column on the right); the note takes what is left.
-      width: 'w-[200px] shrink-0',
+      // With room for the note, fixed widths up to it, so the columns sit in the same place on
+      // both tabs (Ongoing has an extra column on the right); the note takes what is left.
+      width: 'min-w-[140px] flex-1 @min-[1152px]:w-[200px] @min-[1152px]:flex-none',
       render: (r) => (
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-medium" title={r.departmentName ?? undefined}>
-            {r.employeeName}
+        <div className="min-w-0">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate font-medium" title={r.departmentName ?? undefined}>
+              {r.employeeName}
+            </span>
+            {r.relapse && (
+              <span className="shrink-0" title={`${t('weldhr.absenteeism.relapse')}: ${t('weldhr.absenteeism.relapseHelp')}`}>
+                <Repeat className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden />
+                <span className="sr-only">{t('weldhr.absenteeism.relapse')}</span>
+              </span>
+            )}
           </span>
-          {r.relapse && (
-            <span className="shrink-0" title={`${t('weldhr.absenteeism.relapse')}: ${t('weldhr.absenteeism.relapseHelp')}`}>
-              <Repeat className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden />
-              <span className="sr-only">{t('weldhr.absenteeism.relapse')}</span>
+          {/* What the hidden columns would show, once the list is too narrow for them. */}
+          <span className="block truncate text-xs tabular-nums text-muted-foreground @min-[896px]:hidden">
+            {formatDate(r.startDate)} – {r.endDate ? formatDate(r.endDate) : t('weldhr.absenteeism.stillAbsent')}
+          </span>
+          {r.note && (
+            <span className="block truncate text-xs text-muted-foreground @min-[1152px]:hidden" title={r.note}>
+              {r.note}
             </span>
           )}
-        </span>
+          {recoverable && <div className="mt-1.5 @min-[512px]:hidden">{recoverCell(r)}</div>}
+        </div>
       ),
     },
     {
       id: 'firstSickDay',
       header: t('weldhr.absenteeism.table.firstSickDay'),
-      width: 'w-[160px] shrink-0',
+      width: cn(HR_COL.fixed, HR_COL.hideMd, 'w-[160px]'),
       render: (r) => (
         <span className="block truncate tabular-nums">
           {formatDate(r.startDate)}
@@ -98,20 +137,20 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
     {
       id: 'lastSickDay',
       header: t('weldhr.absenteeism.table.lastSickDay'),
-      width: 'w-[110px] shrink-0',
+      width: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[110px]'),
       render: (r) =>
         r.endDate ? <span className="tabular-nums">{formatDate(r.endDate)}</span> : <span className="text-muted-foreground">{t('weldhr.absenteeism.stillAbsent')}</span>,
     },
     {
       id: 'days',
       header: t('weldhr.absenteeism.table.days'),
-      width: 'w-[72px] shrink-0',
+      width: cn(HR_COL.fixed, HR_COL.hideMd, 'w-[72px]'),
       render: (r) => <DayCount days={r.days} startDate={r.startDate} endDate={r.endDate} format={formatDays} />,
     },
     {
       id: 'note',
       header: t('weldhr.absenteeism.table.note'),
-      width: 'grow shrink basis-24',
+      width: cn(HR_COL.hideXl, 'min-w-24 flex-1'),
       render: (r) => (
         <span className="block truncate text-muted-foreground" title={r.note ?? undefined}>
           {r.note ?? '—'}
@@ -121,37 +160,19 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
     {
       id: 'reportedBy',
       header: t('weldhr.absenteeism.table.reportedBy'),
-      width: 'w-[140px] shrink-0',
+      width: cn(HR_COL.fixed, HR_COL.hideXl, 'w-[140px]'),
       render: (r) => (
         // A self-report names the employee, not the word "Employee" (which read like a person).
         <span className="block truncate text-muted-foreground">{r.reportedBySelf ? r.employeeName : (r.reportedByName ?? '—')}</span>
       ),
     },
-    ...(status === 'ongoing' && canUpdate
+    ...(recoverable
       ? [
           {
             id: 'recover',
             header: '',
-            width: 'w-[160px] shrink-0',
-            render: (r: HrAbsence) =>
-              r.endDate === null ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 px-2 text-xs"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setRecoverTarget(r);
-                  }}
-                >
-                  {t('weldhr.absenteeism.reportRecovered')}
-                </Button>
-              ) : (
-                // Recovered, but the last sick day (today or later) has not passed yet (TASK-1471).
-                <span className="block truncate text-xs text-muted-foreground">
-                  {t('weldhr.absenteeism.recoveredMovesAfter', { date: formatDate(r.endDate) })}
-                </span>
-              ),
+            width: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[160px]'),
+            render: recoverCell,
           },
         ]
       : []),
@@ -161,28 +182,30 @@ export function AbsencesTab({ status }: Readonly<{ status: HrAbsenceStatus }>) {
 
   return (
     <>
-      <PanelEntityList<HrAbsence>
-        items={data?.pages.flatMap((page) => page.data) ?? []}
-        isLoading={isLoading}
-        error={error}
-        columns={columns}
-        filters={filterConfigs}
-        activeFilters={activeFilters}
-        onFiltersChange={setActiveFilters}
-        searchFields={['employeeName', 'note', 'reportedByName', 'departmentName']}
-        searchPlaceholder={t('weldhr.absenteeism.list.searchPlaceholder')}
-        onEdit={canUpdate ? (r) => setDialogState(r) : undefined}
-        onDelete={canDelete ? (r) => setDeleteTarget(r) : undefined}
-        hasMore={hasNextPage}
-        isLoadingMore={isFetchingNextPage}
-        onLoadMore={() => void fetchNextPage()}
-        createButton={canCreate ? { label: t('weldhr.absenteeism.reportSick'), onClick: () => setDialogState('create') } : undefined}
-        emptyState={{
-          icon: emptyIcon(HeartPulse),
-          title: t(`weldhr.absenteeism.list.${empty}.title`),
-          description: t(`weldhr.absenteeism.list.${empty}.description`),
-        }}
-      />
+      <HrListContainer>
+        <PanelEntityList<HrAbsence>
+          items={data?.pages.flatMap((page) => page.data) ?? []}
+          isLoading={isLoading}
+          error={error}
+          columns={columns}
+          filters={filterConfigs}
+          activeFilters={activeFilters}
+          onFiltersChange={setActiveFilters}
+          searchFields={['employeeName', 'note', 'reportedByName', 'departmentName']}
+          searchPlaceholder={t('weldhr.absenteeism.list.searchPlaceholder')}
+          onEdit={canUpdate ? (r) => setDialogState(r) : undefined}
+          onDelete={canDelete ? (r) => setDeleteTarget(r) : undefined}
+          hasMore={hasNextPage}
+          isLoadingMore={isFetchingNextPage}
+          onLoadMore={() => void fetchNextPage()}
+          createButton={canCreate ? { label: t('weldhr.absenteeism.reportSick'), onClick: () => setDialogState('create') } : undefined}
+          emptyState={{
+            icon: emptyIcon(HeartPulse),
+            title: t(`weldhr.absenteeism.list.${empty}.title`),
+            description: t(`weldhr.absenteeism.list.${empty}.description`),
+          }}
+        />
+      </HrListContainer>
 
       {dialogState && (
         <AbsenceDialog

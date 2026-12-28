@@ -2026,6 +2026,8 @@ async fn delete_leave_type_route(caller: Caller, Path(id): Path<String>) -> HrRe
     Ok(Data(json!({ "archived": false })).into_response())
 }
 
+/// `PUT /leave-allowances`: an employee's own allowance for a year. `days: null`
+/// takes it away again, back to the leave type's default (or unlimited).
 async fn set_allowance_route(caller: Caller, headers: HeaderMap, body: Bytes) -> HrResult {
     let (employee, leave_type, year, days) = hr_json(&headers, &body, |issues, fields| {
         (
@@ -2043,7 +2045,7 @@ async fn set_allowance_route(caller: Caller, headers: HeaderMap, body: Bytes) ->
                 issues,
                 fields,
                 "days",
-                Presence::Required,
+                Presence::Nullable,
                 Some(0.0),
                 Some(366.0),
             ),
@@ -2054,10 +2056,18 @@ async fn set_allowance_route(caller: Caller, headers: HeaderMap, body: Bytes) ->
     caller.assert_employee_visible(Some(&employee)).await?;
     let leave_type = leave_type.into_option().unwrap_or_default();
     let year = int_of(year.into_option().unwrap_or_default());
-    let days = days.into_option().unwrap_or_default();
     require_employee(db, &employee).await?;
     require_leave_type(db, &leave_type).await?;
     let db = &orm(db);
+    let Some(days) = days.into_option() else {
+        hr_leave_allowances::Entity::delete_many()
+            .filter(Allowance::EmployeeId.eq(employee.as_str()))
+            .filter(Allowance::LeaveTypeId.eq(leave_type.as_str()))
+            .filter(Allowance::Year.eq(year))
+            .exec(db)
+            .await?;
+        return Ok(Data(Value::Null).into_response());
+    };
     let existing: Option<String> = hr_leave_allowances::Entity::find()
         .select_only()
         .column(Allowance::Id)

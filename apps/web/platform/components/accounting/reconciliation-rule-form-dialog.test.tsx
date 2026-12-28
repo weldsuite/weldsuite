@@ -14,7 +14,14 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
   useAccountingAccounts: () => ({
     data: { data: [{ id: 'acc_tel', code: '4100', name: 'Telephone', type: 'expense' }] },
   }),
-  useAccountingTaxRates: () => ({ data: { data: [{ id: 'tax_21', name: 'VAT 21%', rate: '21' }] } }),
+  useAccountingTaxRates: () => ({
+    data: {
+      data: [
+        { id: 'tax_21', name: 'VAT 21%', rate: '21', type: 'purchase', isActive: true },
+        { id: 'tax_out', name: 'VAT sales 21%', rate: '21', type: 'sales', isActive: true },
+      ],
+    },
+  }),
   useAccountingCustomers: () => ({ data: { data: [] } }),
 }));
 vi.mock('@/hooks/queries/use-weldbooks-banking-queries', () => ({
@@ -144,6 +151,14 @@ describe('ReconciliationRuleFormDialog conditions', () => {
     });
     expect(onCreated).toHaveBeenCalledWith({ id: 'rr_new', name: 'Telnet Zakelijk' });
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('offers the rates of the category: purchase rates for an expense', async () => {
+    const user = userEvent.setup();
+    renderDialog({ prefill: { name: 'x', matchMode: 'all', conditions: [], actions: { categoryAccountId: 'acc_tel' } } });
+    await user.click(screen.getByRole('combobox', { name: 'Tax rate' }));
+    expect(await screen.findByRole('option', { name: 'VAT 21%' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'VAT sales 21%' })).not.toBeInTheDocument();
   });
 
   it('shows the conditions of a pre-fill in their own rows', () => {

@@ -40,6 +40,8 @@ export const weldforms = {
   editor: {
     undo: 'Undo',
     redo: 'Redo',
+    questionDeleted: 'Question deleted',
+    endingDeleted: 'Ending deleted',
     saving: 'Saving…',
     saved: 'Saved',
     saveFailed: 'Could not save your changes.',
@@ -287,7 +289,8 @@ export const weldforms = {
     removeBlock: 'Remove',
     logic: 'Logic',
     noLogic: 'No rules on this question.',
-    logicCount: '{count} rule(s) on this question.',
+    logicCountOne: '1 rule on this question.',
+    logicCount: '{count} rules on this question.',
     editLogic: 'Edit logic',
   },
 

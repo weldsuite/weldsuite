@@ -33,6 +33,7 @@ import {
   type MatchPlan,
   type PlanProblem,
 } from '@/lib/weldbooks/bank-link-math';
+import { typedCents } from '@/lib/weldbooks/typed-amount';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 
 type Labels = ReturnType<typeof useI18n>['t']['accounting']['bankLinks'];
@@ -207,7 +208,7 @@ function MatchTotals({ plan, gapCents, money }: Readonly<{ plan: MatchPlan; gapC
 function togglePicked(current: Picked[], doc: OpenDocument, on: boolean, paidCents: number): Picked[] {
   if (!on) return current.filter((p) => p.doc.id !== doc.id);
   if (current.some((p) => p.doc.id === doc.id)) return current;
-  const others = current.reduce((sum, p) => sum + (toCents(p.amount) || 0), 0);
+  const others = current.reduce((sum, p) => sum + (typedCents(p.amount) || 0), 0);
   return [...current, { doc, amount: fromCents(defaultShare(paidCents, others, toCents(doc.openAmount))) }];
 }
 

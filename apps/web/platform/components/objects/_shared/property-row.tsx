@@ -259,7 +259,7 @@ export function PropertyRow({
     );
 
   const renderReadMode = () => {
-    if (!value) return <span className="text-muted-foreground/70">{fallback}</span>;
+    if (!value) return <span className="text-muted-foreground">{fallback}</span>;
     if (renderValue) return renderValue(value);
     return renderReadValue(type, value);
   };
@@ -502,7 +502,7 @@ export function TagsPropertyRow({ icon: Icon, label, value, placeholder, onChang
       >
         {!isEditing && <RowOverlayButton label={label} onClick={startEditing} />}
         {tags.length === 0 && !isEditing && (
-          <span className="text-muted-foreground/70 text-sm">
+          <span className="text-muted-foreground text-sm">
             {placeholder ?? t('sweep.entities.setFieldPlaceholder', { label })}
           </span>
         )}

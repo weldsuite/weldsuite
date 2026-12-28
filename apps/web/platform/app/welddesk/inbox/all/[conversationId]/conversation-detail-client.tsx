@@ -784,7 +784,7 @@ function ClosedConversationFooter({
           <span className="text-sm text-gray-600 dark:text-muted-foreground">
             {review.content || ti.noComment}
           </span>
-          <span className="text-xs text-gray-400 ml-auto flex-shrink-0">
+          <span className="text-xs text-muted-foreground ml-auto flex-shrink-0">
             {review.reviewerName}
           </span>
         </div>
@@ -1871,7 +1871,7 @@ export default function ConversationDetailClient({
                 {/* Date Divider */}
                 <div className="flex items-center justify-center mb-6">
                   <div className="h-px flex-1 bg-gray-200 dark:bg-accent" />
-                  <span className="px-3 text-[11px] font-medium text-gray-400 dark:text-muted-foreground uppercase tracking-wider">
+                  <span className="px-3 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                     {getThreadStartDate(messages, conversation)}
                   </span>
                   <div className="h-px flex-1 bg-gray-200 dark:bg-accent" />

@@ -11,6 +11,7 @@ import {
   addEdge,
   useNodesInitialized,
   useReactFlow,
+  useStore,
   useStoreApi,
   type Connection,
   type Edge,
@@ -251,26 +252,32 @@ export function startViewport(
   };
 }
 
-/** The initial fit centres on the middle of the flow: a long one opened halfway, with its trigger out of view. */
-function StartAtTrigger() {
+/**
+ * Opens a flow taller than the canvas at its first node: the initial fit centres
+ * on the middle, with the start out of view. Exported with `CanvasControls`, for
+ * the same other canvases.
+ */
+export function StartAtNode({ id }: Readonly<{ id: string }>) {
   const { getNodes, getNodesBounds, getViewport, setViewport } = useReactFlow();
   const store = useStoreApi();
   const initialized = useNodesInitialized();
+  // Nodes that bring their size are ready before the canvas is: wait for its height and the first fit, whose zoom is kept.
+  const fitted = useStore((state) => state.height > 0 && !state.fitViewQueued);
   const placed = useRef(false);
 
   useEffect(() => {
-    if (!initialized || placed.current) return;
+    if (!initialized || !fitted || placed.current) return;
     const frame = requestAnimationFrame(() => {
       placed.current = true;
       const nodes = getNodes();
-      const trigger = nodes.find((node) => node.type === 'trigger');
-      if (!trigger) return;
+      const start = nodes.find((node) => node.id === id);
+      if (!start) return;
       const { width, height } = store.getState();
-      const viewport = startViewport(getNodesBounds(nodes), getNodesBounds([trigger]), { width, height }, getViewport().zoom);
+      const viewport = startViewport(getNodesBounds(nodes), getNodesBounds([start]), { width, height }, getViewport().zoom);
       if (viewport) void setViewport(viewport);
     });
     return () => cancelAnimationFrame(frame);
-  }, [initialized, getNodes, getNodesBounds, getViewport, setViewport, store]);
+  }, [id, initialized, fitted, getNodes, getNodesBounds, getViewport, setViewport, store]);
 
   return null;
 }
@@ -693,7 +700,7 @@ function WorkflowCanvasInner({
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="currentColor" className="!text-muted-foreground/30" />
         <AlignmentGuidesOverlay guides={alignmentGuides} />
-        <StartAtTrigger />
+        <StartAtNode id="trigger" />
         <CanvasControls onResetLayout={handleResetLayout} labels={labels} />
       </ReactFlow>
     </div>

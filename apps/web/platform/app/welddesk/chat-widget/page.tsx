@@ -2,7 +2,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { getLocale } from '@weldsuite/i18n';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
@@ -35,7 +35,7 @@ export default function ChatWidgetPage() {
   const { data, isLoading, isError, refetch } = useDeskWidgets();
   const createWidget = useCreateDeskWidget();
   const deleteWidget = useDeleteDeskWidget();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
 
   const [search, setSearch] = useState('');
   const [showCreateDialog, setShowCreateDialog] = useState(false);

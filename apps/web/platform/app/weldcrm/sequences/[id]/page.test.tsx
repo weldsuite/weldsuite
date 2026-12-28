@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
+import { ApiError } from '@weldsuite/api-client';
 
 const push = vi.fn();
 vi.mock('@/lib/router', () => ({
@@ -108,9 +109,20 @@ describe('SequenceEditorPage states', () => {
   });
 
   it('says so when the sequence does not exist', () => {
-    editorData.value = { workflow: undefined, isLoading: false, isError: true, isFetching: false };
+    const error = new ApiError('Not found', 404);
+    editorData.value = { workflow: undefined, isLoading: false, isError: true, isFetching: false, error };
     render(<SequenceEditorPage />);
     expect(screen.getByText('Sequence not found or could not be loaded.')).toBeInTheDocument();
+  });
+
+  it('offers to try again when the sequence could not be read', async () => {
+    const refetch = vi.fn();
+    const error = new ApiError('Unavailable', 503);
+    editorData.value = { workflow: undefined, isLoading: false, isError: true, isFetching: false, error, refetch };
+    render(<SequenceEditorPage />);
+    expect(screen.queryByText('Sequence not found or could not be loaded.')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'crm.listPage.retry' }));
+    expect(refetch).toHaveBeenCalled();
   });
 });
 

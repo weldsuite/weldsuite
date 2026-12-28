@@ -1819,6 +1819,8 @@ export const weldconnect = {
       settingsLabel: 'Configuración',
       deleteStep: 'Eliminar paso',
       addStepAfterCondition: 'Añadir paso después de esta condición',
+      deleteBranchTitle: '¿Eliminar este paso y todo lo que hay debajo?',
+      deleteBranchDescription: 'También se eliminan los pasos de sus ramas: {steps}.',
       addStepAfterLoop: 'Añadir paso después de este bucle',
       requiredFieldsTitle: 'Obligatorio para continuar',
       requiredFieldsHint: 'Completa estos campos para que este paso pueda ejecutarse:',
@@ -2130,6 +2132,7 @@ export const weldconnect = {
   },
   templateEditorPage: {
     templateNotFound: 'Plantilla no encontrada',
+    back: 'Volver a las plantillas',
   },
   flowEditor: {
     branchLabels: {

@@ -76,7 +76,14 @@ vi.mock('@/hooks/queries/use-accounting-queries', async (importOriginal) => ({
       ],
     },
   }),
-  useAccountingTaxRates: () => ({ data: { data: [{ id: 'tax_21', name: 'VAT 21%', rate: '21', isActive: true }] } }),
+  useAccountingTaxRates: () => ({
+    data: {
+      data: [
+        { id: 'tax_21', name: 'VAT 21%', rate: '21', type: 'purchase', isActive: true },
+        { id: 'tax_out', name: 'VAT sales 21%', rate: '21', type: 'sales', isActive: true },
+      ],
+    },
+  }),
 }));
 vi.mock('@/hooks/queries/use-weldbooks-banking-queries', () => ({
   useBankAccounts: () => ({ data: { data: bankAccounts }, isLoading: false }),
@@ -434,6 +441,21 @@ describe('ProcessView', () => {
         .getAllByRole('option')
         .map((o) => o.textContent);
       expect(options).toEqual(['Choose a category', '8000 — Sales']);
+    });
+
+    it('offers purchase rates for money out and sales rates for money in, each percentage once', async () => {
+      const user = userEvent.setup();
+      renderView();
+      await user.keyboard('c');
+      await user.click(within(screen.getByTestId('category-form')).getByRole('combobox', { name: 'VAT rate' }));
+      expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(expect.arrayContaining(['VAT sales 21%']));
+      expect(screen.queryByRole('option', { name: 'VAT 21%' })).not.toBeInTheDocument();
+      await user.keyboard('{Escape}{Escape}');
+
+      const form = await openCategory(user);
+      await user.click(within(form).getByRole('combobox', { name: 'VAT rate' }));
+      expect(await screen.findByRole('option', { name: 'VAT 21%' })).toBeInTheDocument();
+      expect(screen.queryByRole('option', { name: 'VAT sales 21%' })).not.toBeInTheDocument();
     });
 
     it('splits over several rows and books only once the rows add up', async () => {

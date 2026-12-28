@@ -14,7 +14,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFP
 import type { InvoiceWithTax } from '@/lib/api/domains/weldbooks-sales-tax-preview';
 import { formatPostalAddressLines, type PostalAddress } from '@/components/address/postal-address';
 import { normalizeAccountingAddress, type StoredAccountingAddress } from './address';
-import { formatWeldbooksNumber } from './format-money';
+import { formatWeldbooksNumber, type WeldbooksAmount } from './format-money';
 import { exemptNoticeText, exemptReasonsOf, groupTaxBreakdown, hasExemptRows, type ExemptNoticeLabels } from './document-tax';
 import { placeOfSupplyName } from './gst';
 import { groupBrTaxRows } from './br-fiscal';
@@ -188,19 +188,33 @@ const NARROW_SPACES = new RegExp('[' + String.fromCharCode(0x202f, 0x2009) + ']'
 /** Characters the standard (WinAnsi) PDF fonts can draw. */
 const WIN_ANSI = /^[\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
 
-export function formatCurrency(value: string | number | null | undefined, currency: string | null, locale: string | undefined): string {
+export function formatCurrency(value: WeldbooksAmount, currency: string | null, locale: string | undefined): string {
+  return amountText(value, currency, locale, {});
+}
+
+/** A price per unit: with up to four decimals when it has them (€ 0,125 a piece). */
+export function formatUnitPrice(value: WeldbooksAmount, currency: string | null, locale: string | undefined): string {
+  return amountText(value, currency, locale, { maximumFractionDigits: 4 });
+}
+
+function amountText(
+  value: WeldbooksAmount,
+  currency: string | null,
+  locale: string | undefined,
+  digits: Pick<Intl.NumberFormatOptions, 'maximumFractionDigits'>,
+): string {
   const n = Number(value ?? 0);
   const amount = Number.isFinite(n) ? n : 0;
   if (!currency) {
-    return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+    return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }).format(amount);
   }
   try {
-    const withSymbol = new Intl.NumberFormat(locale, { style: 'currency', currency })
+    const withSymbol = new Intl.NumberFormat(locale, { style: 'currency', currency, ...digits })
       .format(amount)
       .replace(NARROW_SPACES, ' ');
     if (WIN_ANSI.test(withSymbol)) return withSymbol;
     // ₹ and other symbols the PDF font can't draw: use the ISO code instead.
-    return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' })
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code', ...digits })
       .format(amount)
       .replace(NARROW_SPACES, ' ');
   } catch {
@@ -410,9 +424,13 @@ function drawFromAndMeta(
   const metaX = ctx.size.width - MARGIN_X - metaW;
   drawText(ctx, labels.issueDate, metaX, y, { size: 8, bold: true, color: muted });
   drawText(ctx, helpers.formatDate(invoice.issueDate), metaX, y, { size: 9, align: 'right', width: metaW });
-  drawText(ctx, labels.dueDate, metaX, y - 16, { size: 8, bold: true, color: muted });
-  drawText(ctx, helpers.formatDate(invoice.dueDate), metaX, y - 16, { size: 9, align: 'right', width: metaW });
-  let metaY = y - 32;
+  let metaY = y - 16;
+  // A credit note asks for no money, so it has no due date.
+  if (invoice.type !== 'credit_note') {
+    drawText(ctx, labels.dueDate, metaX, metaY, { size: 8, bold: true, color: muted });
+    drawText(ctx, helpers.formatDate(invoice.dueDate), metaX, metaY, { size: 9, align: 'right', width: metaW });
+    metaY -= 16;
+  }
   if (invoice.reference) {
     drawText(ctx, labels.reference, metaX, metaY, { size: 8, bold: true, color: muted });
     drawText(ctx, invoice.reference, metaX, metaY, { size: 9, align: 'right', width: metaW });
@@ -547,7 +565,7 @@ function drawItemAmounts(
   }: { col: ReturnType<typeof columns>; tableX: number; y: number; currency: string | null; locale: string | undefined },
 ) {
   drawText(ctx, formatWeldbooksNumber(item.quantity ?? '1', locale), tableX + col.qty.x, y, { size: 9, align: 'right', width: col.qty.width });
-  drawText(ctx, formatCurrency(item.unitPrice, currency, locale), tableX + col.unitPrice.x, y, {
+  drawText(ctx, formatUnitPrice(item.unitPrice, currency, locale), tableX + col.unitPrice.x, y, {
     size: 9,
     align: 'right',
     width: col.unitPrice.width,
@@ -875,11 +893,11 @@ function bankLine(entity: InvoicePdfEntity, labels: InvoicePdfLabels): string | 
   return hasAccount ? parts.join(' · ') : null;
 }
 
-/** Footer (payment instructions + bank details + terms + footer text). */
-function drawFooter(ctx: DrawContext, entity: InvoicePdfEntity, labels: InvoicePdfLabels) {
+/** Footer (payment instructions + bank details + terms + footer text); a credit note asks for no payment. */
+function drawFooter(ctx: DrawContext, entity: InvoicePdfEntity, labels: InvoicePdfLabels, asksPayment: boolean) {
   const footerBlocks = [
-    entity.branding?.paymentInstructions,
-    bankLine(entity, labels),
+    asksPayment ? entity.branding?.paymentInstructions : null,
+    asksPayment ? bankLine(entity, labels) : null,
     entity.branding?.termsAndConditions,
     entity.branding?.footerText,
   ].filter((b): b is string => !!b && b.trim().length > 0);
@@ -973,7 +991,7 @@ export async function generateInvoicePdf(
   y = drawNotices(ctx, nlComplianceNotices(entity, invoice), y);
   if (options.br) drawBrExtras(pdf, ctx, options.labels, options.br, y);
 
-  drawFooter(ctx, entity, options.labels);
+  drawFooter(ctx, entity, options.labels, invoice.type !== 'credit_note');
 
   drawPageNumbers(pdf, ctx, options.labels);
 

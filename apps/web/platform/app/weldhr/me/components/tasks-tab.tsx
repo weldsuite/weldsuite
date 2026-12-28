@@ -13,7 +13,7 @@ import type { HrSelfTask } from '@weldsuite/app-api-client/domains/weldhr';
 import { EntityList, type ActiveFilter, type FilterConfig, type GroupConfig, type HeaderColumn } from '@/components/entity-list';
 import { useMyHrCompleteTask, useMyHrTasks } from '@/hooks/queries/use-weldhr-queries';
 import { cn } from '@/lib/utils';
-import { emptyIcon } from '../../components/page-kit';
+import { HR_COL, emptyIcon } from '../../components/page-kit';
 import { errorMessage, formatDate, todayIso } from '../../components/shared';
 
 type TaskState = 'open' | 'overdue' | 'done';
@@ -28,6 +28,15 @@ const STATE_PILL: Record<TaskState, string> = {
   open: 'text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary',
   overdue: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950',
   done: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950',
+};
+
+/** Column widths, shared by the header and the rows; the narrow ones give way first (see `HR_COL`). */
+const COL = {
+  checklist: cn(HR_COL.fixed, HR_COL.hideXl, 'w-[160px]'),
+  status: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[100px]'),
+  type: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[110px]'),
+  due: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[100px]'),
+  assignee: cn(HR_COL.fixed, HR_COL.hideMd, 'w-[110px]'),
 };
 
 const PILL = 'inline-flex rounded px-2 py-0.5 text-[12px] font-medium';
@@ -81,12 +90,12 @@ export function MyTasksTab() {
     () => [
       // As in WeldFlow: the "Task" header sits over the checkbox column.
       { id: 'checkbox', header: t('weldhr.me.tasks.columns.task'), width: 'w-4 flex-shrink-0' },
-      { id: 'task', header: '', width: 'min-w-[200px] flex-1' },
-      { id: 'checklist', header: t('weldhr.me.tasks.columns.checklist'), width: 'w-[160px]' },
-      { id: 'status', header: t('weldhr.me.tasks.columns.status'), width: 'w-[120px]' },
-      { id: 'type', header: t('weldhr.me.tasks.columns.type'), width: 'w-[110px]' },
-      { id: 'due', header: t('weldhr.me.tasks.columns.due'), width: 'w-[100px]' },
-      { id: 'assignee', header: t('weldhr.me.tasks.columns.assignee'), width: 'w-[120px]' },
+      { id: 'task', header: '', width: HR_COL.main },
+      { id: 'checklist', header: t('weldhr.me.tasks.columns.checklist'), width: COL.checklist },
+      { id: 'status', header: t('weldhr.me.tasks.columns.status'), width: COL.status },
+      { id: 'type', header: t('weldhr.me.tasks.columns.type'), width: COL.type },
+      { id: 'due', header: t('weldhr.me.tasks.columns.due'), width: COL.due },
+      { id: 'assignee', header: t('weldhr.me.tasks.columns.assignee'), width: COL.assignee },
     ],
     [t],
   );
@@ -158,41 +167,51 @@ export function MyTasksTab() {
             />
           </div>
 
-          <div className="flex min-w-[200px] flex-1 items-center gap-2" title={task.description ?? undefined}>
+          <div className={HR_COL.main} title={task.description ?? undefined}>
             <span
               className={cn(
-                'min-w-0 truncate text-sm font-medium',
-                done ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-foreground',
+                'block truncate text-sm font-medium',
+                done ? 'text-muted-foreground line-through' : 'text-gray-900 dark:text-foreground',
               )}
             >
               {task.title}
             </span>
+            {/* What the hidden columns would show, once the list is too narrow for them. */}
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground @min-[672px]:hidden">
+              <span className={cn(PILL, STATE_PILL[state], '@min-[512px]:hidden')}>{stateLabel(state)}</span>
+              {task.dueDate && (
+                <span className={cn('tabular-nums @min-[512px]:hidden', state === 'overdue' && 'text-red-600 dark:text-red-400')}>
+                  {formatDate(task.dueDate)}
+                </span>
+              )}
+              <span>{assignee}</span>
+            </span>
           </div>
 
-          <div className="flex w-[160px] items-center">
+          <div className={COL.checklist}>
             <span className="block truncate text-sm text-gray-600 dark:text-muted-foreground">{task.checklistName}</span>
           </div>
 
-          <div className="flex w-[120px] items-center">
+          <div className={COL.status}>
             <span className={cn(PILL, STATE_PILL[state])}>{stateLabel(state)}</span>
           </div>
 
-          <div className="flex w-[110px] items-center">
+          <div className={COL.type}>
             <span className={cn(PILL, STATE_PILL.open)}>{t(`weldhr.status.checklistKind.${task.checklistKind}`)}</span>
           </div>
 
-          <div className="flex w-[100px] items-center text-sm">
+          <div className={cn(COL.due, 'text-sm')}>
             {task.dueDate ? (
               <span className={cn('tabular-nums', state === 'overdue' && 'text-red-600 dark:text-red-400')}>
                 {formatDate(task.dueDate)}
               </span>
             ) : (
-              <span className="text-gray-400">—</span>
+              <span className="text-muted-foreground">—</span>
             )}
           </div>
 
-          <div className="flex w-[120px] items-center">
-            <span className="truncate text-sm text-gray-600 dark:text-muted-foreground">{assignee}</span>
+          <div className={COL.assignee}>
+            <span className="block truncate text-sm text-gray-600 dark:text-muted-foreground">{assignee}</span>
           </div>
 
           {/* The list's actions column (WeldFlow's ⋯ menu); no row actions here. */}

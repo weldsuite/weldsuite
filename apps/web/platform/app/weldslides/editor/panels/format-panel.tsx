@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import type { Color, ElementNode } from '@weldsuite/slides-engine';
+import { effectiveLook, slideBackground, type Color, type ElementNode } from '@weldsuite/slides-engine';
 import { useI18n } from '@/lib/i18n/provider';
 import { rgbColor } from '../toolbar';
 import type { SlidesController } from '../model/slides-controller';
 import { ChartSection, DesignFormatSection, PictureSection, TableSection } from './object-sections';
-import { CheckRow, Choice, ColorRow, FIELD, NumField, PanelSection, PanelShell, solidHex } from './panel-ui';
+import { CheckRow, Choice, ColorRow, FIELD, NumField, PanelSection, PanelShell } from './panel-ui';
 
 /** Format options of the selection: size and position, fill, line, effects, text, alt text, and the slide's background when nothing is selected. */
 export function FormatPanel({ controller: ctl, onReplacePicture }: { controller: SlidesController; onReplacePicture: (id: string) => void }) {
@@ -20,7 +20,9 @@ export function FormatPanel({ controller: ctl, onReplacePicture }: { controller:
   const ids = els.map((e) => e.id);
   const set = (patch: Record<string, unknown>) => ctl.setProps(ids, patch);
   const first = els[0]!;
-  const fillNone = !first.fill || first.fill.type === 'none';
+  // What the shape shows: a placeholder can take its fill from the layout.
+  const fill = first.fill ?? (first.type === 'shape' ? effectiveLook(ctl.p, first).fill : undefined);
+  const fillNone = !fill || fill.type === 'none';
   const hasLine = !!first.line?.fill && first.line.fill.type !== 'none';
   const shape = els.some((e) => e.type === 'shape');
   const box = (patch: Partial<Pick<ElementNode, 'x' | 'y' | 'w' | 'h' | 'rotation'>>) => {
@@ -50,10 +52,10 @@ export function FormatPanel({ controller: ctl, onReplacePicture }: { controller:
           <PanelSection title={tf.fill}>
             <ColorRow
               label={tf.fillColor}
-              value={solidHex(first.fill)}
+              value={ctl.fillHex(fill)}
               none={fillNone}
               noneLabel={tf.none}
-              themeNote={first.fill?.type === 'solid' && first.fill.color.scheme ? tf.themeColor : undefined}
+              themeNote={fill?.type === 'solid' && fill.color.scheme ? tf.themeColor : undefined}
               onPick={(hex) => set({ fill: { type: 'solid', color: rgbColor(hex) satisfies Color } })}
               onNone={() => set({ fill: { type: 'none' } })}
             />
@@ -61,7 +63,7 @@ export function FormatPanel({ controller: ctl, onReplacePicture }: { controller:
           <PanelSection title={tf.line}>
             <ColorRow
               label={tf.lineColor}
-              value={solidHex(first.line?.fill)}
+              value={hasLine ? ctl.fillHex(first.line?.fill) : undefined}
               none={!hasLine}
               noneLabel={tf.none}
               onPick={(hex) => set({ line: { ...(first.line ?? {}), fill: { type: 'solid', color: rgbColor(hex) }, width: first.line?.width ?? 1 } })}
@@ -110,6 +112,7 @@ export function FormatPanel({ controller: ctl, onReplacePicture }: { controller:
           />
           <Choice
             label={tf.autofit}
+            stacked
             value={single.autofit ?? 'none'}
             disabled={ro}
             options={[
@@ -164,7 +167,7 @@ function SlideFormat({ controller: ctl }: { controller: SlidesController }) {
     );
   }
   if (!slide) return null;
-  const hex = solidHex(slide.background);
+  const hex = ctl.fillHex(slideBackground(ctl.p, slide));
   return (
     <PanelShell title={tf.slideTitle} controller={ctl}>
       <PanelSection title={tf.background}>

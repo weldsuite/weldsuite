@@ -40,14 +40,14 @@ function LineRow({ item, invoice }: Readonly<{ item: InvoiceLine; invoice: Invoi
   const ti = t.accounting.invoiceDetail;
   const td = useDocumentTexts();
   const { labels } = useJurisdictionLabels();
-  const { formatMoney, formatNumber } = useWeldbooksFormat();
+  const { formatMoney, formatUnitPrice, formatNumber } = useWeldbooksFormat();
 
   const flags = hasSalesTaxInfoOf(invoice) ? lineTaxFlags(item, td) : [];
 
   // "2 hours × $40.00 · Discount 10% · Sales tax 8.25%"
   const quantity = item.quantity ? formatNumber(item.quantity) : '-';
   const unit = item.unit ? ` ${item.unit}` : '';
-  const meta = [`${quantity}${unit} × ${formatMoney(item.unitPrice, invoice.currency)}`];
+  const meta = [`${quantity}${unit} × ${formatUnitPrice(item.unitPrice, invoice.currency)}`];
   if (isNonZero(item.discountPercent)) meta.push(`${ti.discount} ${formatNumber(item.discountPercent)}%`);
   if (isNonZero(item.taxRate)) meta.push(`${labels.tax} ${formatNumber(item.taxRate)}%`);
 

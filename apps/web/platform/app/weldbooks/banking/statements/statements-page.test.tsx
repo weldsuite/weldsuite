@@ -32,6 +32,7 @@ vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
+  useRouter: () => ({}),
   useNavigate: () => navigate,
   useSearch: () => ({}),
 }));

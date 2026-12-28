@@ -15,6 +15,7 @@ import { ProjectSelect } from '@/components/weldflow/project-select';
 import type { Account, TaxRate } from '@/lib/api/domains/weldbooks';
 import { useI18n } from '@/lib/i18n/provider';
 import { fromCents } from '@/lib/weldbooks/bank-link-math';
+import { taxRateLabel, taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { categoryAccountsFor } from '../../banking/process/category-form';
 import { newReviewLine, totalCheck, type ReviewLine } from './review-model';
@@ -49,7 +50,12 @@ export function LinesEditor({ lines, onChange, accounts, taxRates, documentTotal
     () => categoryAccountsFor(accounts, 'out').map((account) => ({ value: account.id, label: `${account.code} — ${account.name}` })),
     [accounts],
   );
-  const activeTaxRates = useMemo(() => taxRates.filter((rate) => rate.isActive !== false), [taxRates]);
+  const purchaseRates = useMemo(() => taxRatesFor(taxRates, 'purchase'), [taxRates]);
+  /** The rates of a line: the purchase rates, and the one it already has when that is another (from the scan or the supplier). */
+  const ratesOf = (line: ReviewLine) => {
+    if (!line.taxRateId || purchaseRates.some((rate) => rate.id === line.taxRateId)) return purchaseRates;
+    return [...purchaseRates, ...taxRates.filter((rate) => rate.id === line.taxRateId)];
+  };
   const check = totalCheck(lines, documentTotal);
 
   const update = (key: string, patch: Partial<ReviewLine>) =>
@@ -107,9 +113,9 @@ export function LinesEditor({ lines, onChange, accounts, taxRates, documentTotal
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NO_TAX_RATE}>{tl.vatPlaceholder}</SelectItem>
-                    {activeTaxRates.map((rate) => (
+                    {ratesOf(line).map((rate) => (
                       <SelectItem key={rate.id} value={rate.id}>
-                        {rate.name} ({Number(rate.rate)}%)
+                        {taxRateLabel(rate)}
                       </SelectItem>
                     ))}
                   </SelectContent>

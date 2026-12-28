@@ -120,7 +120,7 @@ function EventListItem({ event, calendar, timeFormat, onClick }: Readonly<EventL
           {calendar && (
             <>
               <span className="text-gray-300 dark:text-border">·</span>
-              <span className="text-xs text-gray-400 dark:text-muted-foreground truncate">
+              <span className="text-xs text-muted-foreground truncate">
                 {calendar.name}
               </span>
             </>
@@ -133,7 +133,7 @@ function EventListItem({ event, calendar, timeFormat, onClick }: Readonly<EventL
           )}
         </span>
         {event.location && !event.isVirtual && (
-          <span className="block text-xs text-gray-400 dark:text-muted-foreground mt-0.5 truncate">
+          <span className="block text-xs text-muted-foreground mt-0.5 truncate">
             {event.location}
           </span>
         )}

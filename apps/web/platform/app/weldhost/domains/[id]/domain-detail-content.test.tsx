@@ -12,6 +12,7 @@ const env = vi.hoisted(() => ({
   forwarding: false,
   searchParams: new URLSearchParams(),
   createRecord: vi.fn(),
+  toggleAutoRenew: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -36,7 +37,7 @@ vi.mock('@/contexts/breadcrumb-context', async (importOriginal) => ({
 vi.mock('@/hooks/queries/use-host-queries', () => {
   const mutation = () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false });
   return {
-    useToggleAutoRenew: mutation,
+    useToggleAutoRenew: () => ({ mutate: vi.fn(), mutateAsync: env.toggleAutoRenew, isPending: false }),
     useCreateDnsRecord: () => ({ mutate: vi.fn(), mutateAsync: env.createRecord, isPending: false }),
     useUpdateDnsRecord: mutation,
     useDeleteDnsRecord: mutation,
@@ -210,5 +211,28 @@ describe('DomainDetailContent SSL certificates', () => {
     renderPage();
     await userEvent.click(screen.getByRole('tab', { name: td.certificates.tab }));
     expect(screen.getByText('certificates of dom_1')).toBeInTheDocument();
+  });
+});
+
+describe('DomainDetailContent automatic renewal', () => {
+  const openSettings = async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('tab', { name: td.settings }));
+    return screen.getByRole('switch', { name: td.autoRenewalTitle });
+  };
+
+  it('saves as soon as the switch changes, without a Save button', async () => {
+    env.toggleAutoRenew.mockResolvedValue({});
+    await userEvent.click(await openSettings());
+    expect(env.toggleAutoRenew).toHaveBeenCalledWith({ domainId: 'dom_1', enabled: false });
+    expect(toast.success).toHaveBeenCalledWith(td.settingsSaved);
+  });
+
+  it('goes back when saving fails', async () => {
+    env.toggleAutoRenew.mockRejectedValue(new Error('503'));
+    const renewal = await openSettings();
+    await userEvent.click(renewal);
+    expect(toast.error).toHaveBeenCalledWith(td.failedToSaveSettings);
+    expect(renewal).toBeChecked();
   });
 });

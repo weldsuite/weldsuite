@@ -529,7 +529,7 @@ export function useHrLeaveBalances(employeeId: string | undefined, year: number)
 
 export function useSetHrLeaveAllowance() {
   const { weldhr } = useAppApi();
-  return useHrMutation((input: { employeeId: string; leaveTypeId: string; year: number; days: number }) => weldhr.setLeaveAllowance(input));
+  return useHrMutation((input: { employeeId: string; leaveTypeId: string; year: number; days: number | null }) => weldhr.setLeaveAllowance(input));
 }
 
 export function useHrLeaveRequests(

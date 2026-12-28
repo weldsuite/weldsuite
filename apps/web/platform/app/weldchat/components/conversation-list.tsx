@@ -78,7 +78,7 @@ export function ConversationList() {
   const locale = getLocale();
   const pathname = usePathname() ?? '';
   const { user } = useUser();
-  const { entries, isLoading, hasMoreRecordChats, loadMoreRecordChats, isLoadingMoreRecordChats } =
+  const { entries, isLoading, failed, retry, hasMoreRecordChats, loadMoreRecordChats, isLoadingMoreRecordChats } =
     useConversations();
   const activeCalls = useActiveCallChannels();
   const { sections, actionsFor, newChannel, newMessage, newGroup, newSection, renameSection, deleteSection } =
@@ -246,6 +246,8 @@ export function ConversationList() {
           return actions.length > 0 ? <ActionItems actions={actions} /> : null;
         }}
         isLoading={isLoading}
+        error={failed && entries.length === 0 ? t.common.labels.loadError : undefined}
+        onRetry={retry}
         emptyMessage={emptyMessage}
         footer={footer}
         hideUnreadCount
@@ -330,7 +332,7 @@ function Mark({
   className,
 }: Readonly<{ icon: ComponentType<{ className?: string }>; label: string; className?: string }>) {
   return (
-    <span className={className ?? 'text-gray-400 dark:text-muted-foreground'}>
+    <span className={className ?? 'text-muted-foreground'}>
       <Icon className="h-3 w-3" aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </span>

@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from '@weldsuite/i18n/provider';
@@ -132,5 +132,29 @@ describe('WorkflowEditorClient', () => {
     );
     await user.click(screen.getByRole('button', { name: 'the trigger' }));
     expect(await screen.findByRole('button', { name: 'Copy webhook URL' })).toBeInTheDocument();
+  });
+
+  it('asks before a condition takes the steps in its branches along', async () => {
+    const user = mount({
+      steps: [
+        { id: 'check', name: 'check', type: 'condition', order: 0, config: {} },
+        { ...http('inside', 'X-In', 'plain'), order: 1, parentBranchId: 'check_if' },
+        { ...http('after', 'X-After', 'plain'), order: 2 },
+      ],
+    });
+    await user.click(screen.getByRole('button', { name: 'check' }));
+    const remove = async () => {
+      const buttons = screen.getAllByRole('button', { name: /^(Remove|Delete)/ });
+      await user.click(buttons[buttons.length - 1]!);
+      return screen.findByRole('dialog', { name: /./ });
+    };
+    const dialog = await remove();
+    expect(dialog).toHaveTextContent('inside');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'inside' })).toBeInTheDocument();
+
+    await user.click(within(await remove()).getByRole('button', { name: 'Delete' }));
+    expect(screen.queryByRole('button', { name: 'inside' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'after' })).toBeInTheDocument();
   });
 });

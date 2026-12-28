@@ -209,7 +209,7 @@ export const weldbooksContactPage = {
     setRate: 'Set a rate on the project',
     selectAll: 'Select all hours of {project}',
     selectEntry: 'Select the hours of {date}, {who}',
-    selectedOf: '{selected} of {total} hours selected',
+    selectedOf: '{selected} of {total} entries selected',
     caption: 'Unbilled hours of {customer}',
     date: 'Date',
     who: 'Who',

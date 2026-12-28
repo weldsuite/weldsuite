@@ -13,6 +13,7 @@ export const weldobjects = {
     addFields: 'Ajouter des champs',
     open: 'Ouvrir',
     deletedMany: '{count} enregistrements supprimés',
+    search: 'Rechercher {objects}…',
   },
   detail: {
     details: 'Détails',
@@ -44,6 +45,14 @@ export const weldobjects = {
     save: 'Enregistrer',
     saving: 'Enregistrement…',
   },
+  // A File field, in every form and panel
+  fileField: {
+    attach: 'Joindre un fichier',
+    remove: 'Supprimer {name}',
+    uploading: 'Envoi…',
+    uploadFailed: 'Impossible d’envoyer {name}',
+  },
+
   create: {
     title: 'Nouvel objet personnalisé',
     description: 'Définissez un nouveau type d’enregistrement pour votre espace de travail.',

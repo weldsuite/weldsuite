@@ -92,7 +92,7 @@ function LineItemRow({
 }>) {
   const td = useDocumentTexts();
   const st = useTranslations();
-  const { formatMoney, formatNumber } = useWeldbooksFormat();
+  const { formatMoney, formatUnitPrice, formatNumber } = useWeldbooksFormat();
   const lineFlags = useLineFlags();
   const flags = lineFlags(item);
   const quantity = item.quantity ? formatNumber(item.quantity) : '-';
@@ -108,7 +108,7 @@ function LineItemRow({
           </div>
         ) : null}
         <div className="truncate text-xs text-muted-foreground tabular-nums @min-[560px]:hidden">
-          {quantity} × {formatMoney(item.unitPrice, currency)}
+          {quantity} × {formatUnitPrice(item.unitPrice, currency)}
         </div>
         {canCreateFixedAsset ? (
           <AppLink
@@ -120,7 +120,7 @@ function LineItemRow({
         ) : null}
       </div>
       <Cell className="w-[56px] @max-[559px]:hidden">{quantity}</Cell>
-      <Cell className="w-[96px] @max-[559px]:hidden">{formatMoney(item.unitPrice, currency)}</Cell>
+      <Cell className="w-[96px] @max-[559px]:hidden">{formatUnitPrice(item.unitPrice, currency)}</Cell>
       <Cell className="w-[64px] @max-[559px]:hidden">
         {item.discountPercent ? `${formatNumber(item.discountPercent)}%` : '-'}
       </Cell>

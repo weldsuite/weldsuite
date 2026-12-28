@@ -27,6 +27,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { addDaysToIsoDate } from '@/lib/weldbooks/format';
 import { defaultTaxRateId, taxRateLabel, taxRatesFor, type TaxRateOption } from '@/lib/weldbooks/tax-rate-options';
+import { parseTypedNumber, typedNumberText } from '@/lib/weldbooks/typed-amount';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { InvoiceEditorLayout } from '../../invoices/components/invoice-editor-layout';
 import { ProductPicker } from '../../invoices/components/product-picker';
@@ -69,9 +70,9 @@ function rateIdOf(value: string): { taxRateId?: string } {
   return taxRateId ? { taxRateId } : {};
 }
 
-/** A number typed in a field: empty is allowed where `required` is false. */
+/** A number typed in a field, in the notation the page prints; NaN when it isn't one. */
 function numberOf(text: string): number {
-  return Number(text.trim().replace(',', '.'));
+  return parseTypedNumber(text) ?? Number.NaN;
 }
 
 function isAmount(text: string, options: { min: number; max?: number; required: boolean }): boolean {
@@ -110,9 +111,9 @@ function buildDefaults(
       quote.lines.length > 0
         ? quote.lines.map((line) => ({
             description: line.description,
-            quantity: String(line.quantity ?? 1),
-            unitPrice: String(line.unitPrice),
-            discountPercent: Number(line.discountPercent ?? 0) > 0 ? String(line.discountPercent) : '',
+            quantity: typedNumberText(line.quantity ?? 1),
+            unitPrice: typedNumberText(line.unitPrice),
+            discountPercent: Number(line.discountPercent ?? 0) > 0 ? typedNumberText(line.discountPercent) : '',
             taxRateId: storedLineRate(line) ?? NO_TAX_RATE,
             productId: line.productId ?? '',
           }))
@@ -224,7 +225,7 @@ export function QuoteForm({
     if (!product) return;
     if (!form.getValues(`lines.${index}.description`)) form.setValue(`lines.${index}.description`, product.name, { shouldDirty: true });
     if (!form.getValues(`lines.${index}.unitPrice`) && typeof product.price === 'number') {
-      form.setValue(`lines.${index}.unitPrice`, String(product.price), { shouldDirty: true });
+      form.setValue(`lines.${index}.unitPrice`, typedNumberText(product.price), { shouldDirty: true });
     }
   };
 
@@ -408,7 +409,7 @@ export function QuoteForm({
                   />
                   <FieldError id={idOf('description-error')} message={lineErrors?.description?.message} />
                 </div>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
                   <div className="space-y-1.5">
                     <Label htmlFor={idOf('quantity')}>{tf.quantity}</Label>
                     <Input
@@ -442,7 +443,7 @@ export function QuoteForm({
                     />
                     <FieldError id={idOf('discount-error')} message={lineErrors?.discountPercent?.message} />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 md:col-span-2">
                     <Label htmlFor={idOf('tax')}>{tf.taxRate}</Label>
                     <Controller
                       control={form.control}
@@ -526,7 +527,14 @@ export function QuoteForm({
               </li>
             ))}
           </ul>
-          <p className="text-right text-base font-semibold tabular-nums">{formatMoney(totals.total, currency)}</p>
+          <dl className="m-0 ml-auto grid w-fit grid-cols-[auto_auto] gap-x-8 gap-y-1.5 text-sm tabular-nums">
+            <dt className="text-muted-foreground">{tf.subtotal}</dt>
+            <dd className="m-0 text-right">{formatMoney(totals.subtotal, currency)}</dd>
+            <dt className="text-muted-foreground">{tf.tax}</dt>
+            <dd className="m-0 text-right">{formatMoney(totals.tax, currency)}</dd>
+            <dt className="text-base font-semibold">{tf.total}</dt>
+            <dd className="m-0 text-right text-base font-semibold">{formatMoney(totals.total, currency)}</dd>
+          </dl>
         </div>
       }
       onSubmit={(event) => void submit(event)}

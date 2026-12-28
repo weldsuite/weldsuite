@@ -24,6 +24,8 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (key: string) => (key === 'panel_recordings:read' ? state.canWatch : true) }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
+// The page asks before unsaved work is lost; that guard needs a router.
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: ({ dirty }: { dirty: boolean }) => (dirty ? <output data-testid="unsaved" /> : null) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

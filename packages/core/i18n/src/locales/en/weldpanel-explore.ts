@@ -15,6 +15,7 @@ export const weldpanelExplore = {
     numberTooLarge: 'That number is too large',
     operatorBetweenNumberAndName: 'Put an operator between a number and a name',
     unexpectedCharacter: 'Unexpected character "{char}"',
+    seriesRemoved: 'The series used here was removed; put another letter in place of the question mark',
     unmatchedClosingParenthesis: 'Unmatched closing parenthesis',
     expectedOperator: 'Expected an operator',
     formulaTooLong: 'The formula is too long',

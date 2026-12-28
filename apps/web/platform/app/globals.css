@@ -1002,8 +1002,22 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
   width: 100% !important;
   min-width: 0 !important;
 }
-.bn-container .bn-editor [data-content-type="table"] table col:last-child {
-  width: auto !important;
+@media (min-width: 768px) {
+  .bn-container .bn-editor [data-content-type="table"] table col:last-child {
+    width: auto !important;
+  }
+}
+/* On a phone that would squeeze every column to a few letters. There a table
+   keeps the width of its columns (120px for one that was never resized),
+   spans at least the text's width, and scrolls sideways in its wrapper. */
+@media (max-width: 767px) {
+  html .bn-container .bn-editor [data-content-type="table"] table {
+    width: max-content !important;
+    min-width: 100% !important;
+  }
+  .bn-container .bn-editor [data-content-type="table"] table col {
+    width: 120px;
+  }
 }
 
 /* BlockNote table row/column drag handles. The shadcn variant renders them
@@ -1065,6 +1079,13 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
   to {
     opacity: 1;
   }
+}
+
+/* A form whose main buttons sit in the bottom right corner: messages show above
+   them. A message under the mouse stays open, so one that landed on the button
+   just clicked kept the next step's button covered. */
+:root:has([data-bottom-right-actions]) [data-sonner-toaster][data-y-position='bottom'] {
+  --offset-bottom: 140px !important;
 }
 
 /* Printing a page (or saving it as PDF): the page itself, without the menus,

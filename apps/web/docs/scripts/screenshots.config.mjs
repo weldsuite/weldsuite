@@ -87,8 +87,8 @@ const weldformsShot = (file, route, readySelector) => ({
 
 screenshotManifest.push(
   weldformsShot('weldforms-home.png', '', 'text=Customer feedback (NPS)'),
-  weldformsShot('weldforms-builder.png', '/frm_preview_feedback/edit', 'text=Add question'),
-  weldformsShot('weldforms-logic.png', '/frm_preview_feedback/logic', 'text=Otherwise go to'),
+  weldformsShot('weldforms-builder.png', '/frm_preview_feedback/edit', 'text=Hidden fields and variables'),
+  weldformsShot('weldforms-logic.png', '/frm_preview_feedback/logic', 'text=Form opens'),
   weldformsShot('weldforms-design.png', '/frm_preview_feedback/design', 'text=Midnight'),
   weldformsShot('weldforms-respondents.png', '/frm_preview_feedback/settings', 'text=Respondents'),
   weldformsShot('weldforms-share.png', '/frm_preview_event/share', 'text=Public link'),

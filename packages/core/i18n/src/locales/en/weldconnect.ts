@@ -1718,6 +1718,8 @@ export const weldconnect = {
       settingsLabel: 'Settings',
       deleteStep: 'Delete Step',
       addStepAfterCondition: 'Add step after this condition',
+      deleteBranchTitle: 'Delete this step and everything below it?',
+      deleteBranchDescription: 'The steps inside its branches are deleted too: {steps}.',
       addStepAfterLoop: 'Add step after this loop',
       requiredFieldsTitle: 'Required to finish',
       requiredFieldsHint: 'Fill in these fields so this step can run:',
@@ -1946,6 +1948,7 @@ export const weldconnect = {
   // Template editor page
   templateEditorPage: {
     templateNotFound: 'Template not found',
+    back: 'Back to templates',
   },
 
   // Flow editor node labels / controls

@@ -50,6 +50,12 @@ export interface ListToolbarProps {
   /** Primary CTA rendered at the far right. */
   createButton?: ListToolbarCreateButton;
 
+  /**
+   * On a phone, puts the left side on lines of its own above the buttons
+   * instead of letting it scroll sideways: for a page whose controls are all needed.
+   */
+  wrapOnMobile?: boolean;
+
   // ─── Styling ───────────────────────────────────────────────────────────
   className?: string;
 }
@@ -76,6 +82,7 @@ export function ListToolbar({
   leftActionButtons,
   actionButtons,
   createButton,
+  wrapOnMobile = false,
   className,
 }: Readonly<ListToolbarProps>) {
   const labels = useUiLabels();
@@ -96,6 +103,7 @@ export function ListToolbar({
     <div
       className={cn(
         'flex items-center justify-between px-3 md:px-4 h-[53px] border-b border-border',
+        wrapOnMobile && 'max-md:h-auto max-md:min-h-[53px] max-md:flex-wrap max-md:gap-2 max-md:py-2.5',
         className,
       )}
     >
@@ -105,7 +113,12 @@ export function ListToolbar({
         off as the hint, instead of running under the right-hand side. The
         padding keeps their focus rings from being clipped.
       */}
-      <div className="-m-1 flex min-w-0 items-center gap-2 overflow-x-auto p-1 [scrollbar-width:none]">
+      <div
+        className={cn(
+          '-m-1 flex min-w-0 items-center gap-2 overflow-x-auto p-1 [scrollbar-width:none]',
+          wrapOnMobile && 'max-md:basis-full max-md:flex-wrap',
+        )}
+      >
         {leading}
         <div className="hidden md:flex items-center gap-2">
           {filterSlot ??
@@ -139,7 +152,7 @@ export function ListToolbar({
       ) : null}
 
       {/* Keeps its size; the padding leaves a gap after controls that scroll. */}
-      <div className="flex shrink-0 items-center gap-2 pl-3">
+      <div className={cn('flex shrink-0 items-center gap-2 pl-3', wrapOnMobile && 'max-md:max-w-full max-md:flex-wrap max-md:pl-0')}>
         {/* Desktop: Search toggle */}
         {showSearch ? (
           <div className="relative hidden md:flex items-center">

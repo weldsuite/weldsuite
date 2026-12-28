@@ -205,6 +205,7 @@ function FrustrationToolbar({ projectId, range, onRangeChange, compare, onCompar
   const canWatch = useCan('panel_recordings:read');
   return (
     <ListToolbar
+      wrapOnMobile
       leading={
         <>
           <DateRangePicker value={range} onChange={onRangeChange} align="start" />

@@ -88,6 +88,8 @@ export interface KnowledgeSpaceTreeProps {
   spaces: KnowledgeSpace[];
   treesBySpace: Map<string, KnowledgeTreeNode[]>;
   isLoading: boolean;
+  /** Set when the teamspaces or pages could not be loaded: the tree says so and offers to try again. */
+  onRetryLoad?: () => void;
   activePageId: string | null;
   favoritePageIds: Set<string>;
   expandedSpaces: Set<string>;
@@ -126,6 +128,7 @@ export function KnowledgeSpaceTree(props: Readonly<KnowledgeSpaceTreeProps>) {
     spaces,
     treesBySpace,
     isLoading,
+    onRetryLoad,
     activePageId,
     favoritePageIds,
     expandedSpaces,
@@ -153,6 +156,18 @@ export function KnowledgeSpaceTree(props: Readonly<KnowledgeSpaceTreeProps>) {
         <Skeleton className="h-5 w-full" />
         <Skeleton className="h-5 w-full" />
         <Skeleton className="h-5 w-2/3" />
+      </div>
+    );
+  }
+
+  if (onRetryLoad) {
+    const common = getTranslations('common');
+    return (
+      <div role="alert" className="space-y-1.5 px-2 py-1 text-xs text-muted-foreground">
+        <p>{common.labels.loadError}</p>
+        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onRetryLoad}>
+          {common.actions.retry}
+        </Button>
       </div>
     );
   }

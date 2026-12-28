@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { Lock, Plus } from 'lucide-react';
 import type { LegalEntity } from '@weldsuite/app-api-client/schemas/legal-entities';
 import { useCan } from '@weldsuite/permissions/react';
@@ -27,7 +27,7 @@ import { SettingsTableBodySkeleton } from '@/app/settings/skeletons';
 export default function LegalEntitiesSettingsPage() {
   const { t } = useI18n();
   const tl = t.settings.legalEntities;
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const canRead = useCan('legal_entities:read');
   const canCreate = useCan('legal_entities:create');
   // The Status filter: none (or "is Active") lists the active entities, "is

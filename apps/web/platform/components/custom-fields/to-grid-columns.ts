@@ -21,11 +21,11 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { FieldType, GridColumnDef } from '@/components/entity-grid';
 import type { CustomFieldDefinition } from '@/lib/api/domains/settings';
+import { fieldCurrency, storedFileNames } from './field-values';
 
 /**
  * Custom field types -> grid field types. Field types the grid can't render
- * (file, user_ref, entity_ref) fall back to plain 'text' so the value is at
- * least visible as a string.
+ * (file, entity_ref) fall back to plain 'text': a file shows its name.
  */
 const FIELD_TYPE_MAP: Record<string, FieldType> = {
   text: 'text',
@@ -41,7 +41,7 @@ const FIELD_TYPE_MAP: Record<string, FieldType> = {
   currency: 'currency',
   rating: 'rating',
   file: 'text',
-  user_ref: 'text',
+  user_ref: 'member',
   entity_ref: 'text',
 };
 
@@ -89,7 +89,8 @@ export function customFieldsToGridColumns<TEntity>(
     const options = def.fieldType === 'single_select' || def.fieldType === 'multi_select'
       ? (def.options ?? []).map((o) => o.value)
       : undefined;
-    const selectConfig = def.fieldType === 'single_select' && def.options
+    // The labels to show for the stored values.
+    const selectConfig = options && def.options
       ? Object.fromEntries(
           def.options.map((o) => [
             o.value,
@@ -115,6 +116,7 @@ export function customFieldsToGridColumns<TEntity>(
       options,
       selectConfig,
       ...numberRangeOf(def),
+      getCurrency: type === 'currency' ? () => fieldCurrency(def) : undefined,
       onDelete: opts.onDeleteField ? () => opts.onDeleteField?.(def) : undefined,
       getValue: (entity) => {
         const cf = opts.getCustomFields(entity);
@@ -124,6 +126,7 @@ export function customFieldsToGridColumns<TEntity>(
         if (type === 'number' || type === 'currency' || type === 'rating') {
           return raw == null || raw === '' ? null : Number(raw);
         }
+        if (def.fieldType === 'file') return storedFileNames(raw) || null;
         return raw ?? null;
       },
       setValue: (entity, value) => {

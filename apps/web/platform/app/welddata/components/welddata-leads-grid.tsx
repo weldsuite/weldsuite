@@ -321,12 +321,12 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
         </span>
       ) : (
         // Ran successfully but came back empty — say so rather than a bare dash.
-        <span className="text-[13px] text-muted-foreground/60 animate-in fade-in duration-300">
+        <span className="text-[13px] text-muted-foreground animate-in fade-in duration-300">
           {t(emptyCellLabelKey(column, cell))}
         </span>
       );
     } else {
-      content = <span className="text-xs text-muted-foreground/40">{t('welddata.enrich.empty')}</span>;
+      content = <span className="text-xs text-muted-foreground">{t('welddata.enrich.empty')}</span>;
     }
 
     // Double-click anywhere in the cell content opens the full-detail dialog

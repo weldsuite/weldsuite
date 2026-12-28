@@ -1819,6 +1819,8 @@ export const weldconnect = {
       settingsLabel: 'Paramètres',
       deleteStep: 'Supprimer l’étape',
       addStepAfterCondition: 'Ajouter une étape après cette condition',
+      deleteBranchTitle: 'Supprimer cette étape et tout ce qui se trouve en dessous ?',
+      deleteBranchDescription: 'Les étapes de ses branches sont aussi supprimées : {steps}.',
       addStepAfterLoop: 'Ajouter une étape après cette boucle',
       requiredFieldsTitle: 'Requis pour terminer',
       requiredFieldsHint: 'Renseignez ces champs pour que cette étape puisse s’exécuter :',
@@ -2130,6 +2132,7 @@ export const weldconnect = {
   },
   templateEditorPage: {
     templateNotFound: 'Modèle introuvable',
+    back: 'Retour aux modèles',
   },
   flowEditor: {
     branchLabels: {

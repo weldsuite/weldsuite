@@ -167,6 +167,8 @@ export const weldsign = {
       accessCodeHint: 'Communiquez vous-même ce code au signataire, par exemple par téléphone.',
       order: 'Ordre',
       remove: 'Retirer',
+      removeTitle: 'Retirer ce destinataire ?',
+      removeDescription: 'Les champs placés pour « {name} » sont également supprimés.',
       empty: 'Aucun destinataire pour l’instant.',
       saveFailed: 'Impossible d’enregistrer {name}',
       invalidEmail: 'Saisissez une adresse e-mail valide',

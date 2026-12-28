@@ -14,6 +14,7 @@ import {
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { pollMultipleRegistrationStatuses, type DomainPurchaseStatusResponse } from '@/lib/host/domain-purchase-client';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import type { PluralForms } from '@weldsuite/i18n/plural';
 import { Trans } from '@weldsuite/i18n/trans';
@@ -212,6 +213,11 @@ export default function DomainPurchaseSuccessPage() {
   const allFailed = failedCount === totalDomains;
   const timedOut = !isPolling && timedOutCount > 0 && !allCompleted && !allFailed;
   const headerState = getHeaderState(allCompleted, allFailed, timedOut);
+  useBreadcrumbs([
+    { label: t.host.title, href: '/weldhost' },
+    { label: t.host.domains.title, href: '/weldhost/domains' },
+    { label: getHeaderTitle(headerState, ts) },
+  ]);
 
   const getStatusBadge = (status?: string) => {
     switch (status) {

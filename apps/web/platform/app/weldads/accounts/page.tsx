@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Switch } from '@/components/ui/switch';
 import { getTranslations } from '@/lib/i18n';
 import {
@@ -34,6 +35,9 @@ export default function WeldAdsAccountsPage() {
   // The connection comes first, then its accounts: the list is unknown until both are in.
   if (connections.isLoading || (connection && accounts.isLoading)) return <AdsAccountsSkeleton />;
 
+  // Without this a failed request read as "nothing connected".
+  const failed = [connections, accounts].filter((query) => query.isError && !query.data);
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-start justify-between gap-4">
@@ -52,9 +56,11 @@ export default function WeldAdsAccountsPage() {
         )}
       </div>
 
-      {!connection && <p className="text-muted-foreground">{t.noConnection}</p>}
+      {failed.length > 0 && <ErrorState onRetry={() => failed.forEach((query) => void query.refetch())} />}
 
-      {connection && sortedAccounts.length === 0 && (
+      {!connection && failed.length === 0 && <p className="text-muted-foreground">{t.noConnection}</p>}
+
+      {connection && failed.length === 0 && sortedAccounts.length === 0 && (
         <p className="text-muted-foreground">{t.noAccounts}</p>
       )}
 

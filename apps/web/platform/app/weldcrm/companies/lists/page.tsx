@@ -66,15 +66,15 @@ export default function CompanyListsPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+    <div className="w-full space-y-6 p-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold flex items-center gap-2">
             <Building2 className="h-5 w-5" /> {t('sweep.weldcrm.companyLists.title')}
           </h1>
           <p className="text-sm text-muted-foreground">{t('sweep.weldcrm.companyLists.subtitle')}</p>
         </div>
-        <Button onClick={() => setIsNewOpen(true)}>
+        <Button className="shrink-0" onClick={() => setIsNewOpen(true)}>
           <Plus className="h-4 w-4 mr-1" /> {t('sweep.weldcrm.companyLists.newList')}
         </Button>
       </div>

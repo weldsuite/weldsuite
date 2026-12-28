@@ -1,3 +1,6 @@
+/** An amount as it comes from the API or from a calculation. */
+export type WeldbooksAmount = number | string | null | undefined;
+
 let iso4217Codes: Set<string> | null = null;
 
 function supportedIso4217Codes(): Set<string> {
@@ -45,18 +48,28 @@ function usableLocale(locale: string | null | undefined): string | undefined {
  * or malformed locale falls back to the browser's.
  */
 export function formatWeldbooksMoney(
-  value: number | string | null | undefined,
+  value: WeldbooksAmount,
   currency?: string | null,
   locale?: string | null,
+  digits: Pick<Intl.NumberFormatOptions, 'maximumFractionDigits'> = {},
 ): string {
   const code = currency && isSupportedIso4217(currency) ? currency.toUpperCase() : null;
   const loc = usableLocale(locale);
   const amount = Number(value ?? 0);
   const safeAmount = Number.isFinite(amount) ? amount : 0;
   if (!code) {
-    return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(safeAmount);
+    return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2, ...digits }).format(safeAmount);
   }
-  return new Intl.NumberFormat(loc, { style: 'currency', currency: code }).format(safeAmount);
+  return new Intl.NumberFormat(loc, { style: 'currency', currency: code, ...digits }).format(safeAmount);
+}
+
+/** A price per unit: an amount with up to four decimals when it has them (€ 0,125 a piece). */
+export function formatWeldbooksUnitPrice(
+  value: WeldbooksAmount,
+  currency?: string | null,
+  locale?: string | null,
+): string {
+  return formatWeldbooksMoney(value, currency, locale, { maximumFractionDigits: 4 });
 }
 
 /**
@@ -65,7 +78,7 @@ export function formatWeldbooksMoney(
  * value as it came.
  */
 export function formatWeldbooksNumber(
-  value: number | string | null | undefined,
+  value: WeldbooksAmount,
   locale?: string | null,
   maximumFractionDigits = 4,
 ): string {

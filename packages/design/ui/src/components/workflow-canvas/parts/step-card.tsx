@@ -83,7 +83,7 @@ export function StepCard({
             </div>
             <span className="truncate text-sm font-medium leading-5 text-foreground">{title}</span>
           </div>
-          <span className={TYPE_LABEL}>{typeLabel}</span>
+          {typeLabel ? <span className={TYPE_LABEL}>{typeLabel}</span> : null}
         </div>
       )}
       {children}

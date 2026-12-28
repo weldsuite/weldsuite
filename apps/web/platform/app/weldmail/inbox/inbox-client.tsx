@@ -362,7 +362,7 @@ function CollapsedListRowHeader({ email, formatEmailDate, hoverTimeoutRefList, h
       </div>
       <span className={cn(
         "text-xs flex-shrink-0 ml-2 text-right",
-        !email.isRead ? "text-gray-900 dark:text-foreground font-semibold" : "text-gray-400 dark:text-muted-foreground"
+        !email.isRead ? "text-gray-900 dark:text-foreground font-semibold" : "text-muted-foreground"
       )}>
         {formatEmailDate(email.date)}
       </span>
@@ -761,7 +761,7 @@ function EmailBodyContent({ isLoadingEmail, selectedEmail }: Readonly<EmailBodyC
       </div>
     );
   }
-  return <div className="text-gray-400 dark:text-muted-foreground italic">{t.mail.inboxPage.noContent}</div>;
+  return <div className="text-muted-foreground italic">{t.mail.inboxPage.noContent}</div>;
 }
 
 function EmailCard({ clearCompose, hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailTeam, hoveredWeldMailTeamCollapsed, isEmailCollapsed, isLoadingEmail, isReplying, selectedEmail, accountId, setComposeData, setHoveredWeldMailTeam, setHoveredWeldMailTeamCollapsed, setIsEmailCollapsed, setIsReplying, setShowAllRecipients, showAllRecipients }: Readonly<EmailCardProps>) {
@@ -1591,7 +1591,7 @@ function AiAssistantPanel({ aiInput, aiInputRef, aiMessages, chatHistory, curren
                   placeholder={st('sweep.weldmail.aiPanel.typeAMessage')}
                   disabled={false}
                   className={cn(
-                    "w-full resize-none bg-transparent text-base focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:opacity-50 placeholder:text-gray-500 dark:placeholder:text-gray-400 dark:placeholder:text-muted-foreground",
+                    "w-full resize-none bg-transparent text-base focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:opacity-50 placeholder:text-gray-500 dark:placeholder:text-muted-foreground",
                     isAiPanelFullscreen ? "px-3 py-2" : "px-2 py-1"
                   )}
                   rows={1}
@@ -1700,7 +1700,7 @@ function AiAssistantPanel({ aiInput, aiInputRef, aiMessages, chatHistory, curren
                     <Send className={`h-4 w-4 ${
                       aiInput.trim()
                         ? "text-primary-foreground"
-                        : "text-gray-400 dark:text-muted-foreground"
+                        : "text-muted-foreground"
                     }`} />
                   </Button>
                 </div>

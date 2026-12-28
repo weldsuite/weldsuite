@@ -78,23 +78,24 @@ describe('MyTasksTab', () => {
 
   it('shows each task with its state, kind, due date and assignee', () => {
     renderTab();
+    // The state, due date and assignee are in their columns, and under the title for a narrow list.
     const open = rowOf('Sign the contract');
-    expect(within(open).getByText(t.states.open)).toBeInTheDocument();
+    expect(within(open).getAllByText(t.states.open)).toHaveLength(2);
     expect(within(open).getByText(en.weldhr.status.checklistKind.onboarding)).toBeInTheDocument();
-    expect(within(open).getByText(t.you)).toBeInTheDocument();
+    expect(within(open).getAllByText(t.you)).toHaveLength(2);
 
     const overdue = rowOf('Return the laptop');
-    expect(within(overdue).getByText(t.overdue)).toBeInTheDocument();
+    expect(within(overdue).getAllByText(t.overdue)).toHaveLength(2);
     expect(within(overdue).getByText(en.weldhr.status.checklistKind.offboarding)).toBeInTheDocument();
     expect(overdue.querySelector('[title="Hand it to IT"]')).not.toBeNull();
 
     const done = rowOf('Set up email');
-    expect(within(done).getByText(t.states.done)).toBeInTheDocument();
+    expect(within(done).getAllByText(t.states.done)).toHaveLength(2);
     expect(within(done).getByText('—')).toBeInTheDocument();
-    expect(within(done).getByText(en.weldhr.status.assigneeRole.manager)).toBeInTheDocument();
+    expect(within(done).getAllByText(en.weldhr.status.assigneeRole.manager)).toHaveLength(2);
     expect(done.className).toContain('opacity-50');
 
-    expect(within(rowOf('Collect the badge')).getByText(en.weldhr.status.assigneeRole.hr)).toBeInTheDocument();
+    expect(within(rowOf('Collect the badge')).getAllByText(en.weldhr.status.assigneeRole.hr)).toHaveLength(2);
   });
 
   it('lets the employee tick and untick a task they can complete', async () => {
