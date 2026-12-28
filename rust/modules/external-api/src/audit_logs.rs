@@ -22,7 +22,7 @@
 //! Audit rows are never written through the public API: writes answer 405.
 
 use axum::Router;
-use axum::extract::{Path, RawQuery, Request};
+use axum::extract::{Path, RawQuery, Request, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodRouter, get};
@@ -35,15 +35,16 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_core_domain::audit_privacy::{hidden_entries, nameless_description};
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_db::{orm, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence, query_values};
 use weldsuite_schema::tenant::audit_logs;
 
-use crate::ExternalApiState;
 use crate::crud::{Answer, Caller, js_date, ok};
 use crate::list::{ListQuery, Page, cast};
 use crate::session::{ApiSession, bad_request, not_found, unauthorized};
 use crate::simple::scoped;
+use crate::{ExternalApiState, plan_history};
 
 const READ_SCOPE: &str = "audit_logs:read";
 
@@ -110,6 +111,7 @@ fn filters(query: &Query) -> Condition {
     use audit_logs::Column;
     let at = |text: &str| cast(text.to_owned(), "timestamp");
     Condition::all()
+        .add_option(query.shown.clone())
         .add_option(query.action.as_deref().map(|v| Column::Action.eq(v)))
         .add_option(
             query
@@ -192,6 +194,8 @@ struct Query {
     since: Option<String>,
     until: Option<String>,
     ascending: bool,
+    /// What the plan shows of the log.
+    shown: Option<Expr>,
 }
 
 /// `isoTimestamp`'s refinement, `!Number.isNaN(Date.parse(v))`, on a value
@@ -241,6 +245,7 @@ fn read_query(raw: Option<&str>) -> Result<Query, Response> {
         since,
         until,
         ascending: order.as_deref() == Some("asc"),
+        shown: None,
     })
 }
 
@@ -262,9 +267,22 @@ async fn hide_private_names(caller: &Caller, rows: &mut [PublicRow]) -> Result<(
 
 /// `GET /`: a page in `order`, cursor-paged, with the count of everything
 /// the filters match.
-async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
+async fn list(
+    State(state): State<ExternalApiState>,
+    caller: Caller,
+    RawQuery(raw): RawQuery,
+) -> Answer {
+    let history = plan_history(&state, &caller).await;
+    list_shown(caller, &history, raw).await
+}
+
+/// The list, as far back as `history` shows.
+async fn list_shown(caller: Caller, history: &PlanHistory, raw: Option<String>) -> Answer {
     let query = match read_query(raw.as_deref()) {
-        Ok(query) => query,
+        Ok(query) => Query {
+            shown: history.shown(History::AuditLog, audit_logs::Column::CreatedAt),
+            ..query
+        },
         Err(invalid) => return Ok(invalid),
     };
 

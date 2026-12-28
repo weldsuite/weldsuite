@@ -11,15 +11,16 @@
     reason = "test fixtures are written in SQL"
 )]
 
-use axum::extract::{Path, RawQuery};
+use axum::extract::Path;
 use axum::response::Response;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
+use weldsuite_core_domain::plan_history::PlanHistory;
 use weldsuite_db::{PERSONAL_APPLICATION_NAME, PgPool};
 use weldsuite_events::EventContext;
 
-use super::{detail, list};
+use super::{detail, list_shown};
 use crate::crud::{Answer, Caller};
 
 const CLEANUP: &str = "
@@ -63,8 +64,9 @@ async fn data(answer: Answer) -> Value {
 
 /// The entry as the list and the detail show it, which must agree.
 async fn entry(db: &PgPool, user: Option<&str>) -> Value {
-    let query = RawQuery(Some("entityId=fil_avp_1".to_owned()));
-    let rows = data(list(caller(db, user), query).await).await;
+    let query = Some("entityId=fil_avp_1".to_owned());
+    let everything = PlanHistory::default();
+    let rows = data(list_shown(caller(db, user), &everything, query).await).await;
     let one = data(detail(caller(db, user), Path("al_avp_1".to_owned())).await).await;
     assert_eq!(rows, json!([one]));
     one

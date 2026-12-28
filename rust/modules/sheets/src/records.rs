@@ -622,9 +622,14 @@ pub(crate) async fn list_versions(
     sheet_id: &str,
     limit: i64,
     after: Option<&Value>,
+    shown: Option<Expr>,
 ) -> Result<Vec<Value>, DbErr> {
     use sheet_versions::Column;
-    let mut query = sheet_versions::Entity::find().filter(Column::SheetId.eq(sheet_id));
+    let mut query = sheet_versions::Entity::find().filter(
+        Condition::all()
+            .add(Column::SheetId.eq(sheet_id))
+            .add_option(shown),
+    );
     if let Some(last) = after
         && let Some(stamp) = last["createdAt"].as_str()
     {
@@ -647,9 +652,17 @@ pub(crate) async fn list_versions(
     rows.into_iter().map(js).collect()
 }
 
-pub(crate) async fn count_versions(db: &PgPool, sheet_id: &str) -> Result<i64, DbErr> {
+pub(crate) async fn count_versions(
+    db: &PgPool,
+    sheet_id: &str,
+    shown: Option<Expr>,
+) -> Result<i64, DbErr> {
     let count = sheet_versions::Entity::find()
-        .filter(sheet_versions::Column::SheetId.eq(sheet_id))
+        .filter(
+            Condition::all()
+                .add(sheet_versions::Column::SheetId.eq(sheet_id))
+                .add_option(shown),
+        )
         .count(&orm(db))
         .await?;
     Ok(count_of(count))

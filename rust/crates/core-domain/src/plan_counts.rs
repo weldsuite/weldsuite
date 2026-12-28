@@ -34,7 +34,7 @@ use weldsuite_schema::tenant::{
     warehouses, workflows,
 };
 
-use crate::plan_catalogue::{PlanLimits, load_plan_allowances};
+use crate::plan_catalogue::load_own_allowances;
 
 /// Something a plan limits the number of: a key of `PLAN_COUNTS` in
 /// `@weldsuite/app-api-client/schemas/plan-limits`.
@@ -153,20 +153,12 @@ pub struct PlanCounts {
 
 impl PlanCounts {
     pub async fn load(master: &PgPool, workspace_id: &str) -> Result<Self, DbErr> {
-        let (plan, allowances) = load_plan_allowances(master, workspace_id).await?;
-        let private = plan.is_private();
-        // Always enforced, so only what the plan says itself: an unpaid one
-        // would otherwise take the counts of the Free plan for work.
-        let limits = if private {
-            let own = PlanLimits::from_features(&plan.features);
-            own.resolve(true, &own).counts
-        } else {
-            allowances.counts
-        };
+        // Always enforced for private people, so only what their plan's row says.
+        let (plan, allowances) = load_own_allowances(master, workspace_id).await?;
         Ok(Self {
             workspace_id: workspace_id.to_owned(),
-            private,
-            limits,
+            private: plan.is_private(),
+            limits: allowances.counts,
         })
     }
 

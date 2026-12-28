@@ -15,16 +15,17 @@ use weldsuite_catalogs::entity_events::{
     WORKFLOW_WEBHOOK_DELETED, WORKFLOW_WEBHOOK_UPDATED,
 };
 use weldsuite_core_domain::plan_counts::Count;
+use weldsuite_core_domain::plan_history::History;
 use weldsuite_kit::id::generate_id;
 use weldsuite_schema::tenant::{
     workflow_executions, workflow_schedules, workflow_webhooks, workflows,
 };
 
 use crate::crud::{
-    Answer, Caller, created, dates, field, flag, get_live, no_content, now, ok, page, soft_delete,
-    text, to_date, with_updated,
+    Answer, Caller, created, dates, field, flag, get_live, list_query, no_content, now, ok, page,
+    soft_delete, text, to_date, with_updated,
 };
-use crate::list::{always, search_any, when, when_flag};
+use crate::list::{always, list_page_mapped, search_any, when, when_flag};
 use crate::schemas::{
     CREATE_WEBHOOK, LIST_EXECUTIONS, LIST_SCHEDULES, LIST_WEBHOOKS, LIST_WORKFLOWS, UPDATE_WEBHOOK,
 };
@@ -32,7 +33,7 @@ use crate::schemas_gen::{CREATE_SCHEDULE, CREATE_WORKFLOW, UPDATE_SCHEDULE, UPDA
 use crate::session::not_found;
 use crate::simple::scoped;
 use crate::tables_gen::{WORKFLOW_EXECUTIONS, WORKFLOW_SCHEDULES, WORKFLOW_WEBHOOKS, WORKFLOWS};
-use crate::{ExternalApiState, room_for_one_more, zod};
+use crate::{ExternalApiState, plan_history, room_for_one_more, zod};
 
 type S = State<ExternalApiState>;
 
@@ -492,20 +493,28 @@ fn executions_list(f: &Value) -> Condition {
 }
 
 async fn list_executions(
+    State(state): State<ExternalApiState>,
     caller: Caller,
     Path(workflow_id): Path<String>,
     RawQuery(raw): RawQuery,
 ) -> Answer {
     let q = zod::query(&LIST_EXECUTIONS, raw.as_deref())?;
     let filters = json!({ "workflowId": workflow_id, "status": text(&q, "status") });
-    page(
-        &caller.db,
-        executions_list,
-        &WORKFLOW_EXECUTIONS,
-        &q,
-        filters,
-    )
-    .await
+    let mut condition = executions_list(&filters);
+    // What the plan shows: the recent runs, and any that isn't done.
+    if let Some(recent) = plan_history(&state, &caller).await.shown(
+        History::WorkflowRuns,
+        workflow_executions::Column::StartedAt,
+    ) {
+        condition = condition.add(
+            Condition::any()
+                .add(recent)
+                .add(workflow_executions::Column::CompletedAt.is_null()),
+        );
+    }
+    let table = &WORKFLOW_EXECUTIONS;
+    let map = |row| table.js(row);
+    Ok(list_page_mapped(&caller.db, &table.entity, condition, &list_query(&q), map).await?)
 }
 
 async fn get_execution(caller: Caller, Path((_workflow, id)): Path<(String, String)>) -> Answer {

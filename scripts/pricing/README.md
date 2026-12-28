@@ -16,6 +16,26 @@ New workspaces on the hosted install no longer get Free. They start with a
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
 
+## Run order — history limits (2026-12, EU)
+
+How many days of the audit log, workflow runs, chat and document versions a
+plan shows. No row states them yet, so everything shows.
+
+1. **Deploy the code.** Merging to `main` does that on EU.
+2. **Tell the workspaces it concerns first.** There is no counting-only mode:
+   lists and searches get shorter within a minute of the script, and the
+   screens don't say yet that older history exists.
+3. **Run `2026-12-eu-history.sql`** against the EU master (commands in its
+   header; keep its output, which has the old limits). Business+ isn't on the
+   pricing sheet, so the script leaves its row alone.
+
+**Rollback.** Nothing was deleted, so this shows it all again:
+
+```sql
+UPDATE plans SET features = features #- '{limits,historyDays}', updated_at = now()
+ WHERE slug IN ('free', 'starter', 'business', 'enterprise');
+```
+
 ## Run order — count limits (2026-12, EU)
 
 How many email domains, shared mailboxes, DNS zones, active workflows, social

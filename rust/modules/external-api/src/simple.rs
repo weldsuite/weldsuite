@@ -14,9 +14,11 @@ use sea_orm::TransactionTrait;
 use serde_json::{Map, Value};
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_core_domain::plan_counts::Count;
+use weldsuite_core_domain::plan_history::History;
 use weldsuite_db::orm;
 use weldsuite_flow_domain::baselines::moves_agreed_budget;
 use weldsuite_kit::id::generate_id;
+use weldsuite_schema::tenant::chat_messages;
 
 use crate::chat_access::ChatObject;
 use crate::crud::{
@@ -27,7 +29,7 @@ use crate::list::{Filter, list_page_mapped};
 use crate::session::{conflict, not_found, require_scope};
 use crate::table::Table;
 use crate::zod::{self, Parsed, Z};
-use crate::{ExternalApiState, room_for_one_more};
+use crate::{ExternalApiState, plan_history, room_for_one_more};
 
 /// A value a [`Prepare`] hook writes where the new row's id belongs (it is
 /// generated after the hook runs).
@@ -123,7 +125,11 @@ pub(crate) fn mount_with(
     let read = scope_name(spec.scope, "read");
     let write = scope_name(spec.scope, "write");
     let collection = scoped(
-        get(move |caller: Caller, RawQuery(raw): RawQuery| list(spec, access, caller, raw)),
+        get(
+            move |State(state): State<ExternalApiState>,
+                  caller: Caller,
+                  RawQuery(raw): RawQuery| list(spec, access, state, caller, raw),
+        ),
         read,
     )
     .merge(scoped(
@@ -178,13 +184,19 @@ pub(crate) fn filters(spec_filters: &[F], parsed: &Parsed) -> Value {
 async fn list(
     spec: &'static Simple,
     access: Option<ChatObject>,
+    state: ExternalApiState,
     caller: Caller,
     raw: Option<String>,
 ) -> Answer {
     let q = zod::query(spec.list, raw.as_deref())?;
     let filters = filters(spec.filters, &q);
     if let Some(access) = access {
-        let condition = (spec.filter)(&filters).add(access.listed(&caller, &q).await?);
+        let mut condition = (spec.filter)(&filters).add(access.listed(&caller, &q).await?);
+        if access == ChatObject::Messages {
+            let history = plan_history(&state, &caller).await;
+            condition = condition
+                .add_option(history.shown(History::Chat, chat_messages::Column::CreatedAt));
+        }
         let page = list_query(&q);
         let map = |row| spec.table.js(row);
         return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);

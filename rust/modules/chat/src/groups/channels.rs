@@ -33,6 +33,7 @@ use weldsuite_chat_domain::policy::merge_agent_room_policy;
 use weldsuite_chat_domain::publish::object;
 use weldsuite_chat_domain::text::build_message_preview;
 use weldsuite_chat_domain::{can_access_channel, is_channel_moderator, unreadable_record_chat_ids};
+use weldsuite_core_domain::plan_history::{History, PlanHistory};
 use weldsuite_db::{orm, utc_timestamp};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -891,6 +892,7 @@ async fn remove_one(
 /// `GET /:channelId/messages`: top-level messages, `before` older, `after` newer.
 async fn list_messages(
     caller: Caller,
+    history: PlanHistory,
     Path(id): Path<String>,
     RawQuery(raw): RawQuery,
 ) -> Response {
@@ -941,7 +943,11 @@ async fn list_messages(
         let top_level = chat_messages::Entity::find()
             .filter(Column::ChannelId.eq(&id))
             .filter(Column::DeletedAt.is_null())
-            .filter(Column::ParentId.is_null());
+            .filter(
+                Condition::all()
+                    .add(Column::ParentId.is_null())
+                    .add_option(history.shown(History::Chat, Column::CreatedAt)),
+            );
         let page_query = if let Some(after) = after.as_deref() {
             let mut rows = top_level;
             if let Some(at) = cursor_of(after).await? {

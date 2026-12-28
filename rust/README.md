@@ -1977,6 +1977,11 @@ enforced is logged ("[plan-counts] shadow: would have refused one more"). What
 a workspace already has always stays, and a count that can't be read lets the
 request through. A domain bought or registered at WeldSuite is never refused
 for its DNS zone.
+`limits.historyDays` of the plan row (`crates/core-domain/src/plan_history.rs`)
+has no switch: it is how many days of the audit log, workflow runs, chat and
+document versions lists and searches show, on the platform and the public API.
+Nothing is deleted, an item still opens by its own address, and a row that
+doesn't state it shows everything.
 A plan for private people (`audience: personal`) doesn't wait for either
 switch: its meters are always enforced, and so are the counts its plan row
 states.

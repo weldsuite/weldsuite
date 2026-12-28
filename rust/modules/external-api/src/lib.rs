@@ -89,6 +89,7 @@ use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
 use axum::routing::{get, post, put};
 use weldsuite_core_domain::plan_counts::{Count, check_count_as, counts_enforce};
+use weldsuite_core_domain::plan_history::PlanHistory;
 use weldsuite_db::{PgPool, Workspaces};
 use weldsuite_events::EntityEventPublisher;
 use weldsuite_kit::ApiError;
@@ -205,6 +206,11 @@ pub(crate) async fn room_for_one_more(
         counts_enforce(),
     )
     .await
+}
+
+/// How far back the caller's plan shows its histories.
+pub(crate) async fn plan_history(state: &ExternalApiState, caller: &crud::Caller) -> PlanHistory {
+    PlanHistory::load(&master_db_of(state, caller), &caller.session.workspace_id).await
 }
 
 /// The settings [`ExternalApiState::env`] holds (`R2_PUBLIC_URL`: contact

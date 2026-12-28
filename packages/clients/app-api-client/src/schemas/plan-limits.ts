@@ -58,6 +58,13 @@ export const PLAN_COUNTS = [
 export type PlanCount = (typeof PLAN_COUNTS)[number];
 
 /**
+ * Histories a plan may show only the last days of. Lists and searches leave
+ * out what is older; nothing is deleted, so a larger plan brings it back.
+ */
+export const PLAN_HISTORIES = ['audit_log', 'workflow_runs', 'chat', 'versions'] as const;
+export type PlanHistory = (typeof PLAN_HISTORIES)[number];
+
+/**
  * What happens past an allowance: `spend` prepays the next block from the
  * wallet (paid plans), `stop` refuses until the next month (Free).
  */
@@ -108,6 +115,8 @@ export const planLimitsSchema = z.object({
   /** `null` for a meter is unlimited. */
   meters: z.partialRecord(z.enum(PLAN_METERS), planMeterLimitSchema.nullable()).optional(),
   counts: z.partialRecord(z.enum(PLAN_COUNTS), limit).optional(),
+  /** Days of each history the plan shows. */
+  historyDays: z.partialRecord(z.enum(PLAN_HISTORIES), limit).optional(),
   /** Requests a minute on the public API and MCP together (ADR API-019). */
   apiRequestsPerMinute: limit.optional(),
   /** The most recipients the workspace may email in 24 hours, next to the monthly `emails` meter. */
@@ -167,6 +176,8 @@ export const planAllowancesSchema = z.object({
   meters: z.array(planMeterAllowanceSchema),
   /** Every count the plan limits; a count not listed is unlimited. */
   counts: z.array(z.object({ count: z.enum(PLAN_COUNTS), limit: z.number().int() })),
+  /** Days of each history the plan shows; one not listed shows all of it. */
+  historyDays: z.partialRecord(z.enum(PLAN_HISTORIES), z.number().int()).optional(),
   analytics: analyticsAllowancesSchema,
 });
 export type PlanAllowances = z.infer<typeof planAllowancesSchema>;

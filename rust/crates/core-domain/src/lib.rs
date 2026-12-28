@@ -36,6 +36,7 @@ pub mod personal_addresses;
 pub mod plan_catalogue;
 pub mod plan_counts;
 pub mod plan_extras;
+pub mod plan_history;
 pub mod plan_limits;
 pub mod plan_terms;
 pub mod retention;
