@@ -1104,11 +1104,29 @@ async fn an_item_lists_the_merged_pull_requests_that_name_it() {
     .fetch_one(&db)
     .await
     .expect("number");
-    for (pull, (key, title, branch, merged)) in (1_i32..).zip([
-        ("mpr_a", format!("feat: x (TASK-{number})"), "main-x", true),
-        ("mpr_b", "Fix".to_owned(), "task-NR-fix", true),
-        ("mpr_c", format!("TASK-{number} open"), "x", false),
-        ("mpr_d", format!("TASK-{number}0 other"), "x", true),
+    for (key, removed) in [("mrp", false), ("mrp_gone", true)] {
+        sqlx::query(
+            "insert into merge_repositories (id, connection_id, provider, external_id, full_name, \
+             created_by_user_id, deleted_at) values ($1, $1, 'github', $1, $1, 'user', case when $2 then now() end)",
+        )
+        .bind(fx.id(key))
+        .bind(removed)
+        .execute(&db)
+        .await
+        .expect("repository");
+    }
+    for (pull, (key, repository, title, branch, merged)) in (1_i32..).zip([
+        (
+            "mpr_a",
+            "mrp",
+            format!("feat: x (TASK-{number})"),
+            "main-x",
+            true,
+        ),
+        ("mpr_b", "mrp", "Fix".to_owned(), "task-NR-fix", true),
+        ("mpr_c", "mrp", format!("TASK-{number} open"), "x", false),
+        ("mpr_d", "mrp", format!("TASK-{number}0 other"), "x", true),
+        ("mpr_e", "mrp_gone", format!("TASK-{number}"), "x", true),
     ]) {
         sqlx::query(
             "insert into merge_pull_requests (id, repository_id, provider, external_id, number, \
@@ -1117,7 +1135,7 @@ async fn an_item_lists_the_merged_pull_requests_that_name_it() {
              now(), case when $5 then now() end)",
         )
         .bind(fx.id(key))
-        .bind(fx.id("mrp"))
+        .bind(fx.id(repository))
         .bind(title)
         .bind(branch.replace("NR", &number.to_string()))
         .bind(merged)
