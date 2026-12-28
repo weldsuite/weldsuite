@@ -25,6 +25,8 @@ mod odoo_push;
 mod pick_lists;
 mod pickers;
 mod picking;
+#[cfg(test)]
+mod picking_tests;
 mod po_actions;
 mod po_guard;
 mod po_number;

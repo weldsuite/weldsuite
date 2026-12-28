@@ -193,7 +193,8 @@ struct Planned {
     location_id: Option<String>,
     lot_number: Option<String>,
     expiry_date: Option<String>,
-    /// The line's unit price: the cost the stock comes in at.
+    /// The line's unit price less its discount: the cost the stock comes in
+    /// at.
     unit_cost: Option<f64>,
 }
 
@@ -217,6 +218,17 @@ fn truthy(row: &Value, key: &str) -> Option<String> {
 fn remaining(line: &Value) -> i64 {
     let int = |key: &str| line[key].as_i64().unwrap_or(0);
     (int("quantityOrdered") - int("quantityReceived") - int("quantityRejected")).max(0)
+}
+
+/// What one unit of a line costs: its price less the line's discount
+/// percentage, before tax.
+fn unit_cost(line: &Value) -> Option<f64> {
+    let number = |key: &str| line[key].as_str().and_then(|text| text.parse::<f64>().ok());
+    let price = number("unitPrice")?;
+    Some(match number("discountPercent") {
+        Some(discount) if discount > 0.0 => (price * (100.0 - discount) * 100.0).round() / 10_000.0,
+        _ => price,
+    })
 }
 
 /// Check the body's lines against the purchase order's `lines` (rows as
@@ -258,9 +270,7 @@ fn plan_receipt(lines: &[Value], input: &[LineIn]) -> Result<Vec<Planned>, Strin
                 .or_else(|| truthy(line, "destinationLocationId")),
             lot_number: line_in.lot_number.clone(),
             expiry_date: line_in.expiry_date.clone(),
-            unit_cost: line["unitPrice"]
-                .as_str()
-                .and_then(|price| price.parse::<f64>().ok()),
+            unit_cost: unit_cost(line),
         });
     }
     if !planned.iter().any(Planned::counts) {
@@ -846,6 +856,18 @@ mod tests {
         assert!(plan[0].posts());
         assert!(!plan[1].posts());
         assert!(plan[1].counts());
+    }
+
+    #[test]
+    fn stock_comes_in_at_the_price_less_the_discount() {
+        let mut discounted = line("poi_1", Some("prod_1"), 10, 0, 0);
+        assert_eq!(unit_cost(&discounted), Some(2.5));
+        discounted["discountPercent"] = json!("0.00");
+        assert_eq!(unit_cost(&discounted), Some(2.5));
+        discounted["discountPercent"] = json!("20.00");
+        assert_eq!(unit_cost(&discounted), Some(2.0));
+        let plan = plan_receipt(&[discounted], &[line_in("poi_1", 1, 0)]).expect("plan");
+        assert_eq!(plan[0].unit_cost, Some(2.0));
     }
 
     #[test]

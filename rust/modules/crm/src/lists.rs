@@ -250,7 +250,7 @@ fn list_filters(on: [bool; 3], search: Option<&String>, kind: Option<&String>) -
     if on[1]
         && let Some(search) = search
     {
-        filters = filters.add(Column::Name.like(search.as_str()));
+        filters = filters.add(Column::Name.ilike(search.as_str()));
     }
     if on[2]
         && let Some(kind) = kind
@@ -280,7 +280,7 @@ async fn run_list(caller: &Caller, q: ListQuery) -> Answer {
         .search
         .as_ref()
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(s));
     let kind = q.kind.clone();
     // Count: with a cursor given, the last condition is dropped
     // (`conditions.slice(0, -1)`), found or not.

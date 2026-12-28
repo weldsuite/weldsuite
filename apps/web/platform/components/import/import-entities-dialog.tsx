@@ -60,7 +60,7 @@ import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/al
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { Dropzone } from '@weldsuite/ui/components/dropzone';
 import { coerceScalar, type ImportValueType } from './import-value';
-import { readImportRows } from './import-file';
+import { readImportRows } from '@/lib/read-import-rows';
 import { asText } from '@weldsuite/text';
 
 export interface ImportFieldDef {

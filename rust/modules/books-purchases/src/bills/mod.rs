@@ -217,13 +217,13 @@ fn bills_where(
         let named = sea_orm::sea_query::Query::select()
             .column(parties::Column::Id)
             .from(parties::Entity)
-            .and_where(parties::Column::DisplayName.like(search))
+            .and_where(parties::Column::DisplayName.ilike(search))
             .to_owned();
         condition = condition.add(
             Condition::any()
-                .add(bills::Column::BillNumber.like(search))
-                .add(bills::Column::ContactName.like(search))
-                .add(bills::Column::ExternalReference.like(search))
+                .add(bills::Column::BillNumber.ilike(search))
+                .add(bills::Column::ContactName.ilike(search))
+                .add(bills::Column::ExternalReference.ilike(search))
                 .add(bills::Column::ContactId.in_subquery(named)),
         );
     }
@@ -243,7 +243,7 @@ async fn list_bills(caller: &Caller, q: &Query) -> Reply {
     };
     let from = date_filter(q, "from")?;
     let to = date_filter(q, "to")?;
-    let search = q.present("search").map(|s| format!("%{s}%"));
+    let search = q.present("search").map(weldsuite_kit::contains_pattern);
     let listed = || {
         bills_where(
             &entity_id,

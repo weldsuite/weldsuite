@@ -455,11 +455,11 @@ async fn list_accounts(db: &PgPool, entity_id: &str, q: &Query) -> Result<Vec<Va
     if let Some(parent) = q.present("parentAccountId") {
         filters = filters.add(Column::ParentAccountId.eq(parent));
     }
-    if let Some(search) = q.present("search").map(|s| format!("%{s}%")) {
+    if let Some(search) = q.present("search").map(weldsuite_kit::contains_pattern) {
         filters = filters.add(
             Condition::any()
-                .add(Column::Code.like(search.as_str()))
-                .add(Column::Name.like(search.as_str())),
+                .add(Column::Code.ilike(search.as_str()))
+                .add(Column::Name.ilike(search.as_str())),
         );
     }
     accounts::Entity::find()

@@ -2499,6 +2499,7 @@
   "This provider does not support issue sync": "Este proveedor no admite la sincronización de incidencias",
   "This provider has no issue sync: only \"off\" is accepted": "Este proveedor no tiene sincronización de incidencias: solo se acepta \"off\"",
   "This publishable key cannot be used from this origin": "Esta clave pública no se puede usar desde este origen",
+  "This putaway task is already completed or cancelled": "Esta tarea de ubicación ya está completada o cancelada",
   "This range is older than the history your plan includes.": "Este periodo es anterior al historial que incluye tu plan.",
   "This record is managed by WeldReach. Disconnect the domain in WeldReach first.": "WeldReach gestiona este registro. Desconecta primero el dominio en WeldReach.",
   "This release is already out": "Esta versión ya está publicada",

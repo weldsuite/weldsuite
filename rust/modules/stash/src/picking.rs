@@ -5,15 +5,17 @@
 //! is called when the labels are created, before shipping, in `shipping/`)
 //! and cancel.
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use sea_orm::sea_query::{Expr, Func, NullOrdering, Order};
 use sea_orm::{
-    ActiveValue, ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QueryOrder, QuerySelect,
+    ActiveValue, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, JoinType,
+    QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{OrmConn, PgPool};
 use weldsuite_kit::generate_id;
 use weldsuite_kit::validation::js_trim;
 use weldsuite_schema::tenant::{
@@ -21,7 +23,7 @@ use weldsuite_schema::tenant::{
     warehouse_locations, warehouses,
 };
 
-use crate::args::{millis, now_stamped, table_rows};
+use crate::args::{millis, now_stamped, table_rows_on};
 use crate::js::{int, text, time_number, truthy};
 use crate::ledger::{
     Issue, LedgerError, allocate_stock, issue_allocated_stock, release_allocation,
@@ -60,6 +62,13 @@ impl std::fmt::Display for PickError {
 impl From<DbErr> for PickError {
     fn from(error: DbErr) -> Self {
         Self::Database(error)
+    }
+}
+
+/// A transaction that fails to begin or commit (`atomically_with`).
+impl From<sqlx::Error> for PickError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Database(weldsuite_db::orm_error(error))
     }
 }
 
@@ -110,8 +119,8 @@ fn line_requires_carrier(value: Option<i32>) -> bool {
 }
 
 /// `orderRequiresCarrier`.
-pub(crate) async fn order_requires_carrier(
-    db: &PgPool,
+pub(crate) async fn order_requires_carrier<C: ConnectionTrait>(
+    db: &C,
     order_id: Option<&str>,
 ) -> Result<bool, DbErr> {
     let Some(order_id) = order_id else {
@@ -122,7 +131,7 @@ pub(crate) async fn order_requires_carrier(
         .column(order_items::Column::RequiresShipping)
         .filter(order_items::Column::OrderId.eq(order_id))
         .into_tuple()
-        .all(&orm(db))
+        .all(db)
         .await?;
     if lines.is_empty() {
         return Ok(true);
@@ -131,8 +140,8 @@ pub(crate) async fn order_requires_carrier(
 }
 
 /// `writeActivity`.
-async fn write_activity(
-    db: &PgPool,
+async fn write_activity<C: ConnectionTrait>(
+    db: &C,
     activity_type: &str,
     entity_id: &str,
     user_id: Option<&str>,
@@ -152,7 +161,7 @@ async fn write_activity(
         "createdAt": crate::now(),
     });
     ACTIVITY_LOGS
-        .insert(
+        .insert_on(
             db,
             crate::putaway::values_of(&ACTIVITY_LOGS, &row),
             &["createdAt"],
@@ -162,23 +171,50 @@ async fn write_activity(
 }
 
 /// `loadPickList`: the live row.
-pub(crate) async fn load_pick_list(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
-    PICK_LISTS.find_live(db, id).await
+pub(crate) async fn load_pick_list<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+) -> Result<Option<Value>, DbErr> {
+    PICK_LISTS.find_live_on(db, id).await
 }
 
 /// `loadItems`: the lines, in pick order.
-pub(crate) async fn load_items(db: &PgPool, pick_list_id: &str) -> Result<Vec<Value>, DbErr> {
+pub(crate) async fn load_items<C: ConnectionTrait>(
+    db: &C,
+    pick_list_id: &str,
+) -> Result<Vec<Value>, DbErr> {
     use pick_list_items::{Column, Entity};
     let mut select = PICK_LIST_ITEMS.entity.select();
     select
         .and_where(Column::PickListId.eq(pick_list_id))
         .order_by((Entity, Column::PickSequence), Order::Asc)
         .order_by((Entity, Column::CreatedAt), Order::Asc);
-    table_rows(db, &PICK_LIST_ITEMS, &select).await
+    table_rows_on(db, &PICK_LIST_ITEMS, &select).await
+}
+
+/// [`load_pick_list`], locked until the transaction ends. An action moves
+/// stock by what the list says, so a second click, or a second picker, waits
+/// here and then reads the status the first one left.
+async fn lock_pick_list<C: ConnectionTrait>(db: &C, id: &str) -> Result<Option<Value>, DbErr> {
+    let locked: Option<String> = pick_lists::Entity::find()
+        .select_only()
+        .column(pick_lists::Column::Id)
+        .filter(pick_lists::Column::Id.eq(id))
+        .lock_exclusive()
+        .into_tuple()
+        .one(db)
+        .await?;
+    match locked {
+        Some(id) => load_pick_list(db, &id).await,
+        None => Ok(None),
+    }
 }
 
 /// `getPickListWithItems`.
-pub(crate) async fn with_items(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
+pub(crate) async fn with_items<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+) -> Result<Option<Value>, DbErr> {
     let Some(row) = load_pick_list(db, id).await? else {
         return Ok(None);
     };
@@ -192,6 +228,7 @@ pub(crate) async fn with_items(db: &PgPool, id: &str) -> Result<Option<Value>, D
 }
 
 /// What `generatePickList` takes.
+#[derive(Clone)]
 pub(crate) struct Generate {
     pub(crate) order_id: String,
     pub(crate) warehouse_id: Option<String>,
@@ -202,9 +239,11 @@ pub(crate) struct Generate {
 }
 
 /// Requested warehouse, else the default one, else any live warehouse.
-async fn resolve_warehouse(db: &PgPool, requested: Option<&str>) -> Result<String, PickError> {
+async fn resolve_warehouse<C: ConnectionTrait>(
+    db: &C,
+    requested: Option<&str>,
+) -> Result<String, PickError> {
     use warehouses::{Column, Entity};
-    let db = &orm(db);
     let live = || {
         Entity::find()
             .select_only()
@@ -263,9 +302,10 @@ type Bucket = (
     Option<i32>,
 );
 
-/// The order's fulfillment and approval status.
-async fn order_statuses(
-    db: &PgPool,
+/// The order's fulfillment and approval status. The order is locked, so two
+/// people cannot make a pick list for it at the same time.
+async fn order_statuses<C: ConnectionTrait>(
+    db: &C,
     order_id: &str,
 ) -> Result<Option<(Option<String>, Option<String>)>, DbErr> {
     orders::Entity::find()
@@ -276,13 +316,17 @@ async fn order_statuses(
         ])
         .filter(orders::Column::Id.eq(order_id))
         .filter(orders::Column::DeletedAt.is_null())
+        .lock_exclusive()
         .into_tuple()
-        .one(&orm(db))
+        .one(db)
         .await
 }
 
 /// An open pick list (`pending` up to `packed`) of the order.
-async fn open_pick_list(db: &PgPool, order_id: &str) -> Result<Option<String>, DbErr> {
+async fn open_pick_list<C: ConnectionTrait>(
+    db: &C,
+    order_id: &str,
+) -> Result<Option<String>, DbErr> {
     use pick_lists::{Column, Entity};
     Entity::find()
         .select_only()
@@ -294,25 +338,37 @@ async fn open_pick_list(db: &PgPool, order_id: &str) -> Result<Option<String>, D
             Expr::val(json!([order_id])),
         ))
         .into_tuple()
-        .one(&orm(db))
+        .one(db)
         .await
 }
 
 /// The best bucket that can cover `remaining` units of the line: on a
-/// primary pick location first, then by picking sequence (none last).
-async fn best_bucket(
-    db: &PgPool,
+/// primary pick location first, then by picking sequence (none last). `taken`
+/// is what the lines before this one take from each bucket.
+async fn best_bucket<C: ConnectionTrait>(
+    db: &C,
     product: &str,
     warehouse_id: &str,
     variant: Option<&str>,
     remaining: i64,
+    taken: &HashMap<String, i64>,
 ) -> Result<Option<Bucket>, DbErr> {
     use inventory::Column;
     use sea_orm::ExprTrait as _;
-    let available = Column::QuantityOnHand.into_expr().sub(Func::coalesce([
-        Column::QuantityAllocated.into_expr(),
-        Expr::val(0),
-    ]));
+    let available = || {
+        Column::QuantityOnHand.into_expr().sub(Func::coalesce([
+            Column::QuantityAllocated.into_expr(),
+            Expr::val(0),
+        ]))
+    };
+    let mut enough = Condition::all().add(available().gte(remaining));
+    for (bucket, units) in taken {
+        enough = enough.add(
+            Condition::any()
+                .add(Column::Id.ne(bucket.as_str()))
+                .add(available().gte(remaining + units)),
+        );
+    }
     inventory::Entity::find()
         .select_only()
         .columns([Column::Id, Column::LocationId])
@@ -329,7 +385,7 @@ async fn best_bucket(
         .filter(Column::ProductId.eq(product))
         .filter(Column::WarehouseId.eq(warehouse_id))
         .filter(Column::DeletedAt.is_null())
-        .filter(available.gte(remaining))
+        .filter(enough)
         .filter(Column::VariantId.eq(variant))
         .order_by(
             Into::<Expr>::into(
@@ -343,14 +399,24 @@ async fn best_bucket(
             NullOrdering::Last,
         )
         .into_tuple()
-        .one(&orm(db))
+        .one(db)
         .await
+}
+
+/// [`generate_on`] in one transaction: a line that cannot be allocated leaves
+/// no pick list behind and no stock reserved.
+pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, PickError> {
+    let params = params.clone();
+    weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move { generate_on(&OrmConn::new(conn), &params).await })
+    })
+    .await
 }
 
 /// `generatePickList`: one line per shippable order item, each from the
 /// best bucket that can cover it; the stock is allocated.
 #[allow(clippy::too_many_lines)] // one statement per step, as the TypeScript
-pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, PickError> {
+async fn generate_on<C: ConnectionTrait>(db: &C, params: &Generate) -> Result<Value, PickError> {
     let Some((fulfillment, approval)) = order_statuses(db, &params.order_id).await? else {
         return Err(pick(
             "ORDER_NOT_FOUND",
@@ -380,7 +446,7 @@ pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, Pi
     let warehouse_id = resolve_warehouse(db, params.warehouse_id.as_deref()).await?;
     // Nothing is picked or allocated in a warehouse another system owns
     // (ADR STASH-010); refused before the pick list is written.
-    if crate::ledger::warehouse_is_managed(db, &warehouse_id).await? {
+    if crate::ledger::warehouse_managed_on(db, &warehouse_id).await? {
         return Err(PickError::Ledger(crate::ledger::managed_warehouse()));
     }
     if let Some(open) = open_pick_list(db, &params.order_id).await? {
@@ -403,7 +469,7 @@ pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, Pi
         ])
         .filter(order_items::Column::OrderId.eq(params.order_id.as_str()))
         .into_tuple()
-        .all(&orm(db))
+        .all(db)
         .await?;
     let shippable: Vec<_> = lines
         .into_iter()
@@ -432,11 +498,13 @@ pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, Pi
     let mut rows: Vec<(i64, pick_list_items::ActiveModel, String, i64)> = Vec::new();
     let mut sequence = 0_i64;
     let mut total_quantity = 0_i64;
+    let mut taken: HashMap<String, i64> = HashMap::new();
     for (line_id, product, variant, sku, name, quantity, fulfilled, _) in &shippable {
         let remaining = i64::from(*quantity) - i64::from(fulfilled.unwrap_or(0));
         let product = product.clone().unwrap_or_default();
         let variant_key = variant.as_deref().filter(|variant| !variant.is_empty());
-        let bucket = best_bucket(db, &product, &warehouse_id, variant_key, remaining).await?;
+        let bucket =
+            best_bucket(db, &product, &warehouse_id, variant_key, remaining, &taken).await?;
         let Some((inventory_id, location_id, location_code, lot, batch, expiry, picking_sequence)) =
             bucket
         else {
@@ -448,6 +516,7 @@ pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, Pi
         };
         sequence += 1;
         total_quantity += remaining;
+        *taken.entry(inventory_id.clone()).or_default() += remaining;
         let pick_sequence = picking_sequence.map_or(sequence, i64::from);
         let row = pick_list_items::ActiveModel {
             id: ActiveValue::Set(generate_id("pli")),
@@ -507,14 +576,14 @@ pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, Pi
         "updatedAt": now,
     });
     PICK_LISTS
-        .insert(
+        .insert_on(
             db,
             crate::putaway::values_of(&PICK_LISTS, &list),
             &["assignedAt", "createdAt", "updatedAt"],
         )
         .await?;
     pick_list_items::Entity::insert_many(items)
-        .exec_without_returning(&orm(db))
+        .exec_without_returning(db)
         .await?;
     for (inventory, quantity) in &allocations {
         if !inventory.is_empty() && *quantity != 0 {
@@ -526,7 +595,7 @@ pub(crate) async fn generate(db: &PgPool, params: &Generate) -> Result<Value, Pi
             .col_expr(orders::Column::FulfillmentStatus, Expr::value("picking"))
             .col_expr(orders::Column::UpdatedAt, Expr::value(stamp))
             .filter(orders::Column::Id.eq(params.order_id.as_str()))
-            .exec(&orm(db))
+            .exec(db)
             .await?;
     }
     Ok(json!({
@@ -543,8 +612,8 @@ fn out_of_range(what: &str) -> DbErr {
 }
 
 /// `assignPickList`.
-pub(crate) async fn assign(
-    db: &PgPool,
+pub(crate) async fn assign<C: ConnectionTrait>(
+    db: &C,
     id: &str,
     assigned_to: Option<&str>,
     assigned_to_name: Option<&str>,
@@ -574,13 +643,16 @@ pub(crate) async fn assign(
         .col_expr(pick_lists::Column::Status, Expr::value(next))
         .col_expr(pick_lists::Column::UpdatedAt, Expr::value(now))
         .filter(pick_lists::Column::Id.eq(id))
-        .exec(&orm(db))
+        .exec(db)
         .await?;
     Ok(Some(json!({ "id": id, "status": next })))
 }
 
 /// `startPickList`.
-pub(crate) async fn start(db: &PgPool, id: &str) -> Result<Option<Value>, PickError> {
+pub(crate) async fn start<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+) -> Result<Option<Value>, PickError> {
     let Some(row) = load_pick_list(db, id).await? else {
         return Ok(None);
     };
@@ -599,7 +671,7 @@ pub(crate) async fn start(db: &PgPool, id: &str) -> Result<Option<Value>, PickEr
 }
 
 /// `status: 'in_progress', startedAt: row.startedAt ?? now`.
-async fn mark_in_progress(db: &PgPool, id: &str) -> Result<(), DbErr> {
+async fn mark_in_progress<C: ConnectionTrait>(db: &C, id: &str) -> Result<(), DbErr> {
     use pick_lists::Column;
     let now = weldsuite_db::utc_now();
     pick_lists::Entity::update_many()
@@ -610,7 +682,7 @@ async fn mark_in_progress(db: &PgPool, id: &str) -> Result<(), DbErr> {
         )
         .col_expr(Column::UpdatedAt, Expr::value(now))
         .filter(Column::Id.eq(id))
-        .exec(&orm(db))
+        .exec(db)
         .await
         .map(|_| ())
 }
@@ -634,8 +706,10 @@ fn scan_codes(codes: Option<(Option<String>, Option<String>)>) -> Vec<String> {
 }
 
 /// `barcodesForItem`: the location and product codes a scan may match.
-async fn barcodes_for_item(db: &PgPool, item: &Value) -> Result<(Vec<String>, Vec<String>), DbErr> {
-    let db = &orm(db);
+async fn barcodes_for_item<C: ConnectionTrait>(
+    db: &C,
+    item: &Value,
+) -> Result<(Vec<String>, Vec<String>), DbErr> {
     let mut location = Vec::new();
     if let Some(code) = truthy(item, "locationCode") {
         location.push(normalize_scan(code));
@@ -686,6 +760,7 @@ async fn barcodes_for_item(db: &PgPool, item: &Value) -> Result<(Vec<String>, Ve
 }
 
 /// What `confirmPickItem` takes.
+#[derive(Clone)]
 pub(crate) struct Confirm {
     pub(crate) pick_list_id: String,
     pub(crate) item_id: String,
@@ -696,10 +771,22 @@ pub(crate) struct Confirm {
     pub(crate) user_id: String,
 }
 
+/// [`confirm_on`] in one transaction.
+pub(crate) async fn confirm(db: &PgPool, params: &Confirm) -> Result<Option<Value>, PickError> {
+    let params = params.clone();
+    weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move { confirm_on(&OrmConn::new(conn), &params).await })
+    })
+    .await
+}
+
 /// `confirmPickItem`: a scan-confirmed line; a short pick releases the rest.
 #[allow(clippy::too_many_lines)] // one statement per step, as the TypeScript
-pub(crate) async fn confirm(db: &PgPool, params: &Confirm) -> Result<Option<Value>, PickError> {
-    let Some(list) = load_pick_list(db, &params.pick_list_id).await? else {
+async fn confirm_on<C: ConnectionTrait>(
+    db: &C,
+    params: &Confirm,
+) -> Result<Option<Value>, PickError> {
+    let Some(list) = lock_pick_list(db, &params.pick_list_id).await? else {
         return Ok(None);
     };
     if !["pending", "assigned", "in_progress"].contains(&status_of(&list)) {
@@ -715,7 +802,7 @@ pub(crate) async fn confirm(db: &PgPool, params: &Confirm) -> Result<Option<Valu
             .and_where(Column::Id.eq(params.item_id.as_str()))
             .and_where(Column::PickListId.eq(params.pick_list_id.as_str()))
             .limit(1);
-        table_rows(db, &PICK_LIST_ITEMS, &select).await?
+        table_rows_on(db, &PICK_LIST_ITEMS, &select).await?
     };
     let Some(item) = item.into_iter().next() else {
         return Err(pick("ITEM_NOT_FOUND", "Pick list item not found"));
@@ -770,7 +857,7 @@ pub(crate) async fn confirm(db: &PgPool, params: &Confirm) -> Result<Option<Valu
             .col_expr(Column::PickedBy, Expr::value(params.user_id.as_str()))
             .col_expr(Column::UpdatedAt, Expr::value(now))
             .filter(Column::Id.eq(item_id.as_str()))
-            .exec(&orm(db))
+            .exec(db)
             .await?;
     }
     if let Some(inventory) = truthy(&item, "inventoryId")
@@ -802,7 +889,7 @@ pub(crate) async fn confirm(db: &PgPool, params: &Confirm) -> Result<Option<Valu
             Expr::value(weldsuite_db::utc_now()),
         )
         .filter(pick_lists::Column::Id.eq(list_id.as_str()))
-        .exec(&orm(db))
+        .exec(db)
         .await?;
     let label = truthy(&item, "sku")
         .or_else(|| text(&item, "name"))
@@ -825,13 +912,26 @@ pub(crate) async fn confirm(db: &PgPool, params: &Confirm) -> Result<Option<Valu
     })))
 }
 
-/// `completePickList`.
+/// [`complete_on`] in one transaction.
 pub(crate) async fn complete(
     db: &PgPool,
     id: &str,
     user_id: &str,
 ) -> Result<Option<Value>, PickError> {
-    let Some(list) = load_pick_list(db, id).await? else {
+    let (id, user_id) = (id.to_owned(), user_id.to_owned());
+    weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move { complete_on(&OrmConn::new(conn), &id, &user_id).await })
+    })
+    .await
+}
+
+/// `completePickList`.
+async fn complete_on<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+    user_id: &str,
+) -> Result<Option<Value>, PickError> {
+    let Some(list) = lock_pick_list(db, id).await? else {
         return Ok(None);
     };
     if !["pending", "assigned", "in_progress"].contains(&status_of(&list)) {
@@ -860,7 +960,7 @@ pub(crate) async fn complete(
         .col_expr(pick_lists::Column::CompletedAt, Expr::value(now))
         .col_expr(pick_lists::Column::UpdatedAt, Expr::value(now))
         .filter(pick_lists::Column::Id.eq(id))
-        .exec(&orm(db))
+        .exec(db)
         .await?;
     write_activity(
         db,
@@ -915,7 +1015,10 @@ type Contact = (
 /// The order a pick list ships, as the routes read it: `{ orderNumber,
 /// customerName, customerEmail, customerPhone, shippingAddress,
 /// trackingNumber, trackingUrl, shippingCarrier }`.
-pub(crate) async fn order_contact(db: &PgPool, order_id: &str) -> Result<Option<Value>, DbErr> {
+pub(crate) async fn order_contact<C: ConnectionTrait>(
+    db: &C,
+    order_id: &str,
+) -> Result<Option<Value>, DbErr> {
     use orders::Column;
     let row: Option<Contact> = orders::Entity::find()
         .select_only()
@@ -931,7 +1034,7 @@ pub(crate) async fn order_contact(db: &PgPool, order_id: &str) -> Result<Option<
         ])
         .filter(Column::Id.eq(order_id))
         .into_tuple()
-        .one(&orm(db))
+        .one(db)
         .await?;
     Ok(row.map(
         |(number, name, email, phone, address, tracking, url, carrier)| {
@@ -974,10 +1077,23 @@ pub(crate) fn recipient(order: Option<&Value>) -> Value {
     })
 }
 
+/// [`pack_on`] in one transaction.
+pub(crate) async fn pack(db: &PgPool, id: &str, user_id: &str) -> Result<Option<Value>, PickError> {
+    let (id, user_id) = (id.to_owned(), user_id.to_owned());
+    weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move { pack_on(&OrmConn::new(conn), &id, &user_id).await })
+    })
+    .await
+}
+
 /// `packPickList`: a draft parcel for the order's recipient.
 #[allow(clippy::too_many_lines)] // one statement per step, as the TypeScript
-pub(crate) async fn pack(db: &PgPool, id: &str, user_id: &str) -> Result<Option<Value>, PickError> {
-    let Some(list) = load_pick_list(db, id).await? else {
+async fn pack_on<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+    user_id: &str,
+) -> Result<Option<Value>, PickError> {
+    let Some(list) = lock_pick_list(db, id).await? else {
         return Ok(None);
     };
     if status_of(&list) == "packed"
@@ -1063,7 +1179,7 @@ pub(crate) async fn pack(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
         "updatedAt": now,
     });
     PARCELS
-        .insert(
+        .insert_on(
             db,
             crate::putaway::values_of(&PARCELS, &parcel),
             &["createdAt", "updatedAt"],
@@ -1079,7 +1195,7 @@ pub(crate) async fn pack(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
         )
         .col_expr(pick_lists::Column::UpdatedAt, Expr::value(stamp))
         .filter(pick_lists::Column::Id.eq(id))
-        .exec(&orm(db))
+        .exec(db)
         .await?;
     write_activity(
         db,
@@ -1096,11 +1212,25 @@ pub(crate) async fn pack(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
     ))
 }
 
+/// [`ship_on`] in one transaction: a line that cannot be issued leaves the
+/// stock of the lines before it where it was, so shipping again counts once.
+pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<Value>, PickError> {
+    let (id, user_id) = (id.to_owned(), user_id.to_owned());
+    weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move { ship_on(&OrmConn::new(conn), &id, &user_id).await })
+    })
+    .await
+}
+
 /// `shipPickList`: the shipment, the parcel, the stock issue, the order. No
 /// carrier is called: carrier labels left with the shipping integration.
 #[allow(clippy::too_many_lines)] // one statement per step, as the TypeScript
-pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<Value>, PickError> {
-    let Some(list) = load_pick_list(db, id).await? else {
+async fn ship_on<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+    user_id: &str,
+) -> Result<Option<Value>, PickError> {
+    let Some(list) = lock_pick_list(db, id).await? else {
         return Ok(None);
     };
     if status_of(&list) == "shipped" {
@@ -1146,7 +1276,7 @@ pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
             "updatedAt": now,
         });
         SHIPMENTS
-            .insert(
+            .insert_on(
                 db,
                 crate::putaway::values_of(&SHIPMENTS, &shipment),
                 &["shippedAt", "createdAt", "updatedAt"],
@@ -1161,7 +1291,7 @@ pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
             "updatedAt": now,
         });
         PARCELS
-            .patch(
+            .patch_on(
                 db,
                 parcel_id,
                 crate::putaway::values_of(&PARCELS, &change),
@@ -1178,7 +1308,7 @@ pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
             "updatedAt": now,
         });
         PARCELS
-            .patch(
+            .patch_on(
                 db,
                 extra_id,
                 crate::putaway::values_of(&PARCELS, &change),
@@ -1219,7 +1349,7 @@ pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
                     Expr::from(fulfilled).add(qty),
                 )
                 .filter(order_items::Column::Id.eq(order_item))
-                .exec(&orm(db))
+                .exec(db)
                 .await?;
         }
     }
@@ -1235,7 +1365,7 @@ pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
         )
         .col_expr(pick_lists::Column::UpdatedAt, Expr::value(stamp))
         .filter(pick_lists::Column::Id.eq(id))
-        .exec(&orm(db))
+        .exec(db)
         .await?;
     write_activity(
         db,
@@ -1260,7 +1390,11 @@ pub(crate) async fn ship(db: &PgPool, id: &str, user_id: &str) -> Result<Option<
 
 /// `markOrderShipped`: partial or fulfilled. Tracking details already on the
 /// order stay.
-async fn mark_order_shipped(db: &PgPool, order_id: &str, now: &str) -> Result<(), PickError> {
+async fn mark_order_shipped<C: ConnectionTrait>(
+    db: &C,
+    order_id: &str,
+    now: &str,
+) -> Result<(), PickError> {
     let lines: Vec<(i32, Option<i32>)> = order_items::Entity::find()
         .select_only()
         .columns([
@@ -1269,7 +1403,7 @@ async fn mark_order_shipped(db: &PgPool, order_id: &str, now: &str) -> Result<()
         ])
         .filter(order_items::Column::OrderId.eq(order_id))
         .into_tuple()
-        .all(&orm(db))
+        .all(db)
         .await?;
     let remaining = lines
         .iter()
@@ -1280,7 +1414,7 @@ async fn mark_order_shipped(db: &PgPool, order_id: &str, now: &str) -> Result<()
         "updatedAt": now,
     });
     crate::tables::ORDERS
-        .patch(
+        .patch_on(
             db,
             order_id,
             crate::putaway::values_of(&crate::tables::ORDERS, &change),
@@ -1291,9 +1425,18 @@ async fn mark_order_shipped(db: &PgPool, order_id: &str, now: &str) -> Result<()
     Ok(())
 }
 
-/// `cancelPickList`: give back the stock its lines still hold.
+/// [`cancel_on`] in one transaction.
 pub(crate) async fn cancel(db: &PgPool, id: &str) -> Result<(), PickError> {
-    let Some(list) = load_pick_list(db, id).await? else {
+    let id = id.to_owned();
+    weldsuite_db::atomically_with(db, move |conn| {
+        Box::pin(async move { cancel_on(&OrmConn::new(conn), &id).await })
+    })
+    .await
+}
+
+/// `cancelPickList`: give back the stock its lines still hold.
+async fn cancel_on<C: ConnectionTrait>(db: &C, id: &str) -> Result<(), PickError> {
+    let Some(list) = lock_pick_list(db, id).await? else {
         return Ok(());
     };
     if ["shipped", "cancelled"].contains(&status_of(&list)) {
@@ -1333,7 +1476,40 @@ pub(crate) async fn cancel(db: &PgPool, id: &str) -> Result<(), PickError> {
             Expr::value(weldsuite_db::utc_now()),
         )
         .filter(pick_lists::Column::Id.eq(id))
-        .exec(&orm(db))
+        .exec(db)
+        .await?;
+    if let Some(order_id) = first_order_id(&list) {
+        reopen_order(db, &order_id).await?;
+    }
+    Ok(())
+}
+
+/// An order in `picking` whose pick list was cancelled is open again:
+/// `partial` once something of it has shipped, else `unfulfilled`. Left in
+/// `picking` it could not be chosen for a new pick list.
+async fn reopen_order<C: ConnectionTrait>(db: &C, order_id: &str) -> Result<(), DbErr> {
+    let shipped: Option<String> = order_items::Entity::find()
+        .select_only()
+        .column(order_items::Column::Id)
+        .filter(order_items::Column::OrderId.eq(order_id))
+        .filter(order_items::Column::FulfilledQuantity.gt(0))
+        .into_tuple()
+        .one(db)
+        .await?;
+    let status = if shipped.is_some() {
+        "partial"
+    } else {
+        "unfulfilled"
+    };
+    orders::Entity::update_many()
+        .col_expr(orders::Column::FulfillmentStatus, Expr::value(status))
+        .col_expr(
+            orders::Column::UpdatedAt,
+            Expr::value(weldsuite_db::utc_now()),
+        )
+        .filter(orders::Column::Id.eq(order_id))
+        .filter(orders::Column::FulfillmentStatus.eq("picking"))
+        .exec(db)
         .await?;
     Ok(())
 }

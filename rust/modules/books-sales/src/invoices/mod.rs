@@ -347,13 +347,13 @@ impl InvoiceFilters<'_> {
             let named = Query::select()
                 .column(parties::Column::Id)
                 .from(parties::Entity)
-                .and_where(parties::Column::DisplayName.like(term))
+                .and_where(parties::Column::DisplayName.ilike(term))
                 .to_owned();
             condition = condition.add(
                 Condition::any()
-                    .add(invoices::Column::InvoiceNumber.like(term))
-                    .add(invoices::Column::ContactName.like(term))
-                    .add(invoices::Column::Reference.like(term))
+                    .add(invoices::Column::InvoiceNumber.ilike(term))
+                    .add(invoices::Column::ContactName.ilike(term))
+                    .add(invoices::Column::Reference.ilike(term))
                     .add(invoices::Column::ContactId.in_subquery(named)),
             );
         }
@@ -382,7 +382,7 @@ async fn list_invoices(caller: &Caller) -> Reply {
     };
     let from = q.present("from").map(js_timestamp).transpose()?;
     let to = q.present("to").map(js_timestamp).transpose()?;
-    let term = q.present("search").map(|s| format!("%{s}%"));
+    let term = q.present("search").map(weldsuite_kit::contains_pattern);
     let filters = InvoiceFilters {
         entity_id: &entity_id,
         status: q.present("status"),

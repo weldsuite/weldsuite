@@ -290,7 +290,7 @@ async fn list_inner(
     let search = q
         .get("search")
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(s));
     let mut filters = Condition::all()
         .add(chat_channels::Column::DeletedAt.is_null())
         .add(
@@ -305,7 +305,7 @@ async fn list_inner(
         filters = filters.add(chat_channels::Column::Type.is_in(types.iter().map(String::as_str)));
     }
     if let Some(search) = &search {
-        filters = filters.add(chat_channels::Column::Name.like(search.as_str()));
+        filters = filters.add(chat_channels::Column::Name.ilike(search.as_str()));
     }
     let db = orm(&caller.db);
     let mut rows = chat_channels::Entity::find().filter(filters.clone());

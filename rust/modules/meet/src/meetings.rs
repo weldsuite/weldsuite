@@ -308,7 +308,7 @@ impl Filters {
             self.reader.as_ref().map(Reader::condition),
             self.search
                 .as_ref()
-                .and_then(|search| one(Meeting::Title.like(search))),
+                .and_then(|search| one(Meeting::Title.ilike(search))),
             self.statuses
                 .as_ref()
                 .and_then(|statuses| one(Meeting::Status.is_in(statuses.clone()))),
@@ -377,7 +377,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     };
     let filters = Filters {
         reader,
-        search: value("search").map(|s| format!("%{s}%")),
+        search: value("search").map(|s| weldsuite_kit::contains_pattern(&s)),
         statuses,
         counterparty: value("counterpartyId"),
         person: value("personId"),
@@ -2169,7 +2169,7 @@ mod tests {
             r#"jsonb_path_exists(CAST(LOWER(CAST("meetings"."attendees" AS text)) AS jsonb), "#,
             r#"CAST('$[*] ? (@.email == $value && !(@.source == "walk_in"))' AS jsonpath), "#,
             r#"'{"value":"u1@x.io"}')) AND "#,
-            r#""meetings"."title" LIKE '%x%' AND "meetings"."status" IN ('scheduled', 'completed') AND "#,
+            r#"("meetings"."title" ILIKE '%x%') AND "meetings"."status" IN ('scheduled', 'completed') AND "#,
             r#""meetings"."attendees" @> '[{"counterpartyId":"cp1"}]' AND "#,
             r#"("meetings"."attendees" @> '[{"personId":"p1"}]' OR "meetings"."attendees" @> '[{"contactId":"p1"}]') AND "#,
             r#"("meetings"."status" IN ('scheduled', 'in_progress') AND ("meetings"."status" = 'in_progress' OR "#,

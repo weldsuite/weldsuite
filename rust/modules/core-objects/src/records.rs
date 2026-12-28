@@ -235,7 +235,7 @@ impl Filters {
             },
             Column::Json => Test::Contains(stringify(&Js::Array(vec![Js::String(raw.to_owned())]))),
             Column::Ref => Test::Ref(raw.to_owned()),
-            Column::Text => Test::Like(format!("%{raw}%")),
+            Column::Text => Test::Like(weldsuite_kit::contains_pattern(raw)),
         };
         self.0.push(Filter {
             field_id: definition.id.clone(),

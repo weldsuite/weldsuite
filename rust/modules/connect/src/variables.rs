@@ -77,7 +77,7 @@ fn filtered(
 ) -> Select<workflow_variables::Entity> {
     let mut filter = Condition::all().add(Column::DeletedAt.is_null());
     if let Some(search) = search {
-        filter = filter.add(Column::Name.like(search));
+        filter = filter.add(Column::Name.ilike(search));
     }
     if let Some(workflow_id) = workflow_id {
         filter = filter.add(Column::WorkflowId.eq(workflow_id));
@@ -99,7 +99,7 @@ fn js(model: workflow_variables::Model) -> Value {
 async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let query = query.as_deref();
     let limit = page_limit(query, 25, 100);
-    let search = query_truthy(query, "search").map(|s| format!("%{s}%"));
+    let search = query_truthy(query, "search").map(|s| weldsuite_kit::contains_pattern(&s));
     let workflow_id = query_truthy(query, "workflowId");
     let scope = query_truthy(query, "scope");
     let secret = query_param(query, "isSecret").map(|v| v == "true");

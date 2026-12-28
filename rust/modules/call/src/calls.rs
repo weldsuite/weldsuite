@@ -104,11 +104,11 @@ impl Filters {
         if let Some(pattern) = &self.values[7] {
             all = all.add(
                 Condition::any()
-                    .add(voip_calls::Column::FromNumber.like(pattern))
-                    .add(voip_calls::Column::ToNumber.like(pattern))
-                    .add(voip_calls::Column::FromNumberFormatted.like(pattern))
-                    .add(voip_calls::Column::ToNumberFormatted.like(pattern))
-                    .add(voip_calls::Column::Notes.like(pattern)),
+                    .add(voip_calls::Column::FromNumber.ilike(pattern))
+                    .add(voip_calls::Column::ToNumber.ilike(pattern))
+                    .add(voip_calls::Column::FromNumberFormatted.ilike(pattern))
+                    .add(voip_calls::Column::ToNumberFormatted.ilike(pattern))
+                    .add(voip_calls::Column::Notes.ilike(pattern)),
             );
         }
         if let Some(from) = self.from {
@@ -213,7 +213,7 @@ pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response 
     }
     filters.values[7] = q("search")
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(&s));
     let (Ok(from), Ok(to)) = (date_filter(q("from")), date_filter(q("to"))) else {
         return internal(&"invalid date", "Failed to list calls");
     };

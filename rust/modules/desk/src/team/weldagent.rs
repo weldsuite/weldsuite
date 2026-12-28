@@ -343,7 +343,7 @@ async fn page(
     };
     let search = query_param(query, "search")
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(&s));
     // Drizzle: `limit` when a number >= 0; `offset` when truthy.
     let limit = (size >= 0.0).then(|| js_number_text(size));
     let offset_value = (page - 1.0) * size;

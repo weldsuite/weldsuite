@@ -241,7 +241,7 @@ async fn list_values(caller: &Caller, q: &Query) -> Reply {
     }
     let active = q.get("isActive").map(|v| v == "true");
     let parent = q.present("parentId");
-    let search = q.present("search").map(|s| format!("%{s}%"));
+    let search = q.present("search").map(weldsuite_kit::contains_pattern);
     let mut filters = Condition::all()
         .add(Column::DeletedAt.is_null())
         .add(Column::EntityId.eq(entity_id.as_str()));
@@ -257,8 +257,8 @@ async fn list_values(caller: &Caller, q: &Query) -> Reply {
     if let Some(search) = &search {
         filters = filters.add(
             Condition::any()
-                .add(Column::Name.like(search.as_str()))
-                .add(Column::Code.like(search.as_str())),
+                .add(Column::Name.ilike(search.as_str()))
+                .add(Column::Code.ilike(search.as_str())),
         );
     }
     let db = orm(&caller.db);

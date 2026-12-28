@@ -81,7 +81,7 @@ pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response 
     let account = param("adAccountId");
     let status = param("status");
     let sync_status = param("syncStatus");
-    let search = param("search").map(|search| format!("%{search}%"));
+    let search = param("search").map(|search| weldsuite_kit::contains_pattern(&search));
     let cursor_id = param("cursor");
 
     match list_page(
@@ -168,7 +168,7 @@ fn filtered([account, status, sync_status, search]: [Option<String>; 4]) -> Cond
         all = all.add(ad_campaigns::Column::SyncStatus.eq(sync_status));
     }
     if let Some(search) = search {
-        all = all.add(ad_campaigns::Column::Name.like(search));
+        all = all.add(ad_campaigns::Column::Name.ilike(search));
     }
     all
 }

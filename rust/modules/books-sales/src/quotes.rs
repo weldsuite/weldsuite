@@ -715,16 +715,16 @@ async fn list_quotes(caller: &Caller) -> Reply {
         condition = condition.add(any);
     }
     if let Some(term) = q.present("search") {
-        let like = format!("%{term}%");
+        let like = weldsuite_kit::contains_pattern(term);
         let named = Query::select()
             .column(parties::Column::Id)
             .from(parties::Entity)
-            .and_where(parties::Column::DisplayName.like(like.clone()))
+            .and_where(parties::Column::DisplayName.ilike(like.clone()))
             .to_owned();
         condition = condition.add(
             Condition::any()
-                .add(crm_quotes::Column::QuoteNumber.like(like.clone()))
-                .add(crm_quotes::Column::Name.like(like))
+                .add(crm_quotes::Column::QuoteNumber.ilike(like.clone()))
+                .add(crm_quotes::Column::Name.ilike(like))
                 .add(crm_quotes::Column::CustomerId.in_subquery(named)),
         );
     }
