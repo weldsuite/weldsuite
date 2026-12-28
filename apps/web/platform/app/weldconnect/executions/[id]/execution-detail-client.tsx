@@ -457,6 +457,11 @@ export function ExecutionDetailClient({ execution, initialLogs, workflow }: Read
       icon: Pause,
       className: 'border-gray-200 bg-gray-50 text-gray-700 dark:border-border dark:bg-background dark:text-muted-foreground',
     },
+    skipped: {
+      label: t.weldconnect.executionDetail.statuses.skipped,
+      icon: Pause,
+      className: 'border-gray-200 bg-gray-50 text-gray-700 dark:border-border dark:bg-background dark:text-muted-foreground',
+    },
     waiting_for_input: {
       label: t.weldconnect.executionDetail.statuses.waiting_for_input,
       icon: Hourglass,
@@ -689,8 +694,15 @@ export function ExecutionDetailClient({ execution, initialLogs, workflow }: Read
             {/* Waiting for an approval: who may decide, and Approve / Reject */}
             {isWaiting && <ApprovalPanel executionId={execution.id} />}
 
+            {/* A run over the concurrency limit never started: say why, but not as a failure */}
+            {liveStatus === 'skipped' && execution.error?.message && (
+              <p className="mt-4 rounded-lg border bg-muted/50 p-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                {execution.error.message}
+              </p>
+            )}
+
             {/* Error Banner */}
-            {execution.error && (
+            {liveStatus !== 'skipped' && execution.error && (
               <div className="mt-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg p-4">
                 <div className="flex items-start gap-3">
                   <XCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
