@@ -181,6 +181,18 @@ interface UnsentMessage {
 /** Bar positions of the recording waveform; each bar keeps its slot as the levels scroll. */
 const WAVEFORM_SLOTS = Array.from({ length: 60 }, (_, slot) => slot);
 
+/**
+ * Puts a failed message back in the box: after the one put back before it, else in
+ * front of what is there. Returns the last node put back, for the next one.
+ */
+function putNodesBack(box: HTMLElement, nodes: ChildNode[], previous: ChildNode | null): ChildNode | null {
+  if (nodes.length === 0) return previous;
+  if (!editorHasContent(box)) box.replaceChildren(...nodes);
+  else if (previous?.parentNode === box) previous.after('\n', ...nodes);
+  else box.prepend(...nodes, '\n');
+  return nodes[nodes.length - 1];
+}
+
 export function MessageInput({
   channelId,
   parentId,
@@ -463,13 +475,7 @@ export function MessageInput({
       const wasEmpty = !editorHasContent(box);
       for (const att of [...detail.strip, ...detail.inline]) knownFilesRef.current.set(att.id, att);
       const nodes = Array.from(contentToFragment(detail.content, membersMap.current, knownFilesRef.current).childNodes);
-      const previous = putBackEndRef.current;
-      if (nodes.length > 0) {
-        if (wasEmpty) box.replaceChildren(...nodes);
-        else if (previous?.parentNode === box) previous.after('\n', ...nodes);
-        else box.prepend(...nodes, '\n');
-        putBackEndRef.current = nodes[nodes.length - 1];
-      }
+      putBackEndRef.current = putNodesBack(box, nodes, putBackEndRef.current);
       const next = editorToContent(box);
       if (waiting) {
         setUnsent({
