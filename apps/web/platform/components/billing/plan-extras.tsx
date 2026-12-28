@@ -1,5 +1,5 @@
 /**
- * Extra members and extra storage on a private plan, by the month (Settings ›
+ * Extra members and extra storage on a plan, by the month (Settings ›
  * Billing). More is paid at once for the rest of the month; fewer ends at the
  * next monthly date, or at once with the money back while the right of
  * withdrawal runs. What is offered, what it costs today and what goes back is
@@ -87,7 +87,9 @@ export function PlanExtras({
             <div className="min-w-0">
               <p className="text-sm font-medium">{te[item.kind]}</p>
               <p className="text-sm text-muted-foreground">
-                {format(te.perMonth, { amount: formatPlanPrice(item.price, extras.currency) })}
+                {format(extras.includesVat ? te.perMonth : te.perMonthExclVat, {
+                  amount: formatPlanPrice(item.price, extras.currency),
+                })}
               </p>
               {status(item) && <p className="text-sm">{status(item)}</p>}
             </div>
@@ -137,6 +139,7 @@ function useChoice(item: BillingExtraItem, extras: BillingExtras, withdrawUntil:
     return {
       lines: [
         paysNow ? format(te.payNow, { now, date, amount }) : format(te.payLater, { date, amount }),
+        ...(extras.includesVat ? [] : [te.vatAdded]),
         te.cancelTerms,
         ...(withdrawUntil ? [format(te.withdrawTerms, { date: formatDate(withdrawUntil) })] : []),
       ],
@@ -213,7 +216,9 @@ function ExtraDialog({
           <DialogTitle>{te[item.kind]}</DialogTitle>
           <DialogDescription>
             {te.dialogDescription}{' '}
-            {format(te.perMonth, { amount: formatPlanPrice(item.price, extras.currency) })}.
+            {format(extras.includesVat ? te.perMonth : te.perMonthExclVat, {
+                  amount: formatPlanPrice(item.price, extras.currency),
+                })}.
           </DialogDescription>
         </DialogHeader>
 

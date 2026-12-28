@@ -16,6 +16,29 @@ New workspaces on the hosted install no longer get Free. They start with a
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
 
+## Run order — storage limits and extra storage (2026-12, EU)
+
+Starter, Business and Business+ get the storage the pricing page states (250
+GB, 1 TB and 1 TB per user, shared by the workspace), and sell more: 100 GB for
+€5 or 500 GB for €20 a month, before VAT, on the plan's bill. No row stated a
+limit, so nothing was limited.
+
+1. **Deploy the code.** Merging to `main` does that on EU.
+2. **Check that nobody is over.** There is no counting-only mode: a workspace
+   over its limit can't add files from the moment the script runs.
+3. **Run `2026-12-eu-storage.sql`** against the EU master (commands in its
+   header; dry run first, and keep its output).
+
+**Stop the sale.** Set each extra's `max` to 0: what runs keeps running and is
+billed. Removing `extras` from a row takes bought storage away.
+
+**Rollback of the limit.** Everything fits again:
+
+```sql
+UPDATE plans SET features = features #- '{limits,fileStorageGbPerSeat}', updated_at = now()
+ WHERE slug IN ('starter', 'business', 'business-plus');
+```
+
 ## Run order — history limits (2026-12, EU)
 
 How many days of the audit log, workflow runs, chat and document versions a
