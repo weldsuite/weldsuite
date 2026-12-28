@@ -123,29 +123,36 @@ export function AnalyticsListClient({ reports }: Readonly<AnalyticsListClientPro
         className="relative flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 border-b border-gray-200/70 dark:border-border group"
       >
         {/* Name */}
-        <div className="w-[400px]">
+        <div className="min-w-0 flex-1 md:w-[400px] md:flex-none @max-md/list:w-auto @max-md/list:flex-1">
           <p className="text-sm font-medium text-gray-900 dark:text-foreground truncate">{report.title}</p>
+          {/* On a phone there are no columns: the details go under the name. */}
+          <div className="mt-0.5 text-xs text-muted-foreground md:hidden @max-md/list:block">
+            {report.description && <p className="truncate">{report.description}</p>}
+            <p className="truncate tabular-nums">
+              {plural(report.chartCount, t.helpdesk.analyticsReports.chartCountForms, getLocale())} · {formatDate(report.updatedAt)}
+            </p>
+          </div>
         </div>
 
         {/* Description */}
-        <div className="flex-1 min-w-[180px]">
+        <div className="hidden md:block @max-md/list:hidden flex-1 min-w-[180px]">
           <p className="text-sm text-muted-foreground truncate">{report.description || '—'}</p>
         </div>
 
         {/* Charts */}
-        <div className="w-[120px]">
+        <div className="hidden md:block @max-md/list:hidden w-[120px]">
           <span className="text-sm text-muted-foreground">
             {plural(report.chartCount, t.helpdesk.analyticsReports.chartCountForms, getLocale())}
           </span>
         </div>
 
         {/* Created */}
-        <div className="w-[150px]">
+        <div className="hidden md:block @max-md/list:hidden w-[150px]">
           <span className="text-sm tabular-nums">{formatDate(report.createdAt)}</span>
         </div>
 
         {/* Last Modified */}
-        <div className="w-[150px]">
+        <div className="hidden md:block @max-md/list:hidden w-[150px]">
           <span className="text-sm tabular-nums">{formatDate(report.updatedAt)}</span>
         </div>
 
@@ -160,7 +167,7 @@ export function AnalyticsListClient({ reports }: Readonly<AnalyticsListClientPro
         <div className="relative z-10 w-[40px] flex justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent">
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 max-md:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent">
                 <EllipsisVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>

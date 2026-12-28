@@ -777,25 +777,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
       <div className="w-[360px] bg-white dark:bg-background border-l border-gray-200/50 dark:border-border/50 flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-gray-100 dark:border-border/50 flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-foreground">{t.helpdesk.analyticsReports.chartConfiguration}</h2>
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => router.push('/welddesk/reports/custom')}
-                variant="outline"
-                size="sm"
-              >
-                {t.helpdesk.analyticsReports.close}
-              </Button>
-              <Button
-                onClick={handleSave}
-                size="sm"
-                disabled={!selectedEntity || !selectedMetric || !chartTitle || !reportId || isPending}
-              >
-                {isPending ? t.helpdesk.analyticsReports.addingChart : t.helpdesk.analyticsReports.addChart}
-              </Button>
-            </div>
-          </div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-foreground">{t.helpdesk.analyticsReports.chartConfiguration}</h2>
         </div>
 
         {/* Scrollable Content */}
@@ -1263,6 +1245,24 @@ export default function HelpdeskAnalyticsBuilderPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Footer: stays at the bottom while the settings scroll */}
+        <div className="px-5 py-3 border-t border-gray-100 dark:border-border/50 flex-shrink-0 flex items-center justify-end gap-2">
+          <Button
+            onClick={() => router.push('/welddesk/reports/custom')}
+            variant="outline"
+            size="sm"
+          >
+            {t.helpdesk.analyticsReports.close}
+          </Button>
+          <Button
+            onClick={handleSave}
+            size="sm"
+            disabled={!selectedEntity || !selectedMetric || !chartTitle || !reportId || isPending}
+          >
+            {isPending ? t.helpdesk.analyticsReports.addingChart : t.helpdesk.analyticsReports.addChart}
+          </Button>
         </div>
       </div>
     </div>

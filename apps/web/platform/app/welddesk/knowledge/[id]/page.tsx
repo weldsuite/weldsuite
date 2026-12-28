@@ -2,6 +2,7 @@
 import { useParams } from '@/lib/router';
 import { useArticle } from '@/hooks/queries/use-helpdesk-queries';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ArticleViewer } from "./article-viewer";
 import { DeskArticleSkeleton } from '@/app/welddesk/skeletons';
 import { useRedirectWhenMissing } from '@/hooks/use-redirect-when-missing';
@@ -20,7 +21,7 @@ export default function ArticlePage() {
 
   if (!articleData) {
     if (status === 'error') {
-      return <p className="p-6 text-sm text-muted-foreground">{t('common.toast.failedToLoad')}</p>;
+      return <ErrorState className="m-6" message={t('common.toast.failedToLoad')} onRetry={() => void query.refetch()} />;
     }
     return <DeskArticleSkeleton />;
   }

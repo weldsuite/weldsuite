@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { format } from 'date-fns';
+import { formatMediumDateNow } from '@/lib/i18n/date-locale';
 import { Loader2, Mail, Plus, Unplug } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -192,7 +192,7 @@ export function EmailSettingsClient() {
       width: 'w-[120px]',
       cell: (address) => (
         <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
-          {format(new Date(address.createdAt), 'd MMM yyyy')}
+          {formatMediumDateNow(address.createdAt)}
         </span>
       ),
     },

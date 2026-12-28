@@ -133,10 +133,10 @@ describe('DeskPhoneReportPage', () => {
     expect(screen.getAllByText('vs. previous period').length).toBeGreaterThanOrEqual(5);
   });
 
-  it('labels the bucket and says the hours are UTC', () => {
+  it('labels the bucket and says whose hours they are', () => {
     render(<DeskPhoneReportPage />);
     expect(screen.getByText('Per day')).toBeTruthy();
-    expect(screen.getByText('Hours are UTC.')).toBeTruthy();
+    expect(screen.getByText('In the workspace’s time zone.')).toBeTruthy();
   });
 
   it('lists agents and teams, naming the general queue', () => {

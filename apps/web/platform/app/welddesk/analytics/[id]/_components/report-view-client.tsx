@@ -172,6 +172,7 @@ export function ReportViewClient({ report, charts, reports }: Readonly<ReportVie
     { value: 'last_90_days', label: t.helpdesk.analyticsReports.last90Days },
     { value: 'this_month', label: t.helpdesk.analyticsReports.thisMonth },
     { value: 'this_year', label: t.helpdesk.analyticsReports.yearToDate },
+    { value: 'last_year', label: t.helpdesk.analyticsReports.lastYear },
     { value: 'last_365_days', label: t.helpdesk.analyticsReports.last12Months },
     { value: 'all_time', label: t.helpdesk.analyticsReports.allTime },
   ];

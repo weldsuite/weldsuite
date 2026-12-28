@@ -114,7 +114,7 @@ function LabelBadges({ item, labels }: Readonly<{ item: ConversationItem; labels
         );
       })}
       {labels.length > 3 && (
-        <span className="text-[10px] text-muted-foreground">
+        <span className="self-center text-[10px] leading-none text-muted-foreground">
           +{labels.length - 3}
         </span>
       )}

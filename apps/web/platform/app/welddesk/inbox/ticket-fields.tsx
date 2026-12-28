@@ -1,3 +1,4 @@
+import { isValid, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import {
   AlignLeft,
@@ -19,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
+import { formatMediumDateNow } from '@/lib/i18n/date-locale';
 import { cn } from '@/lib/utils';
 import { Link } from '@/lib/router';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -133,6 +135,12 @@ function asText(field: DeskTicketField, value: unknown): string | null {
   return String(value);
 }
 
+/** "2026-12-27" as "Dec 27, 2026", in the reader's language; anything that is no date as it is. */
+function dateText(value: string | null | undefined): string {
+  const date = parseISO(value ?? '');
+  return isValid(date) ? formatMediumDateNow(date) : (value ?? '');
+}
+
 /** A row in the property rows' geometry whose value is a control of its own (a switch, toggles). */
 function ControlRow({
   icon: Icon,
@@ -213,6 +221,7 @@ function CustomFieldRow({
       label={label}
       value={asText(field, value)}
       type={ROW_TYPE[field.fieldType] ?? 'text'}
+      renderValue={field.fieldType === 'date' ? dateText : undefined}
       onSave={(next) => {
         const trimmed = next?.trim() ?? '';
         if (trimmed === '') {

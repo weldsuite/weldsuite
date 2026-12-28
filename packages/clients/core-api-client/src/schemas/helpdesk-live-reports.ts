@@ -6,8 +6,8 @@ import { z } from 'zod';
  * - GET /api/helpdesk-analytics/wallboard: the queue as it is right now;
  * - GET /api/helpdesk-analytics/phone: call KPIs for a period.
  *
- * Durations are whole seconds. Periods are whole UTC days, `start` inclusive
- * and `end` exclusive (ADR DESK-011).
+ * Durations are whole seconds. Periods are whole days in the
+ * workspace's time zone, `start` inclusive and `end` exclusive (ADR DESK-011).
  */
 
 const pair = <T extends z.ZodTypeAny>(value: T) => z.object({ value, previous: value });
@@ -43,7 +43,7 @@ export const deskWallboardSchema = z.object({
       }),
     ),
   }),
-  /** The current UTC day. */
+  /** The current day in the workspace's time zone. */
   today: z.object({
     created: z.number(),
     resolved: z.number(),
@@ -82,9 +82,9 @@ export type DeskWallboard = z.infer<typeof deskWallboardSchema>;
 
 export const deskPhoneReportSchema = z.object({
   range: z.string(),
-  /** UTC day, inclusive. */
+  /** First day, inclusive. */
   start: z.string(),
-  /** UTC day, exclusive. */
+  /** Day after the last one. */
   end: z.string(),
   /** The series' bucket: `day` up to 92 days, `week` up to 371, then `month`. */
   bucket: z.enum(['day', 'week', 'month']),
@@ -134,7 +134,7 @@ export const deskPhoneReportSchema = z.object({
       waitAvg: seconds,
     }),
   ),
-  /** All 24 UTC hours of the day the caller started waiting. */
+  /** All 24 hours of the day in the workspace's time zone, by when the caller started waiting. */
   hours: z.array(z.object({ hour: z.number(), offered: z.number(), answered: z.number() })),
 });
 
