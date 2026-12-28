@@ -25,6 +25,8 @@ import { formThemeTokensSchema, type FormThemeTokens } from '@weldsuite/forms-en
 import type {
   FormAccessEntry,
   FormDetail,
+  FormDomain,
+  FormDomainsConfig,
   FormFolder,
   FormIntegration,
   FormInvitation,
@@ -437,8 +439,38 @@ export interface WeldFormsFixtures {
   members: PreviewMember[];
 }
 
-export function publicUrlFor(publicId: string): string {
-  return `https://forms.weldsuite.org/f/${publicId}`;
+/** The preview workspace's own form domain: live and primary, so every link is on it. */
+export const PREVIEW_DOMAIN: FormDomain = {
+  id: 'fdom_preview',
+  hostname: 'forms.example.com',
+  isPrimary: true,
+  status: 'active',
+  sslStatus: 'active',
+  lastError: null,
+  lastCheckedAt: '2026-12-28T09:00:00.000Z',
+  verifiedAt: '2026-12-01T09:00:00.000Z',
+  homeFormPublicId: null,
+  faviconUrl: null,
+  weldHostDomainId: null,
+  url: 'https://forms.example.com',
+  dnsRecords: [
+    { type: 'TXT', name: '_weldforms.forms.example.com', value: 'weldforms-verify=4f1d9a7c2b', purpose: 'ownership', satisfied: true },
+    { type: 'CNAME', name: 'forms.example.com', value: 'forms.weldsuite.eu', purpose: 'routing', satisfied: true },
+  ],
+  createdAt: '2026-12-01T09:00:00.000Z',
+};
+
+export const PREVIEW_DOMAINS_CONFIG: FormDomainsConfig = {
+  available: true,
+  planAllows: true,
+  cnameTarget: 'forms.weldsuite.eu',
+  apexAddresses: [],
+  portalUrl: 'https://forms.weldsuite.eu',
+  maxDomains: 10,
+};
+
+export function publicUrlFor(publicId: string, path: string | null = null): string {
+  return `${PREVIEW_DOMAIN.url}/${path ?? `f/${publicId}`}`;
 }
 
 interface DetailInit {
@@ -458,6 +490,8 @@ interface DetailInit {
   responseCount: number;
   lastResponseAt: string | null;
   settings?: Partial<FormDetail['settings']>;
+  /** Its address on the preview domain. */
+  path?: string;
 }
 
 /** A form as the API returns it; shared by the fixtures and the mock API's create/duplicate. */
@@ -471,7 +505,7 @@ export function buildFormDetail(init: DetailInit): FormDetail {
     folderId: init.folderId,
     layout: init.definition.presentation.layout,
     publicId: init.publicId,
-    publicUrl: init.publicId ? publicUrlFor(init.publicId) : null,
+    publicUrl: init.publicId ? publicUrlFor(init.publicId, init.path) : null,
     access: 'workspace',
     respondentMode: settings.respondentMode,
     owner: PREVIEW_OWNER,
@@ -483,7 +517,7 @@ export function buildFormDetail(init: DetailInit): FormDetail {
     createdAt: init.createdAt,
     updatedAt: init.updatedAt,
     definition: init.definition,
-    path: null,
+    path: init.path ?? null,
     settings,
     themeId: init.themeId,
     revision: init.revision,
@@ -642,6 +676,7 @@ export function buildFixtures(now: Date = new Date()): WeldFormsFixtures {
     themeId: PREVIEW_THEME_IDS.warm,
     status: 'published',
     publicId: 'Wd9sT3nE',
+    path: 'customer-day',
     createdAt: day(21),
     updatedAt: day(1),
     publishedAt: day(15),

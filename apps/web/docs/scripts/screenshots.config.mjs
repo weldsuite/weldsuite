@@ -96,7 +96,8 @@ screenshotManifest.push(
   weldformsShot('weldforms-results-summary.png', '/frm_preview_feedback/results?tab=summary', 'text=How likely are you to recommend us'),
   weldformsShot('weldforms-results-responses.png', '/frm_preview_feedback/results?tab=responses', 'text="Submitted"'),
   weldformsShot('weldforms-results-insights.png', '/frm_preview_feedback/results?tab=insights', 'text=Where people drop off'),
-  weldformsShot('weldforms-limits.png', '/settings', 'text=Completed responses'),
+  { ...weldformsShot('weldforms-limits.png', '/settings', 'text=Completed responses'), selector: 'section:has(h2:text-is("Usage"))' },
+  { ...weldformsShot('weldforms-domains.png', '/settings', 'text=Certificate active'), selector: 'section:has(h2:text-is("Custom domains"))' },
 )
 
 /**

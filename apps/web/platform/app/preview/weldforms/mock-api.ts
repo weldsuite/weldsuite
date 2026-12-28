@@ -37,6 +37,8 @@ import {
   buildFixtures,
   PREVIEW_FORM_IDS,
   PREVIEW_OWNER,
+  PREVIEW_DOMAIN,
+  PREVIEW_DOMAINS_CONFIG,
   publicUrlFor,
   seededRng,
   templateDefinition,
@@ -291,7 +293,7 @@ export function createWeldFormsMockApi(fixtures: WeldFormsFixtures = buildFixtur
       const publicId = d.publicId ?? publicIdRng().toString(36).slice(2, 10);
       d.status = 'published';
       d.publicId = publicId;
-      d.publicUrl = publicUrlFor(publicId);
+      d.publicUrl = publicUrlFor(publicId, d.path);
       d.publishedAt = d.publishedAt ?? stamp;
       d.closedAt = null;
       d.hasUnpublishedChanges = false;
@@ -652,6 +654,15 @@ export function createWeldFormsMockApi(fixtures: WeldFormsFixtures = buildFixtur
     return empty();
   };
 
+  /** `PUT /forms/:id/path`, for a form that is published. */
+  const setPath: Handler = (req, [id]) =>
+    withForm(id!, ({ detail }) => {
+      const { path } = asObj(req.body);
+      detail.path = typeof path === 'string' ? path : null;
+      if (detail.publicId) detail.publicUrl = publicUrlFor(detail.publicId, detail.path);
+      return ok(detail);
+    });
+
   const settings: Handler = () => ok(fx.settings);
   const updateSettings: Handler = (req) => {
     // Whether the badge can be hidden comes from the plan, never from the request.
@@ -681,6 +692,7 @@ export function createWeldFormsMockApi(fixtures: WeldFormsFixtures = buildFixtur
     ['GET', new RegExp(`^${F}/([^/]+)/versions/([^/]+)$`), version],
     ['GET', new RegExp(`^${F}/([^/]+)/access$`), access],
     ['PUT', new RegExp(`^${F}/([^/]+)/access$`), setAccess],
+    ['PUT', new RegExp(`^${F}/([^/]+)/path$`), setPath],
     ['GET', new RegExp(`^${F}/([^/]+)/subscription$`), subscription],
     ['PUT', new RegExp(`^${F}/([^/]+)/subscription$`), setSubscription],
 
@@ -735,6 +747,8 @@ export function createWeldFormsMockApi(fixtures: WeldFormsFixtures = buildFixtur
     ['DELETE', /^\/api\/forms\/themes\/([^/]+)$/, deleteTheme],
     ['GET', /^\/api\/forms\/settings$/, settings],
     ['PATCH', /^\/api\/forms\/settings$/, updateSettings],
+    ['GET', /^\/api\/forms\/domains\/config$/, () => ok(PREVIEW_DOMAINS_CONFIG)],
+    ['GET', /^\/api\/forms\/domains$/, () => ok([PREVIEW_DOMAIN])],
     ['GET', /^\/api\/forms\/usage$/, () => ok(fx.usage)],
     ['POST', /^\/api\/forms\/media$/, () => ok({ url: 'https://images.example.com/weldforms/preview-image.png', contentType: 'image/png', size: 48_213 })],
     ['POST', /^\/api\/forms\/erase$/, () => ok({ responsesDeleted: 0, formsAffected: 0 })],

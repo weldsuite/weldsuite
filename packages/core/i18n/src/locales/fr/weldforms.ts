@@ -585,6 +585,8 @@ export const weldforms = {
     noLimit: 'Aucune limite',
     closedMessage: 'Message à la fermeture',
     closedMessageHelp: 'Affiché à la place du formulaire une fois celui-ci fermé. Laissez vide pour le texte standard.',
+    page: 'Page',
+    pageDescription: 'Ce que l’on voit dans le navigateur et dans les aperçus de lien.',
     pageTitle: 'Titre de la page',
     pageTitleHelp: 'Affiché dans l’onglet du navigateur et dans les aperçus de lien. Laissez vide pour utiliser le titre du formulaire.',
     embed: 'Intégration',

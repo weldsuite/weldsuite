@@ -2,9 +2,9 @@
  * The form's Settings tab, laid out as WeldFlow's project settings: a column
  * of sections on the left and the open section on the right. Respondents
  * (who may respond and how often), Responses (partial responses, open and
- * close dates, the limit, the closed message), Embedding (allowed domains),
- * Access (who may see the form), the member's own notifications and the
- * danger zone. The open section is kept in the URL (`?section=`).
+ * close dates, the limit, the closed message), Page (the browser tab's title),
+ * Embedding (allowed domains), Access (who may see the form), the member's own
+ * notifications and the danger zone. The open section is kept in the URL (`?section=`).
  */
 
 import { useState } from 'react';
@@ -33,7 +33,7 @@ import { parseDomains } from '../../lib/embed-domains';
 import { useFormsMembers } from '../../lib/use-members';
 import { useFormEditor } from '../editor-context';
 
-type SectionId = 'respondents' | 'responses' | 'embed' | 'access' | 'notifications' | 'danger';
+type SectionId = 'respondents' | 'responses' | 'page' | 'embed' | 'access' | 'notifications' | 'danger';
 
 interface SettingsSection {
   id: SectionId;
@@ -51,6 +51,7 @@ export default function FormSettingsTab() {
   const sections: SettingsSection[] = [
     { id: 'respondents', label: ts.respondents, description: ts.respondentsDescription },
     { id: 'responses', label: ts.responses, description: ts.responsesDescription },
+    { id: 'page', label: ts.page, description: ts.pageDescription },
     { id: 'embed', label: ts.embed, description: ts.embedDescription },
     { id: 'access', label: ts.access, description: ts.accessDescription },
     // Notifications are about responses: forms-api refuses the setting to a member who can't read them.
@@ -127,6 +128,7 @@ export default function FormSettingsTab() {
           <div className="max-w-3xl space-y-5 pb-10">
             {active.id === 'respondents' && <RespondentsSection />}
             {active.id === 'responses' && <ResponsesSection />}
+            {active.id === 'page' && <PageSection />}
             {active.id === 'embed' && <EmbedSection />}
             {active.id === 'access' && <AccessSection />}
             {active.id === 'notifications' && <NotificationsSection />}
@@ -265,10 +267,25 @@ function ResponsesSection() {
       <FormField label={ts.closedMessage} helpText={ts.closedMessageHelp} htmlFor="settings-closed-message">
         <Textarea id="settings-closed-message" value={settings.closedMessage ?? ''} onChange={(e) => editor.patchSettings({ closedMessage: e.target.value === '' ? null : e.target.value })} rows={2} maxLength={1000} disabled={disabled} />
       </FormField>
-      <FormField label={ts.pageTitle} helpText={ts.pageTitleHelp} htmlFor="settings-page-title">
-        <Input id="settings-page-title" value={settings.pageTitle ?? ''} onChange={(e) => editor.patchSettings({ pageTitle: e.target.value === '' ? null : e.target.value })} placeholder={editor.form.title} maxLength={120} disabled={disabled} />
-      </FormField>
     </>
+  );
+}
+
+function PageSection() {
+  const { t } = useI18n();
+  const ts = t.weldforms.formSettings;
+  const { settings, canEdit, form, patchSettings } = useFormEditor();
+  return (
+    <FormField label={ts.pageTitle} helpText={ts.pageTitleHelp} htmlFor="settings-page-title">
+      <Input
+        id="settings-page-title"
+        value={settings.pageTitle ?? ''}
+        onChange={(e) => patchSettings({ pageTitle: e.target.value === '' ? null : e.target.value })}
+        placeholder={form.title}
+        maxLength={120}
+        disabled={!canEdit}
+      />
+    </FormField>
   );
 }
 

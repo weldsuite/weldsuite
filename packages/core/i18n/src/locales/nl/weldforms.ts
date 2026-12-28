@@ -541,6 +541,8 @@ export const weldforms = {
     noLimit: 'Geen limiet',
     closedMessage: 'Bericht bij sluiting',
     closedMessageHelp: 'Getoond in plaats van het formulier nadat het is gesloten. Laat leeg voor de standaardtekst.',
+    page: 'Pagina',
+    pageDescription: 'Wat mensen zien in hun browser en in linkvoorbeelden.',
     pageTitle: 'Paginatitel',
     pageTitleHelp: 'Getoond in het browsertabblad en in linkvoorbeelden. Laat leeg om de titel van het formulier te gebruiken.',
     embed: 'Insluiten',

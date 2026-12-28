@@ -541,6 +541,8 @@ export const weldforms = {
     noLimit: 'No limit',
     closedMessage: 'Message when closed',
     closedMessageHelp: 'Shown instead of the form after it closes. Leave empty for the standard text.',
+    page: 'Page',
+    pageDescription: 'What people see in their browser and in link previews.',
     pageTitle: 'Page title',
     pageTitleHelp: 'Shown in the browser tab and in link previews. Leave empty to use the title of the form.',
     embed: 'Embedding',
