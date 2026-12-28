@@ -39,7 +39,7 @@
 //!
 //! [`grouped`] reads a metric grouped in SQL, for tables too large to add up
 //! here, and [`labels`] names a breakdown's rows. [`serve`] is what an app's
-//! routes and the cross-app surfaces answer with.
+//! routes and the cross-app surfaces answer with, and [`routes`] is those routes.
 //!
 //! This crate depends on no module; only shared crates.
 
@@ -53,6 +53,7 @@ pub mod money;
 pub mod plan;
 pub mod range;
 pub mod response;
+pub mod routes;
 pub mod run;
 pub mod scope;
 pub mod serve;
@@ -76,7 +77,7 @@ pub use run::Run;
 pub use scope::{AccessScope, RowAccess, Via};
 pub use serve::{AppContext, Served};
 pub use tally::{
-    CountTally, DurationTally, Item, MeanTally, MoneyTally, Placed, RatioTally, Tally,
+    CountTally, DurationTally, Item, MeanTally, MinutesTally, MoneyTally, Placed, RatioTally, Tally,
 };
 pub use value::{Change, Direction, MetricValue};
 pub use zone::{workspace_time_zone, zone_name};

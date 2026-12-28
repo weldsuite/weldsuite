@@ -143,6 +143,10 @@ group_router!(
     accounting_questions
 );
 group_router!(
+    /// `/api/chat-analytics`: the Analytics overview and its metrics.
+    analytics
+);
+group_router!(
     /// `/api/channel-members`: single-row membership CRUD.
     channel_members
 );

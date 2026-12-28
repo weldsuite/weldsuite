@@ -9,6 +9,9 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+# The metrics behind the app's Analytics overview (ADR EVT-023).
+weldsuite-analytics = { workspace = true }
+async-trait = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
 weldsuite-kit = { workspace = true }

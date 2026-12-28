@@ -55,6 +55,7 @@
 //! TypeScript worker's; its tests run against this crate in the `call`
 //! conformance suites (`rust/conformance/suites.json`).
 
+mod analytics;
 mod call_audio;
 mod call_recordings;
 mod call_rooms;
@@ -703,6 +704,7 @@ where
             get(telephony::service_rates).route_layer(telephony_read()),
         );
     Router::new()
+        .nest("/call-analytics", analytics::routes(gate))
         .nest("/calls", calls)
         .nest("/call-intelligence", intelligence)
         .nest("/desk/phone", desk_phone)

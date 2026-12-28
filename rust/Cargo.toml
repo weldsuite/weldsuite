@@ -31,6 +31,8 @@ weldsuite-auth = { path = "crates/auth" }
 weldsuite-call = { path = "modules/call" }
 weldsuite-calendar = { path = "modules/calendar" }
 weldsuite-calendar-domain = { path = "crates/calendar-domain" }
+weldsuite-call-domain = { path = "crates/call-domain" }
+weldsuite-meet-domain = { path = "crates/meet-domain" }
 weldsuite-books = { path = "modules/books" }
 weldsuite-books-banking = { path = "modules/books-banking" }
 weldsuite-books-purchases = { path = "modules/books-purchases" }
@@ -64,6 +66,7 @@ weldsuite-crm = { path = "modules/crm" }
 weldsuite-company-lookup = { path = "crates/company-lookup" }
 weldsuite-crm-domain = { path = "crates/crm-domain" }
 weldsuite-data = { path = "modules/data" }
+weldsuite-data-domain = { path = "crates/data-domain" }
 weldsuite-custom-domains = { path = "crates/custom-domains" }
 weldsuite-db = { path = "crates/db" }
 weldsuite-didww = { path = "crates/didww" }
