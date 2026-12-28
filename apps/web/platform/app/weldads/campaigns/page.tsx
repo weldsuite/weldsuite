@@ -86,6 +86,8 @@ export default function WeldAdsCampaignsPage() {
     }
   };
 
+  const loadFailed = campaigns.isError && !campaigns.data;
+
   if (campaigns.isLoading) return <AdsCampaignsSkeleton />;
 
   return (
@@ -117,16 +119,16 @@ export default function WeldAdsCampaignsPage() {
         </InfoBanner>
       )}
 
-      {campaigns.isError && !campaigns.data ? (
-        <ErrorState onRetry={() => void campaigns.refetch()} />
-      ) : campaignRows.length === 0 ? (
+      {loadFailed && <ErrorState onRetry={() => void campaigns.refetch()} />}
+      {!loadFailed && campaignRows.length === 0 && (
         <EmptyState
           icon={Megaphone}
           title={t.noCampaigns}
           description={needsAccount ? needsAccountText : undefined}
           action={needsAccount ? accountsLink : undefined}
         />
-      ) : (
+      )}
+      {campaignRows.length > 0 && (
         <div className="rounded-lg border overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-muted/40">
