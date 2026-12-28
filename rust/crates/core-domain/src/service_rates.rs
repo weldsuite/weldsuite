@@ -71,9 +71,9 @@ impl Service {
     /// The price without a setting; `None` isn't charged.
     pub const fn default_rate(self) -> Option<Hundredths> {
         match self {
-            Self::CallMinute => Some(300),
+            Self::CallMinute | Self::WebSearch => Some(300),
             Self::TranscriptionMinute | Self::SummaryMinute => Some(100),
-            Self::WebSearch | Self::Sms => None,
+            Self::Sms => None,
         }
     }
 }
@@ -228,7 +228,7 @@ mod tests {
     #[test]
     fn a_new_service_is_free_until_the_setting_prices_it() {
         assert_eq!(rate_in(&Value::Null, Service::Sms), None);
-        assert_eq!(rate_in(&Value::Null, Service::WebSearch), None);
+        assert_eq!(rate_in(&Value::Null, Service::WebSearch), Some(300));
         assert_eq!(
             rate_in(&Value::Null, Service::TranscriptionMinute),
             Some(100)
