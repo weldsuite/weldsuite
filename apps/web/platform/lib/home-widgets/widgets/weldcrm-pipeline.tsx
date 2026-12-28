@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { Briefcase } from 'lucide-react';
-import { NoSettingsForm } from '../common';
+import { NoSettingsForm, retryFailed } from '../common';
 import { useMemo } from 'react';
 import { useOpportunities, type Opportunity } from '@/hooks/queries/use-opportunities-queries';
 import { usePipelineStages, type PipelineStage } from '@/hooks/queries/use-pipelines-queries';
-import { PipelineCard, type PipelineDealRow, type PipelineStageId } from '@/components/home/app-cards';
+import { PipelineCard, LoadFailedCard, type PipelineDealRow, type PipelineStageId } from '@/components/home/app-cards';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldcrmPipelineSchema = z.object({});
@@ -60,6 +60,8 @@ function Render() {
   // Only show open deals (anything not won/lost/closed).
   const open = apiRows.filter((o) => !['won', 'lost', 'closed', 'closed_won', 'closed_lost'].includes((o.status ?? '').toLowerCase()));
   const rows = open.map((o) => mapDeal(o, stages));
+  const retry = retryFailed(res, stagesRes);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <PipelineCard rows={rows} isLoading={res.isLoading || stagesRes.isLoading} />;
 }
 

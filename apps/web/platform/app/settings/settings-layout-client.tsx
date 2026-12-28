@@ -18,7 +18,7 @@ function getSaveBarDockClassName(pathname: string): string {
   // page and its column of pages (app/settings/apps/welddesk/layout.tsx). Not
   // the widget editor.
   if (/^\/settings\/apps\/welddesk(\/[^/]+)?$/.test(pathname)) {
-    return `w-full min-w-0 px-4 md:px-0 ${DESK_SETTINGS_GRID_CLASS} md:[&>*]:col-start-2 md:[&>*]:mx-6`;
+    return `w-full min-w-0 max-w-[715px] mx-auto px-4 md:px-6 xl:max-w-none xl:px-0 ${DESK_SETTINGS_GRID_CLASS} xl:[&>*]:col-start-2 xl:[&>*]:mx-6`;
   }
   const wrapper = getContentWrapperClassName(pathname);
   if (wrapper.includes('max-w-5xl')) return 'w-full min-w-0 max-w-5xl mx-auto px-4 md:px-6';

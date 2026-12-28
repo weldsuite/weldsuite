@@ -4,8 +4,8 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useSequences } from '@/hooks/queries/use-sequences-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { SequencesCard, type SequenceRow, type SequenceStatus } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime, uiLocale } from '../common';
+import { SequencesCard, LoadFailedCard, type SequenceRow, type SequenceStatus } from '@/components/home/app-cards';
+import { retryFailed, useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldcrmSequencesSchema = z.object({
@@ -57,6 +57,8 @@ function Render({ settings }: Readonly<{ settings: WeldcrmSequencesSettings }>) 
   const res = useSequences({ limit: settings.maxCount });
   const apiRows = ((res.data as { data?: ApiSequence[] } | undefined)?.data ?? []) as ApiSequence[];
   const rows = apiRows.map((row) => mapSequence(row, tm)).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <SequencesCard rows={rows} isLoading={res.isLoading} />;
 }
 

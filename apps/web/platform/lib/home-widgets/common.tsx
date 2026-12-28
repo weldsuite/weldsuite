@@ -59,6 +59,21 @@ export function DemoBadge() {
 }
 
 /**
+ * For a widget whose queries failed with nothing to show: tries them again.
+ * Undefined while there is something to show, so "nothing here" is only said
+ * when that is known.
+ */
+export function retryFailed(
+  ...queries: ReadonlyArray<{ isError: boolean; data: unknown; refetch: () => unknown }>
+): (() => void) | undefined {
+  const failed = queries.filter((query) => query.isError && query.data === undefined);
+  if (failed.length === 0) return undefined;
+  return () => {
+    for (const query of failed) void query.refetch();
+  };
+}
+
+/**
  * Skeleton rows that approximate the layout of a Card while data loads.
  * `variant` picks a row template that matches the Card's row shape:
  *   - `list`  : avatar + 2 stacked lines  (mail, dms, channels, activity)

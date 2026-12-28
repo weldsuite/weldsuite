@@ -14,8 +14,10 @@ const PAGE_PADDING_CLASS = 'px-4 md:px-6 pt-4 md:pt-[72px] pb-8';
 // The side tracks share what is left, so the page sits where every other
 // settings page does; the left one keeps 240px for the column when space is
 // tight. The page track is the standard column's 715px, its padding included.
-export const DESK_SETTINGS_GRID_CLASS = 'md:grid md:grid-cols-[minmax(240px,1fr)_minmax(0,715px)_minmax(0,1fr)]';
-export const DESK_SETTINGS_PAGE_CLASS = `${PAGE_PADDING_CLASS} min-w-0`;
+// Below `xl` (a tablet, where the Settings menu is beside the page too) there is
+// no room for the column: the page stands alone, under a picker.
+export const DESK_SETTINGS_GRID_CLASS = 'xl:grid xl:grid-cols-[minmax(240px,1fr)_minmax(0,715px)_minmax(0,1fr)]';
+export const DESK_SETTINGS_PAGE_CLASS = `${PAGE_PADDING_CLASS} w-full min-w-0 max-w-[715px] mx-auto`;
 
 // Pick the content wrapper classes for the current settings page.
 export function getContentWrapperClassName(pathname: string): string {

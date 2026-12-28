@@ -303,7 +303,7 @@ export const weldstashReplenishment = {
     import: 'Csv importeren',
     loadError: 'De imports konden niet worden geladen.',
     empty: 'Nog geen verkoophistorie geïmporteerd.',
-    columns: { file: 'Bestand', status: 'Status', rows: 'Regels', range: 'Datums', uploaded: 'Geüpload' },
+    columns: { file: 'Bestand', status: 'Status', rows: 'Regels', uploaded: 'Geüpload' },
     statuses: { processing: 'Bezig', done: 'Klaar', failed: 'Mislukt' },
     rowsSummary: '{imported} geïmporteerd, {skipped} overgeslagen',
     delete: 'Import verwijderen',
