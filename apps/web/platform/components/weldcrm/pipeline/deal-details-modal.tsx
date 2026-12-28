@@ -340,6 +340,7 @@ export function DealDetailsModal({
       <DialogContent
         className="sm:max-w-[600px] p-0 gap-0 overflow-hidden"
         showCloseButton={false}
+        confirmDiscard
         onOpenAutoFocus={(e) => {
           // Start in the deal name rather than on the header's close button.
           e.preventDefault();

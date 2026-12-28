@@ -6,16 +6,18 @@ import { useObjectPanel } from '@/components/object-panel';
 import { useUser } from '@/lib/auth';
 import { MemberAvatar } from '@/components/member-avatar';
 import { ActiveCallBanner } from './active-call-banner';
+import { createGroupDmAvatarIcon } from './dm-avatar-icons';
 import { RecordLogoTile } from './record-logo-tile';
 import { weldchatKeys } from '@/hooks/queries/use-weldchat-queries';
-import type { ChatChannel, ChatChannelMember } from '@/hooks/queries/use-weldchat-queries';
+import type { ChatChannelMember } from '@/hooks/queries/use-weldchat-queries';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import type { ChatCall } from '@weldsuite/db/schema/chat-calls';
 import { ACTIVE_CALLS_KEY, withChannelCall, type ActiveCallEntry } from '../lib/active-calls';
+import { groupDmName, type ChannelWithOthers } from '../lib/other-members';
 import { getRecordChatTypeInfo } from '../lib/record-chat-types';
 import { isFeatureAvailable } from '@/lib/edition';
 
@@ -39,25 +41,20 @@ function VideoCameraIcon({ className, strokeWidth = 1.5 }: Readonly<{ className?
   );
 }
 
-/** Channel row extended with the DM-specific `otherMembers` field `/chat-dm` projects. */
-interface ChannelHeaderChannel extends ChatChannel {
-  otherMembers?: ChatChannelMember[];
-}
-
 type DmPerson = Pick<ChatChannelMember, 'name' | 'email' | 'picture'> & { userId?: string | null };
 
 /**
  * Who a DM is with: the other member, or yourself in a DM with yourself (the
  * server leaves the caller out of `otherMembers`, so that list is empty).
  */
-function dmCounterpart(channel: ChannelHeaderChannel, self: DmPerson): DmPerson | undefined {
+function dmCounterpart(channel: ChannelWithOthers, self: DmPerson): DmPerson | undefined {
   const others = channel.otherMembers;
   if (!others) return undefined;
   return others[0] ?? self;
 }
 
 interface ChannelHeaderProps {
-  channel: ChannelHeaderChannel;
+  channel: ChannelWithOthers;
   /** DM only: opens the other person's member panel. */
   onOpenMemberPanel?: () => void;
 }
@@ -72,7 +69,7 @@ function RecordChatTitle({
   channel,
   className,
   onClick,
-}: Readonly<{ channel: ChannelHeaderChannel; className: string; onClick: () => void }>) {
+}: Readonly<{ channel: ChannelWithOthers; className: string; onClick: () => void }>) {
   const { t } = useI18n();
   const logo = getRecordChatTypeInfo(channel.entityType)?.icon;
   return (
@@ -90,6 +87,26 @@ function RecordChatTitle({
   );
 }
 
+/** A group DM: who is in it, as its row in the list shows it. Opens the panel with its people. */
+function GroupDmTitle({
+  channel,
+  className,
+  onClick,
+}: Readonly<{ channel: ChannelWithOthers; className: string; onClick: () => void }>) {
+  const { t } = useI18n();
+  const others = channel.otherMembers;
+  const GroupAvatar = useMemo(() => createGroupDmAvatarIcon(others ?? []), [others]);
+  const name = groupDmName(channel, t.weldchat.channelHeader.showMembers);
+  return (
+    <button type="button" className={className} onClick={onClick} title={t.weldchat.channelHeader.showMembers}>
+      <GroupAvatar />
+      <span data-testid="chat-channel-name" className="font-semibold truncate">
+        {name}
+      </span>
+    </button>
+  );
+}
+
 export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHeaderProps>) {
   const { t } = useI18n();
   const router = useRouter();
@@ -97,7 +114,8 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
   const { isOpen: isEntitySheetOpen, close: closeEntitySheet } = useEntitySheet();
   const { getClient } = useAppApiClient();
   const { open: openObjectPanel } = useObjectPanel();
-  const isDm = channel.type === 'dm';
+  const isGroupDm = channel.type === 'group' || (channel.type === 'dm' && (channel.otherMembers?.length ?? 0) > 1);
+  const isDm = channel.type === 'dm' && !isGroupDm;
   const isRecordChat = channel.type === 'entity';
   const { user } = useUser();
   const self: DmPerson = {
@@ -179,10 +197,11 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
               </span>
             </button>
           )}
+          {isGroupDm && <GroupDmTitle channel={channel} className={nameButtonClass} onClick={openChannelPanel} />}
           {isRecordChat && (
             <RecordChatTitle channel={channel} className={nameButtonClass} onClick={openChannelPanel} />
           )}
-          {!isDm && !isRecordChat && (
+          {!isDm && !isGroupDm && !isRecordChat && (
             <button
               type="button"
               className={nameButtonClass}
@@ -197,7 +216,7 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
               <span data-testid="chat-channel-name" className="text-[15px] font-semibold truncate">{channel.name}</span>
             </button>
           )}
-          {!isDm && !isRecordChat && channel.topic && (
+          {!isDm && !isGroupDm && !isRecordChat && channel.topic && (
             <span
               data-testid="chat-channel-topic"
               className="hidden md:block min-w-0 truncate border-l pl-2 text-sm text-muted-foreground"

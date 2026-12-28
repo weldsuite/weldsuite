@@ -1364,6 +1364,7 @@ export const sweep = {
     "notesTextareaPlaceholder": "bijv. onboardingnotities, context uit eerdere vergaderingen, herinneringen…",
     "profileSaved": "Profiel opgeslagen",
     "failedToSaveProfile": "Profiel opslaan mislukt",
+    "hoursPerWeekInvalid": "Vul de uren in als een getal van 0 tot 168",
     "weekday": {
       "monday": "Maandag",
       "tuesday": "Dinsdag",

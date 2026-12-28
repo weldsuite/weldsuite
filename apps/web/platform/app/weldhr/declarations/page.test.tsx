@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setHrFormatLocale } from '@/app/weldhr/components/shared';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -106,6 +106,12 @@ beforeEach(() => {
   ];
 });
 
+/** jsdom knows no container queries, so hide by hand what a wide list hides: the copies its columns replace. */
+const wideList = document.createElement('style');
+wideList.textContent = '[class*="]:hidden"] { display: none; }';
+beforeEach(() => document.head.append(wideList));
+afterEach(() => wideList.remove());
+
 // The dates below read as WeldHR writes them in en-GB, whatever the machine's locale.
 beforeAll(() => setHrFormatLocale('en-GB'));
 afterAll(() => setHrFormatLocale(undefined));
@@ -132,8 +138,20 @@ describe('WeldHrDeclarationsPage', () => {
     const row = within(screen.getByTestId('row-d_pending'));
     const category = row.getByText(t.category.travel);
     expect(category).toHaveAttribute('title', 'Train to Utrecht');
-    expect(row.getByText(/42[.,]50/)).toBeInTheDocument();
-    expect(row.getByText(/10 Nov 2026/)).toBeInTheDocument();
+    expect(row.getAllByText(/42[.,]50/)).not.toHaveLength(0);
+    expect(row.getByText('10 Nov 2026')).toBeInTheDocument();
+  });
+
+  it('keeps the amount, the receipt and the buttons in a narrow list, under the name', () => {
+    wideList.remove();
+    renderPage();
+    const buttons = within(screen.getByTestId('row-d_pending'));
+    // One in its column, one under the name; the width of the list decides which one shows.
+    expect(buttons.getAllByRole('button', { name: t.approve })).toHaveLength(2);
+    const main = buttons.getByText('Anna de Vries').parentElement!;
+    expect(within(main).getByText(/42[.,]50/)).toBeInTheDocument();
+    expect(within(main).getByRole('button', { name: t.reject })).toBeInTheDocument();
+    expect(within(main).getByRole('button', { name: `${t.downloadReceipt}: ticket.pdf` })).toBeInTheDocument();
   });
 
   it('shows the loading state, the error and the empty state', () => {
@@ -195,7 +213,7 @@ describe('WeldHrDeclarationsPage', () => {
       expect(within(screen.getByTestId('row-d_pending')).getByRole('button', { name: `${t.downloadReceipt}: ticket.pdf` })).toBeInTheDocument();
       // Without a file name the label is just the action, and the tooltip has no name line.
       expect(within(screen.getByTestId('row-d_approved')).getByRole('button', { name: t.downloadReceipt })).toBeInTheDocument();
-      expect(within(screen.getByTestId('row-d_pending')).getByText('ticket.pdf', { selector: 'p' })).toBeInTheDocument();
+      expect(within(screen.getByTestId('row-d_pending')).getAllByText('ticket.pdf', { selector: 'p' })).not.toHaveLength(0);
     });
 
     it('opens the receipt', async () => {

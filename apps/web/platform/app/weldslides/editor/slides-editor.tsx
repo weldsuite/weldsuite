@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
 import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { ReturnFocusContext } from '@/app/welddocs/editor/ui';
 import { useI18n } from '@/lib/i18n/provider';
 import { DeckHeader, type DeckStatus } from '../deck/deck-chrome';
@@ -56,23 +57,6 @@ async function naturalSize(file: File): Promise<{ w: number; h: number }> {
   } catch {
     return { w: 640, h: 360 };
   }
-}
-
-/** True while the media query matches (and follows it as the window changes). */
-function useMediaQuery(query: string): boolean {
-  const subscribe = useCallback(
-    (notify: () => void) => {
-      const list = window.matchMedia(query);
-      list.addEventListener('change', notify);
-      return () => list.removeEventListener('change', notify);
-    },
-    [query],
-  );
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
 }
 
 export interface SlidesEditorProps {

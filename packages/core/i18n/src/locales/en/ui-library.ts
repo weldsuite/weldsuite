@@ -46,6 +46,12 @@ export const uiLibrary = {
   colorPicker: { mode: 'Mode' },
   command: { title: 'Command Palette', description: 'Search for a command to run...' },
   commentInput: { placeholder: 'Add a comment...' },
+  dialog: {
+    discardTitle: 'Discard what you typed?',
+    discardDescription: 'It is not saved yet. If you close this window now, it is lost.',
+    discard: 'Discard',
+    keepEditing: 'Keep editing',
+  },
   datePicker: { placeholder: 'Pick a date' },
   drawerFieldSettings: {
     visibleFields: 'Visible fields',

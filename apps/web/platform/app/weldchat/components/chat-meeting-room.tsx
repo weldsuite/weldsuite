@@ -62,20 +62,20 @@ function useCallChannelInfo() {
   const { data: membersData } = useChannelMembers(channelId ?? '');
 
   const channel = channelData?.data as { type?: string; name?: string } | undefined;
-  const isDm = channel?.type === 'dm';
-  const isGroup = channel?.type === 'group';
-
   const otherMembers = useMemo<CallMember[]>(() => {
     const members = (membersData?.data || []) as CallMember[];
     return members.filter((m) => m.userId !== user?.id);
   }, [membersData, user?.id]);
 
+  // A group DM is stored as a DM with more than one other person in it.
+  const isGroup = channel?.type === 'group' || (channel?.type === 'dm' && otherMembers.length > 1);
+  const isDm = channel?.type === 'dm' && !isGroup;
   const dmOther = isDm ? otherMembers[0] ?? null : null;
 
   const fallbackCallTitle = callType === 'video' ? t.weldchat.callRoom.videoCall : t.weldchat.callRoom.voiceCall;
   const title = isDm
     ? dmOther?.name || dmOther?.email || t.weldchat.callOverlay.directMessage
-    : channel?.name || fallbackCallTitle;
+    : (isGroup && otherMembers.map((m) => m.name || m.email).filter(Boolean).join(', ')) || channel?.name || fallbackCallTitle;
 
   return { isDm, isGroup, isDmOrGroup: isDm || isGroup, dmOther, otherMembers, title };
 }

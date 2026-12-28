@@ -1,6 +1,7 @@
 export const settings = {
     title: 'Instellingen',
     general: 'Algemeen',
+    readOnlyNotice: 'Je kunt deze instellingen bekijken, maar niet wijzigen. Vraag een beheerder als er iets moet veranderen.',
     company: 'Bedrijf',
     accounting: 'Boekhouding',
     taxes: 'BTW',
@@ -4097,6 +4098,10 @@ export const settings = {
       noTemplatesForEntity: 'Nog geen sjablonen voor {entity}.',
       searchPlaceholder: 'Sjablonen zoeken',
       noMatch: 'Geen sjablonen gevonden voor je zoekopdracht.',
+      deleteDialog: {
+        title: 'Sjabloon “{name}” verwijderen?',
+        description: 'Het wordt niet meer aangeboden bij het aanmaken van een record. Records die ermee zijn gemaakt, blijven zoals ze zijn. Dit kan niet ongedaan worden gemaakt.',
+      },
       openMenu: 'Menu openen',
       menu: {
         edit: 'Bewerken',

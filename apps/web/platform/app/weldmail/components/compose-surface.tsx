@@ -118,6 +118,31 @@ function clearIfBlank(editor: HTMLElement) {
   editor.innerHTML = '';
 }
 
+// The editor's own text size (`text-sm`), and what the size picker offers.
+const DEFAULT_FONT_SIZE = '14';
+const FONT_SIZES = ['12', DEFAULT_FONT_SIZE, '16', '18', '20'];
+
+/** The text size at the cursor, as the size picker lists it. */
+function fontSizeAtCaret(editor: HTMLElement | null): string {
+  const anchor = window.getSelection()?.anchorNode;
+  if (!editor || !anchor || !editor.contains(anchor)) return DEFAULT_FONT_SIZE;
+  const element = anchor instanceof Element ? anchor : anchor.parentElement;
+  const size = element ? String(Math.round(Number.parseFloat(getComputedStyle(element).fontSize))) : '';
+  return FONT_SIZES.includes(size) ? size : DEFAULT_FONT_SIZE;
+}
+
+/**
+ * The size command only knows seven fixed sizes, so it marks the text with the
+ * largest and this gives that text the picked size. The element stays where it
+ * is, which keeps the cursor in it.
+ */
+function sizeMarkedText(editor: HTMLElement, size: string) {
+  editor.querySelectorAll<HTMLElement>('font[size="7"]').forEach((marked) => {
+    marked.removeAttribute('size');
+    marked.style.fontSize = `${size}px`;
+  });
+}
+
 // Swatches of the text-colour picker in the formatting bar.
 const TEXT_COLORS = ['#111827', '#6b7280', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#2563eb', '#9333ea'];
 
@@ -379,7 +404,12 @@ export function ComposeSurface({
   const inlineHeader = recipientsLabel !== undefined;
   const signature = useComposeSignature({ editorRef, accountId, autoInsert: signatureMode, onChange: onBodyInput });
 
-  const [fontSize, setFontSize] = useState('14');
+  // The size of the text at the cursor, shown in the size picker.
+  const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE);
+  // The size just picked. It is applied once the menu has closed and the focus is back in the text.
+  const pickedFontSizeRef = useRef<string | null>(null);
+  // Picked with nothing selected: the size of what is typed next.
+  const typingFontSizeRef = useRef<string | null>(null);
   const [showFormatting, setShowFormatting] = useState(false);
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
 
@@ -432,13 +462,7 @@ export function ComposeSurface({
     setIsItalic(isEditorCommandActive('italic'));
     setIsUnderline(isEditorCommandActive('underline'));
     setIsStrikethrough(isEditorCommandActive('strikeThrough'));
-  };
-
-  const focusEditor = () => {
-    if (editorRef.current) {
-      editorRef.current.focus();
-      restoreSelection();
-    }
+    setFontSize(typingFontSizeRef.current ?? fontSizeAtCaret(editorRef.current));
   };
 
   // Prevent toolbar buttons from stealing focus
@@ -467,6 +491,18 @@ export function ComposeSurface({
     setColorPickerOpen(false);
     executeCommand('foreColor', color);
     checkFormatting();
+  };
+  const applyPickedFontSize = () => {
+    const size = pickedFontSizeRef.current;
+    const editor = editorRef.current;
+    pickedFontSizeRef.current = null;
+    if (!size || !editor) return;
+    const hasSelection = savedSelectionRef.current !== null && !savedSelectionRef.current.collapsed;
+    typingFontSizeRef.current = hasSelection ? null : size;
+    executeCommand('fontSize', '7');
+    sizeMarkedText(editor, size);
+    setFontSize(size);
+    onBodyInput(editor.innerHTML, editor.textContent ?? '');
   };
   const handleAlign = (command: 'justifyLeft' | 'justifyCenter' | 'justifyRight') => { executeCommand(command); checkFormatting(); };
   const handleIndent = () => { executeCommand('indent'); checkFormatting(); };
@@ -804,11 +840,12 @@ export function ComposeSurface({
                 onSelect={checkFormatting}
                 onKeyUp={checkFormatting}
                 onClick={checkFormatting}
-                style={{
-                  fontSize: `${fontSize}px`,
-                  textAlign: 'left',
-                }}
+                style={{ textAlign: 'left' }}
                 onInput={(e) => {
+                  if (typingFontSizeRef.current) {
+                    sizeMarkedText(e.currentTarget, typingFontSizeRef.current);
+                    typingFontSizeRef.current = null;
+                  }
                   clearIfBlank(e.currentTarget);
                   onBodyInput(e.currentTarget.innerHTML, e.currentTarget.textContent ?? '');
                 }}
@@ -915,16 +952,20 @@ export function ComposeSurface({
                 </Button>
                 <div className="w-px h-4 bg-border" />
                 {/* Font Size */}
-                <Select value={fontSize} onValueChange={(value) => { setFontSize(value); focusEditor(); }}>
+                <Select value={fontSize} onValueChange={(value) => { pickedFontSizeRef.current = value; }}>
                   <SelectTrigger aria-label={t.mail.a11y.fontSize} className="h-7 data-[size=default]:h-7 w-[56px] text-[13.5px] text-muted-foreground bg-transparent dark:bg-transparent border-0 shadow-none hover:bg-muted px-2 rounded-md focus:outline-none">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="12">12</SelectItem>
-                    <SelectItem value="14">14</SelectItem>
-                    <SelectItem value="16">16</SelectItem>
-                    <SelectItem value="18">18</SelectItem>
-                    <SelectItem value="20">20</SelectItem>
+                  <SelectContent
+                    onCloseAutoFocus={(e) => {
+                      e.preventDefault();
+                      if (pickedFontSizeRef.current) applyPickedFontSize();
+                      else editorRef.current?.focus();
+                    }}
+                  >
+                    {FONT_SIZES.map((size) => (
+                      <SelectItem key={size} value={size}>{size}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <div className="w-px h-4 bg-border" />

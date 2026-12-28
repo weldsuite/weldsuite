@@ -198,7 +198,7 @@ export function MailSubscriptionsSkeleton() {
 /** Scheduled mail (`/weldmail/scheduled`): title, two summary tiles and the cards. */
 export function MailScheduledSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-6xl space-y-6 p-6">
+    <ScreenSkeleton className="mx-auto w-full max-w-6xl space-y-6 p-6">
       <PageHeaderSkeleton actions={0} />
       <KpiGridSkeleton count={2} className="md:grid-cols-2" />
       <CardGridSkeleton count={3} icon={false} lines={2} className="sm:grid-cols-1 md:grid-cols-1" />
@@ -209,7 +209,7 @@ export function MailScheduledSkeleton() {
 /** Search (`/weldmail/search`): title, the search box with its filter pills, then results. */
 export function MailSearchSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-6xl p-6">
+    <ScreenSkeleton className="mx-auto w-full max-w-6xl p-6">
       <Skeleton className="mb-4 h-8 w-40" />
       <Skeleton className="mb-4 h-9 w-full" />
       <div className="mb-6 flex gap-2">

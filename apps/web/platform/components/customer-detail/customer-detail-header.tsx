@@ -1426,7 +1426,7 @@ function ShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden" showCloseButton={false}>
+      <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden" showCloseButton={false} confirmDiscard>
         {/* Header */}
         <DialogHeader className="flex flex-row items-center justify-between px-5 py-4">
           <DialogTitle className="text-base font-semibold">{st('sweep.weldcrm.customerDetailHeader.shareThisRecord')}</DialogTitle>

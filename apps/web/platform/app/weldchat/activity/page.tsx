@@ -220,7 +220,7 @@ export default function ActivityPage() {
           size="sm"
           className="h-8 text-sm px-3 shadow-none text-muted-foreground"
         >
-          {groupByLabel}
+          {t.activityPage.groupBy}: {groupByLabel}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-48 p-1">
@@ -321,7 +321,8 @@ export default function ActivityPage() {
           </div>
         </div>
 
-        <div className="w-[160px] flex-shrink-0">
+        {/* On a phone the row is who said what and when; the title already names the channel. */}
+        <div className="hidden w-[160px] flex-shrink-0 md:block">
           {conversation ? (
             <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{conversation}</span>
           ) : (
@@ -329,13 +330,13 @@ export default function ActivityPage() {
           )}
         </div>
 
-        <div className="w-[120px] flex-shrink-0">
-          <span className="text-sm text-gray-600 dark:text-muted-foreground">
+        <div className="flex-shrink-0 self-start md:w-[120px] md:self-auto">
+          <span className="text-xs leading-5 md:text-sm text-gray-600 dark:text-muted-foreground">
             {formatRelative(item.createdAt, st)}
           </span>
         </div>
 
-        <div className="h-7 w-[40px] flex-shrink-0" />
+        <div className="hidden h-7 w-[40px] flex-shrink-0 md:block" />
       </button>
     );
   }, [membersMap, actorsMap, dmNames, handleItemClick, st]);

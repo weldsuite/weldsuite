@@ -1,4 +1,5 @@
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useVariables, type WorkflowVariable } from '@/hooks/queries/use-automation-queries';
 import { VariablesClient } from './components/variables-client';
 import { useVariableWorkflows } from './use-variable-workflows';
@@ -11,8 +12,17 @@ function deriveScope(v: WorkflowVariable): 'global' | 'workflow' {
 
 export default function VariablesPage() {
   // The list filters and searches client-side, so load a full page up front.
-  const { data: variablesResult, isPending } = useVariables({ limit: 100 });
+  const { data: variablesResult, isPending, isError, refetch } = useVariables({ limit: 100 });
   const { data: workflowsResult } = useVariableWorkflows();
+
+  // An empty list would say that there is nothing; say that loading failed instead.
+  if (isError && !variablesResult) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   const variables = variablesResult?.data ?? [];
 

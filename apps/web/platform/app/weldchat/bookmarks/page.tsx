@@ -165,7 +165,7 @@ export default function BookmarksPage() {
           size="sm"
           className="h-8 text-sm px-3 shadow-none text-muted-foreground"
         >
-          {groupByLabel}
+          {t.weldchat.bookmarksGroupBy.groupBy}: {groupByLabel}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-48 p-1">

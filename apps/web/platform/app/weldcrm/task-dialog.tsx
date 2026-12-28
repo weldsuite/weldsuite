@@ -1638,6 +1638,7 @@ export function TaskDialog({
       <DialogContent
         className="sm:max-w-[760px] p-0 gap-0 overflow-hidden"
         showCloseButton={false}
+        confirmDiscard
         onOpenAutoFocus={(e) => {
           // Focus the task name field when the dialog opens.
           e.preventDefault();

@@ -100,7 +100,7 @@ export function MyEvaluationsList() {
         <div className="min-w-0">
           <p className="truncate font-medium">{e.formName ?? t('weldhr.me.reviews.evaluations.untitled')}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">{evaluationPeriod(e)}</p>
+          <p className="truncate text-xs text-muted-foreground tabular-nums @min-[512px]:hidden">{evaluationPeriod(e)}</p>
         </div>
       ),
     },
@@ -210,7 +210,7 @@ export function MyCoachingList() {
         <div className="min-w-0">
           <p className="truncate font-medium">{topicOf(l)}</p>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">
+          <p className="truncate text-xs text-muted-foreground tabular-nums @min-[512px]:hidden">
             {[formatDate(l.sessionDate), l.coachName].filter(Boolean).join(' · ')}
           </p>
         </div>

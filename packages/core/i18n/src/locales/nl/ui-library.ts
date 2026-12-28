@@ -48,6 +48,12 @@ export const uiLibrary: typeof en = {
   colorPicker: { mode: 'Modus' },
   command: { title: 'Opdrachtenpalet', description: 'Zoek een opdracht om uit te voeren...' },
   commentInput: { placeholder: 'Schrijf een reactie...' },
+  dialog: {
+    discardTitle: 'Weggooien wat je hebt getypt?',
+    discardDescription: 'Het is nog niet opgeslagen. Als je dit venster nu sluit, ben je het kwijt.',
+    discard: 'Weggooien',
+    keepEditing: 'Blijven bewerken',
+  },
   datePicker: { placeholder: 'Kies een datum' },
   drawerFieldSettings: {
     visibleFields: 'Zichtbare velden',

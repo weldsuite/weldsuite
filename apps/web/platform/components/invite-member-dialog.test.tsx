@@ -170,3 +170,53 @@ describe('InviteMemberDialog in a private workspace', () => {
     );
   });
 });
+
+describe('InviteMemberDialog half-filled rows (TASK-969)', () => {
+  const room = { limit: 10, current: 1, atLimit: false, planName: 'Starter' };
+
+  const fill = (row: number, email: string, name: string) => {
+    fireEvent.change(screen.getAllByPlaceholderText(en.common.labels.email)[row], { target: { value: email } });
+    fireEvent.change(screen.getAllByPlaceholderText(en.common.labels.name)[row], { target: { value: name } });
+  };
+  const send = () => fireEvent.click(document.querySelector('button[type="submit"]')!);
+
+  async function openWithTwoRows() {
+    respond(room);
+    const onOpenChange = renderDialog();
+    await screen.findAllByText('Member');
+    fireEvent.click(screen.getByRole('button', { name: ti.addAnother }));
+    return onOpenChange;
+  }
+
+  it('sends nothing and says which row misses a name', async () => {
+    const onOpenChange = await openWithTwoRows();
+    fill(0, 'ann@example.com', 'Ann');
+    fill(1, 'bob@example.com', '');
+    send();
+    expect(await screen.findByText(ti.missing.name)).toBeInTheDocument();
+    expect(mocks.invite).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('leaves an empty row out', async () => {
+    mocks.invite.mockResolvedValue({});
+    const onOpenChange = await openWithTwoRows();
+    fill(0, 'ann@example.com', 'Ann');
+    send();
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(mocks.invite).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the invitations that failed in the window', async () => {
+    mocks.invite.mockImplementation(({ email }: { email: string }) =>
+      email === 'bob@example.com' ? Promise.reject(new Error('Already a member')) : Promise.resolve({}),
+    );
+    const onOpenChange = await openWithTwoRows();
+    fill(0, 'ann@example.com', 'Ann');
+    fill(1, 'bob@example.com', 'Bob');
+    send();
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getAllByPlaceholderText(en.common.labels.email).map((el) => (el as HTMLInputElement).value)).toEqual(['bob@example.com']);
+  });
+});
