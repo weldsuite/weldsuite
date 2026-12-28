@@ -35,6 +35,12 @@ describe('FloatingSaveBar', () => {
     expect(save.closest('[data-slot="floating-save-bar"]')?.className).toContain('max-w-xl');
   });
 
+  it('keeps Save and Cancel on one line beside the text', () => {
+    render(<FloatingSaveBar dirty onSave={vi.fn()} onCancel={vi.fn()} />);
+    const bar = screen.getByRole('button', { name: 'Save' }).closest('[data-slot="floating-save-bar"]');
+    expect(bar?.className).not.toContain('flex-wrap');
+  });
+
   it('stays up while a save runs, with both buttons waiting', () => {
     render(<FloatingSaveBar dirty={false} saving onSave={vi.fn()} onCancel={vi.fn()} cancelLabel="Discard" />);
     expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);

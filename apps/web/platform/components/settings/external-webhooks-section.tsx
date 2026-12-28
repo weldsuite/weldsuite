@@ -43,6 +43,7 @@ import {
 } from "@weldsuite/ui/components/dropdown-menu"
 import { cn } from "@/lib/utils"
 import { useI18n } from "@/lib/i18n/provider"
+import { getIntlLocale } from "@/lib/i18n/date-locale"
 import { ExpandingSearchInput } from "@/components/settings/expanding-search-input"
 import { FilterPills, type ActiveFilter, type FilterConfig } from "@/components/entity-list"
 import { getLocale } from "@weldsuite/i18n"
@@ -64,7 +65,7 @@ function formatDate(dateString: string | null) {
   if (!dateString) return null
   const date = new Date(dateString)
   const isCurrentYear = date.getFullYear() === new Date().getFullYear()
-  return date.toLocaleString("en-US", {
+  return date.toLocaleString(getIntlLocale(getLocale()), {
     ...(isCurrentYear ? {} : { year: "numeric" }),
     month: "short",
     day: "numeric",
@@ -479,31 +480,33 @@ export function ExternalWebhooksSection() {
           </div>
         )}
         {!isLoading && filteredWebhooks.length > 0 && (
-          <div className="border rounded-lg overflow-hidden">
-            <Table>
+          // Always as wide as the page: the name (with the URL under it) takes what
+          // the other columns leave, and a narrow table keeps the status and the menu.
+          <div className="@container border rounded-lg overflow-hidden">
+            <Table className="table-fixed">
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-[13.5px]">{ts.columns.name}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.url}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.events}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.status}</TableHead>
-                  <TableHead className="text-[13.5px]">{ts.columns.lastDelivery}</TableHead>
-                  <TableHead className="text-right text-[13.5px]" />
+                  <TableHead className="hidden w-28 text-[13.5px] @xl:table-cell">{ts.columns.events}</TableHead>
+                  <TableHead className="w-28 text-[13.5px]">{ts.columns.status}</TableHead>
+                  <TableHead className="hidden w-40 text-[13.5px] @md:table-cell">{ts.columns.lastDelivery}</TableHead>
+                  <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredWebhooks.map((webhook) => (
                   <TableRow key={webhook.id} className="group">
                     <TableCell>
-                      <div className="font-medium">{webhook.name}</div>
+                      <div className="truncate font-medium" title={webhook.name}>{webhook.name}</div>
+                      <code className="block truncate text-xs text-muted-foreground" title={webhook.url}>
+                        <span className="sr-only">{ts.columns.url}: </span>
+                        {webhook.url}
+                      </code>
                       {webhook.description && (
-                        <div className="text-sm text-muted-foreground">{webhook.description}</div>
+                        <div className="truncate text-sm text-muted-foreground" title={webhook.description}>{webhook.description}</div>
                       )}
                     </TableCell>
-                    <TableCell>
-                      <code className="text-xs bg-muted px-2 py-1 rounded break-all">{webhook.url}</code>
-                    </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden truncate @xl:table-cell">
                       <span className="text-xs text-muted-foreground">
                         {plural(webhook.events.length, { one: ts.eventCount, other: ts.eventCountPlural }, getLocale())}
                       </span>
@@ -511,7 +514,7 @@ export function ExternalWebhooksSection() {
                     <TableCell>
                       <StatusBadge status={webhook.status} label={ts.status[webhook.status]} />
                     </TableCell>
-                    <TableCell className={cn("text-[13.5px] tabular-nums", !webhook.lastDeliveredAt && "text-muted-foreground")}>
+                    <TableCell className={cn("hidden truncate text-[13.5px] tabular-nums @md:table-cell", !webhook.lastDeliveredAt && "text-muted-foreground")}>
                       {formatDate(webhook.lastDeliveredAt) ?? ts.never}
                     </TableCell>
                     <TableCell className="text-right">

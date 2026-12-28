@@ -15,6 +15,7 @@ import { CountrySelect } from '@/components/settings/country-select';
 import { useUpdateLegalEntity } from '@/hooks/queries/use-legal-entities-queries';
 import { currencyOptions } from '@/lib/weldbooks/currencies';
 import { entityTypesFor } from '@/lib/weldbooks/entity-types';
+import { stateOptionsFor, stateValueFor } from '@/components/address/address-fields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useLegalFormLabel } from './legal-forms';
 
@@ -35,6 +36,7 @@ const formSchema = z.object({
   postalCode: z.string(),
   city: z.string(),
   state: z.string(),
+  county: z.string(),
   addressCountry: z.string(),
   email: z.string(),
   phone: z.string(),
@@ -63,6 +65,7 @@ function toFormValues(entity: LegalEntity): FormValues {
     postalCode: entity.address?.postalCode ?? '',
     city: entity.address?.city ?? '',
     state: entity.address?.state ?? '',
+    county: entity.address?.county ?? '',
     addressCountry: entity.address?.country ?? '',
     email: entity.contact?.email ?? '',
     phone: entity.contact?.phone ?? '',
@@ -98,6 +101,8 @@ export function toUpdateInput(values: FormValues): UpdateLegalEntityInput {
     houseNumberAddition: values.houseNumberAddition,
     city: values.city,
     state: values.state,
+    // Only Brazil's form shows it; for any other country it goes back as it was.
+    county: values.county,
     postalCode: values.postalCode,
     country: values.addressCountry,
   });
@@ -138,6 +143,9 @@ export function GeneralTab({ entity, canEdit }: Readonly<GeneralTabProps>) {
   }, [entity, form]);
 
   const country = form.watch('jurisdictionCode');
+  // US, Indian and Brazilian addresses pick their state: tax rules read it.
+  const addressCountry = form.watch('addressCountry').toUpperCase();
+  const stateOptions = stateOptionsFor(addressCountry);
   const months = useMemo(() => {
     let formatter: Intl.DateTimeFormat;
     try {
@@ -316,14 +324,47 @@ export function GeneralTab({ entity, canEdit }: Readonly<GeneralTabProps>) {
           </SectionCard>
 
           <SectionCard title={tg.address} description={tg.addressDescription}>
-            <div className="grid gap-4 sm:grid-cols-6">
-              <div className="sm:col-span-3">{textField('street', tg.street)}</div>
-              <div className="sm:col-span-1">{textField('houseNumber', tg.houseNumber)}</div>
+            {/* The number gets a third of the row: its label stays on one line, so the fields stay level. */}
+            <div className="grid items-start gap-4 sm:grid-cols-6">
+              <div className="sm:col-span-4">{textField('street', tg.street)}</div>
+              <div className="sm:col-span-2">{textField('houseNumber', tg.houseNumber)}</div>
               <div className="sm:col-span-2">{textField('houseNumberAddition', tg.houseNumberAddition)}</div>
-              <div className="sm:col-span-6">{textField('line2', tg.line2)}</div>
+              <div className="sm:col-span-4">{textField('line2', tg.line2)}</div>
+              {addressCountry === 'BR' && (
+                <div className="sm:col-span-6">{textField('county', t.accounting.addressFields.neighborhood)}</div>
+              )}
               <div className="sm:col-span-2">{textField('postalCode', tg.postalCode)}</div>
               <div className="sm:col-span-4">{textField('city', tg.city)}</div>
-              <div className="sm:col-span-3">{textField('state', tg.state)}</div>
+              <div className="sm:col-span-3">
+                {stateOptions ? (
+                  <FormField
+                    control={form.control}
+                    name="state"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tg.state}</FormLabel>
+                        <Select value={stateValueFor(addressCountry, field.value) || undefined} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder={t.accounting.addressFields.selectState} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent className="max-h-72">
+                            {stateOptions.map((state) => (
+                              <SelectItem key={state.code} value={state.value}>
+                                {state.name} ({state.code})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : (
+                  textField('state', tg.state)
+                )}
+              </div>
               <div className="sm:col-span-3">
                 <FormField
                   control={form.control}

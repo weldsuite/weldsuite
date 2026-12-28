@@ -54,7 +54,7 @@ export default function WeldBoundSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
         <p className="text-muted-foreground">{ts.description}</p>
       </div>
-      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} />
+      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} overflow="dropdown" />
       {activeTab === 'general' && <GeneralTab />}
       {activeTab === 'topics' && <TopicsTab />}
       {activeTab === 'domains' && <DomainsTab />}

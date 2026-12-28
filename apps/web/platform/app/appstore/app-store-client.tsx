@@ -19,6 +19,7 @@ import { CustomAppsSection, OfficialHostedAppsSection } from './custom-apps-sect
 import { AppAccessRequestDialog } from './app-access-request-dialog';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { accessBadgeTone, canRequestAccess, getAppAccessInfo, type AppAccessState } from './app-access-state';
+import { appDescription } from './app-description';
 import { getConsolidatedCategory } from './app-categories';
 import {
   APP_CATEGORY_FILTER,
@@ -194,6 +195,7 @@ export function AppStoreClient({ initialApps, canManage = false, canDevelop = fa
           app.name,
           app.code,
           app.description,
+          appDescription(app, t.appstore.descriptions),
           app.category,
           categoryLabel[consolidatedCategory],
         ]) && matchesAppFilters(filters, { isInstalled: !!app.isInstalled, group: consolidatedCategory });
@@ -414,7 +416,7 @@ export function AppStoreClient({ initialApps, canManage = false, canDevelop = fa
                           </div>
                         </div>
                         <p className="text-sm text-muted-foreground m-0 leading-[1.4] line-clamp-2 min-h-[2lh]">
-                          {app.description}
+                          {appDescription(app, t.appstore.descriptions)}
                         </p>
                       </div>
                     </Link>

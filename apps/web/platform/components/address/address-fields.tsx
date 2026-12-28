@@ -22,7 +22,7 @@ import { retrieveLocation, type MapboxSuggestion } from '@/app/weldcalendar/lib/
 const NO_COUNTRY = '__none__';
 
 /** The state as the field shows it: a USPS code for the US, a GST state name for India, a UF for Brazil. */
-function stateValueFor(country: string, state: string | null | undefined): string {
+export function stateValueFor(country: string, state: string | null | undefined): string {
   if (country === 'US') return toUsStateCode(state);
   if (country === 'IN') return findInState(state)?.name ?? '';
   if (country === 'BR') return findBrState(state)?.uf ?? '';
@@ -30,7 +30,7 @@ function stateValueFor(country: string, state: string | null | undefined): strin
 }
 
 /** The picker's states, or null where the state is typed. US stores the code, India the name, Brazil the UF. */
-function stateOptionsFor(country: string): { code: string; name: string; value: string }[] | null {
+export function stateOptionsFor(country: string): { code: string; name: string; value: string }[] | null {
   if (country === 'US') return US_STATES.map((s) => ({ code: s.code, name: s.name, value: s.code }));
   if (country === 'IN') return IN_STATES.map((s) => ({ code: s.code, name: s.name, value: s.name }));
   if (country === 'BR') return BR_STATES.map((s) => ({ code: s.uf, name: s.name, value: s.uf }));

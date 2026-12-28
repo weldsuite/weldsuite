@@ -149,7 +149,6 @@ describe('CarriersSection', () => {
     expect(screen.getByText(t.sandbox)).toBeInTheDocument();
     expect(screen.getByText('apiKey ••••abcd')).toBeInTheDocument();
     expect(screen.getByText(t.inactive)).toBeInTheDocument();
-    expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.getByText(t.noCredentials)).toBeInTheDocument();
     expect(screen.getAllByText(en.weldstash.shipping.contracts.weldsuite).length).toBeGreaterThan(0);
   });

@@ -45,6 +45,25 @@ const MobileNavActionsContext = createContext<MobileNavActionsContextType | null
 
 const DEFAULT_WELDAGENT_WIDTH = 400;
 
+/**
+ * Whether two versions of a menu group look the same on screen. Which item is
+ * open counts too: leaving it out kept the first page's item highlighted on
+ * every page after it. Handlers and icons are rebuilt on each render, so they don't.
+ */
+function showsTheSameItems(before: MenuGroupProps | undefined, after: MenuGroupProps): boolean {
+  if (!before || before.group !== after.group || before.items?.length !== after.items?.length) return false;
+  return (after.items ?? []).every((item, i) => {
+    const previous = before.items[i];
+    return (
+      previous.href === item.href &&
+      previous.title === item.title &&
+      previous.isActive === item.isActive &&
+      previous.badge === item.badge &&
+      previous.bold === item.bold
+    );
+  });
+}
+
 export function MobileNavProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [isOpenState, setIsOpenState] = useState(false);
   const [moduleMenuItemsState, setModuleMenuItemsState] = useState<MenuGroupProps[]>([]);
@@ -74,14 +93,10 @@ export function MobileNavProvider({ children }: Readonly<{ children: React.React
   }, []);
 
   const setModuleMenuItems = useCallback((items: MenuGroupProps[]) => {
-    // Compare by checking length, group names, and item counts in each group
     const current = menuItemsRef.current;
     const hasChanged =
       current.length !== items.length ||
-      items.some((group, i) =>
-        current[i]?.group !== group.group ||
-        current[i]?.items?.length !== group.items?.length
-      );
+      items.some((group, i) => !showsTheSameItems(current[i], group));
 
     if (hasChanged) {
       menuItemsRef.current = items;

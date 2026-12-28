@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { getLocale } from '@weldsuite/i18n';
 import { plural } from '@weldsuite/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
+import { useSettingsPageName } from '@/app/settings/page-name';
 import { ReadOnlyNotice } from '@/components/settings/read-only-notice';
 import { useMayChange } from '@/hooks/use-may-change';
 import { FieldDefinitionDialog } from '@/app/settings/custom-fields/field-definition-dialog';
@@ -63,6 +64,7 @@ export default function CustomObjectDetailPage() {
 
   const objectId = (params?.objectId as string) ?? '';
   const { data: object, isLoading, isError, refetch } = useCustomObject(objectId);
+  useSettingsPageName(`/settings/custom-objects/${objectId}`, object?.labelPlural);
   const {
     data: fields,
     isError: fieldsFailed,

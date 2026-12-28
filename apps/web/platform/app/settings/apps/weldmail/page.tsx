@@ -75,7 +75,7 @@ export default function WeldMailSettingsPage() {
           {ts.weldmail.description}
         </p>
       </div>
-      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
+      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} overflow="dropdown" />
       <div className="mt-6">
         {activeTab === 'accounts' && <EmailAccountsSettingsPage />}
         {activeTab === 'groups' && <MailGroupsSettingsPage />}

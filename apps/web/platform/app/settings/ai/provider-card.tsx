@@ -17,8 +17,7 @@ import { errorMessage } from '@/app/agents/components/chat/labels';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { OutsideEuConfirm } from './outside-eu-confirm';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { getLocale } from '@weldsuite/i18n';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 
 /** The key source a freshly enabled provider starts with: WeldSuite's account when the install has one. */
 export function defaultKeySource(provider: AiProviderState): AiKeySource {
@@ -34,6 +33,7 @@ export function defaultKeySource(provider: AiProviderState): AiKeySource {
 export function ProviderCard({ provider, canManage }: Readonly<{ provider: AiProviderState; canManage: boolean }>) {
   const { t } = useI18n();
   const ta = t.settings.ai;
+  const { formatMedium } = useDateLocale();
   const name = useAiProviderName()(provider.id);
   const update = useUpdateAiSettings();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -110,11 +110,12 @@ export function ProviderCard({ provider, canManage }: Readonly<{ provider: AiPro
             </fieldset>
           )}
           {keySource === 'own' && <OwnKey provider={provider} canManage={canManage} />}
-          {provider.enabledBy && provider.enabledAt && (
+          {provider.enabledAt && (
             <p className="text-xs text-muted-foreground">
-              {ta.providers.enabledBy
-                .replace('{user}', provider.enabledBy)
-                .replace('{date}', new Date(provider.enabledAt).toLocaleDateString(getIntlLocale(getLocale())))}
+              {/* No name for someone who has left the workspace, never their id. */}
+              {(provider.enabledByName ? ta.providers.enabledBy : ta.providers.enabledOn)
+                .replace('{user}', () => provider.enabledByName ?? '')
+                .replace('{date}', () => formatMedium(provider.enabledAt))}
             </p>
           )}
         </div>
