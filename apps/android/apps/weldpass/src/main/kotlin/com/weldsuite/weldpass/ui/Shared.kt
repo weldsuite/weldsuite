@@ -60,12 +60,6 @@ fun typeIcon(type: Item.Type): Int = when (type) {
     else -> R.drawable.lucide_globe
 }
 
-/** The item type's icon, plain, in the muted colour unless told otherwise. */
-@Composable
-fun TypeIcon(type: Item.Type, modifier: Modifier = Modifier, size: Dp = 18.dp, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
-    Icon(painterResource(typeIcon(type)), contentDescription = null, tint = tint, modifier = modifier.size(size))
-}
-
 /** The side of the tile in front of a row. */
 val TileSide = 40.dp
 

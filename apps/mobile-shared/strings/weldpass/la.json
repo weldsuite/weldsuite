@@ -213,8 +213,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Aliud",
-    "required": "Requiritur"
+    "other": "Aliud"
   },
   "customFields": {
     "title": "Campi proprii",

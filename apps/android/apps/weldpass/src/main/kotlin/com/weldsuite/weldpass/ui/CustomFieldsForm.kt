@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,7 +39,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.weldsuite.weldpass.CustomFieldKinds
 import com.weldsuite.weldpass.CustomFieldProblems
 import com.weldsuite.weldpass.FieldProblem
@@ -53,6 +53,7 @@ import org.weldsuite.ui.FormField
 import org.weldsuite.ui.FormIconButton
 import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.formLabelStyle
 import org.weldsuite.ui.tagged
 
 /** A custom field kind's name, in the kind picker. A kind this build doesn't know is shown as text. */
@@ -165,7 +166,7 @@ private class CustomFieldOptions(val moveUp: (() -> Unit)?, val moveDown: (() ->
  * One custom field, edited as its kind asks (a hidden one as a password with
  * show and Generate, and its line breaks, so a private key pastes whole; a
  * date typed as YYYY-MM-DD or picked from the calendar). A field the person
- * added has its name typed over its value, and [options]: a menu with its
+ * added has its name typed above its box, and [options]: a menu with its
  * kind, moving it and removing it.
  */
 @Composable
@@ -233,18 +234,18 @@ private fun CustomFieldRow(
     }
 }
 
-/** The name of a field the person added, typed where the other boxes have theirs. One just added has none yet: that is typed first. */
+/** The name of a field the person added, typed above its box, where the others have theirs. One just added has none yet: that is typed first. */
 @Composable
 private fun FieldName(name: String, tag: String, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
     val colors = MaterialTheme.colorScheme
     val description = stringResource(R.string.weldpass_custom_fields_label_placeholder)
-    val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp, color = colors.onSurfaceVariant)
+    val style = formLabelStyle()
     LaunchedEffect(Unit) { if (name.isEmpty()) focus.requestFocus() }
     BasicTextField(
         name,
         onChange,
-        Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = description }.tagged(tag),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).focusRequester(focus).semantics { contentDescription = description }.tagged(tag),
         textStyle = style,
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

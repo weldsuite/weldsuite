@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Número de tarjeta</string>
     <string name="weldpass_form_other">Otros</string>
     <string name="weldpass_form_password">Contraseña</string>
-    <string name="weldpass_form_required">Required</string>
     <string name="weldpass_form_saved">Elemento guardado</string>
     <string name="weldpass_form_shared_vault_hint">Todos los miembros de esta bóveda podrán ver este elemento.</string>
     <string name="weldpass_form_title">Título</string>

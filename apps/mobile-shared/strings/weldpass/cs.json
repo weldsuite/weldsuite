@@ -219,8 +219,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Ostatní",
-    "required": "Povinné"
+    "other": "Ostatní"
   },
   "customFields": {
     "title": "Vlastní pole",

@@ -222,8 +222,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Oħrajn",
-    "required": "Meħtieġ"
+    "other": "Oħrajn"
   },
   "customFields": {
     "title": "Oqsma personalizzati",

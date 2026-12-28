@@ -213,8 +213,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Andet",
-    "required": "Påkrævet"
+    "other": "Andet"
   },
   "customFields": {
     "title": "Brugerdefinerede felter",

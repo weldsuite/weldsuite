@@ -219,8 +219,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Прочее",
-    "required": "Обязательно"
+    "other": "Прочее"
   },
   "customFields": {
     "title": "Пользовательские поля",

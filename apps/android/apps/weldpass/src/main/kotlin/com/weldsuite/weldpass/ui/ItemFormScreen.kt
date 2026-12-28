@@ -47,7 +47,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weldsuite.weldpass.CustomFieldProblems
@@ -57,14 +56,12 @@ import com.weldsuite.weldpass.PassForms
 import com.weldsuite.weldpass.PassLogic
 import com.weldsuite.weldpass.PassRepository
 import com.weldsuite.weldpass.R
-import com.weldsuite.weldpass.generated.PassBrands
 import kotlinx.coroutines.launch
 import org.weldsuite.api.weldpass.models.CustomField
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
-import org.weldsuite.ui.AvatarShape
 import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.FormAddButton
 import org.weldsuite.ui.FormBox
@@ -263,11 +260,9 @@ private fun ItemForm(
             },
             "form-title",
             required = true,
-            hint = "* ${stringResource(R.string.weldpass_form_required)}",
             error = titleError,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             focus = titleFocus,
-            leading = { FormMark(values.type, values.title, values.url) },
         )
         when {
             values.type == Item.Type.LOGIN -> LoginFields(values, onChange, appsText, { appsText = it }, appsError)
@@ -293,25 +288,6 @@ private fun ItemForm(
     }
 }
 
-private val FormMarkSize = 36.dp
-
-/**
- * The mark the item will have, while it is typed: the company's logo or colour
- * once the site is known, else its first letter. A login without a name or a
- * known site has a grey globe.
- */
-@Composable
-private fun FormMark(type: Item.Type, title: String, url: String) {
-    val host = remember(url) { PassLogic.safeHref(url)?.toUri()?.host }
-    if (type == Item.Type.LOGIN && title.isBlank() && PassBrands.ofHost(host) == null) {
-        Box(Modifier.size(FormMarkSize).background(Tokens.Palette.input.current(), AvatarShape), contentAlignment = Alignment.Center) {
-            TypeIcon(type, size = 20.dp)
-        }
-    } else {
-        ItemMark(type, title, host, FormMarkSize)
-    }
-}
-
 /** The vault, picked from a menu. */
 @Composable
 private fun VaultField(vaults: List<Vault>, vaultId: String, onVault: (String) -> Unit) {
@@ -322,21 +298,20 @@ private fun VaultField(vaults: List<Vault>, vaultId: String, onVault: (String) -
             Modifier.tagged("form-vault"),
             hint = if (vault?.kind == Vault.Kind.SHARED) stringResource(R.string.weldpass_form_shared_vault_hint) else null,
             onClick = { open = true },
+            heading = { FormLabel(stringResource(R.string.weldpass_form_vault)) },
         ) {
-            Column(
-                Modifier.weight(1f).heightIn(min = FormBoxHeight).padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            Row(
+                Modifier.weight(1f).heightIn(min = FormBoxHeight).padding(horizontal = Tokens.Spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
             ) {
-                FormLabel(stringResource(R.string.weldpass_form_vault))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-                    if (vault != null) VaultMark(vault, 20.dp)
-                    Text(
-                        vault?.let { vaultLabel(it) }.orEmpty(),
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 24.sp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                if (vault != null) VaultMark(vault, 20.dp)
+                Text(
+                    vault?.let { vaultLabel(it) }.orEmpty(),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 24.sp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             Box(Modifier.height(FormBoxHeight).padding(end = Tokens.Spacing.l), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -410,7 +385,6 @@ private fun LoginFields(
         }
     }
 
-    FormHeading(stringResource(R.string.weldpass_form_url))
     FormField(
         stringResource(R.string.weldpass_form_url),
         values.url,

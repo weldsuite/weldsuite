@@ -119,7 +119,6 @@
     <string name="weldpass_form_number">Kaardi number</string>
     <string name="weldpass_form_other">Muu</string>
     <string name="weldpass_form_password">Parool</string>
-    <string name="weldpass_form_required">Kohustuslik</string>
     <string name="weldpass_form_saved">Kirje salvestatud</string>
     <string name="weldpass_form_shared_vault_hint">Kõik selle hoidla liikmed näevad seda kirjet.</string>
     <string name="weldpass_form_title">Pealkiri</string>

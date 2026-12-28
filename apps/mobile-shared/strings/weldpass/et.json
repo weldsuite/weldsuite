@@ -213,8 +213,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Muu",
-    "required": "Kohustuslik"
+    "other": "Muu"
   },
   "customFields": {
     "title": "Kohandatud väljad",

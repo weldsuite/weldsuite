@@ -216,8 +216,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Altele",
-    "required": "Obligatoriu"
+    "other": "Altele"
   },
   "customFields": {
     "title": "Câmpuri personalizate",

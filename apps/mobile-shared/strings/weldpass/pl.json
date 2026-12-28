@@ -219,8 +219,7 @@
     "cardDetails": "Card details",
     "addTotp": "Add 2FA code",
     "addApp": "Add Android app",
-    "other": "Inne",
-    "required": "Wymagane"
+    "other": "Inne"
   },
   "customFields": {
     "title": "Pola niestandardowe",
