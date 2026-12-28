@@ -34,6 +34,16 @@ exports their text to `rust/catalogs/help-guides.json`, which the server
 embeds. Run it after changing a guide and commit the JSON with it; Lint fails
 when the export is stale.
 
+## Updates from pull requests
+
+A change to the product updates its guides in the same pull request. What was
+missed is caught once a day: the `help-center-updates` skill
+(`.claude/skills/help-center-updates`) reads the pull requests merged since its
+last run and corrects the guides in one open pull request, "help center
+updates". Merging that one publishes the pages. Where a page needs a new
+screenshot it holds `{% screenshot shows="…" /%}`, which shows nothing on the
+site: replace it with a `figure`.
+
 ## Running it
 
 ```bash

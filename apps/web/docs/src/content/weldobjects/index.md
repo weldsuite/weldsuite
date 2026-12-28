@@ -29,7 +29,7 @@ Once you activate an object:
 - Its sidebar has the list of records and, for people who manage objects, **Object settings**.
 - Each record has its own page with its fields and the records linked to it.
 - If you switch them on for the object, changes to its records trigger **workflows and webhooks**, and its records show up in **global search**.
-- Each object gets its own set of permissions in **Roles & Permissions**.
+- Each object gets its own set of permissions in **Roles & permissions**.
 
 Objects that are still drafts only show in the object builder.
 
@@ -44,7 +44,7 @@ Objects that are still drafts only show in the object builder.
 | **Delete** records | Owners and admins | Delete records. |
 | **See all records** | Owners and admins | See every record, not only your own. |
 
-Without **See all records**, people only see and change the records they own. To let a team share records, open **Settings** → **Roles & Permissions**, pick the role and grant **See all records** for the object.
+Without **See all records**, people only see and change the records they own. To let a team share records, open **Settings** → **Roles & permissions**, pick the role and grant **See all records** for the object.
 
 Managing objects is a powerful permission: deleting an object deletes every record in it. Give it only to people you would trust with workspace settings.
 

@@ -76,7 +76,7 @@ A relationship links the object to another type of record, so related records sh
 
 Click **Activate** at the top of the page. You need at least one field first.
 
-The object now appears in the app rail for everyone who may view it. Give roles access to it in **Settings** → **Roles & Permissions**. See [Who can do what](/weldobjects#who-can-do-what).
+The object now appears in the app rail for everyone who may view it. Give roles access to it in **Settings** → **Roles & permissions**. See [Who can do what](/weldobjects#who-can-do-what).
 
 ---
 

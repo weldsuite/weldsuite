@@ -19,10 +19,12 @@ Each opens a table of records. Click a row to open the record in a side panel wi
 ## Add a person
 
 1. On **People**, click **New person**.
-2. Fill in the fields in the **Add person** dialog. A person needs at least a first name, a last name or an email address.
+2. Fill in the fields in the **New person** dialog. A person needs at least a first name, a last name or an email address.
 3. Click **Create person**.
 
-{% figure src="/images/help/weldcrm-add-person.png" alt="Add person dialog filled in for Taylor Brooks with an email address, a direct phone number and the job title Head of Operations, with Create person at the bottom" caption="The Add person dialog, filled in for a new contact." /%}
+{% figure src="/images/help/weldcrm-add-person.png" alt="Add person dialog filled in for Taylor Brooks with an email address, a direct phone number and the job title Head of Operations, with Create person at the bottom" caption="The dialog, filled in for a new contact." /%}
+
+{% screenshot shows="the New person dialog filled in for a new contact" /%}
 
 If someone with the same email address is already in WeldCRM, the dialog says so and offers **Open existing person** instead of making a duplicate.
 
@@ -48,7 +50,7 @@ A new company starts with the status Prospect. To add people to it, open the com
 Each workspace can look up 100 Dutch companies a day. When that's used up, or a register can't be reached, fill in the details by hand.
 
 {% callout title="Which fields the dialogs show" %}
-The fields in **Add person** and **Add company** come from your object templates. An admin can change them in **Settings → Object templates**, and add fields of your own in **Settings → Custom fields**.
+The fields in **New person** and **Add company** come from your object templates. An admin can change them in **Settings → Object templates**, and add fields of your own in **Settings → Custom fields**.
 {% /callout %}
 
 ---
