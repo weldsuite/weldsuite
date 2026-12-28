@@ -97,12 +97,8 @@ export function BoardList({
           {projectName && (
             <div className={cn(COLUMN.project, 'truncate text-sm text-muted-foreground')}>{projectName(board)}</div>
           )}
-          <div className={COLUMN.updated}>
-            <span className="whitespace-nowrap text-sm tabular-nums">{formatMediumDateNow(board.updatedAt)}</span>
-          </div>
-          <div className={COLUMN.created}>
-            <span className="whitespace-nowrap text-sm tabular-nums">{formatMediumDateNow(board.createdAt)}</span>
-          </div>
+          <div className={cn(COLUMN.updated, 'text-sm whitespace-nowrap tabular-nums')}>{formatMediumDateNow(board.updatedAt)}</div>
+          <div className={cn(COLUMN.created, 'text-sm whitespace-nowrap tabular-nums')}>{formatMediumDateNow(board.createdAt)}</div>
           {/* h-7 holds the task row's 53px height on rows without a menu too. */}
           <div className="relative z-[1] flex h-7 w-[40px] items-center justify-end">
             {(canRename || canDuplicate || canTemplate || canDelete) && (

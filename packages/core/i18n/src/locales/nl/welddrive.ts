@@ -100,6 +100,10 @@ export const welddrive = {
     newSpreadsheet: 'Nieuw werkblad',
     newDocument: 'Nieuw document',
     newWhiteboard: 'Nieuw whiteboard',
+    path: {
+      label: 'Mappad',
+      more: 'Bovenliggende mappen tonen',
+    },
     openFullScreen: 'Volledig scherm openen',
     untitledDocument: 'Naamloos document',
     emptyTrash: 'Prullenbak leegmaken',
@@ -397,8 +401,7 @@ export const welddrive = {
   },
 
   share: {
-    title: 'Document delen',
-    titleFolder: 'Map delen',
+    title: '“{name}” delen',
     descriptionFile: 'Voeg teamgenoten toe en kies wat ze met dit bestand mogen doen.',
     descriptionFolder: 'Voeg teamgenoten toe en kies wat ze met deze map en alles erin mogen doen.',
     addPeople: 'Voeg mensen toe op naam of e-mail',
@@ -553,6 +556,7 @@ export const welddrive = {
     failedToDownloadFile: 'Downloaden van bestand mislukt',
     fileHasNoDownloadUrl: 'Bestand heeft geen download-URL',
     failedToCreateDocument: 'Kan document niet aanmaken',
+    failedToCreateSpreadsheet: 'Kan werkblad niet aanmaken',
     uploadFailed: 'Uploaden van {name} mislukt',
     fileTooLarge: '{name} is te groot. Een bestand mag maximaal {size} zijn.',
     movedToMyDrive: 'Verplaatst naar Mijn Drive',

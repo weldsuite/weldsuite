@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newPresentation, type NewElement } from '@weldsuite/slides-engine';
 import type { TextMeasurer } from '@weldsuite/docs-engine';
 import { alignBoxes, distributeBoxes, outerBox, resizeBox, snapBox, unionBox } from './geometry';
-import { newShape, newTextBox, onlineVideo, plainContent } from './shapes';
+import { newShape, newTableFrame, newTextBox, onlineVideo, plainContent } from './shapes';
 import { copySelection, copySlides, parseClip, parseSlides, pasteCopied, pasteRemembered, rememberClip } from './clipboard';
 import { SlidesController } from './slides-controller';
 
@@ -44,6 +44,27 @@ describe('SlidesController', () => {
     expect(ctl.element(id!)?.x).toBe(100);
     ctl.nudge(1, 0);
     expect(ctl.element(id!)?.x).toBe(101);
+  });
+
+  it('scales the columns and rows of a table with its frame', () => {
+    const ctl = controller();
+    const id = ctl.insertTable(newTableFrame(2, 2, { width: 960, height: 540 }), 2, 2)!;
+    const el = ctl.element(id)!;
+    const sizes = () => {
+      const t = ctl.p.text.tables.get(id)!;
+      return [...t.cols.map((c) => c.width!), ...t.rows.map((r) => r.height!)];
+    };
+    const before = sizes();
+    ctl.setBoxes([{ id, x: el.x, y: el.y, w: el.w * 1.5, h: el.h * 2 }]);
+    const after = sizes();
+    expect(after[0]).toBeCloseTo(before[0]! * 1.5, 1);
+    expect(after[2]).toBeCloseTo(before[2]! * 2, 1);
+    // Never narrower than can be grabbed again; nothing moves for an element that is gone.
+    ctl.setBoxes([{ id, x: el.x, y: el.y, w: 1, h: el.h }, { id: 'gone', x: 0, y: 0, w: 1, h: 1 }]);
+    expect(Math.min(...sizes())).toBeGreaterThan(1);
+    ctl.undo();
+    ctl.undo();
+    expect(sizes()).toEqual(before);
   });
 
   it('groups and ungroups', () => {
@@ -326,5 +347,37 @@ describe('what the toolbar and panels show', () => {
     const ctl = controller();
     expect(ctl.fillHex({ type: 'solid', color: { scheme: 'bg1' } })?.toLowerCase()).toBe('#ffffff');
     expect(ctl.fillHex({ type: 'none' })).toBeUndefined();
+  });
+});
+
+describe('resizing a group', () => {
+  it('scales what is in it, a table with its columns', () => {
+    const ctl = controller();
+    const [a, b] = ctl.insert([rect(100, 100), rect(400, 300)]);
+    ctl.select([a!, b!]);
+    ctl.group();
+    const group = ctl.selected[0]!;
+    // 100,100 to 600,400: twice as wide, half as high.
+    ctl.setBox(group, { x: 0, y: 0, w: 1000, h: 150 });
+    expect(ctl.element(a!)).toMatchObject({ x: 0, y: 0, w: 400, h: 50 });
+    expect(ctl.element(b!)).toMatchObject({ x: 600, y: 100, w: 400, h: 50 });
+    ctl.undo();
+    expect(ctl.element(b!)).toMatchObject({ x: 400, y: 300, w: 200, h: 100 });
+  });
+});
+
+describe('finding', () => {
+  it('starts at the first match, then goes on to the next', () => {
+    const ctl = controller();
+    ctl.insert([{ ...newTextBox({ x: 0, y: 0, w: 300, h: 50 }), text: plainContent('needle one') }]);
+    ctl.insert([{ ...newTextBox({ x: 0, y: 100, w: 300, h: 50 }), text: plainContent('needle two') }]);
+    ctl.clearSelection();
+    ctl.openFind();
+    ctl.setFind({ query: 'needle' });
+    const [first, second] = ctl.find!.matches;
+    expect(ctl.find!.index).toBe(0);
+    expect(ctl.selected).toEqual([first!.owner]);
+    ctl.findStep(1);
+    expect(ctl.selected).toEqual([second!.owner]);
   });
 });

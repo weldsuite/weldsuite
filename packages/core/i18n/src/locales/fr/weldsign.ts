@@ -198,6 +198,8 @@ export const weldsign = {
         checkbox: 'Case à cocher',
       },
       placing: 'Cliquez sur une page pour placer le champ {type}. Appuyez sur Échap pour arrêter.',
+      placeOnPage: 'Placer sur la page {page}',
+      keyboardHint: 'Les touches fléchées déplacent le champ ; avec Maj, elles le redimensionnent.',
       selected: 'Champ sélectionné',
       assignedTo: 'À remplir par',
       required: 'Obligatoire',

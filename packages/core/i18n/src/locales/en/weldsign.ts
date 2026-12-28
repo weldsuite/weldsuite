@@ -206,6 +206,8 @@ export const weldsign = {
         checkbox: 'Checkbox',
       },
       placing: 'Click on a page to place the {type} field. Press Esc to stop.',
+      placeOnPage: 'Place on page {page}',
+      keyboardHint: 'The arrow keys move the field; with Shift they resize it.',
       selected: 'Selected field',
       assignedTo: 'Filled in by',
       required: 'Required',

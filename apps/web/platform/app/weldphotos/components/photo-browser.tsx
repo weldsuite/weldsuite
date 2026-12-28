@@ -27,7 +27,12 @@ function useOpenPhoto(photos: readonly Photo[], loading: boolean) {
   const router = useRouter();
   const openedHere = useRef(false);
   const id = search.photo;
-  const listed = photos.find((photo) => photo.id === id);
+  const at = photos.findIndex((photo) => photo.id === id);
+  const listed = at >= 0 ? photos[at] : undefined;
+  // Where the open photo was, for when it leaves the list while it is open (a favourite that no longer is one).
+  const [last, setLast] = useState<{ photo: Photo; place: number }>();
+  if (listed && (last?.photo !== listed || last.place !== at)) setLast({ photo: listed, place: at });
+  const left = last?.photo.id === id ? last : undefined;
   const linked = usePhoto(id, !listed && !loading);
   const open = useCallback(
     (next: string) => {
@@ -42,7 +47,7 @@ function useOpenPhoto(photos: readonly Photo[], loading: boolean) {
     else set({ photo: undefined });
     openedHere.current = false;
   }, [router, set]);
-  return { photo: id ? (listed ?? linked.data) : undefined, open, show, close };
+  return { photo: id ? (listed ?? linked.data ?? left?.photo) : undefined, place: left?.place, open, show, close };
 }
 
 interface Action {
@@ -195,9 +200,9 @@ export interface PhotoBrowserProps {
 /** A page of photos: the bar, the photos by month, choosing several, and the open one. */
 export function PhotoBrowser({ filter, month, album, bar, intro, empty }: Readonly<PhotoBrowserProps>) {
   const { t } = useI18n();
-  const { photos, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = usePhotos(filter, month);
+  const { photos, isLoading, isError, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, refetch } = usePhotos(filter, month);
   const selection = usePhotoSelection(photos);
-  const { photo, open, show, close } = useOpenPhoto(photos, isLoading);
+  const { photo, place, open, show, close } = useOpenPhoto(photos, isLoading);
   const { search } = usePhotoSearch();
   const trashed = filter.view === 'trash';
 
@@ -214,6 +219,8 @@ export function PhotoBrowser({ filter, month, album, bar, intro, empty }: Readon
   const more = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  // The viewer asks by itself: not again after a failure.
+  const moreForViewer = isFetchNextPageError ? undefined : more;
 
   const body = () => {
     if (isLoading) return <PhotoRowsSkeleton />;
@@ -221,7 +228,7 @@ export function PhotoBrowser({ filter, month, album, bar, intro, empty }: Readon
       return <ErrorState message={t.weldphotos.errors.load} onRetry={() => void refetch()} retryLabel={t.common.actions.retry} className="py-16" />;
     }
     if (photos.length === 0) return <EmptyState {...empty} className="mt-4 border-0 py-20" />;
-    return <PhotoGrid photos={photos} selection={selection} onOpen={open} onToggle={selection.toggle} hasMore={hasNextPage} loadingMore={isFetchingNextPage} onMore={more} />;
+    return <PhotoGrid photos={photos} selection={selection} onOpen={open} onToggle={selection.toggle} hasMore={hasNextPage} loadingMore={isFetchingNextPage} moreFailed={isFetchNextPageError} onMore={more} />;
   };
 
   return (
@@ -239,10 +246,11 @@ export function PhotoBrowser({ filter, month, album, bar, intro, empty }: Readon
         <PhotoViewer
           photo={photo}
           photos={photos}
+          place={place}
           onShow={show}
           onClose={close}
           onDownload={(chosen) => download([chosen])}
-          onMore={more}
+          onMore={moreForViewer}
           actions={actionsFor([photo]).map(({ key, label, icon: Icon, on, run }) => (
             <Button key={key} variant="ghost" size="icon" className={VIEWER_BUTTON_CLASS} aria-label={label} title={label} onClick={() => run([photo])}>
               <Icon className={cn(on && 'fill-current')} />

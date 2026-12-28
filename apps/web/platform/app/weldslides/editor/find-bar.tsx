@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import type { SlidesController } from './model/slides-controller';
-import { FIELD } from './panels/panel-ui';
+import { CheckRow, FIELD } from './panels/panel-ui';
 
 /** Find and replace over the text of every slide (and the notes), floating at the top right of the slide area. */
 export function FindBar({ controller: ctl }: { controller: SlidesController }) {
@@ -70,10 +70,7 @@ export function FindBar({ controller: ctl }: { controller: SlidesController }) {
           </button>
         </div>
       )}
-      <label className="flex items-center gap-2 text-xs">
-        <input type="checkbox" className="size-3.5 accent-primary" checked={find.matchCase} onChange={(e) => ctl.setFind({ matchCase: e.target.checked })} />
-        {tf.matchCase}
-      </label>
+      <CheckRow label={tf.matchCase} checked={find.matchCase} onChange={(matchCase) => ctl.setFind({ matchCase })} />
     </div>
   );
 }
