@@ -10,6 +10,12 @@ import type {
   AnalyticsMoney,
   AnalyticsValue,
 } from '@weldsuite/app-api-client/schemas/analytics';
+import { getWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
+
+/** Amounts follow the number format chosen in Settings, like every other amount; `locale` until that is known. */
+function moneyLocale(locale: string): string {
+  return getWorkspaceFormat().moneyLocale ?? locale;
+}
 
 /** What a number shows when there is nothing to show. */
 export const NO_VALUE = '\u2014';
@@ -44,7 +50,7 @@ export function formatCount(locale: string, value: number): string {
 export function formatMoney(locale: string, money: AnalyticsMoney): string {
   const digits = currencyFractionDigits(money.currency);
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(moneyLocale(locale), {
       style: 'currency',
       currency: money.currency,
       minimumFractionDigits: digits,
@@ -52,7 +58,7 @@ export function formatMoney(locale: string, money: AnalyticsMoney): string {
     }).format(minorToMajor(money.minor, money.currency));
   } catch {
     // Not a currency code Intl knows.
-    return `${formatCount(locale, minorToMajor(money.minor, money.currency))} ${money.currency}`;
+    return `${formatCount(moneyLocale(locale), minorToMajor(money.minor, money.currency))} ${money.currency}`;
   }
 }
 
@@ -178,7 +184,7 @@ export function formatAxisTick(locale: string, kind: AnalyticsValue['kind'], val
       return formatDuration(locale, value);
     case 'money':
       if (currency !== null) {
-        return numberFormat(locale, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(value);
+        return numberFormat(moneyLocale(locale), { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(value);
       }
       return numberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
     case 'count':

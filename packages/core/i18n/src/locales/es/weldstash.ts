@@ -10,6 +10,16 @@ export const weldstash = {
     inactive: 'Inactivo',
     draft: 'Borrador',
   },
+  /** The status of a pick list. */
+  pickListStatus: {
+    pending: 'Pendiente',
+    assigned: 'Asignada',
+    in_progress: 'En curso',
+    completed: 'Completada',
+    packed: 'Embalada',
+    shipped: 'Enviada',
+    cancelled: 'Cancelada',
+  },
   images: {
     label: 'Imágenes',
     add: 'Añadir imágenes',
@@ -64,6 +74,7 @@ export const weldstash = {
     editTitle: 'Editar producto',
     searchPlaceholder: 'Buscar productos…',
     empty: 'Todavía no hay productos. Crea el primero.',
+    emptyDescription: 'Los productos son los artículos que tienes en existencias. Añade uno para seguir sus existencias por almacén.',
     confirmDelete: '¿Eliminar este producto?',
     toastCreated: 'Producto creado',
     toastUpdated: 'Producto actualizado',

@@ -91,7 +91,7 @@ function PackingPageContent() {
                   onClick={(e) => {
                     e.stopPropagation();
                     pack.mutate(row.id, {
-                      onSuccess: () => toast.success(t.packing.pack),
+                      onSuccess: () => toast.success(t.packing.toastPacked.replace('{number}', row.pickListNumber)),
                       onError: (err) => toast.error((err as Error).message),
                     });
                   }}

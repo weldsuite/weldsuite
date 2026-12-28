@@ -3,6 +3,9 @@ import { weldhrCustomFields } from './weldhr-custom-fields';
 export const weldhr = {
   title: 'WeldHR',
   common: {
+    chooseFile: 'Elegir archivo',
+    noFileChosen: 'Ningún archivo elegido',
+    viewAll: 'Ver todo',
     selectEmployee: 'Selecciona un empleado',
     selectClient: 'Selecciona una cuenta de cliente',
     selectContact: 'Selecciona un contacto',
@@ -169,10 +172,6 @@ export const weldhr = {
       title: 'Quién está de baja hoy',
       empty: 'Hoy no hay nadie de baja.',
       until: 'hasta el {date}',
-    },
-    links: {
-      leave: 'Ausencias',
-      coaching: 'Coaching',
     },
   },
   employees: {
@@ -715,7 +714,7 @@ export const weldhr = {
       note: 'Nota',
       notePlaceholder: 'Cualquier cosa que tu empleador deba saber, como la forma de localizarte.',
       noteHint: 'No tienes que compartir datos médicos.',
-      submit: 'Enviar',
+      submit: 'Notificar baja',
       submitting: 'Enviando…',
       save: 'Guardar',
       saving: 'Guardando…',
@@ -1048,7 +1047,6 @@ export const weldhr = {
     home: {
       settingsLink: 'Configuración de nómina',
       loadFailed: 'No se pudo cargar la nómina.',
-      viewAll: 'Ver todo',
       employerIssues: 'Configuración del empleador',
       kpis: {
         onPayroll: 'Empleados en nómina',
@@ -1076,7 +1074,10 @@ export const weldhr = {
         ready: {
           title: 'Completa sus datos',
           description: 'Cada empleado necesita una tarifa salarial, datos fiscales y una cuenta bancaria.',
-          descriptionCount: '{count} empleados en nómina aún no están listos. Mira qué falta.',
+          descriptionCount: {
+            one: '{count} empleado en nómina aún no está listo. Mira qué falta.',
+            other: '{count} empleados en nómina aún no están listos. Mira qué falta.',
+          },
           cta: 'Comprobar preparación',
         },
       },

@@ -453,15 +453,17 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
       },
       onBulkDelete: async (ids) => {
         let ok = 0;
+        let failed = 0;
         for (const id of ids) {
           try {
             await removeLead.mutateAsync({ id, listId });
             ok++;
           } catch {
-            /* keep going */
+            failed++;
           }
         }
-        if (ok > 0) toast.success(t('welddata.toasts.leadRemoved'));
+        if (failed > 0) toast.error(t('crm.companiesGrid.removeFromListPartial', { succeeded: ok, failed }));
+        else toast.success(t('crm.companiesGrid.removeFromListSuccess', { count: ok }));
       },
       bulkActions: [
         {

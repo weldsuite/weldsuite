@@ -1,6 +1,6 @@
 
-import React, { useState } from 'react';
-import { X, Trash2, ListPlus, Mail, SquarePen, ChevronDown, type LucideIcon } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Loader2, X, Trash2, ListPlus, Mail, SquarePen, ChevronDown, type LucideIcon } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -39,6 +39,8 @@ interface GridSelectionBarProps {
   onSendEmail?: () => void;
   onBulkEdit?: () => void;
   onBulkDelete?: () => void | Promise<void>;
+  /** What else the delete confirmation should say about the selection. */
+  describeBulkDelete?: () => Promise<string | null>;
   onLoadLists?: () => Promise<void>;
   isDeleting?: boolean;
   listName?: string;
@@ -122,6 +124,9 @@ interface BulkDeleteDialogProps {
   selectedCount: number;
   listName?: string;
   isDeleting: boolean;
+  /** Waits for `note`, so nobody deletes before reading it. */
+  isChecking: boolean;
+  note: string | null;
   onConfirm: () => void;
 }
 
@@ -131,6 +136,8 @@ function BulkDeleteDialog({
   selectedCount,
   listName,
   isDeleting,
+  isChecking,
+  note,
   onConfirm,
 }: Readonly<BulkDeleteDialogProps>) {
   const t = useTranslations();
@@ -172,6 +179,7 @@ function BulkDeleteDialog({
           <DialogDescription>
             {description}
           </DialogDescription>
+          {note && <p className="text-sm text-foreground" role="status">{note}</p>}
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isDeleting}>
@@ -180,8 +188,9 @@ function BulkDeleteDialog({
           <Button
             variant={listName ? 'default' : 'destructive'}
             onClick={onConfirm}
-            disabled={isDeleting}
+            disabled={isDeleting || isChecking}
           >
+            {isChecking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {bulkDeleteLabel(t, isDeleting, listName, 'sweep.entities.remove')}
           </Button>
         </DialogFooter>
@@ -196,6 +205,7 @@ export function GridSelectionBar({
   onSendEmail,
   onBulkEdit,
   onBulkDelete,
+  describeBulkDelete,
   onLoadLists,
   isDeleting = false,
   listName,
@@ -206,6 +216,10 @@ export function GridSelectionBar({
   const { selectedRows } = state;
   const [showAddToListPopover, setShowAddToListPopover] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteNote, setDeleteNote] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
+  // Only the last opened confirmation may show its answer.
+  const checkRef = useRef(0);
 
   if (selectedRows.size === 0) {
     return null;
@@ -224,6 +238,19 @@ export function GridSelectionBar({
     }
     setShowAddToListPopover(false);
     setSelectedRows(new Set());
+  };
+
+  const openDeleteConfirm = async () => {
+    const check = ++checkRef.current;
+    setDeleteNote(null);
+    setShowDeleteConfirm(true);
+    if (!describeBulkDelete) return;
+    setIsChecking(true);
+    // A failed check never blocks the delete.
+    const note = await describeBulkDelete().catch(() => null);
+    if (check !== checkRef.current) return;
+    setDeleteNote(note);
+    setIsChecking(false);
   };
 
   const handleConfirmDelete = async () => {
@@ -327,7 +354,7 @@ export function GridSelectionBar({
               <DropdownMenuItem
                 variant={listName ? 'default' : 'destructive'}
                 disabled={isDeleting}
-                onSelect={() => setShowDeleteConfirm(true)}
+                onSelect={() => void openDeleteConfirm()}
               >
                 <Trash2 />
                 {bulkDeleteLabel(t, isDeleting, listName, 'sweep.entities.removeFromList')}
@@ -343,6 +370,8 @@ export function GridSelectionBar({
         selectedCount={selectedRows.size}
         listName={listName}
         isDeleting={isDeleting}
+        isChecking={isChecking}
+        note={deleteNote}
         onConfirm={handleConfirmDelete}
       />
     </div>

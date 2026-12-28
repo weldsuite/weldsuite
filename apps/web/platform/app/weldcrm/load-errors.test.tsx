@@ -18,6 +18,8 @@ vi.mock('./sequences/[id]/components/sequence-wizard-nav', () => ({ SequenceWiza
 vi.mock('./sequences/[id]/people/people-client', () => ({ SequencePeopleClient: () => <p>the record</p> }));
 vi.mock('@/app/weldcall/[callId]/call-detail-client', () => ({ CallDetailClient: () => <p>the record</p> }));
 
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
+
 import SequenceSettingsPage from './sequences/[id]/settings/page';
 import SequencePeoplePage from './sequences/[id]/people/page';
 import WeldCallDetailPage from '@/app/weldcall/[callId]/page';

@@ -59799,7 +59799,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequenties"
+            "value": "Reeksen"
           }
         },
         "nb": {
@@ -109938,7 +109938,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nog geen sequenties"
+            "value": "Nog geen reeksen"
           }
         },
         "nb": {
@@ -110177,7 +110177,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen sequenties gevonden"
+            "value": "Geen reeksen gevonden"
           }
         },
         "nb": {
@@ -110416,7 +110416,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bouw een sequentie op het web en hij verschijnt hier."
+            "value": "Bouw een reeks op het web en hij verschijnt hier."
           }
         },
         "nb": {
@@ -111372,7 +111372,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ zit al in deze sequentie"
+            "value": "%@ zit al in deze reeks"
           }
         },
         "nb": {
@@ -115862,7 +115862,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie starten mislukt"
+            "value": "Reeks starten mislukt"
           }
         },
         "nb": {
@@ -116340,7 +116340,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie starten"
+            "value": "Reeks starten"
           }
         },
         "nb": {
@@ -116579,7 +116579,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie gestart"
+            "value": "Reeks gestart"
           }
         },
         "nb": {
@@ -116818,7 +116818,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequenties laden mislukt"
+            "value": "Reeksen laden mislukt"
           }
         },
         "nb": {
@@ -117296,7 +117296,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze sequentie kon niet worden geladen"
+            "value": "Deze reeks kon niet worden geladen"
           }
         },
         "nb": {
@@ -119447,7 +119447,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie pauzeren mislukt"
+            "value": "Reeks pauzeren mislukt"
           }
         },
         "nb": {
@@ -119925,7 +119925,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie pauzeren"
+            "value": "Reeks pauzeren"
           }
         },
         "nb": {
@@ -120403,7 +120403,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie gepauzeerd"
+            "value": "Reeks gepauzeerd"
           }
         },
         "nb": {
@@ -122554,7 +122554,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie hervatten mislukt"
+            "value": "Reeks hervatten mislukt"
           }
         },
         "nb": {
@@ -123032,7 +123032,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hervat eerst de sequentie."
+            "value": "Hervat eerst de reeks."
           }
         },
         "nb": {
@@ -123271,7 +123271,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie hervatten"
+            "value": "Reeks hervatten"
           }
         },
         "nb": {
@@ -123749,7 +123749,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie hervat"
+            "value": "Reeks hervat"
           }
         },
         "nb": {
@@ -124227,7 +124227,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoek sequenties..."
+            "value": "Zoek reeksen..."
           }
         },
         "nb": {
@@ -128000,7 +128000,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ heeft de sequentie voltooid"
+            "value": "%@ heeft de reeks voltooid"
           }
         },
         "nb": {
@@ -128956,7 +128956,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ heeft de sequentie verlaten"
+            "value": "%@ heeft de reeks verlaten"
           }
         },
         "nb": {
@@ -129434,7 +129434,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie mislukt: %@"
+            "value": "Reeks mislukt: %@"
           }
         },
         "nb": {
@@ -129673,7 +129673,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequentie mislukt"
+            "value": "Reeks mislukt"
           }
         },
         "nb": {
@@ -130629,7 +130629,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequenties"
+            "value": "Reeksen"
           }
         },
         "nb": {
@@ -131346,7 +131346,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ uitschrijven? Deze persoon krijgt geen e-mails meer uit deze sequentie."
+            "value": "%@ uitschrijven? Deze persoon krijgt geen e-mails meer uit deze reeks."
           }
         },
         "nb": {
@@ -135648,7 +135648,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sequenties"
+            "value": "Reeksen"
           }
         },
         "nb": {

@@ -59,7 +59,7 @@ export function AccountsClient() {
                   </div>
                 </div>
                 <Badge
-                  variant={account.status === 'active' ? 'default' : 'destructive'}
+                  variant={account.status === 'active' ? 'success' : 'destructive'}
                   className="text-xs"
                 >
                   {account.status === 'active' ? t.social.accounts.active : account.status}

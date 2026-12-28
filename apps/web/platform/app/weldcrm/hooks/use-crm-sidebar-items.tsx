@@ -33,7 +33,7 @@ import { PipelineTemplateDialog, type PipelineTemplate } from '../components/pip
 import { CreateListDialog } from '../components/create-list-dialog';
 import { RenameDialog } from '../components/rename-dialog';
 import { getTemplateStages } from '../components/pipeline-templates';
-import { useRouter } from '@/lib/router';
+import { usePathname, useRouter } from '@/lib/router';
 import { toast } from 'sonner';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
@@ -193,6 +193,7 @@ export function useCrmSidebarItems(isActive: boolean): {
 } {
   const t = useTranslations();
   const router = useRouter();
+  const pathname = usePathname() ?? '';
   const { getClient } = useAppApiClient();
   const createPipelineMutation = useCreatePipeline();
   const openSignals = useCrmSignalsCount(isActive);
@@ -214,6 +215,7 @@ export function useCrmSidebarItems(isActive: boolean): {
   const [pipelinesLoaded, setPipelinesLoaded] = React.useState(false);
   const [templateDialogOpen, setTemplateDialogOpen] = React.useState(false);
   const [createListDialogOpen, setCreateListDialogOpen] = React.useState(false);
+  const [createListKind, setCreateListKind] = React.useState<ListKind>('company');
   const [createPipelineDialogOpen, setCreatePipelineDialogOpen] = React.useState(false);
   const [renameListDialogOpen, setRenameListDialogOpen] = React.useState(false);
   const [renamingList, setRenamingList] = React.useState<{ id: string; name: string; type: 'list' | 'pipeline' } | null>(null);
@@ -280,6 +282,10 @@ export function useCrmSidebarItems(isActive: boolean): {
 
   // ===== CUSTOMER LIST HANDLERS =====
   const handleAddCustomerPage = () => {
+    // Started from the people, or from a list of people: the new list is most likely one of people too.
+    const openList = customerPages.find((page) => page.href === pathname);
+    const amongPeople = pathname.startsWith('/weldcrm/people') || openList?.kind === 'person';
+    setCreateListKind(amongPeople ? 'person' : 'company');
     setCreateListDialogOpen(true);
   };
 
@@ -929,6 +935,9 @@ export function useCrmSidebarItems(isActive: boolean): {
         onSelectTemplate={handleSelectTemplate}
       />
       <CreateListDialog
+        // The dialog reads its kind once, when it is made.
+        key={createListKind}
+        defaultKind={createListKind}
         open={createListDialogOpen}
         onOpenChange={setCreateListDialogOpen}
         onCreateList={handleCreateList}

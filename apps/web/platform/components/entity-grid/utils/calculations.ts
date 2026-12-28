@@ -122,43 +122,6 @@ export function formatCurrency(value: number, options?: { compact?: boolean }): 
   return `$${value.toLocaleString(getIntlLocale(getLocale()))}`;
 }
 
-// Format date value
-export function formatDate(
-  value: Date | string | null | undefined,
-  options?: { format?: 'short' | 'medium' | 'long' }
-): string {
-  if (!value) return '';
-
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-
-  const formatOption = options?.format || 'medium';
-  const intlLocale = getIntlLocale(getLocale());
-
-  switch (formatOption) {
-    case 'short':
-      return date.toLocaleDateString(intlLocale, {
-        month: 'numeric',
-        day: 'numeric',
-      });
-    case 'medium':
-      return date.toLocaleDateString(intlLocale, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
-    case 'long':
-      return date.toLocaleDateString(intlLocale, {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      });
-    default:
-      return date.toLocaleDateString(intlLocale);
-  }
-}
-
 // Format percent value
 export function formatPercent(value: number): string {
   return `${value}%`;

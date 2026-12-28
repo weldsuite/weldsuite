@@ -34,7 +34,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: mocks.toast }));
 vi.mock('@/hooks/use-is-app-installed', () => ({ useIsAppInstalled: () => true }));
 vi.mock('@/hooks/queries/use-crm-signals-queries', () => ({ useCrmSignalsCount: () => mocks.openSignals }));
-vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock('@/lib/router', () => ({ usePathname: () => '/weldcrm/people', useRouter: () => ({ push: mocks.push }) }));
 // Stable references: the hook re-runs its fetch effects when these change.
 vi.mock('@/lib/api/use-app-api', () => {
   const client = { get: mocks.get, post: mocks.post };
@@ -147,6 +147,14 @@ describe('CRM sidebar pipelines (TASK-1087)', () => {
     mocks.openSignals = 0;
     expect(inbox).toMatchObject({ badge: '99+', badgeLabel: 'Signals to follow up: 120' });
     expect(people!.badge).toBeUndefined();
+  });
+
+  it('starts a new list on people when it is made from the people', async () => {
+    const { result } = await renderSidebar();
+    const lists = result.current.menuGroups.find((group) => group.onAdd && !group.items.some((item) => item.href?.includes('/pipeline/')))!;
+    act(() => lists.onAdd!());
+    render(<>{result.current.dialogs}</>);
+    expect(mocks.createListDialogProps.find((props) => props.open)).toMatchObject({ defaultKind: 'person', showKindSelector: true });
   });
 
   it('says "Pipeline created", not "Deal created", when a pipeline is created', async () => {

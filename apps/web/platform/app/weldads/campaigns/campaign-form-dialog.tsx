@@ -102,8 +102,8 @@ export function CampaignFormDialog({
 
   const schema = z
     .object({
-      adAccountId: z.string().min(1),
-      name: z.string().trim().min(1).max(255),
+      adAccountId: z.string().min(1, t.accountRequired),
+      name: z.string().trim().min(1, t.nameRequired).max(255, t.nameTooLong),
       objective: z.enum([
         'OUTCOME_TRAFFIC',
         'OUTCOME_SALES',
@@ -326,7 +326,7 @@ export function CampaignFormDialog({
               </Button>
               <Button type="submit" disabled={pending || (!isEdit && selectedAccounts.length === 0)}>
                 {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEdit ? t.editCampaign : t.createCampaign}
+                {isEdit ? getTranslations('common').actions.save : t.createCampaign}
               </Button>
             </DialogFooter>
           </form>

@@ -54,8 +54,9 @@ const router = createRouter({
   defaultErrorComponent: RouteErrorFallback,
   // NOTE: View Transitions (`defaultViewTransition`) deliberately left OFF — the
   // browser's default cross-fade adds a ~250ms opacity animation to every
-  // navigation, which reads as "fade in" rather than instant. Content should
-  // just appear.
+  // navigation and holds clicks until it is done. A new page's short entrance
+  // (`components/layout/use-page-entrance.ts`) plays on content that is already
+  // there, so nothing waits for it.
 });
 
 // WeldPanel counts pages by their route template (`/weldcrm/companies/$companyId`), never

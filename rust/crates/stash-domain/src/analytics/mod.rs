@@ -26,8 +26,8 @@
 //!   (`workspace_settings.currency`, else EUR), never `inventory.currency`
 //!   (the ledger leaves it at its default).
 //! - **Low stock** is the rule of `GET /api/inventory?lowStockOnly=true`:
-//!   on hand at or below the product's `low_stock_threshold` (5 when unset),
-//!   so out-of-stock lines are included.
+//!   on hand at or below the product's `low_stock_threshold`, so out-of-stock
+//!   lines are included; a product without a level is never low.
 //!
 //! Every stash timestamp is a `timestamp` holding UTC. The ledger is grouped
 //! in SQL (it holds a row per movement); buckets are cut in the workspace's

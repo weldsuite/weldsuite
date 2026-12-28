@@ -158,3 +158,12 @@ describe('WorkflowEditorClient', () => {
     expect(screen.getByRole('button', { name: 'after' })).toBeInTheDocument();
   });
 });
+
+describe('the checklist beside a sequence', () => {
+  it('speaks of a sequence and says that there are no steps yet', () => {
+    mount({}, { triggerLocked: true });
+    expect(screen.getAllByText('Make sure all issues are resolved before launching').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('There are no steps yet. Add the first step.').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Learn how to set up workflows')).not.toBeInTheDocument();
+  });
+});
