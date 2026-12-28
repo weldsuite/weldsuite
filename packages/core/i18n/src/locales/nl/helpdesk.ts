@@ -239,6 +239,8 @@ export const helpdesk = {
       attachFailed: 'De asset kon niet worden gekoppeld',
       detachFailed: 'De asset kon niet worden ontkoppeld',
       untitled: 'Naamloze asset',
+      stateReady: 'Het register is ingericht',
+      stateNotSetUp: 'Het register is nog niet ingericht',
     },
 
     // AI-vertaling in de inbox (alleen Global).
@@ -281,6 +283,7 @@ export const helpdesk = {
         activeToggle: 'Actief: {name}',
         edit: '{name} bewerken',
         columns: { policy: 'Beleid', active: 'Actief' },
+        conditionCountOne: '{count} voorwaarde',
       },
       toast: {
         created: 'SLA-beleid aangemaakt',
@@ -2409,7 +2412,7 @@ export const helpdesk = {
       setupTitle: 'Helpcentrum',
       setupDesc: 'Maak een openbare kennisbank voor je klanten.',
       enableTitle: 'Helpcentrum inschakelen',
-      enableDesc: 'Publiceer een openbare kennisbank voor je klanten. Je helpcentrum is beschikbaar op je werkruimte-subdomein op welddesk.org.',
+      enableDesc: 'Publiceer een openbare kennisbank voor je klanten. Je helpcentrum krijgt een eigen webadres, dat je in deze instellingen vindt zodra het aanstaat.',
       enableButton: 'Helpcentrum inschakelen',
       // Instellingen koptekst
       settingsTitle: 'Helpcentrum-instellingen',

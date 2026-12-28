@@ -197,11 +197,11 @@ function ExportList() {
       width: 'min-w-[130px] flex-1',
       cell: (item) => (
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium tabular-nums">{dateTime(item.createdAt)}</p>
+          <p className="text-sm font-medium tabular-nums">{dateTime(item.createdAt)}</p>
           <p className="truncate text-xs text-muted-foreground">{item.requestedByName ?? ts.unknownUser}</p>
           {/* The Expires column, on a table too narrow for it (a phone). */}
           {item.expiresAt && (
-            <p className="truncate text-xs text-muted-foreground tabular-nums @lg:hidden">
+            <p className="text-xs text-muted-foreground tabular-nums @lg:hidden">
               {ts.columns.expires}: {expiry(item)}
             </p>
           )}
@@ -232,7 +232,8 @@ function ExportList() {
       header: ts.columns.expires,
       width: 'w-[160px]',
       className: 'hidden @lg:flex',
-      cell: (item) => <span className="whitespace-nowrap text-sm tabular-nums">{expiry(item)}</span>,
+      // Wraps after the date: the time would run under the row's menu button.
+      cell: (item) => <span className="min-w-0 text-sm tabular-nums">{expiry(item)}</span>,
     },
   ];
 

@@ -365,7 +365,7 @@ export function SettingsPlansSkeleton() {
       <div className="flex justify-center">
         <Skeleton className="h-9 w-48 rounded-full" />
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <div key={`plan-${i}`} className="space-y-4 rounded-xl border p-5">
             <Skeleton className="h-5 w-24" />

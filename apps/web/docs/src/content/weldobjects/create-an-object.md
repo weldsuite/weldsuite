@@ -11,7 +11,7 @@ You need the **Define & manage custom objects** permission, which owners and adm
 
 ## Open the object builder
 
-Go to **Settings** → **Custom Objects**, or search for it in the command palette. For an object that is already active, you can also click **Object settings** in its sidebar.
+Go to **Settings** → **Custom objects**, or search for it in the command palette. For an object that is already active, you can also click **Object settings** in its sidebar.
 
 The list shows each object with its status (**Draft**, **Active** or **Disabled**) and how many fields and records it has.
 

@@ -167,8 +167,8 @@ describe('CustomObjectDetailPage', () => {
       expect(screen.getByRole('button', { name: 'Name' })).toBeInTheDocument();
       expect(screen.getByText(t.settings.required)).toBeInTheDocument();
       expect(screen.getAllByText(t.settings.titleField)).toHaveLength(1);
-      expect(screen.getByText('name · text')).toBeInTheDocument();
-      expect(screen.getByText('notes · textarea')).toBeInTheDocument();
+      expect(screen.getByText('name · Text')).toBeInTheDocument();
+      expect(screen.getByText('notes · Textarea')).toBeInTheDocument();
       expect(screen.getByRole('tab', { name: `${t.settings.fields} (2)` })).toBeInTheDocument();
     });
 

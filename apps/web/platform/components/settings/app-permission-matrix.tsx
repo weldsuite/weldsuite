@@ -236,11 +236,11 @@ export function PermissionMatrixTable({
             <TableRow>
               <TableHead className={cn('w-[220px]', headText)}>{t('sweep.settings.roleDetail.object')}</TableHead>
               {STANDARD_ACTIONS.map((action) => (
-                <TableHead key={action} className={cn('w-[90px] text-center', headText)}>
+                <TableHead key={action} className={cn('w-[76px] text-center', headText)}>
                   {actionLabels[action]}
                 </TableHead>
               ))}
-              {hasExtras && <TableHead className={headText}>{t('sweep.settings.roleDetail.other')}</TableHead>}
+              {hasExtras && <TableHead className={cn('min-w-[180px]', headText)}>{t('sweep.settings.roleDetail.other')}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody className="[&_tr]:border-border/70">
@@ -269,7 +269,7 @@ export function PermissionMatrixTable({
                   );
                 })}
                 {hasExtras && (
-                  <TableCell className="py-2">
+                  <TableCell className="whitespace-normal py-2">
                     <div className="flex flex-wrap gap-x-4 gap-y-1">
                       {object.extras.map((perm) => (
                         <React.Fragment key={perm.key}>{renderExtra(perm, object)}</React.Fragment>

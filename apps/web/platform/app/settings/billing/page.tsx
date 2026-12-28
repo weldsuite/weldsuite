@@ -31,6 +31,7 @@ import { useSubscription, useInvoices, usePlanLimits, usePhoneSubscription, useC
 import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { Billing } from '@/lib/api/types/apps/billing.types';
 import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
+import { normalizeNumberType } from '@/lib/telephony/number-status';
 import { formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -51,6 +52,7 @@ import {
   hasPaidSubscription,
   type WorkspaceBillingSettings,
 } from './billing-details';
+import { domainExpiry, domainStatusLabel, invoiceStatusLabel } from './status-labels';
 import { ManagedBillingView } from '@/components/partner/managed-billing-view';
 import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { billingProvider, isFeatureAvailable } from '@/lib/edition';
@@ -73,6 +75,14 @@ import { SettingsBillingSkeleton } from '@/app/settings/skeletons';
 
 type BillingStrings = ReturnType<typeof useI18n>['t']['settings']['billing'];
 type Translate = ReturnType<typeof useTranslations>;
+
+/** `normalizeNumberType`'s value → its label under `settings.phoneNumbers.newNumber.search.types`. */
+const NUMBER_TYPE_KEYS: Record<string, string> = {
+  local: 'local',
+  national: 'national',
+  mobile: 'mobile',
+  'toll-free': 'tollFree',
+};
 
 function buildPhoneColumns(
   ts: BillingStrings,
@@ -112,9 +122,8 @@ function buildPhoneColumns(
       id: 'type',
       header: ts.type,
       cell: ({ row }) => (
-        <Badge variant="secondary" className="font-mono text-xs rounded-md border border-border capitalize">
-          {/* i18n-ignore: data value fallback */}
-          {row.original.numberType || 'local'}
+        <Badge variant="secondary" className="text-xs rounded-md border border-border">
+          {st(`settings.phoneNumbers.newNumber.search.types.${NUMBER_TYPE_KEYS[normalizeNumberType(row.original.numberType)] ?? 'local'}`)}
         </Badge>
       ),
     },
@@ -267,19 +276,21 @@ function buildDomainColumns(ts: BillingStrings, statusLabel: string): ColumnDef<
       header: statusLabel,
       cell: ({ row }) => {
         const domain = row.original;
-        const isExpiringSoon = domain.expiresAt && new Date(domain.expiresAt) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+        const expiry = domainExpiry(domain.expiresAt);
+        // The registrar updates the status later than the date: a domain that ran out reads as expired at once.
+        const status = expiry === 'expired' && domain.status === 'active' ? 'expired' : domain.status;
         return (
           <div className="flex items-center gap-1.5">
-            {isExpiringSoon && domain.status !== 'expired' && (
+            {expiry === 'soon' && status !== 'expired' && (
               <Badge variant="outline" className="rounded-sm text-xs bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-950/30 dark:text-yellow-400 dark:border-yellow-800">
                 {ts.expiringDoon}
               </Badge>
             )}
             <Badge
               variant="outline"
-              className={`rounded-sm text-xs capitalize ${domainStatusClass(domain.status)}`}
+              className={`rounded-sm text-xs ${domainStatusClass(status)}`}
             >
-              {domain.status}
+              {domainStatusLabel(status, ts.domainStatuses)}
             </Badge>
           </div>
         );
@@ -910,7 +921,7 @@ function DirectBillingSettings() {
                 </TableCell>
                 <TableCell className="h-[42px] py-0 px-3 text-right">
                   <span className="text-sm">
-                    {formatBillingAddress(billingDetails) || '\u2014'}
+                    {formatBillingAddress(billingDetails, language) || '\u2014'}
                   </span>
                 </TableCell>
               </TableRow>
@@ -969,7 +980,7 @@ function DirectBillingSettings() {
                             : ''
                         }`}
                       >
-                        {invoice.status === 'paid' ? ts.paid : invoice.status}
+                        {invoiceStatusLabel(invoice.status, ts.invoiceStatuses)}
                       </Badge>
                     </TableCell>
                     <TableCell className="h-[42px] py-0 px-3">

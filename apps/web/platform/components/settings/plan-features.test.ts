@@ -9,6 +9,7 @@ import {
   planCardFeatures,
   planGridLineLeft,
   planIncludesApp,
+  planNameFromSlug,
   planSeatCell,
   planStorefrontFeeLine,
   planSeatLimit,
@@ -179,5 +180,12 @@ describe('fillTemplate', () => {
   it('replaces known placeholders and leaves unknown ones', () => {
     expect(fillTemplate('Up to {count} users', { count: 10 })).toBe('Up to 10 users');
     expect(fillTemplate('{a} {b}', { a: 1 })).toBe('1 {b}');
+  });
+});
+
+describe('planNameFromSlug', () => {
+  it('writes the slug as a name', () => {
+    expect(planNameFromSlug('free')).toBe('Free');
+    expect(planNameFromSlug('business-plus')).toBe('Business Plus');
   });
 });

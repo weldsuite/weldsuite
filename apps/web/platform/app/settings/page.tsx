@@ -194,27 +194,37 @@ function WorkingHoursCard() {
 
   const [hours, setHours] = React.useState<WorkingHours>(DEFAULT_HOURS);
   const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The change that still waits for its save.
+  const unsavedRef = React.useRef<WorkingHours | null>(null);
 
   React.useEffect(() => {
     if (workingHours) setHours(workingHours);
   }, [workingHours]);
 
+  const save = async () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    const next = unsavedRef.current;
+    if (!next) return;
+    unsavedRef.current = null;
+    try {
+      await updateMutation.mutateAsync(next);
+    } catch {
+      toast.error(t('sweep.settings.workingHours.updateFailed'));
+    }
+  };
+  const saveRef = React.useRef(save);
   React.useEffect(() => {
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, []);
+    saveRef.current = save;
+  });
+
+  // Leaving within the half second sends the change instead of dropping it.
+  React.useEffect(() => () => void saveRef.current(), []);
 
   const handleChange = (next: WorkingHours) => {
     setHours(next);
+    unsavedRef.current = next;
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(async () => {
-      try {
-        await updateMutation.mutateAsync(next);
-      } catch {
-        toast.error(t('sweep.settings.workingHours.updateFailed'));
-      }
-    }, 500);
+    debounceRef.current = setTimeout(() => void saveRef.current(), 500);
   };
 
   return (

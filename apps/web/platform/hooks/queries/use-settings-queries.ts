@@ -875,7 +875,8 @@ export function useCanManageApps() {
  * The legacy worker took `assignToAllMembers` as a flag on the install body;
  * app-api splits that into two calls — install via /api/app-catalog, then the
  * bulk grant via /api/appstore. The grant only runs once the install succeeds,
- * matching the legacy ordering.
+ * matching the legacy ordering. A failed grant does not undo the install, so it
+ * is no error: `assignFailed` says the app is there but the members don't have it.
  */
 export function useInstallApp() {
   const { getClient } = useAppApiClient();
@@ -884,13 +885,19 @@ export function useInstallApp() {
     mutationFn: async ({ appCode, assignToAllMembers = false }: { appCode: string; assignToAllMembers?: boolean }) => {
       const client = await getClient();
       const result = await client.post<{ data: unknown }>(`/app-catalog/${appCode}/install`, {});
+      let assignFailed = false;
       if (assignToAllMembers) {
-        await client.post<{ data: { appCode: string; assignedCount: number } }>(
-          `/appstore/apps/${appCode}/assign-all-members`,
-          {},
-        );
+        try {
+          await client.post<{ data: { appCode: string; assignedCount: number } }>(
+            `/appstore/apps/${appCode}/assign-all-members`,
+            {},
+          );
+        } catch (error) {
+          console.error('Failed to assign the installed app to all members:', error);
+          assignFailed = true;
+        }
       }
-      return result;
+      return { ...result, assignFailed };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...settingsKeys.all, 'available-apps'] });

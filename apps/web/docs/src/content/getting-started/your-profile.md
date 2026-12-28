@@ -62,7 +62,7 @@ Owners and admins also see **Daily Task Digest**: a daily email to all workspace
 
 ## Keyboard shortcuts
 
-**Settings** → **Shortcuts** lists the keyboard shortcuts of the apps you use. Type in the search box to find one.
+**Settings** → **Keyboard shortcuts** lists the keyboard shortcuts of the apps you use. Type in the search box to find one.
 
 The one to remember is **Ctrl+K** (**Cmd+K** on a Mac): it opens search and the command palette from anywhere. See [Find your way around](/getting-started/workspace-layout#search-and-the-command-palette).
 

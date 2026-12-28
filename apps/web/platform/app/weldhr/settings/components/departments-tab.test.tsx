@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
@@ -13,6 +13,7 @@ const state = vi.hoisted(() => ({
   departments: undefined as unknown,
   isLoading: false,
   error: null as Error | null,
+  remove: vi.fn(),
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => state.canManage }) }));
@@ -23,7 +24,7 @@ vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useHrEmployees: () => ({ data: { data: [] }, isLoading: false }),
   useCreateHrDepartment: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateHrDepartment: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useDeleteHrDepartment: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteHrDepartment: () => ({ mutateAsync: state.remove, isPending: false }),
 }));
 
 function department(over: Partial<HrDepartment> & { id: string }): HrDepartment {
@@ -55,6 +56,7 @@ function renderTab() {
 }
 
 beforeEach(() => {
+  state.remove.mockReset();
   state.canManage = true;
   state.isLoading = false;
   state.error = null;
@@ -134,5 +136,34 @@ describe('DepartmentsTab', () => {
     expect(screen.queryByRole('button', { name: t.add })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sales' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Open row actions' })).not.toBeInTheDocument();
+  });
+
+  describe('deleting', () => {
+    async function openDelete(name: string) {
+      const user = userEvent.setup();
+      renderTab();
+      await user.click(within(rowOf(name)).getByRole('button', { name: 'Open row actions' }));
+      await user.click(await screen.findByRole('menuitem', { name: en.weldhr.common.delete }));
+      const dialog = await screen.findByRole('dialog');
+      return { user, dialog, confirm: within(dialog).getByRole('button', { name: en.weldhr.common.delete }) };
+    }
+
+    it('says where the sub-departments go, deletes and closes', async () => {
+      state.remove.mockResolvedValue({});
+      const { user, dialog, confirm } = await openDelete('Sales');
+      expect(dialog).toHaveTextContent(t.deleteTitle);
+      expect(dialog).toHaveTextContent('Sales');
+      await user.click(confirm);
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(state.remove).toHaveBeenCalledWith('d_sales');
+    });
+
+    it('keeps the question open with the reason when it fails', async () => {
+      state.remove.mockRejectedValue(new Error('Still has employees'));
+      const { user, dialog, confirm } = await openDelete('Support');
+      await user.click(confirm);
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('Still has employees');
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
   });
 });

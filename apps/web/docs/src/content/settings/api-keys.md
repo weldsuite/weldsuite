@@ -11,7 +11,7 @@ Owners and admins can create API keys. API keys aren't included in plans for pri
 
 ## Create an API key
 
-1. Open **Settings** → **API Keys** and click **Generate Key**.
+1. Open **Settings** → **API keys** and click **Generate Key**.
 2. Enter a name that says what the key is for and, optionally, a description.
 3. Tick the permissions the key needs. Give it as few as possible. You need at least one.
 4. Click **Create Key**. WeldSuite may ask you to confirm it's you first.

@@ -4,7 +4,7 @@
  */
 export const weldbooksUsSettings = {
   title: 'WeldBooks',
-  description: 'Dimensies, btw-tarieven, omzetbelasting en leveranciersbetalingen van een juridische entiteit.',
+  description: 'Hoe WeldBooks boekt voor één juridische entiteit.',
   tabs: {
     dimensions: 'Dimensies',
     taxRates: 'Btw-tarieven',

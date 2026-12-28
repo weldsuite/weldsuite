@@ -65,7 +65,7 @@ export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProp
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-200 dark:border-border bg-white dark:bg-black">
+      <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-200 dark:border-border bg-background">
         {widgetCount > 1 && (
           <Link href="/settings/apps/welddesk/chat-widget">
             <Button variant="outline" size="sm" className="h-8 w-8 p-0">
@@ -82,10 +82,9 @@ export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProp
             {tw.addWidget}
           </Button>
           <Button
-            variant="ghost"
+            size="sm"
             onClick={() => clientRef.current?.save()}
             disabled={clientRef.current?.isSaving}
-            className="px-3.5 py-1.5 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-medium rounded-md hover:bg-gray-800 dark:hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {clientRef.current?.isSaving ? tw.saving : t.helpdesk.actions.save}
           </Button>

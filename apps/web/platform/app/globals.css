@@ -73,6 +73,11 @@
   --border: color-mix(in oklch, var(--shell-chrome) 92%, var(--foreground));
 }
 
+/* The browser draws these fields' own icon and picker: without this they stay black on the dark field. */
+.dark input:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week']) {
+  color-scheme: dark;
+}
+
 .dark {
   /* Attio dark theme — exact palette from app.attio.com
      black-50  #101113  primary-background  (sidebar / outer chrome)

@@ -5,7 +5,7 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useAiProviderName } from '@/components/ai/ai-meta-badge';
 import { useAiUsage } from '@/hooks/queries/use-ai-settings-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
 /** Credits per provider and feature, and the tokens of own-key calls, this month and last. */
@@ -15,6 +15,8 @@ export function UsageSection() {
   const providerName = useAiProviderName();
   const { data, isLoading } = useAiUsage();
   const number = (n: number) => n.toLocaleString(getIntlLocale(getLocale()));
+  // The month as `2026-12`, read as local: UTC midnight on the 1st is the month before in the west.
+  const monthName = (month: string) => formatLocalized(new Date(`${month}-01T00:00:00`), 'MMMM yyyy');
   const months = data?.months ?? [];
   const empty = months.every((m) => m.byProvider.length === 0 && m.byFeature.length === 0);
 
@@ -28,7 +30,7 @@ export function UsageSection() {
           <div key={month.month} className="space-y-3 rounded-xl border p-4" data-testid={`ai-usage-${month.month}`}>
             <h3 className="text-sm font-medium">
               {index === 0 ? ta.usage.thisMonth : ta.usage.lastMonth}
-              <span className="ml-2 font-normal text-muted-foreground">{month.month}</span>
+              <span className="ml-2 font-normal text-muted-foreground">{monthName(month.month)}</span>
             </h3>
             {month.byProvider.length > 0 && (
               <div className="space-y-1.5">
