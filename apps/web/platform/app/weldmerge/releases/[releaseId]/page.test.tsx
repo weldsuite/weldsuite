@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   ship: vi.fn(),
   remove: vi.fn(),
   push: vi.fn(),
+  crumbs: vi.fn(),
 }));
 
 vi.mock('@/lib/i18n/provider', async () => {
@@ -22,6 +23,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => state.can, useCanAny: () => state.can }));
 vi.mock('@/hooks/queries/use-feature-flags-queries', () => ({ useFeatureFlag: () => false }));
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: (segments: { label: string }[]) => state.crumbs(segments.map((s) => s.label)) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/hooks/queries/use-weldmerge-across-queries', () => ({
   useMergeRelease: () => state.query,
@@ -69,6 +71,12 @@ function detail(overrides: Partial<MergeReleaseDetailDto> = {}): MergeReleaseDet
 }
 
 describe('WeldMerge release detail', () => {
+  it('names the list and the release in the breadcrumb', () => {
+    state.query = { isLoading: false, isError: false, data: detail(), refetch: vi.fn() };
+    render(<WeldMergeReleasePage />);
+    expect(state.crumbs).toHaveBeenLastCalledWith([en.weldmerge.breadcrumb.home, en.weldmerge.across.releases.title, 'Spring release']);
+  });
+
   beforeEach(() => {
     state.can = true;
     state.query = { isLoading: false, isError: false, data: detail(), refetch: vi.fn() };

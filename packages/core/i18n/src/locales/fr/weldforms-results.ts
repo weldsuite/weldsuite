@@ -312,6 +312,7 @@ export const weldformsResults = {
       exportCsv: 'Télécharger le CSV',
       exportXlsx: 'Télécharger l’Excel',
       exporting: 'Préparation du fichier…',
+      exported: 'Le fichier a été téléchargé',
       exportFailed: 'Impossible d’exporter les réponses',
       exportTooLarge: 'L’export est limité à {max} lignes ; affinez les filtres.',
       deleteSelected: 'Supprimer la sélection ({count})',

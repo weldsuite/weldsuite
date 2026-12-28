@@ -51,17 +51,23 @@ export default function WeldMergeCyclesPage() {
 
   if ((teams.data ?? []).length === 0) {
     return (
-      <div className="p-6">
-        <EmptyState
-          icon={Repeat}
-          title={tc.noTeamsTitle}
-          description={tc.noTeamsDescription}
-          action={
-            <Button asChild>
-              <Link href={WELDMERGE_SETTINGS_PATH}>{tm.issues.openSettings}</Link>
-            </Button>
-          }
-        />
+      <div className="flex h-full flex-col">
+        <div className="border-b px-4 py-3">
+          <h1 className="text-lg font-semibold">{tc.title}</h1>
+          <p className="text-sm text-muted-foreground">{tc.description}</p>
+        </div>
+        <div className="p-4">
+          <EmptyState
+            icon={Repeat}
+            title={tc.noTeamsTitle}
+            description={tc.noTeamsDescription}
+            action={
+              <Button asChild>
+                <Link href={WELDMERGE_SETTINGS_PATH}>{tm.issues.openSettings}</Link>
+              </Button>
+            }
+          />
+        </div>
       </div>
     );
   }

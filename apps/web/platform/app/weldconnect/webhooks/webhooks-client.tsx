@@ -187,7 +187,7 @@ export function WebhooksClient({ webhooks, isLoading = false }: Readonly<Webhook
       </ConnectRowCell>
 
       <ConnectRowCell width={COLUMN_WIDTHS.calls}>
-        <RowText className="font-mono tabular-nums">{webhook.totalCalls ?? 0}</RowText>
+        <RowText className="font-mono tabular-nums">{(webhook.totalCalls ?? 0).toLocaleString(getIntlLocale(getLocale()))}</RowText>
       </ConnectRowCell>
 
       <ConnectRowCell width={COLUMN_WIDTHS.created}>
@@ -227,6 +227,7 @@ export function WebhooksClient({ webhooks, isLoading = false }: Readonly<Webhook
         description: t.weldconnect.webhooks.noWebhooksDescription,
         action: {
           label: wc.goToWorkflows,
+          icon: <WorkflowIcon className="mr-0.5 h-4 w-4" />,
           onClick: () => router.push('/weldconnect/workflows'),
         },
       }}

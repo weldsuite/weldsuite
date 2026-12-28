@@ -250,3 +250,12 @@ export function formatDay(locale: string, day: string): string {
     return day;
   }
 }
+
+/**
+ * Whether the page has to say which time zone its days are counted in: only
+ * when that is not the reader's own. `UTC` is what a workspace that never
+ * chose a zone has, and says nothing to most people.
+ */
+export function namesTimeZone(timeZone: string, own: string = Intl.DateTimeFormat().resolvedOptions().timeZone): boolean {
+  return timeZone !== 'UTC' && timeZone !== own;
+}

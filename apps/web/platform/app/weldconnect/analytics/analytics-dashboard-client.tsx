@@ -10,7 +10,6 @@ import {
   Zap,
   CheckCircle2,
   XCircle,
-  BarChart3,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -27,11 +26,14 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
+import { EmptyText } from '@weldsuite/ui/components/empty-state';
+import { cn } from '@/lib/utils';
 import { Link } from '@/lib/router';
 import { localeConfig } from '@/lib/i18n/locales';
 import type { WorkflowExecution } from '@/hooks/queries/use-automation-queries';
 import type { WorkflowErrorsData } from '@/hooks/queries/use-workflow-error-queries';
-import { formatTrendLabel, formatTrendTick, trendSeries, type TrendApiPeriod } from '../components/chart-utils';
+import { formatShare, formatTrendLabel, formatTrendTick, trendSeries, type TrendApiPeriod } from '../components/chart-utils';
+import { formatExecutionDuration } from '../executions/execution-utils';
 import { errorsByWorkflowChart, type summarizeExecutions } from './analytics-utils';
 import { ErrorLog } from './error-log';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
@@ -69,18 +71,14 @@ interface AnalyticsDashboardClientProps {
   slowExecutions: WorkflowExecution[];
 }
 
-const formatDuration = (ms: number) => {
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
-  return `${(ms / 60000).toFixed(1)}m`;
-};
-
 const COLORS = {
   success: '#10b981',
   failed: '#ef4444',
   running: '#3b82f6',
   pending: '#f59e0b',
 };
+
+const formatTooltipValue = (value: unknown) => formatCount(Number(value));
 
 /** Recharts' own tooltip is a white box in both themes. */
 const TOOLTIP_STYLE = {
@@ -92,7 +90,12 @@ const TOOLTIP_STYLE = {
 
 /** "1 successful execution", "3 successful executions". */
 function countText(count: number, one: string, other: string): string {
-  return plural(count, { one, other }, getLocale());
+  return plural(count, { one, other }, getLocale()).replace(String(count), formatCount(count));
+}
+
+/** A count in the app's language: `5,643`, `5.643`. */
+function formatCount(count: number): string {
+  return new Intl.NumberFormat(getIntlLocale(getLocale())).format(count);
 }
 
 export function AnalyticsDashboardClient({
@@ -117,7 +120,13 @@ export function AnalyticsDashboardClient({
     return <ConnectAnalyticsSkeleton />;
   }
 
-  const successRate = stats?.successRate ?? 0;
+  const totalExecutions = stats?.totalExecutions ?? 0;
+  const failedExecutions = stats?.failedExecutions ?? 0;
+  // Finished runs only colour the figures once there are any: no runs is neither good nor bad.
+  const successTone = totalExecutions > 0 ? 'text-green-600' : '';
+  const failedTone = failedExecutions > 0 ? 'text-red-600' : '';
+  const series = trendSeries(trends?.trends ?? [], trendPeriod);
+  const hasRuns = series.some((point) => point.total > 0);
   // Queued + running (cancelled and timed-out runs are not "in progress").
   const runningExecutions = stats?.inProgressExecutions ?? 0;
 
@@ -136,11 +145,8 @@ export function AnalyticsDashboardClient({
     <div className="space-y-6 pb-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-2">
-          <BarChart3 className="h-7 w-7 text-primary" />
-          {t.weldconnect.analytics.title}
-        </h1>
-        <p className="text-muted-foreground mt-1 md:mt-2 text-sm md:text-base">
+        <h1 className="text-xl font-semibold">{t.weldconnect.analytics.title}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           {t.weldconnect.analytics.subtitle}
         </p>
       </div>
@@ -155,9 +161,9 @@ export function AnalyticsDashboardClient({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.totalExecutions || 0}</div>
+              <div className="text-2xl font-bold">{formatCount(totalExecutions)}</div>
               <p className="text-xs text-muted-foreground mt-1">
-                {t.weldconnect.analytics.stats.currentlyRunning.replace('{count}', String(runningExecutions))}
+                {t.weldconnect.analytics.stats.currentlyRunning.replace('{count}', formatCount(runningExecutions))}
               </p>
             </CardContent>
           </Card>
@@ -165,12 +171,14 @@ export function AnalyticsDashboardClient({
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-green-500" />
+                <CheckCircle2 className={cn('h-4 w-4', successTone)} />
                 {t.weldconnect.analytics.stats.successRate}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">{successRate}%</div>
+              <div className={cn('text-2xl font-bold', successTone)}>
+                {totalExecutions > 0 ? formatShare(stats?.successfulExecutions ?? 0, totalExecutions, locale) : '—'}
+              </div>
               <p className="text-xs text-muted-foreground mt-1">
                 {countText(stats?.successfulExecutions || 0, t.weldconnect.analytics.stats.successfulExecutionsOne, t.weldconnect.analytics.stats.successfulExecutions)}
               </p>
@@ -180,12 +188,12 @@ export function AnalyticsDashboardClient({
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
-                <XCircle className="h-4 w-4 text-red-500" />
+                <XCircle className={cn('h-4 w-4', failedTone)} />
                 {t.weldconnect.analytics.stats.failedExecutions}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600">{stats?.failedExecutions || 0}</div>
+              <div className={cn('text-2xl font-bold', failedTone)}>{formatCount(failedExecutions)}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 {countText(errorStats?.unacknowledged || 0, t.weldconnect.analytics.stats.unacknowledgedErrorsOne, t.weldconnect.analytics.stats.unacknowledgedErrors)}
               </p>
@@ -201,13 +209,13 @@ export function AnalyticsDashboardClient({
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {formatDuration(performanceMetrics?.averageDuration || 0)}
+                {formatExecutionDuration(performanceMetrics?.averageDuration || 0)}
               </div>
               {performanceMetrics?.minDuration != null && performanceMetrics?.maxDuration != null ? (
                 <p className="text-xs text-muted-foreground mt-1">
                   {t.weldconnect.analytics.stats.minMaxDuration
-                    .replace('{min}', formatDuration(performanceMetrics.minDuration))
-                    .replace('{max}', formatDuration(performanceMetrics.maxDuration))}
+                    .replace('{min}', formatExecutionDuration(performanceMetrics.minDuration))
+                    .replace('{max}', formatExecutionDuration(performanceMetrics.maxDuration))}
                 </p>
               ) : null}
             </CardContent>
@@ -231,47 +239,52 @@ export function AnalyticsDashboardClient({
                 <CardDescription>{t.weldconnect.analytics.charts.executionTrendsDescription}</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={350}>
-                  <AreaChart data={trendSeries(trends?.trends ?? [], trendPeriod)}>
-                    <defs>
-                      <linearGradient id="colorSuccess" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={COLORS.success} stopOpacity={0.3} />
-                        <stop offset="95%" stopColor={COLORS.success} stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="colorFailed" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={COLORS.failed} stopOpacity={0.3} />
-                        <stop offset="95%" stopColor={COLORS.failed} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={tick}
-                    />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip
-                      labelFormatter={tooltipLabel}
-                      {...TOOLTIP_STYLE}
-                    />
-                    <Legend />
-                    <Area
-                      type="monotone"
-                      dataKey="success"
-                      name={t.weldconnect.analytics.charts.successful}
-                      stroke={COLORS.success}
-                      fillOpacity={1}
-                      fill="url(#colorSuccess)"
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="failure"
-                      name={t.weldconnect.analytics.charts.failed}
-                      stroke={COLORS.failed}
-                      fillOpacity={1}
-                      fill="url(#colorFailed)"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {hasRuns ? (
+                  <ResponsiveContainer width="100%" height={350}>
+                    <AreaChart data={series}>
+                      <defs>
+                        <linearGradient id="colorSuccess" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={COLORS.success} stopOpacity={0.3} />
+                          <stop offset="95%" stopColor={COLORS.success} stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="colorFailed" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={COLORS.failed} stopOpacity={0.3} />
+                          <stop offset="95%" stopColor={COLORS.failed} stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                      <XAxis
+                        dataKey="date"
+                        tickFormatter={tick}
+                      />
+                      <YAxis allowDecimals={false} tickFormatter={formatCount} />
+                      <Tooltip
+                        labelFormatter={tooltipLabel}
+                        formatter={formatTooltipValue}
+                        {...TOOLTIP_STYLE}
+                      />
+                      <Legend />
+                      <Area
+                        type="monotone"
+                        dataKey="success"
+                        name={t.weldconnect.analytics.charts.successful}
+                        stroke={COLORS.success}
+                        fillOpacity={1}
+                        fill="url(#colorSuccess)"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="failure"
+                        name={t.weldconnect.analytics.charts.failed}
+                        stroke={COLORS.failed}
+                        fillOpacity={1}
+                        fill="url(#colorFailed)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyText className="py-16">{t.weldconnect.dashboard.figures.noExecutionsYet}</EmptyText>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -288,14 +301,14 @@ export function AnalyticsDashboardClient({
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">{t.weldconnect.analytics.charts.average}</span>
                     <span className="text-lg font-semibold">
-                      {formatDuration(performanceMetrics?.averageDuration || 0)}
+                      {formatExecutionDuration(performanceMetrics?.averageDuration || 0)}
                     </span>
                   </div>
                   {performanceMetrics?.minDuration != null ? (
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">{t.weldconnect.analytics.charts.min}</span>
                       <span className="text-lg font-semibold">
-                        {formatDuration(performanceMetrics.minDuration)}
+                        {formatExecutionDuration(performanceMetrics.minDuration)}
                       </span>
                     </div>
                   ) : null}
@@ -303,14 +316,14 @@ export function AnalyticsDashboardClient({
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">{t.weldconnect.analytics.charts.max}</span>
                       <span className="text-lg font-semibold">
-                        {formatDuration(performanceMetrics.maxDuration)}
+                        {formatExecutionDuration(performanceMetrics.maxDuration)}
                       </span>
                     </div>
                   ) : null}
                   <div className="flex items-center justify-between border-t pt-4">
                     <span className="text-sm text-muted-foreground">{t.weldconnect.analytics.charts.totalDuration}</span>
                     <span className="text-lg font-semibold">
-                      {formatDuration(performanceMetrics?.totalDuration || 0)}
+                      {formatExecutionDuration(performanceMetrics?.totalDuration || 0)}
                     </span>
                   </div>
                 </CardContent>
@@ -339,7 +352,7 @@ export function AnalyticsDashboardClient({
                           <div className="flex items-center gap-2">
                             <Clock className="h-3.5 w-3.5 text-orange-500" />
                             <span className="text-sm font-semibold text-orange-600">
-                              {execution.duration != null ? formatDuration(execution.duration) : '—'}
+                              {execution.duration != null ? formatExecutionDuration(execution.duration) : '—'}
                             </span>
                           </div>
                         </Link>
@@ -367,14 +380,14 @@ export function AnalyticsDashboardClient({
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">{t.weldconnect.analytics.stats.totalErrors}</span>
-                    <span className="text-2xl font-bold text-red-600">
-                      {errorStats?.total || 0}
+                    <span className={cn('text-2xl font-bold', errorStats?.total ? 'text-red-600' : '')}>
+                      {formatCount(errorStats?.total || 0)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">{t.weldconnect.analytics.stats.unacknowledged}</span>
-                    <span className="text-lg font-semibold text-orange-600">
-                      {errorStats?.unacknowledged || 0}
+                    <span className={cn('text-lg font-semibold', errorStats?.unacknowledged ? 'text-orange-600' : '')}>
+                      {formatCount(errorStats?.unacknowledged || 0)}
                     </span>
                   </div>
                   <div className="border-t pt-4 space-y-2">
@@ -383,7 +396,7 @@ export function AnalyticsDashboardClient({
                       Object.entries(errorStats.byType).map(([type, count]) => (
                         <div key={type} className="flex items-center justify-between">
                           <span className="text-sm text-muted-foreground">{type}</span>
-                          <span className="text-sm font-medium">{count}</span>
+                          <span className="text-sm font-medium">{formatCount(count)}</span>
                         </div>
                       ))
                     ) : (
@@ -404,8 +417,8 @@ export function AnalyticsDashboardClient({
                       <BarChart data={errorsByWorkflow}>
                         <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                         <XAxis dataKey="name" />
-                        <YAxis allowDecimals={false} />
-                        <Tooltip {...TOOLTIP_STYLE} />
+                        <YAxis allowDecimals={false} tickFormatter={formatCount} />
+                        <Tooltip formatter={formatTooltipValue} {...TOOLTIP_STYLE} />
                         <Bar dataKey="errors" fill={COLORS.failed} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -430,25 +443,29 @@ export function AnalyticsDashboardClient({
                   <CardDescription>{t.weldconnect.analytics.charts.executionDistributionDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={(entry) => `${entry.name}: ${entry.value}`}
-                        outerRadius={100}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {pieData.map((entry) => (
-                          <Cell key={entry.name} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip {...TOOLTIP_STYLE} />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  {pieData.length > 0 ? (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <PieChart>
+                        <Pie
+                          data={pieData}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={(entry) => `${entry.name}: ${formatCount(Number(entry.value))}`}
+                          outerRadius={100}
+                          fill="#8884d8"
+                          dataKey="value"
+                        >
+                          {pieData.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={formatTooltipValue} {...TOOLTIP_STYLE} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <EmptyText className="py-16">{t.weldconnect.dashboard.figures.noExecutionsYet}</EmptyText>
+                  )}
                 </CardContent>
               </Card>
 
@@ -458,22 +475,26 @@ export function AnalyticsDashboardClient({
                   <CardDescription>{t.weldconnect.analytics.charts.dailyVolumeDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={trends?.trends || []}>
-                      <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="date"
-                        tickFormatter={tick}
-                      />
-                      <YAxis allowDecimals={false} />
-                      <Tooltip
-                        labelFormatter={tooltipLabel}
-                        formatter={(value) => [value, t.weldconnect.analytics.stats.totalExecutions]}
-                        {...TOOLTIP_STYLE}
-                      />
-                      <Bar dataKey="total" fill={COLORS.running} />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  {hasRuns ? (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={series}>
+                        <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          dataKey="date"
+                          tickFormatter={tick}
+                        />
+                        <YAxis allowDecimals={false} tickFormatter={formatCount} />
+                        <Tooltip
+                          labelFormatter={tooltipLabel}
+                          formatter={(value) => [formatCount(Number(value)), t.weldconnect.analytics.stats.totalExecutions]}
+                          {...TOOLTIP_STYLE}
+                        />
+                        <Bar dataKey="total" fill={COLORS.running} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <EmptyText className="py-16">{t.weldconnect.dashboard.figures.noExecutionsYet}</EmptyText>
+                  )}
                 </CardContent>
               </Card>
             </div>

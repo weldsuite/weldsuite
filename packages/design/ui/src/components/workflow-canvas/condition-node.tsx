@@ -156,7 +156,8 @@ function ConditionBranchNodeComponent({ data, selected }: NodeProps) {
         <StepCard
           icon={BranchIcon}
           title={nodeData.label}
-          typeLabel={floatingLabel}
+          // A label that repeats the title says nothing new.
+          typeLabel={floatingLabel === nodeData.label ? undefined : floatingLabel}
           summary={nodeData.conditionLabel}
           state={selected ? 'selected' : 'default'}
         />

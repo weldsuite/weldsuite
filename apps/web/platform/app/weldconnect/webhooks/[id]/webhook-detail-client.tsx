@@ -71,6 +71,7 @@ function EventStatusIcon({ status }: Readonly<{ status: string }>) {
   return <Activity className="h-5 w-5 text-yellow-500" />;
 }
 
+const formatCount = (count: number) => count.toLocaleString(getIntlLocale(getLocale()));
 const formatDate = (date: string | Date) => new Date(date).toLocaleString(getIntlLocale(getLocale()));
 
 export function WebhookDetailClient({ webhook, initialEvents }: Readonly<WebhookDetailClientProps>) {
@@ -177,7 +178,7 @@ export function WebhookDetailClient({ webhook, initialEvents }: Readonly<Webhook
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{totalCalls}</div>
+              <div className="text-2xl font-bold">{formatCount(totalCalls)}</div>
             </CardContent>
           </Card>
           <Card>
@@ -188,7 +189,7 @@ export function WebhookDetailClient({ webhook, initialEvents }: Readonly<Webhook
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">{webhook.successfulCalls ?? 0}</div>
+              <div className={`text-2xl font-bold${webhook.successfulCalls ? ' text-green-600' : ''}`}>{formatCount(webhook.successfulCalls ?? 0)}</div>
               <p className="text-xs text-muted-foreground">{wd.stats.successRate.replace('{rate}', String(successRate))}</p>
             </CardContent>
           </Card>
@@ -200,7 +201,7 @@ export function WebhookDetailClient({ webhook, initialEvents }: Readonly<Webhook
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600">{webhook.failedCalls ?? 0}</div>
+              <div className={`text-2xl font-bold${webhook.failedCalls ? ' text-red-600' : ''}`}>{formatCount(webhook.failedCalls ?? 0)}</div>
             </CardContent>
           </Card>
           <Card>

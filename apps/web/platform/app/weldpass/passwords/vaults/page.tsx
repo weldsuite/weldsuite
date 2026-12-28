@@ -38,7 +38,7 @@ export default function WeldPassVaultsPage() {
 
 function VaultsList() {
   const tp = usePasswordsT();
-  usePassBreadcrumbs({ label: tp('title'), href: '/weldpass' }, { label: tp('vaults.title') });
+  usePassBreadcrumbs({ label: tp('vaults.title') });
 
   const { can } = usePermissions();
   const { user } = useUser();

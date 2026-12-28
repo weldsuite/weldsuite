@@ -30,6 +30,7 @@ export const weldpanelAnalytics = {
     to: 'To',
     apply: 'Apply',
     invalid: 'Choose a start date that is not after the end date.',
+    future: 'Choose dates up to today.',
     compare: 'Compare with previous period',
     /** The overview's comparison menu: its heading, its options and the button's text. */
     compareLabel: 'Compare to',
