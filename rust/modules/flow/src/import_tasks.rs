@@ -432,12 +432,53 @@ fn normalize_enum(
     }
 }
 
-/// `parseDate`.
+/// A date cell: an ISO date, or the day-first form a spreadsheet writes
+/// ([`day_first`]). `None` for an empty cell and for text that is no date,
+/// which [`unread_dates`] reports.
 fn parse_date(value: Option<&Value>) -> Option<String> {
     let value = value.filter(|v| weldsuite_flow_domain::js::truthy(Some(v)))?;
-    js_date(weldsuite_kit::validation::js_trim(&as_text(
-        &Js::from_jsonb(value),
-    )))
+    let text = as_text(&Js::from_jsonb(value));
+    let text = weldsuite_kit::validation::js_trim(&text);
+    js_date(text).or_else(|| day_first(text).and_then(|iso| js_date(&iso)))
+}
+
+/// `13-10-2026`, `13.10.2026` and `13/10/2026` as `2026-10-13`. With slashes
+/// a day up to 12 could also be the month (`04/03/2026`), so that is not read.
+fn day_first(text: &str) -> Option<String> {
+    let separator = text.chars().find(|c| matches!(c, '-' | '.' | '/'))?;
+    let parts: Vec<&str> = text.split(separator).collect();
+    let [day, month, year] = parts.as_slice() else {
+        return None;
+    };
+    let digits = |part: &str, most: usize| {
+        (1..=most).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_digit())
+    };
+    if !digits(day, 2) || !digits(month, 2) || !digits(year, 4) || year.len() != 4 {
+        return None;
+    }
+    let (day, month): (u8, u8) = (day.parse().ok()?, month.parse().ok()?);
+    if separator == '/' && day <= 12 && day != month {
+        return None;
+    }
+    Some(format!("{year}-{month:02}-{day:02}"))
+}
+
+/// The dates of a row that could not be read: the task is imported without
+/// them, and the result says so.
+fn unread_dates(row: &Value, row_num: usize, title: &str) -> Vec<Value> {
+    [("startDate", "Start date"), ("dueDate", "Due date")]
+        .into_iter()
+        .filter_map(|(key, label)| {
+            let text = text_of(field(row, key)).filter(|text| !text.is_empty())?;
+            parse_date(field(row, key)).is_none().then(|| {
+                json!({
+                    "row": row_num,
+                    "title": title,
+                    "error": format!("{label} \"{text}\" was left out: write it as YYYY-MM-DD"),
+                })
+            })
+        })
+        .collect()
 }
 
 /// `normalizeListField`.
@@ -554,6 +595,7 @@ async fn process_batch(
             result.failed += 1;
             continue;
         }
+        result.errors.extend(unread_dates(row, row_num, &title));
         if let Some(key) = text_of(field(row, "key")) {
             upserts.push((row, row_num, title, key));
         } else {
@@ -592,7 +634,7 @@ async fn process_batch(
         for (row, row_num, title, key) in &upserts {
             let values = normalize_task(row, maps);
             let outcome = if let Some(id) = by_key.get(key) {
-                update_task(db, id, &values, now).await.map(|()| true)
+                update_task(db, id, row, &values, now).await.map(|()| true)
             } else {
                 let mut record = values.clone();
                 record["id"] = json!(generate_id("task"));
@@ -674,43 +716,63 @@ fn cast(text: Option<String>, to: &'static str) -> Expr {
     sea_orm::ExprTrait::cast_as(Expr::value(text), to)
 }
 
-/// The import's update of a task matched by its key.
+/// The import's update of a task matched by its key. Only what the row holds
+/// is written: a file without a column, or with an empty cell, leaves the
+/// task's own value.
 async fn update_task(
     db: &PgPool,
     id: &str,
+    row: &Value,
     values: &Value,
     now: PrimitiveDateTime,
 ) -> Result<(), DbErr> {
     use tasks::Column;
+    let given = |key: &str| weldsuite_flow_domain::js::truthy(field(row, key));
     let text = |key: &str| Expr::value(text_of_value(values, key));
     let list = |key: &str| Expr::value(json_of_value(values, key));
-    tasks::Entity::update_many()
+    let mut update = tasks::Entity::update_many()
         .col_expr(Column::Title, text("title"))
-        .col_expr(Column::Description, text("description"))
-        .col_expr(Column::Status, text("status"))
-        .col_expr(Column::StageId, text("stageId"))
-        .col_expr(Column::Priority, text("priority"))
-        .col_expr(Column::Type, text("type"))
-        .col_expr(Column::AssigneeId, text("assigneeId"))
-        .col_expr(Column::AssigneeIds, list("assigneeIds"))
-        .col_expr(
-            Column::StartDate,
-            cast(text_of_value(values, "startDate"), "timestamp"),
-        )
-        .col_expr(
-            Column::DueDate,
-            cast(text_of_value(values, "dueDate"), "timestamp"),
-        )
-        .col_expr(
+        .col_expr(Column::UpdatedAt, Expr::value(now));
+    // A stage sets the status, and a status alone takes the task off its stage.
+    if given("status") || values["stageId"].is_string() {
+        update = update
+            .col_expr(Column::Status, text("status"))
+            .col_expr(Column::StageId, text("stageId"));
+    }
+    for (key, column) in [
+        ("description", Column::Description),
+        ("priority", Column::Priority),
+        ("type", Column::Type),
+    ] {
+        if given(key) {
+            update = update.col_expr(column, text(key));
+        }
+    }
+    if values["assigneeId"].is_string() {
+        update = update
+            .col_expr(Column::AssigneeId, text("assigneeId"))
+            .col_expr(Column::AssigneeIds, list("assigneeIds"));
+    }
+    for (key, column) in [
+        ("startDate", Column::StartDate),
+        ("dueDate", Column::DueDate),
+    ] {
+        if values[key].is_string() {
+            update = update.col_expr(column, cast(text_of_value(values, key), "timestamp"));
+        }
+    }
+    if given("estimatedHours") {
+        update = update.col_expr(
             Column::EstimatedHours,
             cast(text_of_value(values, "estimatedHours"), "numeric"),
-        )
-        .col_expr(Column::Tags, list("tags"))
-        .col_expr(Column::Labels, list("labels"))
-        .col_expr(Column::UpdatedAt, Expr::value(now))
-        .filter(Column::Id.eq(id))
-        .exec(&orm(db))
-        .await?;
+        );
+    }
+    for (key, column) in [("tags", Column::Tags), ("labels", Column::Labels)] {
+        if !values[key].is_null() {
+            update = update.col_expr(column, list(key));
+        }
+    }
+    update.filter(Column::Id.eq(id)).exec(&orm(db)).await?;
     Ok(())
 }
 
@@ -786,4 +848,106 @@ async fn insert_rows(
     }
     orm(db).execute(&insert).await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_date_is_read_when_it_can_mean_only_one_day() {
+        let day = |text: &str| parse_date(Some(&json!(text)));
+        let october = Some("2026-10-13T00:00:00.000Z".to_owned());
+        for text in [
+            "2026-10-13",
+            "13-10-2026",
+            "13.10.2026",
+            "13/10/2026",
+            " 13-10-2026 ",
+        ] {
+            assert_eq!(day(text), october, "{text}");
+        }
+        assert_eq!(
+            day("2026-10-13 14:30").as_deref(),
+            Some("2026-10-13T14:30:00.000Z")
+        );
+        assert_eq!(day("3-4-2026").as_deref(), Some("2026-04-03T00:00:00.000Z"));
+        for text in ["", "04/03/2026", "10/13/2026", "13-10-26", "next week"] {
+            assert_eq!(day(text), None, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_date_that_could_not_be_read_is_reported() {
+        let row = json!({ "title": "Ship", "startDate": "2026-10-13", "dueDate": "04/03/2026" });
+        let errors = unread_dates(&row, 4, "Ship");
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0]["row"], 4);
+        assert_eq!(
+            errors[0]["error"],
+            "Due date \"04/03/2026\" was left out: write it as YYYY-MM-DD"
+        );
+    }
+
+    /// On the real tenant schema (`WELDSUITE_TEST_TENANT_URL`); skipped
+    /// without one.
+    #[tokio::test]
+    async fn importing_a_task_again_keeps_what_the_file_does_not_hold() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 2).expect("tenant pool");
+        let params = ImportParams {
+            job_id: generate_id("job"),
+            workspace_id: "ws_import".to_owned(),
+            user_id: "user_import".to_owned(),
+            project_id: generate_id("proj"),
+            r2_key: String::new(),
+        };
+        let maps = Maps {
+            stages: HashMap::new(),
+            members: HashMap::from([("jo@acme.test".to_owned(), "user_jo".to_owned())]),
+        };
+        let position = Mutex::new(0);
+        let run = async |row: Value| {
+            process_batch(&db, &[row], 0, &params, &maps, &position)
+                .await
+                .expect("batch")
+        };
+        let first = run(json!({
+            "key": "AC-1", "title": "Ship", "description": "Pack it", "status": "in_progress",
+            "priority": "high", "assigneeEmail": "jo@acme.test", "dueDate": "2026-10-13",
+            "estimatedHours": "3", "tags": ["box"],
+        }))
+        .await;
+        assert_eq!(
+            (first.imported, first.updated),
+            (1, 0),
+            "{:?}",
+            first.errors
+        );
+        let again = run(json!({ "key": "AC-1", "title": "Ship it", "priority": "low" })).await;
+        assert_eq!(
+            (again.imported, again.updated),
+            (0, 1),
+            "{:?}",
+            again.errors
+        );
+
+        let task = tasks::Entity::find()
+            .filter(tasks::Column::ProjectId.eq(params.project_id.as_str()))
+            .one(&orm(&db))
+            .await
+            .expect("query")
+            .expect("task");
+        let task = serde_json::to_value(task).expect("json");
+        assert_eq!(task["title"], "Ship it");
+        assert_eq!(task["priority"], "low");
+        assert_eq!(task["description"], "Pack it");
+        assert_eq!(task["status"], "in_progress");
+        assert!(task.to_string().contains("user_jo"));
+        assert!(task.to_string().contains("2026-10-13"));
+        assert!(task.to_string().contains("box"));
+    }
 }
