@@ -18,6 +18,7 @@ import { Route as CallRoomRouteImport } from './routes/call-room'
 import { Route as CliAuthRouteImport } from './routes/cli-auth'
 import { Route as NewChatRouteImport } from './routes/new-chat'
 import { Route as NewTabRouteImport } from './routes/new-tab'
+import { Route as ObjectsRouteRouteImport } from './routes/objects/route'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as SocialRouteRouteImport } from './routes/social/route'
 import { Route as WeldadsRouteRouteImport } from './routes/weldads/route'
@@ -864,6 +865,11 @@ const NewTabRoute = NewTabRouteImport.update({
   path: '/new-tab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ObjectsRouteRoute = ObjectsRouteRouteImport.update({
+  id: '/objects',
+  path: '/objects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -1598,14 +1604,14 @@ const InviteAcceptIndexRoute = InviteAcceptIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ObjectsSlugIndexRoute = ObjectsSlugIndexRouteImport.update({
-  id: '/objects/$slug/',
-  path: '/objects/$slug/',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug/',
+  path: '/$slug/',
+  getParentRoute: () => ObjectsRouteRoute,
 } as any)
 const ObjectsSlugRecordIdRoute = ObjectsSlugRecordIdRouteImport.update({
-  id: '/objects/$slug/$recordId',
-  path: '/objects/$slug/$recordId',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug/$recordId',
+  path: '/$slug/$recordId',
+  getParentRoute: () => ObjectsRouteRoute,
 } as any)
 const PreviewAgentsIndexRoute = PreviewAgentsIndexRouteImport.update({
   id: '/',
@@ -5276,6 +5282,7 @@ export interface FileRoutesByFullPath {
   '/agents': typeof AgentsRouteRouteWithChildren
   '/appstore': typeof AppstoreRouteRouteWithChildren
   '/auth': typeof AuthRouteRouteWithChildren
+  '/objects': typeof ObjectsRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/social': typeof SocialRouteRouteWithChildren
   '/weldads': typeof WeldadsRouteRouteWithChildren
@@ -6085,6 +6092,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/objects': typeof ObjectsRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
@@ -6815,6 +6823,7 @@ export interface FileRoutesById {
   '/agents': typeof AgentsRouteRouteWithChildren
   '/appstore': typeof AppstoreRouteRouteWithChildren
   '/auth': typeof AuthRouteRouteWithChildren
+  '/objects': typeof ObjectsRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/social': typeof SocialRouteRouteWithChildren
   '/weldads': typeof WeldadsRouteRouteWithChildren
@@ -7628,6 +7637,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/appstore'
     | '/auth'
+    | '/objects'
     | '/settings'
     | '/social'
     | '/weldads'
@@ -8437,6 +8447,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/objects'
     | '/$'
     | '/call-room'
     | '/cli-auth'
@@ -9166,6 +9177,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/appstore'
     | '/auth'
+    | '/objects'
     | '/settings'
     | '/social'
     | '/weldads'
@@ -9978,6 +9990,7 @@ export interface RootRouteChildren {
   AgentsRouteRoute: typeof AgentsRouteRouteWithChildren
   AppstoreRouteRoute: typeof AppstoreRouteRouteWithChildren
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  ObjectsRouteRoute: typeof ObjectsRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   SocialRouteRoute: typeof SocialRouteRouteWithChildren
   WeldadsRouteRoute: typeof WeldadsRouteRouteWithChildren
@@ -10060,14 +10073,12 @@ export interface RootRouteChildren {
   OnboardingIndexRoute: typeof OnboardingIndexRoute
   WelcomeIndexRoute: typeof WelcomeIndexRoute
   WeldsocialIndexRoute: typeof WeldsocialIndexRoute
-  ObjectsSlugRecordIdRoute: typeof ObjectsSlugRecordIdRoute
   SDriveTokenRoute: typeof SDriveTokenRoute
   SPanelTokenRoute: typeof SPanelTokenRoute
   WeldconnectConnectorsCallbackRoute: typeof WeldconnectConnectorsCallbackRoute
   WeldconnectIntegrationsCallbackRoute: typeof WeldconnectIntegrationsCallbackRoute
   AppsManageIndexRoute: typeof AppsManageIndexRoute
   InviteAcceptIndexRoute: typeof InviteAcceptIndexRoute
-  ObjectsSlugIndexRoute: typeof ObjectsSlugIndexRoute
   PreviewHelpDocsIndexRoute: typeof PreviewHelpDocsIndexRoute
   WeldcommerceOnlineStoreSiteIdEditorRoute: typeof WeldcommerceOnlineStoreSiteIdEditorRoute
 }
@@ -10135,6 +10146,13 @@ declare module '@tanstack/react-router' {
       path: '/new-tab'
       fullPath: '/new-tab'
       preLoaderRoute: typeof NewTabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/objects': {
+      id: '/objects'
+      path: '/objects'
+      fullPath: '/objects'
+      preLoaderRoute: typeof ObjectsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -11161,17 +11179,17 @@ declare module '@tanstack/react-router' {
     }
     '/objects/$slug/': {
       id: '/objects/$slug/'
-      path: '/objects/$slug'
+      path: '/$slug'
       fullPath: '/objects/$slug/'
       preLoaderRoute: typeof ObjectsSlugIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ObjectsRouteRoute
     }
     '/objects/$slug/$recordId': {
       id: '/objects/$slug/$recordId'
-      path: '/objects/$slug/$recordId'
+      path: '/$slug/$recordId'
       fullPath: '/objects/$slug/$recordId'
       preLoaderRoute: typeof ObjectsSlugRecordIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ObjectsRouteRoute
     }
     '/preview/agents/': {
       id: '/preview/agents/'
@@ -15794,6 +15812,20 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
+interface ObjectsRouteRouteChildren {
+  ObjectsSlugRecordIdRoute: typeof ObjectsSlugRecordIdRoute
+  ObjectsSlugIndexRoute: typeof ObjectsSlugIndexRoute
+}
+
+const ObjectsRouteRouteChildren: ObjectsRouteRouteChildren = {
+  ObjectsSlugRecordIdRoute: ObjectsSlugRecordIdRoute,
+  ObjectsSlugIndexRoute: ObjectsSlugIndexRoute,
+}
+
+const ObjectsRouteRouteWithChildren = ObjectsRouteRoute._addFileChildren(
+  ObjectsRouteRouteChildren,
+)
+
 interface SettingsAppsWelddeskRouteRouteChildren {
   SettingsAppsWelddeskIndexRoute: typeof SettingsAppsWelddeskIndexRoute
   SettingsAppsWelddeskAssetRegisterIndexRoute: typeof SettingsAppsWelddeskAssetRegisterIndexRoute
@@ -18329,6 +18361,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgentsRouteRoute: AgentsRouteRouteWithChildren,
   AppstoreRouteRoute: AppstoreRouteRouteWithChildren,
   AuthRouteRoute: AuthRouteRouteWithChildren,
+  ObjectsRouteRoute: ObjectsRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   SocialRouteRoute: SocialRouteRouteWithChildren,
   WeldadsRouteRoute: WeldadsRouteRouteWithChildren,
@@ -18411,14 +18444,12 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingIndexRoute: OnboardingIndexRoute,
   WelcomeIndexRoute: WelcomeIndexRoute,
   WeldsocialIndexRoute: WeldsocialIndexRoute,
-  ObjectsSlugRecordIdRoute: ObjectsSlugRecordIdRoute,
   SDriveTokenRoute: SDriveTokenRoute,
   SPanelTokenRoute: SPanelTokenRoute,
   WeldconnectConnectorsCallbackRoute: WeldconnectConnectorsCallbackRoute,
   WeldconnectIntegrationsCallbackRoute: WeldconnectIntegrationsCallbackRoute,
   AppsManageIndexRoute: AppsManageIndexRoute,
   InviteAcceptIndexRoute: InviteAcceptIndexRoute,
-  ObjectsSlugIndexRoute: ObjectsSlugIndexRoute,
   PreviewHelpDocsIndexRoute: PreviewHelpDocsIndexRoute,
   WeldcommerceOnlineStoreSiteIdEditorRoute:
     WeldcommerceOnlineStoreSiteIdEditorRoute,

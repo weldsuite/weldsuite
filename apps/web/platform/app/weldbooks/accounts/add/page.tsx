@@ -107,22 +107,22 @@ export default function AddAccountPage() {
           <CardHeader>
             <CardTitle>{ta.accountDetails}</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <div>
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
               <Label htmlFor="code">{ta.summaryCode} *</Label>
               <Input id="code" placeholder={ta.codePlaceholder} {...form.register('code')} />
               {form.formState.errors.code && (
-                <p className="text-sm text-destructive mt-1">{form.formState.errors.code.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.code.message}</p>
               )}
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="name">{ta.summaryName} *</Label>
               <Input id="name" {...form.register('name')} />
               {form.formState.errors.name && (
-                <p className="text-sm text-destructive mt-1">{form.formState.errors.name.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>
               )}
             </div>
-            <div className="col-span-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="description">{ta.description}</Label>
               <Textarea id="description" rows={2} {...form.register('description')} />
             </div>
@@ -133,8 +133,8 @@ export default function AddAccountPage() {
           <CardHeader>
             <CardTitle>{ta.classification}</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <div>
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
               <Label htmlFor="type">{ta.summaryType} *</Label>
               <Select
                 value={form.watch('type')}
@@ -158,7 +158,7 @@ export default function AddAccountPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="subtype">{ta.subtype}</Label>
               <Select
                 value={form.watch('subtype') ?? ''}
@@ -176,7 +176,7 @@ export default function AddAccountPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="normalSide">{ta.normalSide} *</Label>
               <Select
                 value={form.watch('normalSide')}
@@ -210,12 +210,12 @@ export default function AddAccountPage() {
           <CardHeader>
             <CardTitle>{ta.financial}</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <div>
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
               <Label htmlFor="currency">{ta.currency}</Label>
               <Input id="currency" {...form.register('currency')} />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="openingBalance">{ta.openingBalance}</Label>
               <Input id="openingBalance" type="number" step="0.01" {...form.register('openingBalance')} />
             </div>

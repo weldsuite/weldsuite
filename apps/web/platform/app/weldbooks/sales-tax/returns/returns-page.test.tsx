@@ -9,6 +9,7 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, params, children }: { to: string; params?: Record<string, string>; children: React.ReactNode }) => (
     <a href={params ? to.replace('$id', params.id ?? '') : to}>{children}</a>
   ),
+  useRouter: () => ({}),
   useNavigate: () => navigate,
 }));
 const permissions = vi.hoisted(() => ({ allowed: new Set<string>() }));

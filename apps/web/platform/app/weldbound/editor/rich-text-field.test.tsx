@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 
@@ -53,6 +53,50 @@ describe('RichTextField', () => {
     expect(formats()).toEqual([['foreColor', '#cc0000', 'true']]);
     // Back to tags for Ctrl+B in the text.
     expect(commands.run.mock.calls.filter(([command]) => command === 'styleWithCSS').at(-1)).toEqual(['styleWithCSS', 'false']);
+  });
+});
+
+describe('the link of a text', () => {
+  const show = () =>
+    render(
+      <I18nProvider initialLanguage="en">
+        <RichTextField value={'<p>See <a href="https://old.example">our bikes</a> now</p>'} onChange={vi.fn()} label="Text" />
+      </I18nProvider>,
+    );
+  /** Puts the caret (no selection) in the text of `element`. */
+  const caretIn = (element: Element) => {
+    const range = document.createRange();
+    range.setStart(element.firstChild!, 2);
+    range.collapse(true);
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(range);
+    fireEvent(document, new Event('selectionchange'));
+  };
+
+  it('is changed as a whole when the caret is in it, and shows its address first', async () => {
+    const user = userEvent.setup();
+    show();
+    caretIn(screen.getByRole('link'));
+    await user.click(screen.getByRole('button', { name: 'Link' }));
+    const field = screen.getByLabelText('Link address');
+    expect(field).toHaveProperty('value', 'https://old.example');
+
+    let selected = '';
+    commands.run.mockImplementation((command: string) => {
+      if (command === 'createLink') selected = document.getSelection()!.toString();
+    });
+    await user.clear(field);
+    await user.type(field, 'https://new.example{Enter}');
+    expect(formats()).toEqual([['createLink', 'https://new.example', 'false']]);
+    expect(selected).toBe('our bikes');
+  });
+
+  it('starts empty where the text has no link', async () => {
+    const user = userEvent.setup();
+    show();
+    caretIn(screen.getByText(/See/));
+    await user.click(screen.getByRole('button', { name: 'Link' }));
+    expect(screen.getByLabelText('Link address')).toHaveProperty('value', 'https://');
   });
 });
 

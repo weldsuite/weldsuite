@@ -15,7 +15,7 @@
  * entity via `counterpartyId` / `personId`.
  */
 
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useAuth } from '@/lib/auth';
 import { useState, useMemo, useCallback } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -274,7 +274,7 @@ export interface MeetingHistoryListProps {
 export function MeetingHistoryList({ filter, className, emptyStateClassName }: Readonly<MeetingHistoryListProps>) {
   const t = getTranslations('weldmeet');
   const { intlLocale } = useDateLocale();
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const [sortState, setSortState] = useState<SortState | null>(null);
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
@@ -488,7 +488,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
           <TypeIcon className={cn('h-4 w-4 shrink-0', type.color)} />
           <span className={cn(
             'min-w-0 truncate text-sm font-medium',
-            meeting.status === 'cancelled' ? 'line-through text-gray-400' : 'text-gray-900 dark:text-foreground',
+            meeting.status === 'cancelled' ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-foreground',
           )}>
             {meeting.title}
           </span>
@@ -620,6 +620,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
           type="button"
           aria-label={meeting.title || t.historyPage.actions.viewDetails}
           onClick={openMeeting}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       </div>

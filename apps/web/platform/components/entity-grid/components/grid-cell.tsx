@@ -117,7 +117,7 @@ const CellWrapper: React.FC<{
 
   if (onClick && !hasControls) {
     return (
-      <button type="button" aria-label={label} onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
+      <button type="button" data-row-overlay="" aria-label={label} onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
         <span style={CELL_CONTENT_STYLE}>{children}</span>
       </button>
     );
@@ -130,6 +130,7 @@ const CellWrapper: React.FC<{
           type="button"
           aria-label={label}
           onClick={onClick}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
         />
       )}
@@ -448,7 +449,7 @@ const NUMBER_CELLS: Record<NumberCellType, NumberCellSpec> = {
     Editor: CurrencyEditor,
     className: 'text-[14px] font-medium text-foreground',
     display: (v, currencyCode) => {
-      if (typeof v !== 'number' || v <= 0) return null;
+      if (typeof v !== 'number') return null;
       return currencyCode ? formatMoneyCompact(v, currencyCode) : formatCurrency(v, { compact: true });
     },
   },
@@ -468,14 +469,14 @@ function renderNumberCell(type: NumberCellType, ctx: CellRenderCtx) {
       renderEditor={() =>
         type === 'currency' ? (
           <CurrencyEditor
-            value={typeof value === 'number' && value > 0 ? value : ''}
+            value={typeof value === 'number' ? value : ''}
             onCommit={ctx.commitNumber}
             onCancel={ctx.handleCancel}
             currency={currencySymbol(ctx.currencyCode)}
           />
         ) : (
           <Editor
-            value={typeof value === 'number' && value > 0 ? value : ''}
+            value={typeof value === 'number' ? value : ''}
             onCommit={ctx.commitNumber}
             onCancel={ctx.handleCancel}
           />
@@ -573,7 +574,7 @@ function renderSelectCell(multi: boolean, ctx: CellRenderCtx) {
     return (
       <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
         {multi ? (
-          <span className="flex items-center gap-1 flex-wrap">
+          <span className="flex items-center gap-1">
             {((ctx.value as string[] | undefined) || []).map((v) => (
               <React.Fragment key={v}>{renderStaticSelectValue(v, ctx.selectConfig)}</React.Fragment>
             ))}
@@ -815,14 +816,16 @@ export const GridCell = React.memo(function GridCell<TEntity>({
   };
 
   const commitNumber = (finalValue: unknown) => {
-    const newValue = Number.parseFloat(asText(finalValue ?? '')) || 0;
-    const rangeError = numberRangeError(newValue, column, t);
+    // An empty cell has no number: it stays empty, and clearing one removes it.
+    const parsed = Number.parseFloat(asText(finalValue ?? ''));
+    const newValue = Number.isFinite(parsed) ? parsed : null;
+    const rangeError = newValue === null ? null : numberRangeError(newValue, column, t);
     if (rangeError) {
       toast.error(rangeError);
       setEditingCellValue(null);
       return;
     }
-    if (newValue !== value) persistValue(newValue);
+    if (newValue !== (value ?? null)) persistValue(newValue);
     setEditingCellValue(null);
   };
 

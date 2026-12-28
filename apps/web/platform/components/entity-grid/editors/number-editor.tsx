@@ -30,7 +30,11 @@ export function NumberEditor({
     }
   }, [autoFocus]);
 
-  const commit = () => onCommit(localValue);
+  const commit = () => {
+    // Half a number ("1e") reads as empty, and an empty cell clears the value.
+    if (inputRef.current?.validity.badInput) onCancel();
+    else onCommit(localValue);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {

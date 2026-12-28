@@ -565,7 +565,7 @@ function NoteCard({ note, onToggleFavorite, onClick }: Readonly<{
         <div className="flex items-center gap-2">
           <User className="h-3.5 w-3.5 text-gray-400" />
           {/* i18n-ignore: mock data */}
-          <span className="text-xs text-gray-400">tetstet wedwdwde</span>
+          <span className="text-xs text-muted-foreground">tetstet wedwdwde</span>
         </div>
         <span className="text-xs tabular-nums">
           {format(note.createdAt, 'MMMM d, yyyy')}

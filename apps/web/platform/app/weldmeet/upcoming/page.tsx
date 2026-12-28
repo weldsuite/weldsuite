@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useAuth } from '@/lib/auth';
 import { useMeetings, useCancelMeeting, useUpdateMeeting, type Meeting } from '@/hooks/queries/use-weldmeet-queries';
 import { useState, useMemo, useCallback } from 'react';
@@ -99,7 +99,7 @@ export default function UpcomingMeetingsPage() {
   const { intlLocale } = useDateLocale();
   const navLabels = getTranslations('navigation').moduleSidebar.weldmeet;
   useBreadcrumbs([{ label: 'WeldMeet', href: '/weldmeet' }, { label: navLabels.upcoming }]);
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { orgId } = useAuth();
   const workspaceId = useWorkspaceId() || orgId;
   const [sortState, setSortState] = useState<SortState | null>(null);
@@ -385,6 +385,7 @@ export default function UpcomingMeetingsPage() {
           type="button"
           aria-label={meeting.title || t.upcomingPage.actions.viewDetails}
           onClick={openMeeting}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       </div>

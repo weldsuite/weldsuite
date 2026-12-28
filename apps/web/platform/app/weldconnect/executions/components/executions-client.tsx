@@ -376,6 +376,7 @@ export function ExecutionsClient() {
           type="button"
           aria-label={execution.workflowName || t.weldconnect.executions.actions.viewDetails}
           onClick={openDetails}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         {/* Workflow */}

@@ -34,6 +34,7 @@ export const weldads = {
     lifetimeBudget: 'Presupuesto total',
     budgetHint: 'Introduce el importe en la unidad principal de la moneda (p. ej. 10,00).',
     budgetRequired: 'Indica un presupuesto diario o total.',
+    budgetInvalid: 'Introduce un importe mayor que cero, como {example}.',
     createSuccess: 'Campaña creada.',
     updateSuccess: 'Campaña actualizada.',
     pauseSuccess: 'Campaña pausada.',

@@ -246,27 +246,31 @@ export function GridHeader() {
                 <PopoverContent className="w-[200px] p-0" align="start" alignOffset={triggerInsets.left - 9}>
                   <Command>
                     <CommandList>
-                      <CommandGroup className="px-1 py-1">
-                        <CommandItem
-                          onSelect={() => {
-                            handleSort(column.id, 'asc');
-                            toast.success(t('sweep.entities.sortedAscending'));
-                          }}
-                        >
-                          <ArrowUp />
-                          <span>{t('sweep.entities.sortAscending')}</span>
-                        </CommandItem>
-                        <CommandItem
-                          onSelect={() => {
-                            handleSort(column.id, 'desc');
-                            toast.success(t('sweep.entities.sortedDescending'));
-                          }}
-                        >
-                          <ArrowDown />
-                          <span>{t('sweep.entities.sortDescending')}</span>
-                        </CommandItem>
-                      </CommandGroup>
-                      <div className="h-px bg-gray-200 dark:bg-accent mx-1" />
+                      {column.sortable !== false && (
+                        <>
+                        <CommandGroup className="px-1 py-1">
+                          <CommandItem
+                            onSelect={() => {
+                              handleSort(column.id, 'asc');
+                              toast.success(t('sweep.entities.sortedAscending'));
+                            }}
+                          >
+                            <ArrowUp />
+                            <span>{t('sweep.entities.sortAscending')}</span>
+                          </CommandItem>
+                          <CommandItem
+                            onSelect={() => {
+                              handleSort(column.id, 'desc');
+                              toast.success(t('sweep.entities.sortedDescending'));
+                            }}
+                          >
+                            <ArrowDown />
+                            <span>{t('sweep.entities.sortDescending')}</span>
+                          </CommandItem>
+                        </CommandGroup>
+                        <div className="h-px bg-gray-200 dark:bg-accent mx-1" />
+                        </>
+                      )}
                       <CommandGroup className="px-1 py-1">
                         <CommandItem
                           onSelect={() => {

@@ -9,6 +9,8 @@ import { SequenceRunButtons, useSequenceRunActions, type SequenceRunActions } fr
 import { getLaunchReadiness, type LaunchReadiness } from './components/launch-readiness';
 import { WorkflowEditorShell } from '@/components/workflow-editor';
 import type { WorkflowEditorShellProps } from '@/components/workflow-editor/workflow-editor-shell';
+import { ListLoadError } from '@/app/weldcrm/components/list-load-error';
+import { isNotFoundError } from '@/lib/api/is-not-found';
 import { CrmSequenceEditorSkeleton } from '@/app/weldcrm/skeletons';
 import { Button } from '@weldsuite/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
@@ -204,6 +206,8 @@ export default function SequenceEditorPage() {
     isLoading,
     isError: isWorkflowError,
     isFetching: isWorkflowFetching,
+    error: workflowError,
+    refetch: refetchWorkflow,
   } = useWorkflowEditorData(id);
   const { data: sequenceResp } = useSequence(id);
   const runActions = useSequenceRunActions(id);
@@ -216,7 +220,11 @@ export default function SequenceEditorPage() {
     return <CrmSequenceEditorSkeleton />;
   }
 
-  if (isWorkflowError || !workflow) {
+  if (isWorkflowError && !workflow && !isNotFoundError(workflowError)) {
+    return <ListLoadError onRetry={() => void refetchWorkflow()} />;
+  }
+
+  if (!workflow) {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center space-y-2">

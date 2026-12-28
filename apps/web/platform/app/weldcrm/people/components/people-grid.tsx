@@ -8,6 +8,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import {
   EntityGrid,
   type EntityGridActions,
+  type GridExportView,
   type GridPaginationState,
 } from '@/components/entity-grid';
 import { personGridConfig, personColumns } from '../config/person-grid-config';
@@ -189,18 +190,18 @@ export function PeopleGrid({
   }, [searchParams, listContext]);
 
   const handleExport = useCallback(
-    async (format: 'csv' | 'xlsx') => {
+    async (format: 'csv' | 'xlsx', view: GridExportView<Person>) => {
       try {
-        const rows = await exportMut.mutateAsync(exportFilter);
+        // Every row of the list, then what the table shows of them: its filters and its columns.
+        const rows = view.filterRows(await exportMut.mutateAsync(exportFilter));
         if (rows.length === 0) {
           toast.error(t('crm.importExport.exportEmpty'));
           return;
         }
         const stamp = new Date().toISOString().slice(0, 10);
-        const columns = [...personColumns, ...customColumns];
         const exportContext = { memberNameById };
-        if (format === 'csv') await exportToCSV(rows, columns, `people-${stamp}.csv`, exportContext);
-        else await exportToExcel(rows, columns, `people-${stamp}.xlsx`, 'People', exportContext);
+        if (format === 'csv') await exportToCSV(rows, view.columns, `people-${stamp}.csv`, exportContext);
+        else await exportToExcel(rows, view.columns, `people-${stamp}.xlsx`, 'People', exportContext);
         toast.success(
           t('crm.importExport.exportSuccess', {
             n: rows.length,
@@ -212,7 +213,7 @@ export function PeopleGrid({
         toast.error(t('crm.importExport.exportFailed'));
       }
     },
-    [exportMut, exportFilter, customColumns, memberNameById, t],
+    [exportMut, exportFilter, memberNameById, t],
   );
 
   const bulk = useCrmBulkActions({ kind: 'person', rows: people, currentListId: listContext?.listId });
@@ -266,8 +267,8 @@ export function PeopleGrid({
     // so the grid's own "New person" button is suppressed.
     onCreateEntity: listContext ? undefined : () => setIsQuickAddOpen(true),
     onImport: () => setIsImportOpen(true),
-    onExportCSV: () => handleExport('csv'),
-    onExportExcel: () => handleExport('xlsx'),
+    onExportCSV: (view) => handleExport('csv', view),
+    onExportExcel: (view) => handleExport('xlsx', view),
   }), [updateMut, deleteMut, openObjectPanel, t, listContext, handleExport, bulk.onAddToList, bulk.onSendEmail]);
 
   const pagination: GridPaginationState = {
