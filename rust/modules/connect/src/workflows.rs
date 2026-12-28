@@ -22,6 +22,7 @@ use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{WORKFLOW_CREATED, WORKFLOW_DELETED, WORKFLOW_UPDATED};
 use weldsuite_catalogs::permission_keys as perm;
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{OrmConn, PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Presence};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
@@ -634,6 +635,7 @@ fn event(id: &str, name: &Value, status: Option<&Value>) -> Value {
 async fn create_route(
     State(state): State<ConnectState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -662,6 +664,9 @@ async fn create_route(
             Ok(Some(rejection)) => return rejection,
             Ok(None) => {}
             Err(error) => return internal(&error, "Failed to create workflow"),
+        }
+        if let Err(refused) = room.for_one_more(Count::ActiveWorkflows).await {
+            return refused.into_response();
         }
     }
     let ctx = SyncContext::for_caller(&caller, &state);
@@ -714,9 +719,17 @@ async fn create_route(
     Created(json!({ "id": id })).into_response()
 }
 
+/// Refuses switching one more workflow on past the plan's limit.
+async fn room_to_activate(room: &PlanRoom) -> Result<(), Refusal> {
+    room.for_one_more(Count::ActiveWorkflows)
+        .await
+        .map_err(|refused| Refusal::from(refused.into_response()))
+}
+
 async fn update_route(
     State(state): State<ConnectState>,
     caller: Caller,
+    room: PlanRoom,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
@@ -754,6 +767,9 @@ async fn update_route(
             {
                 return Err(rejection.into());
             }
+        }
+        if activating {
+            room_to_activate(&room).await?;
         }
         let ctx = SyncContext::for_caller(&caller, &state);
         if !update_workflow(&caller.db, &ctx, &id, &data)
@@ -822,6 +838,7 @@ impl From<crate::sync::SyncError> for Refusal {
 async fn status_route(
     State(state): State<ConnectState>,
     caller: Caller,
+    room: PlanRoom,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
@@ -858,6 +875,9 @@ async fn status_route(
                 return Err(rejection.into());
             }
             activating = existing["status"].as_str() != Some("active");
+            if activating {
+                room_to_activate(&room).await?;
+            }
         }
         let ctx = SyncContext::for_caller(&caller, &state);
         let Some(existing) = get_workflow(&caller.db, &id).await? else {

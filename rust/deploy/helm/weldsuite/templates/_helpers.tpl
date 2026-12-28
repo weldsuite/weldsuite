@@ -469,6 +469,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: METERS_ENFORCE
   value: {{ . | toString | quote }}
 {{- end }}
+{{- with .countsEnforce }}
+{{- if not (regexMatch "^(true|false|[a-z_]+(,[a-z_]+)*)$" (toString .)) }}
+{{- fail "config.billing.countsEnforce must be true, false or a comma-separated list of count keys" }}
+{{- end }}
+- name: COUNTS_ENFORCE
+  value: {{ . | toString | quote }}
+{{- end }}
 {{- if not (kindIs "bool" (.unusedFreeDeletion | default false)) }}
 {{- fail "config.billing.unusedFreeDeletion must be true or false" }}
 {{- end }}

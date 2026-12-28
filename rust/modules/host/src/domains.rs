@@ -26,6 +26,7 @@ use time::{Duration, OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{
     DNS_ZONE_CREATED, DOMAIN_CREATED, DOMAIN_DELETED, DOMAIN_UPDATED, DOMAIN_USE_EXTERNAL,
 };
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::{Field, Format, Issues, Number, Presence, Text, js_date_iso};
@@ -2162,6 +2163,7 @@ async fn verify_nameservers(
 async fn verify_ownership(
     State(state): State<HostState>,
     caller: Caller,
+    room: PlanRoom,
     Path(id): Path<String>,
 ) -> Response {
     let providers = caller.providers(&state);
@@ -2232,6 +2234,11 @@ async fn verify_ownership(
                 .with_message(format!("{DNS_PROVIDER_LABEL} integration is not configured."))
                 .into_response());
         };
+        if take_over.is_none()
+            && let Err(refused) = room.for_one_more(Count::DnsZones).await
+        {
+            return Ok(refused.into_response());
+        }
         let label = DNS_PROVIDER_LABEL;
         let zone = match dns.create_zone(&full).await {
             Ok(zone) => zone,

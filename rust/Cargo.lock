@@ -10353,6 +10353,7 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-books-domain",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
@@ -10378,6 +10379,7 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-books-domain",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
@@ -11037,6 +11039,7 @@ name = "weldsuite-core-domain"
 version = "0.0.0"
 dependencies = [
  "aws-lc-rs",
+ "axum",
  "base64 0.22.1",
  "form_urlencoded",
  "futures-util",
@@ -11838,6 +11841,7 @@ dependencies = [
  "url",
  "weldsuite-auth",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-custom-domains",
  "weldsuite-db",
  "weldsuite-doh",

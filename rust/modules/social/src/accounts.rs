@@ -7,6 +7,7 @@ use axum::Router;
 use sea_orm::{ColumnTrait, Condition};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events as ev;
+use weldsuite_core_domain::plan_counts::Count;
 use weldsuite_kit::validation::Issues;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::social_accounts;
@@ -63,6 +64,7 @@ static ACCOUNTS: Crud = Crud {
     table: &tables::SOCIAL_ACCOUNTS,
     resource: "Social account",
     id_prefix: "sac",
+    plan_count: Some(Count::SocialProfiles),
     gates: POSTS,
     messages: messages(
         "Failed to list social accounts",

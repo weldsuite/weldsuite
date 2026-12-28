@@ -24,6 +24,7 @@ use sea_orm::{Condition, DbErr};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::EventName;
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -124,6 +125,8 @@ pub(crate) struct Crud {
     /// `error.notFound(c, '<resource>', id)`.
     pub(crate) resource: &'static str,
     pub(crate) id_prefix: &'static str,
+    /// What the plan limits the number of, checked before `POST /` adds one.
+    pub(crate) plan_count: Option<Count>,
     pub(crate) gates: Gates,
     pub(crate) messages: Messages,
     pub(crate) schema: Schema,
@@ -198,8 +201,11 @@ where
             post(
                 move |state: State<SocialState>,
                       caller: Caller,
+                      room: PlanRoom,
                       headers: HeaderMap,
-                      body: Bytes| { create(crud, state, caller, headers, body) },
+                      body: Bytes| {
+                    create(crud, state, caller, room, headers, body)
+                },
             )
             .route_layer(need(crud.gates.create)),
         );
@@ -470,6 +476,7 @@ async fn create(
     crud: Handler,
     State(state): State<SocialState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -477,6 +484,11 @@ async fn create(
         Ok(data) => data,
         Err(response) => return *response,
     };
+    if let Some(count) = crud.plan_count
+        && let Err(refused) = room.for_one_more(count).await
+    {
+        return refused.into_response();
+    }
     let id = generate_id(crud.id_prefix);
     let Ok(trusted) = (crud.prepare)(&caller, &id, &mut data) else {
         return crate::internal(&"Invalid time value", crud.messages.create);

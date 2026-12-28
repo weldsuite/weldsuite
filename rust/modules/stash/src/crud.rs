@@ -33,6 +33,7 @@ use weldsuite_catalogs::entity_events::{
     WMS_INVENTORY_MOVEMENT_CREATED, WMS_INVENTORY_MOVEMENT_DELETED, WMS_INVENTORY_MOVEMENT_UPDATED,
     WMS_LOCATION_CREATED, WMS_LOCATION_DELETED, WMS_LOCATION_UPDATED,
 };
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -97,6 +98,8 @@ pub(crate) struct Crud {
     /// `error.notFound(c, '<resource>', id)`.
     pub(crate) resource: &'static str,
     pub(crate) id_prefix: &'static str,
+    /// What the plan limits the number of, checked before `POST /` adds one.
+    pub(crate) plan_count: Option<Count>,
     pub(crate) gates: Gates,
     pub(crate) messages: Messages,
     /// The create schema, or its `.partial()` for `PATCH /:id`: the body as
@@ -139,8 +142,12 @@ where
         .route(
             "/",
             post(
-                move |state: State<StashState>, caller: Caller, headers: HeaderMap, body: Bytes| {
-                    create(crud, state, caller, headers, body)
+                move |state: State<StashState>,
+                      caller: Caller,
+                      room: PlanRoom,
+                      headers: HeaderMap,
+                      body: Bytes| {
+                    create(crud, state, caller, room, headers, body)
                 },
             )
             .route_layer(need(crud.gates.create)),
@@ -311,6 +318,7 @@ async fn create(
     crud: Handler,
     State(state): State<StashState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -320,6 +328,11 @@ async fn create(
         Ok(data) => data,
         Err(refusal) => return refusal.respond(crud.messages.create),
     };
+    if let Some(count) = crud.plan_count
+        && let Err(refused) = room.for_one_more(count).await
+    {
+        return refused.into_response();
+    }
     let id = generate_id(crud.id_prefix);
     let now = now();
     let props = (crud.create)(&data, &id, &now);
@@ -607,6 +620,7 @@ pub(crate) static BOXES: Crud = Crud {
     table: &crate::tables::BOXES,
     resource: "Box",
     id_prefix: "box",
+    plan_count: None,
     gates: Gates {
         read: "boxes:read",
         create: "boxes:create",
@@ -659,6 +673,7 @@ pub(crate) static WAREHOUSES: Crud = Crud {
     table: &crate::tables::WAREHOUSES,
     resource: "Warehouse",
     id_prefix: "wh",
+    plan_count: Some(Count::Warehouses),
     gates: Gates {
         read: "warehouses:read",
         create: "warehouses:create",
@@ -713,6 +728,7 @@ pub(crate) static CYCLE_COUNTS: Crud = Crud {
     table: &crate::tables::CYCLE_COUNTS,
     resource: "Cycle count",
     id_prefix: "cc",
+    plan_count: None,
     gates: Gates {
         read: "inventory:read",
         create: "inventory:create",
@@ -771,6 +787,7 @@ pub(crate) static PURCHASE_ORDERS: Crud = Crud {
     table: &crate::tables::PURCHASE_ORDERS,
     resource: "Purchase order",
     id_prefix: "po",
+    plan_count: None,
     gates: Gates {
         read: "purchase_orders:read",
         create: "purchase_orders:create",
@@ -834,6 +851,7 @@ pub(crate) static INVENTORY_MOVEMENTS: Crud = Crud {
     table: &crate::tables::INVENTORY_MOVEMENTS,
     resource: "Inventory movement",
     id_prefix: "imv",
+    plan_count: None,
     gates: Gates {
         read: "inventory:read",
         create: "inventory:create",
@@ -962,6 +980,7 @@ pub(crate) static WAREHOUSE_ZONES: Crud = Crud {
     table: &crate::tables::WAREHOUSE_ZONES,
     resource: "Warehouse zone",
     id_prefix: "zone",
+    plan_count: None,
     gates: Gates {
         read: "warehouses:read",
         create: "warehouses:create",
@@ -1235,6 +1254,7 @@ pub(crate) static WAREHOUSE_LOCATIONS: Crud = Crud {
     table: &crate::tables::WAREHOUSE_LOCATIONS,
     resource: "Warehouse location",
     id_prefix: "loc",
+    plan_count: None,
     gates: Gates {
         read: "locations:read",
         create: "locations:create",
@@ -1527,6 +1547,7 @@ pub(crate) static SUPPLIERS: Crud = Crud {
     table: &crate::tables::SUPPLIERS,
     resource: "Supplier",
     id_prefix: "sup",
+    plan_count: None,
     gates: Gates {
         read: "suppliers:read",
         create: "suppliers:create",

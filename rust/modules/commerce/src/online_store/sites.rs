@@ -35,6 +35,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     WEBSITES_CREATE, WEBSITES_DELETE, WEBSITES_MANAGE, WEBSITES_READ, WEBSITES_UPDATE,
 };
+use weldsuite_core_domain::plan_counts::{Count, PlanRoom};
 use weldsuite_db::{is_unique_violation, orm, utc_now};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -277,6 +278,7 @@ async fn list(caller: Caller) -> Response {
 async fn create(
     State(state): State<CommerceState>,
     caller: Caller,
+    room: PlanRoom,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
@@ -336,6 +338,9 @@ async fn create(
         }
         Ok(None) => {}
         Err(error) => return failed(&error, FAILED),
+    }
+    if let Err(refused) = room.for_one_more(Count::OnlineStores).await {
+        return refused.into_response();
     }
     let now = utc_now();
     let row = storefront_sites::ActiveModel {
