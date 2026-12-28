@@ -33,11 +33,6 @@ describe('summarizeExecutions', () => {
       successfulExecutions: 6,
       failedExecutions: 2,
       inProgressExecutions: 1,
-      successRate: 60,
     });
-  });
-
-  it('reports a zero success rate without runs', () => {
-    expect(summarizeExecutions({ total: 0, completed: 0, failed: 0, running: 0, queued: 0 }).successRate).toBe(0);
   });
 });

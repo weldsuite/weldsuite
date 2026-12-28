@@ -349,13 +349,13 @@ export const navigation = {
         settings: 'WeldDesk settings',
       },
       weldmeet: {
-        newMeeting: 'New Meeting',
+        newMeeting: 'New meeting',
         upcoming: 'Upcoming',
         history: 'History',
         people: 'People',
       },
       weldcall: {
-        newCall: 'New Call',
+        newCall: 'New call',
         history: 'History',
         people: 'People',
       },

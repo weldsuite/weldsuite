@@ -47,7 +47,7 @@ export function IntegrationStatus({ integration, className }: Readonly<{ integra
   return <Badge className={cn('rounded border-transparent bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400', className)}>{ti.statusOn}</Badge>;
 }
 
-const CARD = 'relative block w-full rounded-xl border border-border bg-card p-4 text-left transition-all hover:border-border/80 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
+const CARD = 'block w-full rounded-xl border border-border bg-card p-4 text-left transition-all hover:border-border/80 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 interface AppCardProps {
   logo: ReactNode;
@@ -60,12 +60,15 @@ interface AppCardProps {
 function AppCardBody({ logo, name, subtitle, description, badge }: Readonly<AppCardProps>) {
   return (
     <>
-      {badge ? <span className="absolute top-3 right-3">{badge}</span> : null}
       <span className="flex flex-col gap-3">
         <span className="flex items-start gap-3">
           {logo}
-          <span className="relative top-px min-w-0">
-            <span className="mb-px block text-[0.9375rem] font-semibold text-foreground">{name}</span>
+          <span className="relative top-px min-w-0 flex-1">
+            {/* The badge has a place of its own: on a narrow card it goes under the name, never over it. */}
+            <span className="mb-px flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <span className="min-w-0 text-[0.9375rem] font-semibold break-words text-foreground">{name}</span>
+              {badge}
+            </span>
             <span className="block text-xs text-muted-foreground">{subtitle}</span>
           </span>
         </span>

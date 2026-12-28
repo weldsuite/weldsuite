@@ -171,7 +171,7 @@ export default function WeldMergePullRequestsPage() {
     content = <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void pullRequests.refetch()} />;
   } else if (noRepositories && rows.length === 0) {
     content = (
-      <div className="p-6">
+      <div className="p-4">
         <EmptyState
           icon={GitPullRequest}
           title={tm.pullRequests.noRepositoriesTitle}

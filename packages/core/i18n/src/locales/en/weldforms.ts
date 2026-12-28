@@ -71,7 +71,6 @@ export const weldforms = {
     preview: 'Preview',
     publish: 'Publish',
     publishChanges: 'Publish changes',
-    published: 'Published',
     publishing: 'Publishing…',
     reopen: 'Reopen',
     closeForm: 'Close form',

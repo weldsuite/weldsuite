@@ -31,8 +31,8 @@ export default function MeetingRoomPage() {
   const otherCallKey = otherCall ? `${otherCall.kind}:${otherCall.id}` : null;
   const { requestSwitch } = useCallSwitchOptional();
   const meetingTitle = meeting?.id === meetingId ? meeting.title : null;
-  // The page we came from (e.g. "New Meeting") must not stay in the header.
-  useOptionalBreadcrumbs(meeting ? [{ label: meeting.title }] : []);
+  // The page we came from (e.g. "New meeting") must not stay in the header.
+  useOptionalBreadcrumbs(meeting ? [{ label: 'WeldMeet', href: '/weldmeet' }, { label: meeting.title }] : []);
   // The meeting this page already started joining. The router reuses this
   // component when only `$meetingId` changes, so a boolean would block the
   // auto-join of the second room.

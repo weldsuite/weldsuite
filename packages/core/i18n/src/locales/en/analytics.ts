@@ -35,8 +35,9 @@ export const analytics = {
   previousPeriod: 'Previous period',
   asOf: 'As of',
   refresh: 'Refresh',
+  rangeCompare: '{range}, compared with {previous}',
+  /** `{range}` is a range, or `rangeCompare`; only for a member in another time zone than the workspace. */
   description: '{range} ({timeZone} time)',
-  descriptionCompare: '{range}, compared with {previous} ({timeZone} time)',
   empty: {
     title: 'No numbers in this range',
     description: 'There was no activity in this range. Pick another range.',

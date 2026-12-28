@@ -29,8 +29,8 @@ export interface PromptDialogProps {
   cancelLabel?: string;
   /** Lets the field be saved empty (to clear a value). Off: saving needs some text. */
   allowEmpty?: boolean;
-  /** Gets the trimmed value; the dialog closes after it. */
-  onConfirm: (value: string) => void | Promise<void>;
+  /** Gets the trimmed value; the dialog closes after it, unless it gives `false` (saving failed): then it stays open with the text in it. */
+  onConfirm: (value: string) => void | false | Promise<void | false>;
 }
 
 /**
@@ -69,8 +69,7 @@ export function PromptDialog({
     if (!canSave) return;
     setPending(true);
     try {
-      await onConfirm(trimmed);
-      onOpenChange(false);
+      if ((await onConfirm(trimmed)) !== false) onOpenChange(false);
     } finally {
       setPending(false);
     }

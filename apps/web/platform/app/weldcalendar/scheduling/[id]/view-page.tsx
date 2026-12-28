@@ -32,7 +32,7 @@ import { WEEK_STARTS_ON, useTimeFormat } from '@/app/weldcalendar/lib/calendar-f
 import type { TimeFormat } from '@/app/weldcalendar/lib/calendar-format';
 import { getCalendarDateRange } from '@/app/weldcalendar/lib/date-range';
 import { timedEventsForDay } from '@/app/weldcalendar/lib/event-days';
-import { layoutDayTimedEvents, timedBlockHorizontalStyle, MIN_BLOCK_PX, type TimedPlacement } from '@/app/weldcalendar/lib/timed-layout';
+import { blockClockMinutes, layoutDayTimedEvents, timedBlockHorizontalStyle, MIN_BLOCK_PX, type TimedPlacement } from '@/app/weldcalendar/lib/timed-layout';
 import { eventTextColor } from '@/app/weldcalendar/lib/event-text-color';
 import { applyEventFilters } from '@/app/weldcalendar/lib/event-filters';
 import { bookingConflictEvents } from '@/app/weldcalendar/lib/booking-conflicts';
@@ -40,7 +40,7 @@ import { bookableRangesForDay } from '@/app/weldcalendar/lib/booking-availabilit
 import { buildEventFilterConfigs } from '@/app/weldcalendar/lib/event-filter-configs';
 import type { TimedSegment } from '@/app/weldcalendar/lib/event-days';
 import { EVENT_TYPE_COLORS } from '@/app/weldcalendar/lib/event-form-schema';
-import { formatEventTimeRange } from '@/app/weldcalendar/lib/schedule';
+import { formatBlockTimeRange } from '@/app/weldcalendar/lib/schedule';
 import { EventDialog } from '@/app/weldcalendar/components/event-dialog';
 import { EventDetailPanel, EVENT_PANEL_WIDTH } from '@/app/weldcalendar/components/calendar-view';
 import { isEditableTarget, isEscapeHandledElsewhere } from '@/app/weldcalendar/lib/escape-guard';
@@ -490,7 +490,7 @@ function ScheduledEvent({
   onClick: () => void;
 }>) {
   const startHours = segment.start.getHours() + segment.start.getMinutes() / 60;
-  const durationHours = (segment.end.getTime() - segment.start.getTime()) / 3_600_000;
+  const durationHours = blockClockMinutes(segment) / 60;
   const heightPx = Math.max(durationHours * hourHeight, MIN_BLOCK_PX);
 
   return (
@@ -507,8 +507,8 @@ function ScheduledEvent({
     >
       <span className="font-semibold truncate block max-w-full">{event.title}</span>
       {heightPx > 30 && (
-        <span className="opacity-80 text-[12px] block mt-[3px] truncate max-w-full">
-          {formatEventTimeRange(segment.start, segment.end, timeFormat)}
+        <span className="text-[12px] block mt-[3px] truncate max-w-full">
+          {formatBlockTimeRange(segment.start, segment.end, timeFormat)}
         </span>
       )}
     </button>

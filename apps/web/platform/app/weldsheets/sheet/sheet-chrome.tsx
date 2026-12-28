@@ -76,7 +76,7 @@ export function SheetHeader({
           }}
           aria-label={t.weldsheets.home.rename}
           title={draft}
-          className="h-7 min-w-0 max-w-md flex-1 truncate rounded px-1 text-[15px] font-medium leading-6 text-foreground outline-none hover:bg-muted focus:bg-muted"
+          className="h-8 min-w-0 max-w-md flex-1 truncate rounded px-1 text-[15px] font-medium leading-6 text-foreground outline-none hover:bg-muted focus:bg-muted"
         />
         <StatusLabel status={status} />
       </div>

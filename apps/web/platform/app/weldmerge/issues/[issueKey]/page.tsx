@@ -15,6 +15,7 @@ import {
   useMergeIssue,
   useUpdateMergeIssue,
 } from '@/hooks/queries/use-weldmerge-queries';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { RecordLoadError } from '@/components/shared/record-load-error';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useParams, useRouter } from '@/lib/router';
@@ -64,6 +65,11 @@ export default function WeldMergeIssuePage() {
   const remove = useDeleteMergeIssue();
 
   const issue = query.data;
+  useBreadcrumbs([
+    { label: tm.breadcrumb.home, href: '/weldmerge' },
+    { label: tm.issues.title, href: '/weldmerge/issues' },
+    { label: issue?.key ?? issueKey },
+  ]);
   const creatorName = useMemberName(issue?.creatorUserId);
 
   const [title, setTitle] = useState('');

@@ -60,7 +60,7 @@ export { DocLayout } from './layout/document-layout';
 export type { DocLayoutOptions } from './layout/document-layout';
 export { CachedMeasurer, CanvasMeasurer, MetricsMeasurer, cssFont, fontKey, isWide } from './layout/measure';
 export type { FontMetrics, FontSpec, TextMeasurer } from './layout/measure';
-export { caretRect, hitTest, lineBounds, selectionRects, tableColumnEdges, xOfOffset } from './layout/geometry';
+export { caretRect, hitTest, lineBounds, selectionRects, tableCellRects, tableColumnEdges, xOfOffset } from './layout/geometry';
 export type { Affinity, CaretRect, ColumnEdge, HitResult, SelectionRect } from './layout/geometry';
 export { FLOAT_GAP, isFloating } from './layout/floats';
 export { DEFAULT_CELL_PADDING, cellContentOffset, cellHeight, layoutTable } from './layout/table';
@@ -129,6 +129,7 @@ export {
   cellOf,
   cellStoryAt,
   clearCells,
+  coverMerges,
   deleteDims,
   deleteTable,
   distributeColumns,

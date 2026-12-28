@@ -88,6 +88,7 @@ export const weldpanelExplore = {
       labelPlaceholder: 'Conversieratio',
       remove: 'Formule {n} verwijderen',
       invalid: 'Bij teken {position}: {message}',
+      completeHint: 'Corrigeer de formule om de resultaten te zien.',
       only: 'Alleen formules tonen',
       onlyHint: 'Verberg de reeksen en toon alleen de formules.',
     },

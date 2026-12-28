@@ -9,7 +9,7 @@
  * side (`FieldsStep`).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import {
   Calendar,
@@ -64,11 +64,16 @@ const FIELD_ICONS: Record<SignFieldType, LucideIcon> = {
 /** The id of a document's pages in the preview, to scroll to. */
 export const documentAnchor = (documentId: string) => `sign-document-${documentId}`;
 
+/** How far one press of an arrow key moves or resizes a field, in points of the page. */
+const KEY_STEP = 4;
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
 /** Widest a page is drawn, in pixels. */
 const MAX_PAGE_WIDTH = 900;
 
 let tempCounter = 0;
-const tempId = () => `new_${++tempCounter}`;
+const TEMP_ID = 'new_';
+const tempId = () => `${TEMP_ID}${++tempCounter}`;
 
 function toDraft(fields: SignEnvelopeDetail['fields']): DraftField[] {
   return fields.map((f) => ({ ...f, label: f.label ?? null }));
@@ -512,6 +517,7 @@ function SelectedFieldPanel({
           />
         </div>
       )}
+      {editable && <p className="text-xs text-muted-foreground">{tf.keyboardHint}</p>}
       {editable && (
         <Button variant="outline" size="sm" onClick={onDelete}>
           <Trash2 />
@@ -625,6 +631,17 @@ function DocumentPages({
               </div>
             </PdfPage>
             <span className="text-xs text-muted-foreground">{format(tf.page, { page: pageIndex + 1 })}</span>
+            {/* Without a mouse there is no point on the page to click: the field goes in the middle, and the arrow keys move it. */}
+            {placing && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="sr-only focus-visible:not-sr-only"
+                onClick={() => onPlace(pageIndex, { x: size.width / 2, y: size.height / 2 })}
+              >
+                {format(tf.placeOnPage, { page: pageIndex + 1 })}
+              </Button>
+            )}
           </div>
         );
       })}
@@ -632,7 +649,7 @@ function DocumentPages({
   );
 }
 
-/** A field on the page; drag to move, drag the corner to resize. */
+/** A field on the page; drag or the arrow keys to move, drag the corner or Shift and an arrow to resize. */
 function FieldBox({
   field,
   page,
@@ -654,6 +671,24 @@ function FieldBox({
   onSelect: () => void;
   onBoxChange: (box: Box) => void;
 }>) {
+  const boxRef = useRef<HTMLButtonElement>(null);
+  // A field just placed has the keyboard, to be moved to its place.
+  const justPlaced = selected && field.id.startsWith(TEMP_ID);
+  useEffect(() => {
+    if (justPlaced) boxRef.current?.focus({ preventScroll: true });
+    // Only when it appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onArrow = (e: ReactKeyboardEvent) => {
+    const arrow = ARROWS[e.key];
+    if (!arrow || !editable || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    onSelect();
+    const change = e.shiftKey ? resizeBox : moveBox;
+    onBoxChange(change({ x: field.x, y: field.y, width: field.width, height: field.height }, arrow[0] * KEY_STEP, arrow[1] * KEY_STEP, 1, page));
+  };
+
   const Icon = FIELD_ICONS[field.type];
   const height = field.height * scale;
   // On a page drawn small (a phone) a field is a few pixels high: its icon and name shrink with it.
@@ -669,6 +704,7 @@ function FieldBox({
     e.stopPropagation();
     e.preventDefault();
     onSelect();
+    boxRef.current?.focus({ preventScroll: true });
     const start: Box = { x: field.x, y: field.y, width: field.width, height: field.height };
     const startX = e.clientX;
     const startY = e.clientY;
@@ -690,9 +726,9 @@ function FieldBox({
   };
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <button
+      ref={boxRef}
+      type="button"
       aria-label={label}
       aria-pressed={selected}
       onPointerDown={drag('move')}
@@ -700,7 +736,7 @@ function FieldBox({
         e.stopPropagation();
         onSelect();
       }}
-      onKeyDown={(e) => e.key === 'Enter' && onSelect()}
+      onKeyDown={onArrow}
       className={cn(
         'absolute flex touch-none select-none items-center gap-1 overflow-hidden rounded-sm font-medium leading-none',
         small ? 'border px-0.5' : 'border-2 px-1',
@@ -732,6 +768,6 @@ function FieldBox({
           style={{ borderColor: color.border }}
         />
       )}
-    </div>
+    </button>
   );
 }

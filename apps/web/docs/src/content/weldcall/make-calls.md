@@ -9,13 +9,13 @@ Dial a number, or click a person, and talk through your computer's microphone an
 
 ## Call a number
 
-1. Open **WeldCall** from the app rail. You land on **New Call**.
+1. Open **WeldCall** from the app rail. You land on **New call**.
 2. Type the number in "Enter a phone number" and press **Enter**, or click **New call** to open the dialer.
 3. In the **Make a Call** panel, check the number you call from. Your default number is marked **(Default)**; pick another under **Select a number** if you like.
 4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.
 5. Click **Call**.
 
-{% figure src="/images/help/weldcall-dialer.png" alt="The Make a Call panel on New Call, with the default Amsterdam office number selected, a Dutch mobile number typed in, the keypad and the Call button" caption="The Make a Call panel: the number you call from at the top, the number you call below it." /%}
+{% figure src="/images/help/weldcall-dialer.png" alt="The Make a Call panel on New call, with the default Amsterdam office number selected, a Dutch mobile number typed in, the keypad and the Call button" caption="The Make a Call panel: the number you call from at the top, the number you call below it." /%}
 
 Your browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.
 
@@ -31,7 +31,7 @@ People you add to [WeldCRM](/weldcrm) with a phone number show up here automatic
 
 ## During a call
 
-While the call is on, **New Call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.
+While the call is on, **New call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.
 
 | Control | What it does |
 | --- | --- |

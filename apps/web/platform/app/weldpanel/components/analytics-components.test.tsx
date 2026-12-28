@@ -79,6 +79,16 @@ describe('DateRangePicker', () => {
     expect(screen.getByRole('button', { name: /Today/ })).toBeTruthy();
   });
 
+  it('refuses days in the future and says why', async () => {
+    render(<Harness />);
+    await userEvent.click(screen.getByRole('button', { name: /Date range/ }));
+    const apply = await screen.findByRole('button', { name: en.weldpanel.analytics.range.apply });
+    await userEvent.type(screen.getByLabelText(en.weldpanel.analytics.range.from), '2026-11-01');
+    await userEvent.type(screen.getByLabelText(en.weldpanel.analytics.range.to), '2199-01-01');
+    expect(screen.getByRole('alert').textContent).toBe(en.weldpanel.analytics.range.future);
+    expect((apply as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('applies a custom range once both days are valid', async () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);

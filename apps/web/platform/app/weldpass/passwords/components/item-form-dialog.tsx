@@ -50,7 +50,7 @@ import {
   useCreateWeldPassItem,
   useUpdateWeldPassItem,
 } from '@/hooks/queries/use-weldpass-passwords-queries';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import { errorMessage } from '../../components/shared';
 import {
   createItemFormSchema,
@@ -113,6 +113,7 @@ export function ItemFormDialog({
         titleRequired: tp('form.titleRequired'),
         fieldLabelRequired: tp('customFields.labelRequired'),
         dateInvalid: tp('customFields.dateInvalid'),
+        tooLong: (max) => tp('form.tooLong', { max: formatNumber(max) }),
       }),
     // `tp` is rebuilt on every render and only closes over the locale.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196,7 +197,7 @@ export function ItemFormDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && requestClose()}>
       {/* `requestClose` asks, for Cancel and the cross too. */}
-      <DialogContent confirmDiscard={false} className="max-h-[90vh] max-w-xl overflow-y-auto">
+      <DialogContent confirmDiscard={false} className="max-h-[90dvh] max-w-xl grid-rows-[auto_minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle>
             {editing ? tp('form.editTitle', { title: item?.title ?? '' }) : tp('form.addTitle')}
@@ -207,271 +208,111 @@ export function ItemFormDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-col gap-4">
+            {/* Only the fields scroll: the title and Save stay in view. */}
+            <div className="-mx-6 min-h-0 space-y-4 overflow-y-auto overscroll-contain px-6 py-1">
+              <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
 
-            {editing ? (
-              <div className="flex items-center gap-2 text-sm">
-                <Badge variant="secondary" className="gap-1">
-                  <ItemTypeIcon type={type} />
-                  {tp(`types.${type}`)}
-                </Badge>
-                <span className="text-xs text-muted-foreground">{tp('form.typeLocked')}</span>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium">{tp('form.type')}</p>
-                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tp('form.type')}>
-                  {TYPES.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      role="radio"
-                      aria-checked={type === option}
-                      onClick={() => chooseType(option)}
-                      className={cn(
-                        'flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm transition-colors',
-                        type === option
-                          ? 'border-primary bg-primary/5 font-medium'
-                          : 'text-muted-foreground hover:bg-muted/50',
-                      )}
-                    >
-                      <ItemTypeIcon type={option} />
-                      {tp(`types.${option}`)}
-                    </button>
-                  ))}
+              {editing ? (
+                <div className="flex items-center gap-2 text-sm">
+                  <Badge variant="secondary" className="gap-1">
+                    <ItemTypeIcon type={type} />
+                    {tp(`types.${type}`)}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">{tp('form.typeLocked')}</span>
                 </div>
-              </div>
-            )}
-
-            {!editing && typeChoices.length > 0 && (
-              <TemplatePicker
-                value={templateId}
-                choices={typeChoices}
-                onChange={chooseTemplate}
-                hint={templateId ? tp('templates.switchHint') : undefined}
-              />
-            )}
-
-            {!editing && (
-              <FormField
-                control={form.control}
-                name="vaultId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{tp('form.vault')}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {vaults.map((vault) => (
-                          <SelectItem key={vault.id} value={vault.id}>
-                            {vaultLabel(vault)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {currentVault?.kind === 'shared' && (
-                      <FormDescription>{tp('form.sharedVaultHint')}</FormDescription>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{tp('fields.title')}</FormLabel>
-                  <FormControl>
-                    <Input autoFocus autoComplete="off" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              ) : (
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium">{tp('form.type')}</p>
+                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tp('form.type')}>
+                    {TYPES.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={type === option}
+                        onClick={() => chooseType(option)}
+                        className={cn(
+                          'flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm transition-colors',
+                          type === option
+                            ? 'border-primary bg-primary/5 font-medium'
+                            : 'text-muted-foreground hover:bg-muted/50',
+                        )}
+                      >
+                        <ItemTypeIcon type={option} />
+                        {tp(`types.${option}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
-            />
 
-            {type === 'login' && (
-              <>
-                <FormField
-                  control={form.control}
-                  name="url"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{tp('fields.website')}</FormLabel>
-                      <FormControl>
-                        <Input
-                          inputMode="url"
-                          autoComplete="off"
-                          placeholder="https://example.com"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+              {!editing && typeChoices.length > 0 && (
+                <TemplatePicker
+                  value={templateId}
+                  choices={typeChoices}
+                  onChange={chooseTemplate}
+                  hint={templateId ? tp('templates.switchHint') : undefined}
                 />
+              )}
 
+              {!editing && (
                 <FormField
                   control={form.control}
-                  name="username"
+                  name="vaultId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{tp('fields.username')}</FormLabel>
-                      <FormControl>
-                        <Input autoComplete="off" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{tp('fields.password')}</FormLabel>
-                      <div className="flex gap-2">
+                      <FormLabel>{tp('form.vault')}</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
-                          <Input
-                            type={showPassword ? 'text' : 'password'}
-                            autoComplete="new-password"
-                            className="font-mono"
-                            {...field}
-                          />
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
                         </FormControl>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={() => setShowPassword((shown) => !shown)}
-                          aria-label={showPassword ? tp('detail.hide') : tp('detail.reveal')}
-                          title={showPassword ? tp('detail.hide') : tp('detail.reveal')}
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4" />
-                          ) : (
-                            <Eye className="h-4 w-4" />
-                          )}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setGenerating((open) => !open)}
-                          aria-expanded={generating}
-                        >
-                          <Wand2 className="mr-1.5 h-4 w-4" />
-                          {tp('generator.open')}
-                        </Button>
-                      </div>
-                      <StrengthMeter password={password} />
+                        <SelectContent>
+                          {vaults.map((vault) => (
+                            <SelectItem key={vault.id} value={vault.id}>
+                              {vaultLabel(vault)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {currentVault?.kind === 'shared' && (
+                        <FormDescription>{tp('form.sharedVaultHint')}</FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+              )}
 
-                {generating && (
-                  <PasswordGenerator
-                    onCancel={() => setGenerating(false)}
-                    onUse={(generated) => {
-                      form.setValue('password', generated, { shouldDirty: true });
-                      setShowPassword(true);
-                      setGenerating(false);
-                    }}
-                  />
-                )}
-
-                <FormField
-                  control={form.control}
-                  name="totp"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{tp('fields.totp')}</FormLabel>
-                      <FormControl>
-                        <Input
-                          autoComplete="off"
-                          spellCheck={false}
-                          className="font-mono text-xs"
-                          placeholder={/* i18n-ignore: format sample */ "JBSWY3DPEHPK3PXP · otpauth://totp/…"}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormDescription>{tp('form.totpHint')}</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </>
-            )}
-
-            {type === 'note' && (
               <FormField
                 control={form.control}
-                name="content"
+                name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{tp('fields.content')}</FormLabel>
+                    <FormLabel>{tp('fields.title')}</FormLabel>
                     <FormControl>
-                      <Textarea rows={8} {...field} />
+                      <Input autoFocus autoComplete="off" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            )}
 
-            {type === 'card' && (
-              <>
-                <FormField
-                  control={form.control}
-                  name="cardholder"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{tp('fields.cardholder')}</FormLabel>
-                      <FormControl>
-                        <Input autoComplete="off" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="number"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{tp('fields.number')}</FormLabel>
-                      <FormControl>
-                        <Input
-                          inputMode="numeric"
-                          autoComplete="off"
-                          className="font-mono"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-3">
+              {type === 'login' && (
+                <>
                   <FormField
                     control={form.control}
-                    name="expiry"
+                    name="url"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{tp('fields.expiry')}</FormLabel>
+                        <FormLabel>{tp('fields.website')}</FormLabel>
                         <FormControl>
                           <Input
+                            inputMode="url"
                             autoComplete="off"
-                            placeholder="MM/YY"
-                            className="font-mono"
+                            placeholder="https://example.com"
                             {...field}
                           />
                         </FormControl>
@@ -479,12 +320,137 @@ export function ItemFormDialog({
                       </FormItem>
                     )}
                   />
+
                   <FormField
                     control={form.control}
-                    name="cvc"
+                    name="username"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{tp('fields.cvc')}</FormLabel>
+                        <FormLabel>{tp('fields.username')}</FormLabel>
+                        <FormControl>
+                          <Input autoComplete="off" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tp('fields.password')}</FormLabel>
+                        <div className="flex gap-2">
+                          <FormControl>
+                            <Input
+                              type={showPassword ? 'text' : 'password'}
+                              autoComplete="new-password"
+                              className="font-mono"
+                              {...field}
+                            />
+                          </FormControl>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => setShowPassword((shown) => !shown)}
+                            aria-label={showPassword ? tp('detail.hide') : tp('detail.reveal')}
+                            title={showPassword ? tp('detail.hide') : tp('detail.reveal')}
+                          >
+                            {showPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setGenerating((open) => !open)}
+                            aria-expanded={generating}
+                          >
+                            <Wand2 className="mr-1.5 h-4 w-4" />
+                            {tp('generator.open')}
+                          </Button>
+                        </div>
+                        <StrengthMeter password={password} />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {generating && (
+                    <PasswordGenerator
+                      onCancel={() => setGenerating(false)}
+                      onUse={(generated) => {
+                        form.setValue('password', generated, { shouldDirty: true });
+                        setShowPassword(true);
+                        setGenerating(false);
+                      }}
+                    />
+                  )}
+
+                  <FormField
+                    control={form.control}
+                    name="totp"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tp('fields.totp')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            autoComplete="off"
+                            spellCheck={false}
+                            className="font-mono text-xs"
+                            placeholder={/* i18n-ignore: format sample */ "JBSWY3DPEHPK3PXP · otpauth://totp/…"}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>{tp('form.totpHint')}</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
+
+              {type === 'note' && (
+                <FormField
+                  control={form.control}
+                  name="content"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{tp('fields.content')}</FormLabel>
+                      <FormControl>
+                        <Textarea rows={8} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              {type === 'card' && (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="cardholder"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tp('fields.cardholder')}</FormLabel>
+                        <FormControl>
+                          <Input autoComplete="off" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="number"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tp('fields.number')}</FormLabel>
                         <FormControl>
                           <Input
                             inputMode="numeric"
@@ -497,41 +463,79 @@ export function ItemFormDialog({
                       </FormItem>
                     )}
                   />
-                </div>
-              </>
-            )}
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={form.control}
+                      name="expiry"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{tp('fields.expiry')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              autoComplete="off"
+                              placeholder="MM/YY"
+                              className="font-mono"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="cvc"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{tp('fields.cvc')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              inputMode="numeric"
+                              autoComplete="off"
+                              className="font-mono"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </>
+              )}
 
-            {type !== 'note' && (
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{tp('fields.notes')}</FormLabel>
-                    <FormControl>
-                      <Textarea rows={3} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+              {type !== 'note' && (
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{tp('fields.notes')}</FormLabel>
+                      <FormControl>
+                        <Textarea rows={3} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
-            <section aria-labelledby={customFieldsHeadingId} className="space-y-2">
-              <h3 id={customFieldsHeadingId} className="text-sm font-medium">
-                {tp('customFields.title')}
-              </h3>
-              <CustomFieldsEditor
-                fields={customFields}
-                onChange={setCustomFields}
-                errors={(index) => {
-                  const errors = form.formState.errors.customFields?.[index];
-                  return errors
-                    ? { label: errors.label?.message, value: errors.value?.message }
-                    : undefined;
-                }}
-              />
-            </section>
+              <section aria-labelledby={customFieldsHeadingId} className="space-y-2">
+                <h3 id={customFieldsHeadingId} className="text-sm font-medium">
+                  {tp('customFields.title')}
+                </h3>
+                <CustomFieldsEditor
+                  fields={customFields}
+                  onChange={setCustomFields}
+                  errors={(index) => {
+                    const errors = form.formState.errors.customFields?.[index];
+                    return errors
+                      ? { label: errors.label?.message, value: errors.value?.message }
+                      : undefined;
+                  }}
+                />
+              </section>
+            </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={requestClose} disabled={pending}>
