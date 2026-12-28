@@ -30,6 +30,8 @@ time = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
+weldsuite-testkit = { workspace = true }
+tower = { workspace = true, features = ["util"] }
 weldsuite-catalogs = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 

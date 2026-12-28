@@ -18,7 +18,7 @@ describe('markCallHistory', () => {
     expect(active('/weldcall/call_1')).toEqual([false, true]);
   });
 
-  it.each(['/weldcall', '/weldcall/new', '/weldcall/history', '/weldcall/people'])('leaves %s to the menu itself', (pathname) => {
+  it.each(['/weldcall', '/weldcall/new', '/weldcall/history', '/weldcall/people', '/weldcall/analytics'])('leaves %s to the menu itself', (pathname) => {
     expect(active(pathname)).toEqual([undefined, undefined]);
   });
 });

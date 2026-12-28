@@ -1,7 +1,7 @@
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
 
 /** The pages under `/weldcall/` that are not a call. */
-const PAGES: ReadonlySet<string> = new Set(['new', 'history', 'people', 'contacts']);
+const PAGES: ReadonlySet<string> = new Set(['new', 'history', 'people', 'contacts', 'analytics']);
 
 /** Marks History, where calls are opened from, as the current page while a call is open. */
 export function markCallHistory(groups: MenuGroupProps[], pathname: string): MenuGroupProps[] {

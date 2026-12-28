@@ -10282,6 +10282,7 @@ dependencies = [
  "sha2 0.11.1",
  "time",
  "tokio",
+ "tower",
  "tracing",
  "weldsuite-auth",
  "weldsuite-catalogs",
@@ -10291,6 +10292,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]
@@ -12050,6 +12052,7 @@ dependencies = [
  "weldsuite-reach-domain",
  "weldsuite-sign-domain",
  "weldsuite-stash-domain",
+ "weldsuite-testkit",
 ]
 
 [[package]]

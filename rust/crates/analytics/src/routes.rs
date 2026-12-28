@@ -116,3 +116,146 @@ where
             post(metrics).route_layer(gate.require([permission])),
         )
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::LazyLock;
+
+    use async_trait::async_trait;
+    use http::StatusCode;
+    use jiff::civil::Date;
+    use jiff::tz::TimeZone;
+    use sea_orm::DbErr;
+    use serde_json::{Value, json};
+    use weldsuite_testkit::{Person, gate};
+
+    use super::*;
+    use crate::catalogue::{Catalogue, MetricSpec};
+    use crate::metric::{Metric, MetricAnswer, MetricQuery, OverviewLayout};
+    use crate::scope::{RowAccess, Via};
+
+    const SEEN: MetricSpec = MetricSpec {
+        headline: true,
+        ..MetricSpec::count("test.seen", "test.seen", "How many were seen.")
+    };
+
+    /// Counts nothing, and refuses whoever doesn't hold `things:read`.
+    struct Seen;
+
+    #[async_trait]
+    impl Metric<Things> for Seen {
+        fn spec(&self) -> &'static MetricSpec {
+            &SEEN
+        }
+
+        async fn compute(
+            &self,
+            ctx: &Things,
+            query: &MetricQuery<'_>,
+        ) -> Result<MetricAnswer, AnalyticsError> {
+            if ctx.read {
+                Ok(crate::tally::empty(&SEEN, query))
+            } else {
+                Err(AnalyticsError::Forbidden)
+            }
+        }
+    }
+
+    struct Things {
+        db: PgPool,
+        read: bool,
+    }
+
+    static CATALOGUE: LazyLock<Catalogue<Things>> =
+        LazyLock::new(|| Catalogue::new(APP, vec![Box::new(Seen)]).expect("a catalogue"));
+
+    const APP: AnalyticsApp = AnalyticsApp::new("weldcrm", "test");
+    const LAYOUT: OverviewLayout = OverviewLayout {
+        kpis: &[SEEN.id],
+        series: &[],
+        breakdowns: &[],
+        breakdown_limit: 10,
+    };
+
+    #[async_trait]
+    impl AppContext for Things {
+        fn catalogue() -> &'static Catalogue<Self> {
+            &CATALOGUE
+        }
+
+        fn layout() -> &'static OverviewLayout {
+            &LAYOUT
+        }
+
+        fn db(&self) -> &PgPool {
+            &self.db
+        }
+
+        async fn earliest_day(&self, _zone: &TimeZone) -> Result<Option<Date>, DbErr> {
+            Ok(None)
+        }
+    }
+
+    fn things() -> Router {
+        routes(APP, &gate(), |asking| {
+            let read = asking.can("things:read");
+            let rows = RowAccess::OwnedBy(asking.user_id.clone());
+            let user = Some(asking.user_id);
+            let scope = AccessScope::new(asking.workspace_id, user, Via::Platform, rows);
+            let db = asking.db;
+            std::future::ready(Ok((Things { db, read }, scope)))
+        })
+    }
+
+    /// A database nothing answers from: the time zone falls back to UTC.
+    fn no_database() -> PgPool {
+        weldsuite_db::master_pool("postgres://nobody@127.0.0.1:1/none", 1).expect("a pool")
+    }
+
+    #[tokio::test]
+    async fn both_routes_need_the_apps_own_analytics_permission() {
+        let person = Person::new(&no_database()).holding(&["things:read"]);
+        let api = person.calls(things());
+        api.refuses(&[("GET", "/overview"), ("POST", "/metrics")])
+            .await;
+    }
+
+    #[tokio::test]
+    async fn a_bad_question_is_refused() {
+        let person = Person::new(&no_database()).holding(&["weldcrm:analytics:read"]);
+        let api = person.calls(things());
+        let bad_range = "/overview?range=last_decade";
+        let (status, _) = api.call("GET", bad_range, Value::Null).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        let (status, _) = api.call("POST", "/metrics", json!({})).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn the_app_says_what_the_caller_may_count() {
+        let Some(db) = weldsuite_testkit::tenant_db() else {
+            return;
+        };
+        let keys = ["weldcrm:analytics:read", "things:read"];
+        let api = Person::new(&db).holding(&keys).calls(things());
+        let overview = api.get("/overview").await;
+        assert_eq!(overview["kpis"][0]["metric"], "test.seen");
+        let body = json!({ "headlines": true });
+        let answer = api.expect(200, "POST", "/metrics", body).await;
+        assert_eq!(answer["data"]["results"][0]["value"]["value"], 0);
+
+        let api = Person::new(&db).holding(&keys[..1]).calls(things());
+        assert_eq!(api.get("/overview").await["kpis"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn a_route_without_the_callers_layers_is_a_mistake() {
+        use axum::body::Body;
+        use tower::ServiceExt as _;
+
+        let bare = Router::new().route("/", get(|_: Asking| async {}));
+        let request = http::Request::get("/").body(Body::empty()).expect("ok");
+        let answer = bare.oneshot(request).await.expect("an answer");
+        assert_eq!(answer.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    }
+}

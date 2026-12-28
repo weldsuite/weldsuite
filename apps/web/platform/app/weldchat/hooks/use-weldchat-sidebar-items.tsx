@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { AtSign, Bookmark, BookUser, MessagesSquare, SquarePen } from 'lucide-react';
+import { AtSign, BarChart3, Bookmark, BookUser, MessagesSquare, SquarePen } from 'lucide-react';
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
 import { useChannels, useDmChannels } from '@/hooks/queries/use-weldchat-queries';
 import { useChatActivityUnread, useChatDrafts } from '@/hooks/queries/use-weldchat-extras-queries';
@@ -104,6 +104,12 @@ export function useWeldchatSidebarItems(isActive: boolean): {
             title: t.weldchat.directories,
             href: '/weldchat/directories',
             icon: BookUser,
+          },
+          {
+            title: t.navigation.moduleSidebar.weldchat.analytics,
+            href: '/weldchat/analytics',
+            icon: BarChart3,
+            permission: 'weldchat:analytics:read',
           },
         ],
       },

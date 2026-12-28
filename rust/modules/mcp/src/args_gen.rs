@@ -4500,7 +4500,10 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
                 ("campaignId", Z::Opt(&Z::Str(&[S::Max(100, None)]))),
                 ("departmentId", Z::Opt(&Z::Str(&[S::Max(100, None)]))),
                 ("adAccountId", Z::Opt(&Z::Str(&[S::Max(100, None)]))),
-                ("direction", Z::Opt(&Z::Enum(&["inbound", "outbound"], None))),
+                (
+                    "direction",
+                    Z::Opt(&Z::Enum(&["inbound", "outbound"], None)),
+                ),
             ],
             Keys::Strip,
         )),

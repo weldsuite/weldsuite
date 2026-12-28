@@ -90,6 +90,20 @@ export const analytics = {
     leave_type: 'leave type',
     account: 'ad account',
     objective: 'objective',
+    direction: 'direction',
+    member: 'member',
+    organizer: 'organizer',
+    meeting_type: 'meeting type',
+    booking_page: 'booking page',
+    calendar: 'calendar',
+    event_type: 'event type',
+    repository: 'repository',
+    author: 'author',
+    assignee: 'assignee',
+    space: 'space',
+    channel_type: 'channel type',
+    list: 'list',
+    industry: 'industry',
   },
   metrics: {
     /** WeldCRM (`rust/crates/crm-domain/src/analytics`). */
@@ -175,6 +189,65 @@ export const analytics = {
       dailyBudget: 'Daily budget',
       lifetimeBudget: 'Lifetime budget',
     },
+    /** WeldCall (`rust/crates/call-domain/src/analytics.rs`). */
+    call: {
+      calls: 'Calls',
+      talkMinutes: 'Talk time (minutes)',
+      callLength: 'Call length',
+      answerRate: 'Answer rate',
+      missed: 'Missed calls',
+      waitTime: 'Wait time',
+    },
+    /** WeldMeet (`rust/crates/meet-domain/src/analytics.rs`). */
+    meet: {
+      meetings: 'Meetings',
+      minutes: 'Meeting time (minutes)',
+      length: 'Meeting length',
+      participants: 'Participants',
+      recorded: 'Recorded meetings',
+    },
+    /** WeldCalendar (`rust/crates/calendar-domain/src/analytics.rs`). */
+    calendar: {
+      bookings: 'Bookings made',
+      appointments: 'Appointments',
+      bookedMinutes: 'Booked time (minutes)',
+      cancellationRate: 'Cancellation rate',
+      events: 'Events',
+      eventMinutes: 'Event time (minutes)',
+    },
+    /** WeldMerge (`rust/crates/merge-domain/src/analytics.rs`). */
+    merge: {
+      opened: 'Pull requests opened',
+      merged: 'Pull requests merged',
+      timeToMerge: 'Time to merge',
+      openPullRequests: 'Open pull requests',
+      issuesCompleted: 'Issues completed',
+      issueTime: 'Time to complete an issue',
+      openIssues: 'Open issues',
+    },
+    /** WeldKnow (`rust/crates/know-domain/src/analytics.rs`). */
+    know: {
+      pagesCreated: 'Pages created',
+      edits: 'Edits',
+      pages: 'Pages',
+      stalePages: 'Pages to review',
+    },
+    /** WeldChat (`rust/crates/chat-domain/src/analytics.rs`). */
+    chat: {
+      messages: 'Messages',
+      replies: 'Replies in threads',
+      files: 'Files shared',
+      calls: 'Calls',
+      callMinutes: 'Call time (minutes)',
+    },
+    /** WeldData (`rust/crates/data-domain/src/analytics.rs`). */
+    data: {
+      leadsSaved: 'Leads saved',
+      converted: 'Converted to WeldCRM',
+      conversionRate: 'Conversion rate',
+      enrichments: 'Enrichments',
+      credits: 'Credits used',
+    },
   } as AnalyticsMetricLabels,
   /** Labels of the rows a breakdown keys by a raw value (WeldStash's adjustment `type`). */
   adjustmentTypes: {
@@ -186,5 +259,33 @@ export const analytics = {
     received: 'Received',
     shipped: 'Shipped',
     cycle_count: 'Cycle count',
+  },
+  /** Labels of the rows that other breakdowns key by a raw value, by dimension. */
+  rowLabels: {
+    direction: {
+      inbound: 'Inbound',
+      outbound: 'Outbound',
+    },
+    meetingType: {
+      video: 'Video',
+      audio: 'Audio only',
+    },
+    eventType: {
+      meeting: 'Meeting',
+      call: 'Call',
+      appointment: 'Appointment',
+      event: 'Event',
+      reminder: 'Reminder',
+      other: 'Other',
+    },
+    channel: {
+      dm: 'Direct messages',
+    },
+    channelType: {
+      public: 'Public channels',
+      private: 'Private channels',
+      dm: 'Direct messages',
+      entity: 'Record chats',
+    },
   },
 };
