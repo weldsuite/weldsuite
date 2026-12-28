@@ -66,7 +66,7 @@ describe('a reply that failed to send', () => {
     await act(() => hook.current.reply.mutateAsync(send));
     client.get.mockResolvedValueOnce({ data: { id: 'dconv_1', messages: [question, stored] } });
     await act(() => hook.current.ticket.refetch());
-    expect(messages().map((m) => m.id)).toEqual(['dmsg_1', 'dmsg_2']);
+    await waitFor(() => expect(messages().map((m) => m.id)).toEqual(['dmsg_1', 'dmsg_2']));
   });
 
   it('goes when only the answer of the server was lost', async () => {
@@ -80,7 +80,8 @@ describe('a reply that failed to send', () => {
     });
     await act(() => hook.current.reply.mutateAsync(send).catch(() => undefined));
     await act(() => hook.current.ticket.refetch());
-    expect(hook.current.ticket.data!.data.messages.map((m) => m.id)).toEqual(['dmsg_1', 'dmsg_2']);
+    // The query tells its hooks a tick after the answer is in.
+    await waitFor(() => expect(hook.current.ticket.data!.data.messages.map((m) => m.id)).toEqual(['dmsg_1', 'dmsg_2']));
   });
 
   it('goes when it is removed', async () => {
