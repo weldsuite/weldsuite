@@ -20,9 +20,9 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import type { Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
+import type { ProjectRelease, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
 import type { ApiTask } from '@/app/weldflow/lib/api-client';
-import { BACKLOG_SECTION, dropItem, sectionSprintId, type BacklogItem, type DropResult } from '@/app/weldflow/lib/backlog';
+import { BACKLOG_SECTION, dropItem, sectionValue, type BacklogItem, type DropResult } from '@/app/weldflow/lib/backlog';
 import { agileBacklogKeys, useReorderItems } from '@/hooks/queries/use-flow-agile-backlog-queries';
 import { useUpdateTaskAgile } from '@/hooks/queries/use-flow-agile-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -33,11 +33,14 @@ export function useBacklogDnd({
   sections,
   itemsById,
   allSprints,
+  releases,
 }: Readonly<{
   projectId: string;
   sections: Record<string, BacklogItem[]>;
   itemsById: ReadonlyMap<string, BacklogItem>;
   allSprints: readonly Sprint[];
+  /** The releases the sections stand for, when the list is grouped by release. */
+  releases?: readonly ProjectRelease[];
 }>) {
   const { t, format } = useI18n();
   const copy = t.flowAgileBacklog;
@@ -63,8 +66,11 @@ export function useBacklogDnd({
   );
 
   const sectionName = useCallback(
-    (id: string) => (id === BACKLOG_SECTION ? copy.backlog.sectionTitle : (allSprints.find((sprint) => sprint.id === id)?.name ?? id)),
-    [allSprints, copy.backlog.sectionTitle],
+    (id: string) => {
+      if (id === BACKLOG_SECTION) return releases ? t.flowReleases.backlog.noneSection : copy.backlog.sectionTitle;
+      return (releases ?? allSprints).find((section) => section.id === id)?.name ?? id;
+    },
+    [releases, allSprints, copy.backlog.sectionTitle, t.flowReleases.backlog.noneSection],
   );
   const announcements = useMemo<Announcements>(() => {
     const title = (id: string | number) => itemsById.get(String(id))?.title ?? String(id);
@@ -79,12 +85,18 @@ export function useBacklogDnd({
   }, [itemsById, sections, format, copy.dnd, sectionName]);
 
   /** Show the drop at once; the refetch after saving makes it the server's. */
-  const applyOptimistic = (result: DropResult) => {
-    const sprintId = sectionSprintId(result.targetId);
+  const applyOptimistic = (activeId: string, result: DropResult) => {
+    const target = sectionValue(result.targetId) ?? undefined;
+    if (releases) {
+      qc.setQueryData<ApiTask[]>(agileBacklogKeys.items(projectId), (old) =>
+        old?.map((task) => (task.id === activeId ? { ...task, releaseId: target } : task)),
+      );
+      return;
+    }
     const positions = new Map(result.targetOrder.map((id, index) => [id, index]));
     qc.setQueryData<ApiTask[]>(agileBacklogKeys.items(projectId), (old) =>
       old?.map((task) =>
-        positions.has(task.id) ? { ...task, sprintId: sprintId ?? undefined, position: positions.get(task.id) ?? task.position } : task,
+        positions.has(task.id) ? { ...task, sprintId: target, position: positions.get(task.id) ?? task.position } : task,
       ),
     );
   };
@@ -96,13 +108,15 @@ export function useBacklogDnd({
     if (!event.over) return;
     const activeId = String(event.active.id);
     const result = dropItem(sections, activeId, String(event.over.id));
-    if (!result) return;
-    applyOptimistic(result);
+    // A release's items keep the backlog's order, so there a drop only moves an item between releases.
+    if (!result || (releases && result.sourceId === undefined)) return;
+    applyOptimistic(activeId, result);
     try {
       if (result.sourceId !== undefined) {
-        await updateAgile.mutateAsync({ taskId: activeId, input: { sprintId: sectionSprintId(result.targetId) } });
+        const target = sectionValue(result.targetId);
+        await updateAgile.mutateAsync({ taskId: activeId, input: releases ? { releaseId: target } : { sprintId: target } });
       }
-      await reorder.mutateAsync(result.targetOrder);
+      if (!releases) await reorder.mutateAsync(result.targetOrder);
     } catch (error) {
       toast.error(apiMessage(error, copy.backlog.moveFailed));
       await qc.invalidateQueries({ queryKey: agileBacklogKeys.items(projectId) });

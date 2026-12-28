@@ -745,10 +745,11 @@ export const tasksApi = {
     tags?: string[];
     labels?: string[];
     parentTaskId?: string;
-    /** Agile fields (Rust only for `epicId`): the item type, sprint, epic and estimate. */
+    /** Agile fields (Rust only for `epicId` and `releaseId`): the item type, sprint, epic and estimate. */
     type?: string;
     sprintId?: string | null;
     epicId?: string | null;
+    releaseId?: string | null;
     storyPoints?: number | null;
     repeat?: { frequency: string; interval?: number; unit?: string };
     customFields?: Record<string, unknown> | null;

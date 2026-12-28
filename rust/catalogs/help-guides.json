@@ -5884,7 +5884,7 @@
     },
     {
       "app": "WeldFlow",
-      "description": "Run a Scrum, Kanban or Hybrid project in WeldFlow with a backlog, item types, story points, sprints, sprint reports, retrospectives and epics.",
+      "description": "Run a Scrum, Kanban or Hybrid project in WeldFlow with a backlog, item types, story points, sprints, sprint reports, retrospectives, epics and releases.",
       "path": "/weldflow/agile",
       "sections": [
         {
@@ -5899,12 +5899,12 @@
         },
         {
           "id": "item-types",
-          "text": "In a Scrum, Kanban or Hybrid project every item has a type:\n\n| Type | What it is |\n| --- | --- |\n| **Epic** | A large piece of work that holds items. Deleting it never deletes them. |\n| **Feature** | Sits between an epic and its items, when the feature level is on |\n| **PBI** or **User story** | Something of value for the user, estimated in points |\n| **Bug** | Something that doesn't work as it should |\n| **Task** | Work that has to be done, without user value of its own |\n| **Spike** | Time-boxed research that ends in an answer |\n| **Subtask** | A step of one item. It follows its parent into a sprint. |\n\nUnder **Settings → Item types** you choose whether you call a story a **PBI** or a **User story**, turn the **Feature level** on or off, and switch types on or off.\n\nIn the task panel, an agile item also has a **Type**, **Epic**, **Sprint**, **Story points**, **Acceptance criteria** and the project's **Definition of Done**.",
+          "text": "In a Scrum, Kanban or Hybrid project every item has a type:\n\n| Type | What it is |\n| --- | --- |\n| **Epic** | A large piece of work that holds items. Deleting it never deletes them. |\n| **Feature** | Sits between an epic and its items, when the feature level is on |\n| **PBI** or **User story** | Something of value for the user, estimated in points |\n| **Bug** | Something that doesn't work as it should |\n| **Task** | Work that has to be done, without user value of its own |\n| **Spike** | Time-boxed research that ends in an answer |\n| **Subtask** | A step of one item. It follows its parent into a sprint. |\n\nUnder **Settings → Item types** you choose whether you call a story a **PBI** or a **User story**, turn the **Feature level** on or off, and switch types on or off.\n\nIn the task panel, an agile item also has a **Type**, **Epic**, **Sprint**, **Release**, **Story points**, **Acceptance criteria** and the project's **Definition of Done**.",
           "title": "Item types"
         },
         {
           "id": "work-the-backlog",
-          "text": "Open the **Tasks** tab. An agile project opens on **Backlog**; switch to **List** for the plain task list.\n\nThe backlog is ordered by priority: the top item is the next to pick up. Drag items to reorder them, or into a sprint.\n\n- **Add an item**: type a title at the bottom of the backlog or a sprint and press **Enter**. Start the title with **/epic**, **/bug**, **/task** or **/spike** to set its type.\n- **Estimate**: open an item and set its **Story points**. The backlog shows how many items have no estimate yet.\n- **Item menu**: **Open**, **Change type**, **Move to sprint**, **Back to the backlog**, **Set epic**, **Turn into an epic** (for work too big for one sprint) and **Delete**.\n- **Several at once**: tick the items, then use **Set type**, **Move to sprint**, **Set epic** or **Delete** in the bar that appears.",
+          "text": "Open the **Tasks** tab. An agile project opens on **Backlog**; switch to **List** for the plain task list.\n\nThe backlog is ordered by priority: the top item is the next to pick up. Drag items to reorder them, or into a sprint.\n\n- **Add an item**: type a title at the bottom of the backlog or a sprint and press **Enter**. Start the title with **/epic**, **/bug**, **/task** or **/spike** to set its type.\n- **Estimate**: open an item and set its **Story points**. The backlog shows how many items have no estimate yet.\n- **Item menu**: **Open**, **Change type**, **Move to sprint**, **Back to the backlog**, **Set epic**, **Set release**, **Turn into an epic** (for work too big for one sprint) and **Delete**.\n- **Several at once**: tick the items, then use **Set type**, **Move to sprint**, **Set epic**, **Set release** or **Delete** in the bar that appears.",
           "title": "Work the backlog"
         },
         {
@@ -5921,6 +5921,11 @@
           "id": "epics",
           "text": "An epic groups items that belong to one outcome.\n\n1. On the backlog, open the **Epics** menu and click **New epic**, or start an item's title with **/epic**.\n2. Add items to it with **Set epic** in an item's menu.\n3. Pick an epic in the list to show only its items, or **Items without an epic**.\n\n**Open epic page** shows the epic's progress, a **Burnup** chart of the points done against its scope, its items grouped by sprint, and the risks, issues and milestones linked to it from the RAID log.",
           "title": "Epics"
+        },
+        {
+          "id": "releases",
+          "text": "A release groups the items that ship together, with a target date and release notes. An item is in one release at most: its fix version.\n\n1. On the **Tasks** tab, open **Releases** and click **New release**. Give it a name and, if you like, a **Target date** and a **Description**.\n2. Put items in it: set **Release** on the item, or use **Set release** in an item's menu on the backlog.\n3. On the backlog, open the **Releases** menu to show only the items of one release, or **Items without a release**. **Group by release** shows the releases instead of the sprints; drag an item to another release to move it.\n\nA release's page shows its progress, its items and its notes. If you use WeldMerge, each item lists the merged pull requests that name it in their title or branch, such as **TASK-263**. You only see them when you may see pull requests in WeldMerge.\n\n### Release it\n\n1. Open the release and click **Release**.\n2. If items aren't finished, choose what happens to them: **Move to another release**, **Take out of the release** or **Keep in this release**.\n3. Check the **Release notes**. WeldFlow drafts them from the finished items: what is new, what was fixed and the other changes. You can edit them now and later.\n4. Click **Release**.\n\n**Reopen** makes a release planned again. Deleting a release keeps its items in the project.",
+          "title": "Releases"
         },
         {
           "id": "sprint-reports",

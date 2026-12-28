@@ -37,6 +37,7 @@ export const PROJECTS_ENTITY_EVENTS = {
   project_phase: ['created', 'updated', 'deleted', 'gate_requested', 'passed', 'rejected'],
   project_pipeline_stage: ['created', 'updated', 'deleted'],
   project_raid_item: ['created', 'updated', 'deleted', 'escalated', 'converted', 'closed'],
+  project_release: ['created', 'updated', 'deleted', 'released'],
   project_request: ['created', 'updated', 'deleted', 'submitted', 'approved', 'rejected', 'converted'],
   project_scope: ['created', 'updated'],
   project_sprint: ['created', 'updated', 'deleted', 'started', 'completed'],

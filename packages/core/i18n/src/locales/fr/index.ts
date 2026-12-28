@@ -89,6 +89,7 @@ import { flowFinance } from './flow-finance';
 import { flowClosing } from './flow-closing';
 import { flowAgile } from './flow-agile';
 import { flowAgileBacklog } from './flow-agile-backlog';
+import { flowReleases } from './flow-releases';
 import { flowAgileSprints } from './flow-agile-sprints';
 import { flowPortfolio } from './flow-portfolio';
 import { projectPortal } from './project-portal';
@@ -199,6 +200,7 @@ export const fr = {
   flowClosing,
   flowAgile,
   flowAgileBacklog,
+  flowReleases,
   flowAgileSprints,
   flowPortfolio,
   projectPortal,

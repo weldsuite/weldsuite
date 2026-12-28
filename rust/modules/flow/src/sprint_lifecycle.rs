@@ -724,8 +724,15 @@ async fn complete_sprint(state: &FlowState, caller: &Caller, id: &str, body: &By
     let event = sprint_event(&completed);
     caller.publish(state, PROJECT_SPRINT_UPDATED, id, &event);
     caller.publish(state, PROJECT_SPRINT_COMPLETED, id, &event);
-    publish_moves(state, caller, &all, &to_next, next_id.as_deref());
-    publish_moves(state, caller, &all, &to_backlog, None);
+    publish_moves(
+        state,
+        caller,
+        "sprintId",
+        &all,
+        &to_next,
+        next_id.as_deref(),
+    );
+    publish_moves(state, caller, "sprintId", &all, &to_backlog, None);
 
     Ok(Data(json!({
         "sprint": row_json(completed)?,
@@ -735,11 +742,12 @@ async fn complete_sprint(state: &FlowState, caller: &Caller, id: &str, body: &By
     .into_response())
 }
 
-/// The `updated` event of every task moved out of the sprint, with its
-/// `sprintId` change.
+/// The `updated` event of every task moved to another sprint or release (or
+/// to none), with the change of `field`.
 pub(crate) fn publish_moves(
     state: &FlowState,
     caller: &Caller,
+    field: &str,
     all: &[tasks::Model],
     moved: &[String],
     to: Option<&str>,
@@ -751,15 +759,15 @@ pub(crate) fn publish_moves(
         };
         let mut update = Update::default();
         update.set(
-            "sprintId",
-            to.map_or(Js::Null, |sprint| Js::String(sprint.to_owned())),
+            field,
+            to.map_or(Js::Null, |target| Js::String(target.to_owned())),
         );
         let changes = build_task_changes(&row, &update, &HashMap::new());
         caller.publish_changes(
             state,
             PROJECT_TASK_UPDATED,
             &task.id,
-            task_analytics_payload(&row, &json!({ "sprintId": to }), now_ms),
+            task_analytics_payload(&row, &json!({ field: to }), now_ms),
             changes,
         );
     }

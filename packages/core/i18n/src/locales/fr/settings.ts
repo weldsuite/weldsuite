@@ -475,6 +475,7 @@ export const settings = {
       task_comment: 'Commentaire',
       project_milestone: 'Jalon',
       project_sprint: 'Sprint',
+      project_release: 'Version',
       project_document: 'Document',
       project_member: 'Membre du projet',
       project_time_entry: 'Entrée de temps',

@@ -227,6 +227,7 @@
       "/api/project-phases",
       "/api/project-pipeline-stages",
       "/api/project-raid",
+      "/api/project-releases",
       "/api/project-requests",
       "/api/project-schedule",
       "/api/project-scope",

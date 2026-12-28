@@ -1430,6 +1430,12 @@
     "converted",
     "closed"
   ],
+  "project_release": [
+    "created",
+    "updated",
+    "deleted",
+    "released"
+  ],
   "project_request": [
     "created",
     "updated",

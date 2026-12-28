@@ -178,6 +178,7 @@ export const platformSyncMap: EntitySyncMap = {
   project_raid_item: inv(raidKeys.all),
   project_control_link: inv(raidKeys.all),
   project_sprint: inv(projectKeys.all),
+  project_release: inv(projectKeys.all),
   // Project-scoped tasks publish as `project_task` (not `task`). Invalidate
   // My Tasks (`['task']`) as well as project boards + the object panel so
   // cross-screen sync covers every task surface. The RAID root too: an item's

@@ -293,8 +293,87 @@ export interface TaskAgileInput {
   type?: string;
   sprintId?: string | null;
   epicId?: string | null;
+  /** The release the item ships in (its fix version). */
+  releaseId?: string | null;
   storyPoints?: number | null;
   acceptanceCriteria?: string | null;
+}
+
+// ── Releases ────────────────────────────────────────────────────────────────
+
+export const RELEASE_STATUSES = ['planned', 'released'] as const;
+export type ReleaseStatus = (typeof RELEASE_STATUSES)[number];
+
+/** How far a release is; cancelled items are left out of every count. */
+export interface ReleaseProgress {
+  items: number;
+  done: number;
+  points: number;
+  pointsDone: number;
+}
+
+/** `GET /api/project-releases?projectId=`: a release, the fix version of its items. */
+export interface ProjectRelease {
+  id: string;
+  projectId: string;
+  name: string;
+  description: string | null;
+  status: ReleaseStatus;
+  /** `YYYY-MM-DD`. */
+  targetDate: string | null;
+  releasedAt: string | null;
+  releasedBy: string | null;
+  /** Markdown. */
+  releaseNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  progress: ReleaseProgress;
+}
+
+/** A merged pull request that names the item's key in its title or branch. */
+export interface ReleasePullRequest {
+  id: string;
+  number: number;
+  title: string;
+  url: string | null;
+  repository: string | null;
+  mergedAt: string | null;
+}
+
+export interface ReleaseItem {
+  id: string;
+  number: number | null;
+  title: string;
+  type: string | null;
+  status: string;
+  storyPoints: number | null;
+  /** Empty for people who may not read WeldMerge's pull requests. */
+  pullRequests: ReleasePullRequest[];
+}
+
+export interface ProjectReleaseDetail extends ProjectRelease {
+  items: ReleaseItem[];
+}
+
+export interface CreateReleaseInput {
+  projectId: string;
+  name: string;
+  description?: string | null;
+  targetDate?: string | null;
+}
+
+export interface UpdateReleaseInput {
+  name?: string;
+  description?: string | null;
+  targetDate?: string | null;
+  releaseNotes?: string | null;
+}
+
+/** `POST /api/project-releases/:id/release`. */
+export interface PutOutReleaseInput {
+  releaseNotes?: string | null;
+  /** Another planned release, or null for none; left out, unfinished items stay. */
+  moveUnfinishedTo?: string | null;
 }
 
 // ── Retros ──────────────────────────────────────────────────────────────────

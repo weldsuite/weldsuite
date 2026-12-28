@@ -81,7 +81,8 @@ import { ProjectPermissionContext } from '@/app/weldflow/contexts/project-permis
 import { EntityList, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter, type SortState } from '@/components/entity-list';
 import { TabEmptyIllustration, TAB_EMPTY_STATE_TABLE_CLASS } from '@/components/objects/_shared/tab-empty-state';
 import { TaskDialog } from '@/app/weldcrm/task-dialog';
-import { SubNavSwitch, type SubNavItem } from '@/app/weldflow/components/sub-nav';
+import { SubNavSwitch } from '@/app/weldflow/components/sub-nav';
+import { useTaskViewItems } from '@/app/weldflow/components/use-task-view-items';
 import { TaskTypeBadge, useItemTypeLabel } from '@/components/weldflow/agile/task-type-badge';
 import { dueDateBounds, isOverdue } from '@/app/weldflow/lib/due-date';
 import { pickableTypes, typeChangeInput } from '@/app/weldflow/lib/backlog';
@@ -790,20 +791,13 @@ function SortableTaskRow({ id, isDragEnabled, children }: Readonly<{ id: string;
   );
 }
 
-/** The agile side of the Tasks tab: the project's delivery settings, the type label and the List · Backlog switch. */
+/** The agile side of the Tasks tab: the project's delivery settings, the type label and the view switch. */
 function useTasksAgile(isEntityMode: boolean, projectId: string) {
-  const { t } = useI18n();
   const delivery = useProjectDelivery(isEntityMode ? '' : projectId);
   const showAgile = !isEntityMode && delivery.available && delivery.usesItemTypes;
   const itemTypeLabel = useItemTypeLabel();
   const updateAgile = useUpdateTaskAgile(projectId);
-  const viewItems = useMemo<SubNavItem[]>(
-    () => [
-      { id: 'list', label: t.flowAgile.views.list, path: '' },
-      { id: 'backlog', label: t.flowAgile.views.backlog, path: '/backlog' },
-    ],
-    [t],
-  );
+  const viewItems = useTaskViewItems();
   return { delivery, showAgile, itemTypeLabel, updateAgile, viewItems };
 }
 

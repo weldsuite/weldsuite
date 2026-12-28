@@ -254,7 +254,7 @@ export const OMIT_SENSITIVE: ReadonlySet<string> = new Set(['entities', 'bankAcc
  */
 export const RUST_ONLY_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   // Agile delivery in WeldFlow (ADRs FLOW-023, FLOW-024).
-  tasks: ['epic_id'],
+  tasks: ['epic_id', 'release_id'],
   sprints: ['report'],
   // WeldBooks connected bookkeeping (ADRs BOOKS-012 to BOOKS-015): quotes,
   // reminders, a supplier's VAT rate, hours invoiced once, review marks.

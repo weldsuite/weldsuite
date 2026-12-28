@@ -1,10 +1,10 @@
 /**
  * The bar that appears over the Backlog while items are selected: set their
- * type, move them to a sprint, set their epic, delete them, or clear the
+ * type, move them to a sprint, set their epic or release, delete them, or clear the
  * selection.
  */
 
-import { ChevronUp, Flag, Layers, Shapes, Trash2, X } from 'lucide-react';
+import { ChevronUp, Flag, Layers, Rocket, Shapes, Trash2, X } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -94,6 +94,27 @@ export function BulkBar({ ids, onClear }: Readonly<{ ids: string[]; onClear: () 
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {env.releases.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
+                <Rocket aria-hidden className="h-4 w-4" />
+                {t.flowReleases.field.set}
+                <ChevronUp aria-hidden className="h-3.5 w-3.5 text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="start" className="w-56">
+              <DropdownMenuItem onSelect={() => actions.setRelease(ids, null)}>{t.flowReleases.field.none}</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {env.releases.map((release) => (
+                <DropdownMenuItem key={release.id} onSelect={() => actions.setRelease(ids, release.id)}>
+                  <span className="truncate">{release.name}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
 
         <Button
           type="button"

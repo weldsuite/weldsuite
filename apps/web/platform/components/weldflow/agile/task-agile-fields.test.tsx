@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   epics: [] as unknown[],
   sprints: [] as unknown[],
+  releases: [] as unknown[],
   mutate: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -32,6 +33,7 @@ vi.mock('@/hooks/queries/use-flow-agile-queries', async () => {
     }),
     useProjectEpics: () => ({ data: state.epics }),
     useProjectSprints: () => ({ data: state.sprints }),
+    useProjectReleases: () => ({ data: state.releases }),
     useUpdateTaskAgile: () => ({ mutate: state.mutate, isPending: false }),
   };
 });
@@ -216,6 +218,38 @@ describe('TaskAgileFields: epic', () => {
     await user.click(await screen.findByRole('option', { name: 'No epic' }));
     state.mutate.mock.calls.at(-1)![1].onError(new Error('x'));
     expect(state.toastError).toHaveBeenLastCalledWith('The epic couldn’t be changed.');
+  });
+});
+
+describe('TaskAgileFields: release', () => {
+  beforeEach(() => {
+    state.releases = [
+      { id: 'r1', name: '2.4', status: 'planned', targetDate: null },
+      { id: 'r0', name: '2.3', status: 'released', releasedAt: '2026-11-01T00:00:00Z' },
+    ];
+  });
+
+  it('offers the planned releases and puts the item in one', async () => {
+    const user = userEvent.setup();
+    renderFields(task());
+    await user.click(screen.getByRole('button', { name: 'Set release' }));
+    expect(screen.queryByRole('option', { name: '2.3' })).toBeNull();
+    await user.click(await screen.findByRole('option', { name: '2.4' }));
+    expect(lastSave().input).toEqual({ releaseId: 'r1' });
+  });
+
+  it('shows the release the item is in, links to it and takes it out', async () => {
+    const user = userEvent.setup();
+    renderFields(task({ releaseId: 'r0' }));
+    expect(screen.getByRole('link', { name: 'Open release page' })).toHaveAttribute('href', '/weldflow/project/p1/tasks/releases/r0');
+    await user.click(screen.getByRole('button', { name: '2.3' }));
+    await user.click(await screen.findByRole('option', { name: 'No release' }));
+    expect(lastSave().input).toEqual({ releaseId: null });
+  });
+
+  it('has none for an epic', () => {
+    renderFields(task({ type: 'epic' }));
+    expect(screen.queryByText('Set release')).toBeNull();
   });
 });
 

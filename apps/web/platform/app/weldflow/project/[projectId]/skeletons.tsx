@@ -275,6 +275,27 @@ export function FlowProjectSprintAnalyticsSkeleton() {
   );
 }
 
+/** Releases (`.../tasks/releases`): the toolbar and the list. */
+export function FlowProjectReleasesSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <ToolbarSkeleton filters={0} leading={<Skeleton className="h-8 w-52" />} />
+      <TableSkeleton columns={5} avatar={false} rows={6} />
+    </ScreenSkeleton>
+  );
+}
+
+/** A release (`.../tasks/releases/$releaseId`): a record header with back, progress tiles and its items. */
+export function FlowProjectReleaseSkeleton() {
+  return (
+    <ScreenSkeleton className="space-y-6 p-3 md:p-4">
+      <DetailHeaderSkeleton back badges={1} actions={2} />
+      <KpiGridSkeleton count={3} className="lg:grid-cols-3" />
+      <SectionCardSkeleton lines={5} />
+    </ScreenSkeleton>
+  );
+}
+
 /** An epic (`.../epics/$epicId`): a record header with back, progress tiles and its linked items. */
 export function FlowProjectEpicSkeleton() {
   return (
