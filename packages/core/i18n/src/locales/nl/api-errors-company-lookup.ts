@@ -11,6 +11,8 @@ export const apiErrors: Record<string, string> = {
   "The KvK lookup is not set up on this install.": "Opzoeken in de KvK is op deze installatie niet ingesteld.",
   "The register can't be reached right now. Fill in the details by hand.":
     "Het register is nu niet bereikbaar. Vul de gegevens zelf in.",
+  "KvK company details are switched off. Fill them in by hand.":
+    "KvK-bedrijfsgegevens zijn uitgeschakeld. Vul ze zelf in.",
   "This workspace has used today's company lookups. Fill in the details by hand, or try again tomorrow.":
     "Deze workspace heeft de bedrijfsopzoekingen van vandaag opgebruikt. Vul de gegevens zelf in, of probeer het morgen opnieuw.",
 };

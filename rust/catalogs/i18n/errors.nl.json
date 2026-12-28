@@ -1638,6 +1638,7 @@
   "Issue": "Issue",
   "Key": "Sleutel",
   "Key must be at most {0} characters": "Sleutel mag maximaal {0} tekens bevatten",
+  "KvK company details are switched off. Fill them in by hand.": "KvK-bedrijfsgegevens zijn uitgeschakeld. Vul ze zelf in.",
   "KvK registration": "KvK-inschrijving",
   "Label": "Label",
   "Label name is required": "Labelnaam is verplicht",
