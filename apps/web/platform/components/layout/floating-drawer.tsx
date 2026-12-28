@@ -44,7 +44,7 @@ export function FloatingDrawer({
         'md:h-full md:shrink-0 md:border-l md:border-border',
         // Mobile: full-screen sheet below the mobile header.
         'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-[56px] max-md:z-50 max-md:!w-full',
-        !skipAnimation && 'animate-in slide-in-from-right fade-in-50 duration-200',
+        !skipAnimation && 'animate-in slide-in-from-right-10 fade-in-0 duration-300 ease-smooth',
         className,
       )}
       style={{ width, ...style }}
