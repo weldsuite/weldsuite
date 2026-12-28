@@ -13,6 +13,7 @@ import {
   weldchatKeys,
 } from '@/hooks/queries/use-weldchat-queries';
 import { ChannelEmptyState } from './channel-empty-state';
+import { withOtherMembers } from '../lib/other-members';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQuery } from '@tanstack/react-query';
 import { MessageItem, type CommentRecord, type MessageItemMessage } from './message-item';
@@ -527,7 +528,7 @@ export function MessageList({
           </div>
         )}
         {!parentId && !hasNextPage && messages.length === 0 && channel && (
-          <ChannelEmptyState channel={channel} />
+          <ChannelEmptyState channel={channel && withOtherMembers(channel, currentUserId)} />
         )}
         {threadParent && (
           // No room outside the row: its hover area runs from the header's line

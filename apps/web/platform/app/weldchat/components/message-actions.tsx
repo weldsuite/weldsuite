@@ -52,6 +52,7 @@ import { ForwardMessageDialog } from './forward-message-dialog';
 import { ReplacePinDialog } from './replace-pin-dialog';
 import { PinDurationDialog } from './pin-duration-dialog';
 import { DeleteMessageDialog } from './delete-message-dialog';
+import { messageCopyText } from '../lib/render-message-blocks';
 import { useMessageMenuPermissions } from '../hooks/use-message-menu-permissions';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { toast } from 'sonner';
@@ -69,12 +70,14 @@ interface MessageActionsProps {
   message: ChatMessage;
   channelId: string;
   readBy?: ReadByUser[];
+  /** User or agent id to name, for the mentions in copied text. */
+  membersMap?: Map<string, string>;
   onOpenChange?: (open: boolean) => void;
   /** Where on the row the bar sits: left over your own bubbles (on the right), so it never covers them. */
   side?: 'left' | 'right';
 }
 
-export function MessageActions({ message, channelId, readBy, onOpenChange, side = 'right' }: Readonly<MessageActionsProps>) {
+export function MessageActions({ message, channelId, readBy, membersMap, onOpenChange, side = 'right' }: Readonly<MessageActionsProps>) {
   const { t } = useI18n();
   const workspaceUrl = useWorkspaceUrl();
   const st = useTranslations();
@@ -159,7 +162,7 @@ export function MessageActions({ message, channelId, readBy, onOpenChange, side 
   };
 
   const handleCopyText = () => {
-    navigator.clipboard.writeText(message.content ?? '').then(
+    navigator.clipboard.writeText(messageCopyText(message.content ?? '', membersMap)).then(
       () => toast.success(t.weldchat.messageActionsBar.messageTextCopied),
       () => toast.error(t.sweep.shared.failedToCopy),
     );

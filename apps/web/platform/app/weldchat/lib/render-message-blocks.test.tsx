@@ -9,7 +9,7 @@ vi.mock('../components/entity-mention-chip', () => ({
 }));
 
 import { MAX_EMPHASIS_CHARS } from './render-message-content';
-import { hasBlockMarkup, parseMessageBlocks, renderMessageBlocks } from './render-message-blocks';
+import { hasBlockMarkup, parseMessageBlocks, renderMessageBlocks, messageCopyText } from './render-message-blocks';
 
 const html = (text: string, members?: Map<string, string>) =>
   renderToStaticMarkup(<>{renderMessageBlocks(text, members)}</>);
@@ -244,5 +244,20 @@ describe('tables', () => {
       '<table><thead><tr><th>#</th><th>Task</th><th>Assigned to</th></tr></thead><tbody><tr><td>1</td><td><strong>E2E task one</strong></td><td>No one</td></tr>',
     );
     expect(out).not.toContain('|---|');
+  });
+});
+
+describe('messageCopyText', () => {
+  it('reads as on screen: names, and no Markdown markers', () => {
+    const members = new Map([['usr_sanne', 'Sanne de Wit']]);
+    expect(messageCopyText('Hi <@usr_sanne>, **please** check\nthis today', members)).toBe(
+      'Hi @Sanne de Wit, please check\nthis today',
+    );
+  });
+
+  it('keeps lists, code and tables usable', () => {
+    expect(messageCopyText('# Plan\n\n1. **one**\n2. two\n\n```\na **b**\n```\n\n| A | B |\n|---|---|\n| 1 | 2 |')).toBe(
+      'Plan\n\n1. one\n2. two\n\na **b**\n\nA\tB\n1\t2',
+    );
   });
 });
