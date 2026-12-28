@@ -52,6 +52,7 @@ import { Route as WeldsheetsRouteRouteImport } from './routes/weldsheets/route'
 import { Route as WeldsignRouteRouteImport } from './routes/weldsign/route'
 import { Route as WeldslidesRouteRouteImport } from './routes/weldslides/route'
 import { Route as WeldstashRouteRouteImport } from './routes/weldstash/route'
+import { Route as WeldvpnRouteRouteImport } from './routes/weldvpn/route'
 import { Route as AgentsIndexRouteImport } from './routes/agents/index'
 import { Route as AgentsVisualsRouteImport } from './routes/agents/visuals'
 import { Route as AppsAppCodeRouteRouteImport } from './routes/apps/$appCode/route'
@@ -94,6 +95,7 @@ import { Route as PreviewWeldsheetsRouteRouteImport } from './routes/preview/wel
 import { Route as PreviewWeldsignRouteRouteImport } from './routes/preview/weldsign/route'
 import { Route as PreviewWeldslidesRouteRouteImport } from './routes/preview/weldslides/route'
 import { Route as PreviewWeldstashRouteRouteImport } from './routes/preview/weldstash/route'
+import { Route as PreviewWeldvpnRouteRouteImport } from './routes/preview/weldvpn/route'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsBrandKitRouteImport } from './routes/settings/brand-kit'
 import { Route as SocialIndexRouteImport } from './routes/social/index'
@@ -152,6 +154,10 @@ import { Route as WeldsocialIndexRouteImport } from './routes/weldsocial/index'
 import { Route as WeldsocialSplatRouteImport } from './routes/weldsocial/$'
 import { Route as WeldstashIndexRouteImport } from './routes/weldstash/index'
 import { Route as WeldstashAnalyticsRouteImport } from './routes/weldstash/analytics'
+import { Route as WeldvpnIndexRouteImport } from './routes/weldvpn/index'
+import { Route as WeldvpnConnectRouteImport } from './routes/weldvpn/connect'
+import { Route as WeldvpnDevicesRouteImport } from './routes/weldvpn/devices'
+import { Route as WeldvpnOfficesRouteImport } from './routes/weldvpn/offices'
 import { Route as AgentsIdIndexRouteImport } from './routes/agents/$id/index'
 import { Route as AppsAppCodeIndexRouteImport } from './routes/apps/$appCode/index'
 import { Route as AppsAppCodeSplatRouteImport } from './routes/apps/$appCode/$'
@@ -205,6 +211,10 @@ import { Route as PreviewWeldsignIndexRouteImport } from './routes/preview/welds
 import { Route as PreviewWeldsignAnalyticsRouteImport } from './routes/preview/weldsign/analytics'
 import { Route as PreviewWeldslidesIndexRouteImport } from './routes/preview/weldslides/index'
 import { Route as PreviewWeldstashAnalyticsRouteImport } from './routes/preview/weldstash/analytics'
+import { Route as PreviewWeldvpnIndexRouteImport } from './routes/preview/weldvpn/index'
+import { Route as PreviewWeldvpnConnectRouteImport } from './routes/preview/weldvpn/connect'
+import { Route as PreviewWeldvpnDevicesRouteImport } from './routes/preview/weldvpn/devices'
+import { Route as PreviewWeldvpnOfficesRouteImport } from './routes/preview/weldvpn/offices'
 import { Route as SDriveTokenRouteImport } from './routes/s/drive/$token'
 import { Route as SPanelTokenRouteImport } from './routes/s/panel/$token'
 import { Route as SettingsActivityIndexRouteImport } from './routes/settings/activity/index'
@@ -1039,6 +1049,11 @@ const WeldstashRouteRoute = WeldstashRouteRouteImport.update({
   path: '/weldstash',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WeldvpnRouteRoute = WeldvpnRouteRouteImport.update({
+  id: '/weldvpn',
+  path: '/weldvpn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AgentsIndexRoute = AgentsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1250,6 +1265,11 @@ const PreviewWeldslidesRouteRoute = PreviewWeldslidesRouteRouteImport.update({
 const PreviewWeldstashRouteRoute = PreviewWeldstashRouteRouteImport.update({
   id: '/preview/weldstash',
   path: '/preview/weldstash',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewWeldvpnRouteRoute = PreviewWeldvpnRouteRouteImport.update({
+  id: '/preview/weldvpn',
+  path: '/preview/weldvpn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
@@ -1542,6 +1562,26 @@ const WeldstashAnalyticsRoute = WeldstashAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => WeldstashRouteRoute,
 } as any)
+const WeldvpnIndexRoute = WeldvpnIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WeldvpnRouteRoute,
+} as any)
+const WeldvpnConnectRoute = WeldvpnConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => WeldvpnRouteRoute,
+} as any)
+const WeldvpnDevicesRoute = WeldvpnDevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
+  getParentRoute: () => WeldvpnRouteRoute,
+} as any)
+const WeldvpnOfficesRoute = WeldvpnOfficesRouteImport.update({
+  id: '/offices',
+  path: '/offices',
+  getParentRoute: () => WeldvpnRouteRoute,
+} as any)
 const AgentsIdIndexRoute = AgentsIdIndexRouteImport.update({
   id: '/$id/',
   path: '/$id/',
@@ -1818,6 +1858,26 @@ const PreviewWeldstashAnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => PreviewWeldstashRouteRoute,
   } as any)
+const PreviewWeldvpnIndexRoute = PreviewWeldvpnIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PreviewWeldvpnRouteRoute,
+} as any)
+const PreviewWeldvpnConnectRoute = PreviewWeldvpnConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => PreviewWeldvpnRouteRoute,
+} as any)
+const PreviewWeldvpnDevicesRoute = PreviewWeldvpnDevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
+  getParentRoute: () => PreviewWeldvpnRouteRoute,
+} as any)
+const PreviewWeldvpnOfficesRoute = PreviewWeldvpnOfficesRouteImport.update({
+  id: '/offices',
+  path: '/offices',
+  getParentRoute: () => PreviewWeldvpnRouteRoute,
+} as any)
 const SDriveTokenRoute = SDriveTokenRouteImport.update({
   id: '/s/drive/$token',
   path: '/s/drive/$token',
@@ -5346,6 +5406,7 @@ export interface FileRoutesByFullPath {
   '/weldsign': typeof WeldsignRouteRouteWithChildren
   '/weldslides': typeof WeldslidesRouteRouteWithChildren
   '/weldstash': typeof WeldstashRouteRouteWithChildren
+  '/weldvpn': typeof WeldvpnRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
@@ -5387,6 +5448,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldsign': typeof PreviewWeldsignRouteRouteWithChildren
   '/preview/weldslides': typeof PreviewWeldslidesRouteRouteWithChildren
   '/preview/weldstash': typeof PreviewWeldstashRouteRouteWithChildren
+  '/preview/weldvpn': typeof PreviewWeldvpnRouteRouteWithChildren
   '/weldcrm/companies': typeof WeldcrmCompaniesRouteRouteWithChildren
   '/weldcrm/people': typeof WeldcrmPeopleRouteRouteWithChildren
   '/weldflow/intake': typeof WeldflowIntakeRouteRouteWithChildren
@@ -5412,6 +5474,9 @@ export interface FileRoutesByFullPath {
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
+  '/weldvpn/connect': typeof WeldvpnConnectRoute
+  '/weldvpn/devices': typeof WeldvpnDevicesRoute
+  '/weldvpn/offices': typeof WeldvpnOfficesRoute
   '/agents/': typeof AgentsIndexRoute
   '/appstore/': typeof AppstoreIndexRoute
   '/invite/': typeof InviteIndexRoute
@@ -5451,6 +5516,7 @@ export interface FileRoutesByFullPath {
   '/weldslides/': typeof WeldslidesIndexRoute
   '/weldsocial/': typeof WeldsocialIndexRoute
   '/weldstash/': typeof WeldstashIndexRoute
+  '/weldvpn/': typeof WeldvpnIndexRoute
   '/preview/weldcrm/companies': typeof PreviewWeldcrmCompaniesRouteRouteWithChildren
   '/preview/weldcrm/people': typeof PreviewWeldcrmPeopleRouteRouteWithChildren
   '/preview/weldforms/$formId': typeof PreviewWeldformsFormIdRouteRouteWithChildren
@@ -5469,6 +5535,9 @@ export interface FileRoutesByFullPath {
   '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/preview/weldsign/analytics': typeof PreviewWeldsignAnalyticsRoute
   '/preview/weldstash/analytics': typeof PreviewWeldstashAnalyticsRoute
+  '/preview/weldvpn/connect': typeof PreviewWeldvpnConnectRoute
+  '/preview/weldvpn/devices': typeof PreviewWeldvpnDevicesRoute
+  '/preview/weldvpn/offices': typeof PreviewWeldvpnOfficesRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -5559,6 +5628,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldsheets/': typeof PreviewWeldsheetsIndexRoute
   '/preview/weldsign/': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides/': typeof PreviewWeldslidesIndexRoute
+  '/preview/weldvpn/': typeof PreviewWeldvpnIndexRoute
   '/settings/activity/': typeof SettingsActivityIndexRoute
   '/settings/ai/': typeof SettingsAiIndexRoute
   '/settings/api-keys/': typeof SettingsApiKeysIndexRoute
@@ -6159,6 +6229,9 @@ export interface FileRoutesByTo {
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
+  '/weldvpn/connect': typeof WeldvpnConnectRoute
+  '/weldvpn/devices': typeof WeldvpnDevicesRoute
+  '/weldvpn/offices': typeof WeldvpnOfficesRoute
   '/agents': typeof AgentsIndexRoute
   '/appstore': typeof AppstoreIndexRoute
   '/invite': typeof InviteIndexRoute
@@ -6198,6 +6271,7 @@ export interface FileRoutesByTo {
   '/weldslides': typeof WeldslidesIndexRoute
   '/weldsocial': typeof WeldsocialIndexRoute
   '/weldstash': typeof WeldstashIndexRoute
+  '/weldvpn': typeof WeldvpnIndexRoute
   '/preview/weldmail/$accountId': typeof PreviewWeldmailAccountIdRouteRouteWithChildren
   '/apps/$appCode/$': typeof AppsAppCodeSplatRoute
   '/auth/login/$': typeof AuthLoginSplatRoute
@@ -6209,6 +6283,9 @@ export interface FileRoutesByTo {
   '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/preview/weldsign/analytics': typeof PreviewWeldsignAnalyticsRoute
   '/preview/weldstash/analytics': typeof PreviewWeldstashAnalyticsRoute
+  '/preview/weldvpn/connect': typeof PreviewWeldvpnConnectRoute
+  '/preview/weldvpn/devices': typeof PreviewWeldvpnDevicesRoute
+  '/preview/weldvpn/offices': typeof PreviewWeldvpnOfficesRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -6299,6 +6376,7 @@ export interface FileRoutesByTo {
   '/preview/weldsheets': typeof PreviewWeldsheetsIndexRoute
   '/preview/weldsign': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides': typeof PreviewWeldslidesIndexRoute
+  '/preview/weldvpn': typeof PreviewWeldvpnIndexRoute
   '/settings/activity': typeof SettingsActivityIndexRoute
   '/settings/ai': typeof SettingsAiIndexRoute
   '/settings/api-keys': typeof SettingsApiKeysIndexRoute
@@ -6895,6 +6973,7 @@ export interface FileRoutesById {
   '/weldsign': typeof WeldsignRouteRouteWithChildren
   '/weldslides': typeof WeldslidesRouteRouteWithChildren
   '/weldstash': typeof WeldstashRouteRouteWithChildren
+  '/weldvpn': typeof WeldvpnRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/call-room': typeof CallRoomRoute
   '/cli-auth': typeof CliAuthRoute
@@ -6936,6 +7015,7 @@ export interface FileRoutesById {
   '/preview/weldsign': typeof PreviewWeldsignRouteRouteWithChildren
   '/preview/weldslides': typeof PreviewWeldslidesRouteRouteWithChildren
   '/preview/weldstash': typeof PreviewWeldstashRouteRouteWithChildren
+  '/preview/weldvpn': typeof PreviewWeldvpnRouteRouteWithChildren
   '/weldcrm/companies': typeof WeldcrmCompaniesRouteRouteWithChildren
   '/weldcrm/people': typeof WeldcrmPeopleRouteRouteWithChildren
   '/weldflow/intake': typeof WeldflowIntakeRouteRouteWithChildren
@@ -6961,6 +7041,9 @@ export interface FileRoutesById {
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
+  '/weldvpn/connect': typeof WeldvpnConnectRoute
+  '/weldvpn/devices': typeof WeldvpnDevicesRoute
+  '/weldvpn/offices': typeof WeldvpnOfficesRoute
   '/agents/': typeof AgentsIndexRoute
   '/appstore/': typeof AppstoreIndexRoute
   '/invite/': typeof InviteIndexRoute
@@ -7000,6 +7083,7 @@ export interface FileRoutesById {
   '/weldslides/': typeof WeldslidesIndexRoute
   '/weldsocial/': typeof WeldsocialIndexRoute
   '/weldstash/': typeof WeldstashIndexRoute
+  '/weldvpn/': typeof WeldvpnIndexRoute
   '/preview/weldcrm/companies': typeof PreviewWeldcrmCompaniesRouteRouteWithChildren
   '/preview/weldcrm/people': typeof PreviewWeldcrmPeopleRouteRouteWithChildren
   '/preview/weldforms/$formId': typeof PreviewWeldformsFormIdRouteRouteWithChildren
@@ -7018,6 +7102,9 @@ export interface FileRoutesById {
   '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/preview/weldsign/analytics': typeof PreviewWeldsignAnalyticsRoute
   '/preview/weldstash/analytics': typeof PreviewWeldstashAnalyticsRoute
+  '/preview/weldvpn/connect': typeof PreviewWeldvpnConnectRoute
+  '/preview/weldvpn/devices': typeof PreviewWeldvpnDevicesRoute
+  '/preview/weldvpn/offices': typeof PreviewWeldvpnOfficesRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -7108,6 +7195,7 @@ export interface FileRoutesById {
   '/preview/weldsheets/': typeof PreviewWeldsheetsIndexRoute
   '/preview/weldsign/': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides/': typeof PreviewWeldslidesIndexRoute
+  '/preview/weldvpn/': typeof PreviewWeldvpnIndexRoute
   '/settings/activity/': typeof SettingsActivityIndexRoute
   '/settings/ai/': typeof SettingsAiIndexRoute
   '/settings/api-keys/': typeof SettingsApiKeysIndexRoute
@@ -7713,6 +7801,7 @@ export interface FileRouteTypes {
     | '/weldsign'
     | '/weldslides'
     | '/weldstash'
+    | '/weldvpn'
     | '/$'
     | '/call-room'
     | '/cli-auth'
@@ -7754,6 +7843,7 @@ export interface FileRouteTypes {
     | '/preview/weldsign'
     | '/preview/weldslides'
     | '/preview/weldstash'
+    | '/preview/weldvpn'
     | '/weldcrm/companies'
     | '/weldcrm/people'
     | '/weldflow/intake'
@@ -7779,6 +7869,9 @@ export interface FileRouteTypes {
     | '/weldsign/analytics'
     | '/weldsocial/$'
     | '/weldstash/analytics'
+    | '/weldvpn/connect'
+    | '/weldvpn/devices'
+    | '/weldvpn/offices'
     | '/agents/'
     | '/appstore/'
     | '/invite/'
@@ -7818,6 +7911,7 @@ export interface FileRouteTypes {
     | '/weldslides/'
     | '/weldsocial/'
     | '/weldstash/'
+    | '/weldvpn/'
     | '/preview/weldcrm/companies'
     | '/preview/weldcrm/people'
     | '/preview/weldforms/$formId'
@@ -7836,6 +7930,9 @@ export interface FileRouteTypes {
     | '/preview/weldmail/analytics'
     | '/preview/weldsign/analytics'
     | '/preview/weldstash/analytics'
+    | '/preview/weldvpn/connect'
+    | '/preview/weldvpn/devices'
+    | '/preview/weldvpn/offices'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -7926,6 +8023,7 @@ export interface FileRouteTypes {
     | '/preview/weldsheets/'
     | '/preview/weldsign/'
     | '/preview/weldslides/'
+    | '/preview/weldvpn/'
     | '/settings/activity/'
     | '/settings/ai/'
     | '/settings/api-keys/'
@@ -8526,6 +8624,9 @@ export interface FileRouteTypes {
     | '/weldsign/analytics'
     | '/weldsocial/$'
     | '/weldstash/analytics'
+    | '/weldvpn/connect'
+    | '/weldvpn/devices'
+    | '/weldvpn/offices'
     | '/agents'
     | '/appstore'
     | '/invite'
@@ -8565,6 +8666,7 @@ export interface FileRouteTypes {
     | '/weldslides'
     | '/weldsocial'
     | '/weldstash'
+    | '/weldvpn'
     | '/preview/weldmail/$accountId'
     | '/apps/$appCode/$'
     | '/auth/login/$'
@@ -8576,6 +8678,9 @@ export interface FileRouteTypes {
     | '/preview/weldmail/analytics'
     | '/preview/weldsign/analytics'
     | '/preview/weldstash/analytics'
+    | '/preview/weldvpn/connect'
+    | '/preview/weldvpn/devices'
+    | '/preview/weldvpn/offices'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -8666,6 +8771,7 @@ export interface FileRouteTypes {
     | '/preview/weldsheets'
     | '/preview/weldsign'
     | '/preview/weldslides'
+    | '/preview/weldvpn'
     | '/settings/activity'
     | '/settings/ai'
     | '/settings/api-keys'
@@ -9261,6 +9367,7 @@ export interface FileRouteTypes {
     | '/weldsign'
     | '/weldslides'
     | '/weldstash'
+    | '/weldvpn'
     | '/$'
     | '/call-room'
     | '/cli-auth'
@@ -9302,6 +9409,7 @@ export interface FileRouteTypes {
     | '/preview/weldsign'
     | '/preview/weldslides'
     | '/preview/weldstash'
+    | '/preview/weldvpn'
     | '/weldcrm/companies'
     | '/weldcrm/people'
     | '/weldflow/intake'
@@ -9327,6 +9435,9 @@ export interface FileRouteTypes {
     | '/weldsign/analytics'
     | '/weldsocial/$'
     | '/weldstash/analytics'
+    | '/weldvpn/connect'
+    | '/weldvpn/devices'
+    | '/weldvpn/offices'
     | '/agents/'
     | '/appstore/'
     | '/invite/'
@@ -9366,6 +9477,7 @@ export interface FileRouteTypes {
     | '/weldslides/'
     | '/weldsocial/'
     | '/weldstash/'
+    | '/weldvpn/'
     | '/preview/weldcrm/companies'
     | '/preview/weldcrm/people'
     | '/preview/weldforms/$formId'
@@ -9384,6 +9496,9 @@ export interface FileRouteTypes {
     | '/preview/weldmail/analytics'
     | '/preview/weldsign/analytics'
     | '/preview/weldstash/analytics'
+    | '/preview/weldvpn/connect'
+    | '/preview/weldvpn/devices'
+    | '/preview/weldvpn/offices'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -9474,6 +9589,7 @@ export interface FileRouteTypes {
     | '/preview/weldsheets/'
     | '/preview/weldsign/'
     | '/preview/weldslides/'
+    | '/preview/weldvpn/'
     | '/settings/activity/'
     | '/settings/ai/'
     | '/settings/api-keys/'
@@ -10078,6 +10194,7 @@ export interface RootRouteChildren {
   WeldsignRouteRoute: typeof WeldsignRouteRouteWithChildren
   WeldslidesRouteRoute: typeof WeldslidesRouteRouteWithChildren
   WeldstashRouteRoute: typeof WeldstashRouteRouteWithChildren
+  WeldvpnRouteRoute: typeof WeldvpnRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
   CallRoomRoute: typeof CallRoomRoute
   CliAuthRoute: typeof CliAuthRoute
@@ -10119,6 +10236,7 @@ export interface RootRouteChildren {
   PreviewWeldsignRouteRoute: typeof PreviewWeldsignRouteRouteWithChildren
   PreviewWeldslidesRouteRoute: typeof PreviewWeldslidesRouteRouteWithChildren
   PreviewWeldstashRouteRoute: typeof PreviewWeldstashRouteRouteWithChildren
+  PreviewWeldvpnRouteRoute: typeof PreviewWeldvpnRouteRouteWithChildren
   DocumentsFileIdRoute: typeof DocumentsFileIdRoute
   W9TokenRoute: typeof W9TokenRoute
   WeldmailLinkRoute: typeof WeldmailLinkRoute
@@ -10440,6 +10558,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldstashRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/weldvpn': {
+      id: '/weldvpn'
+      path: '/weldvpn'
+      fullPath: '/weldvpn'
+      preLoaderRoute: typeof WeldvpnRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/agents/': {
       id: '/agents/'
       path: '/'
@@ -10732,6 +10857,13 @@ declare module '@tanstack/react-router' {
       path: '/preview/weldstash'
       fullPath: '/preview/weldstash'
       preLoaderRoute: typeof PreviewWeldstashRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview/weldvpn': {
+      id: '/preview/weldvpn'
+      path: '/preview/weldvpn'
+      fullPath: '/preview/weldvpn'
+      preLoaderRoute: typeof PreviewWeldvpnRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/': {
@@ -11140,6 +11272,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldstashAnalyticsRouteImport
       parentRoute: typeof WeldstashRouteRoute
     }
+    '/weldvpn/': {
+      id: '/weldvpn/'
+      path: '/'
+      fullPath: '/weldvpn/'
+      preLoaderRoute: typeof WeldvpnIndexRouteImport
+      parentRoute: typeof WeldvpnRouteRoute
+    }
+    '/weldvpn/connect': {
+      id: '/weldvpn/connect'
+      path: '/connect'
+      fullPath: '/weldvpn/connect'
+      preLoaderRoute: typeof WeldvpnConnectRouteImport
+      parentRoute: typeof WeldvpnRouteRoute
+    }
+    '/weldvpn/devices': {
+      id: '/weldvpn/devices'
+      path: '/devices'
+      fullPath: '/weldvpn/devices'
+      preLoaderRoute: typeof WeldvpnDevicesRouteImport
+      parentRoute: typeof WeldvpnRouteRoute
+    }
+    '/weldvpn/offices': {
+      id: '/weldvpn/offices'
+      path: '/offices'
+      fullPath: '/weldvpn/offices'
+      preLoaderRoute: typeof WeldvpnOfficesRouteImport
+      parentRoute: typeof WeldvpnRouteRoute
+    }
     '/agents/$id/': {
       id: '/agents/$id/'
       path: '/$id'
@@ -11510,6 +11670,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldstash/analytics'
       preLoaderRoute: typeof PreviewWeldstashAnalyticsRouteImport
       parentRoute: typeof PreviewWeldstashRouteRoute
+    }
+    '/preview/weldvpn/': {
+      id: '/preview/weldvpn/'
+      path: '/'
+      fullPath: '/preview/weldvpn/'
+      preLoaderRoute: typeof PreviewWeldvpnIndexRouteImport
+      parentRoute: typeof PreviewWeldvpnRouteRoute
+    }
+    '/preview/weldvpn/connect': {
+      id: '/preview/weldvpn/connect'
+      path: '/connect'
+      fullPath: '/preview/weldvpn/connect'
+      preLoaderRoute: typeof PreviewWeldvpnConnectRouteImport
+      parentRoute: typeof PreviewWeldvpnRouteRoute
+    }
+    '/preview/weldvpn/devices': {
+      id: '/preview/weldvpn/devices'
+      path: '/devices'
+      fullPath: '/preview/weldvpn/devices'
+      preLoaderRoute: typeof PreviewWeldvpnDevicesRouteImport
+      parentRoute: typeof PreviewWeldvpnRouteRoute
+    }
+    '/preview/weldvpn/offices': {
+      id: '/preview/weldvpn/offices'
+      path: '/offices'
+      fullPath: '/preview/weldvpn/offices'
+      preLoaderRoute: typeof PreviewWeldvpnOfficesRouteImport
+      parentRoute: typeof PreviewWeldvpnRouteRoute
     }
     '/s/drive/$token': {
       id: '/s/drive/$token'
@@ -17700,6 +17888,24 @@ const WeldstashRouteRouteWithChildren = WeldstashRouteRoute._addFileChildren(
   WeldstashRouteRouteChildren,
 )
 
+interface WeldvpnRouteRouteChildren {
+  WeldvpnConnectRoute: typeof WeldvpnConnectRoute
+  WeldvpnDevicesRoute: typeof WeldvpnDevicesRoute
+  WeldvpnOfficesRoute: typeof WeldvpnOfficesRoute
+  WeldvpnIndexRoute: typeof WeldvpnIndexRoute
+}
+
+const WeldvpnRouteRouteChildren: WeldvpnRouteRouteChildren = {
+  WeldvpnConnectRoute: WeldvpnConnectRoute,
+  WeldvpnDevicesRoute: WeldvpnDevicesRoute,
+  WeldvpnOfficesRoute: WeldvpnOfficesRoute,
+  WeldvpnIndexRoute: WeldvpnIndexRoute,
+}
+
+const WeldvpnRouteRouteWithChildren = WeldvpnRouteRoute._addFileChildren(
+  WeldvpnRouteRouteChildren,
+)
+
 interface AppsAppCodeRouteRouteChildren {
   AppsAppCodeSplatRoute: typeof AppsAppCodeSplatRoute
   AppsAppCodeIndexRoute: typeof AppsAppCodeIndexRoute
@@ -18450,6 +18656,23 @@ const PreviewWeldstashRouteRouteWithChildren =
     PreviewWeldstashRouteRouteChildren,
   )
 
+interface PreviewWeldvpnRouteRouteChildren {
+  PreviewWeldvpnConnectRoute: typeof PreviewWeldvpnConnectRoute
+  PreviewWeldvpnDevicesRoute: typeof PreviewWeldvpnDevicesRoute
+  PreviewWeldvpnOfficesRoute: typeof PreviewWeldvpnOfficesRoute
+  PreviewWeldvpnIndexRoute: typeof PreviewWeldvpnIndexRoute
+}
+
+const PreviewWeldvpnRouteRouteChildren: PreviewWeldvpnRouteRouteChildren = {
+  PreviewWeldvpnConnectRoute: PreviewWeldvpnConnectRoute,
+  PreviewWeldvpnDevicesRoute: PreviewWeldvpnDevicesRoute,
+  PreviewWeldvpnOfficesRoute: PreviewWeldvpnOfficesRoute,
+  PreviewWeldvpnIndexRoute: PreviewWeldvpnIndexRoute,
+}
+
+const PreviewWeldvpnRouteRouteWithChildren =
+  PreviewWeldvpnRouteRoute._addFileChildren(PreviewWeldvpnRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgentsRouteRoute: AgentsRouteRouteWithChildren,
@@ -18489,6 +18712,7 @@ const rootRouteChildren: RootRouteChildren = {
   WeldsignRouteRoute: WeldsignRouteRouteWithChildren,
   WeldslidesRouteRoute: WeldslidesRouteRouteWithChildren,
   WeldstashRouteRoute: WeldstashRouteRouteWithChildren,
+  WeldvpnRouteRoute: WeldvpnRouteRouteWithChildren,
   SplatRoute: SplatRoute,
   CallRoomRoute: CallRoomRoute,
   CliAuthRoute: CliAuthRoute,
@@ -18530,6 +18754,7 @@ const rootRouteChildren: RootRouteChildren = {
   PreviewWeldsignRouteRoute: PreviewWeldsignRouteRouteWithChildren,
   PreviewWeldslidesRouteRoute: PreviewWeldslidesRouteRouteWithChildren,
   PreviewWeldstashRouteRoute: PreviewWeldstashRouteRouteWithChildren,
+  PreviewWeldvpnRouteRoute: PreviewWeldvpnRouteRouteWithChildren,
   DocumentsFileIdRoute: DocumentsFileIdRoute,
   W9TokenRoute: W9TokenRoute,
   WeldmailLinkRoute: WeldmailLinkRoute,

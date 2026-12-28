@@ -289,6 +289,7 @@
   "Default teamspaces are set in WeldKnow by a workspace admin.": "Standard-Teambereiche werden in WeldKnow von einem Administrator des Arbeitsbereichs festgelegt.",
   "Deliverable": "Lieferergebnis",
   "Dependency": "Abhängigkeit",
+  "Device": "Gerät",
   "Device code expired or unknown. Run weld login again.": "Gerätecode abgelaufen oder unbekannt. Führen Sie weld login erneut aus.",
   "Disconnect this domain in WeldReach first.": "Trennen Sie zuerst diese Domain in WeldReach.",
   "Discord bot token not configured": "Discord-Bot-Token nicht konfiguriert",

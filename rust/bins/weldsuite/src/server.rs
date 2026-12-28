@@ -818,11 +818,15 @@ mod tests {
         assert_eq!(body["backend"], "rust");
         assert_eq!(body["modules"][0], "core");
         // Every ported module but WeldMeet, which needs a video service this
-        // state hasn't configured, and WeldAgent, which needs an AI provider.
+        // state hasn't configured, WeldAgent, which needs an AI provider, and
+        // WeldVPN, which needs its control server.
         let ported = weldsuite_catalogs::api_modules()
             .iter()
             .filter(|m| {
-                m.rust && m.id != crate::edition::VIDEO_MODULE && m.id != crate::edition::AI_MODULE
+                m.rust
+                    && m.id != crate::edition::VIDEO_MODULE
+                    && m.id != crate::edition::AI_MODULE
+                    && m.id != crate::edition::VPN_MODULE
             })
             .count();
         assert_eq!(body["modules"].as_array().map(Vec::len), Some(ported));
@@ -948,6 +952,7 @@ mod tests {
                 url: Some("wss://lk.example.eu".to_owned()),
             },
             video_configured: true,
+            vpn_configured: false,
             live_editing: false,
             mail: crate::edition::MailOffer::default(),
             ai: Some(json!({

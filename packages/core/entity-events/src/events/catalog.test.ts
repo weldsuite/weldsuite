@@ -36,6 +36,7 @@ import { PANEL_ENTITY_EVENTS } from './panel';
 import { MERGE_ENTITY_EVENTS } from './merge';
 import { FORMS_ENTITY_EVENTS } from './forms';
 import { PHOTOS_ENTITY_EVENTS } from './photos';
+import { VPN_ENTITY_EVENTS } from './vpn';
 import { SLIDES_ENTITY_EVENTS } from './slides';
 import { BOUND_ENTITY_EVENTS } from './bound';
 
@@ -68,6 +69,7 @@ const MODULE_CATALOGS: Array<[string, Record<string, readonly string[]>]> = [
   ['forms', FORMS_ENTITY_EVENTS],
   ['slides', SLIDES_ENTITY_EVENTS],
   ['photos', PHOTOS_ENTITY_EVENTS],
+  ['vpn', VPN_ENTITY_EVENTS],
   ['bound', BOUND_ENTITY_EVENTS],
 ];
 
