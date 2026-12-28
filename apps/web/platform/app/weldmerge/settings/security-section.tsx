@@ -16,7 +16,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SettingRow, SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Textarea } from '@weldsuite/ui/components/textarea';
-import { MERGE_FINDING_KINDS, MERGE_LICENCE_MODES } from '@weldsuite/app-api-client/schemas/weldmerge-security';
+import {
+  MERGE_FINDING_KINDS,
+  MERGE_LICENCE_MODES,
+  type MergeSecuritySettings,
+} from '@weldsuite/app-api-client/schemas/weldmerge-security';
 import { useFeatureFlagStatus } from '@/hooks/queries/use-feature-flags-queries';
 import { useMergeSecuritySettings, useUpdateMergeSecuritySettings } from '@/hooks/queries/use-merge-security-queries';
 import { useMergeTeams } from '@/hooks/queries/use-weldmerge-queries';
@@ -63,11 +67,28 @@ export function SecuritySection() {
 
 function PolicyForm() {
   const { t } = useI18n();
+  const settings = useMergeSecuritySettings();
+
+  if (settings.isLoading) return <PageLoader fullScreen={false} />;
+  if (settings.isError || !settings.data) {
+    return (
+      <ErrorState
+        message={t.weldmerge.security.settings.loadFailed}
+        retryLabel={t.weldmerge.retry}
+        onRetry={() => void settings.refetch()}
+      />
+    );
+  }
+  return <PolicyFields policy={settings.data} />;
+}
+
+/** Mounted once the saved policy is there, so every field starts with a value. */
+function PolicyFields({ policy }: Readonly<{ policy: MergeSecuritySettings }>) {
+  const { t } = useI18n();
   const tm = t.weldmerge;
   const ts = tm.security.settings;
   const tsec = tm.security;
   const canManage = useCan('merge_security:manage');
-  const settings = useMergeSecuritySettings();
   const update = useUpdateMergeSecuritySettings();
   const teams = useMergeTeams();
 
@@ -78,20 +99,15 @@ function PolicyForm() {
 
   const form = useForm<PolicyFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: settings.data ? settingsToForm(settings.data) : undefined,
+    defaultValues: settingsToForm(policy),
   });
 
-  // The saved policy fills the form when it arrives and again after every save or realtime change.
-  const savedAt = settings.data?.updatedAt ?? 'default';
+  // The saved policy fills the form again after every save or realtime change.
+  const savedAt = policy.updatedAt ?? 'default';
   useEffect(() => {
-    if (settings.data) form.reset(settingsToForm(settings.data));
+    form.reset(settingsToForm(policy));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on a new saved policy only
-  }, [savedAt, settings.isSuccess]);
-
-  if (settings.isLoading) return <PageLoader fullScreen={false} />;
-  if (settings.isError || !settings.data) {
-    return <ErrorState message={ts.loadFailed} retryLabel={tm.retry} onRetry={() => void settings.refetch()} />;
-  }
+  }, [savedAt]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -157,7 +173,7 @@ function PolicyForm() {
   return (
     <Form {...form}>
       <form id="weldmerge-security" onSubmit={onSubmit} className="max-w-2xl space-y-10" aria-label={ts.title}>
-        {settings.data.githubChecks === 'missing' && (
+        {policy.githubChecks === 'missing' && (
           <InfoBanner variant="warning">{ts.githubChecksMissing}</InfoBanner>
         )}
         {!canManage && <InfoBanner variant="neutral">{ts.readOnly}</InfoBanner>}

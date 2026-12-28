@@ -1,5 +1,5 @@
 import { log, flush, sendToLogtail } from '@/lib/logger';
-import { isStaleChunkError, keepRouterFromReloading, reloadForStaleChunk } from '@/lib/chunk-reload';
+import { isStaleChunkError, keepRouterFromReloading, noteStaleChunk } from '@/lib/chunk-reload';
 import { applyDesktopChrome } from '@/lib/desktop-chrome';
 import { startApp } from './boot/runtime';
 import '@/lib/zod-config';
@@ -19,33 +19,34 @@ console.error = (...args: unknown[]) => {
   sendToLogtail(message);
 };
 
+// A chunk that can't be loaded: a stale tab asking for a hash that a redeploy
+// removed, or no connection. Never reload here: this fires in the background
+// (pointing at a menu item preloads its page), while someone may be typing.
+const recordStaleChunk = (): void => {
+  void noteStaleChunk().then((recorded) => {
+    if (!recorded) log.error('Stale chunk preload failed after reload — new build may be broken');
+  });
+};
+
 // Vite fires `vite:preloadError` when a dynamically imported chunk fails to
-// load — almost always a stale tab requesting a hash that a redeploy removed.
-// Reload once to boot the latest build instead of surfacing a broken page.
+// load. The import still rejects with its real error (preventDefault would
+// resolve it to `undefined`), so a page that needed the chunk ends in its error
+// boundary, which reloads when that is safe; the router must not do it first.
 window.addEventListener('vite:preloadError', (event) => {
-  const outcome = reloadForStaleChunk();
-  if (outcome === 'deferred') {
-    // A call is live, so the reload waits for it to end. Let the import reject
-    // with its real error (preventDefault would resolve it to `undefined`), so
-    // whatever needed the chunk fails visibly and recognisably, and keep the
-    // router from reloading on that error by itself.
-    keepRouterFromReloading(event.payload);
-    return;
-  }
-  event.preventDefault();
-  if (outcome === 'suppressed') {
-    log.error('Stale chunk preload failed after reload — new build may be broken');
-  }
+  keepRouterFromReloading(event.payload);
+  recordStaleChunk();
 });
 
-// A stale failure is handled when the tab reloads now or after the live call.
-const handledStaleChunk = (error: unknown): boolean =>
-  isStaleChunkError(error) && reloadForStaleChunk() !== 'suppressed';
+const handledStaleChunk = (error: unknown): boolean => {
+  if (!isStaleChunkError(error)) return false;
+  recordStaleChunk();
+  return true;
+};
 
 // Global error handlers. A stale dynamic-import failure can surface here when it
 // escapes both the `vite:preloadError` event and the router error boundary —
-// e.g. a lazy `import()` rejected inside an event handler or a prefetch. Recover
-// by reloading once (loop-guarded) instead of logging a dead end.
+// e.g. a lazy `import()` rejected inside an event handler or a prefetch. Offer
+// the update instead of logging a dead end.
 window.addEventListener('error', (event) => {
   if (handledStaleChunk(event.error)) return;
   log.error('Uncaught exception', {

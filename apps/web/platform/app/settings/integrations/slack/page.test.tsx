@@ -57,7 +57,7 @@ describe('Settings → Integrations → Slack', () => {
 
   it("puts the workflow connection's button in the header, not in its section", () => {
     render(<SlackIntegrationPage />);
-    const header = screen.getByRole('heading', { name: 'Slack' }).closest('.justify-between');
+    const header = screen.getByRole('heading', { name: 'Slack' }).closest('header');
     expect(header).toContainElement(screen.getByRole('button', { name: 'workflow connect' }));
     expect(screen.getByText('workflow actions for slack')).toBeInTheDocument();
   });

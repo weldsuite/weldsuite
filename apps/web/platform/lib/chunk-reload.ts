@@ -18,6 +18,17 @@
 // `index.html` with the current hash map. The guard below prevents a genuinely
 // broken deploy (chunk missing in the *new* build too) from reload-looping.
 //
+// But a reload also throws away whatever is typed and open, and without a
+// connection it swaps the app for the browser's error page. So:
+//
+// - A chunk that fails in the background (pointing at a menu item preloads its
+//   page) only records that an update is ready (`noteStaleChunk`); the user is
+//   asked to reload when it suits them (<ReloadHoldDuringCalls/>).
+// - Only a page that can't be shown at all reloads by itself
+//   (`reloadForStaleChunk`, called by the error fallbacks).
+// - Nothing reloads unless the server answers first. Without a connection the
+//   app stays up, says so, and checks again until the connection is back.
+//
 // A reload ends any call or meeting the tab is in, so while one is live the
 // reload is HELD (`holdStaleChunkReload`, taken by <ReloadHoldDuringCalls/>):
 // the failure is recorded instead, and the reload runs once the last hold is
@@ -34,6 +45,11 @@ const MIN_RELOAD_INTERVAL_MS = 10_000;
  * switch (leave, then join the next call) and lets the leave reach the server.
  */
 export const HELD_RELOAD_GRACE_MS = 3_000;
+/** Served by every host of the SPA; boot reads it too. */
+const PROBE_URL = '/config.json';
+const PROBE_TIMEOUT_MS = 5_000;
+/** How often the server is asked again while it can't be reached. */
+export const OFFLINE_RECHECK_MS = 15_000;
 // TanStack Router's lazyRouteComponent reloads the page on its own when a
 // route chunk fails to load, once per error message, remembered under this
 // sessionStorage prefix. See `keepRouterFromReloading`.
@@ -61,26 +77,43 @@ export function isStaleChunkError(error: unknown): boolean {
  * What `reloadForStaleChunk` did:
  * - `reloading`: the page is reloading;
  * - `deferred`: a call is live, so the reload waits until it ends;
+ * - `offline`: the server can't be reached, so a reload would lose the app;
  * - `suppressed`: the tab reloaded moments ago, so the new build is broken too.
  */
-export type StaleChunkReloadOutcome = 'reloading' | 'deferred' | 'suppressed';
+export type StaleChunkReloadOutcome = 'reloading' | 'deferred' | 'offline' | 'suppressed';
 
-/** What the UI shows: whether a call holds the reload, and whether one is waiting. */
+/** What the UI shows. */
 export interface StaleChunkReloadState {
+  /** A call holds the reload. */
   held: boolean;
+  /** A page that can't be shown waits for that call to end, to reload. */
   pending: boolean;
+  /** A new version is there; the user reloads when it suits them. */
+  updateReady: boolean;
+  /** Loading code failed because the server can't be reached. */
+  offline: boolean;
 }
 
 const holds = new Set<object>();
 let pending = false;
+let updateReady = false;
+let offline = false;
 let heldReloadTimer: ReturnType<typeof setTimeout> | undefined;
-let snapshot: StaleChunkReloadState = { held: false, pending: false };
+let offlineTimer: ReturnType<typeof setTimeout> | undefined;
+let snapshot: StaleChunkReloadState = { held: false, pending: false, updateReady: false, offline: false };
 const listeners = new Set<() => void>();
 
 function publish(): void {
-  const held = holds.size > 0;
-  if (snapshot.held === held && snapshot.pending === pending) return;
-  snapshot = { held, pending };
+  const next = { held: holds.size > 0, pending, updateReady, offline };
+  if (
+    snapshot.held === next.held &&
+    snapshot.pending === next.pending &&
+    snapshot.updateReady === next.updateReady &&
+    snapshot.offline === next.offline
+  ) {
+    return;
+  }
+  snapshot = next;
   // Callers may be rendering (the error fallbacks): notify after, so a
   // subscriber's state update never lands in another component's render.
   queueMicrotask(() => {
@@ -88,30 +121,115 @@ function publish(): void {
   });
 }
 
-function reloadNow(): boolean {
+let probe: Promise<boolean> | undefined;
+
+async function askServer(): Promise<boolean> {
+  if (navigator.onLine === false) return false;
   try {
-    const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
-    if (Date.now() - last < MIN_RELOAD_INTERVAL_MS) return false;
-    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+    const response = await fetch(PROBE_URL, {
+      method: 'HEAD',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+    });
+    return response.status < 500;
   } catch {
-    // sessionStorage unavailable (private mode / blocked) — reload once anyway.
+    return false;
   }
-  window.location.reload();
-  return true;
 }
 
 /**
- * Reload once to pick up the latest build. Guarded by `sessionStorage` so a
- * broken deploy cannot reload-loop, and held while a call is live (the reload
- * then runs when the call ends).
+ * Whether the server answers, which `navigator.onLine` alone can't tell (Wi-Fi
+ * without internet counts as online). Records the answer; while it is no, asks
+ * again until it is yes.
  */
-export function reloadForStaleChunk(): StaleChunkReloadOutcome {
-  if (holds.size > 0) {
-    pending = true;
+export function checkConnection(): Promise<boolean> {
+  probe ??= askServer().then((reachable) => {
+    probe = undefined;
+    offline = !reachable;
+    clearTimeout(offlineTimer);
+    offlineTimer = undefined;
+    globalThis.removeEventListener('online', recheck);
+    if (offline) {
+      offlineTimer = setTimeout(recheck, OFFLINE_RECHECK_MS);
+      globalThis.addEventListener('online', recheck);
+    }
     publish();
-    return 'deferred';
+    return reachable;
+  });
+  return probe;
+}
+
+function recheck(): void {
+  void checkConnection();
+}
+
+function reloadedMomentsAgo(): boolean {
+  try {
+    return Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < MIN_RELOAD_INTERVAL_MS;
+  } catch {
+    // sessionStorage unavailable (private mode / blocked): reload anyway.
+    return false;
   }
-  return reloadNow() ? 'reloading' : 'suppressed';
+}
+
+function defer(): StaleChunkReloadOutcome {
+  pending = true;
+  publish();
+  return 'deferred';
+}
+
+/**
+ * Reload once to pick up the latest build, for a page that can't be shown
+ * without it. Guarded by `sessionStorage` so a broken deploy cannot
+ * reload-loop, held while a call is live (the reload then runs when the call
+ * ends), and skipped without a connection. Aborting `signal` (the user left the
+ * page) stops a reload that hasn't started.
+ */
+export async function reloadForStaleChunk(signal?: AbortSignal): Promise<StaleChunkReloadOutcome> {
+  if (holds.size > 0) return defer();
+  if (reloadedMomentsAgo()) return 'suppressed';
+  if (!(await checkConnection())) return 'offline';
+  if (signal?.aborted) return 'suppressed';
+  // A call may have started, or another caller reloaded, while the server answered.
+  if (holds.size > 0) return defer();
+  if (reloadedMomentsAgo()) return 'suppressed';
+  try {
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    // As above.
+  }
+  globalThis.location.reload();
+  return 'reloading';
+}
+
+/**
+ * The user left the page that was waiting for a call to end: what they do now
+ * must not be reloaded away, so the update is offered instead.
+ */
+export function cancelPendingStaleChunkReload(): void {
+  if (!pending) return;
+  pending = false;
+  updateReady = true;
+  publish();
+}
+
+/**
+ * A chunk failed to load while the page on screen still works. Never reloads:
+ * records an update to offer, or that there is no connection. False when the
+ * tab reloaded moments ago, so the new build itself may be broken.
+ */
+export async function noteStaleChunk(): Promise<boolean> {
+  if (reloadedMomentsAgo()) return false;
+  if (!updateReady && (await checkConnection())) {
+    updateReady = true;
+    publish();
+  }
+  return true;
+}
+
+/** The user chose to reload into the new version. */
+export async function reloadToUpdate(): Promise<void> {
+  if (await checkConnection()) globalThis.location.reload();
 }
 
 /**
@@ -134,7 +252,7 @@ export function holdStaleChunkReload(): () => void {
       if (holds.size > 0 || !pending) return;
       pending = false;
       publish();
-      reloadNow();
+      void reloadForStaleChunk();
     }, HELD_RELOAD_GRACE_MS);
   };
 }
@@ -153,9 +271,9 @@ export function subscribeStaleChunkReload(listener: () => void): () => void {
 
 /**
  * TanStack Router's `lazyRouteComponent` reloads the page by itself when a
- * route chunk is missing, outside our hold. Mark the error as already handled
+ * route chunk is missing, without our checks. Mark the error as already handled
  * the way it checks (`tanstack_router_reload:<message>` in sessionStorage), so
- * a deferred failure reaches the route's error boundary instead.
+ * the failure reaches the route's error boundary instead.
  * `chunk-reload.test.ts` pins this against the installed router.
  */
 export function keepRouterFromReloading(error: unknown): void {

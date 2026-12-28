@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { Download, Plus, Star } from 'lucide-react';
 import {
@@ -545,6 +546,18 @@ function PhoneNumbersSection({
   );
 }
 
+function formatRenewalDate(
+  subscription: BillingSubscriptionResponse | null,
+  language: Parameters<typeof formatLongDate>[1],
+): string | null {
+  return subscription?.currentPeriodEnd ? formatLongDate(subscription.currentPeriodEnd, language) : null;
+}
+
+/** A query that failed and has nothing earlier to show. */
+function failedWithoutData(query: Readonly<{ isError: boolean; data: unknown }>): boolean {
+  return query.isError && query.data === undefined;
+}
+
 function DirectBillingSettings() {
   const { t, language } = useI18n();
   const st = useTranslations();
@@ -556,9 +569,13 @@ function DirectBillingSettings() {
   const canManageBilling = can('billing:manage');
 
   // React Query hooks
-  const { data: subData, isLoading: subLoading } = useSubscription();
-  const { data: invoicesData, isLoading: invoicesLoading } = useInvoices(10);
-  const { data: limitsData, isLoading: limitsLoading } = usePlanLimits();
+  const subscriptionQuery = useSubscription();
+  const invoicesQuery = useInvoices(10);
+  const limitsQuery = usePlanLimits();
+  const planQueries = [subscriptionQuery, invoicesQuery, limitsQuery];
+  const { data: subData } = subscriptionQuery;
+  const { data: invoicesData } = invoicesQuery;
+  const { data: limitsData } = limitsQuery;
   const { data: phoneSubData } = usePhoneSubscription();
   const { data: settingsData } = useWorkspaceSettings();
   const { data: creditsBalanceData } = useCreditsBalance();
@@ -574,7 +591,7 @@ function DirectBillingSettings() {
   const planLimits = (limitsData?.data as Billing.PlanLimits) ?? null;
   const phoneSubscription = (phoneSubData?.data as PhoneSubscriptionResponse) ?? null;
 
-  const loading = !canReadBilling ? false : (subLoading || invoicesLoading || limitsLoading);
+  const loading = canReadBilling && planQueries.some((query) => query.isLoading);
   const { getClient } = useAppApiClient();
 
   // Phone numbers and domains
@@ -668,9 +685,23 @@ function DirectBillingSettings() {
     );
   }
 
-  const renewalDate = subscription?.currentPeriodEnd
-    ? formatLongDate(subscription.currentPeriodEnd, language)
-    : null;
+  // Sections below read the same queries. Drawing them after a failure asks
+  // again, which brings the skeleton back and removes them: a loop. So a query
+  // that failed with nothing to show gets an error and a retry (TASK-860).
+  const failedQueries = planQueries.filter(failedWithoutData);
+  if (failedQueries.length > 0) {
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
+          <p className="text-muted-foreground">{ts.description}</p>
+        </div>
+        <ErrorState onRetry={() => failedQueries.forEach((query) => void query.refetch())} />
+      </div>
+    );
+  }
+
+  const renewalDate = formatRenewalDate(subscription, language);
 
   const { membersUsed, membersTotal, membersPercentage, creditsBalance } = computeBillingUsage(subscription, planLimits);
 

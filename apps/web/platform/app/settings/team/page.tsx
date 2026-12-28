@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { TeamSection, type TeamMember } from '@/components/settings';
 import {
-  useTeamMembers,
+  useAllTeamMembers,
   usePendingMembers,
   useRemoveMember,
   useResendInvite,
@@ -49,13 +49,11 @@ export default function TeamSettingsPage() {
   const router = useRouter();
   const { can, isOwner, isLoading: permissionsLoading } = usePermissions();
   const queryClient = useQueryClient();
-  const [currentPage, setCurrentPage] = React.useState(1);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [deletingMemberId, setDeletingMemberId] = React.useState<string | null>(null);
   const searchParams = useSearchParams();
   const initialMemberId = searchParams.get('member');
   const [selectedMemberId, setSelectedMemberId] = React.useState<string | null>(initialMemberId);
-  const pageSize = 20;
 
   // Sync selection when the `?member=` query param changes (e.g. arriving via deep link)
   React.useEffect(() => {
@@ -67,9 +65,11 @@ export default function TeamSettingsPage() {
 
   // Fetch active members for the main table. memberType: 'all' so external
   // guests are listed alongside internal employees (each row gets its own
-  // "Guest" / role badge so they're easy to tell apart).
-  const { data: membersResponse, isLoading: loading } = useTeamMembers(
-    canReadMembers ? { limit: 100, status: 'ACTIVE', memberType: 'all' } : undefined
+  // "Guest" / role badge so they're easy to tell apart). Every page of the
+  // API's list, so search, filters and paging cover the whole team.
+  const { data: members, isLoading: loading } = useAllTeamMembers(
+    { status: 'ACTIVE', memberType: 'all' },
+    { enabled: canReadMembers },
   );
 
   // Fetch pending invitations for the separate section
@@ -79,17 +79,9 @@ export default function TeamSettingsPage() {
   const resendInvite = useResendInvite();
 
   const allMembers = React.useMemo(
-    () => (membersResponse?.data ?? []).map(toTeamMember),
-    [membersResponse],
+    () => (members ?? []).map(toTeamMember),
+    [members],
   );
-
-  // Client-side pagination (core-api uses cursor pagination, TeamSection expects pages)
-  const totalCount = membersResponse?.pagination?.totalCount ?? 0;
-  const totalPages = Math.ceil(allMembers.length / pageSize) || 1;
-  const paginatedUsers = React.useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return allMembers.slice(start, start + pageSize);
-  }, [allMembers, currentPage, pageSize]);
 
   const deletingMember = deletingMemberId ? allMembers.find((u) => u.id === deletingMemberId) : null;
   const selectedMember = selectedMemberId ? allMembers.find((u) => u.id === selectedMemberId) ?? null : null;
@@ -151,16 +143,11 @@ export default function TeamSettingsPage() {
   return (
     <>
       <TeamSection
-        users={paginatedUsers}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalCount={totalCount}
-        pageSize={pageSize}
+        users={allMembers}
         searchQuery={searchQuery}
         canManageMembers={canManageMembers}
         currentUserId={userId}
         onSearchChange={setSearchQuery}
-        onPageChange={setCurrentPage}
         onViewMember={handleViewMember}
         onDeleteMember={setDeletingMemberId}
         onMemberInvited={refreshMembers}

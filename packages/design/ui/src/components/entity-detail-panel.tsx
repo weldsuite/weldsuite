@@ -292,6 +292,7 @@ export function EntityDetailPanel({
       `}} />
       {/* Panel - responsive: full screen on mobile, side panel on desktop */}
       <div
+        data-mobile-fullscreen-panel
         className={cn(
           "entity-detail-panel-responsive fixed bg-white dark:bg-background z-50 flex flex-col",
           // Mobile: full screen

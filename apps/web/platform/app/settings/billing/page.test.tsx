@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   subscription: vi.fn(),
+  subscriptionFailed: vi.fn(),
+  refetch: vi.fn(),
   updateSeats: vi.fn(),
   cancel: vi.fn(),
   withdraw: vi.fn(),
@@ -65,7 +67,10 @@ vi.mock('sonner', () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError, info: mocks.toastInfo },
 }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
-  useSubscription: () => ({ data: mocks.subscription() ?? fixtures.subscription, isLoading: false }),
+  useSubscription: () =>
+    mocks.subscriptionFailed()
+      ? { data: undefined, isLoading: false, isError: true, refetch: mocks.refetch }
+      : { data: mocks.subscription() ?? fixtures.subscription, isLoading: false },
   useInvoices: () => ({ data: fixtures.invoices, isLoading: false }),
   usePlanLimits: () => ({ data: fixtures.limits, isLoading: false }),
   usePhoneSubscription: () => ({ data: undefined }),
@@ -139,6 +144,16 @@ describe('BillingSettingsPage (Mollie edition)', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('says so when the subscription cannot be read, without drawing what asks again (TASK-860)', async () => {
+    mocks.subscriptionFailed.mockReturnValue(true);
+    const user = userEvent.setup();
+    renderPage();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('payment methods')).toBeNull();
+    await user.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(mocks.refetch).toHaveBeenCalledTimes(1);
   });
 
   it('renders the Mollie subscription, invoices and credit balance', async () => {

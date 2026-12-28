@@ -13,11 +13,6 @@ vi.mock('@/lib/logger', () => ({
   log: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
 
-vi.mock('@/lib/chunk-reload', () => ({
-  isStaleChunkError: () => false,
-  reloadForStaleChunk: () => 'suppressed',
-}));
-
 import { RootErrorFallback, goHomeFromError } from './root-error-fallback';
 
 describe('goHomeFromError', () => {

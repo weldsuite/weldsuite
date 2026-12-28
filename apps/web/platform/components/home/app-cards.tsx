@@ -47,6 +47,9 @@ import {
   type ChartConfig,
 } from '@weldsuite/ui/components/chart';
 import { SkeletonRows, EmptyState, DemoBadge } from '@/lib/home-widgets/common';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { MemberAvatar } from '@/components/member-avatar';
+import { formatHoursDecimalAsHm } from '@/lib/format-hours';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import type { LucideIcon } from 'lucide-react';
 import { Link as WorkspaceLink } from '@/lib/router';
@@ -773,35 +776,22 @@ export function ProjectsCard({
 }
 
 // ---------- WeldFlow Workload (matches workload-view.tsx — Gantt sidebar + timeline) ----------
-const WORKLOAD_AVATARS = ['bg-blue-500', 'bg-violet-500', 'bg-pink-500', 'bg-emerald-500', 'bg-amber-500', 'bg-cyan-500', 'bg-rose-500'];
 
 const WORKLOAD_ROW_HEIGHT = 54;
 
-type WorkloadRole =
-  | 'seniorFrontendEngineer'
-  | 'backendEngineer'
-  | 'customerSuccessLead'
-  | 'salesManager'
-  | 'designer'
-  | 'devopsEngineer'
-  | 'productManager';
-
-const WORKLOAD: Array<{
+export interface WorkloadRow {
+  userId: string;
   name: string;
-  role: WorkloadRole;
+  avatarUrl?: string;
+  role?: string;
+  /** Hours the scheduled tasks put on today. */
   hours: number;
   hoursPerDay: number;
+  /** Open tasks, scheduled or not. */
   tasks: number;
+  /** Load per day as a percentage of the day's capacity, today first. */
   chart: number[];
-}> = [
-  { name: 'Lien De Smet', role: 'seniorFrontendEngineer', hours: 7.6, hoursPerDay: 8, tasks: 18, chart: [72, 85, 88, 76, 45, 80, 92, 88, 84, 50, 85, 92, 86, 80] },
-  { name: 'Tom Hendrickx', role: 'backendEngineer', hours: 6.4, hoursPerDay: 8, tasks: 14, chart: [65, 72, 70, 62, 30, 68, 75, 72, 70, 35, 72, 78, 70, 65] },
-  { name: 'Sara Mertens', role: 'customerSuccessLead', hours: 8.8, hoursPerDay: 8, tasks: 22, chart: [105, 95, 88, 102, 60, 100, 120, 115, 108, 65, 110, 122, 105, 95] },
-  { name: 'Jeroen Van Damme', role: 'salesManager', hours: 5.2, hoursPerDay: 8, tasks: 11, chart: [55, 60, 52, 48, 25, 55, 65, 60, 58, 28, 58, 65, 60, 52] },
-  { name: 'Camille Rousseau', role: 'designer', hours: 4.0, hoursPerDay: 8, tasks: 8, chart: [42, 48, 38, 36, 15, 42, 52, 48, 45, 18, 45, 52, 48, 40] },
-  { name: 'Pieter Janssens', role: 'devopsEngineer', hours: 7.2, hoursPerDay: 8, tasks: 16, chart: [75, 80, 72, 70, 38, 78, 85, 82, 80, 40, 80, 88, 82, 72] },
-  { name: 'Maxime Leroy', role: 'productManager', hours: 5.6, hoursPerDay: 8, tasks: 12, chart: [60, 65, 55, 52, 28, 62, 70, 65, 62, 32, 65, 72, 65, 58] },
-];
+}
 
 // Step chart matching WorkloadAreaChart — indigo area + line, max 150% utilization scale,
 // row padded 4px from the top (maxHeight = rowHeight - 4, bottomY = rowHeight).
@@ -852,20 +842,50 @@ function WorkloadAreaChart({ data, rowHeight }: Readonly<{ data: number[]; rowHe
 }
 
 export function WorkloadCard({
-  isDemo = false,
-}: Readonly<{ isDemo?: boolean }> = {}) {
+  rows,
+  isLoading = false,
+  onRetry,
+}: Readonly<{
+  rows: WorkloadRow[];
+  isLoading?: boolean;
+  /** Set when the workload could not be loaded: shows that, with a retry. */
+  onRetry?: () => void;
+}>) {
   const { t, plural } = useI18n();
   const tc = t.weldsuiteHome.cards;
+  if (isLoading) {
+    return (
+      <CardShell>
+        <div className="p-3"><SkeletonRows count={7} /></div>
+      </CardShell>
+    );
+  }
+  if (onRetry) {
+    return (
+      <CardShell>
+        <div className="p-3"><ErrorState onRetry={onRetry} /></div>
+      </CardShell>
+    );
+  }
+  if (rows.length === 0) {
+    return (
+      <CardShell>
+        <EmptyState kind="workload" />
+      </CardShell>
+    );
+  }
   return (
-    <CardShell action={isDemo ? <DemoBadge /> : null}>
+    <CardShell>
+      {/* A team can be longer than the card: it scrolls under the header. */}
+      <div className="h-full overflow-y-auto">
       {/* Header bar — split between Members/Availability (sidebar) and Utilization (timeline) */}
-      <div className="flex h-[35px] border-b border-border/70 bg-muted/30 sticky top-0 z-10">
+      <div className="flex h-[35px] border-b border-border/70 bg-muted sticky top-0 z-10">
         <div className="w-[280px] shrink-0 border-r border-border/70 flex items-center justify-between px-3">
           <span className="text-xs font-medium text-muted-foreground">{tc.headers.members}</span>
           <span className="text-xs font-medium text-muted-foreground">{tc.headers.availability}</span>
         </div>
         <div className="flex-1 flex items-center px-3">
-          <span className="text-xs font-medium text-muted-foreground">{tc.headers.utilizationLast14Days}</span>
+          <span className="text-xs font-medium text-muted-foreground">{tc.headers.utilizationNext14Days}</span>
         </div>
       </div>
 
@@ -873,8 +893,7 @@ export function WorkloadCard({
       <div className="flex">
         {/* Sidebar column */}
         <div className="w-[280px] shrink-0 border-r border-border/70">
-          {WORKLOAD.map((w, i) => {
-            const initials = (w.name ?? '?').slice(0, 2);
+          {rows.map((w) => {
             let hoursColor = 'text-muted-foreground';
             if (w.hours > w.hoursPerDay) {
               hoursColor = 'text-red-500';
@@ -883,27 +902,18 @@ export function WorkloadCard({
             }
             return (
               <div
-                key={w.name}
-                className="border-b border-border/50 last:border-b-0 flex items-center gap-3 px-3 cursor-pointer hover:bg-secondary/50"
+                key={w.userId}
+                className="border-b border-border/50 last:border-b-0 flex items-center gap-3 px-3"
                 style={{ height: WORKLOAD_ROW_HEIGHT }}
               >
-                <Avatar className="h-[30px] w-[30px] shrink-0">
-                  <AvatarFallback
-                    className={cn(
-                      'text-white font-medium text-xs',
-                      WORKLOAD_AVATARS[i % WORKLOAD_AVATARS.length]
-                    )}
-                  >
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <MemberAvatar userId={w.userId} name={w.name} picture={w.avatarUrl} className="h-[30px] w-[30px] shrink-0" fallbackClassName="text-xs" />
                 <div className="flex-1 min-w-0 -space-y-px">
                   <p className="text-sm font-medium truncate text-foreground">{w.name}</p>
-                  <p className="text-xs text-muted-foreground truncate">{tc.workload.roles[w.role]}</p>
+                  {w.role && <p className="text-xs text-muted-foreground truncate">{w.role}</p>}
                 </div>
                 <div className="text-right space-y-0.5 shrink-0">
                   <p className={cn('text-xs font-medium', hoursColor)}>
-                    {w.hours.toFixed(1)}h / {w.hoursPerDay}h
+                    {formatHoursDecimalAsHm(w.hours)} / {formatHoursDecimalAsHm(w.hoursPerDay)}
                   </p>
                   <p className="text-xs text-muted-foreground">{plural(w.tasks, tc.workload.tasks)}</p>
                 </div>
@@ -914,9 +924,9 @@ export function WorkloadCard({
 
         {/* Timeline column — one area-chart row per member, vertically aligned with the sidebar */}
         <div className="flex-1 min-w-0">
-          {WORKLOAD.map((w) => (
+          {rows.map((w) => (
             <div
-              key={w.name}
+              key={w.userId}
               className="relative border-b border-border last:border-b-0"
               style={{ height: WORKLOAD_ROW_HEIGHT }}
             >
@@ -924,6 +934,7 @@ export function WorkloadCard({
             </div>
           ))}
         </div>
+      </div>
       </div>
     </CardShell>
   );
