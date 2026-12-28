@@ -91,6 +91,19 @@ async fn ask(app: &Router, body: &Value) -> (StatusCode, Option<String>, Value) 
     (status, cache, body)
 }
 
+/// The test's task number: far above those the tests that share this database are given.
+const TASK_NUMBER: i32 = 2_000_000_007;
+
+/// Removes the test's rows, so no other test meets them (a task number is taken once).
+async fn clean(db: &PgPool) {
+    for sql in [
+        "delete from tasks where title like 'Docs record %' or number = 2000000007",
+        "delete from companies where name like 'Docs record %'",
+    ] {
+        sqlx::query(sql).execute(db).await.expect("a clean start");
+    }
+}
+
 /// A row of `table` with the columns in `row`, and its id.
 async fn insert(db: &PgPool, table: &str, prefix: &str, mut row: Value) -> String {
     let id = generate_id(prefix);
@@ -123,33 +136,34 @@ async fn shows_each_record_only_to_who_may_see_it() {
         return;
     };
     let db = master_pool(&url, 1).expect("tenant pool");
+    clean(&db).await;
     let (me, other) = (generate_id("user"), generate_id("user"));
     let mine = insert(
         &db,
         "companies",
         "cmp",
-        json!({ "name": "Acme", "display_name": "Acme", "email": "hi@acme.test", "status": "active", "owner_id": me }),
+        json!({ "name": "Docs record Acme", "display_name": "Acme", "email": "hi@acme.test", "status": "active", "owner_id": me }),
     )
     .await;
     let theirs = insert(
         &db,
         "companies",
         "cmp",
-        json!({ "name": "Globex", "display_name": "Globex", "status": "active", "owner_id": other }),
+        json!({ "name": "Docs record Globex", "display_name": "Globex", "status": "active", "owner_id": other }),
     )
     .await;
     let task = insert(
         &db,
         "tasks",
         "tsk",
-        json!({ "title": "Call Acme", "number": 7, "status": "in_progress", "assignee_id": me }),
+        json!({ "title": "Docs record call", "number": TASK_NUMBER, "status": "in_progress", "assignee_id": me }),
     )
     .await;
     let hidden = insert(
         &db,
         "tasks",
         "tsk",
-        json!({ "title": "Not yours", "status": "todo", "assignee_id": other }),
+        json!({ "title": "Docs record of another", "status": "todo", "assignee_id": other }),
     )
     .await;
     let refs = json!({ "refs": [
@@ -174,7 +188,7 @@ async fn shows_each_record_only_to_who_may_see_it() {
         json!({
             format!("company:{mine}"): { "title": "Acme", "subtitle": "hi@acme.test", "status": "active" },
             format!("company:{theirs}"): null,
-            format!("task:{task}"): { "title": "Call Acme", "subtitle": "#7", "status": "in_progress" },
+            format!("task:{task}"): { "title": "Docs record call", "subtitle": format!("#{TASK_NUMBER}"), "status": "in_progress" },
             format!("task:{hidden}"): null,
             "person:per_gone": null,
         })
@@ -190,6 +204,7 @@ async fn shows_each_record_only_to_who_may_see_it() {
     let views = &body["data"]["views"];
     assert_eq!(views[format!("company:{theirs}")]["title"], "Globex");
     assert_eq!(views[format!("task:{task}")], Value::Null);
+    clean(&db).await;
 }
 
 #[tokio::test]
