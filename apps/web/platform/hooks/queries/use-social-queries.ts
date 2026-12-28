@@ -115,7 +115,7 @@ export function useCreateSocialAccount() {
   return useMutation({
     mutationFn: (data: CreateSocialAccount) => social.accounts.create(data),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.all });
+      void qc.invalidateQueries({ queryKey: socialKeys.all });
     },
   });
 }
