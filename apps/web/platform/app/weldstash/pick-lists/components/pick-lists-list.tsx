@@ -13,6 +13,8 @@ import { StartPickingButton } from './start-picking-button';
 interface PickListsListProps {
   pickLists: WeldstashPickList[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
   onLoadMore?: () => void;
@@ -23,6 +25,8 @@ interface PickListsListProps {
 export function PickListsList({
   pickLists,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
   onLoadMore,
@@ -69,6 +73,8 @@ export function PickListsList({
       <PanelEntityList<WeldstashPickList>
         items={filtered}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         onRowClick={(row) => openObjectPanel({ type: 'pick-list', id: row.id })}
         objectPanel={{ type: 'pick-list' }}

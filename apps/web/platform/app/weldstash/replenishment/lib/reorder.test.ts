@@ -4,10 +4,12 @@ import {
   addDays,
   createWarnings,
   effectiveQuantity,
+  formatTotals,
   groupBySupplier,
   isOverstock,
   lineValue,
   quantityHint,
+  totalsByCurrency,
   urgencyOf,
 } from './reorder';
 
@@ -76,6 +78,25 @@ describe('effectiveQuantity and lineValue', () => {
     expect(lineValue(plan(), 100)).toBe(250);
     expect(lineValue(plan({ unitCost: null }), 100)).toBe(0);
     expect(lineValue(plan({ unitCost: '0.3333' }), 3)).toBe(1);
+  });
+});
+
+describe('totalsByCurrency', () => {
+  it('keeps a total per currency instead of adding euros to dollars', () => {
+    const totals = totalsByCurrency(
+      [plan({ id: 'a' }), plan({ id: 'b' }), plan({ id: 'c', currency: 'USD', unitCost: '1.00' }), plan({ id: 'd', currency: 'GBP', unitCost: null })],
+      { b: 10 },
+    );
+    expect(totals).toEqual([
+      { currency: 'EUR', total: 275 },
+      { currency: 'USD', total: 100 },
+    ]);
+    expect(formatTotals(totals, 'en-US')).toBe('€275.00 + $100.00');
+  });
+
+  it('reads as zero without lines or without a known cost', () => {
+    expect(formatTotals(totalsByCurrency([], {}), 'en-US')).toBe('0.00');
+    expect(formatTotals(totalsByCurrency([plan({ unitCost: null })], {}), 'en-US')).toBe('€0.00');
   });
 });
 

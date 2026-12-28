@@ -13,7 +13,7 @@ import type {
   DiscountType,
 } from '@/hooks/queries/use-commerce-orders-queries';
 import { getTranslations } from '@/lib/i18n';
-import { MONEY_PATTERN } from './order-form';
+import { MONEY_PATTERN, amountOrNull, amountText } from './order-form';
 import { money } from './orders';
 
 export const DISCOUNT_TYPES: readonly DiscountType[] = ['percentage', 'fixed_amount', 'free_shipping'];
@@ -166,13 +166,13 @@ export function toDiscountInput(values: DiscountFormValues): DiscountInput {
     description: blankToNull(values.description),
     code: values.code.trim(),
     type: values.type,
-    value: values.type === 'free_shipping' ? '0' : values.value.trim(),
+    value: values.type === 'free_shipping' ? '0' : amountText(values.value),
     currency: values.type === 'fixed_amount' ? values.currency.trim().toUpperCase() : null,
-    maxDiscountAmount: values.type === 'percentage' ? blankToNull(values.maxDiscountAmount) : null,
+    maxDiscountAmount: values.type === 'percentage' ? amountOrNull(values.maxDiscountAmount) : null,
     appliesTo: values.appliesTo,
     productIds: values.appliesTo === 'products' ? values.productIds : [],
     categoryIds: values.appliesTo === 'categories' ? values.categoryIds : [],
-    minimumSubtotal: blankToNull(values.minimumSubtotal),
+    minimumSubtotal: amountOrNull(values.minimumSubtotal),
     minimumQuantity: countOrNull(values.minimumQuantity),
     usageLimit: countOrNull(values.usageLimit),
     usageLimitPerCustomer: countOrNull(values.usageLimitPerCustomer),
@@ -218,10 +218,10 @@ export function buildDiscountFormSchema() {
     .superRefine((values, ctx) => {
       const issue = (path: string, message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
       checkDiscountValue(values, issue, t);
-      if (values.maxDiscountAmount.trim() !== '' && !MONEY_PATTERN.test(values.maxDiscountAmount.trim())) {
+      if (values.maxDiscountAmount.trim() !== '' && !MONEY_PATTERN.test(amountText(values.maxDiscountAmount))) {
         issue('maxDiscountAmount', t.invalidAmount);
       }
-      if (values.minimumSubtotal.trim() !== '' && !MONEY_PATTERN.test(values.minimumSubtotal.trim())) {
+      if (values.minimumSubtotal.trim() !== '' && !MONEY_PATTERN.test(amountText(values.minimumSubtotal))) {
         issue('minimumSubtotal', t.invalidAmount);
       }
       if (values.appliesTo === 'products' && values.productIds.length === 0) issue('productIds', t.productsRequired);
@@ -240,7 +240,7 @@ function checkDiscountValue(
   t: FormMessages,
 ): void {
   if (values.type === 'free_shipping') return;
-  const value = values.value.trim();
+  const value = amountText(values.value);
   if (value === '') {
     issue('value', t.valueRequired);
   } else if (!MONEY_PATTERN.test(value) || Number(value) <= 0) {

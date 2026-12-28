@@ -71,7 +71,7 @@ function ValueFields() {
       />
 
       {type !== 'free_shipping' && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid items-start gap-3 sm:grid-cols-2">
           <FormField
             control={form.control}
             name="value"
@@ -159,7 +159,7 @@ function LimitFields() {
   const t = getTranslations('commerce').discounts;
   const form = useFormContext<DiscountFormValues>();
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid items-start gap-3 sm:grid-cols-2">
       <FormField
         control={form.control}
         name="minimumSubtotal"
@@ -258,7 +258,7 @@ export function DiscountDialog({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid gap-5">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-3 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="name"

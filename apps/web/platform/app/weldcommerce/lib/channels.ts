@@ -19,7 +19,7 @@ import type {
   ShippingRateInput,
 } from '@/hooks/queries/use-commerce-channels-queries';
 import { getLocale, getTranslations } from '@/lib/i18n';
-import { MONEY_PATTERN } from './order-form';
+import { MONEY_PATTERN, amountText } from './order-form';
 
 /** The channel types staff create by hand; Shopify, WooCommerce and bol channels come from a connection. */
 export const CREATABLE_CHANNEL_TYPES: readonly ChannelType[] = ['storefront', 'manual'];
@@ -299,18 +299,18 @@ export function buildShippingRateFormSchema() {
     zoneName: z.string().trim().min(1, t.zoneRequired).max(255),
     countries: z.array(z.string()).min(1, t.countriesRequired),
     name: z.string().trim().min(1, t.nameRequired).max(255),
-    price: z.string().trim().regex(MONEY_PATTERN, t.priceInvalid),
+    price: z.string().refine((value) => MONEY_PATTERN.test(amountText(value)), t.priceInvalid),
     freeShippingThreshold: z
       .string()
       .trim()
-      .refine((value) => value === '' || MONEY_PATTERN.test(value), t.priceInvalid),
+      .refine((value) => value === '' || MONEY_PATTERN.test(amountText(value)), t.priceInvalid),
     active: z.boolean(),
   });
 }
 
-/** A decimal string with two decimals: "4.9" becomes "4.90". */
+/** A decimal string with two decimals: "4.9" and "4,9" become "4.90". */
 export function toMoneyString(value: string): string {
-  return Number(value.trim()).toFixed(2);
+  return Number(amountText(value)).toFixed(2);
 }
 
 export function toShippingRateInput(values: ShippingRateFormValues): ShippingRateInput {

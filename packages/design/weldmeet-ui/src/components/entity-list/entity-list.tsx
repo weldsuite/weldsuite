@@ -23,8 +23,8 @@ import {
   ArrowUpDown,
   ChevronRight,
 } from 'lucide-react';
-import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { ScreenSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { FilterPills } from './filter-pills';
 import { useIsMobile } from '../../hooks/use-is-mobile';
@@ -182,7 +182,7 @@ export function EntityList<T extends { id: string }>({
   // would leave two of each in the page (two open popovers, doubled controls).
   const isMobile = useIsMobile();
   const l = useMeetLabels().entityList;
-  const uiLabels = useUiLabels();
+  const retryLabel = useUiLabels().retry;
   const searchPlaceholder = searchPlaceholderProp ?? l.search;
   const [searchOpen, setSearchOpen] = useState(false);
   const [internalSearchQuery, setInternalSearchQuery] = useState('');
@@ -471,8 +471,8 @@ export function EntityList<T extends { id: string }>({
         <p className="text-lg font-medium">{l.loadError}</p>
         <p className="text-muted-foreground">{l.loadErrorHint}</p>
         {onRetry && (
-          <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
-            {uiLabels.retry}
+          <Button type="button" variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+            {retryLabel}
           </Button>
         )}
       </div>

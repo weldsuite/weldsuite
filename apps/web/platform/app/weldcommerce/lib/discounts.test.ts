@@ -145,6 +145,13 @@ describe('buildDiscountFormSchema', () => {
     expect(messages({ ...valid, type: 'free_shipping', value: '' })).toEqual([]);
   });
 
+  it('takes a decimal comma, and sends it as a point', () => {
+    const values = { ...valid, value: '12,5', maxDiscountAmount: '50,00', minimumSubtotal: '99,95' };
+    expect(schema.safeParse(values).success).toBe(true);
+    expect(toDiscountInput(values)).toMatchObject({ value: '12.5', maxDiscountAmount: '50.00', minimumSubtotal: '99.95' });
+    expect(schema.safeParse({ ...values, value: '1.000,5' }).success).toBe(false);
+  });
+
   it('needs a currency for a fixed amount', () => {
     expect(messages({ ...valid, type: 'fixed_amount', currency: '' })).toEqual(['currency: Enter a three-letter currency code.']);
   });

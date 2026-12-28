@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
+import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
 import { AiSummaryCard } from './ai-summary-card';
 import { npsTone, type SummaryCardModel } from './summary-cards';
 
@@ -18,9 +19,9 @@ export function SummaryCard({
   formId,
   responseCount,
 }: Readonly<{ model: SummaryCardModel; formId: string; responseCount: number }>) {
-  const { t, format, language, plural } = useI18n();
+  const { t, format, plural } = useI18n();
   const ts = t.weldformsResults.results.summary;
-  const dateTime = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
+  const { date } = usePreferredDateTime();
 
   return (
     <div className="space-y-4">
@@ -35,7 +36,7 @@ export function SummaryCard({
           {model.answered === 0 && model.kind !== 'files' ? (
             <p className="text-sm text-muted-foreground">{ts.noAnswers}</p>
           ) : (
-            <CardBody model={model} ts={ts} dateFormat={dateTime} format={format} plural={plural} />
+            <CardBody model={model} ts={ts} formatDate={date} format={format} plural={plural} />
           )}
         </CardContent>
       </Card>
@@ -55,13 +56,13 @@ export function SummaryCard({
 function CardBody({
   model,
   ts,
-  dateFormat,
+  formatDate,
   format,
   plural,
 }: Readonly<{
   model: SummaryCardModel;
   ts: Strings;
-  dateFormat: Intl.DateTimeFormat;
+  formatDate: (value: string) => string;
   format: (text: string, values: Record<string, string | number>) => string;
   plural: (count: number, forms: { one?: string; other: string }) => string;
 }>) {
@@ -82,7 +83,7 @@ function CardBody({
               <p className="text-sm font-medium">
                 {ts.other} <span className="font-normal text-muted-foreground">({model.other})</span>
               </p>
-              <LatestList items={model.otherLatest} dateFormat={dateFormat} />
+              <LatestList items={model.otherLatest} formatDate={formatDate} />
             </div>
           )}
         </div>
@@ -173,7 +174,7 @@ function CardBody({
       return (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">{ts.latestAnswers}</p>
-          <LatestList items={model.latest} dateFormat={dateFormat} />
+          <LatestList items={model.latest} formatDate={formatDate} />
         </div>
       );
 
@@ -284,15 +285,15 @@ function Histogram({ bars }: Readonly<{ bars: Array<{ value: number; count: numb
 
 function LatestList({
   items,
-  dateFormat,
-}: Readonly<{ items: Array<{ responseId: string; value: string; submittedAt: string }>; dateFormat: Intl.DateTimeFormat }>) {
+  formatDate,
+}: Readonly<{ items: Array<{ responseId: string; value: string; submittedAt: string }>; formatDate: (value: string) => string }>) {
   if (items.length === 0) return null;
   return (
     <ul className="space-y-2">
       {items.map((item) => (
         <li key={item.responseId} className="rounded-md border bg-muted/30 px-3 py-2 text-sm">
           <p className="whitespace-pre-wrap break-words">{item.value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{dateFormat.format(new Date(item.submittedAt))}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{formatDate(item.submittedAt)}</p>
         </li>
       ))}
     </ul>

@@ -5,6 +5,7 @@ import { SectionCardSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { PackageCheck } from 'lucide-react';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { usePurchaseOrderReceipts } from '@/hooks/queries/use-purchasing-queries';
 import { formatDate } from '../../lib/numbers';
 
@@ -12,6 +13,7 @@ import { formatDate } from '../../lib/numbers';
 export function ReceiptsTab({ orderId, lines }: Readonly<{ orderId: string; lines: readonly PurchaseOrderLine[] }>) {
   const t = getTranslations('weldstashPurchasing').receipts;
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const receipts = usePurchaseOrderReceipts(orderId);
   const lineName = new Map(lines.map((line) => [line.id, line.name]));
 

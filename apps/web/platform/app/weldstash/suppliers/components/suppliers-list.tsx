@@ -15,6 +15,8 @@ import { SupplierDialog } from './supplier-dialog';
 interface SuppliersListProps {
   suppliers: WmsSupplier[];
   isLoading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   search: string;
   onSearchChange: (value: string) => void;
   onLoadMore?: () => void;
@@ -25,6 +27,8 @@ interface SuppliersListProps {
 export function SuppliersList({
   suppliers,
   isLoading,
+  error,
+  onRetry,
   search,
   onSearchChange,
   onLoadMore,
@@ -57,6 +61,8 @@ export function SuppliersList({
       <PanelEntityList<WmsSupplier>
         items={suppliers}
         isLoading={isLoading}
+        error={error}
+        onRetry={onRetry}
         columns={columns}
         onRowClick={(s) => openObjectPanel({ type: 'supplier', id: s.id })}
         objectPanel={{ type: 'supplier' }}

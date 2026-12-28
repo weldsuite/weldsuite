@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { useDebounce } from '@/hooks/use-debounce';
 import {
   useCreatePurchaseOrderLine,
@@ -35,6 +36,7 @@ interface PoLineDialogProps {
 export function PoLineDialog({ open, onOpenChange, orderId, currency, line }: Readonly<PoLineDialogProps>) {
   const t = getTranslations('weldstashPurchasing');
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const isEdit = !!line;
   const create = useCreatePurchaseOrderLine(orderId);
   const update = useUpdatePurchaseOrderLine(orderId);

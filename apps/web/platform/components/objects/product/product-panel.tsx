@@ -17,7 +17,7 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { ProductSuppliersSection } from '@/app/weldstash/product-suppliers/components/product-suppliers-section';
 import { ProductVariantsSection } from '@/app/weldcommerce/products/components/product-variants-section';
 import { ProductCategoriesSection } from '@/app/weldcommerce/products/components/product-categories-section';
-import { ProductPricesSection } from '@/app/weldcommerce/products/components/product-prices-section';
+import { ProductPricesSection, usePricesDraft, type PricesDraft } from '@/app/weldcommerce/products/components/product-prices-section';
 import { ProductMarketplacesSection } from '@/app/weldcommerce/products/components/product-marketplaces-section';
 import {
   useWeldstashProduct,
@@ -79,7 +79,8 @@ function CommerceTab({
   productId,
   product,
   canEdit,
-}: Readonly<{ tabId: string; productId: string; product: PanelProduct | undefined; canEdit: boolean }>) {
+  pricesDraft,
+}: Readonly<{ tabId: string; productId: string; product: PanelProduct | undefined; canEdit: boolean; pricesDraft: PricesDraft }>) {
   if (tabId === 'variants') {
     return (
       <ProductVariantsSection
@@ -99,6 +100,7 @@ function CommerceTab({
         basePrice={product?.price}
         baseCurrency={product?.currency}
         canEdit={canEdit}
+        draft={pricesDraft}
       />
     );
   }
@@ -128,6 +130,8 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
   const totalOnHand = stockRows.reduce((sum, r) => sum + (r.quantityOnHand ?? 0), 0);
 
   const { showSuppliers, inCommerce, canEditVariants, showCategories } = usePanelAccess();
+  // Here, not in the tab: the tab's section unmounts when another is chosen.
+  const pricesDraft = usePricesDraft();
   const tc = getTranslations('commerce');
   // "Open" leads to the product list of the app the panel was opened in.
   const listApp = inCommerce ? 'weldcommerce' : 'weldstash';
@@ -136,7 +140,7 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const renderTab = (tabId: string) => {
     if (inCommerce && COMMERCE_TABS.has(tabId)) {
-      return <CommerceTab tabId={tabId} productId={id} product={product} canEdit={canEditVariants} />;
+      return <CommerceTab tabId={tabId} productId={id} product={product} canEdit={canEditVariants} pricesDraft={pricesDraft} />;
     }
 
     if (tabId === 'categories' && showCategories) {

@@ -43,6 +43,7 @@ function PackingPageContent() {
     return [...a, ...b];
   }, [completed.data, packed.data]);
 
+  const failed = [completed, packed].filter((query) => query.isError && !query.data);
   const columns = useMemo(() => buildPickListColumns(), []);
 
   const markShipped = async () => {
@@ -61,6 +62,11 @@ function PackingPageContent() {
     <PanelEntityList<WeldstashPickList>
       items={rows}
       isLoading={completed.isLoading || packed.isLoading}
+      // Half a list would hide work that is ready to pack or ship, so either failing first load says so.
+      error={failed.length > 0 ? failed[0]?.error : null}
+      onRetry={() => {
+        for (const query of failed) void query.refetch();
+      }}
       columns={[
         ...columns,
         {

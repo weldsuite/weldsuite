@@ -95,8 +95,9 @@ describe('WeldCommerce overview', () => {
     expect(screen.getByText('Grace Hopper')).toBeTruthy();
     // An order without a number shows its id; statuses read as words.
     expect(screen.getByText('ord_2')).toBeTruthy();
-    expect(screen.getByText('processing')).toBeTruthy();
-    expect(screen.getByText('cancelled')).toBeTruthy();
+    // Once in its column, once under the number (on a phone).
+    expect(screen.getAllByText('Processing')).toHaveLength(2);
+    expect(screen.getAllByText('Cancelled')).toHaveLength(2);
   });
 
   it('leaves out the sections the member may not read', () => {

@@ -105,7 +105,7 @@ export interface EntityListProps<T extends { id: string }> {
   items: T[];
   isLoading: boolean;
   error?: Error | null;
-  /** Shows "Try again" under the error. */
+  /** Adds a "Try again" button to the failed-to-load message. */
   onRetry?: () => void;
 
   // Configuration

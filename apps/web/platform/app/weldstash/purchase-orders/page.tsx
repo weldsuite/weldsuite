@@ -15,6 +15,7 @@ import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useRouter } from '@/lib/router';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useDeletePurchaseOrder, useInfinitePurchaseOrders } from '@/hooks/queries/use-purchasing-queries';
 import { useAllWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
@@ -29,6 +30,7 @@ import { isSentToOdoo, purchaseOrderActions } from './lib/po-actions';
 function PurchaseOrdersContent() {
   const t = getTranslations('weldstashPurchasing');
   const locale = getLocale();
+  useWorkspaceFormat(); // re-render when the amount and date format changes
   const router = useRouter();
   const { can } = usePermissions();
   const purchasing = isFeatureAvailable('stash-replenishment');
@@ -90,8 +92,8 @@ function PurchaseOrdersContent() {
       cell: (row) => {
         const warehouse = row.warehouseId ? warehouseById.get(row.warehouseId) : undefined;
         return (
-          <span className="flex items-center gap-2">
-            <span className="truncate">{row.warehouseName ?? warehouse?.name ?? ''}</span>
+          <span className="flex min-w-0 max-w-full items-center gap-2">
+            <span className="min-w-0 truncate">{row.warehouseName ?? warehouse?.name ?? ''}</span>
             {warehouse?.managedByConnectionId && <OdooManagedBadge />}
           </span>
         );
