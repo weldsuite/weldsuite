@@ -567,7 +567,13 @@
       "campaign_emails": "poruka kampanje e-poštom",
       "sign_requests": "zahtjeva za potpis",
       "workflow_runs": "izvršavanja toka rada",
-      "form_responses": "odgovora na obrasce"
+      "form_responses": "odgovora na obrasce",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "„{workspace}“ je ovog mjeseca iskoristio 80% svojih resursa: {meter}",

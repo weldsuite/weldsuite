@@ -274,10 +274,16 @@
     },
     "kicker": "Utilisaziun",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "e-mails da campagna",
       "emails": "e-mails",
       "form_responses": "respostas da formulars",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "dumondas da suttascripziun",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "execuziuns da workflows"
     },
     "near": {

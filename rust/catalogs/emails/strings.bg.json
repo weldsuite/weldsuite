@@ -274,10 +274,16 @@
     },
     "kicker": "Използване",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "кампанийни имейли",
       "emails": "имейли",
       "form_responses": "отговори на формуляри",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "заявки за подпис",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "изпълнения на работни процеси"
     },
     "near": {

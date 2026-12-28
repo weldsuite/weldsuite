@@ -567,7 +567,13 @@
       "campaign_emails": "email καμπανιών",
       "sign_requests": "αιτήματα υπογραφής",
       "workflow_runs": "εκτελέσεις ροών εργασίας",
-      "form_responses": "απαντήσεις φορμών"
+      "form_responses": "απαντήσεις φορμών",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "Το «{workspace}» χρησιμοποίησε το 80% των {meter} του αυτόν τον μήνα",

@@ -567,7 +567,13 @@
       "campaign_emails": "e-maily kampaní",
       "sign_requests": "žádosti o podpis",
       "workflow_runs": "spuštění pracovních postupů",
-      "form_responses": "odpovědi formulářů"
+      "form_responses": "odpovědi formulářů",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "Pracovní prostor „{workspace}“ využil 80 % svého limitu: {meter} tento měsíc",

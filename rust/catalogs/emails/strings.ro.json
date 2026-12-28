@@ -274,10 +274,16 @@
     },
     "kicker": "Utilizare",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "e-mailuri de campanie",
       "emails": "e-mailuri",
       "form_responses": "răspunsuri la formulare",
+      "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "solicitări de semnătură",
+      "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "rulări de fluxuri de lucru"
     },
     "near": {

@@ -567,7 +567,13 @@
       "campaign_emails": "kampánnjae-poasttat",
       "sign_requests": "vuolláičállinohcamat",
       "workflow_runs": "bargoproseassaváldimat",
-      "form_responses": "skovvivástádusat"
+      "form_responses": "skovvivástádusat",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "\"{workspace}\" lea geavahan 80 % iežas {meter}:s dán mánus",

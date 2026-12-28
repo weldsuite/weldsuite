@@ -567,7 +567,13 @@
       "campaign_emails": "kampaaniakirja",
       "sign_requests": "allkirjataotlust",
       "workflow_runs": "töövoo käivitust",
-      "form_responses": "vormi vastust"
+      "form_responses": "vormi vastust",
+      "transcription_minutes": "meeting transcription minutes",
+      "recording_minutes": "meeting recording minutes",
+      "call_minutes": "call minutes",
+      "agent_browser_minutes": "agent browser minutes",
+      "webhook_deliveries": "webhook deliveries",
+      "secret_reads": "secret reads"
     },
     "near": {
       "subject": "Tööruum „{workspace}” on sel kuul kasutanud 80% oma kvoodist ({meter})",
