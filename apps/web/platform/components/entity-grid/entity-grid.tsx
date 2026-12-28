@@ -90,7 +90,8 @@ export function EntityGrid<TEntity>({
         params.delete('search');
       }
       params.delete('page');
-      router.push(`?${params.toString()}`);
+      // Replaced, not added: Back leaves the list instead of undoing the search letter by letter.
+      router.replace(`?${params.toString()}`);
     }, 300);
   }, [router, searchParamsHook]);
 
@@ -285,6 +286,9 @@ function GridSelectionBarWrapper<TEntity>({
       onSendEmail={actions.onSendEmail ? handleSendEmail : undefined}
       onBulkEdit={actions.onBulkEdit ? handleBulkEdit : undefined}
       onBulkDelete={actions.onBulkDelete ? handleBulkDelete : undefined}
+      describeBulkDelete={
+        actions.describeBulkDelete ? () => actions.describeBulkDelete?.(Array.from(selectedRows)) ?? Promise.resolve(null) : undefined
+      }
       customActions={customActions}
       isDeleting={isDeleting}
       listName={listName}

@@ -2,10 +2,10 @@
  * Warns before deleting companies that still have open deals (TASK-1040).
  *
  * Deleting a company leaves its deals on the pipeline board without a
- * company, so the user should know before it happens. `confirmDelete`
- * resolves `true` straight away when nothing is at stake, and otherwise
- * opens a confirmation ("This company has N open deals...") and resolves with
- * the user's choice. Render `dialog` once next to the delete trigger.
+ * company, so the user should know before it happens. `confirmDelete` asks
+ * about one company ("This company has N open deals...") and resolves with the
+ * user's choice; render `dialog` once next to the delete trigger.
+ * `describeBulkDelete` gives the sentence a grid adds to its own confirmation.
  *
  * The open-deal count comes from `GET /opportunities?customerIds=…&status=open`,
  * so it covers the deals the current user may see (owner-scoped unless they
@@ -24,31 +24,27 @@ interface OpenDealsPage {
   pagination?: { totalCount?: number };
 }
 
-interface PendingDelete {
-  companies: number;
+interface OpenDeals {
+  companyIds: Set<string>;
   deals: number;
 }
 
-export interface CompanyDeleteOptions {
-  /**
-   * Ask even when no open deal is at stake (a single delete from the company
-   * panel, which people deletes there also confirm). Without it, a company
-   * with no open deals is deleted straight away (bulk deletes ask elsewhere).
-   */
-  always?: boolean;
-}
+/** How many companies the bulk confirmation names before "and N more". */
+const NAMED_COMPANIES = 5;
 
 export function useCompanyDeleteGuard(): {
-  confirmDelete: (companyIds: string[], options?: CompanyDeleteOptions) => Promise<boolean>;
+  confirmDelete: (companyId: string) => Promise<boolean>;
+  /** Names the companies with open deals; null when there are none or the lookup fails. */
+  describeBulkDelete: (companyIds: string[], nameOf: (id: string) => string | undefined) => Promise<string | null>;
   dialog: ReactNode;
 } {
   const st = useTranslations();
   const { getClient } = useAppApiClient();
-  const [pending, setPending] = useState<PendingDelete | null>(null);
+  const [pending, setPending] = useState<{ deals: number } | null>(null);
   const resolveRef = useRef<((ok: boolean) => void) | null>(null);
 
-  const countOpenDeals = useCallback(
-    async (companyIds: string[]): Promise<PendingDelete> => {
+  const findOpenDeals = useCallback(
+    async (companyIds: string[]): Promise<OpenDeals> => {
       const client = await getClient();
       const withDeals = new Set<string>();
       let deals = 0;
@@ -62,29 +58,45 @@ export function useCompanyDeleteGuard(): {
           if (deal.customerId) withDeals.add(deal.customerId);
         }
       }
-      return { companies: withDeals.size, deals };
+      return { companyIds: withDeals, deals };
     },
     [getClient],
   );
 
   const confirmDelete = useCallback(
-    async (companyIds: string[], options: CompanyDeleteOptions = {}): Promise<boolean> => {
-      if (companyIds.length === 0) return true;
-      let found: PendingDelete;
+    async (companyId: string): Promise<boolean> => {
+      let deals = 0;
       try {
-        found = await countOpenDeals(companyIds);
+        deals = (await findOpenDeals([companyId])).deals;
       } catch (error) {
         console.error('[Companies] open-deal lookup failed:', error);
-        if (!options.always) return true;
-        found = { companies: 0, deals: 0 };
       }
-      if (found.deals === 0 && !options.always) return true;
       return new Promise<boolean>((resolve) => {
         resolveRef.current = resolve;
-        setPending(found);
+        setPending({ deals });
       });
     },
-    [countOpenDeals],
+    [findOpenDeals],
+  );
+
+  const describeBulkDelete = useCallback(
+    async (companyIds: string[], nameOf: (id: string) => string | undefined): Promise<string | null> => {
+      try {
+        const found = await findOpenDeals(companyIds);
+        if (found.deals === 0) return null;
+        const names = [...found.companyIds].map(nameOf).filter((name): name is string => !!name);
+        const more = names.length - NAMED_COMPANIES;
+        const listed = names.slice(0, NAMED_COMPANIES).join(', ');
+        return st('sweep.entities.companyDeleteBulkOpenDeals', {
+          deals: found.deals,
+          names: more > 0 ? st('sweep.entities.namesAndMore', { names: listed, count: more }) : listed,
+        });
+      } catch (error) {
+        console.error('[Companies] open-deal lookup failed:', error);
+        return null;
+      }
+    },
+    [findOpenDeals, st],
   );
 
   const settle = useCallback((ok: boolean) => {
@@ -96,11 +108,6 @@ export function useCompanyDeleteGuard(): {
   let description: string;
   if (pending?.deals === 0) {
     description = st('sweep.entities.companyDeleteDescription');
-  } else if (pending && pending.companies > 1) {
-    description = st('sweep.entities.companyDeleteBulkOpenDeals', {
-      count: pending.companies,
-      deals: pending.deals,
-    });
   } else if (pending?.deals === 1) {
     description = st('sweep.entities.companyDeleteOpenDealsOne');
   } else {
@@ -122,5 +129,5 @@ export function useCompanyDeleteGuard(): {
     />
   );
 
-  return { confirmDelete, dialog };
+  return { confirmDelete, describeBulkDelete, dialog };
 }

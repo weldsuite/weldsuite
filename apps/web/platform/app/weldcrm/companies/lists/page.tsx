@@ -93,7 +93,7 @@ export default function CompanyListsPage() {
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{list.description}</p>
                     )}
                     <div className="flex items-center gap-2 mt-2">
-                      <Badge variant="secondary" className="text-xs">{list.type}</Badge>
+                      <Badge variant="secondary" className="text-xs">{t(list.type === 'smart' ? 'sweep.weldcrm.companyLists.typeDynamic' : 'sweep.weldcrm.companyLists.typeStatic')}</Badge>
                       {typeof list.memberCount === 'number' && (
                         <Badge variant="outline" className="text-xs">{plural(list.memberCount, { one: t('sweep.weldcrm.companyLists.memberCountOne'), other: t('sweep.weldcrm.companyLists.memberCountOther') }, getLocale())}</Badge>
                       )}

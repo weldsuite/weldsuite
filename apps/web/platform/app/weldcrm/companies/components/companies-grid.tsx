@@ -108,7 +108,7 @@ export function CompaniesGrid({
   const t = useTranslations();
   const updateMut = useUpdateCompany();
   const deleteMut = useDeleteCompany();
-  const { confirmDelete: confirmCompanyDelete, dialog: companyDeleteDialog } = useCompanyDeleteGuard();
+  const { describeBulkDelete } = useCompanyDeleteGuard();
   const exportMut = useExportCompanies();
   const importMut = useImportCompanies();
   const { open: openObjectPanel } = useObjectPanel();
@@ -311,12 +311,14 @@ export function CompaniesGrid({
         else toast.error(t('crm.companiesGrid.removeFromListPartial', { succeeded: ok, failed: fail }));
         return;
       }
-      // Warn first when any selected company still has open deals (TASK-1040).
-      if (!(await confirmCompanyDelete(ids))) return;
       const { ok, fail } = await runSequentially(ids, (id) => deleteMut.mutateAsync(id));
       if (fail === 0) toast.success(ok === 1 ? t('crm.companiesGrid.bulkDeleteSuccess', { count: ok }) : t('crm.companiesGrid.bulkDeleteSuccessPlural', { count: ok }));
       else toast.error(t('crm.companiesGrid.bulkDeletePartial', { succeeded: ok, failed: fail }));
     },
+    // Leaving a list touches no deals; deleting names the companies that still have open ones (TASK-1040).
+    describeBulkDelete: listContext
+      ? undefined
+      : (ids) => describeBulkDelete(ids, (id) => companies.find((company) => company.id === id)?.displayName),
     onRowClick: (company) => {
       // Open in object panel (URL syncs via useObjectPanelUrlSync above).
       openObjectPanel({ type: 'company', id: company.id });
@@ -328,7 +330,7 @@ export function CompaniesGrid({
     onImport: () => setIsImportOpen(true),
     onExportCSV: (view) => handleExport('csv', view),
     onExportExcel: (view) => handleExport('xlsx', view),
-  }), [updateMut, deleteMut, confirmCompanyDelete, openObjectPanel, t, listContext, handleExport, bulk.onAddToList, bulk.onSendEmail]);
+  }), [updateMut, deleteMut, describeBulkDelete, companies, openObjectPanel, t, listContext, handleExport, bulk.onAddToList, bulk.onSendEmail]);
 
   const pagination: GridPaginationState = {
     page: 1,
@@ -359,7 +361,6 @@ export function CompaniesGrid({
           objectPanel={{ type: 'company' }}
         />
       )}
-      {companyDeleteDialog}
       {deleteAttributeDialog}
       <QuickAddCompanyDialog open={isQuickAddOpen} onOpenChange={setIsQuickAddOpen} />
       <FieldDefinitionDialog

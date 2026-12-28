@@ -12,7 +12,7 @@ vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: vi.fn() }) }));
 vi.mock('@/hooks/queries/use-pipelines-queries', () => ({
-  useCreatePipelineStage: () => ({}),
+  useCreatePipelineStage: () => ({ mutateAsync: () => Promise.reject(new Error('offline')) }),
   useUpdatePipelineStage: () => ({}),
   useDeletePipelineStage: () => ({}),
 }));
@@ -37,6 +37,11 @@ vi.mock('./droppable-stage', () => ({
   useDroppableContext: () => ({ isOver: false }),
   DroppableStage: ({ children, id }: { children: ReactNode; id: string }) => (
     <section data-testid={`stage-${id}`}>{children}</section>
+  ),
+}));
+vi.mock('./add-stage-modal', () => ({
+  AddStagePopover: ({ onAddStage }: { onAddStage: (name: string, color: string) => void }) => (
+    <button type="button" onClick={() => onAddStage('Lost', 'bg-red-500')}>add stage</button>
   ),
 }));
 vi.mock('./deal-details-modal', () => ({
@@ -83,6 +88,13 @@ describe('PipelineKanban when saving fails', () => {
     await act(async () => fail(new Error('offline')));
     expect(column()).toHaveAttribute('data-testid', 'stage-s1');
     expect(toastError).toHaveBeenCalledWith('sweep.weldcrm.serverPipelineKanban.failedToMoveDeal');
+  });
+
+  it('takes a new stage away again and says so', async () => {
+    render(<PipelineKanban initialDeals={deals} initialStages={stages} />);
+    await userEvent.click(screen.getByText('add stage'));
+    expect(toastError).toHaveBeenCalledWith('sweep.weldcrm.pipelineKanban.addStageFailed');
+    expect(screen.queryByText('Lost')).not.toBeInTheDocument();
   });
 
   it('keeps the new-deal form open until the deal is saved', async () => {

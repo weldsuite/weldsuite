@@ -64,7 +64,7 @@ export function StageHeader({
       >
         <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center gap-2 ml-1">
+            <Button variant="ghost" className="flex items-center gap-2 px-0 hover:bg-transparent dark:hover:bg-transparent">
               <div className={cn(
                 "w-3 h-3 rounded",
                 stage.color || "bg-gray-400"

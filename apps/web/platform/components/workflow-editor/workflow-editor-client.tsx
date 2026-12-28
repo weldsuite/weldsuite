@@ -2650,7 +2650,7 @@ function OverviewPanel({
           <div className="space-y-1">
             <h3 className="text-sm font-semibold">{tec.overviewPanel.checklist}</h3>
             <p className="text-xs text-muted-foreground">
-              {tec.overviewPanel.checklistDescription}
+              {triggerLocked ? tec.overviewPanel.sequenceChecklistDescription : tec.overviewPanel.checklistDescription}
             </p>
           </div>
 
@@ -2683,6 +2683,12 @@ function OverviewPanel({
               />
             ))}
 
+            {steps.length === 0 && (
+              <p className="px-3 py-[11px] rounded-lg border border-dashed border-border text-sm text-muted-foreground">
+                {tec.overviewPanel.noStepsYet}
+              </p>
+            )}
+
             {/* All configured message */}
             {showAllConfigured && (
               <div className="flex items-center gap-2 px-3 py-[11px] rounded-lg border border-border text-muted-foreground">
@@ -2706,7 +2712,7 @@ function OverviewPanel({
           >
             <p className="text-sm font-medium mb-1">{tec.overviewPanel.documentation}</p>
             <p className="text-xs text-muted-foreground">
-              {tec.overviewPanel.documentationHint}
+              {triggerLocked ? tec.overviewPanel.sequenceDocumentationHint : tec.overviewPanel.documentationHint}
             </p>
           </a>
         </div>

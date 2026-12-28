@@ -1738,6 +1738,8 @@ export const weldconnect = {
       workflowDetails: 'Workflow Details',
       checklist: 'Checklist',
       checklistDescription: 'Make sure all issues are resolved before publishing',
+      sequenceChecklistDescription: 'Make sure all issues are resolved before launching',
+      noStepsYet: 'There are no steps yet. Add the first step.',
       selectTrigger: 'Select Trigger',
       triggerBadge: 'Trigger',
       triggerNeedsConfig: 'This trigger still needs to be configured',
@@ -1746,7 +1748,8 @@ export const weldconnect = {
       allStepsConfigured: 'All steps configured',
       helpfulResources: 'Helpful resources',
       documentation: 'Documentation',
-      documentationHint: 'Learn how to setup workflows',
+      documentationHint: 'Learn how to set up workflows',
+      sequenceDocumentationHint: 'Learn how to set up sequences',
     },
     subAgentDialog: {
       addSubAgent: 'Add Sub-Agent',

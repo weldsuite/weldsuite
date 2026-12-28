@@ -699,7 +699,7 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
   const handleDelete = useCallback(async () => {
     if (!company) return;
     // Always ask, as the person panel does; the question names any open deals (TASK-1040).
-    if (!(await confirmCompanyDelete([company.id], { always: true }))) return;
+    if (!(await confirmCompanyDelete(company.id))) return;
     deleteMut.mutate(company.id, {
       onSuccess: () => {
         toast.success(st('sweep.entities.companyDeleted'));

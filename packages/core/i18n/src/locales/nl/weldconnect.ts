@@ -1738,6 +1738,8 @@ export const weldconnect = {
       workflowDetails: 'Workflowdetails',
       checklist: 'Controlelijst',
       checklistDescription: 'Zorg dat alle problemen zijn opgelost voor publicatie',
+      sequenceChecklistDescription: 'Zorg dat alle problemen zijn opgelost voordat je de reeks start',
+      noStepsYet: 'Er zijn nog geen stappen. Voeg de eerste stap toe.',
       selectTrigger: 'Trigger selecteren',
       triggerBadge: 'Trigger',
       triggerNeedsConfig: 'Deze trigger moet nog worden geconfigureerd',
@@ -1747,6 +1749,7 @@ export const weldconnect = {
       helpfulResources: 'Handige bronnen',
       documentation: 'Documentatie',
       documentationHint: 'Leer hoe u workflows instelt',
+      sequenceDocumentationHint: 'Leer hoe je reeksen instelt',
     },
     subAgentDialog: {
       addSubAgent: 'Sub-agent toevoegen',
@@ -1965,7 +1968,7 @@ export const weldconnect = {
     zoomOut: 'Uitzoomen',
     resetLayout: 'Indeling herstellen',
     setupRequired: 'Configuratie vereist',
-    lockedTriggerSummary: 'Persoon toegevoegd aan sequentie',
+    lockedTriggerSummary: 'Persoon toegevoegd aan reeks',
     selectTrigger: 'Trigger selecteren',
     triggerLabels: {
       trigger: 'Trigger',
