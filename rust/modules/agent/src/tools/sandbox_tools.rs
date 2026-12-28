@@ -11,8 +11,15 @@
 //! resolved model can use a computer ([`model_can_use_computer`]): Claude or
 //! GPT-5, which the workspace enabled outside the EU; never on Mistral.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
 use serde_json::Value;
+use sqlx::PgPool;
 use weldsuite_ai::{Ai, AiCall, Capability, Message, Part, Role};
+use weldsuite_core_domain::credits::resolve_internal_workspace_id;
+use weldsuite_core_domain::meters::{Meter, MeterContext, MeterUse, record_done};
+use weldsuite_ports::DynCache;
 use weldsuite_sandbox::tools::{BROWSER_GRANT, COMPUTER_GRANT};
 use weldsuite_sandbox::{Sandboxes, SessionKey, ToolOutput};
 
@@ -26,6 +33,63 @@ pub struct SandboxAccess {
     pub session: SessionKey,
     /// The turn's model can use a computer: `computer_use` is offered.
     pub computer_use: bool,
+    /// Counts the minutes the browser is used, for the plan's allowance.
+    pub browser_minutes: Option<BrowserMinutes>,
+}
+
+/// Counts the minutes in which a session used its browser
+/// (`agent_browser_minutes`, ADR BILL-017).
+#[derive(Clone)]
+pub struct BrowserMinutes {
+    master: PgPool,
+    cache: Option<Arc<dyn DynCache>>,
+    /// The last minute counted (unix time / 60): a turn without a cache
+    /// counts a minute once too.
+    counted: Arc<AtomicI64>,
+}
+
+impl std::fmt::Debug for BrowserMinutes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BrowserMinutes").finish_non_exhaustive()
+    }
+}
+
+impl BrowserMinutes {
+    /// Without a master database nothing is counted.
+    pub fn new(master: Option<PgPool>, cache: Option<Arc<dyn DynCache>>) -> Option<Self> {
+        Some(Self {
+            master: master?,
+            cache,
+            counted: Arc::new(AtomicI64::new(0)),
+        })
+    }
+
+    /// The browser was used now, in `session`.
+    async fn used(&self, session: &SessionKey) {
+        let minute = time::OffsetDateTime::now_utc().unix_timestamp() / 60;
+        if self.counted.swap(minute, Ordering::Relaxed) == minute {
+            return;
+        }
+        let workspace_id =
+            match resolve_internal_workspace_id(&self.master, &session.workspace_id).await {
+                Ok(Some(id)) => id,
+                Ok(None) => return,
+                Err(error) => {
+                    tracing::warn!(%error, "[weldagent] browser minute not counted");
+                    return;
+                }
+            };
+        record_done(
+            MeterContext::new(&self.master, self.cache.as_ref()),
+            MeterUse {
+                workspace_id: &workspace_id,
+                meter: Meter::AgentBrowserMinutes,
+                quantity: 1,
+                idempotency_key: &format!("browser:{}:{minute}", session.pod_name()),
+            },
+        )
+        .await;
+    }
 }
 
 impl SandboxAccess {
@@ -52,7 +116,15 @@ impl SandboxAccess {
             sandboxes,
             session: SessionKey::new(call.workspace_id.clone(), agent_id, session_id),
             computer_use,
+            browser_minutes: None,
         })
+    }
+
+    /// With the browser's minutes counted by `minutes`.
+    #[must_use]
+    pub fn counting(mut self, minutes: Option<BrowserMinutes>) -> Self {
+        self.browser_minutes = minutes;
+        self
     }
 
     /// Ends the turn's sandbox session now, for a session that is only this
@@ -107,9 +179,20 @@ pub(super) async fn execute(
     args: &Value,
 ) -> Result<ToolOutput, ToolError> {
     let access = access.ok_or_else(unavailable)?;
-    weldsuite_sandbox::tools::execute(&access.sandboxes, &access.session, id, args)
+    let output = weldsuite_sandbox::tools::execute(&access.sandboxes, &access.session, id, args)
         .await
-        .map_err(ToolError::Failed)
+        .map_err(ToolError::Failed)?;
+    if uses_browser(id)
+        && let Some(minutes) = &access.browser_minutes
+    {
+        minutes.used(&access.session).await;
+    }
+    Ok(output)
+}
+
+/// Whether `id` opens or drives the browser.
+fn uses_browser(id: &str) -> bool {
+    matches!(id, "browser.open" | "browser.act")
 }
 
 /// What a sandbox tool answers where the turn has no sandbox.
@@ -222,6 +305,7 @@ mod tests {
             sandboxes: service.clone(),
             session: SessionKey::new("ws_1", "agt_1", "conv_1"),
             computer_use,
+            browser_minutes: None,
         }
     }
 

@@ -478,6 +478,56 @@ async fn a_summary_without_a_completed_transcript_fails(dbs: &Databases) {
     assert!(fake.calls().is_empty());
 }
 
+/// A plan for private people is held to its allowances at once: its minutes
+/// come first, and only the rest is paid.
+async fn the_plans_minutes_come_before_the_wallet(dbs: &Databases) {
+    let org = generate_id("org");
+    let wallet = workspace(&dbs.master, &org, 100).await;
+    let plan = generate_id("plan");
+    sqlx::query(
+        r#"insert into plans (id, name, slug, price_monthly, price_yearly, currency, features)
+           values ($1, $1, $1, 5, 50, 'EUR',
+                   '{"audience": "personal", "limits": {"pastAllowance": "spend", "meters":
+                     {"transcription_minutes": {"perWorkspace": 4, "block": 1, "tokensPerBlock": 1}}}}')"#,
+    )
+    .bind(&plan)
+    .execute(&dbs.master)
+    .await
+    .expect("plan");
+    sqlx::query("update workspaces set plan_id = $1 where id = $2")
+        .bind(&plan)
+        .bind(&wallet)
+        .execute(&dbs.master)
+        .await
+        .expect("on the plan");
+    let sid = session(&dbs.tenant, 310).await;
+    let tid = generate_id("trans");
+    let key = format!("{org}/{sid}/rec_p.mp3");
+    let parts = json!([part(&org, &sid, "rec_p", 310)]);
+    recorded(&dbs.tenant, &sid, &parts, &key).await;
+    sqlx::query(
+        "insert into crm_transcriptions (id, activity_id, status, language) values ($1, $2, 'pending', 'nl')",
+    )
+    .bind(&tid)
+    .bind(&sid)
+    .execute(&dbs.tenant)
+    .await
+    .expect("pending transcription");
+    let bucket = Bucket(HashMap::from([(key, mp3(400))]));
+    let fake = FakeProvider::new().reply_text("hello");
+    job(dbs, bucket, &fake)
+        .run(
+            &Inline,
+            json!({ "kind": "whisper-transcribe", "orgId": org, "sessionId": sid,
+                    "transcriptionId": tid, "userId": "user_1" }),
+        )
+        .await
+        .expect("run");
+    // 6 minutes, 4 from the plan: 2 at 2.
+    let session = session_value(&dbs.tenant, &sid).await;
+    assert_eq!(session["transcription_credits_charged"], json!(4));
+}
+
 /// One test, one connection per database: the scenarios run in order.
 #[tokio::test]
 async fn the_meeting_ai_job_on_the_migrated_schema() {
@@ -489,4 +539,5 @@ async fn the_meeting_ai_job_on_the_migrated_schema() {
     audio_that_is_not_mp3_fails_the_transcription_and_charges_nothing(&dbs).await;
     a_stored_transcript_is_summarized_and_charged_with_the_run_id(&dbs).await;
     a_summary_without_a_completed_transcript_fails(&dbs).await;
+    the_plans_minutes_come_before_the_wallet(&dbs).await;
 }

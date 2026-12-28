@@ -1100,6 +1100,14 @@ pub(crate) async fn handle_recording_status(
         .map_err(|e| e.to_string())?;
 
     if rtk_status == "UPLOADED" {
+        crate::billing::count_recording(
+            parts.cache(state).as_ref(),
+            parts.master(state).as_ref(),
+            &mapping.org_id,
+            &recording_id,
+            part["durationSeconds"].as_f64().unwrap_or(0.0),
+        )
+        .await;
         let params = json!({
             "orgId": mapping.org_id,
             "sessionId": session_id,

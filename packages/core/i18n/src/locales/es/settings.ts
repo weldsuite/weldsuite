@@ -859,15 +859,21 @@ export const settings = {
       tokensCharged: '{tokens} créditos gastados por encima de la asignación este mes',
       thenTokens: 'Después, {tokens} créditos por {block}',
       shadowNote: 'Solo se cuenta. Todavía no se cobra nada por esto.',
+      pricedNote: 'Solo se cuentan. Estos minutos se pagan con tus créditos, como hasta ahora.',
       empty: 'Todavía no se cuenta ningún uso.',
       meters: {
         workflow_runs: 'Ejecuciones de flujos de trabajo',
         sign_requests: 'Solicitudes de firma',
         emails: 'Correos enviados',
         form_responses: 'Respuestas de formularios',
+        transcription_minutes: 'Minutos de transcripción de reuniones',
+        recording_minutes: 'Minutos de grabación de reuniones',
+        call_minutes: 'Minutos de llamadas',
+        agent_browser_minutes: 'Minutos de navegador de los agentes',
       },
       meterHints: {
         workflow_runs: 'incluidas las secuencias de CRM',
+        call_minutes: 'en la aplicación, entrantes y a números con la tarifa estándar',
       },
     },
     usageLimit: {

@@ -7,6 +7,7 @@ import {
   formatUsagePeriod,
   meterHint,
   meterLabel,
+  meterModeNote,
   meterPercent,
   meterTone,
 } from './usage-meters';
@@ -14,15 +15,16 @@ import {
 const t = en.settings.billing.usageMeters;
 
 describe('meter words', () => {
-  it('names the four meters and falls back to the key', () => {
+  it('names the meters and falls back to the key', () => {
     expect(meterLabel(t, 'workflow_runs')).toBe('Workflow runs');
     expect(meterLabel(t, 'sign_requests')).toBe('Signature requests');
     expect(meterLabel(t, 'emails')).toBe('Emails sent');
     expect(meterLabel(t, 'form_responses')).toBe('Form responses');
-    expect(meterLabel(t, 'call_minutes')).toBe('call_minutes');
+    expect(meterLabel(t, 'call_minutes')).toBe('Call minutes');
+    expect(meterLabel(t, 'secret_reads')).toBe('secret_reads');
   });
 
-  it('has a hint for workflow runs only', () => {
+  it('has a hint for some meters only', () => {
     expect(meterHint(t, 'workflow_runs')).toBe('including CRM sequences');
     expect(meterHint(t, 'emails')).toBeNull();
   });
@@ -67,6 +69,23 @@ describe('formatThenTokens', () => {
     expect(formatThenTokens(t, 'emails', { ...allowances, pastAllowance: 'stop' }, 'en-US')).toBeNull();
     expect(formatThenTokens(t, 'form_responses', allowances, 'en-US')).toBeNull();
     expect(formatThenTokens(t, 'emails', undefined, 'en-US')).toBeNull();
+  });
+});
+
+describe('meters with their own price per minute', () => {
+  const allowances = {
+    pastAllowance: 'spend' as const,
+    meters: [{ meter: 'call_minutes' as const, perSeat: 100, perWorkspace: null, allowance: 300, block: 1, tokensPerBlock: 3 }],
+  };
+
+  it('says they are paid as before while only counted', () => {
+    expect(meterModeNote(t, { meter: 'call_minutes', mode: 'shadow' })).toBe(t.pricedNote);
+    expect(meterModeNote(t, { meter: 'emails', mode: 'shadow' })).toBe(t.shadowNote);
+    expect(meterModeNote(t, { meter: 'call_minutes', mode: 'enforce' })).toBeNull();
+  });
+
+  it('names no block price for them', () => {
+    expect(formatThenTokens(t, 'call_minutes', allowances, 'en-US')).toBeNull();
   });
 });
 

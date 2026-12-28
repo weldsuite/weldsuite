@@ -40,6 +40,13 @@ export const PLAN_METERS = [
 ] as const;
 export type PlanMeter = (typeof PLAN_METERS)[number];
 
+/**
+ * Meters whose use has its own price per minute, paid from the wallet as it
+ * is made (a call at the destination's rate). The allowance comes first; a
+ * block price for them in a plan isn't used.
+ */
+export const PRICED_METERS: ReadonlySet<string> = new Set<PlanMeter>(['transcription_minutes', 'call_minutes']);
+
 /** Count limits, checked when something is created (plan phase 5). */
 export const PLAN_COUNTS = [
   'custom_email_domains',

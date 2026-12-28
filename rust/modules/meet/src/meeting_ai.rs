@@ -33,6 +33,7 @@ use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_ai::{Ai, AiCall, Audio, ChatRequest, Feature, Task, Tier};
 use weldsuite_catalogs::entity_events::MEETING_SESSION_UPDATED;
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{BoxFuture, DynJobs, Job, JobContext, JobError, JobRequest, StepRetry, step};
@@ -421,7 +422,7 @@ impl MeetingAiJob {
                 .map_err(|error| JobError::failed(format!("{error:?}")))?;
             let master = master.ok_or_else(|| JobError::failed("no master database"))?;
             let credits = billing::charge(
-                master,
+                MeterContext::new(master, self.state.cache.as_ref()),
                 &workspace,
                 p.user(),
                 &Charge {

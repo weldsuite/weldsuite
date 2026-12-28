@@ -274,10 +274,14 @@
     },
     "kicker": "Gebruik",
     "meters": {
+      "agent_browser_minutes": "browserminuten van agents",
+      "call_minutes": "belminuten",
       "campaign_emails": "campagne-e-mails",
       "emails": "e-mails",
       "form_responses": "formulierreacties",
+      "recording_minutes": "opnameminuten van vergaderingen",
       "sign_requests": "handtekeningverzoeken",
+      "transcription_minutes": "transcriptieminuten van vergaderingen",
       "workflow_runs": "workflowuitvoeringen"
     },
     "near": {

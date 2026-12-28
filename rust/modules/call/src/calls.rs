@@ -18,12 +18,13 @@ use serde_json::{Map, Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::{CALL_CREATED, CALL_DELETED, CALL_UPDATED};
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Number, Presence, Text, js_date_iso, query_values};
 use weldsuite_kit::{ApiError, Created, CreditShortfall, Data, List, NoContent, Pagination};
 use weldsuite_schema::tenant::{desk_conversations, voip_calls, voip_phone_numbers};
 
-use crate::credits::{self, VOIP_CALL_PER_MINUTE};
+use crate::credits;
 use crate::desk_phone_messages::post_phone_message;
 use crate::livekit_calls::{self, PROVIDER, Route};
 use crate::{CallState, Caller, internal, js, validate};
@@ -458,6 +459,42 @@ pub(crate) async fn metering(
     }
 }
 
+/// Refuses a call at `rate` the workspace can't pay a minute of, from the
+/// plan's call minutes or the wallet. An unmetered workspace may call.
+async fn can_pay_a_minute(
+    state: &CallState,
+    caller: &Caller,
+    rate: credits::Hundredths,
+) -> Result<(), Box<Response>> {
+    let required = credits::cost_of(rate, 60);
+    if required <= 0 {
+        return Ok(());
+    }
+    let Some((master, workspace)) = metering(caller, state).await else {
+        return Ok(());
+    };
+    let (available, balance) = credits::check(&master, &workspace, required)
+        .await
+        .map_err(|error| Box::new(internal(&error, "Internal server error")))?;
+    if available {
+        return Ok(());
+    }
+    let cache = caller.cache(state);
+    let ctx = MeterContext::new(&master, cache.as_ref());
+    if credits::included_minutes(ctx, &workspace, rate).await > 0 {
+        return Ok(());
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let shortfall = CreditShortfall {
+        current_balance: Some(balance as f64),
+        required: Some(required as f64),
+        shortfall: Some((required - balance) as f64),
+    };
+    Err(Box::new(
+        ApiError::insufficient_credits(Some(shortfall)).into_response(),
+    ))
+}
+
 /// Whether `number` is a live number of the customer's own phone system that
 /// Telnyx has not verified as caller id: such a number is a caller id only once
 /// it is.
@@ -560,27 +597,14 @@ pub(crate) async fn create(
         Err(response) => return *response,
     };
     // A minute at the destination's rate on the media server, the flat rate otherwise.
-    let required = match &route {
-        Route::LiveKit(plan) => credits::cost_of(plan.rate, 60),
-        Route::Telnyx => VOIP_CALL_PER_MINUTE,
+    let rate = match &route {
+        Route::LiveKit(plan) => plan.rate,
+        Route::Telnyx => credits::FLAT_RATE,
     };
     if data.direction == "outbound"
-        && required > 0
-        && let Some((master, workspace)) = metering(&caller, &state).await
+        && let Err(response) = can_pay_a_minute(&state, &caller, rate).await
     {
-        match credits::check(&master, &workspace, required).await {
-            Ok((true, _)) => {}
-            Ok((false, balance)) => {
-                #[allow(clippy::cast_precision_loss)]
-                return ApiError::insufficient_credits(Some(CreditShortfall {
-                    current_balance: Some(balance as f64),
-                    required: Some(required as f64),
-                    shortfall: Some((required - balance) as f64),
-                }))
-                .into_response();
-            }
-            Err(error) => return internal(&error, "Internal server error"),
-        }
+        return *response;
     }
     on_route(&mut data, &route);
     // Click-to-call: the conversation the call is placed from must exist.
@@ -883,8 +907,9 @@ pub(crate) async fn update(
         && transaction.as_deref().is_none_or(str::is_empty)
         && let Some((master, workspace)) = metering(&caller, &state).await
     {
+        let cache = caller.cache(&state);
         match credits::settle_call(
-            &master,
+            MeterContext::new(&master, cache.as_ref()),
             &workspace,
             &id,
             duration_secs,

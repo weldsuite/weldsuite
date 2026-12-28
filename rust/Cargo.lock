@@ -10212,6 +10212,7 @@ dependencies = [
  "weldsuite-catalogs",
  "weldsuite-chat-domain",
  "weldsuite-connect",
+ "weldsuite-core-domain",
  "weldsuite-crm-domain",
  "weldsuite-db",
  "weldsuite-desk-domain",

@@ -79,11 +79,11 @@ describe('UsageMetersSection', () => {
       <UsageMetersSection
         period={period}
         allowances={allowances}
-        meters={[{ meter: 'call_minutes', used: 1, allowance: null, blocksCharged: 0, tokensCharged: 0, mode: 'shadow' }]}
+        meters={[{ meter: 'secret_reads', used: 1, allowance: null, blocksCharged: 0, tokensCharged: 0, mode: 'shadow' }]}
       />,
     );
     const list = screen.getByRole('list');
-    expect(within(list).getByText('call_minutes')).toBeTruthy();
+    expect(within(list).getByText('secret_reads')).toBeTruthy();
   });
 
   it('shows the empty and loading states', () => {

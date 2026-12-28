@@ -881,15 +881,21 @@ export const settings = {
         tokensCharged: '{tokens} credits besteed boven de bundel deze maand',
         thenTokens: 'Daarna {tokens} credits per {block}',
         shadowNote: 'Alleen geteld. Hiervoor wordt nog niets in rekening gebracht.',
+        pricedNote: 'Alleen geteld. Deze minuten worden zoals voorheen van je credits betaald.',
         empty: 'Er wordt nog geen verbruik geteld.',
         meters: {
           workflow_runs: 'Workflowuitvoeringen',
           sign_requests: 'Handtekeningverzoeken',
           emails: 'Verzonden e-mails',
           form_responses: 'Formulierreacties',
+          transcription_minutes: 'Transcriptieminuten van vergaderingen',
+          recording_minutes: 'Opnameminuten van vergaderingen',
+          call_minutes: 'Belminuten',
+          agent_browser_minutes: 'Browserminuten van agents',
         },
         meterHints: {
           workflow_runs: 'inclusief CRM-reeksen',
+          call_minutes: 'in de app, inkomend en naar nummers tegen het standaardtarief',
         },
       },
       usageLimit: {

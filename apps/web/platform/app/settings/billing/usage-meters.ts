@@ -5,7 +5,12 @@
  */
 
 import type { en } from '@weldsuite/i18n/locales/en';
-import type { PlanAllowances, PlanMeterAllowance, PlanMeterUsage } from '@weldsuite/app-api-client/schemas/plan-limits';
+import {
+  PRICED_METERS,
+  type PlanAllowances,
+  type PlanMeterAllowance,
+  type PlanMeterUsage,
+} from '@weldsuite/app-api-client/schemas/plan-limits';
 import { interpolate } from '@weldsuite/i18n/provider';
 
 export type UsageMeterStrings = typeof en.settings.billing.usageMeters;
@@ -54,11 +59,18 @@ export function formatThenTokens(
   allowances: Pick<PlanAllowances, 'pastAllowance' | 'meters'> | undefined,
   intl: string,
 ): string | null {
-  if (allowances?.pastAllowance !== 'spend') return null;
+  // Their price is the call's or the minute's own, not the plan's block price.
+  if (allowances?.pastAllowance !== 'spend' || PRICED_METERS.has(meter)) return null;
   const entry: PlanMeterAllowance | undefined = allowances.meters.find((row) => row.meter === meter);
   if (!entry || entry.tokensPerBlock <= 0) return null;
   const number = new Intl.NumberFormat(intl);
   return interpolate(t.thenTokens, { tokens: number.format(entry.tokensPerBlock), block: number.format(entry.block) });
+}
+
+/** The line under a meter that is only counted for now; `null` once the plan's rules apply. */
+export function meterModeNote(t: UsageMeterStrings, usage: Pick<PlanMeterUsage, 'meter' | 'mode'>): string | null {
+  if (usage.mode !== 'shadow') return null;
+  return PRICED_METERS.has(usage.meter) ? t.pricedNote : t.shadowNote;
 }
 
 /** "December 2026" for the month the usage was counted in (UTC, like the meters). */

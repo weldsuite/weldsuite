@@ -274,10 +274,14 @@
     },
     "kicker": "Usage",
     "meters": {
+      "agent_browser_minutes": "agent browser minutes",
+      "call_minutes": "call minutes",
       "campaign_emails": "campaign emails",
       "emails": "emails",
       "form_responses": "form responses",
+      "recording_minutes": "meeting recording minutes",
       "sign_requests": "signature requests",
+      "transcription_minutes": "meeting transcription minutes",
       "workflow_runs": "workflow runs"
     },
     "near": {

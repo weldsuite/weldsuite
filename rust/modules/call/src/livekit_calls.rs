@@ -14,6 +14,7 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::json;
 use weldsuite_catalogs::entity_events::CALL_UPDATED;
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::{ApiError, Created, CreditShortfall, Data};
 use weldsuite_ports::call_rooms::{CallMedia, CallParticipant, NewCallRoom, SipDial};
@@ -366,7 +367,10 @@ async fn longest(state: &CallState, caller: &Caller, to: &str) -> Result<u32, Re
     let (_, balance) = credits::check(&master, &workspace, required)
         .await
         .map_err(failed)?;
-    let secs = credits::covered_secs(balance, rate, MAX_DURATION_SECS);
+    let cache = caller.cache(state);
+    let ctx = MeterContext::new(&master, cache.as_ref());
+    let included = credits::included_minutes(ctx, &workspace, rate).await;
+    let secs = credits::covered_secs_with(included, balance, rate, MAX_DURATION_SECS);
     if secs == 0 {
         #[allow(clippy::cast_precision_loss)]
         return Err(ApiError::insufficient_credits(Some(CreditShortfall {

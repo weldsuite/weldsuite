@@ -885,15 +885,21 @@ export const settings = {
         tokensCharged: '{tokens} credits spent past the allowance this month',
         thenTokens: 'Then {tokens} credits per {block}',
         shadowNote: 'Counted only. Nothing is charged for this yet.',
+        pricedNote: 'Counted only. These minutes are paid from your credits, as before.',
         empty: 'No usage is counted yet.',
         meters: {
           workflow_runs: 'Workflow runs',
           sign_requests: 'Signature requests',
           emails: 'Emails sent',
           form_responses: 'Form responses',
+          transcription_minutes: 'Meeting transcription minutes',
+          recording_minutes: 'Meeting recording minutes',
+          call_minutes: 'Call minutes',
+          agent_browser_minutes: 'Agent browser minutes',
         },
         meterHints: {
           workflow_runs: 'including CRM sequences',
+          call_minutes: 'in the app, incoming, and to numbers at the standard rate',
         },
       },
       usageLimit: {

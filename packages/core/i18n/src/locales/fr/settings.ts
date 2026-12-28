@@ -859,15 +859,21 @@ export const settings = {
       tokensCharged: '{tokens} crédits dépensés au-delà du quota ce mois-ci',
       thenTokens: 'Ensuite, {tokens} crédits par {block}',
       shadowNote: 'Comptabilisé uniquement. Rien n’est encore facturé pour cela.',
+      pricedNote: 'Comptage uniquement. Ces minutes sont payées avec vos crédits, comme avant.',
       empty: 'Aucune utilisation n’est encore comptabilisée.',
       meters: {
         workflow_runs: 'Exécutions de workflows',
         sign_requests: 'Demandes de signature',
         emails: 'E-mails envoyés',
         form_responses: 'Réponses aux formulaires',
+        transcription_minutes: 'Minutes de transcription de réunions',
+        recording_minutes: 'Minutes d’enregistrement de réunions',
+        call_minutes: 'Minutes d’appel',
+        agent_browser_minutes: 'Minutes de navigateur des agents',
       },
       meterHints: {
         workflow_runs: 'séquences CRM comprises',
+        call_minutes: 'dans l’application, entrants et vers les numéros au tarif standard',
       },
     },
     usageLimit: {

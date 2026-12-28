@@ -40,6 +40,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{CALL_CREATED, CALL_UPDATED, EventName};
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_desk_domain::phone::{IngestPhone, ingest_desk_phone};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
@@ -878,7 +879,7 @@ impl InboundEvent<'_> {
             .as_deref()
             .unwrap_or(&self.call.user_id);
         credits::settle_call_at(
-            &master,
+            MeterContext::new(&master, self.state.cache.as_ref()),
             self.workspace_id,
             &self.call.id,
             duration,
@@ -1044,7 +1045,7 @@ impl InboundEvent<'_> {
                 };
                 Some(
                     credits::settle_call_keyed(
-                        &master,
+                        MeterContext::new(&master, self.state.cache.as_ref()),
                         self.workspace_id,
                         &self.call.id,
                         ":fwd",
