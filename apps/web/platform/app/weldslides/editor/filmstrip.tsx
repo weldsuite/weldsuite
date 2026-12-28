@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { EyeOff, Plus } from 'lucide-react';
 import type { SlideNode } from '@weldsuite/slides-engine';
 import { SlideView, useSlideDisplay } from '@weldsuite/slides-renderer';
@@ -7,7 +7,11 @@ import { PromptDialog } from '@weldsuite/ui/components/prompt-dialog';
 import { useI18n } from '@/lib/i18n/provider';
 import { useResolveSrc } from './editor-env';
 import { DesignStrip } from './design-strip';
+import { handleDeckKey, type KeyHooks } from './model/keyboard';
 import type { SlidesController } from './model/slides-controller';
+
+/** `data-slot` of the slide list: the clipboard keys work on the selected slides while it has the focus. */
+export const SLIDE_LIST = 'slide-list';
 
 /** Thumbnails follow the deck this long after the last change, so typing does not redraw every slide on every key. */
 const THUMB_DELAY_MS = 350;
@@ -22,12 +26,12 @@ function useDebounced<T>(value: T, ms: number): T {
 }
 
 /** The slides down the left, as thumbnails: select (Shift for a range, Ctrl for several), drag to reorder, sections, hidden marks and who is where. */
-export function Filmstrip({ controller: ctl, inSheet }: { controller: SlidesController; inSheet?: boolean }) {
+export function Filmstrip({ controller: ctl, keyHooks, inSheet }: { controller: SlidesController; keyHooks: KeyHooks; inSheet?: boolean }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
-  return ctl.masterMode ? <DesignStrip controller={ctl} inSheet={inSheet} /> : <SlideStrip controller={ctl} inSheet={inSheet} />;
+  return ctl.masterMode ? <DesignStrip controller={ctl} inSheet={inSheet} /> : <SlideStrip controller={ctl} keyHooks={keyHooks} inSheet={inSheet} />;
 }
 
-function SlideStrip({ controller: ctl, inSheet }: { controller: SlidesController; inSheet?: boolean }) {
+function SlideStrip({ controller: ctl, keyHooks, inSheet }: { controller: SlidesController; keyHooks: KeyHooks; inSheet?: boolean }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   const { t, format } = useI18n();
   const tf = t.weldslides.filmstrip;
@@ -36,6 +40,12 @@ function SlideStrip({ controller: ctl, inSheet }: { controller: SlidesController
   const [sectionFor, setSectionFor] = useState<SlideNode | null>(null);
   const thumbVersion = useDebounced(ctl.contentVersion, THUMB_DELAY_MS);
   const canEdit = !ctl.readOnly;
+  const list = useRef<HTMLUListElement>(null);
+
+  // The open slide stays in sight while the arrow keys walk the list.
+  useEffect(() => {
+    if (ctl.slideId) document.getElementById(`slide-${ctl.slideId}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [ctl.slideId]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const mod = e.ctrlKey || e.metaKey;
@@ -51,8 +61,12 @@ function SlideStrip({ controller: ctl, inSheet }: { controller: SlidesController
     else if (mod && e.key.toLowerCase() === 'd' && canEdit) ctl.duplicateSlides();
     else if (e.key === 'Enter') ctl.returnFocus();
     else if (mod && e.key.toLowerCase() === 'm' && canEdit) ctl.addSlide();
+    else if (mod && e.key.toLowerCase() === 'z' && canEdit) {
+      if (e.shiftKey) ctl.redo();
+      else ctl.undo();
+    } else if (mod && e.key.toLowerCase() === 'y' && canEdit) ctl.redo();
     else if (mod && e.key.toLowerCase() === 'a') ctl.selectedSlides = slides.map((s) => s.id);
-    else return;
+    else if (!handleDeckKey(ctl, e, keyHooks)) return;
     e.preventDefault();
     ctl.changed();
   };
@@ -67,6 +81,8 @@ function SlideStrip({ controller: ctl, inSheet }: { controller: SlidesController
   return (
     <nav className={inSheet ? 'flex w-full min-h-0 flex-1 flex-col' : 'hidden w-52 shrink-0 flex-col border-r bg-muted/30 md:flex'} aria-label={tf.label} data-slot="filmstrip">
       <ul
+        ref={list}
+        data-slot={SLIDE_LIST}
         role="listbox"
         aria-multiselectable
         aria-label={tf.label}
@@ -127,7 +143,9 @@ function SlideStrip({ controller: ctl, inSheet }: { controller: SlidesController
                     onDragEnd={() => setDrop(undefined)}
                     onClick={(e) => {
                       ctl.goToSlide(slide.id, { extend: e.shiftKey, toggle: e.ctrlKey || e.metaKey });
-                      ctl.returnFocus();
+                      // The list keeps the keys, so Delete, Ctrl+D and Ctrl+C work on the slide just clicked. The drawer closes: there the slide gets them.
+                      if (inSheet) ctl.returnFocus();
+                      else list.current?.focus({ preventScroll: true });
                     }}
                     onKeyDown={(e) => {
                       // The list takes the keys; Space on an option picks it as a click does.

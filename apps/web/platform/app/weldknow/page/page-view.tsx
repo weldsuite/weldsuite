@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useCan } from '@weldsuite/permissions/react';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { interpolate } from '@/lib/i18n/provider';
@@ -36,6 +37,7 @@ import {
   useUpdateKnowledgePageMeta,
   type KnowledgePage,
 } from '@/hooks/queries/use-knowledge-queries';
+import { isGoneError } from '@/lib/api/is-gone-error';
 import { DEFAULT_PAGE_TITLE } from './default-title';
 import { useLivePage, type LivePageState } from './use-live-page';
 import { VersionHistorySheet } from '../components/version-history-sheet';
@@ -126,7 +128,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const t = getTranslations('weldknow');
   const canUpdate = useCan('knowledge:update');
 
-  const { data: pageData, isLoading, isError } = useKnowledgePage(pageId);
+  const { data: pageData, isLoading, error: pageError, refetch: refetchPage } = useKnowledgePage(pageId);
   const { data: treeData } = useKnowledgePageTree();
   const { data: spacesData } = useKnowledgeSpaces();
 
@@ -157,6 +159,8 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const titleRef = useRef<HTMLTextAreaElement>(null);
   // The title as last loaded or saved, so a blur without changes saves nothing.
   const savedTitleRef = useRef('');
+  // The title as last typed, saved at once when the page is left before the autosave.
+  const typedTitleRef = useRef('');
   const autoFocusedPageRef = useRef<string | null>(null);
 
   // The selection toolbar's "Ask Agent" opens the agent with the
@@ -308,6 +312,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
       // One-line title: a pasted line break becomes a space.
       const value = raw.replaceAll(/\r?\n/g, ' ');
       setTitle(value);
+      typedTitleRef.current = value;
       if (titleSaveTimeout.current) clearTimeout(titleSaveTimeout.current);
       titleSaveTimeout.current = setTimeout(() => flushTitleSave(value), AUTOSAVE_DELAY_MS);
     },
@@ -458,7 +463,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   // Flush any pending saves when navigating away from this page.
   useEffect(() => {
     return () => {
-      if (titleSaveTimeout.current) clearTimeout(titleSaveTimeout.current);
+      if (titleSaveTimeout.current) flushTitleSave(typedTitleRef.current);
       if (liveSaveTimeout.current) saveLivePageRef.current(pageId);
       if (contentSaveTimeout.current) {
         clearTimeout(contentSaveTimeout.current);
@@ -494,7 +499,16 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
 
   if (isLoading) return <WeldKnowPageSkeleton />;
 
-  if (isError || !page) {
+  // A failed load says nothing about the page; a failed refetch leaves the open one alone.
+  if (!page && !isGoneError(pageError)) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <ErrorState onRetry={() => void refetchPage()} />
+      </div>
+    );
+  }
+
+  if (!page || isGoneError(pageError)) {
     // Same layout as WeldKnow's other empty screens: icon, title, description.
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 text-center px-6">

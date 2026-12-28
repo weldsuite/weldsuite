@@ -191,6 +191,38 @@ describe('fields step on a request', () => {
     expect(api.weldsign.templates.replaceFields).not.toHaveBeenCalled();
   });
 
+  describe('saving by itself', () => {
+    /** Places a signature field for the only signer. */
+    async function placeField(user: ReturnType<typeof userEvent.setup>) {
+      renderStep(detail({ recipientList: [ann] }));
+      await user.click(screen.getByRole('button', { name: tf.types.signature }));
+      fireEvent(screen.getByTestId('page').firstElementChild!, new MouseEvent('pointerdown', { bubbles: true, clientX: 120, clientY: 160 }));
+    }
+
+    it('saves shortly after a change, keeps the field selected, and updates it on the next save', async () => {
+      api.weldsign.replaceFields.mockImplementation(async (_id: string, body: { fields: SignFieldDto[] }) => ({ data: body.fields.map((f) => ({ ...f, id: 'sgf_9' })) }));
+      const user = userEvent.setup();
+      await placeField(user);
+      await waitFor(() => expect(api.weldsign.replaceFields).toHaveBeenCalledTimes(1), { timeout: 4000 });
+      await waitFor(() => expect(screen.queryByText(tf.unsaved)).toBeNull());
+
+      await user.click(screen.getByRole('switch'));
+      await user.click(screen.getByRole('button', { name: tf.save }));
+      await waitFor(() => expect(api.weldsign.replaceFields).toHaveBeenCalledTimes(2));
+      expect(api.weldsign.replaceFields.mock.calls[1]![1].fields).toEqual([expect.objectContaining({ id: 'sgf_9', required: false })]);
+    }, 10_000);
+
+    it('asks before the tab closes while something is unsaved, and saves it', async () => {
+      api.weldsign.replaceFields.mockResolvedValue({ data: [] });
+      const user = userEvent.setup();
+      await placeField(user);
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      await waitFor(() => expect(api.weldsign.replaceFields).toHaveBeenCalledTimes(1));
+    });
+  });
+
   describe('when the request changes elsewhere', () => {
     const view = (step: SignEnvelopeDetail, client: QueryClient) => (
       <QueryClientProvider client={client}>

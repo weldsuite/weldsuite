@@ -22,10 +22,11 @@ import {
   type Guide,
   type Handle,
 } from './model/geometry';
-import { copySelection, CLIP_TYPE, parseClip, pasteCopied, pasteIntoText, pasteText, rememberClip } from './model/clipboard';
+import { copySelection, copySlides, CLIP_TYPE, parseClip, parseSlides, pasteCopied, pasteIntoText, pasteText, rememberClip } from './model/clipboard';
 import { CanvasContextMenu, type CanvasMenuActions } from './context-menu';
 import { cropByHandle, keepInPlace, panCrop, fullSize, NO_CROP, type CropBox } from './model/crop';
 import { cellAtPoint, cellBoxes, cellTextLayout, normalizeRange } from './model/table-edit';
+import { SLIDE_LIST } from './filmstrip';
 import { usePageDisplay } from './use-page-display';
 import { handleKey, type KeyHooks } from './model/keyboard';
 import type { SlidesController } from './model/slides-controller';
@@ -64,6 +65,9 @@ const NONE: Transient = { guides: [], marquee: null };
  * events through it.
  */
 const fromSlide = (e: React.PointerEvent<HTMLElement>) => e.currentTarget.contains(e.target as Node);
+
+/** A clipboard event of React or of the document. */
+type ClipboardLike = Pick<ClipboardEvent, 'preventDefault'> & { clipboardData: DataTransfer | null };
 
 /**
  * The open slide, big: the slide's own rendering with the editing layer on
@@ -451,7 +455,8 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     if (text && ctl.editing && !ctl.readOnly) ctl.typeText(text);
   };
 
-  const onCopy = (e: React.ClipboardEvent, cut: boolean) => {
+  const onCopy = (e: ClipboardLike, cut: boolean) => {
+    if (!e.clipboardData) return;
     if (ctl.editing) {
       const text = ctl.selectedText();
       if (!text) return;
@@ -470,7 +475,8 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     if (cut && !ctl.readOnly) ctl.deleteSelected();
   };
 
-  const onPaste = (e: React.ClipboardEvent) => {
+  const onPaste = (e: ClipboardLike) => {
+    if (!e.clipboardData) return;
     e.preventDefault();
     if (ctl.readOnly) return;
     const files = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
@@ -479,6 +485,11 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
       return;
     }
     const json = e.clipboardData.getData(CLIP_TYPE);
+    const slides = !ctl.editing && json ? parseSlides(json) : null;
+    if (slides) {
+      ctl.pasteSlides(slides);
+      return;
+    }
     const copied = !ctl.editing && json ? parseClip(json) : null;
     if (copied) {
       pasted.current = { json, times: pasted.current.json === json ? pasted.current.times + 1 : 1 };
@@ -489,6 +500,33 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
     if (ctl.editing) pasteIntoText(ctl, text);
     else pasteText(ctl, text);
   };
+
+  // With the focus in the slide list, Copy takes the slides selected there; Paste works as on the slide.
+  const listClipboard = useRef<(e: ClipboardEvent) => void>(() => undefined);
+  useLayoutEffect(() => {
+    listClipboard.current = (e) => {
+      if (!document.activeElement?.closest(`[data-slot="${SLIDE_LIST}"]`)) return;
+      if (e.type === 'paste') {
+        if (ctl.editing) ctl.stopEditing();
+        onPaste(e);
+        return;
+      }
+      if (!e.clipboardData || !ctl.selectedSlides.length) return;
+      const json = copySlides(ctl);
+      e.clipboardData.setData(CLIP_TYPE, json);
+      e.preventDefault();
+      rememberClip(json);
+    };
+  });
+  useEffect(() => {
+    const listener = (e: ClipboardEvent) => listClipboard.current(e);
+    document.addEventListener('copy', listener);
+    document.addEventListener('paste', listener);
+    return () => {
+      document.removeEventListener('copy', listener);
+      document.removeEventListener('paste', listener);
+    };
+  }, []);
 
   const onDrop = (e: React.DragEvent) => {
     const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));

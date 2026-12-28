@@ -113,6 +113,7 @@ export const welddocs = {
   },
 
   toolbar: {
+    more: 'More',
     undo: 'Undo (Ctrl+Z)',
     redo: 'Redo (Ctrl+Y)',
     zoom: 'Zoom',

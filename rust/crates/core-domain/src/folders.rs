@@ -19,8 +19,8 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::drive_access::{
-    DriveAccessIndex, DriveFileRef, DriveFolderRef, can_edit, file_role, folder_role,
-    moved_item_access, new_item_access,
+    DriveAccessIndex, DriveFileRef, DriveFolderRef, DriveGeneralAccess, asked_item_access,
+    can_edit, file_role, folder_role, moved_item_access,
 };
 use crate::files::{Change, js, timestamp_of};
 
@@ -168,6 +168,8 @@ pub struct NewFolder {
     pub color: Option<String>,
     pub icon: Option<String>,
     pub created_by_id: Option<String>,
+    /// Who else may open it; `None` for the default.
+    pub general_access: Option<DriveGeneralAccess>,
 }
 
 fn truthy(value: Option<&String>) -> Option<&str> {
@@ -179,7 +181,7 @@ pub async fn create_folder(db: &PgPool, folder: &NewFolder, now: &str) -> Result
     let id = generate_id("fld");
     let text = |value: Option<&String>| truthy(value).map(str::to_owned);
     let now = timestamp_of(now)?;
-    let general_access = new_item_access(db, folder.parent_id.as_deref());
+    let general_access = asked_item_access(db, folder.general_access, folder.parent_id.as_deref());
     let db = orm(db);
     folders_table::Entity::insert(folders_table::ActiveModel {
         id: Set(id.clone()),

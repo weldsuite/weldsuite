@@ -75,7 +75,8 @@ export function CreateSpaceDialog({ open, onOpenChange, space }: Readonly<Create
       if (isEdit && space) {
         await updateSpace.mutateAsync({
           id: space.id,
-          data: { name: name.trim(), description: description.trim() || undefined, visibility, ...defaultField },
+          // Sent when empty too: that removes the description.
+          data: { name: name.trim(), description: description.trim(), visibility, ...defaultField },
         });
         toast.success(t.space.updateSuccess);
       } else {

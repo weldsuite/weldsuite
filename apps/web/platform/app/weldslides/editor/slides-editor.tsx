@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
@@ -173,6 +173,12 @@ export function SlidesEditor({ controller: ctl, name, status, canRename, onRenam
   const roomForStrip = useMediaQuery('(min-width: 768px)');
   const phone = !useMediaQuery('(min-width: 640px)');
   const [stripOpen, setStripOpen] = useState(false);
+  // On a narrow screen the panel would cover the slide: it starts closed there, and opens when it is asked for.
+  const [panelOverSlide, setPanelOverSlide] = useState(false);
+  useLayoutEffect(() => {
+    if (!roomForPanel) ctl.closePanel();
+    setPanelOverSlide(!roomForPanel);
+  }, [ctl, roomForPanel]);
   useEffect(() => {
     ctl.setCompact(phone);
     return () => ctl.setCompact(false);
@@ -252,7 +258,7 @@ export function SlidesEditor({ controller: ctl, name, status, canRename, onRenam
               </div>
             )}
             <div className="flex min-h-0 flex-1">
-              <Filmstrip controller={ctl} />
+              <Filmstrip controller={ctl} keyHooks={keyHooks} />
               <div className="relative flex min-w-0 flex-1 flex-col bg-muted/40">
                 <SlideCanvas controller={ctl} keyHooks={keyHooks} onFiles={(files) => void insertPictures(files)} menuActions={menuActions} />
                 {ctl.find && !ctl.masterMode && <FindBar controller={ctl} />}
@@ -269,12 +275,12 @@ export function SlidesEditor({ controller: ctl, name, status, canRename, onRenam
                   <SheetDescription className="sr-only">{tw.filmstrip.label}</SheetDescription>
                 </SheetHeader>
                 <div className="flex min-h-0 flex-1 flex-col">
-                  <Filmstrip controller={ctl} inSheet />
+                  <Filmstrip controller={ctl} keyHooks={keyHooks} inSheet />
                 </div>
               </SheetContent>
             </Sheet>
           )}
-          {!roomForPanel && panel && (
+          {!roomForPanel && panelOverSlide && panel && (
             <Sheet open onOpenChange={(open) => !open && ctl.setPanel(null)}>
               <SheetContent side="right" className="flex w-80 max-w-[90vw] flex-col gap-0 p-0">
                 <SheetHeader className="sr-only">

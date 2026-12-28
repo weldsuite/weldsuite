@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement, Ref } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
+import { ApiError } from '@weldsuite/api-client';
 import type { KnowPeer } from '@weldsuite/know-domain/protocol';
 import PageView from './page-view';
 import type { LivePageEvents, LivePageState } from './use-live-page';
@@ -18,6 +19,8 @@ type Page = {
 };
 
 let page: Page;
+let pageError: Error | null = null;
+const refetchPage = vi.fn();
 const updateMetaMutate = vi.fn();
 const saveContentMutate = vi.fn();
 const fakeEditor = {
@@ -123,7 +126,7 @@ vi.mock('@/components/block-editor/heading-outline', () => ({
 }));
 
 vi.mock('@/hooks/queries/use-knowledge-queries', () => ({
-  useKnowledgePage: () => ({ data: { data: page }, isLoading: false, isError: false }),
+  useKnowledgePage: () => ({ data: pageError ? undefined : { data: page }, isLoading: false, error: pageError, refetch: refetchPage }),
   useKnowledgePageTree: () => ({ data: { data: [] } }),
   useKnowledgeSpaces: () => ({
     data: { data: [{ id: 'ks_1', canWrite: true, isMember: true, kind: 'team', visibility: 'open' }] },
@@ -160,6 +163,14 @@ describe('WeldKnow page title', () => {
 
     expect(titleField().value).toBe('');
     expect(document.activeElement).toBe(titleField());
+  });
+
+  it('saves a title still waiting when the page is closed', () => {
+    const { unmount } = render(<PageView pageId="kpag_1" />);
+    fireEvent.change(titleField(), { target: { value: 'Day One' } });
+    unmount();
+
+    expect(updateMetaMutate).toHaveBeenCalledExactlyOnceWith({ id: 'kpag_1', data: { title: 'Day One' } }, expect.anything());
   });
 
   it('treats the translated placeholder saved by older clients as no title', () => {
@@ -282,6 +293,28 @@ describe('WeldKnow page title', () => {
     expect(titleField().readOnly).toBe(true);
     expect(titleField().disabled).toBe(false);
     expect(document.activeElement).not.toBe(titleField());
+  });
+});
+
+describe('WeldKnow page that does not open', () => {
+  afterEach(() => {
+    pageError = null;
+  });
+
+  it('offers to try again when it could not be loaded', () => {
+    pageError = new ApiError('Service unavailable', 503);
+    render(<PageView pageId="kpag_1" />);
+
+    expect(screen.queryByText(en.weldknow.page.notFound)).toBeNull();
+    fireEvent.click(screen.getByRole('button'));
+    expect(refetchPage).toHaveBeenCalledOnce();
+  });
+
+  it('says a page that is gone is not there', () => {
+    pageError = new ApiError('Not found', 404);
+    render(<PageView pageId="kpag_1" />);
+
+    expect(screen.getByText(en.weldknow.page.notFound)).toBeTruthy();
   });
 });
 

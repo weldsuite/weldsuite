@@ -237,7 +237,8 @@ fn higher(a: Option<DriveRole>, b: Option<DriveRole>) -> Option<DriveRole> {
     }
 }
 
-fn stricter(a: DriveGeneralAccess, b: DriveGeneralAccess) -> DriveGeneralAccess {
+/// The setting of the two that opens an item to fewer people.
+pub fn stricter(a: DriveGeneralAccess, b: DriveGeneralAccess) -> DriveGeneralAccess {
     if a.rank() <= b.rank() { a } else { b }
 }
 
@@ -423,6 +424,19 @@ pub fn effective_general_access(
 pub fn new_item_access(db: &PgPool, parent_id: Option<&str>) -> Option<DriveGeneralAccess> {
     let in_my_drive = parent_id.is_none_or(str::is_empty);
     (in_my_drive && is_personal_workspace(db)).then_some(DriveGeneralAccess::Restricted)
+}
+
+/// The general access to store on a new item that asks for `asked`: never
+/// more open than [`new_item_access`].
+pub(crate) fn asked_item_access(
+    db: &PgPool,
+    asked: Option<DriveGeneralAccess>,
+    parent_id: Option<&str>,
+) -> Option<DriveGeneralAccess> {
+    match (asked, new_item_access(db, parent_id)) {
+        (Some(asked), Some(default)) => Some(stricter(asked, default)),
+        (asked, default) => asked.or(default),
+    }
 }
 
 /// The general access to store on an item that moves from `from` to `to`, or

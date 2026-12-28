@@ -15,12 +15,14 @@ import {
   caretAt,
   caretRect,
   cellOf,
+  cellStoryAt,
   clearFormatting,
   commonParagraphStyle,
   deleteBackward,
   deleteForward,
   deleteSelection,
   findAll,
+  findTable,
   footnoteStoryId,
   formatParagraphs,
   formatText,
@@ -85,6 +87,7 @@ import {
   type HeaderKind,
   type ListKind,
   type Match,
+  type ObjectData,
   type Op,
   type PageLayout,
   type Reviewer,
@@ -98,6 +101,7 @@ import {
   type TextMeasurer,
   type TextStylePatch,
 } from '@weldsuite/docs-engine';
+import { zoomBesideCards } from './canvas-layout';
 import { copyFragment, readClipboard, type ClipboardPayload } from './clipboard';
 import { leaveCell, moveToCell } from './table-actions';
 
@@ -182,7 +186,9 @@ export class DocController {
   /** A new comment being written, on this range. */
   draft: DocSelection | null = null;
   private threadCache: { version: number; threads: Thread[] } | null = null;
-  zoom = 1;
+  /** Set once someone picks a zoom; until then the pages follow the room there is ({@link zoom}). */
+  private pickedZoom: number | null = null;
+  private canvasWidth = 0;
   showRuler = true;
   showOutline = false;
   /** Bumped on every change; the React snapshot. */
@@ -513,7 +519,8 @@ export class DocController {
   /**
    * The position a line (or a page) above or below the caret, at the same x.
    * Without Shift it may be in another story of the page's flow (between the
-   * body and its table cells); a selection stays in its story.
+   * body and its table cells); a selection stays in its story, and takes a
+   * table on its way whole.
    */
   private vertical(dir: 1 | -1, byPage: boolean, extend: boolean): CaretSpot | null {
     const sel = this.selection;
@@ -550,6 +557,11 @@ export class DocController {
       const hit = hitTest(this.layout, pageIndex, x, y + dir * gap);
       if (!hit) return null;
       if (hit.story === sel.story && hit.pos === sel.head) continue;
+      const past = extend ? pastTable(this.doc, hit.story, sel.story, dir) : null;
+      if (past !== null) {
+        if (past === sel.head) continue;
+        return { story: sel.story, pos: past, affinity: 'forward' };
+      }
       const reachable = hit.story === sel.story || (!extend && inFlow(hit.story) && inFlow(sel.story));
       return reachable ? { story: hit.story, pos: hit.pos, affinity: hit.affinity } : null;
     }
@@ -870,9 +882,26 @@ export class DocController {
     this.apply({ type: 'setDocProps', patch: { pageless: pageless || null } }, { keepPending: true });
   }
 
+  /**
+   * How large the pages are drawn. Until a zoom is picked that is 100%, or
+   * less where the comment cards would otherwise not fit beside the pages.
+   */
+  get zoom(): number {
+    if (this.pickedZoom !== null) return this.pickedZoom;
+    if (!this.canvasWidth || !this.cardsShown()) return 1;
+    return zoomBesideCards(this.canvasWidth, Math.max(...this.pages.map((p) => p.width)));
+  }
+
   setZoom(zoom: number): void {
-    this.zoom = Math.max(0.25, Math.min(4, zoom));
+    this.pickedZoom = Math.max(0.25, Math.min(4, zoom));
     this.emit();
+  }
+
+  /** The view tells how wide the area is that the pages are in. */
+  setCanvasWidth(width: number): void {
+    const before = this.zoom;
+    this.canvasWidth = width;
+    if (this.zoom !== before) this.emit();
   }
 
   setView(patch: { showRuler?: boolean; showOutline?: boolean }): void {
@@ -1134,9 +1163,9 @@ export class DocController {
   stats(selectionOnly = false): DocumentStats {
     if (selectionOnly && !isCollapsed(this.selection)) {
       const { from, to } = selectionRange(this.selection);
-      return textStats(this.doc.stories.get(this.selection.story)!.text(from, to));
+      return textStats(textWithTables(this.doc, this.selection.story, from, to));
     }
-    return textStats(this.doc.body.text());
+    return textStats(textWithTables(this.doc, BODY, 0, this.doc.body.length));
   }
 
   /** Headings in the body, for the outline. */
@@ -1211,6 +1240,55 @@ function toModel(source: DocSnapshot | DocModel | null): DocModel {
 }
 
 /** The body and its table cells: one flow of text the caret moves through with the arrow keys. */
+/**
+ * The text of a range with that of the tables in it, each cell as paragraphs
+ * of its own. The cells a merged cell covers do not show, so they are left out.
+ */
+function textWithTables(doc: DocModel, storyId: string, from: number, to: number): string {
+  const story = doc.stories.get(storyId)!;
+  let out = story.text(from, to);
+  story.forEachAttr(from, to, (pos, attr) => {
+    const object = attr as ObjectData;
+    if (story.charAt(pos) !== OBJECT || object.kind !== 'table') return;
+    const table = doc.tables.get(object.id);
+    if (!table) return;
+    const cells = new Set<string>();
+    for (let row = 0; row < table.rows.length; row++) {
+      for (let col = 0; col < table.cols.length; col++) {
+        const cell = cellStoryAt(doc, object.id, row, col);
+        if (cell) cells.add(cell);
+      }
+    }
+    for (const id of cells) {
+      const cell = doc.stories.get(id);
+      if (cell) out += PARA + textWithTables(doc, id, 0, cell.length);
+    }
+  });
+  return out;
+}
+
+/**
+ * Where a selection in `story` goes that meets the table `cell` is in: just
+ * past the table (after it going down, before it going up). Null when that
+ * is not a table of the story.
+ */
+function pastTable(doc: DocModel, cell: string, story: string, dir: 1 | -1): number | null {
+  let at = cell;
+  while (at !== story) {
+    const ref = cellOf(doc, at);
+    const where = ref && findTable(doc, ref.tableId);
+    if (!where) return null;
+    // A table in a cell of this one: look at the table around it.
+    if (where.story !== story) {
+      at = where.story;
+      continue;
+    }
+    // The table has a paragraph of its own: its mark goes along.
+    return dir > 0 ? Math.min(where.pos + 2, doc.stories.get(story)!.length - 1) : where.pos;
+  }
+  return null;
+}
+
 function inFlow(story: string): boolean {
   return story === BODY || story.startsWith('cell:');
 }

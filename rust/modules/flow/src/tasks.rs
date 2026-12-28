@@ -1181,6 +1181,7 @@ async fn add_attachment(
                 entity_id: Some(id.clone()),
                 metadata: None,
                 uploaded_by_id: user,
+                general_access: None,
             },
             &now(),
         )

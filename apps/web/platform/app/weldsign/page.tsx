@@ -142,7 +142,7 @@ export default function WeldSignHome() {
         searchFields={['title']}
         searchPlaceholder={th.searchPlaceholder}
         leftActionButtons={
-          <div role="tablist" aria-label={th.title} className="flex flex-wrap items-center gap-1">
+          <div role="tablist" aria-label={th.title} className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
             {SIGN_ENVELOPE_FOLDERS.map((value) => (
               <button
                 key={value}
@@ -151,7 +151,7 @@ export default function WeldSignHome() {
                 aria-selected={folder === value}
                 onClick={() => setFolder(value)}
                 className={cn(
-                  'rounded-md px-2.5 py-1 text-sm transition-colors',
+                  'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-sm transition-colors',
                   folder === value ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >

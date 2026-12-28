@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useChannels } from '@/hooks/queries/use-weldchat-queries';
 import { ChatHomeSkeleton } from './skeletons';
 import { useI18n } from '@/lib/i18n/provider';
@@ -26,7 +27,7 @@ export default function ChatPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const router = useRouter();
-  const { data, isLoading } = useChannels();
+  const { data, isLoading, isError, refetch } = useChannels();
   // Reopen the page the user last had open here; a deep link to a WeldChat page
   // never comes through this route, so it always wins.
   const lastPage = useLastWeldChatPage();
@@ -68,6 +69,14 @@ export default function ChatPage() {
     return (
       <div ref={pageRef} className="flex min-h-0 flex-1">
         <ChatHomeSkeleton />
+      </div>
+    );
+  }
+
+  if (isError && !data) {
+    return (
+      <div ref={pageRef} className="flex h-full items-center justify-center p-6">
+        <ErrorState onRetry={() => void refetch()} />
       </div>
     );
   }

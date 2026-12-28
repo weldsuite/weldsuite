@@ -67,7 +67,7 @@ function readClip(ctl: SheetController, range: Range, cut: boolean, rows: number
     for (let col = range.c1; col <= range.c2; col++) {
       const display = ctl.displayText(row, col).text;
       texts.push(tsvField(display));
-      tds.push(`<td>${escapeHtml(display)}</td>`);
+      tds.push(`<td>${escapeHtml(display).replace(/\n/g, '<br>')}</td>`);
       const cell = sheet.cells.get(row, col);
       clipRow.push({ content: contentOf(cell), style: cell?.s ?? null, value: ctl.engine.getValue(sheet.id, row, col) });
     }
@@ -90,7 +90,7 @@ export function moveCells(ctl: SheetController, source: Range, top: number, left
   const rows = Array.from({ length: source.r2 - source.r1 + 1 }, (_, i) => source.r1 + i);
   const clip = readClip(ctl, source, !copy, rows);
   const target = { r1: top, c1: left, r2: top + source.r2 - source.r1, c2: left + source.c2 - source.c1 };
-  ctl.apply(internalPaste(ctl, clip, rows.map((_, i) => top + i), left, target, false, ctl.sheet));
+  ctl.apply(internalPaste(ctl, clip, rows.map((_, i) => top + i), left, target.c2 - left + 1, false, ctl.sheet));
   const active = { row: top + ctl.selection.active.row - source.r1, col: left + ctl.selection.active.col - source.c1 };
   ctl.select({ ranges: [target], active, anchor: { row: top, col: left } });
 }
@@ -111,9 +111,10 @@ function escapeHtml(s: string): string {
 
 /**
  * Pastes clipboard contents at the selection, into the rows that show: the
- * ones a filter hides are passed over. `valuesOnly` (Ctrl+Shift+V) pastes
- * what cells show, without formulas or formatting. What was pasted is
- * selected afterwards.
+ * ones a filter hides are passed over. A block repeats to fill a selection it
+ * fits into a whole number of times. `valuesOnly` (Ctrl+Shift+V) pastes what
+ * cells show, without formulas or formatting. What was pasted is selected
+ * afterwards.
  */
 export function pasteInto(ctl: SheetController, text: string, html: string | null, valuesOnly = false): void {
   const target = primaryRange(ctl.selection);
@@ -125,11 +126,13 @@ export function pasteInto(ctl: SheetController, text: string, html: string | nul
   const height = internal ? internal.cells.length : grid.length;
   const width = internal ? (internal.cells[0]?.length ?? 0) : grid.reduce((n, line) => Math.max(n, line.length), 0);
   if (height === 0 || width === 0) return;
-  const into = shownRowsFrom(ctl.sheet.rows, top, height);
+  const tiled = tiles(ctl, target, height, width, internal?.cut === true);
+  const into = tiled ? tiled.rows : shownRowsFrom(ctl.sheet.rows, top, height);
+  const cols = tiled ? tiled.cols : width;
   const bottom = into.at(-1)!;
-  const right = left + width - 1;
+  const right = left + cols - 1;
   const size = grownGrid(ctl, bottom + 1, right + 1);
-  const op = internal ? internalPaste(ctl, internal, into, left, target, valuesOnly, size) : externalPaste(ctl, grid, into, left, size);
+  const op = internal ? internalPaste(ctl, internal, into, left, cols, valuesOnly, size) : externalPaste(ctl, grid, into, left, cols, size);
   // Pasting a copy leaves its outline up (a cut is spent); any other edit clears it.
   const kept = internal?.cut && !valuesOnly ? null : ctl.copied;
   ctl.apply(withGrowth(ctl, op, size));
@@ -140,6 +143,33 @@ export function pasteInto(ctl: SheetController, text: string, html: string | nul
     anchor: { row: into[0]!, col: left },
   });
   if (internal?.cut && !valuesOnly) lastCopy = null;
+}
+
+/**
+ * The rows and the number of columns a copied block repeats over in the
+ * selection, as in Excel and Google Sheets: along a side it fits into a whole
+ * number of times, or that is one cell long. Null when it is pasted once: it
+ * does not fit both ways, or was cut. Along whole rows and columns only a
+ * single row or cell repeats, because the copy of a whole column holds no more
+ * than its used part.
+ */
+function tiles(ctl: SheetController, target: Range, height: number, width: number, cut: boolean): { rows: number[]; cols: number } | null {
+  const single = height === 1 && width === 1;
+  if (cut && !single) return null;
+  const { rowCount, colCount } = ctl.sheet;
+  const wholeColumns = target.r1 === 0 && target.r2 >= rowCount - 1;
+  const wholeRows = target.c1 === 0 && target.c2 >= colCount - 1;
+  const rows = shownRows(ctl.sheet.rows, target.r1, Math.min(target.r2, rowCount - 1));
+  const cols = Math.min(target.c2, colCount - 1) - target.c1 + 1;
+  if (rows.length === 0) return null;
+  const fits = (selected: number, copied: number, whole: boolean) => selected % copied === 0 && (copied === 1 || !whole);
+  const down = fits(rows.length, height, wholeColumns);
+  const across = fits(cols, width, wholeRows);
+  if (!(down || rows.length === 1) || !(across || cols === 1)) return null;
+  return {
+    rows: down ? rows : shownRowsFrom(ctl.sheet.rows, target.r1, height),
+    cols: across ? cols : width,
+  };
 }
 
 /** The active sheet's size grown to hold `rows` rows and `cols` columns: a paste past the edge grows the sheet. */
@@ -179,19 +209,17 @@ function normalizeNewlines(s: string): string {
 }
 
 /**
- * A copy put down in the rows `into`, from column `left`. Formulas move
- * relatively; a single copied cell fills the whole target selection. Values
- * only: what the cells showed, no formulas or styles, and a cut leaves its
- * source.
+ * A copy put down in the rows `into` and `cols` columns from `left`, repeated
+ * where they are more than it holds. Formulas move relatively. Values only:
+ * what the cells showed, no formulas or styles, and a cut leaves its source.
  */
-function internalPaste(ctl: SheetController, clip: InternalClip, into: number[], left: number, target: Range, valuesOnly: boolean, grid: GridSize): Op {
+function internalPaste(ctl: SheetController, clip: InternalClip, into: number[], left: number, cols: number, valuesOnly: boolean, grid: GridSize): Op {
   const sheetId = ctl.activeSheetId;
   const height = clip.cells.length;
   const width = clip.cells[0]?.length ?? 0;
-  const fill = height === 1 && width === 1;
   const top = into[0]!;
-  const rows = fill ? shownRows(ctl.sheet.rows, top, Math.min(target.r2, grid.rowCount - 1)) : into.filter((row) => row < grid.rowCount);
-  const c2 = fill ? target.c2 : left + width - 1;
+  const rows = into.filter((row) => row < grid.rowCount);
+  const c2 = left + cols - 1;
   const contents: CellPatch[] = [];
   const styles: [number, number, string | null][] = [];
   // A cut within one sheet moves cells: references to them follow. Not when hidden rows split the block up, on either side.
@@ -294,24 +322,27 @@ function clearSource(ctl: SheetController, clip: InternalClip): Op {
   };
 }
 
-function externalPaste(ctl: SheetController, grid: string[][], into: number[], left: number, size: GridSize): Op {
+/** Text from elsewhere, in the rows `into` and `cols` columns from `left`, repeated where they are more than it holds. */
+function externalPaste(ctl: SheetController, grid: string[][], into: number[], left: number, cols: number, size: GridSize): Op {
   const cells: CellPatch[] = [];
   const formats: Op[] = [];
-  grid.forEach((line, i) => {
-    line.forEach((raw, j) => {
-      const row = into[i]!;
+  const width = grid.reduce((n, line) => Math.max(n, line.length), 0);
+  into.forEach((row, i) => {
+    const line = grid[i % grid.length]!;
+    for (let j = 0; j < cols; j++) {
+      const raw = line[j % width];
       const col = left + j;
-      if (row >= size.rowCount || col >= size.colCount) return;
+      if (raw === undefined || row >= size.rowCount || col >= size.colCount) continue;
       const parsed = parseInput(raw, { locale: ctl.options.locale });
       if (parsed.kind === 'formula') {
         cells.push([row, col, { f: delocalizeFormula(parsed.formula, ctl.options.formulaLocale) }]);
-        return;
+        continue;
       }
       cells.push([row, col, parsed.value === null ? null : { v: parsed.value }]);
       if (parsed.numFmt) {
         formats.push({ type: 'formatRanges', sheetId: ctl.activeSheetId, ranges: [{ r1: row, c1: col, r2: row, c2: col }], patch: { numFmt: parsed.numFmt } });
       }
-    });
+    }
   });
   return { type: 'batch', ops: [{ type: 'setCells', sheetId: ctl.activeSheetId, cells }, ...formats] };
 }
@@ -368,21 +399,72 @@ function readQuoted(s: string, start: number): { value: string; next: number } {
   return { value, next: i };
 }
 
-/** The first <table> of pasted HTML (Excel, Google Sheets, web pages), as text cells. */
+/** The most cells a merged cell of pasted HTML may span one way: a page can claim any number. */
+const MAX_SPAN = 1000;
+
+/**
+ * The first <table> of pasted HTML (Excel, Google Sheets, web pages), as text
+ * cells. A merged cell keeps its place: its text in the first cell, the others
+ * it covers empty, so what stands beside and below it stays in its own column.
+ */
 export function parseHtmlTable(html: string): string[][] | null {
   if (typeof DOMParser === 'undefined') return null;
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const table = doc.querySelector('table');
+  const table = new DOMParser().parseFromString(html, 'text/html').querySelector('table');
   if (!table) return null;
-  const out: string[][] = [];
-  for (const tr of Array.from(table.querySelectorAll('tr'))) {
-    const row: string[] = [];
-    for (const td of Array.from(tr.querySelectorAll('td,th'))) {
-      row.push((td.textContent ?? '').replace(/\u00a0/g, ' ').trim());
-      const span = Number(td.getAttribute('colspan') ?? 1);
-      for (let k = 1; k < span; k++) row.push('');
+  const trs = Array.from(table.rows);
+  const out: string[][] = trs.map(() => []);
+  trs.forEach((tr, r) => {
+    const row = out[r]!;
+    let col = 0;
+    for (const td of Array.from(tr.cells)) {
+      // Taken by a cell merged down from a row above.
+      while (row[col] !== undefined) col++;
+      const colSpan = spanOf(td, 'colspan', MAX_SPAN);
+      const rowSpan = spanOf(td, 'rowspan', trs.length - r);
+      for (let i = r; i < r + rowSpan; i++) {
+        for (let j = col; j < col + colSpan; j++) out[i]![j] ??= '';
+      }
+      row[col] = cellText(td);
+      col += colSpan;
     }
-    out.push(row);
-  }
-  return out.length ? out : null;
+  });
+  return out.length ? out.map((row) => Array.from(row, (text) => text ?? '')) : null;
+}
+
+function spanOf(td: Element, attribute: 'colspan' | 'rowspan', most: number): number {
+  const span = Number.parseInt(td.getAttribute(attribute) ?? '1', 10);
+  // rowspan="0" runs to the last row.
+  if (span === 0 && attribute === 'rowspan') return most;
+  return span > 1 ? Math.min(span, most) : 1;
+}
+
+const BLOCKS = new Set(['P', 'DIV', 'LI', 'UL', 'OL', 'TABLE', 'TR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE']);
+
+/** What a cell reads as: a line break for each <br> and between blocks, while line breaks in the HTML's own source are only spaces. */
+function cellText(td: Element): string {
+  let text = '';
+  const newLine = () => {
+    if (text.trim() !== '' && !text.endsWith('\n')) text += '\n';
+  };
+  const read = (node: Node) => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        text += (child.textContent ?? '').replace(/[ \t]*[\r\n][ \t\r\n]*/g, ' ');
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const tag = child.nodeName;
+        if (tag === 'BR') text += '\n';
+        else if (tag === 'STYLE' || tag === 'SCRIPT') continue;
+        else if (BLOCKS.has(tag)) {
+          newLine();
+          read(child);
+          newLine();
+        } else read(child);
+      }
+    }
+  };
+  read(td);
+  return text
+    .replace(/\u00a0/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .trim();
 }

@@ -4,6 +4,7 @@ import { POLL_KINDS, type Poll, type PollKind } from '@weldsuite/slides-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useI18n } from '@/lib/i18n/provider';
+import { useCloseAutoFocus } from '@/app/welddocs/editor/ui';
 import { MOD_LABEL, shortcutLabel } from '@/app/welddocs/editor/model/keyboard';
 import { AltTextDialog, ChartDataDialog, ChartDialog } from './chart-dialogs';
 import { layoutLabel } from './model/design';
@@ -51,9 +52,11 @@ export function EditorDialogs({ controller: ctl, pickMedia }: { controller: Slid
 }
 
 function Shell({ title, description, onClose, children, footer }: { title: string; description?: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
+  // Typing goes on in the slide: in the first cell of a new table, or on the selected element.
+  const onCloseAutoFocus = useCloseAutoFocus();
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md" onKeyDown={(e) => e.stopPropagation()}>
+      <DialogContent className="max-w-md" onCloseAutoFocus={onCloseAutoFocus} onKeyDown={(e) => e.stopPropagation()}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}

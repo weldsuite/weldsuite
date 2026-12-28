@@ -76,6 +76,7 @@ export function Toolbar({ controller: ctl, actions }: Readonly<{ controller: Sli
   const ro = ctl.readOnly;
   const slide = { width: ctl.p.props.width, height: ctl.p.props.height };
   const style = ctl.textStyle();
+  const size = ctl.textSize();
   const textOn = !ro && ctl.textTargets().length > 0;
   const para = ctl.paraProps() as { align?: string };
   const align = para.align ?? 'left';
@@ -136,8 +137,8 @@ export function Toolbar({ controller: ctl, actions }: Readonly<{ controller: Sli
           label={tt.fontSize}
           disabled={!textOn}
           className="w-12"
-          trigger={<span className="text-xs tabular-nums">{style.size ?? '–'}</span>}
-          items={SIZES.map((s) => ({ key: String(s), label: String(s), checked: style.size === s, onSelect: () => ctl.formatText({ size: s }) }))}
+          trigger={<span className="text-xs tabular-nums">{size === undefined ? '–' : Math.round(size * 10) / 10}</span>}
+          items={SIZES.map((s) => ({ key: String(s), label: String(s), checked: size === s, onSelect: () => ctl.formatText({ size: s }) }))}
         />
         <Toggle label={tt.bold} active={!!style.bold} disabled={!textOn} onClick={() => ctl.toggleStyle('bold')}>
           <Bold />

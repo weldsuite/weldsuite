@@ -36,14 +36,18 @@ use crate::{
     Caller, CoreFilesState, Fail, answer, created, forbidden, not_found, now, ok, text, validate,
 };
 
-struct OpenedFolder {
-    row: Value,
-    access: DriveAccessIndex,
+pub(crate) struct OpenedFolder {
+    pub(crate) row: Value,
+    pub(crate) access: DriveAccessIndex,
     role: DriveRole,
 }
 
 /// Load a live folder and the caller's role on it (`openFolder`).
-async fn open_folder(caller: &Caller, id: &str, edit: bool) -> Result<OpenedFolder, Fail> {
+pub(crate) async fn open_folder(
+    caller: &Caller,
+    id: &str,
+    edit: bool,
+) -> Result<OpenedFolder, Fail> {
     let Some(row) = folders_db::live_folder(&caller.db, id).await? else {
         return Err(not_found("Folder", id));
     };
@@ -135,7 +139,7 @@ fn read_new_folder(issues: &mut Issues, body: &Map<String, Value>) -> NewFolder 
         parent_id,
         color,
         icon,
-        created_by_id: None,
+        ..NewFolder::default()
     }
 }
 

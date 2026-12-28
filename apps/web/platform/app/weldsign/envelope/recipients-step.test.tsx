@@ -186,9 +186,11 @@ describe('recipients step', () => {
       renderStep(draft([recipient({}), recipient({ id: 'rcp_cc', name: 'Cy', email: 'cy@example.com', role: 'cc', locale: 'nl', routingOrder: 2 })]));
       for (const header of [tr.name, tr.email, tr.role, tr.language, tr.verification]) expect(screen.getByText(header)).toBeInTheDocument();
       const ann = within(rowOf('Ann'));
-      for (const cell of ['ann@example.com', tr.roles.signer, tr.languages.en, tr.authModes.link]) expect(ann.getByText(cell)).toBeInTheDocument();
+      // The email twice: its column, and under the name where there is no room for the column.
+      expect(ann.getAllByText('ann@example.com')).toHaveLength(2);
+      for (const cell of [tr.roles.signer, tr.languages.en, tr.authModes.link]) expect(ann.getByText(cell)).toBeInTheDocument();
       const cy = within(rowOf('Cy'));
-      for (const cell of ['cy@example.com', tr.roles.cc, tr.languages.nl]) expect(cy.getByText(cell)).toBeInTheDocument();
+      for (const cell of [tr.roles.cc, tr.languages.nl]) expect(cy.getByText(cell)).toBeInTheDocument();
       // Someone who only gets a copy has no identity check.
       expect(cy.queryByText(tr.authModes.link)).toBeNull();
     });
@@ -292,6 +294,20 @@ describe('recipients step', () => {
       expect(screen.queryByRole('combobox', { name: tr.verification })).toBeNull();
       await user.click(screen.getByRole('button', { name: en.common.actions.save }));
       await waitFor(() => expect(api.weldsign.updateRecipient).toHaveBeenCalledWith('sgn_1', 'rcp_ann', { role: 'cc', authMode: 'link' }));
+    });
+
+    it('asks before removing someone, and says when that fails', async () => {
+      api.weldsign.removeRecipient.mockRejectedValue(new Error('Offline'));
+      const user = userEvent.setup();
+      renderStep(draft([recipient({})]));
+      await user.click(screen.getByRole('button', { name: format(tr.actions, { name: 'Ann' }) }));
+      await user.click(await screen.findByRole('menuitem', { name: tr.remove }));
+      expect(api.weldsign.removeRecipient).not.toHaveBeenCalled();
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toHaveTextContent(format(tr.removeDescription, { name: 'Ann' }));
+      await user.click(within(dialog).getByRole('button', { name: tr.remove }));
+      await waitFor(() => expect(api.weldsign.removeRecipient).toHaveBeenCalledWith('sgn_1', 'rcp_ann'));
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
     });
 
     it('is read-only when the draft cannot be changed', () => {

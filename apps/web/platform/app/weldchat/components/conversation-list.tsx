@@ -5,6 +5,7 @@ import { Archive, BellOff, Hash, MessageSquarePlus, Pencil, Phone, Plus, Trash2,
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { CountBadge } from '@weldsuite/ui/components/count-badge';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterButton } from '@weldsuite/ui/components/filter-button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { SegmentedControl, type SegmentedOption } from '@weldsuite/ui/components/segmented-control';
@@ -78,7 +79,7 @@ export function ConversationList() {
   const locale = getLocale();
   const pathname = usePathname() ?? '';
   const { user } = useUser();
-  const { entries, isLoading, hasMoreRecordChats, loadMoreRecordChats, isLoadingMoreRecordChats } =
+  const { entries, isLoading, failed, retry, hasMoreRecordChats, loadMoreRecordChats, isLoadingMoreRecordChats } =
     useConversations();
   const activeCalls = useActiveCallChannels();
   const { sections, actionsFor, newChannel, newMessage, newGroup, newSection, renameSection, deleteSection } =
@@ -246,6 +247,8 @@ export function ConversationList() {
           return actions.length > 0 ? <ActionItems actions={actions} /> : null;
         }}
         isLoading={isLoading}
+        error={failed && entries.length === 0 ? t.common.labels.loadError : undefined}
+        onRetry={retry}
         emptyMessage={emptyMessage}
         footer={footer}
         hideUnreadCount

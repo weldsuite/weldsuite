@@ -3,6 +3,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { getAppApiUrl } from '@/lib/api/public-env';
 import { createDrivePublicLinkApi } from '@weldsuite/core-api-client/domains/drive-public-links';
+import { createDocument, fetchDocumentHtml, putDocumentHtml } from '@/lib/documents/api';
+import type { DocSnapshot } from '@weldsuite/docs-engine';
+import type { DuplicatedFolderDocument } from '@weldsuite/core-api-client/schemas/folders';
 import type {
   UnifiedFile,
   DriveFolder,
@@ -276,6 +279,57 @@ export function useCreateDriveFolder() {
     mutationFn: (data: CreateFolderInput) =>
       folders.create(data) as unknown as Promise<{ success: boolean; data: DriveFolder }>,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: driveKeys.all });
+    },
+  });
+}
+
+/**
+ * Copies a folder with what is in it. The server copies the files; sheets,
+ * documents, boards and presentations are copied here, each through its own
+ * module, into the folder their copy belongs in. `failed` counts what could
+ * not be copied.
+ */
+export function useDuplicateDriveFolder() {
+  const queryClient = useQueryClient();
+  const { folders, sheets, docs, boards, presentations } = useAppApi();
+
+  const copyDocument = async ({ kind, id, name, folderId }: DuplicatedFolderDocument): Promise<unknown> => {
+    switch (kind) {
+      case 'sheet':
+        return sheets.create({ name, folderId, copyFromSheetId: id });
+      case 'board':
+        return boards.create({ name, folderId, fromBoardId: id });
+      case 'presentation':
+        return presentations.create({ name, folderId, fromPresentationId: id });
+      case 'doc': {
+        const [{ data }, { withoutCommentThreads }] = await Promise.all([docs.snapshot<DocSnapshot>(id), import('@/app/welddocs/comment-texts')]);
+        // The comments' texts are in the original's chat, so the copy starts without them.
+        return docs.create({ name, folderId, snapshot: withoutCommentThreads(data.snapshot) });
+      }
+      case 'page': {
+        const [html, copyId] = [await fetchDocumentHtml(id), await createDocument({ name, folderId })];
+        return putDocumentHtml(copyId, html);
+      }
+    }
+  };
+
+  return useMutation({
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      const { data } = await folders.duplicate(id, { name });
+      let failed = data.filesFailed;
+      // One after another: each opens the original's live copy on the server.
+      for (const document of data.documents) {
+        try {
+          await copyDocument(document);
+        } catch {
+          failed += 1;
+        }
+      }
+      return { folder: data.folder, failed };
+    },
+    // Also after an error: what was copied before it is there.
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: driveKeys.all });
     },
   });
