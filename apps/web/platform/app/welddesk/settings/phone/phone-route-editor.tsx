@@ -111,8 +111,9 @@ export function PhoneRouteForm({
   const inboundAvailable = !onCarrier || isFeatureAvailable('call-inbound');
   const recorded: RecordedAudio | null = onCarrier ? { numberId: number.id, available: inboundAvailable } : null;
   const speech = { recorded: onCarrier };
-  // An AI voice agent is not offered on a carrier number; a route that already has one can still be changed.
-  const actions = ROUTE_ACTIONS.filter((a) => !onCarrier || a !== 'ai_agent' || route?.action === 'ai_agent');
+  // On a carrier number the server itself runs the AI voice agent, where it is switched on. A route that already has one can still be changed.
+  const voiceAgentAvailable = !onCarrier || isFeatureAvailable('call-voice-agent');
+  const actions = ROUTE_ACTIONS.filter((a) => voiceAgentAvailable || a !== 'ai_agent' || route?.action === 'ai_agent');
 
   const submit = async () => {
     const found = validateValues(number.id, values, speech);
@@ -222,7 +223,25 @@ export function PhoneRouteForm({
               {!recorded && (
                 <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
               )}
-              <MenuEditor values={values} set={set} errors={errors} teams={teams} agents={agents} t={t} recorded={recorded} />
+              <MenuEditor
+                values={values}
+                set={set}
+                errors={errors}
+                teams={teams}
+                agents={agents}
+                t={t}
+                recorded={recorded}
+                voiceAgentAvailable={voiceAgentAvailable}
+              />
+              {recorded && values.menuChoices.some((choice) => choice.action === 'ai_agent') && (
+                <LanguageField
+                  value={values.language}
+                  onChange={(v) => set('language', v)}
+                  t={t}
+                  error={errorText(errors.language, t)}
+                  forVoiceAgent
+                />
+              )}
               {(usesQueue(values) || usesVoicemail(values)) && (
                 <section className="space-y-4">
                   <div>
@@ -236,7 +255,7 @@ export function PhoneRouteForm({
           )}
 
           {action === 'ai_agent' && (
-            <div data-testid="phone-fields-ai-agent">
+            <div className="space-y-6" data-testid="phone-fields-ai-agent">
               <VoiceAgentSelect
                 value={values.voiceAgentId}
                 onChange={(v) => set('voiceAgentId', v)}
@@ -245,6 +264,27 @@ export function PhoneRouteForm({
                 label={t.fields.voiceAgent}
                 error={errorText(errors.voiceAgentId, t)}
               />
+              {recorded && (
+                <>
+                  <LanguageField
+                    value={values.language}
+                    onChange={(v) => set('language', v)}
+                    t={t}
+                    error={errorText(errors.language, t)}
+                    forVoiceAgent
+                  />
+                  <TeamSelect
+                    value={values.departmentId}
+                    onChange={(v) => set('departmentId', v)}
+                    teams={teams}
+                    t={t}
+                    label={t.fields.agentTeam}
+                    hint={t.fields.agentTeamHint}
+                    error={errorText(errors.departmentId, t)}
+                  />
+                  <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
+                </>
+              )}
             </div>
           )}
 

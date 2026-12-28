@@ -1517,17 +1517,14 @@ impl AgentCall {
             Some(json!({ "language": "nl-NL", "ringSeconds": 20 })),
         );
         route.voice_agent_id = Some(self.agent.clone());
-        self.rig
-            .live(&self.call)
-            .await
-            .run(Some(&route), None)
-            .await
-            .unwrap();
+        let live = self.rig.live(&self.call).await;
+        Box::pin(live.run(Some(&route), None)).await.unwrap();
     }
 
     async fn event(&self, kind: WorkerEventKind) {
         let seq = self.seq.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-        inbound_worker::handle(&self.rig.state, &worker_event(&self.room, seq, kind))
+        let event = worker_event(&self.room, seq, kind);
+        Box::pin(inbound_worker::handle(&self.rig.state, &event))
             .await
             .unwrap();
     }
@@ -1656,13 +1653,13 @@ impl AgentCall {
     }
 
     async fn hang_up(&self) {
-        livekit_inbound::handle(
+        Box::pin(livekit_inbound::handle(
             &self.rig.state,
             &self.rig.ctx,
             &json!({ "event": "room_finished", "id": generate_id("ev") }),
             &self.room,
             &Value::Null,
-        )
+        ))
         .await
         .unwrap();
     }
@@ -1789,7 +1786,7 @@ async fn a_silent_caller_is_asked_once_and_then_the_agent_hangs_up() {
     // Nobody missed it, and there is nothing to summarise.
     assert_eq!(row["outcome"], "answered");
     assert_eq!(row["status"], "completed");
-    assert!(agent.rig.jobs.named(INBOUND_SUMMARY_JOB).is_empty());
+    assert_eq!(agent.rig.jobs.named(INBOUND_SUMMARY_JOB).len(), 0);
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1818,7 +1815,7 @@ async fn an_agent_that_cannot_answer_rings_the_team() {
     agent.rig.state.voice_agent = false;
     agent.start().await;
     agent.stage("queue").await;
-    assert!(agent.converses().is_empty());
+    assert_eq!(agent.converses().len(), 0);
     assert!(agent.ai.calls().is_empty());
 }
 

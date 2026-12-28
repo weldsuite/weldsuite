@@ -803,7 +803,19 @@ mod tests {
         assert!(menu.get("greeting").is_none() && menu.get("departmentId").is_none());
         assert_eq!(referenced_team_ids(Some(&menu)), ["dept_2"]);
         assert_eq!(referenced_voice_agent_ids(Some(&menu)), ["dva_1"]);
-        for action in ["ai_agent", "forward", "hangup"] {
+        // What an AI agent speaks, and what happens after it hands over.
+        assert_eq!(
+            normalize("ai_agent", Some(&options)),
+            Some(json!({
+                "language": "nl-NL",
+                "departmentId": "dept_1",
+                "ringSeconds": 30,
+                "maxWaitSeconds": 600,
+                "whenUnanswered": "hangup",
+                "voicemailGreeting": "Leave a message.",
+            }))
+        );
+        for action in ["forward", "hangup"] {
             assert_eq!(normalize(action, Some(&options)), None);
         }
         assert_eq!(normalize("agents", None), None);

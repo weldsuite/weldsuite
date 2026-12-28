@@ -95,6 +95,7 @@ export const helpdesk = {
         voicemailUnavailable: 'De opname is niet beschikbaar.',
         voicemailPlay: 'Voicemail afspelen',
         voicemailLoading: 'Opname wordt geladen...',
+        summary: 'Samenvatting van het gesprek',
       },
     },
     // WeldFlow-taken die vanuit een ticket zijn gemaakt (detailpaneel in de inbox).
@@ -3977,7 +3978,7 @@ export const helpdesk = {
 
     voiceAgentsPage: {
       title: 'Spraakagenten',
-      description: 'Telnyx AI-assistenten die inkomende WeldDesk-telefoongesprekken beantwoorden. Stel doorverbindnummers in zodat bellers een mens kunnen bereiken.',
+      description: 'AI-agenten die WeldDesk-telefoongesprekken beantwoorden, bellers helpen vanuit je helpcentrum en ze doorverbinden met een medewerker.',
       newAgent: 'Nieuwe agent',
       assignHint: 'Wijs agenten toe aan nummers onder',
       phoneSettings: 'Telefooninstellingen',
@@ -3993,6 +3994,8 @@ export const helpdesk = {
       namePlaceholder: 'Support AI',
       greeting: 'Begroeting',
       systemPrompt: 'Systeemprompt',
+      voice: 'Stem',
+      voiceDefault: 'Standaardstem van de taal',
       transferToLabel: 'Doorverbinden naar (E.164)',
       defaultSystemPrompt: 'Je bent een behulpzame telefonische supportmedewerker. Wees beknopt en professioneel. Zoek de beller op in het CRM wanneer die nog niet is geïdentificeerd. Als iemand een mens nodig heeft, verbind je hem of haar door.',
       defaultGreeting: 'Hallo, bedankt voor je telefoontje. Waarmee kan ik je helpen?',
@@ -4114,6 +4117,10 @@ export const helpdesk = {
         voicemailGreetingHint: 'Wordt uitgesproken voor de pieptoon. Laat leeg voor de standaardbegroeting.',
         voiceAgent: 'Spraakagent',
         voiceAgentPlaceholder: 'Selecteer agent',
+        agentLanguage: 'Taal van de agent',
+        agentLanguageHint: 'De taal die de agent spreekt en verstaat.',
+        agentTeam: 'Wie neemt over',
+        agentTeamHint: 'Gaat over als de beller een medewerker wil spreken of de agent niet kan helpen. Een agent met een doorverbindnummer verbindt daarheen door.',
         voiceAgentDisabled: '{name} (uitgeschakeld)',
         forwardTo: 'Doorverbinden naar (E.164)',
         forwardToHint: 'Internationaal formaat, bijvoorbeeld +31201234567.',

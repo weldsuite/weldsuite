@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import {
+  Bot,
   Hash,
   Mic,
+  PhoneForwarded,
   PhoneIncoming,
   PhoneMissed,
   PhoneOff,
   PhoneOutgoing,
+  Sparkles,
   Voicemail,
   type LucideIcon,
 } from 'lucide-react';
@@ -22,6 +25,8 @@ import type { DeskMessage } from '@/hooks/queries/use-desk-queries';
  * transcript turns (`ai_transcript`) are left as the bubbles they are.
  */
 const PHONE_EVENT_ICONS: Record<string, LucideIcon> = {
+  ai_answered: Bot,
+  ai_handed_over: PhoneForwarded,
   call_answered: PhoneIncoming,
   call_missed: PhoneMissed,
   call_outbound: PhoneOutgoing,
@@ -31,11 +36,11 @@ const PHONE_EVENT_ICONS: Record<string, LucideIcon> = {
   recording_saved: Mic,
 };
 
-/** Whether a message is a phone event shown as a timeline line (or a voicemail). */
+/** Whether a message is a phone event shown as a timeline line (or a voicemail, or the summary of a call). */
 export function isPhoneTimelineMessage(message: DeskMessage): boolean {
   if (message.authorType !== 'system') return false;
   const event = message.metadata?.event;
-  return event === 'voicemail' || (typeof event === 'string' && event in PHONE_EVENT_ICONS);
+  return event === 'voicemail' || event === 'ai_summary' || (typeof event === 'string' && event in PHONE_EVENT_ICONS);
 }
 
 /** The recording link when it is a web address (it ends up in an audio element). */
@@ -140,6 +145,21 @@ export function PhoneTimelineRow({ message }: Readonly<{ message: DeskMessage }>
             <span className="ml-auto font-normal text-muted-foreground">{time}</span>
           </p>
           <VoicemailPlayer url={url} callId={callId} unavailable={t.voicemailUnavailable} />
+        </div>
+      </div>
+    );
+  }
+
+  if (event === 'ai_summary') {
+    return (
+      <div className="mx-auto my-2 w-full max-w-md px-4" data-testid="desk-inbox-call-summary">
+        <div className="rounded-lg border bg-muted/40 p-3">
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-foreground">
+            <Sparkles className="h-3.5 w-3.5" />
+            {t.summary}
+            <span className="ml-auto font-normal text-muted-foreground">{time}</span>
+          </p>
+          <p className="whitespace-pre-wrap text-sm text-foreground">{message.body}</p>
         </div>
       </div>
     );

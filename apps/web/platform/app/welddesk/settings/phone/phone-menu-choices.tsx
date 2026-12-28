@@ -41,6 +41,7 @@ export function MenuEditor({
   agents,
   t,
   recorded = null,
+  voiceAgentAvailable = true,
 }: Readonly<{
   values: PhoneRouteFormValues;
   set: <K extends keyof PhoneRouteFormValues>(key: K, value: PhoneRouteFormValues[K]) => void;
@@ -48,8 +49,10 @@ export function MenuEditor({
   teams: DeskTeam[];
   agents: DeskPhoneVoiceAgent[];
   t: PhoneSettingsStrings;
-  /** Set for a number on a carrier: the prompt is a recording and an AI voice agent is not offered. */
+  /** Set for a number on a carrier: the prompt is a recording. */
   recorded?: RecordedAudio | null;
+  /** Whether an AI voice agent can be chosen on this number. */
+  voiceAgentAvailable?: boolean;
 }>) {
   const choices = values.menuChoices;
   const free = unusedDigits(choices);
@@ -172,7 +175,7 @@ export function MenuEditor({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {MENU_CHOICE_ACTIONS.filter((action) => !recorded || action !== 'ai_agent' || choice.action === action).map((action) => (
+                      {MENU_CHOICE_ACTIONS.filter((action) => voiceAgentAvailable || action !== 'ai_agent' || choice.action === action).map((action) => (
                         <SelectItem key={action} value={action}>
                           {t.menu.choiceActions[action]}
                         </SelectItem>

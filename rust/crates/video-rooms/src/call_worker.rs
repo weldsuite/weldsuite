@@ -9,7 +9,8 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 use weldsuite_ports::call_worker::{
-    ConverseRequest, DynCallWorker, GatherRequest, JoinRequest, JoinResponse, PlayRequest, RoomsResponse, WorkerRoom,
+    ConverseRequest, DynCallWorker, GatherRequest, JoinRequest, JoinResponse, PlayRequest,
+    RoomsResponse, WorkerRoom,
 };
 use weldsuite_ports::video_rooms::VideoError;
 use weldsuite_ports::{BoxFuture, HttpRequest, HttpResponse, OutboundHttp};

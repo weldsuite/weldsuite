@@ -33,7 +33,7 @@ function message(metadata: DeskMessage['metadata'], overrides: Partial<DeskMessa
 }
 
 describe('isPhoneTimelineMessage', () => {
-  it.each(['voicemail', 'call_answered', 'call_missed', 'menu_choice', 'menu_no_choice', 'call_outbound', 'call_ended', 'recording_saved'])(
+  it.each(['voicemail', 'call_answered', 'call_missed', 'menu_choice', 'menu_no_choice', 'call_outbound', 'call_ended', 'recording_saved', 'ai_answered', 'ai_handed_over', 'ai_summary'])(
     'takes the %s event',
     (event) => {
       expect(isPhoneTimelineMessage(message({ event }))).toBe(true);
@@ -56,6 +56,11 @@ describe('safeRecordingUrl', () => {
 });
 
 describe('PhoneTimelineRow', () => {
+  it('shows the summary of a call an AI agent answered', () => {
+    render(<PhoneTimelineRow message={message({ event: 'ai_summary', callId: 'call_1' }, { body: 'Asked for the opening hours.' })} />);
+    expect(screen.getByTestId('desk-inbox-call-summary')).toHaveTextContent('Asked for the opening hours.');
+  });
+
   it('plays a voicemail and shows its length', () => {
     render(
       <PhoneTimelineRow

@@ -537,7 +537,10 @@ mod tests {
 
         let converse: ConverseRequest = round_trips(fixture!("converse.json"));
         assert!(matches!(converse.prompt, Some(AudioSource::Inline { .. })));
-        assert_eq!((converse.end_silence_ms, converse.no_speech_ms), (700, 8000));
+        assert_eq!(
+            (converse.end_silence_ms, converse.no_speech_ms),
+            (700, 8000)
+        );
         let silent: ConverseRequest = round_trips(fixture!("converse-silent.json"));
         assert_eq!(silent.prompt, None);
 

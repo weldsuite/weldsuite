@@ -145,7 +145,9 @@ export type DeskPhoneMenuChoiceInput = z.infer<typeof deskPhoneMenuChoiceSchema>
  *   voicemail: language, voicemailGreeting, voicemailAudioKey
  *   menu:      language, menu, and ringSeconds, maxWaitSeconds, whenUnanswered, voicemailGreeting,
  *              voicemailAudioKey (used by its `agents` and `voicemail` choices)
- *   ai_agent, forward, hangup: none (options is stored as null)
+ *   ai_agent:  language, departmentId, ringSeconds, maxWaitSeconds, whenUnanswered, voicemailGreeting,
+ *              voicemailAudioKey (what the agent speaks, and what happens when it hands the caller to a person)
+ *   forward, hangup: none (options is stored as null)
  */
 const OPTION_KEYS_BY_ACTION: Record<DeskPhoneRouteAction, ReadonlyArray<keyof DeskPhoneRouteOptionsInput>> = {
   agents: [
@@ -161,7 +163,15 @@ const OPTION_KEYS_BY_ACTION: Record<DeskPhoneRouteAction, ReadonlyArray<keyof De
   ],
   voicemail: ['language', 'voicemailGreeting', 'voicemailAudioKey'],
   menu: ['language', 'menu', 'ringSeconds', 'maxWaitSeconds', 'whenUnanswered', 'voicemailGreeting', 'voicemailAudioKey'],
-  ai_agent: [],
+  ai_agent: [
+    'language',
+    'departmentId',
+    'ringSeconds',
+    'maxWaitSeconds',
+    'whenUnanswered',
+    'voicemailGreeting',
+    'voicemailAudioKey',
+  ],
   forward: [],
   hangup: [],
 };
