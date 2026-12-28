@@ -314,7 +314,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
         </div>
       </div>
     );
-  }, [selectedDomainId, openPanel, tdl, t, domainWidth, wideOnly, disableAutoRenew, toggleAutoRenew.isPending, mayDelete]);
+  }, [selectedDomainId, openPanel, tdl, t, domainWidth, wideOnly, disableAutoRenew, toggleAutoRenew.isPending, mayDelete, panelOpen]);
 
   return (
     <>
