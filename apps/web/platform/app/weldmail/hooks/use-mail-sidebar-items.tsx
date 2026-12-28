@@ -419,7 +419,7 @@ export function useMailSidebarItems(isActive: boolean): {
     setEditAiEnabled(label.aiEnabled || false);
     setEditAiKeywords(label.aiKeywords?.join(', ') || '');
     setEditAiDescription(label.aiDescription || '');
-    setEditAiConfidence(label.aiConfidence || 70);
+    setEditAiConfidence(label.aiConfidence ?? 70);
     setShowEditPalette(false);
     setShowEditLabelDialog(true);
   };
