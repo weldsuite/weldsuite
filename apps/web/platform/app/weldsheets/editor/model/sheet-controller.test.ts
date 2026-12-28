@@ -42,6 +42,19 @@ const key = (k: string, mods: Partial<KeyInput> = {}): KeyInput => ({
 const value = (ctl: SheetController, row: number, col: number) => ctl.engine.getValue(ctl.activeSheetId, row, col);
 
 describe('SheetController input', () => {
+  it('shows a long number with all its digits, so that editing it loses none', () => {
+    const { ctl } = make('nl');
+    for (const [row, text] of ['4006381333931', '-4006381333931', '9007199254740991', '123456789012,75', '0,1', '7%'].entries()) {
+      ctl.setInput(row, 0, text);
+      expect(ctl.inputText(row, 0)).toBe(text);
+      expect(ctl.barText(row, 0)).toBe(text);
+    }
+    ctl.beginEdit();
+    ctl.updateEdit(`${ctl.editing!.text}0`);
+    ctl.commitEdit();
+    expect(value(ctl, 0, 0)).toBe(40063813339310);
+  });
+
   it('parses typed values, formulas and implied formats', () => {
     const { ctl, onOp } = make();
     ctl.setInput(0, 0, '12');
