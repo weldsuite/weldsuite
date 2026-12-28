@@ -128,7 +128,7 @@ const mockRoutes = fixtures([
 ])
 
 export default [
-  moduleShot('weldcall-history.png', '/weldcall/history', 'text=+31 6 1248 1735', { mockRoutes }),
+  moduleShot('weldcall-history.png', '/weldcall/history', 'text=+31 6 1248 1735 >> visible=true', { mockRoutes }),
   moduleShot('weldcall-dialer.png', '/weldcall', '[data-testid="weldcall-landing"]', {
     mockRoutes,
     steps: async (page) => {

@@ -69,6 +69,20 @@ export function tagsAsText(text: string): string {
     .join('');
 }
 
+/** The record tokens in `text` as tags, and the text with `@Name` in their place. */
+export function readTagTokens(text: string): { text: string; tags: Tag[] } {
+  const tags: Tag[] = [];
+  let out = text;
+  for (const seg of parseChatTokens(text)) {
+    if (seg.kind !== 'entity' || !seg.label) continue;
+    const { label } = seg;
+    const token = encodeEntityToken(seg.entityType, seg.entityId, label);
+    out = out.replace(token, () => `@${label}`);
+    if (!tags.some((tag) => tag.label === label)) tags.push({ label, token });
+  }
+  return { text: out, tags };
+}
+
 /**
  * The tagging state of one composer: which `@query` the caret is in, the
  * records that match, and the tags picked so far (cleared with the text).
@@ -77,6 +91,7 @@ export function useRecordTags(
   value: string,
   onChange: (value: string) => void,
   textareaRef: RefObject<HTMLTextAreaElement | null>,
+  enabled = true,
 ) {
   const tags = useRef<Tag[]>([]);
   const [current, setCurrent] = useState<TagQuery | null>(null);
@@ -85,8 +100,19 @@ export function useRecordTags(
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (!value) tags.current = [];
-  }, [value]);
+    if (!value) {
+      tags.current = [];
+      return;
+    }
+    // A message put back in the field (its send failed) carries tokens: tags again.
+    const read = enabled ? readTagTokens(value) : null;
+    if (!read || read.text === value) return;
+    tags.current = [
+      ...tags.current.filter((tag) => !read.tags.some((t) => t.label === tag.label)),
+      ...read.tags,
+    ];
+    onChange(read.text);
+  }, [enabled, onChange, value]);
 
   // The text can change without the textarea (sent and cleared, a prefill): only an `@` still there counts.
   const open = current !== null && !dismissed && value[current.start] === '@';

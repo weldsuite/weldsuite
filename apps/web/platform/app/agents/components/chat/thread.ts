@@ -181,6 +181,27 @@ export function mergeMessages(...lists: WeldAgentMessage[][]): WeldAgentMessage[
   return [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 
+/** A reply to what the user sent; approval outcomes and routine results can land in between. */
+function isTurnReply(m: WeldAgentMessage): boolean {
+  return m.role === 'assistant' && m.metadata?.kind !== 'approval_outcome' && m.metadata?.kind !== 'routine_result';
+}
+
+/** Whether the turn that `messageId` started has its reply. */
+export function hasReply(messages: WeldAgentMessage[], messageId: string): boolean {
+  const index = messages.findIndex((m) => m.id === messageId);
+  return index >= 0 && messages.slice(index + 1).some(isTurnReply);
+}
+
+/**
+ * The user's last message while its reply is still to come, for a chat that is
+ * opened mid-turn. One older than `maxAgeMs` is no longer being answered.
+ */
+export function unansweredMessage(messages: WeldAgentMessage[], now: number, maxAgeMs: number): WeldAgentMessage | null {
+  const last = messages.findLast((m) => m.role === 'user');
+  if (!last || hasReply(messages, last.id)) return null;
+  return now - new Date(last.createdAt).getTime() < maxAgeMs ? last : null;
+}
+
 export function buildThread(messages: WeldAgentMessage[]): ThreadItem[] {
   const visible = messages.filter((m) => m.role === 'user' || m.role === 'assistant');
   return visible.map((m, index): ThreadItem => {

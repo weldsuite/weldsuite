@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tagQueryAt, tagsAsText, withTagTokens } from './record-tags';
+import { readTagTokens, tagQueryAt, tagsAsText, withTagTokens } from './record-tags';
 
 describe('the @query the caret is in', () => {
   it('starts at an @ at the start of the text or after a space', () => {
@@ -42,5 +42,12 @@ describe('sending tags', () => {
 
   it('reads back as @Name for titles', () => {
     expect(tagsAsText('Fix <@sheet:sht_1|Budget> for <@user_1:Ann>')).toBe('Fix @Budget for @Ann');
+  });
+
+  it('turns a message that comes back into the field into its tags again', () => {
+    const sent = 'Copy <@sheet:sht_2|Budget 2026> into <@sheet:sht_1|Budget> for <@user_1:Ann>';
+    const read = readTagTokens(sent);
+    expect(read.text).toBe('Copy @Budget 2026 into @Budget for <@user_1:Ann>');
+    expect(withTagTokens(read.text, read.tags)).toBe(sent);
   });
 });

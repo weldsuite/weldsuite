@@ -1,78 +1,61 @@
+import { useCallback, useMemo, useState } from 'react';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { useTranslations } from '@weldsuite/i18n/client';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { useInfiniteVoipCalls } from '@/hooks/queries/use-voip-calls-queries';
+import { useDebounce } from '@/hooks/use-debounce';
 import { useSearchParams } from '@/lib/router';
+import { CallHistoryList } from '../call-history-list';
+import { useCallNumbers } from '../components/use-call-numbers';
 import { CallHistorySkeleton } from '../skeletons';
-import { CallIntelligenceClient } from '../call-intelligence-client';
-import {
-  useVoipCalls,
-  useVoipCallStats,
-  useVoipPhoneNumbers,
-  useVoipConfigured,
-} from '@/hooks/queries/use-voip-calls-queries';
-import { WeldCallGate } from '../components/weldcall-gate';
 
-function CallHistoryContent() {
+export default function CallHistoryPage() {
+  const t = useTranslations();
   const searchParams = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('search') ?? '');
 
-  const page = searchParams.get('page') ? Number.parseInt(searchParams.get('page')!) : 1;
-  const search = searchParams.get('search') || undefined;
-  const direction = searchParams.get('direction') as
-    | 'inbound'
-    | 'outbound'
-    | undefined;
-  const status = searchParams.get('status') || undefined;
+  useBreadcrumbs([
+    { label: 'WeldCall', href: '/weldcall' },
+    { label: t('sweep.miscB.history') },
+  ]);
 
-  const { data: callsData, isLoading: callsLoading } = useVoipCalls({
-    page,
-    pageSize: 20,
-    search,
-    direction,
-    status,
-  });
+  // The numbers are for the dialer: the calls don't wait for them.
+  const numbers = useCallNumbers();
+  const { data, isPending, isError, refetch, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } =
+    useInfiniteVoipCalls({
+      search: useDebounce(search, 300),
+      direction: (searchParams.get('direction') as 'inbound' | 'outbound' | null) ?? undefined,
+      status: searchParams.get('status') ?? undefined,
+    });
+  const calls = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
+  const loadMore = useCallback(() => void fetchNextPage(), [fetchNextPage]);
 
-  const { data: statsData, isLoading: statsLoading } = useVoipCallStats();
-  const { data: phoneNumbersData, isLoading: phoneLoading } = useVoipPhoneNumbers();
-  const { data: voipConfiguredData, isLoading: configLoading } = useVoipConfigured();
-
-  const isLoading = callsLoading || statsLoading || phoneLoading || configLoading;
-
-  if (isLoading) {
+  // Without calls, whether there is a number decides what the empty page says.
+  if (isPending || (calls.length === 0 && !search && !isError && numbers.isPending)) {
     return <CallHistorySkeleton />;
   }
 
-  const defaultStats = {
-    totalCalls: 0,
-    completedCalls: 0,
-    totalDuration: 0,
-    avgDuration: 0,
-    inboundCalls: 0,
-    outboundCalls: 0,
-    recordedCalls: 0,
-    totalCreditsConsumed: 0,
-  };
-
-  const defaultPagination = {
-    page: 1,
-    pageSize: 20,
-    totalCount: 0,
-    totalPages: 0,
-    hasMore: false,
-  };
+  if (isError && !data) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   return (
-    <CallIntelligenceClient
-      calls={callsData?.data || []}
-      pagination={callsData?.pagination || defaultPagination}
-      stats={statsData?.data || defaultStats}
-      phoneNumbers={phoneNumbersData?.data || []}
-      voipConfigured={voipConfiguredData?.configured || false}
-      searchParams={{ page: String(page), search, direction, status }}
-    />
-  );
-}
-
-export default function CallHistoryPage() {
-  return (
-    <WeldCallGate fallback={<CallHistorySkeleton />}>
-      <CallHistoryContent />
-    </WeldCallGate>
+    <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden subtle-scrollbar">
+      <CallHistoryList
+        calls={calls}
+        voipConfigured={numbers.configured ?? true}
+        searchQuery={search}
+        onSearchChange={setSearch}
+        hasMore={hasNextPage}
+        isLoadingMore={isFetchingNextPage}
+        // A page that failed is not asked for again and again while its place is in view.
+        onLoadMore={isFetchNextPageError ? undefined : loadMore}
+      />
+      {isFetchNextPageError && <ErrorState className="m-4" onRetry={loadMore} />}
+    </div>
   );
 }
