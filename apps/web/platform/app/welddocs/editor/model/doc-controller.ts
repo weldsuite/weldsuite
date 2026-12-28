@@ -493,13 +493,13 @@ export class DocController {
   }
 
   /** Empties the selected cells (Delete); false when none are selected together. */
-  private emptyCells(): boolean {
+  private emptyCells(typing = false): boolean {
     const cells = this.selectedCells();
     if (!cells) return false;
     const targets = this.targets().filter((sel) => !isCollapsed(sel));
     const op = batch(targets.map((sel) => (this.suggesting ? suggestDelete(this.doc, sel, this.reviewer, -1) : deleteSelection(this.doc, sel)).op));
     const first = cellStories(this.doc, cells.table, cells.rect)[0];
-    this.apply({ op, selection: first ? caretAt(first, 0) : this.selection });
+    this.apply({ op, selection: first ? caretAt(first, 0) : this.selection }, { typing });
     return true;
   }
 
@@ -713,7 +713,8 @@ export class DocController {
 
   type(text: string): void {
     this.lastTyped = Date.now();
-    this.emptyCells();
+    // One undo step with the first character typed over the cells.
+    this.emptyCells(true);
     if (this.suggesting) this.apply(suggestText(this.doc, this.selection, text, this.reviewer, this.pending), { typing: true });
     else this.apply(insertText(this.doc, this.selection, text, this.pending), { typing: true });
   }

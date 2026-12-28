@@ -176,6 +176,15 @@ describe('cells selected together', () => {
     expect(pasted?.rows).toHaveLength(2);
   });
 
+  it('undoes typing over the cells in one step', () => {
+    const ctl = filled();
+    drag(ctl, [0, 0], [1, 1]);
+    ctl.type('x');
+    expect(texts(ctl)).toEqual(['x', '', '', '']);
+    ctl.undo();
+    expect(texts(ctl)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
   it('empties the cells with Delete or by typing over them, and cuts', () => {
     const ctl = filled();
     drag(ctl, [0, 0], [0, 1]);
