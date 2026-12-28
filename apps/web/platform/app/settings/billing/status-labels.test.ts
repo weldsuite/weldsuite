@@ -15,6 +15,26 @@ describe('status labels on the billing page', () => {
     expect(domainStatusLabel('pending_transfer', domainStatuses)).toBe(domainStatuses.pendingTransfer);
   });
 
+  it.each(['draft', 'open', 'paid', 'pending', 'failed', 'void', 'uncollectible', 'refunded', 'canceled'] as const)(
+    'has a label for the invoice status %s',
+    (status) => {
+      expect(invoiceStatusLabel(status, invoiceStatuses)).toBe(invoiceStatuses[status]);
+    },
+  );
+
+  it.each([
+    ['active', 'active'],
+    ['pending', 'pending'],
+    ['expired', 'expired'],
+    ['suspended', 'suspended'],
+    ['cancelled', 'cancelled'],
+    ['failed', 'failed'],
+    ['pending_registration', 'pendingRegistration'],
+    ['pending_renewal', 'pendingRenewal'],
+  ] as const)('has a label for the domain status %s', (status, key) => {
+    expect(domainStatusLabel(status, domainStatuses)).toBe(domainStatuses[key]);
+  });
+
   it('writes a status it does not know as words', () => {
     expect(invoiceStatusLabel('awaiting_payment', invoiceStatuses)).toBe('Awaiting payment');
     expect(domainStatusLabel('client-hold', domainStatuses)).toBe('Client hold');
