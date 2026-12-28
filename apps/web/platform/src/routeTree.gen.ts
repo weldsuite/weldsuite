@@ -524,6 +524,9 @@ import { Route as PreviewWeldsheetsSheetIdIndexRouteImport } from './routes/prev
 import { Route as PreviewWeldsignEnvelopeIdIndexRouteImport } from './routes/preview/weldsign/$envelopeId/index'
 import { Route as PreviewWeldslidesPresentationIdIndexRouteImport } from './routes/preview/weldslides/$presentationId/index'
 import { Route as PreviewWeldstashProductsIndexRouteImport } from './routes/preview/weldstash/products/index'
+import { Route as PreviewWeldstashPurchaseOrdersIndexRouteImport } from './routes/preview/weldstash/purchase-orders/index'
+import { Route as PreviewWeldstashReplenishmentIndexRouteImport } from './routes/preview/weldstash/replenishment/index'
+import { Route as PreviewWeldstashStockIndexRouteImport } from './routes/preview/weldstash/stock/index'
 import { Route as SettingsAppsPhoneNumbersIndexRouteImport } from './routes/settings/apps/phone-numbers/index'
 import { Route as SettingsAppsWeldbooksIndexRouteImport } from './routes/settings/apps/weldbooks/index'
 import { Route as SettingsAppsWelddeskIndexRouteImport } from './routes/settings/apps/welddesk/index'
@@ -696,6 +699,7 @@ import { Route as PreviewWeldhostDomainsExternalIndexRouteImport } from './route
 import { Route as PreviewWeldknowPagePageIdIndexRouteImport } from './routes/preview/weldknow/page/$pageId/index'
 import { Route as PreviewWeldmailAccountIdLabelSlugIndexRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/index'
 import { Route as PreviewWeldreachCampaignsCampaignIdIndexRouteImport } from './routes/preview/weldreach/campaigns/$campaignId/index'
+import { Route as PreviewWeldstashPickListsPickListIdIndexRouteImport } from './routes/preview/weldstash/pick-lists/$pickListId/index'
 import { Route as SettingsAppsPhoneNumbersNewNumberIndexRouteImport } from './routes/settings/apps/phone-numbers/new-number/index'
 import { Route as SettingsAppsPhoneNumbersPortIndexRouteImport } from './routes/settings/apps/phone-numbers/port/index'
 import { Route as SettingsAppsWelddeskAssetRegisterIndexRouteImport } from './routes/settings/apps/welddesk/asset-register/index'
@@ -3534,6 +3538,24 @@ const PreviewWeldstashProductsIndexRoute =
     path: '/products/',
     getParentRoute: () => PreviewWeldstashRouteRoute,
   } as any)
+const PreviewWeldstashPurchaseOrdersIndexRoute =
+  PreviewWeldstashPurchaseOrdersIndexRouteImport.update({
+    id: '/purchase-orders/',
+    path: '/purchase-orders/',
+    getParentRoute: () => PreviewWeldstashRouteRoute,
+  } as any)
+const PreviewWeldstashReplenishmentIndexRoute =
+  PreviewWeldstashReplenishmentIndexRouteImport.update({
+    id: '/replenishment/',
+    path: '/replenishment/',
+    getParentRoute: () => PreviewWeldstashRouteRoute,
+  } as any)
+const PreviewWeldstashStockIndexRoute =
+  PreviewWeldstashStockIndexRouteImport.update({
+    id: '/stock/',
+    path: '/stock/',
+    getParentRoute: () => PreviewWeldstashRouteRoute,
+  } as any)
 const SettingsAppsPhoneNumbersIndexRoute =
   SettingsAppsPhoneNumbersIndexRouteImport.update({
     id: '/apps/phone-numbers/',
@@ -4538,6 +4560,12 @@ const PreviewWeldreachCampaignsCampaignIdIndexRoute =
     id: '/campaigns/$campaignId/',
     path: '/campaigns/$campaignId/',
     getParentRoute: () => PreviewWeldreachRouteRoute,
+  } as any)
+const PreviewWeldstashPickListsPickListIdIndexRoute =
+  PreviewWeldstashPickListsPickListIdIndexRouteImport.update({
+    id: '/pick-lists/$pickListId/',
+    path: '/pick-lists/$pickListId/',
+    getParentRoute: () => PreviewWeldstashRouteRoute,
   } as any)
 const SettingsAppsPhoneNumbersNewNumberIndexRoute =
   SettingsAppsPhoneNumbersNewNumberIndexRouteImport.update({
@@ -5820,6 +5848,9 @@ export interface FileRoutesByFullPath {
   '/preview/weldsign/$envelopeId/': typeof PreviewWeldsignEnvelopeIdIndexRoute
   '/preview/weldslides/$presentationId/': typeof PreviewWeldslidesPresentationIdIndexRoute
   '/preview/weldstash/products/': typeof PreviewWeldstashProductsIndexRoute
+  '/preview/weldstash/purchase-orders/': typeof PreviewWeldstashPurchaseOrdersIndexRoute
+  '/preview/weldstash/replenishment/': typeof PreviewWeldstashReplenishmentIndexRoute
+  '/preview/weldstash/stock/': typeof PreviewWeldstashStockIndexRoute
   '/settings/apps/phone-numbers/': typeof SettingsAppsPhoneNumbersIndexRoute
   '/settings/apps/weldbooks/': typeof SettingsAppsWeldbooksIndexRoute
   '/settings/apps/welddesk/': typeof SettingsAppsWelddeskIndexRoute
@@ -5973,6 +6004,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldknow/page/$pageId/': typeof PreviewWeldknowPagePageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/': typeof PreviewWeldmailAccountIdLabelSlugIndexRoute
   '/preview/weldreach/campaigns/$campaignId/': typeof PreviewWeldreachCampaignsCampaignIdIndexRoute
+  '/preview/weldstash/pick-lists/$pickListId/': typeof PreviewWeldstashPickListsPickListIdIndexRoute
   '/settings/apps/phone-numbers/new-number/': typeof SettingsAppsPhoneNumbersNewNumberIndexRoute
   '/settings/apps/phone-numbers/port/': typeof SettingsAppsPhoneNumbersPortIndexRoute
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
@@ -6550,6 +6582,9 @@ export interface FileRoutesByTo {
   '/preview/weldsign/$envelopeId': typeof PreviewWeldsignEnvelopeIdIndexRoute
   '/preview/weldslides/$presentationId': typeof PreviewWeldslidesPresentationIdIndexRoute
   '/preview/weldstash/products': typeof PreviewWeldstashProductsIndexRoute
+  '/preview/weldstash/purchase-orders': typeof PreviewWeldstashPurchaseOrdersIndexRoute
+  '/preview/weldstash/replenishment': typeof PreviewWeldstashReplenishmentIndexRoute
+  '/preview/weldstash/stock': typeof PreviewWeldstashStockIndexRoute
   '/settings/apps/phone-numbers': typeof SettingsAppsPhoneNumbersIndexRoute
   '/settings/apps/weldbooks': typeof SettingsAppsWeldbooksIndexRoute
   '/settings/apps/welddesk': typeof SettingsAppsWelddeskIndexRoute
@@ -6702,6 +6737,7 @@ export interface FileRoutesByTo {
   '/preview/weldknow/page/$pageId': typeof PreviewWeldknowPagePageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug': typeof PreviewWeldmailAccountIdLabelSlugIndexRoute
   '/preview/weldreach/campaigns/$campaignId': typeof PreviewWeldreachCampaignsCampaignIdIndexRoute
+  '/preview/weldstash/pick-lists/$pickListId': typeof PreviewWeldstashPickListsPickListIdIndexRoute
   '/settings/apps/phone-numbers/new-number': typeof SettingsAppsPhoneNumbersNewNumberIndexRoute
   '/settings/apps/phone-numbers/port': typeof SettingsAppsPhoneNumbersPortIndexRoute
   '/settings/apps/welddesk/asset-register': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
@@ -7363,6 +7399,9 @@ export interface FileRoutesById {
   '/preview/weldsign/$envelopeId/': typeof PreviewWeldsignEnvelopeIdIndexRoute
   '/preview/weldslides/$presentationId/': typeof PreviewWeldslidesPresentationIdIndexRoute
   '/preview/weldstash/products/': typeof PreviewWeldstashProductsIndexRoute
+  '/preview/weldstash/purchase-orders/': typeof PreviewWeldstashPurchaseOrdersIndexRoute
+  '/preview/weldstash/replenishment/': typeof PreviewWeldstashReplenishmentIndexRoute
+  '/preview/weldstash/stock/': typeof PreviewWeldstashStockIndexRoute
   '/settings/apps/phone-numbers/': typeof SettingsAppsPhoneNumbersIndexRoute
   '/settings/apps/weldbooks/': typeof SettingsAppsWeldbooksIndexRoute
   '/settings/apps/welddesk/': typeof SettingsAppsWelddeskIndexRoute
@@ -7516,6 +7555,7 @@ export interface FileRoutesById {
   '/preview/weldknow/page/$pageId/': typeof PreviewWeldknowPagePageIdIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/': typeof PreviewWeldmailAccountIdLabelSlugIndexRoute
   '/preview/weldreach/campaigns/$campaignId/': typeof PreviewWeldreachCampaignsCampaignIdIndexRoute
+  '/preview/weldstash/pick-lists/$pickListId/': typeof PreviewWeldstashPickListsPickListIdIndexRoute
   '/settings/apps/phone-numbers/new-number/': typeof SettingsAppsPhoneNumbersNewNumberIndexRoute
   '/settings/apps/phone-numbers/port/': typeof SettingsAppsPhoneNumbersPortIndexRoute
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
@@ -8178,6 +8218,9 @@ export interface FileRouteTypes {
     | '/preview/weldsign/$envelopeId/'
     | '/preview/weldslides/$presentationId/'
     | '/preview/weldstash/products/'
+    | '/preview/weldstash/purchase-orders/'
+    | '/preview/weldstash/replenishment/'
+    | '/preview/weldstash/stock/'
     | '/settings/apps/phone-numbers/'
     | '/settings/apps/weldbooks/'
     | '/settings/apps/welddesk/'
@@ -8331,6 +8374,7 @@ export interface FileRouteTypes {
     | '/preview/weldknow/page/$pageId/'
     | '/preview/weldmail/$accountId/$labelSlug/'
     | '/preview/weldreach/campaigns/$campaignId/'
+    | '/preview/weldstash/pick-lists/$pickListId/'
     | '/settings/apps/phone-numbers/new-number/'
     | '/settings/apps/phone-numbers/port/'
     | '/settings/apps/welddesk/asset-register/'
@@ -8908,6 +8952,9 @@ export interface FileRouteTypes {
     | '/preview/weldsign/$envelopeId'
     | '/preview/weldslides/$presentationId'
     | '/preview/weldstash/products'
+    | '/preview/weldstash/purchase-orders'
+    | '/preview/weldstash/replenishment'
+    | '/preview/weldstash/stock'
     | '/settings/apps/phone-numbers'
     | '/settings/apps/weldbooks'
     | '/settings/apps/welddesk'
@@ -9060,6 +9107,7 @@ export interface FileRouteTypes {
     | '/preview/weldknow/page/$pageId'
     | '/preview/weldmail/$accountId/$labelSlug'
     | '/preview/weldreach/campaigns/$campaignId'
+    | '/preview/weldstash/pick-lists/$pickListId'
     | '/settings/apps/phone-numbers/new-number'
     | '/settings/apps/phone-numbers/port'
     | '/settings/apps/welddesk/asset-register'
@@ -9720,6 +9768,9 @@ export interface FileRouteTypes {
     | '/preview/weldsign/$envelopeId/'
     | '/preview/weldslides/$presentationId/'
     | '/preview/weldstash/products/'
+    | '/preview/weldstash/purchase-orders/'
+    | '/preview/weldstash/replenishment/'
+    | '/preview/weldstash/stock/'
     | '/settings/apps/phone-numbers/'
     | '/settings/apps/weldbooks/'
     | '/settings/apps/welddesk/'
@@ -9873,6 +9924,7 @@ export interface FileRouteTypes {
     | '/preview/weldknow/page/$pageId/'
     | '/preview/weldmail/$accountId/$labelSlug/'
     | '/preview/weldreach/campaigns/$campaignId/'
+    | '/preview/weldstash/pick-lists/$pickListId/'
     | '/settings/apps/phone-numbers/new-number/'
     | '/settings/apps/phone-numbers/port/'
     | '/settings/apps/welddesk/asset-register/'
@@ -13703,6 +13755,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWeldstashProductsIndexRouteImport
       parentRoute: typeof PreviewWeldstashRouteRoute
     }
+    '/preview/weldstash/purchase-orders/': {
+      id: '/preview/weldstash/purchase-orders/'
+      path: '/purchase-orders'
+      fullPath: '/preview/weldstash/purchase-orders/'
+      preLoaderRoute: typeof PreviewWeldstashPurchaseOrdersIndexRouteImport
+      parentRoute: typeof PreviewWeldstashRouteRoute
+    }
+    '/preview/weldstash/replenishment/': {
+      id: '/preview/weldstash/replenishment/'
+      path: '/replenishment'
+      fullPath: '/preview/weldstash/replenishment/'
+      preLoaderRoute: typeof PreviewWeldstashReplenishmentIndexRouteImport
+      parentRoute: typeof PreviewWeldstashRouteRoute
+    }
+    '/preview/weldstash/stock/': {
+      id: '/preview/weldstash/stock/'
+      path: '/stock'
+      fullPath: '/preview/weldstash/stock/'
+      preLoaderRoute: typeof PreviewWeldstashStockIndexRouteImport
+      parentRoute: typeof PreviewWeldstashRouteRoute
+    }
     '/settings/apps/phone-numbers/': {
       id: '/settings/apps/phone-numbers/'
       path: '/apps/phone-numbers'
@@ -14906,6 +14979,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldreach/campaigns/$campaignId/'
       preLoaderRoute: typeof PreviewWeldreachCampaignsCampaignIdIndexRouteImport
       parentRoute: typeof PreviewWeldreachRouteRoute
+    }
+    '/preview/weldstash/pick-lists/$pickListId/': {
+      id: '/preview/weldstash/pick-lists/$pickListId/'
+      path: '/pick-lists/$pickListId'
+      fullPath: '/preview/weldstash/pick-lists/$pickListId/'
+      preLoaderRoute: typeof PreviewWeldstashPickListsPickListIdIndexRouteImport
+      parentRoute: typeof PreviewWeldstashRouteRoute
     }
     '/settings/apps/phone-numbers/new-number/': {
       id: '/settings/apps/phone-numbers/new-number/'
@@ -18366,11 +18446,22 @@ const PreviewWeldslidesRouteRouteWithChildren =
 interface PreviewWeldstashRouteRouteChildren {
   PreviewWeldstashAnalyticsRoute: typeof PreviewWeldstashAnalyticsRoute
   PreviewWeldstashProductsIndexRoute: typeof PreviewWeldstashProductsIndexRoute
+  PreviewWeldstashPurchaseOrdersIndexRoute: typeof PreviewWeldstashPurchaseOrdersIndexRoute
+  PreviewWeldstashReplenishmentIndexRoute: typeof PreviewWeldstashReplenishmentIndexRoute
+  PreviewWeldstashStockIndexRoute: typeof PreviewWeldstashStockIndexRoute
+  PreviewWeldstashPickListsPickListIdIndexRoute: typeof PreviewWeldstashPickListsPickListIdIndexRoute
 }
 
 const PreviewWeldstashRouteRouteChildren: PreviewWeldstashRouteRouteChildren = {
   PreviewWeldstashAnalyticsRoute: PreviewWeldstashAnalyticsRoute,
   PreviewWeldstashProductsIndexRoute: PreviewWeldstashProductsIndexRoute,
+  PreviewWeldstashPurchaseOrdersIndexRoute:
+    PreviewWeldstashPurchaseOrdersIndexRoute,
+  PreviewWeldstashReplenishmentIndexRoute:
+    PreviewWeldstashReplenishmentIndexRoute,
+  PreviewWeldstashStockIndexRoute: PreviewWeldstashStockIndexRoute,
+  PreviewWeldstashPickListsPickListIdIndexRoute:
+    PreviewWeldstashPickListsPickListIdIndexRoute,
 }
 
 const PreviewWeldstashRouteRouteWithChildren =
