@@ -4,11 +4,9 @@ import { render, screen } from '@testing-library/react';
 
 /*
  * The dashboard's chart is `ComparisonChart` from the UI library, which has no
- * test runner of its own, so it is tested here. The library has its own
- * Recharts (2.x, the platform has 3.x): the mock names that copy by path.
- * Recharts draws nothing in jsdom: stand-ins that report the props the chart passes them.
+ * test runner of its own, so it is tested here. Recharts draws nothing in jsdom: stand-ins that report the props the chart passes them.
  */
-vi.mock('../../../../../../../packages/design/ui/node_modules/recharts', () => {
+vi.mock('recharts', () => {
   const Group = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
   const Marker =
     (name: string) =>

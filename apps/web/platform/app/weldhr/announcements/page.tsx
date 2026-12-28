@@ -107,7 +107,7 @@ export default function WeldHrAnnouncementsPage() {
             )}
           </div>
           {/* What the hidden columns would show, once the list is too narrow for them. */}
-          <p className="truncate text-xs text-muted-foreground @4xl:hidden">
+          <p className="truncate text-xs text-muted-foreground @min-[896px]:hidden">
             {audienceLabel(a)} · {t('weldhr.announcements.readOf', { read: a.readCount, total: a.audienceCount })}
           </p>
         </div>

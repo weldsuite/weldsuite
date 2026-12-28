@@ -3,9 +3,7 @@
  * when there is one: the library's `ComparisonChart`, as the overview draws
  * it, with the project's annotations as markers along the bottom when the
  * points carry their `bucket`. Thresholds and other fixed lines come in as
- * `referenceLines`, which the library chart draws itself: a recharts
- * `ReferenceLine` from this app would draw nothing in it (the library has its
- * own copy of Recharts).
+ * `referenceLines`, which the library chart draws itself.
  *
  * Several lines at once (more events, a breakdown) still use
  * `TimeSeriesChart` until the library has a chart for them.

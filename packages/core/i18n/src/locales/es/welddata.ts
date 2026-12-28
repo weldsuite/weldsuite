@@ -50,6 +50,7 @@ export const welddata = {
     description: 'Leads guardados, agrupados en listas. Nada entra en WeldCRM hasta que lo conviertas.',
     empty: 'Aún no hay listas. Guarda leads desde Buscar leads para crear tu primera lista.',
     leadCount: '{count} leads',
+    loadedCount: '{loaded} de {total} leads cargados',
     create: 'Nueva lista',
     namePlaceholder: 'Prospectos Q3',
     createDialogTitle: 'Nueva lista',
