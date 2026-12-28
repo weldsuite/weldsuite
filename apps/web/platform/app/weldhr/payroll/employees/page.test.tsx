@@ -4,7 +4,7 @@ import { I18nProvider } from '@weldsuite/i18n/provider';
 import type { ReactNode } from 'react';
 import WeldHrPayrollEmployeesPage from './page';
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => vi.fn() }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
 vi.mock('@/components/panel-entity-list', () => import('@/components/panel-entity-list-test-mock'));
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
