@@ -1,4 +1,4 @@
-//! The epic links of tasks against the database (EU and self-hosted only,
+//! The epic and sprint links of tasks against the database (EU and self-hosted only,
 //! ADR FLOW-023): whether a task may point at an epic, what a PATCH does to
 //! a kept link, and the members a container lets go of when its type
 //! changes. The rules themselves are [`crate::agile`]'s; the flow module's
@@ -10,11 +10,14 @@
 use std::collections::HashMap;
 
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{
+    ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, TransactionTrait,
+};
 use serde_json::Value;
 use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::Field;
+use weldsuite_schema::tenant::sprints;
 use weldsuite_schema::tenant::tasks::{self, Column as Task};
 
 use crate::agile::{
@@ -212,6 +215,36 @@ pub async fn clear_members(
     }
     update.exec(&orm(db)).await?;
     Ok(())
+}
+
+/// Delete a sprint (softly) and put its tasks back in the backlog, in one
+/// transaction. The tasks as they were while in it, for their events.
+pub async fn delete_sprint(db: &PgPool, sprint_id: &str) -> Result<Vec<tasks::Model>, DbErr> {
+    let in_sprint: Vec<tasks::Model> = tasks::Entity::find()
+        .filter(Task::SprintId.eq(sprint_id))
+        .filter(Task::DeletedAt.is_null())
+        .all(&orm(db))
+        .await?;
+    let at = utc_now();
+    let tx = orm(db).begin().await?;
+    sprints::Entity::update_many()
+        .col_expr(sprints::Column::DeletedAt, Expr::value(Some(at)))
+        .col_expr(sprints::Column::UpdatedAt, Expr::value(at))
+        .filter(sprints::Column::Id.eq(sprint_id))
+        .filter(sprints::Column::DeletedAt.is_null())
+        .exec(&tx)
+        .await?;
+    if !in_sprint.is_empty() {
+        tasks::Entity::update_many()
+            .col_expr(Task::SprintId, Expr::value(Option::<String>::None))
+            .col_expr(Task::UpdatedAt, Expr::value(at))
+            .filter(Task::Id.is_in(in_sprint.iter().map(|task| task.id.as_str())))
+            .filter(Task::SprintId.eq(sprint_id))
+            .exec(&tx)
+            .await?;
+    }
+    tx.commit().await?;
+    Ok(in_sprint)
 }
 
 #[cfg(test)]

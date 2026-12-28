@@ -209,6 +209,34 @@ export const flowAgileSprints = {
     switchLabel: 'Analytics views',
   },
 
+  // ── Analytics › Flow ──────────────────────────────────────────────────────
+  flow: {
+    kpi: {
+      median: 'Typical cycle time',
+      medianHint: 'Half the items were done within this time',
+      p85: '85% done within',
+      p85Hint: 'A safe answer to "when is it done?"',
+      finished: 'Finished items',
+      withoutStart: { one: '{count} never was in progress', other: '{count} never were in progress' },
+      inProgress: 'In progress',
+      inProgressHint: 'Started, not done, at the end of the period',
+      none: '–',
+    },
+    cycleTime: 'Cycle time',
+    cycleTimeDescription: 'Days from in progress to done, for each item finished in this period',
+    halfWithin: 'Half within {days}',
+    mostWithin: '85% within {days}',
+    finishedOn: 'Finished on',
+    noCycleTime: 'No item went from in progress to done in this period.',
+    cumulativeFlow: 'Cumulative flow',
+    cumulativeFlowDescription: 'Items in each stage at the end of the day. A band that keeps widening is where work piles up.',
+    noItems: 'This project has no items yet.',
+    total: 'Total',
+    periodTooLong: 'Pick a period of at most {days} days.',
+    loadFailed: 'The flow report couldn’t be loaded.',
+    unavailable: 'The flow report isn’t available on this edition.',
+  },
+
   // ── Gantt › Phases ────────────────────────────────────────────────────────
   phases: {
     title: 'Phases and sprints',

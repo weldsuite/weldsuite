@@ -5928,6 +5928,11 @@
           "title": "Sprint reports"
         },
         {
+          "id": "flow-reports",
+          "text": "For Scrum, Kanban and hybrid projects the **Analytics** tab also has a **Flow** view. Pick a period at the top, up to a year.\n\n| Figure | What it shows |\n| --- | --- |\n| **Typical cycle time** | Half the finished items took at most this long, from in progress to done |\n| **85% done within** | A safe answer to \"when is it done?\" |\n| **Finished items** | Items finished in the period |\n| **In progress** | Items started and not done at the end of the period |\n\n**Cycle time** has a dot for every finished item; the dots far above the lines are the ones worth talking about. **Cumulative flow** shows how many items were in each stage per day: a band that keeps widening is where work piles up.\n\nEpics, features and subtasks don't count. Both charts are read from the history of each item, so they also cover the time before you opened them.",
+          "title": "Flow reports"
+        },
+        {
           "id": "next-steps",
           "text": "- [Pipeline and workload](/weldflow/pipeline-and-workload)\n- [Gantt, dependencies and phases](/weldflow/gantt)\n- [Portfolio and reports](/weldflow/portfolio)",
           "title": "Next steps"

@@ -210,6 +210,34 @@ export const flowAgileSprints = {
     switchLabel: 'Analyseweergaven',
   },
 
+  // ── Analyse › Doorstroom ──────────────────────────────────────────────────────
+  flow: {
+    kpi: {
+      median: 'Gebruikelijke doorlooptijd',
+      medianHint: 'De helft van de items was binnen deze tijd klaar',
+      p85: '85% klaar binnen',
+      p85Hint: 'Een veilig antwoord op "wanneer is het klaar?"',
+      finished: 'Afgeronde items',
+      withoutStart: { one: '{count} is nooit in uitvoering geweest', other: '{count} zijn nooit in uitvoering geweest' },
+      inProgress: 'In uitvoering',
+      inProgressHint: 'Begonnen en niet klaar aan het einde van de periode',
+      none: '–',
+    },
+    cycleTime: 'Doorlooptijd',
+    cycleTimeDescription: 'Dagen van in uitvoering tot klaar, per item dat in deze periode is afgerond',
+    halfWithin: 'Helft binnen {days}',
+    mostWithin: '85% binnen {days}',
+    finishedOn: 'Afgerond op',
+    noCycleTime: 'In deze periode ging geen item van in uitvoering naar klaar.',
+    cumulativeFlow: 'Cumulatieve doorstroom',
+    cumulativeFlowDescription: 'Items per fase aan het einde van de dag. Een band die steeds breder wordt, is waar het werk zich ophoopt.',
+    noItems: 'Dit project heeft nog geen items.',
+    total: 'Totaal',
+    periodTooLong: 'Kies een periode van hoogstens {days} dagen.',
+    loadFailed: 'Het doorstroomrapport kon niet worden geladen.',
+    unavailable: 'Het doorstroomrapport is niet beschikbaar in deze editie.',
+  },
+
   // ── Gantt › Fasen ─────────────────────────────────────────────────────────
   phases: {
     title: 'Fasen en sprints',
