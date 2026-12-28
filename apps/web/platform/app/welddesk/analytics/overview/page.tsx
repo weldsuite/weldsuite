@@ -173,7 +173,7 @@ function OverviewBody({ data, t }: Readonly<{ data: DeskReportsOverview; t: Repo
 
   return (
     <>
-      <KpiGrid className="lg:grid-cols-3 xl:grid-cols-6">
+      <KpiGrid twoLineLabels className="lg:grid-cols-3 xl:grid-cols-6">
         <KpiCard
           label={t.kpis.created}
           icon={Inbox}

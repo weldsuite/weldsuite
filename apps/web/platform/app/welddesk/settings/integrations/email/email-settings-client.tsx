@@ -1,3 +1,4 @@
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { Loader2, Mail, Plus, Unplug } from 'lucide-react';
@@ -71,7 +72,7 @@ export function EmailSettingsClient() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
 
-  const { data: addresses, isLoading: addressesLoading } = useQuery({
+  const { data: addresses, isLoading: addressesLoading, isError, refetch } = useQuery({
     queryKey: ['helpdesk', 'email', 'addresses'],
     queryFn: async () => {
       const client = await getClient();
@@ -161,6 +162,7 @@ export function EmailSettingsClient() {
   }, [activeAddresses, ei.emailFilterDomain]);
 
   if (addressesLoading) return <DeskEmailSkeleton />;
+  if (isError && !addresses) return <ErrorState onRetry={() => void refetch()} />;
 
   const query = searchQuery.trim().toLowerCase();
   const shown = activeAddresses.filter(

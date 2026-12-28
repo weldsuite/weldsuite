@@ -4,6 +4,8 @@ import type { RecordCommentMessage } from '@weldsuite/app-api-client';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { MemberAvatar } from '@/components/member-avatar';
 import { AVATAR_CLASS, MessageBubble, MessageRowFrame } from '@/app/weldchat/components/message-bubble';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import type { Language } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { CommentBody, CommentComposer, initials, type ComposerLabels, type Person } from './comment-parts';
@@ -124,12 +126,12 @@ function bubbleTime(iso: string, language: string): { short: string; full: strin
   if (Number.isNaN(at.getTime())) return { short: '', full: '' };
   const now = new Date();
   const today = at.toDateString() === now.toDateString();
-  const short = new Intl.DateTimeFormat(language, {
+  const short = new Intl.DateTimeFormat(getIntlLocale(language as Language), {
     ...(today ? {} : { month: 'short', day: 'numeric', ...(at.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) }),
     hour: 'numeric',
     minute: '2-digit',
   } as Intl.DateTimeFormatOptions).format(at);
-  return { short, full: new Intl.DateTimeFormat(language, { dateStyle: 'full', timeStyle: 'short' }).format(at) };
+  return { short, full: new Intl.DateTimeFormat(getIntlLocale(language as Language), { dateStyle: 'full', timeStyle: 'short' }).format(at) };
 }
 
 /** A message's ⋮ beside its bubble: shown while the pointer is on the message, or it has focus or is open. */
