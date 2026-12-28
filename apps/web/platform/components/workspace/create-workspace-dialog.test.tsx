@@ -28,8 +28,8 @@ vi.mock('@/hooks/use-onboarding', () => ({
   useAvailableApps: () => ({
     isLoading: false,
     data: [
-      { code: 'crm', name: 'WeldCRM', description: '', icon: 'Users', category: 'sales', path: '/weldcrm' },
-      { code: 'calendar', name: 'WeldCalendar', description: '', icon: 'Calendar', category: 'work', path: '/weldcalendar' },
+      { code: 'weldcrm', name: 'WeldCRM', description: '', icon: 'Users', category: 'sales', path: '/weldcrm' },
+      { code: 'weldcalendar', name: 'WeldCalendar', description: '', icon: 'Calendar', category: 'work', path: '/weldcalendar' },
     ],
   }),
   useRequestCountry: () => ({ data: mocks.requestCountry }),
@@ -98,7 +98,7 @@ describe('CreateWorkspaceDialog for private use', () => {
     await userEvent.click(button());
 
     await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
-    expect(sent()).toMatchObject({ name: 'Acme Industries', audience: 'work', selectedApps: ['crm'] });
+    expect(sent()).toMatchObject({ name: 'Acme Industries', audience: 'work', selectedApps: ['weldcrm'] });
   });
 
   it("creates one for private use with the person's own name and the apps of those plans", async () => {
@@ -107,7 +107,7 @@ describe('CreateWorkspaceDialog for private use', () => {
     await userEvent.click(button());
 
     await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
-    expect(sent()).toMatchObject({ name: 'Jane Doe', audience: 'personal', selectedApps: ['calendar'] });
+    expect(sent()).toMatchObject({ name: 'Jane Doe', audience: 'personal', selectedApps: ['weldcalendar'] });
   });
 
   it("doesn't ask while no plan for private people is on sale", async () => {
@@ -173,7 +173,7 @@ describe('CreateWorkspaceDialog and partner territories', () => {
     await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
     const body = mocks.create.mock.calls[0]![0] as { name: string; country?: string; selectedApps: string[] };
     expect(body.name).toBe('Acme Industries');
-    expect(body.selectedApps).toEqual(['crm']);
+    expect(body.selectedApps).toEqual(['weldcrm']);
     // Pre-filled from the browser locale; always an ISO-2 code.
     expect(body.country).toMatch(/^[A-Z]{2}$/);
   });
@@ -214,7 +214,7 @@ describe('CreateWorkspaceDialog and partner territories', () => {
       expect(mocks.submitRequest).toHaveBeenCalledWith({
         companyName: 'Acme Industries',
         country: 'BR',
-        selectedApps: ['crm'],
+        selectedApps: ['weldcrm'],
       }),
     );
     expect(await screen.findByText('Request sent')).toBeInTheDocument();
