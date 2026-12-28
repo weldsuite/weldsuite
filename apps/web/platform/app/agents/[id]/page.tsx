@@ -7,6 +7,7 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useActivateAgent, useAgent, useAgentMainChat, usePauseAgent } from '@/hooks/queries/use-agent-queries';
 import { useAgentRoutines } from '@/hooks/queries/use-agent-parity-queries';
 import { AgentAvatar } from '../components/agent-avatar';
@@ -89,8 +90,8 @@ export default function AgentDetailPage() {
   // Links from notifications: ?settings=<tab> opens the sheet. (Chat links all
   // land here: each person has one continuous chat with an agent.)
   const linkedTab = search.get('settings');
-  const { data: agent, isLoading } = useAgent(id);
-  const { data: mainChat } = useAgentMainChat(agent && !agent.connected ? id : '');
+  const { data: agent, isLoading, isError, refetch } = useAgent(id);
+  const mainChat = useAgentMainChat(agent && !agent.connected ? id : '');
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
@@ -106,6 +107,14 @@ export default function AgentDetailPage() {
   // Another agent's page is opening: show its loading state, never the previous agent's chat.
   if (isLoading || (agent && agent.id !== id)) {
     return <AgentChatPageSkeleton key={id} />;
+  }
+
+  if (!agent && isError) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
   }
 
   if (!agent) {
@@ -177,7 +186,9 @@ export default function AgentDetailPage() {
             agentId={agent.id}
             agentName={agent.name}
             needsSetup={setup}
-            conversationId={mainChat?.id ?? null}
+            conversationId={mainChat.data?.id ?? null}
+            openFailed={mainChat.isError && !mainChat.isFetching}
+            onRetryOpen={() => void mainChat.refetch()}
             onOpenRoutines={() => openSettings('routines')}
           />
         )}
