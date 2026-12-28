@@ -116,7 +116,7 @@ describe('LiveLayer', () => {
     c.setCamera({ x: 50, y: 0, zoom: 2 });
     await frames();
     expect(el.style.transform).toContain('translate(100px, 200px) scale(2)');
-    expect(content.mock.calls.length).toBe(draws);
+    expect(content.mock.calls).toHaveLength(draws);
   });
 
   it('loads only what is in view and large enough to read', async () => {
