@@ -32,6 +32,7 @@ import {
 import { useCommerceSettings } from '@/hooks/queries/use-commerce-orders-queries';
 import { usePaymentConnection } from '@/hooks/queries/use-commerce-payments-queries';
 import { formSchemaOptions } from '@/app/weldstash/lib/form';
+import { CurrencySelect } from '@/components/currency-select';
 import { getTranslations } from '@/lib/i18n';
 import {
   CHANNEL_AUDIENCES,
@@ -262,14 +263,7 @@ function CommerceFields({ isEdit }: Readonly<{ isEdit: boolean }>) {
           <FormItem className="sm:max-w-xs">
             <FormLabel>{t.currency}</FormLabel>
             <FormControl>
-              <Input
-                {...field}
-                onChange={(event) => field.onChange(event.target.value.toUpperCase())}
-                maxLength={3}
-                autoComplete="off"
-                spellCheck={false}
-                className="uppercase"
-              />
+              <CurrencySelect {...field} />
             </FormControl>
             <FormDescription>{t.currencyHint}</FormDescription>
             <FormMessage />

@@ -364,7 +364,7 @@ export const weldhrTime = {
       note: 'Notitie',
       notePlaceholder: 'Wat je werkgever moet weten, bijvoorbeeld hoe je bereikbaar bent.',
       noteHint: 'Je hoeft geen medische details te delen.',
-      submit: 'Versturen',
+      submit: 'Ziek melden',
       submitting: 'Versturen…',
       save: 'Opslaan',
       saving: 'Opslaan…',

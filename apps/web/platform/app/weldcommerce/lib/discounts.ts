@@ -13,7 +13,7 @@ import type {
   DiscountType,
 } from '@/hooks/queries/use-commerce-orders-queries';
 import { getTranslations } from '@/lib/i18n';
-import { MONEY_PATTERN, amountOrNull, amountText } from './order-form';
+import { MONEY_PATTERN, amountOrNull, amountText } from './amount';
 import { money } from './orders';
 
 export const DISCOUNT_TYPES: readonly DiscountType[] = ['percentage', 'fixed_amount', 'free_shipping'];

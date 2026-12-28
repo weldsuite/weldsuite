@@ -319,13 +319,12 @@ describe('ProductDialog · optional fields and errors', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it('prices a new product in the workspace currency, upper-casing a typed code', async () => {
+  it('prices a new product in the workspace currency, or another one from the list', async () => {
     const user = userEvent.setup();
     open();
     expect(screen.getByLabelText('Currency')).toHaveValue('EUR');
     await user.type(screen.getByLabelText('Name'), 'Mug');
-    await user.clear(screen.getByLabelText('Currency'));
-    await user.type(screen.getByLabelText('Currency'), 'gbp');
+    await user.selectOptions(screen.getByLabelText('Currency'), 'GBP');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
     await waitFor(() => expect(mutations.create).toHaveBeenCalledTimes(1));
@@ -341,13 +340,21 @@ describe('ProductDialog · optional fields and errors', () => {
     await user.type(screen.getByLabelText('Name'), 'Mug');
     // Typed key by key, a number box drops the lone minus sign; set the value at once.
     fireEvent.change(screen.getByLabelText('Price'), { target: { value: '-1' } });
-    await user.clear(screen.getByLabelText('Currency'));
-    await user.type(screen.getByLabelText('Currency'), 'EU');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
     expect(await screen.findByText('Enter 0 or more.')).toBeInTheDocument();
-    expect(screen.getByText('Use a three-letter currency code, such as EUR.')).toBeInTheDocument();
     expect(mutations.create).not.toHaveBeenCalled();
+  });
+
+  it('clears a stored low stock level, so the product no longer counts as low', async () => {
+    const user = userEvent.setup();
+    open(product());
+    await user.clear(screen.getByLabelText('Low stock at'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(mutations.update).toHaveBeenCalledTimes(1));
+    const call = mutations.update.mock.calls[0]?.[0] as { data: Record<string, unknown> };
+    expect(call.data).toHaveProperty('lowStockThreshold', null);
   });
 
   it('clears a stored SKU on an edit with an empty string', async () => {

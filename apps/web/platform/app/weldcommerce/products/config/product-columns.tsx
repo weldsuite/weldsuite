@@ -5,6 +5,7 @@
  */
 
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
+import { ProductThumbnail } from '@/components/objects/product/product-thumbnail';
 import type { ColumnDef } from '@/components/panel-entity-list';
 import { formatPanelMoney } from '@/components/objects/_shared/simple-object-panel';
 import type { CommerceProduct } from '@/hooks/queries/use-commerce-queries';
@@ -44,19 +45,7 @@ export function buildProductColumns(): ColumnDef<CommerceProduct>[] {
       width: LIST_PRIMARY_COLUMN,
       render: (p) => (
         <span className="flex min-w-0 items-center gap-2">
-          {p.featuredImageUrl ? (
-            // Pages of 50 rows: load the thumbnails as they scroll into view.
-            <img
-              src={p.featuredImageUrl}
-              alt=""
-              width={32}
-              height={32}
-              loading="lazy"
-              className="h-8 w-8 shrink-0 rounded object-cover bg-muted"
-            />
-          ) : (
-            <span className="h-8 w-8 shrink-0 rounded bg-muted" aria-hidden="true" />
-          )}
+          <ProductThumbnail url={p.featuredImageUrl} />
           <span className="truncate font-medium">{p.name}</span>
         </span>
       ),

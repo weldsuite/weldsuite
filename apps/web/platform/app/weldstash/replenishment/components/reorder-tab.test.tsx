@@ -236,13 +236,18 @@ describe('ReorderTab selection, quantities and snoozing', () => {
     expect(screen.getByText('Comes in packs of 12')).toBeInTheDocument();
   });
 
-  it('treats an emptied quantity as 0', async () => {
+  it('leaves an emptied quantity empty while typing, and shows 0 once the field is left', async () => {
     env.plans = [plan({ id: 'a' })];
     const user = userEvent.setup();
     render(<ReorderTab onOpenPlan={noop} onOpenSettings={noop} />);
     const quantity = screen.getByLabelText('Quantity to order for Widget');
     await user.clear(quantity);
+    expect(quantity).toHaveValue(null);
+    await user.tab();
     expect(quantity).toHaveValue(0);
+    await user.clear(quantity);
+    await user.type(quantity, '7');
+    expect(quantity).toHaveValue(7);
   });
 
   it('opens the plan of a clicked row', async () => {

@@ -60,7 +60,7 @@ export function RecoverDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader className="mb-2">
           <DialogTitle>{t('weldhr.absenteeism.form.recoverTitle')}</DialogTitle>
         </DialogHeader>

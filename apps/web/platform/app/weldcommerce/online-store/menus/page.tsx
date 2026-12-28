@@ -146,7 +146,7 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
   };
 
   return (
-    <div className="grid gap-6 md:grid-cols-[14rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
       <nav aria-label={t.list} className="space-y-2">
         <ul className="space-y-1">
           {rows.map((candidate) => (

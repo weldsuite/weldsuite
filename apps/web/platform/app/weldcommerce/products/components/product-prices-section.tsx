@@ -5,6 +5,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { InlineError } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
+import { CurrencySelect } from '@/components/currency-select';
 import { SectionHeader, ProseBlock } from '@/components/objects/_shared/simple-object-panel';
 import { useProductVariants, type CommerceVariant } from '@/hooks/queries/use-commerce-queries';
 import { useProductPrices, useSaveProductPrices } from '@/hooks/queries/use-commerce-channels-queries';
@@ -45,21 +46,16 @@ function EntryRow({ entry, errors, subject, canEdit, onChange, onRemove }: Reado
   const field = (id: string, error: string | undefined) => ({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${id}-error` : undefined });
 
   return (
-    <li className="grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2">
+    <li className="grid grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2">
       <div className="space-y-1">
         <label htmlFor={ids.currency} className="sr-only">
           {t.currency} — {subject}
         </label>
-        <Input
+        <CurrencySelect
           {...field(ids.currency, errors?.currency)}
           value={entry.currency}
-          onChange={(event) => onChange({ currency: event.target.value.toUpperCase() })}
-          placeholder={t.currencyPlaceholder}
-          maxLength={3}
-          autoComplete="off"
-          spellCheck={false}
+          onChange={(event) => onChange({ currency: event.target.value })}
           disabled={!canEdit}
-          className="uppercase"
         />
       </div>
       <div className="space-y-1">
@@ -209,10 +205,8 @@ export function ProductPricesSection({
   const loaded = useProductVariants(productId, variants === undefined);
   const save = useSaveProductPrices();
 
-  const subjects = useMemo<VariantInfo[]>(
-    () => [...(variants ?? loaded.data?.data ?? [])].sort((a, b) => (a.sku ?? '').localeCompare(b.sku ?? '')),
-    [variants, loaded.data],
-  );
+  // In the order of the Variants tab, the one the seller chose.
+  const subjects: readonly VariantInfo[] = variants ?? loaded.data?.data ?? [];
   const serverEntries = useMemo(() => entriesFromPrices(prices.data?.data ?? []), [prices.data]);
   const ownDraft = usePricesDraft();
   const { entries: draft, errors, setEntries: setDraft, setErrors, nextKey } = heldDraft ?? ownDraft;

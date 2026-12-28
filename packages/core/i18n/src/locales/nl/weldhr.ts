@@ -16,6 +16,9 @@ export const weldhr = {
   title: 'WeldHR',
 
   common: {
+    chooseFile: 'Bestand kiezen',
+    noFileChosen: 'Geen bestand gekozen',
+    viewAll: 'Alles bekijken',
     selectEmployee: 'Kies een medewerker',
     selectClient: 'Kies een klantaccount',
     selectContact: 'Kies een contactpersoon',

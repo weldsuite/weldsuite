@@ -138,7 +138,7 @@ describe('HrEmployeePanel', () => {
     // Inline editors on the rows, as on a company.
     expect(screen.getByRole('button', { name: 'First name' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Job title' })).toBeInTheDocument();
-    expect(screen.getByText('Set Job title…')).toBeInTheDocument();
+    expect(screen.getByText('Set job title…')).toBeInTheDocument();
   });
 
   it('shows the custom fields in their sections and edits only what the viewer may', async () => {
@@ -170,7 +170,7 @@ describe('HrEmployeePanel', () => {
     renderPanel();
 
     expect(screen.queryByRole('button', { name: 'First name' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Set Job title…')).not.toBeInTheDocument();
+    expect(screen.queryByText('Set job title…')).not.toBeInTheDocument();
     expect(screen.getByText('Ann')).toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });

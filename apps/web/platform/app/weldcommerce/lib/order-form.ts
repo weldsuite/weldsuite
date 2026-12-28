@@ -14,6 +14,7 @@ import type {
   OrderPatchItem,
 } from '@/hooks/queries/use-commerce-orders-queries';
 import { getTranslations } from '@/lib/i18n';
+import { MONEY_PATTERN, amountOrNull, amountText } from './amount';
 
 export interface AddressValues {
   name: string;
@@ -77,18 +78,6 @@ export const ADDRESS_KEYS = [
   'phone',
   'email',
 ] as const satisfies readonly (keyof AddressValues)[];
-
-export const MONEY_PATTERN = /^\d{1,12}(\.\d{1,2})?$/;
-
-/** An amount as typed, as the API takes it: "12,50" is written "12.50". */
-export function amountText(value: string): string {
-  return value.trim().replace(',', '.');
-}
-
-/** `amountText`, with null for a blank field. */
-export function amountOrNull(value: string): string | null {
-  return amountText(value) || null;
-}
 
 export function emptyAddress(): AddressValues {
   return { name: '', company: '', line1: '', line2: '', postalCode: '', city: '', region: '', country: '', phone: '', email: '' };

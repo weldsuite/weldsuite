@@ -39,12 +39,16 @@ export function OrderQuoteSummary({
   isFetching,
   isError,
   hasItems,
+  waiting = false,
 }: Readonly<{
   quote: OrderQuote | undefined;
   currency: string;
   isFetching: boolean;
   isError: boolean;
+  /** Whether there is an item the server can price. */
   hasItems: boolean;
+  /** Whether the order has items that still lack something, such as a price. */
+  waiting?: boolean;
 }>) {
   const t = getTranslations('commerce').orders.quote;
   const tp = getTranslations('commerce').orders.panel.totals;
@@ -64,7 +68,7 @@ export function OrderQuoteSummary({
         {isFetching ? t.updating : ''}
       </p>
 
-      {!hasItems && <p className="text-sm text-muted-foreground">{t.noItems}</p>}
+      {!hasItems && <p className="text-sm text-muted-foreground">{waiting ? t.incompleteItems : t.noItems}</p>}
       {hasItems && isError && !quote && (
         <p role="alert" className="text-sm text-destructive">
           {t.failed}
