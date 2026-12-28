@@ -15,10 +15,10 @@ export const weldconnect = {
     loadError: 'Laden van dashboardgegevens mislukt. Probeer het opnieuw.',
     retry: 'Opnieuw proberen',
     periods: {
-      today: 'Vandaag',
-      weekly: 'Deze week',
-      monthly: 'Deze maand',
-      yearly: 'Dit jaar',
+      today: 'Laatste 24 uur',
+      weekly: 'Laatste 7 dagen',
+      monthly: 'Laatste 30 dagen',
+      yearly: 'Laatste 12 maanden',
     },
     figures: {
       activeWorkflows: 'Actieve workflows',
@@ -36,8 +36,8 @@ export const weldconnect = {
   workflows: {
     title: 'Workflows',
     workflow: 'Workflow',
-    newWorkflow: 'Nieuwe Workflow',
-    createWorkflow: 'Workflow Aanmaken',
+    newWorkflow: 'Nieuwe workflow',
+    createWorkflow: 'Workflow aanmaken',
     noWorkflows: 'Nog geen workflows',
     noWorkflowsDescription: 'Maak je eerste workflow aan om te beginnen.',
     noResults: 'Geen workflows gevonden',
@@ -587,9 +587,9 @@ export const weldconnect = {
   variables: {
     title: 'Variabelen & Geheimen',
     description: 'Workflowvariabelen en versleutelde geheimen beheren',
-    createVariable: 'Variabele aanmaken',
+    createVariable: 'Nieuwe variabele',
     noVariables: 'Geen variabelen gevonden',
-    noVariablesDescription: 'Klik op "Variabele aanmaken" om er een toe te voegen',
+    noVariablesDescription: 'Klik op "Nieuwe variabele" om er een toe te voegen',
     searchPlaceholder: 'Variabelen zoeken...',
     clear: 'Wissen',
     allVariables: 'Alle variabelen',
@@ -630,7 +630,7 @@ export const weldconnect = {
       deleteFailed: 'Verwijderen van variabele mislukt',
     },
     dialog: {
-      createTitle: 'Variabele aanmaken',
+      createTitle: 'Nieuwe variabele',
       editTitle: 'Variabele bewerken: {name}',
       createDescription: 'Maak een nieuwe variabele of geheim aan voor gebruik in workflows.',
       editDescription: 'Werk de naam, waarde of beschrijving van de variabele bij. Let op: het bereik kan na aanmaken niet worden gewijzigd.',
@@ -932,7 +932,7 @@ export const weldconnect = {
 
   // Analyses
   analytics: {
-    title: 'Analysedashboard',
+    title: 'Analyses',
     subtitle: 'Workflowprestatiemetrieken en uitvoeringsinzichten. Testruns tellen niet mee.',
     errorLog: {
       title: 'Foutenlogboek',

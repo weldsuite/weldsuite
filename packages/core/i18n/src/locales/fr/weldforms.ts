@@ -59,7 +59,6 @@ export const weldforms = {
     preview: 'Aperçu',
     publish: 'Publier',
     publishChanges: 'Publier les modifications',
-    published: 'Publié',
     publishing: 'Publication…',
     reopen: 'Rouvrir',
     closeForm: 'Fermer le formulaire',

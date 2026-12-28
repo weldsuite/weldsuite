@@ -1270,7 +1270,13 @@ function SidebarMenuGroup({ group, pathname, allMenuItems }: Readonly<SidebarMen
   const { t, format } = useI18n();
   return (
     // The same panel tone as the sidebar's inner surface, so the pinned group shows no band of its own.
-    <SidebarGroup className={group.sticky ? 'sticky top-0 z-10 bg-[var(--shell-sidebar)]' : undefined}>
+    <SidebarGroup
+      className={cn(
+        group.sticky && 'sticky top-0 z-10 bg-[var(--shell-sidebar)]',
+        // Custom content that renders nothing (a switcher with nothing to switch) leaves no gap above the menu.
+        group.customContent && !group.group && 'has-[>[data-sidebar=group-content]:empty]:hidden',
+      )}
+    >
       <SidebarGroupHeader group={group} />
       <SidebarGroupContent>
         {group.customContent ? (

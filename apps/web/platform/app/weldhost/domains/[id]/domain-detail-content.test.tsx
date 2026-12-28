@@ -66,6 +66,7 @@ vi.mock('@/app/weldhost/components/domain-certificates', () => ({
 }));
 
 import { DomainDetailContent } from './domain-detail-content';
+import { expiredLabel } from '@/app/weldhost/lib/domain-text';
 import { renderWithProviders } from '@/app/weldbooks/invoices/components/test-utils';
 
 const td = en.host.domainDetail;
@@ -264,5 +265,26 @@ describe('DomainDetailContent automatic renewal', () => {
     await userEvent.click(renewal);
     expect(toast.error).toHaveBeenCalledWith(td.failedToSaveSettings);
     expect(renewal).toBeChecked();
+  });
+});
+
+describe('DomainDetailContent expiry', () => {
+  const inDays = (days: number) => new Date(Date.now() + (days + Math.sign(days) * 0.1) * 86_400_000).toISOString();
+
+  beforeEach(() => {
+    env.canUpdate = true;
+    env.domainPurchase = true;
+  });
+
+  it('says how long ago the domain expired', () => {
+    renderPage(domain({ expiresAt: inDays(-5) }));
+    expect(screen.getAllByText(expiredLabel(-5, en.host)).length).toBeGreaterThan(0);
+  });
+
+  it('opens the renew dialog from the notice in the settings', async () => {
+    renderPage(domain({ expiresAt: inDays(-5), autoRenew: false }));
+    await userEvent.click(screen.getAllByText(td.settings)[0]!);
+    await userEvent.click(screen.getByRole('button', { name: td.renewNow }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('renew getacme.com');
   });
 });

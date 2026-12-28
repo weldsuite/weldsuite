@@ -105,7 +105,7 @@ export default function CreateTab() {
             {definition.blocks.length === 0 && !definition.welcome ? (
               <div className="grid h-full place-items-center text-sm text-muted-foreground">{te.previewEmpty}</div>
             ) : (
-              <FormPreview definition={definition} theme={tokens} layout={layout} device={device} startAtBlockId={startAt} resetKey={selectionKey(selection)} />
+              <FormPreview definition={definition} theme={tokens} layout={layout} device={device} startAtBlockId={startAt} numbering="all" resetKey={selectionKey(selection)} />
             )}
           </div>
         </main>

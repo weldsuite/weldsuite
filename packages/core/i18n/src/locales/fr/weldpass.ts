@@ -355,6 +355,7 @@ export const weldpass = {
       typeLocked: 'Le type ne peut plus être modifié après la création de l’élément.',
       vault: 'Coffre',
       sharedVaultHint: 'Toutes les personnes de ce coffre pourront voir cet élément.',
+      tooLong: 'Utilisez au maximum {max} caractères.',
       titleRequired: 'Saisissez un titre.',
       totpHint: 'Collez la clé de configuration (base32) ou le lien otpauth:// fourni par le site.',
       saveFailed: 'Impossible d’enregistrer cet élément.',
@@ -644,6 +645,7 @@ export const weldpass = {
     health: {
       title: 'Santé des mots de passe',
       subtitle: 'Mots de passe divulgués, faibles, réutilisés et anciens dans vos coffres. Rien ici n’affiche de mot de passe.',
+      emptyTitle: 'Rien à vérifier pour le moment',
       loadFailed: 'Impossible de charger le rapport.',
       emptyDescription: 'Ajoutez des identifiants avec un mot de passe, et ils seront vérifiés ici.',
       goToPasswords: 'Aller aux mots de passe',
@@ -653,6 +655,7 @@ export const weldpass = {
       weak: 'Faibles',
       reused: 'Réutilisés',
       old: 'Anciens',
+      healthyTitle: 'Rien à surveiller',
       allHealthy: 'Tous les mots de passe semblent sains.',
       changed: 'Modifié',
       issues: {

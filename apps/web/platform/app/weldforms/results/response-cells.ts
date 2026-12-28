@@ -113,6 +113,16 @@ export function fieldIndex(def: Pick<FormDefinition, 'blocks'> | undefined): Map
   return map;
 }
 
+/**
+ * A column's heading. The server names the metadata columns in English, so
+ * those take the app's own word; a question's title and a hidden field's name
+ * are what the form's maker wrote.
+ */
+export function columnLabel(column: FormResponseColumn, metaLabels: Record<string, string>): string {
+  if (column.blockId || column.type === 'hidden') return column.label;
+  return Object.hasOwn(metaLabels, column.key) ? metaLabels[column.key]! : column.label;
+}
+
 /** The text of one cell: answer columns read the answers, the rest the metadata. */
 export function cellText(
   column: FormResponseColumn,

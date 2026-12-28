@@ -68,18 +68,18 @@ describe('the WeldConnect dashboard', () => {
     const user = userEvent.setup();
     show();
     expect(server.period).toBe('week');
-    expect(screen.getByTestId('chart')).toHaveTextContent('0 0 0 0 4 0 6 0');
+    expect(screen.getByTestId('chart')).toHaveTextContent('0 0 0 4 0 6 0');
     expect(screen.getAllByText('10').length).toBeGreaterThan(0);
     await user.click(screen.getByRole('button', { name: /total/i }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'Failed' }));
-    expect(screen.getByTestId('chart')).toHaveTextContent('0 0 0 0 0 0 1 0');
+    expect(screen.getByTestId('chart')).toHaveTextContent('0 0 0 0 0 1 0');
   });
 
   it('looks at another period', async () => {
     const user = userEvent.setup();
     show();
-    await user.click(screen.getByRole('button', { name: 'Period: This week' }));
-    await user.click(await screen.findByRole('menuitemradio', { name: 'This year' }));
+    await user.click(screen.getByRole('button', { name: 'Period: Last 7 days' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Last 12 months' }));
     expect(server.period).toBe('year');
     expect(screen.getByTestId('chart').dataset.first).toMatch(/^\w{3} \d{4}$/);
   });
@@ -101,7 +101,7 @@ describe('the WeldConnect dashboard', () => {
   it('is all zeroes before the first run', () => {
     Object.assign(server, { stats: undefined, trends: undefined, recent: undefined });
     show();
-    expect(screen.getByTestId('chart')).toHaveTextContent('0 0 0 0 0 0 0 0');
+    expect(screen.getByTestId('chart')).toHaveTextContent('0 0 0 0 0 0 0');
   });
 
   it('waits, and can be tried again', async () => {

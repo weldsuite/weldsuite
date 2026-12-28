@@ -248,7 +248,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
         error={ready ? error : undefined}
         onRetry={() => void refetch()}
         empty={!ready}
-        emptyText={ti.completeHint}
+        emptyText={isTrendsReady(draft) ? tx.formulas.completeHint : ti.completeHint}
         csv={data ? () => ({ filename: csvFilename(saved.report?.name ?? ti.title), rows: trendsCsvRows(trendLines(data.result, t.weldpanel.analytics.common.other, labels.event)) }) : undefined}
         actions={
           <div className="flex flex-wrap items-center gap-3">

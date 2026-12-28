@@ -75,8 +75,9 @@ export function ChartCard({
   else if (empty) body = <EmptyText>{emptyText ?? t.weldpanel.analytics.common.noData}</EmptyText>;
   const showCsv = csv !== undefined && !error && !loading && !empty;
   const toolbar = (actions || showCsv) && (
-    <div className="ml-auto flex flex-wrap items-center gap-2">
-      {actions}
+    // The download button keeps the first row's end when the other controls wrap.
+    <div className="ml-auto flex min-w-0 items-start gap-2">
+      {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
       {showCsv && csv && <CsvExportButton csv={csv} />}
     </div>
   );

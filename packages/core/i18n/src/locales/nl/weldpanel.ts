@@ -56,7 +56,6 @@ export const weldpanel = {
   },
 
   home: {
-    title: 'Analyse',
     description: 'Zie hoe mensen je website of app gebruiken, en bekijk wat ze deden.',
     newProject: 'Nieuw project',
     emptyTitle: 'Nog geen projecten',

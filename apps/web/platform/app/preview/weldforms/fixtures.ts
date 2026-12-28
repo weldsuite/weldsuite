@@ -512,7 +512,13 @@ const theme = (id: string, name: string, tokens: unknown, isDefault: boolean, no
 
 export function buildThemes(now: Date): FormTheme[] {
   return [
-    theme(PREVIEW_THEME_IDS.blue, 'WeldSuite blue', { font: 'inter' }, true, now),
+    theme(
+      PREVIEW_THEME_IDS.blue,
+      'WeldSuite blue',
+      { font: 'inter', colors: { answer: '#2563eb', button: '#2563eb', buttonText: '#ffffff' } },
+      true,
+      now,
+    ),
     theme(
       PREVIEW_THEME_IDS.midnight,
       'Midnight',

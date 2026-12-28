@@ -40,6 +40,17 @@ describe('conversational layout', () => {
     expect(screen.queryByRole('heading', { name: /Your age/ })).toBeNull();
   });
 
+  it('numbers a question by the path, or by the whole form as the builder lists it', () => {
+    const numberOf = (numbering?: 'all') => {
+      const { container, unmount } = renderForm({ definition: jumping, numbering, startAtBlockId: 'b_name', initialAnswers: { b_yes: true } } as never);
+      const text = container.textContent ?? '';
+      unmount();
+      return /(\d)\s*[^\d]*Your name/.exec(text)?.[1];
+    };
+    expect(numberOf()).toBe('2');
+    expect(numberOf('all')).toBe('3');
+  });
+
   it('takes the normal route when the jump does not apply', () => {
     renderForm({ definition: jumping });
     fireEvent.click(screen.getByRole('radio', { name: /No/ }));
