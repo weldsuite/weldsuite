@@ -125,10 +125,10 @@ async fn fetch(
         value.map(|value| Condition::all().add(column.eq(value)))
     };
     let search = query_set(query, "search").map(|search| {
-        let term = format!("%{search}%");
+        let term = weldsuite_kit::contains_pattern(&search);
         Condition::any()
-            .add(Column::Name.like(term.as_str()))
-            .add(Column::Email.like(term.as_str()))
+            .add(Column::Name.ilike(term.as_str()))
+            .add(Column::Email.ilike(term.as_str()))
     });
     let slots = vec![
         Some(Condition::all().add(Column::DeletedAt.is_null())),

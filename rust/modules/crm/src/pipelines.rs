@@ -73,7 +73,7 @@ fn list_filters(on: &[bool], like: Option<&String>) -> Condition {
     if on[3]
         && let Some(like) = like
     {
-        filters = filters.add(Column::Name.like(like.as_str()));
+        filters = filters.add(Column::Name.ilike(like.as_str()));
     }
     filters
 }
@@ -115,7 +115,7 @@ async fn run_list(caller: &Caller, query: Option<&str>) -> Answer {
             on[last] = false;
         }
     }
-    let like = search.map(|s| format!("%{s}%"));
+    let like = search.map(|s| weldsuite_kit::contains_pattern(s));
     let mut rows = Entity::find().filter(list_filters(&page_on, like.as_ref()));
     if let Some(cursor) = &cursor {
         rows = rows.filter(after(Column::CreatedAt, Column::Id, cursor));

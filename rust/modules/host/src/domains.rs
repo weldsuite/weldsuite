@@ -1331,7 +1331,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
         let search = query
             .search
             .filter(|s| !s.is_empty())
-            .map(|s| format!("%{s}%"));
+            .map(|s| weldsuite_kit::contains_pattern(&s));
         let status = query
             .status
             .filter(|s| !s.is_empty() && s != "all")
@@ -1342,8 +1342,8 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
             if let Some(search) = &search {
                 select = select.filter(
                     Condition::any()
-                        .add(domains::Column::FullDomain.like(search.as_str()))
-                        .add(domains::Column::Name.like(search.as_str())),
+                        .add(domains::Column::FullDomain.ilike(search.as_str()))
+                        .add(domains::Column::Name.ilike(search.as_str())),
                 );
             }
             if let Some(status) = status {

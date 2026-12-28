@@ -235,13 +235,13 @@ fn deleted_event(id: &str, existing: &Value) -> Value {
 
 // ── list ────────────────────────────────────────────────────────────────────
 
-/// `like(t.name, s) or like(t.slug, s) or like(t.sku, s) or like(t.barcode, s)`.
+/// `ilike(t.name, s) or ilike(t.slug, s) or ilike(t.sku, s) or ilike(t.barcode, s)`.
 fn search_condition(pattern: &str) -> Condition {
     Condition::any()
-        .add(products::Column::Name.like(pattern))
-        .add(products::Column::Slug.like(pattern))
-        .add(products::Column::Sku.like(pattern))
-        .add(products::Column::Barcode.like(pattern))
+        .add(products::Column::Name.ilike(pattern))
+        .add(products::Column::Slug.ilike(pattern))
+        .add(products::Column::Sku.ilike(pattern))
+        .add(products::Column::Barcode.ilike(pattern))
 }
 
 /// `GET /`: live products newest first, `eq(t.status, q.status)` when set,
@@ -251,7 +251,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let limit = js_limit(query_param(query, "limit").as_deref(), 25.0, 100.0);
     let cursor = query_set(query, "cursor");
     let status = query_set(query, "status");
-    let search = query_set(query, "search").map(|search| format!("%{search}%"));
+    let search = query_set(query, "search").map(|search| weldsuite_kit::contains_pattern(&search));
     // The cursor lookup runs before the route's `try`: a failure is the
     // app's 500.
     let cursor_row = match &cursor {

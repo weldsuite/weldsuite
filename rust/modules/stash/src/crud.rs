@@ -546,11 +546,11 @@ pub(crate) fn eq_slot<C: ColumnTrait>(
     query_set(query, name).map(|value| Condition::all().add(column.eq(value)))
 }
 
-/// `or(like(a, term), like(b, term)…)` on `%search%`, when `search` is set.
+/// `or(ilike(a, term), ilike(b, term)…)` on `%search%`, when `search` is set.
 pub(crate) fn search_slot<C: ColumnTrait>(query: Option<&str>, columns: &[C]) -> Option<Condition> {
-    let term = format!("%{}%", query_set(query, "search")?);
+    let term = weldsuite_kit::contains_pattern(&query_set(query, "search")?);
     Some(columns.iter().fold(Condition::any(), |any, column| {
-        any.add(column.like(term.as_str()))
+        any.add(column.ilike(term.as_str()))
     }))
 }
 

@@ -420,7 +420,7 @@ async fn list_contacts(caller: &Caller, q: &Query) -> Reply {
         _ => "hide",
     };
     let role = q.present("role");
-    let search = q.present("search").map(|s| format!("%{s}%"));
+    let search = q.present("search").map(weldsuite_kit::contains_pattern);
     let kind = q.get("kind").filter(|k| *k == "company" || *k == "person");
     let vendors_1099 = q.get("is1099Vendor") == Some("true");
     let listed = || contacts_where(archived, role, search.as_deref(), kind, vendors_1099);

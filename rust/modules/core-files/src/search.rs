@@ -1826,10 +1826,10 @@ async fn search_tasks(
     use tasks::Column as C;
     let reference = q.trim();
     let reference = reference.strip_prefix('#').unwrap_or(reference);
-    let reference = if reference.len() >= 5 && reference[..5].eq_ignore_ascii_case("task-") {
-        &reference[5..]
-    } else {
-        reference
+    // Checked: byte 5 can fall inside a letter ("André").
+    let reference = match reference.split_at_checked(5) {
+        Some((head, number)) if head.eq_ignore_ascii_case("task-") => number,
+        _ => reference,
     };
     let number = (!reference.is_empty() && reference.bytes().all(|b| b.is_ascii_digit()))
         .then(|| reference.parse::<i64>().ok())
@@ -3148,6 +3148,16 @@ mod books_tests {
             .await
             .expect("search");
         assert_eq!(none, Vec::<Value>::new());
+    }
+
+    #[tokio::test]
+    async fn a_search_whose_fifth_byte_is_inside_a_letter_answers() {
+        let Some(db) = pool() else { return };
+        for q in ["André", "#Zoé Dubois", "TASK-é"] {
+            search_tasks(&db, q, &escaped_term(q, 5), None)
+                .await
+                .expect("tasks");
+        }
     }
 
     #[test]

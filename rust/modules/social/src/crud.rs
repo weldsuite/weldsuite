@@ -310,7 +310,7 @@ async fn fetch(crud: Handler, caller: &Caller, query: Option<&str>) -> Result<Re
                 .filter(|value| !value.is_empty())
                 .map(|value| {
                     if filter.like {
-                        format!("%{value}%")
+                        weldsuite_kit::contains_pattern(&value)
                     } else {
                         value
                     }

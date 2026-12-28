@@ -168,7 +168,7 @@ static CAMPAIGNS: Crud = Crud {
             Condition::all().add(social_campaigns::Column::Status.eq(v))
         }),
         Filter::like("search", |v| {
-            Condition::all().add(social_campaigns::Column::Name.like(v))
+            Condition::all().add(social_campaigns::Column::Name.ilike(v))
         }),
     ],
     slice_count: true,

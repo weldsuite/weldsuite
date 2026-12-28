@@ -206,11 +206,11 @@ fn set_not_all(query: Option<&str>, name: &str) -> Option<String> {
 fn filters(query: Option<&str>) -> Condition {
     let mut condition = putaway();
     if let Some(search) = query_set(query, "search") {
-        let pattern = format!("%{search}%");
+        let pattern = weldsuite_kit::contains_pattern(&search);
         condition = condition.add(
             Condition::any()
-                .add(movements::Column::MovementNumber.like(pattern.as_str()))
-                .add(movements::Column::Notes.like(pattern.as_str())),
+                .add(movements::Column::MovementNumber.ilike(pattern.as_str()))
+                .add(movements::Column::Notes.ilike(pattern.as_str())),
         );
     }
     let status = query_set(query, "status");

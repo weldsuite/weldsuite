@@ -335,7 +335,7 @@ pub(crate) async fn fetch(
                 .filter(|value| !value.is_empty())
                 .map(|value| {
                     if filter.like {
-                        format!("%{value}%")
+                        weldsuite_kit::contains_pattern(&value)
                     } else {
                         value
                     }

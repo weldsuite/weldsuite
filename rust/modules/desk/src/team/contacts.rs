@@ -110,10 +110,10 @@ async fn cursor_row(db: &DatabaseConnection, id: &str) -> Result<Option<CursorRo
 /// term), like(t.email, term))`.
 fn matches(term: &str) -> Condition {
     Condition::any()
-        .add(Column::FirstName.like(term))
-        .add(Column::LastName.like(term))
-        .add(Column::FullName.like(term))
-        .add(Column::Email.like(term))
+        .add(Column::FirstName.ilike(term))
+        .add(Column::LastName.ilike(term))
+        .add(Column::FullName.ilike(term))
+        .add(Column::Email.ilike(term))
 }
 
 /// The list's conditions the slots keep: live only, `status`, the search,
@@ -159,7 +159,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let status = query_param(query, "status").filter(|s| !s.is_empty());
     let search = query_param(query, "search")
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(&s));
     let db = orm(&caller.db);
     let cursor = query_param(query, "cursor").filter(|c| !c.is_empty());
     // The cursor lookup runs before the route's `try`: the app's 500.
@@ -235,7 +235,7 @@ async fn search(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let Some(q) = query_param(query.as_deref(), "q").filter(|q| !q.is_empty()) else {
         return Data(json!([])).into_response();
     };
-    let term = format!("%{q}%");
+    let term = weldsuite_kit::contains_pattern(&q);
     let rows = people::Entity::find()
         .filter(Column::DeletedAt.is_null())
         .filter(matches(&term))

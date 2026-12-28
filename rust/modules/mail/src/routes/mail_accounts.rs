@@ -176,8 +176,8 @@ fn list_scope(
     if let Some(search) = search {
         scope = scope.add(
             Condition::any()
-                .add(mail_accounts::Column::Name.like(search))
-                .add(mail_accounts::Column::Email.like(search)),
+                .add(mail_accounts::Column::Name.ilike(search))
+                .add(mail_accounts::Column::Email.ilike(search)),
         );
     }
     // Any text: one that is no status (or provider) fails as the cast did.
@@ -291,7 +291,9 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
         let limit = limit.unwrap_or(25.0).min(100.0).ceil() as i64;
         let admin = is_admin_or_owner(&caller.db, &caller.user_id).await?;
         let scoped = !(admin && scope.as_deref() == Some("manage"));
-        let search = search.filter(|s| !s.is_empty()).map(|s| format!("%{s}%"));
+        let search = search
+            .filter(|s| !s.is_empty())
+            .map(|s| weldsuite_kit::contains_pattern(&s));
         let status = status.filter(|s| !s.is_empty());
         let provider = provider.filter(|s| !s.is_empty());
         let scope = list_scope(

@@ -52,7 +52,7 @@ where
 fn matching(search: Option<&str>) -> Condition {
     let mut condition = Condition::all();
     if let Some(search) = search {
-        condition = condition.add(sections::Column::Name.like(search));
+        condition = condition.add(sections::Column::Name.ilike(search));
     }
     condition
 }
@@ -68,7 +68,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
     let search = q
         .get("search")
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(s));
     let cursor = match q.get("cursor").filter(|c| !c.is_empty()) {
         Some(cursor) => {
             let row: Result<Option<(PrimitiveDateTime, String)>, DbErr> =

@@ -15,9 +15,22 @@ pub fn escape_like(text: &str) -> String {
     out
 }
 
+/// `%text%` for a list search: text that contains what was typed, with its
+/// wildcards escaped. Match it with `ILIKE` (`.ilike(…)`), never `LIKE`: a
+/// person who types "acme" is looking for "Acme".
+#[must_use]
+pub fn contains_pattern(text: &str) -> String {
+    format!("%{}%", escape_like(text))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::escape_like;
+    use super::{contains_pattern, escape_like};
+
+    #[test]
+    fn a_search_matches_the_typed_text_anywhere() {
+        assert_eq!(contains_pattern("50%"), "%50\\%%");
+    }
 
     #[test]
     fn wildcards_and_the_escape_match_themselves() {

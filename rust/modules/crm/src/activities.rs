@@ -149,11 +149,11 @@ fn list_filters(scope: Option<&String>, param: &dyn Fn(&str) -> Option<String>) 
         );
     }
     if let Some(search) = param("search") {
-        let term = format!("%{search}%");
+        let term = weldsuite_kit::contains_pattern(&search);
         filters = filters.add(
             Condition::any()
-                .add(Column::Subject.like(term.as_str()))
-                .add(Column::Description.like(term)),
+                .add(Column::Subject.ilike(term.as_str()))
+                .add(Column::Description.ilike(term)),
         );
     }
     filters

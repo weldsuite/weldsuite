@@ -134,6 +134,22 @@ async fn a_person_is_created_changed_found_and_deleted() {
 }
 
 #[tokio::test]
+async fn a_search_ignores_capitals_and_takes_signs_as_text() {
+    let Some(crm) = Crm::new().await else { return };
+    let name = fresh("Hundred%Chairs");
+    let company = crm.company("Buyer").await;
+    let deal = json!({ "name": name, "customerId": company });
+    let deal = id_of(&crm.admin.create("/opportunities", deal).await);
+    let listed_for =
+        async |search: String| listed(&crm.admin, &format!("/opportunities?search={search}")).await;
+    let lower = name.to_lowercase().replace('%', "%25");
+    assert_eq!(listed_for(lower.clone()).await, [deal.as_str()]);
+    // An underscore is no wildcard.
+    let wild = lower.replace("%25", "_");
+    assert_eq!(listed_for(wild).await, Vec::<String>::new());
+}
+
+#[tokio::test]
 async fn a_deal_follows_its_stage_to_won() {
     let Some(crm) = Crm::new().await else { return };
     let pipeline = json!({ "name": fresh("sales"), "template": "blank" });

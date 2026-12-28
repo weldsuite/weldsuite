@@ -156,7 +156,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let value = |name: &str| query_param(query, name).filter(|v| !v.is_empty());
     let session = value("sessionId");
     let status = value("status");
-    let search = value("search").map(|s| format!("%{s}%"));
+    let search = value("search").map(|s| weldsuite_kit::contains_pattern(&s));
     let cursor = value("cursor");
     let cursor_row = match &cursor {
         Some(cursor) => match cursor_row(db, cursor).await {
@@ -172,7 +172,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
         vec![
             session.map(|session| Condition::all().add(Entry::SessionId.eq(session))),
             status.map(|status| Condition::all().add(Entry::Status.eq(status))),
-            search.map(|search| Condition::all().add(Entry::Name.like(search))),
+            search.map(|search| Condition::all().add(Entry::Name.ilike(search))),
             cursor_row
                 .as_ref()
                 .map(|row| before(Entry::CreatedAt, Entry::Id, row)),

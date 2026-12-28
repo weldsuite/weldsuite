@@ -141,11 +141,11 @@ impl ListFilters {
         {
             filters = filters.add(
                 Condition::any()
-                    .add(Column::Email.like(term.as_str()))
-                    .add(Column::FullName.like(term.as_str()))
-                    .add(Column::CompanyName.like(term.as_str()))
-                    .add(Column::FirstName.like(term.as_str()))
-                    .add(Column::LastName.like(term.as_str())),
+                    .add(Column::Email.ilike(term.as_str()))
+                    .add(Column::FullName.ilike(term.as_str()))
+                    .add(Column::CompanyName.ilike(term.as_str()))
+                    .add(Column::FirstName.ilike(term.as_str()))
+                    .add(Column::LastName.ilike(term.as_str())),
             );
         }
         filters
@@ -179,7 +179,7 @@ async fn run_list(caller: &Caller, query: Option<&str>) -> Answer {
     let limit = limit.ok_or_else(|| Refusal::Failed("limit is NaN".to_owned()))?;
     // `q.isQualified !== undefined`: any value filters, `'true'` for true.
     let qualified = q.get("isQualified").map(|v| v == "true");
-    let search = param("search").map(|s| format!("%{s}%"));
+    let search = param("search").map(|s| weldsuite_kit::contains_pattern(&s));
     // The conditions in TypeScript's order; with a cursor given, the count
     // drops the last one (`conditions.slice(0, -1)`), found or not.
     let mut on = [

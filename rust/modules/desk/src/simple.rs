@@ -425,7 +425,7 @@ pub(crate) static NEWS: Crud = Crud {
     ),
     schema: news_schema,
     filters: &[Filter::like("search", |v| {
-        Condition::all().add(helpdesk_news::Column::Title.like(v))
+        Condition::all().add(helpdesk_news::Column::Title.ilike(v))
     })],
     slice_count: true,
     created: ev::HELPDESK_NEWS_CREATED,
@@ -450,7 +450,7 @@ pub(crate) static ANNOUNCEMENTS: Crud = Crud {
     ),
     schema: announcement_schema,
     filters: &[Filter::like("search", |v| {
-        Condition::all().add(helpdesk_announcements::Column::Title.like(v))
+        Condition::all().add(helpdesk_announcements::Column::Title.ilike(v))
     })],
     slice_count: true,
     created: ev::HELPDESK_ANNOUNCEMENT_CREATED,
@@ -475,7 +475,7 @@ pub(crate) static FEEDBACK: Crud = Crud {
     ),
     schema: feedback_schema,
     filters: &[Filter::like("search", |v| {
-        Condition::all().add(helpdesk_feedback::Column::Title.like(v))
+        Condition::all().add(helpdesk_feedback::Column::Title.ilike(v))
     })],
     slice_count: true,
     created: ev::HELPDESK_FEEDBACK_CREATED,
@@ -500,7 +500,7 @@ pub(crate) static REVIEWS: Crud = Crud {
     ),
     schema: review_schema,
     filters: &[Filter::like("search", |v| {
-        Condition::all().add(helpdesk_reviews::Column::Title.like(v))
+        Condition::all().add(helpdesk_reviews::Column::Title.ilike(v))
     })],
     slice_count: true,
     created: ev::HELPDESK_REVIEW_CREATED,
@@ -525,7 +525,7 @@ pub(crate) static SLA: Crud = Crud {
     ),
     schema: sla_schema,
     filters: &[Filter::like("search", |v| {
-        Condition::all().add(helpdesk_slas::Column::Name.like(v))
+        Condition::all().add(helpdesk_slas::Column::Name.ilike(v))
     })],
     slice_count: true,
     created: ev::SLA_CREATED,
@@ -587,7 +587,7 @@ pub(crate) static TICKET_MESSAGES: Crud = Crud {
             Condition::all().add(helpdesk_ticket_messages::Column::AuthorId.eq(v))
         }),
         Filter::like("search", |v| {
-            Condition::all().add(helpdesk_ticket_messages::Column::Subject.like(v))
+            Condition::all().add(helpdesk_ticket_messages::Column::Subject.ilike(v))
         }),
     ],
     slice_count: true,

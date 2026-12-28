@@ -234,14 +234,14 @@ async fn search(caller: Caller, RawQuery(query): RawQuery) -> Response {
                 .collect();
             return Ok::<_, DbErr>(Data(hits).into_response());
         };
-        let pattern = format!("%{term}%");
+        let pattern = weldsuite_kit::contains_pattern(&term);
         let workflows: Vec<Value> = live_workflows()
             .select_only()
             .columns(WORKFLOW_HIT)
             .filter(
                 Condition::any()
-                    .add(workflows::Column::Name.like(&pattern))
-                    .add(workflows::Column::Description.like(&pattern)),
+                    .add(workflows::Column::Name.ilike(&pattern))
+                    .add(workflows::Column::Description.ilike(&pattern)),
             )
             .limit(5)
             .into_tuple()
@@ -260,8 +260,8 @@ async fn search(caller: Caller, RawQuery(query): RawQuery) -> Response {
             .filter(workflow_templates::Column::DeletedAt.is_null())
             .filter(
                 Condition::any()
-                    .add(workflow_templates::Column::Name.like(&pattern))
-                    .add(workflow_templates::Column::Description.like(&pattern)),
+                    .add(workflow_templates::Column::Name.ilike(&pattern))
+                    .add(workflow_templates::Column::Description.ilike(&pattern)),
             )
             .limit(5)
             .into_tuple::<(String, String, String)>()
@@ -275,7 +275,7 @@ async fn search(caller: Caller, RawQuery(query): RawQuery) -> Response {
             .columns([runs::Column::Id, runs::Column::Status])
             .column(workflows::Column::Name)
             .join(JoinType::LeftJoin, run_workflow())
-            .filter(workflows::Column::Name.like(&pattern))
+            .filter(workflows::Column::Name.ilike(&pattern))
             .filter(not_sequence())
             .order_by_desc(runs::Column::StartedAt)
             .limit(5)

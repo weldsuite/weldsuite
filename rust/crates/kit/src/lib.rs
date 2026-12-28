@@ -29,7 +29,7 @@ pub mod validation;
 
 pub use cors::{api_cors, api_cors_with, resolve_cors_origin};
 pub use id::{generate_id, random_string};
-pub use like::escape_like;
+pub use like::{contains_pattern, escape_like};
 pub use log_safe::log_safe;
 pub use object_response::{object_response, requested_range};
 pub use pagination::{Page, parse_limit, parse_limit_or_fallback};

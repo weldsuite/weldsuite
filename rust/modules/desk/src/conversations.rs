@@ -336,7 +336,7 @@ fn list_filters(query: Option<&str>, user_id: &str) -> Condition {
         Some("false") => Some(false),
         _ => None,
     };
-    let search = q("search").map(|s| format!("%{s}%"));
+    let search = q("search").map(|s| weldsuite_kit::contains_pattern(&s));
     let mut filters = Condition::all()
         .add(convs::Column::DeletedAt.is_null())
         .add(
@@ -387,12 +387,12 @@ fn list_filters(query: Option<&str>, user_id: &str) -> Condition {
     if let Some(search) = &search {
         filters = filters.add(
             Condition::any()
-                .add(convs::Column::Subject.like(search))
-                .add(convs::Column::CustomerEmail.like(search))
-                .add(convs::Column::CustomerName.like(search))
-                .add(convs::Column::ConversationNumber.like(search))
-                .add(people::Column::FullName.like(search))
-                .add(people::Column::Email.like(search)),
+                .add(convs::Column::Subject.ilike(search))
+                .add(convs::Column::CustomerEmail.ilike(search))
+                .add(convs::Column::CustomerName.ilike(search))
+                .add(convs::Column::ConversationNumber.ilike(search))
+                .add(people::Column::FullName.ilike(search))
+                .add(people::Column::Email.ilike(search)),
         );
     }
     filters

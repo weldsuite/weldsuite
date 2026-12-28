@@ -109,8 +109,8 @@ fn conditions(
     {
         all = all.add(
             Condition::any()
-                .add(Column::Name.like(search))
-                .add(Column::Email.like(search)),
+                .add(Column::Name.ilike(search))
+                .add(Column::Email.ilike(search)),
         );
     }
     if !slots.skip[2]
@@ -139,7 +139,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let limit = js_limit(query_param(query, "limit").as_deref(), 25.0, 100.0);
     let search = query_param(query, "search")
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(|s| weldsuite_kit::contains_pattern(&s));
     let active = query_param(query, "isActive").and_then(|v| match v.as_str() {
         "true" => Some(true),
         "false" => Some(false),
