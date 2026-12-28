@@ -374,13 +374,13 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
                             'text-[13px] truncate mt-0.5',
                             hasUnread
                               ? 'text-gray-500 dark:text-muted-foreground'
-                              : 'text-gray-400 dark:text-muted-foreground'
+                              : 'text-muted-foreground'
                           )}
                         >
                           {renderContentWithMentions(notification.description, membersMap)}
                         </div>
                       )}
-                      <div className="text-[11.5px] text-gray-400 dark:text-muted-foreground mt-1">
+                      <div className="text-[11.5px] text-muted-foreground mt-1">
                         {formatTimestamp(notification.timestamp)}
                       </div>
                       {isAccessRequest && notification.entityId && (

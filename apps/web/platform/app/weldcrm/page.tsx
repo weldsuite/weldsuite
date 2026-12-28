@@ -216,7 +216,7 @@ const RecordPicker = React.memo(function RecordPicker({
               <span className="text-gray-600 dark:text-muted-foreground truncate">{linkedRecord.name}</span>
             </>
           ) : (
-            <span className="text-gray-400">—</span>
+            <span className="text-muted-foreground">—</span>
           )}
         </Button>
       </PopoverTrigger>
@@ -732,7 +732,7 @@ export default function CrmTasksClient() {
       <div
         key={task.id}
         className={cn(
-          "relative flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 border-b border-gray-200/70 dark:border-border group",
+          "relative flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 border-b border-gray-200/70 dark:border-border group max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1.5",
           task.status === 'done' && "opacity-50"
         )}
       >
@@ -741,6 +741,7 @@ export default function CrmTasksClient() {
           type="button"
           aria-label={task.title}
           onClick={() => openTaskPanel(task)}
+          data-row-overlay=""
           className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
 
@@ -754,10 +755,10 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Task Title */}
-        <div className="min-w-[200px] flex-1 flex items-center gap-2">
+        <div className="min-w-[200px] flex-1 flex items-center gap-2 max-md:min-w-0 max-md:basis-[calc(100%-2rem)]">
           <span className={cn(
             "text-sm font-medium truncate min-w-0",
-            task.status === 'done' ? "line-through text-gray-400" : "text-gray-900 dark:text-foreground"
+            task.status === 'done' ? "line-through text-muted-foreground" : "text-gray-900 dark:text-foreground"
           )}>
             {task.title}
           </span>
@@ -778,7 +779,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Company */}
-        <div className="relative z-[1] w-[140px]">
+        <div className="relative z-[1] w-[140px] max-md:w-auto max-md:max-w-[140px]">
           <RecordPicker
             taskId={task.id}
             linkedCompany={task.linkedCompany}
@@ -796,7 +797,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Status */}
-        <div className="relative z-[1] w-[120px]">
+        <div className="relative z-[1] w-[120px] max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", status.color, status.bg)}>
@@ -820,7 +821,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Priority */}
-        <div className="relative z-[1] w-[100px]">
+        <div className="relative z-[1] w-[100px] max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority ? priority.color : 'text-gray-400', priority ? priority.bg : '')}>
@@ -857,14 +858,14 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Due Date */}
-        <div className="relative z-[1] w-[100px]">
+        <div className="relative z-[1] w-[100px] max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow">
                 {task.dueDate ? (
                   <span className="tabular-nums">{formatDate(task.dueDate)}</span>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -892,7 +893,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Assignee(s) */}
-        <div className="relative z-[1] w-[120px]">
+        <div className="relative z-[1] w-[120px] max-md:w-auto">
           {(() => {
             const resolvedList = getTaskAssignees(task).map((a) => {
               const fromDirectory = availableAssignees.find((m) => m.id === a.id);
@@ -958,7 +959,7 @@ export default function CrmTasksClient() {
                         )}
                       </div>
                     ) : (
-                      <span className="text-sm text-gray-400">—</span>
+                      <span className="text-sm text-muted-foreground">—</span>
                     )}
                   </Button>
                 </PopoverTrigger>
@@ -1012,7 +1013,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Actions */}
-        <div className="relative z-[1] w-[40px] flex justify-end">
+        <div className="relative z-[1] w-[40px] flex justify-end max-md:ml-auto">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent">

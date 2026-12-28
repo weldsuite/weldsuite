@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 
-const env = vi.hoisted(() => ({ narrow: true, search: vi.fn(), fetchNextPage: vi.fn() }));
+const env = vi.hoisted(() => ({ narrow: true, search: vi.fn(), fetchNextPage: vi.fn(), refetch: vi.fn() }));
 vi.mock('@/hooks/use-media-query', () => ({ useMediaQuery: () => env.narrow }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 vi.mock('@/components/entity-grid', () => ({ SearchIconButton: () => <span>search box</span> }));
@@ -14,11 +14,12 @@ vi.mock('@/hooks/queries/use-welddata-queries', () => ({
     env.search(params);
     return {
       data: params ? { pages: [{ rows: [{ id: '1' }, { id: '2' }], total: 2 }] } : undefined,
-      isLoading: false,
+      isFetching: false,
       isError: false,
       hasNextPage: true,
       isFetchingNextPage: false,
       fetchNextPage: env.fetchNextPage,
+      refetch: env.refetch,
     };
   },
 }));
@@ -65,6 +66,19 @@ describe('Find Leads on a narrow screen', () => {
     expect(lastSearch()!.filters).toEqual([{ filterId: 'title', values: ['Director'] }]);
     expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument();
     expect(screen.getByText(/2 results/)).toBeInTheDocument();
+  });
+
+  it('searches again when the same search is asked for twice', async () => {
+    const user = userEvent.setup();
+    mount();
+    const box = screen.getByRole('searchbox');
+    await user.type(box, 'acme{Enter}');
+    expect(env.refetch).not.toHaveBeenCalled();
+    await user.type(box, '{Enter}');
+    expect(env.refetch).toHaveBeenCalledOnce();
+    await user.type(box, ' bikes{Enter}');
+    expect(env.refetch).toHaveBeenCalledOnce();
+    expect(lastSearch()!.keyword).toBe('acme bikes');
   });
 
   it('searches for a word with Enter', async () => {

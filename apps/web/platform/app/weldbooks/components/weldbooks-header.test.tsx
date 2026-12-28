@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 
-const env = vi.hoisted(() => ({ pathname: '/weldbooks', search: '', segments: [] as Array<{ label: string }>, tax: 'vat' }));
+const env = vi.hoisted(() => ({
+  pathname: '/weldbooks',
+  search: '',
+  segments: [] as Array<{ label: string; href?: string }>,
+  tax: 'vat',
+}));
 
 vi.mock('@/lib/router', () => ({
   usePathname: () => env.pathname,
@@ -68,5 +73,14 @@ describe('WeldbooksHeader breadcrumbs', () => {
   it('calls the banking page "Bank accounts" and the 1099 page by its title', () => {
     expect(labelsFor('/weldbooks/banking')).toEqual(['WeldBooks', 'Bank accounts']);
     expect(labelsFor('/weldbooks/form-1099')).toEqual(['WeldBooks', en.weldbooksUs.form1099.center.title]);
+  });
+
+  it('links only the crumbs that have a page: there is none at /purchases or /time', () => {
+    labelsFor('/weldbooks/purchases/pay');
+    expect(env.segments.map((s) => s.href)).toEqual(['/weldbooks', undefined, undefined]);
+    labelsFor('/weldbooks/time/unbilled');
+    expect(env.segments.map((s) => s.href)).toEqual(['/weldbooks', undefined, undefined]);
+    labelsFor('/weldbooks/invoices/add');
+    expect(env.segments.map((s) => s.href)).toEqual(['/weldbooks', '/weldbooks/invoices', undefined]);
   });
 });

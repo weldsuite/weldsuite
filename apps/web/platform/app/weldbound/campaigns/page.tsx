@@ -112,7 +112,7 @@ export default function WeldBoundCampaignsPage() {
     {
       id: 'when',
       header: t('weldbound.campaigns.columns.when'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden lg:block lg:w-[200px]',
       render: (campaign) => <span className="text-sm">{whenText(campaign)}</span>,
     },
     {
@@ -125,15 +125,15 @@ export default function WeldBoundCampaignsPage() {
     {
       id: 'delivered',
       header: t('weldbound.campaigns.columns.delivered'),
-      width: 'hidden lg:block lg:w-[110px]',
-      headerClassName: 'lg:text-right',
+      width: 'hidden xl:block xl:w-[110px]',
+      headerClassName: 'xl:text-right',
       render: (campaign) => withRate(campaign.deliveredCount, campaign.recipientsTotal),
     },
     {
       id: 'opened',
       header: t('weldbound.campaigns.columns.opened'),
-      width: 'hidden lg:block lg:w-[110px]',
-      headerClassName: 'lg:text-right',
+      width: 'hidden xl:block xl:w-[110px]',
+      headerClassName: 'xl:text-right',
       render: (campaign) => withRate(campaign.openedCount, campaign.deliveredCount),
     },
     {

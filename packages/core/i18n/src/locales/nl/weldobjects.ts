@@ -22,6 +22,7 @@ export const weldobjects = {
     addFields: 'Velden toevoegen',
     open: 'Openen',
     deletedMany: '{count} records verwijderd',
+    search: '{objects} zoeken…',
   },
 
   detail: {
@@ -54,6 +55,14 @@ export const weldobjects = {
     cancel: 'Annuleren',
     save: 'Opslaan',
     saving: 'Opslaan…',
+  },
+
+  // A File field, in every form and panel
+  fileField: {
+    attach: 'Bestand toevoegen',
+    remove: '{name} verwijderen',
+    uploading: 'Uploaden…',
+    uploadFailed: '{name} kon niet worden geüpload',
   },
 
   create: {

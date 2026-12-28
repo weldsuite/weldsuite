@@ -2885,7 +2885,7 @@
         },
         {
           "id": "map-accounts-to-tax-lines",
-          "text": "1. Go to **Chart of Accounts** and click **Tax line mapping**.\n2. Each line of your return lists the accounts that report on it. **Accounts without a tax line** are listed at the top.\n3. Click **Change tax line** on an account to move it, or **Apply default mapping** to reset the defaults.\n\nOn a single account, the **Tax reporting** card shows its **Tax line** and its **1099 box**. Set the 1099 box to **Omit (never reported on a 1099)** for accounts that should never count toward a 1099.",
+          "text": "1. Go to **Ledger accounts** and click **Tax line mapping**.\n2. Each line of your return lists the accounts that report on it. **Accounts without a tax line** are listed at the top.\n3. Click **Change tax line** on an account to move it, or **Apply default mapping** to reset the defaults.\n\nOn a single account, the **Tax reporting** card shows its **Tax line** and its **1099 box**. Set the 1099 box to **Omit (never reported on a 1099)** for accounts that should never count toward a 1099.",
           "title": "Map accounts to tax lines"
         },
         {

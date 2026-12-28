@@ -16,7 +16,7 @@ vi.mock('@/lib/i18n/provider', async () => {
   const { en: strings } = await import('@weldsuite/i18n/locales/en');
   return { useI18n: () => ({ t: strings, language: 'en' }) };
 });
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => vi.fn() }));
 vi.mock('@weldsuite/permissions/react', () => ({
   useCan: (permission: string) => (permission === 'legal_entities:create' ? m.canCreate : true),
 }));

@@ -204,7 +204,7 @@ export function EmployeeWorkspaceAccountRow({
             className={`${VALUE_BOX} cursor-pointer transition-colors hover:border-border data-[state=open]:border-border`}
             title={t('weldhr.employees.workspace.notLinked')}
           >
-            <span className="text-muted-foreground/70">{t('weldhr.employees.workspace.notLinkedShort')}</span>
+            <span className="text-muted-foreground">{t('weldhr.employees.workspace.notLinkedShort')}</span>
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

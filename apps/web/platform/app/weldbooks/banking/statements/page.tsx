@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { ArrowLeft, ClipboardCheck, EllipsisVertical, FileText, Loader2, Play, Undo2 } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -198,7 +199,7 @@ function ReconciliationHistory({
 }>) {
   const { t } = useI18n();
   const ts = t.weldbooksUs.banking.statements;
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const { formatMoney, formatDate, formatDateTime } = useWeldbooksFormat();
 
   const statusFilters: FilterConfig[] = [
@@ -325,7 +326,7 @@ function ReconciliationHistory({
 function StatementReconciliationsContent() {
   const { t } = useI18n();
   const ts = t.weldbooksUs.banking.statements;
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const search = useSearch({ strict: false }) as { accountId?: string };
   const { can } = usePermissions();
   const { formatDate, today, entityCurrency } = useWeldbooksFormat();

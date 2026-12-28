@@ -46,7 +46,7 @@ export default function WelddataFindLeadsPage() {
   const [submitted, setSubmitted] = useState<InfiniteSearchParams | null>(null);
 
   const search = useInfiniteSearchLeads(submitted);
-  const { data: searchData, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = search;
+  const { data: searchData, isError, errorUpdatedAt, fetchNextPage, hasNextPage, isFetchingNextPage } = search;
 
   const definitions = useMemo(() => filtersForKind(kind, tr), [kind, tr]);
   const rows = useMemo(() => searchData?.pages.flatMap((p) => p.rows) ?? [], [searchData]);
@@ -64,10 +64,10 @@ export default function WelddataFindLeadsPage() {
   );
   const canSearch = activeFilters.length > 0 || keyword.trim().length > 0;
 
-  // Surface search failures once per error.
+  // Surface search failures, each failed attempt anew: the same search can fail twice.
   useEffect(() => {
     if (isError) toast.error(t('welddata.toasts.searchFailed'));
-  }, [isError, t]);
+  }, [isError, errorUpdatedAt, t]);
 
   // Infinite scroll is driven by EntityGrid's own sentinel; only wire it up
   // when enabled (paid Lemlist plan).
@@ -81,14 +81,17 @@ export default function WelddataFindLeadsPage() {
       return;
     }
     setFiltersOpen(false);
-    setSubmitted({
+    const next: InfiniteSearchParams = {
       kind,
       filters: activeFilters,
       keyword: keyword || undefined,
       // Max page size (schema cap) — fewer pages means fewer Lemlist requests.
       size: 100,
       excludeListIds: excludeListIds.length ? excludeListIds : undefined,
-    });
+    };
+    // Nothing changed since the last search: run it again, as asked.
+    if (JSON.stringify(next) === JSON.stringify(submitted)) void search.refetch();
+    else setSubmitted(next);
   }
 
   function switchKind(next: Kind) {
@@ -117,8 +120,8 @@ export default function WelddataFindLeadsPage() {
     />
   );
   const searchButton = (
-    <Button className="h-8 shrink-0" onClick={runSearch} disabled={search.isLoading || !canSearch}>
-      {search.isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+    <Button className="h-8 shrink-0" onClick={runSearch} disabled={search.isFetching || !canSearch}>
+      {search.isFetching && !isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" />}
       {t('welddata.search.run')}
     </Button>
   );

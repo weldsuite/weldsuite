@@ -181,7 +181,7 @@ function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan, seatBound,
               <Users className="h-4 w-4" />
               <span>
                 {format(ti.seatsAvailable, { seats: seatCount(prepaidSeats.availableSeats) })}
-                <span className="text-muted-foreground/70"> {format(ti.seatsUsed, { used: prepaidSeats.usedSeats, total: prepaidSeats.prepaidSeats })}</span>
+                <span className="text-muted-foreground"> {format(ti.seatsUsed, { used: prepaidSeats.usedSeats, total: prepaidSeats.prepaidSeats })}</span>
               </span>
             </div>
           ) : (

@@ -515,7 +515,7 @@ export default function DocumentInboxPage() {
     {
       id: 'amount',
       header: td.colAmountDetected,
-      width: 'shrink-0 w-[120px]',
+      width: 'shrink-0 w-[148px]',
       render: (doc) => {
         const total = doc.ocrResult?.total;
         return <RowAmount>{total != null ? fmt(total) : null}</RowAmount>;

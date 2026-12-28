@@ -34,6 +34,7 @@ export const weldads = {
     lifetimeBudget: 'Totale budget',
     budgetHint: 'Voer het bedrag in in hoofdeenheden (bijv. 10,00).',
     budgetRequired: 'Geef een dag- of totaalbudget op.',
+    budgetInvalid: 'Voer een bedrag boven nul in, zoals {example}.',
     createSuccess: 'Campagne aangemaakt.',
     updateSuccess: 'Campagne bijgewerkt.',
     pauseSuccess: 'Campagne gepauzeerd.',

@@ -788,7 +788,7 @@ function SystemMessage({
       {labelText}
       {time && (
         <>
-          <span aria-hidden className="text-muted-foreground/50">·</span>
+          <span aria-hidden className="text-muted-foreground">·</span>
           <time dateTime={message.createdAt ?? undefined} title={formatFullTime(message.createdAt ?? undefined)} className="tabular-nums">{time}</time>
         </>
       )}

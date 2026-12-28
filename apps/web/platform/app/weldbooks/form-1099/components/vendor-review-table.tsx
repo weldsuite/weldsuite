@@ -79,7 +79,7 @@ function FixActions({ row }: Readonly<{ row: Form1099VendorRow }>) {
   const linkFixes = fixes.filter((fix): fix is Exclude<VendorFix, 'backup_withholding'> => fix !== 'backup_withholding');
   if (fixes.length === 0) return null;
   return (
-    <div className="flex flex-nowrap items-center justify-end gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       {linkFixes.map((fix) => (
         <Button key={fix} asChild variant="outline" size="xs">
           <Link to="/weldbooks/customers/$id/edit" params={{ id: row.partyId }}>
