@@ -9,6 +9,7 @@ mod admin;
 mod admin_analytics;
 mod admin_billing;
 mod admin_bound;
+mod admin_databases;
 mod admin_import_global;
 mod admin_merge_vulndb;
 mod admin_outside_eu;
