@@ -11,11 +11,11 @@ import { eventStatusKind, statusSurfaceClass, statusSurfaceStyle, statusTitleCla
  * that fit in a cell can be computed from the row height alone.
  */
 export const MONTH_CHIP_CLASS =
-  'h-5 w-full min-w-0 justify-start gap-1 px-1.5 py-0 rounded-[6px] text-left text-[11px] leading-none font-medium border-0 transition-all';
+  'h-5 w-full min-w-0 justify-start gap-1 px-1.5 py-0 rounded-[6px] text-left text-[11px] leading-4 font-medium border-0 transition-all';
 
 interface MonthEventChipProps
   extends Omit<ComponentProps<typeof Button>, 'children' | 'style'> {
-  /** Start time, e.g. "5:10 PM" or "17:10". Omitted for all-day events. Never truncated. */
+  /** Start time, e.g. "5:10 PM" or "17:10". Omitted for all-day events. Never truncated, but left out of a chip too narrow for both. */
   time?: string | null;
   title: string;
   color: string;
@@ -50,12 +50,12 @@ export function MonthEventChip({
     <Button
       variant="ghost"
       data-status={kind === 'confirmed' ? undefined : kind}
-      className={cn(MONTH_CHIP_CLASS, statusSurfaceClass(kind), className)}
+      className={cn('@container', MONTH_CHIP_CLASS, statusSurfaceClass(kind), className)}
       style={{ backgroundColor: color, color: eventTextColor(color), ...statusSurfaceStyle(kind), ...style }}
       {...props}
     >
       {time ? (
-        <span data-slot="chip-time" className="shrink-0 tabular-nums">
+        <span data-slot="chip-time" className="shrink-0 tabular-nums @max-[84px]:hidden">
           {time}
         </span>
       ) : null}
@@ -88,7 +88,7 @@ export function MonthMoreButton({ label, onClick }: Readonly<MonthMoreButtonProp
     <Button
       variant="ghost"
       data-slot="month-more"
-      className="h-5 w-full justify-start px-1.5 py-0 rounded-[6px] text-left text-[11px] leading-none font-medium text-muted-foreground hover:text-foreground"
+      className="h-5 w-full justify-start px-1.5 py-0 rounded-[6px] text-left text-[11px] leading-4 font-medium text-muted-foreground hover:text-foreground"
       onMouseDown={(e) => e.stopPropagation()}
       onClick={onClick}
     >

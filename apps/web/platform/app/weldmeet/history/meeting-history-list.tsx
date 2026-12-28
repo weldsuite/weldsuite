@@ -94,13 +94,20 @@ type MeetingWithRecording = Meeting & { recording?: MeetingRecordingEntry };
 
 type HistoryPageStrings = { dateToday: string; dateYesterday: string };
 
-/** "Today, 3:05 PM" / "Yesterday, ..." / "Sep 30, 3:05 PM", in the UI's Intl locale. */
+/** "Today, 3:05 PM" / "Yesterday, ..." / "Sep 30, 3:05 PM" (with the year when it is not this one), in the UI's Intl locale. */
 function formatMeetingDate(dateStr: string, strings: HistoryPageStrings, locale: string): string {
   const date = new Date(dateStr);
   const time = date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
   if (isToday(date)) return strings.dateToday.replace('{time}', time);
   if (isYesterday(date)) return strings.dateYesterday.replace('{time}', time);
-  return date.toLocaleString(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return date.toLocaleString(locale, {
+    // Without it, a meeting of last December reads as one of this month.
+    ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const }),
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 /** "1h 2m 3s" style label from a duration in seconds (hours omitted when 0), in the locale's narrow units. */

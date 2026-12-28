@@ -6,7 +6,7 @@
 import { addDays, addWeeks, differenceInCalendarDays, endOfWeek, isSameDay, isSameMonth, startOfDay, startOfWeek } from 'date-fns';
 import { eventDayRange, isAllDayRowEvent, type SpanEvent } from './event-days';
 import { formatLocalized } from '@/lib/i18n/date-locale';
-import { formatClock, formatClockRange, WEEK_STARTS_ON, type TimeFormat } from './calendar-format';
+import { formatClock, formatClockRange, formatClockRangeShort, WEEK_STARTS_ON, type TimeFormat } from './calendar-format';
 
 export type ScheduleGroup =
   | 'earlier'
@@ -57,6 +57,12 @@ export function formatEventTimeRange(start: Date, end: Date | null, timeFormat: 
     return formatClock(start, timeFormat);
   }
   return formatClockRange(start, end, timeFormat);
+}
+
+/** `formatEventTimeRange` for a block on the time grid, where the width is scarce. */
+export function formatBlockTimeRange(start: Date, end: Date | null, timeFormat: TimeFormat): string {
+  if (!end || !(end.getTime() > start.getTime())) return formatClock(start, timeFormat);
+  return formatClockRangeShort(start, end, timeFormat);
 }
 
 /** Time column of the schedule list: the all-day label, a start – end range, or just the start. */

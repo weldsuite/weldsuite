@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import {
+  CalendarPlus,
   Phone,
   EllipsisVertical,
   ExternalLink,
@@ -97,7 +98,7 @@ export default function UpcomingMeetingsPage() {
   const t = getTranslations('weldmeet');
   const { intlLocale } = useDateLocale();
   const navLabels = getTranslations('navigation').moduleSidebar.weldmeet;
-  useBreadcrumbs([{ label: navLabels.upcoming }]);
+  useBreadcrumbs([{ label: 'WeldMeet', href: '/weldmeet' }, { label: navLabels.upcoming }]);
   const navigate = useNavigate();
   const { orgId } = useAuth();
   const workspaceId = useWorkspaceId() || orgId;
@@ -286,7 +287,7 @@ export default function UpcomingMeetingsPage() {
       } else if (isTomorrow(scheduled)) {
         dateLabel = t.upcomingPage.dateTomorrow.replace('{time}', time);
       } else {
-        dateLabel = scheduled.toLocaleString(intlLocale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        dateLabel = scheduled.toLocaleString(intlLocale, { ...(scheduled.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const }), month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       }
     }
 
@@ -435,6 +436,15 @@ export default function UpcomingMeetingsPage() {
             ),
             title: t.upcomingPage.noMeetings,
             description: t.upcomingPage.noMeetingsHint,
+            action: {
+              label: t.newMeetingPage.scheduleInCalendar,
+              icon: <CalendarPlus className="h-4 w-4 mr-0.5" />,
+              onClick: () => void navigate({ to: '/weldmeet/new', search: { schedule: true } }),
+            },
+            secondaryAction: {
+              label: t.newMeetingPage.newMeeting,
+              onClick: () => void navigate({ to: '/weldmeet' }),
+            },
           }}
           noResultsState={{
             title: t.upcomingPage.noResults,

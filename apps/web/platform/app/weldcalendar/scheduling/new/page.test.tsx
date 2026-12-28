@@ -161,8 +161,8 @@ describe('BookingPageEditor settings', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('End time must be after the start time');
     // Repair the range and Next works again.
     const section = screen.getByRole('alert').closest('div.divide-y') as HTMLElement;
-    const times = within(section).getAllByDisplayValue(/^\d\d:\d\d$/);
-    fireEvent.change(times[1], { target: { value: '19:00' } });
+    fireEvent.click(within(section).getByRole('button', { name: '5:00 PM' }));
+    fireEvent.click(screen.getByRole('button', { name: '7 PM' }));
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 });

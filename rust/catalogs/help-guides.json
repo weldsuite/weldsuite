@@ -3515,7 +3515,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New Call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
           "title": "The sidebar"
         },
         {
@@ -3548,7 +3548,7 @@
         },
         {
           "id": "call-a-number",
-          "text": "1. Open **WeldCall** from the app rail. You land on **New Call**.\n2. Type the number in \"Enter a phone number\" and press **Enter**, or click **New call** to open the dialer.\n3. In the **Make a Call** panel, check the number you call from. Your default number is marked **(Default)**; pick another under **Select a number** if you like.\n4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.\n5. Click **Call**.\n\nYour browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.",
+          "text": "1. Open **WeldCall** from the app rail. You land on **New call**.\n2. Type the number in \"Enter a phone number\" and press **Enter**, or click **New call** to open the dialer.\n3. In the **Make a Call** panel, check the number you call from. Your default number is marked **(Default)**; pick another under **Select a number** if you like.\n4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.\n5. Click **Call**.\n\nYour browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.",
           "title": "Call a number"
         },
         {
@@ -3558,7 +3558,7 @@
         },
         {
           "id": "during-a-call",
-          "text": "While the call is on, **New Call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.\n\n| Control | What it does |\n| --- | --- |\n| **Mute** / **Unmute** | Turns your microphone off or on. |\n| **Keypad** | Sends digits, for example to choose an option in a phone menu. |\n| **Hold** / **Resume** | Puts the call on hold and takes it off again. |\n| **End call** | Hangs up. |\n\nAt the top, **Details** shows the call's information, **People** who is on the call, and **Tools** a **Timer** that only you see.\n\nWhen you open another page during a call, the call keeps going in a small panel. Click **Expand** on it to see the call again.",
+          "text": "While the call is on, **New call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.\n\n| Control | What it does |\n| --- | --- |\n| **Mute** / **Unmute** | Turns your microphone off or on. |\n| **Keypad** | Sends digits, for example to choose an option in a phone menu. |\n| **Hold** / **Resume** | Puts the call on hold and takes it off again. |\n| **End call** | Hangs up. |\n\nAt the top, **Details** shows the call's information, **People** who is on the call, and **Tools** a **Timer** that only you see.\n\nWhen you open another page during a call, the call keeps going in a small panel. Click **Expand** on it to see the call again.",
           "title": "During a call"
         },
         {
@@ -8489,7 +8489,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New Meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
           "title": "The sidebar"
         },
         {
@@ -8499,7 +8499,7 @@
         },
         {
           "id": "join-a-meeting",
-          "text": "- Click the meeting link you received, or\n- On **New Meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nWhen you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:\n\n- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.\n- **People in workspace**: only people who sign in to your workspace.\n- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.\n\nWith **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.",
+          "text": "- Click the meeting link you received, or\n- On **New meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nWhen you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:\n\n- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.\n- **People in workspace**: only people who sign in to your workspace.\n- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.\n\nWith **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.",
           "title": "Join a meeting"
         },
         {
@@ -8509,7 +8509,7 @@
         },
         {
           "id": "upcoming-meetings",
-          "text": "**Upcoming** lists your meetings by date, with meetings that are going on right now under **Live now**. Search them, or filter by organiser, type, participants and date. Each row's menu has:\n\n| Action | What it does |\n| --- | --- |\n| **View details** | Opens the meeting's page, with **Start** or **Join**, **Add people** and **Host controls**. |\n| **Copy join code** | Copies the code people can type on **New Meeting**. |\n| **Copy meeting link** | Copies the link to the meeting. |\n| **Rename** | Gives the meeting a new name. |\n| **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |",
+          "text": "**Upcoming** lists your meetings by date, with meetings that are going on right now under **Live now**. Search them, or filter by organiser, type, participants and date. Each row's menu has:\n\n| Action | What it does |\n| --- | --- |\n| **View details** | Opens the meeting's page, with **Start** or **Join**, **Add people** and **Host controls**. |\n| **Copy join code** | Copies the code people can type on **New meeting**. |\n| **Copy meeting link** | Copies the link to the meeting. |\n| **Rename** | Gives the meeting a new name. |\n| **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |",
           "title": "Upcoming meetings"
         },
         {

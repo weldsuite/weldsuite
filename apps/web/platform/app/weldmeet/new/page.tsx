@@ -44,11 +44,11 @@ export default function NewMeetingPage() {
   const navigate = useNavigate();
   const { orgId, userId } = useAuth();
   const workspaceId = useWorkspaceId() || orgId;
-  useBreadcrumbs([{ label: getTranslations('navigation').moduleSidebar.weldmeet.newMeeting }]);
+  useBreadcrumbs([{ label: 'WeldMeet', href: '/weldmeet' }, { label: getTranslations('navigation').moduleSidebar.weldmeet.newMeeting }]);
   // "Schedule again" arrives with the id of the meeting to copy.
   // This component is mounted by both /weldmeet/ and /weldmeet/new/, so the
   // search is read non-strictly and `from` is validated here.
-  const search = useSearch({ strict: false }) as { from?: unknown };
+  const search = useSearch({ strict: false }) as { from?: unknown; schedule?: unknown };
   const scheduleFromId = typeof search.from === 'string' && search.from ? search.from : undefined;
   const { data: sourceMeeting } = useMeeting(scheduleFromId ?? '');
   const createMeeting = useCreateMeeting();
@@ -71,6 +71,7 @@ export default function NewMeetingPage() {
   const [scheduleSeed, setScheduleSeed] = useState<Meeting | null>(null);
   const consumedScheduleFromRef = useRef<string | null>(null);
   const newMeetingRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   // Open the schedule card once, as soon as the meeting to copy has loaded,
   // then drop `from` from the URL so a reload or "back" starts clean.
@@ -82,6 +83,14 @@ export default function NewMeetingPage() {
     setScheduleOpen(true);
     void navigate({ to: '.', search: {}, replace: true });
   }, [scheduleFromId, sourceMeeting, navigate]);
+
+  // "Schedule in calendar" on the empty Upcoming list opens the same card, without a meeting to copy.
+  const openScheduleFromSearch = search.schedule === true;
+  useEffect(() => {
+    if (!openScheduleFromSearch) return;
+    setScheduleOpen(true);
+    void navigate({ to: '.', search: {}, replace: true });
+  }, [openScheduleFromSearch, navigate]);
 
   const closeSchedule = () => {
     setScheduleOpen(false);
@@ -253,7 +262,7 @@ export default function NewMeetingPage() {
   };
 
   return (
-    <div className="flex-1 overflow-auto">
+    <div ref={pageRef} className="flex-1 overflow-auto">
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] -mt-[60px]">
         {/* The hero and action row stay centered; upcoming meetings hang below
             them (absolute) so the list never pushes the hero up. */}
@@ -436,7 +445,7 @@ export default function NewMeetingPage() {
             aria-hidden="true"
             onClick={closeSchedule}
           />
-          <SchedulePopover anchorRef={newMeetingRef}>
+          <SchedulePopover anchorRef={newMeetingRef} pageRef={pageRef}>
             <QuickCreateCard
               defaultType="event"
               defaultTitle={scheduleSeed?.title}
@@ -462,15 +471,22 @@ const SCHEDULE_NARROW_VIEWPORT = 640;
 
 /**
  * The "Schedule in calendar" card, fixed to the viewport next to the "New
- * meeting" button: left of it on wide screens, below (or above) it otherwise.
+ * meeting" button: left of it where the page has the room, right of it
+ * otherwise, and below (or above) it on a phone. It never covers the menu.
  * It is clamped so the whole card, Save button included, stays on screen at any
  * window height and never covers the button, and it follows the card's height
  * as rows expand.
  */
 function SchedulePopover({
   anchorRef,
+  pageRef,
   children,
-}: Readonly<{ anchorRef: React.RefObject<HTMLElement | null>; children: React.ReactNode }>) {
+}: Readonly<{
+  anchorRef: React.RefObject<HTMLElement | null>;
+  /** The page beside the menu, which the card stays within. */
+  pageRef: React.RefObject<HTMLElement | null>;
+  children: React.ReactNode;
+}>) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
@@ -494,7 +510,8 @@ function SchedulePopover({
           anchor: anchor.getBoundingClientRect(),
           card: size,
           viewport,
-          order: narrow ? ['below', 'above'] : ['left', 'below', 'above'],
+          minLeft: pageRef.current?.getBoundingClientRect().left,
+          order: narrow ? ['below', 'above'] : ['left', 'right', 'below', 'above'],
         }),
       );
     };
@@ -506,7 +523,7 @@ function SchedulePopover({
       window.removeEventListener('resize', place);
       observer?.disconnect();
     };
-  }, [anchorRef]);
+  }, [anchorRef, pageRef]);
 
   return (
     <div

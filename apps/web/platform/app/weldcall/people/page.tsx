@@ -189,7 +189,7 @@ function CallPeopleContent() {
   const { setIsDialerOpen, setInitialDialerNumber } = useCall();
   const t = getTranslations('weldmeet');
   const tc = t.weldcall.people;
-  useBreadcrumbs([{ label: getTranslations('navigation').moduleSidebar.weldcall.people }]);
+  useBreadcrumbs([{ label: 'WeldCall', href: '/weldcall' }, { label: getTranslations('navigation').moduleSidebar.weldcall.people }]);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
 
   const searchParams = useSearchParams();

@@ -5,7 +5,8 @@ import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import { Link } from '@tanstack/react-router';
 import { LogIn, LogOut, Phone, Timer, Video, UserCircle2, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { detectPlatform, formatDuration } from './utils';
+import { LinkifiedText } from '@/components/linkified-text';
+import { detectPlatform } from './utils';
 import type { MeetingIntelligenceCall, MeetingAttendeeDetail } from './types';
 import { useTranslations } from '@weldsuite/i18n/client';
 
@@ -28,6 +29,15 @@ function formatSessionDuration(seconds: number): string {
     return `${mins}m ${secs}s`;
   }
   return `${secs}s`;
+}
+
+/** "10:00 AM – 10:45 AM"; the end carries its date when it is on another day. */
+function formatTimeRange(start: Date, endDate: string | undefined): string {
+  const from = format(start, 'h:mm a');
+  if (!endDate) return from;
+  const end = new Date(endDate);
+  const sameDay = end.toDateString() === start.toDateString();
+  return `${from} – ${format(end, sameDay ? 'h:mm a' : 'MMM d, h:mm a')}`;
 }
 
 /**
@@ -84,19 +94,19 @@ export function MeetingDetailsTab({ call, mediaType = 'video', videoDuration }: 
             ) : (
               <>
                 <p className="text-sm font-medium text-gray-900 dark:text-foreground">{format(callDate, 'EEEE, MMMM d, yyyy')}</p>
-                <p className="text-xs text-gray-500 dark:text-muted-foreground">{format(callDate, 'h:mm a')}</p>
+                <p className="text-xs text-gray-500 dark:text-muted-foreground">{formatTimeRange(callDate, call.endDate)}</p>
               </>
             )}
           </div>
           <div className="flex items-center gap-2">
             {callDuration > 0 ? (
               <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border text-gray-500 dark:text-muted-foreground">
-                {formatDuration(callDuration)}
+                {formatSessionDuration(callDuration)}
               </span>
             ) : null}
             {(videoDuration && videoDuration > 0 && callDuration === 0) ? (
               <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border text-gray-500 dark:text-muted-foreground">
-                {formatDuration(Math.floor(videoDuration))}
+                {formatSessionDuration(videoDuration)}
               </span>
             ) : null}
             {platformInfo ? (
@@ -142,7 +152,7 @@ export function MeetingDetailsTab({ call, mediaType = 'video', videoDuration }: 
       {call.description && (
         <div className="rounded-lg border border-gray-200 dark:border-border p-3.5">
           <h3 className="text-xs font-medium text-gray-500 dark:text-muted-foreground mb-2">{t('sweep.weldcrm.meetingDetailsTab.description')}</h3>
-          <p className="text-sm text-gray-700 dark:text-muted-foreground leading-relaxed">{call.description}</p>
+          <p className="text-sm text-gray-700 dark:text-muted-foreground leading-relaxed whitespace-pre-line break-words"><LinkifiedText text={call.description} /></p>
         </div>
       )}
 
