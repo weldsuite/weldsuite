@@ -5,6 +5,8 @@ import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import type { HrLeaveRequest } from '@weldsuite/app-api-client/domains/weldhr';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useHrLeaveRequests } from '@/hooks/queries/use-weldhr-queries';
 import { errorMessage, todayIso } from '../../components/shared';
@@ -29,6 +31,49 @@ const WEEKDAY_LABELS_START = 1; // Monday-first grid
 
 /** Header dates for a Monday-first week: 1–7 January 2024 runs Monday to Sunday. */
 const WEEKDAY_HEADERS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));
+
+/** "+2 more": opens the whole list of who is off that day, and with what leave. */
+function DayLeavePopover({ date, entries, extra }: Readonly<{ date: string; entries: HrLeaveRequest[]; extra: number }>) {
+  const t = useTranslations();
+  const day = new Date(`${date}T12:00:00`).toLocaleDateString(getIntlLocale(getLocale()), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  const more = t('weldhr.leave.calendar.more', { count: extra });
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${more}, ${day}`}
+          className="block w-full truncate rounded px-1 py-0.5 text-left text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {more}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" collisionPadding={8} className="w-64 p-3" aria-label={day}>
+        <p className="mb-2 text-sm font-medium">{day}</p>
+        <ul className="max-h-72 space-y-2 overflow-y-auto">
+          {entries.map((entry) => {
+            const type = entry.leaveTypeName ?? t('weldhr.attendance.schedule.timeOff.leave');
+            return (
+              <li key={entry.id} className="flex items-start gap-2 text-sm">
+                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: entry.leaveTypeColor ?? '#94a3b8' }} />
+                <span className="min-w-0">
+                  <span className="block truncate">{entry.employeeName}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {entry.status === 'pending' ? t('weldhr.attendance.schedule.timeOff.requested', { type }) : type}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 export function CalendarTab() {
   const t = useTranslations();
@@ -58,13 +103,13 @@ export function CalendarTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setAnchor((a) => shiftMonth(a, -1))}>
+        <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t('weldhr.leave.calendar.prevMonth')} onClick={() => setAnchor((a) => shiftMonth(a, -1))}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <Button variant="outline" size="sm" onClick={() => setAnchor(todayIso().slice(0, 7))}>
           {t('weldhr.leave.calendar.today')}
         </Button>
-        <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setAnchor((a) => shiftMonth(a, 1))}>
+        <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t('weldhr.leave.calendar.nextMonth')} onClick={() => setAnchor((a) => shiftMonth(a, 1))}>
           <ChevronRight className="h-4 w-4" />
         </Button>
         <span className="ml-2 text-sm font-medium">
@@ -82,7 +127,7 @@ export function CalendarTab() {
           <div className="grid grid-cols-7 border-b bg-muted/50 text-xs font-medium text-muted-foreground">
             {WEEKDAY_HEADERS.map((date) => (
               <div key={date.getDay()} className="px-2 py-1.5">
-                {date.toLocaleDateString(undefined, { weekday: 'short' })}
+                {date.toLocaleDateString(getIntlLocale(getLocale()), { weekday: 'short' })}
               </div>
             ))}
           </div>
@@ -110,7 +155,7 @@ export function CalendarTab() {
                             {entry.employeeName}
                           </div>
                         ))}
-                        {extra > 0 && <p className="text-[11px] text-muted-foreground">{t('weldhr.leave.calendar.more', { count: extra })}</p>}
+                        {extra > 0 && cell.date && <DayLeavePopover date={cell.date} entries={entries} extra={extra} />}
                         {entries.length === 0 && cell.date && <p className="text-[11px] text-muted-foreground">·</p>}
                       </div>
                     </>

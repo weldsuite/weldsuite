@@ -36,7 +36,7 @@ import { csvFilename } from '../lib/csv';
 import { defaultInterval, parseRange, useDateRange } from '../lib/date-range';
 import { trendsCsvRows } from '../lib/explore-csv';
 import { ExplainPanel, isExplainable } from './explain-panel';
-import { FormulasEditor, runnableFormulas } from './formulas-editor';
+import { FormulasEditor, formulasWithoutSeries, runnableFormulas } from './formulas-editor';
 import { PanelReportSkeleton } from '../skeletons';
 import { MAX_TRENDS_SERIES } from '../lib/analysis-kinds';
 
@@ -105,6 +105,8 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
   return (
     <ReportLayout
       draft={draft}
+      saved={saved}
+      view={[interval, chartType]}
       title={ti.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? { ...spec, display: chartType } : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.series[0]?.event)} onSaved={saved.open} />}
@@ -186,7 +188,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
                             size="icon"
                             className="mt-6 size-8 shrink-0"
                             aria-label={ti.removeSeries.replace('{letter}', letter)}
-                            onClick={() => setDraft((d) => ({ ...d, series: d.series.filter((_, i) => i !== index) }))}
+                            onClick={() => setDraft((d) => ({ ...d, series: d.series.filter((_, i) => i !== index), formulas: d.formulas && formulasWithoutSeries(d.formulas, index) }))}
                           >
                             <X />
                           </Button>

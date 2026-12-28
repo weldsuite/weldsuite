@@ -4,7 +4,8 @@
  * missing before the document can be booked, and the `POST /book` body. Pure
  * functions, in whole cents, so the screen and the request agree to the cent.
  */
-import { fromCents, toCents } from '@/lib/weldbooks/bank-link-math';
+import { fromCents } from '@/lib/weldbooks/bank-link-math';
+import { typedCents } from '@/lib/weldbooks/typed-amount';
 import type {
   BankCandidate,
   BookDocumentInput,
@@ -130,7 +131,7 @@ export interface TotalCheck {
 /** The lines against the document's total; they must agree to the cent before the document is booked. */
 export function totalCheck(lines: readonly ReviewLine[], documentTotal: number | null | undefined): TotalCheck {
   const sumCents = lines.reduce((sum, line) => {
-    const cents = toCents(line.amount);
+    const cents = typedCents(line.amount);
     return sum + (Number.isFinite(cents) ? cents : 0);
   }, 0);
   const totalCents = documentTotal === null || documentTotal === undefined ? null : Math.round(documentTotal * 100);
@@ -144,7 +145,7 @@ export function reviewProblem(state: ReviewState): ReviewProblem | null {
   if (!state.date) return 'noDate';
   if (state.lines.length === 0) return 'noLines';
   for (const line of state.lines) {
-    const cents = toCents(line.amount);
+    const cents = typedCents(line.amount);
     // A credit note's amounts are positive too: the kind says which way it goes.
     if (!Number.isFinite(cents) || cents <= 0) return 'badAmount';
   }
@@ -177,7 +178,7 @@ export function buildBookInput(state: ReviewState): BookDocumentInput {
     lines: state.lines.map((line, index) => ({
       description: line.description.trim() || `${index + 1}`,
       accountId: line.accountId,
-      amount: Number(fromCents(toCents(line.amount))),
+      amount: Number(fromCents(typedCents(line.amount))),
       ...(line.taxRateId ? { taxRateId: line.taxRateId } : {}),
       ...(line.projectId ? { projectId: line.projectId } : {}),
     })),
@@ -193,7 +194,7 @@ export function buildBookInput(state: ReviewState): BookDocumentInput {
 /** The overrides that make the bank-line search follow what is typed (amount, date, supplier, number). */
 export function candidateOverrides(state: ReviewState): { amount?: string; date?: string; contactId?: string; invoiceNumber?: string } {
   const cents = state.lines.reduce((sum, line) => {
-    const value = toCents(line.amount);
+    const value = typedCents(line.amount);
     return sum + (Number.isFinite(value) ? value : 0);
   }, 0);
   return {

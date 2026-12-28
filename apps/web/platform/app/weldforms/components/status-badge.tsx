@@ -13,7 +13,7 @@ interface Props {
 export function FormStatusBadge({ status, hasUnpublishedChanges }: Readonly<Props>) {
   const { t } = useI18n();
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
       <SoftBadge tone={TONES[status]}>{t.weldforms.status[status]}</SoftBadge>
       {status === 'published' && hasUnpublishedChanges && <SoftBadge tone="warning">{t.weldforms.status.unpublishedChanges}</SoftBadge>}
     </span>

@@ -8,7 +8,8 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrPayrollEmployeeListItem } from '@weldsuite/app-api-client/domains/weldhr-payroll';
 import { PanelEntityList, type ColumnDef, type GroupConfig } from '@/components/panel-entity-list';
 import { useHrPayrollEmployees, useHrPayrollEmployers } from '@/hooks/queries/use-weldhr-payroll-queries';
-import { emptyIcon, useHrBreadcrumbs } from '../../components/page-kit';
+import { cn } from '@/lib/utils';
+import { HR_COL, HrListContainer, emptyIcon, useHrBreadcrumbs } from '../../components/page-kit';
 import { EmployeeAvatar } from '../../components/shared';
 import { PayrollGate, ReadinessBadge } from '../components/payroll-ui';
 import { formatDecimal } from '../lib/format';
@@ -45,17 +46,47 @@ function PayrollEmployees() {
     { id: 'notOnPayroll', label: t('weldhr.payroll.employees.groups.notOnPayroll'), sortOrder: 3, filter: (row) => row.profile === null },
   ];
 
+  function pay(row: Row) {
+    if (!row.currentCompensation) return <span className="text-muted-foreground">—</span>;
+    return (
+      <span className="tabular-nums">
+        {formatDecimal(row.currentCompensation.amount, row.currentCompensation.currency)}
+        <span className="text-muted-foreground"> / {t(`weldhr.payroll.period.${row.currentCompensation.period}`)}</span>
+      </span>
+    );
+  }
+
+  /** Ready for the next run, or how much is missing and what comes first. */
+  function readiness(row: Row) {
+    if (row.profile === null) return <span className="text-muted-foreground">{t('weldhr.payroll.employees.notOnPayroll')}</span>;
+    const first = row.issues[0];
+    return (
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" title={row.issues.map((issue) => labels.issue(issue)).join('\n')}>
+        <ReadinessBadge issues={row.issues} />
+        {first && <span className="min-w-0 truncate text-xs text-muted-foreground">{labels.issue(first)}</span>}
+      </span>
+    );
+  }
+
   const columns: ColumnDef<Row>[] = [
     {
       id: 'employee',
       header: t('weldhr.payroll.common.employee'),
-      width: 'w-[220px]',
+      width: HR_COL.main,
       render: (row) => (
         <span className="flex min-w-0 items-center gap-2">
           <EmployeeAvatar name={row.displayName} src={row.avatarUrl} />
           <span className="min-w-0">
             <span className="block truncate font-medium">{row.displayName}</span>
             {row.jobTitle && <span className="block truncate text-xs text-muted-foreground">{row.jobTitle}</span>}
+            {/* What the hidden columns would show, once the list is too narrow for them. */}
+            {(row.employerName || row.payScheduleName) && (
+              <span className="block truncate text-xs text-muted-foreground @min-[896px]:hidden">
+                {[row.employerName, row.payScheduleName].filter(Boolean).join(' · ')}
+              </span>
+            )}
+            {row.currentCompensation && <span className="block truncate text-xs @min-[672px]:hidden">{pay(row)}</span>}
+            <span className="mt-1.5 block @min-[512px]:hidden">{readiness(row)}</span>
           </span>
         </span>
       ),
@@ -63,43 +94,26 @@ function PayrollEmployees() {
     {
       id: 'employer',
       header: t('weldhr.payroll.common.employer'),
-      width: 'w-[170px]',
+      width: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[150px]'),
       render: (row) => <span className="block truncate text-muted-foreground">{row.employerName ?? '—'}</span>,
     },
     {
       id: 'schedule',
       header: t('weldhr.payroll.common.schedule'),
-      width: 'w-[150px]',
+      width: cn(HR_COL.fixed, HR_COL.hideLg, 'w-[130px]'),
       render: (row) => <span className="block truncate text-muted-foreground">{row.payScheduleName ?? '—'}</span>,
     },
     {
       id: 'pay',
       header: t('weldhr.payroll.employees.currentPay'),
-      width: 'w-[170px]',
-      render: (row) =>
-        row.currentCompensation ? (
-          <span className="tabular-nums">
-            {formatDecimal(row.currentCompensation.amount, row.currentCompensation.currency)}
-            <span className="text-muted-foreground"> / {t(`weldhr.payroll.period.${row.currentCompensation.period}`)}</span>
-          </span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
+      width: cn(HR_COL.fixed, HR_COL.hideMd, 'w-[160px]'),
+      render: pay,
     },
     {
       id: 'issues',
       header: t('weldhr.payroll.employees.readiness'),
-      width: 'flex-1',
-      render: (row) => {
-        if (row.profile === null) return <span className="text-muted-foreground">{t('weldhr.payroll.employees.notOnPayroll')}</span>;
-        const first = row.issues[0];
-        return (
-          <span className="flex min-w-0 items-center gap-2" title={row.issues.map((issue) => labels.issue(issue)).join('\n')}>
-            <ReadinessBadge issues={row.issues} />
-            {first && <span className="truncate text-xs text-muted-foreground">{labels.issue(first)}</span>}
-          </span>
-        );
-      },
+      width: cn(HR_COL.fixed, HR_COL.hideSm, 'w-[200px] @min-[1152px]:w-[320px]'),
+      render: readiness,
     },
   ];
 
@@ -120,21 +134,23 @@ function PayrollEmployees() {
   );
 
   return (
-    <PanelEntityList<Row>
-      items={rows}
-      isLoading={isLoading}
-      error={error}
-      columns={columns}
-      groups={groups}
-      filters={[]}
-      leftActionButtons={filter}
-      searchFields={['displayName', 'employerName']}
-      onRowClick={(row) => void navigate({ to: '/weldhr/employees/$employeeId', params: { employeeId: row.employeeId }, search: { tab: 'payroll' } })}
-      emptyState={{
-        icon: emptyIcon(UserRoundCheck),
-        title: t('weldhr.payroll.employees.empty.title'),
-        description: t('weldhr.payroll.employees.empty.description'),
-      }}
-    />
+    <HrListContainer>
+      <PanelEntityList<Row>
+        items={rows}
+        isLoading={isLoading}
+        error={error}
+        columns={columns}
+        groups={groups}
+        filters={[]}
+        leftActionButtons={filter}
+        searchFields={['displayName', 'employerName']}
+        onRowClick={(row) => void navigate({ to: '/weldhr/employees/$employeeId', params: { employeeId: row.employeeId }, search: { tab: 'payroll' } })}
+        emptyState={{
+          icon: emptyIcon(UserRoundCheck),
+          title: t('weldhr.payroll.employees.empty.title'),
+          description: t('weldhr.payroll.employees.empty.description'),
+        }}
+      />
+    </HrListContainer>
   );
 }

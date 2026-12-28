@@ -309,12 +309,12 @@ export function RecordsTab() {
                   disabled={approve.isPending}
                   aria-label={t('weldhr.attendance.records.approveAllPending', { count: unapprovedVisible.length })}
                 >
-                  <Check className="h-4 w-4 md:mr-1.5" />
-                  {/* On a phone only the count, so the search box keeps its room. */}
-                  <span className="hidden md:inline">
+                  <Check className="h-4 w-4 xl:mr-1.5" />
+                  {/* On a phone or tablet only the count, so the search box and Add record keep their room. */}
+                  <span className="hidden xl:inline">
                     {t('weldhr.attendance.records.approveAllPending', { count: unapprovedVisible.length })}
                   </span>
-                  <span className="tabular-nums md:hidden">{unapprovedVisible.length}</span>
+                  <span className="tabular-nums xl:hidden">{unapprovedVisible.length}</span>
                 </Button>
               )}
             </div>

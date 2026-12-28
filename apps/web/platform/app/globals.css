@@ -1081,6 +1081,13 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
   }
 }
 
+/* A form whose main buttons sit in the bottom right corner: messages show above
+   them. A message under the mouse stays open, so one that landed on the button
+   just clicked kept the next step's button covered. */
+:root:has([data-bottom-right-actions]) [data-sonner-toaster][data-y-position='bottom'] {
+  --offset-bottom: 140px !important;
+}
+
 /* Printing a page (or saving it as PDF): the page itself, without the menus,
    the header and the drawers around it. On screen the shell is exactly as high
    as the window and its panes scroll; on paper everything takes its full

@@ -6,6 +6,7 @@
  */
 
 import { fromCents, toCents } from '@/lib/weldbooks/bank-link-math';
+import { typedCents } from '@/lib/weldbooks/typed-amount';
 import type { CategorizeInput, CategorizeLineInput } from '@/lib/api/domains/weldbooks-processing';
 
 /** The server takes 1 to 100 rows. */
@@ -40,7 +41,7 @@ export function lineCents(lineAmount: string | number): number {
 /** What the rows still have to take to reach the line: positive = left to book, negative = over. */
 export function remainderCents(lineAmount: string | number, rows: readonly SplitRow[]): number {
   const booked = rows.reduce((sum, row) => {
-    const cents = toCents(row.amount);
+    const cents = typedCents(row.amount);
     return sum + (Number.isFinite(cents) ? cents : 0);
   }, 0);
   return lineCents(lineAmount) - booked;
@@ -50,7 +51,7 @@ export function remainderCents(lineAmount: string | number, rows: readonly Split
 export function splitProblem(lineAmount: string | number, rows: readonly SplitRow[]): SplitProblem | null {
   if (rows.length === 0 || rows.length > MAX_SPLIT_ROWS) return 'tooMany';
   for (const row of rows) {
-    const cents = toCents(row.amount);
+    const cents = typedCents(row.amount);
     if (!Number.isFinite(cents) || cents <= 0) return 'badAmount';
   }
   if (rows.some((row) => !row.accountId)) return 'noCategory';
@@ -60,7 +61,7 @@ export function splitProblem(lineAmount: string | number, rows: readonly SplitRo
 /** The request body for rows that passed `splitProblem`. Empty optional ids are left out. */
 export function buildCategorizeInput(rows: readonly SplitRow[]): CategorizeInput {
   const lines = rows.map((row): CategorizeLineInput => {
-    const line: CategorizeLineInput = { accountId: row.accountId, amount: fromCents(toCents(row.amount)) };
+    const line: CategorizeLineInput = { accountId: row.accountId, amount: fromCents(typedCents(row.amount)) };
     if (row.taxRateId) line.taxRateId = row.taxRateId;
     if (row.contactId) line.contactId = row.contactId;
     if (row.projectId) line.projectId = row.projectId;

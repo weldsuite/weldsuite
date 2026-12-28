@@ -36,9 +36,22 @@ export function batchStatus(batch: Pick<PaymentBatch, 'status' | 'billCount' | '
   return 'exported';
 }
 
-/** A bill the file may hold: it is not already in an exported file waiting for its bank line. */
-export function isSelectable(billId: string, pending: ReadonlyMap<string, unknown>): boolean {
-  return !pending.has(billId);
+/**
+ * A bill the file may hold: it is not already in an exported file waiting for its bank line, and its
+ * supplier is not known to lack an IBAN (the bank refuses such a file).
+ */
+export function isSelectable(
+  bill: { id: string; contactId?: string | null },
+  pending: ReadonlyMap<string, unknown>,
+  ibanOf: ReadonlyMap<string, string | null>,
+): boolean {
+  return !pending.has(bill.id) && !lacksIban(bill, ibanOf);
+}
+
+/** Whether the supplier has no IBAN. `ibanOf` only holds the suppliers that were read. */
+export function lacksIban(bill: { contactId?: string | null }, ibanOf: ReadonlyMap<string, string | null>): boolean {
+  if (!bill.contactId) return true;
+  return ibanOf.has(bill.contactId) && !ibanOf.get(bill.contactId);
 }
 
 /** The server's error code of a refused request, or null for anything else. */

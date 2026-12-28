@@ -10,6 +10,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAppApi } from '@/lib/api/use-app-api';
 
@@ -18,6 +19,11 @@ export default function DomainPurchaseCancelPage() {
   const router = useRouter();
   const { t } = useI18n();
   const tc = t.host.purchaseCancel;
+  useBreadcrumbs([
+    { label: t.host.title, href: '/weldhost' },
+    { label: t.host.domains.title, href: '/weldhost/domains' },
+    { label: tc.title },
+  ]);
   const { domains } = useAppApi();
   const registrationId = searchParams.get('registration_id');
   const registrationIdsParam = searchParams.get('registration_ids');

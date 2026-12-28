@@ -46,6 +46,8 @@ export interface FormEditor {
   /** Edits the definition; edits with the same `coalesceKey` close together are one undo step. */
   editDefinition: (recipe: (def: FormDefinition) => FormDefinition, coalesceKey?: string) => void;
   editDraft: (recipe: (draft: Draft) => Draft, coalesceKey?: string) => void;
+  /** Removes a question or an ending, and shows `message` with an Undo button until the next edit. */
+  removeWithUndo: (recipe: (def: FormDefinition) => FormDefinition, message: string) => void;
   setTitle: (title: string) => void;
   patchSettings: (patch: Partial<FormSettings>) => void;
   undo: () => void;
@@ -232,6 +234,46 @@ export function FormEditorProvider({ form, children }: Readonly<ProviderProps>) 
     [editDraft],
   );
 
+  /** The message about the last removal, and the draft it left: Undo is only right while that draft is current. */
+  const removalRef = useRef<{ toastId: string | number; draft: Draft } | null>(null);
+
+  const removeWithUndo = useCallback(
+    (recipe: (def: FormDefinition) => FormDefinition, message: string) => {
+      const before = historyRef.current.present;
+      const selectedBefore = selection;
+      const definition = recipe(before.definition);
+      if (!canEdit || definition === before.definition) return;
+      const removed = { ...before, definition };
+      editDraft(() => removed);
+      const toastId = toast(message, {
+        action: {
+          label: t.weldforms.editor.undo,
+          onClick: () => {
+            if (historyRef.current.present !== removed) return;
+            setHistory((h) => undoHistory(h));
+            setSelection(selectedBefore);
+          },
+        },
+      });
+      removalRef.current = { toastId, draft: removed };
+    },
+    [canEdit, editDraft, selection, t],
+  );
+
+  useEffect(() => {
+    const removal = removalRef.current;
+    if (!removal || removal.draft === history.present) return;
+    removalRef.current = null;
+    toast.dismiss(removal.toastId);
+  }, [history.present]);
+
+  useEffect(
+    () => () => {
+      if (removalRef.current) toast.dismiss(removalRef.current.toastId);
+    },
+    [],
+  );
+
   const setTitle = useCallback((title: string) => editDraft((d) => (d.title === title ? d : { ...d, title }), 'title'), [editDraft]);
 
   const patchSettings = useCallback(
@@ -261,6 +303,7 @@ export function FormEditorProvider({ form, children }: Readonly<ProviderProps>) 
       select: setSelection,
       editDefinition,
       editDraft,
+      removeWithUndo,
       setTitle,
       patchSettings,
       undo,
@@ -271,7 +314,7 @@ export function FormEditorProvider({ form, children }: Readonly<ProviderProps>) 
       adopt,
       acceptRevision,
     }),
-    [form, draft, canEdit, saveState, saveError, issues, byBlock, selection, editDefinition, editDraft, setTitle, patchSettings, undo, redo, history, runSave, adopt, acceptRevision],
+    [form, draft, canEdit, saveState, saveError, issues, byBlock, selection, editDefinition, editDraft, removeWithUndo, setTitle, patchSettings, undo, redo, history, runSave, adopt, acceptRevision],
   );
 
   return <FormEditorContext.Provider value={value}>{children}</FormEditorContext.Provider>;

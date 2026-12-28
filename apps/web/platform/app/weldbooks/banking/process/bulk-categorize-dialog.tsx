@@ -25,7 +25,8 @@ import type { BankLine } from '@/lib/api/domains/weldbooks-banking';
 import { processingApi, type CategorizeInput } from '@/lib/api/domains/weldbooks-processing';
 import { useI18n } from '@/lib/i18n/provider';
 import { fromCents } from '@/lib/weldbooks/bank-link-math';
-import { categoryAccountsFor } from './category-form';
+import { taxRateLabel, taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
+import { categoryAccountsFor, rateDirectionOf } from './category-form';
 import { directionOf } from './process-model';
 import { lineCents } from './split-model';
 
@@ -87,7 +88,7 @@ export function BulkCategorizeDialog({ open, onOpenChange, lines, accounts, taxR
       })),
     [accounts, direction],
   );
-  const activeTaxRates = useMemo(() => taxRates.filter((rate) => rate.isActive !== false), [taxRates]);
+  const activeTaxRates = useMemo(() => taxRatesFor(taxRates, rateDirectionOf(direction)), [taxRates, direction]);
 
   const run = async () => {
     setRunning(true);
@@ -177,7 +178,7 @@ export function BulkCategorizeDialog({ open, onOpenChange, lines, accounts, taxR
                   <SelectItem value={NO_TAX_RATE}>{tc.vatPlaceholder}</SelectItem>
                   {activeTaxRates.map((rate) => (
                     <SelectItem key={rate.id} value={rate.id}>
-                      {rate.name} ({Number(rate.rate)}%)
+                      {taxRateLabel(rate)}
                     </SelectItem>
                   ))}
                 </SelectContent>

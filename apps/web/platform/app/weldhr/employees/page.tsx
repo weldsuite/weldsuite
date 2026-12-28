@@ -103,23 +103,24 @@ export default function WeldHrEmployeesPage() {
           <EmployeeAvatar name={emp.displayName} src={emp.avatarUrl} userId={emp.userId} className="h-6 w-6 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block min-w-0 truncate font-medium">{emp.displayName}</span>
-            {/* Narrow list (phone): the job title, status and start date stack under the name. */}
-            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground @min-[896px]:hidden">
-              {emp.jobTitle && <span className="min-w-0 truncate">{emp.jobTitle}</span>}
+            {/* Under the name, so it always has the whole column. In a narrow list (phone) the job title,
+                status and start date stack here too. */}
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              {emp.jobTitle && <span className="min-w-0 truncate @min-[896px]:hidden">{emp.jobTitle}</span>}
               <span className="@min-[512px]:hidden">
                 <StatusBadge group="employee" status={emp.status} />
               </span>
               {emp.startDate && <span className="tabular-nums text-foreground @min-[512px]:hidden">{formatDate(emp.startDate)}</span>}
+              {!emp.userId && (
+                <span
+                  className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
+                  title={t('weldhr.employees.table.notLinkedHint')}
+                >
+                  {t('weldhr.employees.table.notLinked')}
+                </span>
+              )}
             </span>
           </span>
-          {!emp.userId && (
-            <span
-              className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
-              title={t('weldhr.employees.table.notLinkedHint')}
-            >
-              {t('weldhr.employees.table.notLinked')}
-            </span>
-          )}
         </span>
       ),
     },

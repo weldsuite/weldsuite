@@ -9,7 +9,7 @@
  *   import { WorkflowCanvas } from '@weldsuite/ui/components/workflow-canvas';
  */
 
-export { WorkflowCanvas, CanvasControls } from './workflow-canvas';
+export { WorkflowCanvas, CanvasControls, StartAtNode } from './workflow-canvas';
 export type { WorkflowCanvasProps, CanvasControlsLabels } from './workflow-canvas';
 
 // The card every node is drawn as, for other canvases in the same style.

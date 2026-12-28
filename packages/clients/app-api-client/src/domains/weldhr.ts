@@ -1304,7 +1304,8 @@ export function createWeldHrApi(api: ClientApi) {
     leaveBalances(employeeId: string, year?: number): Promise<DataResponse<HrLeaveBalance[]>> {
       return api.get(`${base}/leave-allowances/balances/${employeeId}${qs({ year })}`);
     },
-    setLeaveAllowance(body: { employeeId: string; leaveTypeId: string; year: number; days: number }): Promise<DataResponse<unknown>> {
+    /** `days: null` takes the employee's own allowance away: back to the leave type's default. */
+    setLeaveAllowance(body: { employeeId: string; leaveTypeId: string; year: number; days: number | null }): Promise<DataResponse<unknown>> {
       return api.put(`${base}/leave-allowances`, body);
     },
     // Sick reports ----------------------------------------------------------

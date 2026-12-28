@@ -29,7 +29,8 @@ import '@xyflow/react/dist/style.css';
 import type { LucideIcon } from 'lucide-react';
 import { Play } from 'lucide-react';
 import type { FormDefinition } from '@weldsuite/forms-engine';
-import { CanvasControls, NODE_HEIGHT, NODE_WIDTH, STEP_HANDLE_CLASS, StepCard } from '@weldsuite/ui/components/workflow-canvas';
+import { plural } from '@weldsuite/i18n/plural';
+import { CanvasControls, NODE_HEIGHT, NODE_WIDTH, STEP_HANDLE_CLASS, StartAtNode, StepCard } from '@weldsuite/ui/components/workflow-canvas';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { BLOCK_ICONS, ENDING_ICON, type BlockKind } from '../../lib/block-types';
@@ -137,9 +138,10 @@ function FormCardNode({ data }: NodeProps<Node<CardData>>) {
       <StepCard
         as={data.onSelect ? 'button' : 'div'}
         icon={data.icon}
-        title={data.title}
-        typeLabel={data.typeLabel}
-        summary={data.summary}
+        title={<span title={data.title}>{data.title}</span>}
+        // The type goes on the second line: beside the question it left room for two words.
+        typeLabel={null}
+        summary={[data.typeLabel, data.summary].filter(Boolean).join(' · ')}
         state={data.selected ? 'selected' : 'default'}
         onClick={data.onSelect}
       />
@@ -153,6 +155,9 @@ const nodeTypes = { formCard: FormCardNode };
 
 const PRIMARY = 'var(--color-primary)';
 const MUTED = 'var(--color-muted-foreground)';
+
+/** Below this the cards can't be read: a longer form opens at its start instead of squeezed into view. */
+const READABLE_ZOOM = 0.9;
 
 interface Props {
   definition: FormDefinition;
@@ -171,7 +176,7 @@ export function FlowDiagram(props: Readonly<Props>) {
 }
 
 function FlowCanvas({ definition, selectedId, onSelect, notice }: Readonly<Props>) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const tl = t.weldforms.logic;
   const tp = t.weldforms.properties;
   const blockTypes = t.weldforms.blockTypes as Record<string, string>;
@@ -193,13 +198,14 @@ function FlowCanvas({ definition, selectedId, onSelect, notice }: Readonly<Props
           icon: BLOCK_ICONS[node.type ?? 'statement'],
           title: node.number === null ? node.label : `${node.number}. ${node.label}`,
           typeLabel: blockTypes[node.type ?? ''] ?? '',
-          summary: node.rules === 0 ? tp.noLogic : tp.logicCount.replace('{count}', String(node.rules)),
+          summary: node.rules === 0 ? tp.noLogic : plural(node.rules, { one: tp.logicCountOne, other: tp.logicCount.replace('{count}', String(node.rules)) }, language),
           selected: node.id === selectedId,
           onSelect: () => onSelect(node.id, 'block'),
         };
       }
+      // `measured`: the nodes are read-only, so React Flow has no other way to report their size, which `StartAtNode` waits for.
       // Selectable keeps the card clickable (React Flow drops pointer events on a node that is neither selectable nor draggable); the highlight comes from `data.selected`.
-      return { id: node.id, type: 'formCard', position: { x: node.x, y: node.y }, data, draggable: false, selectable: node.kind !== 'start' };
+      return { id: node.id, type: 'formCard', position: { x: node.x, y: node.y }, data, measured: { width: NODE_WIDTH, height: NODE_HEIGHT }, draggable: false, selectable: node.kind !== 'start' };
     });
 
     // Routes that leave a card on its side fan out, so two of them don't run on top of each other.
@@ -228,7 +234,7 @@ function FlowCanvas({ definition, selectedId, onSelect, notice }: Readonly<Props
       ];
     });
     return { nodes, edges };
-  }, [definition, selectedId, onSelect, untitled, tl.startTitle, tl.start, tp.ending, tp.noLogic, tp.logicCount, blockTypes]);
+  }, [definition, selectedId, onSelect, untitled, tl.startTitle, tl.start, tp.ending, tp.noLogic, tp.logicCount, tp.logicCountOne, language, blockTypes]);
 
   return (
     <ReactFlow
@@ -237,7 +243,7 @@ function FlowCanvas({ definition, selectedId, onSelect, notice }: Readonly<Props
       edges={edges}
       nodeTypes={nodeTypes}
       fitView
-      fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
+      fitViewOptions={{ padding: 0.2, minZoom: READABLE_ZOOM, maxZoom: 1 }}
       minZoom={0.25}
       proOptions={{ hideAttribution: true }}
       nodesDraggable={false}
@@ -254,6 +260,7 @@ function FlowCanvas({ definition, selectedId, onSelect, notice }: Readonly<Props
           {notice}
         </Panel>
       ) : null}
+      <StartAtNode id={START_ID} />
       <CanvasControls labels={{ zoomIn: tl.zoomIn, zoomOut: tl.zoomOut, resetLayout: tl.fitView }} />
     </ReactFlow>
   );

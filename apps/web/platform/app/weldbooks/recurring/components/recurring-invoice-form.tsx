@@ -498,7 +498,7 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel, leave
                     <Input
                       id={`recurring-${index}-unitPrice`}
                       type="number"
-                      step="0.01"
+                      step="any"
                       min="0"
                       {...form.register(`items.${index}.unitPrice`, { valueAsNumber: true })}
                     />

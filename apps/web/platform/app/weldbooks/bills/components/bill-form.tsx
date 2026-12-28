@@ -107,8 +107,8 @@ function createBillFormSchema(st: (key: string) => string, brMessages: { line: B
   const lineItemSchema = z
     .object({
     description: z.string().min(1, st('sweep.weldbooks.billForm.descriptionRequired')),
-    quantity: z.coerce.number<number>().min(0.01, st('sweep.weldbooks.billForm.quantityMin')),
-    unitPrice: z.coerce.number<number>().min(0, st('sweep.weldbooks.billForm.unitPriceMin')),
+    quantity: z.coerce.number<number>(st('sweep.weldbooks.billForm.quantityMin')).min(0.01, st('sweep.weldbooks.billForm.quantityMin')),
+    unitPrice: z.coerce.number<number>(st('sweep.weldbooks.billForm.unitPriceMin')).min(0, st('sweep.weldbooks.billForm.unitPriceMin')),
     unit: z.string().optional(),
     discountPercent: z.coerce.number<number>().min(0).max(100).optional(),
     taxRateId: z.string().optional(),
@@ -616,6 +616,7 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
               {fields.map((field, index) => {
                 const line = watchedItems?.[index];
                 const calculated = lineTax(index);
+                const lineErrors = form.formState.errors.items?.[index];
                 const lineTotal = salesTax ? calculated?.lineTotalWithTax : calculated?.lineTotal;
                 const account = accounts.find((acc) => acc.id === line?.accountId);
                 const accountBox = account?.form1099Box
@@ -642,24 +643,38 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
                       <TableCell>
                         <Input
                           type="number"
-                          step="0.01"
+                          step="any"
                           min="0"
                           className={LINE_NUMBER_INPUT}
                           onFocus={selectOnFocus}
                           aria-label={tb.qty}
+                          aria-invalid={Boolean(lineErrors?.quantity)}
+                          aria-describedby={lineErrors?.quantity ? `bill-${index}-quantity-error` : undefined}
                           {...form.register(`items.${index}.quantity`, { valueAsNumber: true })}
                         />
+                        {lineErrors?.quantity && (
+                          <p id={`bill-${index}-quantity-error`} className="text-xs text-destructive mt-1">
+                            {lineErrors.quantity.message}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell>
                         <Input
                           type="number"
-                          step="0.01"
+                          step="any"
                           min="0"
                           className={LINE_NUMBER_INPUT}
                           onFocus={selectOnFocus}
                           aria-label={tb.unitPrice}
+                          aria-invalid={Boolean(lineErrors?.unitPrice)}
+                          aria-describedby={lineErrors?.unitPrice ? `bill-${index}-unitPrice-error` : undefined}
                           {...form.register(`items.${index}.unitPrice`, { valueAsNumber: true })}
                         />
+                        {lineErrors?.unitPrice && (
+                          <p id={`bill-${index}-unitPrice-error`} className="text-xs text-destructive mt-1">
+                            {lineErrors.unitPrice.message}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell>
                         <Input

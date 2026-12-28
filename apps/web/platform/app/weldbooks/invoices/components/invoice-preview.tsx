@@ -94,7 +94,7 @@ function draftInvoice(
       invoiceId: invoice?.id ?? 'draft',
       description: item.description ?? '',
       quantity: String(quantity),
-      unitPrice: money(unitPrice),
+      unitPrice: String(unitPrice),
       unit: item.unit || null,
       discountPercent: discount ? String(discount) : null,
       taxRateId: item.taxRateId ?? null,

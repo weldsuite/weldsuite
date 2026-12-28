@@ -51,6 +51,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   return (
     <ReportLayout
       draft={draft}
+      saved={saved}
       title={tx.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? spec : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.event)} onSaved={saved.open} />}

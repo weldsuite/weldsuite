@@ -1354,6 +1354,58 @@ pub fn table_columns(block: &Value, data: &DocumentData) -> Vec<TableColumn> {
         .collect()
 }
 
+/// The least of the table's width a description keeps when the other columns
+/// need more room.
+const MIN_DESCRIPTION_SHARE: f64 = 0.25;
+
+/// `fitColumns(columns, needed, tableWidth)`: columns wide enough for what
+/// they hold, so an amount never breaks over two lines while another column
+/// has room to spare. The description wraps, so it gives room away down to a
+/// quarter of the table. Columns that fit already stay as designed.
+fn fit_columns(columns: Vec<TableColumn>, needed: &[f64], table_width: f64) -> Vec<TableColumn> {
+    let flexible = |c: &TableColumn| c.key == "description";
+    let short: Vec<f64> = columns
+        .iter()
+        .zip(needed)
+        .map(|(c, need)| {
+            if flexible(c) {
+                0.0
+            } else {
+                (need - c.width).max(0.0)
+            }
+        })
+        .collect();
+    let spare: Vec<f64> = columns
+        .iter()
+        .zip(needed)
+        .map(|(c, need)| {
+            let least = if flexible(c) {
+                table_width * MIN_DESCRIPTION_SHARE
+            } else {
+                *need
+            };
+            (c.width - least).max(0.0)
+        })
+        .collect();
+    let total_short: f64 = short.iter().sum();
+    let total_spare: f64 = spare.iter().sum();
+    if total_short <= 0.0 || total_spare <= 0.0 {
+        return columns;
+    }
+    let moved = total_short.min(total_spare);
+    let mut x = 0.0;
+    columns
+        .into_iter()
+        .zip(short.iter().zip(&spare))
+        .map(|(mut c, (short, spare))| {
+            c.width += short * moved / total_short - spare * moved / total_spare;
+            c.x = x;
+            x += c.width;
+            c
+        })
+        .collect()
+}
+
 struct RowLayout<'a> {
     height: f64,
     paint: Box<dyn Fn(f64, f64, usize) -> Vec<Primitive> + 'a>,
@@ -1364,7 +1416,6 @@ struct RowLayout<'a> {
     reason = "the header and the rows, as tableParts"
 )]
 fn table_parts<'a>(block: &'a Value, ctx: &Ctx<'a>) -> (RowLayout<'a>, Vec<RowLayout<'a>>) {
-    let columns = table_columns(block, ctx.data);
     let size = block["fontSize"].as_f64().unwrap_or(ctx.theme.font_size);
     let pad = block["rowPadding"].as_f64().unwrap_or(5.0);
     let cell_pad = 4.0;
@@ -1398,6 +1449,22 @@ fn table_parts<'a>(block: &'a Value, ctx: &Ctx<'a>) -> (RowLayout<'a>, Vec<RowLa
         line_height: 1.3,
         uppercase: flag(header, "uppercase").unwrap_or(true),
     };
+    let designed = table_columns(block, ctx.data);
+    let needed: Vec<f64> = designed
+        .iter()
+        .map(|c| {
+            let widest = ctx
+                .data
+                .rows
+                .iter()
+                .flat_map(|row| row.cell(&c.key).unwrap_or_default().split('\n'))
+                .map(|part| text_width(&normalize_text(part), size, body.face))
+                .fold(0.0, f64::max);
+            // A hair more than the text, so rounding never wraps it.
+            widest + 2.0 * cell_pad + 0.01
+        })
+        .collect();
+    let columns = fit_columns(designed, &needed, block_w);
     let header_lines: Vec<Vec<String>> = columns
         .iter()
         .map(|c| {
@@ -1979,5 +2046,39 @@ pub fn layout_invoice(template: &Value, data: &DocumentData) -> InvoiceLayout {
         width,
         height,
         pages,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn column(key: &str, x: f64, width: f64) -> TableColumn {
+        TableColumn {
+            key: key.to_owned(),
+            label: key.to_owned(),
+            align: "left".to_owned(),
+            x,
+            width,
+        }
+    }
+
+    fn fitted(needed: &[f64]) -> Vec<(f64, f64)> {
+        let columns = vec![
+            column("description", 0.0, 300.0),
+            column("amount", 300.0, 100.0),
+        ];
+        fit_columns(columns, needed, 400.0)
+            .iter()
+            .map(|c| (c.x, c.width))
+            .collect()
+    }
+
+    /// As the TypeScript `fitColumns` tests.
+    #[test]
+    fn an_amount_takes_the_room_it_needs_from_the_description() {
+        assert_eq!(fitted(&[500.0, 80.0]), [(0.0, 300.0), (300.0, 100.0)]);
+        assert_eq!(fitted(&[500.0, 160.0]), [(0.0, 240.0), (240.0, 160.0)]);
+        assert_eq!(fitted(&[500.0, 390.0]), [(0.0, 100.0), (100.0, 300.0)]);
     }
 }

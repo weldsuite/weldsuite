@@ -14,6 +14,8 @@ import type {
 
 /** The part of an invoice these functions read. */
 export interface ActivityInvoice {
+  /** `credit_note` for a credit note; anything else is an invoice. */
+  type?: string | null;
   id: string;
   status: string;
   createdAt?: string | null;
@@ -123,9 +125,11 @@ export interface NextReminder {
  * invoice is not waiting for money, or every step went out.
  */
 export function nextReminder(
-  invoice: Pick<ActivityInvoice, 'status' | 'balanceDue' | 'dueDate' | 'reminderLevel' | 'remindersPaused'>,
+  invoice: Pick<ActivityInvoice, 'type' | 'status' | 'balanceDue' | 'dueDate' | 'reminderLevel' | 'remindersPaused'>,
   settings: Pick<ReminderSettings, 'enabled' | 'steps'> | undefined,
 ): NextReminder | null {
+  // On a credit note the company owes the customer: the server never reminds about one.
+  if (invoice.type === 'credit_note') return null;
   if (!settings?.enabled || invoice.remindersPaused || !isOpenForPayment(invoice) || !invoice.dueDate) return null;
   const level = invoice.reminderLevel ?? 0;
   const step = [...settings.steps].sort((a, b) => a.level - b.level).find((candidate) => candidate.level > level);

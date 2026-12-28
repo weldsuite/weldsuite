@@ -11,6 +11,7 @@
 
 use std::sync::Arc;
 
+use jiff::tz::TimeZone;
 use sea_orm::sea_query::{Expr, Query};
 use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
@@ -23,7 +24,7 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::access::row_json;
-use crate::js::{Ordered, OrderedValue, iso, now_ms, parse_date, truthy};
+use crate::js::{Ordered, OrderedValue, iso, now_ms, parse_date, time_zone, truthy};
 use crate::{CalendarState, Caller, now, text};
 
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
@@ -409,7 +410,13 @@ async fn push_to_connection(
     let external_id = mapping
         .as_ref()
         .map(|m| text(m, "externalEntityId").to_owned());
-    let mut body = map_to_google(data)?;
+    let mut body = match with_saved_times(context, event_id, action, data).await? {
+        Some(complete) => map_to_google(&complete)?,
+        None => map_to_google(data)?,
+    };
+    if action == PushAction::Updated && data.get("allDay").is_some() {
+        clear_other_time(&mut body);
+    }
     if let Some(location) = pushed_location(context, event_id, action, data).await? {
         body["location"] = Value::String(location);
     }
@@ -620,19 +627,113 @@ async fn upsert_mapping(
     Ok(())
 }
 
-/// A Google start/end: a bare date for all-day events, else the instant and
-/// the zone (`toGoogleTime`). `Err` for an Invalid Date (`toISOString` throws).
-fn google_time(value: &str, all_day: bool, zone: Option<&str>) -> Result<Value, String> {
-    let at = parse_date(value).ok_or_else(|| "RangeError: Invalid time value".to_owned())?;
-    let iso = iso(at);
-    if all_day {
-        return Ok(json!({ "date": iso.split('T').next().unwrap_or_default() }));
+/// What says when an event is.
+const TIME_FIELDS: [&str; 4] = ["startTime", "endTime", "allDay", "timezone"];
+
+/// An update that touches the event's times, with all of them read from the
+/// saved event: moving an all-day event sends its new times only, and without
+/// `allDay` and the zone Google would get it as an event with a time of day.
+/// `None` when there is nothing to add.
+async fn with_saved_times(
+    context: &PushContext,
+    event_id: &str,
+    action: PushAction,
+    data: &Ordered,
+) -> Result<Option<Ordered>, String> {
+    if action != PushAction::Updated || TIME_FIELDS.iter().all(|key| data.get(key).is_none()) {
+        return Ok(None);
     }
-    let mut out = json!({ "dateTime": iso });
+    let Some(saved) = saved_event(context, event_id).await? else {
+        return Ok(None);
+    };
+    let mut complete = Ordered::default();
+    for (key, value) in &data.0 {
+        if !TIME_FIELDS.contains(&key.as_str()) {
+            complete.plain(key, value.to_value());
+        }
+    }
+    for key in TIME_FIELDS {
+        complete.plain(key, field(&saved, key));
+    }
+    Ok(Some(complete))
+}
+
+/// Google merges a change into the event it has, and refuses a start or end
+/// with both a date and a time: when an event may have changed between the
+/// two, the one it no longer has is cleared.
+fn clear_other_time(body: &mut Value) {
+    for key in ["start", "end"] {
+        let Some(at) = body.get_mut(key).and_then(Value::as_object_mut) else {
+            continue;
+        };
+        if at.contains_key("date") {
+            at.insert("dateTime".to_owned(), Value::Null);
+            at.insert("timeZone".to_owned(), Value::Null);
+        } else {
+            at.insert("date".to_owned(), Value::Null);
+        }
+    }
+}
+
+fn instant(value: &str) -> Result<i64, String> {
+    parse_date(value).ok_or_else(|| "RangeError: Invalid time value".to_owned())
+}
+
+/// A Google start/end with a time of day: the instant and the zone
+/// (`toGoogleTime`). `Err` for an Invalid Date (`toISOString` throws).
+fn google_time(value: &str, zone: Option<&str>) -> Result<Value, String> {
+    let mut out = json!({ "dateTime": iso(instant(value)?) });
     if let Some(zone) = zone.filter(|z| !z.is_empty()) {
         out["timeZone"] = json!(zone);
     }
     Ok(out)
+}
+
+/// The wall clock `zone` shows at an instant.
+fn clock(at: i64, zone: &TimeZone) -> Result<jiff::civil::DateTime, String> {
+    let at = jiff::Timestamp::from_millisecond(at).map_err(|error| error.to_string())?;
+    Ok(at.to_zoned(zone.clone()).datetime())
+}
+
+fn is_midnight(at: jiff::civil::DateTime) -> bool {
+    at.time() == jiff::civil::Time::midnight()
+}
+
+/// An all-day event's first day, and the day after its last one, as Google
+/// counts its end.
+///
+/// The event is stored as the midnight it starts at and the last moment of its
+/// last day, on the clock of its own zone. One that came from Google, or from
+/// an app that counts in UTC, has UTC midnights instead, and the day after the
+/// last one as its end.
+fn all_day_span(
+    start: i64,
+    end: Option<i64>,
+    zone: Option<&str>,
+) -> Result<(jiff::civil::Date, jiff::civil::Date), String> {
+    let own = zone.and_then(time_zone).unwrap_or(TimeZone::UTC);
+    let zone = if !is_midnight(clock(start, &own)?) && is_midnight(clock(start, &TimeZone::UTC)?) {
+        TimeZone::UTC
+    } else {
+        own
+    };
+    let day_after = |date: jiff::civil::Date| {
+        date.tomorrow()
+            .map_err(|error: jiff::Error| error.to_string())
+    };
+    let first = clock(start, &zone)?.date();
+    let after = match end {
+        Some(end) => {
+            let end = clock(end, &zone)?;
+            if is_midnight(end) {
+                end.date()
+            } else {
+                day_after(end.date())?
+            }
+        }
+        None => first,
+    };
+    Ok((first, after.max(day_after(first)?)))
 }
 
 fn field(data: &Ordered, key: &str) -> Value {
@@ -720,18 +821,23 @@ fn map_to_google(data: &Ordered) -> Result<Value, String> {
     let zone = field(data, "timezone");
     let zone = zone.as_str();
     let start = field(data, "startTime");
-    if truthy(&start) {
-        out.insert(
-            "start".to_owned(),
-            google_time(start.as_str().unwrap_or_default(), all_day, zone)?,
-        );
-    }
     let end = field(data, "endTime");
-    if truthy(&end) {
-        out.insert(
-            "end".to_owned(),
-            google_time(end.as_str().unwrap_or_default(), all_day, zone)?,
-        );
+    if all_day && truthy(&start) {
+        let end = truthy(&end)
+            .then(|| instant(end.as_str().unwrap_or_default()))
+            .transpose()?;
+        let (first, after) = all_day_span(instant(start.as_str().unwrap_or_default())?, end, zone)?;
+        out.insert("start".to_owned(), json!({ "date": first.to_string() }));
+        out.insert("end".to_owned(), json!({ "date": after.to_string() }));
+    } else {
+        for (key, at) in [("start", start), ("end", end)] {
+            if truthy(&at) {
+                out.insert(
+                    key.to_owned(),
+                    google_time(at.as_str().unwrap_or_default(), zone)?,
+                );
+            }
+        }
     }
     if let Value::Array(attendees) = field(data, "attendees") {
         let mapped: Vec<Value> = attendees
@@ -1070,5 +1176,137 @@ insert into calendar_events (id, title, description, type, start_time, end_time,
             })
         );
         assert_eq!(checksum("{}").len(), 64);
+    }
+
+    #[test]
+    fn an_all_day_event_keeps_its_dates_in_google() {
+        let dates = |start: &str, end: Value, zone: Value| {
+            let mut data = Ordered::default();
+            data.plain("allDay", json!(true));
+            data.plain("startTime", json!(start));
+            data.plain("endTime", end);
+            data.plain("timezone", zone);
+            let google = map_to_google(&data).expect("maps");
+            let day = |key: &str| google[key]["date"].as_str().unwrap_or_default().to_owned();
+            (day("start"), day("end"))
+        };
+        let days = |first: &str, after: &str| (first.to_owned(), after.to_owned());
+        let amsterdam = json!("Europe/Amsterdam");
+        // One day, in winter and in summer time.
+        assert_eq!(
+            dates(
+                "2030-02-28T23:00:00.000Z",
+                json!("2030-03-01T22:59:59.999Z"),
+                amsterdam.clone()
+            ),
+            days("2030-03-01", "2030-03-02")
+        );
+        assert_eq!(
+            dates(
+                "2030-06-30T22:00:00.000Z",
+                json!("2030-07-03T21:59:59.999Z"),
+                amsterdam.clone()
+            ),
+            days("2030-07-01", "2030-07-04")
+        );
+        // West of UTC.
+        assert_eq!(
+            dates(
+                "2030-03-01T05:00:00.000Z",
+                json!("2030-03-02T04:59:59.999Z"),
+                json!("America/New_York")
+            ),
+            days("2030-03-01", "2030-03-02")
+        );
+        // As the pull stores what Google has: it goes back the same.
+        assert_eq!(
+            dates(
+                "2030-03-01T00:00:00.000Z",
+                json!("2030-03-03T00:00:00.000Z"),
+                amsterdam.clone()
+            ),
+            days("2030-03-01", "2030-03-03")
+        );
+        assert_eq!(
+            dates("2030-03-01T00:00:00.000Z", Value::Null, Value::Null),
+            days("2030-03-01", "2030-03-02")
+        );
+        assert_eq!(
+            dates("2030-02-28T23:00:00.000Z", Value::Null, amsterdam),
+            days("2030-03-01", "2030-03-02")
+        );
+    }
+
+    #[test]
+    fn a_change_between_all_day_and_timed_clears_the_other() {
+        let mut body = json!({
+            "start": { "date": "2030-03-01" },
+            "end": { "dateTime": "2030-03-01T10:00:00.000Z", "timeZone": "UTC" },
+        });
+        clear_other_time(&mut body);
+        assert_eq!(
+            body,
+            json!({
+                "start": { "date": "2030-03-01", "dateTime": null, "timeZone": null },
+                "end": { "dateTime": "2030-03-01T10:00:00.000Z", "timeZone": "UTC", "date": null },
+            })
+        );
+    }
+
+    /// Runs when `WELDSUITE_TEST_TENANT_URL` is set, on rows of its own.
+    #[tokio::test]
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "test fixtures are written in SQL"
+    )]
+    async fn a_moved_all_day_event_stays_all_day_in_google() {
+        const CLEAN: &str = "
+delete from integration_entity_mappings where connection_id = 'intc_push_day';
+delete from calendar_events where id = 'evt_push_day';";
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 1).expect("tenant database");
+        let run = async |sql: &'static str| {
+            sqlx::raw_sql(sql).execute(&db).await.expect("fixture");
+        };
+        run(CLEAN).await;
+        run("
+insert into calendar_events (id, title, type, start_time, end_time, all_day, timezone, status,
+        calendar_id, organizer_id)
+    values ('evt_push_day', 'Holiday', 'event', '2030-02-28 23:00:00',
+            '2030-03-01 22:59:59.999', true, 'Europe/Amsterdam', 'confirmed', 'cal_push_day',
+            'user_push_day');
+insert into integration_entity_mappings (id, connection_id, external_entity_type,
+        external_entity_id, internal_entity_type, internal_entity_id)
+    values ('iem_push_day', 'intc_push_day', 'calendar_event', 'gev_day', 'calendar_event',
+            'evt_push_day');")
+        .await;
+        let google = Arc::new(Google::default());
+        let context = PushContext {
+            db: db.clone(),
+            http: Some(google.clone()),
+            client_id: None,
+            client_secret: None,
+        };
+        let connection =
+            json!({ "id": "intc_push_day", "oauthTokens": { "accessToken": "token" } });
+        let mut moved = Ordered::default();
+        moved.plain("startTime", json!("2030-02-28T23:00:00.000Z"));
+        push_to_connection(
+            &context,
+            &connection,
+            "evt_push_day",
+            PushAction::Updated,
+            &moved,
+        )
+        .await
+        .expect("pushed");
+        run(CLEAN).await;
+        assert_eq!(
+            *google.0.lock().expect("bodies"),
+            vec![json!({ "start": { "date": "2030-03-01" }, "end": { "date": "2030-03-02" } })]
+        );
     }
 }

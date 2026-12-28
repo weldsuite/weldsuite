@@ -114,6 +114,10 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
   const visibleColumns = columns.filter((c) => visibleKeys.includes(c.key));
 
   const { responses } = list;
+  // Only rows on screen stay ticked: "Delete selected" never takes an answer that a search or filter hid.
+  if (!list.isPlaceholderData && !list.isLoading && selected.some((id) => !responses.some((r) => r.id === id))) {
+    setSelected(selected.filter((id) => responses.some((r) => r.id === id)));
+  }
   const versionIds = useMemo(() => [...new Set(responses.map((r) => r.versionId))], [responses]);
   const definitions = useVersionDefinitions(form.id, versionIds);
   const fieldsByVersion = useMemo(() => {
@@ -242,7 +246,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
         </Select>
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {canDelete && selected.length > 0 && (
+          {canDelete && selected.length > 0 && !list.isPlaceholderData && (
             <Button type="button" variant="outline" size="sm" className="h-8 text-destructive" onClick={() => setConfirmBulk(true)}>
               <Trash2 className="mr-1.5 h-4 w-4" />
               {format(trr.deleteSelected, { count: selected.length })}

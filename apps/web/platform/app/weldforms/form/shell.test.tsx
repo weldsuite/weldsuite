@@ -214,4 +214,24 @@ describe('FormShell', () => {
       expect(screen.getByRole('link', { name: en.weldforms.tabs.share })).toBeTruthy();
     });
   });
+
+  it('undoes and redoes with the buttons and the keyboard, except while typing', () => {
+    Object.assign(editor, { undo: vi.fn(), redo: vi.fn(), canUndo: true, canRedo: true });
+    render(<FormShell><input aria-label="a field" /></FormShell>);
+    fireEvent.click(screen.getByRole('button', { name: en.weldforms.editor.undo }));
+    fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+    expect(editor.undo).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: en.weldforms.editor.redo }));
+    fireEvent.keyDown(document.body, { key: 'Z', metaKey: true, shiftKey: true });
+    fireEvent.keyDown(document.body, { key: 'y', ctrlKey: true });
+    expect(editor.redo).toHaveBeenCalledTimes(3);
+    fireEvent.keyDown(screen.getByLabelText('a field'), { key: 'z', ctrlKey: true });
+    expect(editor.undo).toHaveBeenCalledTimes(2);
+  });
+
+  it('has no undo on the results tab', () => {
+    pathname = '/weldforms/frm_1/results';
+    render(<FormShell>child</FormShell>);
+    expect(screen.queryByRole('button', { name: en.weldforms.editor.undo })).toBeNull();
+  });
 });

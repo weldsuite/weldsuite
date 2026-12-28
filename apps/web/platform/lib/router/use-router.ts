@@ -22,7 +22,7 @@ export function useRouter() {
         openInNewTab(to);
         return;
       }
-      navigate({ to });
+      void navigate({ to });
     },
     [navigate, previewMode],
   );

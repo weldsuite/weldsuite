@@ -3994,6 +3994,18 @@ export function WorkflowEditorClient({
     );
   }, []);
 
+  /** A condition or loop that takes the steps in its branches along, waiting for a yes. */
+  const [pendingBranchDelete, setPendingBranchDelete] = useState<{ ids: Set<string>; stepNames: string } | null>(null);
+
+  const deleteSteps = useCallback((ids: Set<string>) => {
+    setWorkflow((prev) => ({
+      ...prev,
+      steps: prev.steps.filter((s) => !ids.has(s.id || '')).map((step, i) => ({ ...step, order: i })),
+    }));
+    setEditingStep(null);
+    setEditingBranch(null);
+  }, []);
+
   const handleDeleteStep = useCallback((index: number) => {
     const stepToDelete = workflow.steps[index];
     if (!stepToDelete) return;
@@ -4015,13 +4027,14 @@ export function WorkflowEditorClient({
     }
     collectDeletions(stepToDelete.id || '', stepToDelete.type || '', stepToDelete.config);
 
-    const updatedSteps = workflow.steps
-      .filter((s) => !idsToDelete.has(s.id || ''))
-      .map((step, i) => ({ ...step, order: i }));
-    setWorkflow((prev) => ({ ...prev, steps: updatedSteps }));
-    setEditingStep(null);
-    setEditingBranch(null);
-  }, [workflow.steps]);
+    // There is no undo here, so ask before more goes than the step that was picked.
+    const inBranches = workflow.steps.filter((s) => s.id !== stepToDelete.id && idsToDelete.has(s.id || ''));
+    if (inBranches.length > 0) {
+      setPendingBranchDelete({ ids: idsToDelete, stepNames: inBranches.map((s) => s.name || s.type || '').join(', ') });
+      return;
+    }
+    deleteSteps(idsToDelete);
+  }, [workflow.steps, deleteSteps]);
 
   const resetTriggerPanel = useCallback(() => {
     setTriggerType('entity_event');
@@ -4250,7 +4263,6 @@ export function WorkflowEditorClient({
     const stepIndex = workflow.steps.findIndex((s) => s.id === editingStep.id);
     if (stepIndex !== -1) {
       handleDeleteStep(stepIndex);
-      setEditingStep(null);
     }
   };
 
@@ -4513,6 +4525,19 @@ export function WorkflowEditorClient({
         onConfirm={() => {
           if (pendingGeneratedDraft) applyGeneratedDraft(pendingGeneratedDraft.workflow, pendingGeneratedDraft.warnings);
           setPendingGeneratedDraft(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!pendingBranchDelete}
+        onOpenChange={(open) => { if (!open) setPendingBranchDelete(null); }}
+        variant="destructive"
+        title={tec.editStepPanel.deleteBranchTitle}
+        description={tec.editStepPanel.deleteBranchDescription.replace('{steps}', () => pendingBranchDelete?.stepNames ?? '')}
+        confirmLabel={t.common.actions.delete}
+        onConfirm={() => {
+          if (pendingBranchDelete) deleteSteps(pendingBranchDelete.ids);
+          setPendingBranchDelete(null);
         }}
       />
 

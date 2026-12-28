@@ -303,6 +303,25 @@ describe('ScheduleWeekView rows', () => {
     expect(screen.queryByRole('button', { name: /more/ })).not.toBeInTheDocument();
   });
 
+  it('keeps the name of a leave readable above a shift on the same day', () => {
+    // Julia is on leave Wednesday to Friday, with one shift on Wednesday and two on Thursday.
+    const handlers = renderWeekWith([
+      shift('w1', 'e2', at(18, 9), at(18, 17), { workType: 'Cashier' }),
+      shift('t1', 'e2', at(19, 8), at(19, 12)),
+      shift('t2', 'e2', at(19, 13), at(19, 17)),
+    ]);
+    const bar = screen.getByTitle(/^Holiday: /);
+    const block = screen.getByRole('button', { name: /09:00 – 17:00/ });
+    const cell = block.closest<HTMLElement>('[role="cell"]')!;
+    // The bar ends above the line the shift sits on, at the bottom of the cell.
+    const barEnd = parseFloat(bar.style.top) + parseFloat(bar.style.height);
+    const shiftTop = parseFloat(cell.style.height) - 1 - parseFloat(cell.style.padding) - parseFloat(block.style.height);
+    expect(barEnd).toBeLessThanOrEqual(shiftTop);
+
+    fireEvent.click(screen.getByRole('button', { name: '+1 more' }));
+    expect(handlers.onOpenDay).toHaveBeenCalledWith('2026-11-19');
+  });
+
   it('keeps an add button in the corner of a day that has a shift or a leave bar', () => {
     const handlers = renderWeekWith([shift('u1', 'e1', at(17, 9), at(17, 12))]);
     // Emma's Tuesday has a shift; Julia's Wednesday is under her leave bar.

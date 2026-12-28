@@ -616,8 +616,32 @@ interface TableRowLayout {
   paint: (x: number, y: number, index: number) => Primitive[];
 }
 
+/** The least of the table's width a description keeps when the other columns need more room. */
+const MIN_DESCRIPTION_SHARE = 0.25;
+
+/**
+ * Columns wide enough for what they hold: an amount never breaks over two lines while another column
+ * has room to spare. `needed` is the width each column's content takes on one line; the description
+ * wraps, so it gives room away down to a quarter of the table. Columns that fit already stay as designed.
+ */
+export function fitColumns(columns: TableColumn[], needed: number[], tableWidth: number): TableColumn[] {
+  const least = columns.map((c, i) => (c.key === 'description' ? tableWidth * MIN_DESCRIPTION_SHARE : needed[i]));
+  const short = columns.map((c, i) => (c.key === 'description' ? 0 : Math.max(0, needed[i] - c.width)));
+  const spare = columns.map((c, i) => Math.max(0, c.width - least[i]));
+  const totalShort = short.reduce((a, b) => a + b, 0);
+  const totalSpare = spare.reduce((a, b) => a + b, 0);
+  if (totalShort === 0 || totalSpare === 0) return columns;
+  const moved = Math.min(totalShort, totalSpare);
+  let x = 0;
+  return columns.map((c, i) => {
+    const width = c.width + (short[i] * moved) / totalShort - (spare[i] * moved) / totalSpare;
+    const fitted = { ...c, x, width };
+    x += width;
+    return fitted;
+  });
+}
+
 function tableParts(block: BlockOf<'lineItems'>, ctx: Ctx) {
-  const columns = tableColumns(block, ctx.data);
   const size = block.fontSize ?? ctx.theme.fontSize;
   const pad = block.rowPadding ?? 5;
   const cellPad = 4;
@@ -631,6 +655,16 @@ function tableParts(block: BlockOf<'lineItems'>, ctx: Ctx) {
     color: color(header.color, ctx, header.background ? 'text' : 'muted'),
     uppercase: header.uppercase ?? true,
   };
+
+  const designed = tableColumns(block, ctx.data);
+  const needed = designed.map((c) => {
+    const widths = ctx.data.table.rows.flatMap((row) =>
+      (row.cells[c.key] ?? '').split('\n').map((part) => textWidth(normalizeText(part), size, body.face)),
+    );
+    // A hair more than the text, so rounding never wraps it.
+    return Math.max(0, ...widths) + 2 * cellPad + 0.01;
+  });
+  const columns = fitColumns(designed, needed, block.w);
 
   const headerLines = columns.map((c) =>
     wrapText(headerStyle.uppercase ? c.label.toUpperCase() : c.label, headerStyle.size, headerStyle.face, Math.max(1, c.width - 2 * cellPad)),
