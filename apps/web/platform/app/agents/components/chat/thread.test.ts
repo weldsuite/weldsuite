@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { WeldAgentMessage } from '@/hooks/queries/use-weldagent-queries';
-import { agentChangesIn, buildThread, mergeMessages, openQuestion, readInvocations } from './thread';
+import {
+  agentChangesIn,
+  buildThread,
+  hasReply,
+  mergeMessages,
+  openQuestion,
+  readInvocations,
+  unansweredMessage,
+} from './thread';
 
 const question = { question: 'When should I act?', options: [{ label: 'Daily' }, { label: 'On new tickets' }] };
 
@@ -172,5 +180,24 @@ describe('agentChangesIn', () => {
       skills: false,
       memories: false,
     });
+  });
+});
+
+describe('unansweredMessage', () => {
+  const sentAt = Date.parse('2026-10-14T00:00:00Z');
+  const user = message('u1', 'user', 'Support work');
+  const outcome = { ...message('a9', 'assistant', 'Approved'), metadata: { kind: 'approval_outcome' } };
+
+  it('is the last message while its reply is still to come', () => {
+    expect(unansweredMessage([asked, user], sentAt + 60_000, 600_000)).toBe(user);
+    // A note about an approval is not the reply.
+    expect(unansweredMessage([user, outcome], sentAt + 60_000, 600_000)).toBe(user);
+    expect(hasReply([user, outcome], 'u1')).toBe(false);
+  });
+
+  it('is nothing once answered, or when it is too old to be answered still', () => {
+    expect(unansweredMessage([user, asked], sentAt + 60_000, 600_000)).toBeNull();
+    expect(unansweredMessage([user], sentAt + 600_000, 600_000)).toBeNull();
+    expect(unansweredMessage([], sentAt, 600_000)).toBeNull();
   });
 });

@@ -80,7 +80,7 @@ export function AgentChatInput({
 }: Readonly<AgentChatInputProps>) {
   const t = getTranslations('common').ai.chat;
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const tags = useRecordTags(value, onChange, textareaRef);
+  const tags = useRecordTags(value, onChange, textareaRef, recordTags);
   const canSubmit = value.trim().length > 0 && !isSending && !disabled;
   const submit = () => {
     if (canSubmit) onSubmit(recordTags ? tags.toSend(value) : value);

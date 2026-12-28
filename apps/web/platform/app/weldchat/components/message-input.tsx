@@ -32,15 +32,18 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import {
   COMPOSE_INPUT_EVENT,
   FOCUS_INPUT_EVENT,
+  SEND_FAILED_EVENT,
   useChatContext,
   type ComposeInputDetail,
   type FocusInputDetail,
   type ReplyTo,
+  type SendFailedDetail,
 } from './chat-context';
 import { THREAD_SUGGESTION_DEPTH, stashThreadDraft, takeThreadDraft } from './reply-chain';
 import { TypingIndicator } from './typing-indicator';
 import { useClipRecorder } from '@/hooks/weldchat/use-clip-recorder';
 import { useDraftAutosave } from '@/hooks/weldchat/use-draft-autosave';
+import { useKeepFailedMessage } from '@/hooks/weldchat/use-keep-failed-message';
 import type { ChatAttachment, ChatClipAttachment } from '@weldsuite/db/schema';
 import { renderChatTokens, encodeEntityToken, dropFileTokens, fileTokenIds } from '../lib/render-tokens';
 import {
@@ -163,6 +166,18 @@ function isImageFile(fileName: string): boolean {
   return imageExtensions.some(ext => fileName.toLowerCase().endsWith(ext));
 }
 
+/** What was being written when an edit took over the composer; it comes back when the edit ends. */
+interface UnsentMessage {
+  /** The editor's own nodes, so formatting and images still uploading survive. */
+  holder: HTMLDivElement;
+  content: string;
+  /** Files above the text. */
+  strip: MessageAttachment[];
+  /** Every file, the ones placed in the text included (what the draft keeps). */
+  attachments: MessageAttachment[];
+  replyTo: ReplyTo | null;
+}
+
 /** Bar positions of the recording waveform; each bar keeps its slot as the levels scroll. */
 const WAVEFORM_SLOTS = Array.from({ length: 60 }, (_, slot) => slot);
 
@@ -229,8 +244,10 @@ export function MessageInput({
   const [activeFormats, setActiveFormats] = useState<Set<string>>(new Set());
   const editorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { mutate: sendMessage, isPending: isSendPending } = useSendMessage();
-  const { mutate: editMessage, isPending: isEditPending } = useEditMessage();
+  // Awaited rather than given callbacks: those are skipped once the composer
+  // unmounts or sends its next message, and a failure must always be handled.
+  const { mutateAsync: sendMessage, isPending: isSendPending } = useSendMessage();
+  const { mutateAsync: editMessage, isPending: isEditPending } = useEditMessage();
   const isPending = isSendPending || isEditPending;
   const { mutateAsync: createTask } = useCreateTask();
   const { onKeystroke, onSend: onTypingSend } = useTypingPublisher(client ?? null);
@@ -245,14 +262,41 @@ export function MessageInput({
   // What the message carries: the strip's files plus the ones placed in the text.
   const allAttachments = useMemo(() => [...attachments, ...inlineAttachments], [attachments, inlineAttachments]);
 
+  // Set while this composer edits a message. The ref is for callbacks that run between renders.
+  const [unsent, setUnsentState] = useState<UnsentMessage | null>(null);
+  const unsentRef = useRef<UnsentMessage | null>(null);
+  const setUnsent = useCallback((next: UnsentMessage | null) => {
+    unsentRef.current = next;
+    setUnsentState(next);
+  }, []);
+  const keepFailedMessage = useKeepFailedMessage();
+  // The last node of the message put back most recently: the next one goes after it, so they stay in order.
+  const putBackEndRef = useRef<ChildNode | null>(null);
+
   // Draft autosave — persists content while the user types and restores on mount.
   const { deleteDraft: deleteSavedDraft } = useDraftAutosave({
     channelId,
     threadParentMessageId: parentId,
-    content,
-    attachments: allAttachments,
+    // During an edit the draft stays the unsent message, never the edited one.
+    content: unsent ? unsent.content : content,
+    attachments: unsent ? unsent.attachments : allAttachments,
     enabled: saveDraft,
     onRestore: (restoredContent, restoredAttachments) => {
+      const waiting = unsentRef.current;
+      if (waiting) {
+        // The drafts loaded during an edit: the draft waits for the edit to end.
+        if (editorHasContent(waiting.holder) || waiting.strip.length > 0) return;
+        for (const att of restoredAttachments) knownFilesRef.current.set(att.id, att);
+        const inText = new Set(fileTokenIds(restoredContent));
+        loadContentIntoEditor(waiting.holder, restoredContent, membersMap.current, knownFilesRef.current);
+        setUnsent({
+          ...waiting,
+          content: restoredContent,
+          strip: restoredAttachments.filter((att) => !inText.has(att.id)),
+          attachments: restoredAttachments,
+        });
+        return;
+      }
       // Only restore if the editor is still empty (race guard).
       if (!editorRef.current || editorHasContent(editorRef.current)) return;
       for (const att of restoredAttachments) knownFilesRef.current.set(att.id, att);
@@ -351,31 +395,101 @@ export function MessageInput({
     deleteSavedDraft();
   }, [setReplyTo, setEditingMessage, deleteSavedDraft]);
 
+  // The edit is over: the composer goes back to what was being written before it.
+  const restoreUnsent = useCallback(() => {
+    const waiting = unsentRef.current;
+    setUnsent(null);
+    setMentionQuery(null);
+    setSlashQuery(null);
+    const editor = editorRef.current;
+    editor?.replaceChildren(...(waiting ? Array.from(waiting.holder.childNodes) : []));
+    setContent(editor ? editorToContent(editor) : '');
+    if (!waiting) return;
+    // A file whose upload finished during the edit belongs to the unsent message too.
+    if (waiting.strip.length > 0) setAttachments((added) => [...waiting.strip, ...added]);
+    if (waiting.replyTo) setReplyTo(waiting.replyTo);
+    if (editor && document.activeElement === editor) placeCaretAtEnd(editor);
+  }, [setUnsent, setReplyTo]);
+
   // Esc / the banner's X on an edit: drop the edit AND the text it loaded, so
   // the old message text isn't left behind as if it were a new draft.
   const cancelEditing = useCallback(() => {
     setEditingMessage(null);
-    setContent('');
-    setMentionQuery(null);
-    setSlashQuery(null);
-    if (editorRef.current) editorRef.current.innerHTML = '';
-  }, [setEditingMessage]);
+    restoreUnsent();
+  }, [setEditingMessage, restoreUnsent]);
 
   useEffect(() => {
-    if (!editingMessage) return;
-    setReplyTo(null);
-    if (editorRef.current) {
+    if (!editingMessage) {
+      // Ended from outside this composer (another message is being answered).
+      if (unsentRef.current) restoreUnsent();
+      return;
+    }
+    const editor = editorRef.current;
+    if (editor) {
+      // Set aside what was being written. Going from one edit to another keeps what is already aside.
+      if (!unsentRef.current) {
+        const holder = document.createElement('div');
+        holder.append(...Array.from(editor.childNodes));
+        setUnsent({ holder, content: editorToContent(holder), strip: attachments, attachments: allAttachments, replyTo });
+        setAttachments([]);
+      }
       // Show the images the message places in its text; the tokens stay as they are.
       const files = new Map<string, InlineFileView>();
       for (const att of editingMessage.attachments ?? []) {
         if (att.url) files.set(att.id, { url: att.url, fileName: att.fileName ?? '' });
       }
-      loadContentIntoEditor(editorRef.current, editingMessage.content, membersMap.current, files);
+      loadContentIntoEditor(editor, editingMessage.content, membersMap.current, files);
       setContent(editingMessage.content);
-      editorRef.current.focus();
-      placeCaretAtEnd(editorRef.current);
+      editor.focus();
+      placeCaretAtEnd(editor);
     }
+    setReplyTo(null);
+  // Only when an edit starts, changes to another message or ends.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingMessage?.messageId, setReplyTo]);
+
+  // A message from here could not be sent: put it back, in front of what was
+  // typed since (or in the message set aside, during an edit).
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<SendFailedDetail>).detail;
+      const editor = editorRef.current;
+      if (!editor || event.defaultPrevented) return;
+      if (detail.channelId !== channelId || detail.parentId !== (parentId ?? null)) return;
+      event.preventDefault();
+
+      const waiting = unsentRef.current;
+      const box = waiting ? waiting.holder : editor;
+      const wasEmpty = !editorHasContent(box);
+      for (const att of [...detail.strip, ...detail.inline]) knownFilesRef.current.set(att.id, att);
+      const nodes = Array.from(contentToFragment(detail.content, membersMap.current, knownFilesRef.current).childNodes);
+      const previous = putBackEndRef.current;
+      if (nodes.length > 0) {
+        if (wasEmpty) box.replaceChildren(...nodes);
+        else if (previous?.parentNode === box) previous.after('\n', ...nodes);
+        else box.prepend(...nodes, '\n');
+        putBackEndRef.current = nodes[nodes.length - 1];
+      }
+      const next = editorToContent(box);
+      if (waiting) {
+        setUnsent({
+          ...waiting,
+          content: next,
+          strip: [...waiting.strip, ...detail.strip],
+          attachments: [...waiting.attachments, ...detail.strip, ...detail.inline],
+          replyTo: waiting.replyTo ?? (wasEmpty ? detail.replyTo : null),
+        });
+        return;
+      }
+      setContent(next);
+      if (detail.strip.length > 0) setAttachments((current) => [...current, ...detail.strip]);
+      // Text typed since is not a reply to that message.
+      if (wasEmpty && detail.replyTo && !replyTo) setReplyTo(detail.replyTo);
+      if (document.activeElement === editor) placeCaretAtEnd(editor);
+    };
+    window.addEventListener(SEND_FAILED_EVENT, handler);
+    return () => window.removeEventListener(SEND_FAILED_EVENT, handler);
+  }, [channelId, parentId, replyTo, setReplyTo, setUnsent]);
 
   // Discord-style nudge: replying deep into a reply chain in the channel
   // suggests continuing the conversation in a thread on the chain's root.
@@ -437,6 +551,24 @@ export function MessageInput({
     [createTask, t],
   );
 
+  // Say that a message could not be sent and give it back: to the composer of
+  // its channel or thread, or as that place's draft when it is no longer open.
+  const returnFailedMessage = useCallback(
+    (failed: Pick<SendFailedDetail, 'content' | 'strip' | 'inline' | 'replyTo'>) => {
+      toast.error(t.weldchat.messageInput.sendFailed);
+      const detail: SendFailedDetail = { channelId, parentId: parentId ?? null, ...failed };
+      const nobodyTookIt = window.dispatchEvent(new CustomEvent(SEND_FAILED_EVENT, { detail, cancelable: true }));
+      if (!nobodyTookIt) return;
+      keepFailedMessage({
+        channelId,
+        parentId: detail.parentId,
+        content: failed.content,
+        attachments: [...failed.strip, ...failed.inline],
+      }).catch((err: unknown) => console.error('Keeping an unsent message as a draft failed:', err));
+    },
+    [channelId, parentId, keepFailedMessage, t],
+  );
+
   const handleSend = useCallback(() => {
     const raw = editorRef.current ? editorToContent(editorRef.current) : content;
     if (uploadingCount > 0) return;
@@ -462,14 +594,17 @@ export function MessageInput({
     onTypingSend();
 
     if (editingMessage) {
-      editMessage(
-        { channelId, messageId: editingMessage.messageId, content: trimmed },
-        {
-          onSuccess: () => toast.success(t.weldchat.messageContextMenu.messageEdited),
-          onError: () => toast.error(t.weldchat.messageContextMenu.messageEditFailed),
+      const edited = { ...editingMessage, content: trimmed };
+      editMessage({ channelId, messageId: edited.messageId, content: trimmed }).then(
+        () => toast.success(t.weldchat.messageContextMenu.messageEdited),
+        () => {
+          toast.error(t.weldchat.messageContextMenu.messageEditFailed);
+          // Open the edit again with the new text, unless something else is being written by now.
+          const editor = editorRef.current;
+          if (editor && !unsentRef.current && !editorHasContent(editor)) setEditingMessage(edited);
         },
       );
-      clearInput();
+      cancelEditing();
       return;
     }
 
@@ -494,6 +629,8 @@ export function MessageInput({
     // Discord-style reply: stays where it was written (channel or this thread)
     // and quotes the message it answers, instead of opening a thread on it.
     const mentions = extractMentions(trimmed);
+    // The provider gets plain text: mentions as @Name, no internal tokens.
+    const plainText = messagePlainText(trimmed, membersMap.current);
     sendMessage({
       channelId,
       content: trimmed,
@@ -502,14 +639,13 @@ export function MessageInput({
       mentions: mentions.length > 0 ? mentions : undefined,
       attachments: outgoing.length > 0 ? outgoing : undefined,
       _optimisticId: `opt_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
-    }, {
-      // The optimistic message is taken back on failure: say so, or it just vanishes.
-      onError: () => toast.error(t.weldchat.messageInput.sendFailed),
-    });
-    // The provider gets plain text: mentions as @Name, no internal tokens.
-    mergeComposer.commentOnPullRequest(messagePlainText(trimmed, membersMap.current));
+    }).then(
+      // Only once it is sent: a message that came back is sent again.
+      () => mergeComposer.commentOnPullRequest(plainText),
+      () => returnFailedMessage({ content: trimmed, strip: attachments, inline, replyTo }),
+    );
     clearInput();
-  }, [content, channelId, parentId, attachments, uploadingCount, sendMessage, editMessage, editingMessage, onTypingSend, replyTo, setReplyTo, handleCreateTaskCommand, clearInput, onSubmitOverride, t, mergeComposer]);
+  }, [content, channelId, parentId, attachments, uploadingCount, sendMessage, editMessage, editingMessage, setEditingMessage, onTypingSend, replyTo, setReplyTo, handleCreateTaskCommand, clearInput, cancelEditing, returnFailedMessage, onSubmitOverride, t, mergeComposer]);
 
   // /merge <term>: share the picked issue or pull request as a card.
   const handleMergePick = useCallback(
@@ -517,8 +653,7 @@ export function MessageInput({
       const { content: text, metadata } = shareMessage(result);
       sendMessage(
         { channelId, content: text, parentId, metadata, _optimisticId: `opt_${Date.now()}_${crypto.randomUUID().slice(0, 8)}` },
-        { onError: () => toast.error(t.weldmerge.across.chat.slash.shareFailed) },
-      );
+      ).catch(() => toast.error(t.weldmerge.across.chat.slash.shareFailed));
       clearInput();
     },
     [channelId, parentId, sendMessage, clearInput, t],
@@ -534,8 +669,7 @@ export function MessageInput({
           poll: { options, multiple },
           _optimisticId: `opt_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
         },
-        { onError: () => toast.error(t.weldchat.poll.postFailed) },
-      );
+      ).catch(() => toast.error(t.weldchat.poll.postFailed));
     },
     [channelId, parentId, sendMessage, t],
   );
@@ -548,9 +682,9 @@ export function MessageInput({
       ...replyFields(replyTo),
       attachments: [clipAttachment],
       _optimisticId: `opt_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
-    });
+    }).catch(() => returnFailedMessage({ content: '', strip: [clipAttachment], inline: [], replyTo }));
     setReplyTo(null);
-  }, [channelId, parentId, sendMessage, replyTo, setReplyTo]);
+  }, [channelId, parentId, sendMessage, replyTo, setReplyTo, returnFailedMessage]);
 
   // Voice recording inline handlers
   // Pre-warm flag — true once we've fired startPreview from a pointerdown,

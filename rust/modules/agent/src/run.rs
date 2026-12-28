@@ -769,14 +769,17 @@ pub async fn agent_turn(ai: Option<&Ai>, params: TurnParams) -> Result<Value, Ru
         history,
         user_turns,
     };
-    if params.wait {
-        return Ok(finish_turn(&ai, &params, &accepted).await);
-    }
+    let wait = params.wait;
     let user_message = accepted.user_message.clone();
-    // The reply is generated in the background; the client polls the messages.
-    tokio::spawn(async move {
-        let _ = finish_turn(&ai, &params, &accepted).await;
-    });
+    // The reply is generated in its own task, also when the request waits for
+    // it: a request dropped halfway (a page reload) must not take the reply
+    // with it, because the chat polls the messages for it when it opens again.
+    let reply = tokio::spawn(async move { finish_turn(&ai, &params, &accepted).await });
+    if wait {
+        return reply
+            .await
+            .map_err(|error| RunError::Failed(error.to_string()));
+    }
     Ok(
         json!({ "status": "accepted", "pending": true, "userMessage": user_message, "assistantMessage": null }),
     )

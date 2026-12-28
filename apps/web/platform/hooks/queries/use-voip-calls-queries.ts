@@ -7,7 +7,7 @@
  * app-api.
  */
 
-import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueries, useInfiniteQuery, keepPreviousData, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   CONTACT_CALL_STATS_MAX_IDS,
   type ContactCallStats,
@@ -16,7 +16,6 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import type {
   VoipCall,
   CallFilters,
-  CallStats,
   VoipPhoneNumber,
   PaginatedResponse,
   SingleResponse,
@@ -24,7 +23,7 @@ import type {
 import type { Transcription } from '@/app/weldcall/[callId]/call-detail-client';
 import { asText } from '@weldsuite/text';
 
-export type { VoipCall, CallFilters, CallStats, VoipPhoneNumber } from '@/lib/api/domains/call-intelligence';
+export type { VoipCall, CallFilters, VoipPhoneNumber } from '@/lib/api/domains/call-intelligence';
 
 
 // =============================================================================
@@ -51,7 +50,6 @@ const voipCallKeys = {
   lists: () => [...voipCallKeys.all, 'list'] as const,
   list: (filters?: CallFilters) => [...voipCallKeys.lists(), filters] as const,
   detail: (id: string) => [...voipCallKeys.all, 'detail', id] as const,
-  stats: () => [...voipCallKeys.all, 'stats'] as const,
   contactStats: (ids: string[]) => [...voipCallKeys.all, 'contact-stats', ids] as const,
   phoneNumbers: () => [...voipCallKeys.all, 'phone-numbers'] as const,
   voipConfigured: () => [...voipCallKeys.all, 'configured'] as const,
@@ -116,6 +114,37 @@ export function useVoipCalls(filters?: CallFilters) {
   });
 }
 
+/** Rows per page of the call history; the next page loads while scrolling. */
+const CALL_HISTORY_PAGE_SIZE = 50;
+
+/**
+ * The search as the server should get it. It matches the stored numbers, which
+ * have no spaces or dashes, so a number typed the way it is shown
+ * (`+31 6 1248 1735`) loses them.
+ */
+export function callSearchTerm(search: string): string {
+  const typed = search.trim();
+  return /^[\d\s()+./-]+$/.test(typed) ? typed.replace(/[^\d+]/g, '') : typed;
+}
+
+/** The workspace's calls, newest first, a page at a time; `search` runs on the server. */
+export function useInfiniteVoipCalls(filters: Pick<CallFilters, 'search' | 'direction' | 'status'>) {
+  const { getClient } = useAppApiClient();
+  const query = { ...filters, search: callSearchTerm(filters.search ?? '') || undefined };
+  return useInfiniteQuery({
+    queryKey: [...voipCallKeys.lists(), 'infinite', query] as const,
+    queryFn: async ({ pageParam }) => {
+      const client = await getClient();
+      const qs = buildQueryString({ ...query, limit: CALL_HISTORY_PAGE_SIZE, cursor: pageParam });
+      return client.get<{ data: VoipCall[]; pagination: { hasMore: boolean; cursor: string | null } }>(`/calls${qs}`);
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => (last.pagination.hasMore ? (last.pagination.cursor ?? undefined) : undefined),
+    // The rows stay while the next search is on its way.
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useVoipCall(callId: string, enabled = true) {
   const { getClient } = useAppApiClient();
   return useQuery({
@@ -125,17 +154,6 @@ export function useVoipCall(callId: string, enabled = true) {
       return client.get<SingleResponse<VoipCall>>(`/calls/${callId}`);
     },
     enabled: !!callId && enabled,
-  });
-}
-
-export function useVoipCallStats() {
-  const { getClient } = useAppApiClient();
-  return useQuery({
-    queryKey: voipCallKeys.stats(),
-    queryFn: async () => {
-      const client = await getClient();
-      return client.get<SingleResponse<CallStats>>('/call-intelligence/stats');
-    },
   });
 }
 

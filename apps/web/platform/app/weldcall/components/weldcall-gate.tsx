@@ -1,9 +1,5 @@
-import { ReactNode, useEffect } from 'react';
-import {
-  useVoipPhoneNumbers,
-  useVoipConfigured,
-} from '@/hooks/queries/use-voip-calls-queries';
-import { useCall } from '@/contexts/call-context';
+import type { ReactNode } from 'react';
+import { useCallNumbers } from './use-call-numbers';
 
 interface WeldCallGateProps {
   children: ReactNode;
@@ -12,29 +8,9 @@ interface WeldCallGateProps {
 }
 
 // WeldCall is available on every plan: this only holds the page until the
-// workspace's phone numbers and VoIP config are loaded into the call context.
+// workspace's phone numbers and VoIP config are loaded into the call context
+// (or could not be: the page then shows without them).
 export function WeldCallGate({ children, fallback }: Readonly<WeldCallGateProps>) {
-  const { data: phoneNumbersData, isLoading: phoneLoading } = useVoipPhoneNumbers();
-  const { data: voipConfiguredData, isLoading: configLoading } = useVoipConfigured();
-  const { setPhoneNumbers, setVoipConfigured } = useCall();
-
-  const isLoading = phoneLoading || configLoading;
-
-  useEffect(() => {
-    if (phoneNumbersData?.data) {
-      setPhoneNumbers(phoneNumbersData.data);
-    }
-  }, [phoneNumbersData, setPhoneNumbers]);
-
-  useEffect(() => {
-    if (voipConfiguredData) {
-      setVoipConfigured(voipConfiguredData.configured || false);
-    }
-  }, [voipConfiguredData, setVoipConfigured]);
-
-  if (isLoading) {
-    return <>{fallback}</>;
-  }
-
-  return <>{children}</>;
+  const { isPending } = useCallNumbers();
+  return <>{isPending ? fallback : children}</>;
 }

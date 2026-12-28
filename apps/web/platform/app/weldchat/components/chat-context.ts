@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { ChatAttachment, ChatClipAttachment } from '@weldsuite/db/schema';
 
 export type RightPanel = 'thread' | 'pinned' | 'bookmarks' | 'filters' | null;
 export type FilterType = 'all' | 'messages' | 'files' | 'images' | 'links';
@@ -95,6 +96,25 @@ export function requestCompose(parentId: string | null, content: string) {
   requestAnimationFrame(() =>
     window.dispatchEvent(new CustomEvent<ComposeInputDetail>(COMPOSE_INPUT_EVENT, { detail: { parentId, content } })),
   );
+}
+
+/**
+ * Window event that hands a message that could not be sent back to the composer
+ * it was written in (see MessageInput). Cancelable: the composer that takes it
+ * cancels it, so `dispatchEvent` returns true when none is open any more.
+ */
+export const SEND_FAILED_EVENT = 'weldchat-send-failed';
+
+export interface SendFailedDetail {
+  channelId: string;
+  /** The thread it was written in (`null`: the channel itself). */
+  parentId: string | null;
+  content: string;
+  /** Files shown above the text. */
+  strip: Array<ChatAttachment | ChatClipAttachment>;
+  /** Files placed in the text. */
+  inline: Array<ChatAttachment | ChatClipAttachment>;
+  replyTo: ReplyTo | null;
 }
 
 export const ChatContext = createContext<ChatContextValue | null>(null);
