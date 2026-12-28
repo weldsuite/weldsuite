@@ -148,10 +148,15 @@ function KindSelector({ choice, onKindChange, tr }: Readonly<{ choice: ReviewKin
         value={choice}
         onValueChange={onKindChange}
         aria-label={tr.kind.legend}
-        className="w-full flex-wrap"
+        className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-2 data-[variant=outline]:shadow-none"
       >
         {REVIEW_KINDS.map((kind) => (
-          <ToggleGroupItem key={kind} value={kind} className="px-3 text-sm" aria-label={tr.kind[kind]}>
+          <ToggleGroupItem
+            key={kind}
+            value={kind}
+            className="rounded-md px-3 text-sm data-[variant=outline]:border-l"
+            aria-label={tr.kind[kind]}
+          >
             {tr.kind[kind]}
           </ToggleGroupItem>
         ))}

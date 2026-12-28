@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { AppSidebarClient } from '@/components/app-sidebar-client';
 import { MobileNavWrapper } from './mobile-nav-wrapper';
+import { useMiddleClickRows } from '@/lib/open-in-new-tab';
 import { NavigationProgressBar } from './navigation-progress-bar';
 import { SidebarProvider } from '@weldsuite/ui/components/sidebar';
 import { UnifiedModuleSidebar } from './unified-module-sidebar';
@@ -61,6 +62,7 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
     isError: installedAppsFailed,
     refetch: refetchInstalledApps,
   } = useInstalledApps();
+  useMiddleClickRows();
   const onRetryApps = installedAppsFailed ? () => void refetchInstalledApps() : undefined;
   const installedApps = React.useMemo(() => installedAppsData ?? [], [installedAppsData]);
   const { user } = useUser();

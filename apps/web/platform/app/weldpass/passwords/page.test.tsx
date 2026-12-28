@@ -26,6 +26,7 @@ vi.mock('@tanstack/react-router', () => ({
       {children}
     </a>
   ),
+  useRouter: () => ({}),
   useNavigate: () => navigate,
 }));
 

@@ -4,7 +4,9 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const { client, push, search, toast } = vi.hoisted(() => ({
+const { client, push, search, toast, url, defs } = vi.hoisted(() => ({
+  url: { search: '' },
+  defs: { extra: [] as Record<string, unknown>[] },
   push: vi.fn(),
   search: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
@@ -13,8 +15,9 @@ const { client, push, search, toast } = vi.hoisted(() => ({
 
 vi.mock('@/lib/router', () => ({
   useParams: () => ({ slug: 'machines', recordId: 'rec_1' }),
-  useRouter: () => ({ push }),
-  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push, replace: vi.fn() }),
+  usePathname: () => '/objects/machines',
+  useSearchParams: () => new URLSearchParams(url.search),
   Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
 }));
 vi.mock('@/lib/api/use-app-api', () => {
@@ -25,11 +28,12 @@ vi.mock('sonner', () => ({ toast }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock('@/hooks/use-custom-fields', () => ({
   useCustomFields: () => ({
-    data: [{ id: 'f1', slug: 'model', name: 'Model', fieldType: 'text', required: false, sortOrder: 0 }],
+    data: [{ id: 'f1', slug: 'model', name: 'Model', fieldType: 'text', required: false, sortOrder: 0 }, ...defs.extra],
   }),
 }));
 vi.mock('./object-import-dialog', () => ({ ObjectImportDialog: () => null }));
 
+import { BreadcrumbProvider, useCurrentBreadcrumbsMaybe } from '@/contexts/breadcrumb-context';
 import { I18nProvider } from '@/lib/i18n/provider';
 import CustomObjectListPage from './list-page';
 import CustomObjectRecordPage from './record-page';
@@ -44,7 +48,11 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = () => {};
 });
 
-const record = (id: string, title: string) => ({ id, title, fields: { model: `${title} model` } });
+const record = (id: string, title: string, fields: Record<string, unknown> = {}) => ({
+  id,
+  title,
+  fields: { model: `${title} model`, ...fields } as Record<string, unknown>,
+});
 const panel = (cardinality: string, records: unknown[]) => ({
   linkId: `link_${cardinality}`,
   linkSlug: 'spare',
@@ -60,6 +68,9 @@ let panels: unknown[];
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  url.search = '';
+  defs.extra = [];
   machines = [record('rec_1', 'Laser cutter')];
   panels = [];
   client.get.mockImplementation((path: string) => {
@@ -67,6 +78,9 @@ beforeEach(() => {
       return Promise.resolve({
         data: [{ id: 'o1', slug: 'machines', entityKey: 'co_machines', labelSingular: 'Machine', labelPlural: 'Machines' }],
       });
+    }
+    if (path.startsWith('/team-members')) {
+      return Promise.resolve({ data: [{ userId: 'user_1', name: 'Ada Lovelace' }] });
     }
     if (path.startsWith('/objects/parts/records')) {
       return Promise.resolve({
@@ -88,11 +102,21 @@ beforeEach(() => {
   client.delete.mockResolvedValue(undefined);
 });
 
+/** What the header shows. */
+function Trail() {
+  return <span data-testid="trail">{useCurrentBreadcrumbsMaybe()?.map((crumb) => crumb.label).join(' / ')}</span>;
+}
+
 function show(page: ReactNode) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nProvider initialLanguage="en">
-      <QueryClientProvider client={queryClient}>{page}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <BreadcrumbProvider>
+          {page}
+          <Trail />
+        </BreadcrumbProvider>
+      </QueryClientProvider>
     </I18nProvider>,
   );
 }
@@ -112,13 +136,85 @@ describe('the record list of a custom object', () => {
       return Promise.resolve({ data: machines[0] });
     });
 
-    await userEvent.click(screen.getAllByRole('button', { name: /machine/i })[0]!);
+    // One button: it used to be in the header and the toolbar.
+    await userEvent.click(screen.getByRole('button', { name: 'New Machine' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByRole('textbox'), 'D-1');
     await userEvent.click(within(dialog).getAllByRole('button').find((b) => /save|form\.save/i.test(b.textContent ?? ''))!);
 
     expect(await screen.findByRole('button', { name: 'Drill' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Laser cutter' })).toBeInTheDocument();
+  });
+});
+
+describe('sorting the list', () => {
+  it('asks the server for the order in the address', async () => {
+    url.search = 'sort=custom:model&sortDir=desc';
+    show(<CustomObjectListPage />);
+    await screen.findByRole('button', { name: 'Laser cutter' });
+    const path = client.get.mock.calls.map(([p]) => String(p)).find((p) => p.startsWith('/objects/machines/records?'))!;
+    const query = new URLSearchParams(path.split('?')[1]);
+    expect(query.get('sort')).toBe('custom:model');
+    expect(query.get('direction')).toBe('desc');
+  });
+});
+
+describe('the fields of a record', () => {
+  const field = (slug: string, fieldType: string, extra = {}) => ({
+    id: slug, slug, name: slug, fieldType, required: false, sortOrder: 1, ...extra,
+  });
+  const options = [{ value: 'in_use', label: 'In use' }, { value: 'spare', label: 'Kept as spare' }];
+  const manual = { id: 'file_1', name: 'manual.pdf', url: 'https://files.example/manual.pdf' };
+
+  beforeEach(() => {
+    defs.extra = [
+      field('state', 'single_select', { options }),
+      field('uses', 'multi_select', { options }),
+      field('keeper', 'user_ref'),
+      field('manual', 'file'),
+      field('price', 'currency'),
+      field('insured', 'boolean'),
+    ];
+    machines = [
+      record('rec_1', 'Laser cutter', {
+        state: 'in_use', uses: ['spare'], keeper: 'user_1', manual, price: 1250, insured: false,
+      }),
+    ];
+  });
+
+  it('show labels, names and amounts, not what is stored', async () => {
+    show(<CustomObjectRecordPage />);
+    expect(await screen.findByText('In use')).toBeInTheDocument();
+    expect(screen.getByText('Kept as spare')).toBeInTheDocument();
+    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'manual.pdf' })).toHaveAttribute('href', manual.url);
+    expect(screen.getByText('€1,250.00')).toBeInTheDocument();
+    expect(screen.getByText('No')).toBeInTheDocument();
+    expect(screen.getByTestId('trail')).toHaveTextContent('Machines / Laser cutter');
+  });
+
+  it('show the file\'s name in the list too', async () => {
+    show(<CustomObjectListPage />);
+    expect(await screen.findByText('manual.pdf')).toBeInTheDocument();
+    expect(screen.getByText('Kept as spare')).toBeInTheDocument();
+    expect(screen.getByTestId('trail')).toHaveTextContent('Machines');
+  });
+
+  it('have a person picker and a file button in the form', async () => {
+    show(<CustomObjectRecordPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'keeper' })).toHaveTextContent('Ada Lovelace');
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove manual.pdf' }));
+    expect(within(dialog).getByRole('button', { name: 'manual' })).toHaveTextContent('Attach file');
+    client.put.mockResolvedValue({ data: machines[0] });
+    client.patch.mockResolvedValue({ data: machines[0] });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      const [, body] = [...client.put.mock.calls, ...client.patch.mock.calls][0] as [string, { fields: unknown }];
+      expect(body.fields).toMatchObject({ keeper: 'user_1', manual: null });
+    });
   });
 });
 

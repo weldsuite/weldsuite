@@ -59,6 +59,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { CrmRecordLoadFailed } from '@/components/objects/_shared/crm-record-load-failed';
 import { ConfigureTabsSubmenu } from '@/components/objects/_shared/configure-tabs-submenu';
 import { SendForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
@@ -759,6 +760,15 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
   // panel (see EntityDetailView), and leave out the divider line above it.
   const channelQuery = useCompanyChannel(id);
   const chatIsEmpty = !channelQuery.data?.data;
+
+  // Deleted, or not loaded: no chat, tabs or placeholders that stay empty for ever.
+  if (!company && companyQuery.isError) {
+    return (
+      <EntityDetailView {...shell.entityDetailViewProps} title={st('sweep.shared.entityType.company')}>
+        <CrmRecordLoadFailed error={companyQuery.error} onRetry={() => void companyQuery.refetch()} />
+      </EntityDetailView>
+    );
+  }
 
   return (
     <EntityDetailView

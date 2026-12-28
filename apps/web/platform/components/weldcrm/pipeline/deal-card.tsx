@@ -232,7 +232,7 @@ export function DealCard({
         {formattedValue ? (
           <span className="text-sm text-gray-600 dark:text-muted-foreground">{formattedValue}</span>
         ) : (
-          <span className="text-sm text-gray-400 dark:text-muted-foreground">{t('sweep.weldcrm.dealCard.noValue')}</span>
+          <span className="text-sm text-muted-foreground">{t('sweep.weldcrm.dealCard.noValue')}</span>
         )}
       </div>
 
@@ -252,7 +252,7 @@ export function DealCard({
             {formatDealDate(expectedCloseDate)}
           </span>
         ) : (
-          <span className="text-sm text-gray-400 dark:text-muted-foreground">{t('sweep.weldcrm.dealCard.noDate')}</span>
+          <span className="text-sm text-muted-foreground">{t('sweep.weldcrm.dealCard.noDate')}</span>
         )}
       </div>
 
@@ -281,6 +281,7 @@ export function DealCard({
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onClick={handleClick}
+          data-row-overlay=""
           className="absolute inset-0 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       ) : null}

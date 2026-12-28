@@ -100,7 +100,7 @@ export function ChatFiltersButton() {
         >
           <SlidersHorizontal className="h-4 w-4" />
           {hasActiveFilters && (
-            <span className="text-[10px] font-mono text-gray-400 bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
+            <span className="text-[10px] font-mono text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px]">
               {activeFilterCount}
             </span>
           )}

@@ -12,6 +12,7 @@ vi.mock('@tanstack/react-router', () => ({
     const query = search ? `?${new URLSearchParams(search).toString()}` : '';
     return <a href={`${path}${query}`}>{children}</a>;
   },
+  useRouter: () => ({}),
   useNavigate: () => navigate,
 }));
 vi.mock('@weldsuite/permissions/react', () => ({

@@ -45,9 +45,10 @@ import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
 import { useGridContext } from '../context';
-import type { GridColumnDef, GridFilter } from '../types';
+import type { GridColumnDef, GridExportView, GridFilter } from '../types';
 import {
   coerceFilterValue,
+  filterGridRows,
   filterValueList,
   getFilterOperators,
   isSelectFilterColumn,
@@ -58,8 +59,8 @@ import {
 interface GridToolbarProps {
   onCreateEntity?: () => void;
   onImport?: () => void;
-  onExportCSV?: () => Promise<void>;
-  onExportExcel?: () => Promise<void>;
+  onExportCSV?: (view: GridExportView<unknown>) => Promise<void>;
+  onExportExcel?: (view: GridExportView<unknown>) => Promise<void>;
   createButtonLabel?: string;
   isExporting?: boolean;
   searchValue?: string;
@@ -106,11 +107,20 @@ export function GridToolbar({
   // sibling buttons + let the search field expand to the full row on mobile.
   const [searchOpen, setSearchOpen] = useState(!!searchValue);
 
+  const exportView = (): GridExportView<unknown> => ({
+    columns: visibleColumns,
+    filterRows: (rows) => filterGridRows(rows, filters, columns),
+    // A filter still being built (no value yet) lets every row through: it does not count.
+    filterFields: filters
+      .filter((f) => f.operator && (!operatorNeedsValue(f.operator) || filterValueList(f.value).length > 0))
+      .map((f) => f.field),
+  });
+
   const handleExportCSV = async () => {
     if (onExportCSV) {
       setIsExporting(true);
       try {
-        await onExportCSV();
+        await onExportCSV(exportView());
       } finally {
         setIsExporting(false);
       }
@@ -121,7 +131,7 @@ export function GridToolbar({
     if (onExportExcel) {
       setIsExporting(true);
       try {
-        await onExportExcel();
+        await onExportExcel(exportView());
       } finally {
         setIsExporting(false);
       }

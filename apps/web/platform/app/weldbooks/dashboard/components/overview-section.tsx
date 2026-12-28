@@ -36,6 +36,7 @@ import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import type { Dashboard } from '@/lib/api/domains/weldbooks';
 import { useDashboardCharts } from '@/hooks/queries/use-weldbooks-dashboard-charts';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { CustomChartCard, SortableChartCard } from './custom-chart-card';
@@ -76,6 +77,7 @@ export function OverviewToolbar({ controls }: Readonly<{ controls: OverviewContr
   const tc = t.accounting.dashboard.charts;
   const tb = t.accounting.dashboard.builder;
   const router = useRouter();
+  const isPhone = useIsMobile();
   const { charts, setCharts, isSaving } = useDashboardCharts();
   const { range, setRange, compareChoice, setCompareChoice, draft, setDraft } = controls;
 
@@ -154,11 +156,13 @@ export function OverviewToolbar({ controls }: Readonly<{ controls: OverviewContr
             value={compareChoice}
             options={compareOptions}
             onValueChange={setCompareChoice}
-            display={compareLines[compareChoice]}
+            display={isPhone ? undefined : compareLines[compareChoice]}
           />
         </>
       }
       actionButtons={actions}
+      // A phone has no room for both menus and the button on one row: the button goes below them.
+      className="max-md:h-auto max-md:flex-wrap max-md:gap-2 max-md:py-2.5 max-md:[&>*:last-child]:pl-0"
     />
   );
 }

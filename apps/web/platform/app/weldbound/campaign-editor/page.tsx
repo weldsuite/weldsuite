@@ -175,7 +175,7 @@ export default function WeldBoundCampaignEditorPage() {
   const saving = create.isPending || update.isPending;
 
   return (
-    <div className="mx-auto flex h-full max-w-[1600px] flex-col">
+    <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col">
       <UnsavedChangesGuard dirty={dirty && !leaving} />
       <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-3">

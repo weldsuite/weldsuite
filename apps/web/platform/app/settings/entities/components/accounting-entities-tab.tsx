@@ -1,7 +1,7 @@
 /** Settings → Entities — the WeldBooks legal entities (the Accounting tab). */
 
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useRowNavigate } from '@/hooks/use-row-navigate';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
@@ -42,7 +42,7 @@ interface EntityRow {
 }
 
 export function AccountingEntitiesTab() {
-  const navigate = useNavigate();
+  const navigate = useRowNavigate();
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const te = t.accounting.entities;

@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => m.navigate }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => m.navigate }));
 vi.mock('sonner', () => ({ toast: m.toast }));
 vi.mock('@weldsuite/permissions/react', () => ({
   useCan: (key: string) => (key === 'entities:create' ? m.permissions.create : m.permissions.update),

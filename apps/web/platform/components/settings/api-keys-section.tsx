@@ -330,7 +330,7 @@ function PermissionScopeCell({
           onCheckedChange={() => onToggleScope(scope.id)}
         />
       ) : (
-        <span className="text-muted-foreground/40" title={t('sweep.settings.apiKeys.notAvailable')}>—</span>
+        <span className="text-muted-foreground" title={t('sweep.settings.apiKeys.notAvailable')}>—</span>
       )}
     </td>
   );

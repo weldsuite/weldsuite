@@ -20,11 +20,11 @@ export function OnboardingFrame({ children }: Readonly<{ children: ReactNode }>)
 
       <footer className="flex items-center justify-center gap-4 py-6 text-xs text-muted-foreground">
         <span>&copy; {new Date().getFullYear()} WeldSuite</span>
-        <span aria-hidden="true" className="text-muted-foreground/50">|</span>
+        <span aria-hidden="true" className="text-muted-foreground">|</span>
         <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
           {t.onboarding.footer.privacyPolicy}
         </a>
-        <span aria-hidden="true" className="text-muted-foreground/50">|</span>
+        <span aria-hidden="true" className="text-muted-foreground">|</span>
         <a href={TERMS_OF_SERVICE_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
           {t.onboarding.footer.termsOfService}
         </a>
