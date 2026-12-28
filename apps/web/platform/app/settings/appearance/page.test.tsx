@@ -8,7 +8,7 @@ const ta = en.settings.appearance;
 const m = vi.hoisted(() => ({
   language: 'en' as string,
   setLanguage: vi.fn(),
-  put: vi.fn(),
+  save: vi.fn(),
   toastError: vi.fn(),
   prefs: { data: { theme: 'system', fontSize: 16 }, isLoading: false },
   mutation: { mutateAsync: vi.fn() },
@@ -20,12 +20,12 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: strings, language: m.language, setLanguage: m.setLanguage }) };
 });
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: m.toastError } }));
-vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: async () => ({ put: m.put }) }) }));
 vi.mock('@/hooks/use-theme', () => ({ useTheme: () => m.theme }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
   useUserPreferences: () => m.prefs,
   useUpdateTheme: () => m.mutation,
   useUpdateFontSize: () => m.mutation,
+  useUpdateUserPreferences: () => ({ mutateAsync: m.save }),
 }));
 vi.mock('@/app/settings/skeletons', () => ({ SettingsAppearanceSkeleton: () => <p>loading</p> }));
 
@@ -39,7 +39,7 @@ beforeAll(() => {
 beforeEach(() => {
   m.language = 'en';
   m.setLanguage.mockReset();
-  m.put.mockReset().mockResolvedValue(undefined);
+  m.save.mockReset().mockResolvedValue(undefined);
   m.toastError.mockReset();
 });
 
@@ -56,7 +56,7 @@ describe('the language menu', () => {
     expect(dutch).toHaveTextContent('Dutch');
     await userEvent.click(dutch);
     expect(m.setLanguage).toHaveBeenCalledWith('nl');
-    await waitFor(() => expect(m.put).toHaveBeenCalledWith('/user-preferences', { language: 'nl' }));
+    await waitFor(() => expect(m.save).toHaveBeenCalledWith({ language: 'nl' }));
   });
 
   it('finds a language by its English name or code', async () => {
@@ -74,11 +74,11 @@ describe('the language menu', () => {
     const list = await openLanguages();
     await userEvent.click(within(list).getByRole('option', { name: /^English/ }));
     expect(m.setLanguage).not.toHaveBeenCalled();
-    expect(m.put).not.toHaveBeenCalled();
+    expect(m.save).not.toHaveBeenCalled();
   });
 
   it('says so when the language cannot be saved', async () => {
-    m.put.mockRejectedValue(new Error('offline'));
+    m.save.mockRejectedValue(new Error('offline'));
     render(<AppearanceSettingsPage />);
     const list = await openLanguages();
     await userEvent.click(within(list).getByRole('option', { name: /Nederlands/ }));
