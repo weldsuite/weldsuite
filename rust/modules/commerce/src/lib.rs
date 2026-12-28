@@ -44,6 +44,7 @@
 #[macro_use]
 #[rustfmt::skip]
 mod tables;
+mod analytics;
 mod args;
 mod buyers;
 mod categories;
@@ -139,6 +140,7 @@ where
 {
     Router::new()
         .nest("/commerce", overview::routes(gate))
+        .nest("/commerce-analytics", analytics::routes(gate))
         .nest("/products", products::routes(gate))
         .nest("/categories", categories::routes(gate))
         .nest("/orders", orders::routes(gate))

@@ -153,6 +153,7 @@ export const navigation = {
       overview: 'Resumen',
       campaigns: 'Campañas',
       accounts: 'Cuentas publicitarias',
+      analytics: 'Analítica',
     },
     weldcommerce: {
       overview: 'Resumen',
@@ -161,6 +162,7 @@ export const navigation = {
       orders: 'Pedidos',
       discounts: 'Descuentos',
       onlineStore: 'Tienda online',
+      analytics: 'Analítica',
     },
     weldstash: {
       overview: 'Resumen',
@@ -292,6 +294,7 @@ export const navigation = {
       payrollEmployees: 'Empleados en nómina',
       filings: 'Presentaciones',
       payrollSettings: 'Configuración de la nómina',
+      analytics: 'Analítica',
       groups: {
         myHr: 'Mis RR. HH.',
         team: 'Equipo',

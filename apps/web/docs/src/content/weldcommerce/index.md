@@ -40,6 +40,7 @@ WeldCommerce is new and grows with each update. Shipping happens in [WeldStash](
 | **Categories** | Groups of products, by hand or by rules |
 | **Discounts** | Discount codes and how often they were used |
 | **Online store** | One online store per storefront channel: the editor, pages, menus, redirects and publishing |
+| **Analytics** | What you sold, what sells best and what was refunded, see [Analytics](/weldcommerce/analytics) |
 
 You only see the items your role allows. Workspace admins change this per role, see [Team and permissions](/settings/team-and-permissions).
 

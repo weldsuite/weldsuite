@@ -620,10 +620,11 @@ pub(crate) fn integrations_webhook_http() -> Option<Arc<dyn weldsuite_subscriber
     .clone()
 }
 
-/// WeldAds' handle on the app: its events.
+/// WeldAds' handle on the app: its events and the master database.
 fn ads_state(state: &AppState) -> weldsuite_ads::AdsState {
     weldsuite_ads::AdsState {
         events: state.infra.events.clone(),
+        master: Some(state.workspaces.master().clone()),
     }
 }
 

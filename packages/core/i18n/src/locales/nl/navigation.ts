@@ -154,6 +154,7 @@ export const navigation = {
         overview: 'Overzicht',
         campaigns: 'Campagnes',
         accounts: 'Advertentieaccounts',
+        analytics: 'Analyse',
       },
       weldcommerce: {
         overview: 'Overzicht',
@@ -162,6 +163,7 @@ export const navigation = {
         orders: 'Orders',
         discounts: 'Kortingen',
         onlineStore: 'Webwinkel',
+        analytics: 'Analyse',
       },
       weldstash: {
         overview: 'Overzicht',
@@ -293,6 +295,7 @@ export const navigation = {
         payrollEmployees: 'Medewerkers in loon',
         filings: 'Aangiftes',
         payrollSettings: 'Loon-instellingen',
+        analytics: 'Analyse',
         groups: {
           myHr: 'Mijn HR',
           team: 'Team',

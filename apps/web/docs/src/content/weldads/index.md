@@ -18,6 +18,7 @@ WeldAds does not connect to Meta, Google, LinkedIn or any other ad platform. You
 | **Overview** | The number of connections, selected ad accounts and campaigns |
 | **Campaigns** | Your campaigns, with their budget, status and figures |
 | **Ad accounts** | The ad accounts campaigns are created on |
+| **Analytics** | How many campaigns are active and what they may spend, see [Analytics](/weldads/analytics) |
 
 ---
 

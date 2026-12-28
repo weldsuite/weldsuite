@@ -23,6 +23,7 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::permission_keys::{ORDERS_READ, PRODUCTS_READ};
+use weldsuite_commerce_domain::analytics::NOT_A_SALE;
 use weldsuite_db::orm;
 use weldsuite_kit::Data;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -40,10 +41,6 @@ where
         get(overview).route_layer(gate.require([ORDERS_READ, PRODUCTS_READ])),
     )
 }
-
-/// Order statuses that are not a sale (connectors write both spellings of
-/// cancelled). Replenishment reads demand with the same rule.
-const NOT_A_SALE: [&str; 3] = ["cancelled", "canceled", "failed"];
 
 /// `count(*)::int`.
 fn count_all() -> Expr {

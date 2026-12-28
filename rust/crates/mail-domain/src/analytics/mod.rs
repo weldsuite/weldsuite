@@ -48,6 +48,7 @@ mod threads;
 
 use std::sync::LazyLock;
 
+use async_trait::async_trait;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use sea_orm::sea_query::{Expr, Func, Query};
@@ -55,7 +56,7 @@ use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySele
 use time::PrimitiveDateTime;
 use weldsuite_analytics::metric::{MetricAnswer, MetricQuery, OverviewLayout};
 use weldsuite_analytics::tally::{Item, Tally, group, moment};
-use weldsuite_analytics::{AccessScope, AnalyticsApp, Catalogue, RowAccess, Via};
+use weldsuite_analytics::{AccessScope, AnalyticsApp, AppContext, Catalogue, RowAccess, Via};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::mail_accounts;
 use weldsuite_schema::tenant::mail_messages::{Column, Entity};
@@ -136,6 +137,27 @@ static CATALOGUE: LazyLock<Catalogue<MailAnalytics>> = LazyLock::new(|| {
 /// rather than the first request.
 pub fn catalogue() -> &'static Catalogue<MailAnalytics> {
     &CATALOGUE
+}
+
+/// What the shared serving code asks of the app
+/// ([`weldsuite_analytics::Served`]).
+#[async_trait]
+impl AppContext for MailAnalytics {
+    fn catalogue() -> &'static Catalogue<Self> {
+        catalogue()
+    }
+
+    fn layout() -> &'static OverviewLayout {
+        &LAYOUT
+    }
+
+    fn db(&self) -> &PgPool {
+        &self.db
+    }
+
+    async fn earliest_day(&self, zone: &TimeZone) -> Result<Option<Date>, DbErr> {
+        earliest_day(&self.db, zone).await
+    }
 }
 
 /// The first day of the oldest live message in `zone`, where `all_time`

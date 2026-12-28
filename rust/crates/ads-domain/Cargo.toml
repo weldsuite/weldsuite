@@ -1,0 +1,21 @@
+[package]
+name = "weldsuite-ads-domain"
+description = "WeldAds's shared rules: the metrics of its Analytics overview (ADR EVT-023), read by the ads module, the public API, MCP and WeldAgent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-analytics = { workspace = true }
+weldsuite-db = { workspace = true }
+weldsuite-schema = { workspace = true }
+async-trait = { workspace = true }
+jiff = { workspace = true }
+sea-orm = { workspace = true }
+time = { workspace = true }
+
+[lints]
+workspace = true
