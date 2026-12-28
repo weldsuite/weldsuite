@@ -112,9 +112,23 @@ describe('exporting the companies', () => {
     await (captured.actions as EntityGridActions<Company>).onExportCSV!({
       columns: [name, { id: 'team', name: 'Team' }] as unknown as GridColumnDef<Company>[],
       filterRows: (rows) => rows.filter((row) => row.displayName === 'Beta'),
+      filterFields: ['name'],
     });
     const [rows, columns] = captured.exportToCSV.mock.calls[0] as [Company[], unknown[]];
     expect(rows.map((row) => row.id)).toEqual(['c2']);
     expect(columns).toEqual([name]);
+  });
+
+  it('exports the loaded companies only when a filter is on a computed column', async () => {
+    captured.exportToCSV.mockClear();
+    captured.exported.mockResolvedValue([{ id: 'c1' }, { id: 'c2' }]);
+    renderGrid(<CompaniesGrid companies={[{ id: 'c1' } as Company]} totalCount={2} />, 'en');
+    await (captured.actions as EntityGridActions<Company>).onExportCSV!({
+      columns: [],
+      // "Team is empty" would hold for every company whose team is not loaded.
+      filterRows: (rows) => rows,
+      filterFields: ['team'],
+    });
+    expect((captured.exportToCSV.mock.calls[0]![0] as Company[]).map((row) => row.id)).toEqual(['c1']);
   });
 });

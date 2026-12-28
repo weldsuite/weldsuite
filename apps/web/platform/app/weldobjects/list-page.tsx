@@ -220,6 +220,7 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
       ) : (
         <div className="min-h-0 flex-1">
           <EntityGrid<CustomObjectRecord>
+            persistSort
             config={{
               entityName: object.labelSingular,
               entityNamePlural: object.labelPlural,

@@ -163,6 +163,8 @@ export interface GridExportView<TEntity> {
   columns: GridColumnDef<TEntity>[];
   /** The rows the toolbar's filters let through (the export fetches more rows than the grid holds). */
   filterRows: (rows: TEntity[]) => TEntity[];
+  /** The columns those filters are on. */
+  filterFields: string[];
 }
 
 // Actions that the grid can perform

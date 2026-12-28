@@ -241,10 +241,13 @@ export function CompaniesGrid({
     async (format: 'csv' | 'xlsx', view: GridExportView<Company>) => {
       try {
         // Every row of the list, then what the table shows of them: its filters and its columns.
-        // Export rows come without the computed attributes, which a filter can be on: those are the loaded rows'.
+        // Export rows come without the computed attributes. A filter on one can only
+        // judge the loaded rows, so then the export is of those, as the table is.
         const loaded = new Map(companies.map((company) => [company.id, company.attributes]));
         const exported = await exportMut.mutateAsync(exportFilter);
-        const rows = view.filterRows(exported.map((row) => ({ ...row, attributes: loaded.get(row.id) })));
+        const onLoadedOnly = view.filterFields.some((id) => COMPUTED_COMPANY_COLUMN_IDS.has(id));
+        const judged = onLoadedOnly ? exported.filter((row) => loaded.has(row.id)) : exported;
+        const rows = view.filterRows(judged.map((row) => ({ ...row, attributes: loaded.get(row.id) })));
         if (rows.length === 0) {
           toast.error(t('crm.importExport.exportEmpty'));
           return;

@@ -110,6 +110,7 @@ export function GridToolbar({
   const exportView = (): GridExportView<unknown> => ({
     columns: visibleColumns,
     filterRows: (rows) => filterGridRows(rows, filters, columns),
+    filterFields: filters.map((filter) => filter.field),
   });
 
   const handleExportCSV = async () => {
