@@ -684,7 +684,8 @@ export const weldchat = {
       decline: 'Weigeren',
     },
     dm: {
-      selectConversation: 'Selecteer een gesprek of start een nieuw gesprek',
+      selectTitle: 'Selecteer een gesprek',
+      selectDescription: 'Kies er een uit de lijst of start een nieuw gesprek.',
       conversationNotFound: 'Gesprek niet gevonden',
       channelNotFound: 'Kanaal niet gevonden',
       invitationPending: 'Deze persoon heeft de uitnodiging nog niet geaccepteerd. Je kunt een bericht sturen zodra die lid is.',

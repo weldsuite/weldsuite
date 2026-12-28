@@ -27,6 +27,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { ConversationList as MailStyleList } from '@/components/shared/conversation-list/conversation-list';
 import { ConversationListActionButton } from '@/components/shared/conversation-list/conversation-list-header';
 import type { ConversationItem } from '@/components/shared/conversation-list/types';
+import { MemberAvatar } from '@/components/member-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { useUser } from '@/lib/auth';
 import { Link, usePathname } from '@/lib/router';
@@ -120,7 +121,7 @@ export function ConversationList() {
       self,
       now,
       tx,
-      avatar: recordLogo(entry, st),
+      avatar: recordLogo(entry, st) ?? personAvatar(entry, self),
       indicators: <Indicators entry={entry} call={activeCalls.get(entry.id)} tx={tx} />,
     }),
   );
@@ -281,6 +282,17 @@ function toItem(
     unreadCount: unread ? 1 : 0,
     indicators,
   };
+}
+
+/** A DM's avatar, drawn as in its chat's header and the directory. */
+function personAvatar(entry: ConversationEntry, self: Self): ReactNode {
+  if (entry.kind !== 'dm') return undefined;
+  const other = entry.members[0];
+  const person =
+    entry.isSelf || !other
+      ? { userId: self.id, name: self.name || entry.name, email: self.email }
+      : { userId: other.userId, name: other.name || other.email || entry.name, email: other.email, picture: other.picture };
+  return <MemberAvatar {...person} className="h-7 w-7" fallbackClassName="text-[11px]" />;
 }
 
 /** Whom a row's avatar shows: the other person of a DM, else the conversation's own initial. */

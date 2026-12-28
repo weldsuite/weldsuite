@@ -546,6 +546,10 @@ export const sweep = {
       deleteDescription: 'Ce message sera supprimé définitivement pour tout le monde. Cette action est irréversible.',
       deleteTitle: 'Supprimer le message ?',
       reactionFailed: 'Impossible d’ajouter la réaction',
+      bookmarkFailed: 'Impossible d’enregistrer le message',
+      unbookmarkFailed: 'Impossible de retirer le message enregistré',
+      markUnreadFailed: 'Impossible de marquer comme non lu',
+      draftDeleteFailed: 'Impossible de supprimer le brouillon',
     },
     recordChats: {
       follow: 'Suivre',

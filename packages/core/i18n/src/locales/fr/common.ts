@@ -1574,6 +1574,7 @@ export const common = {
         stillWorking: 'Toujours en cours : les tâches plus longues peuvent prendre quelques minutes.',
         toolsFailed: '{count} en échec',
         loadOlder: 'Afficher les messages précédents',
+        newMessage: 'Nouveau message',
         loadingOlder: 'Chargement…',
         loadOlderFailed: 'Impossible de charger les messages précédents.',
         delegation: {
@@ -1835,6 +1836,8 @@ export const common = {
           save: 'Enregistrer la compétence',
           saved: 'Compétence enregistrée et activée.',
           disable: 'Retirer',
+          removeTitle: 'Retirer « {name} » ?',
+          removeDescription: 'L’agent ne suivra plus cette compétence.',
         },
         routines: {
           title: 'Routines planifiées',
@@ -1864,6 +1867,8 @@ export const common = {
           pause: 'Mettre en pause',
           resume: 'Reprendre',
           delete: 'Supprimer',
+          deleteTitle: 'Supprimer « {name} » ?',
+          deleteDescription: 'La routine ne s’exécutera plus et sera définitivement supprimée.',
         },
         memory: {
           title: 'Mémoire',
@@ -1872,6 +1877,7 @@ export const common = {
           placeholder: 'p. ex. Toujours écrire aux clients en néerlandais',
           save: 'Mémoriser',
           delete: 'Oublier',
+          deleteTitle: 'Oublier ceci ?',
         },
       },
     },

@@ -3245,7 +3245,7 @@ export const helpdesk = {
       soundNotificationsDesc: 'Play a sound when receiving new messages',
       // More section
       moreSection: 'More',
-      savedReplies: 'Saved Replies',
+      savedReplies: 'Saved replies',
       savedRepliesDesc: 'Create reusable response templates for common questions',
       manage: 'Manage',
       ticketTypes: 'Ticket types',
@@ -3320,8 +3320,8 @@ export const helpdesk = {
     savedRepliesPage: {
       helpdeskBreadcrumb: 'WeldDesk',
       settingsBreadcrumb: 'Settings',
-      breadcrumb: 'Saved Replies',
-      title: 'Saved Replies',
+      breadcrumb: 'Saved replies',
+      title: 'Saved replies',
       description: "Create reusable response templates for common questions. Use variables like {{customer.name}} for personalization.",
       createReply: 'Create Reply',
       createFirstReply: 'Create First Reply',

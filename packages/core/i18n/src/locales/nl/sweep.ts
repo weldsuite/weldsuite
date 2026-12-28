@@ -547,7 +547,11 @@ export const sweep = {
       "delete": "Verwijderen",
       "deleteDescription": "Dit bericht wordt definitief verwijderd voor iedereen. Dit kan niet ongedaan worden gemaakt.",
       "deleteTitle": "Bericht verwijderen?",
-      "reactionFailed": "De reactie kon niet worden toegevoegd"
+      "reactionFailed": "De reactie kon niet worden toegevoegd",
+      "bookmarkFailed": "Het bericht kon niet worden opgeslagen",
+      "unbookmarkFailed": "Het opgeslagen bericht kon niet worden verwijderd",
+      "markUnreadFailed": "Markeren als ongelezen is niet gelukt",
+      "draftDeleteFailed": "Het concept kon niet worden verwijderd"
     },
     "recordChats": {
       "follow": "Volgen",

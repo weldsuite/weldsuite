@@ -231,8 +231,7 @@ export function ConversationListItem({
               <div
                 className={cn(
                   'text-sm mt-px',
-                  // Two lines kept for it, so every row is as tall, a short subject included.
-                  subjectLines === 2 ? 'line-clamp-2 min-h-[2lh] break-words' : 'truncate',
+                  subjectLines === 2 ? 'line-clamp-2 break-words' : 'truncate',
                   hasUnread ? 'font-medium text-gray-800 dark:text-foreground' : 'text-gray-500 dark:text-muted-foreground'
                 )}
               >

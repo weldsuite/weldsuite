@@ -547,7 +547,11 @@ export const sweep = {
       "delete": "Delete",
       "deleteDescription": "This message will be permanently deleted for everyone. This cannot be undone.",
       "deleteTitle": "Delete message?",
-      "reactionFailed": "Couldn't add the reaction"
+      "reactionFailed": "Couldn't add the reaction",
+      "bookmarkFailed": "Couldn't save the message",
+      "unbookmarkFailed": "Couldn't remove the saved message",
+      "markUnreadFailed": "Couldn't mark it as unread",
+      "draftDeleteFailed": "Couldn't delete the draft"
     },
     "recordChats": {
       "follow": "Follow",

@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CalendarClock, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
+import { ArrowDown, CalendarClock, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -61,6 +61,8 @@ const PAGE_SIZE = 100;
 const APPROVALS_POLL_WHILE_WAITING_MS = 3_000;
 /** A freshly opened chat holds the newest message in view for this long while it settles. */
 const OPEN_PIN_MS = 1_500;
+/** This close to the end of the chat counts as being at it. */
+const AT_END_PX = 80;
 
 /**
  * What is in the field of each conversation and not sent, also after its chat
@@ -197,6 +199,11 @@ export function AgentChat({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const scrollEndRef = useRef<HTMLDivElement>(null);
+  /** The newest message is in view, so a new one is scrolled to. */
+  const followingRef = useRef(true);
+  const lastScrollTopRef = useRef(0);
+  /** A reply came in while the reader was further up. */
+  const [unseen, setUnseen] = useState(false);
   /** A send is under way: a second click or Enter before the screen updates must not send twice. */
   const sendingRef = useRef(false);
   /** The conversation on screen; null once this chat is left. */
@@ -220,6 +227,8 @@ export function AgentChat({
     setError(draft?.failed ? t.chat.sendFailed : null);
     setOlder([]);
     setOlderExhausted(false);
+    followingRef.current = true;
+    setUnseen(false);
     handledReplyRef.current = undefined;
     return () => {
       openConversationRef.current = null;
@@ -370,10 +379,31 @@ export function AgentChat({
     };
   }, [hasThread]);
 
-  // Follow the newest message (not older pages loaded above it).
+  // Whether the reader is at the newest message. Only scrolling up leaves it,
+  // so our own scroll down (still on its way) does not count as leaving.
+  const trackReader = (event: UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    const atEnd = scrollHeight - scrollTop - clientHeight < AT_END_PX;
+    if (atEnd) {
+      followingRef.current = true;
+      setUnseen(false);
+    } else if (scrollTop < lastScrollTopRef.current) {
+      followingRef.current = false;
+    }
+    lastScrollTopRef.current = scrollTop;
+  };
+  const scrollToEnd = () => scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+  // Follow the newest message (not older pages loaded above it), unless the
+  // reader scrolled up: then a button says there is one.
+  const newestId = newestReply?.id;
+  const newestSeenRef = useRef(newestId);
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [lastId, pendingUser, isWaiting]);
+    const isNew = newestSeenRef.current !== newestId;
+    newestSeenRef.current = newestId;
+    if (followingRef.current) scrollToEnd();
+    else if (isNew) setUnseen(true);
+  }, [lastId, newestId, pendingUser, isWaiting]);
 
   const send = useCallback(
     // `fromField`: the text comes from the message field (not from a question
@@ -384,6 +414,8 @@ export function AgentChat({
       if (!content || busy || !id || sendingRef.current) return;
       sendingRef.current = true;
       setError(null);
+      // Your own message is always shown.
+      followingRef.current = true;
       if (fromField) changeInput('');
       setPendingUser(content);
 
@@ -431,7 +463,7 @@ export function AgentChat({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scrollerRef} onScroll={trackReader} className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 sm:px-6">
           {loadingChat && <ChatSkeleton />}
           {loadFailed && (
@@ -493,7 +525,22 @@ export function AgentChat({
         </div>
       </div>
 
-      <div className="shrink-0 px-4 pb-4 pt-2 sm:px-6">
+      <div className="relative shrink-0 px-4 pb-4 pt-2 sm:px-6">
+        {unseen && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 gap-1.5 rounded-full bg-background shadow-md"
+            onClick={() => {
+              followingRef.current = true;
+              setUnseen(false);
+              scrollToEnd();
+            }}
+          >
+            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.chat.newMessage}
+          </Button>
+        )}
         <div ref={composerRef} className="mx-auto w-full max-w-3xl">
           {error && <p className="mb-2 px-1 text-sm text-destructive animate-in fade-in">{error}</p>}
           <ApprovalBar agentId={agentId} />

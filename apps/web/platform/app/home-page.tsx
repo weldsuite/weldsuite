@@ -211,7 +211,8 @@ export default function HomePage() {
           </div>
 
           {agentOffered && (
-            <div className="flex-shrink-0 px-6 pb-6">
+            <div className="flex-shrink-0 px-6 pb-[13px]">
+              {/* Ends level with the message box of the WeldAgent panel beside it (its 12px and border). */}
               <div className="w-full max-w-3xl mx-auto weldagent-composer-vt">
                 {/* Stacked, like every other WeldAgent composer (panel, agent chat). */}
                 <AgentChatInput value={input} onChange={setInput} onSubmit={startNewChat} autoFocus variant="stacked" />

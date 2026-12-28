@@ -18,9 +18,9 @@ import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-gr
 import { ChatVisual, fill } from '@/components/weldagent/visuals/chat-visual';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { ChatVisualActionsProvider } from '@/components/weldagent/visuals/visual-actions-context';
-import { useFeatureFlagStatus } from '@/hooks/queries/use-feature-flags-queries';
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { useChatVisualsGallery } from '../hooks/use-chat-visuals-gallery';
 import { EXAMPLES, EXAMPLE_ORDER, type ExampleKey } from './examples';
 import { ThemedFrame } from './themed-frame';
 import { TryWithAi } from './try-with-ai';
@@ -28,12 +28,6 @@ import { TryWithAi } from './try-with-ai';
 /** The chat's widths: the WeldAgent side panel, the Ask AI page, a phone. */
 const WIDTHS = { panel: 400, page: 720, phone: 375 } as const;
 type WidthKey = keyof typeof WIDTHS | 'all';
-
-/** On in local development; elsewhere what the flag says (`undefined` while it loads). */
-function useGalleryEnabled(): boolean | undefined {
-  const flag = useFeatureFlagStatus('chat-visuals-gallery');
-  return import.meta.env.DEV ? true : flag;
-}
 
 function Gallery() {
   const t = getTranslations('common').ai.visuals.gallery;
@@ -119,7 +113,7 @@ function Gallery() {
               </div>
               <div className="space-y-4 overflow-x-auto pb-2">
                 {widths.map((key) => (
-                  <div key={key} className="flex gap-4">
+                  <div key={key} className="flex flex-wrap gap-4">
                     {(['light', 'dark'] as const).map((theme) => (
                       <figure key={theme} className="space-y-1">
                         <figcaption className="text-xs text-muted-foreground">
@@ -152,7 +146,7 @@ export default function ChatVisualsGalleryPage() {
   const common = getTranslations('common');
   const t = common.ai.visuals.gallery;
   useBreadcrumbs([{ label: common.agents.pageTitle, href: '/agents' }, { label: t.title }]);
-  const enabled = useGalleryEnabled();
+  const enabled = useChatVisualsGallery();
 
   let body;
   if (enabled === undefined) body = <AgentVisualsSkeleton />;

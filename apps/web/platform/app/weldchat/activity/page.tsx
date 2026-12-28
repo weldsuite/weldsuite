@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { AtSign, Check, PhoneMissed, Reply, User, type LucideIcon } from 'lucide-react';
+import { AtSign, Check, CheckCheck, PhoneMissed, Reply, User, type LucideIcon } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -280,8 +280,8 @@ export default function ActivityPage() {
         key={item.id}
         type="button"
         onClick={() => handleItemClick(item)}
-        // The standard list row (as on WeldHR's employees): 24px avatar 8px
-        // from a 14px medium name, the actions column setting the height.
+        // The standard list row (as on WeldHR's employees): 24px avatar 12px
+        // (room for its badge) from a 14px medium name, the actions column setting the height.
         className={cn(
           'group relative flex w-full cursor-pointer items-center gap-4 border-b border-border/70 px-4 py-3 text-left text-sm transition-colors hover:bg-muted/40',
           isUnread && 'bg-blue-50/40 dark:bg-blue-950/20',
@@ -291,7 +291,7 @@ export default function ActivityPage() {
           <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-blue-500 rounded-r" />
         )}
 
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {/* Nudged up to the title line when a second line follows it. */}
           <div className={cn('relative flex-shrink-0', body && '-top-[6px]')}>
             <MemberAvatar
@@ -301,7 +301,7 @@ export default function ActivityPage() {
               className="h-6 w-6"
               fallbackClassName="text-[10px]"
             />
-            <span className="absolute -bottom-0.5 -right-0.5 h-[12px] w-[12px] rounded-full bg-background flex items-center justify-center">
+            <span className="absolute -bottom-1.5 -right-2 h-[14px] w-[14px] rounded-full bg-background flex items-center justify-center">
               <CategoryIcon className="h-2.5 w-2.5 text-foreground" />
             </span>
           </div>
@@ -346,8 +346,10 @@ export default function ActivityPage() {
       variant="outline"
       size="sm"
       className="h-8 text-sm px-3 shadow-none text-muted-foreground"
+      aria-label={t.markAllRead}
       onClick={() => markRead(undefined)}
     >
+      <CheckCheck className="size-4 md:hidden" aria-hidden="true" />
       <span className="hidden md:inline">{t.markAllRead}</span>
     </Button>
   );
