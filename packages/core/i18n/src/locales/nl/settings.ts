@@ -2179,7 +2179,7 @@ export const settings = {
         toasts: {
           connectFailed: 'Verbinding starten mislukt. Probeer opnieuw.',
           connected: 'Integratie gekoppeld',
-          needsInstall: 'Geen GitHub App-installatie gevonden voor deze werkruimte. Koppel deze eerst via Instellingen → Integraties → GitHub.',
+          needsInstall: 'Geen GitHub App-installatie gevonden voor deze werkruimte. Koppel deze eerst via Instellingen → Integraties → GitHub, of bij Git-providers in WeldMerge.',
           disconnected: 'Integratie verbroken',
           disconnectFailed: 'Verbreken van integratie mislukt',
           testSuccess: 'Verbindingstest geslaagd',

@@ -71,13 +71,13 @@ describe('IntegrationsSection', () => {
   it('lists the connectors and workflow providers on a Kubernetes edition without integration-sync', () => {
     setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
     render(<IntegrationsSection />);
-    expect(shown()).toEqual(['Slack', 'Google Calendar', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
+    expect(shown()).toEqual(['Slack', 'Google Calendar', 'GitHub', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
   });
 
   it('lists them whether or not WeldConnect is served: integrations are core platform', () => {
     setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core'], unavailableFeatures: ['integration-sync'] });
     render(<IntegrationsSection />);
-    expect(shown()).toEqual(['Slack', 'Google Calendar', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
+    expect(shown()).toEqual(['Slack', 'Google Calendar', 'GitHub', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
   });
 
   it('adds Odoo where the connector catalog offers it', () => {
@@ -98,10 +98,21 @@ describe('IntegrationsSection', () => {
     expect(card('Google Sheets')).not.toHaveTextContent('Connected');
   });
 
+  it('marks GitHub connected by its workflow connection where the edition lacks integration-sync', () => {
+    setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
+    const card = () => screen.getByText('GitHub', { selector: 'span' }).closest('button');
+    const { unmount } = render(<IntegrationsSection />);
+    expect(card()).not.toHaveTextContent('Connected');
+    unmount();
+    workflowRows.rows = [{ type: 'github', status: 'connected', connectedAt: '2026-11-20T10:00:00Z' }];
+    render(<IntegrationsSection />);
+    expect(card()).toHaveTextContent('Connected');
+  });
+
   it('adds MCP servers where WeldAgent is served', () => {
     setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect', 'agent'], unavailableFeatures: ['integration-sync'] });
     render(<IntegrationsSection />);
-    expect(shown()).toEqual(['Slack', 'MCP Servers', 'Google Calendar', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
+    expect(shown()).toEqual(['Slack', 'MCP Servers', 'Google Calendar', 'GitHub', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
   });
 
   it('narrows the list as you search, and says when nothing matches', () => {
@@ -118,7 +129,7 @@ describe('IntegrationsSection', () => {
     expect(screen.getByText('No integrations match')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(shown()).toEqual(['Slack', 'Google Calendar', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
+    expect(shown()).toEqual(['Slack', 'Google Calendar', 'GitHub', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
   });
 
   it('labels a connector outside the EU on the EU edition', () => {
