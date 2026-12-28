@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { EntityGridActions, EntityGridConfig, GridColumnDef } from '../types';
+import { CurrencyEditor } from '../editors/currency-editor';
 import { PhoneEditor } from '../editors/phone-editor';
 import { GridProvider } from '../context';
 import { GridTable } from './grid-table';
@@ -95,5 +96,30 @@ describe('a phone cell', () => {
     fireEvent.change(input, { target: { value: 'Tel: +31 20 123 45 67' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect((commit.mock.calls[0]![0] as string).trim()).toBe('+31 20 123 45 67');
+  });
+});
+
+describe('a currency cell', () => {
+  it('gives what was typed, and nothing when it is left with Escape', () => {
+    const commit = vi.fn();
+    const cancel = vi.fn();
+    render(<CurrencyEditor value={5} onCommit={commit} onCancel={cancel} currency="€" />);
+    const input = screen.getByRole('spinbutton');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(cancel).toHaveBeenCalledOnce();
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(commit).toHaveBeenCalledWith('');
+  });
+
+  it('does not take half a number for an empty one', () => {
+    const commit = vi.fn();
+    const cancel = vi.fn();
+    render(<CurrencyEditor value={5} onCommit={commit} onCancel={cancel} />);
+    const input = screen.getByRole('spinbutton');
+    Object.defineProperty(input, 'validity', { value: { badInput: true } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(commit).not.toHaveBeenCalled();
   });
 });
