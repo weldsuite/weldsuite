@@ -268,6 +268,25 @@ pub struct Audio {
     pub language: Option<String>,
 }
 
+/// Text to say out loud.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Speech {
+    pub text: String,
+    /// The provider's id of the voice.
+    pub voice: String,
+    /// ISO 639-1, when known.
+    pub language: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SpeakResponse {
+    /// A mono 16-bit WAV.
+    pub wav: Vec<u8>,
+    pub duration_seconds: f64,
+    pub served: Served,
+    pub credits: i64,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct TranscribeResponse {
     pub text: String,
