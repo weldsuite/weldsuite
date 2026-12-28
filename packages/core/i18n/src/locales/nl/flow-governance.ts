@@ -158,7 +158,7 @@ export const flowGovernance = {
       current: 'Huidig',
       versionLine: 'v{version} · {date}',
       summary: '{count} opleveringen · go-live {goLive} · budget {budget}',
-      summaryShort: '{count} opleveringen',
+      summaryShort: { one: '{count} oplevering', other: '{count} opleveringen' },
       empty: 'Er is nog geen baseline vastgesteld. Die ligt vast zodra de planning is goedgekeurd.',
       history: 'Versies',
       byChange: 'Wijzigingsaanvraag',

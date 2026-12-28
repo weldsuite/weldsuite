@@ -47,6 +47,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Button } from '@weldsuite/ui/components/button';
 import { PersonDetailLayout } from '@/components/person-detail';
 import { toast } from 'sonner';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { membersApi } from '@/app/weldflow/lib/api-client';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { FlowProjectMemberSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
@@ -144,6 +145,8 @@ export default function MemberDetailPage() {
   const { isAdmin } = useProjectPermissions();
 
   const [member, setMember] = useState<ProjectMember | null>(null);
+  const memberName = member?.user?.name || member?.user?.email || '';
+  useBreadcrumbs([{ label: memberName }], { enabled: !!memberName });
   const [stats, setStats] = useState<MemberStats>({ tasksAssigned: 0, tasksCompleted: 0, hoursLogged: 0, recentTasks: [] });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

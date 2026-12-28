@@ -3545,6 +3545,7 @@ export const sweep = {
       "duplicate": "Dupliceren",
       "duplicateFailedToast": "Dupliceren van whiteboard mislukt",
       "duplicatedToast": "Whiteboard gedupliceerd",
+      "inProject": "In welk project?",
       "emptyDescription": "Maak uw eerste whiteboard om te beginnen.",
       "emptyTitle": "Geen whiteboards gevonden",
       "last3Months": "Laatste 3 maanden",

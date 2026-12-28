@@ -104,6 +104,7 @@ export const flowFinance = {
       committed: 'Engagé',
       details: 'Détails',
     },
+    untitled: 'Sans description',
     timeTitle: 'Saisies de temps, semaine {week}',
     timeMeta: '{hours} heures approuvées, {people} personnes',
     emptyTitle: 'Aucun coût trouvé',

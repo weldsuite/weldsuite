@@ -3,13 +3,14 @@ import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { PanelRight, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { Label } from '@weldsuite/ui/components/label';
+import { SegmentedControl } from '@weldsuite/ui/components/segmented-control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { Toggle } from '@weldsuite/ui/components/toggle';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCapacity, useMemberNames, useResourceRequests } from '@/hooks/queries/use-flow-portfolio-queries';
 import { Heatmap } from './_components/heatmap';
@@ -60,9 +61,9 @@ export default function CapacityPage() {
   return (
     <WorkloadShell>
       {/* The same bar as the timeline's toolbar, so switching views keeps it in place, with the view's controls in it. */}
-      <div className="flex shrink-0 items-center gap-2 border-b bg-background px-4 pt-[10px] pb-[10px] max-md:overflow-x-auto max-md:[&>*]:shrink-0">
+      <div className="flex shrink-0 items-center gap-2 border-b bg-background px-4 pt-[10px] pb-[10px] overflow-x-auto [&>*]:shrink-0">
         <WorkloadViewSwitch />
-        <div className="flex min-w-0 flex-wrap items-center gap-2.5 max-md:flex-nowrap max-md:[&>*]:shrink-0">
+        <div className="flex items-center gap-2.5 [&>*]:shrink-0">
           <div className="flex items-center gap-2">
             <Label htmlFor="cap-weeks" className="text-[13px] font-normal">
               {copy.weeks}
@@ -80,36 +81,25 @@ export default function CapacityPage() {
               </SelectContent>
             </Select>
           </div>
-          <div role="group" aria-label={copy.groupBy} className="inline-flex rounded-lg bg-muted p-[3px]">
-            {(['person', 'skill'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={groupBy === mode}
-                onClick={() => setGroupBy(mode)}
-                className={cn('rounded-md px-2.5 py-1 text-xs', groupBy === mode ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground')}
-              >
-                {mode === 'person' ? copy.person : copy.skill}
-              </button>
-            ))}
-          </div>
-          <div role="group" aria-label={copy.skill} className="flex flex-wrap gap-1.5 max-md:flex-nowrap max-md:[&>*]:shrink-0">
-            {[null, ...skills].map((name) => (
-              <button
-                key={name ?? '__all'}
-                type="button"
-                aria-pressed={skill === name}
-                onClick={() => setSkill(name)}
-                className={cn(
-                  'h-7 rounded-full border px-2.5 text-xs font-medium',
-                  skill === name ? 'border-foreground bg-foreground text-background' : 'bg-background text-foreground/80',
-                )}
-              >
-                {name ?? copy.allSkills}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-2 text-[13px]">
+          <SegmentedControl
+            ariaLabel={copy.groupBy}
+            value={groupBy}
+            onChange={setGroupBy}
+            className="flex-nowrap"
+            options={[
+              { value: 'person', label: copy.person },
+              { value: 'skill', label: copy.skill },
+            ]}
+          />
+          <FilterSelect
+            ariaLabel={copy.skill}
+            allLabel={copy.allSkills}
+            value={skill ?? undefined}
+            onChange={(next) => setSkill(next ?? null)}
+            options={skills.map((name) => ({ value: name, label: name }))}
+            className="max-w-48 text-[13px]"
+          />
+          <div className="flex h-8 items-center gap-2 whitespace-nowrap text-[13px]">
             <Switch id="cap-tentative" checked={tentative} onCheckedChange={setTentative} />
             <Label htmlFor="cap-tentative" className="font-normal">
               {copy.showTentative}
@@ -117,7 +107,7 @@ export default function CapacityPage() {
           </div>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <Toggle variant="outline" size="sm" className="px-2.5 text-[13px]" pressed={showRequests} onPressedChange={setShowRequests}>
+          <Toggle variant="outline" size="sm" className="h-8 px-2.5 text-[13px]" pressed={showRequests} onPressedChange={setShowRequests}>
             <PanelRight />
             {copy.requests.title}
           </Toggle>

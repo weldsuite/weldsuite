@@ -8,6 +8,7 @@ export const flowPortfolio = {
     retry: 'Réessayer',
     loadFailed: 'Impossible de charger cet élément.',
     saveFailed: "Impossible d'enregistrer cet élément.",
+    amountInvalid: 'Saisissez le montant sans séparateur de milliers, par exemple 45000.',
     saved: 'Enregistré',
     hours: '{hours} h',
     hoursPerWeek: '{hours} h/semaine',

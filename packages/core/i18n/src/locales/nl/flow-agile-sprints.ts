@@ -91,6 +91,9 @@ export const flowAgileSprints = {
     notFoundDescription: 'Hij is mogelijk verwijderd.',
     backToSprints: 'Terug naar de Pipeline',
     unavailable: 'Sprints zijn niet beschikbaar in deze editie.',
+    turnedOffTitle: 'Dit project plant niet in sprints',
+    turnedOffDescription: 'Kies in de projectinstellingen een werkwijze met sprints om deze pagina te gebruiken.',
+    openSettings: 'Projectinstellingen openen',
   },
 
   // ── Sprintrapport ─────────────────────────────────────────────────────────

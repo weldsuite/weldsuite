@@ -52,7 +52,7 @@ export const flowSchedule = {
       conflictsDetail: '#{task} start eerder dan #{predecessor} toelaat',
       unlinked: 'Taken zonder koppeling',
       unlinkedValue: '{count} van {total}',
-      unlinkedDetail: 'Ze maken geen deel uit van het kritieke pad',
+      unlinkedDetail: 'Niet op het kritieke pad. Taken zonder datum tellen niet mee.',
       unlinkedNone: 'Elke taak is gekoppeld',
     },
     chart: {

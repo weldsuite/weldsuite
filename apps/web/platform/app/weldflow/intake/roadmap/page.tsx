@@ -19,6 +19,11 @@ function laneStyle(item: RoadmapItem): string {
     : 'border-[1.5px] border-dashed border-orange-600 bg-orange-100 dark:bg-orange-950';
 }
 
+/** A month with little work still says so: "<1%", since its cell is shaded as booked. */
+function shownPercent(percent: number): string {
+  return percent > 0 && percent < 0.5 ? '<1%' : `${Math.round(percent)}%`;
+}
+
 /** The portfolio roadmap: current projects and approved requests per quarter, with the team's booked hours as a line. */
 export default function RoadmapPage() {
   const { t, format, language } = useI18n();
@@ -97,7 +102,7 @@ export default function RoadmapPage() {
                     const label =
                       m.percent === null
                         ? `${m.key}: ${copy.noCapacity}`
-                        : format(copy.loadTitle, { month: m.key, percent: Math.round(m.percent) });
+                        : format(copy.loadTitle, { month: m.key, percent: Math.round(m.percent) || Math.ceil(m.percent * 10) / 10 });
                     return (
                       <div
                         key={m.key}
@@ -105,7 +110,7 @@ export default function RoadmapPage() {
                         aria-label={label}
                         className={cn('flex h-[26px] items-center justify-center rounded text-[11px] font-semibold', BAND_CLASS[bandOf(m.bookedHours, m.percent)])}
                       >
-                        {m.percent === null ? '–' : `${Math.round(m.percent)}%`}
+                        {m.percent === null ? '–' : shownPercent(m.percent)}
                       </div>
                     );
                   })}

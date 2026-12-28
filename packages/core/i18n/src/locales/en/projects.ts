@@ -2171,6 +2171,8 @@ export const projects = {
       customFieldsLabel: 'Custom fields',
       changeColorTitle: 'Change color',
       changeIconTitle: 'Change icon',
+      appearanceColor: 'Color',
+      appearanceIcon: 'Icon',
       // Status options
       statusPlanning: 'Planning',
       statusActive: 'Active',

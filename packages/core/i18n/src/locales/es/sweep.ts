@@ -3543,6 +3543,7 @@ export const sweep = {
       duplicate: 'Duplicar',
       duplicateFailedToast: 'No se pudo duplicar la pizarra',
       duplicatedToast: 'Pizarra duplicada',
+      inProject: '¿En qué proyecto?',
       emptyDescription: 'Crea tu primera pizarra para empezar.',
       emptyTitle: 'No se encontraron pizarras',
       last3Months: 'Últimos 3 meses',

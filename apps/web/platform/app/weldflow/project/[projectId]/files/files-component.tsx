@@ -1043,9 +1043,10 @@ export default function FilesComponent({ projectId, initialFiles }: Readonly<Fil
   }, []);
 
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: t.projects.files.columnName, width: 'flex-1 min-w-[250px]' },
-    { id: 'size', header: t.projects.files.columnSize, width: 'w-[100px]' },
-    { id: 'uploaded', header: t.projects.files.columnUploaded, width: 'w-[120px]' },
+    { id: 'name', header: t.projects.files.columnName, width: 'flex-1 min-w-[250px] max-md:min-w-0' },
+    { id: 'size', header: t.projects.files.columnSize, width: 'w-[100px] max-md:hidden' },
+    // 40px wider than the cell: the rows end in two buttons, the heading row leaves room for one.
+    { id: 'uploaded', header: t.projects.files.columnUploaded, width: 'w-[160px] shrink-0' },
   ], [t]);
 
   const openRename = (file: ExtendedFile) => {
@@ -1071,7 +1072,7 @@ export default function FilesComponent({ projectId, initialFiles }: Readonly<Fil
       >
         <button
           type="button"
-          className="flex-1 min-w-[250px] flex items-center gap-3 text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary/50"
+          className="flex-1 min-w-[250px] max-md:min-w-0 flex items-center gap-3 text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary/50"
           onClick={() => activateRow(file)}
         >
           <span className={cn(
@@ -1091,22 +1092,23 @@ export default function FilesComponent({ projectId, initialFiles }: Readonly<Fil
           )}
         </button>
 
-        <div className="w-[100px]">
+        <div className="w-[100px] whitespace-nowrap max-md:hidden">
           <span className="text-sm text-gray-500">
             {file.isFolder ? t.projects.files.folderSizePlaceholder : formatFileSize(file.size)}
           </span>
         </div>
 
-        <div className="w-[120px]">
+        <div className="w-[120px] shrink-0 whitespace-nowrap">
           <span className="text-sm tabular-nums">{formatDate(file.createdAt)}</span>
         </div>
 
-        <div className="relative z-10 w-[80px] flex justify-end gap-1">
+        <div className="relative z-10 w-[80px] shrink-0 max-md:w-auto flex justify-end gap-1">
           {!file.isFolder && (
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100"
+              className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:hidden"
+              aria-label={t.projects.files.downloadMenuItem}
               onClick={() => handleDownload(file)}
             >
               <Download className="h-4 w-4" />
@@ -1114,7 +1116,7 @@ export default function FilesComponent({ projectId, initialFiles }: Readonly<Fil
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent">
+              <Button variant="ghost" size="sm" aria-label={t.projects.raid.detail.moreActions} className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent">
                 <EllipsisVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -1191,7 +1193,7 @@ export default function FilesComponent({ projectId, initialFiles }: Readonly<Fil
       <UploadProgressBanner uploadProgress={uploadProgress} />
 
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1 px-4 pt-2 text-sm text-muted-foreground min-h-[28px]">
+      <div className="flex items-center gap-1 px-4 pt-4 text-sm text-muted-foreground min-h-[28px]">
         <button
           type="button"
           className={cn(
@@ -1240,7 +1242,7 @@ export default function FilesComponent({ projectId, initialFiles }: Readonly<Fil
         renderRow={renderRow}
         searchPlaceholder={t.projects.files.searchPlaceholder}
         searchFields={['fileName', 'description']}
-        topBarClassName="pt-2 pb-2"
+        topBarClassName="pt-3 pb-2"
         emptyStateClassName="min-h-[calc(100dvh-350px)]"
         actionButtons={canWrite ? (
           <Button

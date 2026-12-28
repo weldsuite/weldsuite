@@ -572,14 +572,14 @@ export function AllProjectsClient({
         </div>
 
         {/* Status (auto-derived from tasks + due date) */}
-        <div className="w-[120px] max-md:w-auto">
+        <div className="flex w-[120px] items-center max-md:w-auto">
           <span className={cn("inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none", status.color, status.bg)}>
             {status.label}
           </span>
         </div>
 
         {/* Priority */}
-        <div className="relative z-[1] w-[100px] max-md:w-auto">
+        <div className="relative z-[1] flex w-[100px] items-center max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button

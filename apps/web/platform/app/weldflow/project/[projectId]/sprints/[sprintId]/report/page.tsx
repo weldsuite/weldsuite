@@ -66,7 +66,7 @@ function ReportNumbers({ data, completed }: Readonly<{ data: SprintReport; compl
 
   return (
     <section aria-label={copy.numbers}>
-      <KpiGrid className="lg:grid-cols-3 xl:grid-cols-6">
+      <KpiGrid className="lg:grid-cols-3 2xl:grid-cols-6">
         <KpiCard label={copy.committed} value={points(data.committed.points)} hint={count(data.committed.count)} />
         <KpiCard label={copy.completed} value={points(data.completed.points)} hint={count(data.completed.count)} tone="success" />
         <KpiCard label={copy.added} value={points(data.added.points)} hint={count(data.added.count)} tone={addedTone} />

@@ -113,6 +113,7 @@ export const flowFinance = {
       committed: 'Vastgelegd',
       details: 'Details',
     },
+    untitled: 'Geen omschrijving',
     timeTitle: 'Tijdregistraties, week {week}',
     timeMeta: '{hours} goedgekeurde uren, {people} personen',
     emptyTitle: 'Geen kosten gevonden',

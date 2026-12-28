@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MyTasksClient } from './my-tasks/my-tasks-client';
 import { useInfiniteProjects } from '@/hooks/queries/use-projects-queries';
 import { useInfiniteMyTasks, type MyTasksFilters } from '@/hooks/queries/use-task-queries';
-import { useDebounce } from '@/hooks/use-debounce';
+import { useTaskListUrlState } from '@/app/weldflow/hooks/use-task-list-url-state';
 import { useI18n } from '@/lib/i18n/provider';
 import { ListLoadError } from '@/app/weldflow/components/list-load-error';
 import type { ActiveFilter, SortState } from '@/components/entity-list';
@@ -69,10 +69,8 @@ function sortStateToServerSort(state: SortState | null): Pick<MyTasksFilters, 's
 
 export default function MyTasksPage() {
   const { t } = useI18n();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
+  const { searchQuery, setSearchQuery, debouncedSearch, activeFilters, setActiveFilters } = useTaskListUrlState();
   const [sortState, setSortState] = useState<SortState | null>(null);
-  const debouncedSearch = useDebounce(searchQuery, 250);
 
   const filters = useMemo<MyTasksFilters>(() => ({
     search: debouncedSearch || undefined,

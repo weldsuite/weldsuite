@@ -238,7 +238,6 @@ export const flowApprovals = {
       addMilestone: 'Déplacer un jalon',
       milestone: 'Jalon',
       newDate: 'Nouvelle date',
-      deliverablesGap: 'Le déplacement ou la suppression de livrables sera disponible une fois la liste des livrables connectée.',
       scopeAdd: 'Livrables à ajouter',
       addDeliverable: 'Ajouter un livrable',
       deliverableTitle: 'Titre',

@@ -1,13 +1,46 @@
 import { useMemo } from 'react';
-import { Presentation } from 'lucide-react';
+import { Plus, Presentation } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@weldsuite/ui/components/dropdown-menu';
+import { withCreateIntent } from '@/hooks/use-create-intent';
 import { useRouter } from '@/lib/router';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { formatMediumDateNow } from '@/lib/i18n/date-locale';
 import { useBoardList } from '@/app/weldboard/store/use-board-store';
 import { useProjects } from '@/hooks/queries/use-projects-queries';
 import { FlowWhiteboardsSkeleton } from '@/app/weldflow/skeletons';
+
+/** A whiteboard belongs to a project, so making one starts with picking it; the project's page then asks for the name. */
+function NewWhiteboardButton({ projects }: Readonly<{ projects: readonly { id: string; name: string }[] }>) {
+  const st = useTranslations();
+  const router = useRouter();
+  if (projects.length === 0) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm">
+          <Plus aria-hidden />
+          {st('sweep.weldflow.whiteboardListPage.newWhiteboard')}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-80 w-64 overflow-y-auto">
+        <DropdownMenuLabel>{st('sweep.weldflow.whiteboardListPage.inProject')}</DropdownMenuLabel>
+        {projects.map((project) => (
+          <DropdownMenuItem key={project.id} onSelect={() => router.push(withCreateIntent(`/weldflow/project/${project.id}/whiteboard`))}>
+            <span className="truncate">{project.name}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 /**
  * Whiteboards across every project the user can access: the WeldBoard boards
@@ -46,6 +79,7 @@ export default function WhiteboardPage() {
   }
 
   const items = boards.data ?? [];
+  const createButton = <NewWhiteboardButton projects={projects.data?.data ?? []} />;
 
   if (items.length === 0) {
     return (
@@ -53,13 +87,17 @@ export default function WhiteboardPage() {
         <Presentation className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
         <p className="text-lg font-medium">{st('sweep.weldflow.whiteboardListPage.emptyTitle')}</p>
         <p className="text-sm text-muted-foreground">{st('sweep.weldflow.whiteboardListPage.emptyDescription')}</p>
+        {createButton}
       </div>
     );
   }
 
   return (
     <div className="mx-auto w-full max-w-4xl p-4">
-      <h1 className="mb-3 text-lg font-semibold">{st('sweep.weldflow.whiteboardListPage.allProjects')}</h1>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h1 className="text-lg font-semibold">{st('sweep.weldflow.whiteboardListPage.allProjects')}</h1>
+        {createButton}
+      </div>
       <ul className="divide-y rounded-md border">
         {items.map((board) => {
           const projectName = board.projectId ? projectNames.get(board.projectId) : undefined;

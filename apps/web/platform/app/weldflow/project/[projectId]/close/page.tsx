@@ -111,11 +111,10 @@ export function CloseContent({ projectId, checklist }: Readonly<{ projectId: str
 
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <ChecklistCard />
-          <div className="flex min-w-0 flex-col gap-4">
-            <BenefitsCard />
-            <FinanceCard />
-          </div>
+          <FinanceCard />
         </div>
+        {/* Six columns: it needs the whole width. */}
+        <BenefitsCard />
         <LessonsBoard />
         <SignOffCard />
       </div>

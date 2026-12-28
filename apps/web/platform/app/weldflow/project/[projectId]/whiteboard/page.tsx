@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig } from '@/components/entity-list';
+import { useCreateIntent } from '@/hooks/use-create-intent';
 import { useParams, useRouter } from '@/lib/router';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { useBoardList, useBoardMutations, type BoardMeta } from '@/app/weldboard/store/use-board-store';
@@ -242,6 +243,8 @@ export default function WhiteboardPage() {
     setCreateDialogOpen(true);
     setTimeout(() => createInputRef.current?.focus(), 0);
   };
+  // "New whiteboard" on the page of every project's whiteboards ends here.
+  useCreateIntent(openCreateDialog, { ready: canWrite });
 
   const handleCreateWhiteboard = async () => {
     const name = newWhiteboardName.trim() || st('sweep.weldflow.whiteboardListPage.untitled');

@@ -90,6 +90,9 @@ export const flowAgileSprints = {
     notFoundDescription: 'It may have been deleted.',
     backToSprints: 'Back to the Pipeline',
     unavailable: 'Sprints aren’t available on this edition.',
+    turnedOffTitle: 'This project doesn’t plan in sprints',
+    turnedOffDescription: 'Choose a way of working with sprints in the project settings to use this page.',
+    openSettings: 'Open project settings',
   },
 
   // ── Sprint report ─────────────────────────────────────────────────────────

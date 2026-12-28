@@ -177,7 +177,7 @@ export const flowGovernance = {
       current: 'Actual',
       versionLine: 'v{version} · {date}',
       summary: '{count} entregables · puesta en marcha {goLive} · presupuesto {budget}',
-      summaryShort: '{count} entregables',
+      summaryShort: { one: '{count} entregable', other: '{count} entregables' },
       empty: 'Aún no se ha fijado ninguna línea base. Se fija cuando se da el visto bueno al plan.',
       history: 'Versiones',
       byChange: 'Solicitud de cambio',

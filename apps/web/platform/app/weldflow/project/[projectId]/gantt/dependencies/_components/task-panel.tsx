@@ -14,6 +14,7 @@ import {
 } from '@/hooks/queries/use-project-schedule-queries';
 import { linksOfTask } from '../_lib/gantt';
 import { fill, intlLocaleOf, shortDate, taskLabel } from '../_lib/format';
+import { ChoiceSelect } from '@/app/weldflow/components/choice-select';
 import { FIELD_CLASS } from './add-dependency-dialog';
 
 const TYPES: readonly DependencyType[] = ['fs', 'ss', 'ff', 'sf'];
@@ -57,18 +58,13 @@ function LinkRow({
       </div>
       <label className="grid gap-0.5 text-xs text-muted-foreground">
         {copy.panel.type}
-        <select
-          className={cn(FIELD_CLASS, 'w-[4.5rem]')}
+        <ChoiceSelect
+          className="w-[4.5rem]"
           value={link.type}
           disabled={!canWrite}
-          onChange={(event) => void save({ type: event.target.value as DependencyType })}
-        >
-          {TYPES.map((kind) => (
-            <option key={kind} value={kind}>
-              {t.flowSchedule.linkTypes[kind]}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => void save({ type: next })}
+          options={TYPES.map((kind) => ({ value: kind, label: t.flowSchedule.linkTypes[kind] }))}
+        />
       </label>
       <label className="grid gap-0.5 text-xs text-muted-foreground" title={copy.panel.lagHint}>
         {copy.panel.lag}

@@ -343,6 +343,13 @@ interface GoalsCanvasViewProps {
 
 export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = [] }: Readonly<GoalsCanvasViewProps>) {
   const st = useTranslations();
+  const statusLabels: Record<GoalCard['status'], string> = {
+    'on-track': st('sweep.weldflow.goalsCanvas.onTrack'),
+    'at-risk': st('sweep.weldflow.goalsCanvas.atRisk'),
+    'off-track': st('sweep.weldflow.goalsCanvas.offTrack'),
+    'not-started': st('sweep.weldflow.goalsCanvas.notStarted'),
+    completed: st('sweep.weldflow.goalsCanvas.completed'),
+  };
   const { canWrite } = useProjectPermissions();
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
@@ -426,7 +433,7 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
   const hasDraggedRef = useRef(false);
   const [alignmentGuides, setAlignmentGuides] = useState<AlignmentGuide[]>([]);
   const selectedTimePeriod: string = 'all';
-  const [highlightStatus, setHighlightStatus] = useState<string>('none');
+  const [highlightStatus, setHighlightStatus] = useState<GoalCard['status'] | 'none'>('none');
   const showConnections: boolean = true;
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1553,7 +1560,7 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-1 min-w-0">
               {/* Status Badge */}
-              <TagLabel tag={goal.status.replace('-', ' ')} className="capitalize" />
+              <TagLabel tag={goal.status.replace('-', ' ')} label={statusLabels[goal.status]} />
             </div>
 
             <div className="flex items-center gap-1">
@@ -1907,13 +1914,7 @@ export function GoalsCanvasView({ projectId, initialGoalsData, initialTasks = []
                 "h-8 shadow-none text-sm text-muted-foreground",
                 HIGHLIGHT_BUTTON_CLASSES[highlightStatus],
               )}>
-                {highlightStatus === 'none' ? st('sweep.weldflow.goalsCanvas.highlight') : {
-                  'on-track': st('sweep.weldflow.goalsCanvas.onTrack'),
-                  'at-risk': st('sweep.weldflow.goalsCanvas.atRisk'),
-                  'off-track': st('sweep.weldflow.goalsCanvas.offTrack'),
-                  'not-started': st('sweep.weldflow.goalsCanvas.notStarted'),
-                  'completed': st('sweep.weldflow.goalsCanvas.completed'),
-                }[highlightStatus]}
+                {highlightStatus === 'none' ? st('sweep.weldflow.goalsCanvas.highlight') : statusLabels[highlightStatus]}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48">

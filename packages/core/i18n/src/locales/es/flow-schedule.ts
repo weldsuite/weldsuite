@@ -51,7 +51,7 @@ export const flowSchedule = {
       conflictsDetail: '#{task} empieza antes de lo que permite #{predecessor}',
       unlinked: 'Tareas sin vínculos',
       unlinkedValue: '{count} de {total}',
-      unlinkedDetail: 'No forman parte de la ruta crítica',
+      unlinkedDetail: 'Fuera de la ruta crítica. Las tareas sin fechas no se cuentan.',
       unlinkedNone: 'Todas las tareas están vinculadas',
     },
     chart: {
