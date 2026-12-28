@@ -65,7 +65,6 @@ export const weldvpn = {
     name: 'Naam',
     namePlaceholder: 'Hoofdkantoor',
     addresses: 'Adresbereik',
-    addressesPlaceholder: '192.168.1.0/24',
     addressesHint: 'De adressen van het kantoornetwerk. Is je router 192.168.1.1, dan is het meestal 192.168.1.0/24.',
     addressesError: 'Vul een privé-adresbereik van /16 tot /30 in, zoals 192.168.1.0/24.',
     nameError: 'Vul een naam in.',

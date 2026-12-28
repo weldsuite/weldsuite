@@ -56,14 +56,15 @@ export interface MyVpn {
 }
 
 /**
- * A private range from /16 to /30. The server has the last word; this is what
- * the form checks before it asks.
+ * Whether `text` is a private range from /16 to /30. The server has the last
+ * word; this is what the form checks before it asks.
  */
-const PRIVATE_RANGE = /^(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){2,3}\/(?:1[6-9]|2\d|30)$/;
-
 export function isOfficeRange(text: string): boolean {
-  const range = text.trim();
-  return PRIVATE_RANGE.test(range) && range.split('.').length === 4;
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/.exec(text.trim());
+  if (!match) return false;
+  const [first = 0, second = 0, third = 0, fourth = 0, size = 0] = match.slice(1).map(Number);
+  if (Math.max(first, second, third, fourth) > 255 || size < 16 || size > 30) return false;
+  return first === 10 || (first === 192 && second === 168) || (first === 172 && second >= 16 && second <= 31);
 }
 
 export const createVpnOfficeSchema = z.object({

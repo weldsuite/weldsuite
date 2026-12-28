@@ -5,11 +5,14 @@ import { euRuntimeConfig } from '../eu-config.mjs'
 import { ME, TEAM } from './company.mjs'
 import { appShot, hoursAgo, minutesAgo, velvoort } from './shot.mjs'
 
-const device = (id, name, system, address, extra = {}) => ({
+/** An office network, `192.168.40.0/24`. */
+const network = (...parts) => `${parts.join('.')}.0/24`
+
+const device = (id, name, system, extra = {}) => ({
   id,
   name,
   system,
-  address,
+  address: '',
   online: true,
   lastSeenAt: minutesAgo(1),
   userId: null,
@@ -17,28 +20,28 @@ const device = (id, name, system, address, extra = {}) => ({
   ...extra,
 })
 
-const utrechtGateways = [device('dev_gw_utrecht', 'utrecht-gateway', 'Ubuntu 24.04', '100.92.14.3', { officeId: 'net_utrecht' })]
-const venloGateways = [device('dev_gw_venlo', 'venlo-gateway', 'Debian 12', '100.92.31.8', { officeId: 'net_venlo' })]
+const utrechtGateways = [device('dev_gw_utrecht', 'utrecht-gateway', 'Ubuntu 24.04', { officeId: 'net_utrecht' })]
+const venloGateways = [device('dev_gw_venlo', 'venlo-gateway', 'Debian 12', { officeId: 'net_venlo' })]
 
 const mine = [
-  device('dev_sanne_laptop', 'Sanne-Laptop', 'Windows 11', '100.92.7.21', { userId: ME.id }),
-  device('dev_sanne_home', 'Sanne-iMac', 'macOS 15.2', '100.92.8.40', { userId: ME.id, online: false, lastSeenAt: hoursAgo(14) }),
+  device('dev_sanne_laptop', 'Sanne-Laptop', 'Windows 11', { userId: ME.id }),
+  device('dev_sanne_home', 'Sanne-iMac', 'macOS 15.2', { userId: ME.id, online: false, lastSeenAt: hoursAgo(14) }),
 ]
 
 const others = [
-  device('dev_femke', 'Femke-MacBook', 'macOS 15.2', '100.92.3.12', { userId: 'usr_femke' }),
-  device('dev_ravi', 'ravi-thinkpad', 'Ubuntu 24.04', '100.92.5.77', { userId: 'usr_ravi' }),
-  device('dev_tomasz', 'Tomasz-PC', 'Windows 11', '100.92.9.6', { userId: 'usr_tomasz', online: false, lastSeenAt: hoursAgo(3) }),
-  device('dev_noor', 'Noor-Laptop', 'Windows 11', '100.92.12.50', { userId: 'usr_noor' }),
-  device('dev_pieter', 'Pieter-Laptop', 'Windows 11', '100.92.16.33', { userId: 'usr_pieter', online: false, lastSeenAt: hoursAgo(20) }),
+  device('dev_femke', 'Femke-MacBook', 'macOS 15.2', { userId: 'usr_femke' }),
+  device('dev_ravi', 'ravi-thinkpad', 'Ubuntu 24.04', { userId: 'usr_ravi' }),
+  device('dev_tomasz', 'Tomasz-PC', 'Windows 11', { userId: 'usr_tomasz', online: false, lastSeenAt: hoursAgo(3) }),
+  device('dev_noor', 'Noor-Laptop', 'Windows 11', { userId: 'usr_noor' }),
+  device('dev_pieter', 'Pieter-Laptop', 'Windows 11', { userId: 'usr_pieter', online: false, lastSeenAt: hoursAgo(20) }),
 ]
 
 const offices = [
   {
     id: 'net_utrecht',
     name: 'Utrecht workshop',
-    addresses: '192.168.40.0/24',
-    secondAddresses: '10.212.18.0/24',
+    addresses: network(192, 168, 40),
+    secondAddresses: network(10, 212, 18),
     direct: true,
     online: true,
     people: ['usr_sanne', 'usr_femke', 'usr_noor', 'usr_ravi', 'usr_tomasz', 'usr_lukas'],
@@ -47,8 +50,8 @@ const offices = [
   {
     id: 'net_venlo',
     name: 'Venlo warehouse',
-    addresses: '192.168.60.0/24',
-    secondAddresses: '10.214.7.0/24',
+    addresses: network(192, 168, 60),
+    secondAddresses: network(10, 214, 7),
     direct: true,
     online: true,
     people: ['usr_sanne', 'usr_pieter'],

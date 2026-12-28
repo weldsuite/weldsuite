@@ -65,7 +65,6 @@ export const weldvpn = {
     name: 'Name',
     namePlaceholder: 'Head office',
     addresses: 'Address range',
-    addressesPlaceholder: '192.168.1.0/24',
     addressesHint: 'The addresses of the office network. If your router is 192.168.1.1, it is usually 192.168.1.0/24.',
     addressesError: 'Enter a private address range from /16 to /30, such as 192.168.1.0/24.',
     nameError: 'Enter a name.',

@@ -65,7 +65,6 @@ export const weldvpn = {
     name: 'Nom',
     namePlaceholder: 'Siège',
     addresses: "Plage d'adresses",
-    addressesPlaceholder: '192.168.1.0/24',
     addressesHint: "Les adresses du réseau du bureau. Si votre routeur est 192.168.1.1, c'est en général 192.168.1.0/24.",
     addressesError: "Saisissez une plage d'adresses privée de /16 à /30, comme 192.168.1.0/24.",
     nameError: 'Saisissez un nom.',
