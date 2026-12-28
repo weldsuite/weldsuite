@@ -35,13 +35,13 @@ const config: EntityGridConfig<Row> = {
   enableInlineEditing: true,
 };
 const update = vi.fn((..._args: unknown[]) => Promise.resolve({ success: true }));
-const actions: EntityGridActions<Row> = { onUpdateEntity: update };
+const actions: EntityGridActions<Row> = { onUpdateEntity: update, onDeleteEntity: () => Promise.resolve({ success: true }) };
 
 /** Opens the cell of a company of this size and gives its field. */
 async function edit(size: number | null) {
   const { container } = render(
     <QueryClientProvider client={new QueryClient()}>
-      <GridProvider config={config} entities={[{ id: 'a', name: 'Acme', size }]} actions={actions} gridName="g">
+      <GridProvider config={config} entities={[{ id: 'a', name: 'Acme', size }]} actions={actions}>
         <GridTable />
       </GridProvider>
     </QueryClientProvider>,
