@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { A4, LETTER } from '@weldsuite/docs-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
+import { RecordSearchDialog } from '@/components/record-views/record-search-dialog';
 import { useI18n } from '@/lib/i18n/provider';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { ImageDialog } from './image-dialog';
@@ -23,9 +24,27 @@ export function DocDialogs({ controller }: { controller: DocController }) {
       return <ShortcutsDialog onClose={close} />;
     case 'image':
       return <ImageDialog controller={controller} onClose={close} />;
+    case 'record':
+      return <RecordDialog controller={controller} onClose={close} />;
     default:
       return null;
   }
+}
+
+/** Finds a record and puts it in the text as a chip. */
+function RecordDialog({ controller, onClose }: Readonly<{ controller: DocController; onClose: () => void }>) {
+  const { t } = useI18n();
+  return (
+    <RecordSearchDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      strings={t.welddocs.records}
+      onPick={(ref) => {
+        onClose();
+        controller.insertRecord(ref);
+      }}
+    />
+  );
 }
 
 const CM = 72 / 2.54;

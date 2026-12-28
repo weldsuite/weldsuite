@@ -19,7 +19,7 @@ import { BoardController, peerRoster } from '../editor/model/board-controller';
 import { boardsQueryKey, useBoardMutations } from '../store/use-board-store';
 import { useImageLoader, useUploadFile, useUploadImage } from '../use-board-files';
 import { BackLink, MissingBoard } from './board-chrome';
-import { useRecordViews } from './records';
+import { useBoardRecords } from './records';
 import { FollowBanner, PeerAvatars } from './peer-avatars';
 import { WeldBoardSkeleton } from '../skeletons';
 import { publicLink } from '@/lib/workspace-url-rewrite';
@@ -208,7 +208,7 @@ export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrum
 
   const projectId = record.data?.projectId ?? null;
   const extension = useMemo(() => (controller && extend ? extend(controller, { boardId, projectId, mode, name, peers }) : {}), [controller, extend, boardId, projectId, mode, name, peers]);
-  const records = useRecordViews(controller, boardId);
+  const records = useBoardRecords(controller, boardId);
   const savedColors = useWeldboardColors();
 
   const missing = gone || (isApiError(record.error) && (record.error.status === 404 || record.error.status === 403));

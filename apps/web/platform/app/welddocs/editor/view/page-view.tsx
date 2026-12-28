@@ -2,15 +2,19 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { toast } from 'sonner';
 import { caretRect, headerSection, isCollapsed, isSafeLink, pageDisplay, selectionRects, type DisplayItem, type PageLayout } from '@weldsuite/docs-engine';
 import { useI18n } from '@/lib/i18n/provider';
+import { publicLink } from '@/lib/workspace-url-rewrite';
 import { DocContextMenu } from '../context-menu';
+import { ChipBubble } from '../chip-bubble';
 import { ImageOverlay } from '../image-overlay';
+import { LiveBlocks } from '../live-blocks';
 import { LinkBubble, LinkEditor } from '../link-popover';
 import type { DocController } from '../model/doc-controller';
 import { PX_PER_PT, canvasLayout } from '../model/canvas-layout';
 import { FRAGMENT_TYPE, pastedImages } from '../model/clipboard';
 import { useInsertImageFile } from '../use-insert-image-file';
-import { selectedImage } from '../model/image-actions';
+import { selectedImage, selectedLive } from '../model/image-actions';
 import { handleKey } from '../model/keyboard';
+import { recordPath } from '../model/records';
 import { PageContent } from './page-content';
 import { ColumnHandles } from './table-handles';
 
@@ -203,7 +207,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
     // Double click in an empty top or bottom margin opens the header or footer.
     if (e.detail === 2 && openHeaderOrFooter(controller, pages[pageIndex]!, pageIndex, at.y)) return;
     if ((e.metaKey || e.ctrlKey) && e.detail === 1 && openLink(controller, at)) return;
-    if (e.detail === 1 && !e.shiftKey && selectImage(controller, at)) return;
+    if (e.detail === 1 && !e.shiftKey && selectObject(controller, at)) return;
     controller.clickAt(at.page, at.x, at.y, { extend: e.shiftKey, detail: e.detail });
     if (e.detail > 1) return;
     dragging.current = true;
@@ -217,7 +221,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
     e.preventDefault();
     inputRef.current?.focus({ preventScroll: true });
     const at = pageAt(e.clientX, e.clientY);
-    if (at && !selectImage(controller, at) && !insideSelection(controller, at)) controller.clickAt(at.page, at.x, at.y);
+    if (at && !selectObject(controller, at) && !insideSelection(controller, at)) controller.clickAt(at.page, at.x, at.y);
     controller.openContextMenu({ x: e.clientX, y: e.clientY });
   };
 
@@ -299,6 +303,14 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
   const linkKey = caretLink ? `${controller.selection.story}:${controller.selection.head}:${caretLink.url}` : null;
   const showLinkBubble = !!caretLink && !!caretPx && linkKey !== dismissedLink;
 
+  // The record chip that is selected, for its bubble.
+  const picked = controller.dialog || controller.contextMenu || !controller.liveAvailable ? null : controller.chipAtSelection();
+  const chipKey = picked ? `chip:${controller.selection.story}:${picked.pos}` : null;
+  const chip = picked && chipKey !== dismissedLink ? picked : null;
+  const chipRect = chip ? rects[0] : undefined;
+  const chipPage = chipRect && pages[chipRect.page];
+  const chipPx = chipRect && chipPage ? { left: pageLeft(chipPage) + chipRect.x * scale, top: tops[chipRect.page]! + chipRect.y * scale, height: chipRect.height * scale } : null;
+
   return (
     <div className="relative" style={{ height: totalHeight, width: Math.max(canvas.width, 0) }} onKeyDownCapture={onKeyDownCapture}>
       {visible.map((index) => {
@@ -354,6 +366,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
       {showLinkBubble && caretLink && caretPx && (
         <LinkBubble controller={controller} at={caretPx} url={caretLink.url} onDismiss={() => setDismissedLink(linkKey)} />
       )}
+      {chip && caretPx && <ChipBubble controller={controller} at={chipPx ?? caretPx} chip={chip.chip} onDismiss={() => setDismissedLink(chipKey)} />}
       {/* Kept at the caret for the browser's input methods; it takes no clicks,
           or the second click of a double click lands on it instead of the page. */}
       <textarea
@@ -413,8 +426,14 @@ function openHeaderOrFooter(controller: DocController, page: PageLayout, pageInd
   return false;
 }
 
-/** Ctrl+click: follows the link under the pointer (not the caret's): to a bookmark in the document, or a safe web address. */
+/** Ctrl+click: opens the record of the chip under the pointer, or follows the link (not the caret's): to a bookmark in the document, or a safe web address. */
 function openLink(controller: DocController, at: PagePoint): boolean {
+  const chip = controller.liveAvailable ? controller.chipAt(at.page, at.x, at.y) : null;
+  if (chip) {
+    const path = recordPath(chip.chip);
+    if (path) window.open(publicLink(path), '_blank', 'noopener,noreferrer');
+    return !!path;
+  }
   const url = controller.linkAt(at.page, at.x, at.y);
   if (!url || !isSafeLink(url)) return false;
   if (url.startsWith('#')) return controller.goToAnchor(url.slice(1));
@@ -422,11 +441,11 @@ function openLink(controller: DocController, at: PagePoint): boolean {
   return true;
 }
 
-/** A click on an image selects it (its object character). */
-function selectImage(controller: DocController, at: PagePoint): boolean {
-  const img = controller.imageAt(at.page, at.x, at.y);
-  if (!img) return false;
-  controller.setSelection({ story: img.story, anchor: img.pos, head: img.pos + 1 });
+/** A click on an image, a live block or a record chip selects it (its object character). */
+function selectObject(controller: DocController, at: PagePoint): boolean {
+  const hit = controller.boxAt(at.page, at.x, at.y) ?? controller.chipAt(at.page, at.x, at.y);
+  if (!hit) return false;
+  controller.setSelection({ story: hit.story, anchor: hit.pos, head: hit.pos + 1 });
   return true;
 }
 
@@ -556,9 +575,11 @@ function PageBox({
   const draftOnSelection = !!draft && draft.story === controller.selection.story && draft.anchor === controller.selection.anchor && draft.head === controller.selection.head;
   const headerParts = useMemo(() => (editingHeader ? splitHeaderItems(items) : null), [editingHeader, items]) ?? { area: [], rest: items };
   const bg = page.section.background ?? '#ffffff';
-  // The selected image, if it is drawn on this page.
+  // The selected image or live block, if it is drawn on this page.
   const target = selectedImage(controller);
   const imageItem = target ? items.find((i) => i.kind === 'image' && i.story === target.story && i.pos === target.pos) : undefined;
+  const live = selectedLive(controller);
+  const liveHere = !!live && items.some((i) => i.kind === 'live' && i.story === live.story && i.pos === live.pos);
   return (
     <div
       ref={refCallback}
@@ -589,10 +610,12 @@ function PageBox({
         <PeerMarks controller={controller} pageIndex={index} />
         {/* The text a comment is being written about shows in the comment's yellow alone. */}
         {!imageItem &&
+          !liveHere &&
           !draftOnSelection &&
           selection.map((r, i) => (
             <div key={`s${i}`} className="pointer-events-none absolute" style={{ left: `${r.x}pt`, top: `${r.y}pt`, width: `${r.width}pt`, height: `${r.height}pt`, background: 'rgba(66,133,244,0.3)' }} />
           ))}
+        <LiveBlocks controller={controller} items={items} selected={liveHere ? live : null} ptPerPx={1 / scale} />
         <ColumnHandles controller={controller} pageIndex={index} ptPerPx={1 / scale} label={labels.resizeColumn} />
         {imageItem?.kind === 'image' && target && <ImageOverlay controller={controller} item={imageItem} target={target} ptPerPx={1 / scale} />}
       </div>

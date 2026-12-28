@@ -6,6 +6,7 @@
  * fits the document (positions in range, ids free) is `validateOp`'s job.
  */
 
+import { LIVE_OBJECT_TYPES } from '../model/objects';
 import { isSafeLink } from '../model/styles';
 
 type Check = (v: unknown) => boolean;
@@ -209,6 +210,7 @@ const OBJECT_FIELDS: Record<string, Record<string, Check>> = {
   hr: {},
   field: { field: oneOf('page', 'pages', 'date', 'title', 'pageRef'), format: str(100), ref: str() },
   chip: { type: str(100), ref: str(), label: str(1000, 0) },
+  live: { id: str(), type: oneOf(...LIVE_OBJECT_TYPES), source: str(1000, 0), height: num(1, 5000) },
   equation: { latex: str(20_000) },
 };
 const OBJECT_REQUIRED: Record<string, string[]> = {
@@ -218,6 +220,7 @@ const OBJECT_REQUIRED: Record<string, string[]> = {
   footnote: ['id'],
   field: ['field'],
   chip: ['type', 'ref', 'label'],
+  live: ['id', 'type', 'source', 'height'],
   equation: ['latex'],
 };
 
@@ -229,9 +232,9 @@ export function isObjectData(v: unknown): boolean {
 /** Any patchable object field (which ones apply depends on the object's kind; `kind` and `id` never do). */
 const isObjectPatch = patchOf(
   Object.fromEntries(
-    Object.values(OBJECT_FIELDS)
-      .flatMap((fields) => Object.entries(fields))
-      .filter(([k]) => k !== 'id'),
+    Object.entries(OBJECT_FIELDS)
+      // A live block's type is fixed (a chip's is not).
+      .flatMap(([kind, fields]) => Object.entries(fields).filter(([k]) => k !== 'id' && !(kind === 'live' && k === 'type'))),
   ),
 );
 

@@ -13,7 +13,7 @@ import { ContentBuilder, type Fragment, type TableCellInput } from '../model/bui
 import type { Content } from '../model/content';
 import { BUILT_IN_STYLES, bulletList, checkList, numberedList } from '../model/defaults';
 import { newId } from '../model/ids';
-import type { CellProps, ObjectData } from '../model/objects';
+import { LIVE_OBJECT_TYPES, isRecordChip, type CellProps, type ObjectData } from '../model/objects';
 import { resolveText } from '../model/resolve';
 import type { ListDef, ListFormat, NamedStyle, ParaProps, TextStyle } from '../model/styles';
 import { isEmptyObject, isSafeLink } from '../model/styles';
@@ -209,7 +209,15 @@ class Converter {
     }
 
     if (el.attrs['data-weld-chip'] !== undefined) {
-      this.items.push({ kind: 'object', data: { kind: 'chip', type: el.attrs['data-weld-chip'] || 'link', ref: el.attrs['data-ref'] ?? '', label: textOf(el) }, style: ctx.text });
+      const type = el.attrs['data-weld-chip'] || 'link';
+      // A record's name is read live, never kept in the document.
+      this.items.push({ kind: 'object', data: { kind: 'chip', type, ref: el.attrs['data-ref'] ?? '', label: isRecordChip({ type }) ? '' : textOf(el) }, style: ctx.text });
+      return;
+    }
+    const live = LIVE_OBJECT_TYPES.find((type) => type === el.attrs['data-weld-live']);
+    if (live) {
+      const height = clamp(Number(el.attrs['data-height']) || 240, 1, 5000);
+      this.items.push({ kind: 'object', data: { kind: 'live', id: this.reader.makeId(), type: live, source: (el.attrs['data-source'] ?? '').slice(0, 1000), height }, style: {} });
       return;
     }
     if (el.attrs['data-weld-equation'] !== undefined) {

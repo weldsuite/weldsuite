@@ -21,7 +21,7 @@ export interface TextAnchor {
   height: number;
 }
 
-function Anchor({ at }: Readonly<{ at: TextAnchor }>) {
+export function Anchor({ at }: Readonly<{ at: TextAnchor }>) {
   return (
     <PopoverAnchor asChild>
       <div aria-hidden className="pointer-events-none absolute w-px" style={{ left: at.left, top: at.top, height: at.height }} />
