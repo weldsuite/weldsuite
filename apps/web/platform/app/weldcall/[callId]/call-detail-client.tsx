@@ -1,4 +1,5 @@
 
+import { formatPhoneNumber } from '@/lib/phone-format';
 import { useState } from 'react';
 import Markdown from 'react-markdown';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -40,18 +41,6 @@ export interface Transcription {
 interface CallDetailClientProps {
   call: VoipCall;
   transcription?: Transcription | null;
-}
-
-function formatPhoneNumber(number: string): string {
-  if (!number) return '';
-  const cleaned = number.replace(/[^\d+]/g, '');
-  if (cleaned.startsWith('+') && cleaned.length > 7) {
-    const countryCode = cleaned.slice(0, cleaned.length > 12 ? 3 : 2);
-    const rest = cleaned.slice(countryCode.length);
-    const groups = rest.match(/.{1,4}/g) || [];
-    return `${countryCode} ${groups.join(' ')}`;
-  }
-  return number;
 }
 
 function normalizeTranscription(transcription?: Transcription | null, speakerFallback = 'Speaker'): TranscriptionData | null {

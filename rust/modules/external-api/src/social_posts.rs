@@ -12,6 +12,7 @@ use weldsuite_catalogs::entity_events::{
     SOCIAL_APPROVAL_CREATED, SOCIAL_POST_CREATED, SOCIAL_POST_DELETED, SOCIAL_POST_UPDATED,
 };
 use weldsuite_core_domain::social_approval::{self, Approval};
+use weldsuite_core_domain::social_release;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::id::generate_id;
 use weldsuite_schema::master::workspaces;
@@ -129,6 +130,7 @@ async fn create_post(State(state): S, caller: Caller, headers: HeaderMap, body: 
             .unwrap_or(json!([])),
     );
     values.insert("createdByUserId".into(), json!(caller.session.actor()));
+    social_release::by_api(&mut values, &Value::Null);
     let row = SOCIAL_POSTS
         .insert(
             &caller.db,
@@ -175,6 +177,7 @@ async fn update_post(
     let actor = caller.session.actor().to_owned();
     let approval =
         social_approval::settle(&caller.db, org.as_deref(), &actor, &mut values, &existing).await?;
+    social_release::by_api(&mut values, &existing);
     let row = SOCIAL_POSTS
         .patch(
             &caller.db,

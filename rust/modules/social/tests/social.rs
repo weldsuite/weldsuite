@@ -43,6 +43,7 @@ fn social() -> Option<Social> {
 fn api(events: &Events, person: &Person) -> Api {
     let state = SocialState {
         events: events.publisher(),
+        publishing: None,
     };
     person.calls(weldsuite_social::router(state, &gate()))
 }

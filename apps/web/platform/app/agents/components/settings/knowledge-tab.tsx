@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BookOpen, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Input } from '@weldsuite/ui/components/input';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { getTranslations } from '@/lib/i18n';
@@ -17,24 +18,23 @@ import {
 } from '@/hooks/queries/use-agent-parity-queries';
 import { errorMessage } from '../chat/labels';
 import { SettingsSection } from './general-tab';
+import { EMPTY_SKILL, type SettingsDrafts } from './settings-drafts';
 
-function Skills({ agentId }: Readonly<{ agentId: string }>) {
+function Skills({ agentId, drafts }: Readonly<{ agentId: string; drafts: SettingsDrafts }>) {
   const t = getTranslations('common').agents.detail.parity;
   const skills = useAgentSkills(agentId);
   const create = useCreateAgentSkill(agentId);
   const disable = useDisableAgentSkill(agentId);
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
-  const [instructions, setInstructions] = useState('');
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
+  const { skill: draft, setSkill: setDraft } = drafts;
+  const { name, instructions } = draft ?? EMPTY_SKILL;
   const valid = name.trim().length >= 2 && instructions.trim().length >= 20;
   const list = skills.data ?? [];
 
   const save = async () => {
     try {
       await create.mutateAsync({ name: name.trim(), instructions: instructions.trim() });
-      setName('');
-      setInstructions('');
-      setAdding(false);
+      setDraft(null);
       toast.success(t.skills.saved);
     } catch (err) {
       toast.error(errorMessage(err, t.actionFailed));
@@ -44,7 +44,7 @@ function Skills({ agentId }: Readonly<{ agentId: string }>) {
   return (
     <SettingsSection title={t.skills.title} description={t.skills.hint}>
       {skills.isError && <p className="text-xs text-destructive">{t.loadFailed}</p>}
-      {!skills.isLoading && list.length === 0 && !adding && (
+      {!skills.isLoading && list.length === 0 && !draft && (
         <p className="text-sm text-muted-foreground">{t.skills.empty}</p>
       )}
       <div className="space-y-1.5">
@@ -57,7 +57,7 @@ function Skills({ agentId }: Readonly<{ agentId: string }>) {
               aria-label={t.skills.disable}
               title={t.skills.disable}
               disabled={disable.isPending}
-              onClick={() => disable.mutate(skill.id, { onError: (err) => toast.error(errorMessage(err, t.actionFailed)) })}
+              onClick={() => setRemoving({ id: skill.id, name: skill.name })}
               className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
             >
               <X className="h-3.5 w-3.5" />
@@ -65,17 +65,17 @@ function Skills({ agentId }: Readonly<{ agentId: string }>) {
           </div>
         ))}
       </div>
-      {adding ? (
+      {draft ? (
         <div className="space-y-2 rounded-xl border bg-muted/30 p-3.5">
-          <Input placeholder={t.skills.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          <Input placeholder={t.skills.namePlaceholder} value={name} onChange={(e) => setDraft({ name: e.target.value, instructions })} autoFocus />
           <Textarea
             placeholder={t.skills.instructionsPlaceholder}
             value={instructions}
-            onChange={(e) => setInstructions(e.target.value)}
+            onChange={(e) => setDraft({ name, instructions: e.target.value })}
             rows={4}
           />
           <div className="flex justify-end gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>
+            <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
               {getTranslations('common').agents.actions.cancel}
             </Button>
             <Button size="sm" disabled={!valid || create.isPending} onClick={() => void save()}>
@@ -84,21 +84,39 @@ function Skills({ agentId }: Readonly<{ agentId: string }>) {
           </div>
         </div>
       ) : (
-        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setAdding(true)}>
+        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setDraft(EMPTY_SKILL)}>
           <Plus className="h-3.5 w-3.5" />
           {t.skills.add}
         </Button>
       )}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        variant="destructive"
+        title={t.skills.removeTitle.replace('{name}', removing?.name ?? '')}
+        description={t.skills.removeDescription}
+        confirmLabel={t.skills.disable}
+        onConfirm={async () => {
+          if (!removing) return;
+          try {
+            await disable.mutateAsync(removing.id);
+            setRemoving(null);
+          } catch (err) {
+            toast.error(errorMessage(err, t.actionFailed));
+          }
+        }}
+      />
     </SettingsSection>
   );
 }
 
-function Memory({ agentId }: Readonly<{ agentId: string }>) {
+function Memory({ agentId, drafts }: Readonly<{ agentId: string; drafts: SettingsDrafts }>) {
   const t = getTranslations('common').agents.detail.parity;
   const memories = useAgentMemories(agentId);
   const create = useCreateAgentMemory(agentId);
   const remove = useDeleteAgentMemory(agentId);
-  const [content, setContent] = useState('');
+  const [forgetting, setForgetting] = useState<{ id: string; content: string } | null>(null);
+  const { memory: content, setMemory: setContent } = drafts;
   const list = memories.data ?? [];
   const onError = (err: unknown) => toast.error(errorMessage(err, t.actionFailed));
 
@@ -121,7 +139,7 @@ function Memory({ agentId }: Readonly<{ agentId: string }>) {
                 aria-label={t.memory.delete}
                 title={t.memory.delete}
                 disabled={remove.isPending}
-                onClick={() => remove.mutate(memory.id, { onError })}
+                onClick={() => setForgetting({ id: memory.id, content: memory.content })}
                 className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
               >
                 <X className="h-3.5 w-3.5" />
@@ -143,15 +161,32 @@ function Memory({ agentId }: Readonly<{ agentId: string }>) {
           {t.memory.save}
         </Button>
       </form>
+      <ConfirmDialog
+        open={forgetting !== null}
+        onOpenChange={(open) => !open && setForgetting(null)}
+        variant="destructive"
+        title={t.memory.deleteTitle}
+        description={<span className="line-clamp-4 break-words">{forgetting?.content}</span>}
+        confirmLabel={t.memory.delete}
+        onConfirm={async () => {
+          if (!forgetting) return;
+          try {
+            await remove.mutateAsync(forgetting.id);
+            setForgetting(null);
+          } catch (err) {
+            onError(err);
+          }
+        }}
+      />
     </SettingsSection>
   );
 }
 
-export function KnowledgeTab({ agentId }: Readonly<{ agentId: string }>) {
+export function KnowledgeTab({ agentId, drafts }: Readonly<{ agentId: string; drafts: SettingsDrafts }>) {
   return (
     <div className="space-y-8">
-      <Skills agentId={agentId} />
-      <Memory agentId={agentId} />
+      <Skills agentId={agentId} drafts={drafts} />
+      <Memory agentId={agentId} drafts={drafts} />
     </div>
   );
 }

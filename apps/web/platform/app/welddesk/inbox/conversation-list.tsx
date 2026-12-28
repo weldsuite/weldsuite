@@ -160,7 +160,7 @@ export function ConversationList({
   const t = getTranslations('deskInbox2');
   const { data: options } = useDeskAttributeOptions();
   const combinedFilters: DeskConversationFilters = { ...filters, ...ticketFilters, state };
-  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useDeskConversations(
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useDeskConversations(
     combinedFilters,
     sort,
   );
@@ -337,6 +337,7 @@ export function ConversationList({
       startAtSelected
       header={header}
       error={isError ? t.list.loadError : null}
+      onRetry={() => void refetch()}
       isLoading={isLoading}
       emptyMessage={t.list.empty}
       footer={

@@ -36,13 +36,13 @@ import {
   useRequestCountry,
   useSignUpOptions,
 } from '@/hooks/use-onboarding';
-import { getAppIcon, getAppName, isHiddenFromOnboarding } from '@/lib/apps/app-registry';
+import { getAppIcon, getAppName, isHiddenFromOnboarding, resolveAppCode } from '@/lib/apps/app-registry';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { setPendingOrganization } from '@/lib/pending-organization';
 import { workspacePath } from '@/lib/workspace-url';
 
-/** Apps pre-selected when the dialog opens. Mirrors the backend default set. */
-const DEFAULT_SELECTED_APPS = ['crm', 'projects', 'task', 'mail', 'helpdesk'];
+/** Apps pre-selected when the dialog opens, by canonical code. */
+const DEFAULT_SELECTED_APPS: ReadonlySet<string> = new Set(['weldcrm', 'weldflow', 'weldconnect', 'weldmail', 'welddesk']);
 
 type ProvisioningStepStatus = 'pending' | 'in_progress' | 'completed';
 
@@ -154,8 +154,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
   const selectedApps = React.useMemo(() => {
     if (chosenApps) return chosenApps;
     if (isPersonal && personalOffer) return personalStartingApps(visibleApps, personalOffer);
-    const availableCodes = new Set(visibleApps.map((app) => app.code));
-    return DEFAULT_SELECTED_APPS.filter((code) => availableCodes.has(code));
+    return visibleApps.map((app) => app.code).filter((code) => DEFAULT_SELECTED_APPS.has(resolveAppCode(code)));
   }, [chosenApps, isPersonal, personalOffer, visibleApps]);
   const canCreate =
     Boolean(name) &&

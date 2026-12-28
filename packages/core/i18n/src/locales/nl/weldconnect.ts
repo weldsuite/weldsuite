@@ -2655,6 +2655,13 @@ export const weldconnect = {
     // PostChatMessageForm required-field labels (flat, read by validation.ts)
     chatChannel: 'Kanaal',
     chatMessage: 'Bericht',
+    githubRepository: 'Repository',
+    githubIssueNumber: 'Issue-/PR-nummer',
+    spreadsheet: 'Spreadsheet',
+    columnValues: 'Kolomwaarden',
+    sheetRow: 'Rijnummer of zoekkolom',
+    eventStart: 'Start',
+    eventEnd: 'Einde',
     assignmentStrategy: 'Toewijzingsstrategie',
     strategies: {
       specific_agent: 'Specifieke agent',

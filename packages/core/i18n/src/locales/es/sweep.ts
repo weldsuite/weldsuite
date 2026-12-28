@@ -546,6 +546,10 @@ export const sweep = {
       deleteDescription: 'Este mensaje se eliminará de forma permanente para todos. Esta acción no se puede deshacer.',
       deleteTitle: '¿Eliminar mensaje?',
       reactionFailed: 'No se pudo añadir la reacción',
+      bookmarkFailed: 'No se pudo guardar el mensaje',
+      unbookmarkFailed: 'No se pudo quitar el mensaje guardado',
+      markUnreadFailed: 'No se pudo marcar como no leído',
+      draftDeleteFailed: 'No se pudo eliminar el borrador',
     },
     recordChats: {
       follow: 'Seguir',

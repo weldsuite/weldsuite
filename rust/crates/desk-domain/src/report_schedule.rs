@@ -107,6 +107,55 @@ fn zoned_instant(day_start: i64, hour: i64, zone: &TimeZone) -> Option<i64> {
     Some(earliest.unwrap_or(wall - before))
 }
 
+/// The time zone the reports count their days, weeks and hours in: the
+/// workspace's own (`workspace_settings.timezone`), UTC when it has none or
+/// one the IANA database does not know.
+#[derive(Debug, Clone)]
+pub struct ReportZone {
+    /// The IANA name, which PostgreSQL knows too.
+    name: String,
+    zone: TimeZone,
+}
+
+impl Default for ReportZone {
+    fn default() -> Self {
+        Self {
+            name: "UTC".to_owned(),
+            zone: TimeZone::UTC,
+        }
+    }
+}
+
+impl ReportZone {
+    /// The zone of that IANA name, else UTC.
+    pub fn of(name: Option<&str>) -> Self {
+        name.map(str::trim)
+            .filter(|name| !name.is_empty())
+            .and_then(|name| TimeZone::get(name).ok())
+            .and_then(|zone| {
+                let name = zone.iana_name()?.to_owned();
+                Some(Self { name, zone })
+            })
+            .unwrap_or_default()
+    }
+
+    /// The IANA name.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// The zone's wall clock at `instant`, read back as if it were UTC.
+    pub fn wall_clock(&self, instant: i64) -> i64 {
+        wall_clock_as_utc(instant, &self.zone).unwrap_or(instant)
+    }
+
+    /// The instant at which the local day that starts at `day_start` (a
+    /// UTC-midnight time value) begins in the zone.
+    pub fn day_start(&self, day_start: i64) -> i64 {
+        zoned_instant(day_start, 0, &self.zone).unwrap_or(day_start)
+    }
+}
+
 /// `getUTCDay()` of a UTC-midnight time value: 0 = Sunday.
 fn weekday(day_start: i64) -> i64 {
     // 1970-01-01 was a Thursday.

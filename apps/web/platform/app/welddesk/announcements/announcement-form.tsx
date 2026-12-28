@@ -169,12 +169,12 @@ export function AnnouncementForm({ announcement }: Readonly<AnnouncementFormProp
             <>
               {dirty && <span className="text-sm text-muted-foreground">{t.common.unsavedChanges.badge}</span>}
               {announcement && canDelete && (
-                <Button type="button" variant="outline" onClick={() => setConfirmDelete(true)}>
+                <Button type="button" variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>
                   <Trash className="mr-1.5 h-4 w-4" />
                   {a.delete}
                 </Button>
               )}
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" size="sm" disabled={saving}>
                 {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                 {saving ? a.saving : submitLabel}
               </Button>

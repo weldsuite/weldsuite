@@ -74,6 +74,21 @@ describe('VersionHistorySheet', () => {
     await waitFor(() => expect(create).toHaveBeenCalledWith({ pageId: 'kpag_1', label: 'Draft' }));
   });
 
+  it('saves one version when Enter is pressed twice', async () => {
+    let finish = () => {};
+    create.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
+    renderSheet();
+    const input = screen.getByLabelText(t.createLabel);
+    fireEvent.change(input, { target: { value: 'Draft' } });
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    finish();
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(t.createSuccess));
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
   it('offers a retry when the versions do not load', () => {
     state = { isLoading: false, isError: true };
     renderSheet(false);

@@ -9,8 +9,8 @@
 //! Read-only, so no entity events. Like the other reports (ADR DESK-011) the
 //! statements are the worker's, text for text: every number is computed and
 //! rounded in SQL against one `now`, bound as text and cast with
-//! `::timestamp` like Drizzle does. Durations are whole seconds; "today" is
-//! the current UTC day; merged duplicates are never counted.
+//! `::timestamp` like Drizzle does. Durations are whole seconds; days and hours
+//! are the workspace's own time zone's; merged duplicates are never counted.
 
 use axum::extract::RawQuery;
 use axum::response::{IntoResponse, Response};
@@ -24,8 +24,8 @@ use weldsuite_kit::validation::js_trim;
 use weldsuite_schema::tenant::{desk_phone_routes, helpdesk_departments, voip_calls};
 
 use super::reports::{
-    self, Binds, Period, Unit, date_key, day_of, float_or_null, get, int, int_or_null, iso_of,
-    opt_int, overview_unit, pair, period_of, previous_of, range_of, rows, trunc,
+    self, Binds, Period, Unit, date_key, float_or_null, get, int, int_or_null, iso_of, moment_of,
+    opt_int, overview_unit, pair, period_of, previous_of, range_of, rows, zone_of,
 };
 use crate::js::query_param;
 use crate::{Caller, Refusal};
@@ -61,7 +61,8 @@ async fn team_exists(db: &PgPool, team_id: &str) -> Result<bool, DbErr> {
 /// `deskWallboard(db, now, teamId)`.
 #[allow(clippy::too_many_lines)] // one statement per block of the wallboard
 async fn wallboard(db: &PgPool, now: i64, team_id: Option<&str>) -> Result<Value, DbErr> {
-    let today = period_of("today", now, None);
+    let zone = zone_of(db).await?;
+    let today = period_of("today", now, None, &zone);
 
     let mut binds = Binds::default();
     let now_at = binds.ts(now);
@@ -106,9 +107,9 @@ async fn wallboard(db: &PgPool, now: i64, team_id: Option<&str>) -> Result<Value
         format!("and c.department_id = {}", binds.text(id))
     });
     let since = [
-        binds.ts(today.start),
-        binds.ts(today.start),
-        binds.ts(today.start),
+        binds.ts(today.starts_at()),
+        binds.ts(today.starts_at()),
+        binds.ts(today.starts_at()),
     ];
     let today_sql = format!(
         "select
@@ -177,7 +178,7 @@ async fn wallboard(db: &PgPool, now: i64, team_id: Option<&str>) -> Result<Value
     let call_team = team_id.map_or_else(String::new, |id| {
         format!("and v.department_id = {}", binds.text(id))
     });
-    let since = binds.ts(today.start);
+    let since = binds.ts(today.starts_at());
     let call_sql = format!(
         "select
           count(*) filter (where v.agent_answered_at is null and v.ended_at is null and v.outcome is null)::int as waiting,
@@ -302,7 +303,7 @@ const ANSWERED_WITH_HANDLE: &str =
     "v.outcome = 'answered' and v.agent_answered_at is not null and v.ended_at is not null";
 const ABANDONED_WITH_WAIT: &str = "v.outcome = 'abandoned' and v.ended_at is not null";
 
-/// The first day a call waited, for `all_time`.
+/// The first moment a call waited, for `all_time`.
 async fn first_call(db: &PgPool) -> Result<Option<i64>, DbErr> {
     let first: Option<Option<PrimitiveDateTime>> = voip_calls::Entity::find()
         .select_only()
@@ -310,13 +311,13 @@ async fn first_call(db: &PgPool) -> Result<Option<i64>, DbErr> {
         .into_tuple()
         .one(&orm(db))
         .await?;
-    Ok(first.flatten().map(day_of))
+    Ok(first.flatten().map(moment_of))
 }
 
 /// `kpiColumns(period, suffix)`: the KPI aggregates of one period, as SQL
 /// select items suffixed `_<suffix>`. Every `${within}` is its own pair of
 /// binds, as in the worker's statement.
-fn kpi_columns(binds: &mut Binds, period: Period, s: &str) -> String {
+fn kpi_columns(binds: &mut Binds, period: Period<'_>, s: &str) -> String {
     let mut within = || binds.in_period(ENTERED, period);
     let offered = within();
     let answered = within();
@@ -357,15 +358,16 @@ async fn phone_report(db: &PgPool, range: Option<&str>, now: i64) -> Result<Valu
     } else {
         None
     };
-    let period = period_of(range, now, first);
+    let zone = zone_of(db).await?;
+    let period = period_of(range, now, first, &zone);
     let previous = previous_of(period);
     let unit = overview_unit(period);
 
     let mut binds = Binds::default();
     let current = kpi_columns(&mut binds, period, "cur");
     let before = kpi_columns(&mut binds, previous, "prev");
-    let since = binds.ts(previous.start);
-    let until = binds.ts(period.end);
+    let since = binds.ts(previous.starts_at());
+    let until = binds.ts(period.ends_at());
     let totals_sql = format!(
         "select {current}, {before}
         from voip_calls v
@@ -375,6 +377,7 @@ async fn phone_report(db: &PgPool, range: Option<&str>, now: i64) -> Result<Valu
 
     let mut binds = Binds::default();
     let buckets = binds.buckets(unit, period);
+    let bucket = binds.trunc(unit, ENTERED, period);
     let within = binds.in_period(ENTERED, period);
     let series_sql = format!(
         "with {buckets},
@@ -390,8 +393,7 @@ async fn phone_report(db: &PgPool, range: Option<&str>, now: i64) -> Result<Valu
           coalesce(c.offered, 0) as offered, coalesce(c.answered, 0) as answered,
           coalesce(c.missed, 0) as missed, coalesce(c.abandoned, 0) as abandoned
         from buckets b left join calls c on c.bucket = b.bucket
-        order by b.bucket",
-        bucket = trunc(unit, ENTERED),
+        order by b.bucket"
     );
     let series_rows = rows(db, &series_sql, binds).await?;
 
@@ -429,10 +431,11 @@ async fn phone_report(db: &PgPool, range: Option<&str>, now: i64) -> Result<Valu
     let team_rows = rows(db, &team_sql, binds).await?;
 
     let mut binds = Binds::default();
+    let entered = binds.local(ENTERED, period);
     let within = binds.in_period(ENTERED, period);
     let hour_sql = format!(
         "with calls as (
-          select extract(hour from {ENTERED})::int as hour,
+          select extract(hour from {entered})::int as hour,
             count(*)::int as offered,
             count(*) filter (where {OUTCOME_ANSWERED})::int as answered
           from voip_calls v where {within} group by 1

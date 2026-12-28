@@ -331,6 +331,18 @@ describe('ProductDialog · optional fields and errors', () => {
     expect(mutations.create.mock.calls[0]?.[0]).toMatchObject({ currency: 'GBP' });
   });
 
+  it('prices a new product in EUR when the workspace has no legal entity', async () => {
+    defaults.currency = null;
+    const user = userEvent.setup();
+    open();
+    expect(screen.getByLabelText('Currency')).toHaveValue('EUR');
+    await user.type(screen.getByLabelText('Name'), 'Mug');
+    await user.click(screen.getByRole('button', { name: 'Create' }));
+
+    await waitFor(() => expect(mutations.create).toHaveBeenCalledTimes(1));
+    expect(mutations.create.mock.calls[0]?.[0]).toMatchObject({ currency: 'EUR' });
+  });
+
   it('says what is wrong instead of silently refusing to save', async () => {
     const user = userEvent.setup();
     open();

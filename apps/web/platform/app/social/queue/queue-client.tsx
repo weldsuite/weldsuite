@@ -11,6 +11,7 @@ import { useSocialPosts, useUpdateSocialPost } from '@/hooks/queries/use-social-
 import { ComposerDialog } from '@/app/social/components/composer-dialog';
 import type { SocialPost } from '@weldsuite/app-api-client/domains/social';
 import { SocialQueueSkeleton } from '../skeletons';
+import { PublishOutcomes } from './publish-outcomes';
 
 // The composer dialog also reads `accountIds`, not yet reflected in the
 // shared SocialPost type.
@@ -138,6 +139,13 @@ export function QueueClient() {
           </div>
         ))
       )}
+
+      <PublishOutcomes
+        onEdit={(post) => {
+          setEditPost(post);
+          setComposeOpen(true);
+        }}
+      />
 
       <ComposerDialog
         open={composeOpen}

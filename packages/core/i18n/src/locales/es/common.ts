@@ -1574,6 +1574,7 @@ export const common = {
         stillWorking: 'Sigue trabajando: las tareas más largas pueden tardar unos minutos.',
         toolsFailed: '{count} fallidas',
         loadOlder: 'Mostrar mensajes anteriores',
+        newMessage: 'Nuevo mensaje',
         loadingOlder: 'Cargando…',
         loadOlderFailed: 'No se pudieron cargar los mensajes anteriores.',
         delegation: {
@@ -1835,6 +1836,8 @@ export const common = {
           save: 'Guardar habilidad',
           saved: 'Habilidad guardada y activada.',
           disable: 'Quitar',
+          removeTitle: '¿Quitar «{name}»?',
+          removeDescription: 'El agente dejará de seguir esta habilidad.',
         },
         routines: {
           title: 'Rutinas programadas',
@@ -1864,6 +1867,8 @@ export const common = {
           pause: 'Pausar',
           resume: 'Reanudar',
           delete: 'Eliminar',
+          deleteTitle: '¿Eliminar «{name}»?',
+          deleteDescription: 'La rutina dejará de ejecutarse y se eliminará definitivamente.',
         },
         memory: {
           title: 'Memoria',
@@ -1872,6 +1877,7 @@ export const common = {
           placeholder: 'p. ej. Escribe siempre a los clientes en neerlandés',
           save: 'Recordar',
           delete: 'Olvidar',
+          deleteTitle: '¿Olvidar esto?',
         },
       },
     },

@@ -28,7 +28,7 @@ Below the numbers:
 - Charts of **Conversations** (new and resolved), **Response and resolution times**, and conversations **By channel** and **By priority**.
 - Tables per agent and per team, with their new and resolved conversations, response and resolution times and CSAT.
 
-Days are counted in UTC. Response and resolution times are calendar time; SLA achievement counts the operational hours of each SLA policy.
+Days are counted in your workspace's time zone, which you set in [Business Settings](/settings/workspace-details). Response and resolution times are calendar time; SLA achievement counts the operational hours of each SLA policy.
 
 ---
 
@@ -49,7 +49,7 @@ The **Phone** report shows how your team handles calls over a period:
 
 - **Calls offered**, **Answered**, **Missed**, **Abandoned** and **Voicemail**, with the answer rate.
 - Wait times, time to abandon and handle times, as averages and medians, and the **Longest wait**.
-- Calls per day, week or month, and **Calls by hour of day** (in UTC).
+- Calls per day, week or month, and **Calls by hour of day** (in your workspace's time zone).
 - Tables **Per agent** and **Per team**.
 
 Calls only show up once a phone number rings your agents. See [Phone channel](/welddesk/phone-channel).

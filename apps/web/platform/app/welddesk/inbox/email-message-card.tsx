@@ -56,17 +56,19 @@ export function emailAddresses(message: DeskMessage, conversation: DeskConversat
 }
 
 /** When a message was sent: the time for today, otherwise the day (and the year when it isn't this one). */
+export function messageDateLabel(date: Date): string {
+  if (isToday(date)) return formatLocalized(date, 'p');
+  return formatLocalized(date, isThisYear(date) ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
+}
+
 function MessageDate({ date }: Readonly<{ date: Date }>) {
-  let pattern = 'd MMM yyyy, p';
-  if (isToday(date)) pattern = 'p';
-  else if (isThisYear(date)) pattern = 'd MMM, p';
   return (
     <time
       dateTime={date.toISOString()}
       className="mr-1 whitespace-nowrap text-[12px] text-muted-foreground"
       title={formatLocalized(date, 'PPpp')}
     >
-      {formatLocalized(date, pattern)}
+      {messageDateLabel(date)}
     </time>
   );
 }
@@ -163,7 +165,10 @@ export function EmailMessageCard({
   const addresses = emailAddresses(message, conversation, authorName);
   // Each address once: the support address can be in both To and Cc.
   const recipients = [...new Set([...addresses.to, ...addresses.cc].map((email) => email.toLowerCase()))].map(addressToName);
-  const toLine = recipients.length ? `${tm.toWord} ${recipients.join(', ')}` : '';
+  // Without addresses on the message it went to the one side it can have gone to: us, or the customer.
+  const otherSide = isVisitor ? tm.me : conversation.name;
+  const toNames = recipients.length ? recipients.join(', ') : otherSide;
+  const toLine = toNames ? `${tm.toWord} ${toNames}` : '';
   const attachments = message.attachments ?? [];
   const preview =
     message.body?.replace(/\s+/g, ' ').trim() || attachments.map((attachment) => attachment.name).join(', ');

@@ -6,9 +6,11 @@ import { en } from '@weldsuite/i18n/locales/en';
 const m = vi.hoisted(() => ({
   update: vi.fn(),
   createApproval: vi.fn(),
+  createPost: vi.fn(),
+  publish: vi.fn(),
   createAccount: vi.fn(),
   approvalRequired: true,
-  accounts: [] as { id: string; platform: string; name: string; username?: string }[],
+  accounts: [] as { id: string; platform: string; name: string; username?: string; metadata?: object }[],
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -27,7 +29,8 @@ vi.mock('@/hooks/queries/use-social-queries', () => {
     useSocialMedia: () => ({ data: { data: [] } }),
     useSocialTimezones: () => ({ data: { data: ['UTC'] } }),
     useSocialSettings: () => ({ data: { data: { defaultTimezone: 'UTC', defaultApprovalRequired: m.approvalRequired } } }),
-    useCreateSocialPost: () => mutation(),
+    useCreateSocialPost: () => mutation(m.createPost),
+    usePublishSocialPost: () => mutation(m.publish),
     useUpdateSocialPost: () => mutation(m.update),
     useCreateSocialMedia: () => mutation(),
     useCreateSocialApproval: () => mutation(m.createApproval),
@@ -41,6 +44,7 @@ const ACCOUNTS = [
   { id: 'a', platform: 'linkedin', name: 'Acme' },
   { id: 'b', platform: 'instagram', name: 'Acme Shop' },
 ];
+const ALL_IDS = ['a', 'b'];
 beforeEach(() => {
   m.accounts = ACCOUNTS;
 });
@@ -109,5 +113,34 @@ describe('ComposerDialog without accounts', () => {
     await userEvent.click(screen.getByRole('button', { name: ts.accounts.addAccount }));
     expect(m.createAccount).toHaveBeenCalledWith({ platform: 'facebook', name: 'Shop' });
     expect(await screen.findByRole('checkbox', { name: /Shop/ })).toBeChecked();
+  });
+});
+
+describe('ComposerDialog with a connected account', () => {
+  const publishNow = () => screen.queryByRole('button', { name: ts.publishing.publishNow });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.approvalRequired = false;
+    m.accounts = [{ ...ACCOUNTS[0], metadata: { connectedAt: '2026-12-01T10:00:00.000Z' } }, ACCOUNTS[1]];
+    m.createPost.mockResolvedValue({ data: { id: 'spo_9' } });
+    m.publish.mockResolvedValue({});
+  });
+
+  it('publishes a post now', async () => {
+    render(<ComposerDialog open onOpenChange={vi.fn()} />);
+    await userEvent.type(screen.getByPlaceholderText(ts.compose.whatToShare), 'Hi');
+    // An account added by hand is only planned for.
+    await userEvent.click(screen.getByRole('checkbox', { name: /Acme Shop/ }));
+    expect(publishNow()).toBeNull();
+    await userEvent.click(screen.getByRole('checkbox', { name: /LinkedIn/ }));
+    await userEvent.click(publishNow()!);
+    await waitFor(() => expect(m.publish).toHaveBeenCalledWith('spo_9'));
+  });
+
+  it('leaves that to an approver when posts need approval', async () => {
+    m.approvalRequired = true;
+    render(<ComposerDialog open onOpenChange={vi.fn()} defaultAccountIds={ALL_IDS} />);
+    expect(publishNow()).toBeNull();
   });
 });

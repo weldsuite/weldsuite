@@ -1007,6 +1007,7 @@
     "Failed to publish status report",
     "Failed to publish the domain's DNS records",
     "Failed to publish the lessons",
+    "Failed to publish the post",
     "Failed to put the product on the marketplace",
     "Failed to qualify lead",
     "Failed to queue cell run",
@@ -1147,6 +1148,7 @@
     "Failed to snooze message",
     "Failed to snooze the signal",
     "Failed to start call",
+    "Failed to start connecting the account",
     "Failed to start instant meeting",
     "Failed to start recording",
     "Failed to start sequence",
@@ -1516,6 +1518,7 @@
     "No subscription to reactivate",
     "No such storefront route",
     "No variables found in that file.",
+    "None of the accounts of this post is connected",
     "None of these elements has text to make a task of",
     "Not a GitHub integration",
     "Not a Picqer connection",
@@ -2056,6 +2059,7 @@
     "This name is reserved for a system role",
     "This needs the editor role in the teamspace.",
     "This needs the owner role in the teamspace.",
+    "This network can't be connected on this install",
     "This number belongs to a connected phone system: remove it there",
     "This number cannot be used for outgoing calls",
     "This number does not need to be verified",
@@ -2078,6 +2082,9 @@
     "This pick list has labels already, or someone is making them; void them first",
     "This plan can't be stopped before the period you paid for ends. Cancel it to stop it from renewing.",
     "This poll is closed",
+    "This post can't be published now",
+    "This post is being published",
+    "This post needs an approval first",
     "This problem already has an article",
     "This product is not for sale on this account",
     "This project has the most marks it can hold. Take one back first.",
@@ -2847,6 +2854,7 @@
     "Slack integration",
     "Slide",
     "Social approval",
+    "Social network",
     "Social post",
     "Spreadsheet",
     "Sprint",
@@ -2900,5 +2908,5 @@
     "Workspace selection",
     "vault"
   ],
-  "dynamic": 307
+  "dynamic": 308
 }

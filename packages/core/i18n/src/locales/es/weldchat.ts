@@ -688,7 +688,8 @@ export const weldchat = {
     decline: 'Rechazar',
   },
   dm: {
-    selectConversation: 'Selecciona una conversación o inicia una nueva',
+    selectTitle: 'Selecciona una conversación',
+    selectDescription: 'Elige una de la lista o inicia una nueva.',
     conversationNotFound: 'Conversación no encontrada',
     channelNotFound: 'Canal no encontrado',
     invitationPending: 'Esta persona aún no ha aceptado su invitación. Podrás escribirle cuando se una.',

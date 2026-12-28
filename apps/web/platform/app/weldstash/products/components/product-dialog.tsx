@@ -47,6 +47,8 @@ const productFormSchema = createProductSchema.extend({
 
 type FormValues = z.input<typeof productFormSchema>;
 
+const FALLBACK_CURRENCY = 'EUR';
+
 /** What an edit emptied, in the API's terms: what a form leaves out is kept, so clearing has to be said. */
 function clearedFields(product: WeldstashProduct, values: FormValues, images: ProductImage[]): UpdateProductInput {
   return {
@@ -109,12 +111,13 @@ export function ProductDialog({
   const { errors } = form.formState;
 
   // A new product is priced in the workspace's currency, not the database's
-  // USD default. The entities may arrive after the form mounted; a currency
-  // the person already typed is kept.
+  // USD default; without a legal entity that is EUR, as for a purchase order.
+  // The entities may arrive after the form mounted; a currency the person
+  // already typed is kept.
   useEffect(() => {
-    if (isEdit || !defaults.currency) return;
-    if (!form.getValues('currency')) form.setValue('currency', defaults.currency);
-  }, [isEdit, defaults.currency, form]);
+    if (isEdit || defaults.isLoading) return;
+    if (!form.getValues('currency')) form.setValue('currency', defaults.currency ?? FALLBACK_CURRENCY);
+  }, [isEdit, defaults.isLoading, defaults.currency, form]);
 
   // The sales tax fields are not form inputs: `product-tax.ts` keeps their state
   // and works out which of them to send, so a save that doesn't touch them

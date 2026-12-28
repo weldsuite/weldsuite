@@ -204,3 +204,14 @@ describe('ExecutionDetailClient: Retry', () => {
     expect(toastError).toHaveBeenCalledWith(d.toasts.workflowDeleted);
   });
 });
+
+describe('ExecutionDetailClient: a skipped run', () => {
+  it('shows the Skipped status and the reason, not a failure', () => {
+    const message = 'Skipped: "Notify team" is already at its concurrent run limit.';
+    render(<ExecutionDetailClient execution={makeExecution({ status: 'skipped', error: { message } })} initialLogs={[]} />);
+
+    expect(screen.getByText(d.statuses.skipped)).toBeTruthy();
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByText(d.executionFailed)).toBeNull();
+  });
+});
