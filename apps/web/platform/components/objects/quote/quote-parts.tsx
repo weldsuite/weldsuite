@@ -159,7 +159,7 @@ export function QuoteDetailsTab({ quote }: Readonly<{ quote: QuoteDetail }>) {
 export function QuoteLinesTab({ quote }: Readonly<{ quote: QuoteDetail }>) {
   const { t } = useI18n();
   const copy = t.weldbooksSales.quotes;
-  const { formatMoney, formatNumber } = useWeldbooksFormat();
+  const { formatMoney, formatUnitPrice, formatNumber } = useWeldbooksFormat();
   if (quote.lines.length === 0) return <p className="p-6 text-center text-sm text-muted-foreground">{copy.noLines}</p>;
   const grossSubtotal = Math.round((Number(quote.subtotal ?? 0) + Number(quote.discount ?? 0)) * 100) / 100;
   return (
@@ -170,7 +170,7 @@ export function QuoteLinesTab({ quote }: Readonly<{ quote: QuoteDetail }>) {
             <div className="min-w-0">
               <p className="text-sm font-medium text-pretty">{line.description}</p>
               <p className="text-xs text-muted-foreground tabular-nums">
-                {formatNumber(line.quantity ?? 1)} × {formatMoney(line.unitPrice, quote.currency)}
+                {formatNumber(line.quantity ?? 1)} × {formatUnitPrice(line.unitPrice, quote.currency)}
                 {Number(line.discountPercent ?? 0) > 0 ? ` · −${formatNumber(line.discountPercent)}%` : ''}
                 {Number(line.taxRate ?? 0) > 0 ? ` · ${formatNumber(line.taxRate)}%` : ''}
               </p>

@@ -210,7 +210,7 @@ export const weldbooksContactPage = {
     setRate: 'Definir una tarifa en el proyecto',
     selectAll: 'Seleccionar todas las horas de {project}',
     selectEntry: 'Seleccionar las horas del {date}, {who}',
-    selectedOf: '{selected} de {total} horas seleccionadas',
+    selectedOf: '{selected} de {total} registros seleccionados',
     caption: 'Horas sin facturar de {customer}',
     date: 'Fecha',
     who: 'Quién',

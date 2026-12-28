@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { contrast } from './colors';
 import type { InvoiceDocumentData } from './data';
 import { drawableText, textWidth, wrapText } from './fonts';
-import { fillPlaceholders, layoutInvoice, type InvoiceLayout } from './layout';
+import { fillPlaceholders, fitColumns, layoutInvoice, type InvoiceLayout } from './layout';
 import { renderInvoicePdf } from './pdf';
 import { TEMPLATE_PRESETS, presetTemplate } from './presets';
 import { PAPER_SIZES, invoiceTemplateDocumentSchema, type InvoiceTemplateDocument } from './schema';
@@ -90,6 +90,17 @@ describe('layoutInvoice', () => {
     expect(totals.y).toBe(designed.y);
     expect(texts(layout)).toContain('Page 1 of 1');
     expect(texts(layout)).toContain('INV-0042');
+  });
+
+  it('keeps a long amount on one line', () => {
+    const long = data(1);
+    long.table.rows[0].cells = { ...long.table.rows[0].cells, unitPrice: '₹1,23,45,678.00', amount: '₹12,34,56,780.00' };
+    for (const preset of TEMPLATE_PRESETS) {
+      const lines = texts(layoutInvoice(presetTemplate(preset, 'a4'), long));
+      // The standard fonts have no rupee sign, so only the digits are looked at.
+      expect(lines.some((line) => line.endsWith('12,34,56,780.00')), preset).toBe(true);
+      expect(lines.some((line) => line.endsWith('1,23,45,678.00')), preset).toBe(true);
+    }
   });
 
   it('splits a long table over pages, repeats its header and moves the blocks under it to the last page', () => {
@@ -237,5 +248,20 @@ describe('painters', () => {
     const bytes = await renderInvoicePdf(layout, { loadImage: async () => null });
     const pdf = await PDFDocument.load(bytes);
     expect(pdf.getPageCount()).toBe(layout.pages.length);
+  });
+});
+
+describe('fitColumns', () => {
+  const column = (key: string, x: number, width: number) => ({ key, label: key, align: 'left' as const, x, width });
+
+  it('leaves columns that fit as they were designed', () => {
+    const columns = [column('description', 0, 300), column('amount', 300, 100)];
+    expect(fitColumns(columns, [500, 80], 400)).toEqual(columns);
+  });
+
+  it('takes the room an amount needs from the description, which keeps a quarter of the table', () => {
+    const columns = [column('description', 0, 300), column('amount', 300, 100)];
+    expect(fitColumns(columns, [500, 160], 400)).toEqual([column('description', 0, 240), column('amount', 240, 160)]);
+    expect(fitColumns(columns, [500, 390], 400)).toEqual([column('description', 0, 100), column('amount', 100, 300)]);
   });
 });

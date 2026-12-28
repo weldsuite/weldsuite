@@ -134,7 +134,7 @@ describe('Unbilled time: the customers and their hours', () => {
     const boxes = within(table).getAllByRole('checkbox');
     expect(boxes).toHaveLength(4);
     for (const box of boxes) expect(box).toBeChecked();
-    expect(screen.getByText('3 of 3 hours selected')).toBeInTheDocument();
+    expect(screen.getByText('3 of 3 entries selected')).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith('/accounting-time/unbilled');
   });
 
@@ -248,7 +248,7 @@ describe('Unbilled time: the preview of the invoice lines', () => {
     await user.click(within(table).getByRole('checkbox', { name: 'Select the hours of d:2026-11-25, Tom' }));
     const section = (await screen.findByRole('heading', { name: copy.previewTitle })).closest('section') as HTMLElement;
     expect(within(section).getByText('Renovatie kantoor · 24–26 Nov · 8 h')).toBeInTheDocument();
-    expect(screen.getByText('2 of 3 hours selected')).toBeInTheDocument();
+    expect(screen.getByText('2 of 3 entries selected')).toBeInTheDocument();
     expect(within(section).getByText('8 h', { selector: 'dd' })).toBeInTheDocument();
   });
 
@@ -263,7 +263,7 @@ describe('Unbilled time: the preview of the invoice lines', () => {
     expect(screen.getByRole('button', { name: copy.addToDraft })).toBeDisabled();
 
     await user.click(within(table).getByRole('checkbox', { name: 'Select all hours of Renovatie kantoor' }));
-    expect(await screen.findByText('3 of 3 hours selected')).toBeInTheDocument();
+    expect(await screen.findByText('3 of 3 entries selected')).toBeInTheDocument();
   });
 
   it('regroups per person, per activity and per entry like the server does', async () => {

@@ -4,6 +4,7 @@
  * happens to a gap between the transaction and the documents. Pure, in whole
  * cents, so the screen and the request agree to the cent.
  */
+import { typedCents } from './typed-amount';
 import type { MatchDocumentsInput } from '@/lib/api/domains/weldbooks-banking';
 
 /** What to do with a gap between the transaction and the documents. */
@@ -85,7 +86,7 @@ export function planMatch(input: {
   if (input.shares.length === 0) return { ...empty, problem: 'noDocuments' };
   const amounts: number[] = [];
   for (const share of input.shares) {
-    const cents = toCents(share.amount);
+    const cents = typedCents(share.amount);
     if (!Number.isFinite(cents) || cents <= 0) return { ...empty, problem: 'invalidAmount', problemId: share.id };
     if (cents > toCents(share.openAmount)) return { ...empty, problem: 'overOpen', problemId: share.id };
     amounts.push(cents);

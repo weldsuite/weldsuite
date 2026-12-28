@@ -2297,6 +2297,9 @@ export const accounting = {
     draftDiscarded: 'Brouillon abandonné',
     discardDraftFailed: "Le brouillon n'a pas pu être abandonné",
     totalsPreview: "Les totaux sont un aperçu. Les montants définitifs sont calculés à l'enregistrement de la facture.",
+    quantityRequired: 'Saisissez une quantité.',
+    unitPriceRequired: 'Saisissez un prix unitaire.',
+    dueBeforeIssue: 'La date d’échéance est antérieure à la date de la facture.',
   },
   invoicesPage: {
     searchPlaceholder: 'Rechercher des factures...',

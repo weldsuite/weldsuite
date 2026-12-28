@@ -56,6 +56,7 @@ vi.mock('@/lib/api/domains/weldbooks-contact-page', () => ({ contactPageApi: env
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({
     formatMoney: (value: number | string | null | undefined) => `€${Number(value ?? 0).toFixed(2)}`,
+    formatUnitPrice: (value: number | string | null | undefined) => `€${Number(value ?? 0).toFixed(2)}`,
     formatNumber: (value: unknown) => String(value),
     formatDate: (value: string | null | undefined) => value ?? '-',
     formatDateTime: (value: string | null | undefined) => `at ${value}`,

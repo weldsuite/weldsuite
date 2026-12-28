@@ -31,9 +31,12 @@ import {
 import { useBankAccounts } from '@/hooks/queries/use-weldbooks-banking-queries';
 import { isBankProcessingAvailable } from '@/hooks/queries/use-weldbooks-processing-queries';
 import type {
+  Account,
   ReconciliationRule,
   ReconciliationRuleCondition,
+  TaxRate,
 } from '@/lib/api/domains/weldbooks';
+import { taxRateLabel, taxRatesFor } from '@/lib/weldbooks/tax-rate-options';
 import type { RuleFormPrefill } from '@/lib/api/domains/weldbooks-processing';
 
 type FieldType = 'text' | 'number' | 'direction' | 'bankAccount';
@@ -87,6 +90,12 @@ function newEmptyCondition(): ReconciliationRuleCondition {
   return { field: 'description', operator: 'contains', value: '' };
 }
 
+/** The rates a rule may book: those of its category's side of the VAT return, or every active one while there is no category. */
+function ratesForCategory(rates: readonly TaxRate[], categoryType: Account['type'] | undefined): TaxRate[] {
+  if (!categoryType) return rates.filter((rate) => rate.isActive !== false);
+  return taxRatesFor(rates, categoryType === 'revenue' ? 'sales' : 'purchase');
+}
+
 export function ReconciliationRuleFormDialog({
   open,
   onOpenChange,
@@ -136,8 +145,12 @@ export function ReconciliationRuleFormDialog({
   const accountOptions = (accountsRes?.data ?? []).filter(
     (a) => a.type === 'expense' || a.type === 'revenue',
   );
-  // A deactivated rate stays listed only on the rule that already uses it.
-  const taxRateOptions = (taxRatesRes?.data ?? []).filter((rate) => rate.isActive !== false || rate.id === taxRateId);
+  // The category says whether the rule books a sale or a purchase: only the rates of that side are offered.
+  // A rate that is not (or no longer) offered stays listed on the rule that already uses it.
+  const categoryType = accountOptions.find((account) => account.id === categoryAccountId)?.type;
+  const allRates = taxRatesRes?.data ?? [];
+  const offeredRates = ratesForCategory(allRates, categoryType);
+  const taxRateOptions = allRates.filter((rate) => rate.id === taxRateId || offeredRates.includes(rate));
   const contactOptions = contactsRes?.data ?? [];
 
   useEffect(() => {
@@ -452,7 +465,7 @@ export function ReconciliationRuleFormDialog({
                   <SelectContent>
                     {taxRateOptions.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
-                        {t.name} ({t.rate}%)
+                        {taxRateLabel(t)}
                       </SelectItem>
                     ))}
                   </SelectContent>

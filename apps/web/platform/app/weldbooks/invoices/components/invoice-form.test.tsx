@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { InvoiceDetail } from '@/lib/api/domains/weldbooks';
 import type { TaxPreviewRequest } from '@/lib/api/domains/weldbooks-sales-tax-preview';
@@ -601,6 +601,44 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
         expect(screen.getByRole('link', { name: 'Add the OSS registration' })).toHaveAttribute('href', '/settings/legal-entities/ent_1');
         expect(screen.getByLabelText('Tax rate')).toHaveTextContent('BTW 21%');
       });
+    });
+
+    it('says in words which number a line misses, and does not save', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<InvoiceForm mode="edit" invoice={invoice()} />);
+      await user.clear(screen.getByLabelText('Quantity'));
+      await user.clear(screen.getByLabelText('Unit price'));
+      await submit(user);
+      expect(await screen.findByText('Enter a quantity.')).toBeInTheDocument();
+      expect(screen.getByText('Enter a unit price.')).toBeInTheDocument();
+      expect(screen.getByLabelText('Quantity')).toHaveAccessibleDescription('Enter a quantity.');
+      expect(env.updateMutate).not.toHaveBeenCalled();
+    });
+
+    it('takes a unit price below a cent', () => {
+      renderWithProviders(<InvoiceForm mode="edit" invoice={invoice()} />);
+      fireEvent.change(screen.getByLabelText('Unit price'), { target: { value: '0.125' } });
+      expect(screen.getByLabelText<HTMLInputElement>('Unit price').validity.valid).toBe(true);
+    });
+
+    it('moves the due date with the issue date until one is picked by hand', async () => {
+      renderWithProviders(<InvoiceForm mode="add" initialContactId="cus_1" />);
+      const issue = screen.getByLabelText(/issue date/i);
+      const due = screen.getByLabelText(/due date/i);
+      fireEvent.change(issue, { target: { value: '2026-04-10' } });
+      await waitFor(() => expect(due).toHaveValue('2026-05-10'));
+      fireEvent.change(due, { target: { value: '2026-04-20' } });
+      fireEvent.change(issue, { target: { value: '2026-04-12' } });
+      await waitFor(() => expect(issue).toHaveValue('2026-04-12'));
+      expect(due).toHaveValue('2026-04-20');
+    });
+
+    it('refuses a due date before the issue date', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<InvoiceForm mode="edit" invoice={invoice({ dueDate: '2026-02-01' })} />);
+      await submit(user);
+      expect(await screen.findByText('The due date is before the invoice date.')).toBeInTheDocument();
+      expect(env.updateMutate).not.toHaveBeenCalled();
     });
 
     it('offers sales and both rates on an invoice line, never a purchase-only rate', async () => {

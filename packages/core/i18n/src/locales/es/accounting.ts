@@ -2297,6 +2297,9 @@ export const accounting = {
     draftDiscarded: 'Borrador descartado',
     discardDraftFailed: 'No se pudo descartar el borrador',
     totalsPreview: 'Los totales son una vista previa. Los importes finales se calculan al guardar la factura.',
+    quantityRequired: 'Introduce una cantidad.',
+    unitPriceRequired: 'Introduce un precio unitario.',
+    dueBeforeIssue: 'La fecha de vencimiento es anterior a la fecha de la factura.',
   },
   invoicesPage: {
     searchPlaceholder: 'Buscar facturas...',

@@ -28,6 +28,7 @@ import { useApplyPayment, useContactCredits } from '@/hooks/queries/use-weldbook
 import type { ContactCredit } from '@/lib/api/domains/weldbooks-processing';
 import { useI18n } from '@/lib/i18n/provider';
 import { fromCents, toCents } from '@/lib/weldbooks/bank-link-math';
+import { typedCents } from '@/lib/weldbooks/typed-amount';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 
 /** Statuses of a document that cannot take a payment. */
@@ -92,7 +93,7 @@ function ApplyCreditDialog({
 
   const picked = documents.find((doc) => doc.key === documentKey);
   const loading = kind === 'invoice' ? invoices.isLoading : bills.isLoading;
-  const cents = toCents(amount);
+  const cents = typedCents(amount);
   const maxCents = credit && picked ? defaultApplyCents(credit, picked.balance) : 0;
   const amountValid = Number.isFinite(cents) && cents > 0 && cents <= maxCents;
 

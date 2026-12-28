@@ -114,8 +114,11 @@ const addressSchema = z.object({
 
 function createInvoiceFormSchema(
   st: (key: string) => string,
+  lineMessages: { quantityRequired: string; unitPriceRequired: string; dueBeforeIssue: string },
   overrideMessages: { reasonRequired: string; amountInvalid: string; hsnInvalid: string },
   brMessages: { line: BrLineMessages; document: BrDocumentMessages },
+  /** A credit note has no due date to check. */
+  isCreditMemo: boolean,
 ) {
   const lineItemSchema = z
     .object({
@@ -123,8 +126,11 @@ function createInvoiceFormSchema(
       id: z.string().default(''),
       description: z.string().min(1, st('sweep.weldbooks.invoiceDialog.descriptionRequired')),
       // Negative quantities are allowed (corrections, discount lines): they carry negative tax.
-      quantity: z.coerce.number<number>().default(1),
-      unitPrice: z.coerce.number<number>().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(0),
+      quantity: z.coerce.number<number>(lineMessages.quantityRequired).default(1),
+      unitPrice: z.coerce
+        .number<number>(lineMessages.unitPriceRequired)
+        .min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero'))
+        .default(0),
       taxRateId: z.string().nullable().optional(),
       accountId: z.string().nullable().optional(),
       unit: z.string().optional().default(''),
@@ -169,7 +175,12 @@ function createInvoiceFormSchema(
     marketplaceFacilitated: z.boolean().default(false),
     items: z.array(lineItemSchema).min(1, st('sweep.weldbooks.invoiceDialog.atLeastOneLineItem')),
     })
-    .superRefine(brDocumentChecks(brMessages.document));
+    .superRefine(brDocumentChecks(brMessages.document))
+    .superRefine((values, ctx) => {
+      if (!isCreditMemo && values.issueDate && values.dueDate && values.dueDate < values.issueDate) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['dueDate'], message: lineMessages.dueBeforeIssue });
+      }
+    });
 }
 
 type InvoiceFormValues = z.infer<ReturnType<typeof createInvoiceFormSchema>>;
@@ -422,9 +433,13 @@ function textWhen(condition: boolean, whenTrue: string, otherwise: string): stri
 }
 
 /** The problem with a field, under it; nothing when there is none. */
-function FormFieldError({ message }: Readonly<{ message: string | undefined }>) {
+function FormFieldError({ id, message }: Readonly<{ id?: string; message: string | undefined }>) {
   if (!message) return null;
-  return <p className="text-sm text-destructive">{message}</p>;
+  return (
+    <p id={id} className="text-sm text-destructive">
+      {message}
+    </p>
+  );
 }
 
 /** A date input with its label and problem. */
@@ -437,8 +452,15 @@ function FormDateField({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type="date" className="shadow-none" {...registration} />
-      <FormFieldError message={error} />
+      <Input
+        id={id}
+        type="date"
+        className="shadow-none"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        {...registration}
+      />
+      <FormFieldError id={`${id}-error`} message={error} />
     </div>
   );
 }
@@ -605,6 +627,8 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   const st = useTranslations();
   const tf = t.accounting.invoiceForm;
   const td = useDocumentTexts();
+  const kind = documentKind(invoice);
+  const isCreditMemo = kind === 'credit_memo';
   const tbd = t.weldbooksBr.document;
   const brMessages = useMemo(
     () => ({
@@ -616,11 +640,15 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   const invoiceFormSchema = useMemo(
     () =>
       createInvoiceFormSchema(st, {
+        quantityRequired: tf.quantityRequired,
+        unitPriceRequired: tf.unitPriceRequired,
+        dueBeforeIssue: tf.dueBeforeIssue,
+      }, {
         reasonRequired: td.line.overrideReasonRequired,
         amountInvalid: td.line.overrideAmountInvalid,
         hsnInvalid: t.weldbooksIn.gst.hsnSacInvalid,
-      }, brMessages),
-    [st, td.line.overrideReasonRequired, td.line.overrideAmountInvalid, t.weldbooksIn.gst.hsnSacInvalid, brMessages],
+      }, brMessages, isCreditMemo),
+    [st, tf.quantityRequired, tf.unitPriceRequired, tf.dueBeforeIssue, isCreditMemo, td.line.overrideReasonRequired, td.line.overrideAmountInvalid, t.weldbooksIn.gst.hsnSacInvalid, brMessages],
   );
   const { currency, entityCurrency, formatMoney, today, entity } = useWeldbooksFormat();
   const { labels, features } = useJurisdictionLabels();
@@ -645,8 +673,6 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
 
   const stored = invoice as unknown as InvoiceWithTax | undefined;
-  const kind = documentKind(invoice);
-  const isCreditMemo = kind === 'credit_memo';
 
   // Build default values
   const defaultValues = useMemo(
@@ -697,14 +723,15 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   const watchedContactId = watched.contactId;
   const displayCurrency = watched.currency || invoice?.currency || entityCurrency || currency;
 
-  // The due date follows the customer's payment terms until the user picks
-  // one by hand (new invoices). The customer's default use feeds the lines.
+  // The due date follows the issue date and the customer's payment terms until
+  // the user picks one by hand (new invoices). The customer's default use feeds the lines.
+  const dueDatePicked = useRef(false);
   const selectedTerms = selectedContactData?.data?.paymentTermsDays;
   const customerUse = (selectedContactData?.data as { taxUse?: TaxUse | null } | undefined)?.taxUse ?? null;
   useEffect(() => {
-    if (mode !== 'add' || selectedTerms == null || form.getFieldState('dueDate').isDirty) return;
-    form.setValue('dueDate', addDaysToIsoDate(form.getValues('issueDate'), selectedTerms));
-  }, [mode, selectedTerms, form]);
+    if (mode !== 'add' || dueDatePicked.current || !issueDate) return;
+    form.setValue('dueDate', addDaysToIsoDate(issueDate, selectedTerms ?? DEFAULT_PAYMENT_TERMS_DAYS));
+  }, [mode, selectedTerms, issueDate, form]);
 
   // A new invoice is in the customer's currency, else the entity's, until the user picks one.
   const customerCurrency = (selectedContactData?.data as { currency?: string | null } | undefined)?.currency ?? null;
@@ -884,7 +911,11 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
             <FormDateField
               id="dueDate"
               label={tf.dueDate}
-              registration={form.register('dueDate')}
+              registration={form.register('dueDate', {
+                onChange: () => {
+                  dueDatePicked.current = true;
+                },
+              })}
               error={form.formState.errors.dueDate?.message}
             />
           </div>
@@ -1037,19 +1068,25 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
                       type="number"
                       step="any"
                       className="shadow-none"
+                      aria-invalid={Boolean(errors?.quantity)}
+                      aria-describedby={errors?.quantity ? id('quantity-error') : undefined}
                       {...form.register(`items.${index}.quantity`, { valueAsNumber: true })}
                     />
+                    <FormFieldError id={id('quantity-error')} message={errors?.quantity?.message} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor={id('unitPrice')}>{tf.unitPrice}</Label>
                     <Input
                       id={id('unitPrice')}
                       type="number"
-                      step="0.01"
+                      step="any"
                       min="0"
                       className="shadow-none"
+                      aria-invalid={Boolean(errors?.unitPrice)}
+                      aria-describedby={errors?.unitPrice ? id('unitPrice-error') : undefined}
                       {...form.register(`items.${index}.unitPrice`, { valueAsNumber: true })}
                     />
+                    <FormFieldError id={id('unitPrice-error')} message={errors?.unitPrice?.message} />
                   </div>
                   {!salesTax && (
                     <LineTaxRateSelect

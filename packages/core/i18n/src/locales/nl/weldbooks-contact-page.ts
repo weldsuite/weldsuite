@@ -211,7 +211,7 @@ export const weldbooksContactPage = {
     setRate: 'Stel een tarief in op het project',
     selectAll: 'Alle uren van {project} selecteren',
     selectEntry: 'De uren van {date}, {who} selecteren',
-    selectedOf: '{selected} van {total} uur geselecteerd',
+    selectedOf: '{selected} van {total} urenregels geselecteerd',
     caption: 'Te factureren uren van {customer}',
     date: 'Datum',
     who: 'Wie',
