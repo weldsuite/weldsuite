@@ -143,9 +143,7 @@ export function useCalendarSidebarItems(enabled: boolean): { menuGroups: MenuGro
         icon: CalendarDays,
       })),
       onAdd: handleAddBookingPage,
-    });
-
-    menuGroups.push({
+    }, {
       group: tAll.navigation.moduleSidebar.groups.general,
       items: [
         {
