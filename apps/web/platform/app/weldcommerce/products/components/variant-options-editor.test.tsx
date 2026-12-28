@@ -55,6 +55,15 @@ describe('VariantOptionsEditor', () => {
     expect(onGenerate).toHaveBeenCalledWith([{ name: 'Colour', values: ['Red', 'Green'] }]);
   });
 
+  it('splits a pasted list into its values', async () => {
+    const { user, onGenerate } = setup([{ name: 'Colour', values: [] }]);
+    await user.click(screen.getByLabelText('Values'));
+    await user.paste('Red, Blue, Green');
+    expect(screen.getByText('Makes 3 variants')).toBeInTheDocument();
+    await user.click(generate());
+    expect(onGenerate).toHaveBeenCalledWith([{ name: 'Colour', values: ['Red', 'Blue', 'Green'] }]);
+  });
+
   it('leaves Enter and a comma to an IME that is still composing', () => {
     setup([{ name: 'Colour', values: [] }]);
     const value = screen.getByLabelText('Values');

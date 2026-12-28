@@ -5,6 +5,7 @@ import { Tag } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
+import { pickListStatusLabel } from '@/app/weldstash/pick-lists/lib/pick-list-status';
 import { StartPickingButton } from '@/app/weldstash/pick-lists/components/start-picking-button';
 import { CreateLabelsDialog } from '@/app/weldstash/shipping/components/create-labels-dialog';
 import { useWeldstashPickList } from '@/hooks/queries/use-weldstash-queries';
@@ -38,14 +39,12 @@ export function PickListPanel(props: Readonly<ObjectPanelComponentProps>) {
       hasError={!!error}
       hasData={!!list}
       title={list?.pickListNumber}
-      subtitle={list?.status.replace('_', ' ')}
+      subtitle={list ? pickListStatusLabel(list.status) : undefined}
       openHref={list ? `/weldstash/pick-lists?open=${list.id}` : undefined}
       tabs={[detailsTab('Details')]}
       statusBadges={
         list && (
-          <Badge variant="outline" className="capitalize">
-            {list.status.replace('_', ' ')}
-          </Badge>
+          <Badge variant="outline">{pickListStatusLabel(list.status)}</Badge>
         )
       }
       fields={

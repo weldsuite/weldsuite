@@ -12,6 +12,7 @@ import {
   type CommerceCategory,
   type CommerceCategoryNode,
 } from '@/hooks/queries/use-commerce-queries';
+import { amountText } from './amount';
 
 /**
  * The forest depth-first, parents directly above their children, without the
@@ -101,17 +102,29 @@ export function withColumn(rule: CategoryRule, column: CategoryRuleColumn): Cate
 
 export type RuleProblem = 'condition' | 'number';
 
+/**
+ * What a rule compares with, as the server takes it: a number is written with
+ * a point, so "49,95" is sent as "49.95". Text, and what isn't a number, stay as typed.
+ */
+function cleanCondition(rule: CategoryRule): string {
+  const condition = rule.condition.trim();
+  if (!isNumberColumn(rule.column) || Number.isFinite(Number(condition))) return condition;
+  const plain = condition.replace(',', '.');
+  if (Number.isFinite(Number(plain))) return plain;
+  return amountText(condition);
+}
+
 /** What is wrong with a rule, or null when the server would take it. */
 export function ruleProblem(rule: CategoryRule): RuleProblem | null {
-  const condition = rule.condition.trim();
+  const condition = cleanCondition(rule);
   if (!condition) return 'condition';
   if (isNumberColumn(rule.column) && !Number.isFinite(Number(condition))) return 'number';
   return null;
 }
 
-/** The rules with their conditions trimmed, as they are sent. */
+/** The rules as they are sent: conditions trimmed, numbers with a decimal point. */
 export function cleanRules(rules: readonly CategoryRule[]): CategoryRule[] {
-  return rules.map((rule) => ({ ...rule, condition: rule.condition.trim() }));
+  return rules.map((rule) => ({ ...rule, condition: cleanCondition(rule) }));
 }
 
 /** True when there is at least one rule and every rule is complete. */

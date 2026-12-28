@@ -47,6 +47,7 @@ import { MemberSelect } from '@/components/team/member-select';
 import { useObjectPanel } from '@/components/object-panel';
 import { PickerCheck } from '@weldsuite/ui/components/picker-menu';
 import { STATUS_STYLE_MAP } from '@/hooks/queries/use-weldcrm-customer-statuses';
+import { setFieldPlaceholder } from './set-field-placeholder';
 import { buildTagOptions, type CreateTagOption, type TagOption } from './known-tags';
 
 type PropertyRowType = 'text' | 'email' | 'phone' | 'url' | 'address' | 'date';
@@ -56,7 +57,7 @@ export interface PropertyRowProps {
   label: string;
   /** Current value. `null` / `undefined` / `''` triggers the placeholder. */
   value?: string | null;
-  /** Placeholder displayed when value is empty. Falls back to `Set {label}…`. */
+  /** Placeholder displayed when value is empty. Falls back to "Set {label}…" (`setFieldPlaceholder`). */
   placeholder?: string;
   /** What kind of editor to render when the row is clicked. */
   type?: PropertyRowType;
@@ -231,7 +232,7 @@ export function PropertyRow({
     }
   };
 
-  const fallback = placeholder ?? t('sweep.entities.setFieldPlaceholder', { label });
+  const fallback = placeholder ?? setFieldPlaceholder(t, label);
 
   const renderEditor = () =>
     type === 'address' ? (
@@ -503,7 +504,7 @@ export function TagsPropertyRow({ icon: Icon, label, value, placeholder, onChang
         {!isEditing && <RowOverlayButton label={label} onClick={startEditing} />}
         {tags.length === 0 && !isEditing && (
           <span className="text-muted-foreground/70 text-sm">
-            {placeholder ?? t('sweep.entities.setFieldPlaceholder', { label })}
+            {placeholder ?? setFieldPlaceholder(t, label)}
           </span>
         )}
         {tags.map((tag) => (

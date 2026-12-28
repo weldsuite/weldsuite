@@ -75,10 +75,13 @@ function PayrollEmployees() {
       width: HR_COL.main,
       render: (row) => (
         <span className="flex min-w-0 items-center gap-2">
-          <EmployeeAvatar name={row.displayName} src={row.avatarUrl} />
+          <EmployeeAvatar name={row.displayName} src={row.avatarUrl} className="h-6 w-6 shrink-0" />
           <span className="min-w-0">
-            <span className="block truncate font-medium">{row.displayName}</span>
-            {row.jobTitle && <span className="block truncate text-xs text-muted-foreground">{row.jobTitle}</span>}
+            {/* The job title behind the name, not under it: rows as tall as the employee list's. */}
+            <span className="block truncate">
+              <span className="font-medium">{row.displayName}</span>
+              {row.jobTitle && <span className="text-xs text-muted-foreground"> · {row.jobTitle}</span>}
+            </span>
             {/* What the hidden columns would show, once the list is too narrow for them. */}
             {(row.employerName || row.payScheduleName) && (
               <span className="block truncate text-xs text-muted-foreground @min-[896px]:hidden">
@@ -119,7 +122,7 @@ function PayrollEmployees() {
 
   const filter = (
     <Select value={employerId} onValueChange={setEmployerId}>
-      <SelectTrigger className="h-8 w-[180px]" aria-label={t('weldhr.payroll.common.employer')}>
+      <SelectTrigger size="sm" className="w-[180px]" aria-label={t('weldhr.payroll.common.employer')}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

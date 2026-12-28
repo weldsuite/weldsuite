@@ -30,6 +30,7 @@ import {
 } from '@/hooks/queries/use-commerce-orders-queries';
 import { useDebounce } from '@/hooks/use-debounce';
 import { formSchemaOptions } from '@/app/weldstash/lib/form';
+import { CurrencySelect } from '@/components/currency-select';
 import { getTranslations } from '@/lib/i18n';
 import {
   buildOrderFormSchema,
@@ -41,11 +42,12 @@ import {
   type OrderFormValues,
   type QuoteRequest,
 } from '../../lib/order-form';
+import { amountHint } from '../../lib/amount';
 import { apiErrorInfo, orderErrorMessage } from '../../lib/orders';
 import { fill } from '../../lib/text';
 import { OrderAddressFields } from './order-address-fields';
 import { OrderCustomerFields } from './order-customer-fields';
-import { OrderLinesEditor, quotedLinesByIndex } from './order-lines-editor';
+import { OrderLinesEditor, checkAmountOnLeave, quotedLinesByIndex } from './order-lines-editor';
 import { OrderQuoteSummary, discountProblemText } from './order-quote-summary';
 
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>) {
@@ -222,17 +224,8 @@ export function OrderForm({ order, defaultCurrency, onSaved, onCancel }: Readonl
                 <FormItem>
                   <FormLabel>{tf.currency}</FormLabel>
                   <FormControl>
-                    <Input
-                      {...field}
-                      onChange={(event) => field.onChange(event.target.value.toUpperCase())}
-                      maxLength={3}
-                      autoComplete="off"
-                      spellCheck={false}
-                      className="uppercase"
-                      disabled={isEdit}
-                    />
+                    <CurrencySelect {...field} disabled={isEdit} />
                   </FormControl>
-                  <FormDescription>{tf.currencyHint}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -262,9 +255,9 @@ export function OrderForm({ order, defaultCurrency, onSaved, onCancel }: Readonl
                 <FormItem>
                   <FormLabel>{tf.shippingTotal}</FormLabel>
                   <FormControl>
-                    <Input {...field} inputMode="decimal" autoComplete="off" disabled={locked} />
+                    <Input {...field} {...checkAmountOnLeave(form, field)} inputMode="decimal" autoComplete="off" disabled={locked} />
                   </FormControl>
-                  <FormDescription>{tf.shippingHint}</FormDescription>
+                  <FormDescription>{fill(tf.shippingHint, { example: amountHint(6.95) })}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -311,6 +304,7 @@ export function OrderForm({ order, defaultCurrency, onSaved, onCancel }: Readonl
               isFetching={quoteQuery.isFetching}
               isError={quoteQuery.isError}
               hasItems={quoteRequest !== null}
+              waiting={values.items.length > 0}
             />
           )}
 

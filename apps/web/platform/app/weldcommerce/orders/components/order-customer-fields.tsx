@@ -12,6 +12,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@welds
 import { Input } from '@weldsuite/ui/components/input';
 import { RecordSelectionModal, type RecordKind, type SelectableRecord } from '@/components/objects/_shared/record-selection-modal';
 import { getTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import type { OrderFormValues } from '../../lib/order-form';
 
 function LinkedRecord({
@@ -31,12 +32,19 @@ function LinkedRecord({
       <span className="text-sm font-medium">{label}</span>
       <div className="flex min-h-9 items-center gap-2 rounded-md border px-3 py-1.5">
         <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className={name ? 'min-w-0 flex-1 truncate text-sm' : 'min-w-0 flex-1 truncate text-sm text-muted-foreground'}>
-          {name || choose}
-        </span>
+        {(name || disabled) && (
+          <span className={cn('min-w-0 flex-1 truncate text-sm', !name && 'text-muted-foreground')}>{name || '—'}</span>
+        )}
         {!disabled && (
           <>
-            <Button type="button" variant="ghost" size="sm" className="h-7" onClick={onChoose}>
+            {/* With nothing picked the button is the whole field. */}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={cn('h-7', !name && 'min-w-0 flex-1 justify-start px-1 font-normal text-muted-foreground')}
+              onClick={onChoose}
+            >
               {name ? t.change : choose}
             </Button>
             {name && (

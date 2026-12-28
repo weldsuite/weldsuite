@@ -81,7 +81,7 @@ export function ProductsList({
             </EmptyStateIllustration>
           ),
           title: t.products.empty,
-          description: t.products.searchPlaceholder,
+          description: t.products.emptyDescription,
           action: { label: t.products.newButton, onClick: () => setCreateOpen(true) },
         }}
       />

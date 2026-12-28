@@ -77,6 +77,7 @@ import { ConfigureTabsSubmenu } from '@/components/objects/_shared/configure-tab
 import { LinkedRecordStatus } from '@/components/objects/_shared/linked-record-row';
 import { PropertyRow, StatusPropertyRow } from '@/components/objects/_shared/property-row';
 import { PanelRow, RecordLoadFailed } from '@/components/objects/_shared/record-panel-parts';
+import { setFieldPlaceholder } from '@/components/objects/_shared/set-field-placeholder';
 import { SelectPropertyRow, type SelectPropertyOption } from '@/components/objects/_shared/select-property-row';
 import {
   PeopleIllustration,
@@ -508,6 +509,8 @@ function EmployeeDetailsTab({
         readOnly={readOnly}
         icon={Hash}
         label={t('weldhr.employees.detail.fields.employeeNumber')}
+        // The label is an abbreviation; the placeholder has room for the words.
+        placeholder={setFieldPlaceholder(t, t('weldhr.employees.detail.overview.employeeNumber'))}
         value={employee.employeeNumber}
         onSave={(next) => save({ employeeNumber: next })}
       />

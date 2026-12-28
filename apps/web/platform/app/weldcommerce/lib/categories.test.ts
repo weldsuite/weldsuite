@@ -104,6 +104,15 @@ describe('rule checks', () => {
     ).toBe(false);
   });
 
+  it('takes a decimal comma in a number field, and leaves one in text alone', () => {
+    const price = { column: 'price', relation: 'less_than', condition: '49,95' } as const;
+    expect(ruleProblem(price)).toBeNull();
+    expect(cleanRules([price, { column: 'name', relation: 'contains', condition: '1,5 l' }]).map((rule) => rule.condition)).toEqual([
+      '49.95',
+      '1,5 l',
+    ]);
+  });
+
   it('trims the values it sends', () => {
     expect(cleanRules([{ column: 'name', relation: 'contains', condition: ' shirt ' }])).toEqual([
       { column: 'name', relation: 'contains', condition: 'shirt' },

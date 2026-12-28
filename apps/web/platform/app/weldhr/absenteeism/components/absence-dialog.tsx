@@ -107,7 +107,7 @@ export function AbsenceDialog({ mode, onClose }: Readonly<{ mode: Mode; onClose:
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader className="mb-2">
           <DialogTitle>{t(mode.kind === 'edit' ? 'weldhr.absenteeism.form.editTitle' : 'weldhr.absenteeism.form.reportTitle')}</DialogTitle>
         </DialogHeader>

@@ -178,16 +178,16 @@ export function ProductSupplierDialog({ open, onOpenChange, row, productId, supp
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-3 sm:grid-cols-2">
               {text('supplierSku', t.supplierSku)}
               {text('supplierProductName', t.supplierProductName)}
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid items-start gap-3 sm:grid-cols-3">
               {text('unitCost', t.unitCost, { inputMode: 'decimal' })}
               {text('currency', t.currency, { placeholder: 'EUR' })}
               {text('leadTimeDays', t.leadTime, { inputMode: 'numeric', hint: t.leadTimeHint })}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-3 sm:grid-cols-2">
               {text('minOrderQty', t.minOrderQty, { inputMode: 'numeric' })}
               {text('orderMultiple', t.orderMultiple, { inputMode: 'numeric', hint: t.orderMultipleHint })}
             </div>

@@ -149,7 +149,7 @@ function LabelsFormBody({ pickListId, shipping, carriers, activeCarriers, onCrea
     <Form {...form}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <Section legend={t.carrier}>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
             <SelectField control={form.control} name="carrierId" label={t.carrier} options={carrierOptions} required />
             <SelectField
               control={form.control}

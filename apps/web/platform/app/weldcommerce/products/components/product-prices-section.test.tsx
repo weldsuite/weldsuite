@@ -71,7 +71,7 @@ describe('ProductPricesSection', () => {
     await user.type(screen.getByLabelText('Price — This product'), '13.5');
     await user.click(screen.getByRole('button', { name: 'Add a currency' }));
     const currencies = screen.getAllByLabelText('Currency — This product');
-    await user.type(currencies[1], 'gbp');
+    await user.selectOptions(currencies[1], 'GBP');
     await user.type(screen.getAllByLabelText('Price — This product')[1], '9');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(env.save).toHaveBeenCalled());

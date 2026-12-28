@@ -93,7 +93,7 @@ export function PickListsList({
             </EmptyStateIllustration>
           ),
           title: t.empty,
-          description: t.searchPlaceholder,
+          description: t.emptyDescription,
           action: createAction,
         }}
       />

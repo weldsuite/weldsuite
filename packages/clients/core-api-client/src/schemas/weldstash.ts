@@ -4,6 +4,9 @@ import { z } from 'zod';
 // Products (the shared `products` table; WeldStash serves /api/products)
 // ============================================================================
 
+/** The low-stock level a new product starts with (the column's own default). */
+export const DEFAULT_LOW_STOCK_THRESHOLD = 5;
+
 export const createProductSchema = z.object({
   name: z.string().min(1).max(255),
   sku: z.string().min(1).max(100).optional(),
@@ -12,7 +15,8 @@ export const createProductSchema = z.object({
   price: z.number().min(0).default(0),
   costPrice: z.number().min(0).optional(),
   currency: z.string().length(3).optional(),
-  lowStockThreshold: z.number().int().min(0).default(5),
+  /** `null`: the product has no low-stock level. */
+  lowStockThreshold: z.number().int().min(0).nullable().default(DEFAULT_LOW_STOCK_THRESHOLD),
   trackInventory: z.boolean().default(true),
   status: z.enum(['active', 'inactive', 'draft']).default('active'),
   brand: z.string().max(255).optional(),

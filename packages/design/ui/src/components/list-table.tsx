@@ -214,7 +214,7 @@ function ListTableEmptyBlock({
   emptyMessage: React.ReactNode;
 }>) {
   if (!emptyState) {
-    return <div className="text-center text-muted-foreground py-8">{emptyMessage}</div>;
+    return <div className="text-center text-sm text-muted-foreground py-8">{emptyMessage}</div>;
   }
   return (
     <div className="flex flex-col items-center justify-center text-center px-6 py-16">

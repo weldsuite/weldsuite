@@ -14,11 +14,12 @@ import {
   useStartWeldstashPickList,
   useWeldstashPickList,
 } from '@/hooks/queries/use-weldstash-queries';
-import { getTranslations } from '@/lib/i18n';
+import { getLocale, getTranslations } from '@/lib/i18n';
 import type { en } from '@weldsuite/i18n/locales/en';
 import { Link, useParams, useRouter } from '@/lib/router';
 import { StashPickingSkeleton } from '../../skeletons';
 import { PickLineCard } from '../components/pick-line-card';
+import { pickListStatusLabel } from '../lib/pick-list-status';
 import {
   buildConfirmInput,
   canComplete,
@@ -260,8 +261,8 @@ function PickingContent() {
       <DetailHeader
         title={t.title.replace('{number}', list.pickListNumber)}
         badges={
-          <SoftBadge tone={pickable ? 'neutral' : 'success'} className="capitalize">
-            {list.status.replace('_', ' ')}
+          <SoftBadge tone={pickable ? 'neutral' : 'success'}>
+            {pickListStatusLabel(list.status)}
           </SoftBadge>
         }
         onBack={() => router.push('/weldstash/pick-lists')}
@@ -273,7 +274,7 @@ function PickingContent() {
       {pickable ? null : (
         <InfoBanner variant="info">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>{t.notPickable.replace('{status}', list.status.replace('_', ' '))}</span>
+            <span>{t.notPickable.replace('{status}', pickListStatusLabel(list.status).toLocaleLowerCase(getLocale()))}</span>
             <Button asChild size="sm" variant="outline">
               <Link href="/weldstash/packing">{t.goToPacking}</Link>
             </Button>

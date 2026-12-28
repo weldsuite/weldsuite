@@ -28,6 +28,7 @@ import { EmployeePicker, errorMessage, todayIso } from '../../components/shared'
 import { RECEIPT_ACCEPT, parseAmount, receiptProblem } from './receipt-field';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { HrDateInput } from '@/app/weldhr/components/date-fields';
+import { FileField } from '@/app/weldhr/components/file-field';
 
 type Currency = (typeof HR_DECLARATION_CURRENCIES)[number];
 
@@ -62,8 +63,8 @@ export function DeclarationDialog({
   const saving = createDeclaration.isPending || updateDeclaration.isPending || uploadReceipt.isPending;
   const canSubmit = Boolean(employeeId && expenseDate && amount.trim() && description.trim()) && !saving;
 
-  function pickReceipt(file: File | null) {
-    const problem = file ? receiptProblem(file) : null;
+  function pickReceipt(file: File) {
+    const problem = receiptProblem(file);
     if (problem) {
       setFailure(t(problem === 'size' ? 'weldhr.declarations.form.receiptTooLarge' : 'weldhr.declarations.form.receiptType'));
       setReceipt(null);
@@ -194,13 +195,14 @@ export function DeclarationDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="hr-declaration-receipt">{t('weldhr.declarations.form.receipt')}</Label>
-            <Input
+            <FileField
               id="hr-declaration-receipt"
-              type="file"
               accept={RECEIPT_ACCEPT}
-              onChange={(e) => pickReceipt(e.target.files?.[0] ?? null)}
+              fileName={receipt?.name ?? null}
+              describedBy="hr-declaration-receipt-hint"
+              onPick={pickReceipt}
             />
-            <p className="text-xs text-muted-foreground">
+            <p id="hr-declaration-receipt-hint" className="text-xs text-muted-foreground">
               {declaration?.hasReceipt && !receipt
                 ? t('weldhr.declarations.form.receiptCurrent', { name: declaration.receiptFileName ?? '' })
                 : t('weldhr.declarations.form.receiptHint')}

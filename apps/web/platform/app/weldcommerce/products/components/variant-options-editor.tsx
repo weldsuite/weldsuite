@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Loader2, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
@@ -13,6 +13,7 @@ import {
   cleanOptions,
   combinationCount,
   hasDuplicateNames,
+  splitValues,
 } from '../../lib/variants';
 import { fill } from '../../lib/text';
 
@@ -24,6 +25,9 @@ interface DraftOption extends VariantOption {
   /** Focus its name field when it appears (the first option on open, and each added one). */
   focus?: boolean;
 }
+
+/** The longest name an option value can have. */
+const MAX_VALUE_LENGTH = 100;
 
 const nameId = (key: number) => `variant-option-name-${key}`;
 const valueId = (key: number) => `variant-option-value-${key}`;
@@ -63,7 +67,7 @@ export function VariantOptionsEditor({
   );
 
   const effective = useMemo(
-    () => options.map((o) => ({ name: o.name, values: o.pending.trim() ? [...o.values, o.pending] : o.values })),
+    () => options.map((o) => ({ name: o.name, values: [...o.values, ...splitValues(o.pending)] })),
     [options],
   );
   const cleaned = useMemo(() => cleanOptions(effective), [effective]);
@@ -77,13 +81,19 @@ export function VariantOptionsEditor({
   const change = (key: number, patch: Partial<DraftOption>) =>
     setOptions((prev) => prev.map((o) => (o.key === key ? { ...o, ...patch } : o)));
 
-  const addValue = (option: DraftOption) => {
-    const value = option.pending.trim();
-    if (!value) return;
-    change(option.key, {
-      values: option.values.includes(value) ? option.values : [...option.values, value],
-      pending: '',
-    });
+  const addValue = (option: DraftOption, text = option.pending) => {
+    const added = splitValues(text).map((value) => value.slice(0, MAX_VALUE_LENGTH));
+    if (added.length === 0) return;
+    change(option.key, { values: [...new Set([...option.values, ...added])], pending: '' });
+  };
+
+  // A pasted list becomes its values at once: the field would cut a long one off and lose its line breaks.
+  const onValuePaste = (event: ClipboardEvent<HTMLInputElement>, option: DraftOption) => {
+    const text = event.clipboardData.getData('text');
+    if (splitValues(text).length < 2) return;
+    event.preventDefault();
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    addValue(option, value.slice(0, selectionStart ?? value.length) + text + value.slice(selectionEnd ?? value.length));
   };
 
   const onValueKeyDown = (event: KeyboardEvent<HTMLInputElement>, option: DraftOption) => {
@@ -172,8 +182,9 @@ export function VariantOptionsEditor({
                 id={valueId(option.key)}
                 value={option.pending}
                 placeholder={t.valuePlaceholder}
-                maxLength={100}
+                maxLength={MAX_VALUE_LENGTH}
                 onChange={(e) => change(option.key, { pending: e.target.value })}
+                onPaste={(e) => onValuePaste(e, option)}
                 onKeyDown={(e) => onValueKeyDown(e, option)}
               />
               <Button type="button" variant="outline" size="sm" onClick={() => addValue(option)}>
