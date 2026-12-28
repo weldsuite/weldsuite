@@ -90,9 +90,28 @@ AI features run on Mistral in the EU by default and are charged to your credits.
 
 ## Monthly allowances
 
-**Monthly allowances** on the **Billing** page shows what your workspace used this month of each counted feature: **Workflow runs**, **Signature requests**, **Emails sent** and **Form responses**, with the date each one starts again.
+**Monthly allowances** on the **Billing** page shows what your workspace used this month of each counted feature, and the date each one starts again:
 
-When you reach an allowance, WeldSuite tells you. Depending on your plan, use past the allowance either stops until the next month or is charged in credits; the page shows which.
+| Feature | What counts as one |
+| --- | --- |
+| **Workflow runs** | A WeldConnect workflow that runs, or a contact added to a CRM sequence |
+| **Signature requests** | A document sent for signing |
+| **Emails sent** | A recipient of an email you send. WeldSuite's own notifications don't count |
+| **Form responses** | A completed form |
+| **Meeting transcription minutes** | A minute of a meeting that is transcribed |
+| **Meeting recording minutes** | A minute of a meeting that is recorded |
+| **Call minutes** | A minute of a call in the app, an incoming call, or a call to a number at the standard rate. A started minute counts as a whole one |
+| **Agent browser minutes** | A minute in which an agent uses its browser |
+| **Webhook deliveries** | An attempt to deliver an event to one of your webhooks |
+| **Secret reads** | A secret revealed or exported from a WeldPass project |
+
+An allowance per user is shared: what one person doesn't use, a colleague can.
+
+Under each feature the page says how it works on your plan:
+
+- **Counted only**: nothing is charged or stopped for it yet.
+- **Paid from your credits, as before**: calls and transcripts have their own price per minute, which is taken from your credits.
+- Otherwise the allowance applies. When you reach it, WeldSuite tells you. Depending on your plan, use past the allowance either stops until the next month or is charged in credits; the page shows which.
 
 ---
 
