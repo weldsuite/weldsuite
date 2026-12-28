@@ -4,7 +4,6 @@
  */
 
 import { useDeferredValue, useState } from 'react';
-import { Signature } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -20,6 +19,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { useCreateSignEnvelope, useDeleteSignEnvelope, useSignEnvelopes } from '@/hooks/queries/use-weldsign-queries';
 import { usePreferredDateTime } from '@/lib/i18n/use-preferred-date-time';
+import { SignatureIllustration } from './components/empty-illustrations';
 import { EnvelopeStatusBadge } from './components/status-badge';
 import { FromTemplateButton } from './templates/from-template';
 
@@ -143,7 +143,8 @@ export default function WeldSignHome() {
         searchFields={['title']}
         searchPlaceholder={th.searchPlaceholder}
         leftActionButtons={
-          <div role="tablist" aria-label={th.title} className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+          // The first tab's text lines up with the columns below it: the tab's own padding sticks out.
+          <div role="tablist" aria-label={th.title} className="-ml-2.5 flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
             {SIGN_ENVELOPE_FOLDERS.map((value) => (
               <button
                 key={value}
@@ -167,7 +168,7 @@ export default function WeldSignHome() {
         isLoadingMore={query.isFetchingNextPage}
         onLoadMore={() => void query.fetchNextPage()}
         emptyState={{
-          icon: <Signature className="size-8 text-muted-foreground" />,
+          icon: <SignatureIllustration />,
           title: empty.title,
           description: empty.description,
           action: canCreate && empty.canCreate ? { label: th.newRequest, onClick: () => void newRequest() } : undefined,

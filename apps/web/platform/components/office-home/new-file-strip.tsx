@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { Plus, Upload } from 'lucide-react';
+import { ScrollFade } from '@/components/shared/scroll-fade';
 
 /** Both cards are built alike: an icon and one line in a tile, the name under it. */
 const TILE = 'flex flex-col items-center justify-center gap-1 rounded-lg border bg-background px-2 text-center transition group-hover:border-primary';
@@ -43,7 +44,8 @@ export function NewFileStrip({
     <section className="border-b bg-muted/40">
       <div className="flex w-full flex-col gap-3 px-4 py-6">
         <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-        <div className="flex gap-4 overflow-x-auto overscroll-x-contain pb-1">
+        {/* Fades at the edge where more templates are, with an arrow to them. */}
+        <ScrollFade outerClassName="items-start" className="items-start gap-4 pb-1">
           <button type="button" onClick={onBlank} className="group flex w-44 shrink-0 flex-col items-stretch gap-1.5 text-left">
             <span className={tile}>
               <Plus className={ICON} />
@@ -59,7 +61,7 @@ export function NewFileStrip({
             <span className="text-sm font-medium">{importLabel}</span>
           </button>
           {children}
-        </div>
+        </ScrollFade>
         <input
           ref={fileInput}
           type="file"

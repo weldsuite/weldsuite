@@ -16,8 +16,8 @@ export class ApiSheetDirectory implements SheetDirectory {
     return data.map(toMeta);
   }
 
-  async create(name: string, firstTabName: string): Promise<SheetMeta> {
-    const { data } = await this.api.create({ name, firstTabName });
+  async create(name: string, firstTabName: string, folderId?: string | null): Promise<SheetMeta> {
+    const { data } = await this.api.create({ name, firstTabName, ...(folderId ? { folderId } : {}) });
     return toMeta(data);
   }
 

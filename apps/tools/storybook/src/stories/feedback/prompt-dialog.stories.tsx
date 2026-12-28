@@ -54,3 +54,23 @@ export const AllowEmpty: Story = {
     );
   },
 };
+
+/** Saving fails: the dialog stays open, with the text still in it. */
+export const SaveFails: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>New album</Button>
+        <PromptDialog
+          open={open}
+          onOpenChange={setOpen}
+          title="New album"
+          description="This story refuses every name."
+          label="Name"
+          onConfirm={() => false}
+        />
+      </>
+    );
+  },
+};

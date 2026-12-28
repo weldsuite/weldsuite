@@ -101,13 +101,9 @@ export function OfficeFileList<T extends OfficeFile>({
             <p className="truncate text-sm font-medium text-gray-900 dark:text-foreground">{name}</p>
           </div>
           {/* On a phone only the last change shows, on one line; the menu then stays visible (no hover on touch). */}
-          <div className="w-[140px] shrink-0 whitespace-nowrap max-sm:w-auto">
-            <span className="text-sm tabular-nums">{formatMediumDateNow(file.updatedAt)}</span>
-          </div>
+          <div className="w-[140px] shrink-0 text-sm whitespace-nowrap tabular-nums max-sm:w-auto">{formatMediumDateNow(file.updatedAt)}</div>
           {/* Left out when the list itself is narrow (a small window, or a panel beside it), so the menu stays in view. */}
-          <div className="w-[140px] shrink-0 whitespace-nowrap max-sm:hidden @max-[640px]:hidden">
-            <span className="text-sm tabular-nums">{formatMediumDateNow(file.createdAt)}</span>
-          </div>
+          <div className="w-[140px] shrink-0 text-sm whitespace-nowrap tabular-nums max-sm:hidden @max-[640px]:hidden">{formatMediumDateNow(file.createdAt)}</div>
           {/* h-7 holds the task row's 53px height on rows without a menu too. */}
           <div className="relative z-[1] flex h-7 w-[40px] items-center justify-end">
             {(canRename || canDelete) && (

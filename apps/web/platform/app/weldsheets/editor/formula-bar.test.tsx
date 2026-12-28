@@ -1,6 +1,6 @@
 import { createRef } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { EN_LOCALE, NL_LOCALE } from '@weldsuite/sheets-engine';
@@ -84,6 +84,17 @@ describe('formula bar autocomplete', () => {
 });
 
 describe('name box', () => {
+  it('ends an edit still open before it goes, so what is typed next lands in the target', async () => {
+    const user = userEvent.setup();
+    const { controller } = renderBar();
+    act(() => controller.beginEdit({ text: '12' }));
+    await user.click(screen.getByRole('textbox', { name: 'Cell reference' }));
+    await user.keyboard('C5{Enter}');
+    expect(controller.editing).toBeNull();
+    expect(controller.displayText(0, 0).text).toBe('12');
+    expect(controller.selection.active).toEqual({ row: 4, col: 2 });
+  });
+
   it('goes to an address, and keeps one it does not know to be corrected', async () => {
     const user = userEvent.setup();
     const { controller } = renderBar();
