@@ -14,6 +14,7 @@ import { useGithubConnection } from '@/hooks/queries/use-github-queries'
 import { useConnectorCatalog } from '@/hooks/queries/use-connector-queries'
 import { useWorkflowIntegrations } from '@/hooks/queries/use-workflow-integration-queries'
 import { LISTED_WORKFLOW_PROVIDERS, liveConnection, workflowProviderIconUrl } from '@/app/settings/integrations/workflow/providers'
+import { isFeatureAvailable } from '@/lib/edition'
 import { isRouteOffered } from '@/lib/edition-routes'
 import { EmptyState } from "@weldsuite/ui/components/empty-state"
 import { OutsideEuBadge } from '@/components/outside-eu/outside-eu-notice'
@@ -328,8 +329,10 @@ function matchesIntegrationFilter(
 
 export function IntegrationsSection() {
   const router = useRouter()
-  const { t } = useI18n()
+  const { t, format } = useI18n()
   const list = t.settings.integrations.list
+  // Without the repository sync, GitHub is only the connection workflows use.
+  const githubWithoutSync = format(t.settings.integrations.workflowConnections.sectionDescription, { provider: 'GitHub' })
   const categoryLabel = (category: string) => {
     const key = CATEGORY_LABEL_KEYS[category]
     return key ? list.categories[key] : category
@@ -382,15 +385,17 @@ export function IntegrationsSection() {
       if (def.id === 'discord') connected = discordConnected
       else if (def.id === 'slack') connected = slackConnected || workflowConnected('slack')
       else if (def.id === 'mcp_servers') connected = mcpCount > 0
-      else if (def.id === 'github') connected = githubConnected
+      else if (def.id === 'github') connected = (isFeatureAvailable('integration-sync') && githubConnected) || workflowConnected('github')
       else if (def.id === 'google_calendar') connected = isProviderConnected(def.id) || workflowConnected('google_calendar')
       else if (CONNECTOR_IDS.has(def.id)) connected = connectorConnected(def.id)
       else if (['attio', 'salesforce', 'hubspot'].includes(def.id)) connected = isProviderConnected(def.id)
       else connected = workflowConnected(def.id)
       const { descriptionKey, ...rest } = def
-      return { ...rest, description: list.descriptions[descriptionKey], connected }
+      const description =
+        def.id === 'github' && !isFeatureAvailable('integration-sync') ? githubWithoutSync : list.descriptions[descriptionKey]
+      return { ...rest, description, connected }
     })
-  }, [integrationConnectionsResult, channelIntegrationsResult, githubConnectionResult, connectorCatalogResult, workflowConnectionsResult, list])
+  }, [integrationConnectionsResult, channelIntegrationsResult, githubConnectionResult, connectorCatalogResult, workflowConnectionsResult, list, githubWithoutSync])
 
   const filterConfigs = React.useMemo<FilterConfig[]>(() => {
     const label = (category: string) => {
