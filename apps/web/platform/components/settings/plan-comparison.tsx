@@ -1,6 +1,6 @@
 /**
  * The rows of the plan comparison table: what the server enforces per plan
- * (seats, credits, SSO and the apps its row lists), so the table can never
+ * (seats, credits, storage, API rate, SSO and the apps its row lists), so the table can never
  * promise something a plan doesn't have.
  */
 import { Check, X } from 'lucide-react';
@@ -9,7 +9,7 @@ import { getLocale } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useAvailableApps } from '@/hooks/queries/use-settings-queries';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
-import { planIncludesApp, planSeatCell } from './plan-features';
+import { formatStorageGb, planIncludesApp, planSeatCell } from './plan-features';
 
 interface ComparisonRow {
   key: string;
@@ -47,11 +47,30 @@ function ComparisonValue({ value }: Readonly<{ value: string | boolean }>) {
   return <span className="text-muted-foreground">{value}</span>;
 }
 
+/** A row of numbers the plans state, or nothing when no plan states one. */
+export function statedLimitRow(
+  key: string,
+  label: string,
+  plans: readonly Billing.BillingPlan[],
+  custom: string,
+  read: (plan: Billing.BillingPlan) => number | null | undefined,
+  format: (value: number) => string,
+): ComparisonRow[] {
+  if (!plans.some((plan) => read(plan) != null)) return [];
+  const cell = (plan: Billing.BillingPlan) => {
+    if (plan.requiresContact) return custom;
+    const value = read(plan);
+    return value == null ? '' : format(value);
+  };
+  return [{ key, label, cells: plans.map(cell) }];
+}
+
 export function PlanComparisonSections({ plans }: Readonly<{ plans: Billing.BillingPlan[] }>) {
   const { t } = useI18n();
   const { data: apps = [] } = useAvailableApps();
   const { values, sections: copy } = t.settings.billingComparison;
-  const number = new Intl.NumberFormat(getIntlLocale(getLocale()));
+  const intl = getIntlLocale(getLocale());
+  const number = new Intl.NumberFormat(intl);
 
   const sections: ComparisonSection[] = [
     {
@@ -67,6 +86,8 @@ export function PlanComparisonSections({ plans }: Readonly<{ plans: Billing.Bill
             return plan.includedCreditsPerSeat == null ? '' : number.format(plan.includedCreditsPerSeat);
           }),
         },
+        ...statedLimitRow('storage', copy.limits.storage, plans, values.custom, (plan) => plan.fileStorageGbPerSeat, (gb) => formatStorageGb(gb, intl)),
+        ...statedLimitRow('apiRate', copy.limits.apiRate, plans, values.custom, (plan) => plan.apiRequestsPerMinute, (rate) => number.format(rate)),
         { key: 'sso', label: copy.limits.sso, cells: plans.map((plan) => plan.sso === true) },
       ],
     },

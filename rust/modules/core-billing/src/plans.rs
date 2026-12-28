@@ -13,7 +13,7 @@
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Value, json};
-use weldsuite_core_domain::plan_catalogue::PlanLimits;
+use weldsuite_core_domain::plan_catalogue::{PlanLimits, Stated};
 use weldsuite_core_domain::plan_extras::ExtraOffers;
 use weldsuite_core_domain::plan_limits::{FREE_SLUGS, PERSONAL_FREE_SLUG};
 use weldsuite_core_domain::plan_terms::{Audience, PlanTerms};
@@ -293,9 +293,19 @@ impl Plan {
             "storefrontFeeBasisPoints": storefront_fee,
             "apps": limits.apps,
             "includedCreditsPerSeat": limits.included_tokens_per_seat,
+            "fileStorageGbPerSeat": stated_limit(limits.file_storage_gb_per_seat),
+            "apiRequestsPerMinute": stated_limit(limits.api_requests_per_minute),
             "stripePriceIdMonthly": Value::Null,
             "stripePriceIdYearly": Value::Null,
         })
+    }
+}
+
+/// The number a row states; nothing when it is unlimited or left out.
+fn stated_limit(value: Stated<i64>) -> Option<i64> {
+    match value {
+        Stated::Limited(limit) => Some(limit),
+        _ => None,
     }
 }
 
@@ -356,13 +366,17 @@ mod tests {
     fn the_plans_page_says_what_a_plan_includes() {
         let mut starter = plan("starter", "25.00", "240.00", "EUR");
         assert_eq!(starter.page_json()["apps"], Value::Null);
+        assert_eq!(starter.page_json()["fileStorageGbPerSeat"], Value::Null);
         starter.features = Some(json!({
             "sso": true,
-            "limits": { "apps": ["weldmail"], "includedTokensPerSeat": 200 },
+            "limits": { "apps": ["weldmail"], "includedTokensPerSeat": 200,
+                "fileStorageGbPerSeat": 250, "apiRequestsPerMinute": null },
         }));
         let page = starter.page_json();
         assert_eq!(page["apps"], json!(["weldmail"]));
         assert_eq!(page["includedCreditsPerSeat"], 200);
+        assert_eq!(page["fileStorageGbPerSeat"], 250);
+        assert_eq!(page["apiRequestsPerMinute"], Value::Null);
         assert_eq!(page["sso"], true);
     }
 
