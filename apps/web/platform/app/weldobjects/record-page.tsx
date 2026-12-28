@@ -9,7 +9,11 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
-import { useCustomFields } from '@/hooks/use-custom-fields';
+import { useCustomFields, type CustomFieldDefinition } from '@/hooks/use-custom-fields';
+import { FileFieldValue } from '@/components/custom-fields/file-field';
+import { MemberFieldValue } from '@/components/custom-fields/member-field-value';
+import { formatFieldCurrency, formatFieldNumber, optionLabel } from '@/components/custom-fields/field-values';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import {
   useCustomObjectBySlug,
   useCustomObjectRecord,
@@ -31,12 +35,26 @@ import { getLocale } from '@weldsuite/i18n';
 import { ObjectRecordSkeleton } from './skeletons';
 
 /** Render one stored value for display. Mirrors the input coercions. */
-function displayValue(fieldType: string, value: unknown): React.ReactNode {
-  if (value === null || value === undefined || value === '') return <span className="text-muted-foreground">—</span>;
+function displayValue(
+  field: CustomFieldDefinition,
+  value: unknown,
+  labels: { yes: string; no: string },
+): React.ReactNode {
+  if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return <span className="text-muted-foreground">—</span>;
 
-  switch (fieldType) {
+  switch (field.fieldType) {
     case 'boolean':
-      return value ? '✓' : '—';
+      return value ? labels.yes : labels.no;
+    case 'number':
+      return <span className="tabular-nums">{formatFieldNumber(value)}</span>;
+    case 'currency':
+      return <span className="tabular-nums">{formatFieldCurrency(field, value)}</span>;
+    case 'single_select':
+      return optionLabel(field, value);
+    case 'user_ref':
+      return <MemberFieldValue userId={value} />;
+    case 'file':
+      return <FileFieldValue value={value} />;
     case 'date':
       return typeof value === 'string' ? <span className="tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale())) ?? value}</span> : asText(value);
     case 'multi_select':
@@ -44,7 +62,7 @@ function displayValue(fieldType: string, value: unknown): React.ReactNode {
         <div className="flex flex-wrap gap-1">
           {value.map((v) => (
             <Badge key={String(v)} variant="secondary">
-              {String(v)}
+              {optionLabel(field, v)}
             </Badge>
           ))}
         </div>
@@ -107,6 +125,7 @@ export default function CustomObjectRecordPage() {
   const router = useRouter();
   const { t: i18n } = useI18n();
   const t = i18n.weldobjects;
+  const yesNo = i18n.common.dialogs;
 
   const slug = (params?.slug as string) ?? '';
   const recordId = (params?.recordId as string) ?? '';
@@ -125,6 +144,14 @@ export default function CustomObjectRecordPage() {
   const [toUnlink, setToUnlink] = React.useState<{ panel: RelatedPanel; related: RelatedEntry } | null>(null);
   const { can } = usePermissions();
   const canUpdate = can(`weldobjects:${slug}:update`);
+
+  useBreadcrumbs(
+    [
+      { label: object?.labelPlural ?? '', href: `/objects/${slug}` },
+      { label: record?.title || object?.labelSingular || '' },
+    ],
+    { enabled: !!object && !!record },
+  );
 
   const grouped = React.useMemo(() => groupFields(fieldDefs ?? []), [fieldDefs]);
 
@@ -180,7 +207,7 @@ export default function CustomObjectRecordPage() {
                   <div key={field.id} className="space-y-1">
                     <p className="text-xs font-medium text-muted-foreground">{field.name}</p>
                     <div className="text-sm">
-                      {displayValue(field.fieldType, record.fields[field.slug])}
+                      {displayValue(field, record.fields[field.slug], yesNo)}
                     </div>
                   </div>
                 ))}

@@ -61,6 +61,7 @@ import { MemberPropertyRow, PropertyRow } from '@/components/objects/_shared/pro
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { SendForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fields-sidebar-section';
+import { CrmRecordLoadFailed } from '@/components/objects/_shared/crm-record-load-failed';
 import { ComingSoonTab } from '@/components/objects/_shared/coming-soon-tab';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
@@ -875,6 +876,14 @@ export function OpportunityPanel(props: Readonly<ObjectPanelComponentProps>) {
     return 'overview';
   }, [initialTab, panelTabs]);
   const [activeTab, setActiveTab] = useState<OpportunityTab['id']>(initial);
+
+  if (!opportunity && opportunityQuery.isError) {
+    return (
+      <EntityDetailView {...shell.entityDetailViewProps} title={t('sweep.shared.entityType.deal')}>
+        <CrmRecordLoadFailed error={opportunityQuery.error} onRetry={() => void opportunityQuery.refetch()} />
+      </EntityDetailView>
+    );
+  }
 
   return (
     <EntityDetailView

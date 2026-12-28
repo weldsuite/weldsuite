@@ -152,8 +152,9 @@ export interface UpdateAdCampaignInput {
   name?: string;
   objective?: AdCampaignObjective;
   status?: AdCampaignStatus;
-  dailyBudget?: number;
-  lifetimeBudget?: number;
+  /** `null` takes the budget away; the campaign keeps at least one. */
+  dailyBudget?: number | null;
+  lifetimeBudget?: number | null;
 }
 
 export function useCreateWeldAdsCampaign() {

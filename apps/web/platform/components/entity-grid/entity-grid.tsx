@@ -10,12 +10,15 @@ import {
   GridSelectionBar,
   GridPagination,
 } from './components';
-import { EntityGridProps, GridSortConfig } from './types';
+import { EntityGridProps, GridExportView, GridSortConfig } from './types';
 import { writeStoredGridSort } from './use-persisted-grid-sort';
 import {
   useObjectPanelNavigationReporter,
   type ObjectPanelListNavigation,
 } from '@/components/object-panel/use-object-panel-navigation';
+
+/** The toolbar reads the grid's context, which does not know the entity type. */
+type GridToolbarExport = ((view: GridExportView<unknown>) => Promise<void>) | undefined;
 
 export function EntityGrid<TEntity>({
   config,
@@ -139,8 +142,8 @@ export function EntityGrid<TEntity>({
           <GridToolbar
             onCreateEntity={actions.onCreateEntity}
             onImport={actions.onImport}
-            onExportCSV={actions.onExportCSV}
-            onExportExcel={actions.onExportExcel}
+            onExportCSV={actions.onExportCSV as GridToolbarExport}
+            onExportExcel={actions.onExportExcel as GridToolbarExport}
             createButtonLabel={config.createButtonLabel ?? `New ${config.entityName.toLowerCase()}`}
             searchValue={searchValue}
             onSearchChange={hideToolbarSearch ? undefined : handleSearchChange}

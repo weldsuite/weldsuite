@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { EntityGridActions, EntityGridConfig, GridColumnDef } from './types';
@@ -16,6 +16,8 @@ vi.mock('@/lib/api/use-app-api', () => {
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
   gridViewQueryKey: (gridName: string) => ['settings', 'grid-view', gridName],
 }));
+
+beforeEach(() => localStorage.clear());
 
 beforeAll(() => {
   class RO {
@@ -53,10 +55,18 @@ const custom = (slug: string): GridColumnDef<Row> => ({
   setValue: (r, v) => ({ customFields: { ...r.customFields, [slug]: v } }),
 });
 
+const size: GridColumnDef<Row> = {
+  ...custom('size'),
+  type: 'number',
+  isCustom: true,
+  visible: false,
+  getValue: (r) => r.customFields?.size ?? null,
+};
+
 const config: EntityGridConfig<Row> = {
   entityName: 'Company',
   entityNamePlural: 'Companies',
-  columns: [text('name', { type: 'company' }), text('id', { visible: false }), text('city'), custom('a'), custom('b')],
+  columns: [text('name', { type: 'company' }), text('id', { visible: false }), text('city'), custom('a'), custom('b'), size],
   getEntityId: (r) => r.id,
   getEntityName: (r) => r.name,
 };
@@ -65,7 +75,7 @@ type Update = EntityGridActions<Row>['onUpdateEntity'];
 
 /** Drives the grid the way the toolbar, header menu and cell editors do. */
 function Probe() {
-  const { state, setFilters, handleMoveColumn, getVisibleColumns } = useGridContext<Row>();
+  const { state, setFilters, handleMoveColumn, getVisibleColumns, getCalculationResult } = useGridContext<Row>();
   const { updateEntityField } = useGridRowContext<Row>();
   return (
     <>
@@ -74,6 +84,9 @@ function Probe() {
       <button type="button" onClick={() => setFilters([{ id: 'f', field: 'city', operator: 'equals', value: 'Ghent' }])}>
         filter Ghent
       </button>
+      <span data-testid="figures">
+        {getCalculationResult('custom:size', 'number', 'sum')} / {getCalculationResult('name', 'text', 'count')}
+      </span>
       <button type="button" onClick={() => setFilters([])}>clear filter</button>
       <button type="button" onClick={() => handleMoveColumn('city', 'left')}>move city left</button>
       <button type="button" onClick={() => void updateEntityField('r1', 'city', 'Paris')}>edit city</button>
@@ -147,6 +160,32 @@ describe('moving a column before the name column', () => {
     const headers = screen.getAllByRole('columnheader');
     expect(within(headers[1]!).getByRole('checkbox')).toBeInTheDocument();
     expect(within(headers[0]!).queryByRole('checkbox')).toBeNull();
+  });
+
+  it('is still where it was moved to when the table is opened again', async () => {
+    const { unmount } = render(<Tree />);
+    await click('move city left');
+    unmount();
+    render(<Tree />);
+    expect(screen.getByTestId('columns').textContent).toBe('city,name,custom:a,custom:b');
+  });
+});
+
+describe('the figures under the table', () => {
+  const figures = () => screen.getByTestId('figures').textContent;
+
+  it('are those of a stored custom field, over the rows the filter leaves', async () => {
+    render(
+      <Tree
+        entities={[
+          { ...rows[0]!, customFields: { size: 10 } },
+          { ...rows[1]!, customFields: { size: 5 } },
+        ]}
+      />,
+    );
+    expect(figures()).toBe('15 / 2');
+    await click('filter Ghent');
+    expect(figures()).toBe('5 / 1');
   });
 });
 

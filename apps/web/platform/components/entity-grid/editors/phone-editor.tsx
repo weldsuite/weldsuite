@@ -43,11 +43,6 @@ export function PhoneEditor({
       value={localValue}
       placeholder={placeholder}
       onChange={(e) => setLocalValue(sanitize(e.target.value))}
-      onPaste={(e) => {
-        e.preventDefault();
-        const pasted = e.clipboardData.getData('text');
-        setLocalValue((prev) => sanitize(prev + pasted));
-      }}
       onBlur={commit}
       onKeyDown={handleKeyDown}
       className={className || 'h-7 text-[14px] border-0 rounded-none shadow-none focus-visible:ring-0 p-0 bg-transparent dark:bg-transparent'}

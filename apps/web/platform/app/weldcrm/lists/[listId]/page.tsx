@@ -30,6 +30,7 @@ import {
 } from '@/hooks/queries/use-people-queries';
 import { AddMemberPicker } from './add-member-picker';
 import { EntityGridSkeleton } from '@/components/entity-grid/components/grid-skeleton';
+import { isNotFoundError } from '@/lib/api/is-not-found';
 import { ListLoadError } from '@/app/weldcrm/components/list-load-error';
 
 /** The `sort` / `sortDir` the toolbar writes to the URL, for the member request and the grid. */
@@ -163,11 +164,13 @@ export default function ListPage() {
   const { listId } = useParams<{ listId: string }>();
   const router = useRouter();
   const t = useTranslations();
-  const { data: listResp, isPending } = useList(listId);
+  const { data: listResp, isPending, error, refetch } = useList(listId);
 
   // `isPending`, not `isLoading`: the latter is false while the persisted
   // query cache restores, which flashed "List not found" before the list loaded.
   if (isPending) return <EntityGridSkeleton />;
+
+  if (error && !listResp && !isNotFoundError(error)) return <ListLoadError onRetry={() => void refetch()} />;
 
   const list = listResp?.data;
   if (!list) {
