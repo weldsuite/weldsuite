@@ -406,15 +406,19 @@ async fn the_ledger_refuses_a_managed_warehouse_before_writing() {
                 .await
                 .expect_err("check"),
         ),
-        code(allocate_stock(&db, &bucket, 1).await.expect_err("allocate")),
         code(
-            release_allocation(&db, &bucket, 1)
+            allocate_stock(&orm(&db), &bucket, 1)
+                .await
+                .expect_err("allocate"),
+        ),
+        code(
+            release_allocation(&orm(&db), &bucket, 1)
                 .await
                 .expect_err("release"),
         ),
         code(
             issue_allocated_stock(
-                &db,
+                &orm(&db),
                 &Issue {
                     inventory_id: &bucket,
                     quantity: 1,
