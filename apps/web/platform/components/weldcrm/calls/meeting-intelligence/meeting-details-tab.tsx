@@ -33,11 +33,11 @@ function formatSessionDuration(seconds: number): string {
 
 /** "10:00 AM – 10:45 AM"; the end carries its date when it is on another day. */
 function formatTimeRange(start: Date, endDate: string | undefined): string {
-  const from = format(start, 'h:mm a');
+  const from = format(start, 'p');
   if (!endDate) return from;
   const end = new Date(endDate);
   const sameDay = end.toDateString() === start.toDateString();
-  return `${from} – ${format(end, sameDay ? 'h:mm a' : 'MMM d, h:mm a')}`;
+  return `${from} – ${format(end, sameDay ? 'p' : 'MMM d, p')}`;
 }
 
 /**
@@ -138,9 +138,9 @@ export function MeetingDetailsTab({ call, mediaType = 'video', videoDuration }: 
               </div>
               {call.sessionStartedAt && call.sessionEndedAt && (
                 <div className="flex items-center justify-between mt-2 text-xs text-gray-500 dark:text-muted-foreground">
-                  <span>{format(new Date(call.sessionStartedAt), 'h:mm:ss a')}</span>
+                  <span>{format(new Date(call.sessionStartedAt), 'pp')}</span>
                   <span className="text-gray-300 dark:text-border">—</span>
-                  <span>{format(new Date(call.sessionEndedAt), 'h:mm:ss a')}</span>
+                  <span>{format(new Date(call.sessionEndedAt), 'pp')}</span>
                 </div>
               )}
             </div>
@@ -206,12 +206,12 @@ export function MeetingDetailsTab({ call, mediaType = 'video', videoDuration }: 
                   <div className="mt-2 flex items-center gap-4 text-xs text-gray-500 dark:text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <LogIn className="h-3 w-3 text-emerald-500" />
-                      {t('sweep.weldcrm.meetingDetailsTab.joinedAt', { time: format(new Date(participant.firstJoinedAt ?? participant.joinedAt), 'h:mm:ss a') })}
+                      {t('sweep.weldcrm.meetingDetailsTab.joinedAt', { time: format(new Date(participant.firstJoinedAt ?? participant.joinedAt), 'pp') })}
                     </span>
                     {participant.leftAt && (
                       <span className="flex items-center gap-1">
                         <LogOut className="h-3 w-3 text-red-400" />
-                        {t('sweep.weldcrm.meetingDetailsTab.leftAt', { time: format(new Date(participant.leftAt), 'h:mm:ss a') })}
+                        {t('sweep.weldcrm.meetingDetailsTab.leftAt', { time: format(new Date(participant.leftAt), 'pp') })}
                       </span>
                     )}
                   </div>

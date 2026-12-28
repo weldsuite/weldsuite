@@ -1,3 +1,4 @@
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from '@/lib/router';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
@@ -212,6 +213,8 @@ function CallPeopleContent() {
   const {
     data: infiniteData,
     isLoading,
+    isError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -283,6 +286,13 @@ function CallPeopleContent() {
   );
 
   if (isLoading) return <CallPeopleSkeleton />;
+  if (isError && !infiniteData) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   return (
     <div className="h-[calc(100vh-4rem)]">

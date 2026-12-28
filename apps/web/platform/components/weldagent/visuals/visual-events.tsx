@@ -18,6 +18,7 @@ import {
   startOfDay,
   startOfMonth,
 } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { CalendarDays } from 'lucide-react';
 import type { EventItem, EventsVisual } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import type { TranslationNamespaces } from '@weldsuite/i18n';
@@ -79,7 +80,7 @@ function groupOf(event: Placed, now: Date, t: Weldmeet): { order: number; label:
 function whenLabel(event: Placed, t: Weldmeet, allDay: string): string {
   const { start } = event;
   if (!start) return '—';
-  const time = event.allDay ? allDay : format(start, 'h:mm a');
+  const time = event.allDay ? allDay : formatLocalized(start, 'p');
   if (isToday(start)) return t.upcomingPage.dateToday.replace('{time}', time);
   if (isTomorrow(start)) return t.upcomingPage.dateTomorrow.replace('{time}', time);
   return `${format(start, 'MMM d')}, ${time}`;

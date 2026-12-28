@@ -16,7 +16,7 @@ import {
   Timer,
   Voicemail,
 } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
@@ -91,7 +91,7 @@ function PhoneBody({ data, t, tr }: Readonly<{ data: DeskPhoneReport; t: PhoneT;
   const { kpis } = data;
 
   const callsConfig = {
-    offered: { label: t.charts.offered, color: 'var(--chart-1)' },
+    offered: { label: t.charts.offered, color: 'var(--foreground)' },
     answered: { label: t.charts.answered, color: 'var(--chart-2)' },
     missed: { label: t.charts.missed, color: 'var(--chart-4)' },
     abandoned: { label: t.charts.abandoned, color: 'var(--chart-5)' },
@@ -108,7 +108,7 @@ function PhoneBody({ data, t, tr }: Readonly<{ data: DeskPhoneReport; t: PhoneT;
 
   return (
     <>
-      <KpiGrid className="lg:grid-cols-3 xl:grid-cols-6">
+      <KpiGrid twoLineLabels className="lg:grid-cols-3 xl:grid-cols-6">
         <KpiCard
           label={t.kpis.offered}
           icon={PhoneCall}
@@ -192,17 +192,18 @@ function PhoneBody({ data, t, tr }: Readonly<{ data: DeskPhoneReport; t: PhoneT;
           description={t.charts.callsDescription.replace('{bucket}', t.charts.bucket[data.bucket])}
         >
           <ChartContainer config={callsConfig} className="h-[260px] w-full">
-            <BarChart accessibilityLayer data={series}>
+            {/* One bar per day, split by outcome, and the total as a line: side by side the bars were thinner than a pixel. */}
+            <ComposedChart accessibilityLayer data={series}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={32} />
               <ChartTooltip content={<ChartTooltipContent />} />
               <ChartLegend content={<ChartLegendContent />} />
-              <Bar dataKey="offered" fill="var(--color-offered)" radius={4} />
-              <Bar dataKey="answered" fill="var(--color-answered)" radius={4} />
-              <Bar dataKey="missed" fill="var(--color-missed)" radius={4} />
-              <Bar dataKey="abandoned" fill="var(--color-abandoned)" radius={4} />
-            </BarChart>
+              <Bar dataKey="answered" stackId="calls" fill="var(--color-answered)" maxBarSize={48} />
+              <Bar dataKey="missed" stackId="calls" fill="var(--color-missed)" maxBarSize={48} />
+              <Bar dataKey="abandoned" stackId="calls" fill="var(--color-abandoned)" maxBarSize={48} />
+              <Line dataKey="offered" stroke="var(--color-offered)" strokeWidth={1.5} dot={{ r: 2 }} type="linear" />
+            </ComposedChart>
           </ChartContainer>
         </SectionCard>
         <SectionCard title={t.charts.byHour} description={t.charts.byHourDescription}>

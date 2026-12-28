@@ -20,12 +20,15 @@ const TONE_CLASS: Record<KpiTone, string | undefined> = {
  * `fit="viewport"` (default) follows the window; `fit="container"` follows the
  * space the grid itself gets, for tiles in a narrow side panel on a wide
  * screen (an AI reply in the WeldAgent panel), with a tighter gap.
+ * `twoLineLabels` keeps room for two lines above every value, so the values
+ * line up when some of the labels wrap.
  */
 export function KpiGrid({
   children,
   className,
   fit = 'viewport',
-}: Readonly<{ children: ReactNode; className?: string; fit?: 'viewport' | 'container' }>) {
+  twoLineLabels = false,
+}: Readonly<{ children: ReactNode; className?: string; fit?: 'viewport' | 'container'; twoLineLabels?: boolean }>) {
   if (fit === 'container') {
     return (
       <div className="@container">
@@ -33,7 +36,17 @@ export function KpiGrid({
       </div>
     );
   }
-  return <div className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-4', className)}>{children}</div>;
+  return (
+    <div
+      className={cn(
+        'grid gap-4 sm:grid-cols-2 lg:grid-cols-4',
+        twoLineLabels && 'sm:[&_[data-slot=card-header]]:min-h-12 [&_[data-slot=card-title]]:leading-5',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 export interface KpiCardProps {
@@ -71,9 +84,9 @@ export function KpiCard({
 }: Readonly<KpiCardProps>) {
   return (
     <Card className={cn('h-full', interactive && 'transition-colors hover:bg-accent/40', className)}>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-        {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+        {Icon && <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}
       </CardHeader>
       <CardContent>
         {loading ? (

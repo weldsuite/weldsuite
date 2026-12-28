@@ -27,6 +27,8 @@ import {
   useDeskAnnouncements,
   type DeskAnnouncement,
 } from '@/hooks/queries/use-desk-knowledge-queries';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import type { Language } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { ANNOUNCEMENT_STATUS_TONE, ANNOUNCEMENT_TYPE_TONE, isExpired } from './announcement-labels';
@@ -49,7 +51,7 @@ function formatDateTime(iso: string, language: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? iso
-    : new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    : new Intl.DateTimeFormat(getIntlLocale(language as Language), { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
 /** When an announcement is shown: expired, a window, from, until, or always. */

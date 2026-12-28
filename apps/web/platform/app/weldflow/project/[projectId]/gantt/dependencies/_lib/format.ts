@@ -1,13 +1,14 @@
-import { localeConfig, type Language } from '@weldsuite/i18n/locales';
+import type { Language } from '@weldsuite/i18n/locales';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 
 /** Fill `{name}` placeholders of a translated string. */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 }
 
-/** The `Intl` locale of the user's language ("nl" is "nl-NL"). */
+/** The `Intl` locale of the user's language ("nl" is "nl-NL"), on the clock they chose. */
 export function intlLocaleOf(language: Language): string {
-  return localeConfig[language]?.intlLocale ?? 'en-US';
+  return getIntlLocale(language);
 }
 
 /** A `YYYY-MM-DD` date (or ISO timestamp) as "2 Nov", with the year when it is not this year. */

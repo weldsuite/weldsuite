@@ -1,3 +1,4 @@
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,7 +32,7 @@ export default function ChatWidgetPage() {
   const { t } = useI18n();
   const td = t.settings.welddesk;
   const tw = t.helpdesk.chatWidget;
-  const { data, isLoading } = useDeskWidgets();
+  const { data, isLoading, isError, refetch } = useDeskWidgets();
   const createWidget = useCreateDeskWidget();
   const deleteWidget = useDeleteDeskWidget();
   const navigate = useRowNavigate();
@@ -122,6 +123,7 @@ export default function ChatWidgetPage() {
   ];
 
   if (isLoading) return <DeskWidgetListSkeleton />;
+  if (isError && !data) return <ErrorState onRetry={() => void refetch()} />;
 
   return (
     <div className="space-y-6">

@@ -7,6 +7,7 @@ vi.mock('@weldsuite/i18n', async (importOriginal) => ({
 }));
 
 import { languages } from '@weldsuite/i18n/locales';
+import { setClockPreference } from './clock';
 import {
   formatDayRangeNow,
   formatDistanceToNowLocalized,
@@ -81,6 +82,35 @@ describe('date-locale', () => {
   it('formats with the current UI language outside a component', () => {
     expect(formatLocalized(date, 'yyyy-MM-dd')).toBe('2026-10-12');
     expect(formatDistanceToNowLocalized(new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), { addSuffix: true })).toMatch(/3/);
+  });
+});
+
+describe('with a 24-hour clock chosen', () => {
+  const afternoon = new Date(2026, 9, 12, 17, 31, 5);
+
+  afterEach(() => setClockPreference('12h'));
+
+  it('shows 24-hour times in English too', () => {
+    expect(formatLocalized(afternoon, 'p')).toBe('5:31 PM');
+    expect(afternoon.toLocaleTimeString(getIntlLocale('en'), { hour: 'numeric', minute: '2-digit' })).toMatch(/^5:31\sPM$/);
+
+    setClockPreference('24h');
+    expect(formatLocalized(afternoon, 'p')).toBe('17:31');
+    expect(formatLocalized(afternoon, 'pp')).toBe('17:31:05');
+    expect(formatLocalized(afternoon, 'PPp')).toBe('Oct 12, 2026, 17:31');
+    expect(afternoon.toLocaleTimeString(getIntlLocale('en'), { hour: 'numeric', minute: '2-digit' })).toBe('17:31');
+    expect(new Intl.DateTimeFormat(getIntlLocale('en'), { dateStyle: 'medium', timeStyle: 'short' }).format(afternoon)).toBe(
+      'Oct 12, 2026, 17:31',
+    );
+  });
+
+  it('leaves the 24-hour clock of a language alone without the choice', () => {
+    expect(afternoon.toLocaleTimeString(getIntlLocale('nl'), { hour: 'numeric', minute: '2-digit' })).toBe('17:31');
+  });
+
+  it('turns a written-out 12-hour time into a 24-hour one', () => {
+    setClockPreference('24h');
+    expect(formatLocalized(afternoon, 'MMM d, yyyy, h:mm a')).toBe('Oct 12, 2026, 17:31');
   });
 });
 
