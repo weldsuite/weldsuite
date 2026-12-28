@@ -53,6 +53,16 @@ describe('placeCardNearAnchor', () => {
   });
 });
 
+describe('placeCardNearAnchor beside a menu', () => {
+  it('does not put the card over the area left of minLeft', () => {
+    const anchor = { left: 500, top: 300, right: 700, bottom: 340 };
+    const card = { width: 360, height: 300 };
+    const viewport = { width: 1280, height: 800 };
+    expect(placeCardNearAnchor({ anchor, card, viewport }).x).toBe(132);
+    expect(placeCardNearAnchor({ anchor, card, viewport, minLeft: 240 }).x).toBe(708);
+  });
+});
+
 describe('keepCardInView', () => {
   const viewportHeight = 800;
 

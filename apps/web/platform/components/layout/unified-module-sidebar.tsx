@@ -25,6 +25,7 @@ import { useWeldknowSidebarItems } from '@/app/weldknow/hooks/use-weldknow-sideb
 import { useWeldbooksSidebarItems } from '@/app/weldbooks/hooks/use-weldbooks-sidebar-items';
 import { useWeldhrSidebarItems } from '@/app/weldhr/hooks/use-weldhr-sidebar-items';
 import { useWelddeskSidebarItems } from '@/app/welddesk/hooks/use-welddesk-sidebar-items';
+import { useWeldmeetSidebarItems } from '@/app/weldmeet/components/use-weldmeet-sidebar-items';
 import { useWeldmergeSidebarItems } from '@/app/weldmerge/hooks/use-weldmerge-sidebar-items';
 import { useSettingsSidebarItems } from '@/app/settings/hooks/use-settings-sidebar-items';
 import { isRouteOffered } from '@/lib/edition-routes';
@@ -133,6 +134,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
   const hrEntity = useSyncHrLegalEntity(moduleKey === 'weldhr');
   const weldhrItems = useWeldhrSidebarItems(moduleKey === 'weldhr');
   const welddeskItems = useWelddeskSidebarItems(moduleKey === 'welddesk');
+  const weldmeetItems = useWeldmeetSidebarItems(moduleKey === 'weldmeet');
   const weldmergeItems = useWeldmergeSidebarItems(moduleKey === 'weldmerge');
   const settingsItems = useSettingsSidebarItems(moduleKey === 'settings');
 
@@ -191,6 +193,10 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
       menuItems = hrEntity.hasEntities
         ? [{ group: '', items: [], customContent: <WeldhrEntitySwitcher />, sticky: true }, ...weldhrItems.adjust(staticItems)]
         : weldhrItems.adjust(staticItems);
+      break;
+    case 'weldmeet':
+      // A meeting is under Upcoming or History, not "New meeting".
+      menuItems = weldmeetItems.adjust(staticItems);
       break;
     case 'weldmerge':
       // Security follows the weldmerge-security flag.

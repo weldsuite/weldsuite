@@ -102,6 +102,8 @@ function buildNormalizedCall(
     description: meeting.description,
     date: date ?? meeting.createdAt,
     dateLabel: date ? undefined : options.notScheduledLabel,
+    // The planned end belongs to the planned start only, not to when the meeting really ran.
+    endDate: date && date === meeting.scheduledStart ? (meeting.scheduledEnd ?? undefined) : undefined,
     meetingUrl: options.meetingUrl,
     duration: recordingDuration ?? undefined,
     attendees: attendeeDetails.map((a) => a.name ?? a.email ?? ''),
@@ -377,6 +379,7 @@ export default function MeetingDetailPage() {
   useBreadcrumbs(
     meeting
       ? [
+          { label: 'WeldMeet', href: '/weldmeet' },
           { label: listLabel, href: listUrl },
           { label: meeting.title },
         ]
@@ -562,6 +565,7 @@ export default function MeetingDetailPage() {
       deleteRedirectUrl={listUrl}
       backUrl={listUrl}
       breadcrumbs={[
+        { label: 'WeldMeet', href: '/weldmeet' },
         { label: listLabel, href: listUrl },
         { label: meeting.title },
       ]}

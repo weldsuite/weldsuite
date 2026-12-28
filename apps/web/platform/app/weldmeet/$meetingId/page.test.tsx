@@ -6,6 +6,7 @@ const updateMeeting = vi.fn();
 const deleteMeeting = vi.fn();
 let granted: string[];
 let organizerId: string;
+let planned: { scheduledStart?: string; scheduledEnd?: string };
 let shown: MeetingIntelligenceProps;
 vi.mock('@tanstack/react-router', () => ({
   useParams: () => ({ meetingId: 'mtg_1' }),
@@ -13,7 +14,7 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
   useMeeting: () => ({
-    data: { id: 'mtg_1', title: 'Standup', organizerId, attendees: [], meetingType: 'video', status: 'scheduled' },
+    data: { id: 'mtg_1', title: 'Standup', organizerId, attendees: [], meetingType: 'video', status: 'scheduled', ...planned },
     isLoading: false,
   }),
   useLatestSession: () => ({ data: null }),
@@ -53,6 +54,7 @@ import MeetingDetailPage from './page';
 
 beforeEach(() => {
   granted = [];
+  planned = {};
   updateMeeting.mockReset();
   deleteMeeting.mockReset();
 });
@@ -82,5 +84,17 @@ describe('MeetingDetailPage', () => {
     expect(shown.onTitleChange).toBeUndefined();
     expect(shown.headerMenuActions?.onRename).toBeUndefined();
     expect(shown.headerMenuActions?.onScheduleAgain).toBeDefined();
+  });
+
+  it('passes the planned end on only when the meeting has a planned start', () => {
+    organizerId = 'user_host';
+    const { unmount } = render(<MeetingDetailPage />);
+    expect(shown.call.endDate).toBeUndefined();
+    unmount();
+
+    planned = { scheduledStart: '2999-01-01T09:00:00Z', scheduledEnd: '2999-01-01T09:30:00Z' };
+    render(<MeetingDetailPage />);
+    expect(shown.call.endDate).toBe('2999-01-01T09:30:00Z');
+    expect(shown.breadcrumbs?.[0]).toEqual({ label: 'WeldMeet', href: '/weldmeet' });
   });
 });

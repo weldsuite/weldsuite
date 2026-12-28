@@ -4,7 +4,9 @@ import { MeetNewMeetingSkeleton } from '@/app/weldmeet/skeletons';
 
 export const Route = createFileRoute('/weldmeet/new/')({
   // `from`: id of a meeting to schedule again (pre-fills the schedule card).
-  validateSearch: (search: Record<string, unknown>): { from?: string } => ({
+  // `schedule`: open that card right away, empty.
+  validateSearch: (search: Record<string, unknown>): { from?: string; schedule?: true } => ({
+    schedule: search.schedule === true || undefined,
     from: typeof search.from === 'string' && search.from ? search.from : undefined,
   }),
   component: PageComponent,
