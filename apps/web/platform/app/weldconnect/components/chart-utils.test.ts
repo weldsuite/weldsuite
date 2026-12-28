@@ -40,7 +40,7 @@ describe('trend formatting', () => {
 });
 
 describe('trendSeries', () => {
-  const today = new Date(2026, 11, 20);
+  const today = new Date('2026-12-20T12:00:00Z');
   const run = (date: string) => ({ date, total: 2, success: 1, failure: 1 });
 
   it('fills the days without a run with zero', () => {
@@ -51,6 +51,13 @@ describe('trendSeries', () => {
 
   it('leaves out the part of a day before the period', () => {
     expect(trendSeries([run('2026-12-13')], 'week', today)).toHaveLength(7);
+  });
+
+  it('counts the days in UTC, as the server does', () => {
+    // 08:00 on 28 December in Sydney.
+    const early = new Date('2026-12-28T08:00:00+11:00');
+    const series = trendSeries([run('2026-12-20'), run('2026-12-21')], 'week', early);
+    expect([series[0]!.date, series.at(-1)!.date, series[0]!.total]).toEqual(['2026-12-21', '2026-12-27', 2]);
   });
 
   it('goes by month for a year', () => {

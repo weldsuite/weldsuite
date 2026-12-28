@@ -71,12 +71,6 @@ function detail(overrides: Partial<MergeReleaseDetailDto> = {}): MergeReleaseDet
 }
 
 describe('WeldMerge release detail', () => {
-  it('names the list and the release in the breadcrumb', () => {
-    state.query = { isLoading: false, isError: false, data: detail(), refetch: vi.fn() };
-    render(<WeldMergeReleasePage />);
-    expect(state.crumbs).toHaveBeenLastCalledWith([en.weldmerge.breadcrumb.home, en.weldmerge.across.releases.title, 'Spring release']);
-  });
-
   beforeEach(() => {
     state.can = true;
     state.query = { isLoading: false, isError: false, data: detail(), refetch: vi.fn() };
@@ -86,6 +80,11 @@ describe('WeldMerge release detail', () => {
     state.ship = vi.fn().mockResolvedValue({});
     state.remove = vi.fn().mockResolvedValue(undefined);
     state.push = vi.fn();
+  });
+
+  it('names the list and the release in the breadcrumb', () => {
+    render(<WeldMergeReleasePage />);
+    expect(state.crumbs).toHaveBeenLastCalledWith([en.weldmerge.breadcrumb.home, en.weldmerge.across.releases.title, 'Spring release']);
   });
 
   it('shows the pull requests, issues and the customers waiting', () => {

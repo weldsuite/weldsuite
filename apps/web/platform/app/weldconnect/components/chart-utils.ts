@@ -57,7 +57,11 @@ export interface ExecutionTrendDataPoint {
 const PERIOD_BUCKETS: Record<TrendApiPeriod, number> = { day: 2, week: 7, month: 30, year: 12 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const dayKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+/** The server dates its buckets in UTC, so the window is counted in UTC too. */
+const utcKey = (year: number, month: number, day: number) => {
+  const date = new Date(Date.UTC(year, month, day));
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+};
 
 /**
  * The trends as a continuous series over the whole period: the endpoint only
@@ -73,17 +77,12 @@ export function trendSeries(
 ): ExecutionTrendDataPoint[] {
   const keys = new Set<string>();
   const oldest = PERIOD_BUCKETS[period] - 1;
-  if (period === 'year') {
-    for (let back = oldest; back >= 0; back--) {
-      keys.add(dayKey(new Date(today.getFullYear(), today.getMonth() - back, 1)));
-    }
-  } else {
-    for (let back = oldest; back >= 0; back--) {
-      keys.add(dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - back)));
-    }
+  const [year, month, day] = [today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()];
+  for (let back = oldest; back >= 0; back--) {
+    keys.add(period === 'year' ? utcKey(year, month - back, 1) : utcKey(year, month, day - back));
   }
   const [first = ''] = keys;
-  // A bucket the server dated later than today (it counts in UTC) still shows.
+  // A bucket the server dated later than this device's clock still shows.
   const byDate = new Map(trends.filter((point) => point.date >= first).map((point) => [point.date, point]));
   for (const date of byDate.keys()) keys.add(date);
   return [...keys].sort((a, b) => a.localeCompare(b)).map((date) => byDate.get(date) ?? { date, total: 0, success: 0, failure: 0 });

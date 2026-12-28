@@ -98,6 +98,30 @@ function formatCount(count: number): string {
   return new Intl.NumberFormat(getIntlLocale(getLocale())).format(count);
 }
 
+function SuccessRateCard({ successful, total }: Readonly<{ successful: number; total: number }>) {
+  const { t, language } = useI18n();
+  // Finished runs only colour the figures once there are any: no runs is neither good nor bad.
+  const successTone = total > 0 ? 'text-green-600' : '';
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardDescription className="flex items-center gap-2">
+          <CheckCircle2 className={cn('h-4 w-4', successTone)} />
+          {t.weldconnect.analytics.stats.successRate}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className={cn('text-2xl font-bold', successTone)}>
+          {total > 0 ? formatShare(successful, total, localeConfig[language].intlLocale) : '—'}
+        </div>
+        <p className="text-xs text-muted-foreground mt-1">
+          {countText(successful, t.weldconnect.analytics.stats.successfulExecutionsOne, t.weldconnect.analytics.stats.successfulExecutions)}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function AnalyticsDashboardClient({
   isLoading = false,
   stats,
@@ -122,8 +146,6 @@ export function AnalyticsDashboardClient({
 
   const totalExecutions = stats?.totalExecutions ?? 0;
   const failedExecutions = stats?.failedExecutions ?? 0;
-  // Finished runs only colour the figures once there are any: no runs is neither good nor bad.
-  const successTone = totalExecutions > 0 ? 'text-green-600' : '';
   const failedTone = failedExecutions > 0 ? 'text-red-600' : '';
   const series = trendSeries(trends?.trends ?? [], trendPeriod);
   const hasRuns = series.some((point) => point.total > 0);
@@ -168,22 +190,7 @@ export function AnalyticsDashboardClient({
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center gap-2">
-                <CheckCircle2 className={cn('h-4 w-4', successTone)} />
-                {t.weldconnect.analytics.stats.successRate}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className={cn('text-2xl font-bold', successTone)}>
-                {totalExecutions > 0 ? formatShare(stats?.successfulExecutions ?? 0, totalExecutions, locale) : '—'}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {countText(stats?.successfulExecutions || 0, t.weldconnect.analytics.stats.successfulExecutionsOne, t.weldconnect.analytics.stats.successfulExecutions)}
-              </p>
-            </CardContent>
-          </Card>
+          <SuccessRateCard successful={stats?.successfulExecutions ?? 0} total={totalExecutions} />
 
           <Card>
             <CardHeader className="pb-2">
