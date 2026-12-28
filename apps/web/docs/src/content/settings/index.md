@@ -5,7 +5,7 @@ description: What you find in WeldSuite Settings, who can change what, and where
 
 **Settings** holds your personal preferences, your workspace's setup and the settings of every installed app. {% .lead %}
 
-To open Settings, click your name at the bottom of the sidebar and choose **Settings**. You can also press **Ctrl+K** (**Cmd+K** on a Mac) and type the name of a settings page. The Settings sidebar has three groups: **General**, **Workspace** and **Apps**. Some pages only appear when they apply, for example **AI** for people who manage AI, or **Entities** once WeldBooks or WeldHR is installed.
+To open Settings, click your name at the bottom of the sidebar and choose **Settings**. You can also press **Ctrl+K** (**Cmd+K** on a Mac) and type the name of a settings page. The Settings sidebar has three groups: **General**, **Workspace** and **Apps**. Some pages only appear when they apply, for example **AI** for people who manage AI, or **Bookkeeping & payroll** once WeldBooks or WeldHR is installed.
 
 {% figure src="/images/help/settings-profile.png" alt="Settings with the General, Workspace and Apps groups in the sidebar and the Profile page open" caption="The Settings sidebar groups the pages into General, Workspace and Apps; Profile opens first." /%}
 

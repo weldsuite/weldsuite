@@ -761,7 +761,7 @@
       "sections": [
         {
           "id": null,
-          "text": "**Settings** holds your personal preferences, your workspace's setup and the settings of every installed app.\n\nTo open Settings, click your name at the bottom of the sidebar and choose **Settings**. You can also press **Ctrl+K** (**Cmd+K** on a Mac) and type the name of a settings page. The Settings sidebar has three groups: **General**, **Workspace** and **Apps**. Some pages only appear when they apply, for example **AI** for people who manage AI, or **Entities** once WeldBooks or WeldHR is installed.",
+          "text": "**Settings** holds your personal preferences, your workspace's setup and the settings of every installed app.\n\nTo open Settings, click your name at the bottom of the sidebar and choose **Settings**. You can also press **Ctrl+K** (**Cmd+K** on a Mac) and type the name of a settings page. The Settings sidebar has three groups: **General**, **Workspace** and **Apps**. Some pages only appear when they apply, for example **AI** for people who manage AI, or **Bookkeeping & payroll** once WeldBooks or WeldHR is installed.",
           "title": null
         },
         {
