@@ -14,8 +14,8 @@ use http::HeaderMap;
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::{Asterisk, Expr, Func};
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
-    QuerySelect,
+    ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter,
+    QueryOrder, QuerySelect,
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -114,10 +114,30 @@ fn split_tags(value: Option<&str>) -> Vec<String> {
         .collect()
 }
 
+/// What follows the row `cursor` in the list, which is on `(updated_at, id)`,
+/// newest first. Nothing is left out when that row is gone.
+async fn after(db: &impl ConnectionTrait, cursor: &str) -> Result<Condition, DbErr> {
+    let at: Option<PrimitiveDateTime> = workflows::Entity::find_by_id(cursor)
+        .select_only()
+        .column(workflows::Column::UpdatedAt)
+        .into_tuple()
+        .one(db)
+        .await?;
+    Ok(at.map_or_else(Condition::all, |at| {
+        Condition::any()
+            .add(workflows::Column::UpdatedAt.lt(at))
+            .add(
+                Condition::all()
+                    .add(workflows::Column::UpdatedAt.eq(at))
+                    .add(workflows::Column::Id.lt(cursor)),
+            )
+    }))
+}
+
 async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let query = query.as_deref();
     let limit = page_limit(query, 25, 100);
-    let search = query_truthy(query, "search").map(|s| format!("%{s}%"));
+    let search = query_truthy(query, "search").map(|s| weldsuite_kit::contains_pattern(&s));
     let status = query_truthy(query, "status");
     let folder = query_truthy(query, "folderId");
     let tags = split_tags(query_param(query, "tags").as_deref());
@@ -129,8 +149,8 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     if let Some(search) = &search {
         filter = filter.add(
             Condition::any()
-                .add(workflows::Column::Name.like(search))
-                .add(workflows::Column::Description.like(search)),
+                .add(workflows::Column::Name.ilike(search))
+                .add(workflows::Column::Description.ilike(search)),
         );
     }
     if let Some(status) = &status {
@@ -148,7 +168,10 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let db = orm(&caller.db);
     let mut rows = workflows::Entity::find().filter(filter.clone());
     if let Some(cursor) = &cursor {
-        rows = rows.filter(workflows::Column::Id.lt(cursor));
+        rows = match after(&db, cursor).await {
+            Ok(after) => rows.filter(after),
+            Err(error) => return internal(&error, "Failed to list workflows"),
+        };
     }
     let rows = rows
         .order_by_desc(workflows::Column::UpdatedAt)
@@ -1167,3 +1190,50 @@ async fn trigger_run(
 /// The CRM sequence tag, re-exported for the routes that filter on it.
 #[allow(dead_code)]
 pub(crate) const SEQUENCE_TAG: &str = SEQUENCE_WORKFLOW_TAG;
+
+/// Runs when `WELDSUITE_TEST_TENANT_URL` is set; otherwise it returns early.
+#[cfg(test)]
+mod page_tests {
+    use super::*;
+
+    #[tokio::test]
+    #[allow(clippy::disallowed_methods, reason = "test fixtures")]
+    async fn the_next_page_follows_the_last_change_not_the_id() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let pool = weldsuite_db::master_pool(&url, 2).expect("tenant pool");
+        let base = generate_id("");
+        let id = |letter: &str| format!("{letter}{base}");
+        // The oldest id changed last; two changed at the same moment.
+        for (letter, at) in [
+            ("a", "2026-12-04"),
+            ("d", "2026-12-03"),
+            ("c", "2026-12-02"),
+            ("b", "2026-12-02"),
+        ] {
+            sqlx::query(
+                "insert into workflows (id, name, updated_at) values ($1, 'x', $2::timestamp)",
+            )
+            .bind(id(letter))
+            .bind(at)
+            .execute(&pool)
+            .await
+            .expect("row");
+        }
+        let db = orm(&pool);
+        for (cursor, rest) in [("a", "dcb"), ("d", "cb"), ("c", "b"), ("b", "")] {
+            let found = workflows::Entity::find()
+                .filter(after(&db, &id(cursor)).await.expect("cursor"))
+                .filter(workflows::Column::Id.is_in(["a", "b", "c", "d"].map(id)))
+                .order_by_desc(workflows::Column::UpdatedAt)
+                .order_by_desc(workflows::Column::Id)
+                .all(&db)
+                .await
+                .expect("page");
+            let found: String = found.iter().map(|row| &row.id[..1]).collect();
+            assert_eq!(found, rest, "after {cursor}");
+        }
+    }
+}
