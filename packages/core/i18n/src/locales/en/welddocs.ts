@@ -11,6 +11,7 @@ export const welddocs = {
   home: {
     startNew: 'Start a new document',
     blank: 'Blank document',
+    blankHint: 'An empty page',
     newDoc: 'New document',
     emptyTitle: 'No documents yet',
     emptyDescription: 'Create a document to start writing: reports, letters, notes and proposals.',

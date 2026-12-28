@@ -78,6 +78,7 @@ import { ResourceUsage } from "@/components/resource-usage"
 import { CalendarLogoIcon } from "@/components/calendar-logo-icon"
 import { BetaBadge } from "@/components/layout/beta-badge"
 import { CountBadge } from "@weldsuite/ui/components/count-badge"
+import { GlideIndicator } from "@weldsuite/ui/components/glide-indicator"
 import type { MenuPermission } from "@/components/layout/menu-permission"
 import { useI18n } from "@/lib/i18n/provider"
 import type { TranslationsType } from "@/lib/i18n/types"
@@ -670,7 +671,7 @@ function SidebarSubItemRow({ subItem, pathname }: Readonly<{ subItem: MenuItemPr
         )}
       >
         <SidebarMenuSubButton asChild isActive={isSubActive} className="flex-1 hover:bg-transparent">
-          <Link href={subItem.href}>
+          <Link href={subItem.href} aria-current={isSubActive ? 'page' : undefined}>
             <span>{subItem.title}</span>
           </Link>
         </SidebarMenuSubButton>
@@ -876,11 +877,20 @@ function SidebarItemContent({ item, isActive, pathname, hasContextMenu }: Readon
         item.activeCall && !(item.inCall && isActive) && "bg-[linear-gradient(155deg,transparent_30%,rgb(74_222_128/0.04)_55%,rgb(74_222_128/0.10)_80%,rgb(74_222_128/0.18)_100%)] hover:bg-[linear-gradient(155deg,transparent_25%,rgb(74_222_128/0.06)_55%,rgb(74_222_128/0.14)_80%,rgb(74_222_128/0.22)_100%)]"
       )}
     >
+      {isActive && !item.inCall && (
+        <GlideIndicator
+          // Each module has its own menu: the mark doesn't travel between two of them.
+          scope={pathname?.split('/')[1]}
+          className="absolute inset-0 -z-10 rounded-md bg-sidebar-accent"
+        />
+      )}
       <SidebarMenuButton
         asChild
         isActive={isActive}
         className={cn(
           "flex-1 hover:bg-transparent",
+          // The active fill is the gliding mark behind the row.
+          isActive && !item.inCall && "data-[active=true]:bg-transparent",
           // On the open page of the call you're in, green replaces the grey active fill.
           item.inCall && isActive && "data-[active=true]:bg-green-400/[0.04] data-[active=true]:text-green-700 dark:data-[active=true]:bg-green-400/[0.05] dark:data-[active=true]:text-[color-mix(in_oklab,var(--color-green-400),var(--color-green-500))]",
           // Discord-style: shrink the title's available width while
@@ -896,7 +906,7 @@ function SidebarItemContent({ item, isActive, pathname, hasContextMenu }: Readon
             "transition-[width,height] group-hover/item:pr-7 group-has-[[data-state=open]]/item:pr-7",
         )}
       >
-        <Link href={item.href} onClick={() => {
+        <Link href={item.href} aria-current={isActive ? 'page' : undefined} onClick={() => {
           if (item.href.startsWith('/settings') && !pathname?.startsWith('/settings')) {
             sessionStorage.setItem('settings-return-url', pathname || '/');
           }
@@ -1162,6 +1172,15 @@ function hasBuiltInEntries(item: MenuItemProps): boolean {
   return !!(item.onRename || item.onMoveUp || item.onMoveDown || item.onDuplicate || item.onExport || item.onImport);
 }
 
+/**
+ * The drag-and-drop wrapper of a reorderable row. A component of its own, not
+ * one made while rendering: that would be a new type every time and rebuild
+ * the rows on each render, cutting off whatever was animating in them.
+ */
+function MaybeSortable({ id, sortable, children }: Readonly<{ id: string; sortable: boolean; children: React.ReactNode }>) {
+  return sortable ? <SortableSidebarItem id={id}>{children}</SortableSidebarItem> : <>{children}</>;
+}
+
 function renderSidebarItem(
   item: MenuItemProps,
   isDraggable: boolean,
@@ -1173,14 +1192,9 @@ function renderSidebarItem(
   // Check if item has sub-items
   const hasSubItems = item.subItems && item.subItems.length > 0;
 
-  // Wrapper for sortable drag-and-drop
-  const MaybeSortable = isDraggable
-    ? ({ children: c }: { children: React.ReactNode }) => <SortableSidebarItem id={item.href}>{c}</SortableSidebarItem>
-    : React.Fragment;
-
   if (hasSubItems) {
     return (
-      <MaybeSortable key={item.href}>
+      <MaybeSortable key={item.href} id={item.href} sortable={isDraggable}>
       <SidebarItemWithSubItems item={item} pathname={pathname} isActive={isActive} />
       </MaybeSortable>
     );
@@ -1196,7 +1210,7 @@ function renderSidebarItem(
 
   if (hasContextMenu) {
     return (
-      <MaybeSortable key={item.href}>
+      <MaybeSortable key={item.href} id={item.href} sortable={isDraggable}>
       <SidebarMenuItem>
         <ContextMenu>
           <ContextMenuTrigger asChild>
@@ -1211,7 +1225,7 @@ function renderSidebarItem(
 
   if (hasActionsContextMenu) {
     return (
-      <MaybeSortable key={item.href}>
+      <MaybeSortable key={item.href} id={item.href} sortable={isDraggable}>
       <SidebarMenuItem>
         <ContextMenu>
           <ContextMenuTrigger asChild>
@@ -1225,7 +1239,7 @@ function renderSidebarItem(
   }
 
   return (
-    <MaybeSortable key={item.href}>
+    <MaybeSortable key={item.href} id={item.href} sortable={isDraggable}>
     <SidebarMenuItem>
       {itemContent}
     </SidebarMenuItem>
@@ -1258,7 +1272,13 @@ function SidebarMenuGroup({ group, pathname, allMenuItems }: Readonly<SidebarMen
   const { t, format } = useI18n();
   return (
     // The same panel tone as the sidebar's inner surface, so the pinned group shows no band of its own.
-    <SidebarGroup className={group.sticky ? 'sticky top-0 z-10 bg-[var(--shell-sidebar)]' : undefined}>
+    <SidebarGroup
+      className={cn(
+        group.sticky && 'sticky top-0 z-10 bg-[var(--shell-sidebar)]',
+        // Custom content that renders nothing (a switcher with nothing to switch) leaves no gap above the menu.
+        group.customContent && !group.group && 'has-[>[data-sidebar=group-content]:empty]:hidden',
+      )}
+    >
       <SidebarGroupHeader group={group} />
       <SidebarGroupContent>
         {group.customContent ? (
@@ -1526,8 +1546,9 @@ export function AppSidebarLayout({
       </SidebarHeader>
       <SidebarContent
         ref={scrollContentRef}
+        data-glide
         className={cn(
-          "overflow-x-hidden",
+          "isolate overflow-x-hidden",
           hideScrollbar
             ? "[&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             // Hover-only scrollbar (WeldChat). See `.sidebar-hover-scrollbar`

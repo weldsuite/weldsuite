@@ -125,7 +125,7 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-3 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="supplierId"
@@ -167,7 +167,7 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid items-start gap-3 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="expectedDate"
@@ -209,7 +209,7 @@ export function PoFormDialog({ open, onOpenChange, order, chooseStatus = false, 
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-3 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="shippingTotal"

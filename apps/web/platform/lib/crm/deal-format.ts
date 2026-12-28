@@ -5,6 +5,8 @@
  */
 
 import { ISO_4217_CURRENCY_CODES } from '@weldsuite/core-api-client/schemas/opportunities';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { formatWeldbooksDate } from '@/lib/weldbooks/format';
 import { getWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
@@ -40,7 +42,7 @@ export function formatDealMoney(
   const code = resolveDealCurrency(currency);
   try {
     // The workspace's locale, the same one WeldBooks and WeldCommerce read amounts in.
-    return new Intl.NumberFormat(getWorkspaceFormat().moneyLocale, {
+    return new Intl.NumberFormat(getWorkspaceFormat().moneyLocale ?? getIntlLocale(getLocale()), {
       style: 'currency',
       currency: code,
       minimumFractionDigits: fractionDigits,
@@ -129,7 +131,7 @@ export function formatDealTotals(
 export function dealCurrencySymbol(currency: string | null | undefined): string {
   const code = resolveDealCurrency(currency);
   try {
-    const part = new Intl.NumberFormat(getWorkspaceFormat().moneyLocale, {
+    const part = new Intl.NumberFormat(getWorkspaceFormat().moneyLocale ?? getIntlLocale(getLocale()), {
       style: 'currency',
       currency: code,
       currencyDisplay: 'narrowSymbol',
@@ -148,7 +150,7 @@ export function formatDealDate(value: string | Date | null | undefined): string 
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return typeof value === 'string' ? value : null;
   const { dateLocale, dateFormat } = getWorkspaceFormat();
-  return formatWeldbooksDate(date, { locale: dateLocale ?? 'en-US', dateFormat });
+  return formatWeldbooksDate(date, { locale: dateLocale ?? getIntlLocale(getLocale()), dateFormat });
 }
 
 /** Local `YYYY-MM-DD` of a stored timestamp, for a native date input. */

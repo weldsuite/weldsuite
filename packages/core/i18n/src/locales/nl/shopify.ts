@@ -1,6 +1,6 @@
 export const shopify = {
     title: 'Shopify Integratie',
-    description: 'Verbind en synchroniseer uw Shopify winkels',
+    description: 'Verbind en synchroniseer je Shopify winkels',
 
     dashboard: {
       title: 'Dashboard',
@@ -18,9 +18,9 @@ export const shopify = {
       recentActivity: 'Recente Activiteit',
       storePerformance: 'Winkelprestaties',
       noConnections: 'Geen Shopify verbindingen',
-      addConnection: 'Voeg uw eerste Shopify winkel toe om te beginnen',
-      welcomeTitle: 'Verbind Uw Shopify Winkel',
-      welcomeDescription: 'Synchroniseer producten, collecties, bestellingen en klanten van uw Shopify winkels',
+      addConnection: 'Voeg je eerste Shopify winkel toe om te beginnen',
+      welcomeTitle: 'Verbind Je Shopify Winkel',
+      welcomeDescription: 'Synchroniseer producten, collecties, bestellingen en klanten van je Shopify winkels',
     },
 
     connections: {

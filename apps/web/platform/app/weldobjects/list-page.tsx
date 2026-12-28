@@ -24,7 +24,11 @@ import {
 import { RecordFormDialog } from './record-form-dialog';
 import { ObjectImportDialog } from './object-import-dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { LoadFailed } from './load-failed';
 import { ObjectListSkeleton } from './skeletons';
+import { usePageTitle } from '@/hooks/use-page-title';
+import { titleFieldOf } from './title-field';
+import { useExportRecords } from './use-export-records';
 
 /** Records fetched per page. */
 const PAGE_SIZE = 50;
@@ -59,15 +63,22 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
   // Remembered per object under the grid's name (`object.entityKey`).
   const { sort, sortDir } = usePersistedGridSort(`co_${slug}`);
 
-  const { data: object, isLoading: objectLoading } = useCustomObjectBySlug(slug);
-  const { data: fieldDefs } = useCustomFields(object?.entityKey, !!object);
+  const { data: object, isLoading: objectLoading, loadFailed: objectFailed, refetch: refetchObject } = useCustomObjectBySlug(slug);
+  const fields = useCustomFields(object?.entityKey, !!object);
+  const fieldDefs = fields.data;
+  // The page draws its own header, so no breadcrumb trail names the browser tab.
+  usePageTitle([object?.labelPlural ?? '']);
 
   const {
     data: pages,
     hasNextPage: hasMore,
     isFetchingNextPage,
     fetchNextPage,
+    isError: recordsFailed,
+    refetch: refetchRecords,
   } = useCustomObjectRecordPages(slug, { search, sort, direction: sortDir, limit: PAGE_SIZE });
+
+  const exportRecords = useExportRecords(object, { search, sort, direction: sortDir });
 
   const createRecord = useCreateCustomObjectRecord(slug);
   const updateRecord = useUpdateCustomObjectRecord(slug);
@@ -141,6 +152,7 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
   // The title column is built-in; everything else comes from the object's own
   // field definitions. `getCustomFields` points at `record.fields` rather than a
   // `customFields` blob — the mapper is agnostic about where the map lives.
+  const titleFieldSlug = titleFieldOf(object, fieldDefs)?.slug;
   const columns = React.useMemo<GridColumnDef<CustomObjectRecord>[]>(() => {
     const titleColumn: GridColumnDef<CustomObjectRecord> = {
       id: 'title',
@@ -163,18 +175,23 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
       ...column,
       // Custom fields on a custom object ARE the record, so they're visible by
       // default — unlike custom fields bolted onto a built-in entity, where
-      // hiding them preserves existing users' column sets.
-      visible: true,
+      // hiding them preserves existing users' column sets. The one that names
+      // the record is the first column already.
+      visible: column.id !== `custom:${titleFieldSlug}`,
       sortable: true,
     }));
 
     return [titleColumn, ...customColumns];
-  }, [fieldDefs, object?.labelSingular, t.list.nameColumn]);
+  }, [fieldDefs, titleFieldSlug, object?.labelSingular, t.list.nameColumn]);
 
   useBreadcrumbs([{ label: object?.labelPlural ?? '' }], { enabled: !!object });
 
   if (objectLoading) {
     return <ObjectListSkeleton />;
+  }
+
+  if (objectFailed) {
+    return <LoadFailed onRetry={() => void refetchObject()} />;
   }
 
   if (!object) {
@@ -186,6 +203,11 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
       </div>
     );
   }
+
+  // Before "no fields yet": that is only true once they have loaded.
+  if (fields.isLoading) return <ObjectListSkeleton />;
+  if (fields.isError && !fieldDefs) return <LoadFailed onRetry={() => void fields.refetch()} />;
+  if (recordsFailed && !pages) return <LoadFailed onRetry={() => void refetchRecords()} />;
 
   const hasFields = (fieldDefs?.length ?? 0) > 0;
 
@@ -253,6 +275,8 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
               onBulkDelete: canDelete ? deleteMany : undefined,
               onRowClick: (record) => router.push(`/objects/${slug}/${record.id}`),
               onCreateEntity: () => setCreateOpen(true),
+              onExportCSV: (view) => exportRecords('csv', view),
+              onExportExcel: (view) => exportRecords('xlsx', view),
               onImport: canImport ? () => setImportOpen(true) : undefined,
             }}
             entities={records}

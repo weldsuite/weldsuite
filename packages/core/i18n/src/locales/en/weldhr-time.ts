@@ -364,7 +364,7 @@ export const weldhrTime = {
       note: 'Note',
       notePlaceholder: 'Anything your employer should know, such as how to reach you.',
       noteHint: 'You do not have to share medical details.',
-      submit: 'Submit',
+      submit: 'Report sick',
       submitting: 'Submitting…',
       save: 'Save',
       saving: 'Saving…',

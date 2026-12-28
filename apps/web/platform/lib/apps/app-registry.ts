@@ -429,8 +429,8 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     lucideIcon: Share2,
     icon: '/assets/images/social/icon.svg',
     logo: {
-      iconLight: '/assets/images/social/logo-light.svg',
-      iconDark: '/assets/images/social/logo-dark.svg',
+      iconLight: '/assets/images/social/logo-light.svg?v=2',
+      iconDark: '/assets/images/social/logo-dark.svg?v=2',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },

@@ -29,7 +29,8 @@ import type { HrCustomFieldType } from '@weldsuite/app-api-client/schemas/weldhr
 import { asText } from '@weldsuite/text';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { BooleanControl, MultiSelectControl, RatingControl } from '@/components/custom-fields/custom-fields-sidebar-section';
+import { BooleanControl, MultiSelectControl } from '@/components/custom-fields/custom-fields-sidebar-section';
+import { RatingControl } from '@/components/custom-fields/rating-control';
 import { numberRangeOf } from '@/components/custom-fields/to-grid-columns';
 import { numberRangeError } from '@/components/entity-grid/utils/number-range';
 import { PropertyRow } from '@/components/objects/_shared/property-row';

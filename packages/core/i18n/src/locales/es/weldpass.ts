@@ -355,6 +355,7 @@ export const weldpass = {
       typeLocked: 'El tipo no se puede cambiar después de crear el elemento.',
       vault: 'Caja fuerte',
       sharedVaultHint: 'Todos los miembros de esta caja fuerte podrán ver este elemento.',
+      tooLong: 'Usa como máximo {max} caracteres.',
       titleRequired: 'Introduce un título.',
       totpHint: 'Pega la clave de configuración (base32) o el enlace otpauth:// del sitio.',
       saveFailed: 'No se pudo guardar este elemento.',
@@ -644,6 +645,7 @@ export const weldpass = {
     health: {
       title: 'Estado de las contraseñas',
       subtitle: 'Contraseñas filtradas, débiles, reutilizadas y antiguas en tus cajas fuertes. Nada de aquí muestra una contraseña.',
+      emptyTitle: 'Aún no hay nada que comprobar',
       loadFailed: 'No se pudo cargar el informe.',
       emptyDescription: 'Añade inicios de sesión con contraseña y se comprobarán aquí.',
       goToPasswords: 'Ir a contraseñas',
@@ -653,6 +655,7 @@ export const weldpass = {
       weak: 'Débiles',
       reused: 'Reutilizadas',
       old: 'Antiguas',
+      healthyTitle: 'Nada requiere atención',
       allHealthy: 'Todas las contraseñas parecen seguras.',
       changed: 'Cambiada',
       issues: {

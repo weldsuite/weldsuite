@@ -3,7 +3,7 @@
  *
  * Covers:
  *   - DNS / Nameservers / Settings tabs render on the detail page
- *   - "Add Record" inline form opens and closes
+ *   - "Add record" inline form opens and closes
  *   - Settings tab auto-renew toggle + Save button are present
  *
  * Cleanup uses scoped per-entity deleteEntity() calls instead of global reset().
@@ -58,7 +58,7 @@ test.describe('WeldHost · domain detail page', () => {
 
   test.fixme(
     'Add DNS record inline form opens and cancels',
-    // The "Add Record" button only renders when canManageDns=true, which
+    // The "Add record" button only renders when canManageDns=true, which
     // requires a seeded domain that has a Cloudflare DNS zone with an
     // externalZoneId. The current seed/domain endpoint does not provision
     // a DNS zone, so this test cannot run until a seed/dns-zone endpoint

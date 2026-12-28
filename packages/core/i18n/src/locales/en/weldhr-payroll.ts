@@ -158,7 +158,6 @@ export const weldhrPayroll = {
     home: {
       settingsLink: 'Payroll settings',
       loadFailed: 'Could not load payroll.',
-      viewAll: 'View all',
       employerIssues: 'Employer set-up',
       kpis: {
         onPayroll: 'Employees on payroll',
@@ -186,7 +185,10 @@ export const weldhrPayroll = {
         ready: {
           title: 'Complete their details',
           description: 'Every employee needs a pay rate, tax details and a bank account.',
-          descriptionCount: '{count} employees on payroll are not ready yet. See what is missing.',
+          descriptionCount: {
+            one: '{count} employee on payroll is not ready yet. See what is missing.',
+            other: '{count} employees on payroll are not ready yet. See what is missing.',
+          },
           cta: 'Check readiness',
         },
       },

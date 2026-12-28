@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { useI18n } from '@/lib/i18n/provider';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { useAllTeamMembers } from '@/hooks/queries/use-team-queries';
 import type {
@@ -135,22 +136,28 @@ export function useIntakeSettings() {
   });
 }
 
-/** Names of the workspace's members by user id, for the heatmap and the board. */
+/**
+ * Names of the workspace's members by user id, for the heatmap and the board.
+ * Someone who has left reads "Former member", never as an id; until the list is
+ * there nobody is called that, so the name is a dash.
+ */
 export function useMemberNames() {
+  const { t } = useI18n();
+  const unknown = t.flowApprovals.common.unknownMember;
   const { data } = useAllTeamMembers({});
   return useMemo(() => {
     const names = new Map<string, string>();
     const pictures = new Map<string, string>();
     for (const member of data ?? []) {
-      names.set(member.userId, member.name || member.userId);
+      names.set(member.userId, member.name || unknown);
       if (member.picture) pictures.set(member.userId, member.picture);
     }
     return {
-      nameOf: (id: string) => names.get(id) ?? id,
+      nameOf: (id: string) => names.get(id) ?? (data ? unknown : '—'),
       pictureOf: (id: string) => pictures.get(id),
       options: [...names].map(([value, label]) => ({ value, label })),
     };
-  }, [data]);
+  }, [data, unknown]);
 }
 
 // ── Mutations ───────────────────────────────────────────────────────────────

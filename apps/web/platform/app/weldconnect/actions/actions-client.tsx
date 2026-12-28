@@ -352,7 +352,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
           </div>
 
           {/* Main Content */}
-          <div className="flex-1 space-y-4">
+          <div className="min-w-0 flex-1 space-y-4">
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
@@ -365,7 +365,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
             </div>
 
             {/* Actions Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
               {filteredActions.length === 0 ? (
                 <div className="col-span-full">
                   <div className="text-center py-12">
@@ -390,12 +390,12 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
                     >
                       <CardHeader className="pb-3">
                         <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className={`p-2 rounded-lg ${getCategoryColor(action.category).split(' ')[0]}`}>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className={`shrink-0 p-2 rounded-lg ${getCategoryColor(action.category).split(' ')[0]}`}>
                               <Icon className="h-5 w-5" />
                             </div>
-                            <div>
-                              <CardTitle className="text-base flex items-center gap-2">
+                            <div className="min-w-0">
+                              <CardTitle className="text-base flex flex-wrap items-center gap-x-2 gap-y-1">
                                 {action.name}
                                 {action.isPremium && (
                                   <Badge variant="secondary" className="text-xs">
@@ -428,7 +428,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
                         <CardDescription className="text-xs line-clamp-2">
                           {action.description}
                         </CardDescription>
-                        <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs text-muted-foreground *:whitespace-nowrap">
                           <span>{t.weldconnect.actions.inputs.replace('{count}', String(action.inputs?.length || 0))}</span>
                           <span>{t.weldconnect.actions.outputs.replace('{count}', String(action.outputs?.length || 0))}</span>
                           <span className="ml-auto">{t.weldconnect.actions.usageCount.replace('{count}', (action.usageCount ?? 0).toLocaleString(getIntlLocale(getLocale())))}</span>

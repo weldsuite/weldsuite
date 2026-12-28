@@ -98,7 +98,7 @@ export const invoices = {
       invoiceStatusUpdated: 'Factuur {status} succesvol',
       paymentRecorded: 'Betaling succesvol geregistreerd',
       cannotEditSent: 'Kan verzonden factuur niet bewerken',
-      confirmSend: 'Weet u zeker dat u deze factuur wilt verzenden?',
+      confirmSend: 'Weet je zeker dat je deze factuur wilt verzenden?',
       updateFailed: 'Bijwerken factuur mislukt',
     }
   };

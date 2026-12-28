@@ -110,3 +110,18 @@ describe('deal money in the workspace locale', () => {
     }
   });
 });
+
+describe('before the workspace format is known', () => {
+  it('writes the date in the language of the app', async () => {
+    const { setLocale, getLocale } = await import('@weldsuite/i18n');
+    const { loadLocale } = await import('@weldsuite/i18n/locales');
+    const before = getLocale();
+    await loadLocale('nl');
+    setLocale('nl');
+    try {
+      expect(formatDealDate('2026-05-22T12:00:00Z')).toBe('22 mei 2026');
+    } finally {
+      setLocale(before);
+    }
+  });
+});

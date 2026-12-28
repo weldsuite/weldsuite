@@ -13,7 +13,7 @@ WeldHost must manage the domain's DNS: its nameservers point at WeldHost. See [C
 
 ## Add a forward
 
-1. Open **WeldHost**, go to **My Domains** and click the domain.
+1. Open **WeldHost**, go to **My domains** and click the domain.
 2. Open the **Forwarding** tab and click **Add forward**.
 3. Under **Forward from**, leave the field empty to forward the domain itself, or enter a name such as `shop` for `shop.example.com`.
 4. For the domain itself, keep **Also forward www** ticked to forward both addresses.
@@ -56,7 +56,7 @@ When DNS records already point the address at a website or service, WeldHost sho
 | **Active** | Visitors are forwarded, over `http` and `https`. |
 | **Needs attention** | The certificate could not be issued. The reason is shown below the address. |
 
-**Changed elsewhere** next to **DNS** means that the forwarding records were changed or removed on the **DNS Records** tab. Click **Check again** to put them back and check the forward now.
+**Changed elsewhere** next to **DNS** means that the forwarding records were changed or removed on the **DNS records** tab. Click **Check again** to put them back and check the forward now.
 
 ---
 

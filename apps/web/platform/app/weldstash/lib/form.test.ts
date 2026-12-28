@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  clearableNumber,
   createFormErrorMap,
-  currencyInput,
   isPortalColor,
   isPortalLogoUrl,
   optionalNumber,
@@ -21,8 +21,8 @@ describe('form inputs', () => {
     expect(optionalText.setValueAs('SKU-1')).toBe('SKU-1');
     expect(optionalNumber.setValueAs('')).toBeUndefined();
     expect(optionalNumber.setValueAs('12.5')).toBe(12.5);
-    expect(currencyInput.setValueAs(' eur ')).toBe('EUR');
-    expect(currencyInput.setValueAs('')).toBeUndefined();
+    expect(clearableNumber.setValueAs('')).toBeNull();
+    expect(clearableNumber.setValueAs('40')).toBe(40);
   });
 });
 

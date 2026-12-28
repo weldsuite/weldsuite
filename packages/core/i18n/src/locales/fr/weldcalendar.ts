@@ -318,7 +318,7 @@ export const weldcalendar = {
     fieldAttendees: 'Participants',
     setCalendar: 'Définir l’agenda',
     setPriority: 'Définir la priorité',
-    setLocation: 'Définir le lieu',
+    setLocation: 'Ajouter un lieu',
     generatingLink: 'Génération du lien…',
     generateWeldMeet: 'Générer un lien WeldMeet',
     addAttendee: 'Ajouter un participant',

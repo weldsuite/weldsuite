@@ -48,7 +48,7 @@ export function WeekDayHeader({ days }: Readonly<{ days: Date[] }>) {
       className="grid border-b sticky top-0 bg-background z-[5]"
       style={{
         height: `${HEADER_HEIGHT}px`,
-        gridTemplateColumns: `var(--cal-time-label-width, ${TIME_LABEL_WIDTH}px) repeat(${days.length}, 1fr)`,
+        gridTemplateColumns: `var(--cal-time-label-width, ${TIME_LABEL_WIDTH}px) repeat(${days.length}, minmax(0, 1fr))`,
       }}
     >
       <div className="border-r border-border" />
@@ -58,7 +58,7 @@ export function WeekDayHeader({ days }: Readonly<{ days: Date[] }>) {
           <div
             key={day.toISOString()}
             className={cn(
-              'text-center flex flex-col items-center justify-center border-r border-border last:border-r-0',
+              '@container text-center flex flex-col items-center justify-center border-r border-border last:border-r-0',
               today && TODAY_BG_CLASS,
             )}
           >
@@ -73,7 +73,7 @@ export function WeekDayHeader({ days }: Readonly<{ days: Date[] }>) {
             </div>
             <div
               className={cn(
-                'text-[22px] font-medium leading-tight mt-1',
+                'text-[22px] @max-[56px]:text-base font-medium leading-tight mt-1',
                 today ? 'font-semibold' : 'text-foreground',
               )}
               style={today ? { color: TODAY_BLUE } : undefined}
@@ -169,7 +169,7 @@ export function TimeGridInner({
     <div
       className="grid relative"
       style={{
-        gridTemplateColumns: `var(--cal-time-label-width, ${TIME_LABEL_WIDTH}px) repeat(${days.length}, 1fr)`,
+        gridTemplateColumns: `var(--cal-time-label-width, ${TIME_LABEL_WIDTH}px) repeat(${days.length}, minmax(0, 1fr))`,
         minHeight: '100%',
         ...style,
       }}
@@ -271,8 +271,8 @@ export function AvailabilityBlock({
         <div
           // Steps aside while the slot it sits in is hovered, leaving that
           // slot to its "click to schedule" hint.
-          className="absolute inset-x-2 truncate text-[11px] font-medium leading-none text-sky-700 dark:text-sky-300 tabular-nums pointer-events-none transition-opacity [[data-first-slot]:hover~&]:opacity-0"
-          style={{ top: `${bufferBeforePx + 6}px` }}
+          className="absolute inset-x-1 text-[11px] font-medium leading-3 text-sky-700 dark:text-sky-300 tabular-nums pointer-events-none transition-opacity [[data-first-slot]:hover~&]:opacity-0"
+          style={{ top: `${bufferBeforePx + 4}px` }}
         >
           {rangeLabel(blockStartMin, blockStartMin + totalMin)}
         </div>

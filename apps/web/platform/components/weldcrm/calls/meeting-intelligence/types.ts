@@ -36,6 +36,8 @@ export interface MeetingIntelligenceCall {
    * e.g. "Not scheduled".
    */
   dateLabel?: string;
+  /** When a planned meeting ends; shown after its start time. */
+  endDate?: string;
   duration?: number;
   attendees?: string[];
   /** Rich attendee data with profile links; preferred over `attendees` for the participants list. */

@@ -32,8 +32,12 @@ export function DateRangePicker({ value, onChange, align = 'end', className }: R
   const [from, setFrom] = useState(isCustomRange(value) ? value.from : '');
   const [to, setTo] = useState(isCustomRange(value) ? value.to : '');
   const custom = isCustomRange(value);
-  const valid = from !== '' && to !== '' && from <= to;
-  const showInvalid = from !== '' && to !== '' && from > to;
+  // Typed dates get past the inputs' `max`, so the future is checked here too.
+  const today = todayYmd();
+  const inFuture = from > today || to > today;
+  const reversed = from !== '' && to !== '' && from > to;
+  const valid = from !== '' && to !== '' && !reversed && !inFuture;
+  const problem = (inFuture && tr.future) || (reversed && tr.invalid) || null;
 
   const label = custom ? `${formatDay(value.from, language)} – ${formatDay(value.to, language)}` : tr[value.preset];
 
@@ -78,16 +82,20 @@ export function DateRangePicker({ value, onChange, align = 'end', className }: R
               <Label htmlFor="weldpanel-range-from" className="text-xs text-muted-foreground">
                 {tr.from}
               </Label>
-              <Input id="weldpanel-range-from" type="date" value={from} max={to || todayYmd()} onChange={(event) => setFrom(event.target.value)} />
+              <Input id="weldpanel-range-from" type="date" value={from} max={to && to < today ? to : today} onChange={(event) => setFrom(event.target.value)} />
             </div>
             <div className="grid gap-1">
               <Label htmlFor="weldpanel-range-to" className="text-xs text-muted-foreground">
                 {tr.to}
               </Label>
-              <Input id="weldpanel-range-to" type="date" value={to} min={from || undefined} max={todayYmd()} onChange={(event) => setTo(event.target.value)} />
+              <Input id="weldpanel-range-to" type="date" value={to} min={from || undefined} max={today} onChange={(event) => setTo(event.target.value)} />
             </div>
           </div>
-          {showInvalid && <p className="text-xs text-destructive">{tr.invalid}</p>}
+          {problem && (
+            <p role="alert" className="text-xs text-destructive">
+              {problem}
+            </p>
+          )}
           <Button type="button" size="sm" disabled={!valid} onClick={() => choose({ from, to })}>
             {tr.apply}
           </Button>

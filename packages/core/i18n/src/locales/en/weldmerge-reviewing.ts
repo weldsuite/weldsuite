@@ -33,6 +33,7 @@ export const weldmergeReviewing = {
     empty: 'No changed files',
     emptyDescription: 'The provider reports no changes for this pull request.',
     loadFailed: 'Could not load the changes from the provider.',
+    renamedOnly: 'This file was renamed. No lines changed.',
     noPatch: 'This diff is binary or too large to show here. Open it on the provider.',
     largeDiff: 'Large diff, {count} lines hidden.',
     showDiff: 'Show diff',

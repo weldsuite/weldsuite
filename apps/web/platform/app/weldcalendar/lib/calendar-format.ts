@@ -45,3 +45,12 @@ export function formatClockCompact(date: Date, timeFormat: TimeFormat): string {
 export function formatClockRange(start: Date, end: Date, timeFormat: TimeFormat): string {
   return `${formatClock(start, timeFormat)} – ${formatClock(end, timeFormat)}`;
 }
+
+/**
+ * The range for a narrow block on the time grid: AM/PM is written once when
+ * both ends share it ("10:30 – 11:30 AM"), so the end time still fits.
+ */
+export function formatClockRangeShort(start: Date, end: Date, timeFormat: TimeFormat): string {
+  if (timeFormat === '24h' || format(start, 'a') !== format(end, 'a')) return formatClockRange(start, end, timeFormat);
+  return `${format(start, 'h:mm')} – ${formatClock(end, timeFormat)}`;
+}

@@ -33,6 +33,7 @@ vi.mock('@/lib/i18n/provider', async () => {
   const { interpolate } = await import('@weldsuite/i18n/provider');
   return { useI18n: () => ({ t: state.locale === 'nl' ? dutch : english, language: state.locale, format: interpolate }) };
 });
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => state.canCreate }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
 vi.mock('@/lib/router', () => ({

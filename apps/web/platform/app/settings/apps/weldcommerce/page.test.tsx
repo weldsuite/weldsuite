@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { CommerceSettings } from '@/hooks/queries/use-commerce-orders-queries';
 
@@ -120,8 +120,7 @@ describe('WeldCommerceSettingsPage', () => {
     await user.type(screen.getByLabelText('Order number prefix'), 'SO-');
     await user.clear(screen.getByLabelText('Next order number'));
     await user.type(screen.getByLabelText('Next order number'), '2000');
-    await user.clear(screen.getByLabelText('Default currency'));
-    await user.type(screen.getByLabelText('Default currency'), 'usd');
+    await user.selectOptions(screen.getByLabelText('Default currency'), 'USD');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(env.update).toHaveBeenCalled());
@@ -214,14 +213,11 @@ describe('WeldCommerceSettingsPage', () => {
     expect(screen.getByLabelText('Order number prefix')).toBeTruthy();
   });
 
-  it('refuses a currency that is not three letters, without saving', async () => {
-    const user = userEvent.setup();
+  it('picks the currency from a list, by code and name, the common ones first', () => {
     render(<WeldCommerceSettingsPage />);
-    await user.clear(screen.getByLabelText('Default currency'));
-    await user.type(screen.getByLabelText('Default currency'), 'EU');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Enter a three-letter currency code.')).toBeTruthy();
-    expect(env.update).not.toHaveBeenCalled();
+    const options = within(screen.getByLabelText('Default currency')).getAllByRole('option').map((option) => option.textContent);
+    expect(options).toContain('EUR · Euro');
+    expect(options.indexOf('USD · US Dollar')).toBeLessThan(options.indexOf('AFN · Afghan Afghani'));
   });
 
   it('wants a whole next number of 1 or more', async () => {

@@ -38,7 +38,8 @@ export function SectionCard({
           <CardTitle className="text-base font-semibold">{title}</CardTitle>
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
-        {action}
+        {/* Taller than the title, but it does not push it down: titles of cards in one row stay level. */}
+        {action && <div className={cn('flex flex-wrap items-center gap-2', !description && '-my-2')}>{action}</div>}
       </CardHeader>
       <CardContent className={contentClassName}>{children}</CardContent>
     </Card>

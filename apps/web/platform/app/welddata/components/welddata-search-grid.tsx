@@ -24,7 +24,18 @@ import {
   leadColumnOptionsForKind,
 } from '../config/lead-grid-config';
 
+/** Why there are no rows: nothing searched yet, still searching, the search failed, or nothing matched. */
+export type WelddataSearchState = 'idle' | 'searching' | 'failed' | 'done';
+
+const EMPTY_TEXT = {
+  idle: { title: 'welddata.search.startTitle', hint: 'welddata.search.searchPrompt' },
+  searching: { title: 'welddata.search.searchingTitle', hint: null },
+  failed: { title: 'welddata.search.failedTitle', hint: 'welddata.search.failedHint' },
+  done: { title: 'welddata.search.noResultsTitle', hint: 'welddata.search.noResultsHint' },
+} as const satisfies Record<WelddataSearchState, { title: string; hint: string | null }>;
+
 interface WelddataSearchGridProps {
+  state: WelddataSearchState;
   rows: LemlistSearchRow[];
   kind: 'person' | 'company';
   onLoadMore?: () => void;
@@ -59,6 +70,7 @@ function toSavedLead(row: LemlistSearchRow): SavedLeadInput {
  * WeldData lists (created from the sidebar).
  */
 export function WelddataSearchGrid({
+  state,
   rows,
   kind,
   onLoadMore,
@@ -125,6 +137,8 @@ export function WelddataSearchGrid({
     const columns = buildLeadColumns<LemlistSearchRow>(leadColumnOptionsForKind(kind));
     return {
       ...buildLeadGridConfig(columns),
+      emptyTitle: t(EMPTY_TEXT[state].title),
+      emptyHint: EMPTY_TEXT[state].hint ? t(EMPTY_TEXT[state].hint) : '',
       // Right-click a single row → convert to CRM, or add it to a CRM list.
       renderRowContextMenu: (row: LemlistSearchRow) => (
         <>
@@ -137,7 +151,7 @@ export function WelddataSearchGrid({
         </>
       ),
     };
-  }, [kind, convertRows, openAddToCrmList, t]);
+  }, [kind, state, convertRows, openAddToCrmList, t]);
 
   // Only lists of the same kind as the current search can receive these rows —
   // a list never mixes people and companies.

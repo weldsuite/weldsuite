@@ -202,7 +202,7 @@ const RecordPicker = React.memo(function RecordPicker({
       }}
     >
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow max-w-full text-left inline-flex items-center gap-1.5 min-w-0">
+        <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded -ml-1 px-1 py-0.5 transition-shadow max-w-full text-left inline-flex items-center gap-1.5 min-w-0">
           {linkedRecord?.name ? (
             <>
               <Avatar className="h-5 w-5 flex-shrink-0">
@@ -746,7 +746,7 @@ export default function CrmTasksClient() {
         />
 
         {/* Checkbox */}
-        <div className="relative z-[1] w-4 flex-shrink-0">
+        <div className="relative z-[1] flex items-center w-4 flex-shrink-0">
           <Checkbox
             checked={task.status === 'done'}
             onCheckedChange={() => toggleTaskStatus(task.id)}
@@ -779,7 +779,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Company */}
-        <div className="relative z-[1] w-[140px] max-md:w-auto max-md:max-w-[140px]">
+        <div className="relative z-[1] flex items-center w-[140px] max-md:w-auto max-md:max-w-[140px]">
           <RecordPicker
             taskId={task.id}
             linkedCompany={task.linkedCompany}
@@ -797,7 +797,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Status */}
-        <div className="relative z-[1] w-[120px] max-md:w-auto">
+        <div className="relative z-[1] flex items-center w-[120px] max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", status.color, status.bg)}>
@@ -821,7 +821,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Priority */}
-        <div className="relative z-[1] w-[100px] max-md:w-auto">
+        <div className="relative z-[1] flex items-center w-[100px] max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority ? priority.color : 'text-gray-400', priority ? priority.bg : '')}>
@@ -858,10 +858,10 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Due Date */}
-        <div className="relative z-[1] w-[100px] max-md:w-auto">
+        <div className="relative z-[1] flex items-center w-[100px] max-md:w-auto">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow">
+              <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded -ml-1 px-1 py-0.5 transition-shadow">
                 {task.dueDate ? (
                   <span className="tabular-nums">{formatDate(task.dueDate)}</span>
                 ) : (
@@ -893,7 +893,7 @@ export default function CrmTasksClient() {
         </div>
 
         {/* Assignee(s) */}
-        <div className="relative z-[1] w-[120px] max-md:w-auto">
+        <div className="relative z-[1] flex items-center w-[120px] max-md:w-auto">
           {(() => {
             const resolvedList = getTaskAssignees(task).map((a) => {
               const fromDirectory = availableAssignees.find((m) => m.id === a.id);
@@ -912,7 +912,7 @@ export default function CrmTasksClient() {
                   <Button
                     variant="ghost"
                     className={cn(
-                      'h-auto cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded-[6px] pl-0.5 py-0.5 transition-shadow',
+                      'h-auto cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded-[6px] -ml-0.5 pl-0.5 py-0.5 transition-shadow',
                       multiple ? 'pr-0.5' : 'pr-1.5',
                     )}
                   >

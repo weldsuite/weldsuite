@@ -7,6 +7,7 @@ export const weldslides = {
   home: {
     startNew: 'Empezar una presentación nueva',
     blank: 'Presentación en blanco',
+    blankHint: 'Una diapositiva vacía',
     newDeck: 'Nueva presentación',
     emptyTitle: 'Aún no hay presentaciones',
     emptyDescription: 'Crea una presentación para empezar: propuestas comerciales, revisiones, formación y ofertas.',
@@ -677,7 +678,6 @@ export const weldslides = {
     none: 'Ninguna',
     bottom: 'Abajo',
     top: 'Arriba',
-    left: 'Izquierda',
     right: 'Derecha',
   },
   tableTools: {

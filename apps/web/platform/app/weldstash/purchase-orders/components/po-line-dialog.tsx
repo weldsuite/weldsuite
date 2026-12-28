@@ -176,7 +176,7 @@ export function PoLineDialog({ open, onOpenChange, orderId, currency, line }: Re
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
+            <div className="grid items-start gap-3 sm:grid-cols-[1fr_9rem]">
               <FormField
                 control={form.control}
                 name="name"
@@ -205,7 +205,7 @@ export function PoLineDialog({ open, onOpenChange, orderId, currency, line }: Re
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid items-start gap-3 sm:grid-cols-4">
               {numberField('quantityOrdered', t.lineForm.quantity, '1')}
               {numberField('unitPrice', t.lineForm.unitPrice, '0.01')}
               {numberField('discountPercent', t.lineForm.discountPercent, '0.01')}

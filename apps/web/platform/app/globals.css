@@ -429,6 +429,9 @@
 }
 
 @theme inline {
+  /* Leaves fast, settles softly. Also MOTION_EASE in @weldsuite/ui/lib/motion. */
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --font-outfit: 'Outfit', ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -585,6 +588,57 @@
 
 .sticky-note-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(156, 163, 175, 0.6);
+}
+
+/* ---- Menus, popovers and dialogs ----
+ * They settle in softly and leave quicker than they came, so closing one never
+ * keeps anyone waiting. The library sets which way they move; this is only
+ * their timing. Exits keep their end state until they are removed: without
+ * that the last frame can flash the open one. */
+:is(
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='popover-content'],
+  [data-slot='hover-card-content'],
+  [data-slot='select-content']
+) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-smooth);
+}
+:is(
+  [data-slot='dialog-content'],
+  [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='alert-dialog-overlay']
+) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-smooth);
+}
+:is(
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='popover-content'],
+  [data-slot='hover-card-content'],
+  [data-slot='select-content'],
+  [data-slot='dialog-content'],
+  [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='alert-dialog-overlay']
+)[data-state='closed'] {
+  animation-duration: 120ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+/* A button gives a little under the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='button']:not(:disabled):active {
+    scale: 0.97;
+  }
 }
 
 /* ---- Task completion animation ---- */
@@ -1144,4 +1198,13 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
     max-height: none !important;
     min-height: 0 !important;
   }
+}
+
+/*
+ * Buttons that only show while the pointer is over their row show for the
+ * keyboard too: Tab must not land on something invisible.
+ */
+:is(button, a, [role='button']).opacity-0:not(.pointer-events-none):focus-visible,
+.opacity-0:not(.pointer-events-none):has(:is(button, a, [role='button']):focus-visible) {
+  opacity: 1;
 }

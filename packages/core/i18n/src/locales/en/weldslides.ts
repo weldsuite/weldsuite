@@ -11,6 +11,7 @@ export const weldslides = {
   home: {
     startNew: 'Start a new presentation',
     blank: 'Blank presentation',
+    blankHint: 'An empty slide',
     newDeck: 'New presentation',
     emptyTitle: 'No presentations yet',
     emptyDescription: 'Create a presentation to start: pitches, reviews, training and proposals.',
@@ -708,7 +709,6 @@ export const weldslides = {
     none: 'None',
     bottom: 'Bottom',
     top: 'Top',
-    left: 'Left',
     right: 'Right',
   },
 

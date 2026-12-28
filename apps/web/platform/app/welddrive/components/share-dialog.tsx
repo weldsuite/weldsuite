@@ -91,6 +91,13 @@ interface ShareDialogProps {
 /** The dialog's views: the people and access, adding people, the public link, the export choices. */
 type View = 'main' | 'invite' | 'publicLink' | 'export';
 
+/** What is being shared, by name. */
+function targetName(target: DriveShareTarget | null): string {
+  if (!target) return '';
+  if (target.kind === 'file') return target.file.name;
+  return target.kind === 'folder' ? target.folder.name : target.name;
+}
+
 /** Read out under the title: the module's own wording for what it shares, else the drive's for a file or folder. */
 function targetDescription(
   target: DriveShareTarget | null,
@@ -648,14 +655,14 @@ function InviteView({
  * sharing reaches everything in it. Rules: `@weldsuite/core-domain/drive-access`.
  *
  * Laid out like Google Docs' share dialog, in stock shadcn parts: the title
- * ("Share document", "Share folder") with close,
+ * (Share and the item's name) with close,
  * a field to add people that hands them over to a view of their own, People
  * with access, General access, and a footer with Copy link, the public link
  * and Export (when the module passes `downloads`), which open views of their
  * own, and Done.
  */
 export function ShareDialog({ target: openTarget, onOpenChange, downloads }: Readonly<ShareDialogProps>) {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const [view, setView] = useState<View>('main');
   // Where the invite view's back arrow and Cancel return to: the view it was opened from.
   const [inviteFrom, setInviteFrom] = useState<View>('main');
@@ -675,7 +682,7 @@ export function ShareDialog({ target: openTarget, onOpenChange, downloads }: Rea
   const item = sharingItem(target);
   const { data: sharing, isLoading, isError, refetch } = useDriveItemSharing(item);
   const link = targetLink(target);
-  const title = target?.kind === 'folder' ? t.welddrive.share.titleFolder : t.welddrive.share.title;
+  const title = format(t.welddrive.share.title, { name: targetName(target) });
   const canManage = !!sharing && sharing.accessRole !== 'viewer';
   const hasDownloads = !!downloads && downloads.length > 0;
 

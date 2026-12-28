@@ -39,7 +39,8 @@ export function ParticipantsCell({
   const ring = 'ring-2 ring-white dark:ring-background';
   return (
     <div className="flex items-center gap-2">
-      <div className="flex -space-x-1.5">
+      {/* Barely overlapping: any more and the next avatar covers the second initial. */}
+      <div className="flex -space-x-px">
         {people.slice(0, 3).map((person) => (
           <Tooltip key={person.key}>
             <TooltipTrigger asChild>

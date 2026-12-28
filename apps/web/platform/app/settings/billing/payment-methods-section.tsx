@@ -9,6 +9,7 @@
  */
 
 import { useState } from 'react';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import {
@@ -85,6 +86,7 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
   const createSetupIntent = useCreateSetupIntent();
   const setDefaultMutation = useSetDefaultPaymentMethod();
   const removeMutation = useRemovePaymentMethod();
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   // Only one add is in flight at a time, and leaving the page for Mollie's
   // checkout is the end of it.
@@ -118,7 +120,13 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
   };
 
   const handleRemove = async (method: BillingPaymentMethodResponse) => {
-    if (!confirm(ts.removeConfirm)) return;
+    const confirmed = await confirm({
+      title: t.common.actions.remove,
+      description: ts.removeConfirm,
+      confirmLabel: t.common.actions.remove,
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await removeMutation.mutateAsync(method.id);
       toast.success(ts.removeSuccess);
@@ -280,6 +288,7 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
           </TableBody>
         </Table>
       </div>
+      {confirmDialog}
     </div>
   );
 }

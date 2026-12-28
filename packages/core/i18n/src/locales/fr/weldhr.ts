@@ -3,6 +3,9 @@ import { weldhrCustomFields } from './weldhr-custom-fields';
 export const weldhr = {
   title: 'WeldHR',
   common: {
+    chooseFile: 'Choisir un fichier',
+    noFileChosen: 'Aucun fichier choisi',
+    viewAll: 'Tout afficher',
     selectEmployee: 'Sélectionner un employé',
     selectClient: 'Sélectionner un compte client',
     selectContact: 'Sélectionner un contact',
@@ -169,10 +172,6 @@ export const weldhr = {
       title: 'Qui est en congé aujourd’hui',
       empty: 'Personne n’est en congé aujourd’hui.',
       until: 'jusqu’au {date}',
-    },
-    links: {
-      leave: 'Congés',
-      coaching: 'Accompagnement',
     },
   },
   employees: {
@@ -715,7 +714,7 @@ export const weldhr = {
       note: 'Note',
       notePlaceholder: 'Tout ce que votre employeur doit savoir, par exemple comment vous joindre.',
       noteHint: 'Vous n’êtes pas obligé de partager des détails médicaux.',
-      submit: 'Envoyer',
+      submit: 'Déclarer malade',
       submitting: 'Envoi…',
       save: 'Enregistrer',
       saving: 'Enregistrement…',
@@ -1048,7 +1047,6 @@ export const weldhr = {
     home: {
       settingsLink: 'Paramètres de paie',
       loadFailed: 'Impossible de charger la paie.',
-      viewAll: 'Tout afficher',
       employerIssues: 'Configuration de l’employeur',
       kpis: {
         onPayroll: 'Employés en paie',
@@ -1076,7 +1074,10 @@ export const weldhr = {
         ready: {
           title: 'Complétez leurs informations',
           description: 'Chaque employé a besoin d’un taux de rémunération, d’informations fiscales et d’un compte bancaire.',
-          descriptionCount: '{count} employés en paie ne sont pas encore prêts. Voyez ce qui manque.',
+          descriptionCount: {
+            one: '{count} employé en paie n’est pas encore prêt. Voyez ce qui manque.',
+            other: '{count} employés en paie ne sont pas encore prêts. Voyez ce qui manque.',
+          },
           cta: 'Vérifier l’état de préparation',
         },
       },

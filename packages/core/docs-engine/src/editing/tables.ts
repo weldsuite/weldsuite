@@ -218,7 +218,7 @@ export function mergedBlock(t: TableData, row: number, col: number): CellRect {
 }
 
 /** The rectangle grown until every merge it touches lies wholly inside it, so merging never cuts one in two. */
-function coverMerges(t: TableData, rect: CellRect): CellRect {
+export function coverMerges(t: TableData, rect: CellRect): CellRect {
   const out = { ...rect };
   for (let grown = true; grown; ) {
     grown = false;

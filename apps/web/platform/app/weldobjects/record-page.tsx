@@ -30,9 +30,12 @@ import { LinkRecordButton, canLinkMore } from './link-record-button';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { parseCalendarDay } from '@/lib/calendar-day';
 import { asText } from '@weldsuite/text';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { getLocale } from '@weldsuite/i18n';
+import { CalendarDayText } from '@/components/calendar-day-text';
+import { isNotFoundError } from '@/lib/api/is-not-found';
+import { maxRatingOf } from '@/components/custom-fields/rating-control';
+import { LoadFailed } from './load-failed';
 import { ObjectRecordSkeleton } from './skeletons';
+import { usePageTitle } from '@/hooks/use-page-title';
 
 /** Render one stored value for display. Mirrors the input coercions. */
 function displayValue(
@@ -56,7 +59,7 @@ function displayValue(
     case 'file':
       return <FileFieldValue value={value} />;
     case 'date':
-      return typeof value === 'string' ? <span className="tabular-nums">{parseCalendarDay(value)?.toLocaleDateString(getIntlLocale(getLocale())) ?? value}</span> : asText(value);
+      return parseCalendarDay(value) ? <CalendarDayText value={value} /> : asText(value);
     case 'multi_select':
       return Array.isArray(value) ? (
         <div className="flex flex-wrap gap-1">
@@ -103,10 +106,11 @@ function displayValue(
       );
     case 'rating': {
       // `String.repeat` throws RangeError on a negative count, which would take
-      // down the whole detail page. The star control only emits 1–5, but the
+      // down the whole detail page. The star control only emits 1 to the field's maximum, but the
       // external API and MCP tools can write any number to a rating field.
-      const filled = Math.min(5, Math.max(0, Math.round(Number(value) || 0)));
-      return '★'.repeat(filled) + '☆'.repeat(5 - filled);
+      const stars = maxRatingOf(field);
+      const filled = Math.min(stars, Math.max(0, Math.round(Number(value) || 0)));
+      return '★'.repeat(filled) + '☆'.repeat(stars - filled);
     }
     default:
       return asText(value);
@@ -130,9 +134,9 @@ export default function CustomObjectRecordPage() {
   const slug = (params?.slug as string) ?? '';
   const recordId = (params?.recordId as string) ?? '';
 
-  const { data: object, isLoading: objectLoading } = useCustomObjectBySlug(slug);
+  const { data: object, isLoading: objectLoading, loadFailed: objectFailed, refetch: refetchObject } = useCustomObjectBySlug(slug);
   const { data: fieldDefs } = useCustomFields(object?.entityKey, !!object);
-  const { data: record, isLoading: recordLoading } = useCustomObjectRecord(slug, recordId);
+  const { data: record, isLoading: recordLoading, error: recordError, refetch: refetchRecord } = useCustomObjectRecord(slug, recordId);
   const { data: panels } = useRecordRelatedPanels(slug, recordId);
 
   const updateRecord = useUpdateCustomObjectRecord(slug);
@@ -155,8 +159,14 @@ export default function CustomObjectRecordPage() {
 
   const grouped = React.useMemo(() => groupFields(fieldDefs ?? []), [fieldDefs]);
 
+  usePageTitle([object?.labelPlural ?? '', record?.title ?? '']);
+
   if (objectLoading || recordLoading) {
     return <ObjectRecordSkeleton />;
+  }
+
+  if (objectFailed || (recordError && !record && !isNotFoundError(recordError))) {
+    return <LoadFailed onRetry={objectFailed ? () => void refetchObject() : () => void refetchRecord()} />;
   }
 
   if (!object || !record) {

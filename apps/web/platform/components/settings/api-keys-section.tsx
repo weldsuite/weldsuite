@@ -3,6 +3,7 @@ import * as React from "react"
 import { useTranslations } from '@weldsuite/i18n/client'
 import { useI18n } from '@/lib/i18n/provider'
 import { Plus, Copy, Trash2, Check, AlertCircle, Pencil, EllipsisVertical } from "lucide-react"
+import { useConfirmDialog } from "@weldsuite/ui/components/confirm-dialog"
 import { Button } from "@weldsuite/ui/components/button"
 import { FilterPills, type ActiveFilter, type FilterConfig } from "@/components/entity-list"
 import { cn } from "@/lib/utils"
@@ -443,6 +444,7 @@ export function ApiKeysSection() {
   const { data: apiKeysData, isLoading: loading } = useWorkspaceApiKeys()
   const createMutation = useCreateWorkspaceApiKey()
   const revokeMutation = useRevokeWorkspaceApiKey()
+  const { confirm, confirmDialog } = useConfirmDialog()
   const updateMutation = useUpdateWorkspaceApiKey()
   const apiKeys = (apiKeysData?.data as WorkspaceApiKey[]) ?? []
 
@@ -589,9 +591,13 @@ export function ApiKeysSection() {
 
   // Revoke API key
   const handleRevokeKey = async (id: string, name: string) => {
-    if (!confirm(t('sweep.settings.apiKeys.confirmRevoke', { name }))) {
-      return
-    }
+    const confirmed = await confirm({
+      title: t('sweep.settings.apiKeys.delete'),
+      description: t('sweep.settings.apiKeys.confirmRevoke', { name }),
+      confirmLabel: t('common.actions.delete'),
+      variant: 'destructive',
+    })
+    if (!confirmed) return
 
     try {
       setError(null)
@@ -962,6 +968,7 @@ export function ApiKeysSection() {
           </AlertDescription>
         </Alert>
       </div>
+      {confirmDialog}
     </div>
   )
 }

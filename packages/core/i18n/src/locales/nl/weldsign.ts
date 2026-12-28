@@ -206,6 +206,8 @@ export const weldsign = {
         checkbox: 'Selectievakje',
       },
       placing: 'Klik op een pagina om het veld {type} te plaatsen. Druk op Esc om te stoppen.',
+      placeOnPage: 'Op pagina {page} plaatsen',
+      keyboardHint: 'De pijltjestoetsen verplaatsen het veld; met Shift veranderen ze de grootte.',
       selected: 'Geselecteerd veld',
       assignedTo: 'In te vullen door',
       required: 'Verplicht',

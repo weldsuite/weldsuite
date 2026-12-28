@@ -65,7 +65,7 @@ test.describe('WeldBooks · VAT CTA', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible({ timeout: 5_000 });
     // Period start / end date inputs appear inside the dialog
-    await expect(dialog.locator('input[type="date"]').first()).toBeVisible({ timeout: 5_000 });
+    await expect(dialog.locator('input[aria-haspopup="dialog"]').first()).toBeVisible({ timeout: 5_000 });
   });
 });
 

@@ -51,6 +51,7 @@ import {
   type ObjectPanelComponentProps,
 } from '@/components/objects/_shared/simple-object-panel';
 import { detailsTab, extraTab } from '@/components/objects/_shared/focused-tabs';
+import { ProductThumbnail } from '@/components/objects/product/product-thumbnail';
 import { OrderActions } from './order-actions';
 import { ApprovalSection } from './order-approval';
 import { PaymentsSection } from './order-payments';
@@ -188,11 +189,7 @@ function ItemRow({ item, currency }: Readonly<{ item: OrderItem; currency: strin
   const t = getTranslations('commerce').orders.panel;
   return (
     <span className="flex min-w-0 items-center gap-2">
-      {item.imageUrl ? (
-        <img src={item.imageUrl} alt="" width={32} height={32} loading="lazy" className="h-8 w-8 shrink-0 rounded object-cover bg-muted" />
-      ) : (
-        <span className="h-8 w-8 shrink-0 rounded bg-muted" aria-hidden="true" />
-      )}
+      <ProductThumbnail url={item.imageUrl} />
       <span className="min-w-0">
         <span className="block truncate text-sm">
           {item.name}

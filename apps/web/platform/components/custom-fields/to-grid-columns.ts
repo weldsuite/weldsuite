@@ -21,6 +21,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { FieldType, GridColumnDef } from '@/components/entity-grid';
 import type { CustomFieldDefinition } from '@/lib/api/domains/settings';
+import { maxRatingOf } from './rating-control';
 import { fieldCurrency, storedFileNames } from './field-values';
 
 /**
@@ -69,6 +70,11 @@ export interface CustomFieldsToColumnsOptions<TEntity> {
   onDeleteField?: (def: CustomFieldDefinition) => void;
 }
 
+/** Room for one star of a Rating column, and for the padding around the stars. */
+const STAR_WIDTH = 24;
+const RATING_PADDING = 40;
+const DEFAULT_WIDTH = 160;
+
 /** A Number field's configured Min / Max (Settings › Custom fields), when set. */
 export function numberRangeOf(def: Pick<CustomFieldDefinition, 'fieldType' | 'config'>): { min?: number; max?: number } {
   if (def.fieldType !== 'number') return {};
@@ -85,6 +91,7 @@ export function customFieldsToGridColumns<TEntity>(
 
   return defs.map((def): GridColumnDef<TEntity> => {
     const type = FIELD_TYPE_MAP[def.fieldType] ?? 'text';
+    const maxRating = type === 'rating' ? maxRatingOf(def) : undefined;
     const icon = ICON_MAP[def.fieldType] ?? TagIcon;
     const options = def.fieldType === 'single_select' || def.fieldType === 'multi_select'
       ? (def.options ?? []).map((o) => o.value)
@@ -107,7 +114,8 @@ export function customFieldsToGridColumns<TEntity>(
       id: `custom:${def.slug}`,
       name: def.name,
       type,
-      width: 160,
+      width: maxRating ? Math.max(DEFAULT_WIDTH, maxRating * STAR_WIDTH + RATING_PADDING) : DEFAULT_WIDTH,
+      maxRating,
       icon,
       visible: false,
       editable: def.fieldType !== 'file',

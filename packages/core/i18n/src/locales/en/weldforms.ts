@@ -71,7 +71,6 @@ export const weldforms = {
     preview: 'Preview',
     publish: 'Publish',
     publishChanges: 'Publish changes',
-    published: 'Published',
     publishing: 'Publishing…',
     reopen: 'Reopen',
     closeForm: 'Close form',
@@ -659,7 +658,7 @@ export const weldforms = {
   },
 
   workspaceSettings: {
-    title: 'WeldForms settings',
+    title: 'WeldForms',
     description: 'Themes, invitation defaults and branding for every form in this workspace.',
     readOnly: 'You can look at these settings but not change them.',
     themes: 'Themes',

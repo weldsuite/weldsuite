@@ -41,6 +41,7 @@ export function NewAlbumDialog({ open, onOpenChange, onCreated }: Readonly<{ ope
           onCreated(await create.mutateAsync({ name: name.slice(0, 200) }));
         } catch {
           toast.error(t.weldphotos.errors.save);
+          return false;
         }
       }}
     />
@@ -198,7 +199,7 @@ const LIBRARY = { view: 'library' } as const;
 export function PickPhotosDialog({ album, onClose }: Readonly<{ album: PhotoAlbum; onClose: () => void }>) {
   const { t } = useI18n();
   const texts = t.weldphotos.album;
-  const { photos, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = usePhotos(LIBRARY);
+  const { photos, isLoading, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = usePhotos(LIBRARY);
   const selection = usePhotoSelection(photos);
   const { addToAlbum } = usePhotoMutations();
   const { canUpload, choose } = usePhotoUpload();
@@ -221,7 +222,7 @@ export function PickPhotosDialog({ album, onClose }: Readonly<{ album: PhotoAlbu
           {isLoading ? (
             <PhotoRowsSkeleton />
           ) : (
-            <PhotoGrid photos={photos} selection={selection} onToggle={selection.toggle} hasMore={hasNextPage} loadingMore={isFetchingNextPage} onMore={() => void fetchNextPage()} />
+            <PhotoGrid photos={photos} selection={selection} onToggle={selection.toggle} hasMore={hasNextPage} loadingMore={isFetchingNextPage} moreFailed={isFetchNextPageError} onMore={() => void fetchNextPage()} />
           )}
           {!isLoading && photos.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">{t.weldphotos.empty.library.title}</p>}
         </div>

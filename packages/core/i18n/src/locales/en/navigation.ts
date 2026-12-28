@@ -302,9 +302,9 @@ export const navigation = {
         },
       },
       weldhost: {
-        myDomains: 'My Domains',
+        myDomains: 'My domains',
         registerDomain: 'Register Domain',
-        externalDomains: 'Add External Domain',
+        externalDomains: 'Add external domain',
       },
       weldconnect: {
         overview: 'Overview',
@@ -346,13 +346,13 @@ export const navigation = {
         settings: 'WeldDesk settings',
       },
       weldmeet: {
-        newMeeting: 'New Meeting',
+        newMeeting: 'New meeting',
         upcoming: 'Upcoming',
         history: 'History',
         people: 'People',
       },
       weldcall: {
-        newCall: 'New Call',
+        newCall: 'New call',
         history: 'History',
         people: 'People',
       },

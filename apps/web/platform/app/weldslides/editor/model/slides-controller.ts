@@ -93,7 +93,7 @@ import {
   type TextBoxLayout,
   type Transition,
 } from '@weldsuite/slides-engine';
-import { alignBoxes, distributeBoxes, outerBox, type Align, type Box } from './geometry';
+import { alignBoxes, distributeBoxes, outerBox, scaleBoxes, type Align, type Box, type PlacedBox } from './geometry';
 import { caretRect, lineEdge, selectionRects, verticalMove, type Rect } from './text-geometry';
 import { cellBoxes, cellShowingAt, cellOfStory, cellTextLayout, firstCellProps, normalizeRange, tableGeometry, type CellRange, type TableGeometry } from './table-edit';
 import { centered, newPlaceholder } from './shapes';
@@ -733,19 +733,48 @@ export class SlidesController {
   }
 
   /** Several elements, each to its own box (a drag, a resize). */
-  setBoxes(boxes: { id: string; x: number; y: number; w: number; h: number; rotation?: number }[], options: { join?: boolean } = {}): void {
-    this.apply(
-      batch(
-        boxes
-          .filter((b) => this.element(b.id))
-          .map((b) => {
-            const patch: Record<string, unknown> = { x: round(b.x), y: round(b.y), w: round(b.w), h: round(b.h) };
-            if (b.rotation !== undefined) patch.rotation = b.rotation ? round(b.rotation) : null;
-            return { type: 'set' as const, id: b.id, patch };
-          }),
-      ),
-      options,
-    );
+  setBoxes(boxes: (Box & { id: string; rotation?: number })[], options: { join?: boolean } = {}): void {
+    const tables: string[] = [];
+    const ops = boxes.flatMap((b): Op[] => {
+      const el = this.element(b.id);
+      if (!el) return [];
+      const patch: Record<string, unknown> = { x: round(b.x), y: round(b.y), w: round(b.w), h: round(b.h) };
+      if (b.rotation !== undefined) patch.rotation = b.rotation ? round(b.rotation) : null;
+      const cells = el.type === 'table' ? this.scaleTable(el, b) : [];
+      if (cells.length) tables.push(el.id);
+      return [{ type: 'set', id: b.id, patch }, ...cells];
+    });
+    if (!this.apply(batch(ops), options)) return;
+    // A row is never lower than its text.
+    for (const id of tables) this.fitTable(id);
+  }
+
+  /** A table's columns and rows for a frame of another size. */
+  private scaleTable(el: ElementNode, to: Box): Op[] {
+    const data = this.p.text.tables.get(el.id);
+    if (!data || !el.w || !el.h) return [];
+    const dims = (axis: 'col' | 'row', key: 'width' | 'height', sizes: { id: string; size?: number }[], by: number): Op[] => {
+      const set = sizes.filter((d) => d.size).map((d): [string, Record<string, number>] => [d.id, { [key]: Math.max(MIN_TABLE_DIM, round(d.size! * by)) }]);
+      return Math.abs(by - 1) < 0.0001 || !set.length ? [] : [textOp({ type: 'setTableDims', table: el.id, axis, dims: set })];
+    };
+    return [
+      ...dims('col', 'width', data.cols.map((c) => ({ id: c.id, size: c.width })), to.w / el.w),
+      ...dims('row', 'height', data.rows.map((r) => ({ id: r.id, size: r.height })), to.h / el.h),
+    ];
+  }
+
+  /** What a box change takes along: every element with where it is now, a group with what is in it. */
+  boxesOf(ids: string[]): PlacedBox[] {
+    const all = new Set(ids.flatMap((id) => [id, ...this.p.descendants(id)]));
+    return [...all].map((id) => this.element(id)).filter((el): el is ElementNode => !!el).map((el) => ({ id: el.id, x: el.x, y: el.y, w: el.w, h: el.h, rotation: el.rotation }));
+  }
+
+  /** Moves and resizes one element; what is in a group is scaled with it. */
+  setBox(id: string, box: Box & { rotation?: number }): void {
+    const el = this.element(id);
+    if (!el) return;
+    const inside = this.boxesOf([id]).filter((b) => b.id !== id);
+    this.setBoxes([{ id, ...box }, ...scaleBoxes(inside, el, box)]);
   }
 
   nudge(dx: number, dy: number): void {
@@ -1298,9 +1327,15 @@ export class SlidesController {
 
   setFind(patch: Partial<{ query: string; replace: string; matchCase: boolean }>): void {
     if (!this.find) return;
+    const { query, matchCase } = this.find;
     this.find = { ...this.find, ...patch };
+    const searched = this.find.query !== query || this.find.matchCase !== matchCase;
+    if (searched) this.find.index = 0;
     this.refreshFind();
-    this.changed();
+    // Another search shows its first place at once, so the next step goes to the second.
+    const first = searched ? this.find.matches[0] : undefined;
+    if (first) this.showMatch(first);
+    else this.changed();
   }
 
   private refreshFind(): void {
@@ -1828,6 +1863,9 @@ export class SlidesController {
     return Date.now() - this.lastTyped < 1500;
   }
 }
+
+/** The narrowest column and lowest row resizing a table leaves, in points. */
+const MIN_TABLE_DIM = 6;
 
 function round(n: number): number {
   return Math.round(n * 100) / 100;

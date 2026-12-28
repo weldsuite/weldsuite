@@ -10,6 +10,7 @@
  * hooks/use-custom-fields.ts already covers them.
  */
 
+import { useCallback } from 'react';
 import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -202,10 +203,13 @@ export function useCustomObject(id: string | undefined) {
 
 /** Resolve a slug to its object from the cached list — avoids a second fetch. */
 export function useCustomObjectBySlug(slug: string | undefined) {
-  const { data: objects, isLoading } = useCustomObjects();
+  const { data: objects, isLoading, isError, refetch } = useCustomObjects();
   return {
     data: slug ? objects?.find((o) => o.slug === slug) : undefined,
     isLoading,
+    /** The list did not load, so whether the object exists is not known. */
+    loadFailed: isError && !objects,
+    refetch,
   };
 }
 
@@ -448,6 +452,31 @@ export function useCustomObjectRecordPages(
     getNextPageParam: (lastPage) =>
       lastPage.pagination.hasMore ? (lastPage.pagination.cursor ?? undefined) : undefined,
   });
+}
+
+/** The API gives at most this many records a page. */
+const MAX_RECORDS_PER_PAGE = 100;
+
+/** Reads every record of the list, page after page, for an export. */
+export function useFetchAllCustomObjectRecords(slug: string) {
+  const { getClient } = useAppApiClient();
+  return useCallback(
+    async (params: Omit<RecordListParams, 'cursor' | 'limit'>): Promise<CustomObjectRecord[]> => {
+      const client = await getClient();
+      // By id: a record added in between shifts the last one of a page onto the next.
+      const records = new Map<string, CustomObjectRecord>();
+      let cursor: string | undefined;
+      do {
+        const page = await client.get<RecordListResult>(
+          recordListPath(slug, { ...params, limit: MAX_RECORDS_PER_PAGE, cursor }),
+        );
+        for (const record of page.data) records.set(record.id, record);
+        cursor = page.pagination.hasMore ? (page.pagination.cursor ?? undefined) : undefined;
+      } while (cursor);
+      return [...records.values()];
+    },
+    [getClient, slug],
+  );
 }
 
 export function useCustomObjectRecord(slug: string | undefined, id: string | undefined) {

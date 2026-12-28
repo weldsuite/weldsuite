@@ -2,6 +2,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import type { ColumnDef } from '@/components/panel-entity-list';
 import type { WeldstashPickList } from '@/hooks/queries/use-weldstash-queries';
 import { NarrowDetails, labelled } from '@/app/weldstash/components/narrow-details';
+import { pickListStatusLabel } from '@/app/weldstash/pick-lists/lib/pick-list-status';
 import { getTranslations } from '@/lib/i18n';
 
 export function buildPickListColumns(): ColumnDef<WeldstashPickList>[] {
@@ -28,9 +29,7 @@ export function buildPickListColumns(): ColumnDef<WeldstashPickList>[] {
       header: t.colStatus,
       width: 'w-[100px] shrink-0 @[768px]/list:w-[130px]',
       render: (row) => (
-        <Badge variant="outline" className="capitalize">
-          {row.status.replace('_', ' ')}
-        </Badge>
+        <Badge variant="outline">{pickListStatusLabel(row.status)}</Badge>
       ),
     },
     {

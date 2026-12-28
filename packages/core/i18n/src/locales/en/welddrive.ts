@@ -79,7 +79,7 @@ export const welddrive = {
     layout: 'Layout',
     grid: 'Grid',
     list: 'List',
-    newFolder: 'New Folder',
+    newFolder: 'New folder',
     upload: 'Upload',
     searchFiles: 'Search files...',
     dateModified: 'Date Modified',
@@ -96,10 +96,14 @@ export const welddrive = {
     newButton: 'New',
     fileUpload: 'File upload',
     folderUpload: 'Folder upload',
-    newFolder: 'New Folder',
+    newFolder: 'New folder',
     newSpreadsheet: 'New spreadsheet',
     newDocument: 'New document',
     newWhiteboard: 'New whiteboard',
+    path: {
+      label: 'Folder path',
+      more: 'Show the folders above',
+    },
     openFullScreen: 'Open full screen',
     untitledDocument: 'Untitled document',
     emptyTrash: 'Empty trash',
@@ -238,7 +242,7 @@ export const welddrive = {
   },
 
   createFolder: {
-    title: 'New Folder',
+    title: 'New folder',
     folderName: 'Folder name',
     placeholder: 'Untitled folder',
     cancel: 'Cancel',
@@ -397,8 +401,7 @@ export const welddrive = {
   },
 
   share: {
-    title: 'Share document',
-    titleFolder: 'Share folder',
+    title: 'Share “{name}”',
     descriptionFile: 'Add teammates and choose what they can do with this file.',
     descriptionFolder: 'Add teammates and choose what they can do with this folder and everything in it.',
     addPeople: 'Add people by name or email',
@@ -553,6 +556,7 @@ export const welddrive = {
     failedToDownloadFile: 'Failed to download file',
     fileHasNoDownloadUrl: 'File has no download URL',
     failedToCreateDocument: 'Failed to create document',
+    failedToCreateSpreadsheet: 'Failed to create spreadsheet',
     uploadFailed: 'Failed to upload {name}',
     fileTooLarge: '{name} is too large. A file can be up to {size}.',
     movedToMyDrive: 'Moved to My Drive',

@@ -23,16 +23,16 @@ With WeldHost you can:
 Once the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.
 
 {% callout title="Buying domains" %}
-Search a name under **Register Domain** and pay for it with Mollie. The prices in the search are before VAT, or including VAT on a plan for private use. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).
+Search a name under **Register domain** and pay for it with Mollie. The prices in the search are before VAT, or including VAT on a plan for private use. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).
 {% /callout %}
 
 ---
 
 ## Your domains
 
-Open **WeldHost** from the app rail. **My Domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.
+Open **WeldHost** from the app rail. **My domains** lists every domain of the workspace, grouped by status: **Pending**, **Active**, **Expired**, **Suspended** and **Cancelled**. Each row shows the TLD, the registrar, the features and the expiry date. Use the search box or the **Status** filter to find a domain.
 
-Click a domain to open its panel, or choose **Manage Domain** in the row menu to open its full page. Both have the tabs **DNS Records**, **Forwarding**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.
+Click a domain to open its panel, or choose **Manage domain** in the row menu to open its full page. Both have the tabs **DNS records**, **Forwarding**, **SSL certificates**, **Nameservers** and **Settings**, and the details of the domain.
 
 ### SSL certificates
 
@@ -50,7 +50,7 @@ A domain connected to WeldReach shows **Used by WeldReach**. Disconnect it in We
 
 ## Before you manage DNS
 
-The [Add DNS records](/weldhost/manage-dns-records) guide assumes your domain is **already connected**. If the **DNS Records** tab is empty and says records appear once the zone is configured, finish connecting the domain first: verify ownership and update the nameservers at your registrar.
+The [Add DNS records](/weldhost/manage-dns-records) guide assumes your domain is **already connected**. If the **DNS records** tab is empty and says records appear once the zone is configured, finish connecting the domain first: verify ownership and update the nameservers at your registrar.
 
 Connecting a domain is covered in [Connect external domain](/weldhost/connect-external-domain).
 

@@ -1,6 +1,6 @@
 ---
 title: Accounts and settings
-description: See the social accounts WeldSocial plans posts for, and set the default time zone, approval rule and team in Settings.
+description: Add the social accounts WeldSocial plans posts for, and set the default time zone, approval rule and team in Settings.
 ---
 
 Accounts are the social profiles your posts are planned for. Settings decide the default time zone, whether posts need approval, and who is on the social media team. {% .lead %}
@@ -9,12 +9,23 @@ Accounts are the social profiles your posts are planned for. Settings decide the
 
 ## Social accounts
 
-**Accounts** shows the social accounts in your workspace, each with its network (Facebook, Instagram, X (Twitter), LinkedIn or TikTok), its name and handle, its status and when it was last synced.
+**Accounts** shows the social accounts in your workspace, each with its network (Facebook, Instagram, X (Twitter), LinkedIn or TikTok), its name and username, and its status.
 
-**Disconnect Account** removes an account from WeldSocial. Posts can then no longer be planned for it.
+To add one:
 
-{% callout title="Adding accounts" %}
-WeldSocial cannot connect a new social account from this page yet. Accounts your workspace already had stay listed.
+1. Click **Add account**.
+2. Choose the **Network**.
+3. Enter the **Name**, and if you like the **Username** and a **Profile link**. With a link, the account gets an **Open profile** button.
+4. Click **Add account**.
+
+{% figure src="/images/help/weldsocial-accounts.png" alt="The WeldSocial Accounts page with an Instagram, a LinkedIn and a Facebook account, each with its username and the buttons Open profile and Remove account" caption="Accounts lists the social accounts your posts are planned for." /%}
+
+You can also add your first account from the post composer.
+
+**Remove account** takes an account out of WeldSocial. Posts can then no longer be planned for it. Nothing changes on the network itself.
+
+{% callout title="For planning only" %}
+Adding an account doesn't sign in to the network. WeldSocial plans posts for it, and you publish them on the network yourself.
 {% /callout %}
 
 ---

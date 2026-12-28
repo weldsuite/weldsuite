@@ -39,13 +39,13 @@ export default function WeldHrDashboardPage() {
 function DashboardContent() {
   const t = useTranslations();
   useHrBreadcrumbs();
-  const { data, isLoading, error } = useHrDashboard();
+  const { data, isLoading, error, refetch } = useHrDashboard();
 
   if (isLoading) return <HrDashboardSkeleton />;
 
   return (
     <DashboardPage title={t('weldhr.title')}>
-      <ErrorBanner error={error ? errorMessage(error, t('weldhr.dashboard.loadFailed')) : null} />
+      <ErrorBanner error={error ? errorMessage(error, t('weldhr.dashboard.loadFailed')) : null} onRetry={() => void refetch()} />
 
       {data && (
         <>
@@ -90,11 +90,9 @@ function DashboardContent() {
             <SectionCard
               title={t('weldhr.dashboard.onLeave.title')}
               action={
-                <Link to="/weldhr/leave">
-                  <Button variant="ghost" size="sm">
-                    {t('weldhr.dashboard.links.leave')}
-                  </Button>
-                </Link>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/weldhr/leave">{t('weldhr.common.viewAll')}</Link>
+                </Button>
               }
             >
               {data.today.onLeave.length === 0 ? (

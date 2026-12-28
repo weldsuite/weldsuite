@@ -17,6 +17,7 @@ import type {
   WelddataColumn,
   WelddataLead,
 } from '@weldsuite/app-api-client/schemas/welddata';
+import { useConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -133,6 +134,7 @@ function GridSkeleton() {
  */
 export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<WelddataLeadsGridProps>) {
   const t = useTranslations();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const { intlLocale } = useDateLocale();
   const router = useRouter();
   const { open: openObjectPanel } = useObjectPanel();
@@ -279,14 +281,19 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
   }, [enrichColumns, runCell, listId, t]);
 
   const handleDeleteColumn = useCallback(async (column: WelddataColumn) => {
-    if (!confirm(t('welddata.enrich.deleteConfirm', { name: column.name }))) return;
+    const confirmed = await confirm({
+      title: t('welddata.enrich.deleteConfirm', { name: column.name }),
+      confirmLabel: t('common.actions.delete'),
+      variant: 'destructive',
+    });
+    if (!confirmed) return;
     try {
       await deleteColumn.mutateAsync({ id: column.id, listId });
       toast.success(t('welddata.toasts.columnDeleted'));
     } catch {
       toast.error(t('welddata.toasts.runFailed'));
     }
-  }, [t, deleteColumn, listId]);
+  }, [t, confirm, deleteColumn, listId]);
 
   const renderEnrichmentCell = useCallback((column: WelddataColumn, lead: WelddataLead) => {
     const cell = cellMap[`${column.id}:${lead.id}`];
@@ -453,15 +460,17 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
       },
       onBulkDelete: async (ids) => {
         let ok = 0;
+        let failed = 0;
         for (const id of ids) {
           try {
             await removeLead.mutateAsync({ id, listId });
             ok++;
           } catch {
-            /* keep going */
+            failed++;
           }
         }
-        if (ok > 0) toast.success(t('welddata.toasts.leadRemoved'));
+        if (failed > 0) toast.error(t('crm.companiesGrid.removeFromListPartial', { succeeded: ok, failed }));
+        else toast.success(t('crm.companiesGrid.removeFromListSuccess', { count: ok }));
       },
       bulkActions: [
         {
@@ -703,6 +712,7 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

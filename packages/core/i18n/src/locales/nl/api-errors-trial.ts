@@ -12,7 +12,7 @@ export const apiErrors: Record<string, string> = {
   "Plans for private use are not available yet.":
     'Abonnementen voor privégebruik zijn nog niet beschikbaar.',
   "The withdrawal period of this plan is over. You can still cancel the plan.":
-    'De herroepingstermijn van dit abonnement is voorbij. U kunt het abonnement nog wel opzeggen.',
+    'De herroepingstermijn van dit abonnement is voorbij. Je kunt het abonnement nog wel opzeggen.',
   "This plan can't be stopped before the period you paid for ends. Cancel it to stop it from renewing.":
     'Dit abonnement kan niet eerder stoppen dan aan het einde van de betaalde periode. Zeg het op, dan wordt het niet verlengd.',
   "Say whether the person you invite is 16 or older.":
@@ -32,7 +32,7 @@ export const apiErrors: Record<string, string> = {
   "That code no longer works. Ask for a new one.":
     "Die code werkt niet meer. Vraag een nieuwe aan.",
   "Confirm your mobile number to start on the Free plan.":
-    "Bevestig uw mobiele nummer om met het Free-abonnement te beginnen.",
+    "Bevestig je mobiele nummer om met het Free-abonnement te beginnen.",
   "This number was already used for a Free workspace. Use another number or choose a paid plan.":
     "Dit nummer is al gebruikt voor een Free-werkruimte. Gebruik een ander nummer of kies een betaald abonnement.",
 };

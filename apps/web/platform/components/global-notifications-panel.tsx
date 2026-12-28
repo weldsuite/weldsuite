@@ -9,6 +9,7 @@ import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { CountBadge } from '@weldsuite/ui/components/count-badge';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { DRAWER_TITLE_CLASS, DrawerHeader, DrawerHeaderButton } from '@/components/layout/drawer-header';
 import { FloatingDrawer } from '@/components/layout/floating-drawer';
 import { getAvatarColor } from '@/components/shared/conversation-list/utils';
 import {
@@ -261,41 +262,28 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
       skipAnimation={skipAnimation}
       data-testid="notifications-panel"
     >
-      {/* Panel Header — 53px, the same height as the WeldAgent panel's header. */}
-      <div className="flex h-[53px] flex-shrink-0 items-center px-4 border-b border-gray-200 dark:border-border bg-white dark:bg-background">
-        <div className="flex w-full items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-gray-900 dark:text-foreground">{tn.title}</span>
-            {/* How many notifications are unread; renders nothing at 0. */}
-            <CountBadge count={unreadCount} />
-
-            {isLoading && <Loader2 className="h-3 w-3 animate-spin text-gray-400" />}
-          </div>
-          {/* 28px icon buttons, the size of the WeldAgent panel's header buttons. */}
-          <div className="flex items-center gap-0.5">
-            <Button
-              variant="ghost"
-              size="sm"
+      <DrawerHeader
+        actions={
+          <>
+            <DrawerHeaderButton
               onClick={handleMarkAllAsRead}
               disabled={unreadCount === 0}
-              className="h-7 w-7 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-md transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
               title={tn.markAllAsRead}
               aria-label={tn.markAllAsRead}
             >
               <CheckCheck className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="h-7 w-7 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-md transition-all"
-              aria-label={tn.closePanel}
-            >
+            </DrawerHeaderButton>
+            <DrawerHeaderButton onClick={onClose} aria-label={tn.closePanel}>
               <X className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
+            </DrawerHeaderButton>
+          </>
+        }
+      >
+        <span className={cn('px-1.5', DRAWER_TITLE_CLASS)}>{tn.title}</span>
+        {/* How many notifications are unread; renders nothing at 0. */}
+        <CountBadge count={unreadCount} />
+        {isLoading && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+      </DrawerHeader>
 
       {/* Notifications List */}
       <div className="flex-1 overflow-y-auto">

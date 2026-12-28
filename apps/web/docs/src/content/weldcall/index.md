@@ -30,7 +30,7 @@ WeldCall needs a phone number to call from. A workspace admin gets one in **Sett
 
 | Page | What it shows |
 | --- | --- |
-| **New Call** | Start a call, and the call you're on |
+| **New call** | Start a call, and the call you're on |
 | **History** | Every call made from your workspace that you can see |
 | **People** | The people in your CRM who have a phone number, with their call statistics |
 

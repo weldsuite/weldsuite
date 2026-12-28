@@ -6,6 +6,7 @@ import {
   deriveOptions,
   hasDuplicateNames,
   parsePriceInput,
+  splitValues,
   variantTitle,
 } from './variants';
 import { errorMessage, fill } from './text';
@@ -123,5 +124,13 @@ describe('text helpers', () => {
     expect(errorMessage(new Error('Taken'), 'Failed')).toBe('Taken');
     expect(errorMessage(new Error(''), 'Failed')).toBe('Failed');
     expect(errorMessage('nope', 'Failed')).toBe('Failed');
+  });
+});
+
+describe('splitValues', () => {
+  it('ends a value at a comma, a tab or a line break', () => {
+    expect(splitValues('Red, Blue,Green')).toEqual(['Red', 'Blue', 'Green']);
+    expect(splitValues('S\nM\r\nL\tXL,')).toEqual(['S', 'M', 'L', 'XL']);
+    expect(splitValues(' , ')).toEqual([]);
   });
 });

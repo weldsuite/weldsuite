@@ -71,7 +71,7 @@ describe('the budgets of a campaign', () => {
     );
     await userEvent.clear(daily());
     if (typed) await userEvent.type(daily(), typed);
-    await userEvent.click(screen.getByRole('button', { name: /edit/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   };
 
   it.each([
@@ -93,5 +93,21 @@ describe('the budgets of a campaign', () => {
   it('takes away a budget that was emptied', async () => {
     await save('');
     await waitFor(() => expect(update).toHaveBeenCalledWith(expect.objectContaining({ dailyBudget: null, lifetimeBudget: 100000 })));
+  });
+});
+
+describe('the name of a campaign', () => {
+  it.each([
+    ['', 'Enter a name'],
+    ['x'.repeat(256), '255'],
+  ])('says in words what is wrong with it', async (name, message) => {
+    render(
+      <I18nProvider initialLanguage="en">
+        <CampaignFormDialog open onOpenChange={vi.fn()} accounts={accounts} campaign={{ id: 'c', adAccountId: 'adacc_nl', platformCampaignId: '1', name, objective: 'OUTCOME_TRAFFIC' }} />
+      </I18nProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
+    expect(screen.queryByText(/Too (small|big)/)).not.toBeInTheDocument();
   });
 });

@@ -618,7 +618,7 @@ export const weldpanelObserve = {
   },
 
   settings: {
-    title: 'WeldPanel settings',
+    title: 'WeldPanel',
     description: 'Settings for your whole workspace. Projects have their own settings.',
     tabs: { usage: 'Usage' },
     noPermission: 'You need the manage permission to see WeldPanel usage.',

@@ -1,6 +1,6 @@
 export const weldsuiteHome = {
   settingsPage: {
-    title: 'WeldSuite home',
+    title: 'WeldSuite',
     description: 'Elige los dos widgets que aparecen en tu panel de inicio y configúralos.',
     slot1: 'Widget 1',
     slot2: 'Widget 2',

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import type { CalendarEvent } from '@/hooks/queries/use-calendar-queries';
 import { AllDayRow } from './all-day-row';
+import { setQuickCreatePreviewRange, setQuickCreatePreviewTitle } from './quick-create-preview-store';
 
 const day = (d: number, h = 0, m = 0, s = 0) => new Date(2026, 9, d, h, m, s);
 const week = Array.from({ length: 7 }, (_, i) => day(5 + i));
@@ -68,5 +69,36 @@ describe('AllDayRow', () => {
   it('marks auto-scheduled events', () => {
     renderRow([{ ...trip, autoScheduled: true }]);
     expect(screen.getByRole('img', { name: 'Auto-scheduled' })).toBeInTheDocument();
+  });
+});
+
+describe('the slot of the open quick-create card', () => {
+  const renderPreview = (start: Date, end: Date) =>
+    render(
+      <AllDayRow
+        days={week}
+        events={[]}
+        getColor={() => '#3b82f6'}
+        onSelectEvent={vi.fn()}
+        allDayLabel="All day"
+        autoScheduledLabel="Auto-scheduled"
+        previewStart={start}
+        previewEnd={end}
+      />,
+    );
+
+  it('is drawn here once the card is set to all day', () => {
+    renderPreview(day(6, 9), day(6, 10));
+    expect(screen.queryByRole('button')).toBeNull();
+
+    act(() => {
+      setQuickCreatePreviewTitle('Retreat');
+      setQuickCreatePreviewRange({ start: day(6), end: day(7, 23, 59, 59), allDay: true });
+    });
+    expect(screen.getByRole('button', { name: 'Retreat' })).toBeInTheDocument();
+    act(() => {
+      setQuickCreatePreviewTitle('');
+      setQuickCreatePreviewRange(null);
+    });
   });
 });

@@ -31,6 +31,7 @@ import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
 import { KEEP_CONTROLS_ABOVE_OVERLAY, RowOverlayButton } from '@/components/shared/row-overlay-button';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Button } from '@weldsuite/ui/components/button';
 import { PROPERTY_VALUE_CLASS, PropertyRowLayout } from '@weldsuite/ui/components/property-row';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -47,6 +48,7 @@ import { MemberSelect } from '@/components/team/member-select';
 import { useObjectPanel } from '@/components/object-panel';
 import { PickerCheck } from '@weldsuite/ui/components/picker-menu';
 import { STATUS_STYLE_MAP } from '@/hooks/queries/use-weldcrm-customer-statuses';
+import { setFieldPlaceholder } from './set-field-placeholder';
 import { buildTagOptions, type CreateTagOption, type TagOption } from './known-tags';
 
 type PropertyRowType = 'text' | 'email' | 'phone' | 'url' | 'address' | 'date';
@@ -56,7 +58,7 @@ export interface PropertyRowProps {
   label: string;
   /** Current value. `null` / `undefined` / `''` triggers the placeholder. */
   value?: string | null;
-  /** Placeholder displayed when value is empty. Falls back to `Set {label}…`. */
+  /** Placeholder displayed when value is empty. Falls back to "Set {label}…" (`setFieldPlaceholder`). */
   placeholder?: string;
   /** What kind of editor to render when the row is clicked. */
   type?: PropertyRowType;
@@ -231,7 +233,8 @@ export function PropertyRow({
     }
   };
 
-  const fallback = placeholder ?? t('sweep.entities.setFieldPlaceholder', { label });
+  const LineInput = type === 'date' ? DateInput : 'input';
+  const fallback = placeholder ?? setFieldPlaceholder(t, label);
 
   const renderEditor = () =>
     type === 'address' ? (
@@ -246,7 +249,7 @@ export function PropertyRow({
         className="w-full bg-transparent border-0 p-0 text-sm outline-none resize-none"
       />
     ) : (
-      <input
+      <LineInput
         ref={inputRef as React.RefObject<HTMLInputElement>}
         type={INPUT_TYPE_BY_ROW_TYPE[type]}
         value={draft}
@@ -503,7 +506,7 @@ export function TagsPropertyRow({ icon: Icon, label, value, placeholder, onChang
         {!isEditing && <RowOverlayButton label={label} onClick={startEditing} />}
         {tags.length === 0 && !isEditing && (
           <span className="text-muted-foreground text-sm">
-            {placeholder ?? t('sweep.entities.setFieldPlaceholder', { label })}
+            {placeholder ?? setFieldPlaceholder(t, label)}
           </span>
         )}
         {tags.map((tag) => (

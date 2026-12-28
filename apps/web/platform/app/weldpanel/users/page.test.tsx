@@ -104,6 +104,13 @@ describe('Users', () => {
     expect(screen.queryByText('1,234 people')).toBeNull();
   });
 
+  it('shows only the error when the people did not load, not "no users yet"', () => {
+    state.people = { ...withPeople(), data: undefined, error: new Error('down') };
+    render(<UsersPage />);
+    expect(screen.getByRole('button', { name: en.weldpanel.retry })).toBeTruthy();
+    expect(screen.queryByText(tu.emptyTitle)).toBeNull();
+  });
+
   it('searches after a pause in typing', async () => {
     render(<UsersPage />);
     await userEvent.type(searchBox(), 'ada');

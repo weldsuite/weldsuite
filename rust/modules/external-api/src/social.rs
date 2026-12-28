@@ -88,7 +88,7 @@ fn account_values(
     strip_server_fields(values);
     if create {
         let platform = coalesce(values, &["platform"], json!("twitter"));
-        let account = coalesce(values, &["platformAccountId"], json!(caller.session.key_id));
+        let account = coalesce(values, &["platformAccountId"], json!(generate_id("sacm")));
         let name = coalesce(
             values,
             &["name", "displayName", "username"],

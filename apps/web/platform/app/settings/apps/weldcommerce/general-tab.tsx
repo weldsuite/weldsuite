@@ -22,6 +22,7 @@ import {
   useUpdateCommerceSettings,
   type CommerceSettings,
 } from '@/hooks/queries/use-commerce-orders-queries';
+import { CurrencySelect } from '@/components/currency-select';
 import { getTranslations } from '@/lib/i18n';
 import { apiErrorInfo } from '@/app/weldcommerce/lib/orders';
 import { errorMessage, fill } from '@/app/weldcommerce/lib/text';
@@ -151,14 +152,7 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
                   <FormItem className="sm:max-w-xs">
                     <FormLabel>{t.currency}</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        onChange={(event) => field.onChange(event.target.value.toUpperCase())}
-                        maxLength={3}
-                        autoComplete="off"
-                        spellCheck={false}
-                        className="uppercase"
-                      />
+                      <CurrencySelect {...field} />
                     </FormControl>
                     <FormDescription>{t.currencyHint}</FormDescription>
                     <FormMessage />

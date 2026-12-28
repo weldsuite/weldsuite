@@ -5,7 +5,8 @@
  */
 
 import { addDays, addMonths, endOfMonth, getDaysInMonth, startOfMonth } from 'date-fns';
-import { formatLocalized as format } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
+import { formatLocalized as format, getIntlLocale } from '@/lib/i18n/date-locale';
 import type { HrAbsence, HrLeaveRequest, HrShift } from '@weldsuite/app-api-client/domains/weldhr';
 import { shiftIsoDate } from '../../components/shared';
 
@@ -110,9 +111,9 @@ export function shiftHours(shift: HrShift): number {
   return Math.max(0, (length - Math.max(0, pause)) / 3_600_000);
 }
 
-/** 29 → "29", 111.5 → "111.5". */
+/** 29 → "29", 8.25 → "8.25" ("8,25" in Dutch): to the hundredth, so a quarter of an hour stays exact. */
 export function formatHours(hours: number): string {
-  return String(Math.round(hours * 10) / 10);
+  return new Intl.NumberFormat(getIntlLocale(getLocale()), { maximumFractionDigits: 2 }).format(hours);
 }
 
 export function shiftColor(shift: HrShift): string {

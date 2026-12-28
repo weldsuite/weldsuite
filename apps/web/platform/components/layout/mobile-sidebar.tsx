@@ -44,7 +44,7 @@ import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon'
 import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { ColoredSquareIcon } from '@/components/layout/colored-square-icon';
 import { isModuleOffered } from '@/lib/edition';
-import { orderRailApps, railAppHref } from '@/lib/apps/rail-apps';
+import { orderRailApps, railAppHref, railIconInactiveClass } from '@/lib/apps/rail-apps';
 import { useSidebarAppOrder } from '@/hooks/queries/use-ui-preference';
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -188,6 +188,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
     showBeta?: boolean;
     refIfActive?: boolean;
     grayscaleWhenInactive?: boolean;
+    appType?: RailIconProps['appType'];
     dashedBorder?: boolean;
   }) => {
     const {
@@ -199,6 +200,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
       showBeta,
       refIfActive,
       grayscaleWhenInactive = true,
+      appType,
       dashedBorder,
     } = params;
     return (
@@ -217,7 +219,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
         <span
           className={cn(
             'shrink-0 transition-all',
-            grayscaleWhenInactive && !isActive && 'grayscale opacity-60'
+            grayscaleWhenInactive && !isActive && railIconInactiveClass(appType)
           )}
         >
           {children}
@@ -228,17 +230,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
   };
 
   let moduleHeader: React.ReactNode;
-  if (moduleInfo?.logo && (isDark ? moduleInfo.logo.textDark : moduleInfo.logo.textLight)) {
-    moduleHeader = (
-      <img
-        src={isDark ? moduleInfo.logo.textDark : moduleInfo.logo.textLight}
-        alt={moduleInfo.name}
-        width={320}
-        height={80}
-        className={moduleInfo.logo.textClassName || 'h-auto w-[140px]'}
-      />
-    );
-  } else if (moduleInfo) {
+  if (moduleInfo) {
     moduleHeader = (
       <>
         {moduleInfo.logo ? (
@@ -311,6 +303,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
                   refIfActive: true,
                   badgeCount: getBadgeCount(app.appCode),
                   showBeta,
+                  appType: app.appType,
                   children: <RailAppIcon appCode={app.appCode} name={app.name} icon={app.icon} appType={app.appType} />,
                 })}
               </React.Fragment>
@@ -431,7 +424,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
                           variant="ghost"
                           onClick={() => handleMenuItemClick(item.href)}
                           className={cn(
-                            'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left',
+                            'w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left',
                             'hover:bg-accent hover:text-accent-foreground',
                             isActive && 'bg-accent text-accent-foreground font-medium'
                           )}
@@ -466,7 +459,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
             <Button
               variant="ghost"
               onClick={() => setShowWorkspaces(!showWorkspaces)}
-              className="w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
+              className="w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
             >
               <ArrowLeftRight className="h-4 w-4" />
               <span className="flex-1 truncate">{organization?.name || st('sweep.shared.workspace')}</span>
@@ -505,7 +498,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
             <Button
               variant="ghost"
               onClick={() => { setIsOpen(false); openSettings(); }}
-              className="w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
+              className="w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground"
             >
               <Settings className="h-4 w-4" />
               <span>{st('sweep.shared.settings')}</span>
@@ -515,7 +508,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
             <Button
               variant="ghost"
               onClick={() => { setIsOpen(false); signOut({ redirectUrl: '/auth/login' }); }}
-              className="w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground text-red-600 dark:text-red-400"
+              className="w-full flex items-center justify-start gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left hover:bg-accent hover:text-accent-foreground text-red-600 dark:text-red-400"
             >
               <LogOut className="h-4 w-4" />
               <span>{st('sweep.shared.signOut')}</span>

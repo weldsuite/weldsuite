@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@weldsuite/ui/components/dialog';
 import { StatusDot } from '@weldsuite/ui/components/status-dot';
 import { Dropzone, DropzoneEmptyState } from '@weldsuite/ui/components/dropzone';
 import { DEFAULT_UI_LABELS, UI_LABEL_GROUPS } from '@weldsuite/ui/providers/ui-labels-provider';
 import { en } from '@weldsuite/i18n/locales/en';
+import { Input } from '@weldsuite/ui/components/input';
+import { emitWorkspaceFormat, setWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { AccessibilityBridge } from './accessibility-bridge';
 
 afterEach(() => {
@@ -63,6 +65,27 @@ describe('AccessibilityBridge', () => {
     );
     expect(await screen.findByText('Upload een bestand', undefined, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText('Accepteert image/png en image/jpeg tot 5 MB, max. 3 bestanden')).toBeTruthy();
+  });
+
+  it("shows date fields in the user's date format, else in the app's language", () => {
+    render(
+      <I18nProvider initialLanguage="en">
+        <AccessibilityBridge>
+          <Input type="date" aria-label="Due" defaultValue="2027-01-26" />
+        </AccessibilityBridge>
+      </I18nProvider>,
+    );
+    const field = screen.getByLabelText<HTMLInputElement>('Due');
+    expect(field.value).toBe('Jan 26, 2027');
+    act(() => {
+      setWorkspaceFormat({ dateFormat: 'DD/MM/YYYY' });
+      emitWorkspaceFormat();
+    });
+    expect(field.value).toBe('26/01/2027');
+    act(() => {
+      setWorkspaceFormat({});
+      emitWorkspaceFormat();
+    });
   });
 });
 

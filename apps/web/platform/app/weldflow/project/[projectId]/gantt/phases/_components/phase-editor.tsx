@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import type { PhaseSummary, ScheduleDeliverable } from '@weldsuite/app-api-client/domains/project-schedule';
@@ -245,11 +246,11 @@ export function PhaseEditor({ open, onOpenChange, projectId, phases, deliverable
                 </label>
                 <label className="grid gap-1 text-xs text-muted-foreground">
                   {copy.start}
-                  <input type="date" className={FIELD_CLASS} value={draft.start} onChange={(event) => change(draft.key, { start: event.target.value })} />
+                  <DateInput className={FIELD_CLASS} value={draft.start} onChange={(event) => change(draft.key, { start: event.target.value })} />
                 </label>
                 <label className="grid gap-1 text-xs text-muted-foreground">
                   {copy.end}
-                  <input type="date" className={FIELD_CLASS} value={draft.end} min={draft.start || undefined} onChange={(event) => change(draft.key, { end: event.target.value })} />
+                  <DateInput className={FIELD_CLASS} value={draft.end} min={draft.start || undefined} onChange={(event) => change(draft.key, { end: event.target.value })} />
                 </label>
                 {!draft.passed && (
                   <div className="flex gap-1">

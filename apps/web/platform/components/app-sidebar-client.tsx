@@ -4,6 +4,7 @@ import { Link, usePathname, useRouter } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { Plus, Box, RotateCw } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { GlideIndicator } from '@weldsuite/ui/components/glide-indicator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useI18n } from '@/lib/i18n/provider';
 import type { InstalledApp } from '@/lib/api/apps';
@@ -39,7 +40,7 @@ import { usePinnedTab } from '@/lib/desktop-chrome';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { isModuleOffered } from '@/lib/edition';
-import { WELDAGENT_RAIL_CODE, railAppHref, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
+import { WELDAGENT_RAIL_CODE, railAppHref, railIconInactiveClass, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
 import { useScrollEdgeFade } from '@/hooks/use-scroll-edge-fade';
 import { usePreviewInstalledAppsOverride } from '@/contexts/preview-installed-apps-context';
 
@@ -99,6 +100,15 @@ export function SidebarAppIcon({
   return <Icon className="h-6 w-6" />;
 }
 
+/** The open app's highlight; it glides along the rail to the next app. */
+function RailActiveMark({ isHomePage }: Readonly<{ isHomePage?: boolean }>) {
+  return (
+    <GlideIndicator
+      className={cn('absolute inset-0 -z-10 rounded-lg', isHomePage ? 'bg-white/15' : 'bg-gray-200/60 dark:bg-accent/60')}
+    />
+  );
+}
+
 interface SortableAppItemProps {
   app: InstalledApp;
   href: string;
@@ -145,11 +155,12 @@ function SortableAppItem({ app, href, icon, isActive, onClick, onHover, onHoverE
             isHomePage
               ? 'text-white/70 hover:text-white hover:bg-white/10'
               : 'hover:bg-accent hover:text-accent-foreground',
-            isActive && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60'),
+            isActive && isHomePage && 'text-white',
             isDragging && 'opacity-50 cursor-grabbing z-50'
           )}
         >
-          <span className={cn('transition-all', !isActive && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+          {isActive && !isDragging && <RailActiveMark isHomePage={isHomePage} />}
+          <span className={cn('transition-all', !isActive && railIconInactiveClass(app.appType))}>
             {icon}
           </span>
           <RailIconCorner badgeCount={badgeCount} showBeta={showBeta} />
@@ -346,7 +357,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false, onRetryApp
                 isActive('/') && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60')
               )}
             >
-              <span className={cn('transition-all', !isActive('/') && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+              <span className={cn('transition-all', !isActive('/') && railIconInactiveClass())}>
                 <img
                   src="/assets/images/weldsuite/logo-light.png"
                   alt="WeldSuite"
@@ -369,7 +380,8 @@ export function AppSidebarClient({ installedApps, appsLoaded = false, onRetryApp
         <div
           ref={appsScrollRef}
           data-testid="app-sidebar-apps"
-          className="flex-1 min-h-0 w-full flex flex-col items-center gap-2 py-1 overflow-y-auto overflow-x-hidden app-rail-scroll"
+          data-glide
+          className="isolate flex-1 min-h-0 w-full flex flex-col items-center gap-2 py-1 overflow-y-auto overflow-x-hidden app-rail-scroll"
         >
           {onRetryApps && (
             <Tooltip>
@@ -468,7 +480,7 @@ export function AppSidebarClient({ installedApps, appsLoaded = false, onRetryApp
                           isActive(appPath) && (isHomePage ? 'bg-white/15 text-white' : 'bg-gray-200/60 dark:bg-accent/60')
                         )}
                       >
-                        <span className={cn('transition-all', !isActive(appPath) && 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100')}>
+                        <span className={cn('transition-all', !isActive(appPath) && railIconInactiveClass(app.appType))}>
                           {icon}
                         </span>
                         <RailIconCorner

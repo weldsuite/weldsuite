@@ -55,6 +55,10 @@ vi.mock('@/lib/i18n/provider', async () => {
 
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 
+vi.mock('@/contexts/presence-context', () => ({
+  usePresence: () => ({ presenceMap: { u1: { status: 'online' }, u2: { status: 'online' } } }),
+}));
+
 // A native select stands in for the toolbar's Radix menu, which needs a real layout.
 vi.mock('@weldsuite/ui/components/toolbar-select', () => ({
   ToolbarSelect: ({

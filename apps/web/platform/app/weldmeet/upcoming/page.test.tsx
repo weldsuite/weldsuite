@@ -3,9 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { Meeting } from '@/hooks/queries/use-weldmeet-queries';
 
+interface EmptyActions {
+  action: { label: string; onClick: () => void };
+  secondaryAction: { label: string; onClick: () => void };
+}
+const navigate = vi.hoisted(() => vi.fn());
 let granted: string[];
 let meetings: Partial<Meeting>[];
-vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => vi.fn() }));
+vi.mock('@tanstack/react-router', () => ({ useRouter: () => ({}), useNavigate: () => navigate }));
 vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
   useMeetings: () => ({ data: { data: meetings }, isLoading: false }),
   useCancelMeeting: () => ({ mutateAsync: vi.fn() }),
@@ -22,8 +27,13 @@ vi.mock('@/lib/i18n/date-locale', () => ({ useDateLocale: () => ({ intlLocale: '
 // Only the rows matter here, not the list's filters and virtual scrolling.
 vi.mock('@/components/entity-list', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/components/entity-list')>()),
-  EntityList: ({ items, renderRow }: { items: Meeting[]; renderRow: (item: Meeting) => ReactNode }) => (
-    <div>{items.map((item) => renderRow(item))}</div>
+  EntityList: ({ items, renderRow, emptyState }: { items: Meeting[]; renderRow: (item: Meeting) => ReactNode; emptyState: EmptyActions }) => (
+    <div>
+      {items.map((item) => renderRow(item))}
+      {items.length === 0 && [emptyState.action, emptyState.secondaryAction].map((action) => (
+        <button type="button" key={action.label} onClick={action.onClick}>{action.label}</button>
+      ))}
+    </div>
   ),
 }));
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
@@ -73,5 +83,22 @@ describe('UpcomingMeetingsPage', () => {
     expect(items).toContain('Copy join code');
     expect(items).not.toContain('Rename');
     expect(items).not.toContain('Cancel meeting');
+  });
+
+  it('offers to plan or start a meeting when there is none', () => {
+    meetings = [];
+    render(<UpcomingMeetingsPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Schedule in calendar' }));
+    expect(navigate).toHaveBeenLastCalledWith({ to: '/weldmeet/new', search: { schedule: true } });
+    fireEvent.click(screen.getByRole('button', { name: 'New meeting' }));
+    expect(navigate).toHaveBeenLastCalledWith({ to: '/weldmeet' });
+  });
+
+  it('writes the year of a meeting in another year', () => {
+    const year = new Date().getFullYear() + 2;
+    meetings = [{ ...meeting('user_me'), scheduledStart: new Date(year, 2, 5, 14, 0).toISOString() }];
+    render(<UpcomingMeetingsPage />);
+    expect(screen.getByText(new RegExp(`Mar 5, ${year}`))).toBeInTheDocument();
   });
 });

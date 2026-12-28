@@ -8,6 +8,7 @@ import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { getAppPermissionObjects } from '@/lib/apps/app-permission-objects';
 import { useCanManageApps } from '@/hooks/queries/use-settings-queries';
 import { isRouteOffered } from '@/lib/edition-routes';
+import { useIsNotFoundRoute } from '@/hooks/use-menu-pathname';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 
 // `/documents` is the shared full-screen document editor — an app-agnostic
@@ -104,7 +105,7 @@ function employeeRedirect(pathname: string, installedApps: InstalledAppList): Ac
 }
 
 /** Members: the app behind the path must be installed and readable. */
-function memberRedirect(pathname: string, installedApps: InstalledAppList, perms: Permissions): AccessRedirect | null {
+function memberRedirect(pathname: string, installedApps: InstalledAppList, perms: Permissions, isNotFound: boolean): AccessRedirect | null {
   // Always allow root and system paths
   if (pathname === '/' || matchesPrefix(pathname, ALWAYS_ALLOWED_PREFIXES)) return null;
 
@@ -119,6 +120,9 @@ function memberRedirect(pathname: string, installedApps: InstalledAppList, perms
 
   const appCode = getAppCodeFromPathname(pathname);
   if (!appCode) return null;
+
+  // No page has this address and no app has this name: the 404 page says so.
+  if (isNotFound && !getFirstPartyAppName(appCode)) return null;
 
   // Check 1: Is the app installed for this workspace?
   if (!installedApps.some((app) => app.appCode === appCode)) return { to: '/', notInstalledApp: appCode };
@@ -135,9 +139,12 @@ function memberRedirect(pathname: string, installedApps: InstalledAppList, perms
   return null;
 }
 
+/** Under the top bar, clear of Home's message box, with its button below the text. */
+const UNAVAILABLE_TOAST = { position: 'top-center', style: { flexWrap: 'wrap' } } as const;
+
 /**
- * Say why a first-party app's page didn't open (an unknown first segment is
- * just a bad URL and keeps the silent redirect). A member's installed-app list
+ * Say why a first-party app's page didn't open (a user-made app or object has
+ * no name here and keeps the silent redirect). A member's installed-app list
  * only holds the apps their role grants, so "not installed" plus the App Store
  * link is only said to someone who manages apps, whose list is the full set;
  * everyone else gets wording that covers both "not installed" and "no access".
@@ -152,14 +159,16 @@ function notifyUnavailableApp(
   if (!app) return;
   const id = `app-not-installed-${appCode}`;
   if (canManageApps) {
-    toast.info(t('common.empty.appNotInstalledNamed', { app }), {
+    toast(t('common.empty.appNotInstalledNamed', { app }), {
       id,
+      ...UNAVAILABLE_TOAST,
       description: t('common.empty.appNotInstalledHint'),
       action: { label: t('common.empty.openAppStore'), onClick: openAppStore },
     });
   } else {
-    toast.info(t('common.empty.appUnavailableNamed', { app }), {
+    toast(t('common.empty.appUnavailableNamed', { app }), {
       id,
+      ...UNAVAILABLE_TOAST,
       description: t('common.empty.appUnavailableHint'),
     });
   }
@@ -180,6 +189,7 @@ export function AppAccessGuard({ children }: Readonly<{ children: React.ReactNod
   // Edition flags (4.F3): a page of a module or feature this deployment
   // doesn't serve says so in place, for everyone, instead of redirecting.
   const offered = isRouteOffered(pathname);
+  const isNotFound = useIsNotFoundRoute();
 
   useEffect(() => {
     if (!offered) return;
@@ -193,14 +203,14 @@ export function AppAccessGuard({ children }: Readonly<{ children: React.ReactNod
     let redirect: AccessRedirect | null;
     if (isGuest) redirect = guestRedirect(pathname);
     else if (isEmployeeMember) redirect = employeeRedirect(pathname, installedApps);
-    else redirect = memberRedirect(pathname, installedApps, perms);
+    else redirect = memberRedirect(pathname, installedApps, perms, isNotFound);
     if (!redirect) return;
 
     if (redirect.notInstalledApp) {
       notifyUnavailableApp(redirect.notInstalledApp, canManageApps === true, t, () => router.push('/appstore'));
     }
     router.replace(redirect.to);
-  }, [offered, pathname, installedApps, isLoading, router, perms, isGuest, isEmployeeMember, t, canManageApps]);
+  }, [offered, pathname, installedApps, isLoading, router, perms, isGuest, isEmployeeMember, isNotFound, t, canManageApps]);
 
   if (!offered) {
     if (!pathname?.startsWith('/settings/')) return <EditionUnavailablePage />;

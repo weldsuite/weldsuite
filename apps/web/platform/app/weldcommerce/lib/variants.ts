@@ -3,6 +3,7 @@
  * variant reads in a list.
  */
 
+import { MONEY_PATTERN, amountText } from './amount';
 import type { CommerceVariant, VariantOption } from '@/hooks/queries/use-commerce-queries';
 
 /** The server generates at most this many options and combinations. */
@@ -55,6 +56,14 @@ export function cleanOptions(options: readonly VariantOption[]): VariantOption[]
     .filter((option) => option.name && option.values.length > 0);
 }
 
+/** "Red, Blue, Green" (or one per line, as copied from a sheet) as its values: a comma or a line break ends a value. */
+export function splitValues(text: string): string[] {
+  return text
+    .split(/[,\t\r\n]+/)
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
 /** How many variants the options make: the product of their value counts, 0 without options. */
 export function combinationCount(options: readonly VariantOption[]): number {
   if (options.length === 0) return 0;
@@ -83,8 +92,7 @@ export function variantTitle(variant: Pick<CommerceVariant, 'optionValues' | 'na
  * when it is not a price.
  */
 export function parsePriceInput(input: string): string | null | undefined {
-  const value = input.trim().replace(',', '.');
+  const value = amountText(input);
   if (!value) return null;
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return undefined;
-  return value;
+  return MONEY_PATTERN.test(value) ? value : undefined;
 }
