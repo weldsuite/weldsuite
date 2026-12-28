@@ -1173,7 +1173,7 @@ export function pushMainFlowBelowBranches(nodes: Node[]): Node[] {
     const deltaY = above.maxY + NODE_GAP_Y - box.minY;
     const movedIds = new Set(subtree.map((n) => n.id));
     for (const node of result) {
-      const isSubAgent = node.type === 'sub_agent' && node.id.startsWith(`${step.id}_sub_`);
+      const isSubAgent = node.type === 'sub_agent' && node.id.startsWith(`${step.id}_sub_`); // i18n-ignore: a node id prefix
       if (movedIds.has(node.id) || isSubAgent) {
         node.position = { ...node.position, y: node.position.y + deltaY };
       }
