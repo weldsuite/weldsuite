@@ -139,7 +139,7 @@ async fn form(member: Member, Path(public_id): Path<String>) -> Response {
                     .await?;
                 already = found.is_some();
             }
-            let form = to_public_form(ctx.env(), &link, &entry, None, true, ctx.now_ms());
+            let form = to_public_form(ctx.env(), &link, &entry, None, true, None, ctx.now_ms());
             Ok(Data(json!({ "form": form, "alreadyResponded": already })).into_response())
         }
         .await,

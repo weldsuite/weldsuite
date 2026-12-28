@@ -20,17 +20,20 @@ vi.mock('@tanstack/react-start/server', () => ({
 
 const fetchPublicForm = vi.fn()
 const fetchHomeForm = vi.fn()
+const fetchFormAtPath = vi.fn()
 vi.mock('@/lib/server/forms-api', () => ({
   fetchPublicForm: (...args: unknown[]) => fetchPublicForm(...args),
   fetchHomeForm: (...args: unknown[]) => fetchHomeForm(...args),
+  fetchFormAtPath: (...args: unknown[]) => fetchFormAtPath(...args),
 }))
 
-const { getFormPage, getHomePage, getPageData } = await import('./page-data')
+const { getFormPage, getHomePage, getPageData, getPathPage } = await import('./page-data')
 
 // The mock above returns the handler itself, which the declared type does not know.
 type Handler<I, O> = (input: I) => Promise<O>
 const pageData = getPageData as unknown as Handler<void, Awaited<ReturnType<typeof getPageData>>>
 const formPage = getFormPage as unknown as Handler<{ data: { publicId: string; embed?: string } }, Awaited<ReturnType<typeof getFormPage>>>
+const pathPage = getPathPage as unknown as Handler<{ data: { path: string } }, Awaited<ReturnType<typeof getPathPage>>>
 const homePage = getHomePage as unknown as Handler<void, Awaited<ReturnType<typeof getHomePage>>>
 
 function form(over: Partial<PublicForm> = {}): PublicForm {
@@ -48,6 +51,7 @@ describe('page data', () => {
     headers = {}
     fetchPublicForm.mockReset()
     fetchHomeForm.mockReset()
+    fetchFormAtPath.mockReset()
   })
 
   it("sends the reader's language and only its dictionary", async () => {
@@ -83,5 +87,23 @@ describe('page data', () => {
     headers = { cookie: 'locale=de' }
     fetchHomeForm.mockResolvedValue(null)
     expect(await homePage()).toEqual({ kind: 'landing', locale: 'de', strings: de })
+  })
+
+  it('shows the form at a path of the domain, however it is typed, and asks for it once', async () => {
+    fetchFormAtPath.mockResolvedValue('pub-contact')
+    fetchPublicForm.mockResolvedValue({ ok: true, form: form() })
+    expect((await pathPage({ data: { path: 'Contact' } })).kind).toBe('ready')
+    expect((await pathPage({ data: { path: 'contact' } })).kind).toBe('ready')
+    expect(fetchFormAtPath).toHaveBeenCalledTimes(1)
+    expect(fetchFormAtPath).toHaveBeenCalledWith(expect.any(Request), 'contact')
+    expect(fetchPublicForm).toHaveBeenCalledWith(expect.any(Request), 'pub-contact')
+  })
+
+  it('answers a path without a form as not found, and never asks for a file name', async () => {
+    fetchFormAtPath.mockResolvedValue(null)
+    expect((await pathPage({ data: { path: 'nothing' } })).kind).toBe('not_found')
+    expect((await pathPage({ data: { path: 'apple-touch-icon.png' } })).kind).toBe('not_found')
+    expect(fetchFormAtPath).toHaveBeenCalledTimes(1)
+    expect(fetchPublicForm).not.toHaveBeenCalled()
   })
 })

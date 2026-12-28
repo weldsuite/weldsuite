@@ -575,7 +575,7 @@ pub(crate) async fn create_invitations(
     }
 
     let public_id = text(form, "publicId");
-    let base = crate::domains::base_of(ctx).await;
+    let base = crate::domains::base_of(ctx).await.url;
     let mails: Vec<InviteMail> = fresh
         .iter()
         .zip(&tokens)
@@ -885,7 +885,7 @@ async fn remind_batch(
     }
     let settings = settings_of(form);
     let public_id = text(form, "publicId");
-    let base = crate::domains::base_of(ctx).await;
+    let base = crate::domains::base_of(ctx).await.url;
     let mut sent_to = HashSet::new();
     for (sender, group) in &groups {
         let mails: Vec<InviteMail> = group

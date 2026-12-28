@@ -22,6 +22,7 @@ function draft(overrides: Partial<Draft> = {}): Draft {
       closedMessage: null,
       allowedEmbedDomains: [],
       sendReceipt: false,
+      pageTitle: null,
     },
     themeId: null,
     access: 'workspace',

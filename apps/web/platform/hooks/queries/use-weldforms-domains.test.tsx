@@ -12,18 +12,23 @@ const weldforms = vi.hoisted(() => ({
   makeDomainPrimary: vi.fn(),
   updateDomain: vi.fn(),
   removeDomain: vi.fn(),
+  publishDomainDns: vi.fn(),
+  setPath: vi.fn(),
 }));
 
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => ({ weldforms }) }));
 
 import {
+  formDomainDnsConflicts,
   formDomainErrorCode,
   useAddFormDomain,
   useFormDomains,
   useFormDomainsConfig,
   useMakeFormDomainPrimary,
+  usePublishFormDomainDns,
   useRefreshFormDomain,
   useRemoveFormDomain,
+  useSetFormPath,
   useUpdateFormDomain,
   weldformsKeys,
 } from './use-weldforms-queries';
@@ -86,5 +91,36 @@ describe('WeldForms custom domain queries', () => {
     expect(formDomainErrorCode(new ApiError('taken', 409, { error: { code: 'HOST_TAKEN', message: 'x' } }))).toBe('HOST_TAKEN');
     expect(formDomainErrorCode(new ApiError('boom', 500))).toBeNull();
     expect(formDomainErrorCode(new Error('network'))).toBeNull();
+  });
+});
+
+describe('WeldForms addresses', () => {
+  it("keeps the saved form and refreshes the lists after a form's path changes", async () => {
+    const saved = { data: { id: 'form_1', path: 'contact' } };
+    weldforms.setPath.mockResolvedValue(saved);
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => useSetFormPath('form_1'), { wrapper: wrapper(client) });
+    await act(() => result.current.mutateAsync({ path: 'contact' }));
+    expect(weldforms.setPath).toHaveBeenCalledWith('form_1', { path: 'contact' });
+    expect(client.getQueryData(weldformsKeys.form('form_1'))).toEqual(saved);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: weldformsKeys.lists() });
+  });
+
+  it('refreshes the domains once their DNS is published', async () => {
+    weldforms.publishDomainDns.mockResolvedValue({ data: {} });
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => usePublishFormDomainDns(), { wrapper: wrapper(client) });
+    await act(() => result.current.mutateAsync('fdom_1'));
+    expect(weldforms.publishDomainDns).toHaveBeenCalledWith('fdom_1');
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: weldformsKeys.domains() });
+  });
+
+  it('reads the records in the way from a DNS conflict', () => {
+    const conflict = (records: unknown) => new ApiError('conflict', 409, { error: { code: 'DNS_CONFLICT', details: { records } } });
+    expect(formDomainDnsConflicts(conflict(['A 192.0.2.1', 7]))).toEqual(['A 192.0.2.1']);
+    expect(formDomainDnsConflicts(conflict('A'))).toEqual([]);
+    expect(formDomainDnsConflicts(new Error('network'))).toEqual([]);
   });
 });

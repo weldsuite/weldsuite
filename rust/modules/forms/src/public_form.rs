@@ -173,13 +173,16 @@ pub(crate) fn without_answer_key(mut definition: Value) -> Value {
 }
 
 /// `toPublicForm(env, link, entry, options)`: the definition only while the
-/// form is open, and without the answer key.
+/// form is open, and without the answer key. `favicon` is the custom
+/// domain's the respondent is on.
+#[allow(clippy::too_many_arguments, reason = "what the page is made of")]
 pub(crate) fn to_public_form(
     env: &Env,
     link: &Link,
     entry: &PublicCacheEntry,
     version: Option<(&str, &Value)>,
     in_platform: bool,
+    favicon: Option<&str>,
     now_ms: i64,
 ) -> Value {
     let state = state_of(link, entry, now_ms);
@@ -205,6 +208,8 @@ pub(crate) fn to_public_form(
     json!({
         "publicId": link.public_id,
         "title": entry.title,
+        "pageTitle": settings.page_title,
+        "faviconUrl": favicon,
         "state": state,
         "closedMessage": settings.closed_message,
         "versionId": version.map_or_else(|| entry.version_id.clone(), |(id, _)| Some(id.to_owned())),

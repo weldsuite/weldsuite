@@ -29,7 +29,7 @@ function imageOf(media: FormMedia | undefined): string | null {
 /** Title, description and image of a published form. */
 export function formMeta(form: PublicForm): FormMeta {
   const def = form.definition
-  const title = (def ? plain(form.title, def) : form.title) || form.branding.workspaceName
+  const title = form.pageTitle || (def ? plain(form.title, def) : form.title) || form.branding.workspaceName
   if (!def) return { title, description: '', image: form.branding.logoUrl }
 
   const description =
@@ -68,4 +68,12 @@ export function formHeadMeta(meta: FormMeta, url: string | null, siteName: strin
   }
   if (url) tags.push({ property: 'og:url', content: url })
   return tags
+}
+
+/** The tab icon of the custom domain, from the loader data of the page's routes; null: WeldForms' own. */
+export function faviconOf(loaderData: readonly unknown[]): string | null {
+  for (const data of loaderData as ReadonlyArray<{ kind?: string; form?: PublicForm } | undefined>) {
+    if (data?.kind === 'ready') return data.form?.faviconUrl ?? null
+  }
+  return null
 }

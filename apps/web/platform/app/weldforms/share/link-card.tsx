@@ -4,6 +4,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { useI18n } from '@/lib/i18n/provider';
+import { isFeatureAvailable } from '@/lib/edition';
+import { AddressField } from './address-field';
 import { useCopy } from './use-copy';
 
 export function LinkCard({ form, shareable }: Readonly<{ form: FormDetail; shareable: boolean }>) {
@@ -43,6 +45,7 @@ export function LinkCard({ form, shareable }: Readonly<{ form: FormDetail; share
           </Button>
         </div>
       </div>
+      {shareable && isFeatureAvailable('forms-custom-domains') && <AddressField form={form} />}
     </SectionCard>
   );
 }

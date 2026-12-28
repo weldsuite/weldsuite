@@ -19,7 +19,11 @@ Add values to the link to prefill answers or fill hidden fields, for example to 
 
 ### Your own domain
 
-On WeldSuite EU and self-hosted installs, forms can live on your own domain, such as `forms.example.com`. Add it in **Settings → Apps → WeldForms → Custom domains**, then add the DNS records shown there at your DNS provider:
+On WeldSuite EU and self-hosted installs, forms can live on your own domain, such as `forms.example.com/contact`. On WeldSuite EU this takes a paid plan. Add the domain in **Settings → Apps → WeldForms → Custom domains**.
+
+If **WeldHost** manages the DNS of that domain in the same workspace, and you may add DNS records there, WeldSuite adds the records for you. If other records are in the way, for example of an old website, nothing is changed. Remove them in WeldHost and click **Set DNS records in WeldHost** on the domain.
+
+For any other domain, add the DNS records shown there at your DNS provider:
 
 | Record | Why |
 | --- | --- |
@@ -29,7 +33,16 @@ On WeldSuite EU and self-hosted installs, forms can live on your own domain, suc
 WeldSuite checks the records every few minutes, or straight away with **Check now**, and then sets up a certificate. Once the domain is active:
 
 - **Make primary** to use it in every link WeldSuite gives you: the public link, the QR code, the embed snippet and invitation emails. Links on `forms.weldsuite.eu` keep working.
-- Choose a **home form** to show at the domain itself (`https://forms.example.com/`). Every other form is at `/f/<publicId>` on the domain.
+- Choose a **home form** to show at the domain itself (`https://forms.example.com/`).
+- Upload a **tab icon**, shown in the browser tab of every form on the domain instead of the WeldForms icon.
+
+{% figure src="/images/help/weldforms-domains.png" alt="The Custom domains section with an active domain, its DNS records, home form and tab icon" caption="An active domain with its DNS records in place." /%}
+
+### An address for each form
+
+With an active primary domain, the **Share** tab has a field **Address on your domain**. Type `contact` and the form opens at `https://forms.example.com/contact`. Use lowercase letters, numbers and single hyphens; each form needs its own address. You need the **publish** permission for the form.
+
+The long link (`/f/<publicId>`) keeps working, on your domain and on `forms.weldsuite.eu`. If you change an address, the old one stops working, so change it before you print it.
 
 A domain shows only your workspace's forms. You need the **manage** permission for forms to add or change domains.
 

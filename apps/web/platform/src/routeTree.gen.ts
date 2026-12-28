@@ -201,6 +201,7 @@ import { Route as PreviewWeldflowIndexRouteImport } from './routes/preview/weldf
 import { Route as PreviewWeldformsIndexRouteImport } from './routes/preview/weldforms/index'
 import { Route as PreviewWeldformsFormIdRouteRouteImport } from './routes/preview/weldforms/$formId/route'
 import { Route as PreviewWeldformsAnalyticsRouteImport } from './routes/preview/weldforms/analytics'
+import { Route as PreviewWeldformsSettingsRouteImport } from './routes/preview/weldforms/settings'
 import { Route as PreviewWeldhostIndexRouteImport } from './routes/preview/weldhost/index'
 import { Route as PreviewWeldhrIndexRouteImport } from './routes/preview/weldhr/index'
 import { Route as PreviewWeldhrAnalyticsRouteImport } from './routes/preview/weldhr/analytics'
@@ -1812,6 +1813,12 @@ const PreviewWeldformsAnalyticsRoute =
   PreviewWeldformsAnalyticsRouteImport.update({
     id: '/analytics',
     path: '/analytics',
+    getParentRoute: () => PreviewWeldformsRouteRoute,
+  } as any)
+const PreviewWeldformsSettingsRoute =
+  PreviewWeldformsSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
     getParentRoute: () => PreviewWeldformsRouteRoute,
   } as any)
 const PreviewWeldhostIndexRoute = PreviewWeldhostIndexRouteImport.update({
@@ -5602,6 +5609,7 @@ export interface FileRoutesByFullPath {
   '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
   '/preview/weldcrm/inbox': typeof PreviewWeldcrmInboxRoute
   '/preview/weldforms/analytics': typeof PreviewWeldformsAnalyticsRoute
+  '/preview/weldforms/settings': typeof PreviewWeldformsSettingsRoute
   '/preview/weldhr/analytics': typeof PreviewWeldhrAnalyticsRoute
   '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/preview/weldreach/analytics': typeof PreviewWeldreachAnalyticsRoute
@@ -6360,6 +6368,7 @@ export interface FileRoutesByTo {
   '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
   '/preview/weldcrm/inbox': typeof PreviewWeldcrmInboxRoute
   '/preview/weldforms/analytics': typeof PreviewWeldformsAnalyticsRoute
+  '/preview/weldforms/settings': typeof PreviewWeldformsSettingsRoute
   '/preview/weldhr/analytics': typeof PreviewWeldhrAnalyticsRoute
   '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/preview/weldreach/analytics': typeof PreviewWeldreachAnalyticsRoute
@@ -7189,6 +7198,7 @@ export interface FileRoutesById {
   '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
   '/preview/weldcrm/inbox': typeof PreviewWeldcrmInboxRoute
   '/preview/weldforms/analytics': typeof PreviewWeldformsAnalyticsRoute
+  '/preview/weldforms/settings': typeof PreviewWeldformsSettingsRoute
   '/preview/weldhr/analytics': typeof PreviewWeldhrAnalyticsRoute
   '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/preview/weldreach/analytics': typeof PreviewWeldreachAnalyticsRoute
@@ -8027,6 +8037,7 @@ export interface FileRouteTypes {
     | '/preview/weldcrm/analytics'
     | '/preview/weldcrm/inbox'
     | '/preview/weldforms/analytics'
+    | '/preview/weldforms/settings'
     | '/preview/weldhr/analytics'
     | '/preview/weldmail/analytics'
     | '/preview/weldreach/analytics'
@@ -8785,6 +8796,7 @@ export interface FileRouteTypes {
     | '/preview/weldcrm/analytics'
     | '/preview/weldcrm/inbox'
     | '/preview/weldforms/analytics'
+    | '/preview/weldforms/settings'
     | '/preview/weldhr/analytics'
     | '/preview/weldmail/analytics'
     | '/preview/weldreach/analytics'
@@ -9613,6 +9625,7 @@ export interface FileRouteTypes {
     | '/preview/weldcrm/analytics'
     | '/preview/weldcrm/inbox'
     | '/preview/weldforms/analytics'
+    | '/preview/weldforms/settings'
     | '/preview/weldhr/analytics'
     | '/preview/weldmail/analytics'
     | '/preview/weldreach/analytics'
@@ -11723,6 +11736,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/preview/weldforms/analytics'
       preLoaderRoute: typeof PreviewWeldformsAnalyticsRouteImport
+      parentRoute: typeof PreviewWeldformsRouteRoute
+    }
+    '/preview/weldforms/settings': {
+      id: '/preview/weldforms/settings'
+      path: '/settings'
+      fullPath: '/preview/weldforms/settings'
+      preLoaderRoute: typeof PreviewWeldformsSettingsRouteImport
       parentRoute: typeof PreviewWeldformsRouteRoute
     }
     '/preview/weldhost/': {
@@ -18576,6 +18596,7 @@ const PreviewWeldformsFormIdRouteRouteWithChildren =
 interface PreviewWeldformsRouteRouteChildren {
   PreviewWeldformsFormIdRouteRoute: typeof PreviewWeldformsFormIdRouteRouteWithChildren
   PreviewWeldformsAnalyticsRoute: typeof PreviewWeldformsAnalyticsRoute
+  PreviewWeldformsSettingsRoute: typeof PreviewWeldformsSettingsRoute
   PreviewWeldformsIndexRoute: typeof PreviewWeldformsIndexRoute
 }
 
@@ -18583,6 +18604,7 @@ const PreviewWeldformsRouteRouteChildren: PreviewWeldformsRouteRouteChildren = {
   PreviewWeldformsFormIdRouteRoute:
     PreviewWeldformsFormIdRouteRouteWithChildren,
   PreviewWeldformsAnalyticsRoute: PreviewWeldformsAnalyticsRoute,
+  PreviewWeldformsSettingsRoute: PreviewWeldformsSettingsRoute,
   PreviewWeldformsIndexRoute: PreviewWeldformsIndexRoute,
 }
 

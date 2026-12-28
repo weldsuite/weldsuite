@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PathRouteImport } from './routes/$path'
 import { Route as EmbedDotjsRouteImport } from './routes/embed[.]js'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
@@ -19,6 +20,11 @@ import { Route as ITokenRouteImport } from './routes/i.$token'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PathRoute = PathRouteImport.update({
+  id: '/$path',
+  path: '/$path',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmbedDotjsRoute = EmbedDotjsRouteImport.update({
@@ -49,6 +55,7 @@ const ITokenRoute = ITokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$path': typeof PathRoute
   '/embed.js': typeof EmbedDotjsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/api/$': typeof ApiSplatRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$path': typeof PathRoute
   '/embed.js': typeof EmbedDotjsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/api/$': typeof ApiSplatRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$path': typeof PathRoute
   '/embed.js': typeof EmbedDotjsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/api/$': typeof ApiSplatRoute
@@ -75,13 +84,26 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/embed.js' | '/robots.txt' | '/api/$' | '/f/$publicId' | '/i/$token'
+    | '/'
+    | '/$path'
+    | '/embed.js'
+    | '/robots.txt'
+    | '/api/$'
+    | '/f/$publicId'
+    | '/i/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/embed.js' | '/robots.txt' | '/api/$' | '/f/$publicId' | '/i/$token'
+    | '/'
+    | '/$path'
+    | '/embed.js'
+    | '/robots.txt'
+    | '/api/$'
+    | '/f/$publicId'
+    | '/i/$token'
   id:
     | '__root__'
     | '/'
+    | '/$path'
     | '/embed.js'
     | '/robots.txt'
     | '/api/$'
@@ -91,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PathRoute: typeof PathRoute
   EmbedDotjsRoute: typeof EmbedDotjsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ApiSplatRoute: typeof ApiSplatRoute
@@ -105,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$path': {
+      id: '/$path'
+      path: '/$path'
+      fullPath: '/$path'
+      preLoaderRoute: typeof PathRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/embed.js': {
@@ -147,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PathRoute: PathRoute,
   EmbedDotjsRoute: EmbedDotjsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   ApiSplatRoute: ApiSplatRoute,

@@ -25,6 +25,7 @@ weldsuite-events = { workspace = true }
 weldsuite-flow-domain = { workspace = true }
 weldsuite-forms-domain = { workspace = true }
 weldsuite-forms-engine = { workspace = true }
+weldsuite-host-domain = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
 weldsuite-notifications = { workspace = true }
@@ -42,7 +43,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true }
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["rt", "time"] }
 tracing = { workspace = true }
 url = { workspace = true }
 sea-orm = { workspace = true }
@@ -51,6 +52,7 @@ weldsuite-schema = { workspace = true }
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
 tower = { workspace = true }
+weldsuite-doh = { workspace = true }
 
 [lints]
 workspace = true

@@ -62,6 +62,16 @@ export const weldformsResults = {
       open: 'Open form',
       copied: 'Link copied',
       notAvailable: 'Not available until the form is published',
+      address: 'Address on your domain',
+      addressPlaceholder: 'contact',
+      addressHelp: 'Choose what comes after {hostname}/. The long link keeps working. Leave empty to use only the long link.',
+      addressSaved: 'Address saved.',
+      addressFailed: 'Could not save the address.',
+      addressTaken: 'Another form already uses this address. Choose another one.',
+      addressReserved: 'This address is reserved. Choose another one.',
+      addressInvalid: 'Use lowercase letters, numbers and single hyphens, such as contact-us.',
+      noDomain: 'Want this form on your own domain, such as forms.acme.com/contact?',
+      connectDomain: 'Connect a domain',
     },
 
     qr: {
