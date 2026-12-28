@@ -25,6 +25,7 @@ import type { Role } from '@/lib/api/types/rbac.types';
 import { CreateRoleDialog } from '@/components/settings/create-role-dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { SettingsListPageSkeleton } from '@/app/settings/skeletons';
 
@@ -52,7 +53,8 @@ export default function RolesSettingsPage() {
   const t = useTranslations();
   const router = useRouter();
   const [loading, setLoading] = React.useState(true);
-  const [roles, setRoles] = React.useState<Role[]>([]);
+  /** Null until the list has been loaded once. */
+  const [loadedRoles, setRoles] = React.useState<Role[] | null>(null);
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
   const [deletingRole, setDeletingRole] = React.useState<Role | null>(null);
   // Roles are read and written entirely via app-api.
@@ -121,8 +123,26 @@ export default function RolesSettingsPage() {
     return <SettingsListPageSkeleton />;
   }
 
-  const systemRoles = filterRoles(roles.filter((r) => r.isSystemRole));
-  const customRoles = filterRoles(roles.filter((r) => !r.isSystemRole));
+  if (!loadedRoles) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('settings.roles.title')}</h1>
+          <p className="text-muted-foreground">{t('settings.roles.description')}</p>
+        </div>
+        <ErrorState
+          message={t('sweep.settings.roles.loadFailed')}
+          onRetry={() => {
+            setLoading(true);
+            void loadRoles();
+          }}
+        />
+      </div>
+    );
+  }
+
+  const systemRoles = filterRoles(loadedRoles.filter((r) => r.isSystemRole));
+  const customRoles = filterRoles(loadedRoles.filter((r) => !r.isSystemRole));
   const visibleCount = systemRoles.length + customRoles.length;
 
   return (
@@ -282,7 +302,7 @@ export default function RolesSettingsPage() {
       <CreateRoleDialog
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}
-        roles={roles}
+        roles={loadedRoles}
         onRoleCreated={() => {
           setShowCreateDialog(false);
           loadRoles();

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { SettingRow, SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
 import { useAiProviderName } from '@/components/ai/ai-meta-badge';
@@ -145,7 +145,7 @@ function AiSettingsForm({
 
       <UsageSection />
       {settings.canManage && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           dirty={pending !== null}
           saving={update.isPending}
           onSave={save}

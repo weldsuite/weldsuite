@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/alert';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Input } from '@weldsuite/ui/components/input';
@@ -344,7 +344,7 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
         ) : null}
 
         {canUpdate ? (
-          <FloatingSaveBar
+          <SettingsSaveBar
             dirty={dirty}
             saving={save.isPending}
             onSave={() => void submit()}

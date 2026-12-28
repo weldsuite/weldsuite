@@ -76,7 +76,7 @@ import { usePresence } from '@/contexts/presence-context';
 import { useWeldChatCall } from '@/contexts/weldchat-call-context';
 import { useMemberProfile } from '@/hooks/queries/use-team-queries';
 import { OverviewTab as MemberOverviewTab } from '@/components/team-member-panel/tabs/overview-tab';
-import { getRoleLabel } from '@/components/team-member-panel/role-label';
+import { getRoleLabel, memberRoleValue } from '@/components/team-member-panel/role-label';
 import { CommonTab as MemberCommonTab } from '@/components/team-member-panel/tabs/common-tab';
 import { ActivityTab as MemberActivityTab } from '@/components/team-member-panel/tabs/activity-tab';
 import { useAuth } from '@/lib/auth';
@@ -590,7 +590,7 @@ export function TeamMemberDetailsPanel({
   const toggleAppMutation = useToggleMemberApp();
 
   const memberApps = isSettings ? ((memberAppsData?.data as MemberAppAssignment[]) ?? []) : [];
-  const workspaceRoles = workspaceRolesData?.data ?? [];
+  const workspaceRoles = workspaceRolesData?.data ?? NO_ROLES;
   const updatingRole = isSettings ? updateRoleMutation.isPending : false;
   const rolePermissions = memberPermsData?.data?.rolePermissions ?? [];
   const memberOverrides = memberPermsData?.data?.memberOverrides ?? [];
@@ -598,9 +598,9 @@ export function TeamMemberDetailsPanel({
   // Sync local role when member data updates
   useEffect(() => {
     if (member) {
-      setLocalRole(member.roleId || member.role || 'MEMBER');
+      setLocalRole(memberRoleValue(member, workspaceRoles));
     }
-  }, [member]);
+  }, [member, workspaceRoles]);
 
   // Reset expanded state only when switching to a different member
   const memberIdRef = useRef(member?.id);
@@ -1371,6 +1371,7 @@ interface WorkspaceRoleOption {
 }
 
 const NO_KEYS: string[] = [];
+const NO_ROLES: WorkspaceRoleOption[] = [];
 
 function PermissionsContent({
   member,
@@ -1407,6 +1408,11 @@ function PermissionsContent({
 }>) {
   const t = useTranslations();
   const activeRole = isOwner ? 'OWNER' : localRole;
+  // The role's own name, as the picker above shows it.
+  const activeCard = ROLE_CARDS.find((r) => r.value === activeRole);
+  const activeRoleLabel = activeCard
+    ? t(`projects.memberDetails.roles.${activeCard.labelKey}.label`)
+    : (workspaceRoles.find((r) => r.id === activeRole)?.name ?? getRoleLabel(activeRole));
   // Denies and the role's effective grants (system tiers included) come from
   // the same cached breakdown the panel already loaded.
   const { data: memberPermsData } = useMemberPermissions(member.id, context === 'settings');
@@ -1616,7 +1622,7 @@ function PermissionsContent({
             memberOverrides={memberOverrides}
             memberDenies={memberDenies}
             installedAppCodes={installedAppCodes}
-            roleLabel={getRoleLabel(activeRole)}
+            roleLabel={activeRoleLabel}
             canManage={canManageMembers}
             onSave={handleSaveOverrides}
           />

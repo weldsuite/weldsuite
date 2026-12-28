@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2, Search } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Input } from '@weldsuite/ui/components/input';
@@ -133,7 +133,7 @@ export default function DeskAssignmentSettingsPage() {
           <p className="text-sm text-muted-foreground">{ta.description}</p>
         </div>
         {canEdit && (
-          <FloatingSaveBar
+          <SettingsSaveBar
             dirty={dirty}
             saving={update.isPending}
             onSave={() => void save()}

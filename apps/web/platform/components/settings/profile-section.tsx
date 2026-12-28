@@ -3,7 +3,7 @@ import * as React from "react"
 import { useTranslations } from '@weldsuite/i18n/client'
 import { Upload, Check, ChevronsUpDown } from "lucide-react"
 import { Button } from "@weldsuite/ui/components/button"
-import { FloatingSaveBar } from "@weldsuite/ui/components/floating-save-bar"
+import { SettingsSaveBar } from "@/components/settings/settings-save-bar"
 import { Input } from "@weldsuite/ui/components/input"
 import { Label } from "@weldsuite/ui/components/label"
 import { Textarea } from "@weldsuite/ui/components/textarea"
@@ -274,7 +274,7 @@ export function ProfileSection({
               </PopoverContent>
             </Popover>
           </div>
-          <FloatingSaveBar
+          <SettingsSaveBar
             dirty={profileChanged}
             saving={profileSaving}
             saveDisabled={hasProfileErrors(errors)}

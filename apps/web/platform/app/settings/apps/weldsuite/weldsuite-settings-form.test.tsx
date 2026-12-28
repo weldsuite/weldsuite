@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: strings } = await import('@weldsuite/i18n/locales/en');
   const { interpolate } = await import('@weldsuite/i18n/provider');

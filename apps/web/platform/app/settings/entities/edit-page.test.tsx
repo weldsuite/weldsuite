@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@tanstack/react-router', () => ({
   useParams: () => ({ id: 'ent_us' }),
   useSearch: () => mocks.search,

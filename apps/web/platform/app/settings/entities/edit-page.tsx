@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { AlertCircle, ArrowLeft, Building2, Calculator } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -819,7 +819,7 @@ function EntityDetailsForm({
         </Card>
 
         {canUpdate && active && (
-          <FloatingSaveBar
+          <SettingsSaveBar
             formId="entity-details"
             dirty={form.formState.isDirty}
             saving={updateEntity.isPending}
