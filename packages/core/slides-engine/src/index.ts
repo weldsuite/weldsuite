@@ -78,6 +78,7 @@ export type {
 
 export {
   addSlide,
+  copyElements,
   deleteElements,
   deleteSlides,
   duplicateElements,
@@ -85,13 +86,14 @@ export {
   groupElements,
   insertElements,
   moveSlides,
+  pasteElements,
   placeInPlaceholder,
   reorderElements,
   setSlideLayout,
   setStoryText,
   ungroup,
 } from './editing/commands';
-export type { MakeId, NewElement, StackMove } from './editing/commands';
+export type { CopiedElements, MakeId, NewElement, StackMove } from './editing/commands';
 
 export { DEFAULT_COLOR_CONTEXT, DEFAULT_COLOR_MAP, contrastRatio, cssColor, luminance, resolveColor, rgba } from './resolve/color';
 export type { ColorContext, ColorMap, ResolvedColor } from './resolve/color';

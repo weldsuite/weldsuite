@@ -3,7 +3,7 @@ import { newPresentation, type NewElement } from '@weldsuite/slides-engine';
 import type { TextMeasurer } from '@weldsuite/docs-engine';
 import { alignBoxes, distributeBoxes, outerBox, resizeBox, snapBox, unionBox } from './geometry';
 import { newShape, newTextBox, onlineVideo, plainContent } from './shapes';
-import { parseClip } from './clipboard';
+import { copySelection, parseClip, pasteCopied, pasteRemembered, rememberClip } from './clipboard';
 import { SlidesController } from './slides-controller';
 
 /** Every character is 6 points wide: no canvas in the test environment. */
@@ -180,8 +180,98 @@ describe('clipboard', () => {
   it('parses what copy wrote and refuses anything else', () => {
     expect(parseClip('{"nope":1}')).toBeNull();
     expect(parseClip('not json')).toBeNull();
-    const ok = parseClip(JSON.stringify({ v: 1, elements: [rect(), { nope: true }] }));
-    expect(ok).toHaveLength(1);
-    expect(parseClip(JSON.stringify({ v: 2, elements: [rect()] }))).toBeNull();
+    const el = { ...rect(), id: 'e1', kind: 'element', owner: 's1', order: 'a' };
+    const ok = parseClip(JSON.stringify({ v: 2, elements: [el, { nope: true }, { ...el, id: 'e2', type: 'table' }] }));
+    expect(ok?.elements.map((e) => e.id)).toEqual(['e1']);
+    expect(parseClip(JSON.stringify({ v: 1, elements: [el] }))).toBeNull();
+  });
+
+  /** What Cut then Paste does, through the clipboard's JSON. */
+  function cutAndPaste(ctl: SlidesController) {
+    const data = copySelection(ctl)!;
+    ctl.deleteSelected();
+    pasteCopied(ctl, parseClip(data.json)!, 1);
+    return data;
+  }
+
+  it('cuts and pastes a table with its cells, next to a text box', () => {
+    const ctl = controller();
+    ctl.select(ctl.topLevel().map((e) => e.id));
+    ctl.deleteSelected();
+    const table = ctl.insertTable({ type: 'table', x: 50, y: 50, w: 300, h: 100 }, 2, 3)!;
+    ctl.typeText('Cell');
+    ctl.stopEditing();
+    const [box] = ctl.insert([{ ...rect(), text: plainContent('Beside') }]);
+    ctl.select([table, box!]);
+    expect(cutAndPaste(ctl).text).toBe('Beside');
+    expect(ctl.topLevel().map((e) => e.type)).toEqual(['table', 'shape']);
+    const pasted = ctl.topLevel()[0]!;
+    expect(pasted.id).not.toBe(table);
+    expect([pasted.x, pasted.y]).toEqual([62, 62]);
+    const data = ctl.p.text.tables.get(pasted.id)!;
+    expect([data.rows.length, data.cols.length]).toEqual([2, 3]);
+    expect(ctl.storyText(`cell:${pasted.id}:${data.rows[0]!.id}:${data.cols[0]!.id}`)).toBe('Cell');
+    ctl.undo();
+    ctl.undo();
+    expect(ctl.element(table)).toBeDefined();
+  });
+
+  it('cuts and pastes a group with what is in it, also onto another deck and more than once', () => {
+    const ctl = controller();
+    ctl.select(ctl.insert([rect(10, 10), { ...rect(300, 200), text: plainContent('Inside') }]));
+    ctl.group();
+    const group = ctl.single!;
+    const { json } = cutAndPaste(ctl);
+    expect(ctl.element(group.id)).toBeUndefined();
+    expect(ctl.single?.type).toBe('group');
+    const members = ctl.p.children(ctl.single!.id);
+    expect(members.map((m) => [m.x, m.y])).toEqual([[22, 22], [312, 212]]);
+    expect(ctl.elementText(members[1]!)).toContain('Inside');
+
+    const other = controller();
+    pasteCopied(other, parseClip(json)!, 1);
+    pasteCopied(other, parseClip(json)!, 2);
+    const groups = other.topLevel().filter((e) => e.type === 'group');
+    expect(groups.map((g) => other.p.children(g.id).length)).toEqual([2, 2]);
+  });
+
+  it('keeps a connector on the shapes copied with it, and its direction without them', () => {
+    const ctl = controller();
+    const [a] = ctl.insert([rect(10, 10)]);
+    const [line] = ctl.insert([{ type: 'connector', x: 10, y: 10, w: 90, h: 40, start: { x: 100, y: 50, el: a!, site: 1 }, end: { x: 10, y: 10 } }]);
+    ctl.select([line!]);
+    pasteCopied(ctl, parseClip(copySelection(ctl)!.json)!, 1);
+    expect(ctl.single).toMatchObject({ start: { x: 112, y: 62 }, end: { x: 22, y: 22 } });
+    expect(ctl.single?.start?.el).toBeUndefined();
+    ctl.select([a!, line!]);
+    pasteCopied(ctl, parseClip(copySelection(ctl)!.json)!, 1);
+    const [shape, connector] = ctl.selectedElements();
+    expect(connector!.start).toMatchObject({ el: shape!.id, site: 1 });
+  });
+
+  it('pastes what was remembered, one picture into an empty content placeholder', () => {
+    const ctl = controller();
+    ctl.addSlide();
+    const holder = ctl.topLevel().find((e) => e.placeholder && ['obj', 'body'].includes(e.placeholder.type))!;
+    const [picture] = ctl.insert([{ type: 'picture', x: 0, y: 0, w: 40, h: 30, src: 'drive:fil_1' }, { type: 'picture', x: 0, y: 0, w: 40, h: 30, src: 'drive:fil_2' }]);
+    ctl.select([picture!]);
+    rememberClip(copySelection(ctl)!.json);
+    expect(pasteRemembered(ctl)).toBe(true);
+    expect(ctl.element(holder.id)).toBeUndefined();
+    expect(ctl.single).toMatchObject({ type: 'picture', src: 'drive:fil_1' });
+    expect(ctl.single!.w).toBeGreaterThan(40);
+    rememberClip('not ours');
+    expect(pasteRemembered(ctl)).toBe(false);
+  });
+
+  it('cuts one element out of a group', () => {
+    const ctl = controller();
+    const ids = ctl.insert([rect(10, 10), rect(300, 200)]);
+    ctl.select(ids);
+    ctl.group();
+    ctl.select([ids[0]!]);
+    cutAndPaste(ctl);
+    expect(ctl.single).toMatchObject({ type: 'shape', x: 22, y: 22 });
+    expect(ctl.single?.parent).toBeUndefined();
   });
 });

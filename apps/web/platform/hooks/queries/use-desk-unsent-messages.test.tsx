@@ -80,7 +80,7 @@ describe('a reply that failed to send', () => {
     });
     await act(() => hook.current.reply.mutateAsync(send).catch(() => undefined));
     await act(() => hook.current.ticket.refetch());
-    // The query tells its hooks a tick after the answer is in.
+    // The query tells the hook on a timer, which can run after act() returns.
     await waitFor(() => expect(hook.current.ticket.data!.data.messages.map((m) => m.id)).toEqual(['dmsg_1', 'dmsg_2']));
   });
 

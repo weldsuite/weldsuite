@@ -111,3 +111,17 @@ describe('SlideCanvas selection', () => {
     expect(ctl.element(id)?.w).toBe(420);
   });
 });
+
+describe('SlideCanvas clipboard', () => {
+  it('cuts and pastes the selection through the clipboard event', () => {
+    const { ctl, id } = setup();
+    const held = new Map<string, string>();
+    const clipboardData = { files: [], setData: (type: string, value: string) => held.set(type, value), getData: (type: string) => held.get(type) ?? '' };
+    const input = document.querySelector('textarea')!;
+    fireEvent.cut(input, { clipboardData });
+    expect(ctl.element(id)).toBeUndefined();
+    expect(held.get('text/plain')).toBe('Hello');
+    fireEvent.paste(input, { clipboardData });
+    expect(ctl.single).toMatchObject({ type: 'shape', x: 312, y: 212 });
+  });
+});

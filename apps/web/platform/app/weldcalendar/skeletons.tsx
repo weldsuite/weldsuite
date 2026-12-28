@@ -73,7 +73,8 @@ export function CalendarBookingPagesSkeleton() {
 export function CalendarBookingEditorSkeleton() {
   return (
     <ScreenSkeleton>
-      <div className="flex h-[53px] shrink-0 items-center justify-between gap-2 border-b px-4">
+      <div className="@container flex min-h-0 flex-1 flex-col">
+      <div className="hidden h-[53px] shrink-0 items-center justify-between gap-2 border-b px-4 @min-[860px]:flex">
         <div className="flex items-center gap-2">
           <Skeleton className="size-8" />
           <Skeleton className="h-8 w-16" />
@@ -84,13 +85,14 @@ export function CalendarBookingEditorSkeleton() {
         <Skeleton className="h-8 w-[130px]" />
       </div>
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div className="hidden min-w-0 flex-1 md:flex">
+        <div className="hidden min-w-0 flex-1 @min-[860px]:flex">
           <CalendarSkeleton view="week" />
         </div>
-        <div className="w-full shrink-0 space-y-5 border-l p-5 md:w-[480px]">
+        <div className="w-full min-w-0 space-y-5 p-5 @min-[860px]:w-[480px] @min-[860px]:shrink-0 @min-[860px]:border-l">
           <Skeleton className="h-9 w-full" />
           <FormSkeleton fields={4} actions={false} />
         </div>
+      </div>
       </div>
     </ScreenSkeleton>
   );
@@ -100,12 +102,13 @@ export function CalendarBookingEditorSkeleton() {
 export function CalendarBookingPreviewSkeleton() {
   return (
     <ScreenSkeleton>
+      <div className="@container flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b px-4 py-2.5">
         <Skeleton className="size-8" />
         <Skeleton className="h-6 w-48" />
       </div>
       <div className="flex min-h-0 flex-1 overflow-hidden">
-      <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-muted/20 p-8">
+      <div className="hidden min-w-0 flex-1 items-center justify-center overflow-hidden bg-muted/20 p-8 @min-[860px]:flex">
         <div className="flex min-h-[535px] w-full max-w-4xl overflow-hidden rounded-2xl border bg-background">
           <div className="hidden w-[280px] shrink-0 flex-col border-r md:flex">
             <Skeleton className="h-[90px] w-full rounded-none" />
@@ -121,8 +124,9 @@ export function CalendarBookingPreviewSkeleton() {
           </div>
         </div>
       </div>
-      <div className="hidden w-[480px] shrink-0 border-l p-5 md:block">
+      <div className="w-full min-w-0 p-5 @min-[860px]:w-[480px] @min-[860px]:shrink-0 @min-[860px]:border-l">
         <FormSkeleton fields={4} actions={false} />
+      </div>
       </div>
       </div>
     </ScreenSkeleton>

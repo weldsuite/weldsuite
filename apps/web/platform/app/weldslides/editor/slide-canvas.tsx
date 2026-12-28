@@ -22,7 +22,7 @@ import {
   type Guide,
   type Handle,
 } from './model/geometry';
-import { copySelection, CLIP_TYPE, parseClip, pasteElements, pasteIntoText, pasteText, rememberClip } from './model/clipboard';
+import { copySelection, CLIP_TYPE, parseClip, pasteCopied, pasteIntoText, pasteText, rememberClip } from './model/clipboard';
 import { CanvasContextMenu, type CanvasMenuActions } from './context-menu';
 import { cropByHandle, keepInPlace, panCrop, fullSize, NO_CROP, type CropBox } from './model/crop';
 import { cellAtPoint, cellBoxes, cellTextLayout, normalizeRange } from './model/table-edit';
@@ -479,10 +479,10 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
       return;
     }
     const json = e.clipboardData.getData(CLIP_TYPE);
-    const elements = !ctl.editing && json ? parseClip(json) : null;
-    if (elements) {
+    const copied = !ctl.editing && json ? parseClip(json) : null;
+    if (copied) {
       pasted.current = { json, times: pasted.current.json === json ? pasted.current.times + 1 : 1 };
-      pasteElements(ctl, elements, pasted.current.times);
+      pasteCopied(ctl, copied, pasted.current.times);
       return;
     }
     const text = e.clipboardData.getData('text/plain');

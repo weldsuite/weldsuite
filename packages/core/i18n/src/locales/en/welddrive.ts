@@ -59,6 +59,9 @@ export const welddrive = {
     folders: 'Folders',
   },
 
+  /** A document opened in the full-screen or project editor that couldn't be read. */
+  documentLoadFailed: "This document couldn't be loaded. Nothing in it has changed. Try again in a moment.",
+
   toolbar: {
     back: 'Back',
     sort: 'Sort',

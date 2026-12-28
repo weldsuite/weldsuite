@@ -212,8 +212,11 @@ export const flowAvailableUserSchema = z.object({
 export const flowMemberStatsSchema = z.object({
   tasksAssigned: z.number(),
   tasksCompleted: z.number(),
-  hoursLogged: z.number(),
+  /** Null when the caller may not see this member's hours. */
+  hoursLogged: z.number().nullable(),
   overdue: z.number(),
+  /** The member's tasks that changed last, newest first. */
+  recentTasks: z.array(z.object({ id: z.string(), title: z.string(), status: z.string(), updatedAt: z.string() })),
 });
 
 /** `PATCH /api/project-members/by-user/:projectId/:userId`: the change, echoed. */

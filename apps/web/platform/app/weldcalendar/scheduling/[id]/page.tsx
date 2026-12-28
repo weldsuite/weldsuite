@@ -462,16 +462,18 @@ export default function BookingPageDetailPage() {
   if (!bookingPage) return <div className="flex items-center justify-center py-12 text-muted-foreground">{tc.bookingDetail.bookingPageNotFound}</div>;
 
   return (
-    <div className="flex flex-col h-full">
+    // Where the preview and the settings don't fit side by side (a phone, a
+    // tablet held upright) only the settings show, over the full width.
+    <div className="@container flex flex-col h-full">
       {/* Shared header row */}
       <div className="flex items-center shrink-0 border-b">
-        <div className="flex-1 flex items-center gap-3 px-4 py-2.5">
+        <div className="hidden min-w-0 flex-1 items-center gap-3 px-4 py-2.5 @min-[860px]:flex">
           <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleNavigateBack}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <h2 className="text-base font-semibold tracking-tight">{name || bookingPage.name || tc.misc.defaultBookingPage}</h2>
+          <h2 className="truncate text-base font-semibold tracking-tight">{name || bookingPage.name || tc.misc.defaultBookingPage}</h2>
         </div>
-        <div className="w-[480px] shrink-0 border-l flex items-end h-full">
+        <div className="w-full min-w-0 flex items-end h-full @min-[860px]:w-[480px] @min-[860px]:shrink-0 @min-[860px]:border-l">
           <PageTabs
             tabs={[
               { id: 'schedule', label: tc.bookingEditor.tabSchedule, icon: CalendarClock },
@@ -505,7 +507,7 @@ export default function BookingPageDetailPage() {
 
       <div className="flex flex-1 min-h-0">
       {/* Left — Booking preview (exact booking-portal enter-details design) */}
-      <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-muted/20 overflow-auto p-8">
+      <div className="hidden min-w-0 flex-1 items-center justify-center bg-gray-50 dark:bg-muted/20 overflow-auto p-8 @min-[860px]:flex">
         <div className="bg-white dark:bg-background border border-gray-200 dark:border-border rounded-2xl overflow-hidden flex" style={{ minHeight: 535 }}>
 
           {/* Event Info Sidebar — exact booking-portal */}
@@ -683,7 +685,7 @@ export default function BookingPageDetailPage() {
       </div>
 
       {/* Right — Settings */}
-      <div className="w-[480px] shrink-0 border-l flex flex-col bg-background">
+      <div className="w-full min-w-0 flex flex-col bg-background @min-[860px]:w-[480px] @min-[860px]:shrink-0 @min-[860px]:border-l">
         <div className="flex-1 overflow-y-auto">
           <div className="divide-y">
             {/* Booking page photo and name */}

@@ -332,6 +332,11 @@ const PROJECT_NARROW_PRIORITY = 'md:@max-[560px]:w-[80px]';
 const PROJECT_NARROW_DUE = 'md:@max-[560px]:w-[68px]';
 const PROJECT_NARROW_ACTIONS = 'md:@max-[560px]:w-[28px]';
 const PROJECT_NARROW_GAP = 'md:@max-[560px]:gap-2';
+// Below 480px (a 1180px laptop with the chat open) the fixed columns left the
+// name 0 to 16px, so the priority goes too.
+const PROJECT_HIDE_WHEN_TIGHT = 'md:@max-[480px]:hidden';
+// What sits beside the name in its own cell and can't shrink gives way first.
+const HIDE_BESIDE_NAME_WHEN_NARROW = '@max-[560px]:hidden';
 
 /** The entity-mode or the project-mode container-query class. */
 function byMode(isEntityMode: boolean, entityCls: string, projectCls: string): string {
@@ -1762,7 +1767,7 @@ export function TasksClient({
     { id: 'checkbox', header: t.projects.tasks.headerTask, width: 'w-4 flex-shrink-0' },
     { id: 'task', header: '', width: cn('min-w-[200px] flex-1', byMode(isEntityMode, ENTITY_NARROW_TITLE, PROJECT_NARROW_TITLE)) },
     { id: 'status', header: t.projects.tasks.headerStatus, width: cn('w-[120px]', byMode(isEntityMode, ENTITY_HIDE_WHEN_COMPACT, PROJECT_NARROW_STATUS)), sortable: true },
-    { id: 'priority', header: t.projects.tasks.headerPriority, width: cn('w-[100px]', byMode(isEntityMode, ENTITY_NARROW_PRIORITY, PROJECT_NARROW_PRIORITY)), sortable: true },
+    { id: 'priority', header: t.projects.tasks.headerPriority, width: cn('w-[100px]', byMode(isEntityMode, ENTITY_NARROW_PRIORITY, cn(PROJECT_NARROW_PRIORITY, PROJECT_HIDE_WHEN_TIGHT))), sortable: true },
     { id: 'dueDate', header: t.projects.tasks.headerDue, width: cn('w-[100px]', byMode(isEntityMode, ENTITY_NARROW_DUE, PROJECT_NARROW_DUE)), sortable: true },
     { id: 'assignee', header: t.projects.tasks.headerAssignee, width: cn('w-[120px]', byMode(isEntityMode, ENTITY_HIDE_WHEN_NARROW, PROJECT_HIDE_WHEN_NARROW)), sortable: true },
   ], [t, isEntityMode]);
@@ -1866,18 +1871,19 @@ export function TasksClient({
                 .map((labelId) => availableLabels.find((l) => l.id === labelId))
                 .filter((l): l is NonNullable<typeof l> => !!l)
                 .map((l) => ({ id: l.id, name: l.name, color: l.color }))}
+              className={HIDE_BESIDE_NAME_WHEN_NARROW}
             />
           )}
           {showAgile && task.storyPoints != null && (
             <span
-              className="inline-flex h-[18px] min-w-6 flex-shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-semibold tabular-nums text-foreground"
+              className={cn('inline-flex h-[18px] min-w-6 flex-shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-semibold tabular-nums text-foreground', HIDE_BESIDE_NAME_WHEN_NARROW)}
               title={plural(task.storyPoints, t.flowAgile.points)}
             >
               {task.storyPoints}
             </span>
           )}
           {task.repeat && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 flex-shrink-0">
+            <span className={cn('inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 flex-shrink-0', HIDE_BESIDE_NAME_WHEN_NARROW)}>
               <Repeat className="h-2.5 w-2.5" />
               {repeatBadgeLabel(task.repeat)}
             </span>
@@ -1910,7 +1916,7 @@ export function TasksClient({
         </div>
 
         {/* Priority */}
-        <div className={cn("relative z-[1] w-[100px] max-md:w-auto", byMode(isEntityMode, ENTITY_NARROW_PRIORITY, PROJECT_NARROW_PRIORITY))}>
+        <div className={cn("relative z-[1] w-[100px] max-md:w-auto", byMode(isEntityMode, ENTITY_NARROW_PRIORITY, cn(PROJECT_NARROW_PRIORITY, PROJECT_HIDE_WHEN_TIGHT)))}>
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("-translate-y-[1.5px] inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>

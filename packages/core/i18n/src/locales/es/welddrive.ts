@@ -52,6 +52,9 @@ export const welddrive = {
   sidebar: {
     folders: 'Carpetas',
   },
+  /** A document opened in the full-screen or project editor that couldn't be read. */
+  documentLoadFailed: 'No se pudo cargar este documento. No ha cambiado nada en él. Vuelve a intentarlo en un momento.',
+
   toolbar: {
     back: 'Atrás',
     sort: 'Ordenar',
