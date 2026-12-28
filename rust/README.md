@@ -76,7 +76,9 @@ scheduled jobs. It serves every module:
 - **ads** (WeldAds: ad platform connections, listed and disconnected, their
   ad accounts and the campaigns on them, created and edited in WeldSuite)
 - **social** (WeldSocial: accounts, posts, campaigns, media, approvals, team,
-  settings and analytics: a planner, nothing is sent to the networks)
+  settings and analytics; `weldsuite cron social-publish` sends the posts a
+  member released to Facebook, Instagram and LinkedIn, where our app at the
+  network is set up)
 - **data** (WeldData: the Lemlist lead database search with its cache,
   lists and saved leads, converting leads into CRM people and companies and
   onto CRM lists, enrichment columns and cells, the enrich field definitions
@@ -650,7 +652,7 @@ rust/
                         modules/commerce (WeldCommerce, Rust only: the catalogue, `/api/products`
                         included; tools/tables.mts writes its table descriptors),
                         modules/ads (WeldAds),
-                        modules/social (WeldSocial, the planner),
+                        modules/social (WeldSocial),
                         modules/data (WeldData, and the welddata-enrich job),
                         modules/reach (WeldReach, with crates/reach-domain: campaigns, prospects,
                         the inbox, the send window, the warmup pool and network, MIME),

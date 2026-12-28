@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import type { SocialAccount } from '@weldsuite/app-api-client/domains/social';
 
 /**
  * A failed request as a toast: what failed, in the user's language, with the
@@ -17,4 +18,14 @@ export function isMediaUrl(text: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Whether WeldSocial publishes to the account, or only plans for it. */
+export function isConnected(account: Pick<SocialAccount, 'metadata'>): boolean {
+  return Boolean(account.metadata?.connectedAt);
+}
+
+/** The words for a code the server gave; what it doesn't know (a network's own words) stays as it is. */
+export function wordsFor(codes: Readonly<Record<string, string>>, code: string): string {
+  return Object.hasOwn(codes, code) ? codes[code] : code;
 }

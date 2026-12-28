@@ -56,6 +56,8 @@ const CATEGORY_OF: Readonly<Record<string, ServiceCategory>> = {
   twilio: 'communication',
   slack: 'communication',
   discord: 'communication',
+  'meta-social': 'communication',
+  linkedin: 'communication',
   google: 'productivity',
   microsoft: 'productivity',
   notion: 'productivity',

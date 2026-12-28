@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
 import { format as formatDate } from 'date-fns';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
+import { useRouter, useSearchParams } from '@/lib/router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -11,12 +12,59 @@ import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/componen
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { useSocialAccounts, useDisconnectSocialAccount } from '@/hooks/queries/use-social-queries';
-import type { SocialAccount } from '@weldsuite/app-api-client/domains/social';
+import {
+  useConnectSocialAccount,
+  useDisconnectSocialAccount,
+  useSocialAccounts,
+  useSocialApps,
+} from '@/hooks/queries/use-social-queries';
+import type { SocialAccount, SocialApp } from '@weldsuite/app-api-client/domains/social';
 import { SocialPlatformIcon } from '@/components/social/social-platform-icon';
 import { AddAccountDialog } from '../components/add-account-dialog';
-import { isMediaUrl, toastError } from '../lib/feedback';
+import { isConnected, isMediaUrl, toastError, wordsFor } from '../lib/feedback';
 import { SocialAccountsSkeleton } from '../skeletons';
+
+/** Says how connecting went once the network has sent the member back, and cleans the address. */
+function useConnectOutcome() {
+  const { t, format } = useI18n();
+  const router = useRouter();
+  const params = useSearchParams();
+  const connected = params.get('connected');
+  const error = params.get('connectError');
+  useEffect(() => {
+    if (!connected && !error) return;
+    const words = t.social.publishing;
+    // One id: React runs the effect twice in development.
+    if (error) {
+      toast.error(words.connectFailed, {
+        id: 'social-connect',
+        description: Object.hasOwn(words.connectErrors, error) ? wordsFor(words.connectErrors, error) : undefined,
+      });
+    } else {
+      toast.success(format(words.connectedCount, { count: Number(connected) || 1 }), { id: 'social-connect' });
+    }
+    router.replace('/social/accounts');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per answer, not per language or router
+  }, [connected, error]);
+}
+
+function AccountStatusBadge({ account, publishes }: Readonly<{ account: SocialAccount; publishes: boolean }>) {
+  const { t } = useI18n();
+  const words = t.social.publishing;
+  if (isConnected(account)) {
+    return account.status === 'active' ? (
+      <Badge variant="success">{words.connected}</Badge>
+    ) : (
+      <Badge variant="warning">{words.reconnect}</Badge>
+    );
+  }
+  if (publishes) return <Badge variant="secondary">{words.planning}</Badge>;
+  return (
+    <Badge variant={account.status === 'active' ? 'success' : 'destructive'}>
+      {account.status === 'active' ? t.social.accounts.active : account.status}
+    </Badge>
+  );
+}
 
 export function AccountsClient() {
   const { t, format } = useI18n();
@@ -24,15 +72,34 @@ export function AccountsClient() {
   const { can } = usePermissions();
   const { data, isLoading, isError, refetch } = useSocialAccounts();
   const removeAccount = useDisconnectSocialAccount();
+  const { data: appsData } = useSocialApps();
+  const connect = useConnectSocialAccount();
+  useConnectOutcome();
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<SocialAccount | null>(null);
 
   const accounts = data?.data || [];
   const canAdd = can('posts:create');
   const canRemove = can('posts:delete');
+  const apps = appsData?.data ?? [];
+
+  const startConnecting = async (app: SocialApp['id']) => {
+    try {
+      await connect.mutateAsync(app);
+    } catch (err) {
+      toastError(t.social.publishing.connectFailed, err);
+    }
+  };
+
+  const connectButtons = apps.map((app) => (
+    <Button key={app.id} size="sm" disabled={connect.isPending} onClick={() => void startConnecting(app.id)}>
+      <Link2 className="h-4 w-4" />
+      {app.id === 'meta' ? t.social.publishing.connectMeta : t.social.publishing.connectLinkedin}
+    </Button>
+  ));
 
   const addButton = (
-    <Button size="sm" onClick={() => setAdding(true)}>
+    <Button size="sm" variant={apps.length > 0 ? 'outline' : 'default'} onClick={() => setAdding(true)}>
       <Plus className="h-4 w-4" />
       {t.social.accounts.addAccount}
     </Button>
@@ -47,9 +114,16 @@ export function AccountsClient() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{t.social.accounts.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.social.accounts.planningOnly}</p>
+          <p className="text-sm text-muted-foreground">
+            {apps.length > 0 ? t.social.publishing.publishingHint : t.social.accounts.planningOnly}
+          </p>
         </div>
-        {canAdd && accounts.length > 0 && addButton}
+        {canAdd && accounts.length > 0 && (
+          <div className="flex flex-wrap justify-end gap-2">
+            {connectButtons}
+            {addButton}
+          </div>
+        )}
       </div>
 
       {isError && !data && <ErrorState onRetry={() => void refetch()} />}
@@ -57,7 +131,14 @@ export function AccountsClient() {
         <EmptyState
           icon={Link2}
           title={t.social.accounts.noAccounts}
-          action={canAdd ? addButton : undefined}
+          action={
+            canAdd ? (
+              <div className="flex flex-wrap justify-center gap-2">
+                {connectButtons}
+                {addButton}
+              </div>
+            ) : undefined
+          }
         />
       )}
       {accounts.length > 0 && (
@@ -75,12 +156,7 @@ export function AccountsClient() {
                     )}
                   </div>
                 </div>
-                <Badge
-                  variant={account.status === 'active' ? 'success' : 'destructive'}
-                  className="text-xs"
-                >
-                  {account.status === 'active' ? t.social.accounts.active : account.status}
-                </Badge>
+                <AccountStatusBadge account={account} publishes={apps.length > 0} />
               </CardHeader>
               <CardContent>
                 {account.lastSyncAt && (

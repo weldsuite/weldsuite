@@ -4713,6 +4713,8 @@ export const settings = {
         airtable: 'The records a workflow writes or reads',
         asana: 'The tasks and projects a workflow writes or reads',
         square: 'Customers\' names, email addresses and phone numbers, and the payments apps read from Square',
+        'meta-social': 'The posts you publish with their pictures, and the names of the Pages and accounts you connect',
+        linkedin: 'The posts you publish with their pictures, and the names of the Pages you connect',
       },
       uses: {
         'call-telephony': 'WeldCall phone numbers, calls and recordings',
@@ -4740,6 +4742,8 @@ export const settings = {
         'connect-airtable': 'The Airtable steps in WeldConnect',
         'connect-asana': 'The Asana steps in WeldConnect',
         'connect-square': 'The Square connector, and the apps that read Square payments',
+        'social-meta': 'Publishing from WeldSocial to Facebook and Instagram',
+        'social-linkedin': 'Publishing from WeldSocial to LinkedIn',
       },
     },
 

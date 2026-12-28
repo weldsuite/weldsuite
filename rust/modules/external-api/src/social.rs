@@ -86,6 +86,7 @@ fn account_values(
     create: bool,
 ) -> Result<Dates, Fail> {
     strip_server_fields(values);
+    weldsuite_core_domain::social_release::strip_connection(values, create);
     if create {
         let platform = coalesce(values, &["platform"], json!("twitter"));
         let account = coalesce(values, &["platformAccountId"], json!(generate_id("sacm")));

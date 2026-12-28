@@ -74,6 +74,7 @@ async fn harness(required: bool) -> Option<Harness> {
         .expect("settings");
     let state = SocialState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
+        publishing: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

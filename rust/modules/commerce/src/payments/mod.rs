@@ -13,7 +13,6 @@ mod order;
 mod public;
 mod registry;
 mod settle;
-mod state;
 
 use http::StatusCode;
 use serde_json::{Value, json};

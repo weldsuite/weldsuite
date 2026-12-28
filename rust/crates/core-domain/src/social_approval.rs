@@ -30,7 +30,7 @@ fn ids(value: Option<&Value>, sorted: bool) -> Vec<&str> {
 
 /// Whether the update changes what was approved: the text, the media or the
 /// accounts. The time, the campaign and the notes can change freely.
-fn changes_approved_content(data: &Map<String, Value>, existing: &Value) -> bool {
+pub(crate) fn changes_approved_content(data: &Map<String, Value>, existing: &Value) -> bool {
     let text = ["content", "platformContent", "firstComment"]
         .iter()
         .any(|key| {
@@ -84,7 +84,11 @@ fn effect(data: &Map<String, Value>, existing: &Value) -> Effect {
 
 /// Whether the workspace has "Require approval" on
 /// (`workspace_settings.custom_settings.social.defaultApprovalRequired`).
-async fn approval_required(db: &PgPool, clerk_org_id: Option<&str>) -> Result<bool, DbErr> {
+///
+/// # Errors
+///
+/// When the settings cannot be read.
+pub async fn approval_required(db: &PgPool, clerk_org_id: Option<&str>) -> Result<bool, DbErr> {
     let custom: Option<Option<Value>> = workspace_settings::Entity::find()
         .select_only()
         .column(workspace_settings::Column::CustomSettings)
