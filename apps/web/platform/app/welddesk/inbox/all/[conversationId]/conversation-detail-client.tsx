@@ -47,7 +47,7 @@ import { CannedResponsePicker } from '@/components/welddesk/canned-response-pick
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { buildSavedReplyVariables } from '@/app/welddesk/lib/saved-reply-variables';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
 /** Flat (non-`{ data }`-wrapped) response from `/storage/generate-upload-url`. */
@@ -616,7 +616,7 @@ function MessageTimestamp({ message, senderKind }: Readonly<{ message: Conversat
   return (
     <>
       <span className={cn("text-[11px]", TIMESTAMP_CLASS[senderKind])}>
-        {format(new Date(message.createdAt || new Date()), 'h:mm a')}
+        {formatLocalized(new Date(message.createdAt || new Date()), 'p')}
       </span>
       {senderKind === 'agent' && (
         <CheckCheck className="w-4 h-4 text-gray-700" />

@@ -78,7 +78,7 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { Label } from '@weldsuite/ui/components/label';
 import { Calendar as CalendarComponent } from '@weldsuite/ui/components/calendar';
 import { cn } from '@/lib/utils';
-import { format, isToday, isYesterday } from 'date-fns';
+import { isToday, isYesterday } from 'date-fns';
 import { toast } from 'sonner';
 import { mailApi } from '../lib/api-client';
 import { useInboxSend } from '../lib/use-inbox-send';
@@ -1177,7 +1177,7 @@ function EmailCard({ clearCompose, hoverTimeoutRef, hoverTimeoutRefCollapsed, ho
           onClick={() => setIsEmailCollapsed(!isEmailCollapsed)}
           className="text-sm hover:bg-gray-100 dark:hover:bg-accent px-2 py-1 rounded-md transition-colors cursor-pointer"
         >
-          {format(selectedEmail.date ? new Date(selectedEmail.date) : new Date(), 'd MMM, HH:mm')}
+          {formatLocalized(selectedEmail.date ? new Date(selectedEmail.date) : new Date(), 'd MMM, p')}
         </Button>
         {!isEmailCollapsed && (
           <DropdownMenu>
@@ -2391,7 +2391,7 @@ export function InboxClient({
     const emailDate = date ? new Date(date) : new Date();
     
     if (isToday(emailDate)) {
-      return format(emailDate, 'h:mm a');
+      return formatLocalized(emailDate, 'p');
     } else if (isYesterday(emailDate)) {
       return t.common.time.yesterday;
     } else {

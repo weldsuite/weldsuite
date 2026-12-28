@@ -1,4 +1,5 @@
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useState } from 'react';
 import { useRouter } from '@/lib/router';
 import { useLists, useCreateList, useDeleteList } from '@/hooks/queries/use-lists-queries';
@@ -28,7 +29,7 @@ import { plural } from '@/lib/i18n/plural';
 export default function CompanyListsPage() {
   const t = useTranslations();
   const router = useRouter();
-  const { data, isPending } = useLists('company');
+  const { data, isPending, isError, refetch } = useLists('company');
   const create = useCreateList();
   const del = useDeleteList();
   const { confirm, confirmDialog } = useConfirmDialog();
@@ -39,6 +40,13 @@ export default function CompanyListsPage() {
   // `isPending`, not `isLoading`: the latter is false while the persisted
   // query cache restores, which flashed "no lists yet" before they appeared.
   if (isPending) return <CrmCompanyListsSkeleton />;
+  if (isError && !data) {
+    return (
+      <div className="p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
   const lists = data?.data ?? [];
 
   const handleCreate = async () => {

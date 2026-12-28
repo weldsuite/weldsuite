@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useUserPreferences, useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/lib/i18n/provider';
+import { setClockPreference } from '@/lib/i18n/clock';
 import { languages, type Language } from '@/lib/i18n/locales';
 
 /**
@@ -15,6 +16,11 @@ export function PreferencesSync() {
   const { setTheme } = useTheme();
   const { language, setLanguage } = useI18n();
   const hasSynced = useRef(false);
+
+  // Also after a change in Settings: times follow it at once.
+  useEffect(() => {
+    if (preferences) setClockPreference(preferences.timeFormat);
+  }, [preferences]);
 
   useEffect(() => {
     if (!preferences || hasSynced.current) return;
