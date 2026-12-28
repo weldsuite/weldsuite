@@ -5,6 +5,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
 import { cn } from "../lib/utils"
+import { FocusReturnMark, useFocusReturn } from "../hooks/use-focus-return"
 import { useUiLabels } from "../providers/ui-labels-provider"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -50,12 +51,14 @@ function SheetContent({
   children,
   side = "right",
   hideClose = false,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   hideClose?: boolean
 }) {
   const labels = useUiLabels()
+  const { markFocus, returnFocus } = useFocusReturn()
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -74,7 +77,12 @@ function SheetContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
       >
+        <FocusReturnMark onMark={markFocus} />
         {children}
         {!hideClose && (
           <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
