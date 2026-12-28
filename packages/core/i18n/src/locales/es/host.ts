@@ -956,6 +956,8 @@ export const host = {
     importButtonPlural: 'Importar {count} registros',
     skipForNow: 'Omitir por ahora',
     errorScanFailed: 'El escaneo DNS falló',
+    scanFailed: 'No pudimos escanear el DNS de {domain}, así que no sabemos qué registros tiene. Inténtalo de nuevo antes de cambiar los nameservers: un registro que falte en WeldHost deja de funcionar, y eso puede dejar tu sitio web y tu correo sin conexión.',
+    scanAgain: 'Escanear de nuevo',
     errorImportFailed: 'Error al importar los registros',
     importPartialToast: '{imported} importados, {skipped} omitidos, {failed} fallidos. Revisa la página de detalle del dominio.',
     importSuccessSingular: '1 registro importado',

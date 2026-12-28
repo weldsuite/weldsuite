@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/al
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import {
   Globe,
@@ -326,6 +327,8 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
   const [nameservers, setNameservers] = useState<string[]>(initial.nameservers);
 
   const [scannedRecords, setScannedRecords] = useState<ScannedDnsRecord[] | null>(null);
+  // A failed scan is not an empty one: the domain may well have records.
+  const [scanFailed, setScanFailed] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
   const addExternalDomain = useAddExternalDomain();
@@ -338,9 +341,9 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
   const recordKey = (r: ScannedDnsRecord) =>
     `${r.type}|${r.name}|${r.value}|${r.priority ?? ''}`;
 
-  // When we enter the import step, kick off the scan once.
+  // When we enter the import step, kick off the scan once; again after "Try again".
   useEffect(() => {
-    if (step !== 'import' || !domainId || scanDnsRecords.isPending || scannedRecords !== null) {
+    if (step !== 'import' || !domainId || scanDnsRecords.isPending || scannedRecords !== null || scanFailed) {
       return;
     }
     scanDnsRecords.mutateAsync(domainId).then(
@@ -351,10 +354,10 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
       },
       (err: unknown) => {
         toast.error(err instanceof Error ? err.message : tx.errorScanFailed);
-        setScannedRecords([]);
+        setScanFailed(true);
       },
     );
-  }, [step, domainId, scannedRecords, scanDnsRecords, tx.errorScanFailed]);
+  }, [step, domainId, scannedRecords, scanFailed, scanDnsRecords, tx.errorScanFailed]);
 
   // Called by the enter step once the domain is valid.
   const handleReserve = async () => {
@@ -525,7 +528,8 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
       scannedRecords.length > 0 &&
       selectedKeys.size === scannedRecords.length;
     const noneSelected = selectedKeys.size === 0;
-    const scanning = scannedRecords === null || scanDnsRecords.isPending;
+    const scanning = !scanFailed && (scannedRecords === null || scanDnsRecords.isPending);
+    const retryScan = () => setScanFailed(false);
 
     const sections: HostFormSection[] = [
       {
@@ -533,13 +537,19 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
         icon: Database,
         content: (
           <div className="space-y-4">
-            <Alert>
-              <Info className="h-4 w-4" />
-              <AlertTitle>{tx.migrateAlertTitle}</AlertTitle>
-              <AlertDescription>
-                {tx.migrateAlertDescription.replace('{domain}', domainName)}
-              </AlertDescription>
-            </Alert>
+            {!scanning && scannedRecords && scannedRecords.length > 0 && (
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertTitle>{tx.migrateAlertTitle}</AlertTitle>
+                <AlertDescription>
+                  {tx.migrateAlertDescription.replace('{domain}', domainName)}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {scanFailed && (
+              <ErrorState message={tx.scanFailed.replace('{domain}', domainName)} onRetry={retryScan} />
+            )}
 
             {scanning && (
               <div className="flex items-center gap-2 p-4 border rounded-lg text-muted-foreground">
@@ -612,18 +622,20 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
       },
     ];
 
+    let foundText = countText(scannedRecords?.length ?? 0, tx.recordCountSingular, tx.recordCountPlural);
+    if (scanning) foundText = tx.scanning;
+    else if (scanFailed) foundText = tx.errorScanFailed;
+
     const summaryFields: HostSummaryField[] = [
       { label: tx.stepLabel, value: tx.step3 },
       { label: tx.domainLabel, value: domainName },
       {
         label: tx.foundLabel,
-        value: scanning
-          ? tx.scanning
-          : countText(scannedRecords?.length ?? 0, tx.recordCountSingular, tx.recordCountPlural),
+        value: foundText,
       },
       {
         label: tx.selectedLabel,
-        value: scanning ? '—' : `${selectedKeys.size}`,
+        value: scanning || scanFailed ? '—' : `${selectedKeys.size}`,
       },
     ];
 
@@ -633,6 +645,8 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
       tx.importButtonPlural,
     );
     if (noneSelected) importingLabel = tx.skipAndContinue;
+    // Going on without the records is then only the deliberate "Skip for now".
+    if (scanFailed) importingLabel = tx.scanAgain;
     if (importDnsRecords.isPending) {
       importingLabel = (
         <>
@@ -667,7 +681,8 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
         summaryContent={summaryContent}
         onSubmit={(e) => {
           e.preventDefault();
-          handleImport();
+          if (scanFailed) retryScan();
+          else handleImport();
         }}
         isPending={importDnsRecords.isPending || scanning}
         submitText={importingLabel}

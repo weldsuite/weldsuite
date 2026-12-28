@@ -1045,6 +1045,8 @@ export const host = {
       importButtonPlural: 'Importeer {count} records',
       skipForNow: 'Voorlopig overslaan',
       errorScanFailed: 'DNS-scan mislukt',
+      scanFailed: 'We konden de DNS van {domain} niet scannen, dus we weten niet welke records er zijn. Probeer het opnieuw voordat u de nameservers wisselt: een record dat in WeldHost ontbreekt werkt niet meer, en daardoor kunnen uw website en e-mail offline gaan.',
+      scanAgain: 'Opnieuw scannen',
       errorImportFailed: 'Records importeren mislukt',
       importPartialToast: '{imported} geïmporteerd, {skipped} overgeslagen, {failed} mislukt. Controleer de domeindetailpagina.',
       importSuccessSingular: '1 record geïmporteerd',

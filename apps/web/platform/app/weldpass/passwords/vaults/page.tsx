@@ -76,7 +76,7 @@ function VaultsList() {
     {
       id: 'name',
       header: tp('vaults.columns.name'),
-      width: 'flex-1',
+      width: 'flex-1 min-w-[120px]',
       render: (vault) => (
         <span className="block min-w-0">
           <span className="block truncate font-medium">{vaultLabel(vault)}</span>
@@ -91,7 +91,7 @@ function VaultsList() {
     {
       id: 'role',
       header: tp('vaults.columns.role'),
-      width: 'w-[130px]',
+      width: 'w-[130px] shrink-0',
       render: (vault) =>
         vault.role === null ? (
           <Badge variant="warning">{tp('vaults.notAMember')}</Badge>
@@ -102,7 +102,7 @@ function VaultsList() {
     {
       id: 'members',
       header: tp('vaults.columns.members'),
-      width: 'hidden md:block md:w-[90px]',
+      width: 'hidden shrink-0 @[640px]/list:block @[640px]/list:w-[90px]',
       render: (vault) => (
         <span className="text-muted-foreground">
           {vault.kind === 'personal' ? '—' : (vault.memberCount ?? 0)}
@@ -112,7 +112,7 @@ function VaultsList() {
     {
       id: 'items',
       header: tp('vaults.columns.items'),
-      width: 'hidden md:block md:w-[90px]',
+      width: 'hidden shrink-0 @[640px]/list:block @[640px]/list:w-[90px]',
       render: (vault) => (
         <span className="text-muted-foreground">
           {vault.role === null ? '—' : (vault.itemCount ?? 0)}
@@ -122,7 +122,7 @@ function VaultsList() {
     {
       id: 'updated',
       header: tp('vaults.columns.updated'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[860px]/list:block @[860px]/list:w-[200px]',
       render: (vault) => (
         <span className="whitespace-nowrap text-sm tabular-nums">
           {formatDateTime(vault.updatedAt)}

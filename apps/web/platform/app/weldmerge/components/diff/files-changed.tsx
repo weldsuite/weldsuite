@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FileDiff as FileIcon } from 'lucide-react';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import type { MergePullRequestFile, MergeReviewThread } from '@weldsuite/app-api-client/schemas/weldmerge-review';
@@ -9,7 +10,8 @@ import { cn } from '@weldsuite/ui/lib/utils';
 import { useMergePullRequestFiles, useMergePullRequestThreads } from '@/hooks/queries/use-weldmerge-review-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { fill } from '../../lib/format';
-import { splitPath } from '../../lib/diff';
+import { anchorKey, commentAnchor, parsePatch, splitPath } from '../../lib/diff';
+import { DraftCard } from './draft-card';
 import { FileDiff, type DraftComment } from './file-diff';
 
 interface FilesChangedProps {
@@ -61,6 +63,20 @@ export function FilesChanged({ pullRequestId, canReview, drafts, onAddDraft, onC
     return map;
   }, [threads.data]);
 
+  // Pending comments whose line left the diff: new commits came in since they
+  // were written. No line shows them, so they are listed above the files.
+  const unplaced = useMemo(() => {
+    if (!files.data || drafts.length === 0) return [];
+    const places = new Set<string>();
+    for (const file of files.data) {
+      for (const line of parsePatch(file.patch).flatMap((hunk) => hunk.lines)) {
+        const anchor = commentAnchor(line);
+        if (anchor) places.add(anchorKey(file.path, anchor.side, anchor.line));
+      }
+    }
+    return drafts.filter((draft) => !places.has(anchorKey(draft.path, draft.side, draft.line)));
+  }, [files.data, drafts]);
+
   const goTo = (path: string) => {
     setActive(path);
     document.getElementById(`file-${path}`)?.scrollIntoView?.({ block: 'start' });
@@ -92,9 +108,22 @@ export function FilesChanged({ pullRequestId, canReview, drafts, onAddDraft, onC
       </div>
     );
   }
+
+  const unplacedDrafts = unplaced.length > 0 && (
+    <section aria-label={tm.reviewing.draft.unplacedTitle} className="space-y-2">
+      <InfoBanner variant="warning" title={tm.reviewing.draft.unplacedTitle}>
+        {tm.reviewing.draft.unplacedDescription}
+      </InfoBanner>
+      {unplaced.map((draft) => (
+        <DraftCard key={draft.id} draft={draft} onRemove={onRemoveDraft} showPlace />
+      ))}
+    </section>
+  );
+
   if (files.data.length === 0) {
     return (
-      <div className="p-4">
+      <div className="space-y-4 p-4">
+        {unplacedDrafts}
         <EmptyState icon={FileIcon} title={tf.empty} description={tf.emptyDescription} />
       </div>
     );
@@ -156,6 +185,7 @@ export function FilesChanged({ pullRequestId, canReview, drafts, onAddDraft, onC
       </nav>
 
       <div className="min-w-0 flex-1 space-y-4 p-4 @3xl:overflow-y-auto">
+        {unplacedDrafts}
         {visible.map((file) => (
           <FileDiff
             key={file.path}

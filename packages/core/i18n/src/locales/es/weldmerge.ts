@@ -658,6 +658,8 @@ export const weldmerge = {
       cancel: 'Cancelar',
       pending: 'Pendiente',
       remove: 'Quitar borrador',
+      unplacedTitle: 'Comentarios pendientes en líneas que cambiaron',
+      unplacedDescription: 'El pull request cambió después de que los escribieras y sus líneas ya no están en el diff. Copia lo que aún necesites y quítalos; si no, el proveedor puede rechazar la revisión.',
     },
     conversation: {
       heading: 'Conversaciones',

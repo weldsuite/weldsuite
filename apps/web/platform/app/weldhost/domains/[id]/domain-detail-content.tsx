@@ -289,11 +289,11 @@ export function DomainDetailContent({
 
   // ---- EntityList config for the DNS records tab ----
   const dnsHeaderColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'type', header: td.type, width: 'w-[80px]' },
-    { id: 'name', header: td.name, width: 'flex-1 min-w-0' },
-    { id: 'value', header: td.value, width: 'flex-1 min-w-0' },
-    { id: 'ttl', header: td.ttl, width: 'w-[80px]' },
-    { id: 'status', header: td.status, width: 'w-[160px]' },
+    { id: 'type', header: td.type, width: 'w-[80px] shrink-0' },
+    { id: 'name', header: td.name, width: 'hidden flex-1 min-w-0 @[760px]/list:block' },
+    { id: 'value', header: td.value, width: 'hidden flex-1 min-w-0 @[760px]/list:block' },
+    { id: 'ttl', header: td.ttl, width: 'flex-1 @[760px]/list:w-[80px] @[760px]/list:flex-none' },
+    { id: 'status', header: td.status, width: 'w-[70px] shrink-0' },
   ], [td]);
 
   const dnsFilterConfigs: FilterConfig[] = useMemo(() => [
@@ -397,7 +397,10 @@ export function DomainDetailContent({
     return (
       <div
         key={record.id}
-        className="flex items-center gap-4 px-4 py-3 border-b border-border/70 group hover:bg-muted/50"
+        // One line per record where all five columns fit. In a narrower list the
+        // type, TTL and actions share the first line, with the name and the value
+        // in full on lines of their own.
+        className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-border/70 px-4 py-3 hover:bg-muted/50 @[760px]/list:flex-nowrap"
       >
         {/* Type */}
         <div className="w-[80px] flex-shrink-0">
@@ -407,9 +410,15 @@ export function DomainDetailContent({
         </div>
 
         {/* Name */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium font-mono text-foreground truncate">{record.name}</span>
+        <div className="order-3 min-w-0 basis-full @[760px]/list:order-none @[760px]/list:flex-1 @[760px]/list:basis-0">
+          {/* The label goes to the next line rather than over the value. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span
+              className="min-w-0 max-w-full break-all font-mono text-sm font-medium text-foreground @[760px]/list:truncate"
+              title={record.name}
+            >
+              {record.name}
+            </span>
             {locked && (
               <span
                 className={cn(
@@ -424,23 +433,28 @@ export function DomainDetailContent({
             )}
           </div>
           {locked && (
-            <p className="text-xs text-muted-foreground mt-1 truncate">{lockReasons[0]}</p>
+            <p className="mt-1 text-xs text-muted-foreground @[760px]/list:truncate">{lockReasons[0]}</p>
           )}
         </div>
 
         {/* Value */}
-        <div className="flex-1 min-w-0">
-          <span className="text-sm text-muted-foreground font-mono truncate block">{record.value}</span>
+        <div className="order-4 min-w-0 basis-full @[760px]/list:order-none @[760px]/list:flex-1 @[760px]/list:basis-0">
+          <span
+            className="block break-all font-mono text-sm text-muted-foreground @[760px]/list:truncate"
+            title={record.value}
+          >
+            {record.value}
+          </span>
           {record.priority !== null && record.priority !== undefined && (
             <span className="text-xs text-muted-foreground">{td.priority}: {record.priority}</span>
           )}
         </div>
 
         {/* TTL */}
-        <div className="w-[80px] flex-shrink-0 text-sm text-muted-foreground">{record.ttl}s</div>
+        <div className="order-1 flex-1 text-sm text-muted-foreground @[760px]/list:order-none @[760px]/list:w-[80px] @[760px]/list:flex-none">{record.ttl}s</div>
 
         {/* Actions */}
-        <div className="w-[160px] flex-shrink-0 flex items-center justify-end gap-1">
+        <div className="order-2 flex shrink-0 items-center justify-end gap-1 @[760px]/list:order-none @[760px]/list:w-[126px]">
           {canManageDns && (
             <>
               <Button
@@ -665,52 +679,54 @@ export function DomainDetailContent({
                     </form>
                   )}
 
-                  <EntityList<HostDnsRecord>
-                    items={dnsRecords}
-                    isLoading={false}
-                    error={null}
-                    headerColumns={dnsHeaderColumns}
-                    filters={dnsFilterConfigs}
-                    maxFilters={3}
-                    applyFilters={dnsApplyFilters}
-                    renderRow={renderDnsRow}
-                    searchPlaceholder={td.searchDnsRecords}
-                    searchFields={['name', 'value', 'type']}
-                    emptyStateClassName="pb-24"
-                    createButton={
-                      canManageDns
-                        ? {
-                            label: td.addRecord,
-                            onClick: () => { setEditingRecordId(null); setShowAddRecord(true); },
-                          }
-                        : undefined
-                    }
-                    emptyState={{
-                      icon: (
-                        <EmptyStateIllustration>
-                          <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="22" y="32" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
-                            <rect x="22" y="52" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
-                            <rect x="22" y="72" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
-                            <circle cx="32" cy="39" r="2.5" className="fill-gray-300 dark:fill-white/30" />
-                            <circle cx="32" cy="59" r="2.5" className="fill-gray-300 dark:fill-white/30" />
-                            <circle cx="32" cy="79" r="2.5" className="fill-gray-300 dark:fill-white/30" />
-                          </svg>
-                        </EmptyStateIllustration>
-                      ),
-                      title: td.noDnsRecordsTitle,
-                      description: canManageDns
-                        ? td.noDnsRecordsDescription
-                        : td.noDnsRecordsNoZone,
-                      action: canManageDns
-                        ? { label: td.addRecord, onClick: () => { setEditingRecordId(null); setShowAddRecord(true); } }
-                        : undefined,
-                    }}
-                    noResultsState={{
-                      title: td.noMatchingRecordsTitle,
-                      description: td.noMatchingRecordsDescription,
-                    }}
-                  />
+                  <div className="@container/list w-full min-w-0">
+                    <EntityList<HostDnsRecord>
+                      items={dnsRecords}
+                      isLoading={false}
+                      error={null}
+                      headerColumns={dnsHeaderColumns}
+                      filters={dnsFilterConfigs}
+                      maxFilters={3}
+                      applyFilters={dnsApplyFilters}
+                      renderRow={renderDnsRow}
+                      searchPlaceholder={td.searchDnsRecords}
+                      searchFields={['name', 'value', 'type']}
+                      emptyStateClassName="pb-24"
+                      createButton={
+                        canManageDns
+                          ? {
+                              label: td.addRecord,
+                              onClick: () => { setEditingRecordId(null); setShowAddRecord(true); },
+                            }
+                          : undefined
+                      }
+                      emptyState={{
+                        icon: (
+                          <EmptyStateIllustration>
+                            <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <rect x="22" y="32" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
+                              <rect x="22" y="52" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
+                              <rect x="22" y="72" width="76" height="14" rx="3" className="fill-white dark:fill-white/[0.03] stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
+                              <circle cx="32" cy="39" r="2.5" className="fill-gray-300 dark:fill-white/30" />
+                              <circle cx="32" cy="59" r="2.5" className="fill-gray-300 dark:fill-white/30" />
+                              <circle cx="32" cy="79" r="2.5" className="fill-gray-300 dark:fill-white/30" />
+                            </svg>
+                          </EmptyStateIllustration>
+                        ),
+                        title: td.noDnsRecordsTitle,
+                        description: canManageDns
+                          ? td.noDnsRecordsDescription
+                          : td.noDnsRecordsNoZone,
+                        action: canManageDns
+                          ? { label: td.addRecord, onClick: () => { setEditingRecordId(null); setShowAddRecord(true); } }
+                          : undefined,
+                      }}
+                      noResultsState={{
+                        title: td.noMatchingRecordsTitle,
+                        description: td.noMatchingRecordsDescription,
+                      }}
+                    />
+                  </div>
                 </div>
               )}
 
