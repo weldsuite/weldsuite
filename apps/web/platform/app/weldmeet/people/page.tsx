@@ -21,7 +21,7 @@ const pageSize = 50;
 
 export default function MeetPeoplePage() {
   const navLabels = getTranslations('navigation').moduleSidebar.weldmeet;
-  useBreadcrumbs([{ label: navLabels.people }]);
+  useBreadcrumbs([{ label: 'WeldMeet', href: '/weldmeet' }, { label: navLabels.people }]);
   const {
     data: infiniteData,
     isLoading,

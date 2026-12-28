@@ -44,8 +44,8 @@ export function DocHeader({
   // Where these do not fit side by side (a phone, a narrow window) the menus go on a second row, so none is hidden.
   // `/editor` is the editor's own width (DocEditor), not the window's.
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-border bg-background px-3 @3xl/editor:h-[53px] @3xl/editor:flex-nowrap md:px-4">
-      <div className="flex h-[52px] min-w-0 flex-1 items-center gap-1 @3xl/editor:min-w-32">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-border bg-background px-3 @5xl/editor:h-[53px] @5xl/editor:flex-nowrap md:px-4">
+      <div className="flex h-[52px] min-w-0 flex-1 items-center gap-1 @5xl/editor:min-w-32">
         <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
           <Link to={preview ? '/preview/welddocs' : '/welddocs'} aria-label={t.welddocs.home.backHome} title={t.welddocs.home.backHome}>
             <ChevronLeft className="!size-[18px]" />
@@ -76,7 +76,7 @@ export function DocHeader({
         <StatusLabel status={status} />
       </div>
       {/* The menus come first on the right, before the buttons; on their own row they wrap in a language with long names. */}
-      {menus && <div className="order-last -mx-1 flex min-w-0 basis-full items-center pb-1.5 @3xl/editor:order-none @3xl/editor:mx-0 @3xl/editor:shrink-0 @3xl/editor:basis-auto @3xl/editor:pb-0">{menus}</div>}
+      {menus && <div className="order-last -mx-1 flex min-w-0 basis-full items-center pb-1.5 @5xl/editor:order-none @5xl/editor:mx-0 @5xl/editor:shrink-0 @5xl/editor:basis-auto @5xl/editor:pb-0">{menus}</div>}
       <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
   );

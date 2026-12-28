@@ -1,5 +1,4 @@
 import { toast } from 'sonner';
-import { isCollapsed } from '@weldsuite/docs-engine';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { useI18n } from '@/lib/i18n/provider';
 import type { DocController } from './model/doc-controller';
@@ -18,7 +17,7 @@ export function DocContextMenu({ controller, at, onClose }: { controller: DocCon
   const tm = t.welddocs.menu;
   const te = t.welddocs.editor;
   const ro = controller.readOnly;
-  const hasSelection = !isCollapsed(controller.selection);
+  const hasSelection = controller.hasSelection;
 
   const clipboard = async (kind: 'cut' | 'copy' | 'paste') => {
     try {

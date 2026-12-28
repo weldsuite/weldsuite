@@ -41,6 +41,5 @@ export function summarizeExecutions(counts: ExecutionCounts) {
     successfulExecutions: counts.completed,
     failedExecutions: counts.failed,
     inProgressExecutions: counts.running + counts.queued,
-    successRate: counts.total > 0 ? Math.round((counts.completed / counts.total) * 1000) / 10 : 0,
   };
 }

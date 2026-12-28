@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { format } from 'date-fns';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
 
@@ -194,3 +195,92 @@ describe('CalendarView, header and new event', () => {
     await waitFor(() => expect(Number.parseFloat(card.style.top)).toBeLessThanOrEqual(20));
   });
 });
+
+describe('CalendarView, the block of the event being made', () => {
+  const HOUR = 48;
+  const at = (day: number, hour: number, minute = 0) => new Date(2026, 9, day, hour, minute);
+  let offsetHeight: PropertyDescriptor | undefined;
+
+  beforeEach(() => {
+    offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => HOUR });
+  });
+  afterEach(() => {
+    if (offsetHeight) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', offsetHeight);
+  });
+
+  const column = (container: HTMLElement, day: number) => {
+    const col = container.querySelector<HTMLElement>(`[data-day-col="${format(at(day, 0), 'yyyy-MM-dd')}"]`);
+    if (!col) throw new Error(`no column for the ${day}th`);
+    return col;
+  };
+  /** The unsaved block in a column, if it has one. */
+  const blockIn = (col: HTMLElement) => within(col).queryByText('(No title)')?.closest<HTMLElement>('[role="presentation"]') ?? null;
+  const hoursOf = (block: HTMLElement) => [parseFloat(block.style.top) / HOUR, parseFloat(block.style.height) / HOUR];
+
+  async function setup(view = 'week') {
+    const { container } = renderView(view);
+    await screen.findByText('Supplier visit');
+    fireEvent.click(screen.getByRole('button', { name: /new event/i }));
+    await screen.findByPlaceholderText(/title/i);
+    const col = [...container.querySelectorAll<HTMLElement>('[data-day-col]')].find((el) => blockIn(el));
+    const block = col && blockIn(col);
+    if (!col || !block) throw new Error('no block');
+    return { container, col, block };
+  }
+
+  it('moves to the day and time it is dragged to', async () => {
+    const { container, block } = await setup();
+    const [top, height] = hoursOf(block);
+    const target = column(container, 9);
+    document.elementFromPoint = () => target;
+    fireEvent.mouseDown(block, { button: 0, clientX: 0, clientY: top * HOUR });
+    fireEvent.mouseMove(window, { clientX: 1, clientY: top * HOUR });
+    expect(blockIn(target)).toBeNull();
+    fireEvent.mouseMove(window, { clientX: 60, clientY: 8 * HOUR });
+    fireEvent.mouseUp(window);
+    await screen.findByPlaceholderText(/title/i);
+    const moved = blockIn(target);
+    expect(moved && hoursOf(moved)).toEqual([8, height]);
+  });
+
+  it('is made longer by its bottom edge and earlier by its top edge', async () => {
+    const { col, block } = await setup();
+    const [top, height] = hoursOf(block);
+    const edges = () => blockIn(col)?.querySelectorAll('.cursor-ns-resize') ?? [];
+
+    fireEvent.mouseDown(edges()[1], { button: 0, clientY: (top + height) * HOUR });
+    fireEvent.mouseMove(window, { clientY: (top + height + 1) * HOUR });
+    fireEvent.mouseUp(window);
+    await screen.findByPlaceholderText(/title/i);
+    expect(hoursOf(blockIn(col)!)).toEqual([top, height + 1]);
+
+    fireEvent.mouseDown(edges()[0], { button: 0, clientY: top * HOUR });
+    fireEvent.mouseMove(window, { clientY: (top - 1) * HOUR });
+    fireEvent.mouseUp(window);
+    await screen.findByPlaceholderText(/title/i);
+    expect(hoursOf(blockIn(col)!)).toEqual([top - 1, height + 2]);
+  });
+
+  it('leaves the grid for the all-day row when the event takes the whole day', async () => {
+    const { col } = await setup();
+    // The "when" row of the card opens its fields.
+    fireEvent.click(screen.getByRole('button', { name: /Wednesday, Oct 7/ }));
+    fireEvent.click(await screen.findByRole('switch', { name: 'All day' }));
+    await waitFor(() => expect(blockIn(col)).toBeNull());
+  });
+
+  it('follows a time typed in the card', async () => {
+    const { col, block } = await setup();
+    const [, height] = hoursOf(block);
+    fireEvent.click(screen.getByRole('button', { name: /Wednesday, Oct 7/ }));
+    fireEvent.change(await screen.findByLabelText('Start'), { target: { value: '06:30' } });
+    await waitFor(() => expect(hoursOf(blockIn(col)!)).toEqual([6.5, height]));
+  });
+
+  it.each(['day', '4day'])('shows in the %s view too', async (view) => {
+    const { block } = await setup(view);
+    expect(block).toBeInTheDocument();
+  });
+});
+

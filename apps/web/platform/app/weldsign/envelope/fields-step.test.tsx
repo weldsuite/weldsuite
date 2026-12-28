@@ -258,3 +258,35 @@ describe('fields step on a request', () => {
     });
   });
 });
+
+describe('fields with the keyboard', () => {
+  const field = { id: 'fld_1', documentId: doc.id, recipientId: ann.id, type: 'signature', page: 0, x: 100, y: 100, width: 160, height: 40, required: true, label: null } as unknown as SignFieldDto;
+  const box = () => within(screen.getByTestId('page')).getByRole('button', { name: tf.types.signature });
+  const place = () => ({ left: Number.parseFloat(box().style.left), top: Number.parseFloat(box().style.top), width: Number.parseFloat(box().style.width) });
+
+  it('moves with the arrow keys, and resizes with Shift', () => {
+    renderStep(detail({ recipientList: [ann], fields: [field] }));
+    const before = place();
+    fireEvent.keyDown(box(), { key: 'ArrowRight' });
+    expect(place().left).toBeGreaterThan(before.left);
+    fireEvent.keyDown(box(), { key: 'ArrowUp' });
+    expect(place().top).toBeLessThan(before.top);
+    fireEvent.keyDown(box(), { key: 'ArrowRight', shiftKey: true });
+    expect(place().width).toBeGreaterThan(before.width);
+    expect(screen.getByText(tf.keyboardHint)).toBeInTheDocument();
+  });
+
+  it('stays put when the request can no longer be changed', () => {
+    renderStep(detail({ recipientList: [ann], fields: [field] }), false);
+    const before = place();
+    fireEvent.keyDown(box(), { key: 'ArrowRight' });
+    expect(place()).toEqual(before);
+  });
+
+  it('is placed from a button under the page, and has the focus then', async () => {
+    renderStep(detail({ recipientList: [ann] }));
+    await userEvent.click(screen.getByRole('button', { name: tf.types.signature }));
+    await userEvent.click(screen.getByRole('button', { name: 'Place on page 1' }));
+    expect(box()).toHaveFocus();
+  });
+});

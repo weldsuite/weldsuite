@@ -14,6 +14,7 @@ import {
 } from '@weldsuite/app-api-client/schemas/weldmerge-security';
 import { KpiCardLink } from '@/components/kpi-card-link';
 import { useMergeSecurityOverview } from '@/hooks/queries/use-merge-security-queries';
+import { formatMediumDate } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter } from '@/lib/router';
 import { fill, relativeTime } from '../lib/format';
@@ -179,7 +180,7 @@ function SecurityOverview() {
           />
         </KpiGrid>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <SectionCard title={to.repositories} description={to.repositoriesHint} contentClassName="px-0 pb-0">
             {data.repositories.length === 0 ? (
               <div className="px-6 pb-6">
@@ -246,7 +247,7 @@ function SecurityOverview() {
                 {scanning.maxRepositories > 0
                   ? fill(to.scannedRepositories, { count: scanning.scannedRepositories, max: scanning.maxRepositories })
                   : fill(to.scannedRepositoriesUnlimited, { count: scanning.scannedRepositories })}
-                {scanning.vulndb && ` · ${fill(to.vulndbVersion, { date: new Date(scanning.vulndb.refreshedAt).toLocaleDateString(language) })}`}
+                {scanning.vulndb && ` · ${fill(to.vulndbVersion, { date: formatMediumDate(scanning.vulndb.refreshedAt, language) })}`}
               </p>
             </SectionCard>
           </div>

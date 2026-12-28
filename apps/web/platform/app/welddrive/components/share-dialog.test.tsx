@@ -125,7 +125,7 @@ async function choose(user: ReturnType<typeof userEvent.setup>, select: string, 
 describe('what the share dialog shares', () => {
   it('shows who has access, with the general access and the link', () => {
     open();
-    expect(dialog().getByRole('heading', { name: ts.title })).toBeInTheDocument();
+    expect(dialog().getByRole('heading', { name: 'Share “Plan”' })).toBeInTheDocument();
     expect(dialog().getByText('Ada Byron')).toBeInTheDocument();
     expect(dialog().getByText(ts.youSuffix)).toBeInTheDocument();
     expect(dialog().getByRole('combobox', { name: ts.generalAccess })).toHaveTextContent(ts.generalAccessOptions.restricted);
@@ -136,7 +136,7 @@ describe('what the share dialog shares', () => {
 
   it('names a folder as one', () => {
     open({ kind: 'folder', folder: { id: 'fld_1', name: 'Finance' } as DriveFolder });
-    expect(dialog().getByRole('heading', { name: ts.titleFolder })).toBeInTheDocument();
+    expect(dialog().getByRole('heading', { name: 'Share “Finance”' })).toBeInTheDocument();
     expect(dialog().getByText(ts.descriptionFolder)).toBeInTheDocument();
     expect(state.asked.at(-1)).toEqual({ kind: 'folder', id: 'fld_1' });
   });

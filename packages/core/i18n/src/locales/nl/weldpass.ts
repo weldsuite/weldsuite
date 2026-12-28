@@ -379,6 +379,7 @@ export const weldpass = {
       typeLocked: 'Het soort kan niet meer worden gewijzigd nadat het item is aangemaakt.',
       vault: 'Kluis',
       sharedVaultHint: 'Iedereen in deze kluis kan dit item zien.',
+      tooLong: 'Gebruik maximaal {max} tekens.',
       titleRequired: 'Vul een titel in.',
       totpHint: 'Plak de installatiesleutel (base32) of de otpauth://-link van de site.',
       saveFailed: 'Dit item kon niet worden opgeslagen.',
@@ -686,6 +687,7 @@ export const weldpass = {
     health: {
       title: 'Wachtwoordgezondheid',
       subtitle: 'Gelekte, zwakke, hergebruikte en oude wachtwoorden in je kluizen. Hier wordt nergens een wachtwoord getoond.',
+      emptyTitle: 'Nog niets te controleren',
       loadFailed: 'Het rapport kon niet worden geladen.',
       emptyDescription: 'Voeg logins met een wachtwoord toe en ze worden hier gecontroleerd.',
       goToPasswords: 'Naar wachtwoorden',
@@ -695,6 +697,7 @@ export const weldpass = {
       weak: 'Zwak',
       reused: 'Hergebruikt',
       old: 'Oud',
+      healthyTitle: 'Niets heeft aandacht nodig',
       allHealthy: 'Alle wachtwoorden zien er in orde uit.',
       changed: 'Gewijzigd',
       issues: {

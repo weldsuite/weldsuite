@@ -36,7 +36,8 @@ import { PresentControls, usePresentation } from './present';
 import { SavedColorsContext, type SavedColors } from './swatches';
 import { buildTemplate, TemplatesDialog } from './templates-dialog';
 import { Toolbar, UndoRedo } from './toolbar';
-import { Divider, ScrollFade } from './ui';
+import { Divider } from './ui';
+import { ScrollFade } from '@/components/shared/scroll-fade';
 import { BoardCanvas } from './view/board-canvas';
 import type { RenderLive } from './view/live-layer';
 

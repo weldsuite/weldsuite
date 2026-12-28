@@ -154,6 +154,8 @@ export function Toolbar({ controller: c, onImage, onFile, onTemplates, onRecords
             active={tool === 'sticky'}
             dragTool="sticky"
             trigger={<StickyNote style={{ color: tool === 'sticky' ? undefined : '#ca8a04' }} />}
+            // Ready to place in the colour used last; the list is only for another one.
+            onOpenChange={(open) => open && c.setTool('sticky')}
           >
             {(close) => (
               <Swatches
