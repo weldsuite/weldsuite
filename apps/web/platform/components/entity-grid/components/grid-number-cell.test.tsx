@@ -24,7 +24,7 @@ interface Row {
 }
 const columns: GridColumnDef<Row>[] = [
   { id: 'name', name: 'Name', type: 'company', width: 200, visible: true, getValue: (r) => r.name },
-  { id: 'size', name: 'Size', type: 'number', width: 150, visible: true, getValue: (r) => r.size },
+  { id: 'size', name: 'Size', type: 'number', width: 150, visible: true, getValue: (r) => r.size, setValue: (r, size) => ({ ...r, size: size as number | null }) },
 ];
 const config: EntityGridConfig<Row> = {
   entityName: 'Company',
@@ -75,7 +75,7 @@ describe('a number cell', () => {
     await userEvent.clear(input);
     await userEvent.type(input, '{Enter}');
     await waitFor(() => expect(update).toHaveBeenCalled());
-    expect(update.mock.calls[0]).toContain(null);
+    expect(update.mock.calls[0]).toContainEqual(expect.objectContaining({ size: null }));
   });
 
   it('still takes a 0', async () => {
@@ -83,7 +83,7 @@ describe('a number cell', () => {
     await userEvent.clear(input);
     await userEvent.type(input, '0{Enter}');
     await waitFor(() => expect(update).toHaveBeenCalled());
-    expect(update.mock.calls[0]).toContain(0);
+    expect(update.mock.calls[0]).toContainEqual(expect.objectContaining({ size: 0 }));
   });
 });
 
