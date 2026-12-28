@@ -1,8 +1,15 @@
 import { Fragment } from 'react';
 
 const WEB_ADDRESS = /(https?:\/\/[^\s<>"]+)/gi;
-/** Punctuation after an address that belongs to the sentence, not to the address. */
-const TRAILING_PUNCTUATION = /[.,;:!?)\]'"]+$/;
+/** Punctuation that, after an address, belongs to the sentence and not to the address. */
+const SENTENCE_PUNCTUATION = '.,;:!?)]\'"';
+
+/** The address without the punctuation of the sentence behind it. */
+function trimAddress(address: string): string {
+  let end = address.length;
+  while (end > 0 && SENTENCE_PUNCTUATION.includes(address.charAt(end - 1))) end -= 1;
+  return address.slice(0, end);
+}
 
 /** Plain text in which web addresses are links. Line breaks are the caller's (`whitespace-pre-line`). */
 export function LinkifiedText({ text }: Readonly<{ text: string }>) {
@@ -14,8 +21,8 @@ export function LinkifiedText({ text }: Readonly<{ text: string }>) {
         const key = offset;
         offset += part.length;
         if (index % 2 === 0) return <Fragment key={key}>{part}</Fragment>;
-        const rest = TRAILING_PUNCTUATION.exec(part)?.[0] ?? '';
-        const url = rest ? part.slice(0, -rest.length) : part;
+        const url = trimAddress(part);
+        const rest = part.slice(url.length);
         return (
           <Fragment key={key}>
             <a

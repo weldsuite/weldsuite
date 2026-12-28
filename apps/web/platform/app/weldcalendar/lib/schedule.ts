@@ -61,7 +61,7 @@ export function formatEventTimeRange(start: Date, end: Date | null, timeFormat: 
 
 /** `formatEventTimeRange` for a block on the time grid, where the width is scarce. */
 export function formatBlockTimeRange(start: Date, end: Date | null, timeFormat: TimeFormat): string {
-  if (!end || !(end.getTime() > start.getTime())) return formatClock(start, timeFormat);
+  if (!end || Number.isNaN(end.getTime()) || end.getTime() <= start.getTime()) return formatClock(start, timeFormat);
   return formatClockRangeShort(start, end, timeFormat);
 }
 
