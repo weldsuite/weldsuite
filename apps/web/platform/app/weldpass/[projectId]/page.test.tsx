@@ -80,7 +80,7 @@ describe('WeldPass project secrets', () => {
   beforeEach(() => {
     state.refetch = vi.fn();
     state.reveal = vi.fn().mockResolvedValue({ ...SECRET, value: 'old-value' });
-    state.secrets = { data: [SECRET], isLoading: false, error: null, refetch: state.refetch };
+    state.secrets = { data: [SECRET], isLoading: false, error: null, isLoadingError: false, refetch: state.refetch };
   });
 
   async function revealOld() {
@@ -117,7 +117,7 @@ describe('WeldPass project secrets', () => {
   });
 
   it('says loading failed, with a retry, instead of that the environment is empty', () => {
-    state.secrets = { data: undefined, isLoading: false, error: new Error('boom'), refetch: state.refetch };
+    state.secrets = { data: undefined, isLoading: false, error: new Error('boom'), isLoadingError: true, refetch: state.refetch };
     renderWithProviders(<WeldPassProjectPage />);
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -128,7 +128,7 @@ describe('WeldPass project secrets', () => {
   });
 
   it('still offers the import for an environment that is empty', () => {
-    state.secrets = { data: [], isLoading: false, error: null, refetch: state.refetch };
+    state.secrets = { data: [], isLoading: false, error: null, isLoadingError: false, refetch: state.refetch };
     renderWithProviders(<WeldPassProjectPage />);
     expect(screen.getByText(ts.emptyTitle)).toBeInTheDocument();
     expect(screen.getAllByText(ts.importEnv).length).toBeGreaterThan(0);

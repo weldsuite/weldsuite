@@ -6,7 +6,7 @@
  * sits in the query cache or a network log just because someone opened the page.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Check, Copy, Download, Eye, EyeOff, History, KeyRound, SearchX, Upload } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -57,6 +57,32 @@ interface RevealedValue {
   version: number;
 }
 
+/** The values shown on screen, by secret. Switching environments drops them all. */
+function useRevealedValues(environmentId: string) {
+  const [revealed, setRevealed] = useState<Record<string, RevealedValue>>({});
+
+  useEffect(() => {
+    setRevealed({});
+  }, [environmentId]);
+
+  return {
+    /** The revealed value, unless the secret has a newer one by now. */
+    shownValue: (secret: WeldPassSecret): string | undefined => {
+      const shown = revealed[secret.id];
+      return shown && shown.version >= secret.version ? shown.value : undefined;
+    },
+    showValue: (secretId: string, value: RevealedValue) =>
+      setRevealed((current) => ({ ...current, [secretId]: value })),
+    hideValue: (secretId: string) =>
+      setRevealed((current) => {
+        const next = { ...current };
+        delete next[secretId];
+        return next;
+      }),
+    hideAll: () => setRevealed({}),
+  };
+}
+
 export default function WeldPassProjectPage() {
   const t = useTranslations();
   const { can } = usePermissions();
@@ -76,17 +102,17 @@ export default function WeldPassProjectPage() {
     data: secrets,
     isLoading: secretsLoading,
     error: secretsError,
+    // Not the same as an empty environment: the secrets are there, unread.
+    isLoadingError: secretsFailed,
     refetch: refetchSecrets,
   } = useWeldPassSecrets(projectId, environmentId || undefined);
-  // Not the same as an empty environment: the secrets are there, unread.
-  const secretsFailed = Boolean(secretsError) && !secrets;
 
   const reveal = useRevealer(projectId, environmentId);
   const deleteSecret = useDeleteWeldPassSecret(projectId, environmentId);
   const exportEnvironment = useExportWeldPassEnvironment(projectId, environmentId);
 
   const [query, setQuery] = useState('');
-  const [revealed, setRevealed] = useState<Record<string, RevealedValue>>({});
+  const { shownValue, showValue, hideValue, hideAll } = useRevealedValues(environmentId);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [autoSync, setAutoSync] = useState<WeldPassAutoSyncOutcome[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
@@ -103,29 +129,11 @@ export default function WeldPassProjectPage() {
   }, [secrets, query]);
   const isSearchMiss = visibleSecrets.length === 0 && (secrets?.length ?? 0) > 0;
 
-  // Switching environments must not carry revealed values across.
-  useEffect(() => {
-    setRevealed({});
-  }, [environmentId]);
-
   const canWrite = can('secrets:create') || can('secrets:manage');
+  const canImport = canWrite && !secretsFailed;
   const canUpdate = can('secrets:update') || can('secrets:manage');
   const canDelete = can('secrets:delete') || can('secrets:manage');
   const canReveal = can('secrets:reveal');
-
-  /** The revealed value, unless the secret has a newer one by now. */
-  function shownValue(secret: WeldPassSecret): string | undefined {
-    const shown = revealed[secret.id];
-    return shown && shown.version >= secret.version ? shown.value : undefined;
-  }
-
-  function hideValue(secretId: string) {
-    setRevealed((current) => {
-      const next = { ...current };
-      delete next[secretId];
-      return next;
-    });
-  }
 
   async function toggleReveal(secret: WeldPassSecret) {
     if (shownValue(secret) !== undefined) {
@@ -135,10 +143,7 @@ export default function WeldPassProjectPage() {
     setFailure(null);
     try {
       const result = await reveal.mutateAsync(secret.id);
-      setRevealed((current) => ({
-        ...current,
-        [secret.id]: { value: result.value, version: result.version },
-      }));
+      showValue(secret.id, { value: result.value, version: result.version });
     } catch (err) {
       setFailure(errorMessage(err, t('weldpass.secrets.revealFailed')));
     }
@@ -262,7 +267,7 @@ export default function WeldPassProjectPage() {
         actionButtons: (
           <>
             {environmentSelect('md:hidden')}
-            {canWrite && !secretsFailed && (
+            {canImport && (
               <Button
                 variant="outline"
                 size="sm"
@@ -299,13 +304,11 @@ export default function WeldPassProjectPage() {
         </div>
       )}
 
-      {secretsFailed ? (
-        <ErrorState
-          className="m-4"
-          message={errorMessage(secretsError, t('weldpass.secrets.loadFailed'))}
-          onRetry={() => void refetchSecrets()}
-        />
-      ) : (
+      <LoadedSecrets
+        failed={secretsFailed}
+        message={errorMessage(secretsError, t('weldpass.secrets.loadFailed'))}
+        onRetry={() => void refetchSecrets()}
+      >
         <PanelEntityList<WeldPassSecret>
           items={visibleSecrets}
           isLoading={secretsLoading}
@@ -334,7 +337,7 @@ export default function WeldPassProjectPage() {
                 }
           }
         />
-      )}
+      </LoadedSecrets>
 
       {dialog?.kind === 'create' && (
         <SecretDialog
@@ -368,7 +371,7 @@ export default function WeldPassProjectPage() {
           environmentId={environmentId}
           onClose={() => setDialog(null)}
           onImported={(result) => {
-            setRevealed({});
+            hideAll();
             setDialog(null);
             setAutoSync(result.autoSync);
           }}
@@ -403,6 +406,17 @@ export default function WeldPassProjectPage() {
       )}
     </ProjectPage>
   );
+}
+
+/** The list, or what went wrong when it could not be loaded. */
+function LoadedSecrets({
+  failed,
+  message,
+  onRetry,
+  children,
+}: Readonly<{ failed: boolean; message: string; onRetry: () => void; children: ReactNode }>) {
+  if (failed) return <ErrorState className="m-4" message={message} onRetry={onRetry} />;
+  return children;
 }
 
 function EnvironmentSelect({

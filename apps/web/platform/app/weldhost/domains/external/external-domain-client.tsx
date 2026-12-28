@@ -312,6 +312,105 @@ export function ExternalDomainClient() {
   return <ExternalDomainWizard initial={resumed} />;
 }
 
+/** Stable key per record so we can track selection. */
+const recordKey = (r: ScannedDnsRecord) => `${r.type}|${r.name}|${r.value}|${r.priority ?? ''}`;
+
+interface RecordScan {
+  /** A failed scan is not an empty one: the domain may well have records. */
+  status: 'scanning' | 'failed' | 'done';
+  /** Null until a scan is done. */
+  records: ScannedDnsRecord[] | null;
+  retry: () => void;
+}
+
+/** Scans the domain's existing records once there is a `domainId`, and again on `retry`. */
+function useRecordScan(
+  domainId: string | null,
+  onFound: (records: ScannedDnsRecord[]) => void,
+): RecordScan {
+  const { t } = useI18n();
+  const { errorScanFailed } = t.host.externalDomain;
+  const scanDnsRecords = useScanDnsRecords();
+  const [records, setRecords] = useState<ScannedDnsRecord[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!domainId || scanDnsRecords.isPending || records !== null || failed) return;
+    scanDnsRecords.mutateAsync(domainId).then(
+      (res) => {
+        const found = res.data.records ?? [];
+        setRecords(found);
+        onFound(found);
+      },
+      (err: unknown) => {
+        toast.error(err instanceof Error ? err.message : errorScanFailed);
+        setFailed(true);
+      },
+    );
+  }, [domainId, records, failed, scanDnsRecords, onFound, errorScanFailed]);
+
+  let status: RecordScan['status'] = 'scanning';
+  if (failed) status = 'failed';
+  else if (records !== null) status = 'done';
+  return { status, records, retry: () => setFailed(false) };
+}
+
+/** The summary's "Found" line. */
+function scanFoundText(
+  { status, records }: RecordScan,
+  tx: ReturnType<typeof useI18n>['t']['host']['externalDomain'],
+): string {
+  if (status === 'scanning') return tx.scanning;
+  if (status === 'failed') return tx.errorScanFailed;
+  return countText(records?.length ?? 0, tx.recordCountSingular, tx.recordCountPlural);
+}
+
+/** The import step's main button. After a failed scan, going on is only the deliberate "Skip for now". */
+function importButtonText(
+  { status }: RecordScan,
+  selected: number,
+  tx: ReturnType<typeof useI18n>['t']['host']['externalDomain'],
+): string {
+  if (status === 'failed') return tx.scanAgain;
+  if (selected === 0) return tx.skipAndContinue;
+  return countText(selected, tx.importButtonSingular, tx.importButtonPlural);
+}
+
+/** What the scan came to, above the records it found: under way (no records yet), failed, empty, or records to keep. */
+function ScanNotice({
+  domainName,
+  scan,
+}: Readonly<{ domainName: string; scan: RecordScan }>) {
+  const { t } = useI18n();
+  const tx = t.host.externalDomain;
+
+  if (scan.status === 'failed') {
+    return <ErrorState message={tx.scanFailed.replace('{domain}', domainName)} onRetry={scan.retry} />;
+  }
+  if (scan.records === null) {
+    return (
+      <div className="flex items-center gap-2 p-4 border rounded-lg text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        <span className="text-sm">{tx.scanning}</span>
+      </div>
+    );
+  }
+  if (scan.records.length === 0) {
+    return (
+      <div className="p-4 border rounded-lg text-center text-muted-foreground text-sm">
+        {tx.noRecordsFound}
+      </div>
+    );
+  }
+  return (
+    <Alert>
+      <Info className="h-4 w-4" />
+      <AlertTitle>{tx.migrateAlertTitle}</AlertTitle>
+      <AlertDescription>{tx.migrateAlertDescription.replace('{domain}', domainName)}</AlertDescription>
+    </Alert>
+  );
+}
+
 function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
   const { t } = useI18n();
   const tx = t.host.externalDomain;
@@ -326,38 +425,15 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
   );
   const [nameservers, setNameservers] = useState<string[]>(initial.nameservers);
 
-  const [scannedRecords, setScannedRecords] = useState<ScannedDnsRecord[] | null>(null);
-  // A failed scan is not an empty one: the domain may well have records.
-  const [scanFailed, setScanFailed] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
+  const scan = useRecordScan(step === 'import' ? domainId : null, (records) =>
+    setSelectedKeys(new Set(records.map(recordKey))),
+  );
+  const scannedRecords = scan.records;
 
   const addExternalDomain = useAddExternalDomain();
   const verifyOwnership = useVerifyDomainOwnership();
-  const scanDnsRecords = useScanDnsRecords();
   const importDnsRecords = useImportDnsRecords();
-
-
-  // Stable key per record so we can track selection.
-  const recordKey = (r: ScannedDnsRecord) =>
-    `${r.type}|${r.name}|${r.value}|${r.priority ?? ''}`;
-
-  // When we enter the import step, kick off the scan once; again after "Try again".
-  useEffect(() => {
-    if (step !== 'import' || !domainId || scanDnsRecords.isPending || scannedRecords !== null || scanFailed) {
-      return;
-    }
-    scanDnsRecords.mutateAsync(domainId).then(
-      (res) => {
-        const records = res.data.records ?? [];
-        setScannedRecords(records);
-        setSelectedKeys(new Set(records.map(recordKey)));
-      },
-      (err: unknown) => {
-        toast.error(err instanceof Error ? err.message : tx.errorScanFailed);
-        setScanFailed(true);
-      },
-    );
-  }, [step, domainId, scannedRecords, scanFailed, scanDnsRecords, tx.errorScanFailed]);
 
   // Called by the enter step once the domain is valid.
   const handleReserve = async () => {
@@ -527,9 +603,6 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
       scannedRecords !== null &&
       scannedRecords.length > 0 &&
       selectedKeys.size === scannedRecords.length;
-    const noneSelected = selectedKeys.size === 0;
-    const scanning = !scanFailed && (scannedRecords === null || scanDnsRecords.isPending);
-    const retryScan = () => setScanFailed(false);
 
     const sections: HostFormSection[] = [
       {
@@ -537,34 +610,9 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
         icon: Database,
         content: (
           <div className="space-y-4">
-            {!scanning && scannedRecords && scannedRecords.length > 0 && (
-              <Alert>
-                <Info className="h-4 w-4" />
-                <AlertTitle>{tx.migrateAlertTitle}</AlertTitle>
-                <AlertDescription>
-                  {tx.migrateAlertDescription.replace('{domain}', domainName)}
-                </AlertDescription>
-              </Alert>
-            )}
+            <ScanNotice domainName={domainName} scan={scan} />
 
-            {scanFailed && (
-              <ErrorState message={tx.scanFailed.replace('{domain}', domainName)} onRetry={retryScan} />
-            )}
-
-            {scanning && (
-              <div className="flex items-center gap-2 p-4 border rounded-lg text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-sm">{tx.scanning}</span>
-              </div>
-            )}
-
-            {!scanning && scannedRecords && scannedRecords.length === 0 && (
-              <div className="p-4 border rounded-lg text-center text-muted-foreground text-sm">
-                {tx.noRecordsFound}
-              </div>
-            )}
-
-            {!scanning && scannedRecords && scannedRecords.length > 0 && (
+            {scannedRecords && scannedRecords.length > 0 && (
               <div className="border rounded-lg overflow-hidden">
                 <div className="flex items-center gap-3 px-4 py-2 border-b bg-muted/30 text-xs font-medium text-muted-foreground">
                   <Checkbox
@@ -622,31 +670,20 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
       },
     ];
 
-    let foundText = countText(scannedRecords?.length ?? 0, tx.recordCountSingular, tx.recordCountPlural);
-    if (scanning) foundText = tx.scanning;
-    else if (scanFailed) foundText = tx.errorScanFailed;
-
     const summaryFields: HostSummaryField[] = [
       { label: tx.stepLabel, value: tx.step3 },
       { label: tx.domainLabel, value: domainName },
       {
         label: tx.foundLabel,
-        value: foundText,
+        value: scanFoundText(scan, tx),
       },
       {
         label: tx.selectedLabel,
-        value: scanning || scanFailed ? '—' : `${selectedKeys.size}`,
+        value: scan.status === 'done' ? `${selectedKeys.size}` : '—',
       },
     ];
 
-    let importingLabel: React.ReactNode = countText(
-      selectedKeys.size,
-      tx.importButtonSingular,
-      tx.importButtonPlural,
-    );
-    if (noneSelected) importingLabel = tx.skipAndContinue;
-    // Going on without the records is then only the deliberate "Skip for now".
-    if (scanFailed) importingLabel = tx.scanAgain;
+    let importingLabel: React.ReactNode = importButtonText(scan, selectedKeys.size, tx);
     if (importDnsRecords.isPending) {
       importingLabel = (
         <>
@@ -681,10 +718,10 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
         summaryContent={summaryContent}
         onSubmit={(e) => {
           e.preventDefault();
-          if (scanFailed) retryScan();
+          if (scan.status === 'failed') scan.retry();
           else handleImport();
         }}
-        isPending={importDnsRecords.isPending || scanning}
+        isPending={importDnsRecords.isPending || scan.status === 'scanning'}
         submitText={importingLabel}
         submitVariant="default"
         showBackButton={false}
