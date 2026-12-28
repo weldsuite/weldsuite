@@ -147,6 +147,7 @@ export default function CustomObjectRecordPage() {
   const [toUnlink, setToUnlink] = React.useState<{ panel: RelatedPanel; related: RelatedEntry } | null>(null);
   const { can } = usePermissions();
   const canUpdate = can(`weldobjects:${slug}:update`);
+  const canDelete = can(`weldobjects:${slug}:delete`);
 
   useBreadcrumbs(
     [
@@ -191,14 +192,18 @@ export default function CustomObjectRecordPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setEditOpen(true)}>
-            <Pencil className="mr-2 h-4 w-4" />
-            {t.detail.edit}
-          </Button>
-          <Button variant="outline" onClick={() => setConfirmDelete(true)}>
-            <Trash2 className="mr-2 h-4 w-4" />
-            {t.detail.delete}
-          </Button>
+          {canUpdate && (
+            <Button variant="outline" onClick={() => setEditOpen(true)}>
+              <Pencil className="mr-2 h-4 w-4" />
+              {t.detail.edit}
+            </Button>
+          )}
+          {canDelete && (
+            <Button variant="outline" onClick={() => setConfirmDelete(true)}>
+              <Trash2 className="mr-2 h-4 w-4" />
+              {t.detail.delete}
+            </Button>
+          )}
         </div>
       </div>
 

@@ -127,6 +127,8 @@ export default function WeldAdsAccountsPage() {
                       setBusyAccountId(account.id);
                       try {
                         await updateAccount.mutateAsync({ id: account.id, isSelected: checked });
+                      } catch (error) {
+                        toast.error(error instanceof Error ? error.message : getTranslations('common').welcome.somethingWentWrong);
                       } finally {
                         setBusyAccountId(null);
                       }
