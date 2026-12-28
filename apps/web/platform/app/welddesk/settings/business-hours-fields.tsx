@@ -190,7 +190,10 @@ function DayRow({
                 </FormControl>
               )}
             />
-            <span className="text-sm text-muted-foreground">{t.to}</span>
+            {/* Each field's own label says Opens or Closes. */}
+            <span aria-hidden="true" className="text-sm text-muted-foreground">
+              –
+            </span>
             <FormField
               control={form.control}
               name={`days.${day}.closeTime`}
