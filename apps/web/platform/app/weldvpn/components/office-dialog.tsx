@@ -12,7 +12,7 @@ import { useWorkspaceMemberDirectory } from '@/hooks/queries/use-settings-querie
 import { useVpnMutations } from '@/hooks/queries/use-vpn-queries';
 import { useI18n } from '@/lib/i18n/provider';
 
-// eslint-disable-next-line sonarjs/no-hardcoded-ip -- an example, shown in the empty field
+/** Shown in the empty field. */
 const EXAMPLE_RANGE = '192.168.1.0/24';
 
 /** Adds an office, or changes the name and people of `office`. `onCreated` gets a new one. */

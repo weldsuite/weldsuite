@@ -122,6 +122,11 @@ const REVIEWED = [
     reason: 'Dotted chart-of-accounts codes such as 1.1.4.10 (Brazilian plano de contas), not IP addresses.',
     files: ['packages/domains/books/src/jurisdictions/br/chart-of-accounts.ts'],
   },
+  {
+    rule: 'sonarjs/no-hardcoded-ip',
+    reason: 'An example of an address range, shown in the empty field of the WeldVPN office form.',
+    files: ['apps/web/platform/app/weldvpn/components/office-dialog.tsx'],
+  },
 ];
 
 // Paths are literal file names; brackets and parentheses in route folders
