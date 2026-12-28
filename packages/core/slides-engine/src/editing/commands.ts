@@ -8,7 +8,7 @@
 import { PARA, freshIds, newId, type Content } from '@weldsuite/docs-engine';
 import { slideFromLayout } from '../model/defaults';
 import { ownedStoryIds, textStoryId, type Presentation } from '../model/presentation';
-import type { EffectNode, ElementNode, SlideNode, SlidesNode } from '../model/types';
+import type { ConnectorEnd, EffectNode, ElementNode, SlideNode, SlidesNode } from '../model/types';
 import { batch, type Op } from '../ops/types';
 import { keyAt, keysAt } from './order';
 
@@ -176,27 +176,56 @@ export interface CopiedElements {
  * out stands on its own, and a connector's end glued to one is a free end.
  */
 export function copyElements(p: Presentation, ids: string[]): CopiedElements {
-  const chosen = new Set(ids);
-  const elements: ElementNode[] = [];
-  const text: Record<string, Content> = {};
-  const owners = unique(ids.flatMap((id) => p.get(id, 'element')?.owner ?? []));
-  const inside = new Set(ids.flatMap((id) => (p.get(id, 'element')?.type === 'group' ? p.descendants(id) : [])));
+  const chosen = ids.map((id) => p.get(id, 'element')).filter((el): el is ElementNode => el !== undefined);
+  const wanted = new Set(chosen.flatMap((el) => (el.type === 'group' ? [el.id, ...p.descendants(el.id)] : [el.id])));
   // Paint order lists a group right before what is in it.
-  for (const el of owners.flatMap((owner) => p.paintOrder(owner))) {
-    if (!chosen.has(el.id) && !inside.has(el.id)) continue;
-    elements.push(structuredClone(el));
-    for (const sid of ownedStoryIds(el)) {
-      const story = p.text.stories.get(sid);
-      if (story) text[sid] = p.text.extract(sid, 0, story.length);
-    }
+  const originals = unique(chosen.map((el) => el.owner)).flatMap((owner) => p.paintOrder(owner).filter((el) => wanted.has(el.id)));
+  const text: Record<string, Content> = {};
+  for (const sid of originals.flatMap(ownedStoryIds)) {
+    const story = p.text.stories.get(sid);
+    if (story) text[sid] = p.text.extract(sid, 0, story.length);
   }
-  const copied = new Set(elements.map((el) => el.id));
-  for (const el of elements) {
-    if (el.parent && !copied.has(el.parent)) delete el.parent;
-    if (el.start?.el && !copied.has(el.start.el)) el.start = { x: el.start.x, y: el.start.y };
-    if (el.end?.el && !copied.has(el.end.el)) el.end = { x: el.end.x, y: el.end.y };
+  return { elements: originals.map((el) => detached(el, wanted)), text };
+}
+
+/** A copy of an element without its ties (group, connector ends) to elements that are not in `kept`. */
+function detached(el: ElementNode, kept: ReadonlySet<string>): ElementNode {
+  const copy = structuredClone(el);
+  if (copy.parent && !kept.has(copy.parent)) delete copy.parent;
+  for (const side of ['start', 'end'] as const) {
+    const at = copy[side];
+    if (at?.el && !kept.has(at.el)) copy[side] = { x: at.x, y: at.y };
   }
-  return { elements, text };
+  return copy;
+}
+
+/** The outermost copied group an element is in, or the element itself. */
+function outermost(el: ElementNode, byId: ReadonlyMap<string, ElementNode>): ElementNode {
+  let top = el;
+  const seen = new Set<string>();
+  for (let up = byId.get(top.parent ?? ''); up && !seen.has(up.id); up = byId.get(top.parent ?? '')) {
+    seen.add(up.id);
+    top = up;
+  }
+  return top;
+}
+
+/** A connector's end moved with it, and glued to the copy (`map`: old id → new id) of what it was glued to. */
+function movedEnd(at: ConnectorEnd, dx: number, dy: number, map: ReadonlyMap<string, string>): ConnectorEnd {
+  const moved: ConnectorEnd = { x: at.x + dx, y: at.y + dy };
+  const el = at.el ? map.get(at.el) : undefined;
+  if (el) Object.assign(moved, { ...at, x: moved.x, y: moved.y, el });
+  return moved;
+}
+
+/** A copied element's text or table for the element `to`, with fresh ids for what is in it. */
+function pastedStory(from: ElementNode, to: ElementNode, text: Record<string, Content>, makeId: MakeId): Record<string, Content> {
+  const [source] = ownedStoryIds(from);
+  const [target] = ownedStoryIds(to);
+  const content = source ? text[source] : undefined;
+  if (!target || !content) return {};
+  const fresh = freshIds(content, makeId);
+  return { [target]: to.type === 'table' ? renameTopTable(fresh, to.id) : withFinalPara(fresh) };
 }
 
 /**
@@ -214,42 +243,24 @@ export function pasteElements(
   if (!copied.elements.length) return { op: batch([]), ids: [] };
   const map = new Map(copied.elements.map((el) => [el.id, makeId()]));
   const byId = new Map(copied.elements.map((el) => [el.id, el]));
-  const topOf = (el: ElementNode): ElementNode => {
-    let top = el;
-    const seen = new Set<string>();
-    while (top.parent && byId.has(top.parent) && !seen.has(top.id)) {
-      seen.add(top.id);
-      top = byId.get(top.parent)!;
-    }
-    return top;
-  };
-  const tops = copied.elements.filter((el) => topOf(el) === el);
+  const tops = copied.elements.filter((el) => !byId.has(el.parent ?? ''));
   const siblings = p.elements(owner);
   const keys = keysAt(siblings, siblings.length, tops.length);
-  const nodes: ElementNode[] = [];
   const text: Record<string, Content> = {};
-  for (const el of copied.elements) {
-    const { dx, dy } = offset(topOf(el));
+  const nodes = copied.elements.map((el) => {
+    const { dx, dy } = offset(outermost(el, byId));
     const copy: ElementNode = { ...structuredClone(el), id: map.get(el.id)!, kind: 'element', owner, x: el.x + dx, y: el.y + dy };
-    const top = tops.indexOf(el);
-    if (top >= 0) {
-      copy.order = keys[top]!;
+    const parent = map.get(el.parent ?? '');
+    if (parent) copy.parent = parent;
+    else {
       delete copy.parent;
-    } else copy.parent = map.get(el.parent!)!;
-    for (const side of ['start', 'end'] as const) {
-      const at = copy[side];
-      if (!at) continue;
-      const glued = at.el ? map.get(at.el) : undefined;
-      copy[side] = { x: at.x + dx, y: at.y + dy, ...(glued ? { el: glued, ...(at.site === undefined ? {} : { site: at.site }) } : {}) };
+      copy.order = keys[tops.indexOf(el)]!;
     }
-    nodes.push(copy);
-    const [from] = ownedStoryIds(el);
-    const [to] = ownedStoryIds(copy);
-    const content = from ? copied.text[from] : undefined;
-    if (!to || !content) continue;
-    const fresh = freshIds(content, makeId);
-    text[to] = copy.type === 'table' ? renameTopTable(fresh, copy.id) : withFinalPara(fresh);
-  }
+    if (el.start) copy.start = movedEnd(el.start, dx, dy, map);
+    if (el.end) copy.end = movedEnd(el.end, dx, dy, map);
+    Object.assign(text, pastedStory(el, copy, copied.text, makeId));
+    return copy;
+  });
   const op: Op = Object.keys(text).length ? { type: 'create', nodes, text } : { type: 'create', nodes };
   return { op, ids: tops.map((el) => map.get(el.id)!) };
 }
