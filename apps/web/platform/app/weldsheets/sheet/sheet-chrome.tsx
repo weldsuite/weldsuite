@@ -6,6 +6,7 @@ import { AlertCircle, ChevronLeft, CloudOff, Eye, Loader2, MessageSquare } from 
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import type { SheetController, SidePanel } from '../editor/model/sheet-controller';
 import { useI18n } from '@/lib/i18n/provider';
+import { useOwnPageTitle } from '@/hooks/use-page-title';
 
 /** What the header says about the sheet's changes. */
 export type SheetStatus = 'saved' | 'saving' | 'failed' | 'reconnecting' | 'offline-pending' | 'view-only' | 'comment-only';
@@ -33,14 +34,7 @@ export function SheetHeader({
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
   // The browser tab is named after the spreadsheet while it is open.
-  useEffect(() => {
-    if (!name) return;
-    const previous = document.title;
-    document.title = name;
-    return () => {
-      document.title = previous;
-    };
-  }, [name]);
+  useOwnPageTitle(name);
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.weldsheets.home.untitled;

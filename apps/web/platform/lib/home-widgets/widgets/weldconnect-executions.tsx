@@ -5,9 +5,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useExecutions } from '@/hooks/queries/use-automation-queries';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
-import { ConnectCard, type ExecutionRow, type ExecStatus } from '@/components/home/app-cards';
+import { ConnectCard, LoadFailedCard, type ExecutionRow, type ExecStatus } from '@/components/home/app-cards';
 import type { WorkflowExecution } from '@/lib/api/domains/weldconnect';
-import { useHomeTime, type HomeTime, uiLocale } from '../common';
+import { retryFailed, useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldconnectExecutionsSchema = z.object({
@@ -59,6 +59,8 @@ function Render({ settings }: Readonly<{ settings: WeldconnectExecutionsSettings
   const res = useExecutions({ limit: settings.maxCount });
   const apiRows = ((res.data as { data?: WorkflowExecution[] } | undefined)?.data ?? []) as WorkflowExecution[];
   const rows = apiRows.map((row) => mapExec(row, tm)).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return (
     <ConnectCard
       rows={rows}

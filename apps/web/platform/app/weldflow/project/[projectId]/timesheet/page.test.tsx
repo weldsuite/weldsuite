@@ -77,11 +77,11 @@ describe('logging time after closing an edit', () => {
     expect(description).toHaveValue('');
     await user.type(description, 'Phone call');
     await user.click(within(dialog).getByRole('button', { name: copy.durationFieldLabel }));
-    await user.type((await screen.findAllByRole('spinbutton'))[0], '1');
+    await user.type(await screen.findByRole('textbox', { name: copy.hoursLabel }), '1.5');
     await user.click(within(dialog).getByRole('button', { name: page.logTime, hidden: true }));
 
     await waitFor(() => expect(timeEntriesApi.create).toHaveBeenCalledTimes(1));
-    expect(timeEntriesApi.create).toHaveBeenCalledWith('prj_1', expect.objectContaining({ description: 'Phone call', durationMinutes: 60 }));
+    expect(timeEntriesApi.create).toHaveBeenCalledWith('prj_1', expect.objectContaining({ description: 'Phone call', durationMinutes: 90 }));
     expect(timeEntriesApi.update).not.toHaveBeenCalled();
   });
 });

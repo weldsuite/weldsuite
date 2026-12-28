@@ -171,7 +171,7 @@ function TaskItem({ task, availableLabels, onOpen, onToggle, onDelete, st }: Rea
               return (
                 <span
                   key={labelId}
-                  className="inline-flex shrink-0 items-center px-1.5 py-0.5 rounded text-[10px] font-medium text-white"
+                  className="min-w-0 truncate px-1.5 py-0.5 rounded text-[10px] font-medium text-white"
                   style={{ backgroundColor: label.color }}
                 >
                   {label.name}
@@ -391,6 +391,8 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
   const isToday = (date: Date) => isSameDay(date, now);
   const isTomorrow = (date: Date) => isSameDay(date, addDays(now, 1));
   const isThisWeek = (date: Date) => isSameWeek(date, now);
+  // After tomorrow, so a task sits in one section only.
+  const isUpcoming = (date: Date) => date >= startOfDay(addDays(now, 2));
   const overdueTasks = filteredTasks.filter(t => 
     !t.completed && t.dueDate && t.dueDate < startOfDay(now)
   );
@@ -401,24 +403,22 @@ export function TasksView({ projectId, initialTasks = [] }: Readonly<TasksViewPr
     !t.completed && t.dueDate && isTomorrow(t.dueDate)
   );
   const thisWeekTasks = filteredTasks.filter(t => 
-    !t.completed && t.dueDate && isThisWeek(t.dueDate) && !isToday(t.dueDate) && !isTomorrow(t.dueDate)
+    !t.completed && t.dueDate && isUpcoming(t.dueDate) && isThisWeek(t.dueDate)
   );
   const laterTasks = filteredTasks.filter(t => 
-    !t.completed && t.dueDate && !isThisWeek(t.dueDate)
+    !t.completed && t.dueDate && isUpcoming(t.dueDate) && !isThisWeek(t.dueDate)
   );
   const noDateTasks = filteredTasks.filter(t => 
     !t.completed && !t.dueDate
   );
   const completedTasks = filteredTasks.filter(t => t.completed);
 
-  // Previous / next in the task panel step through the sections as shown; a task can sit in two of them.
+  // Previous / next in the task panel step through the sections as shown.
   useObjectPanelNavigationSource({
     type: 'task',
-    ids: Array.from(new Set(
-      [todayTasks, overdueTasks, tomorrowTasks, thisWeekTasks, laterTasks, noDateTasks, completedTasks]
-        .flat()
-        .map(t => t.id),
-    )),
+    ids: [todayTasks, overdueTasks, tomorrowTasks, thisWeekTasks, laterTasks, noDateTasks, completedTasks]
+      .flat()
+      .map(t => t.id),
   });
 
   const toggleTask = async (taskId: string) => {

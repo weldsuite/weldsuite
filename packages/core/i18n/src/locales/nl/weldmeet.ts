@@ -683,6 +683,7 @@ export const weldmeet = {
     unknown: 'Onbekend',
   },
   historyPage: {
+    loadFailed: 'Je vergaderingen konden niet worden geladen',
     searchPlaceholder: 'Vergaderingen zoeken...',
     recorded: 'Opgenomen',
     noMeetings: 'Geen eerdere vergaderingen',
@@ -992,6 +993,7 @@ export const weldmeet = {
     appNotInstalled: 'App niet geïnstalleerd',
   },
   upcomingPage: {
+    loadFailed: 'Je vergaderingen konden niet worden geladen',
     searchPlaceholder: 'Vergaderingen zoeken...',
     noMeetings: 'Geen aankomende vergaderingen',
     noMeetingsHint: 'Plan een vergadering in of start een direct gesprek',

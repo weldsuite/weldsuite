@@ -58,3 +58,22 @@ export function placeCardNearAnchor(opts: {
   }
   return { x: alignedX, y: clamp(anchor.bottom + gap, margin, maxY) };
 }
+
+/**
+ * The top of a fixed card so that all of it is on screen. A card that would run
+ * off the bottom moves up until it ends level with the event it belongs to
+ * (`cardBottomY`), or with the edge of the screen when that is higher or there
+ * is none.
+ */
+export function keepCardInView(opts: {
+  y: number;
+  height: number;
+  cardBottomY: number | null;
+  viewportHeight: number;
+  margin?: number;
+}): number {
+  const { y, height, cardBottomY, viewportHeight, margin = 8 } = opts;
+  const lowestBottom = viewportHeight - margin;
+  if (y + height <= lowestBottom) return Math.max(margin, y);
+  return Math.max(margin, Math.min(cardBottomY ?? lowestBottom, lowestBottom) - height);
+}

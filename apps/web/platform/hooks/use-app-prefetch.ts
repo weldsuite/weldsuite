@@ -21,7 +21,7 @@ import {
 import { fetchChannelList, weldchatKeys } from '@/hooks/queries/use-weldchat-queries';
 import { weldmeetKeys } from '@/hooks/queries/use-weldmeet-queries';
 import {
-  calendarKeys,
+  calendarKeys, onOwnDays,
   userCalendarKeys,
   type CalendarEvent,
   type UserCalendar,
@@ -211,7 +211,7 @@ const PREFETCHERS: Record<string, Prefetcher> = {
         const client = await appClient();
         let url = `/calendar-events/range?startDate=${start}&endDate=${end}`;
         if (calendarIdsParam) url += `&calendarIds=${calendarIdsParam}`;
-        return client.get<{ data: CalendarEvent[] }>(url);
+        return onOwnDays(await client.get<{ data: CalendarEvent[] }>(url));
       },
       staleTime: PREFETCH_STALE_TIME_MS,
     });

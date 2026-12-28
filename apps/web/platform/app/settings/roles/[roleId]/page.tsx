@@ -32,7 +32,7 @@ import {
   PermissionMatrixTable,
   PermissionSectionNav,
   WORKSPACE_SECTION_ID,
-  extraActionLabel,
+  extraPermissionLabel,
   filterSections,
   usePermissionSections,
   type MatrixObject,
@@ -47,6 +47,7 @@ import {
 } from '@/components/settings/role-name';
 import { getLocale } from '@weldsuite/i18n';
 import { plural } from '@weldsuite/i18n/plural';
+import { useSettingsPageName } from '@/app/settings/page-name';
 import { SettingsRoleDetailSkeleton } from '@/app/settings/skeletons';
 
 /** A reserved name typed into the editor; the role's own saved name is never a problem. */
@@ -98,6 +99,7 @@ export default function RoleDetailPage() {
   const [grantedApps, setGrantedApps] = React.useState<Set<string>>(new Set());
   const [search, setSearch] = React.useState('');
   const [selectedSectionId, setSelectedSectionId] = React.useState(WORKSPACE_SECTION_ID);
+  useSettingsPageName(`/settings/roles/${roleId}`, role?.name);
   const { getClient } = useAppApiClient();
   const { can, isOwner } = usePermissions();
   const canManageRoles = can('roles:update') || isOwner;
@@ -527,8 +529,8 @@ export default function RoleDetailPage() {
                   }
                   renderExtra={(perm, object) => (
                     <label className={cn('flex items-center gap-1.5 text-sm', editable ? 'cursor-pointer' : 'cursor-default')}>
-                      {renderCheckbox(perm, `${extraActionLabel(perm.action, t)} ${object.objectName}`)}
-                      <span className="text-muted-foreground">{extraActionLabel(perm.action, t)}</span>
+                      {renderCheckbox(perm, `${extraPermissionLabel(perm, object, t)} ${object.objectName}`)}
+                      <span className="text-muted-foreground">{extraPermissionLabel(perm, object, t)}</span>
                     </label>
                   )}
                 />

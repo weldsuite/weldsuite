@@ -40,9 +40,10 @@ export function TimeAgo({ value }: Readonly<{ value: string | null }>) {
     amount = Math.round(amount / size);
   }
 
-  const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const locale = getIntlLocale(getLocale());
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   return (
-    <span title={date.toLocaleString(getIntlLocale(getLocale()))} className="text-foreground tabular-nums">
+    <span title={date.toLocaleString(locale)} className="text-foreground tabular-nums">
       {formatter.format(-amount, unit)}
     </span>
   );

@@ -37,7 +37,7 @@ describe('WeldMailSettingsPage', () => {
   it('has domains and groups for a company, whatever its plan', () => {
     Object.assign(env, { ownDomains: false, tab: 'domains' });
     render(<WeldMailSettingsPage />);
-    expect(screen.getByText(tabs.groups)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: tabs.groups })).toBeInTheDocument();
     expect(screen.getByText('domains page')).toBeInTheDocument();
   });
 
@@ -52,7 +52,7 @@ describe('WeldMailSettingsPage', () => {
   it('has them on a private plan with own domains and members', () => {
     Object.assign(env, { isPersonal: true, tab: 'groups' });
     render(<WeldMailSettingsPage />);
-    expect(screen.getByText(tabs.domains)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: tabs.domains })).toBeInTheDocument();
     expect(screen.getByText('groups page')).toBeInTheDocument();
   });
 

@@ -3,9 +3,10 @@ import { FolderOpen } from 'lucide-react';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useDriveFiles } from '@/hooks/queries/use-drive-queries';
+import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { DriveCard, type FileRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime, uiLocale } from '../common';
+import { DriveCard, LoadFailedCard, type FileRow } from '@/components/home/app-cards';
+import { retryFailed, useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const welddriveRecentSchema = z.object({
@@ -13,14 +14,12 @@ const welddriveRecentSchema = z.object({
 });
 export type WelddriveRecentSettings = z.infer<typeof welddriveRecentSchema>;
 
-interface ApiFile {
+export interface ApiFile {
   id: string;
   name?: string;
   mimeType?: string;
-  size?: number;
-  ownerName?: string;
-  updatedBy?: { name?: string };
-  modifiedBy?: { name?: string };
+  fileSize?: number;
+  uploadedById?: string | null;
   updatedAt?: string;
 }
 
@@ -51,22 +50,26 @@ function relativeWhen(iso: string | undefined, tm: HomeTime): string {
   return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
-function mapFile(api: ApiFile, tm: HomeTime): FileRow {
+export function mapFile(api: ApiFile, names: ReadonlyMap<string, string>, tm: HomeTime): FileRow {
   const { stem, ext } = extFromName(api.name);
   return {
     name: stem,
     ext: ext.toLowerCase(),
-    size: formatSize(api.size),
-    author: api.modifiedBy?.name ?? api.updatedBy?.name ?? api.ownerName ?? '—',
+    size: formatSize(api.fileSize),
+    author: (api.uploadedById && names.get(api.uploadedById)) || '—',
     when: relativeWhen(api.updatedAt, tm),
   };
 }
 
 function Render({ settings }: Readonly<{ settings: WelddriveRecentSettings }>) {
   const tm = useHomeTime();
-  const res = useDriveFiles({ pageSize: settings.maxCount, sort: 'modified_desc' } as never);
+  const res = useDriveFiles({ pageSize: settings.maxCount, sortBy: 'updatedAt', sortOrder: 'desc' });
   const apiRows = ((res.data as { data?: ApiFile[] } | undefined)?.data ?? []) as ApiFile[];
-  const rows = apiRows.map((row) => mapFile(row, tm)).slice(0, settings.maxCount);
+  const members = useWorkspaceMembers();
+  const names = new Map((members.data?.data ?? []).map((m) => [m.userId, m.name ?? '']));
+  const rows = apiRows.map((row) => mapFile(row, names, tm)).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <DriveCard rows={rows} isLoading={res.isLoading} />;
 }
 

@@ -11,14 +11,16 @@ import { isModuleOffered } from '@/lib/edition';
 interface MobileNavWrapperProps {
   children: React.ReactNode;
   installedApps: InstalledApp[];
+  /** Set when the installed apps could not be loaded: tries again. */
+  onRetryApps?: () => void;
 }
 
-export function MobileNavWrapper({ children, installedApps }: Readonly<MobileNavWrapperProps>) {
+export function MobileNavWrapper({ children, installedApps, onRetryApps }: Readonly<MobileNavWrapperProps>) {
   return (
     <MobileNavProvider>
       <WeldAgentProvider>
         <MobileHeader />
-        <MobileSidebar installedApps={installedApps} />
+        <MobileSidebar installedApps={installedApps} onRetryApps={onRetryApps} />
         {/* "Ask WeldAgent" on selected text: edition flags (4.F3), needs the agent module. */}
         {isModuleOffered('agent') && <TextSelectionTooltip />}
         {children}

@@ -4,6 +4,7 @@ import { AlertCircle, ChevronLeft, CloudOff, Eye, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useI18n } from '@/lib/i18n/provider';
+import { useOwnPageTitle } from '@/hooks/use-page-title';
 
 /** What the header says about the document's changes. */
 export type DocStatus = 'saved' | 'saving' | 'failed' | 'reconnecting' | 'offline-pending' | 'view-only';
@@ -31,13 +32,7 @@ export function DocHeader({
   useEffect(() => setDraft(name), [name]);
   // The browser tab is named after the document while it is open.
   const heading = name.trim() || t.welddocs.home.untitled;
-  useEffect(() => {
-    const previous = document.title;
-    document.title = `${heading} · WeldDocs · WeldSuite`;
-    return () => {
-      document.title = previous;
-    };
-  }, [heading]);
+  useOwnPageTitle(`${heading} · WeldDocs · WeldSuite`);
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.welddocs.home.untitled;

@@ -257,6 +257,24 @@ describe('QuickCreateCard participants', () => {
     expect(createEvent.mock.calls[0][0].attendees).toEqual([{ email: 'jane@acme.com', name: undefined }]);
   });
 
+  it('invites a complete address that was typed but not picked when the event is saved', async () => {
+    renderCard();
+    fireEvent.change(openGuestSearch(), { target: { value: 'jane@acme.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(createEvent).toHaveBeenCalledTimes(1));
+    expect(createEvent.mock.calls[0][0].attendees).toEqual([{ email: 'jane@acme.com', name: undefined }]);
+  });
+
+  it('does not save while the guest field holds text that is not an address', () => {
+    renderCard();
+    const input = openGuestSearch();
+    fireEvent.change(input, { target: { value: 'jane@' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(createEvent).not.toHaveBeenCalled();
+    expect(toastMock.error).toHaveBeenCalledWith('Enter a valid email address');
+    expect(input).toHaveValue('jane@');
+  });
+
   it('adds the invited address on click too', () => {
     renderCard();
     const input = openGuestSearch();

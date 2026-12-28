@@ -1,5 +1,5 @@
 import { BreadcrumbHeader } from "@/components/breadcrumb-header";
-import { useCurrentBreadcrumbs } from "@/contexts/breadcrumb-context";
+import { useBreadcrumbTrail } from "@/hooks/use-breadcrumb-trail";
 
 interface WeldMeetHeaderProps {
   onWeldAgentToggle?: (isOpen: boolean) => void;
@@ -12,7 +12,7 @@ export function WeldMeetHeader({
   onCalendarToggle,
   onNotificationsToggle,
 }: Readonly<WeldMeetHeaderProps>) {
-  const breadcrumbs = useCurrentBreadcrumbs();
+  const breadcrumbs = useBreadcrumbTrail() ?? [];
 
   return (
     <BreadcrumbHeader

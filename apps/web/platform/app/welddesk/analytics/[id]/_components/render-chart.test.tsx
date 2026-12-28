@@ -44,4 +44,10 @@ describe('renderChart', () => {
       expect(screen.getAllByText('1,400').length).toBeGreaterThan(0);
     },
   );
+
+  it('writes the value beside every bar of a horizontal chart', async () => {
+    show('bar-mixed');
+    // The values come when the bars have finished growing.
+    expect(await screen.findByText('1,400', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
 });

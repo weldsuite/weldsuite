@@ -52,6 +52,8 @@ export const aiProviderStateSchema = z.object({
   /** The key sources the install allows for this provider. */
   keySources: z.array(aiKeySourceSchema),
   enabledBy: z.string().nullable().optional(),
+  /** The name (or email) of the member `enabledBy` is; absent for someone who left. */
+  enabledByName: z.string().nullable().optional(),
   enabledAt: z.string().nullable().optional(),
   key: aiKeyStatusSchema.nullable().optional(),
 });

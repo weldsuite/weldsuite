@@ -98,11 +98,13 @@ export function FloatingSaveBar({
     <div
       data-slot="floating-save-bar"
       className={cn(
-        "pointer-events-auto flex flex-wrap items-center justify-end gap-2 rounded-xl border bg-card p-2 pl-4 text-card-foreground shadow-lg",
+        "pointer-events-auto flex items-center justify-end gap-2 rounded-xl border bg-card p-2 pl-4 text-card-foreground shadow-lg",
+        // Save and Cancel stay on one line beside the text, which wraps; more buttons may need a line of their own.
+        children ? "flex-wrap" : null,
         className,
       )}
     >
-      <p className="mr-auto text-sm text-muted-foreground" aria-live="polite">
+      <p className="mr-auto min-w-0 text-sm text-muted-foreground" aria-live="polite">
         {message ?? labels.saveBar.unsaved}
       </p>
       {children}

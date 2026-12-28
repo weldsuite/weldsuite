@@ -20,7 +20,7 @@ export const weldsignActionWidget = listWidget({
       meta: shortDate(e.expiresAt),
       href: `/weldsign/${e.id}`,
     }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });
 
@@ -41,6 +41,6 @@ export const weldsignOutWidget = listWidget({
       meta: shortDate(e.sentAt),
       href: `/weldsign/${e.id}`,
     }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

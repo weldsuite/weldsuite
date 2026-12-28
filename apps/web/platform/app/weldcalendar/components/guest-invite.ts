@@ -19,3 +19,19 @@ export function inviteEmailFromQuery(query: string, existingEmails: readonly str
 export function inviteGuestId(email: string): string {
   return `email-${email.trim().toLowerCase()}`;
 }
+
+/**
+ * Text left in the guest field when it closes or the event is saved. A
+ * complete address counts as a guest; other text was a search nobody was
+ * picked from, which the person has to finish or clear (`unclear`). An address
+ * already on the list is neither.
+ */
+export function readPendingGuest(
+  query: string,
+  existingEmails: readonly string[],
+): { email: string | null; unclear: boolean } {
+  const text = query.trim();
+  if (!text) return { email: null, unclear: false };
+  const email = inviteEmailFromQuery(text, existingEmails);
+  return { email, unclear: email === null && !emailSchema.safeParse(text).success };
+}

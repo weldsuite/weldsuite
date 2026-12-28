@@ -1,5 +1,7 @@
 import { format } from 'date-fns';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
+import { getLocale } from '@weldsuite/i18n';
+import { usesTwelveHourClock } from '@/lib/i18n/date-locale';
 
 /**
  * First day of the week on every WeldCalendar surface: the main grid, the
@@ -15,10 +17,14 @@ export function toTimeFormat(value: string | null | undefined): TimeFormat {
   return value === '24h' ? '24h' : '12h';
 }
 
-/** The signed-in user's 12h/24h preference; 12h until preferences load. */
+/**
+ * The clock of the signed-in user. `12h` is what the server answers for
+ * someone who never chose, so a language that writes 24 hours (Dutch) keeps
+ * them.
+ */
 export function useTimeFormat(): TimeFormat {
   const { data } = useUserPreferences();
-  return toTimeFormat(data?.timeFormat);
+  return usesTwelveHourClock(getLocale()) ? toTimeFormat(data?.timeFormat) : '24h';
 }
 
 /** "6:00 PM" (12h) or "18:00" (24h). */

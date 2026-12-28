@@ -2529,6 +2529,7 @@ export const projects = {
   allProjects: {
     breadcrumbProjects: 'WeldFlow',
     breadcrumbAllProjects: 'Tous les projets',
+    statusPlanning: 'Planification',
     statusOnTrack: 'Dans les temps',
     statusAtRisk: 'À risque',
     statusOffTrack: 'En retard',

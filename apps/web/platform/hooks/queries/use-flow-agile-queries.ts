@@ -57,9 +57,12 @@ function retryUnlessClientError(failureCount: number, error: unknown): boolean {
 export function useProjectDelivery(projectId: string): DeliveryModel & { isLoading: boolean } {
   const query = useProject(projectId);
   const settings = query.data?.data?.settings;
+  // `isLoading` is false while the saved cache is being restored after a reload,
+  // which read as "no agile delivery" and sent the Backlog and epics to the List.
+  const isLoading = projectId !== '' && query.isPending;
   return useMemo(
-    () => ({ ...deliveryModel(settings, isAgileAvailable()), isLoading: query.isLoading }),
-    [settings, query.isLoading],
+    () => ({ ...deliveryModel(settings, isAgileAvailable()), isLoading }),
+    [settings, isLoading],
   );
 }
 

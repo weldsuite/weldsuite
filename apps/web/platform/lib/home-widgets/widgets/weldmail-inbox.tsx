@@ -7,8 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { useMailAccounts, useMailMessages } from '@/hooks/queries/use-mail-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { MailCard, type MailRow } from '@/components/home/app-cards';
-import { useHomeTime } from '../common';
+import { MailCard, LoadFailedCard, type MailRow } from '@/components/home/app-cards';
+import { useHomeTime, retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const folderValues = ['inbox', 'sent', 'drafts', 'archive', 'all'] as const;
@@ -106,6 +106,8 @@ function Render({ settings }: Readonly<{ settings: WeldmailInboxSettings }>) {
   const apiRows = ((messagesRes.data as { data?: ApiMailMessage[] } | undefined)?.data ?? []) as ApiMailMessage[];
   const rows = applyClientFilters(apiRows.map((m) => mapMessage(m, primaryAccountId, tm.noSubject)), settings).slice(0, settings.maxCount);
 
+  const retry = retryFailed(accountsRes, messagesRes);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <MailCard rows={rows} isLoading={messagesRes.isLoading && !!primaryAccountId} />;
 }
 

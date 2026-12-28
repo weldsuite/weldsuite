@@ -86,7 +86,7 @@ Every income and expense account points at a line of your return (a **tax line**
 
 ## Change the entity later
 
-Open **Entities** and click the entity to edit it. Besides the fields above you can maintain its address, contact details, bank details (with the routing number) and lock dates.
+Open **Entities** and click the entity to edit it. Besides the fields above you can maintain its bank details (with the routing number) and lock dates. The address and contact details belong to the company: change them in **Settings > Legal entities**.
 
 ### When the tax classification changes
 

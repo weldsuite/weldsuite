@@ -8,12 +8,12 @@ import { useTaskProjects } from '@/hooks/queries/use-task-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
 import {
-  ProjectsCard,
+  ProjectsCard, LoadFailedCard,
   type ProjectRow,
   type ProjectStatus,
   type ProjectPriority,
 } from '@/components/home/app-cards';
-import { uiLocale } from '../common';
+import { uiLocale, retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const statusValues = ['all', 'on-track', 'at-risk', 'off-track', 'on-hold', 'completed'] as const;
@@ -90,6 +90,8 @@ function Render({ settings }: Readonly<{ settings: WeldflowProjectsSettings }>) 
   // Previous / next in the project panel step through the rows as shown.
   useObjectPanelNavigationSource({ type: 'project', ids: rows.flatMap((row) => (row.id ? [row.id] : [])) });
 
+  const retry = retryFailed(projectsRes);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return (
     <ProjectsCard
       rows={rows}

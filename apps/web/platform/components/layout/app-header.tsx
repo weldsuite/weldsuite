@@ -105,8 +105,8 @@ export function AppHeader({
           {/* Command palette trigger: centered over the header when it is wide
               enough for the trail, the search and the buttons side by side;
               otherwise it takes its place in the row, as wide as a share of the
-              header allows (140px to 448px). */}
-          <div className="hidden md:block w-[clamp(140px,30cqw,448px)] shrink-0 @min-[1200px]:absolute @min-[1200px]:left-1/2 @min-[1200px]:-translate-x-1/2 @min-[1200px]:w-[448px]">
+              header allows (270px to 448px), or as an icon on a narrow one. */}
+          <div className="hidden md:block w-9 @min-[900px]:w-[clamp(140px,30cqw,448px)] shrink-0 @min-[1200px]:absolute @min-[1200px]:left-1/2 @min-[1200px]:-translate-x-1/2 @min-[1200px]:w-[448px]">
             <CommandPaletteTrigger />
           </div>
 

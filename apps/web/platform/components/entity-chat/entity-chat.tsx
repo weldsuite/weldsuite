@@ -149,9 +149,10 @@ export function EntityChat({ entityType, entityId, fallbackName, hideCallButtons
         <RecordChatPanelBar entityType={entityType} entityId={entityId} channelId={channel?.id} />
         <div className="flex min-h-0 flex-1 flex-col">
           {channel ? (
-            <EmbeddedChannelChat channelId={channel.id} autoFocus={channel.id === createdChannelId} />
+            <EmbeddedChannelChat key={channel.id} channelId={channel.id} autoFocus={channel.id === createdChannelId} />
           ) : (
             <FirstMessageComposer
+              key={settledFor}
               entityType={entityType}
               entityId={entityId}
               currentUser={user}
@@ -224,6 +225,7 @@ function FirstMessageComposer({
         channelId=""
         autoFocus={false}
         agentsJoinOnSend
+        unsentKey={`first-message:${entityType}:${entityId}`}
         placeholder={t('sweep.weldchat.entityChat.messagePlaceholder')}
         onSubmitOverride={async (payload) => {
           const id = `opt_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;

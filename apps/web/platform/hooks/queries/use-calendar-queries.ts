@@ -26,6 +26,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isModuleOffered } from '@/lib/edition';
 import { weldmeetKeys } from '@/hooks/queries/use-weldmeet-queries';
 import { asText } from '@weldsuite/text';
+import { allDayHere, timesForSaving } from '@/lib/calendar-all-day';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 type CalendarPermission = 'view' | 'edit' | 'manage';
@@ -234,6 +235,11 @@ function buildQueryString(params: Record<string, unknown>): string {
   const query = queryParams.toString();
   return query ? `?${query}` : '';
 }
+
+/** A list of events as the server answers it, with all-day events on the reader's own days. */
+export const onOwnDays = <T extends { data: CalendarEvent[] }>(response: T): T =>
+  response?.data ? { ...response, data: response.data.map(allDayHere) } : response;
+
 export function useCalendarEventsRange(startDate?: string, endDate?: string, calendarIds?: string) {
   const { getClient } = useAppApiClient();
   return useQuery({
@@ -242,7 +248,7 @@ export function useCalendarEventsRange(startDate?: string, endDate?: string, cal
       const client = await getClient();
       let url = `/calendar-events/range?startDate=${startDate}&endDate=${endDate}`;
       if (calendarIds) url += `&calendarIds=${calendarIds}`;
-      return client.get<{ data: CalendarEvent[] }>(url);
+      return onOwnDays(await client.get<{ data: CalendarEvent[] }>(url));
     },
     enabled: !!startDate && !!endDate,
     staleTime: SHELL_QUERY_STALE_TIME_MS,
@@ -261,7 +267,7 @@ export function useSearchCalendarEvents(term: string, calendarIds?: string, limi
     queryFn: async () => {
       const client = await getClient();
       const query = buildQueryString({ search: trimmed, limit, calendarIds });
-      return client.get<{ data: CalendarEvent[] }>(`/calendar-events${query}`);
+      return onOwnDays(await client.get<{ data: CalendarEvent[] }>(`/calendar-events${query}`));
     },
     enabled: trimmed.length >= 2,
     staleTime: 15_000,
@@ -277,7 +283,7 @@ export function useUpcomingCalendarEvents(params?: { days?: number; limit?: numb
     queryFn: async () => {
       const client = await getClient();
       const query = buildQueryString(params || {});
-      return client.get<{ data: CalendarEvent[] }>(`/calendar-events/upcoming${query}`);
+      return onOwnDays(await client.get<{ data: CalendarEvent[] }>(`/calendar-events/upcoming${query}`));
     },
   });
 }
@@ -391,9 +397,12 @@ export function useRescheduleCalendarEvent() {
       notifyAttendees?: boolean;
     }) => {
       const client = await getClient();
+      const moved = qc
+        .getQueriesData<{ data: CalendarEvent[] }>({ queryKey: [...calendarKeys.all, 'events-range'] })
+        .flatMap(([, cached]) => cached?.data ?? [])
+        .find((evt) => evt.id === id);
       return client.patch<{ data: unknown }>(`/calendar-events/${id}/reschedule`, {
-        startTime,
-        endTime,
+        ...timesForSaving(moved, { startTime, endTime }),
         ...(manual ? { manual: true } : {}),
         ...(notifyAttendees === undefined ? {} : { notifyAttendees }),
       });

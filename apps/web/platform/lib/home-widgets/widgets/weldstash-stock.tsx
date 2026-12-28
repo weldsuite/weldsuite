@@ -22,7 +22,7 @@ export const weldstashLowStockWidget = listWidget({
       meta: Number(s.quantityAvailable ?? 0).toLocaleString(uiLocale()),
       href: `/weldstash/products?stack=product:${encodeURIComponent(s.productId)}`,
     }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });
 
@@ -48,6 +48,6 @@ export const weldstashPickListsWidget = listWidget({
       meta: shortDate(p.createdAt),
       href: `/weldstash/pick-lists?stack=pick-list:${encodeURIComponent(p.id)}`,
     }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

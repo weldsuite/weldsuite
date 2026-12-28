@@ -2,29 +2,17 @@ import { z } from 'zod';
 import { Video } from 'lucide-react';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { useMeetings } from '@/hooks/queries/use-weldmeet-queries';
+import { useMeetings, type Meeting } from '@/hooks/queries/use-weldmeet-queries';
+import { getHistoryParticipants } from '@/lib/weldmeet/meeting-people';
 import { useI18n } from '@/lib/i18n/provider';
-import { MeetHistoryCard, type MeetingHistoryRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime, uiLocale } from '../common';
+import { MeetHistoryCard, LoadFailedCard, type MeetingHistoryRow } from '@/components/home/app-cards';
+import { retryFailed, useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldmeetHistorySchema = z.object({
   maxCount: z.number().refine((n) => [5, 10, 20].includes(n)).default(10),
 });
 export type WeldmeetHistorySettings = z.infer<typeof weldmeetHistorySchema>;
-
-interface ApiMeeting {
-  id: string;
-  title?: string;
-  type?: string;
-  scheduledStart?: string;
-  actualStart?: string;
-  participants?: Array<{ initials?: string; name?: string }>;
-  attendeeCount?: number;
-  durationMinutes?: number;
-  hasRecording?: boolean;
-  recordingUrl?: string | null;
-}
 
 function formatDate(iso: string | undefined, tm: HomeTime): string {
   if (!iso) return '—';
@@ -37,29 +25,36 @@ function formatDate(iso: string | undefined, tm: HomeTime): string {
   return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
-function formatDuration(min: number | undefined): string {
-  if (typeof min !== 'number' || min <= 0) return '—';
+function formatDuration(seconds: number | null | undefined): string {
+  if (!seconds || seconds <= 0) return '—';
+  const min = Math.round(seconds / 60);
+  if (min < 1) return `${seconds}s`;
   return min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`;
 }
 
-function mapMeeting(api: ApiMeeting, tm: HomeTime): MeetingHistoryRow {
-  const participants = (api.participants ?? []).slice(0, 3).map((p) => (p.initials ?? p.name?.charAt(0) ?? '?').toUpperCase());
+/** Statuses of a session without a recording to play. */
+const NO_RECORDING = new Set(['failed', 'deleted', 'unavailable']);
+
+export function mapMeeting(meeting: Meeting, tm: HomeTime): MeetingHistoryRow {
+  const people = getHistoryParticipants(meeting);
+  const recording = meeting.lastSession?.recordingStatus;
   return {
-    title: api.title ?? '—',
-    type: api.type === 'audio' ? 'audio' : 'video',
-    date: formatDate(api.actualStart ?? api.scheduledStart, tm),
-    participants,
-    totalParticipants: api.attendeeCount ?? participants.length,
-    duration: formatDuration(api.durationMinutes),
-    recorded: !!(api.hasRecording || api.recordingUrl),
+    title: meeting.title || '—',
+    type: meeting.meetingType === 'audio' ? 'audio' : 'video',
+    date: formatDate(meeting.lastSession?.startedAt ?? meeting.scheduledStart, tm),
+    participants: people.slice(0, 3).map((person) => (person.name.charAt(0) || '?').toUpperCase()),
+    totalParticipants: people.length,
+    duration: formatDuration(meeting.lastSession?.duration),
+    recorded: !!recording && !NO_RECORDING.has(recording),
   };
 }
 
 function Render({ settings }: Readonly<{ settings: WeldmeetHistorySettings }>) {
   const tm = useHomeTime();
-  const res = useMeetings({ status: 'completed', pageSize: settings.maxCount });
-  const apiRows = ((res.data as { data?: ApiMeeting[] } | undefined)?.data ?? []) as ApiMeeting[];
-  const rows = apiRows.map((row) => mapMeeting(row, tm)).slice(0, settings.maxCount);
+  const res = useMeetings({ status: 'completed', pageSize: settings.maxCount, include: 'lastSession' });
+  const rows = (res.data?.data ?? []).map((row) => mapMeeting(row, tm)).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <MeetHistoryCard rows={rows} isLoading={res.isLoading} />;
 }
 

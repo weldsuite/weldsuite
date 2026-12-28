@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
+import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form } from '@weldsuite/ui/components/form';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
@@ -70,15 +71,25 @@ export function BusinessHoursSettings() {
         variant="column"
         title={t.title}
         description={t.description}
-        // Nothing saved yet: the weekday defaults shown are not saved until they are.
-        hasChanges={canUpdate && (data === null || form.formState.isDirty)}
+        hasChanges={canUpdate && form.formState.isDirty}
         saving={save.isPending}
         onSave={() => void onSubmit()}
         onCancel={() => form.reset(hoursToValues(data))}
         saveLabel={t.save}
       >
         {data === null && (
-          <InfoBanner variant="warning" title={t.notSet.title}>
+          <InfoBanner
+            variant="warning"
+            title={t.notSet.title}
+            // The weekday defaults shown are not saved until they are, and unchanged they have no save bar.
+            action={
+              canUpdate && !form.formState.isDirty ? (
+                <Button type="button" variant="outline" size="sm" disabled={save.isPending} onClick={() => void onSubmit()}>
+                  {t.notSet.saveShown}
+                </Button>
+              ) : undefined
+            }
+          >
             {t.notSet.description}
           </InfoBanner>
         )}

@@ -353,7 +353,7 @@ export const weldsuiteHome = {
       registrar: 'Registrar',
       name: 'Naam',
       size: 'Grootte',
-      modifiedBy: 'Gewijzigd door',
+      uploadedBy: 'Geüpload door',
       direction: 'Richting',
       recording: 'Opname',
       event: 'Afspraak',
