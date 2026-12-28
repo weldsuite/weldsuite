@@ -10656,6 +10656,7 @@ dependencies = [
  "weldsuite-mail-domain",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-testkit",
 ]
 
 [[package]]

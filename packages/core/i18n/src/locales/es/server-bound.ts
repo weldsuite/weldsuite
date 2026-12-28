@@ -44,6 +44,8 @@ export const serverStrings = {
       'El envío se limita a {limit} destinatarios mientras el espacio de trabajo está en revisión',
     quotaLow: 'A la cuota de este mes le quedan {left} correos, menos que la audiencia',
     quotaUsedUp: 'La cuota de este mes está agotada',
+    creditsLow:
+      'La cuota de este mes y tus créditos alcanzan para {left} correos más, menos que la audiencia: recarga créditos para enviar',
     mergeSubject: 'Asunto: {problem}',
     mergePreheader: 'Texto de vista previa: {problem}',
     mergeBody: 'Contenido: {problem}',
@@ -65,6 +67,8 @@ export const serverStrings = {
   pause: {
     manual: 'Pausada por un miembro del equipo',
     quota: 'La cuota de envío de este mes está agotada',
+    credits:
+      'La cuota de envío de este mes está agotada y no quedan créditos para más: recarga créditos y reanuda la campaña',
     sender:
       'El dominio del remitente ya no está listo para campañas: revísalo en los ajustes de envío y luego reanúdala',
     autoHardBounce: 'Demasiados rebotes duros: el {rate}% de los correos rebotó de forma definitiva',

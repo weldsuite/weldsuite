@@ -90,7 +90,7 @@ AI features run on Mistral in the EU by default and are charged to your credits.
 
 ## Monthly allowances
 
-**Monthly allowances** on the **Billing** page shows what your workspace used this month of each counted feature: **Workflow runs**, **Signature requests**, **Emails sent** and **Form responses**, with the date each one starts again.
+**Monthly allowances** on the **Billing** page shows what your workspace used this month of each counted feature: **Workflow runs**, **Signature requests**, **Emails sent**, **Campaign emails** and **Form responses**, with the date each one starts again.
 
 When you reach an allowance, WeldSuite tells you. Depending on your plan, use past the allowance either stops until the next month or is charged in credits; the page shows which.
 

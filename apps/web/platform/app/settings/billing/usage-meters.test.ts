@@ -14,10 +14,11 @@ import {
 const t = en.settings.billing.usageMeters;
 
 describe('meter words', () => {
-  it('names the four meters and falls back to the key', () => {
+  it('names the meters and falls back to the key', () => {
     expect(meterLabel(t, 'workflow_runs')).toBe('Workflow runs');
     expect(meterLabel(t, 'sign_requests')).toBe('Signature requests');
     expect(meterLabel(t, 'emails')).toBe('Emails sent');
+    expect(meterLabel(t, 'campaign_emails')).toBe('Campaign emails');
     expect(meterLabel(t, 'form_responses')).toBe('Form responses');
     expect(meterLabel(t, 'call_minutes')).toBe('call_minutes');
   });
