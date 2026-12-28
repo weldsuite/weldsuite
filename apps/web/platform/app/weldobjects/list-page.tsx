@@ -272,10 +272,9 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
               onDeleteEntity: deleteOne,
               onBulkDelete: canDelete ? deleteMany : undefined,
               onRowClick: (record) => router.push(`/objects/${slug}/${record.id}`),
-              onCreateEntity: canCreate ? () => setCreateOpen(true) : undefined,
+              ...(canCreate && { onCreateEntity: () => setCreateOpen(true), onImport: () => setImportOpen(true) }),
               onExportCSV: (view) => exportRecords('csv', view),
               onExportExcel: (view) => exportRecords('xlsx', view),
-              onImport: canCreate ? () => setImportOpen(true) : undefined,
             }}
             entities={records}
             searchParams={{ search, sort, sortDir }}
