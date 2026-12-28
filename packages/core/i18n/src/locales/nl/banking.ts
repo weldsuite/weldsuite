@@ -48,7 +48,7 @@ export const banking = {
       connecting: 'Verbinden...',
       connected: 'Verbonden',
       disconnect: 'Verbinding verbreken',
-      selectBank: 'Selecteer uw bank',
+      selectBank: 'Selecteer je bank',
       authorize: 'Toegang autoriseren',
       syncInProgress: 'Synchronisatie bezig',
       lastSyncAt: 'Laatst gesynchroniseerd op',

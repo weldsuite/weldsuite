@@ -46,6 +46,7 @@ const APP_NAMES: Record<string, string> = {
   weldphotos: 'WeldPhotos',
   weldhr: 'WeldHR',
   weldcall: 'WeldCall',
+  weldagent: 'WeldAgent',
 };
 
 /** Display name of a first-party app code, or null for a code that isn't one. */

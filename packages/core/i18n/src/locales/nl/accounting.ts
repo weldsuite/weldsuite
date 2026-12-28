@@ -1,6 +1,6 @@
 export const accounting = {
     title: 'Boekhouding',
-    description: 'Beheer uw financiële administratie en rapportage',
+    description: 'Beheer je financiële administratie en rapportage',
 
     // Sidebar Navigation
     sidebar: {
@@ -57,7 +57,7 @@ export const accounting = {
         openLedger: 'Grootboek',
         noRunningBalance: 'Nieuwste eerst. Open het grootboek voor een doorlopend saldo.',
       },
-      pageDescription: 'Beheer uw grootboekrekeningen en rekeninghiërarchie',
+      pageDescription: 'Beheer je grootboekrekeningen en rekeninghiërarchie',
       account: 'Rekening',
       accountCode: 'Rekeningcode',
       accountName: 'Rekeningnaam',
@@ -426,9 +426,9 @@ export const accounting = {
       addCurrency: 'Valuta Toevoegen',
       currency: 'Valuta',
       selectCurrency: 'Selecteer een valuta...',
-      selectCurrencyDescription: 'Selecteer een valuta om toe te voegen aan uw administratie',
+      selectCurrencyDescription: 'Selecteer een valuta om toe te voegen aan je administratie',
       setAsDefault: 'Instellen als standaardvaluta',
-      setAsDefaultDescription: 'Maak dit uw hoofdvaluta voor rapporten',
+      setAsDefaultDescription: 'Maak dit je hoofdvaluta voor rapporten',
       cancel: 'Annuleren',
       adding: 'Toevoegen...',
 
@@ -653,7 +653,7 @@ export const accounting = {
       lineItemsCount: '{count} regelitem',
       lineItemsCountPlural: '{count} regelitems',
       noItemsAdded: 'Geen items toegevoegd',
-      addItemsToStart: 'Voeg onkostenposten toe om uw factuur op te bouwen',
+      addItemsToStart: 'Voeg onkostenposten toe om je factuur op te bouwen',
 
       // Table columns
       accountColumn: 'Rekening',
@@ -677,7 +677,7 @@ export const accounting = {
       noVendorSelected: 'Geen leverancier geselecteerd',
       selectVendorFirst: 'Selecteer eerst een leverancier',
       noVendorsAvailable: 'Geen leveranciers beschikbaar',
-      addVendorsFirst: 'Voeg eerst leveranciers toe aan uw account',
+      addVendorsFirst: 'Voeg eerst leveranciers toe aan je account',
       vendorContact: 'Contact',
       vendorContactName: 'Contactpersoon',
       vendorEmail: 'E-mail',
@@ -757,7 +757,7 @@ export const accounting = {
         duplicate: 'Dupliceren',
         downloadPdf: 'PDF Downloaden',
         deleteBill: 'Verwijderen',
-        confirmDelete: 'Weet u zeker dat u deze factuur wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
+        confirmDelete: 'Weet je zeker dat je deze factuur wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
         duplicateFeature: 'Dupliceerfunctie komt binnenkort',
         pdfDownloadFeature: 'PDF-downloadfunctie komt binnenkort',
         paymentRecordingFeature: 'Betalingsregistratiefunctie komt binnenkort',
@@ -1076,7 +1076,7 @@ export const accounting = {
       searchVendors: 'Zoek leveranciers...',
       vendorsCount: '{count} leveranciers',
       noVendorsFound: 'Geen leveranciers gevonden.',
-      noVendorsSearch: 'Geen leveranciers gevonden die overeenkomen met uw zoekopdracht.',
+      noVendorsSearch: 'Geen leveranciers gevonden die overeenkomen met je zoekopdracht.',
 
       // Filters
       filters: {
@@ -1116,7 +1116,7 @@ export const accounting = {
         editVendor: 'Leverancier Bewerken',
         visitWebsite: 'Website Bezoeken',
         deactivate: 'Deactiveren',
-        confirmDeactivate: 'Weet u zeker dat u {name} wilt deactiveren? Ze worden verborgen uit de leverancierslijst, maar de gegevens blijven behouden.',
+        confirmDeactivate: 'Weet je zeker dat je {name} wilt deactiveren? Ze worden verborgen uit de leverancierslijst, maar de gegevens blijven behouden.',
       },
 
       // Messages for list
@@ -1155,9 +1155,9 @@ export const accounting = {
       symbol: 'Symbool',
       decimalPlaces: 'Decimalen',
       exchangeRateToBase: 'Wisselkoers naar Basisvaluta',
-      exchangeRateHelpText: 'Koers waartegen deze valuta wordt omgezet naar uw basisvaluta',
+      exchangeRateHelpText: 'Koers waartegen deze valuta wordt omgezet naar je basisvaluta',
       setAsBaseCurrency: 'Instellen als Basisvaluta',
-      setAsBaseCurrencyDesc: 'Gebruik deze valuta als basisvaluta van uw bedrijf',
+      setAsBaseCurrencyDesc: 'Gebruik deze valuta als basisvaluta van je bedrijf',
       activeCurrency: 'Actieve Valuta',
       activeCurrencyDesc: 'Schakel deze valuta in voor gebruik in transacties',
 
@@ -1379,7 +1379,7 @@ export const accounting = {
       // Batch payments table
       paymentsInBatch: 'Betalingen in Batch ({count})',
       noPaymentsAdded: 'Nog geen betalingen toegevoegd',
-      addPaymentsToStart: 'Voeg leveranciersbetalingen toe om uw batch te beginnen',
+      addPaymentsToStart: 'Voeg leveranciersbetalingen toe om je batch te beginnen',
       selectAll: 'Alles Selecteren',
       deselectAll: 'Alles Deselecteren',
 
@@ -1600,7 +1600,7 @@ export const accounting = {
       searchCustomers: 'Zoek klanten...',
       customersCount: '{filtered} van {total} klanten',
       noCustomersFound: 'Geen klanten gevonden.',
-      noCustomersSearch: 'Geen klanten gevonden die overeenkomen met uw zoekopdracht.',
+      noCustomersSearch: 'Geen klanten gevonden die overeenkomen met je zoekopdracht.',
 
       // Table headers
       table: {
@@ -1630,7 +1630,7 @@ export const accounting = {
         viewDetails: 'Details Bekijken',
         editCustomer: 'Klant Bewerken',
         deleteCustomer: 'Verwijderen',
-        confirmDelete: 'Weet u zeker dat u {name} wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
+        confirmDelete: 'Weet je zeker dat je {name} wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
       },
 
       // Messages
@@ -1771,7 +1771,7 @@ export const accounting = {
       searchProducts: 'Zoek producten...',
       productsCount: '{count} producten',
       noProductsFound: 'Geen producten gevonden.',
-      noProductsFilters: 'Geen producten gevonden die overeenkomen met uw filters.',
+      noProductsFilters: 'Geen producten gevonden die overeenkomen met je filters.',
 
       // Filters
       filters: {
@@ -1802,7 +1802,7 @@ export const accounting = {
         viewDetails: 'Details Bekijken',
         editProduct: 'Product Bewerken',
         deactivate: 'Deactiveren',
-        confirmDeactivate: 'Weet u zeker dat u {name} wilt deactiveren? Het wordt verborgen uit de productlijst, maar de gegevens blijven behouden.',
+        confirmDeactivate: 'Weet je zeker dat je {name} wilt deactiveren? Het wordt verborgen uit de productlijst, maar de gegevens blijven behouden.',
       },
 
       // Messages
@@ -2065,7 +2065,7 @@ export const accounting = {
       comingSoon: 'Binnenkort beschikbaar',
       noBankAccountsTitle: 'Geen bankrekeningen geconfigureerd',
       noBankAccountsDesc: 'Voeg een bankrekening toe om afschriften te importeren en betalingen automatisch af te stemmen met facturen en inkoopfacturen.',
-      addFirstAccount: 'Voeg uw eerste bankrekening toe',
+      addFirstAccount: 'Voeg je eerste bankrekening toe',
       columns: {
         name: 'Naam',
         iban: 'IBAN',
@@ -2153,7 +2153,7 @@ export const accounting = {
       // Rules page
       newRule: 'Nieuwe regel',
       noRulesTitle: 'Nog geen afstemmingsregels',
-      createFirstRule: 'Maak uw eerste regel aan',
+      createFirstRule: 'Maak je eerste regel aan',
       deleteRuleTitle: 'Deze regel verwijderen?',
       deleteRuleDesc: 'Bestaande afgestemde transacties worden niet beïnvloed. Nieuwe imports passen deze regel niet meer toe.',
       columns_rules: {
@@ -2177,7 +2177,7 @@ export const accounting = {
 
       // Transactions page
       transactionsTitle: 'Banktransacties',
-      transactionsSubtitle: 'Geïmporteerde en handmatig toegevoegde activiteit over al uw bankrekeningen.',
+      transactionsSubtitle: 'Geïmporteerde en handmatig toegevoegde activiteit over al je bankrekeningen.',
       addTransactionButton: 'Transactie toevoegen',
       importStatementButton: 'Afschrift importeren',
       accountLabel: 'Rekening',
@@ -2316,7 +2316,7 @@ export const accounting = {
       personNameRequired: 'Vul een voor- of achternaam in',
       contactPerson: 'Contactpersoon',
       contactPersonHelp:
-        'De persoon met wie u bij dit bedrijf contact hebt. Wordt in WeldCRM opgeslagen als factuurcontact. Facturen gaan naar diens e-mail als het bedrijf er geen heeft.',
+        'De persoon met wie je bij dit bedrijf contact hebt. Wordt in WeldCRM opgeslagen als factuurcontact. Facturen gaan naar diens e-mail als het bedrijf er geen heeft.',
       kind: 'Soort',
       kinds: {
         company: 'Bedrijf',
@@ -2469,17 +2469,17 @@ export const accounting = {
       cancelInvoice: 'Factuur annuleren',
       cancelInvoiceTitle: 'Deze factuur annuleren?',
       cancelInvoiceDescription:
-        'Alleen een factuur die nooit is gefinaliseerd kan worden geannuleerd. Voor een gefinaliseerde factuur maakt u een creditnota.',
+        'Alleen een factuur die nooit is gefinaliseerd kan worden geannuleerd. Voor een gefinaliseerde factuur maak je een creditnota.',
       confirmCancel: 'Factuur annuleren',
       markUncollectible: 'Als oninbaar markeren',
       uncollectibleTitle: 'Deze factuur afboeken?',
       uncollectibleDescription:
-        'Het hele openstaande saldo, inclusief eventuele belasting, wordt geboekt als oninbare vordering. Gebruik dit als u geen betaling meer verwacht.',
+        'Het hele openstaande saldo, inclusief eventuele belasting, wordt geboekt als oninbare vordering. Gebruik dit als je geen betaling meer verwacht.',
       uncollectibleDescriptionVat:
-        'Het openstaande saldo wordt gesplitst: het bedrag excl. BTW gaat naar oninbare debiteuren en de BTW daarover trekt u af in de BTW-aangifte van de periode waarin u afboekt (art. 29 Wet OB), in plaats van die als kosten te boeken. Alleen het onbetaalde deel telt mee. Betaalt de klant later alsnog, dan is die BTW weer verschuldigd.',
+        'Het openstaande saldo wordt gesplitst: het bedrag excl. BTW gaat naar oninbare debiteuren en de BTW daarover trek je af in de BTW-aangifte van de periode waarin je afboekt (art. 29 Wet OB), in plaats van die als kosten te boeken. Alleen het onbetaalde deel telt mee. Betaalt de klant later alsnog, dan is die BTW weer verschuldigd.',
       uncollectibleDescriptionSalesTax:
-        'Het bedrag excl. belasting wordt geboekt als oninbare vordering en de sales tax over het openstaande saldo gaat van het bedrag dat u aan de belastingdienst verschuldigd bent af. Gebruik dit als u geen betaling meer verwacht.',
-      statusUpdatedVatRelief: 'Factuur afgeboekt. {amount} BTW trekt u af in uw BTW-aangifte.',
+        'Het bedrag excl. belasting wordt geboekt als oninbare vordering en de sales tax over het openstaande saldo gaat van het bedrag dat je aan de belastingdienst verschuldigd bent af. Gebruik dit als je geen betaling meer verwacht.',
+      statusUpdatedVatRelief: 'Factuur afgeboekt. {amount} BTW trek je af in je BTW-aangifte.',
       recordRecovery: 'Betaling na afboeking registreren',
       confirmUncollectible: 'Afboeken',
       keepInvoice: 'Factuur behouden',
@@ -2608,7 +2608,7 @@ export const accounting = {
       sending: 'Markeren...',
       send: 'Markeren als verzonden',
       notEmailed:
-        'WeldBooks verstuurt facturen nog niet per e-mail. Download de pdf en verstuur deze zelf; hiermee markeert u de factuur als verzonden.',
+        'WeldBooks verstuurt facturen nog niet per e-mail. Download de pdf en verstuur deze zelf; hiermee markeer je de factuur als verzonden.',
       draftWillFinalize:
         'Dit concept wordt gefinaliseerd en in het grootboek geboekt voordat het wordt verstuurd. Daarna kan het niet meer worden bewerkt.',
       sent: 'Factuur gemarkeerd als verzonden',
@@ -2850,7 +2850,7 @@ export const accounting = {
       colNet: 'Netto',
       colRunningBalance: 'Lopend saldo',
       cashByActivity: 'Kasstroom per activiteit',
-      cashFlowNote: 'Mutaties op uw bank- en kasrekeningen, uit het grootboek. Uitgaven worden getoond als positieve bedragen die zijn uitgegaan.',
+      cashFlowNote: 'Mutaties op je bank- en kasrekeningen, uit het grootboek. Uitgaven worden getoond als positieve bedragen die zijn uitgegaan.',
       colActivity: 'Activiteit',
       activityOperating: 'Operationele activiteiten',
       activityInvesting: 'Investeringsactiviteiten',
@@ -2911,7 +2911,7 @@ export const accounting = {
         running: 'Boeken…',
         confirmTitle: 'Ontbrekende boekingen maken?',
         confirmDescription:
-          'Voor elk document in het voorbeeld wordt een journaalpost gemaakt. Geboekte posten kunt u alleen terugdraaien met een tegenboeking.',
+          'Voor elk document in het voorbeeld wordt een journaalpost gemaakt. Geboekte posten kun je alleen terugdraaien met een tegenboeking.',
         confirm: 'Boekingen maken',
         previewResult: 'Wordt geboekt',
         runResult: 'Geboekt',
@@ -2922,7 +2922,7 @@ export const accounting = {
         skippedColReason: 'Reden',
         done: 'Bijwerken voltooid',
         failed: 'Bijwerken mislukt',
-        noPermission: 'U hebt rechten nodig om boekhoudinstellingen te wijzigen om het grootboek bij te werken.',
+        noPermission: 'Je hebt rechten nodig om boekhoudinstellingen te wijzigen om het grootboek bij te werken.',
         counts: {
           invoices: 'Facturen',
           bills: 'Inkoopfacturen',
@@ -2994,8 +2994,8 @@ export const accounting = {
         r1b: '1b. Leveringen/diensten belast met laag tarief',
         r1c: '1c. Leveringen/diensten belast met overige tarieven, behalve 0%',
         r1d: '1d. Privégebruik',
-        r1e: '1e. Leveringen/diensten belast met 0% of niet bij u belast',
-        r2a: '2a. Verleggingsregelingen binnenland (omzetbelasting naar u verlegd)',
+        r1e: '1e. Leveringen/diensten belast met 0% of niet bij jou belast',
+        r2a: '2a. Verleggingsregelingen binnenland (omzetbelasting naar jou verlegd)',
         r3a: '3a. Leveringen naar landen buiten de EU (uitvoer)',
         r3b: '3b. Leveringen naar of diensten in landen binnen de EU',
         r3c: '3c. Installatie/afstandsverkopen binnen de EU',
@@ -3033,20 +3033,20 @@ export const accounting = {
       deleteReturn: 'Verwijderen',
       deleteReturnTitle: 'Deze aangifte verwijderen?',
       deleteReturnDescription:
-        'De aangifte is nog niet ingediend. Verwijderen haalt alleen de berekening weg: uw boekhouding blijft zoals hij is en u kunt de periode op elk moment opnieuw berekenen.',
+        'De aangifte is nog niet ingediend. Verwijderen haalt alleen de berekening weg: je boekhouding blijft zoals hij is en je kunt de periode op elk moment opnieuw berekenen.',
       keepReturn: 'Behouden',
       returnDeleted: 'Aangifte verwijderd',
       returnDeleteFailed: 'Aangifte verwijderen mislukt',
       recalculated: 'De bestaande aangifte van deze periode is bijgewerkt.',
       recalculate: 'Opnieuw berekenen',
       recalculating: 'Opnieuw berekenen…',
-      recalculateHint: 'Boekingen van na de berekening tellen pas mee als u de aangifte opnieuw berekent.',
+      recalculateHint: 'Boekingen van na de berekening tellen pas mee als je de aangifte opnieuw berekent.',
       recalculatedFromLedger: 'Btw-aangifte opnieuw berekend met de huidige boekingen',
       recalculateFailed: 'Btw-aangifte opnieuw berekenen mislukt',
       icpDelete: 'Verwijderen',
       icpDeleteTitle: 'Deze opgaaf ICP verwijderen?',
       icpDeleteDescription:
-        'De opgaaf is nog niet ingediend. Verwijderen haalt alleen de berekening weg; u kunt de periode op elk moment opnieuw berekenen.',
+        'De opgaaf is nog niet ingediend. Verwijderen haalt alleen de berekening weg; je kunt de periode op elk moment opnieuw berekenen.',
       icpDeleted: 'Opgaaf ICP verwijderd',
       icpDeleteFailed: 'Opgaaf ICP verwijderen mislukt',
       icpRecalculated: 'De bestaande opgaaf ICP van deze periode is bijgewerkt: {count} regel(s), totaal {total}',
@@ -3702,7 +3702,7 @@ export const accounting = {
       saveFailed: 'Entiteit opslaan mislukt',
       nameRequired: 'Naam is verplicht',
       invalidEmail: 'Vul een geldig e-mailadres in',
-      readOnly: 'U kunt deze gegevens bekijken, maar u hebt geen rechten om ze te wijzigen.',
+      readOnly: 'Je kunt deze gegevens bekijken, maar je hebt geen rechten om ze te wijzigen.',
       tabs: {
         details: 'Gegevens',
         weldbooks: 'WeldBooks',
@@ -3714,11 +3714,11 @@ export const accounting = {
     // De bedrijfsgegevens die op elke factuur moeten staan (factuurformulier, verzenddialoog, factuurpaneel)
     entityInvoiceDetails: {
       title: 'Bedrijfsgegevens nodig voor facturen',
-      createDescription: 'Op elke factuur moeten uw {fields} staan. U kunt deze factuur als concept opslaan, maar pas finaliseren of versturen als ze zijn ingevuld.',
-      issueDescription: 'Deze factuur kan pas worden gefinaliseerd of verstuurd als uw {fields} zijn ingevuld.',
+      createDescription: 'Op elke factuur moeten je {fields} staan. Je kunt deze factuur als concept opslaan, maar pas finaliseren of versturen als ze zijn ingevuld.',
+      issueDescription: 'Deze factuur kan pas worden gefinaliseerd of verstuurd als je {fields} zijn ingevuld.',
       add: 'Bedrijfsgegevens invullen',
       askAdmin: 'Vraag iemand die de bedrijfsinstellingen mag wijzigen om ze in te vullen.',
-      createBlocked: 'Vul eerst uw bedrijfsgegevens in',
+      createBlocked: 'Vul eerst je bedrijfsgegevens in',
       dialogTitle: 'Bedrijfsgegevens',
       dialogDescription: '{entity} zet deze gegevens op elke factuur.',
       businessAddress: 'Bedrijfsadres',
@@ -3810,7 +3810,7 @@ export const accounting = {
         'Niets met een datum op of vóór {date} kan ooit nog worden gewijzigd, door niemand. De definitieve afsluitdatum kan niet terug. Dit is onomkeerbaar.',
       hardConfirm: 'Definitief afsluiten',
       cancel: 'Annuleren',
-      noPermission: 'U hebt rechten nodig om entiteiten te wijzigen om afsluitdatums aan te passen.',
+      noPermission: 'Je hebt rechten nodig om entiteiten te wijzigen om afsluitdatums aan te passen.',
       exceptions: {
         title: 'Uitzonderingen',
         description:

@@ -21,7 +21,7 @@ export const flowFinance = {
     retry: 'Opnieuw proberen',
     noBudgetTitle: 'Nog geen budget ingesteld',
     noBudgetDescription: 'Stel een budget in op het project, of leg de planning vast als baseline, om de prognose en de earned value te zien. De kosten staan hieronder.',
-    percentOnly: 'U ziet alleen percentages. Vraag een projectmanager of iemand met financiële toegang om de bedragen.',
+    percentOnly: 'Je ziet alleen percentages. Vraag een projectmanager of iemand met financiële toegang om de bedragen.',
     excluded: '{count} kostenregels in een andere valuta dan die van het project zijn buiten beschouwing gelaten.',
   },
 
@@ -118,7 +118,7 @@ export const flowFinance = {
     emptyTitle: 'Geen kosten gevonden',
     emptyDescription: 'Koppel facturen, journaalregels, inkooporderregels en declaraties aan dit project om ze hier te zien.',
     emptyFiltered: 'Geen kosten voldoen aan deze filters.',
-    denied: 'U ziet alleen percentages, dus de kostenregels worden niet getoond.',
+    denied: 'Je ziet alleen percentages, dus de kostenregels worden niet getoond.',
   },
 
   forecast: {

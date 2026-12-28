@@ -26,6 +26,7 @@ import { ObjectImportDialog } from './object-import-dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { LoadFailed } from './load-failed';
 import { ObjectListSkeleton } from './skeletons';
+import { usePageTitle } from '@/hooks/use-page-title';
 import { titleFieldOf } from './title-field';
 import { useExportRecords } from './use-export-records';
 
@@ -65,6 +66,8 @@ function CustomObjectList({ slug }: Readonly<{ slug: string }>) {
   const { data: object, isLoading: objectLoading, loadFailed: objectFailed, refetch: refetchObject } = useCustomObjectBySlug(slug);
   const fields = useCustomFields(object?.entityKey, !!object);
   const fieldDefs = fields.data;
+  // The page draws its own header, so no breadcrumb trail names the browser tab.
+  usePageTitle([object?.labelPlural ?? '']);
 
   const {
     data: pages,

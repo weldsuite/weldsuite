@@ -302,9 +302,9 @@ export const navigation = {
         },
       },
       weldhost: {
-        myDomains: 'My Domains',
+        myDomains: 'My domains',
         registerDomain: 'Register Domain',
-        externalDomains: 'Add External Domain',
+        externalDomains: 'Add external domain',
       },
       weldconnect: {
         overview: 'Overview',

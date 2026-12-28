@@ -155,12 +155,12 @@ describe('getContentWrapperClassName', () => {
     expect(getContentWrapperClassName('/settings/plans')).not.toContain('max-w');
   });
 
-  it('gives WeldMerge and the activity log wider columns', () => {
-    expect(getContentWrapperClassName('/settings/apps/weldmerge')).toContain('max-w-5xl');
+  it('gives the activity log a wider column', () => {
     expect(getContentWrapperClassName('/settings/activity')).toContain('max-w-6xl');
   });
 
   it('puts every other page in the standard column', () => {
     expect(getContentWrapperClassName('/settings/general')).toContain('max-w-[715px]');
+    expect(getContentWrapperClassName('/settings/apps/weldmerge')).toContain('max-w-[715px]');
   });
 });

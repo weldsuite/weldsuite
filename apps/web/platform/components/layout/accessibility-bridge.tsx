@@ -2,6 +2,8 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { UiLabelsProvider, type UiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { useI18n } from '@/lib/i18n/provider';
 import { useDateLocale } from '@/lib/i18n/date-locale';
+import { isExplicitDatePattern } from '@/lib/weldbooks/format';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
 /**
  * Keeps `<html lang>` on the active locale (index.html ships `lang="en"`), so
@@ -13,6 +15,7 @@ import { useDateLocale } from '@/lib/i18n/date-locale';
 export function AccessibilityBridge({ children }: Readonly<{ children: ReactNode }>) {
   const { language, t } = useI18n();
   const { intlLocale, dateFnsLocale } = useDateLocale();
+  const { dateLocale, dateFormat } = useWorkspaceFormat();
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -22,6 +25,10 @@ export function AccessibilityBridge({ children }: Readonly<{ children: ReactNode
     () => ({
       locale: intlLocale,
       dateFnsLocale,
+      dateStyle: {
+        locale: dateLocale ?? intlLocale,
+        pattern: isExplicitDatePattern(dateFormat) ? dateFormat : undefined,
+      },
       close: t.common.actions.close,
       search: t.common.actions.search,
       send: t.common.a11y.send,
@@ -67,7 +74,7 @@ export function AccessibilityBridge({ children }: Readonly<{ children: ReactNode
       weldagentInput: t.uiLibrary.weldagentInput,
       workflowCanvas: t.uiLibrary.workflowCanvas,
     }),
-    [t, intlLocale, dateFnsLocale],
+    [t, intlLocale, dateFnsLocale, dateLocale, dateFormat],
   );
 
   return <UiLabelsProvider labels={labels}>{children}</UiLabelsProvider>;

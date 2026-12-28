@@ -1,6 +1,6 @@
 export const woocommerce = {
     title: 'WooCommerce Integratie',
-    description: 'Verbind en synchroniseer uw WooCommerce winkels',
+    description: 'Verbind en synchroniseer je WooCommerce winkels',
 
     dashboard: {
       title: 'Dashboard',
@@ -17,9 +17,9 @@ export const woocommerce = {
       recentActivity: 'Recente Activiteit',
       storePerformance: 'Winkelprestaties',
       noConnections: 'Geen WooCommerce verbindingen',
-      addConnection: 'Voeg uw eerste WooCommerce winkel toe om te beginnen',
-      welcomeTitle: 'Verbind Uw WooCommerce Winkel',
-      welcomeDescription: 'Synchroniseer producten, bestellingen en klanten van uw WooCommerce winkels',
+      addConnection: 'Voeg je eerste WooCommerce winkel toe om te beginnen',
+      welcomeTitle: 'Verbind Je WooCommerce Winkel',
+      welcomeDescription: 'Synchroniseer producten, bestellingen en klanten van je WooCommerce winkels',
     },
 
     connections: {

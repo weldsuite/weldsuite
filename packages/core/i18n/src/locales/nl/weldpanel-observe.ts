@@ -616,7 +616,7 @@ export const weldpanelObserve = {
   },
 
   settings: {
-    title: 'WeldPanel-instellingen',
+    title: 'WeldPanel',
     description: 'Instellingen voor je hele werkruimte. Projecten hebben hun eigen instellingen.',
     tabs: { usage: 'Verbruik' },
     noPermission: 'Je hebt de beheerrechten nodig om het WeldPanel-verbruik te zien.',
