@@ -20,12 +20,8 @@ import {
   usePinMessage,
   useUnpinMessage,
   usePinnedMessages,
-  useBookmarkMessage,
-  useBookmarks,
-  useDeleteBookmark,
   useDeleteMessage,
   useToggleReaction,
-  useMarkChannelUnread,
 } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatMessage } from '@/hooks/queries/use-weldchat-queries';
 import {
@@ -38,7 +34,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '@weldsuite/ui/components/context-menu';
-import { useChatContext } from './chat-context';
+import { requestComposerFocus, useChatContext } from './chat-context';
 import { replyToFromMessage } from './reply-chain';
 import { ForwardMessageDialog } from './forward-message-dialog';
 import { ReplacePinDialog } from './replace-pin-dialog';
@@ -46,6 +42,7 @@ import { PinDurationDialog } from './pin-duration-dialog';
 import { DeleteMessageDialog } from './delete-message-dialog';
 import { messageCopyText } from '../lib/render-message-blocks';
 import { useMessageMenuPermissions } from '../hooks/use-message-menu-permissions';
+import { useMessageQuickActions } from '../hooks/use-message-quick-actions';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -76,16 +73,11 @@ export function MessageContextMenu({ message, channelId, readBy, membersMap, chi
   const { data: pinnedData } = usePinnedMessages(channelId);
   const { mutate: pinMessage } = usePinMessage();
   const { mutate: unpinMessage } = useUnpinMessage();
-  const { mutate: bookmarkMessage } = useBookmarkMessage();
-  const { data: bookmarksData } = useBookmarks();
-  const { mutate: deleteBookmark } = useDeleteBookmark();
-  const existingBookmark = (bookmarksData?.data || []).find((bk) => bk.messageId === message.id);
-  const isBookmarked = !!existingBookmark;
+  const { isBookmarked, toggleBookmark, markUnread } = useMessageQuickActions(message.id, channelId);
   // mutateAsync: the optimistic removal unmounts this component, and mutate-level
   // callbacks die with their observer, so the toasts run from the returned promise.
   const { mutateAsync: deleteMessage } = useDeleteMessage();
   const { mutate: toggleReaction } = useToggleReaction();
-  const { mutate: markUnread } = useMarkChannelUnread();
   const { setReplyTo, openThread, setEditingMessage } = useChatContext();
   const [showForwardDialog, setShowForwardDialog] = useState(false);
   const [showReplacePinDialog, setShowReplacePinDialog] = useState(false);
@@ -116,11 +108,6 @@ export function MessageContextMenu({ message, channelId, readBy, membersMap, chi
       () => toast.success(t.weldchat.messageContextMenu.messageTextCopied),
       () => toast.error(t.sweep.shared.failedToCopy),
     );
-  };
-
-  const handleMarkUnread = () => {
-    markUnread({ channelId, beforeMessageId: message.id });
-    toast.success(t.weldchat.messageContextMenu.markedAsUnread);
   };
 
   const handlePin = () => {
@@ -170,16 +157,19 @@ export function MessageContextMenu({ message, channelId, readBy, membersMap, chi
 
   // Radix hands focus back to the right-clicked message when the menu closes,
   // which would undo the composer focus that Reply / Reply in thread / Edit just
-  // requested. For those actions, leave focus where the composer put it.
-  const focusComposerOnCloseRef = useRef(false);
+  // requested. The menu also holds the focus until it has closed, so for those
+  // actions the composer is asked again now: the one of this thread (`null`: the channel's).
+  const focusComposerOnCloseRef = useRef<{ parentId: string | null } | null>(null);
   const handleCloseAutoFocus = (event: Event) => {
-    if (!focusComposerOnCloseRef.current) return;
-    focusComposerOnCloseRef.current = false;
+    const composer = focusComposerOnCloseRef.current;
+    if (!composer) return;
+    focusComposerOnCloseRef.current = null;
     event.preventDefault();
+    requestComposerFocus(composer.parentId);
   };
 
   const handleEdit = () => {
-    focusComposerOnCloseRef.current = true;
+    focusComposerOnCloseRef.current = { parentId: message.parentId ?? null };
     setReplyTo(null);
     setEditingMessage({
       messageId: message.id,
@@ -219,13 +209,13 @@ export function MessageContextMenu({ message, channelId, readBy, membersMap, chi
           <ContextMenuSeparator />
           </>
           )}
-          <ContextMenuItem onClick={handleMarkUnread}>
+          <ContextMenuItem onClick={markUnread}>
             <MailOpen className="h-4 w-4 mr-0.5" />
             {t.weldchat.messageContextMenu.markAsUnread}
           </ContextMenuItem>
           <ContextMenuItem
             onClick={() => {
-              focusComposerOnCloseRef.current = true;
+              focusComposerOnCloseRef.current = { parentId: message.parentId ?? null };
               setReplyTo(replyToFromMessage(message));
             }}
           >
@@ -233,7 +223,7 @@ export function MessageContextMenu({ message, channelId, readBy, membersMap, chi
             {t.weldchat.messageContextMenu.reply}
           </ContextMenuItem>
           {canReplyInThread && (
-            <ContextMenuItem onClick={() => { focusComposerOnCloseRef.current = true; openThread(message.id); }}>
+            <ContextMenuItem onClick={() => { focusComposerOnCloseRef.current = { parentId: message.id }; openThread(message.id); }}>
               <MessageSquare className="h-4 w-4 mr-0.5" />
               {t.weldchat.messageContextMenu.replyInThread}
             </ContextMenuItem>
@@ -252,11 +242,7 @@ export function MessageContextMenu({ message, channelId, readBy, membersMap, chi
             {message.isPinned ? t.weldchat.messageContextMenu.unpinMessage : t.weldchat.messageContextMenu.pinMessage}
           </ContextMenuItem>
           <ContextMenuItem
-            onClick={() =>
-              isBookmarked
-                ? deleteBookmark(existingBookmark.id)
-                : bookmarkMessage({ messageId: message.id, channelId })
-            }
+            onClick={toggleBookmark}
           >
             <Bookmark className={`h-4 w-4 mr-0.5 ${isBookmarked ? 'fill-current' : ''}`} />
             {isBookmarked ? t.weldchat.messageContextMenu.removeBookmark : t.weldchat.messageContextMenu.saveMessage}

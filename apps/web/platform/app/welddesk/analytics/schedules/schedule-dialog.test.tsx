@@ -98,9 +98,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ScheduleDialog form', () => {
-  it('says plainly that reports count whole UTC days', () => {
+  it('says plainly that reports count days in the workspace’s time zone', () => {
     renderDialog();
-    expect(screen.getByText(/whole UTC days/)).toBeTruthy();
+    expect(screen.getByText(/whole days in the workspace’s time zone/)).toBeTruthy();
   });
 
   it('needs a day of the week for a weekly schedule', async () => {

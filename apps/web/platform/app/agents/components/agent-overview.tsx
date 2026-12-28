@@ -6,6 +6,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import type { WorkspaceAgent } from '@weldsuite/app-api-client/schemas/workspace-agents';
 import { WeldAgentIcon } from '@weldsuite/ui/components/weldagent-icon';
+import { EmptyStateIllustration } from '@/components/entity-list';
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useRouter } from '@/lib/router';
@@ -100,23 +101,23 @@ export function AgentOverview({ agents, loading, creating, canCreate, onCreate }
 
   if (!loading && agents.length === 0) {
     return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted">
-          <WeldAgentIcon className="h-6 w-6" />
-        </span>
-        <h3 className="text-lg font-semibold">{t.list.emptyTitle}</h3>
-        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{t.list.emptyDescription}</p>
+      <div className="flex h-full flex-1 flex-col items-center justify-center px-6 text-center">
+        <EmptyStateIllustration>
+          <WeldAgentIcon className="size-20 text-muted-foreground/30" />
+        </EmptyStateIllustration>
+        <h3 className="mb-1.5 text-[15px] font-semibold text-foreground">{t.list.emptyTitle}</h3>
+        <p className="mb-5 max-w-[320px] text-sm leading-relaxed text-muted-foreground">{t.list.emptyDescription}</p>
         {canCreate && (
-          <Button className="mt-2 gap-1.5" disabled={creating} onClick={onCreate}>
-            <Plus className="h-4 w-4" />
-            {t.list.emptyAction}
-          </Button>
-        )}
-        {canCreate && (
-          <Button variant="outline" className="gap-1.5" onClick={() => setConnecting(true)}>
-            <Terminal className="h-4 w-4" />
-            {t.connected.button}
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button size="sm" className="gap-1.5" disabled={creating} onClick={onCreate}>
+              <Plus className="h-4 w-4" />
+              {t.list.emptyAction}
+            </Button>
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setConnecting(true)}>
+              <Terminal className="h-4 w-4" />
+              {t.connected.button}
+            </Button>
+          </div>
         )}
         <ConnectClaudeCodeDialog open={connecting} onOpenChange={setConnecting} />
       </div>

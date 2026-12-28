@@ -16,6 +16,7 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
+import { joinRecipientList, parseRecipientList } from '@/app/weldmail/lib/recipient-list';
 import { useObjectPanel } from '@/components/object-panel';
 import { QuickAddPersonDialog } from '@/app/weldcrm/people/components/quick-add-person-dialog';
 import { RecordPickerMenu } from '@/components/objects/_shared/record-picker-menu';
@@ -51,9 +52,6 @@ const isCompleteEmail = (value: string) => /^[^\s@]+@[^\s@][^\s@.]*\.[^\s@]+$/.t
  */
 export const isValidRecipient = (value: string): boolean =>
   isCompleteEmail(/<([^<>]+)>\s*$/.exec(value)?.[1] ?? value);
-
-const parseRecipientList = (value: string): string[] =>
-  value.split(/[,;]/).map((e) => e.trim()).filter((e) => e.length > 0);
 
 // The committed recipients plus whatever is still typed in the To input.
 export const withPendingInput = (recipients: string[], input: string): string[] => {
@@ -654,7 +652,7 @@ export function StringRecipientsRow({
   >
 >) {
   const [model, setModel] = useState(() => ({ recipients: parseRecipientList(value), input: '' }));
-  const joined = withPendingInput(model.recipients, model.input).join(', ');
+  const joined = joinRecipientList(withPendingInput(model.recipients, model.input));
   // The string both sides last agreed on: an edit here is pushed out once, and
   // only a change that did not come from here (a loaded draft, a hand-over from
   // the other compose surface) is taken in.

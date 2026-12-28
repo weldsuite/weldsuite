@@ -220,7 +220,7 @@ export function ScheduledClient() {
                 <p className="text-sm text-muted-foreground">{t.mail.scheduled.today}</p>
                 <p className="text-2xl font-bold">{waitingEmails.filter(isToday).length}</p>
               </div>
-              <Calendar className="h-8 w-8 text-yellow-500 dark:text-yellow-400 opacity-20" />
+              <Calendar className="h-8 w-8 text-primary opacity-20" />
             </div>
           </CardContent>
         </Card>

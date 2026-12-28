@@ -1,4 +1,3 @@
-import { format } from 'date-fns';
 import { useState } from 'react';
 import {
   Hash,
@@ -13,6 +12,7 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { useMintVoipCallRecordingLink } from '@/hooks/queries/use-voip-calls-queries';
 import { getTranslations } from '@/lib/i18n';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import type { DeskMessage } from '@/hooks/queries/use-desk-queries';
 
 /**
@@ -119,7 +119,7 @@ function VoicemailPlayer({
 
 export function PhoneTimelineRow({ message }: Readonly<{ message: DeskMessage }>) {
   const t = getTranslations('helpdesk').phone.timeline;
-  const time = format(new Date(message.createdAt), 'HH:mm');
+  const time = formatLocalized(new Date(message.createdAt), 'p');
   const event = String(message.metadata?.event ?? '');
 
   if (event === 'voicemail') {

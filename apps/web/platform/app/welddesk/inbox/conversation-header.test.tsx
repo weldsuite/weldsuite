@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { toast } from 'sonner';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { DeskConversation } from '@/hooks/queries/use-desk-queries';
 import { ConversationHeader } from './conversation-header';
@@ -36,6 +37,26 @@ describe('ConversationHeader', () => {
 
     fireEvent.click(screen.getByRole('button', { name: th.close }));
     expect(manage.mutateAsync).toHaveBeenCalledWith({ id: 'dconv_1', data: { action: 'close' } });
+  });
+
+  it('takes a double click as one', () => {
+    render(<ConversationHeader onBack={vi.fn()} conversation={conversation()} />);
+
+    const close = screen.getByRole('button', { name: th.close });
+    fireEvent.click(close, { detail: 1 });
+    fireEvent.click(close, { detail: 1 });
+    fireEvent.click(close, { detail: 2 });
+    expect(manage.mutateAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('can be tried again after a failure', async () => {
+    manage.mutateAsync.mockRejectedValueOnce(new Error('offline'));
+    render(<ConversationHeader onBack={vi.fn()} conversation={conversation()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: th.close }));
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(th.manageError));
+    fireEvent.click(screen.getByRole('button', { name: th.close }));
+    expect(manage.mutateAsync).toHaveBeenCalledTimes(2);
   });
 
   it('offers to reopen a closed conversation, and has no Assign button of its own', () => {

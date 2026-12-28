@@ -590,6 +590,8 @@ export const mail = {
     failedToForwardEmail: "Échec du transfert de l'e-mail",
     markedAsRead: 'Marqué comme lu',
     markedAsUnread: 'Marqué comme non lu',
+    failedToMarkAsRead: 'Impossible de marquer comme lu',
+    failedToMarkAsUnread: 'Impossible de marquer comme non lu',
     markedAsImportant: 'Marqué comme important',
     starRemoved: 'Favori retiré',
     starAdded: 'Favori ajouté',

@@ -23,12 +23,8 @@ import {
   usePinMessage,
   useUnpinMessage,
   usePinnedMessages,
-  useBookmarkMessage,
-  useBookmarks,
-  useDeleteBookmark,
   useDeleteMessage,
   useToggleReaction,
-  useMarkChannelUnread,
 } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatMessage } from '@/hooks/queries/use-weldchat-queries';
 import {
@@ -54,6 +50,7 @@ import { PinDurationDialog } from './pin-duration-dialog';
 import { DeleteMessageDialog } from './delete-message-dialog';
 import { messageCopyText } from '../lib/render-message-blocks';
 import { useMessageMenuPermissions } from '../hooks/use-message-menu-permissions';
+import { useMessageQuickActions } from '../hooks/use-message-quick-actions';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { toast } from 'sonner';
 import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
@@ -85,16 +82,11 @@ export function MessageActions({ message, channelId, readBy, membersMap, onOpenC
   const { data: pinnedData } = usePinnedMessages(channelId);
   const { mutate: pinMessage } = usePinMessage();
   const { mutateAsync: unpinMessage } = useUnpinMessage();
-  const { mutate: bookmarkMessage } = useBookmarkMessage();
-  const { data: bookmarksData } = useBookmarks();
-  const { mutate: deleteBookmark } = useDeleteBookmark();
-  const existingBookmark = (bookmarksData?.data || []).find((bk) => bk.messageId === message.id);
-  const isBookmarked = !!existingBookmark;
+  const { isBookmarked, toggleBookmark, markUnread } = useMessageQuickActions(message.id, channelId);
   // mutateAsync: the optimistic removal unmounts this component, and mutate-level
   // callbacks die with their observer, so the toasts run from the returned promise.
   const { mutateAsync: deleteMessage } = useDeleteMessage();
   const { mutate: toggleReaction } = useToggleReaction();
-  const { mutate: markUnread } = useMarkChannelUnread();
   const { setReplyTo, openThread, setEditingMessage } = useChatContext();
   // Radix returns focus to the trigger when the menu closes, which would undo
   // the composer focus that Reply / Reply in thread just requested. For those
@@ -166,11 +158,6 @@ export function MessageActions({ message, channelId, readBy, membersMap, onOpenC
       () => toast.success(t.weldchat.messageActionsBar.messageTextCopied),
       () => toast.error(t.sweep.shared.failedToCopy),
     );
-  };
-
-  const handleMarkUnread = () => {
-    markUnread({ channelId, beforeMessageId: message.id });
-    toast.success(t.weldchat.messageActionsBar.markedAsUnread);
   };
 
   const handlePin = () => {
@@ -316,11 +303,7 @@ export function MessageActions({ message, channelId, readBy, membersMap, onOpenC
           size="icon"
           className="h-7 w-7"
           title={isBookmarked ? t.weldchat.messageActionsBar.removeBookmark : t.weldchat.messageActionsBar.save}
-          onClick={() =>
-            isBookmarked
-              ? deleteBookmark(existingBookmark.id)
-              : bookmarkMessage({ messageId: message.id, channelId })
-          }
+          onClick={toggleBookmark}
         >
           <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
         </Button>
@@ -362,7 +345,7 @@ export function MessageActions({ message, channelId, readBy, membersMap, onOpenC
             <DropdownMenuSeparator />
             </>
             )}
-            <DropdownMenuItem onClick={handleMarkUnread}>
+            <DropdownMenuItem onClick={markUnread}>
               <MailOpen className="h-4 w-4 mr-0.5" />
               {t.weldchat.messageActionsBar.markAsUnread}
             </DropdownMenuItem>
@@ -395,11 +378,7 @@ export function MessageActions({ message, channelId, readBy, membersMap, onOpenC
               {message.isPinned ? t.weldchat.messageActionsBar.unpinMessage : t.weldchat.messageActionsBar.pinMessage}
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() =>
-                isBookmarked
-                  ? deleteBookmark(existingBookmark.id)
-                  : bookmarkMessage({ messageId: message.id, channelId })
-              }
+              onClick={toggleBookmark}
             >
               <Bookmark className={`h-4 w-4 mr-0.5 ${isBookmarked ? 'fill-current' : ''}`} />
               {isBookmarked ? t.weldchat.messageActionsBar.removeBookmark : t.weldchat.messageActionsBar.saveMessage}

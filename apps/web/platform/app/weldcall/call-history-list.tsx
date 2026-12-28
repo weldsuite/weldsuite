@@ -39,7 +39,7 @@ import {
   Trash2,
   Play,
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { isThisYear } from 'date-fns';
 import { useCall } from '@/contexts/call-context';
 import { TabEmptyIllustration } from '@/components/objects/_shared/tab-empty-state';
 import {
@@ -50,6 +50,8 @@ import {
   type ActiveFilter,
 } from '@/components/entity-list';
 import { cn } from '@/lib/utils';
+import { formatLocalized, formatMediumDateNow, formatShortDateNow } from '@/lib/i18n/date-locale';
+import { formatPhoneNumber } from '@/lib/phone-format';
 import type { VoipCall } from '@/lib/api/domains/call-intelligence';
 
 export function formatCallDuration(seconds?: number) {
@@ -64,86 +66,9 @@ export function formatCallDuration(seconds?: number) {
   return `${mins}m ${secs}s`;
 }
 
-interface PhoneFormatRule {
-  prefix: string;
-  accepts: (length: number) => boolean;
-  format: (cleaned: string) => string;
-}
-
-// Country-specific grouping rules, checked in order. `format` receives the
-// cleaned number including its leading "+" and country code.
-const PHONE_FORMAT_RULES: readonly PhoneFormatRule[] = [
-  {
-    prefix: '+1',
-    accepts: (length) => length === 12,
-    format: (c) => `+1 (${c.slice(2, 5)}) ${c.slice(5, 8)}-${c.slice(8)}`,
-  },
-  {
-    prefix: '+44',
-    accepts: (length) => length >= 12,
-    format: (c) => {
-      const national = c.slice(3);
-      if (national.startsWith('7')) {
-        return `+44 ${national.slice(0, 4)} ${national.slice(4, 7)} ${national.slice(7)}`;
-      }
-      return `+44 ${national.slice(0, 2)} ${national.slice(2, 6)} ${national.slice(6)}`;
-    },
-  },
-  {
-    prefix: '+31',
-    accepts: (length) => length >= 11,
-    format: (c) => {
-      const national = c.slice(3);
-      if (national.startsWith('6')) {
-        return `+31 6 ${national.slice(1, 5)} ${national.slice(5)}`;
-      }
-      return `+31 ${national.slice(0, 2)} ${national.slice(2, 5)} ${national.slice(5)}`;
-    },
-  },
-  {
-    prefix: '+49',
-    accepts: (length) => length >= 12,
-    format: (c) => {
-      const national = c.slice(3);
-      if (national.startsWith('1')) {
-        return `+49 ${national.slice(0, 3)} ${national.slice(3, 7)} ${national.slice(7)}`;
-      }
-      return `+49 ${national.slice(0, 2)} ${national.slice(2, 6)} ${national.slice(6)}`;
-    },
-  },
-  {
-    prefix: '+33',
-    accepts: (length) => length === 12,
-    format: (c) => {
-      const national = c.slice(3);
-      return `+33 ${national.slice(0, 1)} ${national.slice(1, 3)} ${national.slice(3, 5)} ${national.slice(5, 7)} ${national.slice(7)}`;
-    },
-  },
-  {
-    prefix: '+32',
-    accepts: (length) => length >= 11,
-    format: (c) => {
-      const national = c.slice(3);
-      return `+32 ${national.slice(0, 3)} ${national.slice(3, 5)} ${national.slice(5, 7)} ${national.slice(7)}`;
-    },
-  },
-];
-
-function formatGenericInternational(cleaned: string): string {
-  const countryCode = cleaned.slice(0, cleaned.length > 12 ? 3 : 2);
-  const rest = cleaned.slice(countryCode.length);
-  const groups = rest.match(/.{1,4}/g) || [];
-  return `${countryCode} ${groups.join(' ')}`;
-}
-
-export function formatPhoneNumber(number: string): string {
-  if (!number) return '';
-  const cleaned = number.replace(/[^\d+]/g, '');
-
-  const rule = PHONE_FORMAT_RULES.find((r) => cleaned.startsWith(r.prefix) && r.accepts(cleaned.length));
-  if (rule) return rule.format(cleaned);
-  if (cleaned.startsWith('+') && cleaned.length > 7) return formatGenericInternational(cleaned);
-  return number;
+/** "Dec 27", with the year once it is no longer this one. */
+function formatCallDay(date: Date): string {
+  return isThisYear(date) ? formatShortDateNow(date) : formatMediumDateNow(date);
 }
 
 // Status configuration — color/bg tokens only; labels come from `weldmeet.weldcall.callHistory.status`
@@ -219,7 +144,7 @@ const COLUMN = {
   duration: 'w-[80px] shrink-0 @max-[830px]/calls:hidden',
   recording: 'w-[90px] shrink-0 @max-[930px]/calls:hidden',
   status: 'w-[100px] shrink-0 @max-[740px]/calls:hidden',
-  date: 'w-[130px] shrink-0 whitespace-nowrap @max-[420px]/calls:w-[80px] @max-[420px]/calls:whitespace-normal',
+  date: 'w-[160px] shrink-0 whitespace-nowrap @max-[420px]/calls:w-[80px] @max-[420px]/calls:whitespace-normal',
 } as const;
 
 const PHONE_NUMBER_CLASS = 'block truncate font-mono text-sm text-gray-700 dark:text-muted-foreground';
@@ -464,8 +389,8 @@ export function CallHistoryList({
         {call.initiatedAt ? (
           <span className="text-sm tabular-nums">
             {/* The time goes under the day where there is no room beside it. */}
-            <span className="whitespace-nowrap">{format(new Date(call.initiatedAt), 'yyyy-MM-dd')}</span>{' '}
-            {format(new Date(call.initiatedAt), 'HH:mm')}
+            <span className="whitespace-nowrap">{formatCallDay(new Date(call.initiatedAt))},</span>{' '}
+            <span className="whitespace-nowrap">{formatLocalized(new Date(call.initiatedAt), 'p')}</span>
           </span>
         ) : (
           <span className="text-muted-foreground">—</span>

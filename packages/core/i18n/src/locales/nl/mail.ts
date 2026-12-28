@@ -631,6 +631,8 @@ export const mail = {
       failedToForwardEmail: 'Doorsturen van e-mail mislukt',
       markedAsRead: 'Gemarkeerd als gelezen',
       markedAsUnread: 'Gemarkeerd als ongelezen',
+      failedToMarkAsRead: 'Markeren als gelezen is mislukt',
+      failedToMarkAsUnread: 'Markeren als ongelezen is mislukt',
       markedAsImportant: 'Gemarkeerd als belangrijk',
       starRemoved: 'Ster verwijderd',
       starAdded: 'Ster toegevoegd',

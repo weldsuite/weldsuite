@@ -205,7 +205,7 @@ export const weldchat = {
       unpin: 'Unpin',
     },
     bookmarks: {
-      savedItems: 'Saved Items',
+      savedItems: 'Saved items',
       loading: 'Loading...',
       empty: 'No saved messages',
       emptyHint: 'Save important messages to find them later',
@@ -686,7 +686,8 @@ export const weldchat = {
       decline: 'Decline',
     },
     dm: {
-      selectConversation: 'Select a conversation or start a new one',
+      selectTitle: 'Select a conversation',
+      selectDescription: 'Pick one from the list, or start a new one.',
       conversationNotFound: 'Conversation not found',
       channelNotFound: 'Channel not found',
       invitationPending: "This person hasn't accepted their invitation yet. You can message them once they join.",

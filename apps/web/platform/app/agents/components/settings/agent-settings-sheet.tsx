@@ -16,6 +16,7 @@ import { ActivityTab } from './activity-tab';
 import { GeneralTab } from './general-tab';
 import { KnowledgeTab } from './knowledge-tab';
 import { RoutinesTab } from './routines-tab';
+import { useSettingsDrafts } from './settings-drafts';
 import { TeamTab } from './team-tab';
 import { useAgentForm } from './use-agent-form';
 
@@ -107,6 +108,7 @@ export function AgentSettingsSheet({ agent, open, onOpenChange, tab, onTabChange
   const t = getTranslations('common').agents.detail.settings;
   const unsaved = getTranslations('common').unsavedChanges;
   const form = useAgentForm(agent);
+  const drafts = useSettingsDrafts();
   const [confirmClose, setConfirmClose] = useState(false);
 
   const changeOpen = (next: boolean) => {
@@ -155,10 +157,10 @@ export function AgentSettingsSheet({ agent, open, onOpenChange, tab, onTabChange
                 <TeamTab agent={agent} />
               </TabsContent>
               <TabsContent value="routines" className="mt-0">
-                <RoutinesTab agent={agent} />
+                <RoutinesTab agent={agent} drafts={drafts} />
               </TabsContent>
               <TabsContent value="knowledge" className="mt-0">
-                <KnowledgeTab agentId={agent.id} />
+                <KnowledgeTab agentId={agent.id} drafts={drafts} />
               </TabsContent>
               <TabsContent value="activity" className="mt-0">
                 <ActivityTab agent={agent} />

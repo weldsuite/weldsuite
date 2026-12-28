@@ -1,4 +1,5 @@
 // i18n-ignore-file: matches an API error message, not shown
+import { callingCodeLength } from '@/lib/phone-format';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useOrganization } from '@/lib/auth';
 import { toast } from 'sonner';
@@ -59,12 +60,11 @@ export function formatPhoneDisplay(number: string): string {
   // If starts with +, format internationally
   if (number.startsWith('+')) {
     const digits = number.slice(1).replaceAll(/\D/g, '');
-    if (digits.length <= 2) return `+${digits}`;
-    if (digits.length <= 5) return `+${digits.slice(0, 2)} ${digits.slice(2)}`;
-    if (digits.length <= 8) return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
-    if (digits.length <= 11) return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+    const codeLength = callingCodeLength(digits);
+    const national = digits.slice(codeLength);
     // Up to 15 digits (E.164): the last group takes all that is left, never cut off.
-    return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+    const groups = [national.slice(0, 3), national.slice(3, 6), national.slice(6)].filter(Boolean);
+    return [`+${digits.slice(0, codeLength)}`, ...groups].join(' ');
   }
 
   // Local format - group digits for readability
