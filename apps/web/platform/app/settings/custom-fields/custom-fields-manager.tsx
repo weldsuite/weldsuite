@@ -175,6 +175,9 @@ function ActionsCell({
   );
 }
 
+/** The row menu stays at the right edge while a table wider than the page scrolls under it. */
+const STICKY_MENU_COLUMN = 'sticky right-0 w-12 bg-background transition-colors';
+
 interface ColumnDeps {
   t: Translator;
   ts: Translator['settings']['customFields'];
@@ -462,7 +465,10 @@ export function CustomFieldsManager() {
           className="group h-[50px]"
         >
           {row.getVisibleCells().map((cell) => (
-            <TableCell key={cell.id}>
+            <TableCell
+              key={cell.id}
+              className={cn(cell.column.id === 'actions' && [STICKY_MENU_COLUMN, 'group-hover:bg-muted'])}
+            >
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
             </TableCell>
           ))}
@@ -619,13 +625,16 @@ export function CustomFieldsManager() {
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg">
+      <div className="overflow-hidden border rounded-lg">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} className="text-[13.5px]">
+                  <TableHead
+                    key={header.id}
+                    className={cn('text-[13.5px]', header.column.id === 'actions' && STICKY_MENU_COLUMN)}
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}

@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useTasks } from '@/hooks/queries/use-task-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
-import { FlowCard, type FlowRow, type FlowStatus, type FlowPriority } from '@/components/home/app-cards';
+import { FlowCard, LoadFailedCard, type FlowRow, type FlowStatus, type FlowPriority } from '@/components/home/app-cards';
+import { retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const statusValues = ['all', 'todo', 'in_progress', 'review', 'done'] as const;
@@ -69,6 +70,8 @@ function Render({ settings }: Readonly<{ settings: WeldflowMyTasksSettings }>) {
   // Previous / next in the task panel step through the rows as shown.
   useObjectPanelNavigationSource({ type: 'task', ids: rows.flatMap((row) => (row.id ? [row.id] : [])) });
 
+  const retry = retryFailed(tasksRes);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return (
     <FlowCard
       rows={rows}

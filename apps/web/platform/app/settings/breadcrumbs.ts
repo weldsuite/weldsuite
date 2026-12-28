@@ -62,8 +62,9 @@ export interface BreadcrumbMenuLabels {
   ai: string;
   outsideEu: string;
   customFields: string;
-  customObjects: string;
   objectTemplates: string;
+  customObjects: string;
+  desktopApp: string;
   integrations: string;
   phoneNumbers: string;
   entities: string;
@@ -89,6 +90,8 @@ function getSegmentLabels(menu: BreadcrumbMenuLabels): Record<string, string> {
     security: menu.security,
     privacy: menu.privacy,
     team: menu.teamMembers,
+    'custom-objects': menu.customObjects,
+    desktop: menu.desktopApp,
     plans: menu.plans,
     billing: menu.billing,
     business: menu.businessSettings,
@@ -100,7 +103,6 @@ function getSegmentLabels(menu: BreadcrumbMenuLabels): Record<string, string> {
     ai: menu.ai,
     'outside-eu': menu.outsideEu,
     'custom-fields': menu.customFields,
-    'custom-objects': menu.customObjects,
     'object-templates': menu.objectTemplates,
     integrations: menu.integrations,
     'phone-numbers': menu.phoneNumbers,
@@ -136,13 +138,13 @@ function invoiceTemplateSegments(pathParts: string[], menu: BreadcrumbMenuLabels
 const PATHS_WITHOUT_PAGE = new Set(['/settings/apps']);
 
 // Whether path segment `i` is an id that adds nothing to the trail.
-function isIdSegment(pathParts: string[], i: number, pageLabels: Record<string, string>): boolean {
-  // A custom object's: named in `pageLabels` once it is loaded.
-  if (pathParts[1] === 'custom-objects') return i === 2 && !pageLabels['/' + pathParts.slice(0, 3).join('/')];
+function isIdSegment(pathParts: string[], i: number): boolean {
   // An entity's: Settings > Entities > Edit entity.
   if (pathParts[1] === 'entities') return i === 2 && pathParts[3] === 'edit';
   // A legal entity's: Settings > Legal entities (the page names the entity).
   if (pathParts[1] === 'legal-entities') return i === 2;
+  // A role's or custom object's, until its page has told the name (`useSettingsPageName`).
+  if (pathParts[1] === 'roles' || pathParts[1] === 'custom-objects') return i === 2;
   // A bank account's payment-run settings: Settings > Apps > WeldBooks > Payment runs.
   if (pathParts[2] === 'weldbooks' && pathParts[3] === 'payment-runs') return i === 4;
   // A chat widget's: Settings > Apps > WeldDesk > Chat widget.
@@ -200,9 +202,9 @@ export function buildBreadcrumbSegments(
   if (templateTrail) return [...segments, ...templateTrail];
 
   for (let i = 1; i < pathParts.length; i++) {
-    if (isIdSegment(pathParts, i, pageLabels)) continue;
-    const label = segmentLabel(pathParts, i, menu, pageLabels);
     const href = '/' + pathParts.slice(0, i + 1).join('/');
+    if (!pageLabels[href] && isIdSegment(pathParts, i)) continue;
+    const label = segmentLabel(pathParts, i, menu, pageLabels);
     if (i === pathParts.length - 1 || PATHS_WITHOUT_PAGE.has(href)) {
       segments.push({ label });
     } else {

@@ -63,7 +63,7 @@ export default function DependenciesPage() {
   const toggleAuto = (next: boolean) => settings.mutate({ autoSchedule: next }, { onError: () => toast.error(copy.states.settingsFailed) });
 
   return (
-    <div className="grid gap-4">
+    <div className="@container grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <div role="group" aria-label={copy.toolbar.zoomLabel} className="inline-flex overflow-hidden rounded-md border">
           {ZOOMS.map((level) => (
@@ -118,7 +118,7 @@ export default function DependenciesPage() {
           {data.tasks.length === 0 ? copy.chart.empty : copy.chart.emptyFiltered}
         </div>
       ) : (
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
           <GanttChart schedule={data} rows={rows} zoom={zoom} showCritical={showCritical} selectedId={selectedId} onSelect={setSelectedId} />
           <TaskPanel projectId={projectId} schedule={data} task={selected} canWrite={mayEdit} onAddLink={(initial) => setDialog({ open: true, ...initial })} />
         </div>

@@ -1,3 +1,4 @@
+import { setOwnPageTitle } from '@/hooks/use-page-title';
 import { useEffect, useRef, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import { Phone, PhoneOff } from 'lucide-react';
@@ -155,15 +156,16 @@ function Card({ incomingCall, accept, decline, acceptLiveKit, declineLiveKit }: 
   const cueName = details?.callerName ?? details?.customerName ?? incomingCall?.callerName ?? incomingCall?.fromNumber ?? details?.fromNumber;
   useEffect(() => {
     if (!ringId) return;
-    const original = document.title;
     let flip = false;
+    let restore: (() => void) | null = null;
     const blink = setInterval(() => {
       flip = !flip;
-      document.title = document.hidden && flip ? t.incoming.titleCue : original;
+      restore?.();
+      restore = document.hidden && flip ? setOwnPageTitle(t.incoming.titleCue) : null;
     }, 1000);
     return () => {
       clearInterval(blink);
-      document.title = original;
+      restore?.();
     };
   }, [ringId, t.incoming.titleCue]);
 

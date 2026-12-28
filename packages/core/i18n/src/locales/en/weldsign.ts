@@ -174,6 +174,8 @@ export const weldsign = {
       accessCodeHint: 'Share this code with the signer yourself, for example by phone.',
       order: 'Order',
       remove: 'Remove',
+      removeTitle: 'Remove this recipient?',
+      removeDescription: 'The fields placed for "{name}" are removed too.',
       empty: 'No recipients yet.',
       saveFailed: 'Could not save {name}',
       invalidEmail: 'Enter a valid email address',

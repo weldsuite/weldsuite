@@ -60,7 +60,7 @@ export const weldbooksOverdueWidget = listWidget({
         meta: money(inv.balanceDue ?? inv.total, inv.currency),
         href: `/weldbooks/invoices?stack=invoice:${inv.id}`,
       }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });
 
@@ -96,6 +96,6 @@ export const weldbooksBillsWidget = listWidget({
         meta: money(bill.balanceDue ?? bill.total, bill.currency),
         href: `/weldbooks/bills?stack=bill:${bill.id}`,
       }));
-    return { rows, isLoading: queries.some((query) => query.isLoading) };
+    return { rows, isLoading: queries.some((query) => query.isLoading), isError: queries.some((query) => query.isError) };
   },
 });

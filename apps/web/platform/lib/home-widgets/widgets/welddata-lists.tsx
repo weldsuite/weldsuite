@@ -23,6 +23,6 @@ export const welddataListsWidget = listWidget({
         meta: shortDate(l.updatedAt),
         href: `/welddata/lists/${l.id}`,
       }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

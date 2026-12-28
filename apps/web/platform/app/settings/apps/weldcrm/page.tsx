@@ -55,7 +55,7 @@ export default function WeldCrmSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{ts.weldcrm.title}</h1>
         <p className="text-muted-foreground">{ts.weldcrm.description}</p>
       </div>
-      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
+      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} overflow="dropdown" />
       <div className="mt-6">
         {activeTab === 'statuses' && <CustomerStatusesPage />}
         {activeTab === 'inbox' && <SignalSettings />}

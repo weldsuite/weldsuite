@@ -6,8 +6,8 @@ import { FloatingSaveBarDock, FloatingSaveBarProvider } from '@weldsuite/ui/comp
 import { useI18n } from '@/lib/i18n/provider';
 import { isBusinessSettingsPath } from '@/lib/personal-settings';
 import { usePersonalWorkspace } from '@/hooks/use-personal-workspace';
-import { useCustomObject } from '@/hooks/queries/use-custom-objects-queries';
 import { buildBreadcrumbSegments } from './breadcrumbs';
+import { SettingsPageNameProvider, useSettingsPageNameState } from './page-name';
 import { DESK_SETTINGS_GRID_CLASS, getContentWrapperClassName } from './content-wrapper';
 
 /**
@@ -19,7 +19,7 @@ function getSaveBarDockClassName(pathname: string): string {
   // page and its column of pages (app/settings/apps/welddesk/layout.tsx). Not
   // the widget editor.
   if (/^\/settings\/apps\/welddesk(\/[^/]+)?$/.test(pathname)) {
-    return `w-full min-w-0 px-4 md:px-0 ${DESK_SETTINGS_GRID_CLASS} md:[&>*]:col-start-2 md:[&>*]:mx-6`;
+    return `w-full min-w-0 max-w-[715px] mx-auto px-4 md:px-6 xl:max-w-none xl:px-0 ${DESK_SETTINGS_GRID_CLASS} xl:[&>*]:col-start-2 xl:[&>*]:mx-6`;
   }
   const wrapper = getContentWrapperClassName(pathname);
   if (wrapper.includes('max-w-5xl')) return 'w-full min-w-0 max-w-5xl mx-auto px-4 md:px-6';
@@ -67,15 +67,15 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
     if (isLeftOut) router.replace('/settings');
   }, [isLeftOut, router]);
 
-  // The object whose page is open, for the trail.
-  const objectId = /^\/settings\/custom-objects\/([^/]+)/.exec(pathname)?.[1];
-  const { data: customObject } = useCustomObject(objectId);
-
   // The same pages under the titles the menu gives them.
   const menu = isPersonal
     ? { ...ts.menu, teamMembers: ts.menu.members, businessSettings: ts.menu.workspaceDetails }
     : ts.menu;
+  const { pageLabels, setPage } = useSettingsPageNameState(pathname);
   const segments = buildBreadcrumbSegments(pathname, ts.title, menu, {
+    ...pageLabels,
+    '/settings/roles': ts.roles.title,
+    '/settings/feedback': ts.feedback.title,
     '/settings/apps/welddesk/chat-widget': ts.welddesk.chatWidgetTitle,
     '/settings/apps/welddesk/email': ts.welddesk.emailTitle,
     '/settings/apps/welddesk/phone': ts.welddesk.phoneTitle,
@@ -91,9 +91,16 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
     '/settings/apps/welddesk/asset-register': t.helpdesk.assets.settingsTitle,
     '/settings/apps/welddesk/bi-connector': t.deskBi.title,
     '/settings/apps/weldbooks/payment-runs': t.weldbooksUs.settingsPage.tabs.paymentRuns,
-    ...(customObject ? { [`/settings/custom-objects/${objectId}`]: customObject.labelPlural } : {}),
   });
   const memberPanelWidth = useMemberPanelWidth();
+
+  // One scroll area serves every settings page: each page opens at its top, not
+  // where the previous one was scrolled to.
+  const pageRef = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const scrollArea = pageRef.current?.closest('[data-module-content]');
+    if (scrollArea) scrollArea.scrollTop = 0;
+  }, [pathname]);
 
   return (
     <FloatingSaveBarProvider>
@@ -113,7 +120,9 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
           ) : undefined
         }
       >
-        <div className={getContentWrapperClassName(pathname)}>{isLeftOut ? null : children}</div>
+        <div ref={pageRef} className={getContentWrapperClassName(pathname)}>
+          <SettingsPageNameProvider value={setPage}>{isLeftOut ? null : children}</SettingsPageNameProvider>
+        </div>
         {/* A page's FloatingSaveBar shows here, at the bottom of the screen. */}
         <FloatingSaveBarDock className={getSaveBarDockClassName(pathname)} />
       </ModuleContent>

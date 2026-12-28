@@ -4,8 +4,8 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useMeetings } from '@/hooks/queries/use-weldmeet-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { MeetCard, type MeetingRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime, uiLocale } from '../common';
+import { MeetCard, LoadFailedCard, type MeetingRow } from '@/components/home/app-cards';
+import { retryFailed, useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldmeetUpcomingSchema = z.object({
@@ -13,13 +13,13 @@ const weldmeetUpcomingSchema = z.object({
 });
 export type WeldmeetUpcomingSettings = z.infer<typeof weldmeetUpcomingSchema>;
 
-interface ApiMeeting {
+export interface ApiMeeting {
   id: string;
   title?: string;
   scheduledStart?: string;
   scheduledEnd?: string;
   durationMinutes?: number;
-  attendeeCount?: number;
+  attendees?: readonly unknown[] | null;
   status?: string;
 }
 
@@ -46,12 +46,12 @@ function formatDuration(min: number | undefined, start: string | undefined, end:
   return '—';
 }
 
-function mapMeeting(api: ApiMeeting, tm: HomeTime): MeetingRow {
+export function mapMeeting(api: ApiMeeting, tm: HomeTime): MeetingRow {
   return {
     time: formatTime(api.scheduledStart, tm),
     title: api.title ?? '—',
     duration: formatDuration(api.durationMinutes, api.scheduledStart, api.scheduledEnd),
-    attendees: api.attendeeCount ?? 0,
+    attendees: api.attendees?.length ?? 0,
     status: api.status ?? 'upcoming',
   };
 }
@@ -61,6 +61,8 @@ function Render({ settings }: Readonly<{ settings: WeldmeetUpcomingSettings }>) 
   const res = useMeetings({ status: 'scheduled', pageSize: settings.maxCount });
   const apiRows = ((res.data as { data?: ApiMeeting[] } | undefined)?.data ?? []) as ApiMeeting[];
   const rows = apiRows.map((row) => mapMeeting(row, tm)).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return <MeetCard rows={rows} isLoading={res.isLoading} />;
 }
 

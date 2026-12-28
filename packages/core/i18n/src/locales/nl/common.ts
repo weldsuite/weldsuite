@@ -204,7 +204,12 @@ export const common = {
       previousDay: 'Vorige dag',
       nextDay: 'Volgende dag',
     },
+    appsLoadFailed: 'Je apps konden niet worden geladen.',
+    searchFailed: 'Het zoeken is niet gelukt.',
     notificationsPanel: {
+      loadFailed: 'Je meldingen konden niet worden geladen.',
+      pastVoiceCall: 'Spraakoproep van {name}',
+      pastVideoCall: 'Video-oproep van {name}',
       title: 'Meldingen',
       markAllAsRead: 'Alles als gelezen markeren',
       markAsRead: 'Als gelezen markeren',

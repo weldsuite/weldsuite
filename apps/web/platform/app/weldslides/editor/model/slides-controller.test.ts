@@ -3,7 +3,7 @@ import { newPresentation, type NewElement } from '@weldsuite/slides-engine';
 import type { TextMeasurer } from '@weldsuite/docs-engine';
 import { alignBoxes, distributeBoxes, outerBox, resizeBox, snapBox, unionBox } from './geometry';
 import { newShape, newTextBox, onlineVideo, plainContent } from './shapes';
-import { copySelection, parseClip, pasteCopied, pasteRemembered, rememberClip } from './clipboard';
+import { copySelection, copySlides, parseClip, parseSlides, pasteCopied, pasteRemembered, rememberClip } from './clipboard';
 import { SlidesController } from './slides-controller';
 
 /** Every character is 6 points wide: no canvas in the test environment. */
@@ -273,5 +273,58 @@ describe('clipboard', () => {
     cutAndPaste(ctl);
     expect(ctl.single).toMatchObject({ type: 'shape', x: 22, y: 22 });
     expect(ctl.single?.parent).toBeUndefined();
+  });
+});
+
+describe('copying slides', () => {
+  it('pastes copies after the open slide, as one undo step', () => {
+    const ctl = controller();
+    const first = ctl.slides()[0]!.id;
+    const second = ctl.addSlide()!;
+    ctl.goToSlide(first);
+    const ids = parseSlides(copySlides(ctl))!;
+    expect(ids).toEqual([first]);
+    ctl.goToSlide(second);
+    expect(ctl.pasteSlides(ids)).toBe(true);
+    expect(ctl.slides()).toHaveLength(3);
+    expect(ctl.slides()[2]!.id).toBe(ctl.slideId);
+    expect(ctl.selectedSlides).toEqual([ctl.slideId]);
+    ctl.undo();
+    expect(ctl.slides().map((s) => s.id)).toEqual([first, second]);
+    expect(ctl.pasteSlides(['gone'])).toBe(false);
+  });
+});
+
+describe('replacing one at a time', () => {
+  it('goes to the next place, also when the new text holds the searched word', () => {
+    const ctl = controller();
+    const [id] = ctl.insert([{ ...newTextBox({ x: 0, y: 0, w: 400, h: 60 }), text: plainContent('the cat, the dog and the bird') }]);
+    ctl.openFind();
+    ctl.setFind({ query: 'the', replace: 'they' });
+    ctl.replaceCurrent();
+    ctl.replaceCurrent();
+    ctl.replaceCurrent();
+    expect(ctl.elementText(ctl.element(id!)!)).toBe('they cat, they dog and they bird');
+  });
+});
+
+describe('what the toolbar and panels show', () => {
+  it('gives the size of the design until the text has its own', () => {
+    const ctl = controller();
+    const title = ctl.topLevel().find((el) => el.placeholder)!;
+    ctl.select([title.id]);
+    expect(ctl.textStyle().size).toBeUndefined();
+    expect(ctl.textSize()).toBeGreaterThan(18);
+    ctl.insert([newTextBox({ x: 0, y: 0, w: 200, h: 40 })], { edit: true });
+    ctl.typeText('Hi');
+    ctl.selectAllText();
+    ctl.formatText({ size: 33 });
+    expect(ctl.textSize()).toBe(33);
+  });
+
+  it('looks up theme colours of a fill', () => {
+    const ctl = controller();
+    expect(ctl.fillHex({ type: 'solid', color: { scheme: 'bg1' } })?.toLowerCase()).toBe('#ffffff');
+    expect(ctl.fillHex({ type: 'none' })).toBeUndefined();
   });
 });

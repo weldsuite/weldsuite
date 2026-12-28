@@ -55,6 +55,14 @@ export const welddrive = {
   /** A document opened in the full-screen or project editor that couldn't be read. */
   documentLoadFailed: 'No se pudo cargar este documento. No ha cambiado nada en él. Vuelve a intentarlo en un momento.',
 
+  documentStatus: {
+    saving: 'Guardando…',
+    saved: 'Guardado',
+    notSaved: 'Sin guardar',
+    saveAgain: 'Guardar de nuevo',
+    leftUnsaved: 'No se pudieron guardar tus últimos cambios en el documento',
+  },
+
   toolbar: {
     back: 'Atrás',
     sort: 'Ordenar',
@@ -539,6 +547,9 @@ export const welddrive = {
     onlyDriveFilesDeleted: 'Solo se pueden eliminar archivos de Drive',
     movedToTrash: 'Movido a la papelera',
     failedToMoveToTrash: 'No se pudo mover a la papelera',
+    duplicatingFolder: 'Duplicando {name}…',
+    itemNotCopied: 'No se pudo copiar 1 elemento',
+    itemsNotCopied: 'No se pudieron copiar {count} elementos',
     folderDuplicated: 'Carpeta duplicada',
     failedToDuplicateFolder: 'No se pudo duplicar la carpeta',
     fileRestored: 'Archivo restaurado',
@@ -588,6 +599,8 @@ export const welddrive = {
     moveToTrash: {
       title: 'Mover a la papelera',
       description: '"{name}" se moverá a la papelera. Puedes restaurarlo más tarde desde la papelera.',
+      descriptionOne: 'El elemento seleccionado se moverá a la papelera. Puedes restaurarlo más tarde desde la papelera.',
+      descriptionMany: 'Los {count} elementos seleccionados se moverán a la papelera. Puedes restaurarlos más tarde desde la papelera.',
       confirmLabel: 'Mover a la papelera',
     },
     renameFile: {

@@ -4,8 +4,8 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useDeskConversations } from '@/hooks/queries/use-desk-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { DeskLiveChatCard, type DeskLiveChatRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime, uiLocale } from '../common';
+import { DeskLiveChatCard, LoadFailedCard, type DeskLiveChatRow } from '@/components/home/app-cards';
+import { retryFailed, useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const welddeskLiveChatSchema = z.object({
@@ -28,8 +28,8 @@ function relativeWhen(iso: string | undefined, tm: HomeTime): string {
 
 function Render({ settings }: Readonly<{ settings: WelddeskLiveChatSettings }>) {
   const tm = useHomeTime();
-  const { data, isLoading } = useDeskConversations({ state: 'open' }, 'newest');
-  const conversations = data?.pages.flatMap((page) => page.data) ?? [];
+  const res = useDeskConversations({ state: 'open' }, 'newest');
+  const conversations = res.data?.pages.flatMap((page) => page.data) ?? [];
   const rows: DeskLiveChatRow[] = conversations.slice(0, settings.maxCount).map((conversation) => {
     const visitor = conversation.name ?? conversation.email ?? tm.anonymousVisitor;
     return {
@@ -43,7 +43,9 @@ function Render({ settings }: Readonly<{ settings: WelddeskLiveChatSettings }>) 
       href: `/welddesk/inbox/${conversation.id}`,
     };
   });
-  return <DeskLiveChatCard rows={rows} isLoading={isLoading} />;
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
+  return <DeskLiveChatCard rows={rows} isLoading={res.isLoading} />;
 }
 
 function SettingsForm({ value, onChange }: Readonly<{ value: WelddeskLiveChatSettings; onChange: (next: WelddeskLiveChatSettings) => void }>) {

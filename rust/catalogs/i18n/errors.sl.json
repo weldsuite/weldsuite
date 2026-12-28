@@ -616,6 +616,7 @@
   "Failed to dismiss checklist": "Opustitev kontrolnega seznama ni uspela",
   "Failed to download attachment": "Priloge ni bilo mogoče prenesti",
   "Failed to duplicate chart": "Podvajanje grafikona ni uspelo",
+  "Failed to duplicate folder": "Mape ni bilo mogoče podvojiti",
   "Failed to duplicate report": "Podvajanje poročila ni uspelo",
   "Failed to duplicate rule": "Podvajanje pravila ni uspelo",
   "Failed to duplicate template": "Podvajanje predloge ni uspelo",

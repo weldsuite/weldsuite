@@ -45,9 +45,9 @@ describe('DocHeader', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Untitled document' })).toBeInTheDocument();
   });
 
-  it('restores the previous title on unmount', () => {
+  it('takes its name off the tab on unmount', () => {
     const { unmount } = renderHeader('Budget plan');
     unmount();
-    expect(document.title).toBe('Before');
+    expect(document.title).toBe('WeldSuite');
   });
 });

@@ -1,8 +1,20 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { ListToolbar, type ListToolbarProps } from '@weldsuite/ui/components/list-toolbar';
 import { Link, useParams, usePathname } from '@/lib/router';
 import { cn } from '@/lib/utils';
+import { useScrollEdgeFade } from '@/hooks/use-scroll-edge-fade';
+
+/** Fades the side of a row that has more tabs scrolled out of view (`useScrollEdgeFade` marks it). */
+const SIDE_FADE = 'data-[fade-left]:mask-l-from-[calc(100%-2rem)] data-[fade-right]:mask-r-from-[calc(100%-2rem)]';
+
+/** Scrolls the row a nav sits in, or is, so that its active tab is in view. */
+function useActiveTabInView(nav: RefObject<HTMLElement | null>, activeId: string) {
+  useEffect(() => {
+    // Not in jsdom.
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [nav, activeId]);
+}
 
 /** One pill of a sub-nav: `path` is relative to the section's base path, '' for the section root. */
 export interface SubNavItem {
@@ -37,8 +49,10 @@ export function SubNavPills({
   activeId,
   className,
 }: Readonly<{ label: string; basePath: string; items: readonly SubNavItem[]; activeId: string; className?: string }>) {
+  const ref = useScrollEdgeFade<HTMLElement>();
+  useActiveTabInView(ref, activeId);
   return (
-    <nav aria-label={label} className={cn('flex gap-1.5 overflow-x-auto pb-2.5', className)}>
+    <nav ref={ref} aria-label={label} className={cn('flex gap-1.5 overflow-x-auto pb-2.5', SIDE_FADE, className)}>
       {items.map((item) => {
         const active = item.id === activeId;
         return (
@@ -90,8 +104,10 @@ export function SubNavSwitch({
   items,
   activeId,
 }: Readonly<{ label: string; basePath: string; items: readonly SubNavItem[]; activeId: string }>) {
+  const ref = useRef<HTMLElement>(null);
+  useActiveTabInView(ref, activeId);
   return (
-    <nav aria-label={label} className="inline-flex shrink-0 rounded-md">
+    <nav ref={ref} aria-label={label} className="inline-flex shrink-0 rounded-md">
       {items.map((item) => {
         const active = item.id === activeId;
         return (
@@ -171,6 +187,7 @@ export function ProjectSubNavLayout({
   const fullBleed = activeId === fullBleedId;
   const flush = flushIds?.includes(activeId) ?? false;
 
+  const phoneRow = useScrollEdgeFade<HTMLDivElement>();
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [claims, setClaims] = useState(0);
   const claim = useCallback(() => {
@@ -190,10 +207,13 @@ export function ProjectSubNavLayout({
     <SubNavContext.Provider value={context}>
       <div className="flex h-full min-h-0 flex-col">
         <div ref={setSlot} className="contents" />
-        {claims === 0 ? <ListToolbar leftActionButtons={<SubNavTabs />} className="shrink-0 pt-2 pb-2" /> : null}
+        {/* Only sub-tabs in it, which have their own row on a phone. */}
+        {claims === 0 ? <ListToolbar leftActionButtons={<SubNavTabs />} className="hidden shrink-0 pt-2 pb-2 md:flex" /> : null}
         {/* The bar keeps its left side for wider screens; on a phone the sub-tabs get a row of their own. */}
-        <div className="shrink-0 overflow-x-auto border-b border-border px-3 py-2 md:hidden">
-          <SubNavTabs />
+        <div className="shrink-0 border-b border-border md:hidden">
+          <div ref={phoneRow} className={cn('overflow-x-auto px-3 py-2', SIDE_FADE)}>
+            <SubNavTabs />
+          </div>
         </div>
         <div className={content}>{children}</div>
       </div>

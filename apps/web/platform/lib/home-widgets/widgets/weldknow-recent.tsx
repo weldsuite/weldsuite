@@ -29,6 +29,6 @@ export const weldknowRecentWidget = listWidget({
         meta: shortDate(p.updatedAt),
         href: `/weldknow/page/${p.id}`,
       }));
-    return { rows, isLoading: tree.isLoading || spaces.isLoading };
+    return { rows, isLoading: tree.isLoading || spaces.isLoading, isError: tree.isError || spaces.isError };
   },
 });

@@ -57,6 +57,8 @@ interface UnifiedNotificationContextValue {
   notifications: UnifiedNotification[];
   unreadCount: number;
   isLoading: boolean;
+  /** The last load failed; `refresh` tries again. */
+  loadFailed: boolean;
   hasMore: boolean;
 
   // Real-time subscription
@@ -104,6 +106,7 @@ export function UnifiedNotificationProvider({ children }: Readonly<UnifiedNotifi
   const notifications = useNotificationStore((state) => state.notifications);
   const unreadCount = useNotificationStore((state) => state.unreadCount);
   const isLoading = useNotificationStore((state) => state.isLoading);
+  const loadFailed = useNotificationStore((state) => state.loadFailed);
   const hasMore = useNotificationStore((state) => state.hasMore);
   const storeWorkspaceId = useNotificationStore((state) => state.workspaceId);
 
@@ -118,6 +121,7 @@ export function UnifiedNotificationProvider({ children }: Readonly<UnifiedNotifi
     setUnreadCount,
     setWorkspace,
     setLoading,
+    setLoadFailed,
     setHasMore,
     clearNotifications,
     patchNotificationsByEntity,
@@ -130,6 +134,7 @@ export function UnifiedNotificationProvider({ children }: Readonly<UnifiedNotifi
   const loadNotificationsFromServer = useCallback(async (append = false) => {
     try {
       setLoading(true);
+      setLoadFailed(false);
 
       const result = await notificationsApi.list({
         limit: 50,
@@ -180,10 +185,11 @@ export function UnifiedNotificationProvider({ children }: Readonly<UnifiedNotifi
       }
     } catch (error) {
       console.error('[UnifiedNotification] Failed to load notifications:', error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [notificationsApi, setLoading, appendNotifications, setNotifications, setHasMore, setUnreadCount]);
+  }, [notificationsApi, setLoading, setLoadFailed, appendNotifications, setNotifications, setHasMore, setUnreadCount]);
 
   // Bootstrap: set workspace and load initial notifications
   useEffect(() => {
@@ -398,6 +404,7 @@ export function UnifiedNotificationProvider({ children }: Readonly<UnifiedNotifi
     notifications,
     unreadCount,
     isLoading,
+    loadFailed,
     hasMore,
     subscribe,
     subscribeToCategory,
@@ -410,7 +417,7 @@ export function UnifiedNotificationProvider({ children }: Readonly<UnifiedNotifi
     refresh,
     clearNotifications,
   }), [
-    status, notifications, unreadCount, isLoading, hasMore, subscribe, subscribeToCategory,
+    status, notifications, unreadCount, isLoading, loadFailed, hasMore, subscribe, subscribeToCategory,
     subscribeToEmailAccount, unsubscribeFromEmailAccount, markAsRead, markAllAsRead,
     deleteNotification, loadMore, refresh, clearNotifications,
   ]);

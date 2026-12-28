@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const language = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('@weldsuite/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@weldsuite/i18n')>()),
+  getLocale: () => language.current,
+}));
+
 import { languages } from '@weldsuite/i18n/locales';
 import {
+  formatDayRangeNow,
   formatDistanceToNowLocalized,
   formatLocalized,
   formatMediumDate,
@@ -9,6 +17,7 @@ import {
   getDateFnsLocale,
   getIntlLocale,
   loadDateFnsLocale,
+  usesTwelveHourClock,
 } from './date-locale';
 
 const date = new Date(2026, 9, 12, 12, 0, 0);
@@ -72,5 +81,35 @@ describe('date-locale', () => {
   it('formats with the current UI language outside a component', () => {
     expect(formatLocalized(date, 'yyyy-MM-dd')).toBe('2026-10-12');
     expect(formatDistanceToNowLocalized(new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), { addSuffix: true })).toMatch(/3/);
+  });
+});
+
+describe('dates in words', () => {
+  const evening = new Date(2026, 11, 28, 22, 5);
+
+  afterEach(() => {
+    language.current = 'en';
+  });
+
+  it('keeps the English order in English', () => {
+    expect(formatLocalized(evening, 'EEE, MMM d')).toBe('Mon, Dec 28');
+    expect(formatLocalized(evening, 'MMM d, yyyy, h:mm a')).toBe('Dec 28, 2026, 10:05 PM');
+    expect(formatDayRangeNow(new Date(2026, 11, 21), new Date(2026, 11, 27))).toMatch(/^Dec 21\s–\s27, 2026$/);
+  });
+
+  it('writes day, month and clock the Dutch way in Dutch', () => {
+    language.current = 'nl';
+    expect(formatLocalized(evening, 'EEE, MMM d')).toBe('ma 28 dec');
+    expect(formatLocalized(evening, 'EEEE, MMMM d')).toBe('maandag 28 december');
+    expect(formatLocalized(evening, 'MMMM d, yyyy')).toBe('28 december 2026');
+    expect(formatLocalized(evening, 'MMM d, HH:mm')).toBe('28 dec, 22:05');
+    expect(formatLocalized(evening, 'MMM d, yyyy, h:mm a')).toBe('28 dec 2026, 22:05');
+    expect(formatLocalized(evening, 'yyyy-MM-dd')).toBe('2026-12-28');
+    expect(formatDayRangeNow(new Date(2026, 11, 21), new Date(2026, 11, 27))).toBe('21–27 dec 2026');
+  });
+
+  it('knows which languages use a 12-hour clock', () => {
+    expect(usesTwelveHourClock('en')).toBe(true);
+    expect(usesTwelveHourClock('nl')).toBe(false);
   });
 });

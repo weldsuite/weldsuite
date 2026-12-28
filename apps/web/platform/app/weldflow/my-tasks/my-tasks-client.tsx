@@ -1229,12 +1229,12 @@ export function MyTasksClient({
   // Header columns
   const headerColumns: HeaderColumn[] = useMemo(() => [
     { id: 'checkbox', header: t.projects.tasks.task, width: 'w-4 flex-shrink-0' },
-    { id: 'task', header: '', width: 'min-w-[200px] flex-1' },
-    { id: 'project', header: t.projects.myTasks.columns.project, width: 'w-[140px]', sortable: true },
-    { id: 'status', header: t.projects.myTasks.columns.status, width: 'w-[120px]', sortable: true },
-    { id: 'priority', header: t.projects.myTasks.columns.priority, width: 'w-[100px]', sortable: true },
-    { id: 'dueDate', header: t.projects.myTasks.columns.due, width: 'w-[100px]', sortable: true },
-    { id: 'assignee', header: t.projects.myTasks.columns.assignee, width: 'w-[120px]', sortable: true },
+    { id: 'task', header: '', width: 'min-w-0 flex-1' },
+    { id: 'project', header: t.projects.myTasks.columns.project, width: 'w-[140px] shrink-0 @max-[860px]/list:hidden', sortable: true },
+    { id: 'status', header: t.projects.myTasks.columns.status, width: 'w-[120px] shrink-0', sortable: true },
+    { id: 'priority', header: t.projects.myTasks.columns.priority, width: 'w-[100px] shrink-0 @max-[680px]/list:hidden', sortable: true },
+    { id: 'dueDate', header: t.projects.myTasks.columns.due, width: 'w-[100px] shrink-0', sortable: true },
+    { id: 'assignee', header: t.projects.myTasks.columns.assignee, width: 'w-[120px] shrink-0 @max-[980px]/list:hidden', sortable: true },
   ], [t]);
 
   // Render row content (reused for top-level and subtask rows). `depth` is the
@@ -1251,7 +1251,7 @@ export function MyTasksClient({
       <div
         key={task.id}
         className={cn(
-          "relative flex items-center gap-4 py-3 pr-4 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer group max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1.5",
+          "relative flex items-center gap-4 py-3 pr-4 hover:bg-gray-50 dark:hover:bg-secondary/50 cursor-pointer group",
           !isSubtask && "border-b border-gray-200/70 dark:border-border",
           task.status === 'done' && "opacity-50"
         )}
@@ -1275,7 +1275,7 @@ export function MyTasksClient({
         </div>
 
         {/* Task Title */}
-        <div className="min-w-[200px] flex-1 flex items-center gap-2 max-md:min-w-0 max-md:basis-[calc(100%-2rem)]">
+        <div className="min-w-0 flex-1 flex items-center gap-2">
           {task.number != null && (
             <TaskNumberBadge number={task.number} className="h-[18px] flex-shrink-0 py-0" />
           )}
@@ -1313,16 +1313,16 @@ export function MyTasksClient({
         </div>
 
         {/* Project */}
-        <div className="flex w-[140px] items-center max-md:w-auto max-md:max-w-[140px]">
+        <div className="flex w-[140px] shrink-0 @max-[860px]/list:hidden items-center">
           {task.project ? (
-            <span className="text-sm text-gray-600 dark:text-muted-foreground truncate block">{task.project}</span>
+            <span className="text-sm text-gray-600 dark:text-muted-foreground truncate min-w-0" title={task.project}>{task.project}</span>
           ) : (
             <span className="text-sm text-gray-400">—</span>
           )}
         </div>
 
         {/* Status */}
-        <div className="relative z-[1] flex w-[120px] items-center max-md:w-auto">
+        <div className="relative z-[1] flex w-[120px] shrink-0 items-center">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", status.color, status.bg)}>
@@ -1346,7 +1346,7 @@ export function MyTasksClient({
         </div>
 
         {/* Priority */}
-        <div className="relative z-[1] flex w-[100px] items-center max-md:w-auto">
+        <div className="relative z-[1] flex w-[100px] shrink-0 @max-[680px]/list:hidden items-center">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className={cn("h-auto px-2 py-0.5 rounded text-[12px] font-medium cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 transition-shadow", priority.color, priority.bg)}>
@@ -1370,7 +1370,7 @@ export function MyTasksClient({
         </div>
 
         {/* Due Date */}
-        <div className="relative z-[1] flex w-[100px] items-center max-md:w-auto">
+        <div className="relative z-[1] flex w-[100px] shrink-0 items-center">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" className="h-auto text-sm cursor-pointer hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-600 rounded px-1 py-0.5 transition-shadow">
@@ -1405,7 +1405,7 @@ export function MyTasksClient({
         </div>
 
         {/* Assignee(s) */}
-        <div className="relative z-[1] flex w-[120px] items-center max-md:w-auto">
+        <div className="relative z-[1] flex w-[120px] shrink-0 @max-[980px]/list:hidden items-center">
           {(() => {
             // Derive full assignee list from assigneeIds + availableAssignees directory.
             // Falls back to enriched `assignees` or the single assignee when needed.
@@ -1534,7 +1534,7 @@ export function MyTasksClient({
         </div>
 
         {/* Actions */}
-        <div className="relative z-[1] w-[40px] flex justify-end max-md:ml-auto">
+        <div className="relative z-[1] w-[40px] flex justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent">
@@ -1706,6 +1706,8 @@ export function MyTasksClient({
             items={sortedTasks.map(t => t.id)}
             strategy={verticalListSortingStrategy}
           >
+            {/* Its columns follow the room the list has, which open panels take from it. */}
+            <div className="@container/list min-w-0">
             <EntityList<Task>
               items={visibleTasks}
               onDisplayedItemsChange={reportDisplayedTasks}
@@ -1776,6 +1778,7 @@ export function MyTasksClient({
             description: t.projects.myTasks.noResultsDescription,
           }}
         />
+            </div>
           </SortableContext>
         </DndContext>
         {loadMoreSentinel}

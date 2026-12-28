@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitGroups } from './toolbar-fit';
+import { fitGroups } from './fitting-groups';
 
 describe('fitGroups', () => {
   const widths = [100, 100, 100, 100];

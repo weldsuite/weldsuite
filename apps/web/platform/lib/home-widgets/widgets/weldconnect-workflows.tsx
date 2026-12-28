@@ -5,11 +5,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useWorkflows } from '@/hooks/queries/use-automation-queries';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
-import { WorkflowsCard, type WorkflowRow, type WorkflowStatus, type TriggerType } from '@/components/home/app-cards';
+import { WorkflowsCard, LoadFailedCard, type WorkflowRow, type WorkflowStatus, type TriggerType } from '@/components/home/app-cards';
 import type { Workflow } from '@/lib/api/domains/weldconnect';
 import type { Translations } from '@weldsuite/i18n/locales';
 import { getTriggerLabel } from '@/app/weldconnect/trigger-labels';
 import { SEQUENCE_WORKFLOW_TAG } from '@/app/weldconnect/mvp';
+import { retryFailed } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldconnectWorkflowsSchema = z.object({
@@ -68,6 +69,8 @@ function Render({ settings }: Readonly<{ settings: WeldconnectWorkflowsSettings 
   });
   const apiRows = ((res.data as { data?: Workflow[] } | undefined)?.data ?? []) as Workflow[];
   const rows = apiRows.map((workflow) => mapWorkflow(workflow, t)).slice(0, settings.maxCount);
+  const retry = retryFailed(res);
+  if (retry) return <LoadFailedCard onRetry={retry} />;
   return (
     <WorkflowsCard
       rows={rows}

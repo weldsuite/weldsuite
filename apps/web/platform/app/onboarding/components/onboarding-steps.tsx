@@ -365,13 +365,14 @@ function StepColumn({
     <div className="flex w-full justify-center px-6 py-8 sm:px-10 md:w-1/2 md:py-12 lg:px-16">
       <div className="flex h-full w-full max-w-md shrink-0 flex-col gap-6 md:min-h-[520px]">
         <div className="relative">
+          {/* Left of the title where there is a margin for it, above it on a phone or tablet. */}
           {onBack && (
             <Button
               variant="ghost"
               size="icon"
               onClick={onBack}
               aria-label={t.actions.back}
-              className="absolute top-1/2 right-full -translate-x-1/2 -translate-y-1/2"
+              className="-ml-2.5 mb-2 lg:absolute lg:top-1/2 lg:right-full lg:mb-0 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"
             >
               <ChevronLeft className="size-4" />
             </Button>

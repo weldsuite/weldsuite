@@ -105,3 +105,13 @@ function fromBase64(b64: string): string | null {
     return null;
   }
 }
+
+/**
+ * The pictures of a paste that is nothing but pictures: a screenshot, a copied
+ * image. A copy with text (cells from Excel, say) often has a picture of
+ * itself along; the text is what is pasted then.
+ */
+export function pastedImages(data: Pick<DataTransfer, 'files' | 'getData'>): File[] {
+  if (data.getData('text/plain').trim() || data.getData(FRAGMENT_TYPE)) return [];
+  return Array.from(data.files ?? []).filter((file) => file.type.startsWith('image/'));
+}

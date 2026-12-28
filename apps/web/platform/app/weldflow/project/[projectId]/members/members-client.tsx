@@ -278,8 +278,8 @@ export function MembersClient({
     role.charAt(0).toUpperCase() + role.slice(1);
 
   return (
-    <div className="max-w-3xl">
-      <div className="flex items-center justify-end mb-4 gap-2">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex min-h-[53px] shrink-0 items-center justify-end gap-2 border-b border-border px-3 py-1.5 md:px-4">
         <FilterPills
           filters={activeFilters}
           filterConfigs={filterConfigs}
@@ -334,7 +334,8 @@ export function MembersClient({
         )}
       </div>
 
-      <div className="rounded-md border border-border/70 overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 md:px-4">
+        <div className="rounded-md border border-border/70 overflow-hidden">
         <Table>
           <TableHeader className="[&_tr]:border-border/70">
             <TableRow>
@@ -426,6 +427,7 @@ export function MembersClient({
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       <TeamMemberDetailsPanel

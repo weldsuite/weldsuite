@@ -29,6 +29,6 @@ export const weldadsCampaignsWidget = listWidget({
         meta: c.metrics?.spend ? money(c.metrics.spend, c.currency) : '—',
         href: '/weldads/campaigns',
       }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: query.isLoading, isError: query.isError };
   },
 });

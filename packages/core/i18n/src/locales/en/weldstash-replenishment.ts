@@ -306,7 +306,7 @@ export const weldstashReplenishment = {
     import: 'Import CSV',
     loadError: 'Could not load the imports.',
     empty: 'No sales history imported yet.',
-    columns: { file: 'File', status: 'Status', rows: 'Rows', range: 'Dates', uploaded: 'Uploaded' },
+    columns: { file: 'File', status: 'Status', rows: 'Rows', uploaded: 'Uploaded' },
     statuses: { processing: 'In progress', done: 'Done', failed: 'Failed' },
     rowsSummary: '{imported} imported, {skipped} skipped',
     delete: 'Delete import',

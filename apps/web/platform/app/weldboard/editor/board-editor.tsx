@@ -18,6 +18,7 @@ import { formatShortcut } from '@weldsuite/ui/lib/shortcut';
 import { AgentIslandDock } from '@/components/weldagent/agent-island';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/lib/i18n/provider';
+import { useOwnPageTitle } from '@/hooks/use-page-title';
 import { cn } from '@/lib/utils';
 import { CanvasContextMenu, SelectionContextMenu, SelectionTools, type ContextActions } from './context-toolbar';
 import { CropDialog } from './crop-dialog';
@@ -168,18 +169,6 @@ function useWidth(ref: RefObject<HTMLElement | null>, initial: number): number {
   return width;
 }
 
-/** Names the browser tab after the board while it is open. */
-function useDocumentTitle(name: string | undefined): void {
-  useEffect(() => {
-    if (!name) return;
-    const previous = document.title;
-    document.title = name;
-    return () => {
-      document.title = previous;
-    };
-  }, [name]);
-}
-
 /** The editor's box: in the page, or over everything while presenting. */
 function editorRootClass(presenting: boolean): string {
   return cn('flex min-h-0 w-full flex-col overflow-hidden', presenting ? 'fixed inset-0 z-50 h-dvh bg-background' : 'h-full');
@@ -291,7 +280,7 @@ export function BoardEditor(props: BoardEditorProps) {
   const imageAt = useRef<Point | null>(null);
   const presentation = usePresentation(c);
   const canvasBackground = useCanvasBackground(c);
-  useDocumentTitle(props.name);
+  useOwnPageTitle(props.name);
   // Renaming starts with the whole name selected, so typing replaces it.
   const nameInput = useRef<HTMLInputElement>(null);
   const renamingBoard = nameDraft !== null;

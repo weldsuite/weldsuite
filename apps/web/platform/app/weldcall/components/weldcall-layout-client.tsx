@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { BreadcrumbProvider, useCurrentBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
+import { useBreadcrumbTrail } from '@/hooks/use-breadcrumb-trail';
 import { BreadcrumbHeader } from '@/components/breadcrumb-header';
 import { ModuleContent } from '@/components/layout/module-content';
 
@@ -16,7 +17,7 @@ export function WeldCallLayoutClient({ children }: Readonly<WeldCallLayoutClient
 }
 
 function WeldCallInnerLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const breadcrumbs = useCurrentBreadcrumbs();
+  const breadcrumbs = useBreadcrumbTrail() ?? [];
 
   return (
     <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">

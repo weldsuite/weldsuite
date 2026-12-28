@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ListLevel, ParaProps } from '@weldsuite/docs-engine';
 import { useI18n } from '@/lib/i18n/provider';
 import type { DocController } from './model/doc-controller';
-import { PX_PER_PT, canvasLayout } from './view/page-view';
+import { PX_PER_PT, canvasLayout } from './model/canvas-layout';
 
 const CM = 72 / 2.54;
 /** The ruler's tick spacing: a quarter centimetre. */

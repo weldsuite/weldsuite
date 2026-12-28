@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { CheckCircle2, ChevronDown, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Loader2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import type { BoundDomain } from '@weldsuite/app-api-client/schemas/bound';
 import { useCan } from '@weldsuite/permissions/react';
@@ -81,17 +81,21 @@ function checkState(ok: boolean, pending: boolean | undefined): keyof typeof CHE
   return pending ? 'pending' : 'missing';
 }
 
-function CheckBadge({ ok, label, pending }: Readonly<{ ok: boolean; label: string; pending?: boolean }>) {
+const CHECK_ICONS = { ok: CheckCircle2, pending: Clock, missing: XCircle } as const;
+
+/** One check of a domain. `label` says the whole state; `name` is followed by it ("DMARC: Missing"). */
+function CheckBadge({
+  ok,
+  pending,
+  ...text
+}: Readonly<{ ok: boolean; pending?: boolean } & ({ label: string } | { name: string })>) {
   const { t } = useI18n();
-  const td = t.weldbound.settings.domains;
-  const Icon = ok ? CheckCircle2 : XCircle;
   const state = checkState(ok, pending);
-  const status = td[state];
+  const Icon = CHECK_ICONS[state];
   return (
     <SoftBadge tone={CHECK_TONES[state]}>
       <Icon className="mr-1 h-3 w-3" aria-hidden />
-      {label}
-      <span className="sr-only">: {status}</span>
+      {'label' in text ? text.label : `${text.name}: ${t.weldbound.settings.domains[state]}`}
     </SoftBadge>
   );
 }
@@ -119,10 +123,14 @@ function DomainCard({ domain }: Readonly<{ domain: BoundDomain }>) {
         <div className="min-w-0 space-y-2">
           <h3 className="truncate text-base font-medium">{domain.domain}</h3>
           <div className="flex flex-wrap gap-2">
-            <CheckBadge ok={domain.verified} pending label={td.verified} />
-            <CheckBadge ok={domain.dkimVerified} pending label={td.dkim} />
-            <CheckBadge ok={domain.dmarc} label={td.dmarc} />
-            <CheckBadge ok={domain.marketingReady} pending label={td.marketingReady} />
+            <CheckBadge ok={domain.verified} pending label={domain.verified ? td.verified : td.notVerified} />
+            <CheckBadge ok={domain.dkimVerified} pending name={td.dkim} />
+            <CheckBadge ok={domain.dmarc} name={td.dmarc} />
+            <CheckBadge
+              ok={domain.marketingReady}
+              pending
+              label={domain.marketingReady ? td.marketingReady : td.marketingNotReady}
+            />
           </div>
         </div>
         {canUpdate && (

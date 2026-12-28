@@ -5,7 +5,7 @@ import { canStack, typeOf, CHART_TYPE_LIST } from '../model/charts';
 import { cropSideBox, NO_CROP } from '../model/crop';
 import { firstCellProps } from '../model/table-edit';
 import type { SlidesController } from '../model/slides-controller';
-import { CheckRow, Choice, ColorRow, FIELD, NumField, PanelSection, solidHex } from './panel-ui';
+import { CheckRow, Choice, ColorRow, FIELD, NumField, PanelSection } from './panel-ui';
 
 const btn = 'h-8 touch-manipulation rounded-md border px-3 text-sm hover:bg-accent disabled:opacity-50 [@media(pointer:coarse)]:h-11';
 
@@ -200,7 +200,7 @@ export function PictureSection({ controller: ctl, onReplace }: { controller: Sli
       <NumField label={tp.transparency} value={Math.round((1 - (el.opacity ?? 1)) * 100)} min={0} max={100} suffix="%" disabled={ro} onCommit={(v) => ctl.setProps([el.id], { opacity: v <= 0 ? null : (100 - v) / 100 })} />
       <ColorRow
         label={tp.border}
-        value={solidHex(el.line?.fill)}
+        value={hasLine ? ctl.fillHex(el.line?.fill) : undefined}
         none={!hasLine}
         noneLabel={tf.none}
         onPick={(hex) => ctl.setProps([el.id], { line: { ...(el.line ?? {}), fill: { type: 'solid', color: rgbColor(hex) satisfies Color }, width: el.line?.width ?? 1 } })}
@@ -226,7 +226,7 @@ export function DesignFormatSection({ controller: ctl }: { controller: SlidesCon
     <PanelSection title={tm.background}>
       <ColorRow
         label={tf.backgroundColor}
-        value={solidHex(node.background)}
+        value={ctl.fillHex(node.background ?? ctl.openMasterNode()?.background ?? { type: 'solid', color: { scheme: 'bg1' } })}
         none={!node.background}
         noneLabel={node.kind === 'layout' ? tf.fromLayout : tf.none}
         onPick={(c) => !ro && ctl.setDesignBackground({ type: 'solid', color: rgbColor(c) })}

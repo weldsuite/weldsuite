@@ -28,15 +28,14 @@ describe('buildBreadcrumbSegments', () => {
     expect(labels('/settings/business')).toEqual([en.settings.title, 'Business Settings']);
   });
 
-  it('names a custom object, and never shows its id', () => {
-    const path = '/settings/custom-objects/cobj_mj4k2x9a7f3kq2wd';
-    const { title, menu } = en.settings;
-    expect(labels(path)).toEqual([title, menu.customObjects]);
-    expect(buildBreadcrumbSegments(path, title, menu, { [path]: 'Machines' })).toEqual([
-      { label: title, href: '/settings' },
-      { label: menu.customObjects, href: '/settings/custom-objects' },
-      { label: 'Machines' },
-    ]);
+  it('leaves the id of a role or custom object out until its page has named it', () => {
+    expect(labels('/settings/custom-objects/cobj_1')).toEqual([en.settings.title, en.settings.menu.customObjects]);
+    expect(labels('/settings/desktop')).toEqual([en.settings.title, en.settings.menu.desktopApp]);
+    const named = buildBreadcrumbSegments('/settings/roles/role_1', en.settings.title, en.settings.menu, {
+      '/settings/roles': 'Roles',
+      '/settings/roles/role_1': 'Bookkeeper',
+    });
+    expect(named.slice(1)).toEqual([{ label: 'Roles', href: '/settings/roles' }, { label: 'Bookkeeper' }]);
   });
 
   it('follows the active locale', () => {

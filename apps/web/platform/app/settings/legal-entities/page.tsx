@@ -71,7 +71,7 @@ export default function LegalEntitiesSettingsPage() {
     {
       id: 'name',
       header: tl.columns.name,
-      width: 'min-w-[200px] flex-1',
+      width: 'min-w-[160px] flex-1',
       cell: (entity) => (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="min-w-0">
@@ -97,6 +97,8 @@ export default function LegalEntitiesSettingsPage() {
       id: 'legalForm',
       header: tl.columns.legalForm,
       width: 'w-[180px]',
+      // Narrow tables (a phone) keep the name and the country; the rest is on the entity's page.
+      className: 'hidden @xl:flex',
       cell: (entity) => (
         <span className="truncate text-sm">{entity.entityType ? legalFormLabel(entity.entityType) : '-'}</span>
       ),
@@ -111,12 +113,14 @@ export default function LegalEntitiesSettingsPage() {
       id: 'currency',
       header: tl.columns.currency,
       width: 'w-[80px]',
+      className: 'hidden @lg:flex',
       accessor: (entity) => entity.baseCurrency,
     },
     {
       id: 'usedBy',
       header: tl.columns.usedBy,
       width: 'w-[180px]',
+      className: 'hidden @xl:flex',
       cell: (entity) => (
         <div className="flex flex-wrap gap-1">
           {entity.enabledApps.map((app) => (
@@ -146,7 +150,7 @@ export default function LegalEntitiesSettingsPage() {
         data={rows}
         // Framed like the other settings lists, and kept as a table (frame and
         // column headers) with one line inside when there is nothing to list.
-        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        className="@container overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(entity) => entity.id}
         rowLabel={(entity) => entity.name}
         onRowClick={(entity) => navigate({ to: '/settings/legal-entities/$id', params: { id: entity.id } })}

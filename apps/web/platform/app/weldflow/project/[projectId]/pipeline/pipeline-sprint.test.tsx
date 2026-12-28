@@ -244,6 +244,16 @@ describe('Pipeline page (the sprint of the board)', () => {
     expect(state.listAllPages).not.toHaveBeenCalled();
   });
 
+  it('says that the sprints failed to load, with a retry, instead of loading on', async () => {
+    const refetch = vi.fn();
+    state.delivery = deliveryOf({ sprints: true });
+    state.sprints = { isLoading: false, isError: true, data: undefined, refetch } as never;
+    render(wrap(<Page />));
+    await userEvent.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(state.listAllPages).not.toHaveBeenCalled();
+  });
+
   it('shows all the tasks of a project that does not plan in sprints, without a sprint bar', async () => {
     await showBoard(<Page />);
     expect(state.listAllPages).toHaveBeenCalledWith('p1', undefined);

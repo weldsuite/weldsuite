@@ -1,7 +1,7 @@
 
 import { usePathname } from '@/lib/router';
 import { BreadcrumbHeader, BreadcrumbSegment } from '@/components/breadcrumb-header';
-import { useCurrentBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { useBreadcrumbTrail } from '@/hooks/use-breadcrumb-trail';
 import { useI18n } from '@/lib/i18n/provider';
 
 interface HelpdeskHeaderProps {
@@ -39,7 +39,7 @@ function buildPathSegments(pathname: string, t: HelpdeskTranslations): Breadcrum
 
 export function HelpdeskHeader({ onWeldAgentToggle, onCalendarToggle, onNotificationsToggle }: Readonly<HelpdeskHeaderProps>) {
   const pathname = usePathname();
-  const contextBreadcrumbs = useCurrentBreadcrumbs();
+  const contextBreadcrumbs = useBreadcrumbTrail() ?? [];
   const { t } = useI18n();
 
   // Use context breadcrumbs if a page has set them, otherwise build from pathname
