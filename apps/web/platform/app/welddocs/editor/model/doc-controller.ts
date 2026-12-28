@@ -27,6 +27,8 @@ import {
   formatParagraphs,
   formatText,
   headerSection,
+  isRecordChip,
+  liveReferences,
   headerStoryId,
   hitTest,
   indent,
@@ -77,6 +79,7 @@ import {
   wordAt,
   type Affinity,
   type CellRect,
+  type ChipObject,
   type CommentText,
   type DocPeer,
   type DocPresence,
@@ -88,8 +91,10 @@ import {
   type Fragment,
   type HeaderKind,
   type ListKind,
+  type LiveObjectType,
   type Match,
   type ObjectData,
+  type RecordChipType,
   type Op,
   type PageLayout,
   type Reviewer,
@@ -117,6 +122,14 @@ const TYPING_GROUP_MS = 1500;
 /** Up and Down look this far (points) past the caret's line for the next one: across the space between paragraphs. */
 const MAX_PARAGRAPH_GAP = 72;
 const GAP_STEP = 2;
+/** Heights of a live block, points: when inserted, and how far it can be dragged. */
+const LIVE_START_HEIGHT = 220;
+export const LIVE_MIN_HEIGHT = 80;
+const LIVE_MAX_HEIGHT = 2000;
+/** Room the paragraph of a live block takes besides the block. */
+const LIVE_LINE_ROOM = 24;
+/** The pill around a chip's text. */
+const CHIP_PAD = 6;
 
 export type Movement = 'char' | 'word' | 'line' | 'lineEdge' | 'paragraph' | 'page' | 'document';
 
@@ -184,6 +197,8 @@ export class DocController {
   showVersions = false;
   /** The document has a version history (a workspace document, not the preview). */
   versionsAvailable = false;
+  /** Records and live data show in the document (a workspace document, not the preview). */
+  liveAvailable = false;
   /** The discussion picked among the comment cards. */
   activeThread: string | null = null;
   /** Where the caret was when a picked card was let go: its own discussion counts as picked again once the caret moves. */
@@ -201,7 +216,7 @@ export class DocController {
   /** Bumped when the content changed (not just the selection). */
   contentVersion = 0;
   find: { query: string; options: FindOptions; matches: Match[]; index: number } | null = null;
-  dialog: 'pageSetup' | 'wordCount' | 'link' | 'shortcuts' | 'image' | null = null;
+  dialog: 'pageSetup' | 'wordCount' | 'link' | 'shortcuts' | 'image' | 'record' | null = null;
   /** The right-click menu, at a point of the window. */
   contextMenu: { x: number; y: number } | null = null;
   printing = false;
@@ -223,7 +238,7 @@ export class DocController {
     readonly options: ControllerOptions = {},
   ) {
     this.doc = toModel(source);
-    this.layout = new DocLayout(this.doc, { measurer: options.measurer ?? browserMeasurer() });
+    this.layout = this.layoutOf(this.doc);
     this.pages = this.layout.update();
   }
 
@@ -294,6 +309,28 @@ export class DocController {
   /** Edits become suggestions. */
   get suggesting(): boolean {
     return this.editMode === 'suggesting' && !this.readOnly;
+  }
+
+  /** A layout measured as the pages are; `chips` false leaves chips their stored text (a file's copy). */
+  layoutOf(doc: DocModel, chips = true): DocLayout {
+    return new DocLayout(doc, {
+      measurer: this.options.measurer ?? browserMeasurer(),
+      ...(chips ? { chipText: (chip: ChipObject) => this.chipText?.(chip) ?? null } : {}),
+    });
+  }
+
+  /** What record chips show, as this person may see the records; null for a chip's stored text. */
+  private chipText: ((chip: ChipObject) => string | null) | null = null;
+
+  /** What a chip shows this person. */
+  private readonly chipName = (chip: ChipObject): string => this.chipText?.(chip) ?? chip.label;
+
+  setChipText(fn: (chip: ChipObject) => string | null): void {
+    this.chipText = fn;
+    // Only a document with chips is measured again.
+    if (!liveReferences(this.doc).chips.length) return;
+    this.layout.invalidateAll();
+    this.relayout();
   }
 
   /** Web fonts finished loading: measure everything again. */
@@ -388,7 +425,7 @@ export class DocController {
   /** The document was replaced (a fresh copy from the room). Undo history no longer applies. */
   replaceDocument(doc: DocModel): void {
     this.doc = doc;
-    this.layout = new DocLayout(doc, { measurer: this.options.measurer ?? browserMeasurer() });
+    this.layout = this.layoutOf(doc);
     this.undoStack = [];
     this.redoStack = [];
     this.setSelectionQuietly(this.clampSelection(this.selection));
@@ -870,6 +907,52 @@ export class DocController {
     this.apply(insertObject(this.doc, this.selection, { kind: 'hr' }, true));
   }
 
+  /** Puts a record in the text as a chip, with a space to type on after it. */
+  insertRecord(ref: { kind: RecordChipType; id: string }): void {
+    if (this.readOnly) return;
+    this.apply(insertObject(this.doc, this.selection, { kind: 'chip', type: ref.kind, ref: ref.id, label: '' }));
+    this.type(' ');
+  }
+
+  /** Adds a live block under the caret's line and selects it, so its source can be picked. */
+  insertLive(type: LiveObjectType): void {
+    if (this.readOnly || this.selection.story !== BODY) return;
+    const height = Math.min(LIVE_START_HEIGHT, this.maxLiveHeight);
+    const edit = insertObject(this.doc, this.selection, { kind: 'live', id: newId(), type, source: '', height }, true);
+    // The block, then the mark that ends its paragraph.
+    const pos = edit.selection.head - 2;
+    this.apply({ op: edit.op, selection: { story: BODY, anchor: pos, head: pos + 1 } });
+  }
+
+  /** The tallest a live block may be: what one page's column holds with the line it stands on. */
+  get maxLiveHeight(): number {
+    if (this.doc.props.pageless) return LIVE_MAX_HEIGHT;
+    const s = this.section;
+    return Math.max(LIVE_MIN_HEIGHT, Math.min(LIVE_MAX_HEIGHT, s.pageHeight - s.marginTop - s.marginBottom - LIVE_LINE_ROOM));
+  }
+
+  /** The record chip the selection covers exactly, if it covers one. */
+  chipAtSelection(): { chip: ChipObject; pos: number } | null {
+    const { from, to } = selectionRange(this.selection);
+    if (to - from !== 1) return null;
+    const story = this.doc.stories.get(this.selection.story);
+    if (story?.charAt(from) !== OBJECT) return null;
+    const data = story.attrAt(from) as ObjectData | undefined;
+    return data?.kind === 'chip' && isRecordChip(data) ? { chip: data, pos: from } : null;
+  }
+
+  /** The record chip under a point of a page. */
+  chipAt(page: number, x: number, y: number): { story: string; pos: number; chip: ChipObject } | null {
+    const p = this.pages[page];
+    if (!p) return null;
+    for (const it of pageDisplay(this.layout, p)) {
+      if (it.kind !== 'text' || !it.chip || !isRecordChip(it.chip)) continue;
+      const inside = x >= it.x - CHIP_PAD && x <= it.x + it.width + CHIP_PAD && y >= it.baseline - it.ascent && y <= it.baseline + it.descent;
+      if (inside) return { story: it.story, pos: it.start, chip: it.chip };
+    }
+    return null;
+  }
+
   insertColumnBreak(): void {
     this.apply(insertObject(this.doc, this.selection, { kind: 'columnBreak' }));
   }
@@ -903,16 +986,16 @@ export class DocController {
   }
 
   /**
-   * The image under a point of a page (the topmost). Images behind the text
+   * The image or live block under a point of a page (the topmost). Images behind the text
    * are left to the text over them; they are selected from the keyboard.
    */
-  imageAt(page: number, x: number, y: number): { story: string; pos: number } | null {
+  boxAt(page: number, x: number, y: number): { story: string; pos: number } | null {
     const p = this.pages[page];
     if (!p) return null;
     const items = pageDisplay(this.layout, p);
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i]!;
-      if (it.kind !== 'image' || it.image.wrap === 'behind') continue;
+      if (it.kind !== 'live' && (it.kind !== 'image' || it.image.wrap === 'behind')) continue;
       if (x >= it.x && x <= it.x + it.width && y >= it.y && y <= it.y + it.height) return { story: it.story, pos: it.pos };
     }
     return null;
@@ -1001,11 +1084,11 @@ export class DocController {
     const cells = this.selectedCells();
     if (cells) {
       const content = cellsContent(this.doc, cells.table, cells.rect);
-      return content && copyContent(this.doc, content);
+      return content && copyContent(this.doc, content, this.chipName);
     }
     if (isCollapsed(this.selection)) return null;
     const { from, to } = selectionRange(this.selection);
-    return copyFragment(this.doc, this.selection.story, from, to);
+    return copyFragment(this.doc, this.selection.story, from, to, this.chipName);
   }
 
   cut(): ClipboardPayload | null {

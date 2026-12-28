@@ -43,6 +43,8 @@ export { validateContent, validateOp } from './ops/validate';
 export { createDocClient, createDocRoom, docsAdapter, restoreDocRoom } from './collab/adapter';
 export type { DocClientOptions, DocPresence, DocRoomOptions, DocsAdapter } from './collab/adapter';
 
+export { liveReferences, snapshotLive } from './serialize/snapshot-live';
+export type { LiveSnapshot, LiveSnapshotSource } from './serialize/snapshot-live';
 export { inlineText, toBlocks } from './serialize/blocks';
 export type { Block, BlockTree, Inline, ParagraphBlock, TableBlock, TableCellBlock, WriteSource } from './serialize/blocks';
 export { toPlainText } from './serialize/text';

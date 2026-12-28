@@ -18,6 +18,7 @@ import { fetchSavedDocumentHtml } from '@/lib/documents/api';
 import { downloadDocument, type DownloadFormat } from './editor/download';
 import { canImportName, fileBytes, imageFetcher, importFailure, importSource, type DriveFileToOpen, type StoreImage } from './files';
 import { useDocMutations } from './store/use-doc-store';
+import { useFileCopy } from './use-file-copy';
 
 type I18n = ReturnType<typeof useI18n>;
 
@@ -56,13 +57,14 @@ export function announceImportFailure(err: unknown, name: string, { t, format }:
 }
 
 /**
- * Downloads a document; .docx and PDF are made in the browser with its
- * pictures. A .docx carries the comments `comments` reads (from the
+ * Downloads a document, with what is live in it as it is now; .docx and PDF
+ * are made in the browser with its pictures. A .docx carries the comments `comments` reads (from the
  * document's chat); when they cannot be read it goes without them.
  */
 export function useDocDownload(): (doc: DocModel, name: string, kind: DownloadFormat, comments?: (() => Promise<(thread: string) => CommentText[]>) | null) => Promise<void> {
   const { getToken } = useAuth();
   const { t, format, language } = useI18n();
+  const fileCopy = useFileCopy();
   return useCallback(
     async (doc, name, kind, comments) => {
       const td = t.welddocs.download;
@@ -70,7 +72,7 @@ export function useDocDownload(): (doc: DocModel, name: string, kind: DownloadFo
       const pending = slow ? toast.loading(format(td.preparing, { name })) : undefined;
       try {
         const said = kind === 'docx' && comments ? await comments().catch(() => undefined) : undefined;
-        const file = await downloadDocument(doc, name, kind, { images: imageFetcher(() => getToken()), locale: language, comments: said });
+        const file = await downloadDocument(await fileCopy(doc), name, kind, { images: imageFetcher(() => getToken()), locale: language, comments: said });
         if (pending !== undefined) toast.dismiss(pending);
         if (file.missingImages) toast.warning(td.imagesLeftOut);
       } catch {
@@ -78,7 +80,7 @@ export function useDocDownload(): (doc: DocModel, name: string, kind: DownloadFo
         toast.error(format(td.failed, { name }));
       }
     },
-    [format, getToken, language, t],
+    [fileCopy, format, getToken, language, t],
   );
 }
 

@@ -1,5 +1,5 @@
 /**
- * A live block as plain blocks, for a page's export: what the person who
+ * A live block in an exported file (a WeldKnow page, a WeldDocs document): what the person who
  * exports sees at that moment, with a link to the source. A file has no
  * reader whose access could be checked, so it holds only what its maker may see.
  */
@@ -57,19 +57,32 @@ function sourceTable(api: LiveSourceApi, source: LiveSource, language: Language)
   return formatLiveTable(source.table, language, getLiveBlockStrings(), getSheetDataStrings());
 }
 
-/** The blocks that stand in for one live block; none while no source was picked. */
-export async function snapshotLiveBlock(
+/** What one live block shows its reader now, for a file. */
+export interface LiveBlockSnapshot {
+  /** The source's name, or a sentence that says why there is no data. */
+  title: string;
+  /** Where the source opens; absent for a reference that cannot be read. */
+  href?: string;
+  /** When it was taken, and how many rows it left out. */
+  details?: string;
+  table?: SnapshotTable;
+  /** Said instead of the table when the source holds nothing. */
+  empty?: string;
+}
+
+/** What a block shows now; null while no source was picked. */
+export async function takeLiveSnapshot(
   api: LiveSourceApi,
   block: { type: string; source: string },
   language: Language,
   now: Date,
-): Promise<SchemaPartialBlock[]> {
-  if (!block.source) return [];
+): Promise<LiveBlockSnapshot | null> {
+  if (!block.source) return null;
   const t = getLiveBlockStrings();
   const type: LiveBlockType = isLiveBlockType(block.type) ? block.type : 'liveTable';
   const name = t.types[type];
   const ref = parseLiveBlockRef(block.source);
-  if (!ref) return [{ type: 'paragraph', content: interpolate(t.snapshot.unavailable, { name }) }];
+  if (!ref) return { title: interpolate(t.snapshot.unavailable, { name }) };
 
   try {
     const source = await loadLiveSource(api, ref);
@@ -78,19 +91,29 @@ export async function snapshotLiveBlock(
     const date = new Intl.DateTimeFormat(getIntlLocale(language), { dateStyle: 'long', timeStyle: 'short' }).format(now);
     const note = source.kind === 'table' ? rowsShownNote(source.table, t) : null;
     const details = [interpolate(t.snapshot.taken, { date }), note].filter(Boolean).join(' · ');
-    return [
-      {
-        type: 'paragraph',
-        content: [
-          { type: 'link', href: publicLink(liveSourcePath(ref, source)), content: title },
-          { type: 'text', text: ` · ${details}`, styles: {} },
-        ],
-      },
-      ...(table.rows.length > 0 ? [tableBlock(table)] : [{ type: 'paragraph', content: t.empty } as const]),
-    ];
+    const href = publicLink(liveSourcePath(ref, source));
+    return { title, href, details, ...(table.rows.length > 0 ? { table } : { empty: t.empty }) };
   } catch (error) {
     const failure = liveFailureOf(error);
-    const text = interpolate(t.snapshot[failure === 'error' ? 'failed' : failure], { name });
-    return [{ type: 'paragraph', content: [{ type: 'link', href: publicLink(liveSourcePath(ref)), content: text }] }];
+    return { title: interpolate(t.snapshot[failure === 'error' ? 'failed' : failure], { name }), href: publicLink(liveSourcePath(ref)) };
   }
+}
+
+/** The blocks that stand in for one live block on a page; none while no source was picked. */
+export async function snapshotLiveBlock(
+  api: LiveSourceApi,
+  block: { type: string; source: string },
+  language: Language,
+  now: Date,
+): Promise<SchemaPartialBlock[]> {
+  const snapshot = await takeLiveSnapshot(api, block, language, now);
+  if (!snapshot) return [];
+  const { title, href, details, table, empty } = snapshot;
+  if (!href) return [{ type: 'paragraph', content: title }];
+  const link = { type: 'link', href, content: title } as const;
+  return [
+    { type: 'paragraph', content: details ? [link, { type: 'text', text: ` · ${details}`, styles: {} }] : [link] },
+    ...(table ? [tableBlock(table)] : []),
+    ...(empty ? [{ type: 'paragraph', content: empty } as const] : []),
+  ];
 }

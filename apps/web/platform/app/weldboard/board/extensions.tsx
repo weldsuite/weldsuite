@@ -9,7 +9,7 @@ import type { LiveBoardProps } from './live-board';
 import { BoardAiIsland } from './ai-island';
 import { BoardPanels, PanelMenuItems, SidePanels } from './panels';
 import { renderLiveData } from './live-data';
-import { recordUrl } from './records';
+import { recordUrl } from '@/components/record-views/records';
 
 /**
  * Panels and controls added to a live board: comments (in the board's

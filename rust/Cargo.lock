@@ -10352,6 +10352,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
 ]
 
@@ -11582,6 +11583,7 @@ dependencies = [
  "sqlx",
  "time",
  "tokio",
+ "tower",
  "tracing",
  "weldsuite-auth",
  "weldsuite-catalogs",
@@ -11591,6 +11593,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
  "weldsuite-testkit",
 ]
@@ -12835,6 +12838,7 @@ dependencies = [
  "tokio",
  "weldsuite-core-domain",
  "weldsuite-db",
+ "weldsuite-kit",
  "weldsuite-legal-entities",
  "weldsuite-permissions",
  "weldsuite-schema",

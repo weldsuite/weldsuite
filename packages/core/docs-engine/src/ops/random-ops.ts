@@ -79,10 +79,13 @@ function attemptOp(doc: DocModel, random: () => number, makeId: () => string): O
   return docOp(g, r);
 }
 
-/** Inserts text (r < 0.3), an image, a table or a footnote. */
+/** Inserts text (r < 0.3), a live block, an image, a table or a footnote. */
 function insertOp(g: Gen, r: number): Op {
   const { random, makeId, storyId } = g;
   if (r < 0.3) return { type: 'insert', story: storyId, at: g.pos(), content: randomText(random) };
+  if (r < 0.31) {
+    return { type: 'insert', story: storyId, at: g.pos(), content: objectContent({ kind: 'live', id: makeId(), type: 'crmList', source: '', height: 100 }) };
+  }
   if (r < 0.33) {
     return {
       type: 'insert',

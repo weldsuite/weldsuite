@@ -25,6 +25,7 @@ mod flow;
 pub mod photos;
 mod record;
 pub mod stored;
+mod views;
 
 use std::collections::HashSet;
 
@@ -36,6 +37,7 @@ pub use backing::{BackingFile, backing_files};
 pub use books::visible_in as books_visible_in;
 pub use can::{Can, UserPermissions};
 pub use record::{RecordType, can_access_record, visible_records};
+pub use views::{RecordRef, read_refs, record_views};
 
 /// `[...new Set(ids)]`: the ids without repeats, in first-seen order.
 pub fn unique_ids(ids: &[String]) -> Vec<String> {

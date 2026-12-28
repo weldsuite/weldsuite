@@ -14,6 +14,7 @@ import { downloadDocument } from '../editor/download';
 import type { Person } from '../editor/comments-panel';
 import { imageFetcher } from '../files';
 import { docsQueryKey } from '../store/use-doc-store';
+import { useFileCopy } from '../use-file-copy';
 
 const PAGE_SIZE = 50;
 
@@ -41,6 +42,7 @@ export function VersionsPanel({ docId, name, canEdit, people, onClose }: { docId
   const [naming, setNaming] = useState<{ version: DocVersion | null; value: string } | null>(null);
   const [restoring, setRestoring] = useState<DocVersion | null>(null);
   const { getToken } = useAuth();
+  const fileCopy = useFileCopy();
 
   const save = useMutation({
     mutationFn: async ({ version, value }: { version: DocVersion | null; value: string }) =>
@@ -65,7 +67,7 @@ export function VersionsPanel({ docId, name, canEdit, people, onClose }: { docId
     try {
       const { data } = await docs.versionSnapshot(docId, version.id);
       if (!isWellFormedSnapshot(data.snapshot)) throw new Error('Not a document snapshot');
-      const doc = DocModel.fromSnapshot(data.snapshot);
+      const doc = await fileCopy(DocModel.fromSnapshot(data.snapshot));
       await downloadDocument(doc, `${name} - ${label(version)}`, 'docx', { images: imageFetcher(() => getToken()), locale: language });
     } catch {
       toast.error(tv.failed);

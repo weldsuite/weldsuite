@@ -84,7 +84,7 @@ export function freshIds(content: Content, makeId: () => string = newId): Conten
       copySectionStories(obj.id, id);
       return { ...obj, id };
     }
-    if (obj.kind === 'image') return { ...obj, id: makeId() };
+    if (obj.kind === 'image' || obj.kind === 'live') return { ...obj, id: makeId() };
     return obj;
   };
 

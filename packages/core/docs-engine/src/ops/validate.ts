@@ -148,6 +148,7 @@ const PATCH_KEYS: Record<string, Set<string>> = {
   sectionBreak: new Set(['start', 'section']),
   field: new Set(['field', 'format']),
   chip: new Set(['type', 'ref', 'label']),
+  live: new Set(['source', 'height']),
   equation: new Set(['latex']),
 };
 
@@ -156,7 +157,7 @@ function patchFitsKind(kind: string, patch: object): string | null {
   for (const k of Object.keys(patch)) if (!allowed.has(k)) return `a ${kind} has no ${k}`;
   // Required fields cannot be removed.
   for (const [k, v] of Object.entries(patch)) {
-    if (v === null && ['src', 'width', 'height', 'start', 'section', 'field', 'type', 'ref', 'label', 'latex'].includes(k)) return `${k} is required`;
+    if (v === null && ['src', 'width', 'height', 'start', 'section', 'field', 'type', 'ref', 'label', 'latex', 'source'].includes(k)) return `${k} is required`;
   }
   return null;
 }
@@ -201,7 +202,7 @@ export function validateStoryContent(content: StoryContent): string | null {
 interface Owned {
   tables: Set<string>;
   stories: Set<string>;
-  /** Ids of the id-carrying objects seen so far (images excepted), so none is used twice. */
+  /** Ids of the id-carrying objects seen so far (images and live blocks excepted), so none is used twice. */
   ids: Set<string>;
 }
 
@@ -227,7 +228,7 @@ function visitOwned(story: StoryContent, content: Content, owned: Owned): string
 }
 
 function claimId(obj: ObjectData, ids: Set<string>): string | null {
-  if (!('id' in obj) || obj.kind === 'image') return null;
+  if (!('id' in obj) || obj.kind === 'image' || obj.kind === 'live') return null;
   if (ids.has(obj.id)) return `id ${obj.id} used twice`;
   ids.add(obj.id);
   return null;
