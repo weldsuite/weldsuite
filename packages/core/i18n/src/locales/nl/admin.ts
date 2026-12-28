@@ -1739,20 +1739,20 @@ export const admin = {
     apply: {
       title: 'Licentie toepassen',
       description:
-        'Plak het licentietoken dat u hebt ontvangen. Het wordt gecontroleerd tegen de licentiesleutels die deze installatie vertrouwt, en vervangt de licentie die hier eerder is toegepast.',
+        'Plak het licentietoken dat je hebt ontvangen. Het wordt gecontroleerd tegen de licentiesleutels die deze installatie vertrouwt, en vervangt de licentie die hier eerder is toegepast.',
       tokenLabel: 'Licentietoken',
       tokenPlaceholder: 'wsl1.…',
       tokenHint: 'Het begint met wsl1.',
       tokenInvalid: 'Een licentietoken begint met wsl1.',
       reasonLabel: 'Reden',
-      reasonPlaceholder: 'Waarom past u deze licentie toe? Dit wordt bewaard in het activiteitenlogboek.',
+      reasonPlaceholder: 'Waarom pas je deze licentie toe? Dit wordt bewaard in het activiteitenlogboek.',
       submit: 'Licentie toepassen',
       submitting: 'Toepassen…',
       success: 'Licentie toegepast.',
       environmentTitle: 'Deze installatie leest haar licentie uit de omgeving',
       environmentText:
         'De licentie komt uit de omgevingsvariabele WELDSUITE_LICENCE, gevuld vanuit een Kubernetes Secret, dus ze kan hier niet worden gewijzigd. Werk de Secret bij en herstart de server.',
-      viewerText: 'Uw account heeft alleen-leestoegang, dus u kunt geen licentie toepassen.',
+      viewerText: 'Je account heeft alleen-leestoegang, dus je kunt geen licentie toepassen.',
     },
   },
 

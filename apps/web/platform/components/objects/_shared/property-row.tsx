@@ -31,6 +31,7 @@ import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
 import { KEEP_CONTROLS_ABOVE_OVERLAY, RowOverlayButton } from '@/components/shared/row-overlay-button';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Button } from '@weldsuite/ui/components/button';
 import { PROPERTY_VALUE_CLASS, PropertyRowLayout } from '@weldsuite/ui/components/property-row';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -231,6 +232,7 @@ export function PropertyRow({
     }
   };
 
+  const LineInput = type === 'date' ? DateInput : 'input';
   const fallback = placeholder ?? t('sweep.entities.setFieldPlaceholder', { label });
 
   const renderEditor = () =>
@@ -246,7 +248,7 @@ export function PropertyRow({
         className="w-full bg-transparent border-0 p-0 text-sm outline-none resize-none"
       />
     ) : (
-      <input
+      <LineInput
         ref={inputRef as React.RefObject<HTMLInputElement>}
         type={INPUT_TYPE_BY_ROW_TYPE[type]}
         value={draft}

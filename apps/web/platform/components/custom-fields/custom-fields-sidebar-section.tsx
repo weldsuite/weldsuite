@@ -1,5 +1,6 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
+import { DateInput } from '@weldsuite/ui/components/date-input';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -378,9 +379,8 @@ function InlineEditor({ ctx, className }: Readonly<{ ctx: FieldContext; classNam
   let input: React.ReactNode;
   if (def.fieldType === 'date') {
     input = (
-      <input
+      <DateInput
         ref={inputRef}
-        type="date"
         defaultValue={editValue}
         onChange={(e) => onEditValueChange(e.target.value)}
         onKeyDown={handleKeyDown}

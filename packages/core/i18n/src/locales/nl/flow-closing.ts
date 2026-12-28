@@ -31,7 +31,7 @@ export const flowClosing = {
     title: 'Project afsluiten',
     backToProject: 'Terug naar project',
     description:
-      'Rond de controles af, leg vast wat u geleerd hebt en vraag de sponsor om akkoord. Na het afsluiten is het project alleen-lezen.',
+      'Rond de controles af, leg vast wat je geleerd hebt en vraag de sponsor om akkoord. Na het afsluiten is het project alleen-lezen.',
     saveAsTemplate: 'Opslaan als sjabloon',
     progress: {
       label: 'Controles afgerond',
@@ -46,10 +46,10 @@ export const flowClosing = {
     states: {
       loadingLabel: 'Afsluitlijst laden',
       errorTitle: 'De afsluitlijst kon niet worden geladen',
-      errorDescription: 'Controleer uw verbinding en probeer het opnieuw.',
+      errorDescription: 'Controleer je verbinding en probeer het opnieuw.',
       retry: 'Opnieuw proberen',
       forbiddenTitle: 'Geen toegang tot dit project',
-      forbiddenDescription: 'U bent geen lid van dit project. Vraag een projectbeheerder u toe te voegen.',
+      forbiddenDescription: 'Je bent geen lid van dit project. Vraag een projectbeheerder je toe te voegen.',
       notFoundTitle: 'Project niet gevonden',
       notFoundDescription: 'Het is mogelijk verwijderd.',
     },
@@ -101,7 +101,7 @@ export const flowClosing = {
         },
         lessons: {
           title: 'Geleerde lessen gepubliceerd',
-          none: 'Nog geen lessen. Voeg toe wat goed ging en wat u anders zou doen.',
+          none: 'Nog geen lessen. Voeg toe wat goed ging en wat je anders zou doen.',
           progress: {
             one: '{satisfied} van {total} les gepubliceerd in WeldKnow',
             other: '{satisfied} van {total} lessen gepubliceerd in WeldKnow',
@@ -217,7 +217,7 @@ export const flowClosing = {
       goLive: 'Livegang',
       goLiveBaseline: '{date} · op v{version}',
       noGoLive: 'Niet ingesteld',
-      percentOnly: 'U ziet alleen percentages. Voor bedragen is toegang tot projectfinanciën nodig.',
+      percentOnly: 'Je ziet alleen percentages. Voor bedragen is toegang tot projectfinanciën nodig.',
       sourceSnapshot: 'De werkelijke kosten komen uit de financiële momentopname van {week}.',
       sourceTime: 'De werkelijke kosten zijn de kosten van de goedgekeurde en gefactureerde tijdregistraties.',
     },
@@ -238,14 +238,14 @@ export const flowClosing = {
       emptyColumn: {
         went_well: 'Nog niets. Wat werkte er en moet het volgende project houden?',
         went_badly: 'Nog niets. Wat zat in de weg?',
-        do_differently: 'Nog niets. Wat zou u een volgende keer anders doen?',
+        do_differently: 'Nog niets. Wat zou je een volgende keer anders doen?',
       },
       addToColumn: 'Een les toevoegen aan “{column}”',
       vote: {
         one: 'Stem op deze les, {count} stem',
         other: 'Stem op deze les, {count} stemmen',
       },
-      voteFailed: 'Uw stem kon niet worden opgeslagen',
+      voteFailed: 'Je stem kon niet worden opgeslagen',
       published: 'Gepubliceerd',
       publishedAria: 'De gepubliceerde pagina openen in WeldKnow',
       edit: 'Deze les bewerken',
@@ -282,7 +282,7 @@ export const flowClosing = {
       spacePlaceholder: 'Kies een teamruimte',
       spaceRequired: 'Kies een teamruimte',
       personalSuffix: '{name} (privé)',
-      noSpaces: 'U kunt nog in geen enkele teamruimte schrijven. Vraag een eigenaar van een teamruimte u als editor toe te voegen.',
+      noSpaces: 'Je kunt nog in geen enkele teamruimte schrijven. Vraag een eigenaar van een teamruimte je als editor toe te voegen.',
       spacesFailed: 'De teamruimtes konden niet worden geladen.',
       loadingSpaces: 'Teamruimtes laden…',
       submit: 'Publiceren',
@@ -301,9 +301,9 @@ export const flowClosing = {
       title: 'Akkoord van de sponsor',
       titleWithName: 'Akkoord van de sponsor · {name}',
       description: {
-        none: '{name} ontvangt het verzoek zodra u akkoord vraagt. Na goedkeuring wordt het project afgesloten en alleen-lezen.',
+        none: '{name} ontvangt het verzoek zodra je akkoord vraagt. Na goedkeuring wordt het project afgesloten en alleen-lezen.',
         noneNoSponsor:
-          'De sponsor ontvangt het verzoek zodra u akkoord vraagt. Na goedkeuring wordt het project afgesloten en alleen-lezen.',
+          'De sponsor ontvangt het verzoek zodra je akkoord vraagt. Na goedkeuring wordt het project afgesloten en alleen-lezen.',
         pending: 'Wachten op {name}. Het verzoek is verstuurd op {date}.',
         pendingNoSponsor: 'Wachten op de sponsor. Het verzoek is verstuurd op {date}.',
         approved: '{name} gaf op {date} akkoord op het project.',
@@ -321,7 +321,7 @@ export const flowClosing = {
         other: '{count} blokkerende controles staan nog open: {checks}',
       },
       managersOnly: 'Alleen projectbeheerders kunnen akkoord vragen.',
-      answerInReviews: 'U bent de beoordelaar. Beantwoord het verzoek bij Mijn beoordelingen.',
+      answerInReviews: 'Je bent de beoordelaar. Beantwoord het verzoek bij Mijn beoordelingen.',
       openReviews: 'Mijn beoordelingen openen',
       dialog: {
         title: 'Akkoord vragen',
@@ -383,7 +383,7 @@ export const flowClosing = {
       descriptionLabel: 'Beschrijving',
       descriptionPlaceholder: 'Wanneer moet iemand dit sjabloon gebruiken?',
       shared: 'Delen met de werkruimte',
-      sharedHint: 'Iedereen die projecten kan aanmaken kan het gebruiken. Uit: alleen u.',
+      sharedHint: 'Iedereen die projecten kan aanmaken kan het gebruiken. Uit: alleen je.',
       submit: 'Sjabloon opslaan',
       saved: 'Sjabloon “{name}” opgeslagen',
       failed: 'Het sjabloon kon niet worden opgeslagen',
