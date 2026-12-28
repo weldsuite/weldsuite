@@ -11,6 +11,7 @@ import { MINIMIZED_DOCK_ROOM, MinimizedDockButton, minimizedDockRight } from '@/
 import { MinimizedDockGroup, useMinimizedDockAllowed, useMinimizedDockOccupied } from '@/components/shared/minimized-dock';
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
 import { cn } from '@/lib/utils';
+import { joinRecipientList, parseRecipientList } from '@/app/weldmail/lib/recipient-list';
 import { toast } from 'sonner';
 import { useComposeSafe, type MinimizedCompose } from '@/contexts/compose-context';
 import { useCallSafe } from '@/contexts/call-context';
@@ -57,10 +58,6 @@ function hasComposeContent(
   return typedTo || composeData.subject || attachedFiles.length > 0 || userWrittenText(editorHtml ?? composeData.body);
 }
 
-function parseRecipients(str: string): string[] {
-  return str.split(/[,;]/).map(e => e.trim()).filter(e => e.length > 0);
-}
-
 interface PanelDraftForm {
   to: string;
   subject: string;
@@ -79,9 +76,9 @@ function buildPanelDraftFields(form: PanelDraftForm, editorHtml: string | undefi
   const { body, htmlBody } = buildComposeBodies(html);
   return {
     subject: form.subject,
-    to: parseRecipients(form.to),
-    cc: parseRecipients(form.cc),
-    bcc: parseRecipients(form.bcc),
+    to: parseRecipientList(form.to),
+    cc: parseRecipientList(form.cc),
+    bcc: parseRecipientList(form.bcc),
     body,
     htmlBody,
     inReplyTo: form.inReplyTo || undefined,
@@ -111,7 +108,7 @@ function MinimizedComposeButton({
   onDismiss: () => void;
 }>) {
   const { t } = useI18n();
-  const firstRecipient = parseRecipients(compose.data.to)[0] ?? '';
+  const firstRecipient = parseRecipientList(compose.data.to)[0] ?? '';
   const person = usePeopleByEmails(firstRecipient ? [firstRecipient] : []).data?.data?.[0];
   const avatarUrl = person?.avatarUrl ?? null;
 
@@ -241,13 +238,13 @@ function FloatingComposeOpen({
   const [toInput, setToInput] = useState('');
   const committedTo = composeContext?.composeData.to ?? '';
   const updateTo = composeContext?.updateComposeData;
-  const toRecipients = useMemo(() => parseRecipients(committedTo), [committedTo]);
+  const toRecipients = useMemo(() => parseRecipientList(committedTo), [committedTo]);
   const setToRecipients: React.Dispatch<React.SetStateAction<string[]>> = (action) => {
     const next = typeof action === 'function' ? action(toRecipients) : action;
-    updateTo?.({ to: next.join(', ') });
+    updateTo?.({ to: joinRecipientList(next) });
   };
   // What would be sent right now: the chips plus anything not committed yet.
-  const toWithPending = withPendingInput(toRecipients, toInput).join(', ');
+  const toWithPending = joinRecipientList(withPendingInput(toRecipients, toInput));
 
   // Initialize body content only once when panel opens
   useEffect(() => {
@@ -499,8 +496,8 @@ function FloatingComposeOpen({
     setIsSending(true);
     try {
       const client = await getClient();
-      const ccAddresses = ccRecipients ? parseRecipients(ccRecipients) : undefined;
-      const bccAddresses = bccRecipients ? parseRecipients(bccRecipients) : undefined;
+      const ccAddresses = ccRecipients ? parseRecipientList(ccRecipients) : undefined;
+      const bccAddresses = bccRecipients ? parseRecipientList(bccRecipients) : undefined;
 
       const { body, htmlBody } = bodies;
       if (emailSizeExceedsLimit(body, htmlBody, attachedFiles)) {
@@ -557,8 +554,8 @@ function FloatingComposeOpen({
       const message = {
         fromAddress: sendAsAddress(targetAccountId),
         to: toAddresses,
-        cc: ccRecipients ? parseRecipients(ccRecipients) : undefined,
-        bcc: bccRecipients ? parseRecipients(bccRecipients) : undefined,
+        cc: ccRecipients ? parseRecipientList(ccRecipients) : undefined,
+        bcc: bccRecipients ? parseRecipientList(bccRecipients) : undefined,
         subject: composeData.subject.trim() || t.mail.composePage.noSubject,
         body,
         htmlBody,
@@ -603,7 +600,7 @@ function FloatingComposeOpen({
       return;
     }
 
-    const toAddresses = parseRecipients(toWithPending);
+    const toAddresses = parseRecipientList(toWithPending);
 
     if (scheduledTime && !composeData.forward) {
       await sendScheduledEmail(accountId, bodies, toAddresses, scheduledTime);

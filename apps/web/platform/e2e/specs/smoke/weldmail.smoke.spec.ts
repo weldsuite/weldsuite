@@ -9,7 +9,6 @@ import { smokeRoute } from '../../helpers/smoke';
 const routes = [
   '/weldmail',
   '/weldmail/domains',
-  '/weldmail/inbox',
   '/weldmail/inbox/compose',
   '/weldmail/scheduled',
   '/weldmail/search',
@@ -18,6 +17,7 @@ const routes = [
 
 /** Routes that send you on to another page. */
 const redirects = [
+  { path: '/weldmail/inbox', to: /\/weldmail\/(setup|[^/]+\/inbox)$/ },
   // To the last mailbox, or to setup when there is none.
   { path: '/weldmail/snoozed', to: /\/weldmail\/(setup|[^/]+\/snoozed)$/ },
 ];

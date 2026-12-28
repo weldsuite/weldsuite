@@ -41,7 +41,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
 import { HeaderIconButton } from '@weldsuite/ui/components/header-icon-button';
 import { MemberAvatar } from '@/components/member-avatar';
-import { getAvatarColor } from '@/components/shared/conversation-list/utils';
+import { getAvatarColor, getLabelColor as getListLabelColor } from '@/components/shared/conversation-list/utils';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
@@ -59,7 +59,8 @@ import {
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { cn } from '@/lib/utils';
-import { formatLocalized } from '@/lib/i18n/date-locale';
+import { joinRecipientList, parseRecipientList } from '@/app/weldmail/lib/recipient-list';
+import { formatLocalized, formatMediumDateNow, formatShortDateNow } from '@/lib/i18n/date-locale';
 import { format, isThisYear, isToday } from 'date-fns';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
@@ -191,22 +192,9 @@ function senderAddressOf(msg: EmailMessage): string {
   return msg.fromEmail || extractEmail(fromDisplayString(msg.from));
 }
 
-// Generate consistent label color based on label name
-function getLabelColor(labelName: string, labelData?: MailTypes.Label): string {
-  // Use stored color if available
-  if (labelData?.color?.startsWith('#')) {
-    return labelData.color;
-  }
-  // Generate consistent color from name
-  const colors = [
-    '#EF4444', '#F97316', '#EAB308', '#22C55E', '#14B8A6',
-    '#3B82F6', '#8B5CF6', '#EC4899',
-  ];
-  let hash = 0;
-  for (let i = 0; i < labelName.length; i++) {
-    hash = labelName.codePointAt(i)! + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
+// The color the menu on the left gives a label: its own, else one picked from its name.
+function getLabelColor(labelName: string, labelData?: Pick<MailTypes.Label, 'color'>): string {
+  return getListLabelColor(labelName, labelData?.color ? { [labelName]: labelData.color } : undefined);
 }
 
 // Lazy gap between the "From:", "Sent:", "To:" and "Subject:" quote-header labels.
@@ -282,10 +270,10 @@ function ThreadMessageContent({ threadMsg }: Readonly<{ threadMsg: EmailMessage 
     mainContent = isHtml ? (
       <IsolatedHtmlContent html={main} linkProtection={{ messageId: threadMsg.id }} />
     ) : (
-      <div className="whitespace-pre-wrap">{main}</div>
+      <div className="whitespace-pre-wrap wrap-anywhere">{main}</div>
     );
   } else if (threadMsg.bodyText) {
-    mainContent = <div className="whitespace-pre-wrap">{threadMsg.bodyText}</div>;
+    mainContent = <div className="whitespace-pre-wrap wrap-anywhere">{threadMsg.bodyText}</div>;
   } else {
     mainContent = <div className="text-gray-400 italic">{t.mail.messageDetail.noContent}</div>;
   }
@@ -311,7 +299,7 @@ function ThreadMessageContent({ threadMsg }: Readonly<{ threadMsg: EmailMessage 
                 {isHtml ? (
                   <IsolatedHtmlContent html={quoted} linkProtection={{ messageId: threadMsg.id }} />
                 ) : (
-                  <div className="whitespace-pre-wrap">{quoted}</div>
+                  <div className="whitespace-pre-wrap wrap-anywhere">{quoted}</div>
                 )}
               </div>
             )}
@@ -713,12 +701,11 @@ function initialExpandedIds(thread: EmailMessage[], clickedId: string): Set<stri
 function MessageDate({ date }: Readonly<{ date: Date | undefined }>) {
   const value = date ?? new Date(0);
   // The time in the UI language's own clock, as the message list shows it.
-  let pattern = 'd MMM yyyy, p';
-  if (isToday(value)) pattern = 'p';
-  else if (isThisYear(value)) pattern = 'd MMM, p';
+  let label = formatLocalized(value, 'p');
+  if (!isToday(value)) label = `${isThisYear(value) ? formatShortDateNow(value) : formatMediumDateNow(value)}, ${label}`;
   return (
     <span className="mr-1 whitespace-nowrap text-[12px] text-muted-foreground" title={formatLocalized(value, 'PPpp')}>
-      {formatLocalized(value, pattern)}
+      {label}
     </span>
   );
 }
@@ -862,11 +849,11 @@ function MessageBodyContent({ messageId, mainContent, isHtml, bodyHtml, bodyText
     return isHtml ? (
       <IsolatedHtmlContent html={mainContent} linkProtection={{ messageId }} />
     ) : (
-      <div className="whitespace-pre-wrap">{mainContent}</div>
+      <div className="whitespace-pre-wrap wrap-anywhere">{mainContent}</div>
     );
   }
   if (bodyHtml) return <IsolatedHtmlContent html={bodyHtml} linkProtection={{ messageId }} />;
-  if (bodyText) return <div className="whitespace-pre-wrap">{bodyText}</div>;
+  if (bodyText) return <div className="whitespace-pre-wrap wrap-anywhere">{bodyText}</div>;
   return <div className="text-gray-400 italic">{t.mail.messageDetail.noContent}</div>;
 }
 
@@ -894,7 +881,7 @@ function QuotedContent({ messageId, quotedContent, isHtml, showQuoted, onToggle 
           {isHtml ? (
             <IsolatedHtmlContent html={quotedContent} linkProtection={{ messageId }} />
           ) : (
-            <div className="whitespace-pre-wrap">{quotedContent}</div>
+            <div className="whitespace-pre-wrap wrap-anywhere">{quotedContent}</div>
           )}
         </div>
       )}
@@ -1558,12 +1545,11 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const [replyToInput, setReplyToInput] = useState('');
   const [followUpDays, setFollowUpDays] = useState<number | null>(null);
   const followUpAfterSend = useFollowUpAfterSend();
-  const splitRecipients = (value: string) => value.split(/[,;]/).map((e) => e.trim()).filter((e) => e.length > 0);
-  const replyToList = useMemo(() => splitRecipients(composeData.to), [composeData.to]);
+  const replyToList = useMemo(() => parseRecipientList(composeData.to), [composeData.to]);
   const setReplyToList: React.Dispatch<React.SetStateAction<string[]>> = (action) =>
     setComposeData((prev) => {
-      const next = typeof action === 'function' ? action(splitRecipients(prev.to)) : action;
-      return { ...prev, to: next.join(', ') };
+      const next = typeof action === 'function' ? action(parseRecipientList(prev.to)) : action;
+      return { ...prev, to: joinRecipientList(next) };
     });
 
   const resetCompose = () => {
@@ -1603,7 +1589,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     const html = editorRef.current?.innerHTML || '';
     return {
       subject: composeData.subject || message.subject,
-      to: withPendingInput(splitRecipients(composeData.to), replyToInput),
+      to: withPendingInput(parseRecipientList(composeData.to), replyToInput),
       cc: [],
       bcc: [],
       ...buildComposeBodies(html),
@@ -1697,7 +1683,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     // Both parts carry the quoted original, like any other mail client's reply;
     // the signature goes under the quote when it is set up to.
     const replyTarget = answeredMessage;
-    const shownRecipients = withPendingInput(splitRecipients(composeData.to), replyToInput);
+    const shownRecipients = withPendingInput(parseRecipientList(composeData.to), replyToInput);
     if (shownRecipients.length === 0) {
       toast.error(t.mail.composePage.atLeastOneRecipient);
       return;
@@ -1750,7 +1736,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
 
   const handleSendForward = async () => {
     if (isSending) return;
-    const toAddresses = withPendingInput(splitRecipients(composeData.to), replyToInput);
+    const toAddresses = withPendingInput(parseRecipientList(composeData.to), replyToInput);
     if (toAddresses.length === 0) {
       toast.error(t.mail.composePage.atLeastOneRecipient);
       return;
@@ -2041,6 +2027,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     if (result.success) {
       toast.success(isRead ? t.mail.messageDetail.markedAsRead : t.mail.messageDetail.markedAsUnread);
       refreshSidebarBadges(queryClient);
+    } else {
+      toast.error(isRead ? t.mail.messageDetail.failedToMarkAsRead : t.mail.messageDetail.failedToMarkAsUnread);
     }
   };
 
@@ -2203,7 +2191,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     reportReplyDraft();
     if (replyDraftStartedRef.current) replyDraft.handOff();
     return {
-      to: withPendingInput(splitRecipients(composeData.to), replyToInput).join(', '),
+      to: joinRecipientList(withPendingInput(parseRecipientList(composeData.to), replyToInput)),
       cc: '',
       bcc: '',
       subject: composeData.subject || message.subject,
@@ -2783,10 +2771,13 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                             key={l.id}
                             onClick={() => applyUserLabel(l.name)}
                           >
-                            {l.color && (
-                              <span className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: l.color }} />
-                            )}
-                            {l.name}
+                            {/* The dot the menu on the left gives this label, its own color or not. */}
+                            <span
+                              aria-hidden="true"
+                              className="mr-1 size-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: getLabelColor(l.name, { color: l.color ?? undefined }) }}
+                            />
+                            <span className="truncate">{l.name}</span>
                           </DropdownMenuItem>
                         ))
                       )}
@@ -2884,7 +2875,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
             data-floating={actionBarFloating}
             className="sticky -bottom-px z-10 border-t border-transparent data-[floating=true]:border-border bg-white dark:bg-background px-3 md:px-4 py-3"
           >
-          <div className="flex items-center justify-start gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-2">
             {isFeatureAvailable('mail-ai') && (
               <Button
                 variant="ghost"

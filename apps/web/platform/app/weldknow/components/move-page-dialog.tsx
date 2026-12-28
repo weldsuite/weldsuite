@@ -23,6 +23,7 @@ import {
   useKnowledgeSpaces,
   useMoveKnowledgePage,
 } from '@/hooks/queries/use-knowledge-queries';
+import { buildKnowledgeTree, type KnowledgeTreeNode } from './knowledge-space-tree';
 
 interface MovePageDialogProps {
   pageId: string;
@@ -44,6 +45,11 @@ function subtreeIds(nodes: { id: string; parentId: string | null }[], rootId: st
     }
   }
   return ids;
+}
+
+/** The pages of a tree from top to bottom, each with how deep it lies. */
+function withDepth(nodes: KnowledgeTreeNode[], depth = 0): { node: KnowledgeTreeNode; depth: number }[] {
+  return nodes.flatMap((node) => [{ node, depth }, ...withDepth(node.children, depth + 1)]);
 }
 
 export function MovePageDialog({ pageId, open, onOpenChange }: Readonly<MovePageDialogProps>) {
@@ -69,8 +75,10 @@ export function MovePageDialog({ pageId, open, onOpenChange }: Readonly<MovePage
 
   const excluded = useMemo(() => subtreeIds(allNodes, pageId), [allNodes, pageId]);
 
+  // In the order and with the indents of the tree in the menu, so pages with the
+  // same name can be told apart.
   const parentOptions = useMemo(
-    () => allNodes.filter((n) => n.spaceId === spaceId && !excluded.has(n.id)),
+    () => withDepth(buildKnowledgeTree(allNodes.filter((n) => n.spaceId === spaceId && !excluded.has(n.id)))),
     [allNodes, spaceId, excluded],
   );
 
@@ -129,9 +137,9 @@ export function MovePageDialog({ pageId, open, onOpenChange }: Readonly<MovePage
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__root__">{t.move.noParent}</SelectItem>
-                {parentOptions.map((n) => (
-                  <SelectItem key={n.id} value={n.id}>
-                    {n.title || t.sidebar.untitled}
+                {parentOptions.map(({ node, depth }) => (
+                  <SelectItem key={node.id} value={node.id} style={{ paddingLeft: `${0.5 + depth}rem` }}>
+                    {node.title || t.sidebar.untitled}
                   </SelectItem>
                 ))}
               </SelectContent>
