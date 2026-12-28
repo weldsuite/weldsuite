@@ -1,6 +1,7 @@
 export const settings = {
   title: 'Configuración',
   general: 'General',
+  readOnlyNotice: 'Puedes ver estos ajustes, pero no cambiarlos. Pide a un administrador que lo haga si hace falta.',
   company: 'Empresa',
   accounting: 'Contabilidad',
   taxes: 'Impuestos',
@@ -3980,6 +3981,10 @@ export const settings = {
     noTemplatesForEntity: 'Aún no hay plantillas para {entity}.',
     searchPlaceholder: 'Buscar plantillas',
     noMatch: 'Ninguna plantilla coincide con tu búsqueda.',
+    deleteDialog: {
+      title: '¿Eliminar la plantilla «{name}»?',
+      description: 'Ya no se ofrecerá al crear un registro. Los registros creados con ella se quedan como están. Esta acción no se puede deshacer.',
+    },
     openMenu: 'Abrir menú',
     menu: {
       edit: 'Editar',

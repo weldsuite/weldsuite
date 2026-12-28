@@ -127,8 +127,15 @@ export const weldobjects = {
     deleteObject: 'Delete {object}',
     deleteObjectTitle: 'Delete {object}?',
     deleteObjectBody:
-      'This permanently removes {records} record(s), {fields} field(s) and {relations} relationship(s).',
+      'This permanently removes {records}, {fields} and {relations}.',
     deleteObjectConfirm: 'Delete everything',
+    deleteCounts: {
+      records: { one: '{count} record', other: '{count} records' },
+      fields: { one: '{count} field', other: '{count} fields' },
+      relations: { one: '{count} relationship', other: '{count} relationships' },
+    },
+    deleteCounting: 'Counting what will be removed…',
+    deleteCountFailed: 'Could not count what will be removed.',
     objectDeleted: 'Object deleted',
     deleteFieldTitle: 'Delete field?',
     deleteFieldBody: 'Values stored in “{field}” will be removed from every record.',

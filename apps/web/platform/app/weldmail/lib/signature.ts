@@ -133,12 +133,161 @@ export function currentSignatureId(editor: HTMLElement | null): string | null {
   return editor?.querySelector(SIGNATURE_SELECTOR)?.getAttribute(SIGNATURE_ATTRIBUTE) ?? null;
 }
 
+/**
+ * The content of each signature as it goes into an editor, all versions seen
+ * so far, newest last. What a block holds beyond it was typed by the user.
+ */
+const knownContents = new Map<string, string[]>();
+
+/** Remembers the signatures that may be in an editor, so text typed into one can be told apart from it. */
+export function rememberSignatures(signatures: ReadonlyArray<Pick<MailSignature, 'id' | 'content'>>): void {
+  signatures.forEach((signature) => rememberContent(signature.id, `<br>${sanitizeSignatureHtml(signature.content)}`));
+}
+
+function rememberContent(id: string, html: string): void {
+  const versions = knownContents.get(id) ?? [];
+  if (versions.at(-1) === html) return;
+  knownContents.set(id, [...versions.filter((version) => version !== html), html]);
+}
+
 function buildSignatureBlock(signature: Pick<MailSignature, 'id' | 'content'>): HTMLDivElement {
   const block = document.createElement('div');
   block.setAttribute(SIGNATURE_ATTRIBUTE, signature.id);
   // The empty line keeps the signature apart from the text above it.
-  block.innerHTML = `<br>${sanitizeSignatureHtml(signature.content)}`;
+  const content = `<br>${sanitizeSignatureHtml(signature.content)}`;
+  block.innerHTML = content;
+  rememberContent(signature.id, content);
   return block;
+}
+
+// Browsers turn a space into a non-breaking one while typing next to it.
+const plainText = (value: string | null) => (value ?? '').replaceAll('\u00a0', ' ');
+
+const isImageless = (node: Node) => !(node instanceof Element) || !node.matches('img') && !node.querySelector('img');
+
+const sameNode = (a: Node, b: Node) =>
+  a.nodeName === b.nodeName && plainText(a.textContent) === plainText(b.textContent) && isImageless(a) === isImageless(b);
+
+/** How many items two lists share at the start, and after that at the end. */
+function sharedEnds<T>(a: ArrayLike<T>, b: ArrayLike<T>, same: (x: T, y: T) => boolean): { start: number; end: number } {
+  const most = Math.min(a.length, b.length);
+  let start = 0;
+  while (start < most && same(a[start], b[start])) start += 1;
+  let end = 0;
+  while (end < most - start && same(a[a.length - 1 - end], b[b.length - 1 - end])) end += 1;
+  return { start, end };
+}
+
+/**
+ * Takes the text typed into a signature's own text out of `node`. A changed
+ * word ("CEO" to "CTO") is the user editing the signature, and stays.
+ */
+function takeTypedText(node: Text, original: Text): Text | null {
+  const now = plainText(node.data);
+  const before = plainText(original.data);
+  const { start, end } = sharedEnds(now, before, (x, y) => x === y);
+  const typed = node.data.slice(start, node.data.length - end);
+  const onlyAdded = start + end === before.length;
+  if (!typed.trim() || (!onlyAdded && !/\s/.test(typed.trim()))) return null;
+  node.data = before;
+  return document.createTextNode(typed);
+}
+
+/** Takes what the user typed out of `parent`, which held `original` before. */
+function takeTypedNodes(parent: Node, original: Node): { above: Node[]; below: Node[] } {
+  const now = Array.from(parent.childNodes);
+  const before = Array.from(original.childNodes);
+  const { start, end } = sharedEnds<Node>(now, before, sameNode);
+  const changed = now.slice(start, now.length - end);
+  const replaced = before.slice(start, before.length - end);
+  const taken: Node[] = [];
+  changed.forEach((node, index) => {
+    const counterpart = replaced[index];
+    if (node instanceof Text && counterpart instanceof Text) {
+      const text = takeTypedText(node, counterpart);
+      if (text) taken.push(text);
+    } else if (node instanceof Element && counterpart?.nodeName === node.nodeName && node.childNodes.length > 0) {
+      const inner = takeTypedNodes(node, counterpart);
+      taken.push(...inner.above, ...inner.below);
+    } else {
+      node.parentNode?.removeChild(node);
+      taken.push(node);
+    }
+  });
+  // Typed on the empty line above the signature, which then comes after it or is gone.
+  const isAbove = start === 0 && end > 0 && end >= before.length - 1;
+  return isAbove ? { above: taken, below: [] } : { above: [], below: taken };
+}
+
+const isBlock = (node: Node) => node instanceof Element && /^(DIV|P|UL|OL|TABLE|BLOCKQUOTE|PRE|HR|H[1-6])$/.test(node.nodeName);
+
+const hasContent = (node: Node) =>
+  Boolean(plainText(node.textContent).trim()) ||
+  (node instanceof Element && (node.matches('img, hr, table') || node.querySelector('img, hr, table') !== null));
+
+/** The nodes as lines of their own: loose text goes into a `<div>`, as the editor writes it. */
+function asLines(nodes: Node[]): Node[] {
+  // Empty lines count between lines of text, not around them.
+  const first = nodes.findIndex(hasContent);
+  if (first < 0) return [];
+  const lines: Node[] = [];
+  let open: HTMLElement | null = null;
+  for (const node of nodes.slice(first, nodes.findLastIndex(hasContent) + 1)) {
+    if (isBlock(node)) {
+      open = null;
+      lines.push(node);
+      continue;
+    }
+    if (!open) {
+      open = document.createElement('div');
+      lines.push(open);
+    }
+    open.appendChild(node);
+    if (node.nodeName === 'BR') open = null;
+  }
+  return lines;
+}
+
+/**
+ * Moves what the user typed inside the signature block out of it, to right
+ * above or below. The empty space under a signature puts the cursor at its end,
+ * so a mail typed there lands inside the block (and Enter splits the block in
+ * two). Leaves one block, holding the signature only.
+ */
+function moveTypedTextOutOfSignature(root: ParentNode): void {
+  const blocks = Array.from(root.querySelectorAll<HTMLElement>(SIGNATURE_SELECTOR));
+  const [block, ...split] = blocks;
+  if (!block) return;
+  const versions = knownContents.get(block.getAttribute(SIGNATURE_ATTRIBUTE) ?? '') ?? [];
+  // A signature never seen here can't be told apart from what was typed in it.
+  if (versions.length === 0) return;
+  for (const part of split) {
+    const line = document.createElement('div');
+    line.append(...Array.from(part.childNodes));
+    part.remove();
+    block.appendChild(line);
+  }
+  const text = plainText(block.textContent);
+  const originals = versions.map((html) => {
+    const original = document.createElement('div');
+    original.innerHTML = html;
+    return original;
+  });
+  // Untouched, whatever happened to the markup (a saved draft).
+  if (originals.some((original) => plainText(original.textContent) === text)) return;
+  // The version of which most is still there: all of it, unless the user edited it too.
+  const kept = originals.map((candidate) => {
+    const before = plainText(candidate.textContent);
+    const { start, end } = sharedEnds(text, before, (x, y) => x === y);
+    return before.length > 0 ? (start + end) / before.length : 0;
+  });
+  const best = Math.max(...kept);
+  // Hardly any: a version from before this session, not a signature with text in it.
+  if (best < 0.5) return;
+  const original = originals[kept.lastIndexOf(best)];
+  const { above, below } = takeTypedNodes(block, original);
+  block.before(...asLines(above));
+  block.after(...asLines(below));
 }
 
 /** The signature block's own markup, or null when the editor has none. */
@@ -163,6 +312,7 @@ export function applySignature(
   editor: HTMLElement,
   signature: Pick<MailSignature, 'id' | 'content'> | null,
 ): void {
+  moveTypedTextOutOfSignature(editor);
   const existing = editor.querySelector(SIGNATURE_SELECTOR);
   if (!signature) {
     existing?.remove();
@@ -200,6 +350,8 @@ function placeCaretAtStart(editor: HTMLElement) {
  * below it. HTML that brings its own signature (a saved draft) keeps that one.
  */
 export function replaceBodyKeepingSignature(editor: HTMLElement, html: string): void {
+  // What was typed into the signature is part of what gets replaced.
+  moveTypedTextOutOfSignature(editor);
   const block = editor.querySelector(SIGNATURE_SELECTOR);
   editor.innerHTML = html;
   if (block && !editor.querySelector(SIGNATURE_SELECTOR)) editor.appendChild(block);
@@ -209,6 +361,7 @@ export function replaceBodyKeepingSignature(editor: HTMLElement, html: string): 
 export function stripSignatureHtml(html: string): string {
   if (!html.includes(SIGNATURE_ATTRIBUTE)) return html;
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  moveTypedTextOutOfSignature(doc.body);
   doc.querySelectorAll(SIGNATURE_SELECTOR).forEach((block) => block.remove());
   return doc.body.innerHTML;
 }
@@ -233,6 +386,7 @@ export function signaturePositionIn(
 export function splitSignatureBlock(html: string): { body: string; block: string | null } {
   if (!html.includes(SIGNATURE_ATTRIBUTE)) return { body: html, block: null };
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  moveTypedTextOutOfSignature(doc.body);
   const blocks = doc.querySelectorAll(SIGNATURE_SELECTOR);
   if (blocks.length === 0) return { body: html, block: null };
   const block = blocks[0].outerHTML;

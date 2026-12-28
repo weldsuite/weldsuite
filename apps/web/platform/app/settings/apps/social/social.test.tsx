@@ -17,6 +17,7 @@ const m = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
+vi.mock('@/components/shared/unsaved-changes-guard', () => ({ UnsavedChangesGuard: () => null }));
 vi.mock('@tanstack/react-router', () => ({
   useSearch: () => ({ tab: m.tab }),
   useNavigate: () => m.navigate,

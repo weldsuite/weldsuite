@@ -503,11 +503,18 @@ export function IsolatedHtmlContent({ html, className, linkProtection }: Readonl
 
     // Size the frame to its content. When the email overflows horizontally the
     // root shows a scrollbar; add its thickness so the last row isn't clipped.
+    //
+    // The root's scrollHeight is never less than the frame itself, so it can't
+    // tell when the email got shorter. The boxes of <html> and <body> can (both
+    // are height:auto); what sticks out below them is added while it shows.
+    let overhang = 0;
     const adjustHeight = () => {
       const de = doc.documentElement;
       const body = doc.body;
       if (!de || !body) return;
-      const contentHeight = Math.max(body.scrollHeight, body.offsetHeight, de.scrollHeight);
+      const flowHeight = Math.max(body.scrollHeight, body.offsetHeight, de.offsetHeight);
+      if (de.scrollHeight > de.clientHeight) overhang = Math.max(de.scrollHeight - flowHeight, 0);
+      const contentHeight = flowHeight + overhang;
       if (contentHeight <= 0) return;
       const hasHScroll = de.scrollWidth > de.clientWidth + 1;
       setHeight(Math.max(contentHeight + (hasHScroll ? 16 : 0), 24));

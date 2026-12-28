@@ -18,6 +18,9 @@ import {
 import { Button } from "@weldsuite/ui/components/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@weldsuite/ui/components/table"
 import { Badge } from "@weldsuite/ui/components/badge"
+import { ErrorState } from "@weldsuite/ui/components/error-banner"
+import { ReadOnlyNotice } from "@/components/settings/read-only-notice"
+import { useMayChange } from "@/hooks/use-may-change"
 import {
   Dialog,
   DialogContent,
@@ -167,7 +170,10 @@ export function ExternalWebhooksSection() {
   const [searchQuery, setSearchQuery] = React.useState("")
   const [filters, setFilters] = React.useState<ActiveFilter[]>([])
   const { data: eventsData } = useExternalWebhookEvents()
-  const { data: webhooksData, isLoading } = useExternalWebhooks()
+  const { data: webhooksData, isLoading, isError, refetch } = useExternalWebhooks()
+  const canCreate = useMayChange("webhooks:create")
+  const canUpdate = useMayChange("webhooks:update")
+  const canDelete = useMayChange("webhooks:delete")
   const createMutation = useCreateExternalWebhook()
   const updateMutation = useUpdateExternalWebhook()
   const deleteMutation = useDeleteExternalWebhook()
@@ -367,18 +373,22 @@ export function ExternalWebhooksSection() {
         <p className="text-muted-foreground">{ts.subtitle}</p>
       </div>
 
+      {!canCreate && !canUpdate && !canDelete && <ReadOnlyNotice />}
+
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <FilterPills filters={filters} filterConfigs={filterConfigs} maxFilters={5} onFiltersChange={setFilters} />
           <div className="flex items-center gap-2">
             <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={ts.searchPlaceholder} />
             <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) resetCreateForm() }}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="h-8">
-                  <Plus className="h-4 w-4 mr-0.5" />
-                  {ts.create}
-                </Button>
-              </DialogTrigger>
+              {canCreate && (
+                <DialogTrigger asChild>
+                  <Button size="sm" className="h-8">
+                    <Plus className="h-4 w-4 mr-0.5" />
+                    {ts.create}
+                  </Button>
+                </DialogTrigger>
+              )}
               <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>{ts.createDialog.title}</DialogTitle>
@@ -447,7 +457,8 @@ export function ExternalWebhooksSection() {
         {isLoading && (
           <div className="border rounded-lg p-8 text-center text-muted-foreground">…</div>
         )}
-        {!isLoading && filteredWebhooks.length === 0 && (
+        {isError && !webhooksData && <ErrorState onRetry={() => void refetch()} />}
+        {webhooksData && filteredWebhooks.length === 0 && (
           <div className="border rounded-lg p-8 text-center text-muted-foreground">
             <WebhookIcon className="h-6 w-6 mx-auto mb-2 opacity-50" />
             <p>{isNarrowed ? ts.noMatchTitle : ts.empty}</p>
@@ -517,32 +528,40 @@ export function ExternalWebhooksSection() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEditDialog(webhook)}>
-                              <Pencil className="h-4 w-4 mr-0.5" />
-                              {ts.actions.edit}
-                            </DropdownMenuItem>
+                            {canUpdate && (
+                              <DropdownMenuItem onClick={() => openEditDialog(webhook)}>
+                                <Pencil className="h-4 w-4 mr-0.5" />
+                                {ts.actions.edit}
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem onClick={() => setDeliveriesTarget(webhook)}>
                               <ListChecks className="h-4 w-4 mr-0.5" />
                               {ts.actions.viewDeliveries}
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleTest(webhook)}>
-                              <Send className="h-4 w-4 mr-0.5" />
-                              {ts.actions.sendTest}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleRotate(webhook)}>
-                              <RotateCw className="h-4 w-4 mr-0.5" />
-                              {ts.actions.rotateSecret}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleToggleStatus(webhook)}>
-                              {webhook.status === "active" ? ts.actions.pause : ts.actions.resume}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setDeleteTarget(webhook)}
-                              className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400"
-                            >
-                              <Trash2 className="h-4 w-4 mr-0.5 text-red-500" />
-                              {ts.actions.delete}
-                            </DropdownMenuItem>
+                            {canUpdate && (
+                              <>
+                                <DropdownMenuItem onClick={() => handleTest(webhook)}>
+                                  <Send className="h-4 w-4 mr-0.5" />
+                                  {ts.actions.sendTest}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleRotate(webhook)}>
+                                  <RotateCw className="h-4 w-4 mr-0.5" />
+                                  {ts.actions.rotateSecret}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleToggleStatus(webhook)}>
+                                  {webhook.status === "active" ? ts.actions.pause : ts.actions.resume}
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                            {canDelete && (
+                              <DropdownMenuItem
+                                onClick={() => setDeleteTarget(webhook)}
+                                className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400"
+                              >
+                                <Trash2 className="h-4 w-4 mr-0.5 text-red-500" />
+                                {ts.actions.delete}
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>

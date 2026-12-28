@@ -10,7 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { toast } from 'sonner';
-import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import { Input } from '@weldsuite/ui/components/input';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
@@ -151,7 +151,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReachSettings }>) {
         <p className="text-muted-foreground">{t('reach.settings.description')}</p>
       </div>
       {canUpdate && (
-        <FloatingSaveBar
+        <SettingsSaveBar
           dirty={hasChanges}
           saving={update.isPending}
           onSave={() => void save()}

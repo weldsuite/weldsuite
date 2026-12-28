@@ -1364,6 +1364,7 @@ export const sweep = {
     "notesTextareaPlaceholder": "e.g. Onboarding notes, context from past meetings, reminders…",
     "profileSaved": "Profile saved",
     "failedToSaveProfile": "Failed to save profile",
+    "hoursPerWeekInvalid": "Enter the hours as a number from 0 to 168",
     "weekday": {
       "monday": "Monday",
       "tuesday": "Tuesday",

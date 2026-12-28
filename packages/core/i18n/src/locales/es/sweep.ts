@@ -1362,6 +1362,7 @@ export const sweep = {
     notesTextareaPlaceholder: 'p. ej. notas de incorporación, contexto de reuniones anteriores, recordatorios…',
     profileSaved: 'Perfil guardado',
     failedToSaveProfile: 'No se pudo guardar el perfil',
+    hoursPerWeekInvalid: 'Introduce las horas como un número de 0 a 168',
     weekday: {
       monday: 'Lunes',
       tuesday: 'Martes',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, lazy, Suspense } from 'react';
+import { useCallback, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useParams } from '@tanstack/react-router';
@@ -27,6 +27,8 @@ const InlineCallView = lazy(() =>
 import { useChatContext } from '../components/chat-context';
 import { isInlineCall, isReturningFromCall, RETURN_FROM_CALL_CLASS } from '../lib/inline-call';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/lib/auth';
+import { groupDmName, withOtherMembers } from '../lib/other-members';
 
 export default function GroupConversationPage() {
   const { t } = useI18n();
@@ -39,7 +41,9 @@ export default function GroupConversationPage() {
 
   const { status: callStatus, channelId: callChannelId, isFullscreen, isPiP } = useWeldChatCall();
   const { setActiveChannelId } = useChatContext();
-  const channel = data?.data;
+  const { userId } = useAuth();
+  const channel = useMemo(() => (data?.data ? withOtherMembers(data.data, userId) : undefined), [data, userId]);
+  const groupName = groupDmName(channel, st('sweep.weldchat.groupConversation.defaultName'));
   const call = { status: callStatus, channelId: callChannelId, isFullscreen, isPiP };
   const isInCall = isInlineCall(call, channelId);
   // When the call ends the chat comes straight back, fading in where the call was.
@@ -52,7 +56,7 @@ export default function GroupConversationPage() {
 
   useBreadcrumbs([
     { label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' },
-    ...(channel ? [{ label: channel.name || st('sweep.weldchat.groupConversation.defaultName') }] : []),
+    ...(channel ? [{ label: groupName }] : []),
   ]);
 
   const { client } = useWeldChatRoom(channelId ?? null);
@@ -109,7 +113,7 @@ export default function GroupConversationPage() {
         // The whole conversation, header included, takes dropped files (see ChatDropZone).
         <ChatDropZone
           channelId={channelId}
-          targetName={channel.name || st('sweep.weldchat.groupConversation.defaultName')}
+          targetName={groupName}
         >
           <ChannelHeader channel={channel} />
           <PinnedMessagesBar channelId={channelId} />
