@@ -572,6 +572,8 @@ rust/
                         seconds after each batch, once its rows have settled, Splunk HEC or an HTTPS collector;
                         safe_url.rs: the URL rules of a stream);
                         tests/fixtures: what the TypeScript consumers did, recorded before they were deleted
+  crates/testkit/       what module integration tests share: a caller with chosen permissions, the
+                        events a call publishes, a test company (dev-dependency only)
   crates/mail-inbound/  mail-inbound-worker's port (MAIL-010): postal-mime's parser, the Authentication-Results read,
                         spam and promotion scoring, thread matching, the registry lookup, the Postgres mailbox store's
                         ingest, mail rules, notifications, the WeldDesk and WeldBooks inboxes; the `RCPT TO` check
