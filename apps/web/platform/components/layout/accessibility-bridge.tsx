@@ -45,6 +45,7 @@ export function AccessibilityBridge({ children }: Readonly<{ children: ReactNode
       command: t.uiLibrary.command,
       commentInput: t.uiLibrary.commentInput,
       datePicker: t.uiLibrary.datePicker,
+      dialog: t.uiLibrary.dialog,
       drawerFieldSettings: t.uiLibrary.drawerFieldSettings,
       dropzone: t.uiLibrary.dropzone,
       entityDetailPanel: t.uiLibrary.entityDetailPanel,

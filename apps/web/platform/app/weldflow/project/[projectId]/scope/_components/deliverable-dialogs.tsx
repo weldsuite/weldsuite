@@ -394,7 +394,7 @@ function DetailDialog({
   return (
     <>
       <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl" confirmDiscard>
           <DialogHeader>
             <DialogTitle>{row ? format(d.title, { code: row.code, name: row.title }) : copy.deliverables.title}</DialogTitle>
             <DialogDescription>{row ? copy.deliverables.statuses[row.status] : ''}</DialogDescription>

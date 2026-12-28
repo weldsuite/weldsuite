@@ -118,6 +118,8 @@ export function Autocomplete({
   const [search, setSearch] = React.useState("")
   const [fetchedOptions, setFetchedOptions] = React.useState<AutocompleteOption[]>([])
   const [isFetching, setIsFetching] = React.useState(false)
+  // The option picked last: a searched list no longer holds it once the search is cleared.
+  const [pickedOption, setPickedOption] = React.useState<AutocompleteOption>()
   const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null)
 
   // Determine which options to use
@@ -135,9 +137,9 @@ export function Autocomplete({
       // Check both activeOptions and static options for the selected value
       return activeOptions.find((option) => option.value === value) ||
              options.find((option) => option.value === value) ||
-             (selectedOptionProp && selectedOptionProp.value === value ? selectedOptionProp : undefined)
+             [selectedOptionProp, pickedOption].find((option) => option?.value === value)
     },
-    [activeOptions, options, value, selectedOptionProp]
+    [activeOptions, options, value, selectedOptionProp, pickedOption]
   )
 
   // Fetch options when search changes (only if onSearch is provided)
@@ -217,12 +219,13 @@ export function Autocomplete({
   const handleOpenChange = (next: boolean) => {
     setOpen(next)
     // The next opening starts from the full list.
-    if (!next && onSearchChange && search) handleSearchChange("")
+    if (!next && search) handleSearchChange("")
   }
 
   const handleSelect = (selectedValue: string) => {
     const isSameValue = selectedValue === value
     // With a row for "nothing chosen", that row clears; the chosen one stays.
+    setPickedOption(activeOptions.find((option) => option.value === selectedValue))
     if (!isSameValue || !emptyOption) onValueChange?.(isSameValue ? "" : selectedValue)
     handleOpenChange(false)
   }

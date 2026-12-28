@@ -4,6 +4,7 @@ import * as React from "react"
 import * as PopoverPrimitive from "@radix-ui/react-popover"
 
 import { cn } from "../lib/utils"
+import { FocusReturnMark, useFocusReturn } from "../hooks/use-focus-return"
 
 function Popover({
   ...props
@@ -22,6 +23,9 @@ function PopoverContent({
   align = "center",
   sideOffset = 4,
   container,
+  children,
+  onInteractOutside,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & {
   /**
@@ -30,6 +34,9 @@ function PopoverContent({
    */
   container?: HTMLElement | null
 }) {
+  const { markFocus, returnFocus } = useFocusReturn()
+  // A click elsewhere already says where the person wants to be.
+  const leftByClick = React.useRef(false)
   return (
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Content
@@ -41,7 +48,19 @@ function PopoverContent({
           className
         )}
         {...props}
-      />
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          if (!event.defaultPrevented) leftByClick.current = true
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (!leftByClick.current) returnFocus(event)
+          leftByClick.current = false
+        }}
+      >
+        <FocusReturnMark onMark={markFocus} />
+        {children}
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   )
 }
