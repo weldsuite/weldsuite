@@ -46,6 +46,8 @@ export const apiErrors: Record<string, string> = {
   'Failed to update WeldData list': 'WeldData-lijst bijwerken mislukt',
   'Failed to update accounting contact': 'Boekhoudcontact bijwerken mislukt',
   'Failed to update activity': 'Activiteit bijwerken mislukt',
+  "Failed to add ad account": "Advertentieaccount toevoegen mislukt",
+  "Failed to remove ad account": "Advertentieaccount verwijderen mislukt",
   'Failed to update ad account': 'Advertentieaccount bijwerken mislukt',
   'Failed to update affiliation': 'Affiliatie bijwerken mislukt',
   'Failed to update app': 'App bijwerken mislukt',

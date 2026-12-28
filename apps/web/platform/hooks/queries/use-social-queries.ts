@@ -8,6 +8,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
+import type { CreateSocialAccount } from '@weldsuite/app-api-client/domains/social';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 // =============================================================================
@@ -104,7 +105,18 @@ export function useSocialAccounts() {
   const { social } = useAppApi();
   return useQuery({
     queryKey: socialKeys.accounts(),
-    queryFn: () => social.accounts.list(),
+    queryFn: () => social.accounts.list({ limit: 100 }),
+  });
+}
+
+export function useCreateSocialAccount() {
+  const { social } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateSocialAccount) => social.accounts.create(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: socialKeys.all });
+    },
   });
 }
 

@@ -41,7 +41,9 @@
     "completed"
   ],
   "ad_account": [
-    "updated"
+    "created",
+    "updated",
+    "deleted"
   ],
   "ad_campaign": [
     "created",
