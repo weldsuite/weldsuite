@@ -3,8 +3,9 @@
  * Kept separate from <AppHeader/> so re-renders are scoped to navigation,
  * not to drawer toggles or palette state.
  *
- * Prefer `BreadcrumbProvider` segments when a module layout supplies them
- * (e.g. hosted WeldApps); otherwise derive from TanStack route matches.
+ * Prefer `BreadcrumbProvider` segments when a module layout supplies them,
+ * completed with the page's name (`useBreadcrumbTrail`); otherwise derive from
+ * TanStack route matches.
  */
 
 import { Fragment, useEffect, useMemo } from 'react';
@@ -26,7 +27,7 @@ import {
   type MatchLike,
 } from '@/lib/breadcrumbs/build-segments';
 import { useFallbackLabelRegistry } from './app-header-fallback-registry';
-import { useCurrentBreadcrumbsMaybe } from '@/contexts/breadcrumb-context';
+import { useBreadcrumbTrail } from '@/hooks/use-breadcrumb-trail';
 import { useI18n } from '@/lib/i18n/provider';
 import { usePageTitle } from '@/hooks/use-page-title';
 
@@ -54,7 +55,7 @@ export function AppHeaderTrail({ onResolved }: Readonly<AppHeaderTrailProps>) {
   const matches = useMatches();
   const { t } = useI18n();
   const registry = useFallbackLabelRegistry();
-  const providerCrumbs = useCurrentBreadcrumbsMaybe();
+  const providerCrumbs = useBreadcrumbTrail();
 
   const { segments, hideAll } = useMemo(() => {
     if (providerCrumbs && providerCrumbs.length > 0) {

@@ -32,6 +32,7 @@ import { isDesktop } from '@/lib/desktop';
 import { getAppLogo, getAppLucideIcon, resolveAppCode } from '@/lib/apps/app-registry';
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
+import { Button } from '@weldsuite/ui/components/button';
 import { useI18n } from '@/lib/i18n/provider';
 import { isRouteOffered } from '@/lib/edition-routes';
 import { isSettingsPathOffered } from '@/lib/personal-settings';
@@ -94,7 +95,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
   const ts = t.settings;
   const pathname = usePathname();
   const router = useRouter();
-  const { data: apps } = useInstalledApps();
+  const { data: apps, isError: appsFailed, refetch: refetchApps } = useInstalledApps();
   const { can } = usePermissions();
   const canManageAi = can('ai:manage');
   const canManageObjects = can('weldobjects:manage');
@@ -183,6 +184,18 @@ export function useSettingsSidebarItems(enabled: boolean) {
         group: ts.menu.apps,
         items: appsItems,
       },
+      ...(appsFailed
+        ? [{
+            group: '',
+            items: [],
+            customContent: (
+              <div role="alert" className="space-y-2 px-2 text-sm">
+                <p className="text-muted-foreground">{t.common.appsLoadFailed}</p>
+                <Button variant="outline" size="sm" onClick={() => void refetchApps()}>{t.common.actions.retry}</Button>
+              </div>
+            ),
+          }]
+        : []),
     ];
     // Edition flags (4.F3): only pages this deployment serves (no billing,
     // SSO, integrations, … where the backend lacks them). Private people get no company pages.
@@ -190,7 +203,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
       ...group,
       items: group.items.filter((item) => isRouteOffered(item.href) && isSettingsPathOffered(item.href, { isPersonal, hasMembers, hasAi })),
     }));
-  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi, canManageObjects, isPersonal, hasMembers, hasAi]);
+  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi, canManageObjects, isPersonal, hasMembers, hasAi, appsFailed, refetchApps, t]);
 
   const sidebarProps = React.useMemo(
     () => ({ appName: ts.title, showBackButton: true, onBack: handleBack }),

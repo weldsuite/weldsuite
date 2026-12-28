@@ -242,7 +242,12 @@ export const common = {
     previousDay: 'Jour précédent',
     nextDay: 'Jour suivant',
   },
+  appsLoadFailed: 'Vos applications n’ont pas pu être chargées.',
+  searchFailed: 'La recherche n’a pas fonctionné.',
   notificationsPanel: {
+    loadFailed: 'Vos notifications n’ont pas pu être chargées.',
+    pastVoiceCall: 'Appel vocal de {name}',
+    pastVideoCall: 'Appel vidéo de {name}',
     title: 'Notifications',
     markAllAsRead: 'Tout marquer comme lu',
     markAsRead: 'Marquer comme lu',

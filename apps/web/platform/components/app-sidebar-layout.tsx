@@ -2,7 +2,8 @@
 import * as React from "react"
 import { useEffect, useCallback } from "react"
 import { Tooltip, TooltipTrigger, TooltipContent } from '@weldsuite/ui/components/tooltip'
-import { Link, usePathname } from '@/lib/router';
+import { useMenuPathname } from '@/hooks/use-menu-pathname';
+import { Link } from '@/lib/router';
 import { useAuth } from "@/lib/auth"
 import { useTheme } from '@/hooks/use-theme'
 import { useSettings } from '@/providers/settings-provider'
@@ -1348,7 +1349,7 @@ export function AppSidebarLayout({
   hideScrollbar = true,
   ...props
 }: Readonly<AppSidebarLayoutProps>) {
-  const pathname = usePathname()
+  const pathname = useMenuPathname()
   const { state } = useSidebar()
   const { openSettings } = useSettings()
   const isMobile = useIsMobile()

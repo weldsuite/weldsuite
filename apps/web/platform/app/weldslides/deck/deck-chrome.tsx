@@ -4,6 +4,7 @@ import { AlertCircle, ChevronLeft, CloudOff, Eye, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useI18n } from '@/lib/i18n/provider';
+import { useOwnPageTitle } from '@/hooks/use-page-title';
 
 /** What the header says about the deck's changes. */
 export type DeckStatus = 'saved' | 'saving' | 'failed' | 'reconnecting' | 'offline-pending' | 'view-only';
@@ -34,13 +35,7 @@ export function DeckHeader({
   useEffect(() => setDraft(name), [name]);
   // The browser tab is named after the deck while it is open.
   const heading = name.trim() || t.weldslides.home.untitled;
-  useEffect(() => {
-    const previous = document.title;
-    document.title = `${heading} · WeldSlides · WeldSuite`;
-    return () => {
-      document.title = previous;
-    };
-  }, [heading]);
+  useOwnPageTitle(`${heading} · WeldSlides · WeldSuite`);
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.weldslides.home.untitled;

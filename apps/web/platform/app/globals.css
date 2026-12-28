@@ -1066,3 +1066,56 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
     opacity: 1;
   }
 }
+
+/* Printing a page (or saving it as PDF): the page itself, without the menus,
+   the header and the drawers around it. On screen the shell is exactly as high
+   as the window and its panes scroll; on paper everything takes its full
+   height, so a long list goes on over as many sheets as it needs. Pages with a
+   print version of their own (WeldDocs, bank statement reports) hide the shell
+   as a whole. */
+@media print {
+  html,
+  body,
+  :has(> [data-app-shell]),
+  [data-app-shell],
+  [data-app-shell] :has(#main-content),
+  #main-content,
+  #main-content :has([data-module-content]) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  [data-app-shell] :is([data-testid="app-sidebar"], [data-slot="sidebar"]),
+  header:is([data-slot="app-header"], [data-slot="breadcrumb-header"], [data-slot="mobile-header"]),
+  [data-drawers],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  /* A pane that scrolls can't be split over sheets, and one as high as the
+     window would stop after the first. Text that is cut off on purpose stays so. */
+  #main-content
+    :is(
+      [class*="overflow-auto"],
+      [class*="overflow-y-auto"],
+      [class*="overflow-scroll"],
+      [class*="overflow-y-scroll"],
+      [style*="overflow"],
+      .overflow-hidden:is(.h-full, .flex-col, .min-h-0)
+    ) {
+    overflow: visible !important;
+  }
+  #main-content :is([class*="h-screen"], [class*="100vh"], [class*="100dvh"], .h-dvh) {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+  }
+}
