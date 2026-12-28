@@ -1866,6 +1866,15 @@
     "updated",
     "deleted"
   ],
+  "vpn_device": [
+    "approved",
+    "removed"
+  ],
+  "vpn_office": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "w9_request": [
     "created",
     "updated",

@@ -1,0 +1,27 @@
+[package]
+name = "weldsuite-vpn-control"
+description = "WeldVPN's control server over the outbound HTTP port: the tokens WeldSuite signs for it, and a workspace's offices, people and devices on it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-ports = { workspace = true }
+hex = { workspace = true }
+jsonwebtoken = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true, features = ["macros"] }
+
+[dev-dependencies]
+aws-lc-rs = { workspace = true }
+base64 = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true
