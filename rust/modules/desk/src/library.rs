@@ -206,7 +206,7 @@ pub(crate) static ARTICLE_FOLDERS: Crud = Crud {
             Condition::all().add(helpdesk_article_folders::Column::ParentId.eq(v))
         }),
         Filter::like("search", |v| {
-            Condition::all().add(helpdesk_article_folders::Column::Name.like(v))
+            Condition::all().add(helpdesk_article_folders::Column::Name.ilike(v))
         }),
     ],
     slice_count: true,
@@ -235,7 +235,7 @@ pub(crate) static TICKET_TYPES: Crud = Crud {
     ),
     schema: ticket_type_schema,
     filters: &[Filter::like("search", |v| {
-        Condition::all().add(helpdesk_ticket_types::Column::Name.like(v))
+        Condition::all().add(helpdesk_ticket_types::Column::Name.ilike(v))
     })],
     slice_count: true,
     created: ev::HELPDESK_TICKET_TYPE_CREATED,
@@ -271,8 +271,8 @@ pub(crate) static HELPDESK_AGENTS: Crud = Crud {
         }),
         Filter::like("search", |v| {
             Condition::any()
-                .add(helpdesk_agents::Column::Name.like(v.clone()))
-                .add(helpdesk_agents::Column::Email.like(v))
+                .add(helpdesk_agents::Column::Name.ilike(v.clone()))
+                .add(helpdesk_agents::Column::Email.ilike(v))
         }),
     ],
     // The count takes the filters only, whatever the cursor.
@@ -311,8 +311,8 @@ pub(crate) static CANNED_RESPONSES: Crud = Crud {
         }),
         Filter::like("search", |v| {
             Condition::any()
-                .add(helpdesk_canned_responses::Column::Name.like(v.clone()))
-                .add(helpdesk_canned_responses::Column::Subject.like(v))
+                .add(helpdesk_canned_responses::Column::Name.ilike(v.clone()))
+                .add(helpdesk_canned_responses::Column::Subject.ilike(v))
         }),
     ],
     slice_count: true,
@@ -342,7 +342,7 @@ pub(crate) static WORKFLOWS: Crud = Crud {
     ),
     schema: workflow_schema,
     filters: &[Filter::like("search", |v| {
-        Condition::all().add(helpdesk_workflows::Column::Name.like(v))
+        Condition::all().add(helpdesk_workflows::Column::Name.ilike(v))
     })],
     slice_count: true,
     created: ev::HELPDESK_WORKFLOW_CREATED,

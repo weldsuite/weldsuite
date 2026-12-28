@@ -279,13 +279,13 @@ impl LineFilters<'_> {
                 ))
             })
             .apply_if(self.search, |q, search| {
-                let term = format!("%{search}%");
+                let term = weldsuite_kit::contains_pattern(search);
                 let exact = weldsuite_books_domain::jurisdictions::js_trim(search);
                 q.filter(
                     Condition::any()
-                        .add(Column::Description.like(term.as_str()))
-                        .add(Column::CounterpartyName.like(term.as_str()))
-                        .add(Column::Reference.like(term.as_str()))
+                        .add(Column::Description.ilike(term.as_str()))
+                        .add(Column::CounterpartyName.ilike(term.as_str()))
+                        .add(Column::Reference.ilike(term.as_str()))
                         .add(Column::CheckNumber.eq(exact)),
                 )
             })

@@ -49,6 +49,16 @@
     "low": "Madal",
     "none": "Puudub"
   },
+  "itemType": {
+    "epic": "Epik",
+    "feature": "Funktsioon",
+    "pbi": "PBI",
+    "story": "Kasutuslugu",
+    "bug": "Viga",
+    "task": "Ülesanne",
+    "spike": "Spike",
+    "subtask": "Alamülesanne"
+  },
   "tabs": {
     "home": "Avaleht",
     "projects": "Projektid",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Ülesandeid pole",
     "noTasksDescription": "Selles projektis pole valitud filtrile vastavaid ülesandeid.",
     "newTask": "Uus ülesanne"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} kuni {end}",
+    "day": "Päev {day} / {total}",
+    "goal": "Eesmärk: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Kõik",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} punkt",
+      "other": "{count} punkti"
+    },
+    "move": "Teisalda",
+    "moveItem": "Move {title}",
+    "moveTo": "Teisalda:",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tahvlid",
@@ -191,7 +224,10 @@
     "labelExists": "Selle nimega silt on juba olemas.",
     "labelCreateFailed": "Silti ei saanud luua",
     "createSubmit": "Loo ülesanne",
-    "saveSubmit": "Salvesta muudatused"
+    "saveSubmit": "Salvesta muudatused",
+    "type": "Tüüp",
+    "epic": "Epik",
+    "points": "Lugupunktid"
   },
   "time": {
     "title": "Aeg",

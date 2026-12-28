@@ -49,6 +49,16 @@
     "low": "Humilis",
     "none": "Nihil"
   },
+  "itemType": {
+    "epic": "Epicum",
+    "feature": "Proprietas",
+    "pbi": "PBI",
+    "story": "Narratio usoris",
+    "bug": "Cimex",
+    "task": "Munus",
+    "spike": "Speculum",
+    "subtask": "Subres"
+  },
   "tabs": {
     "home": "Domus",
     "projects": "Incepta",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Nulla munera",
     "noTasksDescription": "Hoc propositum nulla munera habet quae cum filtro electo congruunt.",
     "newTask": "Novum munus"
+  },
+  "sprint": {
+    "title": "Cursus",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} ad {end}",
+    "day": "Dies {day} ex {total}",
+    "goal": "Finis: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Omnes",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} punctum",
+      "other": "{count} puncta"
+    },
+    "move": "Movere",
+    "moveItem": "Move {title}",
+    "moveTo": "Movere ad",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Tabulae albae",
@@ -191,7 +224,10 @@
     "labelExists": "Etiquetta cum illo nomine iam exstat.",
     "labelCreateFailed": "Etiquetta creari non potuit",
     "createSubmit": "Creare munus",
-    "saveSubmit": "Servare mutationes"
+    "saveSubmit": "Servare mutationes",
+    "type": "Genus",
+    "epic": "Epicum",
+    "points": "Puncta narrationis"
   },
   "time": {
     "title": "Tempus",

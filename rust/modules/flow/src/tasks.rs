@@ -712,10 +712,10 @@ fn json_list(id: &str) -> String {
 fn search_number(search: &str) -> Option<i64> {
     let trimmed = weldsuite_kit::validation::js_trim(search);
     let trimmed = trimmed.strip_prefix('#').unwrap_or(trimmed);
-    let trimmed = if trimmed.len() >= 5 && trimmed[..5].eq_ignore_ascii_case("task-") {
-        &trimmed[5..]
-    } else {
-        trimmed
+    // Checked: byte 5 can fall inside a letter ("André").
+    let trimmed = match trimmed.split_at_checked(5) {
+        Some((head, number)) if head.eq_ignore_ascii_case("task-") => number,
+        _ => trimmed,
     };
     if trimmed.is_empty() || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
         return None;
@@ -1656,6 +1656,8 @@ mod tests {
         assert_eq!(search_number(" TASK-42 "), Some(42));
         assert_eq!(search_number("#7"), Some(7));
         assert_eq!(search_number("abc"), None);
+        // The fifth byte is inside the letter é.
+        assert_eq!(search_number("André"), None);
     }
 
     #[test]

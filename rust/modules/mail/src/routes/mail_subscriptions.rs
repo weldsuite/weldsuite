@@ -188,10 +188,10 @@ fn is_safe_unsubscribe_url(value: &str) -> bool {
 
 /// `parseMailto(value)`: the address and the subject and body to send.
 fn parse_mailto(value: &str) -> Option<(String, String, String)> {
-    if value.len() < 7 || !value[..7].eq_ignore_ascii_case("mailto:") {
+    let (scheme, rest) = value.split_at_checked(7)?;
+    if !scheme.eq_ignore_ascii_case("mailto:") {
         return None;
     }
-    let rest = &value[7..];
     let (address, query) = rest.split_once('?').unwrap_or((rest, ""));
     let to = decode_uri_component(address)?.trim().to_owned();
     let valid = {
@@ -386,4 +386,21 @@ async fn unsubscribe(
     }
     .await;
     answer(result, "Failed to unsubscribe")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_unsubscribe_address_is_read_or_left_out() {
+        let read = parse_mailto("MAILTO:leave@news.example?subject=stop").expect("address");
+        assert_eq!(
+            (read.0.as_str(), read.1.as_str()),
+            ("leave@news.example", "stop")
+        );
+        // The seventh byte is inside the "é".
+        assert_eq!(parse_mailto("mailtoé@news.example"), None);
+        assert_eq!(parse_mailto("mail"), None);
+    }
 }

@@ -233,7 +233,7 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
         let count = data.len() as u64;
         return List::new(data, Pagination::new(count, false, None)).into_response();
     }
-    let pattern = search.as_ref().map(|s| format!("%{s}%"));
+    let pattern = search.as_ref().map(|s| weldsuite_kit::contains_pattern(s));
     let db = orm(&caller.db);
     let mut rows = filtered(pattern.as_deref(), category.as_deref());
     if let Some(cursor) = &cursor {

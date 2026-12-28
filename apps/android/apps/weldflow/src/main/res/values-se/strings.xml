@@ -62,6 +62,14 @@
         <item quantity="other">%1$d bargu</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Bug</string>
+    <string name="weldflow_item_type_epic">Epic</string>
+    <string name="weldflow_item_type_feature">Fiidur</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">Geavaheaddji čilgehus</string>
+    <string name="weldflow_item_type_subtask">Vuolit bargu</string>
+    <string name="weldflow_item_type_task">Bargu</string>
     <string name="weldflow_more_account">Konto</string>
     <string name="weldflow_more_notifications">Push-dieđáhusat</string>
     <string name="weldflow_more_notifications_off">Váldde atnui</string>
@@ -134,6 +142,28 @@
     <string name="weldflow_settings_privacy_policy">Čiehkádusláhkapolitihkka</string>
     <string name="weldflow_settings_terms">Bálvalusehtot</string>
     <string name="weldflow_settings_title">Heivehusat</string>
+    <string name="weldflow_sprint_column_empty">No items in this column</string>
+    <string name="weldflow_sprint_dates">%1$s–%2$s</string>
+    <string name="weldflow_sprint_day">Beaivi %1$s %2$s:s</string>
+    <string name="weldflow_sprint_everyone">Buohkat</string>
+    <string name="weldflow_sprint_goal">Mihttu: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s of %2$s items</string>
+    <string name="weldflow_sprint_load_error">Couldn\'t load the sprint.</string>
+    <string name="weldflow_sprint_mine">My items</string>
+    <string name="weldflow_sprint_move">Sirdde</string>
+    <string name="weldflow_sprint_move_failed">Could not move the item</string>
+    <string name="weldflow_sprint_move_item">Move %1$s</string>
+    <string name="weldflow_sprint_move_to">Sirdde</string>
+    <string name="weldflow_sprint_none">No active sprint</string>
+    <string name="weldflow_sprint_none_description">Start a sprint in WeldSuite on the web and its items show here.</string>
+    <string name="weldflow_sprint_open">Sprint board</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="one">%1$d čuokkis</item>
+        <item quantity="two">%1$d čuokkis</item>
+        <item quantity="other">%1$d čuokkis</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s of %2$s points</string>
+    <string name="weldflow_sprint_title">Sprinta</string>
     <string name="weldflow_tabs_home">Ruoktu</string>
     <string name="weldflow_tabs_more">Eambbo</string>
     <string name="weldflow_tabs_my_tasks">Mu barggut</string>
@@ -157,6 +187,7 @@
     <string name="weldflow_task_due_date">Áigemearri</string>
     <string name="weldflow_task_edit">Rievdat bargu</string>
     <string name="weldflow_task_edit_title">Rievdat bargu</string>
+    <string name="weldflow_task_epic">Epic</string>
     <string name="weldflow_task_estimate">Árvalus</string>
     <string name="weldflow_task_estimate_hours">%1$s d</string>
     <string name="weldflow_task_estimated_hours">Árvvoštallon diimmut</string>
@@ -178,6 +209,7 @@
     <string name="weldflow_task_no_members">Dán prošeavttas eai leat vel lahtut.</string>
     <string name="weldflow_task_not_found">Bargu ii gávdnan</string>
     <string name="weldflow_task_one_hour">1 diibmu</string>
+    <string name="weldflow_task_points">Story-čuoggát</string>
     <string name="weldflow_task_priority">Vuoruheapmi</string>
     <string name="weldflow_task_save_submit">Vurke rievdadusaid</string>
     <string name="weldflow_task_start_date">Álgobeaivi</string>
@@ -188,6 +220,7 @@
     <string name="weldflow_task_title">Namahus</string>
     <string name="weldflow_task_title_placeholder">Barggu namma</string>
     <string name="weldflow_task_title_required">Namma lea geatnegahtton</string>
+    <string name="weldflow_task_type">Šládja</string>
     <string name="weldflow_task_unassigned">Ii ovddasvástideaddji</string>
     <string name="weldflow_task_update_failed">Barggu ii sáhttán ođasmahttit</string>
     <string name="weldflow_task_status_backlog">Bissuhuvvon</string>

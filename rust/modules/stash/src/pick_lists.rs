@@ -266,7 +266,7 @@ async fn generate(
 
 async fn packing_slip(caller: Caller, Path(id): Path<String>) -> Response {
     let fallback = "Failed to generate packing slip";
-    let row = match picking::with_items(&caller.db, &id).await {
+    let row = match picking::with_items(&orm(&caller.db), &id).await {
         Ok(Some(row)) => row,
         Ok(None) => return Refusal::not_found("Pick list", &id).respond(fallback),
         Err(error) => return internal(&error, fallback),
@@ -353,7 +353,7 @@ async fn assign(
         Ok(data) => data,
         Err(refusal) => return refusal.respond(fallback),
     };
-    match picking::assign(&caller.db, &id, to.as_deref(), name.as_deref()).await {
+    match picking::assign(&orm(&caller.db), &id, to.as_deref(), name.as_deref()).await {
         Ok(Some(result)) => {
             caller.publish(&state, PICKLIST_UPDATED, &id, &result);
             Data(result).into_response()
@@ -369,7 +369,7 @@ async fn start(
     Path(id): Path<String>,
 ) -> Response {
     let fallback = "Failed to start pick list";
-    match picking::start(&caller.db, &id).await {
+    match picking::start(&orm(&caller.db), &id).await {
         Ok(Some(result)) => {
             caller.publish(&state, PICKLIST_UPDATED, &id, &result);
             Data(result).into_response()
@@ -515,7 +515,7 @@ async fn pick_item(
 
 async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
     let fallback = "Failed to fetch pick list";
-    let row = match picking::with_items(&caller.db, &id).await {
+    let row = match picking::with_items(&orm(&caller.db), &id).await {
         Ok(Some(row)) => row,
         Ok(None) => return Refusal::not_found("Pick list", &id).respond(fallback),
         Err(error) => return internal(&error, fallback),
@@ -523,15 +523,15 @@ async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
     let mut recipient = Value::Null;
     let mut requires_shipping = true;
     if let Some(order_id) = picking::first_order_id(&row) {
-        let order = match picking::order_contact(&caller.db, &order_id).await {
+        let order = match picking::order_contact(&orm(&caller.db), &order_id).await {
             Ok(order) => order,
             Err(error) => return internal(&error, fallback),
         };
-        requires_shipping = match picking::order_requires_carrier(&caller.db, Some(&order_id)).await
-        {
-            Ok(requires) => requires,
-            Err(error) => return internal(&error, fallback),
-        };
+        requires_shipping =
+            match picking::order_requires_carrier(&orm(&caller.db), Some(&order_id)).await {
+                Ok(requires) => requires,
+                Err(error) => return internal(&error, fallback),
+            };
         recipient = picking::recipient(order.as_ref());
     }
     let mut body = match row {

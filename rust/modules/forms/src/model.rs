@@ -46,6 +46,9 @@ pub(crate) struct FormSettings {
     pub(crate) allowed_embed_domains: Vec<String>,
     #[serde(default)]
     pub(crate) send_receipt: bool,
+    /// The browser tab's and link previews' title; `None` is the form's own.
+    #[serde(default)]
+    pub(crate) page_title: Option<String>,
 }
 
 fn anyone() -> String {
@@ -66,6 +69,7 @@ impl Default for FormSettings {
             closed_message: None,
             allowed_embed_domains: Vec::new(),
             send_receipt: false,
+            page_title: None,
         }
     }
 }

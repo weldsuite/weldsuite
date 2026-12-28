@@ -112,7 +112,7 @@ struct ProjectView: View {
                 PagedRows(list: tasks, rowIdentifier: "project-task-row") {
                     FlowEmptyState(systemImage: "checkmark.square", title: FlowStrings.projectsNoTasksTitle, description: FlowStrings.projectsNoTasksDescription)
                 } row: { task in
-                    Button { open(.task(projectID: model.projectID, taskID: task.id)) } label: { TaskRow(task: task, showProject: false) }
+                    Button { open(.task(projectID: model.projectID, taskID: task.id)) } label: { TaskRow(task: task, showProject: false, delivery: project.delivery) }
                         .buttonStyle(.plain)
                         .listRowInsets(flowRowInsets)
                 }
@@ -145,6 +145,13 @@ struct ProjectView: View {
                 Stat(label: FlowStrings.projectsOpen, value: String(project.openTasks), identifier: "stat-open")
                 Stat(label: FlowStrings.projectsCompleted, value: String(project.completedTasks), identifier: "stat-done")
                 Stat(label: FlowStrings.projectsProgress, value: FlowStrings.commonProgressPct(value: FlowLogic.percent(project.progress)), identifier: "stat-progress")
+            }
+            if project.delivery.usesSprints {
+                Button { open(.sprintBoard(projectID: model.projectID)) } label: {
+                    Label(FlowStrings.sprintOpen, systemImage: "rectangle.split.3x1").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.soft)
+                .accessibilityIdentifier("open-sprint-board")
             }
             WrapLayout {
                 ForEach(FlowLogic.projectTaskFilters, id: \.self) { key in

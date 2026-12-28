@@ -101,6 +101,22 @@ enum FlowStrings {
     static func dashboardTaskCount(_ count: Int) -> String { tr("dashboard.taskCount", count) }
     /// WeldFlow
     static var dashboardTitle: String { tr("dashboard.title") }
+    /// Bug
+    static var itemTypeBug: String { tr("itemType.bug") }
+    /// Epic
+    static var itemTypeEpic: String { tr("itemType.epic") }
+    /// Feature
+    static var itemTypeFeature: String { tr("itemType.feature") }
+    /// PBI
+    static var itemTypePbi: String { tr("itemType.pbi") }
+    /// Spike
+    static var itemTypeSpike: String { tr("itemType.spike") }
+    /// User story
+    static var itemTypeStory: String { tr("itemType.story") }
+    /// Subtask
+    static var itemTypeSubtask: String { tr("itemType.subtask") }
+    /// Task
+    static var itemTypeTask: String { tr("itemType.task") }
     /// Account
     static var moreAccount: String { tr("more.account") }
     /// Push notifications
@@ -245,6 +261,42 @@ enum FlowStrings {
     static var settingsTerms: String { tr("settings.terms") }
     /// Settings
     static var settingsTitle: String { tr("settings.title") }
+    /// No items in this column
+    static var sprintColumnEmpty: String { tr("sprint.columnEmpty") }
+    /// {start} to {end}
+    static func sprintDates(start: String, end: String) -> String { tr("sprint.dates", start, end) }
+    /// Day {day} of {total}
+    static func sprintDay(day: String, total: String) -> String { tr("sprint.day", day, total) }
+    /// Everyone
+    static var sprintEveryone: String { tr("sprint.everyone") }
+    /// Goal: {goal}
+    static func sprintGoal(goal: String) -> String { tr("sprint.goal", goal) }
+    /// {done} of {total} items
+    static func sprintItemsDone(done: String, total: String) -> String { tr("sprint.itemsDone", done, total) }
+    /// Couldn't load the sprint.
+    static var sprintLoadError: String { tr("sprint.loadError") }
+    /// My items
+    static var sprintMine: String { tr("sprint.mine") }
+    /// Move
+    static var sprintMove: String { tr("sprint.move") }
+    /// Could not move the item
+    static var sprintMoveFailed: String { tr("sprint.moveFailed") }
+    /// Move {title}
+    static func sprintMoveItem(title: String) -> String { tr("sprint.moveItem", title) }
+    /// Move to
+    static var sprintMoveTo: String { tr("sprint.moveTo") }
+    /// No active sprint
+    static var sprintNone: String { tr("sprint.none") }
+    /// Start a sprint in WeldSuite on the web and its items show here.
+    static var sprintNoneDescription: String { tr("sprint.noneDescription") }
+    /// Sprint board
+    static var sprintOpen: String { tr("sprint.open") }
+    /// {count} points
+    static func sprintPoints(_ count: Int) -> String { tr("sprint.points", count) }
+    /// {done} of {total} points
+    static func sprintPointsDone(done: String, total: String) -> String { tr("sprint.pointsDone", done, total) }
+    /// Sprint
+    static var sprintTitle: String { tr("sprint.title") }
     /// Home
     static var tabsHome: String { tr("tabs.home") }
     /// More
@@ -283,6 +335,8 @@ enum FlowStrings {
     static var taskEdit: String { tr("task.edit") }
     /// Edit task
     static var taskEditTitle: String { tr("task.editTitle") }
+    /// Epic
+    static var taskEpic: String { tr("task.epic") }
     /// Estimate
     static var taskEstimate: String { tr("task.estimate") }
     /// {hours} h
@@ -325,6 +379,8 @@ enum FlowStrings {
     static var taskNotFound: String { tr("task.notFound") }
     /// 1 hour
     static var taskOneHour: String { tr("task.oneHour") }
+    /// Story points
+    static var taskPoints: String { tr("task.points") }
     /// Priority
     static var taskPriority: String { tr("task.priority") }
     /// Save changes
@@ -345,6 +401,8 @@ enum FlowStrings {
     static var taskTitlePlaceholder: String { tr("task.titlePlaceholder") }
     /// Title is required
     static var taskTitleRequired: String { tr("task.titleRequired") }
+    /// Type
+    static var taskType: String { tr("task.type") }
     /// Unassigned
     static var taskUnassigned: String { tr("task.unassigned") }
     /// Could not update task

@@ -49,6 +49,16 @@
     "low": "Alacsony",
     "none": "Nincs"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Funkció",
+    "pbi": "PBI",
+    "story": "Felhasználói történet",
+    "bug": "Hiba",
+    "task": "Feladat",
+    "spike": "Spike",
+    "subtask": "Alfeladat"
+  },
   "tabs": {
     "home": "Kezdőlap",
     "projects": "Projektek",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Nincsenek feladatok",
     "noTasksDescription": "Ebben a projektben nincs a kiválasztott szűrőnek megfelelő feladat.",
     "newTask": "Új feladat"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} – {end}",
+    "day": "{day}. nap / {total}",
+    "goal": "Cél: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Mindenki",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} pont",
+      "other": "{count} pont"
+    },
+    "move": "Áthelyezés",
+    "moveItem": "Move {title}",
+    "moveTo": "Áthelyezés ide",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Táblák",
@@ -191,7 +224,10 @@
     "labelExists": "Már van ilyen nevű címke.",
     "labelCreateFailed": "A címkét nem sikerült létrehozni",
     "createSubmit": "Feladat létrehozása",
-    "saveSubmit": "Módosítások mentése"
+    "saveSubmit": "Módosítások mentése",
+    "type": "Típus",
+    "epic": "Epic",
+    "points": "Story pontok"
   },
   "time": {
     "title": "Idő",

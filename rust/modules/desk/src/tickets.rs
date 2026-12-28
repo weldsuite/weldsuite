@@ -54,10 +54,10 @@ pub(crate) const LISTING: Listing = Listing {
         }),
         Filter::like("search", |v| {
             Condition::any()
-                .add(Ticket::Subject.like(v.clone()))
-                .add(Ticket::CustomerEmail.like(v.clone()))
-                .add(Ticket::CustomerName.like(v.clone()))
-                .add(Ticket::TicketNumber.like(v))
+                .add(Ticket::Subject.ilike(v.clone()))
+                .add(Ticket::CustomerEmail.ilike(v.clone()))
+                .add(Ticket::CustomerName.ilike(v.clone()))
+                .add(Ticket::TicketNumber.ilike(v))
         }),
     ],
     slice_count: true,

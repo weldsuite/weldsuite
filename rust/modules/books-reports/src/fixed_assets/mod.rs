@@ -640,7 +640,7 @@ async fn list_assets(caller: &Caller) -> Result<Response, Fail> {
     };
     let status = q.present("status");
     let class = q.present("assetClass");
-    let search = q.present("search").map(|s| format!("%{s}%"));
+    let search = q.present("search").map(weldsuite_kit::contains_pattern);
     let orm = weldsuite_db::orm(db);
     let mut filters = Condition::all()
         .add(fixed_assets::Column::DeletedAt.is_null())

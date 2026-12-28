@@ -122,7 +122,7 @@ pub(crate) const ARTICLE_LISTING: Listing = Listing {
         Filter::eq("authorId", |v| {
             Condition::all().add(Article::AuthorId.eq(v))
         }),
-        Filter::like("search", |v| Condition::all().add(Article::Title.like(v))),
+        Filter::like("search", |v| Condition::all().add(Article::Title.ilike(v))),
         // `?originals=1`: only originals, no language versions.
         Filter::eq("originals", |_| {
             Condition::all().add(Article::TranslationOfId.is_null())
@@ -879,7 +879,7 @@ async fn search_canned(caller: Caller, RawQuery(query): RawQuery) -> Response {
         .filter(Canned::DeletedAt.is_null())
         .filter(Canned::IsActive.eq(true));
     if !q.is_empty() {
-        let term = format!("%{q}%");
+        let term = weldsuite_kit::contains_pattern(&q);
         select = select.filter(
             Condition::any()
                 .add(Canned::Name.ilike(&term))
@@ -1125,9 +1125,9 @@ fn changelog_conditions(
     if let Some(search) = search {
         all = all.add(
             Condition::any()
-                .add(Entry::Title.like(search))
-                .add(Entry::Version.like(search))
-                .add(Entry::Description.like(search)),
+                .add(Entry::Title.ilike(search))
+                .add(Entry::Version.ilike(search))
+                .add(Entry::Description.ilike(search)),
         );
     }
     if let Some((at, id)) = cursor {
@@ -1209,7 +1209,7 @@ async fn list_changelog(caller: Caller, RawQuery(raw): RawQuery) -> Response {
     let kind = filter("type");
     let search = query_param(query, "search")
         .filter(|v| !v.is_empty())
-        .map(|v| format!("%{v}%"));
+        .map(|v| weldsuite_kit::contains_pattern(&v));
 
     let cursor_row = match cursor.as_deref().filter(|c| use_cursor && !c.is_empty()) {
         Some(cursor) => match changelog_cursor(&caller.db, cursor).await {

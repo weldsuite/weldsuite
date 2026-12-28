@@ -13,30 +13,27 @@ use axum::routing::{get, patch, post};
 use http::HeaderMap;
 use sea_orm::sea_query::{Asterisk, Expr, Func};
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, Order, PaginatorTrait,
-    QueryFilter, QueryOrder, QuerySelect, RelationDef, Select,
+    ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, FromQueryResult, JoinType, Order,
+    PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, RelationDef, Select,
 };
 use serde_json::{Map, Value, json};
-use time::{OffsetDateTime, PrimitiveDateTime};
+use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{
     PUTAWAY_COMPLETED, PUTAWAY_CREATED, PUTAWAY_DELETED, PUTAWAY_UPDATED,
 };
 use weldsuite_catalogs::permission_keys::{
     INVENTORY_CREATE, INVENTORY_DELETE, INVENTORY_READ, INVENTORY_UPDATE,
 };
-use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
-use weldsuite_events::iso_timestamp;
+use weldsuite_db::{OrmConn, PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
-use weldsuite_kit::{Created, Data, NoContent, generate_id};
+use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_schema::tenant::{
-    inventory, inventory_movements as movements, products, warehouse_locations,
-};
+use weldsuite_schema::tenant::{inventory_movements as movements, products, warehouse_locations};
 
 use crate::args::{CursorRow, before, cursor_row, page_body};
 use crate::crud::cursor_failed;
 use crate::js::{js_limit, query_param, query_set, sql_limit, time_number};
-use crate::tables::{INVENTORY, INVENTORY_MOVEMENTS, STOCK_ADJUSTMENTS};
+use crate::tables::INVENTORY_MOVEMENTS;
 use crate::{Caller, Refusal, StashState, internal, now, validate};
 
 type Body = Map<String, Value>;
@@ -206,11 +203,11 @@ fn set_not_all(query: Option<&str>, name: &str) -> Option<String> {
 fn filters(query: Option<&str>) -> Condition {
     let mut condition = putaway();
     if let Some(search) = query_set(query, "search") {
-        let pattern = format!("%{search}%");
+        let pattern = weldsuite_kit::contains_pattern(&search);
         condition = condition.add(
             Condition::any()
-                .add(movements::Column::MovementNumber.like(pattern.as_str()))
-                .add(movements::Column::Notes.like(pattern.as_str())),
+                .add(movements::Column::MovementNumber.ilike(pattern.as_str()))
+                .add(movements::Column::Notes.ilike(pattern.as_str())),
         );
     }
     let status = query_set(query, "status");
@@ -479,14 +476,15 @@ async fn start(
         .col_expr(movements::Column::StartedAt, Expr::value(now))
         .col_expr(movements::Column::UpdatedAt, Expr::value(now))
         .filter(movements::Column::Id.eq(&id))
-        .filter(putaway())
-        .filter(movements::Column::Status.ne("cancelled"))
+        .filter(open_task())
         .exec(&orm(&caller.db))
         .await;
     match updated {
         Ok(done) if done.rows_affected > 0 => {}
         Ok(_) => {
-            return Refusal::not_found("Putaway Task", &id).respond("Failed to start putaway task");
+            return not_open(&orm(&caller.db), &id)
+                .await
+                .respond("Failed to start putaway task");
         }
         Err(error) => return internal(&error, "Failed to start putaway task"),
     }
@@ -547,15 +545,58 @@ async fn complete(
     Data(json!({ "id": id, "status": "completed", "locationId": location_id })).into_response()
 }
 
-#[allow(clippy::too_many_lines)] // one statement per step, as the TypeScript
+/// A completed or cancelled task takes no more work.
+fn closed() -> Refusal {
+    ApiError::conflict("This putaway task is already completed or cancelled").into()
+}
+
+/// Whether the task is still to do.
+fn open_task() -> Condition {
+    Condition::all()
+        .add(putaway())
+        .add(movements::Column::Status.is_not_in(["completed", "cancelled"]))
+}
+
+/// Why no open task `id` was found: it is closed, or it isn't there.
+async fn not_open<C: ConnectionTrait>(db: &C, id: &str) -> Refusal {
+    let completed = movements::Entity::find()
+        .filter(movements::Column::Id.eq(id))
+        .filter(putaway())
+        .filter(movements::Column::Status.eq("completed"))
+        .count(db)
+        .await;
+    match completed {
+        Ok(0) => Refusal::not_found("Putaway Task", id),
+        Ok(_) => closed(),
+        Err(error) => error.into(),
+    }
+}
+
+/// Land the task's stock and close the task, in one transaction. The task is
+/// locked first, so completing it twice adds its stock once.
 async fn complete_task(
     caller: &Caller,
     id: &str,
     location_id: &str,
     quantity: Option<i64>,
 ) -> Result<(), Refusal> {
-    let db = &caller.db;
-    let conn = orm(db);
+    let (id, location_id) = (id.to_owned(), location_id.to_owned());
+    let user_id = caller.user_id.clone();
+    weldsuite_db::atomically_with(&caller.db, move |conn| {
+        Box::pin(async move {
+            complete_on(&OrmConn::new(conn), &id, &location_id, quantity, &user_id).await
+        })
+    })
+    .await
+}
+
+async fn complete_on<C: ConnectionTrait>(
+    db: &C,
+    id: &str,
+    location_id: &str,
+    quantity: Option<i64>,
+    user_id: &str,
+) -> Result<(), Refusal> {
     let task: Option<(Option<String>, String, Option<String>, i32)> = movements::Entity::find()
         .select_only()
         .columns([
@@ -565,13 +606,13 @@ async fn complete_task(
             movements::Column::Quantity,
         ])
         .filter(movements::Column::Id.eq(id))
-        .filter(putaway())
-        .filter(movements::Column::Status.ne("cancelled"))
+        .filter(open_task())
+        .lock_exclusive()
         .into_tuple()
-        .one(&conn)
+        .one(db)
         .await?;
     let Some((warehouse, product_id, movement_number, task_quantity)) = task else {
-        return Err(Refusal::not_found("Putaway Task", id));
+        return Err(not_open(db, id).await);
     };
     let Some(warehouse) = warehouse.filter(|warehouse| !warehouse.is_empty()) else {
         return Err(Refusal::bad_request(
@@ -579,104 +620,42 @@ async fn complete_task(
         ));
     };
     // A warehouse another system owns takes no stock from here (ADR STASH-010).
-    if crate::ledger::warehouse_is_managed(db, &warehouse).await? {
+    if crate::ledger::warehouse_managed_on(db, &warehouse).await? {
         return Err(Refusal::Response(Box::new(crate::inventory::ledger_error(
             crate::ledger::managed_warehouse(),
             "Failed to complete putaway task",
         ))));
     }
-    let at = OffsetDateTime::now_utc();
-    let (now, stamp) = (iso_timestamp(at), utc_timestamp(at));
-    let quantity = quantity.unwrap_or_else(|| i64::from(task_quantity));
-    let existing: Option<(String, Option<i32>, Option<i32>)> = inventory::Entity::find()
-        .select_only()
-        .columns([
-            inventory::Column::Id,
-            inventory::Column::QuantityOnHand,
-            inventory::Column::QuantityAllocated,
-        ])
-        .filter(inventory::Column::WarehouseId.eq(&warehouse))
-        .filter(inventory::Column::ProductId.eq(&product_id))
-        .filter(inventory::Column::LocationId.eq(location_id))
-        .filter(inventory::Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&conn)
-        .await?;
-    let (previous, new) = if let Some((bucket, on_hand, allocated)) = existing {
-        let previous = i64::from(on_hand.unwrap_or(0));
-        let new = previous + quantity;
-        inventory::Entity::update_many()
-            .col_expr(inventory::Column::QuantityOnHand, Expr::value(new))
-            .col_expr(
-                inventory::Column::QuantityAvailable,
-                Expr::value(new - i64::from(allocated.unwrap_or(0))),
-            )
-            .col_expr(inventory::Column::UpdatedAt, Expr::value(stamp))
-            .filter(inventory::Column::Id.eq(&bucket))
-            .exec(&conn)
-            .await?;
-        (previous, new)
-    } else {
-        let row = json!({
-            "id": generate_id("inv"),
-            "warehouseId": warehouse,
-            "locationId": location_id,
-            "productId": product_id,
-            "quantityOnHand": quantity,
-            "quantityAllocated": 0,
-            "quantityAvailable": quantity,
-            "quantityIncoming": 0,
-            "quantityOutgoing": 0,
-            "status": "available",
-            "isQuarantined": false,
-            "qualityStatus": "passed",
-            "currency": "USD",
-            "receivedDate": now,
-            "createdAt": now,
-            "updatedAt": now,
-        });
-        INVENTORY
-            .insert(
-                db,
-                values_of(&INVENTORY, &row),
-                &["receivedDate", "createdAt", "updatedAt"],
-            )
-            .await?;
-        (0, quantity)
+    let landed = crate::ledger::Landing {
+        product_id,
+        warehouse_id: warehouse,
+        location_id: location_id.to_owned(),
+        quantity: quantity.unwrap_or_else(|| i64::from(task_quantity)),
+        reason: format!(
+            "Putaway {}",
+            movement_number.as_deref().unwrap_or("undefined")
+        ),
+        task_id: id.to_owned(),
+        task_number: movement_number,
+        user_id: user_id.to_owned(),
     };
-    let adjustment = json!({
-        "id": generate_id("adj"),
-        "productId": product_id,
-        "warehouseId": warehouse,
-        "locationId": location_id,
-        "type": "increase",
-        "previousQuantity": previous,
-        "adjustmentQuantity": quantity,
-        "newQuantity": new,
-        "reason": format!("Putaway {}", movement_number.as_deref().unwrap_or("undefined")),
-        "sourceType": "putaway",
-        "sourceId": id,
-        "performedBy": caller.user_id,
-        "createdAt": now,
-    });
-    STOCK_ADJUSTMENTS
-        .insert(
-            db,
-            values_of(&STOCK_ADJUSTMENTS, &adjustment),
-            &["createdAt"],
-        )
-        .await?;
+    crate::ledger::land_putaway(db, &landed)
+        .await
+        .map_err(|error| {
+            Refusal::Response(Box::new(crate::inventory::ledger_error(
+                error,
+                "Failed to complete putaway task",
+            )))
+        })?;
+    let now = utc_now();
     movements::Entity::update_many()
         .col_expr(movements::Column::DestLocationId, Expr::value(location_id))
         .col_expr(movements::Column::Status, Expr::value("completed"))
-        .col_expr(movements::Column::CompletedAt, Expr::value(stamp))
-        .col_expr(
-            movements::Column::CompletedBy,
-            Expr::value(caller.user_id.as_str()),
-        )
-        .col_expr(movements::Column::UpdatedAt, Expr::value(stamp))
+        .col_expr(movements::Column::CompletedAt, Expr::value(now))
+        .col_expr(movements::Column::CompletedBy, Expr::value(user_id))
+        .col_expr(movements::Column::UpdatedAt, Expr::value(now))
         .filter(movements::Column::Id.eq(id))
-        .exec(&conn)
+        .exec(db)
         .await?;
     Ok(())
 }
@@ -768,13 +747,14 @@ async fn cancel(
         .col_expr(movements::Column::Status, Expr::value("cancelled"))
         .col_expr(movements::Column::UpdatedAt, Expr::value(utc_now()))
         .filter(movements::Column::Id.eq(&id))
-        .filter(putaway())
+        .filter(open_task())
         .exec(&orm(&caller.db))
         .await;
     match updated {
         Ok(done) if done.rows_affected > 0 => {}
         Ok(_) => {
-            return Refusal::not_found("Putaway Task", &id)
+            return not_open(&orm(&caller.db), &id)
+                .await
                 .respond("Failed to cancel putaway task");
         }
         Err(error) => return internal(&error, "Failed to cancel putaway task"),

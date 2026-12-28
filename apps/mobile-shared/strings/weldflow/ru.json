@@ -49,6 +49,16 @@
     "low": "Низкий",
     "none": "Нет"
   },
+  "itemType": {
+    "epic": "Эпик",
+    "feature": "Фича",
+    "pbi": "PBI",
+    "story": "Пользовательская история",
+    "bug": "Баг",
+    "task": "Задача",
+    "spike": "Спайк",
+    "subtask": "Подзадача"
+  },
   "tabs": {
     "home": "Главная",
     "projects": "Проекты",
@@ -113,6 +123,31 @@
     "noTasksTitle": "Нет задач",
     "noTasksDescription": "В этом проекте нет задач, подходящих под выбранный фильтр.",
     "newTask": "Новая задача"
+  },
+  "sprint": {
+    "title": "Спринт",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} — {end}",
+    "day": "День {day} из {total}",
+    "goal": "Цель: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Все",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} очко",
+      "few": "{count} очка",
+      "many": "{count} очков",
+      "other": "{count} очка"
+    },
+    "move": "Переместить",
+    "moveItem": "Move {title}",
+    "moveTo": "Переместить в",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Доски",
@@ -199,7 +234,10 @@
     "labelExists": "Метка с таким названием уже есть.",
     "labelCreateFailed": "Не удалось создать метку",
     "createSubmit": "Создать задачу",
-    "saveSubmit": "Сохранить изменения"
+    "saveSubmit": "Сохранить изменения",
+    "type": "Тип",
+    "epic": "Эпик",
+    "points": "Сторипоинты"
   },
   "time": {
     "title": "Время",

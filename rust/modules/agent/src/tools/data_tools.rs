@@ -450,7 +450,8 @@ async fn tasks_list(ctx: &ToolContext, args: &Value) -> Result<Value, ToolError>
         conditions = conditions.add(tasks::Column::ProjectId.eq(project));
     }
     if let Some(search) = text(args, "search") {
-        conditions = conditions.add(tasks::Column::Title.ilike(format!("%{search}%")));
+        conditions =
+            conditions.add(tasks::Column::Title.ilike(weldsuite_kit::contains_pattern(search)));
     }
     if args.get("assignedToMe").and_then(Value::as_bool) == Some(true) {
         conditions = conditions.add(assigned_to(&ctx.actor_user_id));
@@ -734,7 +735,7 @@ async fn projects_list(ctx: &ToolContext, args: &Value) -> Result<Value, ToolErr
         conditions = conditions.add(status_is(status));
     }
     if let Some(search) = text(args, "search") {
-        let like = format!("%{search}%");
+        let like = weldsuite_kit::contains_pattern(search);
         conditions = conditions.add(
             Condition::any()
                 .add(projects::Column::Name.ilike(like.clone()))
@@ -811,7 +812,7 @@ async fn projects_get(ctx: &ToolContext, args: &Value) -> Result<Value, ToolErro
     if let Some(id) = id {
         query = query.filter(projects::Column::Id.eq(id));
     } else if let Some(name) = name {
-        query = query.filter(projects::Column::Name.ilike(format!("%{name}%")));
+        query = query.filter(projects::Column::Name.ilike(weldsuite_kit::contains_pattern(name)));
     }
     if let Some(name) = name.filter(|_| id.is_none()) {
         // An exact name leads, so it is among the few rows read however many

@@ -607,6 +607,7 @@ mod tests {
                 verified_at: Set(Some(now)),
                 home_form_public_id: Set(None),
                 created_by_user_id: Set(None),
+                favicon_url: Set(None),
             })
             .exec(&orm(master))
             .await

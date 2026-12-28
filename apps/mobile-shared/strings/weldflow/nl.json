@@ -49,6 +49,16 @@
     "low": "Laag",
     "none": "Geen"
   },
+  "itemType": {
+    "epic": "Epic",
+    "feature": "Feature",
+    "pbi": "PBI",
+    "story": "User story",
+    "bug": "Bug",
+    "task": "Taak",
+    "spike": "Spike",
+    "subtask": "Subtaak"
+  },
   "tabs": {
     "home": "Home",
     "projects": "Projecten",
@@ -107,6 +117,29 @@
     "noTasksTitle": "Geen taken",
     "noTasksDescription": "Dit project heeft geen taken die bij het filter passen.",
     "newTask": "Nieuwe taak"
+  },
+  "sprint": {
+    "title": "Sprint",
+    "open": "Sprintbord",
+    "none": "Geen actieve sprint",
+    "noneDescription": "Start een sprint in WeldSuite op het web, dan zie je de items hier.",
+    "loadError": "De sprint kon niet worden geladen.",
+    "dates": "{start} t/m {end}",
+    "day": "Dag {day} van {total}",
+    "goal": "Doel: {goal}",
+    "pointsDone": "{done} van {total} punten",
+    "itemsDone": "{done} van {total} items",
+    "everyone": "Iedereen",
+    "mine": "Mijn items",
+    "columnEmpty": "Geen items in deze kolom",
+    "points": {
+      "one": "{count} punt",
+      "other": "{count} punten"
+    },
+    "move": "Verplaatsen",
+    "moveItem": "{title} verplaatsen",
+    "moveTo": "Verplaatsen naar",
+    "moveFailed": "Het item kon niet worden verplaatst"
   },
   "boards": {
     "title": "Whiteboards",
@@ -191,7 +224,10 @@
     "labelExists": "Er bestaat al een label met die naam.",
     "labelCreateFailed": "Label kon niet worden gemaakt",
     "createSubmit": "Taak aanmaken",
-    "saveSubmit": "Wijzigingen opslaan"
+    "saveSubmit": "Wijzigingen opslaan",
+    "type": "Type",
+    "epic": "Epic",
+    "points": "Story points"
   },
   "time": {
     "title": "Tijd",

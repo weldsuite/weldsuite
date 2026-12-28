@@ -167,7 +167,9 @@ pub(crate) async fn list_lists(
     let limit = limit.min(100.0);
     let take = page_limit(limit)?;
     let db = orm(db);
-    let pattern = search.filter(|s| !s.is_empty()).map(|s| format!("%{s}%"));
+    let pattern = search
+        .filter(|s| !s.is_empty())
+        .map(weldsuite_kit::contains_pattern);
     let keyset = match cursor.filter(|c| !c.is_empty()) {
         Some(id) => {
             cursor_row::<welddata_lists::Entity>(&db, List::CreatedAt, List::Id, id).await?
@@ -472,7 +474,7 @@ pub(crate) async fn list_leads(
         .search
         .as_deref()
         .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+        .map(weldsuite_kit::contains_pattern);
     let keyset = match query.cursor.as_deref().filter(|c| !c.is_empty()) {
         Some(id) => {
             cursor_row::<welddata_leads::Entity>(&db, Lead::CreatedAt, Lead::Id, id).await?

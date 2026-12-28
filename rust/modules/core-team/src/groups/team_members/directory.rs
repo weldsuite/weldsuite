@@ -259,7 +259,7 @@ async fn list_inner(caller: &Caller, query: Option<&str>) -> TeamResult<Response
     let status = truthy(query.get("status"));
     let member_type = member_type.unwrap_or("INTERNAL");
     let type_filter = (member_type != "all").then_some(member_type);
-    let search = truthy(query.get("search")).map(|s| format!("%{s}%"));
+    let search = truthy(query.get("search")).map(weldsuite_kit::contains_pattern);
     let cursor = truthy(query.get("cursor"));
 
     let result = list_members(
@@ -318,8 +318,8 @@ fn filtered(
     if let Some(search) = search {
         select = select.filter(
             Condition::any()
-                .add(members::Column::Name.like(search))
-                .add(members::Column::Email.like(search)),
+                .add(members::Column::Name.ilike(search))
+                .add(members::Column::Email.ilike(search)),
         );
     }
     select

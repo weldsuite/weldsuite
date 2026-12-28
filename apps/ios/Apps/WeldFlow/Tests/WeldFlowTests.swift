@@ -28,6 +28,115 @@ final class FlowLogicTests: XCTestCase {
         Day(year: year, month: month, day: day)
     }
 
+    // MARK: Agile
+
+    private let scrum = Delivery(approach: "scrum")
+    private let stages = [
+        Stage(id: "stg_todo", name: "To Do", color: "#c4b5fd", status: "todo"),
+        Stage(id: "stg_build", name: "Building", color: nil, status: "in_progress"),
+        Stage(id: "stg_blocked", name: "Blocked", color: nil, status: "in_progress"),
+        Stage(id: "stg_review", name: "In Review", color: nil, status: "in_review"),
+        Stage(id: "stg_done", name: "Done", color: nil, status: "done"),
+        Stage(id: "stg_cancelled", name: "Cancelled", color: nil, status: "cancelled"),
+    ]
+
+    private func item(_ id: String, _ status: String = "todo", points: Int? = nil, stageID: String? = nil, assigneeID: String? = nil, assigneeIDs: [String] = []) -> TaskItem {
+        TaskItem(
+            id: id, title: "Ship it", status: status, priority: "high", projectID: "proj_1", projectName: nil,
+            number: 7, description: nil, labels: [], tags: [], assigneeID: assigneeID, assigneeIDs: assigneeIDs,
+            assignees: [], startDate: nil, dueDate: nil, estimatedHours: nil, subtaskCount: 0, completedSubtaskCount: 0,
+            storyPoints: points, stageID: stageID
+        )
+    }
+
+    private func board(_ items: TaskItem...) -> SprintBoard {
+        SprintBoard(delivery: scrum, sprint: Sprint(id: "spr_1", name: "Sprint 1", goal: nil, startDate: nil, endDate: nil), stages: stages, items: items)
+    }
+
+    func testTheDeliverySettingDecidesTypesAndSprints() {
+        XCTAssertFalse(Delivery().usesItemTypes)
+        XCTAssertFalse(Delivery(approach: "predictive").usesSprints)
+        XCTAssertTrue(Delivery(approach: "kanban").usesItemTypes)
+        XCTAssertFalse(Delivery(approach: "kanban").usesSprints)
+        XCTAssertTrue(scrum.usesSprints)
+        XCTAssertTrue(Delivery(approach: "hybrid").usesSprints)
+    }
+
+    func testAStoredTypeReadsAsAnItemType() {
+        func type(_ text: String?, _ delivery: Delivery, parent: String? = nil) -> ItemType {
+            var task = self.task()
+            task.type = text
+            task.parentTaskID = parent
+            return FlowLogic.itemType(task, delivery: delivery)
+        }
+        XCTAssertEqual(type("epic", scrum), .epic)
+        XCTAssertEqual(type(" Bug ", scrum), .bug)
+        XCTAssertEqual(type("spike", scrum), .spike)
+        XCTAssertEqual(type("requirement", scrum), .story)
+        XCTAssertEqual(type("improvement", scrum), .task)
+        XCTAssertEqual(type(nil, scrum), .task)
+        XCTAssertEqual(type("feature", scrum), .story)
+        XCTAssertEqual(type("feature", Delivery(approach: "scrum", featureLevel: true)), .feature)
+        XCTAssertEqual(type("bug", scrum, parent: "task_0"), .subtask)
+        let userStories = Delivery(approach: "scrum", userStories: true)
+        XCTAssertEqual(FlowLogic.itemTypeLetter(.story, delivery: scrum), "P")
+        XCTAssertEqual(FlowLogic.itemTypeLetter(.story, delivery: userStories), "U")
+        XCTAssertEqual(FlowLogic.itemTypeLetter(.bug, delivery: userStories), "B")
+    }
+
+    func testItemsSitInTheirColumnElseTheFirstOfTheirStatus() {
+        let columns = FlowLogic.boardColumns(board(
+            item("own", "in_progress", stageID: "stg_blocked"),
+            item("status", "in_progress"),
+            item("gone", "review", points: 3, stageID: "stg_removed"),
+            item("odd", "waiting")
+        ))
+        // The empty Cancelled column stays out.
+        XCTAssertEqual(columns.map(\.id), ["stg_todo", "stg_build", "stg_blocked", "stg_review", "stg_done"])
+        XCTAssertEqual(columns[0].items.map(\.id), ["odd"])
+        XCTAssertEqual(columns[1].items.map(\.id), ["status"])
+        XCTAssertEqual(columns[2].items.map(\.id), ["own"])
+        XCTAssertEqual(columns[3].points, 3)
+        XCTAssertEqual(FlowLogic.boardColumns(board(item("no", "cancelled"))).last?.id, "stg_cancelled")
+        XCTAssertEqual(FlowLogic.boardColumns(SprintBoard(delivery: scrum, sprint: nil)), [])
+    }
+
+    func testMyItemsLeavesTheOthersOut() {
+        let columns = FlowLogic.boardColumns(
+            board(item("mine", assigneeID: "u1"), item("theirs", assigneeID: "u2"), item("both", assigneeIDs: ["u2", "u1"])),
+            userID: "u1"
+        )
+        XCTAssertEqual(columns[0].items.map(\.id), ["mine", "both"])
+    }
+
+    func testProgressCountsPointsElseItems() {
+        XCTAssertEqual(
+            FlowLogic.sprintProgress([item("a", "done", points: 3), item("b", points: 5), item("c", "cancelled", points: 8), item("d", "done")]),
+            SprintProgress(done: 3, total: 8, inPoints: true)
+        )
+        XCTAssertEqual(
+            FlowLogic.sprintProgress([item("a", "done"), item("b"), item("c", "cancelled")]),
+            SprintProgress(done: 1, total: 2, inPoints: false)
+        )
+        XCTAssertEqual(FlowLogic.sprintProgress([]), SprintProgress(done: 0, total: 0, inPoints: false))
+    }
+
+    func testTheSprintDayStaysWithinTheSprint() {
+        func sprint(_ end: String?) -> Sprint { Sprint(id: "spr_1", name: "Sprint 1", goal: nil, startDate: "2026-11-30", endDate: end) }
+        XCTAssertEqual(FlowLogic.sprintDay(sprint("2026-12-13"), today: day(2026, 12, 3))?.day, 4)
+        XCTAssertEqual(FlowLogic.sprintDay(sprint("2026-12-13"), today: day(2026, 12, 3))?.total, 14)
+        XCTAssertEqual(FlowLogic.sprintDay(sprint("2026-12-13"), today: day(2026, 11, 1))?.day, 1)
+        XCTAssertEqual(FlowLogic.sprintDay(sprint("2026-12-13"), today: day(2026, 12, 20))?.day, 14)
+        XCTAssertNil(FlowLogic.sprintDay(sprint(nil), today: day(2026, 12, 3)))
+        XCTAssertNil(FlowLogic.sprintDay(sprint("2026-11-01"), today: day(2026, 12, 3)))
+    }
+
+    func testARenamedColumnKeepsItsName() {
+        XCTAssertTrue(FlowLogic.isDefaultStage(stages[0]))
+        XCTAssertTrue(FlowLogic.isDefaultStage(stages[3]))
+        XCTAssertFalse(FlowLogic.isDefaultStage(stages[1]))
+    }
+
     // MARK: Dates
 
     func testABareDayIsThatDay() {
@@ -281,6 +390,7 @@ final class FlowLogicTests: XCTestCase {
         XCTAssertEqual(FlowLogic.route(forLink: "weldflow://settings"), .settings)
         XCTAssertEqual(FlowLogic.route(forLink: "weldflow://settings/privacy"), .privacy)
         XCTAssertEqual(FlowLogic.route(forLink: "weldflow://project/proj_1"), .project(projectID: "proj_1"))
+        XCTAssertEqual(FlowLogic.route(forLink: "weldflow://sprint/proj_1"), .sprintBoard(projectID: "proj_1"))
         XCTAssertEqual(FlowLogic.route(forLink: "weldflow://boards/proj_1"), .boards(projectID: "proj_1"))
         XCTAssertEqual(FlowLogic.route(forLink: "weldflow://board/wb_1?name=Road%20map&legacy=1"), .board(boardID: "wb_1", name: "Road map", legacy: true))
         XCTAssertEqual(FlowLogic.route(forLink: "weldflow://task/proj_1/task_1"), .task(projectID: "proj_1", taskID: "task_1"))
@@ -342,6 +452,40 @@ final class FlowStoreMappingTests: XCTestCase {
         XCTAssertEqual(task.assigneeIDs, [])
         XCTAssertEqual(task.subtaskCount, 3)
         XCTAssertEqual(page.pagination.cursor, "c1")
+    }
+
+    func testTheAgileFieldsMap() throws {
+        let project = try decode(Components.Schemas.ProjectResponse.self, """
+        {"data":{"id":"proj_1","name":"Launch","status":"Active","isActive":true,"totalTasks":0,"completedTasks":0,"openTasks":0,"progress":"0.00",
+        "settings":{"tabs":{"hidden":[]},"delivery":{"approach":"hybrid","sprintLengthDays":14,
+        "itemTypes":{"naming":"story","featureLevel":true,"enabled":["epic"]},"wipLimits":{"stg_1":3},"definitionOfDone":[]}}}}
+        """)
+        XCTAssertEqual(FlowStore.project(project.data).delivery, Delivery(approach: "hybrid", userStories: true, featureLevel: true))
+
+        let task = try decode(Components.Schemas.TaskResponse.self, """
+        {"data":{"id":"task_1","title":"Ship it","status":"todo","priority":"high","type":"bug","storyPoints":5,"epicId":"task_9","sprintId":"spr_1","stageId":""}}
+        """)
+        let item = FlowStore.task(task.data)
+        XCTAssertEqual(item.type, "bug")
+        XCTAssertEqual(item.storyPoints, 5)
+        XCTAssertEqual(item.epicID, "task_9")
+        XCTAssertNil(item.stageID)
+
+        let sprints = try decode(Components.Schemas.SprintList.self, """
+        {"data":[{"id":"spr_1","projectId":"proj_1","name":"Sprint 1","goal":" ","status":"active","startDate":"2026-11-30T00:00:00.000Z",
+        "endDate":null,"velocity":null}],"pagination":{"totalCount":1,"hasMore":false,"cursor":null}}
+        """)
+        XCTAssertEqual(FlowStore.sprint(sprints.data[0]), Sprint(id: "spr_1", name: "Sprint 1", goal: nil, startDate: "2026-11-30T00:00:00.000Z", endDate: nil))
+
+        let stages = try decode(Components.Schemas.StageList.self, """
+        {"data":[{"id":"stg_1","name":"Building","color":null,"position":1,"systemStatus":"in_progress","usageCount":2}]}
+        """)
+        XCTAssertEqual(FlowStore.stage(stages.data[0]), Stage(id: "stg_1", name: "Building", color: nil, status: "in_progress"))
+    }
+
+    func testAMoveSendsOnlyTheColumn() throws {
+        let body = try object(Components.Schemas.UpdateTaskRequest(stageId: "stg_1"))
+        XCTAssertEqual(Set(body.keys), ["stageId"])
     }
 
     func testMembersTimersEntriesAndBoardsMap() throws {

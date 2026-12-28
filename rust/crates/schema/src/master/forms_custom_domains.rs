@@ -52,6 +52,10 @@ pub struct Model {
     #[sea_orm(column_type = "String(StringLen::N(255))")]
     #[serde(rename = "createdByUserId")]
     pub created_by_user_id: Option<String>,
+    /// The browser tab's icon of the forms on this domain; `None` is WeldForms'.
+    #[sea_orm(column_type = "Text")]
+    #[serde(rename = "faviconUrl")]
+    pub favicon_url: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

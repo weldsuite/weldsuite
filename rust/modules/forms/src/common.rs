@@ -194,6 +194,9 @@ pub const ENV_KEYS: &[&str] = &[
     "S3_PUBLIC_URL",
     // The integration steps check their creator's permissions as `requirePermission` does.
     "PERMISSIONS_APP_ENFORCE",
+    // WeldHost's DNS host: a form domain's records are written there.
+    "HETZNER_DNS_API_TOKEN",
+    "WELDHOST_NAMESERVERS",
 ];
 
 /// The process environment's values of [`ENV_KEYS`], for [`crate::FormsState`].
@@ -383,14 +386,6 @@ impl Ctx {
             self.svc.events.tracker().spawn_on(work, &runtime);
         }
     }
-}
-
-/// `publicFormUrl(env, publicId)`, on the workspace's link base (its primary
-/// custom domain, else `FORMS_PORTAL_URL`: [`crate::domains::base_of`]).
-pub(crate) fn public_form_url(base: &str, public_id: Option<&str>) -> Option<String> {
-    let public_id = public_id?;
-    let base = base.strip_suffix('/').unwrap_or(base);
-    Some(format!("{base}/f/{public_id}"))
 }
 
 /// `workspaceAppUrl(base, clerkOrgId, path)` (`@weldsuite/emails`).

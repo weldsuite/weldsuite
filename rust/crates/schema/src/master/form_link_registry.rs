@@ -42,6 +42,11 @@ pub struct Model {
     pub held_reason: Option<String>,
     #[serde(rename = "createdAt", with = "crate::js::timestamptz")]
     pub created_at: TimeDateTimeWithTimeZone,
+    /// The form's path on the workspace's own form domains
+    /// (`forms.acme.com/<path>`); `None` leaves it at `/f/<publicId>`.
+    #[sea_orm(column_type = "String(StringLen::N(64))")]
+    #[serde(rename = "path")]
+    pub path: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -88,6 +93,24 @@ pub const DDL: Table = Table {
                 },
             ],
             unique: false,
+            method: "btree",
+            filter: None,
+        },
+        Index {
+            name: "form_link_registry_path_uidx",
+            columns: &[
+                IndexColumn {
+                    expression: "workspace_id",
+                    is_expression: false,
+                    asc: true,
+                },
+                IndexColumn {
+                    expression: "path",
+                    is_expression: false,
+                    asc: true,
+                },
+            ],
+            unique: true,
             method: "btree",
             filter: None,
         },

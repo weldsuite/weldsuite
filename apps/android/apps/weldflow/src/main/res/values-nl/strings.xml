@@ -59,6 +59,14 @@
         <item quantity="other">%1$d taken</item>
     </plurals>
     <string name="weldflow_dashboard_title">WeldFlow</string>
+    <string name="weldflow_item_type_bug">Bug</string>
+    <string name="weldflow_item_type_epic">Epic</string>
+    <string name="weldflow_item_type_feature">Feature</string>
+    <string name="weldflow_item_type_pbi">PBI</string>
+    <string name="weldflow_item_type_spike">Spike</string>
+    <string name="weldflow_item_type_story">User story</string>
+    <string name="weldflow_item_type_subtask">Subtaak</string>
+    <string name="weldflow_item_type_task">Taak</string>
     <string name="weldflow_more_account">Account</string>
     <string name="weldflow_more_notifications">Pushmeldingen</string>
     <string name="weldflow_more_notifications_off">Inschakelen</string>
@@ -131,6 +139,27 @@
     <string name="weldflow_settings_privacy_policy">Privacybeleid</string>
     <string name="weldflow_settings_terms">Gebruiksvoorwaarden</string>
     <string name="weldflow_settings_title">Instellingen</string>
+    <string name="weldflow_sprint_column_empty">Geen items in deze kolom</string>
+    <string name="weldflow_sprint_dates">%1$s t/m %2$s</string>
+    <string name="weldflow_sprint_day">Dag %1$s van %2$s</string>
+    <string name="weldflow_sprint_everyone">Iedereen</string>
+    <string name="weldflow_sprint_goal">Doel: %1$s</string>
+    <string name="weldflow_sprint_items_done">%1$s van %2$s items</string>
+    <string name="weldflow_sprint_load_error">De sprint kon niet worden geladen.</string>
+    <string name="weldflow_sprint_mine">Mijn items</string>
+    <string name="weldflow_sprint_move">Verplaatsen</string>
+    <string name="weldflow_sprint_move_failed">Het item kon niet worden verplaatst</string>
+    <string name="weldflow_sprint_move_item">%1$s verplaatsen</string>
+    <string name="weldflow_sprint_move_to">Verplaatsen naar</string>
+    <string name="weldflow_sprint_none">Geen actieve sprint</string>
+    <string name="weldflow_sprint_none_description">Start een sprint in WeldSuite op het web, dan zie je de items hier.</string>
+    <string name="weldflow_sprint_open">Sprintbord</string>
+    <plurals name="weldflow_sprint_points">
+        <item quantity="one">%1$d punt</item>
+        <item quantity="other">%1$d punten</item>
+    </plurals>
+    <string name="weldflow_sprint_points_done">%1$s van %2$s punten</string>
+    <string name="weldflow_sprint_title">Sprint</string>
     <string name="weldflow_tabs_home">Home</string>
     <string name="weldflow_tabs_more">Meer</string>
     <string name="weldflow_tabs_my_tasks">Mijn taken</string>
@@ -153,6 +182,7 @@
     <string name="weldflow_task_due_date">Deadline</string>
     <string name="weldflow_task_edit">Taak bewerken</string>
     <string name="weldflow_task_edit_title">Taak bewerken</string>
+    <string name="weldflow_task_epic">Epic</string>
     <string name="weldflow_task_estimate">Schatting</string>
     <string name="weldflow_task_estimate_hours">%1$s u</string>
     <string name="weldflow_task_estimated_hours">Geschatte uren</string>
@@ -174,6 +204,7 @@
     <string name="weldflow_task_no_members">Dit project heeft nog geen leden.</string>
     <string name="weldflow_task_not_found">Taak niet gevonden</string>
     <string name="weldflow_task_one_hour">1 uur</string>
+    <string name="weldflow_task_points">Story points</string>
     <string name="weldflow_task_priority">Prioriteit</string>
     <string name="weldflow_task_save_submit">Wijzigingen opslaan</string>
     <string name="weldflow_task_start_date">Startdatum</string>
@@ -184,6 +215,7 @@
     <string name="weldflow_task_title">Titel</string>
     <string name="weldflow_task_title_placeholder">Titel van de taak</string>
     <string name="weldflow_task_title_required">Titel is verplicht</string>
+    <string name="weldflow_task_type">Type</string>
     <string name="weldflow_task_unassigned">Niet toegewezen</string>
     <string name="weldflow_task_update_failed">Taak kon niet worden bijgewerkt</string>
     <string name="weldflow_task_status_backlog">Backlog</string>

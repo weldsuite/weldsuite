@@ -47,16 +47,21 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.weldsuite.weldflow.Delivery
 import com.weldsuite.weldflow.FlowLogic
 import com.weldsuite.weldflow.FlowRepository
+import com.weldsuite.weldflow.ItemType
 import com.weldsuite.weldflow.R
 import java.time.Instant
 import java.time.LocalDate
@@ -94,6 +99,10 @@ object FlowColors {
     val purple = DayNight(Color(0xFF9333EA), Color(0xFFC084FC))
     val emerald = DayNight(Color(0xFF059669), Color(0xFF34D399))
     val orange = DayNight(Color(0xFFEA580C), Color(0xFFFB923C))
+    val green = DayNight(Color(0xFF16A34A), Color(0xFF4ADE80))
+    val violet = DayNight(Color(0xFF7C3AED), Color(0xFFA78BFA))
+    val pink = DayNight(Color(0xFFDB2777), Color(0xFFF472B6))
+    val amber = DayNight(Color(0xFFB45309), Color(0xFFFBBF24))
     val red = DayNight(Color(0xFFDC2626), Color(0xFFF87171))
 
     /** WeldFlow's coral: the project colour when none can be read. */
@@ -159,6 +168,46 @@ fun priorityName(priority: String): String = when (priority) {
     "low" -> stringResource(R.string.weldflow_priority_low)
     "none" -> stringResource(R.string.weldflow_priority_none)
     else -> priority
+}
+
+/** The platform's colour for an item type. */
+@Composable
+fun itemTypeColor(type: ItemType): Color = when (type) {
+    ItemType.Epic -> FlowColors.violet
+    ItemType.Feature -> FlowColors.pink
+    ItemType.Story -> FlowColors.green
+    ItemType.Bug -> FlowColors.red
+    ItemType.Task -> FlowColors.blue
+    ItemType.Spike -> FlowColors.amber
+    ItemType.Subtask -> FlowColors.gray
+}.current()
+
+@Composable
+fun itemTypeName(type: ItemType, delivery: Delivery): String = when (type) {
+    ItemType.Epic -> stringResource(R.string.weldflow_item_type_epic)
+    ItemType.Feature -> stringResource(R.string.weldflow_item_type_feature)
+    ItemType.Story -> stringResource(if (delivery.userStories) R.string.weldflow_item_type_story else R.string.weldflow_item_type_pbi)
+    ItemType.Bug -> stringResource(R.string.weldflow_item_type_bug)
+    ItemType.Task -> stringResource(R.string.weldflow_item_type_task)
+    ItemType.Spike -> stringResource(R.string.weldflow_item_type_spike)
+    ItemType.Subtask -> stringResource(R.string.weldflow_item_type_subtask)
+}
+
+/** An item's type as a letter on a soft square, as on the platform; the type's name is what a screen reader says. */
+@Composable
+fun ItemTypeBadge(type: ItemType, delivery: Delivery, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 20.dp) {
+    val color = itemTypeColor(type)
+    val name = itemTypeName(type, delivery)
+    Box(
+        modifier
+            .size(size)
+            .background(color.copy(alpha = 0.15f), RoundedCornerShape(size * 0.25f))
+            .clearAndSetSemantics { contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) {
+        val fontSize = with(LocalDensity.current) { (size * 0.55f).toSp() }
+        Text(FlowLogic.itemTypeLetter(type, delivery), color = color, fontSize = fontSize, lineHeight = fontSize, fontWeight = FontWeight.Bold)
+    }
 }
 
 /** A colour stored on a project or label, as a Compose colour. */

@@ -17,10 +17,11 @@ use http::HeaderMap;
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
-    QuerySelect,
+    ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter,
+    QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
+use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{
     WORKFLOW_INTEGRATION_CREATED, WORKFLOW_INTEGRATION_DELETED, WORKFLOW_INTEGRATION_UPDATED,
 };
@@ -176,17 +177,35 @@ async fn integration_row(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> 
         .transpose()
 }
 
+/// What follows the row `cursor` in the list, which is on `(updated_at, id)`,
+/// newest first. Nothing is left out when that row is gone.
+async fn after(db: &impl ConnectionTrait, cursor: &str) -> Result<Condition, DbErr> {
+    let at: Option<PrimitiveDateTime> = workflow_integrations::Entity::find_by_id(cursor)
+        .select_only()
+        .column(Column::UpdatedAt)
+        .into_tuple()
+        .one(db)
+        .await?;
+    Ok(at.map_or_else(Condition::all, |at| {
+        Condition::any().add(Column::UpdatedAt.lt(at)).add(
+            Condition::all()
+                .add(Column::UpdatedAt.eq(at))
+                .add(Column::Id.lt(cursor)),
+        )
+    }))
+}
+
 async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let query = query.as_deref();
     let limit = page_limit(query, 25, 100);
-    let search = query_truthy(query, "search").map(|s| format!("%{s}%"));
+    let search = query_truthy(query, "search").map(|s| weldsuite_kit::contains_pattern(&s));
     let category = query_truthy(query, "category");
     let status = query_truthy(query, "status");
     let kind = query_truthy(query, "type");
     let cursor = query_truthy(query, "cursor");
     let mut filter = Condition::all().add(Column::DeletedAt.is_null());
     if let Some(search) = &search {
-        filter = filter.add(Column::Name.like(search));
+        filter = filter.add(Column::Name.ilike(search));
     }
     for (value, column) in [
         (&category, Column::Category),
@@ -200,7 +219,10 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
     let db = orm(&caller.db);
     let mut rows = workflow_integrations::Entity::find().filter(filter.clone());
     if let Some(cursor) = &cursor {
-        rows = rows.filter(Column::Id.lt(cursor));
+        rows = match after(&db, cursor).await {
+            Ok(after) => rows.filter(after),
+            Err(error) => return internal(&error, "Failed to list workflow integrations"),
+        };
     }
     let rows = rows
         .order_by_desc(Column::UpdatedAt)
@@ -1576,4 +1598,49 @@ async fn link(
             }
             Refusal::Response(response) => *response,
         })
+}
+
+/// Runs when `WELDSUITE_TEST_TENANT_URL` is set; otherwise it returns early.
+#[cfg(test)]
+mod page_tests {
+    use super::*;
+
+    #[tokio::test]
+    #[allow(clippy::disallowed_methods, reason = "test fixtures")]
+    async fn the_next_page_follows_the_last_change_not_the_id() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let pool = weldsuite_db::master_pool(&url, 2).expect("tenant pool");
+        let base = generate_id("");
+        let id = |letter: &str| format!("{letter}{base}");
+        // The oldest id changed last; two changed at the same moment.
+        for (letter, at) in [
+            ("a", "2026-12-04"),
+            ("d", "2026-12-03"),
+            ("c", "2026-12-02"),
+            ("b", "2026-12-02"),
+        ] {
+            sqlx::query("insert into workflow_integrations (id, name, type, updated_at) values ($1, 'x', 'slack', $2::timestamp)")
+                .bind(id(letter))
+                .bind(at)
+                .execute(&pool)
+                .await
+                .expect("row");
+        }
+        let db = orm(&pool);
+        for (cursor, rest) in [("a", "dcb"), ("d", "cb"), ("c", "b"), ("b", "")] {
+            let found = workflow_integrations::Entity::find()
+                .filter(after(&db, &id(cursor)).await.expect("cursor"))
+                .filter(Column::Id.is_in(["a", "b", "c", "d"].map(id)))
+                .order_by_desc(Column::UpdatedAt)
+                .order_by_desc(Column::Id)
+                .all(&db)
+                .await
+                .expect("page");
+            let found: String = found.iter().map(|row| &row.id[..1]).collect();
+            assert_eq!(found, rest, "after {cursor}");
+        }
+    }
 }

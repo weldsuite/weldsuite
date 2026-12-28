@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.weldsuite.weldflow.Delivery
 import com.weldsuite.weldflow.FlowLogic
 import com.weldsuite.weldflow.FlowRepository
 import com.weldsuite.weldflow.FlowRoute
@@ -285,7 +286,9 @@ fun ProjectRow(project: Project, modifier: Modifier = Modifier, showEndDate: Boo
 
 /** A task in a list: its number with the project or subtask progress, its due date (red once overdue) and status. */
 @Composable
-fun TaskRow(task: TaskItem, showProject: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun TaskRow(task: TaskItem, showProject: Boolean, modifier: Modifier = Modifier, delivery: Delivery? = null, onClick: () -> Unit) {
+    val agile = delivery?.takeIf { it.usesItemTypes }
+    val points = if (agile == null) null else task.storyPoints?.let { pluralStringResource(R.plurals.weldflow_sprint_points, it, it) }
     val overdue = FlowLogic.isOverdue(task.dueDate, task.status)
     val second = if (showProject) {
         task.projectName
@@ -296,8 +299,14 @@ fun TaskRow(task: TaskItem, showProject: Boolean, modifier: Modifier = Modifier,
     }
     RecordRow(
         title = task.title,
-        leading = { IconTile(Icons.Outlined.CheckBox, tint = FlowColors.blue.current()) },
-        subtitle = FlowLogic.joinSubtitle(FlowLogic.taskNumber(task.number), second),
+        leading = {
+            if (agile == null) {
+                IconTile(Icons.Outlined.CheckBox, tint = FlowColors.blue.current())
+            } else {
+                ItemTypeBadge(FlowLogic.itemType(task, agile), agile, size = 36.dp)
+            }
+        },
+        subtitle = FlowLogic.joinSubtitle(FlowLogic.taskNumber(task.number), points, second),
         meta = dueText(task.dueDate),
         metaColor = if (overdue) Tokens.Status.danger.current() else null,
         badge = { TaskStatusBadge(task.status) },

@@ -49,6 +49,16 @@
     "low": "Žemas",
     "none": "Nėra"
   },
+  "itemType": {
+    "epic": "Epas",
+    "feature": "Funkcija",
+    "pbi": "PBI",
+    "story": "Vartotojo istorija",
+    "bug": "Klaida",
+    "task": "Užduotis",
+    "spike": "Spike",
+    "subtask": "Antrinė užduotis"
+  },
   "tabs": {
     "home": "Pradžia",
     "projects": "Projektai",
@@ -113,6 +123,31 @@
     "noTasksTitle": "Be užduočių",
     "noTasksDescription": "Šiame projekte nėra užduočių, atitinkančių pasirinktą filtrą.",
     "newTask": "Nauja užduotis"
+  },
+  "sprint": {
+    "title": "Sprintas",
+    "open": "Sprint board",
+    "none": "No active sprint",
+    "noneDescription": "Start a sprint in WeldSuite on the web and its items show here.",
+    "loadError": "Couldn't load the sprint.",
+    "dates": "{start} – {end}",
+    "day": "{day} diena iš {total}",
+    "goal": "Tikslas: {goal}",
+    "pointsDone": "{done} of {total} points",
+    "itemsDone": "{done} of {total} items",
+    "everyone": "Visi",
+    "mine": "My items",
+    "columnEmpty": "No items in this column",
+    "points": {
+      "one": "{count} taškas",
+      "few": "{count} taškai",
+      "other": "{count} taškų",
+      "many": "{count} taškų"
+    },
+    "move": "Perkelti",
+    "moveItem": "Move {title}",
+    "moveTo": "Perkelti į",
+    "moveFailed": "Could not move the item"
   },
   "boards": {
     "title": "Lentos",
@@ -199,7 +234,10 @@
     "labelExists": "Etiketė tokiu pavadinimu jau yra.",
     "labelCreateFailed": "Nepavyko sukurti etiketės",
     "createSubmit": "Sukurti užduotį",
-    "saveSubmit": "Išsaugoti pakeitimus"
+    "saveSubmit": "Išsaugoti pakeitimus",
+    "type": "Tipas",
+    "epic": "Epas",
+    "points": "Istorijos taškai"
   },
   "time": {
     "title": "Laikas",

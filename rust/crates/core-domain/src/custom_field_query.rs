@@ -82,7 +82,7 @@ pub fn custom_field_filter(definition: &Definition, raw: &str) -> Option<CustomF
         }
         Column::Json => filter.json = Some(Value::Array(vec![Value::String(raw.to_owned())])),
         Column::Ref => filter.reference = Some(raw.to_owned()),
-        Column::Text => filter.pattern = Some(format!("%{raw}%")),
+        Column::Text => filter.pattern = Some(weldsuite_kit::contains_pattern(raw)),
     }
     Some(filter)
 }

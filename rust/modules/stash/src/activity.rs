@@ -134,10 +134,10 @@ fn list_conditions(
         value.map(|value| Condition::all().add(column.eq(value)))
     };
     let search = query_set(query, "search").map(|search| {
-        let term = format!("%{search}%");
+        let term = weldsuite_kit::contains_pattern(&search);
         Condition::any()
-            .add(Column::Description.like(term.as_str()))
-            .add(Column::EntityId.like(term.as_str()))
+            .add(Column::Description.ilike(term.as_str()))
+            .add(Column::EntityId.ilike(term.as_str()))
     });
     let from = from.map(timestamp_of).transpose()?;
     let to = to.map(timestamp_of).transpose()?;

@@ -3,6 +3,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute, useMatches } from '@tans
 import { MessageScreen } from '@/components/message-screen'
 import { PortalProvider, usePortal } from '@/components/portal-context'
 import { getPageData, type PageData } from '@/lib/page-data'
+import { faviconOf } from '@/lib/seo'
 import appCss from '@/styles.css?url'
 
 export const Route = createRootRoute({
@@ -14,10 +15,8 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: loaderData?.strings.meta.landingTitle ?? 'WeldForms' },
     ],
-    links: [
-      { rel: 'stylesheet', href: appCss },
-      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-    ],
+    // The tab icon is in RootDocument: a form can bring its own.
+    links: [{ rel: 'stylesheet', href: appCss }],
   }),
   notFoundComponent: NotFound,
   shellComponent: RootDocument,
@@ -37,10 +36,12 @@ function useLanguage(): PageData {
 
 function RootDocument({ children }: Readonly<{ children: React.ReactNode }>) {
   const { locale, strings } = useLanguage()
+  const favicon = useMatches({ select: (matches) => faviconOf(matches.map((match) => match.loaderData)) })
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
         <HeadContent />
+        {favicon ? <link rel="icon" href={favicon} /> : <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
       </head>
       <body>
         <PortalProvider locale={locale} strings={strings}>

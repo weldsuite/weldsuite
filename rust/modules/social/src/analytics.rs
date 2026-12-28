@@ -203,7 +203,7 @@ async fn search(caller: Caller, RawQuery(query): RawQuery) -> Response {
     if q.encode_utf16().count() < 2 {
         return Data(json!([])).into_response();
     }
-    let term = format!("%{q}%");
+    let term = weldsuite_kit::contains_pattern(&q);
     match search_for(&caller, &term).await {
         Ok(results) => Data(Value::Array(results)).into_response(),
         Err(error) => crate::internal(&error, "Failed to search social entities"),

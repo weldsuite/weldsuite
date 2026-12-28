@@ -18,7 +18,7 @@ use sea_orm::prelude::BigDecimal;
 use sea_orm::sea_query::{Expr, Func, OnConflict, Query, SelectStatement};
 use sea_orm::{
     ActiveValue, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, Insert, JoinType,
-    QueryFilter, QuerySelect, UpdateMany,
+    QueryFilter, QueryOrder, QuerySelect, UpdateMany,
 };
 use sqlx::{Acquire, PgConnection, Postgres};
 use time::{OffsetDateTime, PrimitiveDateTime};
@@ -94,7 +94,7 @@ pub(crate) async fn warehouse_is_managed(db: &PgPool, warehouse_id: &str) -> Res
 }
 
 /// [`warehouse_is_managed`] on a SeaORM connection.
-async fn warehouse_managed_on<C: ConnectionTrait>(
+pub(crate) async fn warehouse_managed_on<C: ConnectionTrait>(
     db: &C,
     warehouse_id: &str,
 ) -> Result<bool, DbErr> {
@@ -115,7 +115,10 @@ fn owned(owner: Option<String>) -> bool {
 
 /// Whether the warehouse of the bucket `inventory_id` is owned by a
 /// connection. An unknown bucket is not (the caller's own lookup answers it).
-pub(crate) async fn bucket_is_managed(db: &PgPool, inventory_id: &str) -> Result<bool, DbErr> {
+pub(crate) async fn bucket_is_managed<C: ConnectionTrait>(
+    db: &C,
+    inventory_id: &str,
+) -> Result<bool, DbErr> {
     let owner: Option<Option<String>> = inventory::Entity::find()
         .select_only()
         .column(warehouses::Column::ManagedByConnectionId)
@@ -128,7 +131,7 @@ pub(crate) async fn bucket_is_managed(db: &PgPool, inventory_id: &str) -> Result
         )
         .filter(inventory::Column::Id.eq(inventory_id))
         .into_tuple()
-        .one(&orm(db))
+        .one(db)
         .await?;
     Ok(owned(owner.flatten()))
 }
@@ -140,7 +143,10 @@ async fn refuse_managed<C: ConnectionTrait>(db: &C, warehouse_id: &str) -> Resul
     Ok(())
 }
 
-async fn refuse_managed_bucket(db: &PgPool, inventory_id: &str) -> Result<(), LedgerError> {
+async fn refuse_managed_bucket<C: ConnectionTrait>(
+    db: &C,
+    inventory_id: &str,
+) -> Result<(), LedgerError> {
     if bucket_is_managed(db, inventory_id).await? {
         return Err(managed_warehouse());
     }
@@ -512,33 +518,149 @@ async fn audit_and_roll_up<'a>(
     weldsuite_db::atomically_with(db, move |conn| {
         Box::pin(async move {
             let db = OrmConn::new(conn);
-            stock_adjustments::Entity::insert(adjustment)
-                .exec_without_returning(&db)
-                .await?;
-            products::Entity::update_many()
-                .col_expr(
-                    products::Column::InventoryQuantity,
-                    Expr::from(on_hand_of(inventory::Column::ProductId, &product_id)),
-                )
-                .col_expr(products::Column::UpdatedAt, Expr::value(now))
-                .filter(products::Column::Id.eq(product_id.as_str()))
-                .exec(&db)
-                .await?;
-            if let Some(variant) = variant_id.filter(|variant| !variant.is_empty()) {
-                product_variants::Entity::update_many()
-                    .col_expr(
-                        product_variants::Column::InventoryQuantity,
-                        Expr::from(on_hand_of(inventory::Column::VariantId, &variant)),
-                    )
-                    .col_expr(product_variants::Column::UpdatedAt, Expr::value(now))
-                    .filter(product_variants::Column::Id.eq(variant.as_str()))
-                    .exec(&db)
-                    .await?;
-            }
-            Ok::<_, LedgerError>(())
+            audit_and_roll_up_on(&db, adjustment, product_id, variant_id, now).await
         })
     })
     .await
+}
+
+/// [`audit_and_roll_up`]'s statements, on the caller's transaction.
+async fn audit_and_roll_up_on<C: ConnectionTrait>(
+    db: &C,
+    adjustment: stock_adjustments::ActiveModel,
+    product_id: String,
+    variant_id: Option<String>,
+    now: PrimitiveDateTime,
+) -> Result<(), LedgerError> {
+    stock_adjustments::Entity::insert(adjustment)
+        .exec_without_returning(db)
+        .await?;
+    products::Entity::update_many()
+        .col_expr(
+            products::Column::InventoryQuantity,
+            Expr::from(on_hand_of(inventory::Column::ProductId, &product_id)),
+        )
+        .col_expr(products::Column::UpdatedAt, Expr::value(now))
+        .filter(products::Column::Id.eq(product_id.as_str()))
+        .exec(db)
+        .await?;
+    if let Some(variant) = variant_id.filter(|variant| !variant.is_empty()) {
+        product_variants::Entity::update_many()
+            .col_expr(
+                product_variants::Column::InventoryQuantity,
+                Expr::from(on_hand_of(inventory::Column::VariantId, &variant)),
+            )
+            .col_expr(product_variants::Column::UpdatedAt, Expr::value(now))
+            .filter(product_variants::Column::Id.eq(variant.as_str()))
+            .exec(db)
+            .await?;
+    }
+    Ok(())
+}
+
+/// The stock a putaway task lands.
+pub(crate) struct Landing {
+    pub(crate) product_id: String,
+    pub(crate) warehouse_id: String,
+    pub(crate) location_id: String,
+    pub(crate) quantity: i64,
+    pub(crate) reason: String,
+    pub(crate) task_id: String,
+    pub(crate) task_number: Option<String>,
+    pub(crate) user_id: String,
+}
+
+/// Add a putaway's stock to its location, with the audit row and the product's
+/// total. A putaway names no lot, so a product that tracks lots lands as well.
+/// `db` is a transaction's connection.
+pub(crate) async fn land_putaway<C: ConnectionTrait>(
+    db: &C,
+    landing: &Landing,
+) -> Result<(), LedgerError> {
+    use inventory::Column;
+    let quantity = i32::try_from(landing.quantity).map_err(|_| out_of_range("quantity"))?;
+    let now = weldsuite_db::utc_now();
+    let bucket: Option<(String, Option<String>, i32, Option<i32>)> = inventory::Entity::find()
+        .select_only()
+        .columns([
+            Column::Id,
+            Column::VariantId,
+            Column::QuantityOnHand,
+            Column::QuantityAllocated,
+        ])
+        .filter(Column::WarehouseId.eq(landing.warehouse_id.as_str()))
+        .filter(Column::ProductId.eq(landing.product_id.as_str()))
+        .filter(Column::LocationId.eq(landing.location_id.as_str()))
+        .filter(Column::DeletedAt.is_null())
+        .order_by_asc(Column::CreatedAt)
+        .order_by_asc(Column::Id)
+        .lock_exclusive()
+        .into_tuple()
+        .one(db)
+        .await?;
+    let (inventory_id, variant_id, previous) =
+        if let Some((id, variant_id, on_hand, allocated)) = bucket {
+            let new = on_hand
+                .checked_add(quantity)
+                .ok_or_else(|| out_of_range("quantity_on_hand"))?;
+            inventory::Entity::update_many()
+                .col_expr(Column::QuantityOnHand, Expr::value(new))
+                .col_expr(
+                    Column::QuantityAvailable,
+                    Expr::value(new - allocated.unwrap_or(0)),
+                )
+                .col_expr(Column::UpdatedAt, Expr::value(now))
+                .filter(Column::Id.eq(id.as_str()))
+                .exec(db)
+                .await?;
+            (id, variant_id, on_hand)
+        } else {
+            let id = generate_id("inv");
+            inventory::Entity::insert(inventory::ActiveModel {
+                id: ActiveValue::Set(id.clone()),
+                warehouse_id: ActiveValue::Set(landing.warehouse_id.clone()),
+                location_id: ActiveValue::Set(Some(landing.location_id.clone())),
+                product_id: ActiveValue::Set(landing.product_id.clone()),
+                quantity_on_hand: ActiveValue::Set(quantity),
+                quantity_allocated: ActiveValue::Set(Some(0)),
+                quantity_available: ActiveValue::Set(Some(quantity)),
+                quantity_incoming: ActiveValue::Set(Some(0)),
+                quantity_outgoing: ActiveValue::Set(Some(0)),
+                status: ActiveValue::Set(Some("available".to_owned())),
+                is_quarantined: ActiveValue::Set(Some(false)),
+                quality_status: ActiveValue::Set(Some("passed".to_owned())),
+                received_date: ActiveValue::Set(Some(now)),
+                created_at: ActiveValue::Set(now),
+                updated_at: ActiveValue::Set(now),
+                ..Default::default()
+            })
+            .exec_without_returning(db)
+            .await?;
+            (id, None, 0)
+        };
+    let previous = i64::from(previous);
+    let adjustment = Audit {
+        inventory_id: &inventory_id,
+        product_id: &landing.product_id,
+        variant_id: variant_id.as_deref(),
+        warehouse_id: &landing.warehouse_id,
+        location_id: Some(&landing.location_id),
+        lot_number: None,
+        kind: "increase",
+        previous,
+        adjustment: landing.quantity,
+        new: previous + landing.quantity,
+        batch_number: None,
+        reason: Some(&landing.reason),
+        reason_code: None,
+        notes: None,
+        performed_by: Some(&landing.user_id),
+        source_type: "putaway",
+        source_id: Some(&landing.task_id),
+        source_number: landing.task_number.as_deref(),
+    }
+    .row(&generate_id("adj"), now)?;
+    audit_and_roll_up_on(db, adjustment, landing.product_id.clone(), variant_id, now).await
 }
 
 /// What the audit row records.
@@ -965,8 +1087,8 @@ pub(crate) async fn transfer_stock(
 }
 
 /// `allocateStock`: reserve units on a bucket.
-pub(crate) async fn allocate_stock(
-    db: &PgPool,
+pub(crate) async fn allocate_stock<C: ConnectionTrait>(
+    db: &C,
     inventory_id: &str,
     quantity: i64,
 ) -> Result<(), LedgerError> {
@@ -977,7 +1099,6 @@ pub(crate) async fn allocate_stock(
         ));
     }
     refuse_managed_bucket(db, inventory_id).await?;
-    let db = orm(db);
     let allocated = || {
         Expr::from(Func::coalesce([
             inventory::Column::QuantityAllocated.into_expr(),
@@ -1009,13 +1130,13 @@ pub(crate) async fn allocate_stock(
                     .sub(allocated())
                     .gte(quantity),
             )
-            .exec(&db)
+            .exec(db)
             .await?
     };
     if updated.rows_affected > 0 {
         return Ok(());
     }
-    let Some((on_hand, allocated)) = bucket_quantities(&db, inventory_id).await? else {
+    let Some((on_hand, allocated)) = bucket_quantities(db, inventory_id).await? else {
         return Err(stock(
             "PRODUCT_NOT_FOUND",
             format!("Inventory {inventory_id} not found"),
@@ -1047,8 +1168,8 @@ async fn bucket_quantities<C: ConnectionTrait>(
 }
 
 /// `releaseAllocation`: give back a reservation.
-pub(crate) async fn release_allocation(
-    db: &PgPool,
+pub(crate) async fn release_allocation<C: ConnectionTrait>(
+    db: &C,
     inventory_id: &str,
     quantity: i64,
 ) -> Result<(), LedgerError> {
@@ -1056,7 +1177,6 @@ pub(crate) async fn release_allocation(
         return Err(stock("INVALID_DELTA", "Release quantity must be positive"));
     }
     refuse_managed_bucket(db, inventory_id).await?;
-    let db = orm(db);
     let allocated = || {
         Expr::from(Func::coalesce([
             inventory::Column::QuantityAllocated.into_expr(),
@@ -1083,13 +1203,13 @@ pub(crate) async fn release_allocation(
             .filter(inventory::Column::Id.eq(inventory_id))
             .filter(inventory::Column::DeletedAt.is_null())
             .filter(allocated().gte(quantity))
-            .exec(&db)
+            .exec(db)
             .await?
     };
     if updated.rows_affected > 0 {
         return Ok(());
     }
-    let allocated = bucket_quantities(&db, inventory_id)
+    let allocated = bucket_quantities(db, inventory_id)
         .await?
         .and_then(|(_, allocated)| allocated)
         .unwrap_or(0);
@@ -1109,9 +1229,11 @@ pub(crate) struct Issue<'a> {
     pub(crate) performed_by: Option<&'a str>,
 }
 
-/// `issueAllocatedStock`: turn a reservation into a shipment.
-pub(crate) async fn issue_allocated_stock(
-    db: &PgPool,
+/// `issueAllocatedStock`: turn a reservation into a shipment. `db` is a
+/// transaction's connection: the stock, its audit row and the roll-ups
+/// commit together.
+pub(crate) async fn issue_allocated_stock<C: ConnectionTrait>(
+    db: &C,
     issue: &Issue<'_>,
 ) -> Result<(), LedgerError> {
     if issue.quantity <= 0 {
@@ -1119,7 +1241,6 @@ pub(crate) async fn issue_allocated_stock(
     }
     refuse_managed_bucket(db, issue.inventory_id).await?;
     let now = weldsuite_db::utc_now();
-    let conn = orm(db);
     let rows = {
         use inventory::Column;
         use sea_orm::ExprTrait as _;
@@ -1152,11 +1273,11 @@ pub(crate) async fn issue_allocated_stock(
             .filter(Column::DeletedAt.is_null())
             .filter(Column::QuantityOnHand.gte(quantity))
             .filter(allocated().gte(quantity))
-            .exec_with_returning(&conn)
+            .exec_with_returning(db)
             .await?
     };
     let Some(row) = rows.into_iter().next() else {
-        let Some((on_hand, allocated)) = bucket_quantities(&conn, issue.inventory_id).await? else {
+        let Some((on_hand, allocated)) = bucket_quantities(db, issue.inventory_id).await? else {
             return Err(stock(
                 "PRODUCT_NOT_FOUND",
                 format!("Inventory {} not found", issue.inventory_id),
@@ -1203,7 +1324,7 @@ pub(crate) async fn issue_allocated_stock(
         source_number: Some(issue.source_number),
     }
     .row(&generate_id("adj"), now)?;
-    audit_and_roll_up(
+    audit_and_roll_up_on(
         db,
         adjustment,
         row.product_id.clone(),

@@ -62,6 +62,16 @@ export const weldformsResults = {
       open: 'Formulier openen',
       copied: 'Link gekopieerd',
       notAvailable: 'Pas beschikbaar als het formulier is gepubliceerd',
+      address: 'Adres op je eigen domein',
+      addressPlaceholder: 'contact',
+      addressHelp: 'Kies wat er na {hostname}/ komt. De lange link blijft werken. Laat leeg om alleen de lange link te gebruiken.',
+      addressSaved: 'Adres opgeslagen.',
+      addressFailed: 'Het adres kon niet worden opgeslagen.',
+      addressTaken: 'Een ander formulier gebruikt dit adres al. Kies een ander adres.',
+      addressReserved: 'Dit adres is gereserveerd. Kies een ander adres.',
+      addressInvalid: 'Gebruik kleine letters, cijfers en enkele koppeltekens, zoals contact-ons.',
+      noDomain: 'Dit formulier op je eigen domein, zoals forms.acme.com/contact?',
+      connectDomain: 'Domein koppelen',
     },
 
     qr: {

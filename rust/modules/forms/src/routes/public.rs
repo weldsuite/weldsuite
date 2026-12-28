@@ -16,6 +16,7 @@
 //! POST /sessions/submit         the final answers, validated by the engine
 //! GET  /altcha/challenge        a proof-of-work challenge
 //! GET  /host                    the live custom domain in X-Forms-Host: its home form (EU and self-hosted)
+//! GET  /host/forms/:path        the form at a path of that domain
 //! ```
 //!
 //! The portal names the host the respondent reached it on in `X-Forms-Host`.
@@ -49,8 +50,9 @@ use crate::common::{
 };
 use crate::counters::{Counters, rate_limited, today};
 use crate::crypto::safe_equal;
-use crate::domains::{host_allows, lookup_host};
+use crate::domains::{HostEntry, host_allows, lookup_host};
 use crate::input;
+use crate::paths::find_by_path;
 use crate::public_cache::PublicCacheEntry;
 use crate::public_form::{
     Link, closed_error, load_entry, load_version, resolve_link, state_of, to_public_form,
@@ -88,6 +90,7 @@ where
     Router::new()
         .route("/altcha/challenge", get(altcha_challenge))
         .route("/host", get(host))
+        .route("/host/forms/{path}", get(host_form))
         .route("/f/{publicId}", get(public_form))
         .route("/f/{publicId}/view", post(view))
         .route("/f/{publicId}/sessions", post(sessions))
@@ -213,6 +216,21 @@ impl Portal {
         Ok(link)
     }
 
+    /// The active custom domain the respondent is on; `None` on the
+    /// install's own portal.
+    async fn domain(&self) -> FormsResult<Option<HostEntry>> {
+        let Some(host) = self
+            .host
+            .as_deref()
+            .map(weldsuite_custom_domains::normalize_host)
+        else {
+            return Ok(None);
+        };
+        Ok(lookup_host(self.master()?, &self.svc.cache, &host)
+            .await?
+            .filter(|entry| entry.active))
+    }
+
     fn counters(&self, form_id: &str) -> Counters {
         Counters::new(self.svc.cache.clone(), form_id, self.now_ms())
     }
@@ -293,18 +311,23 @@ async fn altcha_challenge(portal: Portal) -> Response {
 async fn host(portal: Portal) -> Response {
     answer(
         async {
-            let Some(host) = portal
-                .host
-                .as_deref()
-                .map(weldsuite_custom_domains::normalize_host)
-            else {
-                return Err(not_found("Domain"));
-            };
-            let entry = lookup_host(portal.master()?, &portal.svc.cache, &host)
-                .await?
-                .filter(|entry| entry.active)
-                .ok_or_else(|| not_found("Domain"))?;
+            let entry = portal.domain().await?.ok_or_else(|| not_found("Domain"))?;
             Ok(Data(json!({ "homeFormPublicId": entry.home_form_public_id })).into_response())
+        }
+        .await,
+    )
+}
+
+/// `GET /host/forms/:path`: the form at a path of the active custom domain in
+/// `X-Forms-Host`; 404 for any other host.
+async fn host_form(portal: Portal, Path(path): Path<String>) -> Response {
+    answer(
+        async {
+            let entry = portal.domain().await?.ok_or_else(|| not_found("Domain"))?;
+            let public_id = find_by_path(portal.master()?, &entry.workspace_id, &path)
+                .await?
+                .ok_or_else(|| not_found("Form"))?;
+            Ok(Data(json!({ "publicId": public_id })).into_response())
         }
         .await,
     )
@@ -336,12 +359,14 @@ async fn public_form(
                 version = Some(load_version(&ctx, &link.form_id, &version_id).await?);
             }
             let version = version.as_ref().map(|v| (text(v, "id"), &v["definition"]));
+            let favicon = portal.domain().await?.and_then(|domain| domain.favicon_url);
             Ok(Data(to_public_form(
                 &portal.svc.env,
                 &link,
                 &entry,
                 version,
                 false,
+                favicon.as_deref(),
                 portal.now_ms(),
             ))
             .into_response())

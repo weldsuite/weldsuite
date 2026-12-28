@@ -25,6 +25,10 @@ Themes set how your forms look, and every form picks one. {% .lead %}
 
 A theme belongs to the workspace, so every form that uses it changes when you edit it. Duplicate a theme first if you only want to change one form. Workspace admins manage the full list in **WeldForms** > **Settings**, together with defaults and workspace templates.
 
+## Page title and tab icon
+
+The browser tab and link previews show the title of the form. To show something else, open the form's **Settings** tab, choose **Page** and fill in **Page title**. Forms on [your own domain](/weldforms/share-a-form) can also have your own icon in the browser tab.
+
 ## Text in the form
 
 The buttons and messages WeldForms adds itself (Next, Back, Submit, validation messages) appear in the form's language: English or Dutch. Your own questions are shown exactly as you write them, in any language.

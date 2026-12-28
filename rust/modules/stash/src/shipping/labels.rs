@@ -26,8 +26,8 @@ use sea_orm::ActiveValue::{Set, Unchanged};
 use sea_orm::entity::prelude::BigDecimal;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder,
-    QuerySelect,
+    ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, QueryFilter,
+    QueryOrder, QuerySelect,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -90,8 +90,8 @@ fn outbound_pieces(id: &str) -> Condition {
 }
 
 /// The labelled pieces besides `first` that ship with the pick list.
-pub(crate) async fn extra_pieces(
-    db: &PgPool,
+pub(crate) async fn extra_pieces<C: ConnectionTrait>(
+    db: &C,
     id: &str,
     first: Option<&str>,
 ) -> Result<Vec<String>, DbErr> {
@@ -105,7 +105,7 @@ pub(crate) async fn extra_pieces(
         .filter(condition)
         .order_by_asc(parcels::Column::ColloNumber)
         .into_tuple()
-        .all(&orm(db))
+        .all(db)
         .await
 }
 

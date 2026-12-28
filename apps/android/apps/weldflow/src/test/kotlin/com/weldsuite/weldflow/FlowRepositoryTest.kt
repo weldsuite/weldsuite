@@ -8,6 +8,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.weldsuite.api.weldflow.models.TaskResponse
+import org.weldsuite.api.weldflow.models.StageList
+import org.weldsuite.api.weldflow.models.SprintList
+import org.weldsuite.api.weldflow.models.ProjectResponse
 import org.weldsuite.api.weldflow.models.BoardList
 import org.weldsuite.api.weldflow.models.CreateTaskRequest
 import org.weldsuite.api.weldflow.models.ProjectList
@@ -72,6 +76,50 @@ class FlowRepositoryTest {
         assertNull(second.estimatedHours)
         assertEquals(0, second.subtaskCount)
         assertEquals("c2", page.pagination.cursor)
+    }
+
+    @Test
+    fun theAgileFieldsMap() {
+        val project = WeldJson.decodeFromString(
+            ProjectResponse.serializer(),
+            """
+            {"data":{"id":"proj_1","name":"Launch","status":"Active","isActive":true,"totalTasks":0,"completedTasks":0,"openTasks":0,
+                     "progress":"0.00","settings":{"tabs":{"hidden":[]},"delivery":{"approach":"hybrid","sprintLengthDays":14,
+                     "itemTypes":{"naming":"story","featureLevel":true,"enabled":["epic"]},"wipLimits":{"stg_1":3},"definitionOfDone":[]}}}}
+            """.trimIndent(),
+        )
+        assertEquals(Delivery("hybrid", userStories = true, featureLevel = true), FlowRepository.project(project.data).delivery)
+
+        val task = WeldJson.decodeFromString(
+            TaskResponse.serializer(),
+            """{"data":{"id":"task_1","title":"Ship it","status":"todo","priority":"high","type":"bug","storyPoints":5,"epicId":"task_9","sprintId":"spr_1","stageId":""}}""",
+        )
+        val item = FlowRepository.task(task.data)
+        assertEquals("bug", item.type)
+        assertEquals(5, item.storyPoints)
+        assertEquals("task_9", item.epicId)
+        assertNull(item.stageId)
+
+        val sprints = WeldJson.decodeFromString(
+            SprintList.serializer(),
+            """
+            {"data":[{"id":"spr_1","projectId":"proj_1","name":"Sprint 1","goal":" ","status":"active","startDate":"2026-11-30T00:00:00.000Z",
+                      "endDate":null,"velocity":null}],"pagination":{"totalCount":1,"hasMore":false,"cursor":null}}
+            """.trimIndent(),
+        )
+        assertEquals(Sprint("spr_1", "Sprint 1", null, "2026-11-30T00:00:00.000Z", null), FlowRepository.sprint(sprints.data[0]))
+
+        val stages = WeldJson.decodeFromString(
+            StageList.serializer(),
+            """{"data":[{"id":"stg_1","name":"Building","color":null,"position":1,"systemStatus":"in_progress","usageCount":2}]}""",
+        )
+        assertEquals(Stage("stg_1", "Building", null, "in_progress"), FlowRepository.stage(stages.data[0]))
+    }
+
+    @Test
+    fun aMoveSendsOnlyTheColumn() {
+        val json = WeldJson.encodeToJsonElement(UpdateTaskRequest.serializer(), UpdateTaskRequest(stageId = "stg_1")) as JsonObject
+        assertEquals(setOf("stageId"), json.keys)
     }
 
     @Test

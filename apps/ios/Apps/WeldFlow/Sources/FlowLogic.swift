@@ -57,7 +57,13 @@ enum FlowLogic {
     /// The project picker's page (Expo: 50 active projects a page).
     static let pickerPage = 50
     static let tasksPage = 50
+    /// Tasks per page of the sprint board, which loads the whole sprint: the API's cap.
+    static let sprintPage = 200
+    /// Most pages the sprint board loads.
+    static let sprintMaxPages = 10
     static let boardsLimit = 100
+    /// The colour of a board column without one, as the platform's.
+    static let stageRGB: UInt32 = 0x94A3B8
     static let labelsLimit = 100
     /// A week of entries fits one page: the API caps a page at 500 rows.
     static let timeLimit = 500
@@ -484,6 +490,9 @@ enum FlowLogic {
         case "project":
             guard parts.count == 2, let id = validID(part(1)) else { return nil }
             return .project(projectID: id)
+        case "sprint":
+            guard parts.count == 2, let id = validID(part(1)) else { return nil }
+            return .sprintBoard(projectID: id)
         case "boards":
             guard parts.count == 2, let id = validID(part(1)) else { return nil }
             return .boards(projectID: id)
@@ -507,6 +516,103 @@ enum FlowLogic {
             return nil
         }
     }
+
+    // MARK: Agile
+
+    /// A task status in its current spelling: older tasks and columns hold `in_review`.
+    static func taskStatusKey(_ status: String) -> String {
+        status == "in_review" ? "review" : status
+    }
+
+    /// A task's stored `type` as an item type, by the platform's rules: a task
+    /// with a parent is a subtask, a feature without the feature level is a
+    /// story, and an empty or unknown type is a task.
+    static func itemType(_ task: TaskItem, delivery: Delivery) -> ItemType {
+        if task.parentTaskID != nil { return .subtask }
+        switch task.type?.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "epic": return .epic
+        case "feature": return delivery.featureLevel ? .feature : .story
+        case "story", "pbi", "user_story", "requirement": return .story
+        case "bug": return .bug
+        case "spike": return .spike
+        case "subtask": return .subtask
+        default: return .task
+        }
+    }
+
+    /// The letter of an item type's badge: a story is P (PBI) or U (user story).
+    static func itemTypeLetter(_ type: ItemType, delivery: Delivery) -> String {
+        switch type {
+        case .epic: "E"
+        case .feature: "F"
+        case .story: delivery.userStories ? "U" : "P"
+        case .bug: "B"
+        case .task: "T"
+        case .spike: "S"
+        case .subtask: "↳"
+        }
+    }
+
+    /// The column an item is in: its own, else the first one of its status.
+    static func stage(of item: TaskItem, in stages: [Stage]) -> Stage? {
+        stages.first { $0.id == item.stageID } ?? stages.first { taskStatusKey($0.status) == taskStatusKey(item.status) }
+    }
+
+    /// The sprint's items in the board's columns. An item sits in its own
+    /// column, else in the first one of its status, else in the first column
+    /// (a cancelled one is left out then). A cancelled column shows only while
+    /// it holds something. `userID` keeps only that person's items.
+    static func boardColumns(_ board: SprintBoard, userID: String? = nil) -> [BoardColumn] {
+        guard let first = board.stages.first else { return [] }
+        var byColumn: [String: [TaskItem]] = [:]
+        for item in board.items {
+            if let userID, item.assigneeID != userID, !item.assigneeIDs.contains(userID) { continue }
+            guard let column = stage(of: item, in: board.stages)?.id ?? (item.status == "cancelled" ? nil : first.id) else { continue }
+            byColumn[column, default: []].append(item)
+        }
+        return board.stages
+            .map { BoardColumn(stage: $0, items: byColumn[$0.id] ?? []) }
+            .filter { $0.stage.status != "cancelled" || !$0.items.isEmpty }
+    }
+
+    /// What is done of the sprint, cancelled items left out.
+    static func sprintProgress(_ items: [TaskItem]) -> SprintProgress {
+        let counted = items.filter { $0.status != "cancelled" }
+        let done = counted.filter { $0.status == "done" }
+        let total = counted.reduce(0) { $0 + ($1.storyPoints ?? 0) }
+        if total > 0 {
+            return SprintProgress(done: done.reduce(0) { $0 + ($1.storyPoints ?? 0) }, total: total, inPoints: true)
+        }
+        return SprintProgress(done: done.count, total: counted.count, inPoints: false)
+    }
+
+    /// Which day of the sprint it is (from 1) of how many; nil without dates.
+    static func sprintDay(_ sprint: Sprint, today: Day = Day(Date(), calendar: .workspace)) -> (day: Int, total: Int)? {
+        guard let start = day(sprint.startDate), let end = day(sprint.endDate), end >= start else { return nil }
+        let total = days(from: start, to: end) + 1
+        return (min(max(days(from: start, to: today) + 1, 1), total), total)
+    }
+
+    private static func days(from: Day, to: Day) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return calendar.dateComponents([.day], from: from.date(in: calendar), to: to.date(in: calendar)).day ?? 0
+    }
+
+    /// Whether a column still has the English name the server gives a new project's: it then shows in the app's language.
+    static func isDefaultStage(_ stage: Stage) -> Bool {
+        stage.name.trimmingCharacters(in: .whitespaces).lowercased() == defaultStageNames[taskStatusKey(stage.status)]
+    }
+
+    private static let defaultStageNames = [
+        "backlog": "backlog",
+        "todo": "to do",
+        "in_progress": "in progress",
+        "review": "in review",
+        "testing": "testing",
+        "done": "done",
+        "cancelled": "cancelled",
+    ]
 
     // MARK: Status
 
