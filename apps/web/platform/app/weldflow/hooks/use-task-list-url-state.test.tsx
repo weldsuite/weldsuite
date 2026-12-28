@@ -55,7 +55,7 @@ describe('useTaskListUrlState', () => {
   });
 
   it('ignores a filter it cannot read', () => {
-    url.search = 'filter=status&filter=status:maybe:done&filter=status:is:';
+    url.search = 'filter=status&filter=status:maybe:done&filter=status:toString:done&filter=status:is:';
     const { result } = renderHook(() => useTaskListUrlState());
     expect(result.current.activeFilters).toEqual([]);
   });

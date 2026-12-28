@@ -16,7 +16,7 @@ function writeFilter(filter: ActiveFilter): string {
 function readFilter(text: string, index: number): ActiveFilter | null {
   const [field, operator, ...rest] = text.split(':');
   const value = rest.join(':');
-  if (!field || !value || !(operator in OPERATORS)) return null;
+  if (!field || !value || !Object.hasOwn(OPERATORS, operator)) return null;
   return { id: `url:${index}`, field, operator: OPERATORS[operator], value };
 }
 
@@ -62,7 +62,7 @@ export function useTaskListUrlState(): {
   const activeFilters = useMemo(() => {
     const finished = new URLSearchParams(query)
       .getAll(FILTER_PARAM)
-      .map(readFilter)
+      .map((text, index) => readFilter(text, index))
       .filter((filter): filter is ActiveFilter => filter !== null);
     return [...finished, ...unfinished];
   }, [query, unfinished]);
