@@ -10,11 +10,11 @@ Write a post once, choose the accounts it is for, and plan it for the moment it 
 ## Write a post
 
 1. Click **New Post** in the header.
-2. Under **Connected Accounts**, tick the accounts the post is for.
+2. Under **Social accounts**, tick the accounts the post is for.
 3. Write the post under **Content**. The character count shows below the text.
 4. Add images under **Media Library**: click **Choose files**, or paste a link that starts with `https://` under **Or paste image URL** and click **Add**.
 
-If the workspace has no social accounts, the composer says so. You can still save the post as a draft.
+If the workspace has no social accounts yet, click **Add account** in the composer to add the first one. Without an account you can only save the post as a draft.
 
 ---
 

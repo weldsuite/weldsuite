@@ -1110,7 +1110,7 @@
     },
     {
       "app": "WeldSocial",
-      "description": "See the social accounts WeldSocial plans posts for, and set the default time zone, approval rule and team in Settings.",
+      "description": "Add the social accounts WeldSocial plans posts for, and set the default time zone, approval rule and team in Settings.",
       "path": "/social/accounts-and-settings",
       "sections": [
         {
@@ -1120,7 +1120,7 @@
         },
         {
           "id": "social-accounts",
-          "text": "**Accounts** shows the social accounts in your workspace, each with its network (Facebook, Instagram, X (Twitter), LinkedIn or TikTok), its name and handle, its status and when it was last synced.\n\n**Disconnect Account** removes an account from WeldSocial. Posts can then no longer be planned for it.\n\n**Adding accounts**\nWeldSocial cannot connect a new social account from this page yet. Accounts your workspace already had stay listed.",
+          "text": "**Accounts** shows the social accounts in your workspace, each with its network (Facebook, Instagram, X (Twitter), LinkedIn or TikTok), its name and username, and its status.\n\nTo add one:\n\n1. Click **Add account**.\n2. Choose the **Network**.\n3. Enter the **Name**, and if you like the **Username** and a **Profile link**. With a link, the account gets an **Open profile** button.\n4. Click **Add account**.\n\nYou can also add your first account from the post composer.\n\n**Remove account** takes an account out of WeldSocial. Posts can then no longer be planned for it. Nothing changes on the network itself.\n\n**For planning only**\nAdding an account doesn't sign in to the network. WeldSocial plans posts for it, and you publish them on the network yourself.",
           "title": "Social accounts"
         },
         {
@@ -1186,7 +1186,7 @@
       "sections": [
         {
           "id": null,
-          "text": "WeldSocial is where your team plans social media content: write posts, plan them on a date, group them in campaigns and have them approved before they go out.\n\n**WeldSocial does not publish**\nWeldSocial is a planning tool. It does not send posts to Facebook, Instagram, X, LinkedIn, TikTok or any other network, and it cannot connect a new social account. Publish the planned posts on the networks yourself. Because nothing is published from WeldSocial, **Analytics** has no figures to show.",
+          "text": "WeldSocial is where your team plans social media content: write posts, plan them on a date, group them in campaigns and have them approved before they go out.\n\n**WeldSocial does not publish**\nWeldSocial is a planning tool. It does not send posts to Facebook, Instagram, X, LinkedIn, TikTok or any other network, and the accounts you add are not connected to it. Publish the planned posts on the networks yourself. Because nothing is published from WeldSocial, **Analytics** has no figures to show.",
           "title": null
         },
         {
@@ -1224,7 +1224,7 @@
         },
         {
           "id": "write-a-post",
-          "text": "1. Click **New Post** in the header.\n2. Under **Connected Accounts**, tick the accounts the post is for.\n3. Write the post under **Content**. The character count shows below the text.\n4. Add images under **Media Library**: click **Choose files**, or paste a link that starts with `https://` under **Or paste image URL** and click **Add**.\n\nIf the workspace has no social accounts, the composer says so. You can still save the post as a draft.",
+          "text": "1. Click **New Post** in the header.\n2. Under **Social accounts**, tick the accounts the post is for.\n3. Write the post under **Content**. The character count shows below the text.\n4. Add images under **Media Library**: click **Choose files**, or paste a link that starts with `https://` under **Or paste image URL** and click **Add**.\n\nIf the workspace has no social accounts yet, click **Add account** in the composer to add the first one. Without an account you can only save the post as a draft.",
           "title": "Write a post"
         },
         {
@@ -1267,22 +1267,22 @@
       "sections": [
         {
           "id": null,
-          "text": "WeldAds keeps your ad campaigns in WeldSuite: their ad account, objective, budget and status.\n\n**No ad platform connection**\nWeldAds does not connect to Meta, Google, LinkedIn or any other ad platform. You cannot connect an ad account, campaigns you create or change are not sent to an ad platform, and spend, impressions and clicks are not fetched from one. Campaigns exist only in WeldSuite.",
+          "text": "WeldAds keeps your ad campaigns in WeldSuite: their ad account, objective, budget and status.\n\n**No ad platform connection**\nWeldAds does not connect to Meta, Google, LinkedIn or any other ad platform. The ad accounts you add are not connected to it, campaigns you create or change are not sent to an ad platform, and spend, impressions and clicks are not fetched from one. Campaigns exist only in WeldSuite.",
           "title": null
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of connections, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Overview** | The number of ad accounts, selected ad accounts and campaigns |\n| **Campaigns** | Your campaigns, with their budget, status and figures |\n| **Ad accounts** | The ad accounts campaigns are created on |",
           "title": "Where things are"
         },
         {
           "id": "ad-accounts",
-          "text": "**Ad accounts** lists the ad accounts of your workspace's connection, if it has one from earlier. Turn on the switch next to each account you want to create campaigns on.\n\nWithout a connection, the page says **No ad platform is connected.** and there are no ad accounts to choose. **Disconnect** removes an existing connection.",
+          "text": "A campaign belongs to an ad account. To add one:\n\n1. Open **Ad accounts** and click **Add ad account**.\n2. Choose the **Platform**: Meta (Facebook, Instagram) or Google Ads.\n3. Enter the **Account name** and choose the **Currency** its budgets are in.\n4. Click **Add ad account**.\n\nThe account exists only in WeldSuite: nothing is connected to the platform. The switch next to an account decides whether campaigns can be created on it; it is on for an account you just added.\n\n**Remove ad account** (the bin next to an account) deletes the account and every campaign on it. **Disconnect** only shows when your workspace still has a platform connection from earlier, and removes that connection with its accounts and campaigns.",
           "title": "Ad accounts"
         },
         {
           "id": "create-a-campaign",
-          "text": "You need at least one selected ad account. Without one, the page says **Select at least one ad account before creating campaigns.**\n\n1. Open **Campaigns** and click **Create campaign**.\n2. Choose the **Ad account**.\n3. Enter the **Campaign** name.\n4. Choose the **Objective**: Traffic, Sales, Leads, Awareness, Engagement or App promotion.\n5. Enter a **Daily budget** or a **Lifetime budget**, in whole currency units such as 10.00.\n6. Tick **Create as paused** to start the campaign paused.\n7. Click **Create campaign**.",
+          "text": "You need at least one ad account that is switched on. In a workspace without ad accounts, **Campaigns** offers **Add ad account** first.\n\n1. Open **Campaigns** and click **Create campaign**.\n2. Choose the **Ad account**.\n3. Enter the **Campaign** name.\n4. Choose the **Objective**: Traffic, Sales, Leads, Awareness, Engagement or App promotion.\n5. Enter a **Daily budget** or a **Lifetime budget**, in the account's currency, such as 10.00.\n6. Tick **Create as paused** to start the campaign paused.\n7. Click **Create campaign**.",
           "title": "Create a campaign"
         },
         {
@@ -3515,7 +3515,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New Call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
           "title": "The sidebar"
         },
         {
@@ -3548,7 +3548,7 @@
         },
         {
           "id": "call-a-number",
-          "text": "1. Open **WeldCall** from the app rail. You land on **New Call**.\n2. Type the number in \"Enter a phone number\" and press **Enter**, or click **New call** to open the dialer.\n3. In the **Make a Call** panel, check the number you call from. Your default number is marked **(Default)**; pick another under **Select a number** if you like.\n4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.\n5. Click **Call**.\n\nYour browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.",
+          "text": "1. Open **WeldCall** from the app rail. You land on **New call**.\n2. Type the number in \"Enter a phone number\" and press **Enter**, or click **New call** to open the dialer.\n3. In the **Make a Call** panel, check the number you call from. Your default number is marked **(Default)**; pick another under **Select a number** if you like.\n4. Check the number you're calling. Type it with the country code, for example `+31 6 1234 5678`, or use the keypad.\n5. Click **Call**.\n\nYour browser may ask for access to your microphone the first time. Allow it, or the other side won't hear you.",
           "title": "Call a number"
         },
         {
@@ -3558,7 +3558,7 @@
         },
         {
           "id": "during-a-call",
-          "text": "While the call is on, **New Call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.\n\n| Control | What it does |\n| --- | --- |\n| **Mute** / **Unmute** | Turns your microphone off or on. |\n| **Keypad** | Sends digits, for example to choose an option in a phone menu. |\n| **Hold** / **Resume** | Puts the call on hold and takes it off again. |\n| **End call** | Hangs up. |\n\nAt the top, **Details** shows the call's information, **People** who is on the call, and **Tools** a **Timer** that only you see.\n\nWhen you open another page during a call, the call keeps going in a small panel. Click **Expand** on it to see the call again.",
+          "text": "While the call is on, **New call** shows the call with its status: **Dialing...**, **Ringing...**, then the time since the other side picked up.\n\n| Control | What it does |\n| --- | --- |\n| **Mute** / **Unmute** | Turns your microphone off or on. |\n| **Keypad** | Sends digits, for example to choose an option in a phone menu. |\n| **Hold** / **Resume** | Puts the call on hold and takes it off again. |\n| **End call** | Hangs up. |\n\nAt the top, **Details** shows the call's information, **People** who is on the call, and **Tools** a **Timer** that only you see.\n\nWhen you open another page during a call, the call keeps going in a small panel. Click **Expand** on it to see the call again.",
           "title": "During a call"
         },
         {
@@ -8489,7 +8489,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New Meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
           "title": "The sidebar"
         },
         {
@@ -8499,7 +8499,7 @@
         },
         {
           "id": "join-a-meeting",
-          "text": "- Click the meeting link you received, or\n- On **New Meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nWhen you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:\n\n- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.\n- **People in workspace**: only people who sign in to your workspace.\n- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.\n\nWith **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.",
+          "text": "- Click the meeting link you received, or\n- On **New meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nWhen you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:\n\n- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.\n- **People in workspace**: only people who sign in to your workspace.\n- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.\n\nWith **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.",
           "title": "Join a meeting"
         },
         {
@@ -8509,7 +8509,7 @@
         },
         {
           "id": "upcoming-meetings",
-          "text": "**Upcoming** lists your meetings by date, with meetings that are going on right now under **Live now**. Search them, or filter by organiser, type, participants and date. Each row's menu has:\n\n| Action | What it does |\n| --- | --- |\n| **View details** | Opens the meeting's page, with **Start** or **Join**, **Add people** and **Host controls**. |\n| **Copy join code** | Copies the code people can type on **New Meeting**. |\n| **Copy meeting link** | Copies the link to the meeting. |\n| **Rename** | Gives the meeting a new name. |\n| **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |",
+          "text": "**Upcoming** lists your meetings by date, with meetings that are going on right now under **Live now**. Search them, or filter by organiser, type, participants and date. Each row's menu has:\n\n| Action | What it does |\n| --- | --- |\n| **View details** | Opens the meeting's page, with **Start** or **Join**, **Add people** and **Host controls**. |\n| **Copy join code** | Copies the code people can type on **New meeting**. |\n| **Copy meeting link** | Copies the link to the meeting. |\n| **Rename** | Gives the meeting a new name. |\n| **Cancel meeting** | Cancels the meeting. Turn on **Send cancellation email to all participants** to let everyone know. |",
           "title": "Upcoming meetings"
         },
         {

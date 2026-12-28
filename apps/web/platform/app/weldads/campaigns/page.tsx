@@ -20,12 +20,12 @@ import { Link } from '@/lib/router';
 import {
   useWeldAdsAccounts,
   useWeldAdsCampaigns,
-  useWeldAdsConnections,
   useUpdateWeldAdsCampaign,
   type AdCampaignRow,
 } from '@/hooks/queries/use-weldads-queries';
 import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { formatAdCount, formatAdRate, formatAdSpend } from './format-metrics';
+import { AddAccountDialog } from '../accounts/add-account-dialog';
 import { CampaignFormDialog } from './campaign-form-dialog';
 import { AdsCampaignsSkeleton } from '../skeletons';
 
@@ -44,12 +44,11 @@ export default function WeldAdsCampaignsPage() {
   const canUpdate = can('ad_campaigns:update');
 
   const campaigns = useWeldAdsCampaigns({ limit: 50 });
-  const connections = useWeldAdsConnections();
-  const connection = connections.data?.[0];
-  const accounts = useWeldAdsAccounts(connection?.id);
+  const accounts = useWeldAdsAccounts();
   const updateCampaign = useUpdateWeldAdsCampaign();
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [addingAccount, setAddingAccount] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState<AdCampaignRow | null>(null);
 
   const selectedAccounts = useMemo(
@@ -57,13 +56,21 @@ export default function WeldAdsCampaignsPage() {
     [accounts.data],
   );
   // Say why Create campaign is off, and where to fix it, once we know.
-  const accountsKnown = !!connections.data && (!connection || !!accounts.data);
-  const needsAccount = accountsKnown && selectedAccounts.length === 0;
-  const needsAccountText = <span id="weldads-needs-account">{t.noSelectedAccounts}</span>;
+  const needsAccount = !!accounts.data && selectedAccounts.length === 0;
+  // None to select yet: add the first one right here.
+  const needsFirstAccount = accounts.data?.length === 0 && can('ad_accounts:update');
+  const needsAccountText = (
+    <span id="weldads-needs-account">{accounts.data?.length === 0 ? t.noAccountsForCampaign : t.noSelectedAccounts}</span>
+  );
   const campaignRows = campaigns.data?.data ?? [];
   // Also when the ad accounts are what failed: Create campaign is off then.
-  const failedAccounts = [connections, accounts].filter((query) => query.isError && !query.data);
-  const accountsLink = (
+  const accountsFailed = accounts.isError && !accounts.data;
+  const accountsAction = needsFirstAccount ? (
+    <Button variant="outline" size="sm" onClick={() => setAddingAccount(true)}>
+      <Plus className="mr-2 h-4 w-4" />
+      {t.addAccount}
+    </Button>
+  ) : (
     <Button asChild variant="outline" size="sm">
       <Link href="/weldads/accounts">{t.goToAccounts}</Link>
     </Button>
@@ -113,12 +120,10 @@ export default function WeldAdsCampaignsPage() {
         )}
       </div>
 
-      {canCreate && failedAccounts.length > 0 && (
-        <ErrorState onRetry={() => failedAccounts.forEach((query) => void query.refetch())} />
-      )}
+      {canCreate && accountsFailed && <ErrorState onRetry={() => void accounts.refetch()} />}
 
       {canCreate && needsAccount && campaignRows.length > 0 && (
-        <InfoBanner variant="neutral" action={accountsLink}>
+        <InfoBanner variant="neutral" action={accountsAction}>
           {needsAccountText}
         </InfoBanner>
       )}
@@ -129,7 +134,7 @@ export default function WeldAdsCampaignsPage() {
           icon={Megaphone}
           title={t.noCampaigns}
           description={needsAccount ? needsAccountText : undefined}
-          action={needsAccount ? accountsLink : undefined}
+          action={needsAccount ? accountsAction : undefined}
         />
       )}
       {campaignRows.length > 0 && (
@@ -192,6 +197,7 @@ export default function WeldAdsCampaignsPage() {
         </div>
       )}
 
+      <AddAccountDialog open={addingAccount} onOpenChange={setAddingAccount} onAdded={openCreateDialog} />
       <CampaignFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

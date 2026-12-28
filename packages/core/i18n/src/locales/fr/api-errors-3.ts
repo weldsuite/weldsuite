@@ -46,6 +46,8 @@ export const apiErrors: Record<string, string> = {
   "Failed to update WeldData list": "Échec de la mise à jour de la liste WeldData",
   "Failed to update accounting contact": "Échec de la mise à jour du contact comptable",
   "Failed to update activity": "Échec de la mise à jour de l'activité",
+  "Failed to add ad account": "Échec de l'ajout du compte publicitaire",
+  "Failed to remove ad account": "Échec de la suppression du compte publicitaire",
   "Failed to update ad account": "Échec de la mise à jour du compte publicitaire",
   "Failed to update affiliation": "Échec de la mise à jour de l'affiliation",
   "Failed to update app": "Échec de la mise à jour de l'application",
