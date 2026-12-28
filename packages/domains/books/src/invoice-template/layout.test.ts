@@ -252,7 +252,7 @@ describe('painters', () => {
 });
 
 describe('fitColumns', () => {
-  const column = (key: string, x: number, width: number) => ({ key, label: key, align: 'left' as const, x, width });
+  const column = (key: 'description' | 'amount', x: number, width: number) => ({ key, label: key, align: 'left' as const, x, width });
 
   it('leaves columns that fit as they were designed', () => {
     const columns = [column('description', 0, 300), column('amount', 300, 100)];
