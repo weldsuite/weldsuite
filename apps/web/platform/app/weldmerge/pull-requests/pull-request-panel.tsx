@@ -94,6 +94,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { applySelectFilters } from '@/lib/list-filters';
 import { Link, useRouter } from '@/lib/router';
 import type { DraftComment } from '../components/diff/file-diff';
+import { useReviewDrafts } from '../hooks/use-review-drafts';
 import { FilesChanged } from '../components/diff/files-changed';
 import { LinkIssuePopover } from '../components/link-issue-popover';
 import { PullRequestSecurity } from '../security/components/pull-request-security';
@@ -119,8 +120,6 @@ import { MERGE_PULL_REQUEST_PANEL_TYPE } from './pull-request-panel-type';
 const PULL_REQUEST_PANEL_WIDTH = 400;
 
 type PullRequestTab = 'overview' | 'description' | 'files' | 'checks' | 'issues' | 'security' | 'merge';
-
-let draftSequence = 0;
 
 // ─── Header ────────────────────────────────────────────────────────────────
 
@@ -484,7 +483,7 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
   const createComment = useCreateMergePullRequestComment(id);
   const mergeOnProvider = useMergePullRequestOnProvider(id);
   const [unlinking, setUnlinking] = useState<MergeIssueLink | null>(null);
-  const [drafts, setDrafts] = useState<DraftComment[]>([]);
+  const { drafts, addDraft, removeDrafts } = useReviewDrafts(id);
   const [notLinked, setNotLinked] = useState(false);
 
   const shell = useObjectPanelShell({
@@ -548,9 +547,6 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
     else toast.error(message || fallback);
   };
 
-  const addDraft = (draft: Omit<DraftComment, 'id'>) => setDrafts((current) => [...current, { ...draft, id: `draft_${++draftSequence}` }]);
-  const removeDraft = (draftId: string) => setDrafts((current) => current.filter((draft) => draft.id !== draftId));
-
   /** Posts one comment (line comment, reply or general) and reports a failure; rethrows so the caller keeps its text. */
   const postComment = async (input: Parameters<typeof createComment.mutateAsync>[0], announce: boolean) => {
     try {
@@ -575,7 +571,7 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
         ...(body ? { body } : {}),
         ...(drafts.length > 0 ? { comments: drafts.map(({ path, line, side, body: text }) => ({ path, line, side, body: text })) } : {}),
       });
-      setDrafts([]);
+      removeDrafts(drafts.map((draft) => draft.id));
       setNotLinked(false);
       toast.success(tr.review.submitted);
     } catch (error) {
@@ -681,7 +677,7 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
               drafts={drafts}
               onAddDraft={addDraft}
               onCommentNow={commentNow}
-              onRemoveDraft={removeDraft}
+              onRemoveDraft={(draftId) => removeDrafts([draftId])}
               onReply={reply}
             />
           </div>

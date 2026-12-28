@@ -119,13 +119,16 @@ function HealthReport() {
     {
       id: 'title',
       header: tp('table.name'),
-      width: 'flex-1',
+      width: 'flex-1 min-w-[160px]',
       render: (entry) => <span className="block truncate font-medium">{entry.title}</span>,
     },
     {
       id: 'issues',
       header: tp('health.issuesColumn'),
-      width: 'w-[240px]',
+      // Under the name while the list is too narrow for both.
+      width:
+        'order-last basis-full @[560px]/list:order-none @[560px]/list:w-[240px] @[560px]/list:shrink-0 @[560px]/list:basis-auto',
+      headerClassName: 'hidden @[560px]/list:block',
       render: (entry) => (
         <span className="flex flex-wrap items-center gap-1.5">
           {entry.issues.map((issue) => (
@@ -141,7 +144,7 @@ function HealthReport() {
     {
       id: 'site',
       header: tp('table.site'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[780px]/list:block @[780px]/list:w-[200px]',
       render: (entry) => (
         <span className="block truncate text-muted-foreground">{entry.host ?? '—'}</span>
       ),
@@ -149,7 +152,7 @@ function HealthReport() {
     {
       id: 'vault',
       header: tp('table.vault'),
-      width: 'hidden lg:block lg:w-[160px]',
+      width: 'hidden shrink-0 @[1180px]/list:block @[1180px]/list:w-[160px]',
       render: (entry) => (
         <span className="block truncate text-muted-foreground">
           {vaultName(entry.vaultId) || '—'}
@@ -159,7 +162,7 @@ function HealthReport() {
     {
       id: 'changed',
       header: tp('health.changed'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[1000px]/list:block @[1000px]/list:w-[200px]',
       render: (entry) => (
         <span className={`whitespace-nowrap text-sm tabular-nums${entry.passwordChangedAt ? '' : ' text-muted-foreground'}`}>
           {entry.passwordChangedAt ? formatDateTime(entry.passwordChangedAt) : '—'}
@@ -215,6 +218,7 @@ function HealthReport() {
         items={report.items}
         isLoading={false}
         columns={columns}
+        rowClassName="flex-wrap gap-y-1.5 @[560px]/list:flex-nowrap"
         groups={groups}
         onRowClick={(entry) => setOpenItem(entry.id)}
         searchFields={['title']}

@@ -11,6 +11,8 @@ import type {
 } from '@weldsuite/app-api-client/schemas/weldmerge-review';
 import { PullRequestPanel } from './pull-request-panel';
 import { makePullRequest } from '../test-fixtures';
+import { getDefaultStore } from 'jotai';
+import { reviewDraftsAtom } from '../hooks/use-review-drafts';
 import { fill } from '../lib/format';
 
 const FILE: MergePullRequestFile = {
@@ -157,12 +159,12 @@ vi.mock('../components/link-issue-popover', () => ({ LinkIssuePopover: () => nul
 const tm = en.weldmerge;
 const tr = tm.reviewing;
 
-function renderPanel(locale: 'en' | 'nl' = 'en') {
+function renderPanel(locale: 'en' | 'nl' = 'en', id = 'mpr_1') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <I18nProvider initialLanguage={locale}>
-        <PullRequestPanel id="mpr_1" isOpen onClose={vi.fn()} mode="fullscreen" onModeChange={vi.fn()} />
+        <PullRequestPanel id={id} isOpen onClose={vi.fn()} mode="fullscreen" onModeChange={vi.fn()} />
       </I18nProvider>
     </QueryClientProvider>,
   );
@@ -183,6 +185,7 @@ function commentOnLine(index: number) {
 
 describe('WeldMerge pull request panel', () => {
   beforeEach(() => {
+    getDefaultStore().set(reviewDraftsAtom, {});
     state.can = true;
     state.pr = { ...makePullRequest(), body: 'Body text', headSha: 'abc', syncedAt: '2026-11-05T11:00:00.000Z' };
     state.prError = null;
@@ -446,5 +449,61 @@ describe('WeldMerge pull request panel', () => {
     expect(screen.queryByText(nl.weldmerge.reviewing.conversation.hideResolved)).toBeNull();
     fireEvent.click(screen.getByText(nl.weldmerge.reviewing.conversation.showResolved));
     expect(screen.getByText('Why three?')).toBeTruthy();
+  });
+
+  describe('pending comments', () => {
+    function addToReview(text: string) {
+      openFiles();
+      commentOnLine(0);
+      fireEvent.change(screen.getByLabelText(tr.draft.placeholder), { target: { value: text } });
+      fireEvent.click(screen.getByRole('button', { name: tr.draft.addToReview }));
+    }
+
+    it('are still there after leaving the pull request and coming back, and only there', () => {
+      const first = renderPanel();
+      addToReview('Keep me');
+      expect(screen.getByText('Keep me')).toBeTruthy();
+      first.unmount();
+
+      const other = renderPanel('en', 'mpr_2');
+      openFiles();
+      expect(screen.queryByText('Keep me')).toBeNull();
+      other.unmount();
+
+      renderPanel();
+      openFiles();
+      expect(screen.getByText('Keep me')).toBeTruthy();
+      // Kept for a reload too.
+      expect(sessionStorage.getItem('weldmerge:review-drafts')).toContain('Keep me');
+    });
+
+    it('are gone once the review is sent', async () => {
+      const first = renderPanel();
+      addToReview('Send me');
+      fireEvent.click(screen.getByRole('button', { name: tr.review.button }));
+      fireEvent.click(screen.getByRole('button', { name: tr.review.submit }));
+      await waitFor(() => expect(screen.queryByText('Send me')).toBeNull());
+      expect(state.review.mock.calls[0]![0].comments).toEqual([expect.objectContaining({ body: 'Send me' })]);
+      first.unmount();
+
+      renderPanel();
+      openFiles();
+      expect(screen.queryByText('Send me')).toBeNull();
+    });
+
+    it('can be read and removed when their line left the diff', () => {
+      const first = renderPanel();
+      addToReview('Lost line');
+      first.unmount();
+
+      state.files = [{ ...FILE, patch: ['@@ -90,1 +90,1 @@', '-const x = 1;', '+const x = 2;'].join('\n') }];
+      renderPanel();
+      openFiles();
+      expect(screen.getAllByText(tr.draft.unplacedTitle).length).toBeGreaterThan(0);
+      expect(screen.getByText('Lost line')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: tr.draft.remove }));
+      expect(screen.queryByText('Lost line')).toBeNull();
+      expect(screen.queryByText(tr.draft.unplacedTitle)).toBeNull();
+    });
   });
 });

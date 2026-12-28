@@ -956,6 +956,8 @@ export const host = {
     importButtonPlural: 'Importer {count} enregistrements',
     skipForNow: "Ignorer pour l'instant",
     errorScanFailed: "L'analyse DNS a échoué",
+    scanFailed: "Nous n'avons pas pu analyser le DNS de {domain} : nous ne savons donc pas quels enregistrements il contient. Réessayez avant de changer les serveurs de noms : un enregistrement absent de WeldHost cesse de fonctionner, ce qui peut mettre votre site web et vos e-mails hors ligne.",
+    scanAgain: "Relancer l'analyse",
     errorImportFailed: "Échec de l'import des enregistrements",
     importPartialToast: '{imported} importés, {skipped} ignorés, {failed} en échec. Consultez la page de détail du domaine.',
     importSuccessSingular: '1 enregistrement importé',

@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   setReplyTo: vi.fn(),
   setEditingMessage: vi.fn(),
   deleteDraft: vi.fn(),
+  keepFailed: vi.fn(),
+  comment: vi.fn(),
   getClient: vi.fn(),
   upload: vi.fn(),
   ctx: {
@@ -22,11 +24,12 @@ const mocks = vi.hoisted(() => ({
   },
   channel: { type: 'public' } as Record<string, unknown>,
   restore: null as null | ((content: string, attachments: unknown[]) => void),
+  draft: null as null | { content: string; attachments?: unknown[] },
 }));
 
 vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
-  useSendMessage: () => ({ mutate: mocks.send, isPending: false }),
-  useEditMessage: () => ({ mutate: mocks.edit, isPending: false }),
+  useSendMessage: () => ({ mutateAsync: mocks.send, isPending: false }),
+  useEditMessage: () => ({ mutateAsync: mocks.edit, isPending: false }),
   useWorkspaceMembers: () => ({
     data: { data: [{ userId: 'user_1', name: 'Gert' }, { userId: 'user_2', name: 'Zed' }] },
   }),
@@ -60,11 +63,17 @@ vi.mock('@/hooks/weldchat/use-clip-recorder', () => ({
   }),
 }));
 vi.mock('@/hooks/weldchat/use-draft-autosave', () => ({
-  useDraftAutosave: (opts: { onRestore?: (content: string, attachments: unknown[]) => void }) => {
+  useDraftAutosave: (opts: {
+    content: string;
+    attachments?: unknown[];
+    onRestore?: (content: string, attachments: unknown[]) => void;
+  }) => {
     mocks.restore = opts.onRestore ?? null;
+    mocks.draft = { content: opts.content, attachments: opts.attachments };
     return { draftId: null, deleteDraft: mocks.deleteDraft };
   },
 }));
+vi.mock('@/hooks/weldchat/use-keep-failed-message', () => ({ useKeepFailedMessage: () => mocks.keepFailed }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: mocks.getClient }) }));
 vi.mock('../lib/chat-upload', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/chat-upload')>()),
@@ -88,7 +97,7 @@ vi.mock('./weldmerge-composer', () => ({
     setAlsoPost: vi.fn(),
     runIssueCommand: vi.fn(),
     runSlashCommand: () => false,
-    commentOnPullRequest: vi.fn(),
+    commentOnPullRequest: mocks.comment,
   }),
   MergeAlsoPostToggle: () => null,
   MergeSharePicker: () => null,
@@ -198,8 +207,10 @@ beforeEach(() => {
   mocks.getClient.mockReset();
   mocks.getClient.mockResolvedValue({});
   mocks.upload.mockReset();
-  mocks.send.mockReset();
-  mocks.edit.mockReset();
+  mocks.send.mockReset().mockResolvedValue({});
+  mocks.edit.mockReset().mockResolvedValue({});
+  mocks.keepFailed.mockReset().mockResolvedValue(undefined);
+  mocks.comment.mockReset();
   mocks.setReplyTo.mockReset();
   mocks.setEditingMessage.mockReset();
   mocks.deleteDraft.mockReset();
@@ -241,18 +252,6 @@ describe('MessageInput: mention popup and Enter', () => {
       content: 'hi <@user_1>',
       mentions: ['user_1'],
     });
-  });
-
-  it('says so when a message could not be sent', () => {
-    const toastError = vi.spyOn(toast, 'error');
-    const { container } = render(<MessageInput channelId="ch_1" />);
-    const editor = editorOf(container);
-    type(editor, 'hello');
-    fireEvent.keyDown(editor, { key: 'Enter' });
-    const options = mocks.send.mock.calls[0][1] as { onError: () => void };
-    options.onError();
-    expect(toastError).toHaveBeenCalledWith('Send failed');
-    toastError.mockRestore();
   });
 
   it('Enter without a popup sends as before', () => {
@@ -377,6 +376,185 @@ describe('MessageInput: edit and reply cancel', () => {
     expect(mocks.setReplyTo).toHaveBeenCalledWith(null);
     expect(mocks.setEditingMessage).not.toHaveBeenCalled();
     expect(editor.textContent).toBe('my answer');
+  });
+});
+
+/** A send or edit that the test settles itself. */
+function heldBack(mock: typeof mocks.send) {
+  const rejects: Array<(error: Error) => void> = [];
+  mock.mockImplementation(() => new Promise((_, reject) => rejects.push(reject)));
+  return (index = 0) => act(async () => rejects[index](new Error('offline')));
+}
+
+const FILE = { id: 'file_1', fileName: 'plan.pdf', fileSize: 10, mimeType: 'application/pdf', url: 'https://x/plan.pdf' };
+
+describe('MessageInput: a message that could not be sent', () => {
+  it('says so and puts the text, files and reply target back', async () => {
+    const toastError = vi.spyOn(toast, 'error');
+    const target = { messageId: 'msg_9', authorName: 'Zed', content: 'quoted' };
+    mocks.ctx.replyTo = target;
+    const fail = heldBack(mocks.send);
+    const view = render(<MessageInput channelId="ch_1" />);
+    const editor = editorOf(view.container);
+    act(() => mocks.restore?.('hi <@user_2>', [FILE]));
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    expect(editor.textContent).toBe('');
+    // The real context clears the reply target on send.
+    mocks.ctx.replyTo = null;
+    view.rerender(<MessageInput channelId="ch_1" />);
+
+    await fail();
+
+    expect(toastError).toHaveBeenCalledWith('Send failed');
+    expect(editor.textContent).toBe('hi @Zed');
+    expect(screen.getByText('plan.pdf')).toBeTruthy();
+    expect(mocks.setReplyTo).toHaveBeenLastCalledWith(target);
+    // The draft saver sees it again too.
+    expect(mocks.draft).toEqual({ content: 'hi <@user_2>', attachments: [FILE] });
+    expect(mocks.keepFailed).not.toHaveBeenCalled();
+    toastError.mockRestore();
+  });
+
+  it('goes in front of what was typed since, and several come back in order', async () => {
+    const fail = heldBack(mocks.send);
+    const { container } = render(<MessageInput channelId="ch_1" />);
+    const editor = editorOf(container);
+    type(editor, 'one');
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    type(editor, 'two');
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    type(editor, 'three');
+
+    await fail(0);
+    await fail(1);
+
+    expect(mocks.draft?.content).toBe('one\ntwo\nthree');
+  });
+
+  it('comes back only in the composer of its own thread', async () => {
+    const fail = heldBack(mocks.send);
+    const channel = render(<MessageInput channelId="ch_1" />);
+    const thread = render(<MessageInput channelId="ch_1" parentId="msg_1" />);
+    type(editorOf(thread.container), 'in the thread');
+    fireEvent.keyDown(editorOf(thread.container), { key: 'Enter' });
+
+    await fail();
+
+    expect(editorOf(thread.container).textContent).toBe('in the thread');
+    expect(editorOf(channel.container).textContent).toBe('');
+  });
+
+  it('becomes the draft of its channel once the composer is closed', async () => {
+    const fail = heldBack(mocks.send);
+    const { container, unmount } = render(<MessageInput channelId="ch_1" />);
+    type(editorOf(container), 'hello');
+    fireEvent.keyDown(editorOf(container), { key: 'Enter' });
+    unmount();
+
+    await fail();
+
+    expect(mocks.keepFailed).toHaveBeenCalledWith({
+      channelId: 'ch_1', parentId: null, content: 'hello', attachments: [],
+    });
+  });
+
+  it('is posted on the pull request only once it is sent', async () => {
+    const fail = heldBack(mocks.send);
+    const { container } = render(<MessageInput channelId="ch_1" />);
+    type(editorOf(container), 'looks good');
+    fireEvent.keyDown(editorOf(container), { key: 'Enter' });
+    await fail();
+    expect(mocks.comment).not.toHaveBeenCalled();
+
+    mocks.send.mockResolvedValue({});
+    await act(async () => void fireEvent.keyDown(editorOf(container), { key: 'Enter' }));
+    expect(mocks.comment).toHaveBeenCalledWith('looks good');
+  });
+});
+
+describe('MessageInput: a message being typed when an edit starts', () => {
+  const edit = { messageId: 'msg_1', content: 'old text' };
+
+  /** Type a message with a file, then start editing an older one. */
+  function typeThenEdit() {
+    const view = render(<MessageInput channelId="ch_1" />);
+    const editor = editorOf(view.container);
+    act(() => mocks.restore?.('new <@user_2>', [FILE]));
+    mocks.ctx.editingMessage = edit;
+    view.rerender(<MessageInput channelId="ch_1" />);
+    return { view, editor };
+  }
+
+  it('is set aside, stays the draft, and comes back on Escape', () => {
+    const { editor } = typeThenEdit();
+    expect(editor.textContent).toBe('old text');
+    expect(screen.queryByText('plan.pdf')).toBeNull();
+    type(editor, ' changed');
+    expect(mocks.draft).toEqual({ content: 'new <@user_2>', attachments: [FILE] });
+
+    fireEvent.keyDown(editor, { key: 'Escape' });
+
+    expect(editor.textContent).toBe('new @Zed');
+    expect(editor.querySelectorAll('.mention-badge')).toHaveLength(1);
+    expect(screen.getByText('plan.pdf')).toBeTruthy();
+    expect(mocks.deleteDraft).not.toHaveBeenCalled();
+  });
+
+  it('comes back after the edit is saved, and keeps its draft', () => {
+    const { editor } = typeThenEdit();
+    type(editor, ' changed');
+    fireEvent.keyDown(editor, { key: 'Enter' });
+
+    expect(mocks.edit).toHaveBeenCalledWith({ channelId: 'ch_1', messageId: 'msg_1', content: 'old text changed' });
+    expect(editor.textContent).toBe('new @Zed');
+    expect(mocks.deleteDraft).not.toHaveBeenCalled();
+  });
+
+  it('survives going from one edit to another, and an edit ended elsewhere', () => {
+    const { view, editor } = typeThenEdit();
+    mocks.ctx.editingMessage = { messageId: 'msg_2', content: 'another' };
+    view.rerender(<MessageInput channelId="ch_1" />);
+    expect(editor.textContent).toBe('another');
+
+    mocks.ctx.editingMessage = null;
+    view.rerender(<MessageInput channelId="ch_1" />);
+    expect(editor.textContent).toBe('new @Zed');
+  });
+
+  it('takes a draft that loads during the edit', () => {
+    mocks.ctx.editingMessage = edit;
+    const { container } = render(<MessageInput channelId="ch_1" />);
+    act(() => mocks.restore?.('saved earlier', []));
+    expect(editorOf(container).textContent).toBe('old text');
+    fireEvent.keyDown(editorOf(container), { key: 'Escape' });
+    expect(editorOf(container).textContent).toBe('saved earlier');
+  });
+
+  it('gets a message that could not be sent, not the edit', async () => {
+    const fail = heldBack(mocks.send);
+    const view = render(<MessageInput channelId="ch_1" />);
+    const editor = editorOf(view.container);
+    type(editor, 'first');
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    mocks.ctx.editingMessage = edit;
+    view.rerender(<MessageInput channelId="ch_1" />);
+
+    await fail();
+    expect(editor.textContent).toBe('old text');
+    fireEvent.keyDown(editor, { key: 'Escape' });
+    expect(editor.textContent).toBe('first');
+  });
+
+  it('opens an edit that could not be saved again with its new text', async () => {
+    const fail = heldBack(mocks.edit);
+    mocks.ctx.editingMessage = edit;
+    const { container } = render(<MessageInput channelId="ch_1" />);
+    type(editorOf(container), ' changed');
+    fireEvent.keyDown(editorOf(container), { key: 'Enter' });
+    expect(mocks.setEditingMessage).toHaveBeenLastCalledWith(null);
+
+    await fail();
+    expect(mocks.setEditingMessage).toHaveBeenLastCalledWith({ ...edit, content: 'old text changed' });
   });
 });
 

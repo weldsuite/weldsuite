@@ -62,6 +62,8 @@ export const weldmergeReviewing = {
     cancel: 'Annuleren',
     pending: 'In afwachting',
     remove: 'Concept verwijderen',
+    unplacedTitle: 'Reacties in afwachting op gewijzigde regels',
+    unplacedDescription: 'De pull request is gewijzigd nadat je deze schreef, en hun regels staan niet meer in de diff. Kopieer wat je nog nodig hebt en verwijder ze, anders kan de provider de review weigeren.',
   },
   conversation: {
     heading: 'Gesprekken',

@@ -309,7 +309,7 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     {
       id: 'title',
       header: tp('table.name'),
-      width: 'flex-1',
+      width: 'flex-1 min-w-[160px]',
       render: (item) => (
         <span className="flex min-w-0 items-center gap-1.5">
           <ItemIcon
@@ -344,22 +344,22 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     {
       id: 'site',
       header: tp('table.site'),
-      width: 'hidden md:block md:w-[200px]',
-      render: (item) => <span className="text-muted-foreground">{item.host ?? '—'}</span>,
+      width: 'hidden shrink-0 @[560px]/list:block @[560px]/list:w-[200px]',
+      render: (item) => <span className="block truncate text-muted-foreground">{item.host ?? '—'}</span>,
     },
     {
       id: 'vault',
       header: tp('table.vault'),
-      width: 'hidden lg:block lg:w-[160px]',
+      width: 'hidden shrink-0 @[960px]/list:block @[960px]/list:w-[160px]',
       render: (item) => {
         const vault = vaultsById.get(item.vaultId);
-        return <span className="text-muted-foreground">{vault ? vaultLabel(vault) : '—'}</span>;
+        return <span className="block truncate text-muted-foreground">{vault ? vaultLabel(vault) : '—'}</span>;
       },
     },
     {
       id: 'updated',
       header: tp('table.updated'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[760px]/list:block @[760px]/list:w-[200px]',
       render: (item) => (
         <span className="whitespace-nowrap text-sm tabular-nums">
           {formatDateTime(item.updatedAt)}
