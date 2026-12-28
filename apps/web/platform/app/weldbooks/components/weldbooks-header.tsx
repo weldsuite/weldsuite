@@ -9,6 +9,9 @@ interface WeldbooksHeaderProps {
   onNotificationsToggle?: (isOpen: boolean) => void;
 }
 
+/** Parts of an address that are no page of their own: their crumb is text, not a link. */
+const PATHS_WITHOUT_PAGE = new Set(['/weldbooks/purchases', '/weldbooks/time']);
+
 function isIdLike(segment: string): boolean {
   return (
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment) ||
@@ -126,7 +129,7 @@ export function WeldbooksHeader({
 
     const label = isId ? labelFor(parts[i - 1] ?? part) : labelFor(part);
 
-    if (isLast || isId) {
+    if (isLast || isId || PATHS_WITHOUT_PAGE.has(href)) {
       segments.push({ label: isId ? th.detail : label });
     } else {
       segments.push({ label, href });

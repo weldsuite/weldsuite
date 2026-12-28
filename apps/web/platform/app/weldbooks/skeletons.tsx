@@ -82,20 +82,22 @@ export function WeldbooksDashboardSkeleton() {
 /** The dashboard chart builder (`/weldbooks/dashboard/builder`): a preview card on the left, the chart settings on the right. */
 export function WeldbooksDashboardBuilderSkeleton() {
   return (
-    <ScreenSkeleton className="flex h-[calc(100vh-3.5rem)] min-h-[560px] flex-row overflow-hidden">
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-6">
-          <Skeleton className="h-8 w-32" />
-          <Skeleton className="h-5 w-16 rounded-full" />
+    <ScreenSkeleton className="@container">
+      <div className="flex flex-col @3xl:h-[calc(100vh-3.5rem)] @3xl:min-h-[560px] @3xl:flex-row @3xl:overflow-hidden">
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between p-6">
+            <Skeleton className="h-8 w-32" />
+            <Skeleton className="h-5 w-16 rounded-full" />
+          </div>
+          <div className="flex flex-1 items-center justify-center px-8 py-20">
+            <SectionCardSkeleton className="w-full max-w-[352px]">
+              <ChartSkeleton height={180} />
+            </SectionCardSkeleton>
+          </div>
         </div>
-        <div className="flex flex-1 items-center justify-center px-8 py-20">
-          <SectionCardSkeleton className="w-full max-w-[352px]">
-            <ChartSkeleton height={180} />
-          </SectionCardSkeleton>
+        <div className="w-full shrink-0 border-t p-5 @3xl:w-[360px] @3xl:border-t-0 @3xl:border-l">
+          <FormSkeleton fields={5} />
         </div>
-      </div>
-      <div className="hidden w-[360px] shrink-0 border-l p-5 lg:block">
-        <FormSkeleton fields={5} />
       </div>
     </ScreenSkeleton>
   );
