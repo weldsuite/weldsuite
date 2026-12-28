@@ -34,6 +34,7 @@ vi.mock('@/lib/router', () => ({
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/settings">{children}</a>,
+  useBlocker: () => ({ status: 'idle' }),
 }));
 vi.mock('@/hooks/queries/use-online-store-queries', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/queries/use-online-store-queries')>();

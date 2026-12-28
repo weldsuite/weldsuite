@@ -20,6 +20,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { readTextFile } from '@/lib/read-text-file';
 import {
   useAddSalesHistoryRows,
   useCompleteSalesHistoryImport,
@@ -106,7 +107,7 @@ export function ImportWizard({ open, onOpenChange, settings }: Readonly<ImportWi
     if (!file) return;
     setError(null);
     try {
-      const rows = parseCsv(await file.text());
+      const rows = parseCsv(await readTextFile(file));
       if (rows.length < 2) {
         setError(t.emptyFile);
         return;

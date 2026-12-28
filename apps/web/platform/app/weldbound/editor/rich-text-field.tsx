@@ -31,6 +31,14 @@ const TOGGLES: ReadonlyArray<{ command: ToggleCommand; icon: typeof Bold; labelK
   { command: 'insertOrderedList', icon: ListOrdered, labelKey: 'numberedList' },
 ];
 
+/** `#rrggbb` for a finished hex code (`#` optional, `#rgb` too), or null while it is still being typed. */
+export function completeHexColor(value: string): string | null {
+  const digits = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim())?.[1];
+  if (!digits) return null;
+  const full = digits.length === 3 ? [...digits].map((digit) => digit + digit).join('') : digits;
+  return `#${full.toLowerCase()}`;
+}
+
 interface RichTextFieldProps {
   /** The initial HTML. Later changes of the prop are ignored while the field is mounted: remount it (change `key`) to load another value. */
   value: string;
@@ -79,9 +87,16 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
     if (editor) onChange(sanitizeTextHtml(editor.innerHTML));
   }, [onChange]);
 
-  /** Focuses the editor, puts the selection back where it was, and runs `action`. */
+  /**
+   * Focuses the editor, puts the selection back where it was, and runs `action`.
+   *
+   * Formats are written as tags (`<b>`, `<i>`, `<u>`): an email's text has no
+   * other markup for them. Only a colour has to be a style (`css`). The mode
+   * belongs to the document, not to one command, so it always goes back to tags:
+   * Ctrl+B in the text uses whatever was set last.
+   */
   const withEditor = useCallback(
-    (action: () => void) => {
+    (action: () => void, css = false) => {
       const editor = editorRef.current;
       if (!editor || disabled) return;
       editor.focus();
@@ -91,8 +106,9 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
         selection?.removeAllRanges();
         selection?.addRange(range);
       }
-      runEditorCommand('styleWithCSS', 'true');
+      runEditorCommand('styleWithCSS', String(css));
       action();
+      if (css) runEditorCommand('styleWithCSS', 'false');
       emit();
     },
     [disabled, emit],
@@ -105,9 +121,14 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
     withEditor(() => runEditorCommand('createLink', url));
   };
 
-  const applyColor = (next: string) => {
-    setColor(next);
-    withEditor(() => runEditorCommand('foreColor', next));
+  // Applied once, when the person is done: colouring the text moves the focus into it,
+  // so doing that on every key would type the rest of the code over the selected words.
+  const finishedColor = completeHexColor(color);
+  const applyColor = () => {
+    if (!finishedColor) return;
+    setColor(finishedColor);
+    setColorOpen(false);
+    withEditor(() => runEditorCommand('foreColor', finishedColor), true);
   };
 
   return (
@@ -194,13 +215,23 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
               <Palette aria-hidden />
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-56" align="start">
+          <PopoverContent className="w-56 space-y-2" align="start">
             <ColorField
               value={color}
-              onValueChange={applyColor}
+              onValueChange={setColor}
               swatchLabel={t('weldbound.editor.text.color')}
               aria-label={t('weldbound.editor.text.colorHex')}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                applyColor();
+              }}
             />
+            <div className="flex justify-end">
+              <Button type="button" size="sm" disabled={!finishedColor} onClick={applyColor}>
+                {t('weldbound.editor.text.applyLink')}
+              </Button>
+            </div>
           </PopoverContent>
         </Popover>
         <span className="mx-1 h-5 w-px bg-border" aria-hidden />
@@ -219,6 +250,7 @@ export function RichTextField({ value, onChange, label, disabled = false, classN
         contentEditable={!disabled}
         suppressContentEditableWarning
         spellCheck
+        onFocus={() => runEditorCommand('styleWithCSS', 'false')}
         onInput={emit}
         onBlur={emit}
         className="prose-sm max-h-72 min-h-28 overflow-y-auto p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1 [&_ul]:list-disc [&_ul]:pl-5"

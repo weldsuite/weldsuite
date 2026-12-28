@@ -34,23 +34,25 @@ export default function NewCommerceOrderPage() {
   const defaultCurrency = settings.data?.data.defaultCurrency ?? FALLBACK_CURRENCY;
 
   return (
-    <div className="container mx-auto max-w-[1200px] space-y-6 p-6">
-      <div className="space-y-1">
-        <Link
-          href="/weldcommerce/orders"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          {t.back}
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{t.newTitle}</h1>
-        <p className="text-muted-foreground">{t.newDescription}</p>
+    <div className="h-full overflow-y-auto">
+      <div className="container mx-auto max-w-[1200px] space-y-6 p-6">
+        <div className="space-y-1">
+          <Link
+            href="/weldcommerce/orders"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t.back}
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight">{t.newTitle}</h1>
+          <p className="text-muted-foreground">{t.newDescription}</p>
+        </div>
+        <OrderForm
+          defaultCurrency={defaultCurrency}
+          onSaved={(id) => router.push(`/weldcommerce/orders?stack=order:${encodeURIComponent(id)}`)}
+          onCancel={() => router.push('/weldcommerce/orders')}
+        />
       </div>
-      <OrderForm
-        defaultCurrency={defaultCurrency}
-        onSaved={(id) => router.push(`/weldcommerce/orders?stack=order:${encodeURIComponent(id)}`)}
-        onCancel={() => router.push('/weldcommerce/orders')}
-      />
     </div>
   );
 }
