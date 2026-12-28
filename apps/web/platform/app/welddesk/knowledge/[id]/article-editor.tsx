@@ -495,6 +495,7 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
         toolbarLeft={toolbarLeft}
         toolbarRight={toolbarRight}
         sidePanel={sidePanel}
+        sidePanelLabel={t.helpdesk.knowledgeEditor.articleSettings}
         contentRef={contentRef}
         titleRef={titleRef}
       />

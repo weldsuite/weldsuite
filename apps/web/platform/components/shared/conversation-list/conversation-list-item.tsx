@@ -1,7 +1,8 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, type CSSProperties } from 'react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useUses24HourClock } from '@/lib/i18n/clock';
 import { Link } from '@/lib/router';
 import { Star, Pin, Paperclip, Flag, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -103,11 +104,9 @@ function LabelBadges({ item, labels }: Readonly<{ item: ConversationItem; labels
         return (
           <span
             key={labelName}
-            className="px-2 py-0.5 rounded text-[12px] font-medium"
-            style={{
-              backgroundColor: `${color}15`,
-              color: color,
-            }}
+            // Lighter text on a dark background: the colour itself is too dark to read there.
+            className="px-2 py-0.5 rounded text-[12px] font-medium text-(--label-color) dark:text-[color-mix(in_oklab,var(--label-color),white_55%)]"
+            style={{ '--label-color': color, backgroundColor: `${color}15` } as CSSProperties}
           >
             {labelName}
           </span>
@@ -132,6 +131,8 @@ function ItemHeader({
   isPinned?: boolean;
 }>) {
   const t = useTranslations();
+  // The time follows a change of the chosen clock.
+  useUses24HourClock();
   const date = new Date(item.date);
   return (
     <div className="flex items-center justify-between gap-2">
