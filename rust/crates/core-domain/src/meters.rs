@@ -97,10 +97,15 @@ pub enum Meter {
     CallMinutes,
     /// A minute in which an agent used its browser.
     AgentBrowserMinutes,
+    /// An attempt to deliver an event to one of the workspace's own webhooks.
+    WebhookDeliveries,
+    /// A secret of a WeldPass project handed out in the clear: one per
+    /// secret, also in an export.
+    SecretReads,
 }
 
 impl Meter {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 11] = [
         Self::WorkflowRuns,
         Self::SignRequests,
         Self::Emails,
@@ -110,6 +115,8 @@ impl Meter {
         Self::RecordingMinutes,
         Self::CallMinutes,
         Self::AgentBrowserMinutes,
+        Self::WebhookDeliveries,
+        Self::SecretReads,
     ];
 
     /// The meter's key in `rust/catalogs/plan-limits.json`.
@@ -124,6 +131,8 @@ impl Meter {
             Self::RecordingMinutes => "recording_minutes",
             Self::CallMinutes => "call_minutes",
             Self::AgentBrowserMinutes => "agent_browser_minutes",
+            Self::WebhookDeliveries => "webhook_deliveries",
+            Self::SecretReads => "secret_reads",
         }
     }
 

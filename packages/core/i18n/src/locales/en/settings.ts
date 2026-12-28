@@ -896,10 +896,13 @@ export const settings = {
           recording_minutes: 'Meeting recording minutes',
           call_minutes: 'Call minutes',
           agent_browser_minutes: 'Agent browser minutes',
+          webhook_deliveries: 'Webhook deliveries',
+          secret_reads: 'Secret reads',
         },
         meterHints: {
           workflow_runs: 'including CRM sequences',
           call_minutes: 'in the app, incoming, and to numbers at the standard rate',
+          secret_reads: 'secrets revealed or exported from WeldPass projects',
         },
       },
       usageLimit: {

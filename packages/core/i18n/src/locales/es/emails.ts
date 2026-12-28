@@ -565,6 +565,8 @@ export const emails: Strings<typeof en> = {
       recording_minutes: 'minutos de grabación de reuniones',
       call_minutes: 'minutos de llamadas',
       agent_browser_minutes: 'minutos de navegador de los agentes',
+      webhook_deliveries: 'entregas de webhooks',
+      secret_reads: 'lecturas de secretos',
     },
     near: {
       subject: '"{workspace}" ha usado el 80 % de su asignación mensual de {meter}',

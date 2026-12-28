@@ -21,7 +21,7 @@ describe('meter words', () => {
     expect(meterLabel(t, 'emails')).toBe('Emails sent');
     expect(meterLabel(t, 'form_responses')).toBe('Form responses');
     expect(meterLabel(t, 'call_minutes')).toBe('Call minutes');
-    expect(meterLabel(t, 'secret_reads')).toBe('secret_reads');
+    expect(meterLabel(t, 'hosted_app_requests')).toBe('hosted_app_requests');
   });
 
   it('has a hint for some meters only', () => {

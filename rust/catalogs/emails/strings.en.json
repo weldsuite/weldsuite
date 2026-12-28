@@ -280,8 +280,10 @@
       "emails": "emails",
       "form_responses": "form responses",
       "recording_minutes": "meeting recording minutes",
+      "secret_reads": "secret reads",
       "sign_requests": "signature requests",
       "transcription_minutes": "meeting transcription minutes",
+      "webhook_deliveries": "webhook deliveries",
       "workflow_runs": "workflow runs"
     },
     "near": {

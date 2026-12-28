@@ -560,6 +560,8 @@ export const emails: Strings<typeof en> = {
       recording_minutes: 'opnameminuten van vergaderingen',
       call_minutes: 'belminuten',
       agent_browser_minutes: 'browserminuten van agents',
+      webhook_deliveries: 'webhookleveringen',
+      secret_reads: 'gelezen geheimen',
     },
     near: {
       subject: '"{workspace}" heeft 80% van de maandbundel {meter} gebruikt',

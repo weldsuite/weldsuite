@@ -12592,6 +12592,7 @@ dependencies = [
  "webauthn-rs",
  "weldsuite-auth",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-i18n",

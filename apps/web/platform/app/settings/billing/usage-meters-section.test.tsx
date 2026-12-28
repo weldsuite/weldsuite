@@ -79,11 +79,11 @@ describe('UsageMetersSection', () => {
       <UsageMetersSection
         period={period}
         allowances={allowances}
-        meters={[{ meter: 'secret_reads', used: 1, allowance: null, blocksCharged: 0, tokensCharged: 0, mode: 'shadow' }]}
+        meters={[{ meter: 'hosted_app_requests', used: 1, allowance: null, blocksCharged: 0, tokensCharged: 0, mode: 'shadow' }]}
       />,
     );
     const list = screen.getByRole('list');
-    expect(within(list).getByText('secret_reads')).toBeTruthy();
+    expect(within(list).getByText('hosted_app_requests')).toBeTruthy();
   });
 
   it('shows the empty and loading states', () => {

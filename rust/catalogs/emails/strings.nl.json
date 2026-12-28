@@ -280,8 +280,10 @@
       "emails": "e-mails",
       "form_responses": "formulierreacties",
       "recording_minutes": "opnameminuten van vergaderingen",
+      "secret_reads": "gelezen geheimen",
       "sign_requests": "handtekeningverzoeken",
       "transcription_minutes": "transcriptieminuten van vergaderingen",
+      "webhook_deliveries": "webhookleveringen",
       "workflow_runs": "workflowuitvoeringen"
     },
     "near": {

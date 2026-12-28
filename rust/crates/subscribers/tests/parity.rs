@@ -507,6 +507,10 @@ async fn webhooks_match_typescript() {
                 .execute(&master)
                 .await
                 .expect("clean the due index");
+            sqlx::query("delete from usage_meters where workspace_id = 'ws_fx'")
+                .execute(&master)
+                .await
+                .expect("clean the meters");
             Some(master)
         }
         Err(_) => None,
@@ -541,6 +545,15 @@ async fn webhooks_match_typescript() {
         .await
         .expect("due index");
         assert_eq!(due, Some(true));
+        // Every delivery counts for the plan's allowance.
+        let counted: Option<i64> = sqlx::query_scalar(
+            "select used from usage_meters where meter = 'webhook_deliveries' and workspace_id = 'ws_fx'",
+        )
+        .fetch_optional(master)
+        .await
+        .expect("meters");
+        let written = fixture["deliveries"].as_array().map_or(0, Vec::len);
+        assert_eq!(counted, i64::try_from(written).ok());
     }
 
     // The retry sweep, with every pending retry due now.

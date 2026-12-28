@@ -870,10 +870,13 @@ export const settings = {
         recording_minutes: 'Minutos de grabación de reuniones',
         call_minutes: 'Minutos de llamadas',
         agent_browser_minutes: 'Minutos de navegador de los agentes',
+        webhook_deliveries: 'Entregas de webhooks',
+        secret_reads: 'Lecturas de secretos',
       },
       meterHints: {
         workflow_runs: 'incluidas las secuencias de CRM',
         call_minutes: 'en la aplicación, entrantes y a números con la tarifa estándar',
+        secret_reads: 'secretos mostrados o exportados de proyectos de WeldPass',
       },
     },
     usageLimit: {

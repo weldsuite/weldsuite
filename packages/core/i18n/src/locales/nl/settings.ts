@@ -892,10 +892,13 @@ export const settings = {
           recording_minutes: 'Opnameminuten van vergaderingen',
           call_minutes: 'Belminuten',
           agent_browser_minutes: 'Browserminuten van agents',
+          webhook_deliveries: 'Webhookleveringen',
+          secret_reads: 'Geheimen gelezen',
         },
         meterHints: {
           workflow_runs: 'inclusief CRM-reeksen',
           call_minutes: 'in de app, inkomend en naar nummers tegen het standaardtarief',
+          secret_reads: 'geheimen getoond of geëxporteerd uit WeldPass-projecten',
         },
       },
       usageLimit: {
