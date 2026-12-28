@@ -9,6 +9,7 @@
  */
 
 import { LINE_BREAK, PARA } from '../model/chars';
+import { findTable } from '../editing/tables';
 import type { DocLayout } from './document-layout';
 import { cellContentOffset } from './table';
 import type { CellLayout, LineLayout, PageArea, ParaEntry, ParagraphLayout, PlacedItem, RunLayout, TableLayout } from './types';
@@ -424,6 +425,27 @@ export function selectionRects(dl: DocLayout, story: string, from: number, to: n
       });
     });
   }
+  return out;
+}
+
+/** Rectangles covering whole cells of a table (by their stories), one per cell and page it shows on. */
+export function tableCellRects(dl: DocLayout, tableId: string, stories: ReadonlySet<string>): SelectionRect[] {
+  const at = findTable(dl.doc, tableId);
+  const entry = at && entryAt(dl, at.story, at.pos);
+  const layout = entry?.layout;
+  if (!at || !entry || !layout) return [];
+  const out: SelectionRect[] = [];
+  layout.blocks.forEach((b, bi) => {
+    if (b.kind !== 'table' || b.table.id !== tableId) return;
+    for (const p of placedBlock(dl, at.story, entry, bi)) {
+      for (const cell of b.table.rows.flatMap((r) => r.cells)) {
+        const from = Math.max(cell.rowIndex, p.from);
+        const to = Math.min(cell.rowIndex + cell.rowSpan, p.to);
+        if (!stories.has(cell.story) || from >= to) continue;
+        out.push({ page: p.page, x: p.x + b.table.x + cell.x, y: p.y + rowsHeight(b.table, p.from, from), width: cell.width, height: rowsHeight(b.table, from, to) });
+      }
+    }
+  });
   return out;
 }
 

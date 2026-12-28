@@ -9,12 +9,12 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { format } from 'date-fns';
 import { Users } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrShift } from '@weldsuite/app-api-client/domains/weldhr';
 import { DEFAULT_HOUR_HEIGHT, formatHourLabel } from '@/app/weldcalendar/components/calendar-shared';
 import type { TimeFormat } from '@/app/weldcalendar/lib/calendar-format';
+import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import { cn } from '@/lib/utils';
 import { EmployeeAvatar, todayIso } from '../../components/shared';
 import {

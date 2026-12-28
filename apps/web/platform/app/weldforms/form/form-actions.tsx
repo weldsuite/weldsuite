@@ -73,8 +73,10 @@ export function FormActions() {
     }
   }
 
-  let publishLabel = tf.publish;
-  if (form.status === 'published') publishLabel = form.hasUnpublishedChanges ? tf.publishChanges : tf.published;
+  const published = form.status === 'published';
+  // With nothing to publish there is no button: the status beside the title already says it is published.
+  const upToDate = published && !form.hasUnpublishedChanges && !publish.isPending;
+  const publishLabel = published ? tf.publishChanges : tf.publish;
 
   return (
     <>
@@ -82,16 +84,13 @@ export function FormActions() {
         {tf.preview}
       </Button>
 
-      {form.status === 'closed' ? (
+      {form.status === 'closed' && (
         <Button size="sm" onClick={() => void onReopen()} disabled={!canPublish || reopen.isPending}>
           {tf.reopen}
         </Button>
-      ) : (
-        <Button
-          size="sm"
-          onClick={() => void onPublish()}
-          disabled={!canPublish || publish.isPending || (form.status === 'published' && !form.hasUnpublishedChanges)}
-        >
+      )}
+      {form.status !== 'closed' && !upToDate && (
+        <Button size="sm" onClick={() => void onPublish()} disabled={!canPublish || publish.isPending}>
           {publish.isPending ? tf.publishing : publishLabel}
         </Button>
       )}

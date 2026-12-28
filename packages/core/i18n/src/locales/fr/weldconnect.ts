@@ -8,10 +8,10 @@ export const weldconnect = {
     loadError: 'Échec du chargement des données du tableau de bord. Veuillez réessayer.',
     retry: 'Réessayer',
     periods: {
-      today: 'Aujourd’hui',
-      weekly: 'Cette semaine',
-      monthly: 'Ce mois-ci',
-      yearly: 'Cette année',
+      today: 'Dernières 24 heures',
+      weekly: '7 derniers jours',
+      monthly: '30 derniers jours',
+      yearly: '12 derniers mois',
     },
     figures: {
       activeWorkflows: 'Workflows actifs',
@@ -560,9 +560,9 @@ export const weldconnect = {
   variables: {
     title: 'Variables et secrets',
     description: 'Gérez les variables de workflow et les secrets chiffrés',
-    createVariable: 'Créer une variable',
+    createVariable: 'Nouvelle variable',
     noVariables: 'Aucune variable trouvée',
-    noVariablesDescription: 'Cliquez sur « Créer une variable » pour en ajouter une',
+    noVariablesDescription: 'Cliquez sur « Nouvelle variable » pour en ajouter une',
     searchPlaceholder: 'Rechercher des variables...',
     clear: 'Effacer',
     allVariables: 'Toutes les variables',
@@ -603,7 +603,7 @@ export const weldconnect = {
       deleteFailed: 'Échec de la suppression de la variable',
     },
     dialog: {
-      createTitle: 'Créer une variable',
+      createTitle: 'Nouvelle variable',
       editTitle: 'Modifier la variable : {name}',
       createDescription: 'Créez une nouvelle variable ou un nouveau secret à utiliser dans les workflows.',
       editDescription: 'Mettez à jour le nom, la valeur ou la description de la variable. Remarque : la portée ne peut plus être modifiée après la création.',
@@ -897,7 +897,7 @@ export const weldconnect = {
     noResultsDescription: 'Essayez de modifier votre recherche ou vos filtres.',
   },
   analytics: {
-    title: 'Tableau de bord analytique',
+    title: 'Analytique',
     subtitle: 'Indicateurs de performance des workflows et analyses des exécutions. Les exécutions de test ne sont pas comptabilisées.',
     errorLog: {
       title: 'Journal des erreurs',
@@ -1839,6 +1839,8 @@ export const weldconnect = {
       workflowDetails: 'Détails du workflow',
       checklist: 'Liste de contrôle',
       checklistDescription: 'Assurez-vous que tous les problèmes sont résolus avant de publier',
+      sequenceChecklistDescription: 'Assurez-vous que tous les problèmes sont résolus avant de lancer',
+      noStepsYet: 'Il n\'y a pas encore d\'étapes. Ajoutez la première étape.',
       selectTrigger: 'Sélectionner un déclencheur',
       triggerBadge: 'Déclencheur',
       triggerNeedsConfig: 'Ce déclencheur doit encore être configuré',
@@ -1848,6 +1850,7 @@ export const weldconnect = {
       helpfulResources: 'Ressources utiles',
       documentation: 'Documentation',
       documentationHint: 'Découvrez comment configurer des workflows',
+      sequenceDocumentationHint: 'Découvrez comment configurer des séquences',
     },
     subAgentDialog: {
       addSubAgent: 'Ajouter un sous-agent',

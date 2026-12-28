@@ -130,7 +130,7 @@ function ChatMessageTimestamp({ message }: Readonly<{ message: ChatMessage }>) {
           ? "text-gray-700 dark:text-gray-700"
           : "text-gray-500 dark:text-muted-foreground"
       )}>
-        {format(new Date(message.timestamp), 'h:mm a')}
+        {formatLocalized(new Date(message.timestamp), 'p')}
       </span>
       {message.sender === 'agent' && (
         <CheckCheck className="w-4 h-4 text-gray-700" />
@@ -1072,7 +1072,7 @@ function TicketSidebar({
               )}
               {isFieldVisible('created') && <SidebarFieldRow icon={CalendarDays} label={tp.fieldCreated}>
                 <span className="text-[13px] text-foreground tabular-nums h-8 flex items-center px-2 -mx-2">
-                  {format(new Date(ticket.date || new Date()), 'MMM d, h:mm a')}
+                  {formatLocalized(new Date(ticket.date || new Date()), 'MMM d, p')}
                 </span>
               </SidebarFieldRow>}
             </div>

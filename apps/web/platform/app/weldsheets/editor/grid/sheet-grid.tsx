@@ -907,9 +907,11 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels,
   // -------------------------------------------------------------------------
 
   const placeCaret = (pos: number) => {
+    const text = controller.editing?.text;
     requestAnimationFrame(() => {
       const el = activeInput();
-      if (!el) return;
+      // Typed on in the meantime (a barcode scanner, a fast typist): the caret is where it should be.
+      if (!el || controller.editing?.text !== text) return;
       el.setSelectionRange(pos, pos);
       setCaret(pos);
     });

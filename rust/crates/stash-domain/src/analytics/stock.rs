@@ -5,7 +5,7 @@
 
 use async_trait::async_trait;
 use sea_orm::prelude::BigDecimal;
-use sea_orm::sea_query::{Expr, Func};
+use sea_orm::sea_query::Expr;
 use sea_orm::{
     ColumnTrait, EntityTrait, ExprTrait, JoinType, QueryFilter, QuerySelect, RelationDef, Select,
 };
@@ -25,10 +25,6 @@ const DIMENSIONS: &[&str] = &["warehouse"];
 
 /// A state metric's filter: one warehouse.
 const FILTERS: &[&str] = &["warehouseId"];
-
-/// The low-stock level of a product that sets none (`bucket_filters` of
-/// `GET /api/inventory`).
-const DEFAULT_LOW_STOCK: i32 = 5;
 
 /// The currency of a workspace that set none.
 const DEFAULT_CURRENCY: &str = "EUR";
@@ -89,17 +85,18 @@ fn lines(query: &MetricQuery<'_>) -> Select<Entity> {
 
 /// The stock lines at or below their low-stock level: exactly the rule of
 /// `bucket_filters` in the module's inventory list (`lowStockOnly=true`),
-/// a left join on the product, 5 where it sets none.
+/// a left join on the product; one without a level is never low.
 fn low_lines(query: &MetricQuery<'_>) -> Select<Entity> {
     lines(query)
         .join(
             JoinType::LeftJoin,
             join::<products::Entity>(Column::ProductId, products::Column::Id),
         )
-        .filter(Column::QuantityOnHand.into_expr().lte(Func::coalesce([
-            products::Column::LowStockThreshold.into_expr(),
-            Expr::val(DEFAULT_LOW_STOCK),
-        ])))
+        .filter(
+            Column::QuantityOnHand
+                .into_expr()
+                .lte(products::Column::LowStockThreshold.into_expr()),
+        )
 }
 
 /// The SQL of a dimension's key; `None` for one the state metrics don't
@@ -287,9 +284,7 @@ mod tests {
             "{sql}"
         );
         assert!(
-            sql.contains(
-                "\"quantity_on_hand\" <= COALESCE(\"products\".\"low_stock_threshold\", 5)"
-            ),
+            sql.contains("\"quantity_on_hand\" <= \"products\".\"low_stock_threshold\""),
             "{sql}"
         );
         assert_eq!(STOCK_VALUE.kind, MetricKind::Money);

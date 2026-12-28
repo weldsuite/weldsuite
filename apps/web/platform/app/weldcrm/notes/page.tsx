@@ -1,4 +1,5 @@
 
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useMemo } from 'react';
 import { useUser } from '@/lib/auth';
 import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
@@ -58,7 +59,7 @@ function resolveRecord(activity: NoteActivity): {
 export default function NotesPage() {
   const { user } = useUser();
   const selfAvatar = useCurrentUserAvatar();
-  const { data, isPending } = useNotes({ limit: 100 });
+  const { data, isPending, isError, refetch } = useNotes({ limit: 100 });
   const { data: membersData } = useWorkspaceMembers(1, 100);
 
   // Lookup by Clerk user ID. Falls back to workspace_members row ID for
@@ -118,6 +119,13 @@ export default function NotesPage() {
   // still restoring after a reload the query is idle (`isLoading` false) with
   // no data, and NotesView snapshots `initialNotes`, so it would stay empty.
   if (isPending) return <CrmNotesSkeleton />;
+  if (isError && !data) {
+    return (
+      <div className="p-6">
+        <ErrorState onRetry={() => void refetch()} />
+      </div>
+    );
+  }
 
   return (
     <div className="h-full overflow-y-auto">

@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from '@/lib/router';
 import {
   Globe,
-  AlertTriangle,
   Trash2,
   Copy,
   ExternalLink,
@@ -58,7 +57,6 @@ import { getLocale } from '@weldsuite/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import {
   isExternalDomainRegistrar,
-  publicDomainRegistrar,
   type Domain,
   type ContactInput,
 } from '@weldsuite/core-api-client/schemas/domains';
@@ -85,6 +83,16 @@ import { RemoveDomainDialog } from '@/app/weldhost/components/remove-domain-dial
 import { canRemoveDomain } from '@/app/weldhost/lib/domain-removal';
 import { RenewDomainDialog } from '@/app/weldhost/components/renew-domain-dialog';
 import { canRenewDomain } from '@/app/weldhost/lib/domain-renewal';
+import {
+  daysUntilExpiry,
+  expiredLabel,
+  isDomainExpired,
+  lockReasonText,
+  registrarInSentence,
+  registrarLabel,
+  zoneStatusLabel,
+} from '@/app/weldhost/lib/domain-text';
+import { DomainExpiryNotice } from '@/app/weldhost/components/domain-expiry-notice';
 import { isFeatureAvailable } from '@/lib/edition';
 
 type DomainContact = Partial<ContactInput>;
@@ -383,7 +391,7 @@ export function DomainDetailContent({
     const managedByWeldReach = isManagedByWeldReach(record);
     const locked = locks.length > 0 || managedByWeldReach;
     // The mail records of a domain connected to WeldReach are read-only like a lock.
-    const lockReasons = managedByWeldReach ? [tw.recordManagedHint] : locks.map((l) => l.reason);
+    const lockReasons = managedByWeldReach ? [tw.recordManagedHint] : locks.map((l) => lockReasonText(l, t.host));
     const lockTooltip = lockReasons.join('\n\n');
     // Locks are system-managed only (added when other modules depend on the
     // record). Users can never lock or unlock from the UI — they only see
@@ -507,6 +515,7 @@ export function DomainDetailContent({
     handleDeleteRecord,
     copyToClipboard,
     td,
+    t.host,
     tw,
   ]);
 
@@ -778,14 +787,14 @@ export function DomainDetailContent({
                             <p className="text-sm text-muted-foreground">
                               {isExternalDomain
                                 ? td.nameserversExternal
-                                    .replace('{registrar}', domain.registrar || 'your registrar')
+                                    .replace('{registrar}', registrarInSentence(domain.registrar, t.host))
                                     .replace('{domain}', domainName)
                                 : td.nameserversAuthoritative}
                             </p>
                             {zoneStatus && (
                               <p className="text-xs text-muted-foreground mt-1">
                                 {td.zoneStatus}{' '}
-                                <span className="font-medium capitalize">{zoneStatus}</span>
+                                <span className="font-medium">{zoneStatusLabel(zoneStatus, t.host)}</span>
                                 {zoneStatus === 'pending' && ` ${td.zonePending}`}
                               </p>
                             )}
@@ -847,18 +856,12 @@ export function DomainDetailContent({
                     />
                   </div>
 
-                  {!isExternalDomain && !autoRenew && !toggleAutoRenewMutation.isPending && domain.expiresAt && (
-                    <div className="p-4 rounded-lg border border-yellow-200 bg-yellow-50">
-                      <div className="flex gap-3">
-                        <AlertTriangle className="h-5 w-5 text-yellow-600 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-medium text-yellow-900">{td.autoRenewalDisabledTitle}</p>
-                          <p className="text-sm text-yellow-800 mt-1">
-                            {td.autoRenewalDisabledDescription.replace('{date}', new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale())))}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                  {!isExternalDomain && !toggleAutoRenewMutation.isPending && (
+                    <DomainExpiryNotice
+                      domain={domain}
+                      autoRenew={autoRenew}
+                      onRenew={canRenew ? () => setRenewOpen(true) : undefined}
+                    />
                   )}
                 </div>
               )}
@@ -899,11 +902,6 @@ function fmtDate(value: string | undefined | null): string {
   if (!value) return '—';
   // The app's language, as the domain list and the rest of WeldSuite use; not the browser's.
   return new Date(value).toLocaleDateString(getIntlLocale(getLocale()), { year: 'numeric', month: 'short', day: 'numeric' });
-}
-
-function daysUntil(value: string | undefined | null): number | null {
-  if (!value) return null;
-  return Math.floor((new Date(value).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 }
 
 type StatusKind = 'ok' | 'warn' | 'err' | 'muted';
@@ -954,7 +952,7 @@ function DomainSidebarDetails({
   const { data: certificates } = useDomainCertificates(domain.id);
 
   const fullDomain = domain.fullDomain || `${domain.name}.${domain.tld}`;
-  const days = daysUntil(domain.expiresAt);
+  const days = daysUntilExpiry(domain.expiresAt);
   const statusKind = domainStatusKind(domain.status);
   // Its own registrar renews and locks an external domain, not WeldSuite.
   const isExternal = isExternalDomainRegistrar(domain.registrar);
@@ -966,8 +964,8 @@ function DomainSidebarDetails({
 
   let expiryBadge: React.ReactNode = null;
   if (days !== null) {
-    if (days < 0) {
-      expiryBadge = <StatusPill kind="err">{td.expiredDaysAgo.replace('{days}', String(Math.abs(days)))}</StatusPill>;
+    if (isDomainExpired({ expiresAt: domain.expiresAt })) {
+      expiryBadge = <StatusPill kind="err">{expiredLabel(days, t.host)}</StatusPill>;
     } else if (days < 30) {
       expiryBadge = <StatusPill kind="warn">{td.daysLeft.replace('{days}', String(days))}</StatusPill>;
     } else {
@@ -1006,7 +1004,7 @@ function DomainSidebarDetails({
         </div>
         <div className="flex items-center gap-3">
           <Building2 className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm text-foreground">{publicDomainRegistrar(domain.registrar)}</span>
+          <span className="text-sm text-foreground">{registrarLabel(domain.registrar, t.host)}</span>
         </div>
       </div>
 
@@ -1015,7 +1013,7 @@ function DomainSidebarDetails({
         <h3 className="text-sm font-medium text-foreground">{td.statusSection}</h3>
         <div className="flex items-center gap-3">
           <CircleDot className="h-4 w-4 text-muted-foreground" />
-          <StatusPill kind={statusKind}>{domain.status}</StatusPill>
+          <StatusPill kind={statusKind}>{t.host.domainsList[(statusPill[domain.status] ?? statusPill.active).labelKey]}</StatusPill>
         </div>
         {days !== null && (
           <div className="flex items-center gap-3">
@@ -1026,7 +1024,7 @@ function DomainSidebarDetails({
         {dnsZone?.status && (
           <div className="flex items-start gap-3">
             <span className="text-sm text-muted-foreground w-24 flex-shrink-0">{td.zone}</span>
-            <span className="text-sm text-foreground capitalize">{dnsZone.status}</span>
+            <span className="text-sm text-foreground">{zoneStatusLabel(dnsZone.status, t.host)}</span>
           </div>
         )}
         {dnsZone?.provider && (

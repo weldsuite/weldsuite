@@ -85,7 +85,7 @@ describe('WeldCommerce overview', () => {
 
     expect(screen.getByText('Revenue, last 30 days')).toBeTruthy();
     expect(screen.getByText('7 orders')).toBeTruthy();
-    expect(screen.getByText('1 orders')).toBeTruthy();
+    expect(screen.getByText('1 order')).toBeTruthy();
 
     expect(screen.getByText('Recent orders')).toBeTruthy();
     expect(screen.getByText('1001')).toBeTruthy();

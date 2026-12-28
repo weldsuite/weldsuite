@@ -78,6 +78,29 @@ export function touchesMarquee(b: BoxLike, m: Box): boolean {
   return o.x <= m.x + m.w && o.x + o.w >= m.x && o.y <= m.y + m.h && o.y + o.h >= m.y;
 }
 
+/** An element's box. */
+export interface PlacedBox extends BoxLike {
+  id: string;
+}
+
+/**
+ * Boxes inside `from`, placed the same way inside `to`. A box on its side
+ * (turned a quarter) takes the width's change in its height, and the other
+ * way round; its own turn stays.
+ */
+export function scaleBoxes(boxes: readonly PlacedBox[], from: Box, to: Box): (Box & { id: string })[] {
+  const sx = from.w > 0 ? to.w / from.w : 1;
+  const sy = from.h > 0 ? to.h / from.h : 1;
+  return boxes.map((b) => {
+    const [cx, cy] = center(b);
+    const turn = Math.abs(b.rotation ?? 0) % 180;
+    const onSide = turn > 45 && turn < 135;
+    const w = b.w * (onSide ? sy : sx);
+    const h = b.h * (onSide ? sx : sy);
+    return { id: b.id, x: to.x + (cx - from.x) * sx - w / 2, y: to.y + (cy - from.y) * sy - h / 2, w, h };
+  });
+}
+
 export function normalizeBox(ax: number, ay: number, bx: number, by: number): Box {
   return { x: Math.min(ax, bx), y: Math.min(ay, by), w: Math.abs(bx - ax), h: Math.abs(by - ay) };
 }

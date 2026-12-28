@@ -9,7 +9,7 @@ import type { SoftTone } from '@weldsuite/ui/components/soft-badge';
 import type { ApprovalActor } from '@/hooks/queries/use-commerce-orders-queries';
 import type { Buyer, BuyerInput, BuyerPatch, BuyerRole, BuyerStatus } from '@/hooks/queries/use-commerce-buyers-queries';
 import { getTranslations } from '@/lib/i18n';
-import { amountText } from './order-form';
+import { amountText } from './amount';
 import { apiErrorInfo } from './orders';
 import { fromCents, toCents } from './payments';
 

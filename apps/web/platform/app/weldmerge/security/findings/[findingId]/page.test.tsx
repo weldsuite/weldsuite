@@ -29,6 +29,7 @@ vi.mock('@/lib/router', () => ({
   useRouter: () => state.router,
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@weldsuite/permissions/react', () => ({
   useCan: (key: string) => (key === 'merge_security:triage' ? state.can.triage : state.can.issues),
 }));
@@ -292,7 +293,7 @@ describe('WeldMergeFindingPage', () => {
     });
     expect(screen.getByText(/Dismissed as accepted risk · Until .* · Triaged /)).toBeTruthy();
     expect(screen.getByText(`${td.note}: We accept it`)).toBeTruthy();
-    expect(screen.getByText(/^Fixed [0-9]/)).toBeTruthy();
+    expect(screen.getByText(/^Fixed [A-Z][a-z]{2} \d+, \d{4}/)).toBeTruthy();
     expect(screen.queryByText(/^Fix by /)).toBeNull();
     expect(screen.queryByText(td.secretNoticeTitle)).toBeNull();
 

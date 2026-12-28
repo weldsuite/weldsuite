@@ -44,7 +44,7 @@ export function MarkOrderedDialog({
           <DialogTitle>{t.title}</DialogTitle>
           <DialogDescription>{t.description}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid items-start gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="mo-order-date">{t.orderDate}</Label>
             <Input id="mo-order-date" type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} />

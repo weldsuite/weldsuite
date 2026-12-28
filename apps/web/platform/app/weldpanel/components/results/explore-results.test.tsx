@@ -2,13 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
-import type { PanelFunnelSpec } from '@weldsuite/app-api-client/schemas/weldpanel-query';
-import { makeFunnelResult, makeRetentionResult, makeTrendsResult } from '../../analytics-fixtures';
+import type { PanelFunnelSpec, PanelStickinessResult } from '@weldsuite/app-api-client/schemas/weldpanel-query';
+import { makeFunnelResult, makeRetentionResult, makeTrendsResult, makeWebResult } from '../../analytics-fixtures';
 import { makeCorrelationResult } from '../../explore-fixtures';
 import { parseBucketEdges, completeBreakdowns } from '../breakdown-picker';
 import { CorrelationResultView, correlationRecordingsSearch } from './correlation-result';
 import { FunnelResultView } from './funnel-result';
 import { RetentionResultView, retentionCurve } from './retention-result';
+import { StickinessResultView } from './stickiness-result';
+import { WebKpis } from './web-result';
 import { TrendsResultView, trendLines, trendsSeriesLabel } from './trends-result';
 import { formatVital } from './vitals-result';
 
@@ -121,5 +123,30 @@ describe('helpers', () => {
     expect(parseBucketEdges('a')).toBeNull();
     expect(completeBreakdowns([{ source: 'event', key: '' }, { source: 'column', field: 'country' }])).toEqual([{ source: 'column', field: 'country' }]);
     expect(completeBreakdowns([{ source: 'event', key: 'amount', bucket: { kind: 'custom', edges: [] } }])).toBeUndefined();
+  });
+});
+
+describe('StickinessResultView', () => {
+  const result = (count: number) =>
+    ({
+      measure: 'active',
+      interval: 'day',
+      total: 10,
+      buckets: Array.from({ length: count }, (_, i) => ({ label: String(i + 1), count: 1, share: 0.1 })),
+    }) as unknown as PanelStickinessResult;
+  /** The labels under the bars: the chart hides them from assistive tech, which gets a table. */
+  const labels = (container: HTMLElement) => [...container.querySelectorAll('span.whitespace-nowrap')].map((el) => el.textContent);
+
+  it('labels every bar of a short range and every fifth of a long one', () => {
+    expect(labels(render(<StickinessResultView result={result(7)} compact />).container)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+    expect(labels(render(<StickinessResultView result={result(30)} compact />).container)).toEqual(['1', '5', '10', '15', '20', '25', '30']);
+  });
+});
+
+describe('WebKpis', () => {
+  it('shows a lower bounce rate as an improvement', () => {
+    render(<WebKpis result={makeWebResult()} />);
+    // 45% to 42%.
+    expect(screen.getByText('−6.7%', { normalizer: (text) => text.replace('-', '−') }).className).toContain('emerald');
   });
 });

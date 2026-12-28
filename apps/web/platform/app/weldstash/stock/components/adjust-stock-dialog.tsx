@@ -96,7 +96,7 @@ export function AdjustStockDialog({
               <p className="text-xs text-destructive">{form.formState.errors.warehouseId.message}</p>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="delta">{t.weldstash.stock.labelQuantityChange}</Label>
               <Input id="delta" type="number" step="1" {...form.register('delta', { valueAsNumber: true })} />

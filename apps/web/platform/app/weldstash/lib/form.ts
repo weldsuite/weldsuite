@@ -26,9 +26,9 @@ export const optionalNumber = {
   setValueAs: (v: unknown) => (v === '' || v == null ? undefined : Number(v)),
 };
 
-/** `register` options for a currency code input: trimmed, upper case, blank is "not given". */
-export const currencyInput = {
-  setValueAs: (v: unknown) => (typeof v === 'string' ? v.trim().toUpperCase() || undefined : v),
+/** `register` options for a number that can be taken away: blank is null, which the API stores as "none". */
+export const clearableNumber = {
+  setValueAs: (v: unknown) => (v === '' || v == null ? null : Number(v)),
 };
 
 /** An ISO 4217 code as the forms take it (the inputs upper-case what is typed). */

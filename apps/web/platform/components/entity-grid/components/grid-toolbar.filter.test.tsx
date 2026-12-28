@@ -173,3 +173,24 @@ describe('GridToolbar export', () => {
     expect(onExportCSV.mock.calls[0]![0].filterFields).toEqual([]);
   });
 });
+
+describe('hiding the column a filter is on', () => {
+  it('keeps the name and the value of the filter, and offers to show every column again', async () => {
+    renderToolbar();
+    await addStatusFilter();
+    fireEvent.click(within(await findValueList()).getByText('Active'));
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /viewSettings/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Status' }));
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('button', { name: 'Active' })).toBeInTheDocument();
+    expect(screen.getByText('Status')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /viewSettings/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'sweep.entities.showAllFields' }));
+    await user.click(screen.getByRole('button', { name: /viewSettings/ }));
+    await screen.findByRole('menuitem', { name: 'Status' });
+    expect(screen.queryByRole('menuitem', { name: 'sweep.entities.showAllFields' })).not.toBeInTheDocument();
+  });
+});

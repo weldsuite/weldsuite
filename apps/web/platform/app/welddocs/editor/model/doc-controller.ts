@@ -57,6 +57,7 @@ import {
   selectionRange,
   sectionAt,
   selectionRects,
+  tableCellRects,
   setLink,
   setResolved,
   setSectionAt,
@@ -75,6 +76,7 @@ import {
   updateToc,
   wordAt,
   type Affinity,
+  type CellRect,
   type CommentText,
   type DocPeer,
   type DocPresence,
@@ -102,7 +104,8 @@ import {
   type TextStylePatch,
 } from '@weldsuite/docs-engine';
 import { zoomBesideCards } from './canvas-layout';
-import { copyFragment, readClipboard, type ClipboardPayload } from './clipboard';
+import { cellRangeBetween, cellStories, cellsContent, rangeRect, wholeCell, type CellRange } from './cell-range';
+import { copyContent, copyFragment, readClipboard, type ClipboardPayload } from './clipboard';
 import { leaveCell, moveToCell } from './table-actions';
 
 /** Editing, suggesting (edits become suggestions), or viewing (no edits, by choice). */
@@ -156,6 +159,8 @@ export class DocController {
   layout: DocLayout;
   pages: PageLayout[] = [];
   selection: DocSelection = caretAt(BODY, 0);
+  /** Cells of a table selected together (dragged over, or Shift-clicked); `selection` is then where the drag started. */
+  private cellRange: CellRange | null = null;
   /** Which line a caret at a soft wrap belongs to. */
   affinity: Affinity = 'forward';
   /** Formatting toggled with a caret (Ctrl+B with nothing selected): applies to what is typed next. */
@@ -375,6 +380,7 @@ export class DocController {
       }
     }
     this.selection = this.clampSelection(mapSelection(this.selection, op));
+    if (!this.selectedCells()) this.cellRange = null;
     this.layout.stale();
     this.relayout();
   }
@@ -385,7 +391,7 @@ export class DocController {
     this.layout = new DocLayout(doc, { measurer: this.options.measurer ?? browserMeasurer() });
     this.undoStack = [];
     this.redoStack = [];
-    this.selection = this.clampSelection(this.selection);
+    this.setSelectionQuietly(this.clampSelection(this.selection));
     this.relayout();
   }
 
@@ -441,6 +447,60 @@ export class DocController {
 
   private setSelectionQuietly(sel: DocSelection): void {
     this.selection = sel;
+    this.cellRange = null;
+  }
+
+  /** The cells selected together, and their table; null when text (or a caret in one cell) is. */
+  selectedCells(): { table: string; rect: CellRect } | null {
+    const rect = this.cellRange && rangeRect(this.doc, this.cellRange);
+    return rect ? { table: this.cellRange!.table, rect } : null;
+  }
+
+  /** Something is selected: text, or cells of a table. */
+  get hasSelection(): boolean {
+    return !!this.selectedCells() || !isCollapsed(this.selection);
+  }
+
+  /** What formatting is for: the selection, or everything in each selected cell. */
+  private targets(): DocSelection[] {
+    const cells = this.selectedCells();
+    return cells ? cellStories(this.doc, cells.table, cells.rect).map((story) => wholeCell(this.doc, story)) : [this.selection];
+  }
+
+  /** The selection the toolbar describes: the first selected cell with text in it, or the selection itself. */
+  private get described(): DocSelection {
+    const targets = this.targets();
+    return targets.find((sel) => !isCollapsed(sel)) ?? targets[0] ?? this.selection;
+  }
+
+  /** Applies an edit to every target, as one step; selected cells stay selected. */
+  private applyToTargets(edit: (sel: DocSelection) => Op, options: { keepPending?: boolean } = {}): void {
+    const range = this.cellRange;
+    this.apply(batch(this.targets().map(edit)), options);
+    this.cellRange = range;
+    if (range) this.emit();
+  }
+
+  /** Selects the cells from the one the selection is in to the one of `story`; false when that is not another cell of the table. */
+  private selectCellsTo(story: string): boolean {
+    const range = cellRangeBetween(this.doc, this.selection.story, story);
+    if (!range) return false;
+    const { anchor } = this.selection;
+    this.setSelection({ story: this.selection.story, anchor, head: anchor });
+    this.cellRange = range;
+    this.emit();
+    return true;
+  }
+
+  /** Empties the selected cells (Delete); false when none are selected together. */
+  private emptyCells(typing = false): boolean {
+    const cells = this.selectedCells();
+    if (!cells) return false;
+    const targets = this.targets().filter((sel) => !isCollapsed(sel));
+    const op = batch(targets.map((sel) => (this.suggesting ? suggestDelete(this.doc, sel, this.reviewer, -1) : deleteSelection(this.doc, sel)).op));
+    const first = cellStories(this.doc, cells.table, cells.rect)[0];
+    this.apply({ op, selection: first ? caretAt(first, 0) : this.selection }, { typing });
+    return true;
   }
 
   private clampSelection(sel: DocSelection): DocSelection {
@@ -585,6 +645,7 @@ export class DocController {
       this.setSelection({ story: hit.story, anchor: this.selection.anchor, head: hit.pos }, hit.affinity);
       return;
     }
+    if (options.extend && this.selectCellsTo(hit.story)) return;
     if (options.detail === 2) {
       const w = wordAt(story, hit.pos);
       this.setSelection({ story: hit.story, anchor: w.from, head: w.to });
@@ -598,11 +659,15 @@ export class DocController {
     this.setSelection(caretAt(hit.story, hit.pos), hit.affinity);
   }
 
-  /** Dragging with the button down extends the selection (within the story it started in). */
+  /** Dragging with the button down extends the selection: within the story it started in, or over the cells of its table. */
   dragTo(page: number, x: number, y: number): void {
     const hit = hitTest(this.layout, page, x, y);
-    if (!hit || hit.story !== this.selection.story) return;
-    if (hit.pos === this.selection.head) return;
+    if (!hit) return;
+    if (hit.story !== this.selection.story) {
+      this.selectCellsTo(hit.story);
+      return;
+    }
+    if (hit.pos === this.selection.head && !this.cellRange) return;
     this.setSelection({ story: hit.story, anchor: this.selection.anchor, head: hit.pos }, hit.affinity);
   }
 
@@ -648,11 +713,14 @@ export class DocController {
 
   type(text: string): void {
     this.lastTyped = Date.now();
+    // One undo step with the first character typed over the cells.
+    this.emptyCells(true);
     if (this.suggesting) this.apply(suggestText(this.doc, this.selection, text, this.reviewer, this.pending), { typing: true });
     else this.apply(insertText(this.doc, this.selection, text, this.pending), { typing: true });
   }
 
   backspace(word = false): void {
+    if (this.emptyCells()) return;
     const unit = word ? 'word' : 'char';
     const edit = this.suggesting ? suggestDeleteChar(this.doc, this.selection, this.reviewer, -1) : deleteBackward(this.doc, this.selection, unit);
     if (isNoop(edit.op)) this.setSelection(edit.selection);
@@ -660,6 +728,7 @@ export class DocController {
   }
 
   deleteForward(word = false): void {
+    if (this.emptyCells()) return;
     const unit = word ? 'word' : 'char';
     const edit = this.suggesting ? suggestDeleteChar(this.doc, this.selection, this.reviewer, 1) : deleteForward(this.doc, this.selection, unit);
     if (isNoop(edit.op)) this.setSelection(edit.selection);
@@ -706,19 +775,21 @@ export class DocController {
 
   /** The resolved formatting at the caret (for the toolbar). */
   textStyle(): TextStyle & { font: string; size: number } {
-    return resolvedStyleAt(this.doc, this.selection, this.pending);
+    return resolvedStyleAt(this.doc, this.described, this.pending);
   }
 
   paragraph(): ParaProps {
-    return resolvedParagraphAt(this.doc, this.selection);
+    return resolvedParagraphAt(this.doc, this.described);
   }
 
   paragraphStyle(): string | null {
-    return commonParagraphStyle(this.doc, this.selection);
+    return commonParagraphStyle(this.doc, this.described);
   }
 
   isActive(key: 'bold' | 'italic' | 'underline' | 'strike' | 'smallCaps' | 'allCaps'): boolean {
-    return allHave(this.doc, this.selection, key, this.pending);
+    const filled = this.targets().filter((sel) => !isCollapsed(sel));
+    if (!this.selectedCells() || !filled.length) return allHave(this.doc, this.selection, key, this.pending);
+    return filled.every((sel) => allHave(this.doc, sel, key, null));
   }
 
   toggle(key: 'bold' | 'italic' | 'underline' | 'strike'): void {
@@ -734,18 +805,18 @@ export class DocController {
   /** Character formatting: the selection, or what is typed next at a caret. */
   setTextStyle(patch: TextStylePatch): void {
     if (this.readOnly) return;
-    if (isCollapsed(this.selection)) {
+    if (!this.hasSelection) {
       const next: Record<string, unknown> = { ...this.pending };
       for (const [k, v] of Object.entries(patch)) next[k] = v === null ? undefined : v;
       this.pending = next as TextStyle;
       this.emit();
       return;
     }
-    this.apply(formatText(this.selection, patch));
+    this.applyToTargets((sel) => formatText(sel, patch));
   }
 
   setParagraph(patch: ParaPatch): void {
-    this.apply(formatParagraphs(this.doc, this.selection, patch), { keepPending: true });
+    this.applyToTargets((sel) => formatParagraphs(this.doc, sel, patch), { keepPending: true });
   }
 
   setParagraphStyle(style: string): void {
@@ -753,16 +824,16 @@ export class DocController {
   }
 
   toggleList(kind: ListKind): void {
-    this.apply(toggleList(this.doc, this.selection, kind));
+    this.applyToTargets((sel) => toggleList(this.doc, sel, kind));
   }
 
   indent(delta: 1 | -1): void {
-    this.apply(indent(this.doc, this.selection, delta));
+    this.applyToTargets((sel) => indent(this.doc, sel, delta));
   }
 
   clearFormatting(): void {
     this.pending = null;
-    this.apply(clearFormatting(this.doc, this.selection));
+    this.applyToTargets((sel) => clearFormatting(this.doc, sel));
   }
 
   /** The link under a point of a page, if there is one. */
@@ -927,6 +998,11 @@ export class DocController {
   // ---------------------------------------------------------------- clipboard
 
   copy(): ClipboardPayload | null {
+    const cells = this.selectedCells();
+    if (cells) {
+      const content = cellsContent(this.doc, cells.table, cells.rect);
+      return content && copyContent(this.doc, content);
+    }
     if (isCollapsed(this.selection)) return null;
     const { from, to } = selectionRange(this.selection);
     return copyFragment(this.doc, this.selection.story, from, to);
@@ -934,7 +1010,7 @@ export class DocController {
 
   cut(): ClipboardPayload | null {
     const payload = this.copy();
-    if (payload && !this.readOnly) this.apply(this.suggesting ? suggestDelete(this.doc, this.selection, this.reviewer, -1) : deleteSelection(this.doc, this.selection));
+    if (payload && !this.readOnly && !this.emptyCells()) this.apply(this.suggesting ? suggestDelete(this.doc, this.selection, this.reviewer, -1) : deleteSelection(this.doc, this.selection));
     return payload;
   }
 
@@ -1166,6 +1242,14 @@ export class DocController {
   // ---------------------------------------------------------------- information
 
   stats(selectionOnly = false): DocumentStats {
+    const cells = this.selectedCells();
+    if (selectionOnly && cells) {
+      return textStats(
+        cellStories(this.doc, cells.table, cells.rect)
+          .map((story) => textWithTables(this.doc, story, 0, this.doc.stories.get(story)!.length))
+          .join(''),
+      );
+    }
     if (selectionOnly && !isCollapsed(this.selection)) {
       const { from, to } = selectionRange(this.selection);
       return textStats(textWithTables(this.doc, this.selection.story, from, to));
@@ -1195,6 +1279,8 @@ export class DocController {
   }
 
   selectionRects() {
+    const cells = this.selectedCells();
+    if (cells) return tableCellRects(this.layout, cells.table, new Set(cellStories(this.doc, cells.table, cells.rect)));
     const { from, to } = selectionRange(this.selection);
     return selectionRects(this.layout, this.selection.story, from, to);
   }

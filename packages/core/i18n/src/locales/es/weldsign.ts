@@ -198,6 +198,8 @@ export const weldsign = {
         checkbox: 'Casilla de verificación',
       },
       placing: 'Haz clic en una página para colocar el campo de tipo {type}. Pulsa Esc para dejar de hacerlo.',
+      placeOnPage: 'Colocar en la página {page}',
+      keyboardHint: 'Las teclas de flecha mueven el campo; con Mayús cambian su tamaño.',
       selected: 'Campo seleccionado',
       assignedTo: 'Lo rellena',
       required: 'Obligatorio',

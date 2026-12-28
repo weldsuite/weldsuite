@@ -223,7 +223,7 @@ export default function CustomObjectDetailPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-semibold">{object.labelPlural}</h1>
-              <Badge variant={object.status === 'active' ? 'default' : 'secondary'}>
+              <Badge variant={object.status === 'active' ? 'success' : 'secondary'}>
                 {t.settings.status[object.status]}
               </Badge>
             </div>

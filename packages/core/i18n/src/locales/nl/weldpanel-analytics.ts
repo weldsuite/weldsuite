@@ -30,6 +30,7 @@ export const weldpanelAnalytics = {
     to: 'Tot',
     apply: 'Toepassen',
     invalid: 'Kies een startdatum die niet na de einddatum ligt.',
+    future: 'Kies datums tot en met vandaag.',
     compare: 'Vergelijk met vorige periode',
     compareLabel: 'Vergelijken met',
     comparePrevious: 'Vorige periode',

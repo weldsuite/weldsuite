@@ -139,7 +139,7 @@ export function CustomsSection({ control, lines }: Readonly<CustomsSectionProps>
   return (
     <Section legend={t.customs}>
       <p className="text-sm text-muted-foreground">{t.customsHint}</p>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid items-start gap-3 sm:grid-cols-3">
         <SelectField control={control} name="customs.content" label={t.customsContent} options={contentOptions} required />
         <TextField control={control} name="customs.invoiceNumber" label={t.invoiceNumber} />
         <TextField control={control} name="customs.currency" label={t.currency} required />

@@ -23,7 +23,8 @@ export interface SheetMeta {
 export interface SheetDirectory {
   list(): Promise<SheetMeta[]>;
   /** `firstTabName` names the first tab in the creator's language. */
-  create(name: string, firstTabName: string): Promise<SheetMeta>;
+  /** `folderId`: the WeldDrive folder it goes in (default: My Drive). */
+  create(name: string, firstTabName: string, folderId?: string | null): Promise<SheetMeta>;
   rename(id: string, name: string): Promise<void>;
   remove(id: string): Promise<void>;
   /** A new spreadsheet from an .xlsx, .csv or .tsv file, read in `locale`. */

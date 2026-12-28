@@ -330,7 +330,12 @@ export function createItemFormSchema(messages: {
   fieldLabelRequired?: string;
   /** A date field that isn't YYYY-MM-DD. */
   dateInvalid?: string;
+  /** A text longer than `max` characters. */
+  tooLong?: (max: number) => string;
 }) {
+  const atMost = (max: number) => ({
+    message: messages.tooLong?.(max) ?? `Use at most ${max} characters.`,
+  });
   const customField = z
     .object({
       id: z.string().min(1),
@@ -338,9 +343,9 @@ export function createItemFormSchema(messages: {
         .string()
         .trim()
         .min(1, messages.fieldLabelRequired ?? 'Enter a label.')
-        .max(MAX_CUSTOM_FIELD_LABEL),
+        .max(MAX_CUSTOM_FIELD_LABEL, atMost(MAX_CUSTOM_FIELD_LABEL)),
       kind: weldpassCustomFieldKindSchema,
-      value: z.string().max(MAX_CUSTOM_FIELD_VALUE),
+      value: z.string().max(MAX_CUSTOM_FIELD_VALUE, atMost(MAX_CUSTOM_FIELD_VALUE)),
     })
     .refine(
       (field) =>
@@ -353,17 +358,17 @@ export function createItemFormSchema(messages: {
   return z.object({
     type: weldpassItemTypeSchema,
     vaultId: z.string().min(1),
-    title: z.string().trim().min(1, messages.titleRequired).max(200),
-    url: z.string().trim().max(2048),
-    username: z.string().max(255),
-    password: z.string().max(4096),
-    totp: z.string().trim().max(2048),
-    notes: z.string().max(20_000),
-    content: z.string().max(100_000),
-    cardholder: z.string().trim().max(255),
-    number: z.string().trim().max(40),
-    expiry: z.string().trim().max(10),
-    cvc: z.string().trim().max(10),
+    title: z.string().trim().min(1, messages.titleRequired).max(200, atMost(200)),
+    url: z.string().trim().max(2048, atMost(2048)),
+    username: z.string().max(255, atMost(255)),
+    password: z.string().max(4096, atMost(4096)),
+    totp: z.string().trim().max(2048, atMost(2048)),
+    notes: z.string().max(20_000, atMost(20_000)),
+    content: z.string().max(100_000, atMost(100_000)),
+    cardholder: z.string().trim().max(255, atMost(255)),
+    number: z.string().trim().max(40, atMost(40)),
+    expiry: z.string().trim().max(10, atMost(10)),
+    cvc: z.string().trim().max(10, atMost(10)),
     apps: z.array(z.string()).max(MAX_LOGIN_APPS),
     templateId: z.string().nullable(),
     customFields: z.array(customField).max(MAX_CUSTOM_FIELDS),

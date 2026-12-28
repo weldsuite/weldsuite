@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import {
+  DEFAULT_LOW_STOCK_THRESHOLD,
   createProductSchema,
   type CreateProductInput,
   type UpdateProductInput,
@@ -17,12 +18,13 @@ import { Textarea } from '@weldsuite/ui/components/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { toast } from 'sonner';
+import { CurrencySelect } from '@/components/currency-select';
 import { getTranslations } from '@/lib/i18n';
 import { isVatCategory } from '@/app/weldcommerce/lib/vat';
 import {
   CURRENCY_CODE,
+  clearableNumber,
   formSchemaOptions,
-  currencyInput,
   optionalNumber,
   optionalText,
 } from '../../lib/form';
@@ -96,13 +98,13 @@ export function ProductDialog({
           status: (product.status as 'active' | 'inactive' | 'draft') ?? 'active',
           brand: product.brand ?? undefined,
           vendor: product.vendor ?? undefined,
-          lowStockThreshold: product.lowStockThreshold ?? undefined,
+          lowStockThreshold: product.lowStockThreshold ?? null,
           trackInventory: product.trackInventory ?? undefined,
           featuredImageUrl: product.featuredImageUrl ?? undefined,
           images: product.images ?? undefined,
           vatCategory: isVatCategory(product.vatCategory) ? product.vatCategory : undefined,
         }
-      : { name: '', price: 0, status: 'active', currency: defaults.currency ?? undefined, vatCategory: showVatCategory ? 'standard' : undefined },
+      : { name: '', price: 0, status: 'active', lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD, currency: defaults.currency ?? undefined, vatCategory: showVatCategory ? 'standard' : undefined },
   });
   const { errors } = form.formState;
 
@@ -170,7 +172,7 @@ export function ProductDialog({
             <Input id="name" aria-invalid={!!errors.name || undefined} {...form.register('name')} />
             <FieldError className="text-xs" errors={[errors.name]} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="sku">{t.fields.sku}</Label>
               <Input id="sku" aria-invalid={!!errors.sku || undefined} {...form.register('sku', optionalText)} />
@@ -182,7 +184,7 @@ export function ProductDialog({
               <FieldError className="text-xs" errors={[errors.barcode]} />
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="price">{t.fields.price}</Label>
               <Input
@@ -209,20 +211,17 @@ export function ProductDialog({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="currency">{t.fields.currency}</Label>
-              <Input
+              <CurrencySelect
                 id="currency"
-                maxLength={3}
-                autoComplete="off"
-                className="uppercase"
-                placeholder={defaults.currency ?? undefined}
+                value={form.watch('currency') ?? ''}
                 aria-invalid={!!errors.currency || undefined}
-                {...form.register('currency', currencyInput)}
+                onChange={(event) => form.setValue('currency', event.target.value, { shouldDirty: true, shouldValidate: true })}
               />
               {/* The schema's own check has no message; the map would say "not valid". */}
               <FieldError className="text-xs">{errors.currency ? t.validation.currencyCode : null}</FieldError>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 items-start gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="brand">{t.fields.brand}</Label>
               <Input id="brand" aria-invalid={!!errors.brand || undefined} {...form.register('brand')} />
@@ -236,7 +235,7 @@ export function ProductDialog({
                 min="0"
                 step="1"
                 aria-invalid={!!errors.lowStockThreshold || undefined}
-                {...form.register('lowStockThreshold', optionalNumber)}
+                {...form.register('lowStockThreshold', clearableNumber)}
               />
               <FieldError className="text-xs" errors={[errors.lowStockThreshold]} />
             </div>

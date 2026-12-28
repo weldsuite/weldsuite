@@ -17,6 +17,7 @@ import type {
   WelddataColumn,
   WelddataLead,
 } from '@weldsuite/app-api-client/schemas/welddata';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
@@ -141,6 +142,8 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
     leads,
     totalCount,
     isLoading: leadsLoading,
+    isLoadingError: leadsFailed,
+    refetch: refetchLeads,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -450,15 +453,17 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
       },
       onBulkDelete: async (ids) => {
         let ok = 0;
+        let failed = 0;
         for (const id of ids) {
           try {
             await removeLead.mutateAsync({ id, listId });
             ok++;
           } catch {
-            /* keep going */
+            failed++;
           }
         }
-        if (ok > 0) toast.success(t('welddata.toasts.leadRemoved'));
+        if (failed > 0) toast.error(t('crm.companiesGrid.removeFromListPartial', { succeeded: ok, failed }));
+        else toast.success(t('crm.companiesGrid.removeFromListSuccess', { count: ok }));
       },
       bulkActions: [
         {
@@ -556,6 +561,14 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
     }),
     [config, listId, t, openAddToCrmList, convertOne, enrichColumns.length, removeLead, router, runRow],
   );
+
+  if (leadsFailed) {
+    return (
+      <div className="p-4">
+        <ErrorState onRetry={() => void refetchLeads()} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">

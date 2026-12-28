@@ -42,8 +42,8 @@ type ReportsT = ReturnType<typeof useI18n>['t']['helpdesk']['reports'];
 const ALL_TEAMS = '__all__';
 /** Realtime events refetch at most this often. */
 const REALTIME_REFETCH_MS = 2_000;
-/** The lists under the figures: two columns from `md`, as on the WeldPanel overview. */
-const LIST_GRID = 'grid gap-x-12 gap-y-14 md:grid-cols-2';
+/** The lists under the figures: two columns once the page itself is wide enough, whatever stands beside it. */
+const LIST_GRID = 'grid gap-x-12 gap-y-14 @3xl:grid-cols-2';
 
 /** The current time, ticking once a second so waits and countdowns run live. */
 function useNow(): number {
@@ -399,11 +399,13 @@ export default function DeskWallboardPage() {
         )}
         <Figures data={data} now={now} t={tw} tr={tr} />
         {/* The tall SLA list on the left, the phone queue and the agents stacked beside it, the teams across the page. */}
-        <div className={LIST_GRID}>
-          <DueNext data={data} now={now} t={tw} tr={tr} />
-          <div className="space-y-14">
-            {data.phone && <PhoneBlock phone={data.phone} generatedAt={data.generatedAt} now={now} t={tw} tr={tr} />}
-            <AgentLoad agents={data.agents} t={tw} />
+        <div className="@container">
+          <div className={LIST_GRID}>
+            <DueNext data={data} now={now} t={tw} tr={tr} />
+            <div className="min-w-0 space-y-14">
+              {data.phone && <PhoneBlock phone={data.phone} generatedAt={data.generatedAt} now={now} t={tw} tr={tr} />}
+              <AgentLoad agents={data.agents} t={tw} />
+            </div>
           </div>
         </div>
         <TeamLoad teams={data.teams} t={tw} />

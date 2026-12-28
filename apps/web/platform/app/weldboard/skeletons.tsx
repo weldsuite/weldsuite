@@ -63,28 +63,29 @@ export function WeldBoardTemplatesSkeleton() {
   );
 }
 
-/** A board (`/weldboard/$boardId`): the canvas with its title chip, the tool palette on the left and the zoom controls. */
+/** A board (`/weldboard/$boardId`): the header, the tool row with the zoom controls on its right, and the canvas. */
 export function WeldBoardSkeleton() {
   return (
-    <ScreenSkeleton className="relative bg-muted/30">
-      <div className="absolute left-3 top-3 flex items-center gap-2">
-        <Skeleton className="size-[30px] rounded-md" />
-        <Skeleton className="h-8 w-44" />
+    <ScreenSkeleton>
+      <div className="flex h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border px-3 md:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <Skeleton className="size-[30px] shrink-0 rounded-md" />
+          <Skeleton className="h-5 w-44 max-w-[40vw]" />
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Skeleton className="size-8" />
+          <Skeleton className="h-8 w-20" />
+        </div>
       </div>
-      <div className="absolute right-3 top-3 flex items-center gap-2">
-        <Skeleton className="size-8" />
-        <Skeleton className="h-8 w-20" />
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b bg-muted/30 px-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden px-1">
+          {Array.from({ length: 14 }, (_, i) => (
+            <Skeleton key={i} className="size-6 shrink-0" />
+          ))}
+        </div>
+        <Skeleton className="h-6 w-24 shrink-0" />
       </div>
-      <div className="absolute left-3 top-1/2 flex -translate-y-1/2 flex-col gap-2 rounded-xl border bg-background p-2">
-        {Array.from({ length: 7 }, (_, i) => (
-          <Skeleton key={i} className="size-8" />
-        ))}
-      </div>
-      <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-lg border bg-background p-1.5">
-        <Skeleton className="size-7" />
-        <Skeleton className="h-4 w-10" />
-        <Skeleton className="size-7" />
-      </div>
+      <div className="min-h-0 flex-1 bg-muted/30" />
     </ScreenSkeleton>
   );
 }

@@ -160,136 +160,141 @@ export function CategoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto" aria-describedby={undefined}>
-        <DialogHeader>
+      {/* Only the fields scroll: the title and the buttons stay in view. */}
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-2xl" aria-describedby={undefined}>
+        <DialogHeader className="border-b px-6 pt-6 pb-4">
           <DialogTitle>{isEdit ? tc.editTitle : tc.newTitle}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4" noValidate>
-          <div className="grid gap-1.5">
-            <Label htmlFor="category-name">{tc.fields.name}</Label>
-            <Input
-              id="category-name"
-              required
-              aria-invalid={!!errors.name || undefined}
-              aria-describedby={errors.name ? 'category-name-error' : undefined}
-              {...form.register('name')}
-            />
-            <FieldError id="category-name-error" className="text-xs" errors={[errors.name]} />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col" noValidate>
+          <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-6 py-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="category-slug">{tc.fields.slug}</Label>
-              {/* A slug is a code, not words: no spellcheck, capitals or autocorrect. */}
+              <Label htmlFor="category-name">{tc.fields.name}</Label>
               <Input
-                id="category-slug"
-                placeholder={tc.fields.slugHint}
-                spellCheck={false}
-                autoCapitalize="none"
-                autoCorrect="off"
-                aria-invalid={!!errors.slug || undefined}
-                aria-describedby={errors.slug ? 'category-slug-error' : undefined}
-                {...form.register('slug', optionalText)}
+                id="category-name"
+                required
+                aria-invalid={!!errors.name || undefined}
+                aria-describedby={errors.name ? 'category-name-error' : undefined}
+                {...form.register('name')}
               />
-              <FieldError id="category-slug-error" className="text-xs" errors={[errors.slug]} />
+              <FieldError id="category-name-error" className="text-xs" errors={[errors.name]} />
             </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="category-parent">{tc.fields.parent}</Label>
-              <Select
-                defaultValue={category?.parentId ?? NO_PARENT}
-                onValueChange={(v) => form.setValue('parentId', v === NO_PARENT ? null : v, { shouldDirty: true })}
-              >
-                <SelectTrigger id="category-parent">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_PARENT}>{tc.noParent}</SelectItem>
-                  {parentOptions.map((c) => (
-                    // textValue: type-to-select matches the name, not the indent in front of it.
-                    <SelectItem key={c.id} value={c.id} textValue={c.name}>
-                      {/* SelectItem renders plain text, so the indent is non-breaking spaces. */}
-                      {' '.repeat((c.depth ?? 0) * 3)}
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
 
-          <div className="grid gap-1.5">
-            <Label htmlFor="category-description">{tc.fields.description}</Label>
-            <Textarea
-              id="category-description"
-              rows={3}
-              aria-invalid={!!errors.description || undefined}
-              aria-describedby={errors.description ? 'category-description-error' : undefined}
-              {...form.register('description')}
-            />
-            <FieldError id="category-description-error" className="text-xs" errors={[errors.description]} />
-          </div>
-
-          <div className="flex items-start gap-3">
-            <Switch
-              id="category-active"
-              aria-describedby="category-active-hint"
-              checked={isActive}
-              onCheckedChange={(checked) => form.setValue('isActive', checked, { shouldDirty: true })}
-            />
-            <div className="grid gap-0.5">
-              <Label htmlFor="category-active">{tc.fields.active}</Label>
-              <p id="category-active-hint" className="text-xs text-muted-foreground">
-                {tc.fields.activeHint}
-              </p>
-            </div>
-          </div>
-
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium">{tc.fields.type}</legend>
-            <RadioGroup value={type} onValueChange={changeType} className="grid gap-2 sm:grid-cols-2">
-              {(['manual', 'automated'] as const).map((value) => (
-                <label
-                  key={value}
-                  htmlFor={`category-type-${value}`}
-                  className="flex cursor-pointer items-start gap-2 rounded-md border p-3 has-[[data-state=checked]]:border-primary"
+            <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="category-slug">{tc.fields.slug}</Label>
+                {/* A slug is a code, not words: no spellcheck, capitals or autocorrect. */}
+                <Input
+                  id="category-slug"
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  aria-invalid={!!errors.slug || undefined}
+                  aria-describedby={errors.slug ? 'category-slug-hint category-slug-error' : 'category-slug-hint'}
+                  {...form.register('slug', optionalText)}
+                />
+                <p id="category-slug-hint" className="text-xs text-muted-foreground">
+                  {tc.fields.slugHint}
+                </p>
+                <FieldError id="category-slug-error" className="text-xs" errors={[errors.slug]} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="category-parent">{tc.fields.parent}</Label>
+                <Select
+                  defaultValue={category?.parentId ?? NO_PARENT}
+                  onValueChange={(v) => form.setValue('parentId', v === NO_PARENT ? null : v, { shouldDirty: true })}
                 >
-                  {/* The whole card is the label, but the radio's name is the type alone; the hint is its description. */}
-                  <RadioGroupItem
-                    id={`category-type-${value}`}
-                    value={value}
-                    className="mt-0.5"
-                    aria-labelledby={`category-type-${value}-name`}
-                    aria-describedby={`category-type-${value}-hint`}
-                  />
-                  <span className="grid gap-0.5">
-                    <span id={`category-type-${value}-name`} className="text-sm font-medium">
-                      {tc.type[value]}
-                    </span>
-                    <span id={`category-type-${value}-hint`} className="text-xs text-muted-foreground">
-                      {tc.typeHint[value]}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </RadioGroup>
-          </fieldset>
-
-          {type === 'automated' && (
-            <div ref={rulesBox} className="grid gap-2">
-              <h3 className="text-sm font-medium">{tc.rules.title}</h3>
-              <CategoryRulesEditor
-                rules={rules}
-                rulesMatch={rulesMatch}
-                showErrors={rulesChecked}
-                onChange={(next) => {
-                  setRules(next.rules);
-                  setRulesMatch(next.rulesMatch);
-                }}
-              />
+                  <SelectTrigger id="category-parent">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_PARENT}>{tc.noParent}</SelectItem>
+                    {parentOptions.map((c) => (
+                      // textValue: type-to-select matches the name, not the indent in front of it.
+                      <SelectItem key={c.id} value={c.id} textValue={c.name}>
+                        {/* SelectItem renders plain text, so the indent is non-breaking spaces. */}
+                        {' '.repeat((c.depth ?? 0) * 3)}
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-          )}
 
-          <DialogFooter>
+            <div className="grid gap-1.5">
+              <Label htmlFor="category-description">{tc.fields.description}</Label>
+              <Textarea
+                id="category-description"
+                rows={3}
+                aria-invalid={!!errors.description || undefined}
+                aria-describedby={errors.description ? 'category-description-error' : undefined}
+                {...form.register('description')}
+              />
+              <FieldError id="category-description-error" className="text-xs" errors={[errors.description]} />
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Switch
+                id="category-active"
+                aria-describedby="category-active-hint"
+                checked={isActive}
+                onCheckedChange={(checked) => form.setValue('isActive', checked, { shouldDirty: true })}
+              />
+              <div className="grid gap-0.5">
+                <Label htmlFor="category-active">{tc.fields.active}</Label>
+                <p id="category-active-hint" className="text-xs text-muted-foreground">
+                  {tc.fields.activeHint}
+                </p>
+              </div>
+            </div>
+
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-sm font-medium">{tc.fields.type}</legend>
+              <RadioGroup value={type} onValueChange={changeType} className="grid gap-2 sm:grid-cols-2">
+                {(['manual', 'automated'] as const).map((value) => (
+                  <label
+                    key={value}
+                    htmlFor={`category-type-${value}`}
+                    className="flex cursor-pointer items-start gap-2 rounded-md border p-3 has-[[data-state=checked]]:border-primary"
+                  >
+                    {/* The whole card is the label, but the radio's name is the type alone; the hint is its description. */}
+                    <RadioGroupItem
+                      id={`category-type-${value}`}
+                      value={value}
+                      className="mt-0.5"
+                      aria-labelledby={`category-type-${value}-name`}
+                      aria-describedby={`category-type-${value}-hint`}
+                    />
+                    <span className="grid gap-0.5">
+                      <span id={`category-type-${value}-name`} className="text-sm font-medium">
+                        {tc.type[value]}
+                      </span>
+                      <span id={`category-type-${value}-hint`} className="text-xs text-muted-foreground">
+                        {tc.typeHint[value]}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </RadioGroup>
+            </fieldset>
+
+            {type === 'automated' && (
+              <div ref={rulesBox} className="grid gap-2">
+                <h3 className="text-sm font-medium">{tc.rules.title}</h3>
+                <CategoryRulesEditor
+                  rules={rules}
+                  rulesMatch={rulesMatch}
+                  showErrors={rulesChecked}
+                  onChange={(next) => {
+                    setRules(next.rules);
+                    setRulesMatch(next.rulesMatch);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="border-t px-6 py-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {common.actions.cancel}
             </Button>

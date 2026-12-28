@@ -23,6 +23,7 @@ import {
   useMergeFindings,
   useMergeSecurityOverview,
 } from '@/hooks/queries/use-merge-security-queries';
+import { formatMediumDate } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { fill, relativeTime } from '../../lib/format';
@@ -233,7 +234,7 @@ function FindingsList() {
         const overdue = slaState(first) === 'overdue';
         return (
           <span className={overdue ? 'text-xs font-medium text-destructive' : 'text-xs text-muted-foreground'}>
-            {overdue ? tf.overdue : fill(tf.dueIn, { date: new Date(first.slaDueAt).toLocaleDateString(language) })}
+            {overdue ? tf.overdue : fill(tf.dueIn, { date: formatMediumDate(first.slaDueAt, language) })}
           </span>
         );
       },

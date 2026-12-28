@@ -6,7 +6,6 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import type { MergeChatCardMetadata } from '@weldsuite/app-api-client/schemas/weldmerge-across';
 import { ChecksIndicator, IssueStatusIcon, PullRequestStateBadge } from '@/app/weldmerge/components/primitives';
-import { fill } from '@/app/weldmerge/lib/format';
 import { MergeSeverityBadge } from '@/app/weldmerge/security/components/security-badges';
 import { findingPath } from '@/app/weldmerge/security/components/finding-row';
 import { useFeatureFlag } from '@/hooks/queries/use-feature-flags-queries';
@@ -14,6 +13,7 @@ import { useMergeFinding } from '@/hooks/queries/use-merge-security-queries';
 import { useApproveMergePullRequest, useMergeRelease } from '@/hooks/queries/use-weldmerge-across-queries';
 import { useUpdateMergeInboxItem } from '@/hooks/queries/use-weldmerge-sync-queries';
 import { useMergeIssue, useMergePullRequest } from '@/hooks/queries/use-weldmerge-queries';
+import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
@@ -172,7 +172,7 @@ function PullRequestCard({ card, pullRequestId }: Readonly<{ card: MergeChatCard
 }
 
 function ReleaseCard({ card, releaseId }: Readonly<{ card: MergeChatCardMetadata; releaseId: string }>) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const query = useMergeRelease(releaseId);
   const release = query.data;
   if (query.isLoading) return <CardFrame card={card}><Loader2 className="size-4 animate-spin text-muted-foreground" /></CardFrame>;
@@ -191,7 +191,7 @@ function ReleaseCard({ card, releaseId }: Readonly<{ card: MergeChatCardMetadata
         {release.version ? ` ${release.version}` : ''}
       </p>
       <p className="text-xs text-muted-foreground">
-        {release.repositoryFullName} · {fill(t.weldmerge.across.chat.shippedPullRequests, { count: release.pullRequestCount })}
+        {release.repositoryFullName} · {plural(release.pullRequestCount, t.weldmerge.across.chat.shippedPullRequestsForms, language)}
       </p>
     </CardFrame>
   );
