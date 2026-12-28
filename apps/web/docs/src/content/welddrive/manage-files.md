@@ -12,7 +12,7 @@ Upload what you need, sort it into folders, and open most files right in the bro
 1. Open **WeldDrive** and go to the folder you want the files in.
 2. Click **New**, then choose:
    - **File upload** to pick one or more files.
-   - **Folder upload** to pick a folder on your computer. Every file in it is uploaded to the folder you have open.
+   - **Folder upload** to pick a folder on your computer. The folder is made in the folder you have open, with the folders and files inside it.
 3. A message shows how far the uploads are and says when they are done. Click **Cancel** in it to stop.
 
 {% figure src="/images/help/welddrive-new-menu.png" alt="The New menu in My Drive with New Folder, File upload, Folder upload and New document" caption="The New menu uploads files or a whole folder, and makes a folder or a document." /%}

@@ -70,19 +70,19 @@ export default function WeldSignTemplates() {
     {
       id: 'title',
       header: tt.table.title,
-      width: 'flex-1',
+      width: 'min-w-[160px] flex-1',
       render: (template) => <span className="block truncate font-medium">{template.title}</span>,
     },
     {
       id: 'roles',
       header: tt.table.roles,
-      width: 'hidden md:block md:w-[260px]',
+      width: 'hidden @2xl/list:block w-[200px] @4xl/list:w-[260px]',
       render: (template) => <RoleChips roles={template.roles} />,
     },
     {
       id: 'documents',
       header: tt.table.documents,
-      width: 'hidden lg:block lg:w-[90px]',
+      width: 'hidden @4xl/list:block w-[90px]',
       render: (template) => (
         <span className="text-sm tabular-nums text-muted-foreground">
           {plural(template.documentCount, t.weldsign.home.documentCount)}
@@ -92,13 +92,13 @@ export default function WeldSignTemplates() {
     {
       id: 'madeBy',
       header: tt.table.madeBy,
-      width: 'hidden lg:block lg:w-[140px]',
+      width: 'hidden @5xl/list:block w-[140px]',
       render: (template) => <span className="block truncate text-sm text-muted-foreground">{template.createdByName ?? ''}</span>,
     },
     {
       id: 'updated',
       header: tt.table.updated,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden @xl/list:block w-[120px]',
       render: (template) => (
         <time dateTime={template.updatedAt} className="text-sm tabular-nums text-muted-foreground">
           {dateFormat.format(new Date(template.updatedAt))}

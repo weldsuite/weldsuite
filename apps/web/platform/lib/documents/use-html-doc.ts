@@ -5,12 +5,19 @@ export type HtmlDocSaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 
 /**
  * Load + debounced-save the HTML content of a document for the standalone
- * paginated editor. Returns the initial HTML (null while loading), a
- * `save(html)` to call on every change, and the current save `status`. Flushes a pending save on unmount.
+ * paginated editor. Returns the initial HTML (null while loading, and when
+ * the load failed), `loadFailed` with a `retry`, a `save(html)` to call on
+ * every change, and the current save `status`. Flushes a pending save on
+ * unmount. Nothing is saved before the document was read: a failed load must
+ * never be written back over it as an empty page.
  */
 export function useHtmlDoc(fileId: string) {
   const [html, setHtml] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<HtmlDocSaveStatus>('idle');
+  /** The document whose content is on screen; only that one may be saved. */
+  const loadedId = useRef<string | null>(null);
   const latest = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileIdRef = useRef(fileId);
@@ -21,19 +28,25 @@ export function useHtmlDoc(fileId: string) {
   useEffect(() => {
     let cancelled = false;
     setHtml(null);
+    setLoadFailed(false);
     setStatus('idle');
     latest.current = null;
+    loadedId.current = null;
     fetchDocumentHtml(fileId)
       .then((h) => {
-        if (!cancelled) setHtml(h);
+        if (cancelled) return;
+        loadedId.current = fileId;
+        setHtml(h);
       })
       .catch(() => {
-        if (!cancelled) setHtml('');
+        if (!cancelled) setLoadFailed(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [fileId]);
+  }, [fileId, attempt]);
+
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const persist = useCallback((next: string, trackStatus: boolean) => {
     if (trackStatus) setStatus('saving');
@@ -58,6 +71,7 @@ export function useHtmlDoc(fileId: string) {
   }, [persist]);
 
   const save = useCallback((next: string) => {
+    if (loadedId.current !== fileIdRef.current) return;
     latest.current = next;
     setStatus('dirty');
     if (timer.current) clearTimeout(timer.current);
@@ -70,5 +84,5 @@ export function useHtmlDoc(fileId: string) {
   // Flush a pending save when leaving the document.
   useEffect(() => () => flush(), [fileId, flush]);
 
-  return { html, save, status };
+  return { html, loadFailed, retry, save, status };
 }

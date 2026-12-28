@@ -56,6 +56,7 @@ import {
   duplicateSlides,
   groupElements,
   insertElements,
+  pasteElements,
   isNoop,
   layoutTextBox,
   levelOfStyle,
@@ -73,6 +74,7 @@ import {
   type ChartPatch,
   type ChartValue,
   type CommentNode,
+  type CopiedElements,
   type EffectNode,
   type PlaceholderType,
   type ElementNode,
@@ -660,6 +662,21 @@ export class SlidesController {
     this.apply(op, { after: { elements: ids, editing: null } });
     if (options.edit && ids[0]) this.startEditing(ids[0]);
     return ids;
+  }
+
+  /** Pastes copied elements (groups with their contents, tables with their cells), then selects them. */
+  paste(copied: CopiedElements, offset: (el: ElementNode) => { dx: number; dy: number }): string[] {
+    const page = this.pageId;
+    if (!page) return [];
+    // One chart, picture or video goes into an empty content placeholder, as when it is inserted.
+    const [only] = copied.elements;
+    const { dx, dy } = only ? offset(only) : { dx: 0, dy: 0 };
+    const placed =
+      copied.elements.length === 1 && only && only.type !== 'table' && !this.masterMode ? placeInPlaceholder(this.p, page, { ...only, x: only.x + dx, y: only.y + dy }) : null;
+    const filled = placed?.replaces ? { ...copied, elements: [{ ...only!, ...placed.element }] } : null;
+    const { op: pasted, ids } = pasteElements(this.p, page, filled ?? copied, filled ? undefined : offset);
+    const op = placed?.replaces ? batch([deleteElements(this.p, [placed.replaces]), pasted]) : pasted;
+    return this.apply(op, { after: { elements: ids, editing: null } }) ? ids : [];
   }
 
   /**

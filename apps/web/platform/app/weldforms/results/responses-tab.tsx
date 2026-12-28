@@ -34,6 +34,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import { useFormVersions } from '@/hooks/queries/use-weldforms-queries';
 import {
   saveBlob,
@@ -186,10 +187,8 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
     return text && text.length > 0 ? text : dash;
   }
 
-  if (columnsQuery.isLoading || (list.isLoading && responses.length === 0)) {
-    return <WeldformsResponsesBodySkeleton />;
-  }
-  if (columnsQuery.error || list.error) {
+  if (columnsQuery.isLoading) return <WeldformsResponsesBodySkeleton />;
+  if (columnsQuery.error) {
     return <ErrorState message={t.weldformsResults.common.loadFailed} onRetry={() => { void columnsQuery.refetch(); void list.refetch(); }} />;
   }
 
@@ -291,10 +290,12 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
         </div>
       </div>
 
-      {responses.length === 0 ? (
-        emptyState
-      ) : (
-        <>
+      {/* Only the answers wait for a new search or filter: the search box and the filter window above stay as they are. */}
+      {list.isLoading && <WeldformsResponsesBodySkeleton />}
+      {list.error && <ErrorState message={t.weldformsResults.common.loadFailed} onRetry={() => void list.refetch()} />}
+      {!list.isLoading && !list.error && responses.length === 0 && emptyState}
+      {!list.error && responses.length > 0 && (
+        <div className={cn('space-y-4 transition-opacity', list.isPlaceholderData && 'opacity-60')} aria-busy={list.isPlaceholderData}>
           <div className="overflow-x-auto rounded-md border">
             <Table>
               <TableHeader>
@@ -366,12 +367,12 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
                 : format(trr.showing, { shown: responses.length, total: list.totalCount })}
             </p>
             {list.hasNextPage && (
-              <Button type="button" variant="outline" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
+              <Button type="button" variant="outline" disabled={list.isFetchingNextPage || list.isPlaceholderData} onClick={() => void list.fetchNextPage()}>
                 {t.weldformsResults.common.loadMore}
               </Button>
             )}
           </div>
-        </>
+        </div>
       )}
 
       <ResponseDrawer form={form} responseId={openId} onClose={() => setOpenId(null)} />
