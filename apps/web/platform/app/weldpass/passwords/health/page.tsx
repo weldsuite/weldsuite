@@ -63,10 +63,7 @@ export default function WeldPassPasswordHealthPage() {
 
 function HealthReport() {
   const tp = usePasswordsT();
-  usePassBreadcrumbs(
-    { label: tp('title'), href: '/weldpass' },
-    { label: tp('health.title') },
-  );
+  usePassBreadcrumbs({ label: tp('health.title') });
 
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { item?: string };
@@ -186,12 +183,12 @@ function HealthReport() {
     report && report.checked > 0
       ? {
           icon: emptyIcon(ShieldCheck),
-          title: tp('health.attentionTitle'),
+          title: tp('health.healthyTitle'),
           description: tp('health.allHealthy'),
         }
       : {
           icon: emptyIcon(ShieldCheck),
-          title: tp('health.attentionTitle'),
+          title: tp('health.emptyTitle'),
           description: tp('health.emptyDescription'),
         };
 
@@ -224,7 +221,9 @@ function HealthReport() {
         searchFields={['title']}
         searchPlaceholder={tp('toolbar.search')}
         leftActionButtons={
-          <span className="text-sm font-medium">{tp('health.attentionTitle')}</span>
+          report.items.length > 0 ? (
+            <span className="text-sm font-medium">{tp('health.attentionTitle')}</span>
+          ) : undefined
         }
         actionButtons={
           <Button asChild variant="outline" size="sm" className="h-8">

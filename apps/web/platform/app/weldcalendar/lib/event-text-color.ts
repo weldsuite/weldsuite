@@ -1,8 +1,12 @@
 /** Text on a light event colour (gray-900). */
 const DARK = '#111827';
+/** For the few mid-tones on which neither white nor gray-900 reaches the minimum. */
+const BLACK = '#000000';
 const LIGHT = '#ffffff';
-/** White is kept on every colour it can be read on; yellow, orange and light green take dark text. */
-const MIN_WHITE_CONTRAST = 3;
+/** WCAG AA for small text; an event's title and time are 11 to 12 px. */
+const MIN_CONTRAST = 4.5;
+/** Relative luminance of `DARK`. */
+const DARK_LUMINANCE = 0.0089;
 
 /** WCAG relative luminance of a `#rgb` / `#rrggbb` colour; null for anything else. */
 function luminance(color: string): number | null {
@@ -20,5 +24,6 @@ function luminance(color: string): number | null {
 export function eventTextColor(background: string): string {
   const level = luminance(background.trim());
   if (level === null) return LIGHT;
-  return 1.05 / (level + 0.05) >= MIN_WHITE_CONTRAST ? LIGHT : DARK;
+  if (1.05 / (level + 0.05) >= MIN_CONTRAST) return LIGHT;
+  return (level + 0.05) / (DARK_LUMINANCE + 0.05) >= MIN_CONTRAST ? DARK : BLACK;
 }

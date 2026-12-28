@@ -2,7 +2,7 @@
  * The line chart of Stripe's dashboard, on the shadcn chart container: the
  * period as a solid 2px line, the comparison as a dashed grey one, straight
  * segments (no smoothing, no area fill) and only the first and last x label,
- * pinned to the chart's edges.
+ * pinned to the chart's edges (one label when both read the same).
  *
  * - `hero` is a page's headline chart: no y axis and no grid, just the baseline.
  * - `card` is a dashboard card's chart: light horizontal grid lines with the
@@ -93,6 +93,12 @@ function referenceLabel({ label, renderLabel }: ChartReferenceLine) {
   return undefined;
 }
 
+/** The end labels are pinned to the chart's edges; a lone point's sits under it, in the middle. */
+function tickAnchor(index: number, points: number): 'start' | 'middle' | 'end' {
+  if (points === 1) return 'middle';
+  return index === 0 ? 'start' : 'end';
+}
+
 export interface ComparisonChartProps {
   points: ComparisonPoint[];
   variant: 'hero' | 'card';
@@ -161,6 +167,9 @@ export function ComparisonChart({
   } satisfies ChartConfig;
   const first = points[0]?.month;
   const last = points[points.length - 1]?.month;
+  // One point, or both ends in the same period ("Dec 27"): one label, not the same one twice.
+  const oneTick = first !== undefined && last !== undefined && (first === last || formatTick(first) === formatTick(last));
+  const xTicks = [first, oneTick ? undefined : last].filter((key) => key !== undefined);
   const hasComparison = points.some((p) => p.compareValue !== undefined);
   const card = variant === 'card';
   // A threshold counts as a value, so the grid's ticks reach it.
@@ -209,13 +218,13 @@ export function ComparisonChart({
         />
         <XAxis
           dataKey="month"
-          ticks={first && last ? [first, last] : []}
+          ticks={xTicks}
           interval={0}
           tickLine={false}
           // The hero's baseline is a grid line, so it sits on a pixel row like the card's.
           axisLine={false}
           tick={({ x, y, payload, index }: { x: number; y: number; payload: { value: string }; index: number }) => (
-            <text x={x} y={y + 14} textAnchor={index === 0 ? 'start' : 'end'} className={AXIS_LABEL}>
+            <text x={x} y={y + 14} textAnchor={tickAnchor(index, points.length)} className={AXIS_LABEL}>
               {formatTick(payload.value)}
             </text>
           )}

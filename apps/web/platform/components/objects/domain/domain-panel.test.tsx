@@ -8,6 +8,7 @@ const env = vi.hoisted(() => ({
   domain: null as Record<string, unknown> | null,
   canUpdate: true,
   domainPurchase: true,
+  zone: null as Record<string, unknown> | null,
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -52,7 +53,7 @@ vi.mock('./use-domain-data', () => ({ useDeleteDomain: () => ({ mutateAsync: vi.
 vi.mock('@/hooks/queries/use-host-queries', () => ({
   useDomain: () => ({ data: env.domain ? { data: env.domain } : undefined, isLoading: false, isError: false }),
   useDomainForwardingAvailable: () => false,
-  useDnsZones: () => ({ data: { data: null }, isLoading: false }),
+  useDnsZones: () => ({ data: { data: env.zone }, isLoading: false }),
   useDnsRecords: () => ({ data: undefined, isLoading: false }),
   useRefreshZoneStatus: () => undefined,
   useDomainCertificates: () => ({ data: [] }),
@@ -70,6 +71,7 @@ vi.mock('@/app/weldhost/components/domain-certificates', () => ({
 }));
 
 import { DomainPanel } from './domain-panel';
+import { expiredLabel, zoneStatusLabel } from '@/app/weldhost/lib/domain-text';
 import { renderWithProviders } from '@/app/weldbooks/invoices/components/test-utils';
 
 const td = en.host.domainDetail;
@@ -148,5 +150,62 @@ describe('DomainPanel SSL certificates', () => {
     renderWithProviders(<DomainPanel id="dom_1" isOpen onClose={vi.fn()} />);
     await userEvent.click(screen.getByRole('tab', { name: td.certificates.tab }));
     expect(screen.getByText('certificates of dom_1')).toBeInTheDocument();
+  });
+});
+
+describe('DomainPanel details', () => {
+  const inDays = (days: number) => new Date(Date.now() + (days + Math.sign(days) * 0.1) * 86_400_000).toISOString();
+  const show = async (tab: string) => {
+    renderWithProviders(<DomainPanel id="dom_1" isOpen onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole('tab', { name: tab }));
+  };
+
+  beforeEach(() => {
+    env.canUpdate = true;
+    env.domainPurchase = true;
+    env.zone = null;
+  });
+
+  it('counts the days left of a domain that is about to expire', async () => {
+    env.domain = domain({ expiresAt: inDays(12) });
+    await show(td.details);
+    expect(screen.getByText(td.daysLeft.replace('{days}', '12'))).toBeInTheDocument();
+  });
+
+  it('says how long ago a domain expired', async () => {
+    env.domain = domain({ expiresAt: inDays(-5) });
+    await show(td.details);
+    expect(screen.getByText(expiredLabel(-5, en.host))).toBeInTheDocument();
+    expect(screen.queryByText(/days left/)).not.toBeInTheDocument();
+  });
+
+  it('says in words which registrar and zone status the domain has', async () => {
+    env.zone = { id: 'z_1', status: 'pending', provider: 'cloudflare' };
+    env.domain = domain({ registrar: 'external', nameservers: ['ns1.example.com'] });
+    await show(td.details);
+    expect(screen.getByText(td.otherRegistrar)).toBeInTheDocument();
+    expect(screen.getByText(zoneStatusLabel('pending', en.host))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: td.nameservers }));
+    expect(screen.getByText(new RegExp(td.yourRegistrar))).toBeInTheDocument();
+  });
+
+  it('has no notice beside a domain that is far from expiring', async () => {
+    env.domain = domain({ expiresAt: inDays(200) });
+    await show(td.details);
+    expect(screen.queryByText(td.daysLeft.replace('{days}', '200'))).not.toBeInTheDocument();
+  });
+
+  it('puts the renew notice in the settings and opens the dialog from it', async () => {
+    env.domain = domain({ expiresAt: inDays(-5), autoRenew: false });
+    await show(td.settings);
+    await userEvent.click(screen.getByRole('button', { name: td.renewNow }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('renew getacme.com');
+  });
+
+  it('only shows the notice, without a button, when it cannot be renewed here', async () => {
+    env.canUpdate = false;
+    env.domain = domain({ expiresAt: inDays(-5), autoRenew: false });
+    await show(td.settings);
+    expect(screen.queryByRole('button', { name: td.renewNow })).not.toBeInTheDocument();
   });
 });

@@ -621,7 +621,8 @@ export function EntityList<T extends { id: string }>({
                       {sortIcon}
                     </button>
                   ) : (
-                    <span className="text-xs font-medium text-muted-foreground">
+                    // A block, like the sortable headings' buttons, so all of them stand on one line.
+                    <span className="block text-xs font-medium text-muted-foreground">
                       {column.header}
                     </span>
                   )}
@@ -710,7 +711,8 @@ export function EntityList<T extends { id: string }>({
           {/* Empty state */}
           {items.length === 0 && emptyState && !hasNoResults && (
             <div className={cn("flex flex-col items-center justify-center text-center px-6 min-h-[calc(100dvh-260px)]", emptyStateClassName)}>
-              {emptyState.icon}
+              {/* A bare icon gets room above the title; an illustration brings its own. */}
+              {emptyState.icon && <div className="contents [&>svg]:mb-3">{emptyState.icon}</div>}
               <h3 className="text-[15px] font-semibold text-foreground mb-1.5">{emptyState.title}</h3>
               {/* `overflow-wrap:anywhere`: a long unbreakable token (an email address,
                   a URL) must wrap inside the column instead of being clipped by it. */}

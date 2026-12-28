@@ -3,6 +3,7 @@ import { useMemo, useCallback, useState } from 'react';
 import { Link, useRouter } from '@/lib/router';
 import {
   MoreVertical,
+  Plus,
   Eye,
   Settings,
   RefreshCcw,
@@ -29,11 +30,11 @@ import {
 } from '@/components/object-panel';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
-import { getLocale } from '@weldsuite/i18n';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { formatMediumDateNow } from '@/lib/i18n/date-locale';
+import { registrarLabel } from '../lib/domain-text';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useToggleAutoRenew } from '@/hooks/queries/use-host-queries';
-import { isExternalDomainRegistrar, publicDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
+import { isExternalDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
 import { UsedByWeldReachBadge } from '../components/used-by-weldreach-badge';
 import { RemoveDomainDialog } from '../components/remove-domain-dialog';
 import { canRemoveDomain } from '../lib/domain-removal';
@@ -205,7 +206,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
             <span className="block truncate text-sm font-medium text-gray-900 dark:text-foreground">{fullDomain}</span>
             {domain.expiresAt && (
               <span className={cn('block truncate text-xs tabular-nums text-muted-foreground', !panelOpen && 'md:hidden')}>
-                {tdl.columnExpires} {new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale()))}
+                {tdl.columnExpires} {formatMediumDateNow(domain.expiresAt)}
               </span>
             )}
           </div>
@@ -221,7 +222,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
 
         {/* Registrar */}
         <div className={wideOnly('hidden w-[120px] shrink-0 xl:block')}>
-          <span className="text-sm text-gray-500">{publicDomainRegistrar(domain.registrar)}</span>
+          <span className="text-sm text-gray-500">{registrarLabel(domain.registrar, t.host)}</span>
         </div>
 
         {/* Features */}
@@ -237,7 +238,7 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
         <div className={wideOnly('hidden w-[140px] shrink-0 md:block')}>
           {domain.expiresAt ? (
             <span className="text-sm tabular-nums">
-              {new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale()))}
+              {formatMediumDateNow(domain.expiresAt)}
             </span>
           ) : (
             <span className="text-sm text-muted-foreground">—</span>
@@ -336,12 +337,16 @@ export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsCl
         // Buying a domain is a Mollie payment registered at Realtime Register, which some editions lack.
         canPurchase
           ? { label: tdl.registerDomain, onClick: () => router.push('/weldhost/domains/register') }
-          : undefined
+          : { label: t.host.externalDomain.addButton, onClick: () => router.push('/weldhost/domains/external') }
       }
       actionButtons={
-        <Button variant="outline" onClick={() => router.push('/weldhost/domains/external')}>
-          {t.host.externalDomain.addButton}
-        </Button>
+        // The second way in; without domain purchase it is the create button itself.
+        canPurchase ? (
+          <Button variant="outline" size="sm" onClick={() => router.push('/weldhost/domains/external')}>
+            <Plus className="h-4 w-4" />
+            {t.host.externalDomain.addButton}
+          </Button>
+        ) : undefined
       }
       emptyState={{
         icon: (

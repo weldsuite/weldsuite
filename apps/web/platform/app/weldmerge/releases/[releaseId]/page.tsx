@@ -13,6 +13,7 @@ import {
   useRefreshMergeRelease,
   useShipMergeRelease,
 } from '@/hooks/queries/use-weldmerge-across-queries';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { RecordLoadError } from '@/components/shared/record-load-error';
 import { useI18n } from '@/lib/i18n/provider';
 import { useParams, useRouter } from '@/lib/router';
@@ -46,6 +47,11 @@ export default function WeldMergeReleasePage() {
   const [publishing, setPublishing] = useState(false);
 
   const release = query.data;
+  useBreadcrumbs([
+    { label: tm.breadcrumb.home, href: '/weldmerge' },
+    { label: tr.title, href: '/weldmerge/releases' },
+    ...(release ? [{ label: release.name }] : []),
+  ]);
 
   if (query.isLoading) return <MergeRecordSkeleton />;
   if (query.isError || !release) {

@@ -9,13 +9,13 @@ import { Board, applyOp, newId, placeFragment, type BuiltInTemplate } from '@wel
 import type { BoardTemplateCategory, ImportBoardInput } from '@weldsuite/app-api-client/schemas/boards';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import type { GroupConfig } from '@/components/entity-list';
+import { ScrollFade } from '@/components/shared/scroll-fade';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useProjects } from '@/hooks/queries/use-projects-queries';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
 import { BoardList } from './board-list';
 import { buildTemplate, TemplatesGallery } from './editor/templates-dialog';
-import { ScrollFade } from './editor/ui';
 import { boardName, importFormat, IMPORT_ACCEPT, IMPORT_MAX_BYTES, snapshotFromFile } from './import';
 import { boardsQueryKey, useBoardList, useBoardMutations, type BoardMeta } from './store/use-board-store';
 import { WeldBoardHomeSkeleton } from './skeletons';

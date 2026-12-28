@@ -46,6 +46,28 @@ export function timedBlockRange(event: SpanEvent, segment?: TimedSegment): Block
   return { start, end };
 }
 
+const DAY_MINUTES = 24 * 60;
+
+/** Minutes past midnight on the clock, which is what the hour rows of the grid show. */
+function clockMinutes(date: Date): number {
+  return date.getHours() * 60 + date.getMinutes();
+}
+
+/**
+ * How many clock minutes a block covers in the column of the day it starts on.
+ * Read off the clock rather than as elapsed time, so a block that crosses the
+ * change to or from summer time still ends at the row of its end time; it
+ * stops at midnight.
+ */
+export function blockClockMinutes({ start, end }: BlockRange): number {
+  if (end.getTime() <= start.getTime()) return 0;
+  const sameDay =
+    start.getFullYear() === end.getFullYear() &&
+    start.getMonth() === end.getMonth() &&
+    start.getDate() === end.getDate();
+  return Math.max(0, (sameDay ? clockMinutes(end) : DAY_MINUTES) - clockMinutes(start));
+}
+
 /**
  * Assign every range a column so that overlapping ranges sit side by side.
  *

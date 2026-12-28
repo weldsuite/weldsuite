@@ -219,6 +219,8 @@ export function VariableInput({
           handleAutocompleteSelect(selected.path);
         }
       } else if (e.key === 'Escape') {
+        // Taken: the panel around the field stays open.
+        e.preventDefault();
         setAutocomplete((prev) => ({ ...prev, open: false }));
       }
     },

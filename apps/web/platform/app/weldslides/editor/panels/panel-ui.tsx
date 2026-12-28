@@ -1,5 +1,8 @@
-import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { getLocale } from '@weldsuite/i18n';
+import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useI18n } from '@/lib/i18n/provider';
 import type { SlidesController } from '../model/slides-controller';
 
@@ -35,22 +38,43 @@ export function PanelSection({ title, children }: { title: string; children: Rea
 
 export const FIELD = 'h-8 w-full rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
 
-/** A labelled number input that commits on blur or Enter. */
+/** A number as the app's language writes it ("143.75", "143,75"): the browser's own number field follows the browser's language. */
+const showNumber = (value: number) => new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2, useGrouping: false }).format(value);
+
+/** What was typed as a number, with a point or a comma; NaN when it is none. */
+function readNumber(text: string): number {
+  const plain = text.trim().replace('\u2212', '-').replace(',', '.');
+  return plain === '' ? Number.NaN : Number(plain);
+}
+
+/** A labelled number input that commits on blur or Enter; the up and down arrows change it by `step`. */
 export function NumField({ label, value, onCommit, min, max, step = 1, suffix, disabled }: { label: string; value: number | undefined; onCommit: (value: number) => void; min?: number; max?: number; step?: number; suffix?: string; disabled?: boolean }) {
   const id = useId();
-  const shown = value === undefined ? '' : String(Math.round(value * 100) / 100);
+  const shown = value === undefined ? '' : showNumber(value);
   const [draft, setDraft] = useState(shown);
   useEffect(() => setDraft(shown), [shown]);
+  const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
   const commit = () => {
-    const n = Number(draft);
-    if (draft.trim() === '' || !Number.isFinite(n)) {
+    // Left as it was shown: not a change, whatever was rounded off to show it.
+    if (draft === shown) return;
+    const n = readNumber(draft);
+    if (!Number.isFinite(n)) {
       setDraft(shown);
       return;
     }
-    const clamped = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
-    setDraft(String(clamped));
+    const clamped = clamp(n);
+    setDraft(showNumber(clamped));
     if (clamped !== value) onCommit(clamped);
   };
+  const onKeyDown = (e: KeyboardEvent) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') commit();
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const n = readNumber(draft);
+    setDraft(showNumber(clamp((Number.isFinite(n) ? n : (value ?? 0)) + (e.key === 'ArrowUp' ? step : -step))));
+  };
+  const typed = readNumber(draft);
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <label htmlFor={id} className="text-xs text-muted-foreground">
@@ -59,20 +83,19 @@ export function NumField({ label, value, onCommit, min, max, step = 1, suffix, d
       <div className="relative">
         <input
           id={id}
-          type="number"
+          type="text"
+          role="spinbutton"
           inputMode="decimal"
+          autoComplete="off"
+          aria-valuenow={Number.isFinite(typed) ? typed : undefined}
+          aria-valuemin={min}
+          aria-valuemax={max}
           className={`${FIELD} ${suffix ? 'pr-7' : ''}`}
           value={draft}
-          min={min}
-          max={max}
-          step={step}
           disabled={disabled}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
-          onKeyDown={(e) => {
-            e.stopPropagation();
-            if (e.key === 'Enter') commit();
-          }}
+          onKeyDown={onKeyDown}
         />
         {suffix && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{suffix}</span>}
       </div>
@@ -103,12 +126,69 @@ export function Choice<T extends string>({ label, value, options, onChange, disa
   );
 }
 
+interface PickOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+/** A dropdown with its label above it, or (`hideLabel`) only read out. An empty `value` shows `placeholder`. */
+export function PickField<T extends string>({
+  label,
+  hideLabel,
+  value,
+  options,
+  groups,
+  placeholder,
+  onChange,
+  disabled,
+}: Readonly<{
+  label: string;
+  hideLabel?: boolean;
+  value: T | '';
+  options?: PickOption<T>[];
+  /** Options under headings, instead of `options`. */
+  groups?: { label: string; options: PickOption<T>[] }[];
+  placeholder?: string;
+  onChange: (value: T) => void;
+  disabled?: boolean;
+}>) {
+  const id = useId();
+  const item = (o: PickOption<T>) => (
+    <SelectItem key={o.value} value={o.value}>
+      {o.label}
+    </SelectItem>
+  );
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      {!hideLabel && (
+        <label htmlFor={id} className="text-xs text-muted-foreground">
+          {label}
+        </label>
+      )}
+      <Select value={value} disabled={disabled} onValueChange={(next) => onChange(next as T)}>
+        <SelectTrigger id={id} size="sm" aria-label={hideLabel ? label : undefined}>
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options?.map(item)}
+          {groups?.map((group) => (
+            <SelectGroup key={group.label}>
+              <SelectLabel>{group.label}</SelectLabel>
+              {group.options.map(item)}
+            </SelectGroup>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 /** A labelled checkbox row. */
 export function CheckRow({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean }) {
   const id = useId();
   return (
     <div className="flex items-center gap-2">
-      <input id={id} type="checkbox" className="size-4 accent-primary" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox id={id} checked={checked} disabled={disabled} onCheckedChange={(next) => onChange(next === true)} />
       <label htmlFor={id} className="text-sm">
         {label}
       </label>

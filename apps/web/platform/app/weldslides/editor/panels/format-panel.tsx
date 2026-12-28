@@ -27,7 +27,7 @@ export function FormatPanel({ controller: ctl, onReplacePicture }: { controller:
   const shape = els.some((e) => e.type === 'shape');
   const box = (patch: Partial<Pick<ElementNode, 'x' | 'y' | 'w' | 'h' | 'rotation'>>) => {
     if (!single) return;
-    ctl.setBoxes([{ id: single.id, x: single.x, y: single.y, w: single.w, h: single.h, rotation: single.rotation, ...patch }]);
+    ctl.setBox(single.id, { x: single.x, y: single.y, w: single.w, h: single.h, rotation: single.rotation, ...patch });
   };
   const shadow = first.shadow;
 

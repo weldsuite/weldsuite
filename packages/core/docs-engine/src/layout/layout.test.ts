@@ -10,7 +10,8 @@ import type { Op } from '../ops/types';
 import { counterIds, rng } from '../test-support';
 import { pageDisplay } from './display';
 import { DocLayout } from './document-layout';
-import { caretRect, hitTest, lineBounds, selectionRects } from './geometry';
+import { cellStoryAt } from '../editing/tables';
+import { caretRect, hitTest, lineBounds, selectionRects, tableCellRects } from './geometry';
 import { MetricsMeasurer } from './measure';
 import type { LineLayout, PageLayout } from './types';
 
@@ -188,6 +189,24 @@ describe('pagination', () => {
     const second = dl.pages[1]!.columns[0]!.items[0]!;
     expect(second.kind).toBe('rows');
     if (second.kind === 'rows') expect(second.repeat).toEqual([0]);
+  });
+
+  it('covers whole cells of a table, on every page they show on', () => {
+    const b = new ContentBuilder();
+    const cell = (text: string) => ({ content: { text: `${text}${PARA}` } });
+    b.addTable([[cell('a'), cell('b')], ...Array.from({ length: 80 }, () => [cell('c'), cell(LOREM)])], { widths: [100, 300] });
+    b.endParagraph();
+    const doc = docOf(b.build());
+    const dl = layoutOf(doc);
+    const [id] = doc.tables.keys();
+    const story = (row: number, col: number) => cellStoryAt(doc, id!, row, col)!;
+    const [a, right] = tableCellRects(dl, id!, new Set([story(0, 0), story(0, 1)]));
+    expect(a).toMatchObject({ page: 0, width: 100 });
+    expect(right).toMatchObject({ page: 0, width: 300, y: a!.y, height: a!.height });
+    expect(right!.x).toBeCloseTo(a!.x + 100);
+    const all = tableCellRects(dl, id!, new Set(doc.stories.keys()));
+    expect(new Set(all.map((r) => r.page)).size).toBe(dl.pages.length);
+    expect(tableCellRects(dl, 'gone', new Set([story(0, 0)]))).toEqual([]);
   });
 
   it('shows the whole document on one page when pageless', () => {

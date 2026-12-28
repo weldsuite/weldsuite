@@ -1,4 +1,4 @@
-// WeldMeet: the New Meeting home with the next meetings, and the Upcoming list
+// WeldMeet: the New meeting home with the next meetings, and the Upcoming list
 // (weldmeet/index.md). The meeting itself needs a live LiveKit room, so it is
 // not captured; weldsuite.eu has no recordings or transcripts, so no meeting
 // here has one.

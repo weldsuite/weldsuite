@@ -92,6 +92,10 @@ export const welddrive = {
     newSpreadsheet: 'Nouveau tableur',
     newDocument: 'Nouveau document',
     newWhiteboard: 'Nouveau tableau blanc',
+    path: {
+      label: 'Chemin du dossier',
+      more: 'Afficher les dossiers parents',
+    },
     openFullScreen: 'Ouvrir en plein écran',
     untitledDocument: 'Document sans titre',
     emptyTrash: 'Vider la corbeille',
@@ -370,8 +374,7 @@ export const welddrive = {
     myDrive: 'Mon Drive',
   },
   share: {
-    title: 'Partager le document',
-    titleFolder: 'Partager le dossier',
+    title: 'Partager « {name} »',
     descriptionFile: 'Ajoutez des collègues et choisissez ce qu’ils peuvent faire avec ce fichier.',
     descriptionFolder: 'Ajoutez des collègues et choisissez ce qu’ils peuvent faire avec ce dossier et tout ce qu’il contient.',
     addPeople: 'Ajoutez des personnes par nom ou e-mail',
@@ -524,6 +527,7 @@ export const welddrive = {
     failedToDownloadFile: 'Échec du téléchargement du fichier',
     fileHasNoDownloadUrl: 'Le fichier n’a pas d’URL de téléchargement',
     failedToCreateDocument: 'Échec de la création du document',
+    failedToCreateSpreadsheet: 'Échec de la création du tableur',
     uploadFailed: 'Échec de l’importation de {name}',
     fileTooLarge: '{name} est trop volumineux. Un fichier peut faire jusqu’à {size}.',
     movedToMyDrive: 'Déplacé vers Mon Drive',

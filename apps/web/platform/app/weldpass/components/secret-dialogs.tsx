@@ -28,6 +28,7 @@ import {
   useUpdateWeldPassSecret,
   useWeldPassSecretVersions,
 } from '@/hooks/queries/use-weldpass-queries';
+import { humanizeAuditAction } from '../lib/audit-actions';
 import { TimeAgo, errorMessage } from './shared';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
@@ -285,6 +286,9 @@ export function ImportDialog({
   );
 }
 
+/** What a version of a secret can record; the API stores these codes. */
+const VERSION_ACTIONS = new Set(['created', 'updated', 'restored', 'deleted']);
+
 export function HistoryDialog({
   projectId,
   environmentId,
@@ -306,6 +310,9 @@ export function HistoryDialog({
   );
   const restore = useRestoreWeldPassSecret(projectId, environmentId);
   const [failure, setFailure] = useState<string | null>(null);
+  // The same words as a password's history.
+  const versionActionText = (action: string) =>
+    VERSION_ACTIONS.has(action) ? t(`weldpass.passwords.history.actions.${action}`) : humanizeAuditAction(action);
 
   async function restoreVersion(version: number) {
     setFailure(null);
@@ -344,7 +351,7 @@ export function HistoryDialog({
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-medium">
-                      v{version.version} · {version.action}
+                      v{version.version} · {versionActionText(version.action)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       <TimeAgo value={version.createdAt} />

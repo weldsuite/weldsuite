@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import type { BoardSnapshot } from '@weldsuite/board-engine';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useWorkspaceId } from '@/contexts/workspace-context';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
 import { ApiBoardDirectory } from './api-board-directory';
-import { LocalBoardStore, type BoardDirectory, type BoardMeta } from './board-store';
+import { LocalBoardStore, type BoardCreateOptions, type BoardDirectory, type BoardMeta } from './board-store';
 
 const localStores = new Map<string, LocalBoardStore>();
 
@@ -67,8 +66,7 @@ export function useBoardMutations() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: boardsQueryKey });
   // Each failure says so here; callers that await `mutateAsync` only need to stop.
   const create = useMutation({
-    mutationFn: ({ name, snapshot, projectId, fromBoardId }: { name: string; snapshot?: BoardSnapshot; projectId?: string; fromBoardId?: string }) =>
-      directory!.create(name, { snapshot, projectId, fromBoardId }),
+    mutationFn: ({ name, ...options }: { name: string } & BoardCreateOptions) => directory!.create(name, options),
     onSuccess: invalidate,
     onError: () => toast.error(th.createFailed),
   });
