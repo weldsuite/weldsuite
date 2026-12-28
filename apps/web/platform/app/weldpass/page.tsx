@@ -80,7 +80,7 @@ function WeldPassProjectsPage() {
     {
       id: 'name',
       header: t('weldpass.projectList.table.name'),
-      width: 'flex-1',
+      width: 'flex-1 min-w-[160px]',
       render: (project) => (
         <span className="block truncate font-medium">{project.name}</span>
       ),
@@ -88,8 +88,11 @@ function WeldPassProjectsPage() {
     {
       id: 'environments',
       header: t('weldpass.projectList.table.environments'),
-      width: 'w-[360px]',
-      render: (project) => (
+      // Under the name while the list is too narrow for both.
+      width:
+        'order-last basis-full empty:hidden @[700px]/list:order-none @[700px]/list:w-[360px] @[700px]/list:shrink-0 @[700px]/list:basis-auto @[700px]/list:empty:block',
+      headerClassName: 'hidden @[700px]/list:block',
+      render: (project) => project.environments.length === 0 ? null : (
         <div className="flex flex-wrap gap-1">
           {project.environments.map((environment) => (
             <Link
@@ -111,7 +114,7 @@ function WeldPassProjectsPage() {
     {
       id: 'updated',
       header: t('weldpass.projectList.table.updated'),
-      width: 'hidden md:block md:w-[200px]',
+      width: 'hidden shrink-0 @[920px]/list:block @[920px]/list:w-[200px]',
       render: (project) => (
         <span className="whitespace-nowrap text-sm tabular-nums">
           {formatDateTime(project.updatedAt)}
@@ -127,6 +130,7 @@ function WeldPassProjectsPage() {
         isLoading={isLoading}
         error={error}
         columns={columns}
+        rowClassName="flex-wrap gap-y-1.5 @[700px]/list:flex-nowrap"
         onRowClick={(project) =>
           void navigate({ to: '/weldpass/projects/$projectId', params: { projectId: project.id } })
         }

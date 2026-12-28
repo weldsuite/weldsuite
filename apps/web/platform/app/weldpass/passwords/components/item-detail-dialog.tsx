@@ -318,7 +318,9 @@ export function ItemDetailDialog({
     <>
       <Dialog open onOpenChange={(open) => !open && onClose()}>
         <DialogContent
-          className="sm:max-w-[38rem]"
+          // The title and the buttons stay in view; what is between them scrolls.
+          // On a phone it is centred below the app's 56px header, which lies over dialogs.
+          className="flex max-h-[calc(100dvh-2rem)] flex-col max-md:top-[calc(50%+28px)] max-md:max-h-[calc(100dvh-56px-1.5rem)] sm:max-w-[38rem]"
           aria-describedby={undefined}
           // Focus the dialog, not its first field: a read-only input with a
           // focus ring reads as editable.
@@ -331,7 +333,7 @@ export function ItemDetailDialog({
             <DialogTitle className="truncate pr-6 leading-6">{item.title}</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="-mx-6 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-1">
             <PageTabs
               tabs={tabs}
               activeTab={tab}
@@ -572,26 +574,26 @@ export function ItemDetailDialog({
                 </div>
               </>
             )}
-
-            {canEdit && (
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="text-destructive hover:text-destructive"
-                  onClick={() => setConfirmingDelete(true)}
-                >
-                  {tp('detail.delete')}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => onMove(item)}>
-                  {tp('detail.move')}
-                </Button>
-                <Button type="button" onClick={() => void startEdit()}>
-                  {tp('detail.edit')}
-                </Button>
-              </DialogFooter>
-            )}
           </div>
+
+          {canEdit && (
+            <DialogFooter className="flex-row justify-end">
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-destructive hover:text-destructive"
+                onClick={() => setConfirmingDelete(true)}
+              >
+                {tp('detail.delete')}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => onMove(item)}>
+                {tp('detail.move')}
+              </Button>
+              <Button type="button" onClick={() => void startEdit()}>
+                {tp('detail.edit')}
+              </Button>
+            </DialogFooter>
+          )}
         </DialogContent>
       </Dialog>
 
