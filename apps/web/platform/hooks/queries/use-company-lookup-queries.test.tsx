@@ -8,7 +8,7 @@ vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get }) }),
 }));
 
-import { useCompanyLookup, useKvkAvailable } from './use-company-lookup-queries';
+import { useCompanyLookup, useKvkAvailable, useKvkDetailsAvailable } from './use-company-lookup-queries';
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -24,6 +24,18 @@ describe('company lookup hooks', () => {
     expect(result.current).toBe(false);
     await waitFor(() => expect(result.current).toBe(true));
     expect(get).toHaveBeenCalledWith('/companies/lookup/kvk?q=');
+  });
+
+  it.each([
+    [{ available: true, details: true, results: [] }, true],
+    [{ available: true, details: false, results: [] }, false],
+    // A server from before the setting: no paid calls.
+    [{ available: true, results: [] }, false],
+  ])('knows whether the paid details are on (%o)', async (data, expected) => {
+    get.mockResolvedValue({ data });
+    const { result } = renderHook(() => ({ search: useKvkAvailable(), details: useKvkDetailsAvailable() }), { wrapper });
+    await waitFor(() => expect(result.current.search).toBe(true));
+    expect(result.current.details).toBe(expected);
   });
 
   it('calls the three lookups on their paths', async () => {

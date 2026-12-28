@@ -4,7 +4,8 @@
 //!   number or branch number (free). `available: false` when the install has
 //!   no KvK key, so the form leaves the KvK search out.
 //! - `GET /companies/lookup/kvk/{kvkNumber}?branch=` the details of the
-//!   company picked (a paid KvK call, capped per workspace per day).
+//!   company picked (a paid KvK call, capped per workspace per day; off, and
+//!   `details: false` in the search's answer, unless `KVK_DAILY_LIMIT` is set).
 //! - `GET /companies/lookup/vat?number=` an EU VAT number against VIES.
 //!
 //! All three only read: nothing is written to the company until the user
@@ -24,6 +25,10 @@ fn refusal(error: LookupError) -> Refusal {
     match error {
         LookupError::NotConfigured => {
             ApiError::unavailable("The KvK lookup is not set up on this install.").into()
+        }
+        LookupError::DetailsOff => {
+            ApiError::unavailable("KvK company details are switched off. Fill them in by hand.")
+                .into()
         }
         LookupError::Limited => ApiError::new(
             StatusCode::TOO_MANY_REQUESTS,

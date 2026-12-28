@@ -1640,6 +1640,7 @@
   "Issue": "Ticket",
   "Key": "Clé",
   "Key must be at most {0} characters": "La clé ne doit pas dépasser {0} caractères",
+  "KvK company details are switched off. Fill them in by hand.": "Les données d'entreprise de la KvK sont désactivées. Saisissez-les à la main.",
   "KvK registration": "Immatriculation à la KvK",
   "Label": "Étiquette",
   "Label name is required": "Le nom de l'étiquette est obligatoire",
