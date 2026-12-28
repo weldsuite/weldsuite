@@ -24,9 +24,8 @@ const ann: TeamMember = {
   workspaceRole: 'MEMBER',
   status: 'ACTIVE',
   createdAt: new Date('2026-01-01'),
-  workspaces: [{ id: 'team_1', name: 'Sales', slug: 'sales' }],
 };
-const bob: TeamMember = { ...ann, id: 'mbr_bob', email: 'bob@example.com', name: 'Bob', workspaces: [] };
+const bob: TeamMember = { ...ann, id: 'mbr_bob', email: 'bob@example.com', name: 'Bob' };
 
 function show(users: TeamMember[] = [ann, bob], searchQuery = '') {
   return render(
@@ -45,11 +44,9 @@ beforeEach(() => {
 });
 
 describe('TeamSection', () => {
-  it("has a company's teams and filters", () => {
+  it("has a company's filters", () => {
     show();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('sweep.settings.team.title');
-    expect(screen.getByText('Sales')).toBeInTheDocument();
-    expect(screen.getByText('sweep.settings.team.noTeams')).toBeInTheDocument();
     expect(screen.getByText('filters')).toBeInTheDocument();
   });
 
@@ -78,8 +75,6 @@ describe('TeamSection', () => {
     show();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('settings.menu.members');
     expect(screen.getByText('Ann')).toBeInTheDocument();
-    expect(screen.queryByText('sweep.settings.team.table.teams')).toBeNull();
-    expect(screen.queryByText('Sales')).toBeNull();
     expect(screen.queryByText('filters')).toBeNull();
   });
 });

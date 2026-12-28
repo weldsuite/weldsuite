@@ -55,15 +55,11 @@ export function AssetRegisterCard({ manageHref }: Readonly<{ manageHref?: string
   }
 
   return (
-    <section aria-labelledby="welddesk-settings-assets" className="space-y-2" data-testid="desk-asset-register">
-      <h2 id="welddesk-settings-assets" className="text-sm font-medium text-muted-foreground">
-        {t.settingsTitle}
-      </h2>
+    <section aria-label={t.settingsTitle} data-testid="desk-asset-register">
       <div className="flex items-center gap-3 rounded-lg border p-4">
         <Laptop className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{t.settingsTitle}</span>
-          <span className="block text-sm text-muted-foreground">{t.settingsDescription}</span>
+          <span className="block font-medium">{asset?.installed ? t.stateReady : t.stateNotSetUp}</span>
           {!asset?.installed && !canManage && !isLoading && (
             <span className="mt-1 block text-xs text-muted-foreground">{t.askAdmin}</span>
           )}

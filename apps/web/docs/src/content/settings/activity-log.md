@@ -3,7 +3,7 @@ title: Activity log
 description: See who changed what in your workspace, and send the audit log to your own log system as it happens.
 ---
 
-The **Activity Log** records the changes made in your workspace: who created, changed or deleted which record, and when. {% .lead %}
+The **Activity log** records the changes made in your workspace: who created, changed or deleted which record, and when. {% .lead %}
 
 Changes made through integrations, workflows and AI assistants are recorded too, the same way as changes made in the browser.
 
@@ -11,7 +11,7 @@ Changes made through integrations, workflows and AI assistants are recorded too,
 
 ## Find a change
 
-1. Open **Settings** → **Activity Log**.
+1. Open **Settings** → **Activity log**.
 2. Narrow the list with the filters:
    - **Entity Type**, for example **Company**, **Task** or **Invoice**.
    - **Action**, for example created, updated or deleted.
@@ -27,7 +27,7 @@ Many records also show their own history in their detail panel, so you can see w
 
 ## Log streaming
 
-Log streaming sends every new entry of the activity log to your own log system, such as a SIEM, as it happens. Owners and admins set it up at the bottom of the **Activity Log** page, under **Log streaming**.
+Log streaming sends every new entry of the activity log to your own log system, such as a SIEM, as it happens. Owners and admins set it up at the bottom of the **Activity log** page, under **Log streaming**.
 
 ### Add a stream
 

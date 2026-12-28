@@ -53,7 +53,14 @@ export function entityTypeLabel(entityType: string, t: Translate): string {
   const label = lookup(t, `${NS}.entityTypes.${entityType}`);
   if (label) return label;
   const prefix = MODULE_PREFIXES.find((p) => entityType.startsWith(p) && entityType.length > p.length);
-  return humanizeKey(prefix ? entityType.slice(prefix.length) : entityType);
+  const bare = prefix ? entityType.slice(prefix.length) : entityType;
+  return lookup(t, `${NS}.entityTypes.${bare}`) ?? humanizeKey(bare);
+}
+
+/** A field name in the user's language: `dueDate` → "Vervaldatum"; one without a translation is humanised. */
+export function fieldLabel(key: string, t: Translate): string {
+  const camel = key.replaceAll(/[_-]+([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+  return lookup(t, `${NS}.fields.${camel}`) ?? humanizeKey(key);
 }
 
 /** Action column label: `stage_changed` → "Stage changed". */
@@ -154,7 +161,7 @@ export function describeActivity(
   const actor = log.performedByName?.trim() || (lookup(t, `${NS}.descriptions.system`) ?? 'System');
 
   if (log.action === 'updated') {
-    const fields = Object.keys(log.changes ?? {}).map(humanizeKey);
+    const fields = Object.keys(log.changes ?? {}).map((key) => fieldLabel(key, t));
     if (fields.length > 0) {
       const and = lookup(t, `${NS}.descriptions.and`) ?? 'and';
       return t(`${NS}.descriptions.changedFieldsOn`, { actor, fields: joinList(fields, and), record });

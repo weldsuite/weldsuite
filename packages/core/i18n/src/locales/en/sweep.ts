@@ -1659,7 +1659,8 @@ export const sweep = {
     "editTask": "Edit task",
     "duplicate": "Duplicate",
     "deleteTask": "Delete task",
-    "details": "Details"
+    "details": "Details",
+    "removeBreak": "Remove break"
   },
   "entities": {
     "activityLabel": "Activity",
@@ -2292,7 +2293,7 @@ export const sweep = {
         "revokeFailed": "Failed to revoke API key"
       },
       "confirmRevoke": "Are you sure you want to revoke the API key \"{name}\"? This action cannot be undone.",
-      "title": "API Keys",
+      "title": "API keys",
       "description": "Manage API keys for external integrations",
       "loadingKeys": "Loading API keys...",
       "searchPlaceholder": "Search keys...",
@@ -2653,7 +2654,13 @@ export const sweep = {
       "deleteRoleTitle": "Delete role",
       "deleteRoleDescription": "Are you sure you want to delete \"{name}\"? Members assigned to this role will lose its permissions.",
       "custom": "Custom",
-      "edit": "Edit"
+      "edit": "Edit",
+      "systemDescriptions": {
+        "owner": "Full access to all workspace settings and data",
+        "admin": "Can manage team members, roles, and most settings",
+        "member": "Standard access to assigned apps and features",
+        "viewer": "Read-only access to workspace data",
+      }
     },
     "team": {
       "filters": {
@@ -2672,7 +2679,7 @@ export const sweep = {
         "inactive": "Inactive"
       },
       "inviteResent": "Invitation resent to {email}",
-      "title": "Team Members",
+      "title": "Team members",
       "description": "Manage your team members and their permissions",
       "limitReached": "You've reached your plan limit of {count} team members.",
       "planSuffix": "{plan} plan",
@@ -2688,7 +2695,6 @@ export const sweep = {
         "member": "Member",
         "email": "Email",
         "role": "Role",
-        "teams": "Teams"
       },
       "unknown": "Unknown",
       "guestTooltip": "External guest — only sees channels they're invited to",
@@ -2700,7 +2706,6 @@ export const sweep = {
         "title": "Employee member",
         "description": "Employee members have fixed access: My HR (their own employee record) and WeldChat. They have no role, and app access or permission overrides do not apply. To give them more, remove them and invite them again as a team member."
       },
-      "noTeams": "No teams",
       "resendInvite": "Resend Invite",
       "cancelInvite": "Cancel Invite",
       "removeMember": "Remove Member",
@@ -2872,7 +2877,7 @@ export const sweep = {
       "submitInquiry": "Submit Inquiry"
     },
     "shortcuts": {
-      "title": "Keyboard Shortcuts",
+      "title": "Keyboard shortcuts",
       "description": "View and learn keyboard shortcuts to work faster",
       "searchPlaceholder": "Search shortcuts...",
       "noneFound": "No shortcuts found",

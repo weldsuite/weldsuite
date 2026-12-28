@@ -25,6 +25,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
+import { linkSlug } from './object-slug';
 import { useI18n } from '@/lib/i18n/provider';
 import {
   useCustomObjectLinks,
@@ -37,14 +38,6 @@ import {
 
 const CARDINALITIES = ['many_to_one', 'one_to_many', 'many_to_many', 'one_to_one'] as const;
 const ON_DELETE = ['set_null', 'cascade', 'restrict'] as const;
-
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_|_$/g, '')
-    .slice(0, 50);
-}
 
 /**
  * Relationship editor for one custom object.
@@ -88,15 +81,13 @@ export function LinksSection({ object, canChange = true }: Readonly<{ object: Cu
     setOnDelete('set_null');
   }, [dialogOpen]);
 
-  // Default the two panel headings from the chosen target, since that's what
-  // they almost always should say.
-  React.useEffect(() => {
-    if (!targetEntityKey) return;
-    const label = targetLabelFor(targetEntityKey);
-    setTargetLabel((prev) => prev || label);
+  /** The panel headings follow the chosen target until one is typed. */
+  function chooseTarget(entityKey: string) {
+    const automatic = targetLabel === '' || targetLabel === targetLabelFor(targetEntityKey);
+    setTargetEntityKey(entityKey);
+    if (automatic) setTargetLabel(targetLabelFor(entityKey));
     setSourceLabel((prev) => prev || object.labelPlural);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetEntityKey]);
+  }
 
   async function handleCreate() {
     if (!targetEntityKey || !targetLabel.trim() || !sourceLabel.trim()) return;
@@ -104,7 +95,7 @@ export function LinksSection({ object, canChange = true }: Readonly<{ object: Cu
     try {
       await createLink.mutateAsync({
         objectId: object.id,
-        slug: slugify(targetLabel),
+        slug: linkSlug(targetLabel),
         targetEntityKey,
         cardinality,
         sourceLabel: sourceLabel.trim(),
@@ -194,7 +185,7 @@ export function LinksSection({ object, canChange = true }: Readonly<{ object: Cu
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label>{t.links.target}</Label>
-              <Select value={targetEntityKey} onValueChange={setTargetEntityKey}>
+              <Select value={targetEntityKey} onValueChange={chooseTarget}>
                 <SelectTrigger>
                   <SelectValue placeholder={t.links.targetPlaceholder} />
                 </SelectTrigger>

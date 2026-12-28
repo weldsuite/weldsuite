@@ -22,7 +22,7 @@ WeldCall makes phone calls from your browser. You call from a phone number your 
 
 ## Before your first call
 
-WeldCall needs a phone number to call from. A workspace admin gets one in **Settings** → **Phone Numbers**; see [Phone numbers](/weldcall/phone-numbers). Until there is one, WeldCall shows "Connect a phone number first" with a **Configure number** button.
+WeldCall needs a phone number to call from. A workspace admin gets one in **Settings** → **Phone numbers**; see [Phone numbers](/weldcall/phone-numbers). Until there is one, WeldCall shows "Connect a phone number first" with a **Configure number** button.
 
 ---
 

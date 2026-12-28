@@ -50,15 +50,18 @@ export function hasRunningPlan(subscription: PlanOfSubscription | null | undefin
   );
 }
 
+/** The decimals of a price in cents: none for a whole amount, else both (`€31.90`, never `€31.9`). */
+export function priceFractionDigits(cents: number) {
+  return { minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 };
+}
+
 /** Cents as a price: whole amounts drop the decimals (`€49`), others keep two (`€42.50`). */
 export function formatPlanPrice(cents: number, currency: string = 'USD'): string {
-  const amount = cents / 100;
   return new Intl.NumberFormat(getIntlLocale(getLocale()), {
     style: 'currency',
     currency: currency,
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+    ...priceFractionDigits(cents),
+  }).format(cents / 100);
 }
 
 /** An amount with its cents always shown (`€50.00`), for a column of figures that has to line up. */

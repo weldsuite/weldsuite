@@ -5620,7 +5620,7 @@ export const weldbooksUs = {
   },
   settingsPage: {
     title: 'WeldBooks',
-    description: 'Dimensiones, tipos impositivos, impuesto sobre las ventas y pagos a proveedores de una entidad jurídica.',
+    description: 'Cómo contabiliza WeldBooks para una entidad jurídica.',
     tabs: {
       dimensions: 'Dimensiones',
       taxRates: 'Tipos impositivos',

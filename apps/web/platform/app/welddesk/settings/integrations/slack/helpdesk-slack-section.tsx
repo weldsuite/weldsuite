@@ -1,3 +1,4 @@
+import { useOutsideEuSwitchedOff } from '@/hooks/queries/use-outside-eu-queries';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -71,6 +72,8 @@ export function HelpdeskSlackSection() {
     }
   };
 
+  const switchedOff = useOutsideEuSwitchedOff('slack');
+
   const handleDisconnect = async () => {
     try {
       // Prefer the integration id; the provider name is accepted as a fallback.
@@ -83,7 +86,7 @@ export function HelpdeskSlackSection() {
   };
 
   let sectionAction = (
-    <Button type="button" disabled={working} onClick={handleConnect}>
+    <Button type="button" disabled={working || switchedOff} onClick={handleConnect}>
       {working ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
       {st('sweep.welddesk.slackIntegration.connectLabel')}
     </Button>

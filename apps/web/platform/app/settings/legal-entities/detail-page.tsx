@@ -23,6 +23,7 @@ import {
   useMakeDefaultLegalEntity,
 } from '@/hooks/queries/use-legal-entities-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { useSettingsPageName } from '@/app/settings/page-name';
 import { AccessTab } from './access-tab';
 import { BankAccountsTab } from './bank-accounts-tab';
 import { GeneralTab } from './general-tab';
@@ -52,6 +53,7 @@ export default function LegalEntityDetailPage() {
   const canManage = useCan('legal_entities:manage');
 
   const { data: entity, isLoading, error, refetch } = useLegalEntity(canRead ? id : null);
+  useSettingsPageName(`/settings/legal-entities/${id ?? ''}`, entity?.name);
   const makeDefault = useMakeDefaultLegalEntity();
   const archive = useArchiveLegalEntity();
   const remove = useDeleteLegalEntity();

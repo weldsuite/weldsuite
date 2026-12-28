@@ -1658,6 +1658,7 @@ export const sweep = {
     duplicate: 'Duplicar',
     deleteTask: 'Eliminar tarea',
     details: 'Details',
+    removeBreak: 'Quitar descanso',
   },
   entities: {
     activityLabel: 'Actividad',
@@ -2652,6 +2653,12 @@ export const sweep = {
       deleteRoleDescription: '¿Seguro que quieres eliminar «{name}»? Los miembros con este rol perderán sus permisos.',
       custom: 'Personalizado',
       edit: 'Editar',
+      systemDescriptions: {
+        owner: 'Acceso completo a todos los ajustes y datos del espacio de trabajo',
+        admin: 'Puede gestionar los miembros del equipo, los roles y la mayoría de los ajustes',
+        member: 'Acceso estándar a las aplicaciones y funciones asignadas',
+        viewer: 'Acceso de solo lectura a los datos del espacio de trabajo',
+      },
     },
     team: {
       filters: {
@@ -2686,7 +2693,6 @@ export const sweep = {
         member: 'Miembro',
         email: 'Correo electrónico',
         role: 'Rol',
-        teams: 'Teams',
       },
       unknown: 'Desconocido',
       guestTooltip: 'Invitado externo: solo ve los canales a los que está invitado',
@@ -2698,7 +2704,6 @@ export const sweep = {
         title: 'Miembro empleado',
         description: 'Los miembros empleados tienen un acceso fijo: My HR (su propio registro de empleado) y WeldChat. No tienen rol, y el acceso a aplicaciones y las excepciones de permisos no se aplican. Para darles más acceso, quítalos y vuelve a invitarlos como miembros del equipo.',
       },
-      noTeams: 'Sin equipos',
       resendInvite: 'Reenviar invitación',
       cancelInvite: 'Cancelar invitación',
       removeMember: 'Quitar miembro',

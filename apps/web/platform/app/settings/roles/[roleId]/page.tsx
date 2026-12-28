@@ -25,6 +25,7 @@ import { buildAppPermissionCatalog, hasPermission, normalizeAppCode, toAppScoped
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { RoleDetail, InstallableApp } from '@/lib/api/types/rbac.types';
 import { AppIcon } from '@/components/app-icon';
+import { roleDisplayName } from '@/app/settings/roles/system-role';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { cn } from '@/lib/utils';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
@@ -99,7 +100,7 @@ export default function RoleDetailPage() {
   const [grantedApps, setGrantedApps] = React.useState<Set<string>>(new Set());
   const [search, setSearch] = React.useState('');
   const [selectedSectionId, setSelectedSectionId] = React.useState(WORKSPACE_SECTION_ID);
-  useSettingsPageName(`/settings/roles/${roleId}`, role?.name);
+  useSettingsPageName(`/settings/roles/${roleId}`, role ? roleDisplayName(role, t) : undefined);
   const { getClient } = useAppApiClient();
   const { can, isOwner } = usePermissions();
   const canManageRoles = can('roles:update') || isOwner;
@@ -375,6 +376,14 @@ export default function RoleDetailPage() {
   const sectionBadge = (section: PermissionSection) =>
     `${section.keys.filter(isGranted).length}/${section.keys.length}`;
 
+  // An app counts when the role can open it or may do anything in it: the built-in
+  // roles hold permissions in every app without an access switch.
+  const reachedAppCount = installableApps.filter((app) => {
+    if (grantedApps.has(app.appCode)) return true;
+    const code = normalizeAppCode(app.appCode) ?? app.appCode;
+    return sections.some((section) => section.app === code && section.keys.some(isGranted));
+  }).length;
+
   const selectedInstallable = selectedSection ? installableFor(selectedSection) : undefined;
   const sources = selectedSection?.app ? copySources(selectedSection) : [];
 
@@ -418,7 +427,7 @@ export default function RoleDetailPage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight">{role.name}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight break-words">{roleDisplayName(role, t)}</h1>
                 {role.isSystemRole && (
                   <Badge variant="outline" className="text-xs rounded-sm border-0 bg-muted text-muted-foreground">
                     {t('settings.roles.system')}
@@ -426,7 +435,7 @@ export default function RoleDetailPage() {
                 )}
               </div>
               <p className="text-sm text-muted-foreground">
-                {roleSummary(t, role.memberCount, grantedPermissions.size, grantedApps.size)}
+                {roleSummary(t, role.memberCount, grantedPermissions.size, reachedAppCount)}
               </p>
             </div>
           </div>

@@ -239,6 +239,8 @@ export const helpdesk = {
       attachFailed: 'Could not attach the asset',
       detachFailed: 'Could not detach the asset',
       untitled: 'Untitled asset',
+      stateReady: 'The register is set up',
+      stateNotSetUp: 'The register is not set up yet',
     },
 
     // Inbox AI translation (Global only).
@@ -281,6 +283,7 @@ export const helpdesk = {
         activeToggle: 'Active: {name}',
         edit: 'Edit {name}',
         columns: { policy: 'Policy', active: 'Active' },
+        conditionCountOne: '{count} condition',
       },
       toast: {
         created: 'SLA policy created',
@@ -2433,7 +2436,7 @@ export const helpdesk = {
       setupTitle: 'Help Center',
       setupDesc: 'Create a public knowledge base for your customers.',
       enableTitle: 'Enable Help Center',
-      enableDesc: 'Publish a public knowledge base for your customers. Your help center will be available at your workspace subdomain on welddesk.org.',
+      enableDesc: 'Publish a public knowledge base for your customers. Your help center gets its own web address, which you find in these settings once it is on.',
       enableButton: 'Enable Help Center',
       // Settings header
       settingsTitle: 'Help Center Settings',
@@ -3259,8 +3262,8 @@ export const helpdesk = {
     ticketTypesPage: {
       helpdeskBreadcrumb: 'WeldDesk',
       settingsBreadcrumb: 'Settings',
-      breadcrumb: 'Ticket Types',
-      title: 'Ticket Types',
+      breadcrumb: 'Ticket types',
+      title: 'Ticket types',
       description: 'Configure ticket types with custom fields for different request categories.',
       createType: 'Create Type',
       noTicketTypesTitle: 'No ticket types yet',

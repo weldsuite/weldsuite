@@ -207,7 +207,6 @@ import { Route as PreviewWeldstashAnalyticsRouteImport } from './routes/preview/
 import { Route as SDriveTokenRouteImport } from './routes/s/drive/$token'
 import { Route as SPanelTokenRouteImport } from './routes/s/panel/$token'
 import { Route as SettingsActivityIndexRouteImport } from './routes/settings/activity/index'
-import { Route as SettingsAdvancedIndexRouteImport } from './routes/settings/advanced/index'
 import { Route as SettingsAiIndexRouteImport } from './routes/settings/ai/index'
 import { Route as SettingsApiKeysIndexRouteImport } from './routes/settings/api-keys/index'
 import { Route as SettingsAppearanceIndexRouteImport } from './routes/settings/appearance/index'
@@ -245,7 +244,6 @@ import { Route as SettingsNotificationsIndexRouteImport } from './routes/setting
 import { Route as SettingsObjectTemplatesIndexRouteImport } from './routes/settings/object-templates/index'
 import { Route as SettingsOutsideEuIndexRouteImport } from './routes/settings/outside-eu/index'
 import { Route as SettingsPlansIndexRouteImport } from './routes/settings/plans/index'
-import { Route as SettingsPrivacyIndexRouteImport } from './routes/settings/privacy/index'
 import { Route as SettingsRolesIndexRouteImport } from './routes/settings/roles/index'
 import { Route as SettingsSecurityIndexRouteImport } from './routes/settings/security/index'
 import { Route as SettingsShortcutsIndexRouteImport } from './routes/settings/shortcuts/index'
@@ -1823,11 +1821,6 @@ const SettingsActivityIndexRoute = SettingsActivityIndexRouteImport.update({
   path: '/activity/',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
-const SettingsAdvancedIndexRoute = SettingsAdvancedIndexRouteImport.update({
-  id: '/advanced/',
-  path: '/advanced/',
-  getParentRoute: () => SettingsRouteRoute,
-} as any)
 const SettingsAiIndexRoute = SettingsAiIndexRouteImport.update({
   id: '/ai/',
   path: '/ai/',
@@ -2022,11 +2015,6 @@ const SettingsOutsideEuIndexRoute = SettingsOutsideEuIndexRouteImport.update({
 const SettingsPlansIndexRoute = SettingsPlansIndexRouteImport.update({
   id: '/plans/',
   path: '/plans/',
-  getParentRoute: () => SettingsRouteRoute,
-} as any)
-const SettingsPrivacyIndexRoute = SettingsPrivacyIndexRouteImport.update({
-  id: '/privacy/',
-  path: '/privacy/',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsRolesIndexRoute = SettingsRolesIndexRouteImport.update({
@@ -5523,7 +5511,6 @@ export interface FileRoutesByFullPath {
   '/preview/weldsign/': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides/': typeof PreviewWeldslidesIndexRoute
   '/settings/activity/': typeof SettingsActivityIndexRoute
-  '/settings/advanced/': typeof SettingsAdvancedIndexRoute
   '/settings/ai/': typeof SettingsAiIndexRoute
   '/settings/api-keys/': typeof SettingsApiKeysIndexRoute
   '/settings/appearance/': typeof SettingsAppearanceIndexRoute
@@ -5542,7 +5529,6 @@ export interface FileRoutesByFullPath {
   '/settings/object-templates/': typeof SettingsObjectTemplatesIndexRoute
   '/settings/outside-eu/': typeof SettingsOutsideEuIndexRoute
   '/settings/plans/': typeof SettingsPlansIndexRoute
-  '/settings/privacy/': typeof SettingsPrivacyIndexRoute
   '/settings/roles/': typeof SettingsRolesIndexRoute
   '/settings/security/': typeof SettingsSecurityIndexRoute
   '/settings/shortcuts/': typeof SettingsShortcutsIndexRoute
@@ -6258,7 +6244,6 @@ export interface FileRoutesByTo {
   '/preview/weldsign': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides': typeof PreviewWeldslidesIndexRoute
   '/settings/activity': typeof SettingsActivityIndexRoute
-  '/settings/advanced': typeof SettingsAdvancedIndexRoute
   '/settings/ai': typeof SettingsAiIndexRoute
   '/settings/api-keys': typeof SettingsApiKeysIndexRoute
   '/settings/appearance': typeof SettingsAppearanceIndexRoute
@@ -6277,7 +6262,6 @@ export interface FileRoutesByTo {
   '/settings/object-templates': typeof SettingsObjectTemplatesIndexRoute
   '/settings/outside-eu': typeof SettingsOutsideEuIndexRoute
   '/settings/plans': typeof SettingsPlansIndexRoute
-  '/settings/privacy': typeof SettingsPrivacyIndexRoute
   '/settings/roles': typeof SettingsRolesIndexRoute
   '/settings/security': typeof SettingsSecurityIndexRoute
   '/settings/shortcuts': typeof SettingsShortcutsIndexRoute
@@ -7062,7 +7046,6 @@ export interface FileRoutesById {
   '/preview/weldsign/': typeof PreviewWeldsignIndexRoute
   '/preview/weldslides/': typeof PreviewWeldslidesIndexRoute
   '/settings/activity/': typeof SettingsActivityIndexRoute
-  '/settings/advanced/': typeof SettingsAdvancedIndexRoute
   '/settings/ai/': typeof SettingsAiIndexRoute
   '/settings/api-keys/': typeof SettingsApiKeysIndexRoute
   '/settings/appearance/': typeof SettingsAppearanceIndexRoute
@@ -7081,7 +7064,6 @@ export interface FileRoutesById {
   '/settings/object-templates/': typeof SettingsObjectTemplatesIndexRoute
   '/settings/outside-eu/': typeof SettingsOutsideEuIndexRoute
   '/settings/plans/': typeof SettingsPlansIndexRoute
-  '/settings/privacy/': typeof SettingsPrivacyIndexRoute
   '/settings/roles/': typeof SettingsRolesIndexRoute
   '/settings/security/': typeof SettingsSecurityIndexRoute
   '/settings/shortcuts/': typeof SettingsShortcutsIndexRoute
@@ -7875,7 +7857,6 @@ export interface FileRouteTypes {
     | '/preview/weldsign/'
     | '/preview/weldslides/'
     | '/settings/activity/'
-    | '/settings/advanced/'
     | '/settings/ai/'
     | '/settings/api-keys/'
     | '/settings/appearance/'
@@ -7894,7 +7875,6 @@ export interface FileRouteTypes {
     | '/settings/object-templates/'
     | '/settings/outside-eu/'
     | '/settings/plans/'
-    | '/settings/privacy/'
     | '/settings/roles/'
     | '/settings/security/'
     | '/settings/shortcuts/'
@@ -8610,7 +8590,6 @@ export interface FileRouteTypes {
     | '/preview/weldsign'
     | '/preview/weldslides'
     | '/settings/activity'
-    | '/settings/advanced'
     | '/settings/ai'
     | '/settings/api-keys'
     | '/settings/appearance'
@@ -8629,7 +8608,6 @@ export interface FileRouteTypes {
     | '/settings/object-templates'
     | '/settings/outside-eu'
     | '/settings/plans'
-    | '/settings/privacy'
     | '/settings/roles'
     | '/settings/security'
     | '/settings/shortcuts'
@@ -9413,7 +9391,6 @@ export interface FileRouteTypes {
     | '/preview/weldsign/'
     | '/preview/weldslides/'
     | '/settings/activity/'
-    | '/settings/advanced/'
     | '/settings/ai/'
     | '/settings/api-keys/'
     | '/settings/appearance/'
@@ -9432,7 +9409,6 @@ export interface FileRouteTypes {
     | '/settings/object-templates/'
     | '/settings/outside-eu/'
     | '/settings/plans/'
-    | '/settings/privacy/'
     | '/settings/roles/'
     | '/settings/security/'
     | '/settings/shortcuts/'
@@ -11460,13 +11436,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsActivityIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
-    '/settings/advanced/': {
-      id: '/settings/advanced/'
-      path: '/advanced'
-      fullPath: '/settings/advanced/'
-      preLoaderRoute: typeof SettingsAdvancedIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
     '/settings/ai/': {
       id: '/settings/ai/'
       path: '/ai'
@@ -11724,13 +11693,6 @@ declare module '@tanstack/react-router' {
       path: '/plans'
       fullPath: '/settings/plans/'
       preLoaderRoute: typeof SettingsPlansIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
-    '/settings/privacy/': {
-      id: '/settings/privacy/'
-      path: '/privacy'
-      fullPath: '/settings/privacy/'
-      preLoaderRoute: typeof SettingsPrivacyIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/roles/': {
@@ -15876,7 +15838,6 @@ interface SettingsRouteRouteChildren {
   SettingsCustomObjectsObjectIdRoute: typeof SettingsCustomObjectsObjectIdRoute
   SettingsIntegrationsCallbackRoute: typeof SettingsIntegrationsCallbackRoute
   SettingsActivityIndexRoute: typeof SettingsActivityIndexRoute
-  SettingsAdvancedIndexRoute: typeof SettingsAdvancedIndexRoute
   SettingsAiIndexRoute: typeof SettingsAiIndexRoute
   SettingsApiKeysIndexRoute: typeof SettingsApiKeysIndexRoute
   SettingsAppearanceIndexRoute: typeof SettingsAppearanceIndexRoute
@@ -15895,7 +15856,6 @@ interface SettingsRouteRouteChildren {
   SettingsObjectTemplatesIndexRoute: typeof SettingsObjectTemplatesIndexRoute
   SettingsOutsideEuIndexRoute: typeof SettingsOutsideEuIndexRoute
   SettingsPlansIndexRoute: typeof SettingsPlansIndexRoute
-  SettingsPrivacyIndexRoute: typeof SettingsPrivacyIndexRoute
   SettingsRolesIndexRoute: typeof SettingsRolesIndexRoute
   SettingsSecurityIndexRoute: typeof SettingsSecurityIndexRoute
   SettingsShortcutsIndexRoute: typeof SettingsShortcutsIndexRoute
@@ -15957,7 +15917,6 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsCustomObjectsObjectIdRoute: SettingsCustomObjectsObjectIdRoute,
   SettingsIntegrationsCallbackRoute: SettingsIntegrationsCallbackRoute,
   SettingsActivityIndexRoute: SettingsActivityIndexRoute,
-  SettingsAdvancedIndexRoute: SettingsAdvancedIndexRoute,
   SettingsAiIndexRoute: SettingsAiIndexRoute,
   SettingsApiKeysIndexRoute: SettingsApiKeysIndexRoute,
   SettingsAppearanceIndexRoute: SettingsAppearanceIndexRoute,
@@ -15976,7 +15935,6 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsObjectTemplatesIndexRoute: SettingsObjectTemplatesIndexRoute,
   SettingsOutsideEuIndexRoute: SettingsOutsideEuIndexRoute,
   SettingsPlansIndexRoute: SettingsPlansIndexRoute,
-  SettingsPrivacyIndexRoute: SettingsPrivacyIndexRoute,
   SettingsRolesIndexRoute: SettingsRolesIndexRoute,
   SettingsSecurityIndexRoute: SettingsSecurityIndexRoute,
   SettingsShortcutsIndexRoute: SettingsShortcutsIndexRoute,

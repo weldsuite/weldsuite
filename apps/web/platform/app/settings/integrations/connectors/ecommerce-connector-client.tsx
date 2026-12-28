@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useOutsideEuSwitchedOff } from '@/hooks/queries/use-outside-eu-queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { Globe, FileText, Plus, Settings, Store } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -94,12 +95,16 @@ export function EcommerceConnectorSettingsPage({
   const tc = t.settings.integrations.connectors;
   // bol is polled and has accounts, not stores with webhooks.
   const bol = provider === 'bol' ? t.settings.integrations.bol : null;
+  // The others are bookkeeping, warehouse and ERP programs: no stores.
+  const isStore = provider === 'woocommerce' || provider === 'shopify';
   const hint = bol?.pollHint ?? tc.webhookHint;
-  const addLabel = bol?.addAccount ?? tc.addStore;
-  const emptyText = bol?.noAccounts ?? tc.noStores;
+  const addLabel = isStore ? tc.addStore : tc.addAccount;
+  const emptyText = bol?.noAccounts ?? (isStore ? tc.noStores : tc.noAccounts);
   const { canAny, isLoading: permissionsLoading } = usePermissions();
   const canConnect = canAny('integrations:create', 'weldconnect:integrations:create');
   const canManage = canAny('integrations:update', 'weldconnect:integrations:update');
+
+  const switchedOff = useOutsideEuSwitchedOff(provider);
 
   const queryClient = useQueryClient();
   const { data, isLoading, isError, refetch } = useConnectorCatalog();
@@ -191,7 +196,7 @@ export function EcommerceConnectorSettingsPage({
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">{tc.title}</h2>
             {canConnect ? (
-              <Button size="sm" onClick={() => setPendingConnect(connector)}>
+              <Button size="sm" disabled={switchedOff} onClick={() => setPendingConnect(connector)}>
                 <Plus className="mr-1.5 h-3.5 w-3.5" />
                 {connections.length > 0 ? addLabel : tc.connect}
               </Button>

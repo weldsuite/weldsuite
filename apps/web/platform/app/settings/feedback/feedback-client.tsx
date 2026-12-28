@@ -1,7 +1,7 @@
 
 import * as React from 'react';
 import { useState, useTransition } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import {
@@ -125,14 +125,9 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Page Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
-          <p className="text-muted-foreground">{ts.description}</p>
-        </div>
-        <Button onClick={() => setSubmitDialogOpen(true)} className="rounded-lg">
-          {ts.submitIdea}
-        </Button>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
+        <p className="text-muted-foreground">{ts.description}</p>
       </div>
 
       {/* Stats */}
@@ -158,7 +153,7 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
       )}
 
       {/* Filters */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-lg border">
           <Button
             variant="ghost"
@@ -206,6 +201,7 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
           </Button>
         </div>
 
+        <div className="flex items-center gap-2">
         <Select value={sortBy} onValueChange={handleSortChange}>
           <SelectTrigger className="w-[140px] focus:ring-0 focus:ring-offset-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-input focus-visible:border-input">
             <SelectValue placeholder={ts.sortBy} />
@@ -216,6 +212,11 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
             <SelectItem value="oldest">{ts.oldest}</SelectItem>
           </SelectContent>
         </Select>
+        <Button size="sm" onClick={() => setSubmitDialogOpen(true)}>
+          <Plus />
+          {ts.submitIdea}
+        </Button>
+        </div>
       </div>
 
       {/* Request List */}

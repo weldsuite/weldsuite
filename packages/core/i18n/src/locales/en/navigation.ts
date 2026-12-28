@@ -546,5 +546,7 @@ export const navigation = {
       clearFilters: 'Clear filters',
       status: 'Status',
       notInstalled: 'Not installed',
+      versionLabel: 'Version {version}',
+      assignFailed: '{name} is installed, but it could not be assigned to all members. You can give members access in Settings, Team.',
     }
   };

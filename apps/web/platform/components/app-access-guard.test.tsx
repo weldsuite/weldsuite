@@ -12,6 +12,9 @@ const replace = vi.fn();
 const push = vi.fn();
 const toastInfo = vi.hoisted(() => vi.fn());
 
+vi.mock('@/app/settings/layout', () => ({
+  default: ({ children }: { children: React.ReactNode }) => <div data-testid="settings-shell">{children}</div>,
+}));
 vi.mock('@/lib/router', () => ({
   usePathname: () => pathname,
   useRouter: () => ({ replace, push }),
@@ -199,10 +202,12 @@ describe('AppAccessGuard · edition flags', () => {
     expect(toastInfo).not.toHaveBeenCalled();
   });
 
-  it('does the same for WeldAgent and for features the backend lacks', () => {
+  it('does the same for WeldAgent and for features the backend lacks', async () => {
     for (const path of ['/agents', '/new-chat', '/settings/billing', '/settings/sso']) {
-      const { getByText, unmount } = renderPage(path);
-      expect(getByText('Not available in this edition'), path).toBeTruthy();
+      const { findByText, queryByTestId, unmount } = renderPage(path);
+      expect(await findByText('Not available in this edition'), path).toBeTruthy();
+      // A settings page keeps the bar that says where you are.
+      expect(Boolean(queryByTestId('settings-shell')), path).toBe(path.startsWith('/settings/'));
       unmount();
     }
     expect(replace).not.toHaveBeenCalled();

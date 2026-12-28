@@ -255,7 +255,8 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
         src="https://icons.duckduckgo.com/ip3/squareup.com.ico"
         // i18n-ignore: brand name
         alt="Square"
-        className="h-6 w-6 rounded-[4px]"
+        // The logo is black: on the dark tile it needs its own light ground.
+        className="h-6 w-6 rounded-[4px] dark:bg-white dark:p-px"
         loading="lazy"
       />
     ),
@@ -557,11 +558,6 @@ export function IntegrationsSection() {
                       onMouseLeave={() => setHoveredIntegration(null)}
                       onClick={() => router.push(integration.href || `/settings/integrations/${integration.id}`)}
                     >
-                      {integration.connected && hoveredIntegration !== integration.id && (
-                        <Badge className="absolute top-3 right-3 rounded bg-blue-100 text-blue-600 border-transparent dark:bg-blue-950 dark:text-blue-400">
-                          {list.connected}
-                        </Badge>
-                      )}
                       {hoveredIntegration === integration.id && (
                         <ChevronRight className="absolute top-5 right-4 z-10 h-4 w-4 text-muted-foreground" />
                       )}
@@ -570,13 +566,18 @@ export function IntegrationsSection() {
                           <span className="w-10 h-10 rounded-[0.625rem] bg-white dark:bg-background border border-gray-200 dark:border-border flex items-center justify-center shrink-0">
                             {integration.icon}
                           </span>
-                          <span className="block relative top-px">
-                            <span className="flex items-center gap-1.5 mb-px">
-                              <span className="block text-[0.9375rem] font-semibold text-foreground m-0">
+                          <span className="block relative top-px min-w-0 flex-1 pr-5">
+                            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mb-px">
+                              <span className="block min-w-0 text-[0.9375rem] font-semibold text-foreground m-0 break-words">
                                 {integration.name}
                               </span>
                               {/* EU edition: the data leaves the EU (ADR OPS-026). */}
                               <OutsideEuBadge code={integration.id} />
+                              {integration.connected && (
+                                <Badge className="rounded bg-blue-100 text-blue-600 border-transparent dark:bg-blue-950 dark:text-blue-400">
+                                  {list.connected}
+                                </Badge>
+                              )}
                             </span>
                             <span className="block text-xs text-muted-foreground m-0">
                               {categoryLabel(integration.category)}

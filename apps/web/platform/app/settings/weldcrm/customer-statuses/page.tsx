@@ -134,12 +134,9 @@ export default function CustomerStatusesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">{ts.title}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{ts.subtitle}</p>
-        </div>
+      {/* The tab above already names the page: only what it is for, and the button. */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">{ts.subtitle}</p>
         <Button
           size="sm"
           onClick={() => {

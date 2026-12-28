@@ -54,7 +54,7 @@ Click a task to open its panel on the right. Everything you change there saves s
 | **Scheduled** | The slot in your calendar, when WeldFlow placed the task there. **Auto** means WeldFlow moves it to make room for more urgent work; **Pinned** means it stays put. |
 | **Created** | When the task was made |
 
-Click **Task fields** (the gear icon) to choose which fields the panel shows. Custom fields for tasks, set up by a workspace admin under **Settings → Custom Fields**, appear here as well.
+Click **Task fields** (the gear icon) to choose which fields the panel shows. Custom fields for tasks, set up by a workspace admin under **Settings → Custom fields**, appear here as well.
 
 The **⋮** menu at the top of the panel has **Edit task**, **Copy link**, **Duplicate** and **Delete task**.
 

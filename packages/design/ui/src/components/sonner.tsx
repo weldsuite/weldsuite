@@ -10,6 +10,9 @@ const Toaster = ({ theme: themeProp, ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={resolvedTheme}
+      // A `FloatingSaveBar` on screen raises the toasts above itself.
+      offset={{ bottom: "var(--toast-bottom, 24px)" }}
+      mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
       className="toaster group"
       style={
         {

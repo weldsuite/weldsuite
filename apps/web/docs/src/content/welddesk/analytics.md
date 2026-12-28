@@ -94,7 +94,7 @@ The list shows each schedule's next and last run. Use the menu on a schedule to 
 
 The BI connector lets you read your helpdesk data in Power BI or Excel. It is a read-only OData feed. When your workspace offers it, you find it under **Settings** → **Apps** → **WeldDesk** → **BI connector**.
 
-1. Create an API key under **Settings** → **API Keys**, with the **Reports (BI connector)** permission. That key can read helpdesk data and nothing else.
+1. Create an API key under **Settings** → **API keys**, with the **Reports (BI connector)** permission. That key can read helpdesk data and nothing else.
 2. Copy the **OData feed URL** from the **BI connector** page.
 3. In Power BI Desktop, choose **Get data** → **OData feed**. In Excel, open the **Data** tab and choose **Get Data** → **From Other Sources** → **From OData Feed**.
 4. Paste the feed URL and choose **OK**.

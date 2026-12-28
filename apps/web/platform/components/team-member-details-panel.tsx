@@ -1,8 +1,10 @@
+import { formatDateTimeNow } from '@/lib/i18n/date-time';
 import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  UserPlus,
   X,
   Mail,
   Shield,
@@ -67,8 +69,6 @@ import { WorkingHoursEditor, DEFAULT_HOURS } from '@/components/working-hours/wo
 import { MemberAppPermissions } from '@/components/settings/member-app-permissions';
 import { useComposeSafe } from '@/contexts/compose-context';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
-import { ActivitySection } from '@/components/customer-detail/sections/activity-section';
-import type { Customer } from '@/components/customer-detail/types';
 import type { TeamMember } from '@/components/settings/team-section';
 import type { MemberAppAssignment } from '@/lib/api/types/rbac.types';
 import { StatusDot, type PresenceStatus } from '@weldsuite/ui/components/status-dot';
@@ -99,7 +99,6 @@ export interface TeamMemberDetail {
   joinedAt: Date | string;
   auth0Id?: string | null;
   userId?: string | null;
-  workspaces?: Array<{ id: string; name: string; slug: string }>;
   allocationPercentage?: number;
   hoursPerWeek?: string | null;
   isActive?: boolean;
@@ -128,7 +127,6 @@ export function fromTeamMember(member: TeamMember): TeamMemberDetail {
     joinedAt: member.createdAt,
     auth0Id: member.auth0Id,
     userId: member.userId,
-    workspaces: member.workspaces,
     hoursPerWeek: member.hoursPerWeek,
     memberType: member.memberType,
   };
@@ -756,29 +754,11 @@ export function TeamMemberDetailsPanel({
     return null;
   }
 
-  const memberAsCustomer = {
-    type: 'b2b' as const,
-    companyName: member.name || t('projects.memberDetails.unknown'),
-    name: member.name || t('projects.memberDetails.unknown'),
-    firstName: member.name?.split(' ')[0] || '',
-    lastName: member.name?.split(' ').slice(1).join(' ') || '',
-    email: member.email,
-    phone: '',
-    description: '',
-    website: '',
-    tags: [],
-    industry: '',
-    billingAddress: {},
-    createdAt: member.joinedAt,
-    id: member.id,
-  };
-
   const panelContent = (
     <>
       {renderExpanded ? (
         <ExpandedMemberContent
           member={member}
-          memberAsCustomer={memberAsCustomer}
           isPending={isPending}
           isOwner={isOwner}
           localRole={localRole}
@@ -1003,7 +983,6 @@ function getPanelStyle({
 
 function ExpandedMemberContent({
   member,
-  memberAsCustomer,
   isPending,
   isOwner,
   localRole,
@@ -1031,7 +1010,6 @@ function ExpandedMemberContent({
   onChatResizePointerDown,
 }: Readonly<{
   member: TeamMemberDetail;
-  memberAsCustomer: unknown;
   isPending: boolean;
   isOwner: boolean;
   localRole: string;
@@ -1187,21 +1165,7 @@ function ExpandedMemberContent({
             {activeTab === 'activity' && (
               <div className="px-4 py-10">
                 <div className="w-[848px] max-w-full mx-auto">
-                  <ActivitySection
-                    customer={memberAsCustomer as Customer}
-                    activities={[
-                      {
-                        id: `${member.id}-created`,
-                        type: 'customer_created',
-                        subject: isPending ? t('projects.memberDetails.activity.invitationSent') : t('projects.memberDetails.activity.joinedWorkspace'),
-                        assignedToId: '',
-                        status: 'completed',
-                        createdAt: typeof member.joinedAt === 'string' ? member.joinedAt : new Date(member.joinedAt).toISOString(),
-                        updatedAt: typeof member.joinedAt === 'string' ? member.joinedAt : new Date(member.joinedAt).toISOString(),
-                      },
-                    ]}
-                    totalCount={1}
-                  />
+                  <MemberActivity member={member} isPending={isPending} />
                 </div>
               </div>
             )}
@@ -1372,6 +1336,27 @@ interface WorkspaceRoleOption {
 
 const NO_KEYS: string[] = [];
 const NO_ROLES: WorkspaceRoleOption[] = [];
+
+/** What is known of a member's own history here: when they joined, or were invited. */
+function MemberActivity({ member, isPending }: Readonly<{ member: TeamMemberDetail; isPending: boolean }>) {
+  const t = useTranslations();
+  const joinedAt = new Date(member.joinedAt);
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+        <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[13px] leading-6 text-foreground">
+          {isPending ? t('projects.memberDetails.activity.invitationSent') : t('projects.memberDetails.activity.joinedWorkspace')}
+        </p>
+        <time dateTime={joinedAt.toISOString()} className="text-xs text-muted-foreground">
+          {formatDateTimeNow(joinedAt)}
+        </time>
+      </div>
+    </div>
+  );
+}
 
 function PermissionsContent({
   member,

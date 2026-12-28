@@ -344,7 +344,7 @@ export function MobileSidebar({ installedApps, onRetryApps }: Readonly<MobileSid
               {moduleMenuItems.map((group, groupIndex) => (
                 <div key={group.groupKey ?? `${group.group}:${groupIndex}`}>
                   {group.group && (
-                    <h3 className="mb-2 px-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <h3 className="mb-2 px-2 text-xs font-medium text-sidebar-foreground/70">
                       {group.group}
                     </h3>
                   )}

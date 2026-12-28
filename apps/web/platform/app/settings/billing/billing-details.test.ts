@@ -93,13 +93,13 @@ describe('toBillingDetailsPayload', () => {
 
 describe('formatBillingAddress', () => {
   it('joins the parts that are set', () => {
-    expect(formatBillingAddress({ addressLine1: 'Keizersgracht 100', city: 'Amsterdam', country: 'NL' })).toBe(
-      'Keizersgracht 100, Amsterdam, NL',
+    const address = { addressLine1: 'Keizersgracht 100', addressLine2: '', postalCode: '1015 AA', city: 'Amsterdam', state: '', country: 'NL' };
+    expect(formatBillingAddress(address, 'en')).toBe('Keizersgracht 100, 1015 AA Amsterdam, Netherlands');
+    expect(formatBillingAddress(address, 'nl')).toBe('Keizersgracht 100, 1015 AA Amsterdam, Nederland');
+    expect(formatBillingAddress({ ...address, addressLine2: '2nd floor', postalCode: '', city: '' }, 'en')).toBe(
+      'Keizersgracht 100, 2nd floor, Netherlands',
     );
-    expect(formatBillingAddress({ addressLine1: 'Keizersgracht 100', city: '', country: 'NL' })).toBe(
-      'Keizersgracht 100, NL',
-    );
-    expect(formatBillingAddress({ addressLine1: '', city: 'Amsterdam', country: 'NL' })).toBe('');
+    expect(formatBillingAddress({ ...address, addressLine1: '' }, 'en')).toBe('');
   });
 });
 

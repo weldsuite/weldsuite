@@ -232,6 +232,8 @@ export const helpdesk = {
     attachFailed: 'Impossible d’associer l’actif',
     detachFailed: 'Impossible de dissocier l’actif',
     untitled: 'Actif sans titre',
+    stateReady: 'Le registre est configuré',
+    stateNotSetUp: 'Le registre n’est pas encore configuré',
   },
   translation: {
     translate: 'Traduire',
@@ -269,6 +271,7 @@ export const helpdesk = {
       activeToggle: 'Active : {name}',
       edit: 'Modifier {name}',
       columns: { policy: 'Politique', active: 'Actif' },
+      conditionCountOne: '{count} condition',
     },
     toast: {
       created: 'Politique de SLA créée',
@@ -2301,7 +2304,7 @@ export const helpdesk = {
     setupTitle: 'Centre d’aide',
     setupDesc: 'Créez une base de connaissances publique pour vos clients.',
     enableTitle: 'Activer le centre d’aide',
-    enableDesc: 'Publiez une base de connaissances publique pour vos clients. Votre centre d’aide sera disponible sur le sous-domaine de votre espace de travail sur welddesk.org.',
+    enableDesc: 'Publiez une base de connaissances publique pour vos clients. Votre centre d’aide aura sa propre adresse web, visible dans ces paramètres une fois activé.',
     enableButton: 'Activer le centre d’aide',
     settingsTitle: 'Paramètres du centre d’aide',
     settingsDesc: 'Configurez votre base de connaissances publique.',

@@ -60,7 +60,7 @@ describe('formatThenTokens', () => {
   };
 
   it('says what a block costs on a plan that spends', () => {
-    expect(formatThenTokens(t, 'emails', allowances, 'en-US')).toBe('Then 5 tokens per 1,000');
+    expect(formatThenTokens(t, 'emails', allowances, 'en-US')).toBe('Then 5 credits per 1,000');
   });
 
   it('says nothing on a plan that stops, or for a meter the plan does not limit', () => {

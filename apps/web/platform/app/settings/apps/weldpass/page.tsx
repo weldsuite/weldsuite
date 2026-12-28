@@ -110,7 +110,7 @@ function DevicesSection() {
               <TableRow>
                 <TableHead scope="col">{td.name}</TableHead>
                 <TableHead scope="col" className="hidden @lg:table-cell">{td.platform}</TableHead>
-                <TableHead scope="col" className="hidden @xl:table-cell">{td.added}</TableHead>
+                <TableHead scope="col" className="hidden @2xl:table-cell">{td.added}</TableHead>
                 <TableHead scope="col">{td.lastSync}</TableHead>
                 <TableHead scope="col">{td.status}</TableHead>
                 <TableHead scope="col" className={REVOKE_COLUMN}>
@@ -152,10 +152,10 @@ function DevicesSection() {
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="hidden whitespace-nowrap @xl:table-cell">
+                    <TableCell className="hidden whitespace-nowrap @2xl:table-cell">
                       <TimeAgo value={device.createdAt} />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell className="whitespace-normal">
                       {device.lastSyncAt ? <TimeAgo value={device.lastSyncAt} /> : td.neverSynced}
                     </TableCell>
                     <TableCell>

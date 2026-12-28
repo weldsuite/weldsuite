@@ -6,6 +6,7 @@ import { Plus, Copy, Trash2, Check, AlertCircle, Pencil, EllipsisVertical } from
 import { Button } from "@weldsuite/ui/components/button"
 import { FilterPills, type ActiveFilter, type FilterConfig } from "@/components/entity-list"
 import { cn } from "@/lib/utils"
+import { formatDateTimeNow } from "@/lib/i18n/date-time"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@weldsuite/ui/components/table"
 import {
   Dialog,
@@ -613,17 +614,7 @@ export function ApiKeysSection() {
   }
 
   // Format date with time — omit year when it matches the current year
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    const isCurrentYear = date.getFullYear() === new Date().getFullYear()
-    return date.toLocaleString("en-US", {
-      ...(isCurrentYear ? {} : { year: "numeric" }),
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    })
-  }
+  const formatDate = (dateString: string) => formatDateTimeNow(new Date(dateString))
 
   // Format last used with exact date and time
   const formatLastUsed = (dateString?: string) => {

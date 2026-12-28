@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatLocalized } from '@/lib/i18n/date-locale';
+import { formatDateTimeNow } from '@/lib/i18n/date-time';
 import { toast } from 'sonner';
 import { EllipsisVertical, Pencil, Pause, Play, Plus, Send, Trash2 } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
@@ -49,7 +49,7 @@ function formatTime(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return formatLocalized(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
+  return formatDateTimeNow(date);
 }
 
 /**
@@ -191,8 +191,8 @@ function LogStreamingContent() {
                 const lastDelivered = formatTime(stream.lastDeliveredAt);
                 return (
                   <TableRow key={stream.id} className="group align-top">
-                    <TableCell className="max-w-[320px]">
-                      <div className="font-medium">{stream.name}</div>
+                    <TableCell className="min-w-[200px] max-w-[320px] whitespace-normal">
+                      <div className="font-medium [overflow-wrap:anywhere]">{stream.name}</div>
                       <div className="text-xs text-muted-foreground">{ts.types[stream.type]}</div>
                       {stream.status === 'disabled' && (
                         <p className="mt-1 text-xs text-muted-foreground">

@@ -47,6 +47,12 @@ export function useOutsideEuServiceFor(code: string | null | undefined): Outside
   return data?.enforced ? outsideEuServiceFor(data, code) : null;
 }
 
+/** Whether an integration's service is outside the EU and switched off for the workspace, so connecting it would be refused. */
+export function useOutsideEuSwitchedOff(code: string | null | undefined): boolean {
+  const service = useOutsideEuServiceFor(code);
+  return service !== null && !service.enabled;
+}
+
 /** Pure lookup behind `useOutsideEuServiceFor`. */
 export function outsideEuServiceFor(
   data: OutsideEuServices | undefined,

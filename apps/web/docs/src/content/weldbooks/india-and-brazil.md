@@ -56,7 +56,7 @@ Creating it adds the Brazilian chart of accounts and the tax profiles of your re
 
 WeldBooks issues electronic fiscal documents through Focus NFe. You need an account there.
 
-1. Go to **Settings** → **Entities**, open the entity and go to the **WeldBooks** tab.
+1. Go to **Settings** → **Bookkeeping & payroll**, open the entity and go to the **WeldBooks** tab.
 2. Under **Electronic fiscal documents (Focus NFe)**, choose the **Environment**: start with **Test (homologação)**, and switch to **Production (produção)** for real documents.
 3. Paste the **Company token** from Focus NFe and click **Save**.
 4. Finalize an invoice, then click **Issue NF-e / NFS-e** on it.

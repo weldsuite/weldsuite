@@ -39,7 +39,7 @@ The app signs you out straight away, and your account no longer works in any Wel
 
 WeldSuite tells you that your account can't be deleted yet when you are the only administrator of a workspace that still has other members. It lists those workspaces, with how many other members each one has.
 
-For each one, either make someone else an administrator in **Settings** → **Team Members**, or remove the other members. Then try again.
+For each one, either make someone else an administrator in **Settings** → **Team members**, or remove the other members. Then try again.
 
 ---
 

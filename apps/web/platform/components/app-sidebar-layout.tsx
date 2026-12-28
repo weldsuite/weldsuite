@@ -427,6 +427,7 @@ interface SidebarBrandProps {
 }
 
 function SidebarBrand({ showBackButton, onBack, appLogo, AppIcon, appName, appBeta, state, isDark }: Readonly<SidebarBrandProps>) {
+  const { t } = useI18n();
   if (showBackButton) {
     return (
       <>
@@ -435,6 +436,7 @@ function SidebarBrand({ showBackButton, onBack, appLogo, AppIcon, appName, appBe
           size="icon"
           className="h-8 w-8 shrink-0 -ml-2"
           onClick={onBack}
+          aria-label={t.common.actions.back}
         >
           <ChevronLeft className="h-6 w-6" />
         </Button>

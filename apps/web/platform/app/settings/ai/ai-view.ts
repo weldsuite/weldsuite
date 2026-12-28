@@ -89,3 +89,14 @@ export function draftToUpdate(settings: AiSettings, draft: AiDraft): UpdateAiSet
   if (Object.keys(overrides).length > 0) update.featureOverrides = overrides;
   return Object.keys(update).length > 0 ? update : null;
 }
+
+/** A model id as its name: `anthropic/claude-opus-5-5` → "Claude Opus 5.5". A name already written out stays as it is. */
+export function modelName(model: string): string {
+  const id = model.slice(model.lastIndexOf('/') + 1);
+  if (/\s/.test(id)) return id;
+  return id
+    .replace(/-(\d{1,2})-(\d{1,2})(?=-|$)/, '-$1.$2')
+    .split('-')
+    .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join(' ');
+}

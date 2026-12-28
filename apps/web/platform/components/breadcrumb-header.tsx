@@ -231,7 +231,7 @@ export function BreadcrumbHeader({
         <div className="flex items-center gap-2 px-4 w-full relative z-10">
           <SidebarTrigger className="-ml-1 hidden md:flex" />
           <DesktopHistoryButtons />
-          <div className="ml-px mr-[8px] h-[19px] w-px bg-gray-200/70 dark:bg-secondary/70 hidden md:block shrink-0" />
+          <div className="ml-px mr-[8px] h-[19px] w-px bg-gray-200/70 dark:bg-secondary/70 hidden md:[button~&]:block shrink-0" />
           {/* Breadcrumb trail. With the search shown: capped on a wide header so it
               doesn't run into the centered search bar (448px wide), and on a
               narrow one it takes the room the buttons and the search (an icon

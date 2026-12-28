@@ -5,6 +5,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
+import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Pencil, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -16,7 +17,7 @@ import { useAccountingJurisdictions } from '@/hooks/queries/use-accounting-queri
 import { localToday } from '@/lib/weldbooks/format';
 import { korActiveOn, switchedKor, type KorSettings } from '@/lib/weldbooks/nl-invoice';
 import { DEFAULT_TERMINOLOGY } from '@/lib/weldbooks/jurisdiction';
-import { RowChip, RowText, RowTitle } from '@/components/accounting/weldbooks-row-cells';
+import { RowText, RowTitle } from '@/components/accounting/weldbooks-row-cells';
 import { weldbooksApi } from '@/lib/api/weldbooks-client';
 import { useI18n } from '@/lib/i18n/provider';
 
@@ -93,16 +94,18 @@ export function AccountingEntitiesTab() {
       // The legal name sits under the title: a column of its own does not fit the settings width.
       cell: (e) => (
         <div className="min-w-0">
-          <RowTitle
-            chips={
-              <>
-                {e.isDefault ? <RowChip tone="indigo">{te.badgeDefault}</RowChip> : null}
-                {e.isActive === false ? <RowChip tone="gray">{te.badgeInactive}</RowChip> : null}
-              </>
-            }
-          >
-            {e.name}
-          </RowTitle>
+          <div className="flex min-w-0 items-center gap-2">
+            <RowTitle
+              chips={
+                <>
+                  {e.isDefault ? <SoftBadge tone="success">{te.badgeDefault}</SoftBadge> : null}
+                  {e.isActive === false ? <SoftBadge tone="neutral">{te.badgeInactive}</SoftBadge> : null}
+                </>
+              }
+            >
+              {e.name}
+            </RowTitle>
+          </div>
           {e.legalName ? <RowText className="text-xs">{e.legalName}</RowText> : null}
         </div>
       ),
@@ -110,7 +113,7 @@ export function AccountingEntitiesTab() {
     {
       id: 'jurisdiction',
       header: te.colJurisdiction,
-      width: 'w-[150px]',
+      width: 'w-[130px]',
       // Narrow tables (a phone) keep the name, the switch and the menu.
       className: 'hidden @lg:flex',
       cell: (e) => (
@@ -123,7 +126,7 @@ export function AccountingEntitiesTab() {
     {
       id: 'taxIds',
       header: te.colTaxIds,
-      width: 'w-[170px]',
+      width: 'min-w-[170px] flex-1',
       className: 'hidden @xl:flex',
       cell: (e) => {
         const terminology = jurisdictionOf(e)?.terminology ?? DEFAULT_TERMINOLOGY;
@@ -133,11 +136,15 @@ export function AccountingEntitiesTab() {
             ? `${tt.registrationId[terminology.registrationId]}: ${e.taxIdentifiers.registrationNumber}`
             : null,
         ].filter((part): part is string => part !== null);
-        const text = parts.join(' · ');
+        // One under the other: side by side the second was cut off.
         return (
-          <RowText className="text-xs">
-            {text ? <span title={text}>{text}</span> : null}
-          </RowText>
+          <div className="min-w-0">
+            {parts.map((part) => (
+              <RowText key={part} className="text-xs">
+                <span title={part}>{part}</span>
+              </RowText>
+            ))}
+          </div>
         );
       },
     },

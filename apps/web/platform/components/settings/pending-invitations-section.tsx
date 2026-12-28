@@ -4,6 +4,7 @@ import { MoreVertical, RefreshCw, X } from 'lucide-react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
+import { MEMBER_COLUMN_WIDTHS } from '@/components/settings/member-column-widths';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -87,12 +88,12 @@ export function PendingInvitationsSection({
       </div>
 
       <div className="rounded-md border border-border/70 overflow-hidden">
-        <Table>
+        <Table className="min-w-[640px] table-fixed">
           <TableHeader className="[&_tr]:border-border/70">
             <TableRow>
-              <TableHead className="text-[13.5px]">{st('sweep.settings.team.table.member')}</TableHead>
-              <TableHead className="text-[13.5px]">{st('sweep.settings.team.table.email')}</TableHead>
-              <TableHead className="text-[13.5px]">{st('sweep.settings.team.table.role')}</TableHead>
+              <TableHead className={cn(MEMBER_COLUMN_WIDTHS.member, 'text-[13.5px]')}>{st('sweep.settings.team.table.member')}</TableHead>
+              <TableHead className={cn(MEMBER_COLUMN_WIDTHS.email, 'text-[13.5px]')}>{st('sweep.settings.team.table.email')}</TableHead>
+              <TableHead className="w-[16%] text-[13.5px]">{st('sweep.settings.team.table.role')}</TableHead>
               <TableHead className="text-[13.5px]">{st('sweep.settings.pendingInvitations.invited')}</TableHead>
               <TableHead className="w-12 text-[13.5px]" />
             </TableRow>
@@ -113,8 +114,8 @@ export function PendingInvitationsSection({
                         className="h-[22px] w-[22px]"
                         fallbackClassName="text-[11px] font-mono leading-none"
                       />
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{member.name || st('sweep.settings.team.unknown')}</span>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="truncate font-medium">{member.name || st('sweep.settings.team.unknown')}</span>
                         {member.memberType === 'EXTERNAL_GUEST' && (
                           <span
                             className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
@@ -134,7 +135,7 @@ export function PendingInvitationsSection({
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="py-2 text-sm text-muted-foreground">
+                  <TableCell className="truncate py-2 text-sm text-muted-foreground" title={email ?? undefined}>
                     {email ?? '—'}
                   </TableCell>
                   <TableCell className="py-2">
