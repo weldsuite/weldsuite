@@ -19,6 +19,13 @@ vi.mock('@/lib/events/data-events', () => ({ useDataEvent: () => {} }));
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get: async () => ({ data: [] }) }) }),
 }));
+const api = vi.hoisted(() => ({ save: vi.fn(), setStatus: vi.fn(), toastError: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { error: api.toastError, success: vi.fn() } }));
+vi.mock('@/hooks/queries/use-automation-queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/queries/use-automation-queries')>()),
+  useUpdateWorkflow: () => ({ mutate: vi.fn(), mutateAsync: api.save, isPending: false }),
+  useUpdateWorkflowStatus: () => ({ mutate: api.setStatus, isPending: false }),
+}));
 vi.mock('./components/runs-panel', () => ({
   RunsPanel: ({ onClose }: { onClose: () => void }) => <button type="button" onClick={onClose}>close runs</button>,
 }));
@@ -37,6 +44,7 @@ vi.mock('@weldsuite/ui/components/workflow-canvas', async (importOriginal) => ({
   ),
 }));
 
+import { ApiError } from '@weldsuite/api-client';
 import { WorkflowEditorClient } from './workflow-editor-client';
 
 type Props = ComponentProps<typeof WorkflowEditorClient>;
@@ -156,6 +164,22 @@ describe('WorkflowEditorClient', () => {
     await user.click(within(await remove()).getByRole('button', { name: 'Delete' }));
     expect(screen.queryByRole('button', { name: 'inside' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'after' })).toBeInTheDocument();
+  });
+});
+
+describe('Publishing a workflow', () => {
+  const body = (details: unknown) => ({ error: { code: 'BAD_REQUEST', details } });
+  it.each([
+    ['a full plan', new ApiError('Full', 403, { error: { code: 'PLAN_LIMIT_REACHED', message: 'Your plan is full.' } }), /^Your plan is full\.$/],
+    ['an action that is not there', new ApiError('No', 400, body({ reason: 'weldconnect_unsupported' })), /./],
+    ['anything else', new ApiError('Broken', 500), /publish/i],
+  ])('says why it failed: %s', async (_name, error, message) => {
+    api.save.mockResolvedValue({});
+    api.setStatus.mockImplementation((_input: unknown, options: { onError: (err: unknown) => void }) => options.onError(error));
+    const user = mount({ triggers: [{ type: 'webhook' }], steps: [http('one', 'X-One', 'plain')] });
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+    await vi.waitFor(() => expect(api.toastError).toHaveBeenCalledWith(expect.stringMatching(message)));
+    expect(api.setStatus).toHaveBeenCalledWith({ id: 'wf_1', status: 'active' }, expect.anything());
   });
 });
 
