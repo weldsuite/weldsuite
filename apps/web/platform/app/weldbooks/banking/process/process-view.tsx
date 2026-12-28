@@ -117,7 +117,7 @@ export function ProcessView() {
               bulkIds: actions.bulkIds,
               bulkDirection: actions.bulkDirection,
               canBulk: canUpdate,
-              isLoading: linesQuery.isLoading,
+              isLoading: linesQuery.isPending,
               isError: linesQuery.isError,
               hasNextPage: Boolean(linesQuery.hasNextPage),
               isFetchingNextPage: linesQuery.isFetchingNextPage,
@@ -134,7 +134,7 @@ export function ProcessView() {
             detailRef={state.detailRef}
             allDone={allDone}
             notice={state.notice}
-            linesLoading={linesQuery.isLoading}
+            linesLoading={linesQuery.isPending}
             hasSelectedLine={selectedLine !== null}
             bannerEntry={bannerEntry}
             canUpdate={canUpdate}

@@ -87,6 +87,15 @@ pub struct InvoiceRenderData {
     pub pix: Option<Pix>,
 }
 
+impl InvoiceRenderData {
+    /// Whether the document asks the customer for money. On a credit note the
+    /// company owes the customer, so it prints no due date and no bank
+    /// details or payment instructions.
+    fn asks_payment(&self) -> bool {
+        self.kind != "credit_note"
+    }
+}
+
 /// Brazil: the Pix key and its BR Code payload (`InvoiceRenderData.pix`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Pix {
@@ -156,6 +165,17 @@ impl Fmt {
 
     fn money(&self, value: &str) -> String {
         self.money_of(number_of(Some(value)))
+    }
+
+    /// A price per unit, with the decimals below a cent it is agreed in.
+    fn unit_price(&self, value: &str) -> String {
+        let value = number_of(Some(value));
+        let value = if value.is_nan() || value == 0.0 {
+            0.0
+        } else {
+            value
+        };
+        intl::format_unit_price(&self.locale, &self.currency, value)
     }
 
     /// `fmtNumber(value)`.
@@ -486,7 +506,7 @@ fn item_rows(items: &[RenderItem], fmt: &Fmt) -> String {
                 "\n    <tr>\n      <td style=\"padding:8px 12px;border-bottom:1px solid #eee;\">{}</td>\n      <td style=\"padding:8px 12px;border-bottom:1px solid #eee;text-align:center;\">{}{unit}</td>\n      <td style=\"padding:8px 12px;border-bottom:1px solid #eee;text-align:right;\">{}</td>\n      <td style=\"padding:8px 12px;border-bottom:1px solid #eee;text-align:right;\">{rate}</td>\n      <td style=\"padding:8px 12px;border-bottom:1px solid #eee;text-align:right;font-weight:500;\">{}</td>\n    </tr>\n  ",
                 esc(&item.description),
                 esc(&fmt.num(&item.quantity)),
-                fmt.money(&item.unit_price),
+                fmt.unit_price(&item.unit_price),
                 fmt.money(&item.line_total)
             )
         })
@@ -661,7 +681,7 @@ fn gst_items_table(
                 td(&esc(&item.description), "left", ""),
                 td(&hsn, "center", ""),
                 td(&quantity, "center", ""),
-                td(&fmt.money(&item.unit_price), "right", ""),
+                td(&fmt.unit_price(&item.unit_price), "right", ""),
                 td(&fmt.money(&item.line_total), "right", "font-weight:500;"),
             )
         })
@@ -743,6 +763,7 @@ pub fn generate_invoice_html(
         .unwrap_or_else(|| Value::Object(Map::new()));
     let primary = safe_color(text(&branding, "primaryColor"), "#1a1a2e");
     let accent = safe_color(text(&branding, "accentColor"), "#16213e");
+    let asks_payment = invoice.asks_payment();
     let type_label = if invoice.kind == "credit_note" {
         l(labels, "creditNote")
     } else {
@@ -1017,13 +1038,32 @@ pub fn generate_invoice_html(
     } else {
         seller_name
     };
+    let due_block = if asks_payment {
+        format!(
+            "<div>\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;\">{}</div>\n      <div style=\"font-weight:500;\">{}</div>\n    </div>",
+            l(labels, "dueDate"),
+            fmt.date(&invoice.due_date)
+        )
+    } else {
+        String::new()
+    };
+    let payment_block = if asks_payment {
+        format!(
+            "<div style=\"margin-top:40px;padding:20px;background:#f8f9fa;border-radius:6px;border-left:4px solid {accent};\">\n    <div style=\"font-weight:600;margin-bottom:8px;\">{}</div>\n    <div style=\"font-size:14px;color:#555;\">\n      {bank_html}\n      <div>{}</div>\n      <div>Ref: {}</div>\n    </div>\n    {instructions}\n    {pix}\n  </div>",
+            l(labels, "paymentInstructions"),
+            esc(entity_name),
+            esc(&invoice.invoice_number)
+        )
+    } else {
+        String::new()
+    };
     let title_prefix = if invoice.draft {
         format!("{} · ", esc(draft_notice))
     } else {
         String::new()
     };
     Ok(format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>{title_prefix}{type_label} {number}</title>\n<style>\n  @media print {{\n    body {{ margin: 0; }}\n    .no-print {{ display: none !important; }}\n  }}\n  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #333; line-height: 1.5; margin: 0; padding: 0; }}\n  .container {{ max-width: 800px; margin: 0 auto; padding: 40px; position: relative; }}\n  table {{ border-collapse: collapse; width: 100%; }}\n</style>\n</head>\n<body>\n<div class=\"container\">\n  {draft_marking}\n  <div style=\"display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;\">\n    <div>{logo}</div>\n    <div style=\"text-align:right;\">\n      <div style=\"font-size:28px;font-weight:bold;color:{primary};text-transform:uppercase;\">{type_label}</div>\n      <div style=\"font-size:16px;color:#666;margin-top:4px;\">{number}</div>\n    </div>\n  </div>\n\n  <div style=\"display:flex;justify-content:space-between;margin-bottom:30px;\">\n    <div style=\"flex:1;\">\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;margin-bottom:8px;\">{from}</div>\n      <div style=\"font-weight:600;\">{seller_name}</div>\n      <div style=\"font-size:14px;color:#555;\">{entity_block}</div>\n      {registration}\n      {vat}\n    </div>\n    <div style=\"flex:1;text-align:right;\">\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;margin-bottom:8px;\">{bill_to}</div>\n      <div style=\"font-weight:600;\">{contact}</div>\n      {buyer_address}\n      {buyer_email}\n      {buyer_vat}\n      {ship_to}\n    </div>\n  </div>\n\n  <div style=\"display:flex;gap:40px;margin-bottom:30px;padding:16px;background:#f8f9fa;border-radius:6px;\">\n    <div>\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;\">{date_label}</div>\n      <div style=\"font-weight:500;\">{issue}</div>\n    </div>\n    <div>\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;\">{due_label}</div>\n      <div style=\"font-weight:500;\">{due}</div>\n    </div>\n    {reference}\n    {place}\n    {fiscal}\n  </div>\n\n  {table}\n\n  <div style=\"display:flex;justify-content:flex-end;\">\n    <div style=\"width:300px;\">\n      <table>\n        <tr>\n          <td style=\"padding:6px 0;color:#666;\">{subtotal_label}</td>\n          <td style=\"padding:6px 0;text-align:right;\">{subtotal}</td>\n        </tr>\n        {discount}\n        {tax_rows_html}\n        {tax_total_row}\n        <tr style=\"border-top:2px solid {primary};\">\n          <td style=\"padding:12px 0;font-size:18px;font-weight:bold;\">{total_label}</td>\n          <td style=\"padding:12px 0;text-align:right;font-size:18px;font-weight:bold;\">{total}</td>\n        </tr>\n        {paid}\n      </table>{exempt}\n    </div>\n  </div>\n\n  {compliance}\n\n  <div style=\"margin-top:40px;padding:20px;background:#f8f9fa;border-radius:6px;border-left:4px solid {accent};\">\n    <div style=\"font-weight:600;margin-bottom:8px;\">{payment_label}</div>\n    <div style=\"font-size:14px;color:#555;\">\n      {bank_html}\n      <div>{entity_name_html}</div>\n      <div>Ref: {number}</div>\n    </div>\n    {instructions}\n    {pix}\n  </div>\n\n  {notes}\n\n  {terms}\n\n  {footer}\n\n  {footer_text}\n</div>\n</body>\n</html>",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>{title_prefix}{type_label} {number}</title>\n<style>\n  @media print {{\n    body {{ margin: 0; }}\n    .no-print {{ display: none !important; }}\n  }}\n  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #333; line-height: 1.5; margin: 0; padding: 0; }}\n  .container {{ max-width: 800px; margin: 0 auto; padding: 40px; position: relative; }}\n  table {{ border-collapse: collapse; width: 100%; }}\n</style>\n</head>\n<body>\n<div class=\"container\">\n  {draft_marking}\n  <div style=\"display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;\">\n    <div>{logo}</div>\n    <div style=\"text-align:right;\">\n      <div style=\"font-size:28px;font-weight:bold;color:{primary};text-transform:uppercase;\">{type_label}</div>\n      <div style=\"font-size:16px;color:#666;margin-top:4px;\">{number}</div>\n    </div>\n  </div>\n\n  <div style=\"display:flex;justify-content:space-between;margin-bottom:30px;\">\n    <div style=\"flex:1;\">\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;margin-bottom:8px;\">{from}</div>\n      <div style=\"font-weight:600;\">{seller_name}</div>\n      <div style=\"font-size:14px;color:#555;\">{entity_block}</div>\n      {registration}\n      {vat}\n    </div>\n    <div style=\"flex:1;text-align:right;\">\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;margin-bottom:8px;\">{bill_to}</div>\n      <div style=\"font-weight:600;\">{contact}</div>\n      {buyer_address}\n      {buyer_email}\n      {buyer_vat}\n      {ship_to}\n    </div>\n  </div>\n\n  <div style=\"display:flex;gap:40px;margin-bottom:30px;padding:16px;background:#f8f9fa;border-radius:6px;\">\n    <div>\n      <div style=\"font-size:11px;text-transform:uppercase;color:#999;\">{date_label}</div>\n      <div style=\"font-weight:500;\">{issue}</div>\n    </div>\n    {due_block}\n    {reference}\n    {place}\n    {fiscal}\n  </div>\n\n  {table}\n\n  <div style=\"display:flex;justify-content:flex-end;\">\n    <div style=\"width:300px;\">\n      <table>\n        <tr>\n          <td style=\"padding:6px 0;color:#666;\">{subtotal_label}</td>\n          <td style=\"padding:6px 0;text-align:right;\">{subtotal}</td>\n        </tr>\n        {discount}\n        {tax_rows_html}\n        {tax_total_row}\n        <tr style=\"border-top:2px solid {primary};\">\n          <td style=\"padding:12px 0;font-size:18px;font-weight:bold;\">{total_label}</td>\n          <td style=\"padding:12px 0;text-align:right;font-size:18px;font-weight:bold;\">{total}</td>\n        </tr>\n        {paid}\n      </table>{exempt}\n    </div>\n  </div>\n\n  {compliance}\n\n  {payment_block}\n\n  {notes}\n\n  {terms}\n\n  {footer}\n\n  {footer_text}\n</div>\n</body>\n</html>",
         lang = esc(locale.split('-').next().unwrap_or_default()),
         number = esc(&invoice.invoice_number),
         from = esc(l(labels, "from")),
@@ -1032,14 +1072,10 @@ pub fn generate_invoice_html(
         contact = esc(&invoice.contact_name),
         date_label = l(labels, "date"),
         issue = fmt.date(&invoice.issue_date),
-        due_label = l(labels, "dueDate"),
-        due = fmt.date(&invoice.due_date),
         subtotal_label = l(labels, "subtotal"),
         subtotal = fmt.money(&invoice.subtotal),
         total_label = l(labels, "total"),
         total = fmt.money(&invoice.total),
-        payment_label = l(labels, "paymentInstructions"),
-        entity_name_html = esc(entity_name),
     ))
 }
 
@@ -1130,6 +1166,8 @@ pub fn invoice_template_data(
         l(labels, "invoice")
     };
     let tax_label = l(labels, "tax");
+
+    let asks_payment = invoice.asks_payment();
 
     // Table.
     let (supply, state_tax) = gst_supply_of(rows);
@@ -1236,7 +1274,7 @@ pub fn invoice_template_data(
                     ("hsnSac", item.hsn_sac.clone().unwrap_or_default()),
                     ("quantity", fmt.num(&item.quantity)),
                     ("unit", item.unit.clone().unwrap_or_default()),
-                    ("unitPrice", fmt.money(&item.unit_price)),
+                    ("unitPrice", fmt.unit_price(&item.unit_price)),
                     (
                         "discount",
                         if has_discount(item) {
@@ -1431,7 +1469,14 @@ pub fn invoice_template_data(
         ("title", type_label.to_owned()),
         ("invoiceNumber", invoice.invoice_number.clone()),
         ("issueDate", fmt.date(&invoice.issue_date)),
-        ("dueDate", fmt.date(&invoice.due_date)),
+        (
+            "dueDate",
+            if asks_payment {
+                fmt.date(&invoice.due_date)
+            } else {
+                String::new()
+            },
+        ),
         ("reference", invoice.reference.clone().unwrap_or_default()),
         (
             "placeOfSupply",
@@ -1558,6 +1603,7 @@ pub fn invoice_template_data(
     ]
     .into_iter()
     .flatten()
+    .filter(|_| asks_payment)
     .collect();
     let draft_notice = l(labels, "draftNotice");
     Ok(DocumentData {
@@ -1580,18 +1626,24 @@ pub fn invoice_template_data(
         rows: table_rows,
         totals,
         bank_lines,
-        instructions: text(&branding, "paymentInstructions").map(str::to_owned),
+        instructions: text(&branding, "paymentInstructions")
+            .filter(|_| asks_payment)
+            .map(str::to_owned),
         notes: invoice.notes.clone(),
         terms: text(&branding, "termsAndConditions").map(str::to_owned),
         legal: LegalData {
             notices,
             fiscal_document,
-            pix: invoice.pix.as_ref().map(|pix| PixData {
-                title: l_or(labels, "pixPayment", "Pix").to_owned(),
-                key: pix.key.clone(),
-                payload: pix.payload.clone(),
-                matrix: crate::jurisdictions::br::pix::pix_qr_matrix(&pix.payload),
-            }),
+            pix: invoice
+                .pix
+                .as_ref()
+                .filter(|_| asks_payment)
+                .map(|pix| PixData {
+                    title: l_or(labels, "pixPayment", "Pix").to_owned(),
+                    key: pix.key.clone(),
+                    payload: pix.payload.clone(),
+                    matrix: crate::jurisdictions::br::pix::pix_qr_matrix(&pix.payload),
+                }),
             required_footer: text(requirements, "requiredFooter").map(str::to_owned),
         },
         draft: invoice.draft.then(|| {
@@ -1633,4 +1685,72 @@ pub fn generate_templated_invoice_html(
         &locale,
         Some(&mobile::render_mobile_invoice(template, &data)),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn document(kind: &str) -> InvoiceRenderData {
+        InvoiceRenderData {
+            invoice_number: "2026-0001".to_owned(),
+            kind: kind.to_owned(),
+            issue_date: "2026-03-01T00:00:00.000Z".to_owned(),
+            due_date: "2026-03-31T00:00:00.000Z".to_owned(),
+            currency: "EUR".to_owned(),
+            contact_name: "Globex".to_owned(),
+            subtotal: "125.00".to_owned(),
+            tax_total: "26.25".to_owned(),
+            total: "151.25".to_owned(),
+            items: vec![RenderItem {
+                description: "Stickers".to_owned(),
+                quantity: "1000".to_owned(),
+                unit_price: "0.1250".to_owned(),
+                line_total: "125.00".to_owned(),
+                ..RenderItem::default()
+            }],
+            ..InvoiceRenderData::default()
+        }
+    }
+
+    fn entity() -> Value {
+        json!({
+            "name": "Acme BV",
+            "jurisdictionCode": "NL",
+            "baseCurrency": "EUR",
+            "locale": "nl-NL",
+            "bankDetails": { "iban": "NL91ABNA0417164300" },
+            "branding": { "paymentInstructions": "Betaal binnen 30 dagen" },
+        })
+    }
+
+    #[test]
+    fn a_credit_note_asks_for_no_payment() {
+        let entity = entity();
+        let invoice = generate_invoice_html(&document("standard"), &entity).expect("invoice");
+        assert!(invoice.contains("31 maart 2026"));
+        assert!(invoice.contains("NL91ABNA0417164300"));
+        assert!(invoice.contains("Betaal binnen 30 dagen"));
+
+        let credit = generate_invoice_html(&document("credit_note"), &entity).expect("credit note");
+        assert!(credit.contains("1 maart 2026"));
+        assert!(!credit.contains("31 maart 2026"));
+        assert!(!credit.contains("NL91ABNA0417164300"));
+        assert!(!credit.contains("Betaal binnen 30 dagen"));
+
+        let data = invoice_template_data(&document("credit_note"), &entity).expect("template data");
+        assert_eq!(data.bank_lines, Vec::<String>::new());
+        assert!(data.instructions.is_none());
+    }
+
+    #[test]
+    fn a_unit_price_is_printed_with_its_decimals() {
+        let html = generate_invoice_html(&document("standard"), &entity()).expect("invoice");
+        assert!(
+            html.contains("0,125"),
+            "the unit price was rounded to cents"
+        );
+    }
 }

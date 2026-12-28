@@ -2673,6 +2673,9 @@ export const accounting = {
       draftDiscarded: 'Draft discarded',
       discardDraftFailed: 'The draft could not be discarded',
       totalsPreview: 'Totals are a preview. The final amounts are calculated when the invoice is saved.',
+      quantityRequired: 'Enter a quantity.',
+      unitPriceRequired: 'Enter a unit price.',
+      dueBeforeIssue: 'The due date is before the invoice date.',
     },
 
     // Invoices list page

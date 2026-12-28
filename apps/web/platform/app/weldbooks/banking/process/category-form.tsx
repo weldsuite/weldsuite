@@ -18,6 +18,7 @@ import type { BankLine } from '@/lib/api/domains/weldbooks-banking';
 import type { CategorizeInput } from '@/lib/api/domains/weldbooks-processing';
 import { useI18n } from '@/lib/i18n/provider';
 import { fromCents } from '@/lib/weldbooks/bank-link-math';
+import { taxRateLabel, taxRatesFor, type TaxRateDirection } from '@/lib/weldbooks/tax-rate-options';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { directionOf, type LineDirection } from './process-model';
 import {
@@ -40,6 +41,11 @@ export function categoryAccountsFor(accounts: readonly Account[], direction: Lin
     .filter((account) => account.isActive !== false && types.has(account.type))
     .slice()
     .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+}
+
+/** Money in is a sale and money out a purchase: a line takes the rates of its own side of the VAT return. */
+export function rateDirectionOf(direction: LineDirection): TaxRateDirection {
+  return direction === 'in' ? 'sales' : 'purchase';
 }
 
 export interface CategoryFormProps {
@@ -79,7 +85,7 @@ export function CategoryForm({
     [accounts, direction],
   );
   const contactRole = direction === 'in' ? 'customer' : 'supplier';
-  const activeTaxRates = useMemo(() => taxRates.filter((rate) => rate.isActive !== false), [taxRates]);
+  const activeTaxRates = useMemo(() => taxRatesFor(taxRates, rateDirectionOf(direction)), [taxRates, direction]);
 
   const left = remainderCents(line.amount, rows);
   const problem = splitProblem(line.amount, rows);
@@ -147,7 +153,7 @@ export function CategoryForm({
                     <SelectItem value={NO_TAX_RATE}>{tc.vatPlaceholder}</SelectItem>
                     {activeTaxRates.map((rate) => (
                       <SelectItem key={rate.id} value={rate.id}>
-                        {rate.name} ({Number(rate.rate)}%)
+                        {taxRateLabel(rate)}
                       </SelectItem>
                     ))}
                   </SelectContent>

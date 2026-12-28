@@ -31,6 +31,14 @@ vi.mock('@/components/object-panel/record-link', () => ({
     </a>
   ),
 }));
+vi.mock('@/lib/router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/router')>()),
+  Link: ({ href, children, ...props }: React.ComponentProps<'a'>) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({
     formatMoney: (value: string | number) => `€${Number(value).toFixed(2)}`,
@@ -182,10 +190,23 @@ describe('Pay bills: choosing the bills', () => {
     const user = userEvent.setup();
     renderWithProviders(<PayBillsPage />);
 
+    await screen.findByText('No IBAN');
     await user.click(screen.getByRole('checkbox', { name: 'Select all bills' }));
-    expect(screen.getByTestId('pay-total')).toHaveTextContent('3 bills selected · Total to pay €350.50');
+    expect(screen.getByTestId('pay-total')).toHaveTextContent('2 bills selected · Total to pay €300.00');
     await user.click(screen.getByRole('checkbox', { name: 'Select all bills' }));
     expect(screen.getByTestId('pay-total')).toHaveTextContent('0 bills selected');
+  });
+
+  it('does not pay a supplier without an IBAN, and links to where it is added', async () => {
+    renderWithProviders(<PayBillsPage />);
+
+    const row = screen.getByTestId('pay-row-b3');
+    expect(await within(row).findByRole('link', { name: 'Add the IBAN of Supplier b3' })).toHaveAttribute(
+      'href',
+      '/weldbooks/customers/sup_b3/edit',
+    );
+    expect(within(row).getByRole('checkbox')).toBeDisabled();
+    expect(within(screen.getByTestId('pay-row-b1')).getByRole('checkbox')).toBeEnabled();
   });
 
   it('marks a bill already in an exported file as pending and does not let it be picked again', async () => {
@@ -196,8 +217,9 @@ describe('Pay bills: choosing the bills', () => {
     const row = screen.getByTestId('pay-row-b1');
     expect(within(row).getByText('Payment pending')).toBeInTheDocument();
     expect(within(row).getByRole('checkbox')).toBeDisabled();
+    await screen.findByText('No IBAN');
     await user.click(screen.getByRole('checkbox', { name: 'Select all bills' }));
-    expect(screen.getByTestId('pay-total')).toHaveTextContent('2 bills selected · Total to pay €250.50');
+    expect(screen.getByTestId('pay-total')).toHaveTextContent('1 bill selected · Total to pay €200.00');
   });
 
   it('offers the euro accounts with an IBAN, and the date defaults to today', async () => {

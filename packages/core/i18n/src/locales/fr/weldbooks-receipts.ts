@@ -207,6 +207,9 @@ export const weldbooksReceipts = {
     colIban: 'IBAN',
     colBalance: 'Solde',
     noIban: 'Pas d’IBAN',
+    addIban: 'Ajouter l’IBAN',
+    /** Read by screen readers: the link beside "No IBAN". */
+    addIbanFor: 'Ajouter l’IBAN de {name}',
     pendingChip: 'Paiement en attente',
     selectedCount: {
       one: '1 facture fournisseur sélectionnée',

@@ -67,9 +67,27 @@ esac
 cd "$here"
 
 catalog='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+# GitHub refuses a runner that downloads too many schemas in a short time, so
+# downloads are kept for the whole run and a check whose downloads failed is
+# tried again after a pause. A manifest that fails its schema fails at once.
 kc() {
-  kubeconform -strict -summary -ignore-missing-schemas \
-    -schema-location default -schema-location "$catalog" "$@"
+  local try status out="$work/kubeconform.log"
+  if [ "$*" = - ]; then
+    cat >"$work/stdin.yaml"
+    set -- "$work/stdin.yaml"
+  fi
+  for try in 1 2 3 4; do
+    status=0
+    kubeconform -strict -summary -ignore-missing-schemas -cache "$work/schemas" \
+      -schema-location default -schema-location "$catalog" "$@" >"$out" 2>&1 || status=$?
+    if [ "$status" = 0 ] || [ "$try" = 4 ] || ! grep -q 'failed downloading schema' "$out"; then
+      break
+    fi
+    echo "(schemas could not be downloaded, trying again in $((try * 20)) s)"
+    sleep "$((try * 20))"
+  done
+  cat "$out"
+  return "$status"
 }
 
 # ${NAME} and ${NAME:=default} -> a cluster's settings (Flux's postBuild
@@ -109,6 +127,7 @@ encrypted() {
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+mkdir "$work/schemas"
 
 echo "== OpenTofu"
 tofu -chdir=hetzner fmt -check -recursive

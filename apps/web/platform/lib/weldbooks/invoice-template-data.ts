@@ -21,6 +21,7 @@ import {
   brTotalsOf,
   defaultFormatDate,
   formatCurrency,
+  formatUnitPrice,
   printableEin,
   taxRowsOf,
   type BrInvoicePdfExtras,
@@ -60,6 +61,8 @@ interface DataCtx {
   money: (value: string | number | null | undefined) => string;
   gst: boolean;
   br: boolean;
+  /** False on a credit note: the company owes the customer, so no due date, bank details or payment request. */
+  asksPayment: boolean;
 }
 
 function dataCtx(invoice: InvoiceWithTax, entity: InvoicePdfEntity, options: InvoiceTemplateDataOptions): DataCtx {
@@ -77,6 +80,7 @@ function dataCtx(invoice: InvoiceWithTax, entity: InvoicePdfEntity, options: Inv
     money: (value) => formatCurrency(value, currency, locale),
     gst: jurisdiction === 'IN',
     br: jurisdiction === 'BR' || Boolean(options.br),
+    asksPayment: invoice.type !== 'credit_note',
   };
 }
 
@@ -102,7 +106,7 @@ function tableColumns(c: DataCtx): Partial<Record<LineItemColumnKey, TableColumn
 
 /** The line items; a Brazilian line prints its NCM / CFOP under the description. */
 function tableRows(c: DataCtx): TableRowData[] {
-  const { money, locale } = c;
+  const { money, locale, currency } = c;
   const percent = (value: string) => `${formatWeldbooksNumber(value, locale)}%`;
   return (c.invoice.items ?? []).map((item, i) => {
     const codes = c.br ? brLineCodes(item, c.pl) : null;
@@ -113,7 +117,7 @@ function tableRows(c: DataCtx): TableRowData[] {
         hsnSac: item.hsnSac ?? '',
         quantity: formatWeldbooksNumber(item.quantity ?? '1', locale),
         unit: item.unit ?? '',
-        unitPrice: money(item.unitPrice),
+        unitPrice: formatUnitPrice(item.unitPrice, currency, locale),
         discount: positive(item.discountPercent) ? percent(item.discountPercent ?? '0') : '',
         taxRate: item.taxRate ? percent(item.taxRate) : '-',
         taxAmount: money(item.taxAmount),
@@ -164,7 +168,7 @@ function legalData(c: DataCtx): LegalData {
   }
   notices.push(...nlComplianceNotices(c.entity, invoice), ...(options.br?.notices ?? []));
   const fiscal = options.br?.fiscalDocument;
-  const pix = options.br?.pix;
+  const pix = c.asksPayment ? options.br?.pix : null;
   const fiscalNumber = fiscal?.number ? (pl.br?.fiscalDocumentNumber ?? '{number}').replace('{number}', fiscal.number) : '';
   const accessKey = fiscal?.accessKey ? fiscal.accessKey.replace(/(\d{4})(?=\d)/g, '$1 ') : '';
   return {
@@ -179,7 +183,7 @@ function legalData(c: DataCtx): LegalData {
 /** Bank name and IBAN / BIC, or routing and account number. */
 function bankLines(c: DataCtx): string[] {
   const bank = c.entity.bankDetails;
-  if (!bank) return [];
+  if (!bank || !c.asksPayment) return [];
   const { pl } = c;
   const account = bank.iban
     ? [`${pl.iban}: ${bank.iban}`, bank.bic ? `${pl.bic}: ${bank.bic}` : '']
@@ -201,14 +205,14 @@ function fieldValues(c: DataCtx, buyer: Buyer): InvoiceDocumentData['fields'] {
     title: invoice.type === 'credit_note' ? dl.creditNote : dl.invoice,
     invoiceNumber: invoice.invoiceNumber ?? '',
     issueDate: formatDate(invoice.issueDate),
-    dueDate: formatDate(invoice.dueDate),
+    dueDate: c.asksPayment ? formatDate(invoice.dueDate) : '',
     reference: invoice.reference ?? '',
     placeOfSupply,
     currency: c.currency ?? '',
     total: money(invoice.total),
     balanceDue: money(invoice.balanceDue ?? invoice.total),
     amountPaid: positive(invoice.amountPaid) ? money(invoice.amountPaid) : '',
-    paymentTerms: invoice.paymentTermsDays ? dl.paymentTermsDays.replace('{days}', String(invoice.paymentTermsDays)) : '',
+    paymentTerms: c.asksPayment && invoice.paymentTermsDays ? dl.paymentTermsDays.replace('{days}', String(invoice.paymentTermsDays)) : '',
     customerName: buyer.name,
     customerEmail: buyer.email,
     customerTaxId: invoice.contactTaxNumber ?? '',
@@ -272,7 +276,7 @@ export function buildInvoiceDocumentData(
     ...parties(c, buyer),
     table: { columns: tableColumns(c), rows: tableRows(c) },
     totals: totalsRows(c),
-    payment: { bankLines: bankLines(c), instructions: entity.branding?.paymentInstructions ?? null },
+    payment: { bankLines: bankLines(c), instructions: c.asksPayment ? (entity.branding?.paymentInstructions ?? null) : null },
     notes: invoice.notes,
     terms: entity.branding?.termsAndConditions ?? null,
     legal: legalData(c),

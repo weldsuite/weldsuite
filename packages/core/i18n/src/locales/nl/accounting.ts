@@ -2671,6 +2671,9 @@ export const accounting = {
       draftDiscarded: 'Concept weggegooid',
       discardDraftFailed: 'Het concept kon niet worden weggegooid',
       totalsPreview: 'De totalen zijn een voorbeeld. De definitieve bedragen worden berekend bij het opslaan.',
+      quantityRequired: 'Vul een aantal in.',
+      unitPriceRequired: 'Vul een stukprijs in.',
+      dueBeforeIssue: 'De vervaldatum ligt vóór de factuurdatum.',
     },
 
     // Invoices list page

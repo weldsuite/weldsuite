@@ -132,6 +132,18 @@ fn negative(value: f64) -> bool {
 
 /// `new Intl.NumberFormat(locale, { style: 'currency', currency }).format(value)`.
 pub fn format_currency(locale: &str, currency: &str, value: f64) -> String {
+    currency_text(locale, currency, value, 0)
+}
+
+/// A price per unit: as [`format_currency`], with up to four decimals when
+/// the price has them (€ 0,125 a piece).
+pub fn format_unit_price(locale: &str, currency: &str, value: f64) -> String {
+    currency_text(locale, currency, value, 4)
+}
+
+/// An amount with the currency's own decimals, and up to `max_fraction` of
+/// them where the value needs more.
+fn currency_text(locale: &str, currency: &str, value: f64, max_fraction: usize) -> String {
     let shapes = shapes(locale);
     let currency = currency.to_uppercase();
     let shape = shapes["currency"]
@@ -176,7 +188,7 @@ pub fn format_currency(locale: &str, currency: &str, value: f64) -> String {
             shape
         });
     let fraction = usize_of(&shape["digits"], 2);
-    let (int, frac) = digits(value, fraction, fraction);
+    let (int, frac) = digits(value, fraction, fraction.max(max_fraction));
     let mut text = grouped(&int, &shape, &shapes["number"]);
     if !frac.is_empty() {
         text.push_str(shape["decimal"].as_str().unwrap_or("."));
@@ -271,5 +283,11 @@ mod tests {
             failures.len(),
             failures.join("\n")
         );
+    }
+
+    #[test]
+    fn a_unit_price_keeps_its_decimals_below_a_cent() {
+        assert_eq!(format_unit_price("en-US", "USD", 0.125), "$0.125");
+        assert_eq!(format_unit_price("en-US", "USD", 10.0), "$10.00");
     }
 }
