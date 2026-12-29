@@ -13,7 +13,7 @@ use std::collections::{HashMap, HashSet};
 use axum::extract::Path;
 use axum::response::{IntoResponse, Response};
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect,
+    ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect, QueryTrait,
     sea_query::Expr,
 };
 use serde_json::{Value, json};
@@ -81,6 +81,35 @@ fn finding_of(content: &str) -> Option<Value> {
     })
 }
 
+/// The chats a person can open. They have one with each agent; an older second
+/// one cannot be opened.
+fn chats_of(user_id: &str) -> Condition {
+    Condition::all()
+        .add(Column::UserId.eq(user_id))
+        .add(Column::DeletedAt.is_null())
+        .add(
+            Condition::any()
+                .add(Column::AgentId.is_null())
+                .add(Column::IsMain.eq(true)),
+        )
+}
+
+/// The names of the agents that are still there.
+async fn names_of(db: &PgPool, ids: Vec<String>) -> Result<HashMap<String, String>, DbErr> {
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let named = agents::Entity::find()
+        .select_only()
+        .columns([Agent::Id, Agent::Name])
+        .filter(Agent::Id.is_in(ids))
+        .filter(Agent::DeletedAt.is_null())
+        .into_tuple::<(String, String)>()
+        .all(&orm(db))
+        .await?;
+    Ok(named.into_iter().collect())
+}
+
 /// What waits for the person: the newest work of each conversation, unless
 /// they saw it, and the actions that wait for their yes.
 pub(crate) async fn ready_for(db: &PgPool, user_id: &str) -> Result<Value, DbErr> {
@@ -88,15 +117,8 @@ pub(crate) async fn ready_for(db: &PgPool, user_id: &str) -> Result<Value, DbErr
     let chats: HashMap<String, Option<String>> = conversations::Entity::find()
         .select_only()
         .columns([Column::Id, Column::AgentId])
-        .filter(Column::UserId.eq(user_id))
-        .filter(Column::DeletedAt.is_null())
+        .filter(chats_of(user_id))
         .filter(Column::LastMessageAt.gt(now_tz() - Duration::days(DAYS)))
-        // A person has one chat with an agent; an older second one cannot be opened.
-        .filter(
-            Condition::any()
-                .add(Column::AgentId.is_null())
-                .add(Column::IsMain.eq(true)),
-        )
         .order_by_desc(Column::LastMessageAt)
         .limit(CONVERSATIONS)
         .into_tuple::<(String, Option<String>)>()
@@ -104,19 +126,7 @@ pub(crate) async fn ready_for(db: &PgPool, user_id: &str) -> Result<Value, DbErr
         .await?
         .into_iter()
         .collect();
-    if chats.is_empty() {
-        return Ok(json!({ "work": [], "approvals": [] }));
-    }
-    let names: HashMap<String, String> = agents::Entity::find()
-        .select_only()
-        .columns([Agent::Id, Agent::Name])
-        .filter(Agent::Id.is_in(chats.values().flatten().cloned()))
-        .filter(Agent::DeletedAt.is_null())
-        .into_tuple::<(String, String)>()
-        .all(&conn)
-        .await?
-        .into_iter()
-        .collect();
+    let names = names_of(db, chats.values().flatten().cloned().collect()).await?;
 
     let mut looked_at = HashSet::new();
     let mut shown = HashSet::new();
@@ -151,28 +161,31 @@ pub(crate) async fn ready_for(db: &PgPool, user_id: &str) -> Result<Value, DbErr
     }
     Ok(json!({
         "work": items,
-        "approvals": approvals_in(db, &chats, &names).await?,
+        "approvals": approvals_for(db, user_id).await?,
     }))
 }
 
 /// The actions that wait for this person's yes in their own chats, counted per
-/// agent. What an agent asks in a room is asked there.
-async fn approvals_in(
-    db: &PgPool,
-    chats: &HashMap<String, Option<String>>,
-    names: &HashMap<String, String>,
-) -> Result<Vec<Value>, DbErr> {
+/// agent, however long ago they were asked. What an agent asks in a room is
+/// asked there.
+async fn approvals_for(db: &PgPool, user_id: &str) -> Result<Vec<Value>, DbErr> {
+    let own = conversations::Entity::find()
+        .select_only()
+        .column(Column::Id)
+        .filter(chats_of(user_id))
+        .into_query();
     let waiting = approvals::Entity::find()
         .select_only()
         .column(approvals::Column::AgentId)
         .column_as(approvals::Column::Id.count(), "waiting")
         .filter(approvals::Column::Status.eq("pending"))
-        .filter(approvals::Column::ConversationId.is_in(chats.keys().cloned()))
+        .filter(approvals::Column::ConversationId.in_subquery(own))
         .group_by(approvals::Column::AgentId)
         .order_by_asc(approvals::Column::AgentId)
         .into_tuple::<(String, i64)>()
         .all(&orm(db))
         .await?;
+    let names = names_of(db, waiting.iter().map(|(id, _)| id.clone()).collect()).await?;
     Ok(waiting
         .into_iter()
         .filter_map(|(agent_id, count)| {
@@ -331,5 +344,50 @@ mod tests {
         reply(&db, &second, work("sht_2", Some("One is unpaid")), 0).await;
         let items = ready_for(&db, &user).await.expect("ready");
         assert_eq!(findings(&items), ["One is unpaid", "Two are late"]);
+    }
+
+    #[tokio::test]
+    async fn an_action_waits_on_home_however_old_its_chat_is() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy(&url)
+            .expect("tenant pool");
+        let conn = orm(&db);
+        let user = generate_id("user");
+        let agent_id = generate_id("agt");
+        agents::Entity::insert(agents::ActiveModel {
+            id: Set(agent_id.clone()),
+            name: Set("Invoice chaser".to_owned()),
+            ..Default::default()
+        })
+        .exec_without_returning(&conn)
+        .await
+        .expect("agent");
+        let chat = generate_id("conv");
+        conversations::Entity::insert(conversations::ActiveModel {
+            id: Set(chat.clone()),
+            user_id: Set(user.clone()),
+            agent_id: Set(Some(agent_id.clone())),
+            is_main: Set(true),
+            name: Set("Chat".to_owned()),
+            last_message_at: Set(Some(now_tz() - Duration::days(30))),
+            ..Default::default()
+        })
+        .exec_without_returning(&conn)
+        .await
+        .expect("conversation");
+        let args = json!({});
+        crate::approvals::create_approval(&db, &agent_id, Some(&chat), "send_email", &args, None)
+            .await
+            .expect("approval");
+
+        let items = ready_for(&db, &user).await.expect("ready");
+        let expected = json!([{ "agentId": agent_id, "agentName": "Invoice chaser", "count": 1 }]);
+        assert_eq!(items["approvals"], expected);
+        let items = ready_for(&db, "user_other").await.expect("ready");
+        assert_eq!(items["approvals"], json!([]));
     }
 }
