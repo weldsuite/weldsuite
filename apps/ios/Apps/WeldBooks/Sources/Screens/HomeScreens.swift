@@ -17,6 +17,7 @@ struct DashboardView: View {
     @Environment(BooksNavigator.self) private var navigator
     @State private var data: Dashboard?
     @State private var error: Error?
+    @State private var ready: Ready?
 
     init() {}
 
@@ -24,7 +25,12 @@ struct DashboardView: View {
         content
             .tabHeader(search: .all)
             .task { await load() }
-            .realtimeRefresh(books.env, topics: BooksTopics.dashboard) { await load() }
+            // Beside the figures, so neither waits for the other.
+            .task { await loadReady() }
+            .realtimeRefresh(books.env, topics: BooksTopics.dashboard) {
+                await load()
+                await loadReady()
+            }
     }
 
     @ViewBuilder
@@ -35,6 +41,7 @@ struct DashboardView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     queueBanner
+                    if let ready { ReadySection(ready: ready) }
                     if let data {
                         HomeTodaySection(data: data)
                         HomeBalances(data: data)
@@ -49,7 +56,10 @@ struct DashboardView: View {
                 .padding(.bottom, Tokens.Spacing.xl)
             }
             .groupedBackground()
-            .refreshable { await load() }
+            .refreshable {
+                await load()
+                await loadReady()
+            }
             .tagged("dashboard")
         }
     }
@@ -65,6 +75,12 @@ struct DashboardView: View {
                 tone: online ? "info" : "warning"
             )
         }
+    }
+
+    private func loadReady() async {
+        let next = await books.store.ready()
+        // A screen that went away knows nothing: what was there stays.
+        if !Task.isCancelled { ready = next }
     }
 
     private func load() async {

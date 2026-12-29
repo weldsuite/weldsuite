@@ -22,6 +22,7 @@ import WeldUI
 //                          StoredReceiptPreview(documentId: String?)
 //   CaptureScreens.swift   ScanView()                       shown full screen over the tabs
 //                          QuickExpenseView(documentId: String?, receipt: String?, receiptType: String?)
+//   QuestionScreens.swift  QuestionsView()
 //   CompanyScreens.swift   EntityEmptyStateView(workspaces: [WorkspaceRef], onSwitchWorkspace: @escaping () -> Void)
 //                          AdministrationSheet()            sheet content; ContentView presents it while
 //                                                           `books.entities.switcherOpen` (closing calls closeSwitcher())
@@ -88,6 +89,7 @@ enum Route: Hashable {
     case expenses
     /// Opens the scanner over the tabs (not pushed).
     case scan
+    case questions
     case invoice(id: String)
     case invoiceDocument(id: String)
     case newInvoice
@@ -282,6 +284,8 @@ enum DeepLinks {
             return .expenses
         case "scan":
             return .scan
+        case "questions":
+            return .questions
         case "bank":
             if let first { return .bankAccount(id: first) }
             return .bank
@@ -320,6 +324,7 @@ struct RouteView: View {
         case .invoices: InvoicesView()
         case .expenses: ExpensesView()
         case .scan: ScanView()
+        case .questions: QuestionsView()
         case let .invoice(id): InvoiceDetailView(id: id)
         case let .invoiceDocument(id): InvoiceDocumentView(id: id)
         case .newInvoice: InvoiceFormView()

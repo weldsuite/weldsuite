@@ -11,8 +11,10 @@
 //! - `POST /questions/:id/answer`: the person's answer, booked. `remember`
 //!   saves it as a reconciliation rule ("what you taught me"), and
 //!   `alsoLineIds` books the same lines the same way.
-//! - `POST /questions/:id/think` `{ text? }`: what the line probably is, by
-//!   the workspace's AI, from its description or from the person's own words.
+//! - `POST /questions/:id/think` `{ text?, documentId? }`: what the line
+//!   probably is, by the workspace's AI, from its description, from the
+//!   person's own words, or from a receipt that was read (`documentId`; the
+//!   answer then has what the `receipt` says and the VAT that comes back).
 //!   Nothing is booked: the answer comes back to be confirmed.
 //! - `GET /done?direction=in|out&cursor=&limit=`: what was booked alone.
 //!
@@ -60,6 +62,7 @@ use crate::bank_transactions::{
     ReconcileBody, find_line, link_deposit, link_payment, reconcile_line,
 };
 use crate::common::{posting_refusal, text};
+use crate::receipt_idea::{read_receipt, receipt_facts, receipt_words};
 use crate::reconciliation_rules::insert_rule;
 use crate::rule_suggestions::{
     Who, booked_category, counterparty_condition, direction_of, filled, most_common, prefill, who,
@@ -777,7 +780,8 @@ pub(crate) async fn book_answer(
 // ── POST /questions/:id/think ───────────────────────────────────────────────
 
 const THINK_SYSTEM: &str = "You help a small company with its bookkeeping. You get one bank line, \
-the company's ledger accounts and, sometimes, what the person says the payment is. Decide what the \
+the company's ledger accounts and, sometimes, what the person says the payment is or the receipt \
+they photographed. Decide what the \
 line is. Rules:\n\
 - action \"category\": book it to one account from the list. accountCode is that account's code, \
 exactly as listed. Never invent a code.\n\
@@ -856,6 +860,14 @@ fn thought(object: &Value, accounts: &EntityAccounts, history: &[Value], said: b
     })
 }
 
+/// What the person gave to think with: their own words, or the receipt they
+/// just photographed (read already).
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Said {
+    pub words: Option<String>,
+    pub document_id: Option<String>,
+}
+
 async fn think(
     caller: Caller,
     State(state): State<BooksState>,
@@ -863,20 +875,25 @@ async fn think(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let words = if body.is_empty() {
-        None
+    let said = if body.is_empty() {
+        Said::default()
     } else {
-        match validate(&headers, &body, |issues, body| {
-            issues
+        match validate(&headers, &body, |issues, body| Said {
+            words: issues
                 .text(body, "text", Presence::Nullish, None, Some(MAX_WORDS))
                 .into_option()
+                .map(|words| words.trim().to_owned())
+                .filter(|words| !words.is_empty()),
+            document_id: issues
+                .text(body, "documentId", Presence::Nullish, Some(1), Some(30))
+                .into_option(),
         }) {
-            Ok(words) => words.map(|w| w.trim().to_owned()).filter(|w| !w.is_empty()),
+            Ok(said) => said,
             Err(refusal) => return refusal.respond("Failed to think about the bank line"),
         }
     };
     reply(
-        think_about(&caller, &state, &id, words.as_deref()).await,
+        think_about(&caller, &state, &id, &said).await,
         "Failed to think about the bank line",
     )
 }
@@ -885,8 +902,9 @@ pub(crate) async fn think_about(
     caller: &Caller,
     state: &BooksState,
     id: &str,
-    words: Option<&str>,
+    said: &Said,
 ) -> Reply {
+    let words = said.words.as_deref();
     let Some(txn) = find_line(caller, id).await? else {
         return Err(Refusal::not_found("Transaction", id));
     };
@@ -894,6 +912,10 @@ pub(crate) async fn think_about(
         return Err(Refusal::unavailable("AI is currently unavailable"));
     };
     let entity_id = text(&txn, "entityId").unwrap_or_default();
+    let receipt = match &said.document_id {
+        Some(document) => Some(read_receipt(caller, entity_id, id, document).await?),
+        None => None,
+    };
     let accounts = load_entity_accounts(&caller.db, entity_id).await?;
     let history = load_history(caller, entity_id).await?;
     let locale: String = caller
@@ -904,7 +926,9 @@ pub(crate) async fn think_about(
         .take(3)
         .collect();
     // The books' own idea about a line does not change while the line waits.
-    let cache = caller.cache(state).filter(|_| words.is_none());
+    let cache = caller
+        .cache(state)
+        .filter(|_| words.is_none() && receipt.is_none());
     let key = format!("books:idea:{}:{id}:{locale}", caller.workspace_id);
     if let Some(cache) = &cache
         && let Ok(Some(kept)) = cache.get_boxed(&key).await
@@ -936,9 +960,12 @@ pub(crate) async fn think_about(
     });
     let prompt = format!(
         "Language for \"why\": {}\n\nBank line:\n{line}\n\nWhat the person says: {}\n\n\
-         Ledger accounts (code | name | type):\n{}",
+         The receipt: {}\n\nLedger accounts (code | name | type):\n{}",
         if locale.is_empty() { "en" } else { &locale },
         words.map_or_else(|| "(nothing)".to_owned(), |w| json!(w).to_string()),
+        receipt
+            .as_ref()
+            .map_or_else(|| "(none)".to_owned(), |r| receipt_words(r).to_string()),
         account_list(&accounts),
     );
     let answer = ai
@@ -959,7 +986,21 @@ pub(crate) async fn think_about(
     {
         tracing::warn!(%error, "[books] keeping the idea about a bank line failed");
     }
-    Ok(ok(thought(&object, &accounts, &history, words.is_some())))
+    let mut thought = thought(&object, &accounts, &history, words.is_some());
+    if let Some(read) = &receipt {
+        let currencies = currencies(caller, entity_id).await?;
+        let currency = text(&txn, "bankAccountId")
+            .and_then(|account| currencies.get(account))
+            .filter(|currency| !currency.is_empty())
+            .map_or("EUR", String::as_str);
+        let (facts, rate) = receipt_facts(caller, entity_id, &txn, currency, read).await?;
+        // The receipt knows its VAT; how it was booked before does not.
+        if thought["answer"].is_object() {
+            thought["answer"]["taxRateId"] = json!(rate);
+        }
+        thought["receipt"] = facts;
+    }
+    Ok(ok(thought))
 }
 
 // ── GET /done ───────────────────────────────────────────────────────────────

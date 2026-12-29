@@ -2528,6 +2528,11 @@
           "id": "choose-what-weld-books-may-do",
           "text": "1. Click **What I may do** on **Today**, or open **Settings**, then **Entities**, choose the entity and open the **WeldBooks** tab.\n2. Under **What I may do**, choose **On my own** or **After your yes** for each kind of payment.\n3. Under **What you taught me**, click **Forget** to stop booking a name automatically.\n4. Under **Amounts**, choose from which amount a payment needs a second person, and how much you like to keep in the bank. **Look ahead** warns you when you would go under it.\n5. Under **Who gets which question**, choose the people for money that comes in, money that goes out and everything else. Leave it empty to ask everyone who works on the bank.\n\nA question that waits longer than the number of days you set is shown to who keeps the books too. When everyone it is for has an approved day off in WeldHR, it is shown to them at once. Paying bills and filing the VAT return always ask you.\n\nYou need permission to change the ledger accounts to change these settings.",
           "title": "Choose what WeldBooks may do"
+        },
+        {
+          "id": "answer-questions-on-your-phone",
+          "text": "The WeldBooks app for iPhone and Android opens with the same start: whether there is enough in the bank for the coming weeks, and what is ready for you.\n\n1. Tap the questions under **Ready for your yes**.\n2. Tap **Take a photo of the receipt**. WeldBooks reads it and says what you bought, which account it goes to and which VAT comes back. When the receipt is for another amount than the payment, it says so.\n3. Tap **Good** to book it. The photo is kept with the payment.\n\nYou can also choose an account, say that it was private, or type what it was in your own words. Nothing is booked before you say yes, and **Undo** takes the last answer back.",
+          "title": "Answer questions on your phone"
         }
       ],
       "title": "Today and questions"

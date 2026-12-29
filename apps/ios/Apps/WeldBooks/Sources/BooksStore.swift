@@ -1097,6 +1097,160 @@ final class BooksStore {
         }
     }
 
+    // MARK: - The assistant: questions about payments, and what is ready
+
+    /// What Home opens with. Each part that fails, or that this member may not see, is left out.
+    func ready() async -> Ready {
+        async let asked = try? questions()
+        async let todo = try? todoKinds()
+        async let ahead = try? lookAhead()
+        let kinds = await todo
+        var items: [ReadyItem] = []
+        if let count = await asked?.questions.count, count > 0 { items.append(ReadyItem(kind: "questions", count: count)) }
+        let found: [(String, Components.Schemas.AccountingTodoKind?)] = [
+            ("vat", kinds?.vatReturn), ("billsDue", kinds?.billsDue),
+            ("billsToApprove", kinds?.billsToApprove), ("invoicesOverdue", kinds?.invoicesOverdue),
+        ]
+        for (kind, waiting) in found {
+            guard let waiting, waiting.count > 0 else { continue }
+            // Amounts in different currencies don't add up to one.
+            let amount = waiting.mixedCurrency == true ? nil : waiting.amount.map { Amounts.of($0) }
+            items.append(ReadyItem(kind: kind, count: waiting.count, amount: amount, currency: waiting.currency))
+        }
+        return Ready(ahead: await ahead, items: items, known: kinds != nil)
+    }
+
+    private func todoKinds() async throws -> Components.Schemas.AccountingTodoKinds {
+        try await call {
+            switch try await client().getAccountingTodoSummary() {
+            case let .ok(ok): return try ok.body.json.data.kinds
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    private func lookAhead() async throws -> Ahead? {
+        let data: Components.Schemas.AccountingForecast = try await call {
+            switch try await client().getAccountingForecast(query: .init(days: LookAhead.days)) {
+            case let .ok(ok): return try ok.body.json.data
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+        guard let today = Days.of(data.today) else { return nil }
+        return LookAhead.of(
+            balance: Amounts.of(data.balance), currency: data.currency, today: today,
+            keepAtLeast: data.keepAtLeast.map { Amounts.of($0) },
+            events: data.events.map { AheadEvent(date: $0.date, amount: Amounts.of($0.amount)) }
+        )
+    }
+
+    /// The payments the books could not place that are this member's to answer.
+    func questions() async throws -> QuestionList {
+        try await call {
+            switch try await client().listAssistantQuestions(query: .init(mine: true)) {
+            case let .ok(ok):
+                let data = try ok.body.json.data
+                return QuestionList(questions: data.questions.map(Self.question), others: data.others)
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Book `answer`; the bank lines that were booked with it.
+    func answer(questionId: String, _ answer: QuestionAnswer) async throws -> [String] {
+        typealias Input = Components.Schemas.AssistantAnswerInput
+        guard let how = Input.HowPayload(rawValue: answer.how) else { throw BooksError.unreachable }
+        let input = Input(
+            how: how,
+            targetType: answer.targetType.flatMap { Input.TargetTypePayload(rawValue: $0) },
+            targetId: answer.targetId,
+            accountId: answer.accountId,
+            taxRateId: answer.taxRateId,
+            contactId: answer.contactId,
+            bankAccountId: answer.bankAccountId,
+            alsoLineIds: answer.alsoLineIds.isEmpty ? nil : answer.alsoLineIds
+        )
+        return try await call {
+            switch try await client().answerAssistantQuestion(path: .init(id: questionId), body: .json(input)) {
+            case let .ok(ok): return try ok.body.json.data.booked
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// What a payment probably is, from the person's `words` or a receipt that was read. Books nothing.
+    func think(questionId: String, words: String? = nil, documentId: String? = nil) async throws -> QuestionIdea {
+        let input = Components.Schemas.AssistantThinkInput(text: words, documentId: documentId)
+        return try await call {
+            switch try await client().thinkAboutAssistantQuestion(path: .init(id: questionId), body: .json(input)) {
+            case let .ok(ok):
+                let data = try ok.body.json.data
+                let receipt = data.receipt.map { read in
+                    ReadReceipt(
+                        total: read.value1.total.map { Amounts.of($0) }, currency: read.value1.currency?.nilIfBlank,
+                        matches: read.value1.matches, vatBack: read.value1.vatBack.map { Amounts.of($0) }
+                    )
+                }
+                return QuestionIdea(action: data.action, account: data.answer.map { Self.questionAccount($0.value1) }, why: data.why, receipt: receipt)
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Keep a receipt with the payment it is for.
+    func attachReceipt(questionId: String, documentId: String) async throws {
+        try await call {
+            switch try await client().attachBankTransactionDocument(path: .init(id: questionId), body: .json(.init(documentId: documentId))) {
+            case .ok: return
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Set a photo aside that was taken again.
+    func dropReceipt(documentId: String) async throws {
+        try await call {
+            switch try await client().rejectAccountingDocument(path: .init(id: documentId)) {
+            case .ok: return
+            case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+            }
+        }
+    }
+
+    /// Take an answer back: every line it booked is a question again.
+    func undoAnswer(lineIds: [String]) async throws {
+        for id in lineIds {
+            try await call {
+                switch try await client().undoBankTransaction(path: .init(id: id)) {
+                case .ok: return
+                case let .default(status, response): throw Self.failure(status, try? response.body.json.error)
+                }
+            }
+        }
+    }
+
+    nonisolated private static func questionAccount(_ row: Components.Schemas.AssistantAccount) -> QuestionAccount {
+        QuestionAccount(id: row.accountId, name: row.name, taxRateId: row.taxRateId?.nilIfBlank, contactId: row.contactId?.nilIfBlank)
+    }
+
+    nonisolated private static func question(_ row: Components.Schemas.AssistantQuestion) -> Question {
+        var question = Question(
+            id: row.id, kind: row.kind, date: row.line.date, amount: Amounts.of(row.line.amount), currency: row.line.currency,
+            counterparty: row.line.counterpartyName, contactId: row.line.contactId?.nilIfBlank
+        )
+        if let match = row.suggestion?.value1 {
+            question.match = QuestionMatch(type: match._type, id: match.id, number: match.number?.nilIfBlank, contactName: match.contactName)
+        }
+        question.transferTo = row.transferTo?.nilIfBlank
+        question.account = (row.answer?.value1).map { questionAccount($0) }
+        question.choices = row.choices.map { questionAccount($0) }
+        question.changeFrom = (row.change?.value1.from).map { Amounts.of($0) }
+        question.changeTo = (row.change?.value1.to).map { Amounts.of($0) }
+        question.alsoLineIds = row.alsoLineIds
+        question.hasDocument = row.hasDocument
+        return question
+    }
+
     // MARK: - Raw calls
 
     /// A path segment, percent-encoded (`/` included).

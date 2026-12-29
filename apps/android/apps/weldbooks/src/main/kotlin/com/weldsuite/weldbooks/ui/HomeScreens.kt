@@ -75,6 +75,7 @@ import com.weldsuite.weldbooks.logic.DashboardSeries
 import com.weldsuite.weldbooks.logic.DueItem
 import com.weldsuite.weldbooks.logic.Invoice
 import com.weldsuite.weldbooks.logic.Page
+import com.weldsuite.weldbooks.logic.Ready
 import com.weldsuite.weldbooks.logic.RecentPayment
 import com.weldsuite.weldbooks.logic.YearToDate
 import java.math.BigDecimal
@@ -202,6 +203,7 @@ fun DashboardScreen(open: (String) -> Unit) {
     val books = LocalBooks.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(LoadState<Dashboard>(loading = true)) }
+    var ready by remember { mutableStateOf<Ready?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     val queue by books.queue.items.collectAsStateWithLifecycle()
     val online by books.queue.isOnline.collectAsStateWithLifecycle()
@@ -214,8 +216,16 @@ fun DashboardScreen(open: (String) -> Unit) {
         )
         refreshing = false
     }
+    // Beside the figures, so neither waits for the other; what was there stays when it fails.
+    suspend fun loadReady() {
+        ready = books.repository.ready()
+    }
     LaunchedEffect(Unit) { load() }
-    RealtimeRefresh(books.env, BooksTopics.dashboard) { load() }
+    LaunchedEffect(Unit) { loadReady() }
+    RealtimeRefresh(books.env, BooksTopics.dashboard) {
+        load()
+        loadReady()
+    }
 
     BooksScaffold(
         title = books.entity?.name ?: stringResource(R.string.weldbooks_app_name),
@@ -229,6 +239,7 @@ fun DashboardScreen(open: (String) -> Unit) {
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = {
             refreshing = true
             scope.launch { load() }
+            scope.launch { loadReady() }
         }, modifier = Modifier.padding(padding)) {
             LazyColumn(Modifier.fillMaxSize().tagged("dashboard")) {
                 if (!online || waiting > 0) {
@@ -240,6 +251,7 @@ fun DashboardScreen(open: (String) -> Unit) {
                         )
                     }
                 }
+                ready?.let { item { ReadySection(it, open) } }
                 item { QuickActions(open) }
                 if (data == null) {
                     item { Box(Modifier.fillMaxWidth().padding(Tokens.Spacing.xl), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }

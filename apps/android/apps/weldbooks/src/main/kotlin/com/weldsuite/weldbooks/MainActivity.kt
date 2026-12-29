@@ -46,6 +46,7 @@ object DeepLinks {
             "expense" -> "expense/quick?documentId=&receipt=&receiptType="
             "expenses" -> "expenses"
             "scan" -> "scan"
+            "questions" -> "questions"
             "bank" -> first?.let { "bank/$it" } ?: "bank"
             "reconciliation" -> "reconciliation"
             "reports" -> when (first) {

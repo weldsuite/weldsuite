@@ -439,7 +439,7 @@ struct ScanView: View {
 
 /// A photo made smaller for upload: at most 2000 px on its long side, JPEG at 0.7.
 @MainActor
-private enum ScanImages {
+enum ScanImages {
     static let maxSide: CGFloat = 2000
 
     static func jpeg(_ image: UIImage) -> Data? {

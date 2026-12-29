@@ -225,6 +225,7 @@ private fun BooksNavigation(env: AppEnvironment, session: SessionState.Ready, ap
                         },
                     )
                 }
+                composable("questions") { QuestionsScreen(back) }
                 composable("bank") { BankAccountsScreen(back, open) }
                 composable("bank/{id}") { entry -> BankAccountScreen(entry.arguments?.getString("id").orEmpty(), back) }
                 composable("reconciliation") { ReconciliationScreen(back) }
