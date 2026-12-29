@@ -502,7 +502,9 @@ async fn create_batch(
     }
     let mut items = Vec::with_capacity(paying.len());
     let mut total_cents: f64 = 0.0;
-    let mut payees: HashMap<&str, f64> = HashMap::new();
+    // With what one person already sent the supplier: two small batches are one large payment.
+    let mut payees = sent_alone(db, entity_id).await?;
+    let mut now_paid: Vec<&str> = Vec::new();
     for (bill, party, open) in &paying {
         let number = text(bill, "billNumber").unwrap_or_default();
         let remittance = text(bill, "externalReference")
@@ -520,8 +522,9 @@ async fn create_batch(
             "remittance": remittance,
         }));
         total_cents = round_money(total_cents + open);
-        let paid = payees.entry(s(party, "id")).or_insert(0.0);
+        let paid = payees.entry(s(party, "id").to_owned()).or_insert(0.0);
         *paid = round_money(*paid + open);
+        now_paid.push(s(party, "id"));
     }
     let id = generate_id("prn");
     let at = utc_now();
@@ -531,8 +534,9 @@ async fn create_batch(
     let probe = RunItemsFile::of(&id, &body.execution_date, &bank, &items, &utc_stamp());
     probe.xml()?;
     let settings = AssistantSettings::of(entity_settings::load(db, entity_id).await?.as_ref());
-    let two_people = payees
-        .values()
+    let two_people = now_paid
+        .iter()
+        .filter_map(|id| payees.get(*id))
         .any(|amount| settings.needs_two_people(*amount));
     let row = payment_runs::Entity::insert(payment_runs::ActiveModel {
         id: Set(id.clone()),
@@ -625,6 +629,42 @@ impl RunItemsFile {
         };
         credit_transfer_xml(&file).map_err(|error| bad("INVALID_FILE", &error.to_string(), None))
     }
+}
+
+/// What open batches that one person made alone pay each supplier. A batch
+/// with a second person's yes, or one that waits for it, had its question.
+async fn sent_alone(db: &PgPool, entity_id: &str) -> Result<HashMap<String, f64>, RunError> {
+    let open: Vec<String> = pending_batch_bills(db, entity_id)
+        .await?
+        .into_iter()
+        .map(|(_, bill)| bill)
+        .collect();
+    let rows: Vec<Option<Value>> = payment_runs::Entity::find()
+        .select_only()
+        .column(payment_runs::Column::Items)
+        .filter(payment_runs::Column::EntityId.eq(entity_id))
+        .filter(payment_runs::Column::Method.eq(METHOD))
+        .filter(payment_runs::Column::Status.eq(EXPORTED))
+        .filter(payment_runs::Column::RequiredApprovals.eq(0))
+        .filter(payment_runs::Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    let mut sent = HashMap::new();
+    for items in rows {
+        for item in items
+            .as_ref()
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            if open.iter().any(|bill| bill == s(item, "billId")) {
+                let paid = sent.entry(s(item, "partyId").to_owned()).or_insert(0.0);
+                *paid = round_money(*paid + item["amount"].as_f64().unwrap_or_default());
+            }
+        }
+    }
+    Ok(sent)
 }
 
 /// `(batch id, bill id)` of the bills still waiting for their bank line.
@@ -1320,14 +1360,29 @@ mod tests {
         let co = company(&world.db, "NL91ABNA0417164300").await;
         sqlx::query("update entities set jurisdiction_settings = $2 where id = $1")
             .bind(&co.entity)
-            .bind(json!({ "assistant": { "twoPeopleFrom": 1000, "people": { "purchases": ["user_ann"] } } }))
+            .bind(json!({ "assistant": { "twoPeopleFrom": 1000, "people": { "purchases": ["user_clerk", "user_ann"] } } }))
             .execute(&world.db)
             .await
             .unwrap();
+        // The clerk may not approve a payment, so is not asked.
+        for (user, may) in [
+            ("user_ann", json!(["banking:manage"])),
+            ("user_clerk", json!([])),
+        ] {
+            sqlx::query(
+                "insert into workspace_members (id, user_id, name, role, status, permissions) values ($1, $2, $2, 'CUSTOM', 'ACTIVE', $3)",
+            )
+            .bind(fresh("mem"))
+            .bind(user)
+            .bind(may)
+            .execute(&world.db)
+            .await
+            .unwrap();
+        }
         let acme = supplier(&world.db, "Acme Trading B.V.", Some("NL02ABNA0123456789")).await;
         let mut ids = Vec::new();
         // Two bills of one supplier count together.
-        for amount in ["400.00", "600.00", "999.99"] {
+        for amount in ["400.00", "600.00", "999.99", "0.01"] {
             ids.push(
                 bill(
                     &world.db,
@@ -1348,6 +1403,14 @@ mod tests {
         )
         .await;
         assert_eq!(field(&out["data"], "status"), "exported");
+        // One cent more for the same supplier makes it a large payment, in whatever batch.
+        let (_, out) = make(
+            &world,
+            &co.entity,
+            json!({ "bankAccountId": co.bank, "billIds": [ids[3]], "executionDate": tomorrow() }),
+        )
+        .await;
+        assert_eq!(field(&out["data"], "status"), "waiting");
 
         let (status, out) = make(
             &world,
@@ -1371,7 +1434,7 @@ mod tests {
         assert_eq!(asked, ["user_ann"]);
         // Its bills are spoken for, and there is no file yet.
         let (_, out) = answer_of(pending_bills(world.caller(&co.entity)).await).await;
-        assert_eq!(out["data"].as_array().unwrap().len(), 3);
+        assert_eq!(out["data"].as_array().unwrap().len(), 4);
         let (status, out) = answer_of(file(world.caller(&co.entity), Path(id.clone())).await).await;
         assert_eq!(status, 400);
         assert_eq!(out["error"]["code"], json!("BATCH_WAITING"));

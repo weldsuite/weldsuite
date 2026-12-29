@@ -263,8 +263,9 @@ impl Known {
         mut costs: Vec<ProjectCost>,
         earlier: Vec<(String, Vec<Value>)>,
     ) -> Self {
-        entries.truncate(MAX_LISTED);
-        costs.truncate(MAX_LISTED);
+        // The newest: they come oldest first, and "last week" is at the end.
+        entries.drain(..entries.len().saturating_sub(MAX_LISTED));
+        costs.drain(..costs.len().saturating_sub(MAX_LISTED));
         let mut projects: Vec<(String, String)> = Vec::new();
         for (id, name) in entries
             .iter()

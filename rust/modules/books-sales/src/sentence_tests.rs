@@ -129,3 +129,12 @@ fn changes_touch_only_what_the_person_names() {
     assert_eq!(lines[1].tax_rate_id.as_deref(), Some("tax_1"));
     assert!(lines.iter().all(|line| line.discount_percent == "10"));
 }
+
+#[test]
+fn of_too_many_hours_the_newest_are_known() {
+    let old = std::iter::repeat_n(entry("old", "kitchen", "2026-06-01"), MAX_LISTED);
+    let entries = old.chain([entry("new", "garden", "2027-01-05")]).collect();
+    let known = Known::new(entries, Vec::new(), Vec::new());
+    assert_eq!(known.entries.len(), MAX_LISTED);
+    assert_eq!(known.entries.last().map(|e| e.id.as_str()), Some("new"));
+}

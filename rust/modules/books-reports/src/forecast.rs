@@ -197,12 +197,62 @@ async fn past_lines(
         .collect())
 }
 
-/// The VAT owed so far: each return not paid yet on its own due date, and the
-/// rest of what the VAT accounts hold with this quarter's.
+/// A VAT return of a period that ended.
+struct Return {
+    ended: String,
+    /// What it asks; negative comes back.
+    total: f64,
+    name: String,
+}
+
+impl Return {
+    /// The bank already has it: paying early is common.
+    fn is_settled(&self, past: &[(PastLine, bool)]) -> bool {
+        past.iter().any(|(line, _)| {
+            line.date.as_str() > self.ended.as_str() && (line.amount + self.total).abs() < 1.0
+        })
+    }
+}
+
+/// What the VAT accounts hold (`owed`), as payments: each return not paid yet
+/// on its own due date, never more than what is still held, and the rest with
+/// this quarter's.
+fn vat_payments(
+    mut owed: f64,
+    returns: Vec<Return>,
+    past: &[(PastLine, bool)],
+    today: &str,
+) -> Vec<Event> {
+    let mut out = Vec::new();
+    for one in returns {
+        let due = add_days(&one.ended, 1).and_then(|next| end_of_month(&next));
+        let Some(due) = due.filter(|due| due.as_str() > today && !one.is_settled(past)) else {
+            continue;
+        };
+        let total = if one.total > 0.0 {
+            one.total.min(owed.max(0.0))
+        } else {
+            one.total.max(owed.min(0.0))
+        };
+        if total != 0.0 {
+            owed -= total;
+            out.push(Event::new(due, -total, "vat", one.name));
+        }
+    }
+    if owed.abs() >= 1.0
+        && let Some(due) = vat_due_of_quarter(today)
+    {
+        out.push(Event::new(due, -owed, "vat", String::new()));
+    }
+    out
+}
+
+/// The VAT owed so far, on the days it is due.
 async fn vat_events(
     db: &PgPool,
     entity_id: &str,
     ledger: &Ledger,
+    past: &[(PastLine, bool)],
     today: &str,
 ) -> Result<Vec<Event>, DbErr> {
     use vat_returns::Column as C;
@@ -232,7 +282,7 @@ async fn vat_events(
             },
         )
         .await?;
-    let mut owed = rows
+    let owed = rows
         .iter()
         .fold(0.0, |total, row| total + row.credit - row.debit);
     let returns = vat_returns::Entity::find()
@@ -244,26 +294,17 @@ async fn vat_events(
         .limit(4)
         .all(&orm(db))
         .await?;
-    let mut out = Vec::new();
-    for row in returns {
-        let due = add_days(&day_of(row.period_end), 1).and_then(|next| end_of_month(&next));
-        let total = row.rubrieken.as_ref().map_or(0.0, |boxes| {
-            weldsuite_books_domain::js::numeric(&boxes["r5g"])
-        });
-        if let Some(due) = due.filter(|due| due.as_str() > today)
-            && total != 0.0
-        {
-            owed -= total;
-            let name = row.period_label.unwrap_or_default();
-            out.push(Event::new(due, -total, "vat", name));
-        }
-    }
-    if owed.abs() >= 1.0
-        && let Some(due) = vat_due_of_quarter(today)
-    {
-        out.push(Event::new(due, -owed, "vat", String::new()));
-    }
-    Ok(out)
+    let returns = returns
+        .into_iter()
+        .map(|row| Return {
+            ended: day_of(row.period_end),
+            total: row.rubrieken.as_ref().map_or(0.0, |boxes| {
+                weldsuite_books_domain::js::numeric(&boxes["r5g"])
+            }),
+            name: row.period_label.unwrap_or_default(),
+        })
+        .collect();
+    Ok(vat_payments(owed, returns, past, today))
 }
 
 async fn show(caller: Caller) -> Response {
@@ -303,12 +344,13 @@ async fn forecast(caller: &Caller) -> Reply {
     let balance = cash_balance(db, &entity_id, &entity, &ledger, &today).await?;
     let mut events = documents(db, &entity_id, &today).await?;
     let past = past_lines(db, &entity_id, &today).await?;
+    let vat = vat_events(db, &entity_id, &ledger, &past, &today).await?;
     add_habits(&mut events, &past, &today, &until);
     let all: Vec<PastLine> = past.into_iter().map(|(line, _)| line).collect();
     if let Some(usual) = usual_month(&all, &today) {
         add_usual(&mut events, usual, &today, &until);
     }
-    events.extend(vat_events(db, &entity_id, &ledger, &today).await?);
+    events.extend(vat);
     events.retain(|event| event.date.as_str() <= until.as_str() && event.amount != 0.0);
     events.sort_by(|a, b| a.date.cmp(&b.date));
     let settings = AssistantSettings::of(entity.get("jurisdictionSettings"));
@@ -615,6 +657,48 @@ mod tests {
         assert_eq!(late("studio noord")["contactId"], "acn_1");
         assert_eq!(late("")["contactId"], Value::Null);
         assert_eq!(late("Somebody else")["kind"], "unclear");
+    }
+
+    #[test]
+    fn a_vat_return_is_paid_once() {
+        let q4 = |total: f64| {
+            vec![Return {
+                ended: "2026-12-31".into(),
+                total,
+                name: "Q4".into(),
+            }]
+        };
+        let pay = |owed: f64, total: f64, past: &[(PastLine, bool)]| {
+            vat_payments(owed, q4(total), past, "2027-01-25")
+                .into_iter()
+                .map(|event| (event.date, event.amount))
+                .collect::<Vec<_>>()
+        };
+        let line = |date: &str, amount: f64| {
+            let name = "Tax office".to_owned();
+            let date = date.to_owned();
+            (PastLine { date, amount, name }, false)
+        };
+        let (january, april) = ("2027-01-31".to_owned(), "2027-04-30".to_owned());
+        // Not paid yet: the return in January, the rest with this quarter's.
+        assert_eq!(
+            pay(5800.0, 5000.0, &[]),
+            [(january.clone(), -5000.0), (april.clone(), -800.0)]
+        );
+        // Paid early: only this quarter's is left.
+        assert_eq!(
+            pay(800.0, 5000.0, &[line("2027-01-20", -5000.0)]),
+            [(april, -800.0)]
+        );
+        // The same amount before the period ended was another payment.
+        assert_eq!(
+            pay(5000.0, 5000.0, &[line("2026-10-31", -5000.0)]),
+            [(january.clone(), -5000.0)]
+        );
+        // Never more than the accounts hold, and never money back for it.
+        assert_eq!(pay(4200.0, 5000.0, &[]), [(january.clone(), -4200.0)]);
+        // What comes back comes back.
+        assert_eq!(pay(-300.0, -300.0, &[]), [(january, 300.0)]);
     }
 
     #[test]
