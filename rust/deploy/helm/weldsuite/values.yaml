@@ -2277,9 +2277,6 @@ mta:
       memory: 128Mi
     limits:
       memory: 512Mi
-  podDisruptionBudget:
-    enabled: true
-    maxUnavailable: 1
 
 # Spread pods over nodes and zones when the cluster has them.
 topologySpread:
