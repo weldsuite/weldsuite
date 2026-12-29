@@ -1719,6 +1719,8 @@ async fn an_ai_agent_answers_from_the_help_center_and_hands_over_on_request() {
     let asked = agent.asked();
     assert_eq!(asked.len(), 2);
     assert!(asked[0].contains("Sell bicycles."));
+    // Room to think next to the answer; 300 could be spent before a word.
+    assert!(asked[0].contains(r#""max_tokens":2000"#), "{}", asked[0]);
     // The article's own words went to the model.
     assert!(
         asked[1].contains("Draai de zeskantbout los."),

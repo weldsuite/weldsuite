@@ -58,7 +58,7 @@
     "jotai": "^2.12.5",
     "livekit-client": "2.23.0",
     "lucide-react": "^0.544.0",
-    "mammoth": "^1.9.0",
+    "mammoth": "^1.12.3",
     "mixpanel-browser": "^2.56.0",
     "nanoid": "^5.1.16",
     "oidc-client-ts": "3.5.0",

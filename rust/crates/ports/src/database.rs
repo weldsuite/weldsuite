@@ -174,6 +174,13 @@ impl std::error::Error for ProvisionError {}
 /// Creates and drops workspace databases. See the module docs for what a
 /// call does and what is left to the caller.
 pub trait DatabaseProvisioner: Send + Sync {
+    /// Do what can be done before anybody signs up, so that [`Self::provision`]
+    /// is quick. Returns how much was made now; cheap when nothing is left to
+    /// do, and `provision` works without it.
+    fn prepare(&self) -> BoxFuture<'_, Result<usize, ProvisionError>> {
+        Box::pin(async { Ok(0) })
+    }
+
     /// Create the workspace's database (or finish creating it), migrate it,
     /// and record its placement and sealed URL on the master row.
     ///

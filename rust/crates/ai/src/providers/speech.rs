@@ -11,18 +11,16 @@ use crate::policy::Target;
 use crate::types::Speech;
 use crate::wav;
 
+/// Without a `language`: the voice decides it, and Voxtral TTS answers 400
+/// ("language is not supported for this model") to a request that names one.
 pub(crate) fn speech_body(target: &Target, speech: &Speech) -> Value {
-    let mut body = json!({
+    json!({
         "model": target.native_model(),
         "input": speech.text,
         "voice_id": speech.voice,
         "response_format": "wav",
         "stream": false,
-    });
-    if let Some(language) = speech.language.as_deref().filter(|l| !l.is_empty()) {
-        body["language"] = json!(language);
-    }
-    body
+    })
 }
 
 /// The answer as a mono 16-bit WAV and its length in seconds.

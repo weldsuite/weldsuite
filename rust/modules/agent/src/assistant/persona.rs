@@ -641,6 +641,7 @@ impl Persona {
             response_schema: None,
             max_tokens,
             temperature,
+            quick: false,
         }
     }
 

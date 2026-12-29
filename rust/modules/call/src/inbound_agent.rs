@@ -82,7 +82,9 @@ const MAX_SAY_AGAIN: usize = 2;
 
 /// Model calls in one turn: up to three tool rounds and the answer.
 const MAX_STEPS: usize = 4;
-const ANSWER_TOKENS: u32 = 300;
+/// What the model may think and say in one answer. Its thinking counts too, so
+/// this is far more than an answer: `SPOKEN_CHARS` bounds what is spoken.
+const ANSWER_TOKENS: u32 = 2000;
 /// The longest an answer is spoken (about forty seconds), and the longest
 /// greeting.
 const SPOKEN_CHARS: usize = 600;
@@ -184,12 +186,13 @@ fn say(language: &str, key: &'static str) -> &'static str {
 /// The voice that speaks: the agent's own when it is one of the provider's,
 /// else one of the language (<https://docs.mistral.ai/studio/audio/text-to-speech/voices>).
 fn voice_of(chosen: Option<&str>, language: &str) -> String {
-    if let Some(voice) = chosen.filter(|voice| voice.starts_with("voice_")) {
+    // Offered for a short time, but the speech model does not have them.
+    let missing = ["voice_3157", "voice_3160"];
+    if let Some(voice) = chosen.filter(|v| v.starts_with("voice_") && !missing.contains(v)) {
         return voice.to_owned();
     }
     let tag = language.to_lowercase().replace('_', "-");
     match (tag.as_str(), base_language(language).as_str()) {
-        ("nl-be", _) => "voice_3157",
         ("en-gb", _) => "voice_1787",
         (_, "nl") => "voice_3145",
         (_, "fr") => "voice_592",
@@ -740,6 +743,7 @@ impl Live<'_> {
             tools: tools(),
             max_tokens: Some(ANSWER_TOKENS),
             temperature: Some(0.3),
+            quick: true,
             ..ChatRequest::default()
         };
         for step in 1..=MAX_STEPS {
@@ -905,7 +909,6 @@ impl Live<'_> {
                 Speech {
                     text: text.to_owned(),
                     voice: voice_of(conversation.agent.voice.as_deref(), language),
-                    language: Some(base_language(language)),
                 },
             )
             .await
@@ -1278,9 +1281,10 @@ mod tests {
     #[test]
     fn the_voice_is_the_agents_or_one_of_the_language() {
         assert_eq!(voice_of(Some("voice_1"), "nl-NL"), "voice_1");
+        assert_eq!(voice_of(Some("voice_3160"), "nl-NL"), "voice_3145");
         // A Telnyx voice means nothing here.
         assert_eq!(voice_of(Some("Telnyx.KokoroTTS.af"), "nl-NL"), "voice_3145");
-        assert_eq!(voice_of(None, "nl-BE"), "voice_3157");
+        assert_eq!(voice_of(None, "nl-BE"), "voice_3145");
         assert_eq!(voice_of(None, "en-GB"), "voice_1787");
         assert_eq!(voice_of(None, "pl-PL"), "voice_478");
     }
