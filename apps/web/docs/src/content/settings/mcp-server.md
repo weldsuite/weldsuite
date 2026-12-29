@@ -36,7 +36,7 @@ Every assistant words this slightly differently, but the steps are the same:
 5. Sign in with your normal WeldSuite account.
 6. If you belong to more than one workspace, **pick the workspace** you want the assistant to work in, then approve the request.
 
-When the browser tab closes, the assistant lists four WeldSuite tools: one that finds tools, two that use them (one only reads, one makes changes), and one that runs a short script over your data. Ask it something simple, such as "how many open tickets do we have?", to check that it works.
+When the browser tab closes, the assistant lists four WeldSuite tools: one that finds tools, two that use them (one only reads, one makes changes), and one that runs a short script over your data. ChatGPT lists every tool you can use instead. Ask it something simple, such as "how many open tickets do we have?", to check that it works.
 
 {% callout title="Pick the right workspace" %}
 A connection works in one workspace. If you belong to more than one and the assistant only offers a tool that lists your workspaces, or you picked the wrong one, remove the connector and add it again. You can also connect straight to one workspace with its own address, `https://mcp.weldsuite.eu/mcp/w/` followed by the workspace identifier (and `/full` for every tool). The workspace list tool shows each address.
