@@ -8,6 +8,8 @@ import type { CrmSignal } from '@weldsuite/app-api-client/schemas/crm-signals';
 const m = vi.hoisted(() => ({
   signals: [] as unknown[],
   state: { isPending: false, isError: false },
+  hasNextPage: false,
+  fetchNextPage: vi.fn(),
   query: vi.fn(),
   mutate: vi.fn(),
   openCompose: vi.fn(),
@@ -58,7 +60,7 @@ vi.mock('@/hooks/queries/use-crm-signals-queries', () => ({
   useCrmSignals: (query: unknown) => {
     m.query(query);
     const data = m.state.isError ? undefined : { pages: [{ data: m.signals, pagination: { totalCount: m.signals.length } }] };
-    return { ...m.state, isSuccess: !m.state.isError, data, hasNextPage: false, fetchNextPage: vi.fn(), refetch: vi.fn() };
+    return { ...m.state, isSuccess: !m.state.isError, data, hasNextPage: m.hasNextPage, fetchNextPage: m.fetchNextPage, refetch: vi.fn() };
   },
   useHandleCrmSignal: () => ({ mutate: m.mutate, isPending: false }),
   isSignalTaken: (error: { status?: number }) => error.status === 409,
@@ -96,6 +98,7 @@ describe('the WeldCRM Inbox', () => {
     m.state = { isPending: false, isError: false };
     m.hasCompose = true;
     m.search = '';
+    m.hasNextPage = false;
     m.rules = [];
     m.canManage = false;
   });
@@ -186,6 +189,30 @@ describe('the WeldCRM Inbox', () => {
     act(() => callbacks.onError({ status: 500 }));
     expect(m.toastError).toHaveBeenCalledWith(copy.toast.failed);
     expect(m.replace).toHaveBeenLastCalledWith('/weldcrm/inbox?signal=csig_1');
+  });
+
+  it('leaves the member where they went when a change is not saved after all', async () => {
+    m.signals = [makeSignal(), makeSignal({ id: 'csig_2' }), makeSignal({ id: 'csig_3' })];
+    const { rerender } = renderOpened();
+    await userEvent.click(page().getByRole('button', { name: copy.actions.done }));
+    const [, callbacks] = m.mutate.mock.calls[0]! as [unknown, { onError: (e: unknown) => void }];
+    m.search = 'signal=csig_3';
+    rerender(<CrmInboxPage />);
+    m.replace.mockClear();
+    act(() => callbacks.onError({ status: 500 }));
+    expect(m.toastError).toHaveBeenCalledWith(copy.toast.failed);
+    expect(m.replace).not.toHaveBeenCalled();
+  });
+
+  it('reads on for a signal further down the list, and says so when it is not there', () => {
+    m.search = 'signal=csig_40';
+    m.hasNextPage = true;
+    const { rerender } = renderInbox();
+    expect(m.fetchNextPage).toHaveBeenCalled();
+    expect(screen.queryByText(copy.selectSignal)).toBeNull();
+    m.hasNextPage = false;
+    rerender(<CrmInboxPage />);
+    expect(screen.getByText(copy.notFound.title)).toBeInTheDocument();
   });
 
   it('dismisses with an undo, and says when a colleague was first', async () => {

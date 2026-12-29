@@ -1986,7 +1986,7 @@ export const crm = {
       employeeCountInvalid: 'Voer een getal of bereik in (bijv. 42 of 11-50)',
       lookupLabel: 'Zoek het bedrijf op in een register',
       lookupPlaceholderKvk: 'Bedrijfsnaam, KvK-nummer of btw-nummer',
-      lookupPlaceholderVat: 'Bedrijfsnaam of EU-btw-nummer',
+      lookupPlaceholderVat: 'Bedrijfsnaam, of een EU-btw-nummer om op te zoeken',
       lookupKvkNumber: 'KvK {number}',
       lookupKindMain: 'Hoofdvestiging',
       lookupKindBranch: 'Nevenvestiging',

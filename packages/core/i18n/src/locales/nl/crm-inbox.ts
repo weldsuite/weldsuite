@@ -98,6 +98,10 @@ export const crmInbox = {
   loadFailed: 'De Inbox kon niet worden geladen.',
   loadingMore: 'Meer laden…',
   selectSignal: 'Selecteer een signaal',
+  notFound: {
+    title: 'Dit signaal staat niet in deze lijst',
+    hint: 'Misschien is het al afgehandeld of uitgesteld, of verbergt het filter het.',
+  },
   subject: 'Onderwerp',
   drafts: {
     greeting: 'Beste {firstName},',

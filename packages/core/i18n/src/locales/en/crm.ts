@@ -1985,7 +1985,7 @@ export const crm = {
       employeeCountInvalid: 'Must be a number or a range (e.g. 42 or 11-50)',
       lookupLabel: 'Find the company in a register',
       lookupPlaceholderKvk: 'Company name, KvK number or VAT number',
-      lookupPlaceholderVat: 'Company name or EU VAT number',
+      lookupPlaceholderVat: 'Company name, or an EU VAT number to look up',
       lookupKvkNumber: 'KvK {number}',
       lookupKindMain: 'Main branch',
       lookupKindBranch: 'Branch',

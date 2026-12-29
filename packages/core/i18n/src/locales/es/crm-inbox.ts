@@ -98,6 +98,10 @@ export const crmInbox = {
   loadFailed: 'No se pudo cargar la bandeja de entrada.',
   loadingMore: 'Cargando más…',
   selectSignal: 'Selecciona una señal',
+  notFound: {
+    title: 'Esta señal no está en esta lista',
+    hint: 'Puede que ya se haya gestionado o pospuesto, o que el filtro la oculte.',
+  },
   subject: 'Asunto',
   drafts: {
     greeting: 'Hola, {firstName}:',

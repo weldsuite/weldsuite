@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   CRM_SIGNAL_VIEWS,
@@ -9,10 +9,8 @@ import {
 import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
-import { EmptyStateIllustration } from '@/components/entity-list';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { ConversationList, LoadMoreSentinel } from '@/components/shared/conversation-list';
-import { CreateTaskDialog } from '@/components/tasks/create-task-dialog';
 import { useComposeSafe } from '@/contexts/compose-context';
 import {
   isSignalTaken,
@@ -25,21 +23,18 @@ import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter, useSearchParams } from '@/lib/router';
-import { InboxFilter, RulesLink } from './components/inbox-filter';
+import { FollowUpTaskDialog } from './components/follow-up-task-dialog';
+import { InboxFilter } from './components/inbox-filter';
+import { NoSignalSelected, type NoSignalState } from './components/no-signal-selected';
 import { SignalContextMenu } from './components/signal-menu';
 import { SignalPage } from './components/signal-page';
 import { signalToConversationItem } from './lib/conversation-items';
 import { countInboxFilters, foundOptions, foundQuery, NO_INBOX_FILTER } from './lib/inbox-filter';
 import { hasSignalMenu, type SignalActions } from './lib/signal-steps';
-import { signalContact, signalCopy, signalDraft, signalSourcePath, signalTaskTitle } from './lib/signal-text';
+import { signalContact, signalCopy, signalDraft, signalSourcePath } from './lib/signal-text';
 import { snoozeUntil } from './lib/snooze';
+import { useOpenSignal } from './lib/use-open-signal';
 import { signalPhone, useSignalCall } from './lib/use-signal-call';
-
-/** Tomorrow, the due date a follow-up task starts with. */
-function tomorrow(): Date {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-}
 
 /** The Inbox on a view, with a signal opened: both are in the address, so a reload and Back keep them. */
 function inboxHref(view: CrmSignalView, signalId?: string): string {
@@ -48,24 +43,6 @@ function inboxHref(view: CrmSignalView, signalId?: string): string {
   if (signalId) params.set('signal', signalId);
   const search = params.toString();
   return search ? `/weldcrm/inbox?${search}` : '/weldcrm/inbox';
-}
-
-/** What the page beside the list shows while no signal is open: WeldMail's "Select a message". */
-function NoSignalSelected({ title, description, note }: Readonly<{ title: string; description: ReactNode; note?: string }>) {
-  return (
-    <div className="hidden h-full w-full flex-col items-center justify-center px-6 text-center md:flex">
-      <EmptyStateIllustration>
-        {/* WeldCRM's logo as a mask, so it takes the theme colour */}
-        <span
-          aria-hidden="true"
-          className="block size-16 bg-muted-foreground/20 [mask:url(/assets/images/weldcrm/icon.svg)_center/contain_no-repeat]"
-        />
-      </EmptyStateIllustration>
-      <h2 className="mb-1.5 text-[15px] font-semibold text-foreground">{title}</h2>
-      <p className="max-w-[340px] text-sm leading-relaxed text-muted-foreground">{description}</p>
-      {note && <p className="mt-4 text-sm font-medium text-foreground">{note}</p>}
-    </div>
-  );
 }
 
 /**
@@ -94,19 +71,19 @@ export default function CrmInboxPage() {
   const query = useCrmSignals({ view, ...foundQuery(applied.found), owner: applied.mine ? 'me' : undefined });
   const { fetchNextPage } = query;
   const loadMore = useCallback(() => void fetchNextPage(), [fetchNextPage]);
-  const signals = useMemo(() => query.data?.pages.flatMap((page) => page.data) ?? [], [query.data]);
-  const selected = signals.find((signal) => signal.id === signalId);
+  const { signals, selected, looking, missing } = useOpenSignal(query, signalId);
   const members = useWorkspaceMembers(undefined, 100);
   const memberName = (userId: string | null) => {
     const member = members.data?.data.find((candidate) => candidate.userId === userId);
     return member?.name?.trim() || member?.email || undefined;
   };
 
-  // An email or a call can end long after it began: what is open by then counts, not what was.
-  const openId = useRef(signalId);
+  // An email, a call or a save can end long after it began: what is open by then counts, not what was.
+  const address = inboxHref(view, signalId);
+  const current = useRef(address);
   useEffect(() => {
-    openId.current = signalId;
-  }, [signalId]);
+    current.current = address;
+  }, [address]);
   // Whether Back leads to the list: opening a signal from it adds an entry, going from one to the next does not.
   const listBehind = useRef(false);
 
@@ -130,12 +107,13 @@ export default function CrmInboxPage() {
     listBehind.current = false;
     router.replace(inboxHref(next));
   };
-  /** Opens the signal below this one, else the one above, as WeldMail does after archiving. */
-  const openNext = (id: string) => {
+  /** Opens the signal below this one, else the one above, as WeldMail does after archiving; returns where that led. */
+  const openNext = (id: string): string => {
     const index = signals.findIndex((signal) => signal.id === id);
     const next = signals[index + 1] ?? signals[index - 1];
     if (next) router.replace(inboxHref(view, next.id));
     else close();
+    return inboxHref(view, next?.id);
   };
 
   const handle = useHandleCrmSignal();
@@ -144,8 +122,8 @@ export default function CrmInboxPage() {
 
   /** Saves a change, says so with an undo, and goes on to the next signal when this one was open. */
   const save = (input: CrmSignalStep, said: string) => {
-    const wasOpen = openId.current === input.id;
-    if (wasOpen) openNext(input.id);
+    const from = inboxHref(view, input.id);
+    const movedTo = current.current === from ? openNext(input.id) : undefined;
     handle.mutate(input, {
       onSuccess: () => {
         toast.success(said, {
@@ -160,7 +138,8 @@ export default function CrmInboxPage() {
       onError: (error) => {
         const taken = isSignalTaken(error);
         toast.error(taken ? copy.toast.taken : copy.toast.failed);
-        if (wasOpen && !taken) router.replace(inboxHref(view, input.id));
+        // Back to it, unless the member has moved on by themselves.
+        if (movedTo && !taken && [from, movedTo].includes(current.current)) router.replace(from);
       },
     });
   };
@@ -203,11 +182,13 @@ export default function CrmInboxPage() {
       );
     },
     onPutBack: (signal) => save({ id: signal.id, step: 'reopen' }, copy.toast.reopened),
-    sourceHref: (signal) => signalSourcePath(signal, inboxHref(view, signalId)),
+    sourceHref: (signal) => signalSourcePath(signal, address),
   };
 
   const filtered = countInboxFilters(applied) > 0;
-  const nothingToDo = query.isSuccess && signals.length === 0 && view === 'open' && !filtered;
+  const everythingToDo = view === 'open' && !filtered;
+  let emptyState: NoSignalState = missing ? 'missing' : 'select';
+  if (everythingToDo && query.isSuccess && signals.length === 0) emptyState = 'empty';
 
   const list = (
     <ConversationList
@@ -254,7 +235,7 @@ export default function CrmInboxPage() {
     <div ref={rootRef} tabIndex={-1} className="h-full outline-none" data-testid="crm-inbox">
       <h1 className="sr-only">{copy.title}</h1>
       <ListDetailLayout list={list} isDetailSelected={Boolean(selected)}>
-        {selected ? (
+        {selected && (
           <SignalPage
             signal={selected}
             actions={actions}
@@ -262,29 +243,16 @@ export default function CrmInboxPage() {
             busy={calling || (handle.isPending && handle.variables?.id === selected.id)}
             onClose={close}
           />
-        ) : (
+        )}
+        {!selected && !looking && (
           <NoSignalSelected
-            title={nothingToDo ? copy.title : copy.selectSignal}
-            description={
-              <>
-                {nothingToDo ? copy.empty.openHint : copy.subtitle} <RulesLink />
-              </>
-            }
-            note={view === 'open' && !filtered && signals.length > 0 && query.data?.pages[0]?.pagination?.totalCount
-              ? fillTemplate(copy.badge, { count: query.data.pages[0].pagination.totalCount })
-              : undefined}
+            state={emptyState}
+            waiting={everythingToDo ? query.data?.pages[0]?.pagination?.totalCount : undefined}
           />
         )}
       </ListDetailLayout>
 
-      <CreateTaskDialog
-        open={taskOpen}
-        onOpenChange={setTaskOpen}
-        defaultTitle={task ? signalTaskTitle(task, copy, language) : ''}
-        defaultDueDate={taskOpen ? tomorrow() : undefined}
-        record={task ? { companyId: task.company?.id, personId: task.person?.id } : undefined}
-        onTaskCreated={() => task && acted(task, 'task')}
-      />
+      <FollowUpTaskDialog signal={task} open={taskOpen} onOpenChange={setTaskOpen} onCreated={(signal) => acted(signal, 'task')} />
     </div>
   );
 }

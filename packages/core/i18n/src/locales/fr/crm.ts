@@ -1898,7 +1898,7 @@ export const crm = {
     employeeCountInvalid: 'Doit être un nombre ou une fourchette (p. ex. 42 ou 11-50)',
     lookupLabel: "Rechercher l'entreprise dans un registre",
     lookupPlaceholderKvk: "Nom de l'entreprise, numéro KvK ou numéro de TVA",
-    lookupPlaceholderVat: "Nom de l'entreprise ou numéro de TVA de l'UE",
+    lookupPlaceholderVat: "Nom de l'entreprise, ou un numéro de TVA de l'UE à rechercher",
     lookupKvkNumber: 'KvK {number}',
     lookupKindMain: 'Établissement principal',
     lookupKindBranch: 'Établissement secondaire',

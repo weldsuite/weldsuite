@@ -122,34 +122,39 @@ export function SuggestInput({
     return -1
   }
 
+  /** The arrows walk the list. The down arrow also opens it, after a search when there is nothing yet. */
+  const handleArrow = (event: React.KeyboardEvent<HTMLInputElement>, by: 1 | -1) => {
+    if (!open && by < 0) return
+    event.preventDefault()
+    if (open) {
+      setActive(step(active, by))
+    } else if (suggestions.length > 0) {
+      setOpen(true)
+      setActive(step(-1, 1))
+    } else {
+      search(event.currentTarget.value, 0)
+    }
+  }
+
+  const handleEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const option = open ? suggestions[active] : undefined
+    if (option) {
+      event.preventDefault()
+      pick(option)
+    } else {
+      // The form is being submitted with the typed text.
+      stopSearch()
+      close()
+    }
+  }
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event)
     // Keys that belong to an input method's own list are not for this one.
     if (event.defaultPrevented || event.nativeEvent.isComposing) return
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (open) {
-        event.preventDefault()
-        setActive(step(active, event.key === "ArrowDown" ? 1 : -1))
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault()
-        if (suggestions.length > 0) {
-          setOpen(true)
-          setActive(step(-1, 1))
-        } else {
-          search(event.currentTarget.value, 0)
-        }
-      }
-    } else if (event.key === "Enter") {
-      const option = open ? suggestions[active] : undefined
-      if (option) {
-        event.preventDefault()
-        pick(option)
-      } else {
-        // The form is being submitted with the typed text.
-        stopSearch()
-        close()
-      }
-    }
+    if (event.key === "ArrowDown") handleArrow(event, 1)
+    else if (event.key === "ArrowUp") handleArrow(event, -1)
+    else if (event.key === "Enter") handleEnter(event)
   }
 
   return (

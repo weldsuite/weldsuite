@@ -101,6 +101,10 @@ export const crmInbox = {
   loadFailed: 'The Inbox could not be loaded.',
   loadingMore: 'Loading more…',
   selectSignal: 'Select a signal',
+  notFound: {
+    title: 'This signal isn’t in this list',
+    hint: 'Someone may have handled or snoozed it, or the filter hides it.',
+  },
   subject: 'Subject',
   /** The email a signal opens in the composer; the member edits and sends it. */
   drafts: {
