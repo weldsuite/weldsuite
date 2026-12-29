@@ -30,6 +30,14 @@ WeldAgent is the AI in WeldSuite. Ask it about your tasks, contacts and tickets 
 
 ---
 
+## The agent you start with
+
+Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask.
+
+It works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.
+
+---
+
 ## Where things are
 
 Open **WeldAgent** from the app rail. **All Agents** shows every agent you can use as a card with its status:

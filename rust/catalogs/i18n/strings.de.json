@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Assistent",
   "billing.inboxRestOfMonth": "WeldReach-Postfach, Rest des Monats",
   "billing.inboxes": "WeldReach-Postfächer",
   "billing.invoiceNote": "Über Mollie bezahlt ({payment}). Arbeitsbereich: {workspace}.",

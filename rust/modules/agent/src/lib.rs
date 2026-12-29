@@ -41,6 +41,7 @@ pub mod connected;
 #[cfg(test)]
 mod connected_tests;
 mod conversations;
+pub mod default_agent;
 pub mod dispatch;
 pub mod grants;
 pub mod launch;

@@ -1514,6 +1514,11 @@
           "title": "What workspace agents can do"
         },
         {
+          "id": "the-agent-you-start-with",
+          "text": "Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask.\n\nIt works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.",
+          "title": "The agent you start with"
+        },
+        {
           "id": "where-things-are",
           "text": "Open **WeldAgent** from the app rail. **All Agents** shows every agent you can use as a card with its status:\n\n| Status | Meaning |\n| --- | --- |\n| **Setting up…** | The agent has no instructions yet; its setup chat is still running. |\n| **Draft** | Set up, but its routines and event triggers don't run yet. You can chat with it. |\n| **Active** | Its routines run and it reacts to events. |\n| **Paused** | Routines and event triggers are stopped; chat keeps working. |\n\nThe sidebar lists your agents under **Agents**. Click one to open your chat with it.",
           "title": "Where things are"

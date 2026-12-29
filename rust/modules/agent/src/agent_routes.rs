@@ -25,6 +25,7 @@ use crate::agents::{
     get_agent, get_subagents, goes_live_on_setup, list_agent_runs, list_agents, update_agent,
 };
 use crate::connected::{CONNECTED_MODEL, is_connected, mark_offline, online, wake};
+use crate::default_agent::ensure_default_agent;
 use crate::grants::{grantable_agent_permissions, granter_holds};
 use crate::run::{RunParams, TriggerType, run_agent};
 use crate::subscriptions::live_subscriptions;
@@ -171,9 +172,19 @@ pub(crate) struct ListQuery {
     status: Option<String>,
 }
 
-/// `GET /agents`: the workspace agents the caller can see.
-pub(crate) async fn list(caller: Caller, Query(query): Query<ListQuery>) -> Response {
+/// `GET /agents`: the workspace agents the caller can see. The first list
+/// makes the workspace's default agent ([`crate::default_agent`]).
+pub(crate) async fn list(
+    State(state): State<AgentState>,
+    caller: Caller,
+    Query(query): Query<ListQuery>,
+) -> Response {
     let viewer = caller.viewer();
+    // The list is worth more than the agent it may lack.
+    if let Err(error) = ensure_default_agent(&caller.db, &state.default_model, state.sandbox).await
+    {
+        tracing::warn!(%error, "weldagent: could not make the default agent");
+    }
     let status = query.status.as_deref().filter(|s| !s.is_empty());
     match list_agents(&caller.db, status, &viewer).await {
         Ok(agents) => Data(

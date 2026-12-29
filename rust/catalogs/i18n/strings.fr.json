@@ -13,6 +13,8 @@
   "agent.connected.severalApprovals": "Plusieurs actions attendent votre approbation. Utilisez les boutons pour indiquer laquelle.",
   "agent.connected.stopped": "Arrêté.",
   "agent.connected.tooLong": "(La suite de cette réponse était trop longue pour être publiée.)",
+  "agent.defaultAgent.description": "Aide tout l’espace de travail : cherche des informations, répond aux questions et crée ou modifie des fiches, des feuilles de calcul et des présentations à la demande.",
+  "agent.defaultAgent.name": "Assistant",
   "billing.date": "{d} {month} {y}",
   "billing.domain.certificate.expired": "Les visiteurs de {host} voient maintenant un avertissement de sécurité : son certificat SSL a expiré le {date} et WeldSuite ne peut pas le renouveler. Vérifiez que son DNS pointe toujours vers WeldSuite ; un nouveau certificat suivra alors automatiquement.",
   "billing.domain.certificate.expiredTitle": "Le certificat SSL de {host} a expiré",

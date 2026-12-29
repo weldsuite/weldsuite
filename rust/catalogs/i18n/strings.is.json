@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Aðstoðarmaður",
   "billing.inboxRestOfMonth": "WeldReach-innhólf, afgangur mánaðarins",
   "billing.inboxes": "WeldReach-innhólf",
   "billing.invoiceNote": "Greitt í gegnum Mollie ({payment}). Vinnusvæði: {workspace}.",

@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Assistent",
   "billing.inboxRestOfMonth": "WeldReach-Posteingang, Rescht vum Mount",
   "billing.inboxes": "WeldReach-Posteingäng",
   "billing.invoiceNote": "Iwwer Mollie bezuelt ({payment}). Aarbechtsraum: {workspace}.",

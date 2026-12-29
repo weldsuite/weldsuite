@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Asystent",
   "billing.inboxRestOfMonth": "Skrzynka WeldReach, pozostała część miesiąca",
   "billing.inboxes": "Skrzynki WeldReach",
   "billing.invoiceNote": "Zapłacono przez Mollie ({payment}). Przestrzeń robocza: {workspace}.",

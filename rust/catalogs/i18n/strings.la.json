@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Adiutor",
   "billing.inboxRestOfMonth": "Capsa epistularum WeldReach, reliquum mensis",
   "billing.inboxes": "Capsae epistularum WeldReach",
   "billing.invoiceNote": "Solutum per Mollie ({payment}). Spatium operis: {workspace}.",

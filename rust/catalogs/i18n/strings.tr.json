@@ -1,4 +1,5 @@
 {
+  "agent.defaultAgent.name": "Asistan",
   "billing.inboxRestOfMonth": "WeldReach gelen kutusu, ayın kalanı",
   "billing.inboxes": "WeldReach gelen kutuları",
   "billing.invoiceNote": "Mollie üzerinden ödendi ({payment}). Çalışma alanı: {workspace}.",
