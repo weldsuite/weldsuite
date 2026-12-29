@@ -34,7 +34,7 @@ use crate::payments::{
     AllocationInput, PaymentDifference, RecordPaymentInput, payment_net_amount, record_payment,
     void_payment,
 };
-use crate::posting::{PostError, ReverseArgs, reverse_journal_entry};
+use crate::posting::{AlsoWrite, PostError, ReverseArgs, refused, reverse_journal_entry};
 use crate::reconciliation_rules::{
     action, find_matching_rule, load_active_rules, record_rule_match,
 };
@@ -1089,6 +1089,39 @@ async fn unlinked_payment_for(
     Ok(None)
 }
 
+/// What booking a bank line a second time answers.
+pub(crate) const LINE_TAKEN: &str = "Transaction is already reconciled or excluded";
+
+/// Locks the bank line inside the transaction that books it, and refuses when
+/// another request booked it since it was read: two people (or a match by
+/// hand and the automatic one) would otherwise book the same money twice.
+pub(crate) async fn claim_line(conn: &OrmConn<'_>, id: &str) -> Result<(), DbErr> {
+    use bank_transactions::Column as Line;
+    let free: Option<String> = bank_transactions::Entity::find_by_id(id.to_owned())
+        .select_only()
+        .column(Line::Id)
+        .filter(
+            Condition::any().add(Line::Status.eq("unreconciled")).add(
+                // Catching up books imported lines that have no entry yet.
+                Condition::all()
+                    .add(Line::JournalEntryId.is_null())
+                    .add(Line::ReconciledPaymentId.is_null()),
+            ),
+        )
+        .lock_exclusive()
+        .into_tuple()
+        .one(conn)
+        .await?;
+    free.map(drop).ok_or_else(|| refused(LINE_TAKEN))
+}
+
+/// [`claim_line`] as the first thing an entry writes.
+pub(crate) fn claim_line_first(id: String) -> AlsoWrite {
+    Box::new(move |conn, _posted| {
+        Box::pin(async move { claim_line(&OrmConn::new(conn), &id).await })
+    })
+}
+
 /// `reconcileBankTransactionToDocument`: a new payment (money in against
 /// an invoice, out against a bill), posted, settling the document and the
 /// line in one go. (`!(amount > 0)` keeps JavaScript's NaN handling.)
@@ -1268,7 +1301,7 @@ pub async fn reconcile_to_payment(
     {
         use bank_transactions::Column as Line;
         let conn = OrmConn::new(&mut tx);
-        bank_transactions::Entity::update_many()
+        let line = bank_transactions::Entity::update_many()
             .col_expr(Line::Status, Expr::val("reconciled"))
             .col_expr(Line::ReconciliationType, Expr::val(PAYMENT_LINK))
             .col_expr(Line::ReconciledPaymentId, Expr::val(text(&payment, "id")))
@@ -1287,6 +1320,9 @@ pub async fn reconcile_to_payment(
             .filter(Line::Status.eq("unreconciled"))
             .exec(&conn)
             .await?;
+        if line.rows_affected == 0 {
+            return Err(posting(LINE_TAKEN));
+        }
         let mut linked = payments::Entity::update_many().col_expr(
             payments::Column::BankTransactionId,
             Expr::val(text(txn, "id")),
@@ -1294,12 +1330,15 @@ pub async fn reconcile_to_payment(
         if clears_check {
             linked = linked.col_expr(payments::Column::CheckStatus, Expr::val("cleared"));
         }
-        linked
+        let linked = linked
             .col_expr(payments::Column::UpdatedAt, Expr::val(stamp))
             .filter(payments::Column::Id.eq(text(&payment, "id")))
             .filter(payments::Column::BankTransactionId.is_null())
             .exec(&conn)
             .await?;
+        if linked.rows_affected == 0 {
+            return Err(posting("This payment is already matched to a bank line"));
+        }
     }
     tx.commit().await?;
     Ok(Matched {
@@ -1361,7 +1400,7 @@ pub async fn reconcile_to_deposit(
     {
         use bank_transactions::Column as Line;
         let conn = OrmConn::new(&mut tx);
-        bank_transactions::Entity::update_many()
+        let line = bank_transactions::Entity::update_many()
             .col_expr(Line::Status, Expr::val("reconciled"))
             .col_expr(Line::ReconciliationType, Expr::val(DEPOSIT_LINK))
             .col_expr(Line::DepositId, Expr::val(text(&deposit, "id")))
@@ -1374,7 +1413,10 @@ pub async fn reconcile_to_deposit(
             .filter(Line::Status.eq("unreconciled"))
             .exec(&conn)
             .await?;
-        bank_deposits::Entity::update_many()
+        if line.rows_affected == 0 {
+            return Err(posting(LINE_TAKEN));
+        }
+        let linked = bank_deposits::Entity::update_many()
             .col_expr(
                 bank_deposits::Column::BankTransactionId,
                 Expr::val(text(txn, "id")),
@@ -1384,6 +1426,9 @@ pub async fn reconcile_to_deposit(
             .filter(bank_deposits::Column::BankTransactionId.is_null())
             .exec(&conn)
             .await?;
+        if linked.rows_affected == 0 {
+            return Err(posting("This deposit is already matched to a bank line"));
+        }
     }
     tx.commit().await?;
     Ok(Matched {
@@ -1845,8 +1890,12 @@ async fn auto_apply_rule(
     Some((matched.kind, matched.entity_id.clone()))
 }
 
+/// The most lines one run looks at.
+const AUTO_RECONCILE_LINES: u64 = 1000;
+
 /// `autoReconcileBatch(db, schema, bankAccountId, userId)`: match an
-/// account's unreconciled lines (up to 200). An invoice, bill or payment
+/// account's unreconciled lines, the ones that came in last first: lines
+/// nothing matches stay unreconciled, and must not keep new ones out. An invoice, bill or payment
 /// match at 0.8 or more is recorded, one that can't be posted stays a
 /// suggestion; a line without one that a reconciliation rule matches is
 /// categorized to the rule's account, and the rule's match count goes up.
@@ -1862,7 +1911,10 @@ pub async fn auto_reconcile_batch(
             .filter(bank_transactions::Column::BankAccountId.eq(bank_account_id))
             .filter(bank_transactions::Column::Status.eq("unreconciled"))
             .filter(bank_transactions::Column::DeletedAt.is_null())
-            .limit(200),
+            .order_by_desc(bank_transactions::Column::CreatedAt)
+            .order_by_desc(bank_transactions::Column::Date)
+            .order_by_desc(bank_transactions::Column::Id)
+            .limit(AUTO_RECONCILE_LINES),
     )
     .await?;
     let mut results = Vec::new();

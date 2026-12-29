@@ -44,7 +44,9 @@ pub use membership::{
     MembershipLookup, MembershipsFuture, SoleWorkspace, WorkspaceSelector, workspace_from_header,
 };
 pub use middleware::workspace_db;
-pub use orm::{OrmConn, db_error_text, orm, orm_error, utc_minutes_ago, utc_now, utc_timestamp};
+pub use orm::{
+    OrmConn, db_error_text, email_is, orm, orm_error, utc_minutes_ago, utc_now, utc_timestamp,
+};
 pub use permissions::TenantPermissionQueries;
 pub use personal::{PERSONAL_APPLICATION_NAME, is_personal_workspace, plan_is_personal};
 pub use pg_errors::{

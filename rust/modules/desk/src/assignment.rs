@@ -9,12 +9,14 @@ use weldsuite_schema::tenant::{helpdesk_agents, helpdesk_conversations, helpdesk
 
 /// `autoAssignConversation(db, departmentId, conversationId)`: the agent's
 /// user id and name, or `None` when nothing was assigned.
+#[allow(clippy::too_many_lines)] // one pick, read top to bottom
 pub(crate) async fn auto_assign(
     db: &PgPool,
     department_id: &str,
     conversation_id: &str,
 ) -> Result<Option<(String, String)>, DbErr> {
-    let db = orm(db);
+    let pool = db;
+    let db = orm(pool);
     let department: Option<(Option<bool>, Option<bool>)> = helpdesk_departments::Entity::find()
         .select_only()
         .column(helpdesk_departments::Column::AutoAssignment)
@@ -28,12 +30,13 @@ pub(crate) async fn auto_assign(
     let Some((Some(true), round_robin)) = department else {
         return Ok(None);
     };
+    let open = weldsuite_desk_domain::agent_load::load_open_conversations(pool).await?;
     let agents = helpdesk_agents::Entity::find()
         .filter(helpdesk_agents::Column::Status.eq("active"))
         .filter(helpdesk_agents::Column::DeletedAt.is_null())
         .all(&db)
         .await?;
-    let load = |agent: &helpdesk_agents::Model| agent.current_active_tickets.unwrap_or(0);
+    let load = |agent: &helpdesk_agents::Model| open.get(&agent.id).copied().unwrap_or(0);
     let eligible: Vec<helpdesk_agents::Model> = agents
         .into_iter()
         .filter(|agent| {
@@ -43,7 +46,7 @@ pub(crate) async fn auto_assign(
                     .as_ref()
                     .and_then(serde_json::Value::as_array)
                     .is_some_and(|teams| teams.iter().any(|t| t.as_str() == Some(department_id)));
-            let cap = agent.max_active_tickets.unwrap_or(10);
+            let cap = i64::from(agent.max_active_tickets.unwrap_or(10));
             in_department && load(agent) < cap
         })
         .collect();
@@ -79,9 +82,13 @@ pub(crate) async fn auto_assign(
         };
         sorted.swap_remove(next)
     } else {
+        // As busy as each other: the one who was given the fewest so far.
+        let given = |agent: &helpdesk_agents::Model| {
+            (load(agent), agent.current_active_tickets.unwrap_or(0))
+        };
         let mut best = 0;
         for (index, agent) in eligible.iter().enumerate() {
-            if load(agent) < load(&eligible[best]) {
+            if given(agent) < given(&eligible[best]) {
                 best = index;
             }
         }
@@ -111,4 +118,59 @@ pub(crate) async fn auto_assign(
         .exec(&db)
         .await?;
     Ok(Some((selected.user_id, selected.name)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use weldsuite_kit::generate_id;
+
+    #[tokio::test]
+    #[allow(
+        clippy::disallowed_methods,
+        clippy::unwrap_used,
+        reason = "fixture rows are written in SQL"
+    )]
+    async fn an_agent_whose_conversations_are_closed_gets_new_ones() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 1).unwrap();
+        let (department, user) = (generate_id("dep"), generate_id("user"));
+        sqlx::query("insert into helpdesk_departments (id, name, auto_assignment) values ($1, 'Support', true)")
+            .bind(&department)
+            .execute(&db)
+            .await
+            .unwrap();
+        sqlx::query(
+            "insert into helpdesk_agents (id, user_id, name, email, role, status, department_id, max_active_tickets) \
+             values ($1, $1, 'Noor', 'noor@example.test', 'agent', 'active', $2, 2)",
+        )
+        .bind(&user)
+        .bind(&department)
+        .execute(&db)
+        .await
+        .unwrap();
+        let mut given = Vec::new();
+        for _ in 0..4 {
+            let id = generate_id("conv");
+            sqlx::query("insert into helpdesk_conversations (id, conversation_number, customer_name, subject, status) values ($1, $1, 'Jan', 'Hi', 'active')")
+                .bind(&id)
+                .execute(&db)
+                .await
+                .unwrap();
+            given.push(auto_assign(&db, &department, &id).await.unwrap().is_some());
+            if given.len() == 3 {
+                sqlx::query(
+                    "update helpdesk_conversations set status = 'closed' where assignee_id = $1",
+                )
+                .bind(&user)
+                .execute(&db)
+                .await
+                .unwrap();
+            }
+        }
+        // Full at two; closing them makes room again.
+        assert_eq!(given, [true, true, false, true]);
+    }
 }

@@ -151,3 +151,16 @@ impl ConnectionTrait for OrmConn<'_> {
         Ok(rows.into_iter().map(Into::into).collect())
     }
 }
+/// `lower(column) = email`: whether a stored address is `email`. Addresses are
+/// stored as they were typed, so a plain `=` misses `Jan@acme.nl` when the
+/// mail says `jan@acme.nl`.
+pub fn email_is(
+    column: impl sea_orm::sea_query::IntoColumnRef,
+    email: &str,
+) -> sea_orm::sea_query::Expr {
+    use sea_orm::sea_query::{Expr, Func};
+    sea_orm::ExprTrait::eq(
+        Expr::expr(Func::lower(Expr::col(column))),
+        email.to_lowercase(),
+    )
+}

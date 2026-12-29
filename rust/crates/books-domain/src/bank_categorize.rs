@@ -269,12 +269,10 @@ pub async fn categorize(
             lines,
             tax_lines,
             created_by: user_id.map(str::to_owned),
-            also_write: vec![update_with_entry(
-                &BANK_TRANSACTIONS,
-                txn_id,
-                set,
-                Some("journalEntryId"),
-            )],
+            also_write: vec![
+                crate::bank_matching::claim_line_first(txn_id.clone()),
+                update_with_entry(&BANK_TRANSACTIONS, txn_id, set, Some("journalEntryId")),
+            ],
             ..PostJournalEntryInput::default()
         },
     )

@@ -261,9 +261,10 @@ pub(crate) enum DeleteScope<'a> {
 }
 
 /// The statement of [`delete_lines`], scoped by `$where` with `$batch` (a
-/// CTE or nothing) after the balance update. `$1` is the scope id, `$2` now.
+/// CTE or nothing) after the balance update. The balance stays as it is when
+/// `$settled` holds. `$1` is the scope id, `$2` now.
 macro_rules! delete_lines_sql {
-    ($where:literal, $batch:literal) => {
+    ($where:literal, $settled:literal, $batch:literal) => {
         concat!(
             "with gone as (
                update bank_transactions set deleted_at = $2::timestamp, updated_at = $2::timestamp
@@ -276,6 +277,7 @@ macro_rules! delete_lines_sql {
                set current_balance = coalesce(a.current_balance, 0)::numeric - g.total, updated_at = $2::timestamp
                from (select bank_account_id, sum(amount) as total from gone group by bank_account_id) g
                where a.id = g.bank_account_id and g.total <> 0
+                 and not (", $settled, ")
              )", $batch, "
              select id from gone"
         )
@@ -283,8 +285,8 @@ macro_rules! delete_lines_sql {
 }
 
 /// `deleteBankLines(db, lines, scope)`: soft-delete the deletable lines in
-/// `scope` and take their amounts back out of their accounts' balances;
-/// undoing an import also marks the batch undone. One statement does all of
+/// `scope` and take their amounts back out of their accounts' balances
+/// (unless a newer statement set the balance); undoing an import also marks the batch undone. One statement does all of
 /// it, and the deletable check runs in its WHERE, so a request that loses a
 /// race with another delete or a reconcile deletes nothing. `lines` is the
 /// caller's read of the scope. The deleted lines, and how many were left in
@@ -295,10 +297,22 @@ pub(crate) async fn delete_lines(
     scope: DeleteScope<'_>,
 ) -> Result<(Vec<Value>, usize), DbErr> {
     let (query, id) = match scope {
-        DeleteScope::Line(id) => (delete_lines_sql!("id = $1", ""), id),
+        DeleteScope::Line(id) => (delete_lines_sql!("id = $1", "false", ""), id),
         DeleteScope::ImportBatch(id) => (
             delete_lines_sql!(
                 "import_batch_id = $1",
+                // A statement that ran later, or the same day and came in
+                // later, says what is on the account: this one's lines are
+                // not in the balance on their own.
+                "exists (
+                   select 1 from bank_import_batches b
+                   join bank_import_batches o on o.bank_account_id = b.bank_account_id
+                   where b.id = $1 and o.id <> b.id
+                     and b.closing_balance is not null and o.closing_balance is not null
+                     and o.imported_count > 0 and o.status <> 'undone' and o.deleted_at is null
+                     and (left(o.date_range->>'to', 10), o.created_at)
+                       > (left(b.date_range->>'to', 10), b.created_at)
+                 )",
                 ", batch as (
                    update bank_import_batches
                    set status = case when exists (

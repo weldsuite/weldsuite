@@ -211,7 +211,7 @@ async fn upsert_batch(
             let winner: Option<String> = people::Entity::find()
                 .select_only()
                 .column(people::Column::Id)
-                .filter(people::Column::Email.eq(&email))
+                .filter(weldsuite_db::email_is(people::Column::Email, &email))
                 .filter(people::Column::DeletedAt.is_null())
                 .into_tuple()
                 .one(&conn)
