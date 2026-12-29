@@ -9,14 +9,13 @@ import { isRuleRecord, ruleDraft, ruleName, ruleQuestion, ruleSentence, ruleTask
 
 /** The texts of the Inbox (`t.crmInbox`), and of the workspace's own rules. */
 export type SignalCopy = TranslationsType['crmInbox'] & { rules: TranslationsType['crmInboxRules'] };
-type Copy = SignalCopy;
 
 export function signalCopy(t: Pick<TranslationsType, 'crmInbox' | 'crmInboxRules'>): SignalCopy {
   return { ...t.crmInbox, rules: t.crmInboxRules };
 }
 
 /** Who the signal is about: the person, else the company. */
-export function signalName(signal: CrmSignal, copy: Copy): string {
+export function signalName(signal: CrmSignal, copy: SignalCopy): string {
   return signal.person?.name || signal.company?.name || copy.unknown.name;
 }
 
@@ -31,7 +30,7 @@ function money(value: string | null | undefined, currency: string | null | undef
 }
 
 /** What the sentences and the drafts can say, read from the record behind the signal. */
-function valuesOf(signal: CrmSignal, copy: Copy, language: Language): Record<string, string | number> {
+function valuesOf(signal: CrmSignal, copy: SignalCopy, language: Language): Record<string, string | number> {
   const details = signal.source.details;
   return {
     name: signalName(signal, copy),
@@ -47,16 +46,16 @@ function valuesOf(signal: CrmSignal, copy: Copy, language: Language): Record<str
 }
 
 /** What kind of signal it is, or the name of the rule that found it. */
-export function signalLabel(signal: CrmSignal, copy: Copy): string {
+export function signalLabel(signal: CrmSignal, copy: SignalCopy): string {
   return signal.kind === 'rule' ? ruleName(signal, copy.rules) : copy.kinds[signal.kind];
 }
 
 /** The question after what happened. */
-export function signalQuestion(signal: CrmSignal, copy: Copy): string {
+export function signalQuestion(signal: CrmSignal, copy: SignalCopy): string {
   return signal.kind === 'rule' ? ruleQuestion(signal, copy.rules) : copy.next[signal.kind];
 }
 
-function sentenceOf(signal: CrmSignal & { kind: CrmSignalKind }, copy: Copy): string {
+function sentenceOf(signal: CrmSignal & { kind: CrmSignalKind }, copy: SignalCopy): string {
   switch (signal.kind) {
     case 'sign_stalled':
       return signal.facts.outcome === 'declined' ? copy.said.declined : copy.said.expired;
@@ -68,14 +67,14 @@ function sentenceOf(signal: CrmSignal & { kind: CrmSignalKind }, copy: Copy): st
 }
 
 /** What happened, in one sentence. */
-export function signalSentence(signal: CrmSignal, copy: Copy, language: Language): string {
+export function signalSentence(signal: CrmSignal, copy: SignalCopy, language: Language): string {
   const values = valuesOf(signal, copy, language);
   if (signal.kind === 'rule') return ruleSentence(signal, copy.rules, values, language);
   return fillTemplate(sentenceOf({ ...signal, kind: signal.kind }, copy), values);
 }
 
 /** The email a signal opens in the composer, for the member to edit and send. */
-export function signalDraft(signal: CrmSignal, copy: Copy, language: Language): { subject: string; text: string; html: string } {
+export function signalDraft(signal: CrmSignal, copy: SignalCopy, language: Language): { subject: string; text: string; html: string } {
   const values = valuesOf(signal, copy, language);
   const firstName = signal.person?.firstName?.trim();
   const greeting = firstName ? fillTemplate(copy.drafts.greeting, { firstName }) : copy.drafts.greetingWithoutName;
@@ -84,12 +83,12 @@ export function signalDraft(signal: CrmSignal, copy: Copy, language: Language): 
   return { subject: fillTemplate(draft.subject, values), text, html: plainTextToHtml(text) };
 }
 
-export function signalTaskTitle(signal: CrmSignal, copy: Copy, language: Language): string {
+export function signalTaskTitle(signal: CrmSignal, copy: SignalCopy, language: Language): string {
   return fillTemplate(signal.kind === 'rule' ? ruleTaskTitle(signal, copy.rules) : copy.tasks[signal.kind], valuesOf(signal, copy, language));
 }
 
 /** What the link to the record behind the signal says. */
-export function signalSourceLabel(signal: CrmSignal, copy: Copy): string {
+export function signalSourceLabel(signal: CrmSignal, copy: SignalCopy): string {
   const { type } = signal.source;
   if (signal.kind !== 'rule') return copy.openSource[signal.kind];
   return copy.rules.openSource[isRuleRecord(type) ? type : 'company'];

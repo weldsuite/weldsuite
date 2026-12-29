@@ -151,6 +151,53 @@ function Preview({ form, name }: Readonly<{ form: RuleForm; name: string }>) {
   );
 }
 
+/** The step the rule suggests, and the workspace's own text for it. */
+function StepFields({ id, form, onChange }: Readonly<{ id: string; form: RuleForm; onChange: (changes: Partial<RuleForm>) => void }>) {
+  const { t } = useI18n();
+  const copy = t.crmInboxRules.settings;
+  const { trigger } = form;
+  const placeholders = RULE_PLACEHOLDERS[trigger].map((name) => `{${name}}`).join(', ');
+  const ownTextHint = fillTemplate(copy.ownTextHint, { fields: placeholders });
+
+  return (
+    <>
+      <Row id={`${id}-action`} label={copy.action}>
+        <Pick
+          id={`${id}-action`}
+          value={form.action}
+          onChange={(next) => onChange({ action: next as CrmRuleAction, subject: '', body: '' })}
+          options={CRM_RULE_ACTIONS.map((value) => ({ value, label: t.crmInbox.actions[value] }))}
+        />
+      </Row>
+      {form.action !== 'call' && (
+        <Row id={`${id}-subject`} label={form.action === 'email' ? copy.subject : copy.taskTitle} hint={ownTextHint}>
+          <Input
+            id={`${id}-subject`}
+            value={form.subject}
+            onChange={(event) => onChange({ subject: event.target.value })}
+            placeholder={form.action === 'email' ? t.crmInboxRules.drafts[trigger].subject : t.crmInboxRules.tasks[trigger]}
+            maxLength={200}
+            aria-describedby={`${id}-subject-hint`}
+          />
+        </Row>
+      )}
+      {form.action === 'email' && (
+        <Row id={`${id}-body`} label={copy.body} hint={copy.bodyHint}>
+          <Textarea
+            id={`${id}-body`}
+            rows={5}
+            value={form.body}
+            onChange={(event) => onChange({ body: event.target.value })}
+            placeholder={t.crmInboxRules.drafts[trigger].body}
+            maxLength={5000}
+            aria-describedby={`${id}-body-hint`}
+          />
+        </Row>
+      )}
+    </>
+  );
+}
+
 function RuleFormFields({ rule, start, onClose }: Readonly<{ rule: CrmSignalRule | null; start: CrmRuleTrigger; onClose: () => void }>) {
   const { t } = useI18n();
   const copy = t.crmInboxRules.settings;
@@ -175,8 +222,6 @@ function RuleFormFields({ rule, start, onClose }: Readonly<{ rule: CrmSignalRule
   const field = fields.find((candidate) => candidate.id === form.fieldId);
   const aboutCompanies = trigger === 'no_contact' ? form.record === 'company' : trigger === 'date_near' && field?.of === 'company';
   const aboutDeals = isDeal || (trigger === 'date_near' && field?.of === 'opportunity');
-  const placeholders = RULE_PLACEHOLDERS[trigger].map((name) => `{${name}}`).join(', ');
-  const ownTextHint = fillTemplate(copy.ownTextHint, { fields: placeholders });
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -277,39 +322,7 @@ function RuleFormFields({ rule, start, onClose }: Readonly<{ rule: CrmSignalRule
 
       <Preview form={form} name={defaultName} />
 
-      <Row id={`${id}-action`} label={copy.action}>
-        <Pick
-          id={`${id}-action`}
-          value={form.action}
-          onChange={(next) => set({ action: next as CrmRuleAction, subject: '', body: '' })}
-          options={CRM_RULE_ACTIONS.map((value) => ({ value, label: t.crmInbox.actions[value] }))}
-        />
-      </Row>
-      {form.action !== 'call' && (
-        <Row id={`${id}-subject`} label={form.action === 'email' ? copy.subject : copy.taskTitle} hint={ownTextHint}>
-          <Input
-            id={`${id}-subject`}
-            value={form.subject}
-            onChange={(event) => set({ subject: event.target.value })}
-            placeholder={form.action === 'email' ? t.crmInboxRules.drafts[trigger].subject : t.crmInboxRules.tasks[trigger]}
-            maxLength={200}
-            aria-describedby={`${id}-subject-hint`}
-          />
-        </Row>
-      )}
-      {form.action === 'email' && (
-        <Row id={`${id}-body`} label={copy.body} hint={copy.bodyHint}>
-          <Textarea
-            id={`${id}-body`}
-            rows={5}
-            value={form.body}
-            onChange={(event) => set({ body: event.target.value })}
-            placeholder={t.crmInboxRules.drafts[trigger].body}
-            maxLength={5000}
-            aria-describedby={`${id}-body-hint`}
-          />
-        </Row>
-      )}
+      <StepFields id={id} form={form} onChange={set} />
 
       <Row id={`${id}-name`} label={copy.name} hint={copy.nameHint} error={nameError}>
         <Input
