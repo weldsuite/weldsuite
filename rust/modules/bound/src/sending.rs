@@ -513,7 +513,7 @@ async fn sending_status(
     let now = OffsetDateTime::now_utc();
     let row = policy::load(&master, &caller.workspace_id).await?;
     let tier = Tier::of_row(&row.tier);
-    let quota = quota::quota(&master, &caller.db, &caller.workspace_id, now).await?;
+    let quota = quota::quota(&master, &caller.workspace_id, now).await?;
     let today = now.to_offset(time::UtcOffset::UTC).date();
     let sent_today = if row.sent_day == Some(today) {
         row.sent_today
@@ -531,7 +531,7 @@ async fn sending_status(
             .map(|stored| policy::reason_text(locale, stored)),
         "poolConfigured": state.env.transport.is_some(),
         "linkDomain": state.env.link_domain,
-        "monthlyAllowance": quota.allowance.monthly,
+        "monthlyAllowance": quota.monthly,
         "sentThisMonth": quota.used,
     }))
     .into_response())

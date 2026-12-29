@@ -47,6 +47,8 @@ export const serverStrings = {
       'L’envoi est limité à {limit} destinataires tant que l’espace de travail est en cours d’examen',
     quotaLow: 'Le quota de ce mois n’a plus que {left} e-mails, moins que l’audience',
     quotaUsedUp: 'Le quota de ce mois est épuisé',
+    creditsLow:
+      'Le quota de ce mois et vos crédits couvrent encore {left} e-mails, moins que l’audience : rechargez vos crédits pour envoyer',
     mergeSubject: 'Objet : {problem}',
     mergePreheader: 'Texte d’aperçu : {problem}',
     mergeBody: 'Contenu : {problem}',
@@ -68,6 +70,8 @@ export const serverStrings = {
   pause: {
     manual: 'Mise en pause par un membre de l’équipe',
     quota: 'Le quota d’envoi de ce mois est épuisé',
+    credits:
+      'Le quota d’envoi de ce mois est épuisé et il ne reste plus de crédits : rechargez vos crédits, puis reprenez la campagne',
     sender:
       'Le domaine de l’expéditeur n’est plus prêt pour les campagnes : vérifiez-le dans les paramètres d’envoi, puis reprenez',
     autoHardBounce: 'Trop de rebonds permanents : {rate} % des e-mails ont rebondi définitivement',

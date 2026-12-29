@@ -41,6 +41,7 @@ use weldsuite_ai::{
     Ai, AiCall, Audio, ChatRequest, Feature, Message, Part, Role, Speech, Task, Tier, ToolCall,
     ToolChoice, ToolDef,
 };
+use weldsuite_core_domain::meters::MeterContext;
 use weldsuite_db::{orm, utc_now};
 use weldsuite_desk_domain::articles::{Reader, search_for_reader, suggest_search};
 use weldsuite_ports::call_worker::{AudioSource, ConverseRequest, UtteranceReason};
@@ -1065,7 +1066,7 @@ impl Live<'_> {
         let conversation = self.conversation().await?;
         if let (Some(at), Some(master)) = (self.call.answered_at, self.ctx.master(self.state)) {
             credits::settle_call_keyed(
-                &master,
+                MeterContext::new(&master, self.state.cache.as_ref()),
                 &self.workspace_id,
                 &self.call.id,
                 ":agent",
