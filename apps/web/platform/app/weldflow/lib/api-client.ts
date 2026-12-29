@@ -1322,16 +1322,20 @@ export const timeEntriesApi = {
     _projectId: string,
     entryId: string,
     data: {
-      description?: string;
+      /** `null` unlinks the task. */
+      taskId?: string | null;
+      /** `null` clears it, as for the times. */
+      description?: string | null;
       date?: string;
-      startTime?: string;
-      endTime?: string;
+      startTime?: string | null;
+      endTime?: string | null;
       durationMinutes?: number;
       isBillable?: boolean;
       hourlyRate?: number;
     },
   ) =>
     appApiPatch<ApiTimeEntry>(`/time-entries/${entryId}`, {
+      taskId: data.taskId,
       description: data.description,
       date: data.date,
       startTime: data.startTime,

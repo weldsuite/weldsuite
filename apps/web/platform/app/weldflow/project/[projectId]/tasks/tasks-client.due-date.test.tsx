@@ -81,11 +81,11 @@ const permissions = {
 
 const task = (over: object) => ({ id: 't1', title: 'Alpha', status: 'todo', priority: 'medium', createdAt: '2026-12-01T00:00:00.000Z', dueDate: '2026-12-21T11:00:00.000Z', ...over });
 
-function show() {
+function show(row = task({})) {
   return render(
     <I18nProvider initialLanguage="en">
       <ProjectPermissionContext.Provider value={permissions}>
-        <TasksClient projectId="p1" initialTasks={[task({})] as never} />
+        <TasksClient projectId="p1" initialTasks={[row] as never} />
       </ProjectPermissionContext.Provider>
     </I18nProvider>,
   );
@@ -113,6 +113,20 @@ describe("due dates in the task list, in the workspace's time zone", () => {
     expect(state.api.update).toHaveBeenLastCalledWith('p1', 't1', { dueDate: '2026-12-28T11:00:00.000Z' });
     await act(async () => state.dialog!.onUpdate('t1', { dueDate: null }));
     expect(state.api.update).toHaveBeenLastCalledWith('p1', 't1', { dueDate: null });
+  });
+
+  it('saves a changed duration, and null for a cleared one', async () => {
+    state.api.update.mockResolvedValue({ success: true });
+    show(task({ duration: 30 }));
+    const menus = screen.getAllByRole('button').filter((button) => button.getAttribute('aria-haspopup') === 'menu');
+    await userEvent.click(menus.at(-1)!);
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^edit/i }));
+    await act(async () => state.dialog!.onUpdate('t1', { title: 'Alpha', duration: 45 }));
+    await waitFor(() => expect(state.api.update).toHaveBeenLastCalledWith('p1', 't1', { title: 'Alpha', duration: 45 }));
+    await userEvent.click(screen.getAllByRole('button').filter((button) => button.getAttribute('aria-haspopup') === 'menu').at(-1)!);
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^edit/i }));
+    await act(async () => state.dialog!.onUpdate('t1', { title: 'Alpha', duration: null }));
+    await waitFor(() => expect(state.api.update).toHaveBeenLastCalledWith('p1', 't1', { title: 'Alpha', duration: null }));
   });
 
   it('keeps the day of a duplicated task', async () => {

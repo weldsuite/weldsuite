@@ -1,13 +1,15 @@
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
   return { useI18n: () => ({ t: en, language: 'en' }) };
 });
-vi.mock('@/app/weldflow/lib/api-client', () => ({ messagesApi: {} }));
+vi.mock('@/app/weldflow/lib/api-client', () => ({ messagesApi: { delete: vi.fn() } }));
 vi.mock('@/app/weldflow/contexts/project-permission-context', () => ({ useProjectPermissions: () => ({ canWrite: true }) }));
 vi.mock('@/components/member-avatar', () => ({
   MemberAvatar: ({ name, picture }: { name?: string; picture?: string }) => <span data-testid="avatar">{`${name ?? 'none'}|${picture ?? 'none'}`}</span>,
@@ -19,6 +21,7 @@ vi.mock('@/hooks/queries/use-flow-portfolio-queries', () => ({
   }),
 }));
 
+import { messagesApi } from '@/app/weldflow/lib/api-client';
 import { MessagesClient } from './messages-client';
 
 type Messages = NonNullable<ComponentProps<typeof MessagesClient>['initialMessages']>;
@@ -59,5 +62,17 @@ describe('MessagesClient', () => {
     show([]);
     expect(screen.getByText('No messages yet')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+  });
+
+  it('keeps a message that could not be deleted and says so', async () => {
+    const failed = vi.spyOn(toast, 'error');
+    vi.mocked(messagesApi.delete).mockResolvedValue({ success: false, error: 'No access' } as never);
+    const user = userEvent.setup();
+    show([message('m1', 'The frame is in.')]);
+    const menu = screen.getAllByRole('button').find((button) => button.getAttribute('aria-haspopup') === 'menu');
+    await user.click(menu!);
+    await user.click(await screen.findByRole('menuitem', { name: /delete/i }));
+    await waitFor(() => expect(failed).toHaveBeenCalledWith('No access'));
+    expect(screen.getByText('The frame is in.')).toBeInTheDocument();
   });
 });

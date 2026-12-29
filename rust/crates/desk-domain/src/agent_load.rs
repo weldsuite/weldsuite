@@ -45,3 +45,23 @@ pub async fn load_open_conversations(db: &PgPool) -> Result<HashMap<String, i64>
         .await?;
     Ok(rows.into_iter().collect())
 }
+
+/// The open conversations of these agents (by the agents' ids), active or
+/// not; an agent that doesn't exist is left out.
+pub async fn open_conversations_of(
+    db: &PgPool,
+    agent_ids: &[&str],
+) -> Result<HashMap<String, i64>, DbErr> {
+    if agent_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let rows: Vec<(String, i64)> = agents::Entity::find()
+        .select_only()
+        .column(agents::Column::Id)
+        .expr_as(open_conversations(), "open")
+        .filter(agents::Column::Id.is_in(agent_ids.iter().copied()))
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(rows.into_iter().collect())
+}

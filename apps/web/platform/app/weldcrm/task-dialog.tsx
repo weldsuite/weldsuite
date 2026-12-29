@@ -201,7 +201,8 @@ interface TaskDialogProps {
     assigneeIds?: string[];
     /** `null` = the user cleared the due date (`undefined` would be dropped by JSON and keep the stored one). */
     dueDate?: Date | null;
-    duration?: number;
+    /** `null` = no duration any more. */
+    duration?: number | null;
     linkedCompany?: { id: string; name: string } | null;
     linkedPerson?: { id: string; name: string } | null;
     /** The labels picked in the dialog; `[]` = none (the caller must send it, not skip it). */
@@ -1584,6 +1585,7 @@ export function TaskDialog({
         ...common,
         description: finalDescription,
         dueDate: dueDate ?? null,
+        duration,
         labels: selectedLabels,
         repeat: common.repeat ?? null,
         assigneeIds: assigneeList,

@@ -810,6 +810,12 @@ async fn update_account(
     }
     let fields = Value::Object(data.fields.clone());
     let mut patch = data.fields.clone();
+    // An emptied field is no value, not an empty one.
+    for key in ["iban", "bic", "bankName", "accountHolderName"] {
+        if patch.get(key).and_then(Value::as_str) == Some("") {
+            patch.insert(key.to_owned(), Value::Null);
+        }
+    }
 
     let account_type = text(&fields, "accountType")
         .filter(|t| !t.is_empty())
