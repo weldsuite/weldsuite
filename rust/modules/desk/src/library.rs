@@ -286,7 +286,7 @@ pub(crate) static HELPDESK_AGENTS: Crud = Crud {
         Changed::UpdateOrExisting("departmentId"),
     ],
     deleted: ev::HELPDESK_AGENT_DELETED,
-    hook: Hook::None,
+    hook: Hook::AgentLoad,
 };
 
 pub(crate) static CANNED_RESPONSES: Crud = Crud {

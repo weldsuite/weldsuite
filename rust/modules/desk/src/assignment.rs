@@ -172,5 +172,9 @@ mod tests {
         }
         // Full at two; closing them makes room again.
         assert_eq!(given, [true, true, false, true]);
+        let load = weldsuite_desk_domain::agent_load::open_conversations_of(&db, &[&user])
+            .await
+            .unwrap();
+        assert_eq!(load.get(&user), Some(&1), "three given, one still open");
     }
 }
