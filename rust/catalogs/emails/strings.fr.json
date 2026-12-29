@@ -1041,6 +1041,7 @@
       "heading": "Votre stockage est presque plein",
       "subject": "Votre stockage est presque plein : {used} sur {limit} utilisés"
     },
+    "billingButton": "Ouvrir la facturation",
     "button": "Ouvrir WeldDrive",
     "filling": {
       "body": "{workspace} utilise {used} de ses {limit} de stockage. Rien ne change tant qu’il n’est pas plein.",
@@ -1048,6 +1049,7 @@
       "subject": "Votre stockage se remplit : {used} sur {limit} utilisés"
     },
     "footer": "Vous recevez cet e-mail parce que vous êtes membre de {workspace}.",
+    "footerAdmin": "Vous recevez cet e-mail parce que vous êtes propriétaire ou administrateur de {workspace}.",
     "kicker": "Stockage",
     "kinds": {
       "mail": "E-mails et pièces jointes",
@@ -1057,6 +1059,7 @@
     },
     "mail": "Les nouveaux e-mails continuent d’arriver quand votre stockage est plein. Ils ne sont refusés pour un temps que s’il reste plein pendant 30 jours ou dépasse la limite de 10 %. Les serveurs des expéditeurs réessaient alors, et les e-mails arrivent de nouveau dès qu’il y a de la place.",
     "makeSpace": "Pour libérer de la place, supprimez les e-mails ou les fichiers dont vous n’avez plus besoin, et videz aussi la corbeille.",
+    "moreSpace": "Besoin de plus ? Ajoutez du stockage ou choisissez une offre supérieure dans Paramètres → Facturation.",
     "preview": "{used} sur {limit} utilisés."
   },
   "workspaceUnused": {

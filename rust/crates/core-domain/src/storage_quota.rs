@@ -7,6 +7,12 @@
 //!   count can drift from them. An object several rows point at counts once.
 //!   What is in WeldDrive's or `WeldMail`'s trash still counts; what was deleted
 //!   for good doesn't.
+//! - **Every app that notes a size** counts: call recordings, `WeldDesk`'s
+//!   attachments, `WeldBooks` documents, expense receipts, `WeldSocial`
+//!   media, `WeldSign` documents, files sent in through forms and the web
+//!   shop's own sites. Those only count: just the uploads that come through
+//!   [`reserve`] are refused. Small files without a noted size (logos,
+//!   avatars, product pictures, payslips, signed PDFs) are left out.
 //! - **Reserving.** A file gets its row only after its upload, so an upload
 //!   first takes its declared size here ([`reserve`], a row in
 //!   `pending_uploads`), one at a time per workspace. Uploads side by side
@@ -96,7 +102,8 @@ pub struct NewUpload<'a> {
 /// What a workspace keeps, in bytes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct StoredBytes {
-    /// `WeldDrive` files, photos, project files and chat attachments.
+    /// Everything that isn't mail: `WeldDrive`, photos, projects, chat, call
+    /// recordings and the other apps' files.
     pub files: i64,
     /// Messages and their attachments.
     pub mail: i64,
@@ -225,6 +232,117 @@ async fn before_first_payment(master: &PgPool, workspace_id: &str) -> Result<boo
     }
 }
 
+/// Every stored object with its size, and the text of the mail: mail, photos,
+/// videos and other bytes.
+const STORED_KINDS: &str = r"with rows (mail, object, type, bytes) as (
+    select false,
+           coalesce(nullif(file_key, ''), nullif(storage_path, ''), 'files:' || id),
+           mime_type,
+           coalesce(size_bytes, file_size)
+      from files
+    union all
+    select false,
+           coalesce(nullif(file_key, ''), nullif(storage_path, ''), 'project_files:' || id),
+           mime_type,
+           file_size
+      from project_files
+     where not is_folder
+    union all
+    select false, 'photos:' || file_id, 'image/webp', preview_bytes
+      from photos
+    union all
+    select true,
+           coalesce(nullif(a.storage_path, ''), 'mail_attachments:' || a.id),
+           null,
+           a.size
+      from mail_attachments a
+      join mail_messages m on m.id = a.message_id
+     where a.deleted_at is null and m.deleted_at is null
+    union all
+    select false,
+           coalesce(nullif(item ->> 'fileKey', ''), nullif(item ->> 'url', ''),
+                    'chat_messages:' || c.id || ':' || nr),
+           coalesce(item ->> 'fileType', item ->> 'mimeType', item ->> 'type'),
+           case when item ->> 'fileSize' ~ '^\d{1,15}$'
+                then (item ->> 'fileSize')::bigint
+                when item ->> 'size' ~ '^\d{1,15}$'
+                then (item ->> 'size')::bigint
+                else 0 end
+      from chat_messages c
+     cross join lateral jsonb_array_elements(
+           case when jsonb_typeof(c.attachments) = 'array'
+                then c.attachments else '[]'::jsonb end
+           ) with ordinality as list (item, nr)
+     where c.has_attachments and c.deleted_at is null
+    union all
+    select false, item ->> 'url',
+           coalesce(item ->> 'contentType', item ->> 'mimeType'),
+           case when item ->> 'filesize' ~ '^\d{1,15}$'
+                then (item ->> 'filesize')::bigint
+                when item ->> 'fileSize' ~ '^\d{1,15}$'
+                then (item ->> 'fileSize')::bigint
+                else 0 end
+      from helpdesk_conversation_messages h
+     cross join lateral jsonb_array_elements(
+           case when jsonb_typeof(h.attachments) = 'array'
+                then h.attachments else '[]'::jsonb end
+           ) as list (item)
+     where h.deleted_at is null
+       -- Stored here, not at Slack or another channel.
+       and item ->> 'url' ~ '/(desk|workspaces)/'
+    union all
+    select false, recording_storage_key, 'audio/mpeg', recording_file_size
+      from voip_calls
+     where recording_storage_key is not null
+    union all
+    select false, file_key, mime_type, file_size
+      from documents
+     where deleted_at is null
+    union all
+    select false, receipt_file_key, receipt_content_type, receipt_size
+      from hr_declarations
+     where receipt_file_key is not null
+    union all
+    select false,
+           coalesce(nullif(file_key, ''), nullif(storage_path, ''), 'social_media:' || id),
+           mime_type,
+           file_size
+      from social_media
+     where deleted_at is null
+    union all
+    select false, storage_key, 'application/pdf', size_bytes
+      from sign_documents
+    union all
+    select false, storage_key, content_type, size_bytes
+      from form_response_files
+    union all
+    select false, 'storefront_deployments:' || id, null, total_bytes
+      from storefront_deployments
+     where deleted_at is null
+  ),
+  objects as (
+    select case when bool_and(mail) then 'mail'
+                when max(type) like 'image/%' then 'photos'
+                when max(type) like 'video/%' then 'videos'
+                else 'other' end as kind,
+           max(bytes) as bytes
+      from rows
+     group by object
+  ),
+  messages as (
+    select sum(coalesce(pg_column_size(text_body), 0)::bigint
+             + coalesce(pg_column_size(html_body), 0)
+             + coalesce(pg_column_size(headers), 0)) as bytes
+      from mail_messages
+     where deleted_at is null
+  )
+  select (coalesce(sum(bytes) filter (where kind = 'mail'), 0)
+          + coalesce((select bytes from messages), 0))::bigint,
+         coalesce(sum(bytes) filter (where kind = 'photos'), 0)::bigint,
+         coalesce(sum(bytes) filter (where kind = 'videos'), 0)::bigint,
+         coalesce(sum(bytes) filter (where kind = 'other'), 0)::bigint
+    from objects";
+
 /// Everything the workspace keeps, added up from its rows.
 ///
 /// A message counts what the database stores of it (compressed), without the
@@ -232,77 +350,13 @@ async fn before_first_payment(master: &PgPool, workspace_id: &str) -> Result<boo
 /// pictures.
 #[allow(
     clippy::disallowed_methods,
-    reason = "a sum over the union of five tables, with a lateral over a JSON array"
+    reason = "a sum over the union of many tables, with laterals over JSON arrays"
 )]
 pub async fn stored_kinds(conn: &mut PgConnection) -> Result<StoredKinds, DbErr> {
-    let (mail, photos, videos, other): (i64, i64, i64, i64) = sqlx::query_as(
-        r"with rows (mail, object, type, bytes) as (
-            select false,
-                   coalesce(nullif(file_key, ''), nullif(storage_path, ''), 'files:' || id),
-                   mime_type,
-                   coalesce(size_bytes, file_size)
-              from files
-            union all
-            select false,
-                   coalesce(nullif(file_key, ''), nullif(storage_path, ''), 'project_files:' || id),
-                   mime_type,
-                   file_size
-              from project_files
-             where not is_folder
-            union all
-            select false, 'photos:' || file_id, 'image/webp', preview_bytes
-              from photos
-            union all
-            select true,
-                   coalesce(nullif(a.storage_path, ''), 'mail_attachments:' || a.id),
-                   null,
-                   a.size
-              from mail_attachments a
-              join mail_messages m on m.id = a.message_id
-             where a.deleted_at is null and m.deleted_at is null
-            union all
-            select false,
-                   coalesce(nullif(item ->> 'fileKey', ''), nullif(item ->> 'url', ''),
-                            'chat_messages:' || c.id || ':' || nr),
-                   coalesce(item ->> 'fileType', item ->> 'mimeType', item ->> 'type'),
-                   case when item ->> 'fileSize' ~ '^\d{1,15}$'
-                        then (item ->> 'fileSize')::bigint
-                        when item ->> 'size' ~ '^\d{1,15}$'
-                        then (item ->> 'size')::bigint
-                        else 0 end
-              from chat_messages c
-             cross join lateral jsonb_array_elements(
-                   case when jsonb_typeof(c.attachments) = 'array'
-                        then c.attachments else '[]'::jsonb end
-                   ) with ordinality as list (item, nr)
-             where c.has_attachments and c.deleted_at is null
-          ),
-          objects as (
-            select case when bool_and(mail) then 'mail'
-                        when max(type) like 'image/%' then 'photos'
-                        when max(type) like 'video/%' then 'videos'
-                        else 'other' end as kind,
-                   max(bytes) as bytes
-              from rows
-             group by object
-          ),
-          messages as (
-            select sum(coalesce(pg_column_size(text_body), 0)::bigint
-                     + coalesce(pg_column_size(html_body), 0)
-                     + coalesce(pg_column_size(headers), 0)) as bytes
-              from mail_messages
-             where deleted_at is null
-          )
-          select (coalesce(sum(bytes) filter (where kind = 'mail'), 0)
-                  + coalesce((select bytes from messages), 0))::bigint,
-                 coalesce(sum(bytes) filter (where kind = 'photos'), 0)::bigint,
-                 coalesce(sum(bytes) filter (where kind = 'videos'), 0)::bigint,
-                 coalesce(sum(bytes) filter (where kind = 'other'), 0)::bigint
-            from objects",
-    )
-    .fetch_one(conn)
-    .await
-    .map_err(orm_error)?;
+    let (mail, photos, videos, other): (i64, i64, i64, i64) = sqlx::query_as(STORED_KINDS)
+        .fetch_one(conn)
+        .await
+        .map_err(orm_error)?;
     Ok(StoredKinds {
         mail,
         photos,
@@ -407,6 +461,8 @@ async fn drop_finished(
               or p.file_key in (select file_key from project_files)
               or p.file_key in (select storage_path from project_files)
               or p.file_key in (select storage_path from mail_attachments)
+              or p.file_key in (select file_key from documents)
+              or p.file_key in (select file_key from social_media)
               or p.file_key in (
                  select item ->> 'fileKey'
                    from chat_messages c

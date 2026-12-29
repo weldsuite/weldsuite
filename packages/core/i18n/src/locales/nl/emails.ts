@@ -150,8 +150,11 @@ export const emails: Strings<typeof en> = {
       videos: 'Video\'s',
       other: 'Andere bestanden',
     },
+    moreSpace: 'Meer nodig? Neem extra opslag of een groter abonnement via Instellingen → Facturering.',
     button: 'WeldDrive openen',
+    billingButton: 'Facturering openen',
     footer: 'Je krijgt deze e-mail omdat je lid bent van {workspace}.',
+    footerAdmin: 'Je krijgt deze e-mail omdat je eigenaar of beheerder bent van {workspace}.',
   },
   workspaceExport: {
     readySubject: 'Je export van {workspace} staat klaar',

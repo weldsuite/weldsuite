@@ -1,6 +1,6 @@
-//! The storage job against the real schemas: what the members of a private
-//! person's workspace are told and when, and that new mail waits only while
-//! there is no space.
+//! The storage job against the real schemas: who is told what and when, on a
+//! plan for private people and on one for work, and that new mail waits only
+//! while there is no space.
 //!
 //! Runs when `WELDSUITE_TEST_MASTER_URL` and `WELDSUITE_TEST_TENANT_URL` are
 //! set; otherwise it returns early. The sizes cover a whole tenant database,
@@ -15,6 +15,7 @@ use std::sync::Arc;
 
 use time::{Duration, OffsetDateTime};
 use tokio::sync::{Mutex, MutexGuard};
+use weldsuite_core_domain::storage_quota::{NewUpload, StorageContext, reserve};
 use weldsuite_core_files::{StorageNotices, mail_deferred};
 use weldsuite_db::due_index::read_due;
 use weldsuite_db::{PgPool, master_pool};
@@ -80,7 +81,9 @@ async fn setup(name: &str, audience: &str, mail: RecordingSystemMail) -> Option<
               create schema {schema};
               do $$ declare t text; begin
                 foreach t in array array['files', 'project_files', 'mail_messages',
-                    'mail_attachments', 'chat_messages', 'pending_uploads', 'workspace_members',
+                    'mail_attachments', 'chat_messages', 'helpdesk_conversation_messages', 'voip_calls',
+                    'documents', 'hr_declarations', 'social_media', 'sign_documents',
+                    'form_response_files', 'storefront_deployments', 'pending_uploads', 'workspace_members',
                     'workspace_settings', 'user_preferences', 'notifications',
                     'notification_preferences'] loop
                   execute format('create table {schema}.%I (like public.%I including all)', t, t);
@@ -280,7 +283,7 @@ async fn new_mail_waits_after_thirty_full_days() {
     ws.run(Duration::days(30)).await;
     assert!(ws.deferred(None).await);
 
-    // On a business plan now: nothing of it is left.
+    // On a plan for work now: mail arrives, and with space nothing is left.
     exec(
         &ws.master,
         "update plans set features = '{\"limits\": {\"fileStorageGbPerSeat\": 10}}'
@@ -289,6 +292,8 @@ async fn new_mail_waits_after_thirty_full_days() {
     .await;
     ws.run(Duration::days(31)).await;
     assert!(!ws.deferred(None).await);
+    ws.store(50, 1).await;
+    ws.run(Duration::days(32)).await;
     let left: i64 =
         sqlx::query_scalar("select count(*) from workspace_due_index where workspace_id = $1")
             .bind(&ws.id)
@@ -299,14 +304,61 @@ async fn new_mail_waits_after_thirty_full_days() {
 }
 
 #[tokio::test]
-async fn a_business_workspace_is_left_alone() {
+async fn the_owner_of_a_workspace_for_work_is_told_and_its_mail_arrives() {
     let Some(mut ws) = setup("work", "business", RecordingSystemMail::new()).await else {
         return;
     };
-    ws.store(100, 50).await;
+    // Nobody looks at it until an upload fills it up.
+    ws.store(80, 5).await;
     ws.run(Duration::ZERO).await;
+    assert_eq!(ws.subjects(), Vec::<String>::new());
+
+    let look = || read_due(&ws.master, "storage_look", &ws.id);
+    assert_eq!(look().await.expect("reads"), None);
+    let upload = NewUpload {
+        key: "c",
+        file_name: "c.pdf",
+        content_type: "application/pdf",
+        user_id: "u_2",
+        bytes: 1,
+        valid_for: std::time::Duration::from_mins(1),
+    };
+    let context = StorageContext {
+        master: &ws.master,
+        tenant: &ws.tenant,
+        cache: None,
+        workspace_id: &ws.id,
+    };
+    reserve(context, upload).await.expect("fits");
+    ws.run(Duration::hours(1)).await;
+    let sent = ws.mail.sent();
+    let [mail] = sent.as_slice() else {
+        panic!("only the owner: {sent:?}");
+    };
+    assert_eq!(
+        mail.subject,
+        "Je opslag raakt vol: 8,5 GB van 10 GB gebruikt"
+    );
+    assert!(
+        mail.text
+            .contains("https://app.example.com/w/org_sn_work/settings/billing"),
+        "{}",
+        mail.text
+    );
+    ws.mail.clear();
+    assert_eq!(ws.told("u_1").await, ["Je opslag raakt vol"]);
+    assert_eq!(ws.told("u_2").await, Vec::<String>::new());
+
+    ws.store(100, 50).await;
+    ws.run(Duration::hours(2)).await;
+    assert_eq!(ws.subjects().len(), 1);
     ws.run(Duration::days(40)).await;
     assert_eq!(ws.subjects(), Vec::<String>::new());
-    assert_eq!(ws.told("u_1").await, Vec::<String>::new());
     assert!(!ws.deferred(None).await);
+
+    // With space again it is let go.
+    ws.store(50, 1).await;
+    ws.run(Duration::days(41)).await;
+    let look = read_due(&ws.master, "storage_look", &ws.id).await;
+    assert_eq!(look.expect("reads"), None);
 }
