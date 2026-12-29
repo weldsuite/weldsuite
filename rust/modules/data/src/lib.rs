@@ -11,6 +11,7 @@
 //! conformance suite (`rust/conformance/suites.json`).
 
 mod actions;
+mod analytics;
 mod enrich;
 mod enrich_fields;
 mod enrichments;

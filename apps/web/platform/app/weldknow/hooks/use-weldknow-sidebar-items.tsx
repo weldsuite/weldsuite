@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { FileText, Folder, Trash2 } from 'lucide-react';
+import { BarChart3, FileText, Folder, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isApiError } from '@weldsuite/api-client';
 import { useCan } from '@weldsuite/permissions/react';
@@ -333,15 +333,20 @@ export function useWeldknowSidebarItems(isActive: boolean): {
       customContent: <KnowledgeSpaceTree {...treeProps} spaces={spaces} />,
     });
 
+    const general: MenuItemProps[] = [
+      {
+        title: tAll.navigation.moduleSidebar.weldknow.analytics,
+        href: '/weldknow/analytics',
+        icon: BarChart3,
+        isActive: pathname === '/weldknow/analytics',
+        permission: 'weldknow:analytics:read',
+      },
+    ];
     // Only someone who may restore a page has a use for the trash.
     if (canUpdate) {
-      groups.push({
-        group: tAll.navigation.moduleSidebar.groups.general,
-        items: [
-          { title: t.sidebar.trash, href: '/weldknow/trash', icon: Trash2, isActive: pathname === '/weldknow/trash' },
-        ],
-      });
+      general.push({ title: t.sidebar.trash, href: '/weldknow/trash', icon: Trash2, isActive: pathname === '/weldknow/trash' });
     }
+    groups.push({ group: tAll.navigation.moduleSidebar.groups.general, items: general });
 
     return groups;
   }, [

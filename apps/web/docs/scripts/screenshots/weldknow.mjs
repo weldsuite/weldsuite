@@ -133,7 +133,7 @@ const api = fixtures([
   [/^(PATCH|PUT) \/api\/knowledge\/pages\/[^/]+/, ({ url }) => ({ data: page(url.pathname.split('/')[4]) })],
 ])
 
-const mockRoutes = async (page, env) => {
+export const mockRoutes = async (page, env) => {
   await fakeRoom(page)
   await api(page, env)
 }

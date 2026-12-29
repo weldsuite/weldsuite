@@ -3295,6 +3295,39 @@
     },
     {
       "app": "WeldCalendar",
+      "description": "See how many bookings your booking pages bring in, how many are cancelled and how much time your events take.",
+      "path": "/weldcalendar/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldCalendar sidebar shows what gets booked and where the time goes, on one page: the bookings on your booking pages, and the events in the calendars you see.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldCalendar sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Bookings made** | How many bookings people made on the booking pages in the range, by the day they booked. Cancelled ones are included. |\n| **Appointments** | How many booked appointments take place in the range. Cancelled ones are left out. |\n| **Booked time (minutes)** | How many minutes those appointments take together. |\n| **Cancellation rate** | The share of the bookings planned in the range that were cancelled. Lower is better. |\n| **Events** | How many events in your calendars start in the range. Cancelled ones are left out. |\n| **Event time (minutes)** | How many minutes those events take together. All-day events have no minutes. |\n\nAn event that repeats counts once, on its first day.\n\nBelow the numbers, charts show the bookings, appointments and events over time. Bars show the bookings and cancellations per booking page, the appointments per person, the events per calendar, and the time per type of event.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "what-counts-for-you",
+          "text": "For the bookings, you see the numbers of your own booking pages. If your role lets you see all bookings, you see those of every booking page.\n\nFor the events, you see the calendars you own and the ones that are shared with you, whatever your role.\n\nTo open Analytics at all, a role needs the WeldCalendar **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "What counts for you"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Booking pages](/weldcalendar/booking-pages)\n- [Calendars and sharing](/weldcalendar/calendars-and-sharing)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldCalendar",
       "description": "Set up WeldCalendar booking pages with your availability, appointment length, buffers, location and booking form.",
       "path": "/weldcalendar/booking-pages",
       "sections": [
@@ -3439,12 +3472,12 @@
         },
         {
           "id": "find-your-way-around",
-          "text": "The toolbar at the top holds:\n\n| Control | What it does |\n| --- | --- |\n| **Today** and the arrows | Jump to today, or move one period back or forward. |\n| The view menu | **Day**, **4 Days**, **Week**, **Month**, **Year** or **Schedule**, a list of what's coming up. |\n| **Search events** | Searches all dates, not just the period on screen. |\n| **Filter** | Show only certain **Type**, **Calendar**, **Status** or **Priority** values, or only all-day events. |\n| **New Event** | Creates an event. |\n\nThe sidebar shows a small month calendar to jump to a date, then **My Calendars**, **Shared with Me** and **Booking pages**.\n\nTimes are shown in the time zone of the computer or phone you're using.",
+          "text": "The toolbar at the top holds:\n\n| Control | What it does |\n| --- | --- |\n| **Today** and the arrows | Jump to today, or move one period back or forward. |\n| The view menu | **Day**, **4 Days**, **Week**, **Month**, **Year** or **Schedule**, a list of what's coming up. |\n| **Search events** | Searches all dates, not just the period on screen. |\n| **Filter** | Show only certain **Type**, **Calendar**, **Status** or **Priority** values, or only all-day events. |\n| **New Event** | Creates an event. |\n\nThe sidebar shows a small month calendar to jump to a date, then **My Calendars**, **Shared with Me**, **Booking pages** and [**Analytics**](/weldcalendar/analytics).\n\nTimes are shown in the time zone of the computer or phone you're using.",
           "title": "Find your way around"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Create and edit events](/weldcalendar/create-events) | Events, guests, video meetings, rescheduling and cancelling |\n| [Calendars and sharing](/weldcalendar/calendars-and-sharing) | Create calendars, colours, showing and hiding, sharing |\n| [Tasks in your calendar](/weldcalendar/tasks-in-your-calendar) | Add tasks, automatic scheduling and WeldCalendar settings |\n| [Booking pages](/weldcalendar/booking-pages) | Availability, appointment length, buffers and the booking form |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Create and edit events](/weldcalendar/create-events) | Events, guests, video meetings, rescheduling and cancelling |\n| [Calendars and sharing](/weldcalendar/calendars-and-sharing) | Create calendars, colours, showing and hiding, sharing |\n| [Tasks in your calendar](/weldcalendar/tasks-in-your-calendar) | Add tasks, automatic scheduling and WeldCalendar settings |\n| [Booking pages](/weldcalendar/booking-pages) | Availability, appointment length, buffers and the booking form |\n| [Analytics](/weldcalendar/analytics) | Bookings, cancellations and the time events take |",
           "title": "Guides"
         },
         {
@@ -3492,6 +3525,39 @@
         }
       ],
       "title": "Tasks in your calendar"
+    },
+    {
+      "app": "WeldCall",
+      "description": "See how many calls you make and take, how long they last and how many are answered or missed, per person and team.",
+      "path": "/weldcall/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldCall sidebar shows how your phone calls are going, on one page: how many there are, how much time they take, and how many callers get someone on the line.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldCall sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Calls** | How many calls you made and received in the range, answered or not. |\n| **Talk time (minutes)** | How many minutes the answered calls took together. |\n| **Answer rate** | The share of the calls that were answered by a person, calls you made and calls you received together. The bars show each direction on its own. |\n| **Missed calls** | How many calls you received that nobody answered. A caller who left a voicemail or hung up in the queue counts here too. |\n| **Call length** | How long an answered call takes: the median, so one very long one does not change it much. |\n| **Wait time** | How long callers waited in the queue before someone answered. Callers who hung up are not in it. |\n\nA call counts on the day it started. A call that is still going is in the number of calls, but not yet in the answer rate or the talk time.\n\nBelow the numbers, charts show calls, talk time, missed calls and the answer rate over time. Bars show the calls per direction and person, the talk time per person, and the missed calls per department.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-calls-count",
+          "text": "You see the numbers of the calls in your own call history. If your role lets you see everyone's activities, you see the calls of the whole workspace.\n\nTo open Analytics at all, a role needs the WeldCall **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose calls count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Call history](/weldcall/call-history)\n- [Make calls](/weldcall/make-calls)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
     },
     {
       "app": "WeldCall",
@@ -3548,7 +3614,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New call** | Start a call, and the call you're on |\n| **History** | Every call made from your workspace that you can see |\n| **People** | The people in your CRM who have a phone number, with their call statistics |\n| **Analytics** | How many calls there are, how long they take and how many are missed |",
           "title": "The sidebar"
         },
         {
@@ -3558,7 +3624,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Make calls](/weldcall/make-calls) | The dialer, calling people from your CRM, and the controls during a call |\n| [Call history](/weldcall/call-history) | Find past calls, filter them and open a call's details |\n| [Phone numbers](/weldcall/phone-numbers) | Get a number, registration with the carrier, calls to your numbers, and managing them |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Make calls](/weldcall/make-calls) | The dialer, calling people from your CRM, and the controls during a call |\n| [Call history](/weldcall/call-history) | Find past calls, filter them and open a call's details |\n| [Phone numbers](/weldcall/phone-numbers) | Get a number, registration with the carrier, calls to your numbers, and managing them |\n| [Analytics](/weldcall/analytics) | Calls, talk time, answered and missed calls |",
           "title": "Guides"
         },
         {
@@ -3654,6 +3720,39 @@
         }
       ],
       "title": "Phone numbers"
+    },
+    {
+      "app": "WeldChat",
+      "description": "See how many messages, files and calls there are in your conversations, per channel.",
+      "path": "/weldchat/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldChat sidebar shows how busy your conversations are, on one page: messages, replies, files and calls, and in which channels they happen.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldChat sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Messages** | How many messages were sent in the range, replies in threads included. Deleted messages are left out. |\n| **Replies in threads** | How many of those messages were sent in a thread. |\n| **Files shared** | How many of those messages have a file. |\n| **Calls** | How many voice and video calls were started, answered or not. |\n| **Call time (minutes)** | How many minutes the answered calls took together. |\n\nBelow the numbers, charts show the messages, replies, calls and call time over time. Bars show the messages, files and call time per channel, and the messages per type of channel. All direct messages and group conversations are one row together.\n\n**No numbers per person**\nWeldChat Analytics shows how much is said, never who says it. There is no list of messages per person, for anyone, whatever their role.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "which-conversations-count",
+          "text": "You see the numbers of the conversations you can open yourself: public channels, private channels you are in, and your own direct messages and group conversations. A colleague can see other numbers, and nobody sees numbers of a private conversation they are not in.\n\nTo open Analytics at all, a role needs the WeldChat **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Which conversations count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Channels and messages](/weldchat/channels-and-messages)\n- [Calls and voice clips](/weldchat/calls-and-clips)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
     },
     {
       "app": "WeldChat",
@@ -3796,12 +3895,12 @@
         },
         {
           "id": "the-sidebar-and-the-conversation-list",
-          "text": "| Item | What it shows |\n| --- | --- |\n| **Chats** | All your conversations: channels, direct messages, group conversations and the record chats you follow |\n| **Activity** | Mentions, replies and missed calls, with **Mark all read** |\n| **Saved items** | Messages you saved for later |\n| **Drafts** | Messages you started but didn't send |\n| **Directories** | Everyone in your workspace, to start a direct message |\n\nNext to the sidebar, the conversation list shows your conversations, newest first, with **Filter**, search and **New** above it. Click a conversation to open it beside the list.\n\nWhen you open WeldChat, it goes back to the page you had open last.",
+          "text": "| Item | What it shows |\n| --- | --- |\n| **Chats** | All your conversations: channels, direct messages, group conversations and the record chats you follow |\n| **Activity** | Mentions, replies and missed calls, with **Mark all read** |\n| **Saved items** | Messages you saved for later |\n| **Drafts** | Messages you started but didn't send |\n| **Directories** | Everyone in your workspace, to start a direct message |\n| **Analytics** | How many messages, files and calls there are, per channel |\n\nNext to the sidebar, the conversation list shows your conversations, newest first, with **Filter**, search and **New** above it. Click a conversation to open it beside the list.\n\nWhen you open WeldChat, it goes back to the page you had open last.",
           "title": "The sidebar and the conversation list"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Channels and messages](/weldchat/channels-and-messages) | Create channels, start direct messages, invite people |\n| [Write and manage messages](/weldchat/messages-and-threads) | Formatting, files, mentions, threads, reactions, pins |\n| [Organise your conversations](/weldchat/organize-your-sidebar) | Filters, sections, activity, drafts, saved items, record chats |\n| [Calls and voice clips](/weldchat/calls-and-clips) | Voice and video calls, clips and transcripts |\n| [Channel settings](/weldchat/channel-settings) | Name, topic, features, slow mode, muting, archiving |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Channels and messages](/weldchat/channels-and-messages) | Create channels, start direct messages, invite people |\n| [Write and manage messages](/weldchat/messages-and-threads) | Formatting, files, mentions, threads, reactions, pins |\n| [Organise your conversations](/weldchat/organize-your-sidebar) | Filters, sections, activity, drafts, saved items, record chats |\n| [Calls and voice clips](/weldchat/calls-and-clips) | Voice and video calls, clips and transcripts |\n| [Channel settings](/weldchat/channel-settings) | Name, topic, features, slow mode, muting, archiving |\n| [Analytics](/weldchat/analytics) | Messages, files and calls per channel |",
           "title": "Guides"
         },
         {
@@ -4939,6 +5038,39 @@
     },
     {
       "app": "WeldData",
+      "description": "See how many leads you save, how many you move to WeldCRM and what finding their details costs.",
+      "path": "/welddata/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldData sidebar shows what your lead lists bring you, on one page: how many leads you save, how many go to WeldCRM, and what looking up their details costs.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldData sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Leads saved** | How many people and companies were saved to a list in the range. Leads you removed since are left out. |\n| **Converted to WeldCRM** | How many leads were moved to WeldCRM in the range. |\n| **Conversion rate** | The share of the leads saved in the range that have been moved to WeldCRM since. |\n| **Enrichments** | How many times a detail of a lead was looked up and found, such as an email address. |\n| **Credits used** | How many credits those lookups cost, those that found nothing included. |\n\nBelow the numbers, charts show the leads saved, leads converted, enrichments and credits over time. Bars show the leads per list, person and industry, and the conversion rate and credits per list.\n\nWhen you delete a list, its leads leave the numbers.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-leads-count",
+          "text": "Everyone who may open **Analytics** and read leads sees the leads of every list.\n\nTo open Analytics at all, a role needs the WeldData **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose leads count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Find and save leads](/welddata/find-leads)\n- [Lists, enrichment and CRM](/welddata/lists-and-enrichment)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldData",
       "description": "Search WeldData for people or companies with filters and keywords, and save the results you want in a list.",
       "path": "/welddata/find-leads",
       "sections": [
@@ -4997,12 +5129,12 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Find Leads** | The search, with filters on the left and results on the right |\n| **Lists** | Your saved lists. **New list** creates one. |",
+          "text": "| Sidebar item | What it holds |\n| --- | --- |\n| **Find Leads** | The search, with filters on the left and results on the right |\n| **Analytics** | How many leads you save and convert, and what they cost |\n| **Lists** | Your saved lists. **New list** creates one. |",
           "title": "Where things are"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Find and save leads](/welddata/find-leads) | Search with filters and keywords, and save results in a list |\n| [Lists, enrichment and CRM](/welddata/lists-and-enrichment) | Work a list, find emails and phone numbers, and move leads to WeldCRM |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Find and save leads](/welddata/find-leads) | Search with filters and keywords, and save results in a list |\n| [Lists, enrichment and CRM](/welddata/lists-and-enrichment) | Work a list, find emails and phone numbers, and move leads to WeldCRM |\n| [Analytics](/welddata/analytics) | Leads saved and converted, and the credits they cost |",
           "title": "Guides"
         },
         {
@@ -7827,7 +7959,7 @@
         },
         {
           "id": "what-the-dashboard-shows",
-          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n| WeldCommerce | **Analytics** in WeldCommerce |\n| WeldReach | **Analytics** in WeldReach |\n| WeldHR | **Analytics** in WeldHR |\n| WeldAds | **Analytics** in WeldAds |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
+          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n| WeldCommerce | **Analytics** in WeldCommerce |\n| WeldReach | **Analytics** in WeldReach |\n| WeldHR | **Analytics** in WeldHR |\n| WeldAds | **Analytics** in WeldAds |\n| WeldCall | **Analytics** in WeldCall |\n| WeldMeet | **Analytics** in WeldMeet |\n| WeldCalendar | **Analytics** in WeldCalendar |\n| WeldMerge | **Analytics** in WeldMerge |\n| WeldKnow | **Analytics** in WeldKnow |\n| WeldChat | **Analytics** in WeldChat |\n| WeldData | **Analytics** in WeldData |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
           "title": "What the dashboard shows"
         },
         {
@@ -7850,6 +7982,39 @@
     },
     {
       "app": "WeldKnow",
+      "description": "See how many pages your team writes and edits, and which pages nobody has touched for half a year.",
+      "path": "/weldknow/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldKnow sidebar shows whether your knowledge stays alive, on one page: how many pages are written and edited, and how many could use a fresh look.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldKnow sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Pages created** | How many pages were made in the range. |\n| **Edits** | How many times a new version of a page was saved. While someone keeps typing, WeldKnow saves at most one version every ten minutes, so this is not the number of changes. |\n| **Pages** | How many pages there are right now. It doesn't change with the range. |\n| **Pages to review** | How many pages nobody has changed in the last 180 days, right now. Open them to check whether they are still correct. |\n\nPages in the trash don't count.\n\nBelow the numbers, charts show the pages created and the edits over time. Bars show the pages, edits and pages to review per space, and the pages and edits per person.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "which-pages-count",
+          "text": "You see the numbers of the pages you can read: your own private pages, the teamspaces you joined and the teamspaces that are open to everyone. Nobody sees the numbers of someone else's private pages.\n\nTo open Analytics at all, a role needs the WeldKnow **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Which pages count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Write and organize pages](/weldknow/write-pages)\n- [Teamspaces and members](/weldknow/teamspaces)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldKnow",
       "description": "Your team's wiki, with private pages, shared teamspaces and nested pages you edit together.",
       "path": "/weldknow",
       "sections": [
@@ -7865,7 +8030,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "Open **WeldKnow** from the app rail. WeldKnow has no home screen: it opens the page that was changed most recently in your own sections.\n\nThe sidebar has up to three sections:\n\n| Section | What it shows |\n| --- | --- |\n| **Favorites** | The pages you added to your favorites. It shows once you have one. |\n| **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |\n| **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |\n\nPoint at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.\n\nWhen WeldKnow is still empty it offers **New teamspace** (when there is no teamspace yet) or **New page** (when there are no pages yet).",
+          "text": "Open **WeldKnow** from the app rail. WeldKnow has no home screen: it opens the page that was changed most recently in your own sections.\n\nThe sidebar has up to three sections:\n\n| Section | What it shows |\n| --- | --- |\n| **Favorites** | The pages you added to your favorites. It shows once you have one. |\n| **Private** | Your own pages. Nobody else can see them, not even workspace owners or admins. |\n| **Teamspaces** | The teamspaces you joined, each with its pages. Click a teamspace to fold it open or closed. |\n\nBelow the sections you find [**Analytics**](/weldknow/analytics) and, if you may restore pages, **Trash**.\n\nPoint at a row in the sidebar to show its buttons: **+** adds a page, and the three-dot menu holds the other actions. On a touch screen the buttons are always shown. A small arrow at the end of a page row folds its sub-pages open or closed.\n\nWhen WeldKnow is still empty it offers **New teamspace** (when there is no teamspace yet) or **New page** (when there are no pages yet).",
           "title": "Where things are"
         },
         {
@@ -7880,7 +8045,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |\n| [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |",
           "title": "Guides"
         },
         {
@@ -8502,6 +8667,39 @@
     },
     {
       "app": "WeldMeet",
+      "description": "See how many meetings you hold, how much time they take and how many people join, per organizer.",
+      "path": "/weldmeet/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldMeet sidebar shows how much you meet, on one page: how many meetings you hold, how long they take and how many people join.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldMeet sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Meetings** | How many meetings were held in the range. A meeting that was opened on two days counts twice. |\n| **Meeting time (minutes)** | How many minutes those meetings took together, however many people were in them. |\n| **Participants** | How many people joined, guests included. Someone who was in two meetings counts twice. |\n| **Meeting length** | How long a meeting takes: the median, so one very long one does not change it much. |\n| **Recorded meetings** | How many of the meetings have a recording. A recording you deleted no longer counts. |\n\nA meeting counts on the day it started. Meetings that nobody opened are not in the numbers, and the meeting time and length only count meetings that have ended.\n\nBelow the numbers, charts show the meetings, meeting time and participants over time. Bars show the meetings, meeting time and recordings per organizer, and the meetings with video and with audio only.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-meetings-count",
+          "text": "You see the numbers of the meetings you organized. If your role lets you see all meetings, you see the meetings of the whole workspace.\n\nTo open Analytics at all, a role needs the WeldMeet **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose meetings count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [In a meeting](/weldmeet/in-a-meeting)\n- [WeldCalendar](/weldcalendar)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldMeet",
       "description": "Choose what participants can turn on, make people wait for the host, and mute or remove people in a WeldMeet meeting.",
       "path": "/weldmeet/host-controls",
       "sections": [
@@ -8608,7 +8806,7 @@
         },
         {
           "id": "the-sidebar",
-          "text": "| Page | What it shows |\n| --- | --- |\n| **New meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |",
+          "text": "| Page | What it shows |\n| --- | --- |\n| **New meeting** | Start or join a meeting, and your next meetings |\n| **Upcoming** | Scheduled meetings and meetings that are live now |\n| **History** | Meetings that have ended |\n| **People** | The people in your CRM, to look someone up before or after a meeting |\n| **Analytics** | How many meetings you hold and how long they take |",
           "title": "The sidebar"
         },
         {
@@ -8638,7 +8836,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |\n| [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |\n| [Analytics](/weldmeet/analytics) | Meetings held, time spent and participants |",
           "title": "Guides"
         },
         {
@@ -8648,6 +8846,39 @@
         }
       ],
       "title": "WeldMeet"
+    },
+    {
+      "app": "WeldMerge",
+      "description": "See how many pull requests are merged, how long that takes and how many issues are completed, per repository, person and team.",
+      "path": "/weldmerge/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldMerge sidebar shows how fast work gets done, on one page: how many pull requests are merged, how many issues are completed, and how long both take.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldMerge sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Pull requests merged** | How many pull requests were merged in the range. |\n| **Time to merge** | How long those pull requests took from the moment they were opened until they were merged: the median, so one very long one does not change it much. Lower is better. |\n| **Open pull requests** | How many pull requests are open right now, drafts included. It doesn't change with the range. |\n| **Issues completed** | How many issues were completed in the range. |\n| **Time to complete an issue** | How long those issues took from the moment someone started on them until they were completed. Issues that were never set to started are left out. |\n| **Open issues** | How many issues are not completed or cancelled right now. It doesn't change with the range. |\n\nPull requests count in the repositories that are connected to WeldMerge now. When you disconnect a repository, its pull requests leave the numbers.\n\nBelow the numbers, charts show the pull requests opened and merged, the time to merge and the completed issues over time. Bars show the merged pull requests per repository and author, the time to merge per repository, the completed issues per assignee, and the open issues per team.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "what-counts-for-you",
+          "text": "Everyone who may read pull requests sees the numbers of every connected repository, and everyone who may read issues sees those of every team. If you can read only one of the two, you see only those numbers.\n\nTo open Analytics at all, a role needs the WeldMerge **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "What counts for you"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Pull requests and reviews](/weldmerge/pull-requests)\n- [Issues and cycles](/weldmerge/issues)\n- [WeldInsights](/weldinsights), the headline numbers of all your apps together",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
     },
     {
       "app": "WeldMerge",
@@ -8719,7 +8950,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Inbox** | What needs you right now |\n| **Pull requests** | Pull requests from every repository you follow |\n| **Issues** | Issues per team, as a list or a board |\n| **Cycles** | Time-boxed groups of issues, with progress |\n| **Releases** | Draft and shipped releases with their notes |\n| **Security** | Findings from security scanning, once it is turned on for your workspace |\n\nWeldMerge's settings are in **Settings → Apps → WeldMerge**:\n\n| Tab | What it holds |\n| --- | --- |\n| **Git providers** | Connections and the repositories WeldMerge follows |\n| **Teams** | Teams and their issue keys |\n| **Labels** | Labels for issues |\n| **Your accounts** | Your own account on each provider |\n| **Security scanning** | The security policy, when scanning is on |\n| **Notifications** | WeldChat channels that receive WeldMerge updates |\n\nYou only see the tabs your role allows.",
+          "text": "| Sidebar item | What it shows |\n| --- | --- |\n| **Inbox** | What needs you right now |\n| **Pull requests** | Pull requests from every repository you follow |\n| **Issues** | Issues per team, as a list or a board |\n| **Cycles** | Time-boxed groups of issues, with progress |\n| **Releases** | Draft and shipped releases with their notes |\n| **Security** | Findings from security scanning, once it is turned on for your workspace |\n| **Analytics** | How many pull requests and issues get done, and how long they take |\n\nWeldMerge's settings are in **Settings → Apps → WeldMerge**:\n\n| Tab | What it holds |\n| --- | --- |\n| **Git providers** | Connections and the repositories WeldMerge follows |\n| **Teams** | Teams and their issue keys |\n| **Labels** | Labels for issues |\n| **Your accounts** | Your own account on each provider |\n| **Security scanning** | The security policy, when scanning is on |\n| **Notifications** | WeldChat channels that receive WeldMerge updates |\n\nYou only see the tabs your role allows.",
           "title": "Where things are"
         },
         {
@@ -8739,7 +8970,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Connect Git providers](/weldmerge/connect-git-providers) | Connect a provider, add repositories, link your own account |\n| [Pull requests and reviews](/weldmerge/pull-requests) | The inbox, the pull request list, reviewing and merging |\n| [Issues and cycles](/weldmerge/issues) | Teams, labels, issues, the board, provider sync and cycles |\n| [Releases](/weldmerge/releases) | Collect merged work, write notes, ship and publish |\n| [Security scanning](/weldmerge/security) | Findings, pull request checks, SBOM export and the policy |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Connect Git providers](/weldmerge/connect-git-providers) | Connect a provider, add repositories, link your own account |\n| [Pull requests and reviews](/weldmerge/pull-requests) | The inbox, the pull request list, reviewing and merging |\n| [Issues and cycles](/weldmerge/issues) | Teams, labels, issues, the board, provider sync and cycles |\n| [Releases](/weldmerge/releases) | Collect merged work, write notes, ship and publish |\n| [Security scanning](/weldmerge/security) | Findings, pull request checks, SBOM export and the policy |\n| [Analytics](/weldmerge/analytics) | Merged pull requests, completed issues and how long they take |",
           "title": "Guides"
         },
         {

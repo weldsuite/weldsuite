@@ -30,6 +30,7 @@
     clippy::option_option
 )]
 
+mod analytics;
 mod attendees;
 mod billing;
 mod chat_calls;
@@ -217,6 +218,7 @@ where
     Q: PermissionQueries + 'static,
 {
     Router::new()
+        .nest("/meet-analytics", analytics::routes(gate))
         .nest("/meeting-messages", messages::routes(gate))
         .nest("/meeting-sessions", sessions::routes(gate))
         .nest("/meeting-settings", settings::routes(gate))

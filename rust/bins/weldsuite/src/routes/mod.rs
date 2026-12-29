@@ -3442,6 +3442,10 @@ fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             "/chat-activity",
             weldsuite_chat::activity(chat.clone(), gate),
         )
+        .nest(
+            "/chat-analytics",
+            weldsuite_chat::analytics(chat.clone(), gate),
+        )
         .nest("/chat-clips", weldsuite_chat::clips(chat.clone(), gate))
         .nest(
             "/chat-directories",

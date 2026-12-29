@@ -24,6 +24,7 @@ export interface CalendarBreadcrumbContext {
     bookingPage: string;
     details: string;
     edit: string;
+    analytics: string;
   };
 }
 
@@ -63,6 +64,10 @@ export function buildCalendarBreadcrumbs(pathname: string, ctx: CalendarBreadcru
     if (sub === 'edit') crumbs.push({ label: labels.edit, href: `${SCHEDULING_BASE}/${id}/edit` });
     else if (sub !== 'view') crumbs.push({ label: labels.details, href: `${SCHEDULING_BASE}/${id}` });
     return crumbs;
+  }
+
+  if (parts[0] === 'weldcalendar' && parts[1] === 'analytics') {
+    return [...crumbs, { label: labels.analytics, href: '/weldcalendar/analytics' }];
   }
 
   for (let i = 1; i < parts.length; i++) {

@@ -16,6 +16,7 @@
 //! conformance suite (`rust/conformance/suites.json`).
 
 mod access;
+mod analytics;
 mod booking_mail;
 mod booking_pages;
 mod bookings;
@@ -252,6 +253,7 @@ where
     Router::new()
         .nest("/booking-pages", booking_pages)
         .nest("/bookings", bookings)
+        .nest("/calendar-analytics", analytics::routes(gate))
         .nest("/calendar-events", events)
         .nest("/calendars", calendars)
         .nest("/working-hours", working_hours)

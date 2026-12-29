@@ -27,6 +27,28 @@ export function fixtures(handlers) {
   return (page, env) => mockApi(page, new URL(env.platformBase).origin, handlers)
 }
 
+/** Answers `handlers` first and hands every other call on to `base` (a video's `mockRoutes`). */
+export const extend = (base, handlers) => async (page, env) => {
+  await base(page, env)
+  const platformOrigin = new URL(env.platformBase).origin
+  await page.route(
+    (url) => url.pathname.startsWith('/api/') && url.origin !== platformOrigin,
+    async (route) => {
+      const request = route.request()
+      const url = new URL(request.url())
+      const signature = `${request.method()} ${url.pathname}`
+      const match = handlers.find(([m]) => (typeof m === 'string' ? m === signature : m.test(signature)))
+      if (!match) return route.fallback()
+      const body = await match[1]({ url })
+      await route.fulfill({
+        status: 200,
+        headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    },
+  )
+}
+
 /** Unix-ish ISO timestamps relative to now, so lists read "2 hours ago". */
 export const minutesAgo = (m) => new Date(Date.now() - m * 60_000).toISOString()
 export const hoursAgo = (h) => minutesAgo(h * 60)

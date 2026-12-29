@@ -39,6 +39,7 @@ pub(crate) fn routes<Q: PermissionQueries + 'static>(
     let update = || gate.require([perm::PROSPECTS_UPDATE]);
     let remove = || gate.require([perm::PROSPECTS_DELETE]);
     Router::new()
+        .nest("/analytics", crate::analytics::routes(gate))
         .route("/filters", get(filters).route_layer(read()))
         .route("/search/people", post(search_people).route_layer(read()))
         .route(

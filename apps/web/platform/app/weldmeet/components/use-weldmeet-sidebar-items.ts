@@ -5,7 +5,7 @@ import { useMeeting } from '@/hooks/queries/use-weldmeet-queries';
 import { isListedAsUpcoming } from './meeting-list-view';
 
 /** The pages under /weldmeet that are not a meeting. */
-const PAGES: ReadonlySet<string> = new Set(['new', 'upcoming', 'history', 'people', 'join']);
+const PAGES: ReadonlySet<string> = new Set(['new', 'upcoming', 'history', 'people', 'join', 'analytics']);
 
 /** The id of the meeting that `/weldmeet/{id}` or `/weldmeet/{id}/room` shows, or null on another page. */
 export function meetingIdOfPath(pathname: string): string | null {

@@ -28,6 +28,7 @@ WeldMeet runs video meetings in your browser, inside WeldSuite. Start one on the
 | **Upcoming** | Scheduled meetings and meetings that are live now |
 | **History** | Meetings that have ended |
 | **People** | The people in your CRM, to look someone up before or after a meeting |
+| **Analytics** | How many meetings you hold and how long they take |
 
 ---
 
@@ -101,6 +102,7 @@ Meeting recordings, transcripts and summaries aren't available on weldsuite.eu y
 | --- | --- |
 | [In a meeting](/weldmeet/in-a-meeting) | Microphone, camera, screen sharing, layouts, chat and meeting tools |
 | [Host controls](/weldmeet/host-controls) | Participant permissions, blocked words in guest names, muting and removing people |
+| [Analytics](/weldmeet/analytics) | Meetings held, time spent and participants |
 
 ---
 

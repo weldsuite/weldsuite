@@ -10,6 +10,13 @@ publish.workspace = true
 
 [dependencies]
 weldsuite-ads-domain = { workspace = true }
+weldsuite-call-domain = { workspace = true }
+weldsuite-meet-domain = { workspace = true }
+weldsuite-calendar-domain = { workspace = true }
+weldsuite-merge-domain = { workspace = true }
+weldsuite-know-domain = { workspace = true }
+weldsuite-chat-domain = { workspace = true }
+weldsuite-data-domain = { workspace = true }
 weldsuite-analytics = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-commerce-domain = { workspace = true }
@@ -28,6 +35,7 @@ serde_json = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
+weldsuite-testkit = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 
