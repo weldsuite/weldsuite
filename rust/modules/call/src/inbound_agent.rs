@@ -186,7 +186,9 @@ fn say(language: &str, key: &'static str) -> &'static str {
 /// The voice that speaks: the agent's own when it is one of the provider's,
 /// else one of the language (<https://docs.mistral.ai/studio/audio/text-to-speech/voices>).
 fn voice_of(chosen: Option<&str>, language: &str) -> String {
-    if let Some(voice) = chosen.filter(|voice| voice.starts_with("voice_")) {
+    // Offered for a short time, but the speech model does not have them.
+    let missing = ["voice_3157", "voice_3160"];
+    if let Some(voice) = chosen.filter(|v| v.starts_with("voice_") && !missing.contains(v)) {
         return voice.to_owned();
     }
     let tag = language.to_lowercase().replace('_', "-");
@@ -1279,6 +1281,7 @@ mod tests {
     #[test]
     fn the_voice_is_the_agents_or_one_of_the_language() {
         assert_eq!(voice_of(Some("voice_1"), "nl-NL"), "voice_1");
+        assert_eq!(voice_of(Some("voice_3160"), "nl-NL"), "voice_3145");
         // A Telnyx voice means nothing here.
         assert_eq!(voice_of(Some("Telnyx.KokoroTTS.af"), "nl-NL"), "voice_3145");
         assert_eq!(voice_of(None, "nl-BE"), "voice_3145");
