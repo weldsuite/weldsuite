@@ -7,6 +7,7 @@
 //! a provider both answer what the worker answers without its model: 503
 //! `ai_unavailable`.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use axum::response::{IntoResponse, Response};
@@ -420,8 +421,8 @@ pub async fn run_agent(ai: Option<&Ai>, params: RunParams) -> Result<RunOutcome,
         .map(|access| (access.sandboxes.clone(), access.session.clone()));
     let turn = run_turn(TurnInput {
         ai,
-        agent: &agent,
-        ctx: &ctx,
+        agent: Cow::Borrowed(&agent),
+        ctx: Cow::Borrowed(&ctx),
         system,
         history: vec![ChatMsg::user(params.user_message.clone())],
         tools,
@@ -618,8 +619,8 @@ async fn finish_turn(ai: &Ai, params: &TurnParams, accepted: &Accepted) -> Value
     .await;
     let turn = run_turn(TurnInput {
         ai,
-        agent: &accepted.agent,
-        ctx: &ctx,
+        agent: Cow::Borrowed(&accepted.agent),
+        ctx: Cow::Borrowed(&ctx),
         system,
         history: accepted.history.clone(),
         tools,

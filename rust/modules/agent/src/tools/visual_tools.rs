@@ -81,7 +81,7 @@ pub(super) fn is_visual_tool_id(id: &str) -> bool {
 /// The lookups whose results a dedicated display tool shows: it is offered
 /// only next to one of them, so a model never gets a list it has nothing to
 /// fill with. Empty for every other tool, the general display tools included.
-/// Calendar, mail, invoice, deal and activity lookups are not built yet: their
+/// Calendar, mail, deal and activity lookups are not built yet: their
 /// display tools wait for them.
 fn feeds(id: &str) -> &'static [&'static str] {
     match id {

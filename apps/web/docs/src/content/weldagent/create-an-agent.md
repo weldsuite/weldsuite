@@ -21,6 +21,7 @@ Think about one job per agent, such as "triage new helpdesk tickets" or "send me
 2. The setup chat asks **What should this agent do?** Describe the job in your own words, or click one of the examples: **Triage new helpdesk tickets**, **Follow up on quiet leads** or **Send me a daily task digest**.
 3. Answer the agent's questions. It asks about when to act (on a schedule, when something happens, or only when asked) and what a good result looks like. Click an option, or choose **Something else…** to type your own answer.
 4. When it has what it needs, the agent picks a name, writes its instructions, and saves the access the job needs and the events it should react to. Then it goes live.
+5. If your first message already asked for a result, such as a spreadsheet with your costs per month, the agent starts on it right away.
 
 {% figure src="/images/help/weldagent-setup-chat.png" alt="A new agent's setup chat: the job described in a message, one answered question and an open question with options and Something else…" caption="The setup chat asks its questions one at a time; pick an option or choose Something else… to type your own answer." /%}
 
