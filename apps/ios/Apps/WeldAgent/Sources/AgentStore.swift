@@ -216,7 +216,7 @@ final class AgentStore {
 
     /// Cells of a spreadsheet, `row` (counted from 0) among them.
     func sheetCells(_ sheetID: String, tab: String?, row: Int?, language: String) async throws -> SheetCells {
-        let locale = Operations.getSheetCells.Input.Query.localePayload(rawValue: language) ?? .en
+        let locale = Operations.GetSheetCells.Input.Query.LocalePayload(rawValue: language) ?? .en
         return try await call { client in
             switch try await client.getSheetCells(path: .init(sheetId: sheetID), query: .init(tab: tab, row: row, locale: locale)) {
             case let .ok(ok):

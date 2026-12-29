@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use http::{Request, StatusCode};
-use serde_json::{Value, json};
+use serde_json::Value;
 use tower::ServiceExt;
 use weldsuite_auth::AuthContext;
 use weldsuite_db::{PgPool, Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
@@ -17,17 +17,17 @@ use weldsuite_ports::collab::{CollabError, CollabRooms};
 use weldsuite_sheets::SheetsState;
 
 /// Who owns the sheets the tests make.
-pub const OWNER: &str = "user_live_owner";
-pub const READER: &str = "user_live_reader";
+pub(crate) const OWNER: &str = "user_live_owner";
+pub(crate) const READER: &str = "user_live_reader";
 
 /// Answers every call with `answer` and keeps what was asked.
-pub struct Engine {
+pub(crate) struct Engine {
     answer: Value,
     pub calls: Mutex<Vec<(String, Value)>>,
 }
 
 impl Engine {
-    pub fn new(answer: Value) -> Arc<Self> {
+    pub(crate) fn new(answer: Value) -> Arc<Self> {
         Arc::new(Self {
             answer,
             calls: Mutex::default(),
@@ -51,7 +51,12 @@ impl CollabRooms for Engine {
     }
 }
 
-pub fn app(db: &PgPool, engine: &Arc<Engine>, user: &'static str, permissions: &[&str]) -> Router {
+pub(crate) fn app(
+    db: &PgPool,
+    engine: &Arc<Engine>,
+    user: &'static str,
+    permissions: &[&str],
+) -> Router {
     let state = SheetsState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         files: None,
@@ -95,7 +100,7 @@ pub fn app(db: &PgPool, engine: &Arc<Engine>, user: &'static str, permissions: &
         ))
 }
 
-pub async fn get(app: &Router, uri: &str) -> (StatusCode, Value) {
+pub(crate) async fn get(app: &Router, uri: &str) -> (StatusCode, Value) {
     let request = Request::get(uri).body(Body::empty()).expect("request");
     let response = app.clone().oneshot(request).await.expect("response");
     let status = response.status();
@@ -105,7 +110,7 @@ pub async fn get(app: &Router, uri: &str) -> (StatusCode, Value) {
     (status, serde_json::from_slice(&bytes).unwrap_or_default())
 }
 
-pub fn tenant() -> Option<PgPool> {
+pub(crate) fn tenant() -> Option<PgPool> {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
         eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
         return None;
