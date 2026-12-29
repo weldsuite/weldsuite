@@ -26,6 +26,7 @@ use crate::crud::{
     ok, page, pick, soft_delete, text, to_date, with_id, with_updated,
 };
 use crate::list::{Filter, list_page_mapped};
+use crate::person_access::{self, Act};
 use crate::session::{conflict, not_found, require_scope};
 use crate::table::Table;
 use crate::zod::{self, Parsed, Z};
@@ -201,8 +202,12 @@ async fn list(
         let map = |row| spec.table.js(row);
         return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
     }
-    if spec.scope == "task_comments" {
-        let condition = (spec.filter)(&filters).add(crate::flow::comments_open_to(&caller));
+    let open = person_access::listed(&caller, spec.scope).await?;
+    if open.is_some() || spec.scope == "task_comments" {
+        let mut condition = (spec.filter)(&filters).add_option(open);
+        if spec.scope == "task_comments" {
+            condition = condition.add(crate::flow::comments_open_to(&caller));
+        }
         let page = list_query(&q);
         let map = |row| spec.table.js(row);
         return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
@@ -224,6 +229,7 @@ async fn detail(
         access.read(&caller, spec.label, &row).await?;
         return ok(row);
     }
+    person_access::guard(&caller, spec.scope, spec.label, &id, Act::Read).await?;
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
     }
@@ -268,6 +274,7 @@ async fn create(
     if spec.scope == "task_comments" {
         crate::flow::guard_comment_task(&caller, &body).await?;
     }
+    person_access::write(&caller, spec.scope, &mut body, true).await?;
     if let Some(access) = access {
         access.create(&caller, &mut body).await?;
     }
@@ -334,6 +341,8 @@ async fn update(
 ) -> Answer {
     let parsed = zod::json(spec.update, &headers, &body)?;
     let mut body = parsed.body.clone();
+    person_access::guard(&caller, spec.scope, spec.label, &id, Act::Update).await?;
+    person_access::write(&caller, spec.scope, &mut body, false).await?;
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
         crate::flow::guard_comment_task(&caller, &body).await?;
@@ -399,6 +408,7 @@ async fn remove(
         let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
         access.remove(&caller, spec.label, &row).await?;
     }
+    person_access::guard(&caller, spec.scope, spec.label, &id, Act::Delete).await?;
     if spec.scope == "task_comments" {
         crate::flow::guard_comment(&caller, &id).await?;
     }

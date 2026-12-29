@@ -8,7 +8,8 @@
 //!
 //! Roles compare case-insensitively. A soft-deleted project grants nothing.
 
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
+use sea_orm::sea_query::{Expr, ExprTrait, Func, Query};
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
 use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{project_members, projects};
@@ -160,6 +161,34 @@ pub async fn member_project_ids(db: &PgPool, user_id: &str) -> Result<Vec<String
         }
     }
     Ok(ids)
+}
+
+/// The live projects a user manages (`canManageProject` without scope:all):
+/// their manager, or an active owner or admin member.
+pub async fn managed_project_ids(db: &PgPool, user_id: &str) -> Result<Vec<String>, DbErr> {
+    let leads = Query::select()
+        .column(project_members::Column::ProjectId)
+        .from(project_members::Entity)
+        .and_where(project_members::Column::UserId.eq(user_id))
+        .and_where(project_members::Column::IsActive.eq(true))
+        .and_where(project_members::Column::DeletedAt.is_null())
+        .and_where(
+            Expr::expr(Func::lower(Expr::col(project_members::Column::Role)))
+                .is_in(["owner", "admin"]),
+        )
+        .to_owned();
+    projects::Entity::find()
+        .select_only()
+        .column(projects::Column::Id)
+        .filter(projects::Column::DeletedAt.is_null())
+        .filter(
+            Condition::any()
+                .add(projects::Column::ProjectManagerId.eq(user_id))
+                .add(projects::Column::Id.in_subquery(leads)),
+        )
+        .into_tuple()
+        .all(&orm(db))
+        .await
 }
 
 /// `innerJoin(projects, eq(projects.id, projectMembers.projectId))`.

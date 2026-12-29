@@ -135,6 +135,13 @@ impl From<DbErr> for WriteError {
     }
 }
 
+/// Properties a row never answers with, by table: a social account's sealed
+/// tokens, which `WeldSocial`'s own routes hide too.
+const NEVER_SHOWN: [(&str, &str); 2] = [
+    ("social_accounts", "accessToken"),
+    ("social_accounts", "refreshToken"),
+];
+
 impl Table {
     /// A row as the entity serializes it (Drizzle's `select()`), kept to the
     /// schema's properties, in its order: the columns the API never reads
@@ -145,6 +152,9 @@ impl Table {
         };
         let mut out = Map::with_capacity(self.columns.len());
         for column in self.columns {
+            if NEVER_SHOWN.contains(&(self.name, column.prop)) {
+                continue;
+            }
             let value = row.remove(column.prop).unwrap_or(Value::Null);
             out.insert(column.prop.to_owned(), value);
         }
@@ -299,6 +309,17 @@ mod tests {
                 table.name
             );
         }
+    }
+
+    #[test]
+    fn a_social_accounts_tokens_are_never_shown() {
+        let row = crate::tables_gen::SOCIAL_ACCOUNTS.js(serde_json::json!({
+            "id": "soca_1",
+            "accessToken": "sealed",
+            "refreshToken": "sealed",
+        }));
+        assert_eq!(row["id"], "soca_1");
+        assert!(row.get("accessToken").is_none() && row.get("refreshToken").is_none());
     }
 
     #[test]

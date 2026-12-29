@@ -4039,7 +4039,7 @@
      "readOnlyHint": false,
      "destructiveHint": true,
      "idempotentHint": true,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
@@ -12726,7 +12726,7 @@
      "readOnlyHint": false,
      "destructiveHint": true,
      "idempotentHint": true,
-     "openWorldHint": false
+     "openWorldHint": true
     },
     "execution": {
      "taskSupport": "forbidden"
