@@ -160,12 +160,12 @@
       "board": "Tavle"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} rad",
+      "other": "{count} rader"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} lysbilde",
+      "other": "{count} lysbilder"
     },
     "openNamed": "Åpne {name}",
     "changed": "Changed {cells}",

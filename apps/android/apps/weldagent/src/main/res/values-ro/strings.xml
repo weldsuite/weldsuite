@@ -180,12 +180,14 @@
     <string name="weldagent_work_open_named">Deschideți %1$s</string>
     <string name="weldagent_work_previous">Anteriorul</string>
     <plurals name="weldagent_work_rows">
-        <item quantity="one">%1$d row</item>
-        <item quantity="other">%1$d rows</item>
+        <item quantity="one">%1$d rând</item>
+        <item quantity="few">%1$d rânduri</item>
+        <item quantity="other">%1$d de rânduri</item>
     </plurals>
     <plurals name="weldagent_work_slides">
-        <item quantity="one">%1$d slide</item>
-        <item quantity="other">%1$d slides</item>
+        <item quantity="one">%1$d diapozitiv</item>
+        <item quantity="few">%1$d diapozitive</item>
+        <item quantity="other">%1$d de diapozitive</item>
     </plurals>
     <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

@@ -175,12 +175,12 @@
     <string name="weldagent_work_open_named">Aperi %1$s</string>
     <string name="weldagent_work_previous">Praecedens</string>
     <plurals name="weldagent_work_rows">
-        <item quantity="one">%1$d row</item>
-        <item quantity="other">%1$d rows</item>
+        <item quantity="one">%1$d linea</item>
+        <item quantity="other">%1$d lineae</item>
     </plurals>
     <plurals name="weldagent_work_slides">
-        <item quantity="one">%1$d slide</item>
-        <item quantity="other">%1$d slides</item>
+        <item quantity="one">%1$d imago</item>
+        <item quantity="other">%1$d imagines</item>
     </plurals>
     <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

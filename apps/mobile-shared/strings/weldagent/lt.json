@@ -166,14 +166,16 @@
       "board": "Lenta"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} eilutė",
+      "few": "{count} eilutės",
+      "other": "{count} eilučių",
+      "many": "{count} eilučių"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} skaidrė",
+      "few": "{count} skaidrės",
+      "other": "{count} skaidrių",
+      "many": "{count} skaidrių"
     },
     "openNamed": "Atidaryti {name}",
     "changed": "Changed {cells}",

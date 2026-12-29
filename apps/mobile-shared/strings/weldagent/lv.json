@@ -163,12 +163,14 @@
       "board": "Tāfele"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "zero": "{count} rindu",
+      "one": "{count} rinda",
+      "other": "{count} rindas"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "zero": "{count} slaidu",
+      "one": "{count} slaids",
+      "other": "{count} slaidi"
     },
     "openNamed": "Atvērt {name}",
     "changed": "Changed {cells}",

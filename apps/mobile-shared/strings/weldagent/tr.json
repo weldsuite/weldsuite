@@ -160,12 +160,12 @@
       "board": "Beyaz tahta"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} satır",
+      "other": "{count} satır"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} slayt",
+      "other": "{count} slayt"
     },
     "openNamed": "{name} aç",
     "changed": "Changed {cells}",

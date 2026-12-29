@@ -160,12 +160,12 @@
       "board": "Teikniborð"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} lína",
+      "other": "{count} línur"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} skyggna",
+      "other": "{count} skyggnur"
     },
     "openNamed": "Opna {name}",
     "changed": "Changed {cells}",

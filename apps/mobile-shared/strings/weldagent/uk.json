@@ -166,12 +166,16 @@
       "board": "Дошка"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} рядок",
+      "few": "{count} рядки",
+      "many": "{count} рядків",
+      "other": "{count} рядка"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} слайд",
+      "few": "{count} слайди",
+      "many": "{count} слайдів",
+      "other": "{count} слайда"
     },
     "openNamed": "Відкрити {name}",
     "changed": "Changed {cells}",

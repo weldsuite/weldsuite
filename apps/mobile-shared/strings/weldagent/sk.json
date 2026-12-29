@@ -166,14 +166,16 @@
       "board": "Tabuľa"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} riadok",
+      "few": "{count} riadky",
+      "other": "{count} riadkov",
+      "many": "{count} riadkov"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} snímka",
+      "few": "{count} snímky",
+      "other": "{count} snímok",
+      "many": "{count} snímok"
     },
     "openNamed": "Otvoriť {name}",
     "changed": "Changed {cells}",

@@ -166,12 +166,16 @@
       "board": "Tabla"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} vrstica",
+      "two": "{count} vrstici",
+      "few": "{count} vrstice",
+      "other": "{count} vrstic"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} diapozitiv",
+      "two": "{count} diapozitiva",
+      "few": "{count} diapozitivi",
+      "other": "{count} diapozitivov"
     },
     "openNamed": "Odpri {name}",
     "changed": "Changed {cells}",

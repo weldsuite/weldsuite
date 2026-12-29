@@ -160,12 +160,12 @@
       "board": "Πίνακας"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} γραμμή",
+      "other": "{count} γραμμές"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} διαφάνεια",
+      "other": "{count} διαφάνειες"
     },
     "openNamed": "Άνοιγμα του {name}",
     "changed": "Changed {cells}",

@@ -160,12 +160,12 @@
       "board": "Tahvel"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} rida",
+      "other": "{count} rida"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} slaid",
+      "other": "{count} slaidi"
     },
     "openNamed": "Ava {name}",
     "changed": "Changed {cells}",

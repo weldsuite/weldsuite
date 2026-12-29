@@ -160,12 +160,12 @@
       "board": "Tabula alba"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} linea",
+      "other": "{count} lineae"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} imago",
+      "other": "{count} imagines"
     },
     "openNamed": "Aperi {name}",
     "changed": "Changed {cells}",

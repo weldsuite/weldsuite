@@ -185,14 +185,16 @@
     <string name="weldagent_work_open_named">Atidaryti %1$s</string>
     <string name="weldagent_work_previous">Ankstesnis</string>
     <plurals name="weldagent_work_rows">
-        <item quantity="one">%1$d row</item>
-        <item quantity="other">%1$d rows</item>
-        <item quantity="many">%1$d rows</item>
+        <item quantity="one">%1$d eilutė</item>
+        <item quantity="few">%1$d eilutės</item>
+        <item quantity="other">%1$d eilučių</item>
+        <item quantity="many">%1$d eilučių</item>
     </plurals>
     <plurals name="weldagent_work_slides">
-        <item quantity="one">%1$d slide</item>
-        <item quantity="other">%1$d slides</item>
-        <item quantity="many">%1$d slides</item>
+        <item quantity="one">%1$d skaidrė</item>
+        <item quantity="few">%1$d skaidrės</item>
+        <item quantity="other">%1$d skaidrių</item>
+        <item quantity="many">%1$d skaidrių</item>
     </plurals>
     <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

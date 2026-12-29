@@ -163,12 +163,14 @@
       "board": "Tablă albă"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} rând",
+      "few": "{count} rânduri",
+      "other": "{count} de rânduri"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} diapozitiv",
+      "few": "{count} diapozitive",
+      "other": "{count} de diapozitive"
     },
     "openNamed": "Deschideți {name}",
     "changed": "Changed {cells}",

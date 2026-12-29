@@ -169,12 +169,18 @@
       "board": "Whiteboard"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "ringiela {count}",
+      "two": "{count} ringieli",
+      "few": "{count} ringieli",
+      "many": "{count} ringiela",
+      "other": "{count} ringiela"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "slajd {count}",
+      "two": "{count} slajds",
+      "few": "{count} slajds",
+      "many": "{count} slajd",
+      "other": "{count} slajd"
     },
     "openNamed": "Iftaħ {name}",
     "changed": "Changed {cells}",

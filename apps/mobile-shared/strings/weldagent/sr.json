@@ -163,12 +163,14 @@
       "board": "Бела табла"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} ред",
+      "few": "{count} реда",
+      "other": "{count} редова"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} слајд",
+      "few": "{count} слајда",
+      "other": "{count} слајдова"
     },
     "openNamed": "Отвори {name}",
     "changed": "Changed {cells}",

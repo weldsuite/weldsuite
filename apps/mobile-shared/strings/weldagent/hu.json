@@ -160,12 +160,12 @@
       "board": "Tábla"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} sor",
+      "other": "{count} sor"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} dia",
+      "other": "{count} dia"
     },
     "openNamed": "{name} megnyitása",
     "changed": "Changed {cells}",

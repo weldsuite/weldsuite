@@ -163,12 +163,14 @@
       "board": "Távvál"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} ráidu",
+      "two": "{count} ráiddu",
+      "other": "{count} ráiddu"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} govva",
+      "two": "{count} gova",
+      "other": "{count} gova"
     },
     "openNamed": "Raba {name}",
     "changed": "Changed {cells}",

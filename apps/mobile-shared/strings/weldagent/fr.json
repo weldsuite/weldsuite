@@ -163,14 +163,14 @@
       "board": "Tableau blanc"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} ligne",
+      "other": "{count} lignes",
+      "many": "{count} lignes"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} diapositive",
+      "other": "{count} diapositives",
+      "many": "{count} diapositives"
     },
     "openNamed": "Open {name}",
     "changed": "Changed {cells}",

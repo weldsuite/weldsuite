@@ -163,14 +163,14 @@
       "board": "Tauler blanc"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} fila",
+      "other": "{count} files",
+      "many": "{count} files"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} diapositiva",
+      "other": "{count} diapositives",
+      "many": "{count} diapositives"
     },
     "openNamed": "Obre {name}",
     "changed": "Changed {cells}",

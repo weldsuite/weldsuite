@@ -160,12 +160,12 @@
       "board": "Tavla alva"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} lingia",
+      "other": "{count} lingias"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} diapositiva",
+      "other": "{count} diapositivas"
     },
     "openNamed": "Avrir {name}",
     "changed": "Changed {cells}",

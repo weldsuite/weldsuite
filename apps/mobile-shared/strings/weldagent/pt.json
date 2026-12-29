@@ -163,14 +163,14 @@
       "board": "Quadro branco"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} linha",
+      "other": "{count} linhas",
+      "many": "{count} linhas"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} diapositivo",
+      "other": "{count} diapositivos",
+      "many": "{count} diapositivos"
     },
     "openNamed": "Abrir {name}",
     "changed": "Changed {cells}",

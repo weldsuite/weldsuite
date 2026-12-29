@@ -160,12 +160,12 @@
       "board": "Whiteboard"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} Zeile",
+      "other": "{count} Zeilen"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} Folie",
+      "other": "{count} Folien"
     },
     "openNamed": "{name} öffnen",
     "changed": "Changed {cells}",

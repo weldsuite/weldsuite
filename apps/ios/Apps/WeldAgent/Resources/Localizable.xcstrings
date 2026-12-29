@@ -41120,13 +41120,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld радок"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld радкі"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld радкоў"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld радка"
                 }
               }
             }
@@ -41138,13 +41150,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld ред"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld реда"
                 }
               }
             }
@@ -41156,13 +41168,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld red"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld reda"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld redova"
                 }
               }
             }
@@ -41174,19 +41192,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld fila"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld files"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld files"
                 }
               }
             }
@@ -41198,19 +41216,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld řádek"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld řádky"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld řádků"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld řádků"
                 }
               }
             }
@@ -41222,13 +41246,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld række"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld rækker"
                 }
               }
             }
@@ -41240,13 +41264,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld Zeile"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld Zeilen"
                 }
               }
             }
@@ -41258,13 +41282,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld γραμμή"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld γραμμές"
                 }
               }
             }
@@ -41276,19 +41300,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld fila"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld filas"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld filas"
                 }
               }
             }
@@ -41300,13 +41324,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld rida"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld rida"
                 }
               }
             }
@@ -41318,13 +41342,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld rivi"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld riviä"
                 }
               }
             }
@@ -41336,19 +41360,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld ligne"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld lignes"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld lignes"
                 }
               }
             }
@@ -41360,13 +41384,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld sraith"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sraith"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sraith"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sraith"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld sraith"
                 }
               }
             }
@@ -41378,13 +41420,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld redak"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld retka"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld redaka"
                 }
               }
             }
@@ -41396,13 +41444,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld sor"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld sor"
                 }
               }
             }
@@ -41414,13 +41462,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld lína"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld línur"
                 }
               }
             }
@@ -41432,19 +41480,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld riga"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld righe"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld righe"
                 }
               }
             }
@@ -41456,13 +41504,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld linea"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld lineae"
                 }
               }
             }
@@ -41474,13 +41522,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld Zeil"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld Zeilen"
                 }
               }
             }
@@ -41492,19 +41540,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld eilutė"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld eilutės"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld eilučių"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld eilučių"
                 }
               }
             }
@@ -41513,16 +41567,22 @@
         "lv": {
           "variations": {
             "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rindu"
+                }
+              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld rinda"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld rindas"
                 }
               }
             }
@@ -41534,13 +41594,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld ред"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld реда"
                 }
               }
             }
@@ -41552,13 +41612,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "ringiela %lld"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ringieli"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ringieli"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ringiela"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld ringiela"
                 }
               }
             }
@@ -41588,13 +41666,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld rad"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld rader"
                 }
               }
             }
@@ -41606,13 +41684,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld wiersz"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wiersze"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wierszy"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld wiersza"
                 }
               }
             }
@@ -41624,19 +41714,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld linha"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld linhas"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld linhas"
                 }
               }
             }
@@ -41648,13 +41738,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld lingia"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld lingias"
                 }
               }
             }
@@ -41666,13 +41756,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld rând"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rânduri"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld de rânduri"
                 }
               }
             }
@@ -41684,13 +41780,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld строка"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строки"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строк"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld строки"
                 }
               }
             }
@@ -41702,13 +41810,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld ráidu"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ráiddu"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld ráiddu"
                 }
               }
             }
@@ -41720,19 +41834,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld riadok"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld riadky"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld riadkov"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld riadkov"
                 }
               }
             }
@@ -41744,13 +41864,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld vrstica"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vrstici"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vrstice"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld vrstic"
                 }
               }
             }
@@ -41762,13 +41894,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld rresht"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld rreshta"
                 }
               }
             }
@@ -41780,13 +41912,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld ред"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld реда"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld редова"
                 }
               }
             }
@@ -41798,13 +41936,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld rad"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld rader"
                 }
               }
             }
@@ -41816,13 +41954,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld satır"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld satır"
                 }
               }
             }
@@ -41834,13 +41972,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld row"
+                  "value": "%lld рядок"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld рядки"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld рядків"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld rows"
+                  "value": "%lld рядка"
                 }
               }
             }
@@ -41875,13 +42025,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld слайд"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld слайды"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld слайдаў"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld слайда"
                 }
               }
             }
@@ -41893,13 +42055,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld слайд"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld слайда"
                 }
               }
             }
@@ -41911,13 +42073,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld slajd"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slajda"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld slajdova"
                 }
               }
             }
@@ -41929,19 +42097,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapositiva"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositives"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositives"
                 }
               }
             }
@@ -41953,19 +42121,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld snímek"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld snímky"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld snímků"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld snímků"
                 }
               }
             }
@@ -41977,13 +42151,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld dias"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld dias"
                 }
               }
             }
@@ -41995,13 +42169,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld Folie"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld Folien"
                 }
               }
             }
@@ -42013,13 +42187,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld διαφάνεια"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld διαφάνειες"
                 }
               }
             }
@@ -42031,19 +42205,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapositiva"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositivas"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositivas"
                 }
               }
             }
@@ -42055,13 +42229,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld slaid"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld slaidi"
                 }
               }
             }
@@ -42073,13 +42247,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld dia"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diaa"
                 }
               }
             }
@@ -42091,19 +42265,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapositive"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositives"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositives"
                 }
               }
             }
@@ -42115,13 +42289,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld sleamhnán"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld shleamhnán"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld shleamhnán"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sleamhnán"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld sleamhnán"
                 }
               }
             }
@@ -42133,13 +42325,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld slajd"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slajda"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld slajdova"
                 }
               }
             }
@@ -42151,13 +42349,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld dia"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld dia"
                 }
               }
             }
@@ -42169,13 +42367,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld skyggna"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld skyggnur"
                 }
               }
             }
@@ -42187,19 +42385,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapositiva"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositive"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositive"
                 }
               }
             }
@@ -42211,13 +42409,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld imago"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld imagines"
                 }
               }
             }
@@ -42229,13 +42427,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld Folie"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld Folien"
                 }
               }
             }
@@ -42247,19 +42445,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld skaidrė"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld skaidrės"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld skaidrių"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld skaidrių"
                 }
               }
             }
@@ -42268,16 +42472,22 @@
         "lv": {
           "variations": {
             "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slaidu"
+                }
+              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld slaids"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld slaidi"
                 }
               }
             }
@@ -42289,13 +42499,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld слајд"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld слајда"
                 }
               }
             }
@@ -42307,13 +42517,31 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "slajd %lld"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slajds"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slajds"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slajd"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld slajd"
                 }
               }
             }
@@ -42343,13 +42571,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld lysbilde"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld lysbilder"
                 }
               }
             }
@@ -42361,13 +42589,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld slajd"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slajdy"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slajdów"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld slajdu"
                 }
               }
             }
@@ -42379,19 +42619,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapositivo"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositivos"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositivos"
                 }
               }
             }
@@ -42403,13 +42643,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapositiva"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapositivas"
                 }
               }
             }
@@ -42421,13 +42661,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapozitiv"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld diapozitive"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld de diapozitive"
                 }
               }
             }
@@ -42439,13 +42685,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld слайд"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld слайда"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld слайдов"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld слайда"
                 }
               }
             }
@@ -42457,13 +42715,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld govva"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gova"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld gova"
                 }
               }
             }
@@ -42475,19 +42739,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld snímka"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld snímky"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld snímok"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld snímok"
                 }
               }
             }
@@ -42499,13 +42769,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapozitiv"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld diapozitiva"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld diapozitivi"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapozitivov"
                 }
               }
             }
@@ -42517,13 +42799,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld diapozitiv"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld diapozitivë"
                 }
               }
             }
@@ -42535,13 +42817,19 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld слајд"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld слајда"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld слајдова"
                 }
               }
             }
@@ -42553,13 +42841,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld bild"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld bilder"
                 }
               }
             }
@@ -42571,13 +42859,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld slayt"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld slayt"
                 }
               }
             }
@@ -42589,13 +42877,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slide"
+                  "value": "%lld слайд"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld слайди"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld слайдів"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld slides"
+                  "value": "%lld слайда"
                 }
               }
             }

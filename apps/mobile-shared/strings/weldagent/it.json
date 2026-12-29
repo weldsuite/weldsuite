@@ -163,14 +163,14 @@
       "board": "Lavagna"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} riga",
+      "other": "{count} righe",
+      "many": "{count} righe"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} diapositiva",
+      "other": "{count} diapositive",
+      "many": "{count} diapositive"
     },
     "openNamed": "Apri {name}",
     "changed": "Changed {cells}",

@@ -166,14 +166,16 @@
       "board": "Tabule"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} řádek",
+      "few": "{count} řádky",
+      "other": "{count} řádků",
+      "many": "{count} řádků"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} snímek",
+      "few": "{count} snímky",
+      "other": "{count} snímků",
+      "many": "{count} snímků"
     },
     "openNamed": "Otevřít {name}",
     "changed": "Changed {cells}",

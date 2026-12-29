@@ -160,12 +160,12 @@
       "board": "Whiteboard"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} rad",
+      "other": "{count} rader"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} bild",
+      "other": "{count} bilder"
     },
     "openNamed": "Öppna {name}",
     "changed": "Changed {cells}",

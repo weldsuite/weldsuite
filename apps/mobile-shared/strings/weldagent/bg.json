@@ -160,12 +160,12 @@
       "board": "Бяла дъска"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} ред",
+      "other": "{count} реда"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} слайд",
+      "other": "{count} слайда"
     },
     "openNamed": "Отваряне на {name}",
     "changed": "Changed {cells}",

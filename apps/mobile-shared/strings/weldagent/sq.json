@@ -160,12 +160,12 @@
       "board": "Tabelë e bardhë"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} rresht",
+      "other": "{count} rreshta"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} diapozitiv",
+      "other": "{count} diapozitivë"
     },
     "openNamed": "Hap {name}",
     "changed": "Changed {cells}",

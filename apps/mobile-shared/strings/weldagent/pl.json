@@ -166,12 +166,16 @@
       "board": "Tablica"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} wiersz",
+      "few": "{count} wiersze",
+      "many": "{count} wierszy",
+      "other": "{count} wiersza"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} slajd",
+      "few": "{count} slajdy",
+      "many": "{count} slajdów",
+      "other": "{count} slajdu"
     },
     "openNamed": "Otwórz {name}",
     "changed": "Changed {cells}",

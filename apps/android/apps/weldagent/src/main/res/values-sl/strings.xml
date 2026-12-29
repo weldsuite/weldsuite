@@ -185,12 +185,16 @@
     <string name="weldagent_work_open_named">Odpri %1$s</string>
     <string name="weldagent_work_previous">Prejšnja</string>
     <plurals name="weldagent_work_rows">
-        <item quantity="one">%1$d row</item>
-        <item quantity="other">%1$d rows</item>
+        <item quantity="one">%1$d vrstica</item>
+        <item quantity="two">%1$d vrstici</item>
+        <item quantity="few">%1$d vrstice</item>
+        <item quantity="other">%1$d vrstic</item>
     </plurals>
     <plurals name="weldagent_work_slides">
-        <item quantity="one">%1$d slide</item>
-        <item quantity="other">%1$d slides</item>
+        <item quantity="one">%1$d diapozitiv</item>
+        <item quantity="two">%1$d diapozitiva</item>
+        <item quantity="few">%1$d diapozitivi</item>
+        <item quantity="other">%1$d diapozitivov</item>
     </plurals>
     <string name="weldagent_work_step">%1$s of %2$s</string>
 </resources>

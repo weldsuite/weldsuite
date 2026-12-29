@@ -169,12 +169,18 @@
       "board": "Clár bán"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} sraith",
+      "two": "{count} sraith",
+      "few": "{count} sraith",
+      "many": "{count} sraith",
+      "other": "{count} sraith"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} sleamhnán",
+      "two": "{count} shleamhnán",
+      "few": "{count} shleamhnán",
+      "many": "{count} sleamhnán",
+      "other": "{count} sleamhnán"
     },
     "openNamed": "Oscail {name}",
     "changed": "Changed {cells}",

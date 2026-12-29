@@ -160,12 +160,12 @@
       "board": "Табла за цртање"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} ред",
+      "other": "{count} реда"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} слајд",
+      "other": "{count} слајда"
     },
     "openNamed": "Отвори {name}",
     "changed": "Changed {cells}",

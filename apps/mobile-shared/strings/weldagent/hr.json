@@ -163,12 +163,14 @@
       "board": "Bijela ploča"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows"
+      "one": "{count} redak",
+      "few": "{count} retka",
+      "other": "{count} redaka"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides"
+      "one": "{count} slajd",
+      "few": "{count} slajda",
+      "other": "{count} slajdova"
     },
     "openNamed": "Otvori {name}",
     "changed": "Changed {cells}",

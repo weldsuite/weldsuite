@@ -163,14 +163,14 @@
       "board": "Pizarra"
     },
     "rows": {
-      "one": "{count} row",
-      "other": "{count} rows",
-      "many": "{count} rows"
+      "one": "{count} fila",
+      "other": "{count} filas",
+      "many": "{count} filas"
     },
     "slides": {
-      "one": "{count} slide",
-      "other": "{count} slides",
-      "many": "{count} slides"
+      "one": "{count} diapositiva",
+      "other": "{count} diapositivas",
+      "many": "{count} diapositivas"
     },
     "openNamed": "Open {name}",
     "changed": "Changed {cells}",
