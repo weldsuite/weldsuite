@@ -34,7 +34,7 @@ use weldsuite_analytics::catalogue::Polarity;
 use weldsuite_analytics::grouped::{At, Measure, placed};
 use weldsuite_analytics::labels::{name_rows, name_unset};
 use weldsuite_analytics::metric::{Metric, MetricAnswer, MetricQuery, OverviewLayout};
-use weldsuite_analytics::tally::{Placed, Tally, assemble};
+use weldsuite_analytics::tally::{Placed, Tally, assemble, within_zoned};
 use weldsuite_analytics::{
     AccessScope, AnalyticsApp, AnalyticsError, AppContext, Catalogue, CountTally, MetricKind,
     MetricSpec, MetricValue, RatioTally, RowAccess, Via,
@@ -212,17 +212,6 @@ fn filtered<C: ColumnTrait>(query: &MetricQuery<'_>, campaign: C, mailbox: C) ->
         .add_option(named("mailboxId", mailbox))
 }
 
-/// `start <= column < end` over the query's period.
-fn inside(query: &MetricQuery<'_>, column: impl ColumnTrait) -> Condition {
-    let at = |moment: Timestamp| {
-        OffsetDateTime::from_unix_timestamp_nanos(moment.as_nanosecond())
-            .unwrap_or(OffsetDateTime::UNIX_EPOCH)
-    };
-    Condition::all()
-        .add(column.gte(at(query.period.start)))
-        .add(column.lt(at(query.period.end)))
-}
-
 fn message_key(dimension: &str) -> Option<Expr> {
     let column = match dimension {
         "campaign" => messages::Column::CampaignId,
@@ -257,7 +246,7 @@ async fn sent(db: &PgPool, query: &MetricQuery<'_>) -> Counts {
     let find = messages_of(query)
         .filter(messages::Column::Direction.eq("out"))
         .filter(messages::Column::Status.eq("sent"))
-        .filter(inside(query, messages::Column::SentAt));
+        .filter(within_zoned(messages::Column::SentAt, query));
     let at = At::Zoned(r#""reach_messages"."sent_at""#);
     placed(db, query, find, Measure::rows(at, message_key)).await
 }
@@ -268,7 +257,7 @@ async fn replies(db: &PgPool, query: &MetricQuery<'_>, interested: bool) -> Coun
     let mut find = messages_of(query)
         .filter(messages::Column::Direction.eq("in"))
         .filter(messages::Column::Kind.eq("reply"))
-        .filter(inside(query, messages::Column::ReceivedAt));
+        .filter(within_zoned(messages::Column::ReceivedAt, query));
     if interested {
         find = find.filter(messages::Column::Label.is_in(["interested", "meeting_request"]));
     }
@@ -285,7 +274,7 @@ async fn ended(db: &PgPool, query: &MetricQuery<'_>, status: &str) -> Counts {
             enrollments::Column::MailboxId,
         ))
         .filter(enrollments::Column::Status.eq(status))
-        .filter(inside(query, enrollments::Column::UpdatedAt));
+        .filter(within_zoned(enrollments::Column::UpdatedAt, query));
     let at = At::Zoned(r#""reach_enrollments"."updated_at""#);
     placed(db, query, find, Measure::rows(at, enrollment_key)).await
 }

@@ -23,4 +23,11 @@ export const INSIGHT_APPS: readonly InsightApp[] = [
   { app: 'weldreach', apiPrefix: '/api/reach/analytics', analyticsHref: '/weldreach/analytics' },
   { app: 'weldhr', apiPrefix: '/api/weldhr/analytics', analyticsHref: '/weldhr/analytics' },
   { app: 'weldads', apiPrefix: '/api/ads-analytics', analyticsHref: '/weldads/analytics' },
+  { app: 'weldcall', apiPrefix: '/api/call-analytics', analyticsHref: '/weldcall/analytics' },
+  { app: 'weldmeet', apiPrefix: '/api/meet-analytics', analyticsHref: '/weldmeet/analytics' },
+  { app: 'weldcalendar', apiPrefix: '/api/calendar-analytics', analyticsHref: '/weldcalendar/analytics' },
+  { app: 'weldmerge', apiPrefix: '/api/merge/analytics', analyticsHref: '/weldmerge/analytics' },
+  { app: 'weldknow', apiPrefix: '/api/knowledge/analytics', analyticsHref: '/weldknow/analytics' },
+  { app: 'weldchat', apiPrefix: '/api/chat-analytics', analyticsHref: '/weldchat/analytics' },
+  { app: 'welddata', apiPrefix: '/api/welddata/analytics', analyticsHref: '/welddata/analytics' },
 ];

@@ -43,6 +43,20 @@ impl Tally for CountTally {
     }
 }
 
+/// Seconds that add up to whole minutes, rounded once: in the value.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MinutesTally(pub i64);
+
+impl Tally for MinutesTally {
+    fn value(&self) -> MetricValue {
+        MetricValue::count(mean(self.0, 60))
+    }
+
+    fn merged(&self, other: &Self) -> Self {
+        Self(self.0.saturating_add(other.0))
+    }
+}
+
 /// Money per currency, in minor units.
 #[derive(Debug, Clone, Default)]
 pub struct MoneyTally(pub BTreeMap<String, i64>);
@@ -273,6 +287,22 @@ pub fn within<C: ColumnTrait>(
     Condition::all().add(column.gte(start)).add(column.lt(end))
 }
 
+/// [`within`] the query's period, for a `timestamptz`.
+pub fn within_zoned<C: ColumnTrait>(column: C, query: &MetricQuery<'_>) -> Condition {
+    let at = |moment: Timestamp| {
+        OffsetDateTime::from_unix_timestamp_nanos(moment.as_nanosecond())
+            .unwrap_or(OffsetDateTime::UNIX_EPOCH)
+    };
+    Condition::all()
+        .add(column.gte(at(query.period.start)))
+        .add(column.lt(at(query.period.end)))
+}
+
+/// [`within`] the query's period, for a `timestamp` holding UTC.
+pub fn within_period<C: ColumnTrait>(column: C, query: &MetricQuery<'_>) -> Condition {
+    within(column, naive(query.period.start), naive(query.period.end))
+}
+
 /// The first of `columns` that is set falls from `start` to `end`: the
 /// SQL of `coalesce(a, b, c)` in a range, written so each column's index
 /// can serve it.
@@ -340,6 +370,9 @@ mod tests {
             money.value(),
             MetricValue::money(MoneyTotals::single("EUR", 12))
         );
+        // Each half a minute: together one, not two.
+        let minutes = MinutesTally(30).merged(&MinutesTally(30));
+        assert_eq!(minutes.value(), MetricValue::count(1));
         let durations = DurationTally(vec![1]).merged(&DurationTally(vec![3]));
         assert_eq!(durations.value(), MetricValue::durations(vec![1, 3]));
     }

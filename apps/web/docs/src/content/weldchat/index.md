@@ -30,6 +30,7 @@ WeldChat is your workspace's team chat: channels for teams and topics, direct me
 | **Saved items** | Messages you saved for later |
 | **Drafts** | Messages you started but didn't send |
 | **Directories** | Everyone in your workspace, to start a direct message |
+| **Analytics** | How many messages, files and calls there are, per channel |
 
 Next to the sidebar, the conversation list shows your conversations, newest first, with **Filter**, search and **New** above it. Click a conversation to open it beside the list.
 
@@ -46,6 +47,7 @@ When you open WeldChat, it goes back to the page you had open last.
 | [Organise your conversations](/weldchat/organize-your-sidebar) | Filters, sections, activity, drafts, saved items, record chats |
 | [Calls and voice clips](/weldchat/calls-and-clips) | Voice and video calls, clips and transcripts |
 | [Channel settings](/weldchat/channel-settings) | Name, topic, features, slow mode, muting, archiving |
+| [Analytics](/weldchat/analytics) | Messages, files and calls per channel |
 
 ---
 

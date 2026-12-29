@@ -179,6 +179,7 @@ export const navigation = {
       analytics: 'Analyse',    },
     welddata: {
       findLeads: 'Trouver des prospects',
+      analytics: 'Analyse',
     },
     weldpass: {
       passwords: 'Mots de passe',
@@ -243,6 +244,7 @@ export const navigation = {
       releases: 'Versions',
       security: 'Sécurité',
       settings: 'Paramètres',
+      analytics: 'Analyse',
     },
     weldphotos: {
       photos: 'Photos',
@@ -357,11 +359,22 @@ export const navigation = {
       upcoming: 'À venir',
       history: 'Historique',
       people: 'Personnes',
+      analytics: 'Analyse',
+    },
+    weldcalendar: {
+      analytics: 'Analyse',
+    },
+    weldknow: {
+      analytics: 'Analyse',
+    },
+    weldchat: {
+      analytics: 'Analyse',
     },
     weldcall: {
       newCall: 'Nouvel appel',
       history: 'Historique',
       people: 'Personnes',
+      analytics: 'Analyse',
     },
     welddrive: {
       myDrive: 'Mon Drive',

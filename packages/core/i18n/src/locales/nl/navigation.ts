@@ -180,6 +180,7 @@ export const navigation = {
       },
       welddata: {
         findLeads: 'Leads zoeken',
+        analytics: 'Analyse',
       },
       weldpass: {
         passwords: 'Wachtwoorden',
@@ -244,6 +245,7 @@ export const navigation = {
         releases: 'Releases',
         security: 'Beveiliging',
         settings: 'Instellingen',
+        analytics: 'Analyse',
       },
       weldphotos: {
         photos: "Foto's",
@@ -358,11 +360,22 @@ export const navigation = {
         upcoming: 'Aankomend',
         history: 'Geschiedenis',
         people: 'Personen',
+        analytics: 'Analyse',
+      },
+      weldcalendar: {
+        analytics: 'Analyse',
+      },
+      weldknow: {
+        analytics: 'Analyse',
+      },
+      weldchat: {
+        analytics: 'Analyse',
       },
       weldcall: {
         newCall: 'Nieuw gesprek',
         history: 'Geschiedenis',
         people: 'Personen',
+        analytics: 'Analyse',
       },
       welddrive: {
         myDrive: 'Mijn Drive',

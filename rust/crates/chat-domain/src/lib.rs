@@ -11,6 +11,7 @@
 
 pub mod access;
 pub mod agents;
+pub mod analytics;
 pub mod books_records;
 pub mod calls;
 pub mod entity;

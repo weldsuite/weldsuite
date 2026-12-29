@@ -62,6 +62,21 @@ describe('WeldKnow sidebar: the trash', () => {
   });
 });
 
+describe('WeldKnow sidebar: Analytics', () => {
+  const link = () =>
+    renderHook(() => useWeldknowSidebarItems(true))
+      .result.current.menuGroups.flatMap((group) => group.items)
+      .find((item) => item.href === '/weldknow/analytics');
+
+  it('asks for the permission to read the numbers, and is marked on its own page', () => {
+    granted = ['knowledge:read'];
+    pathname = '/weldknow';
+    expect(link()).toMatchObject({ title: 'Analytics', permission: 'weldknow:analytics:read', isActive: false });
+    pathname = '/weldknow/analytics';
+    expect(link()?.isActive).toBe(true);
+  });
+});
+
 describe('WeldKnow sidebar: deleting a page', () => {
   /** Asks to delete `pageId` in the tree and confirms. */
   function Sidebar({ pageId }: Readonly<{ pageId: string }>) {

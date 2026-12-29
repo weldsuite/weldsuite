@@ -15,6 +15,7 @@ export const NON_CHANNEL_SEGMENTS: ReadonlySet<string> = new Set([
   'records',
   'search',
   'thread',
+  'analytics',
 ]);
 
 export interface WeldChatLocation {
@@ -53,8 +54,8 @@ export function parseWeldChatPath(pathname: string | null | undefined): WeldChat
 /**
  * Pages that show the conversation list beside them (WeldMail's message list,
  * for chats): the WeldChat home, a channel, a DM or group DM, and their
- * threads. Activity, Drafts, Saved items, Directories and the record chats
- * page are pages of their own.
+ * threads. Activity, Drafts, Saved items, Directories, Analytics and the record
+ * chats page are pages of their own.
  */
 export function showsConversationList(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

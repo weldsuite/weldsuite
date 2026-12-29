@@ -37,6 +37,7 @@ pub use chat::digest::run_digest_sweep;
 
 mod accounts;
 mod across;
+mod analytics;
 mod chat;
 mod checks;
 mod comments;
@@ -208,6 +209,7 @@ where
     let prs_merge =
         || gate.require([weldsuite_catalogs::permission_keys::MERGE_PULL_REQUESTS_MERGE]);
     Router::new()
+        .nest("/analytics", analytics::routes(gate))
         // Teams
         .route("/teams", get(teams::list).route_layer(teams_read()))
         .route("/teams", post(teams::create).route_layer(teams_manage()))

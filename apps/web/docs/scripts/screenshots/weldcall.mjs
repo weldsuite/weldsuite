@@ -119,7 +119,7 @@ const members = [
   { userId: 'user_tom', name: 'Tom de Boer', email: 'tom@example.com', picture: null, status: 'ACTIVE' },
 ]
 
-const mockRoutes = fixtures([
+export const mockRoutes = fixtures([
   [/^GET \/api\/call-intelligence\/phone-numbers$/, () => ({ success: true, data: numbers })],
   [/^GET \/api\/call-intelligence\/stats$/, () => ({ success: true, data: stats })],
   [/^GET \/api\/calls$/, () => page(calls)],

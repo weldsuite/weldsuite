@@ -60,6 +60,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/welddata' },
           { title: 'Find and save leads', href: '/welddata/find-leads' },
           { title: 'Lists, enrichment and CRM', href: '/welddata/lists-and-enrichment' },
+          { title: 'Analytics', href: '/welddata/analytics' },
         ],
       },
       {
@@ -157,6 +158,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Organise your conversations', href: '/weldchat/organize-your-sidebar' },
           { title: 'Calls and voice clips', href: '/weldchat/calls-and-clips' },
           { title: 'Channel settings', href: '/weldchat/channel-settings' },
+          { title: 'Analytics', href: '/weldchat/analytics' },
         ],
       },
       {
@@ -165,6 +167,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/weldmeet' },
           { title: 'In a meeting', href: '/weldmeet/in-a-meeting' },
           { title: 'Host controls', href: '/weldmeet/host-controls' },
+          { title: 'Analytics', href: '/weldmeet/analytics' },
         ],
       },
       {
@@ -174,6 +177,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Phone numbers', href: '/weldcall/phone-numbers' },
           { title: 'Make calls', href: '/weldcall/make-calls' },
           { title: 'Call history', href: '/weldcall/call-history' },
+          { title: 'Analytics', href: '/weldcall/analytics' },
         ],
       },
       {
@@ -184,6 +188,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Calendars and sharing', href: '/weldcalendar/calendars-and-sharing' },
           { title: 'Tasks in your calendar', href: '/weldcalendar/tasks-in-your-calendar' },
           { title: 'Booking pages', href: '/weldcalendar/booking-pages' },
+          { title: 'Analytics', href: '/weldcalendar/analytics' },
         ],
       },
     ],
@@ -288,6 +293,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/weldknow' },
           { title: 'Write and organize pages', href: '/weldknow/write-pages' },
           { title: 'Teamspaces and members', href: '/weldknow/teamspaces' },
+          { title: 'Analytics', href: '/weldknow/analytics' },
         ],
       },
       {
@@ -423,6 +429,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Issues and cycles', href: '/weldmerge/issues' },
           { title: 'Releases', href: '/weldmerge/releases' },
           { title: 'Security scanning', href: '/weldmerge/security' },
+          { title: 'Analytics', href: '/weldmerge/analytics' },
         ],
       },
       {

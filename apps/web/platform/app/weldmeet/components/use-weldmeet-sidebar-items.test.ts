@@ -14,7 +14,7 @@ describe('meetingIdOfPath', () => {
     expect(meetingIdOfPath('/weldmeet/mtg_1/room')).toBe('mtg_1');
   });
 
-  it.each(['/weldmeet', '/weldmeet/new', '/weldmeet/upcoming', '/weldmeet/history', '/weldmeet/people', '/weldcall/x'])(
+  it.each(['/weldmeet', '/weldmeet/new', '/weldmeet/upcoming', '/weldmeet/history', '/weldmeet/people', '/weldmeet/analytics', '/weldcall/x'])(
     'has none on %s',
     (path) => {
       expect(meetingIdOfPath(path)).toBeNull();

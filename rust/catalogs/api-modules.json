@@ -407,6 +407,7 @@
     "prefixes": [
       "/api/booking-pages",
       "/api/bookings",
+      "/api/calendar-analytics",
       "/api/calendar-events",
       "/api/calendars",
       "/api/working-hours",
@@ -425,6 +426,7 @@
     "devPort": 8810,
     "id": "meet",
     "prefixes": [
+      "/api/meet-analytics",
       "/api/meeting-messages",
       "/api/meeting-sessions",
       "/api/meeting-settings",
@@ -452,6 +454,7 @@
       "/api/channel-members",
       "/api/channels",
       "/api/chat-activity",
+      "/api/chat-analytics",
       "/api/chat-bookmarks",
       "/api/chat-calls",
       "/api/chat-clips",
@@ -479,6 +482,7 @@
     "devPort": 8812,
     "id": "call",
     "prefixes": [
+      "/api/call-analytics",
       "/api/call-intelligence",
       "/api/calls",
       "/api/desk/phone",

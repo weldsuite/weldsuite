@@ -21,7 +21,7 @@ use weldsuite_permissions::{Grants, resolve_effective_permissions};
 
 use super::{ToolContext, ToolError, ToolSpec, effective_agent_permissions};
 
-const APPS: [&str; 9] = [
+const APPS: [&str; 16] = [
     "weldcrm",
     "weldmail",
     "weldstash",
@@ -31,6 +31,13 @@ const APPS: [&str; 9] = [
     "weldreach",
     "weldhr",
     "weldads",
+    "weldcall",
+    "weldmeet",
+    "weldcalendar",
+    "weldmerge",
+    "weldknow",
+    "weldchat",
+    "welddata",
 ];
 
 pub(super) fn specs() -> Vec<ToolSpec> {
@@ -38,7 +45,7 @@ pub(super) fn specs() -> Vec<ToolSpec> {
         ToolSpec {
             id: "analytics.list_metrics",
             name: "list_analytics_metrics",
-            description: "List the business numbers WeldSuite's apps count (WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign, WeldCommerce, WeldReach, WeldHR, WeldAds) that you may read: \
+            description: "List the business numbers WeldSuite's apps count (WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign, WeldCommerce, WeldReach, WeldHR, WeldAds, WeldCall, WeldMeet, WeldCalendar, WeldMerge, WeldKnow, WeldChat, WeldData) that you may read: \
 each metric's id, what it counts, its kind (count, money, ratio, duration), how it can be grouped (by day, week or month, or by a dimension such as owner or warehouse) \
 and filtered. Call it to pick a metric for get_analytics_metric.",
             required_permissions: &["analytics:read"],
