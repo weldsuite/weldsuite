@@ -264,6 +264,16 @@ async fn create_rule(caller: &Caller, state: &BooksState, data: Map<String, Valu
     let Some(entity_id) = resolve_entity_id(caller).await? else {
         return Err(Refusal::bad_request("No accounting entity resolved"));
     };
+    Ok(created(insert_rule(caller, state, &entity_id, data).await?))
+}
+
+/// Store a rule of `entity_id`, with its audit trail and event.
+pub(crate) async fn insert_rule(
+    caller: &Caller,
+    state: &BooksState,
+    entity_id: &str,
+    data: Map<String, Value>,
+) -> Result<Value, DbErr> {
     let stamp = now();
     let id = generate_id("rr");
     // `{ id, entityId, ...data, isActive, matchCount, createdBy, createdAt, updatedAt }`
@@ -283,7 +293,7 @@ async fn create_rule(caller: &Caller, state: &BooksState, data: Map<String, Valu
         caller,
         &caller.db,
         AuditInput {
-            accounting_entity_id: Some(&entity_id),
+            accounting_entity_id: Some(entity_id),
             entity_type: "reconciliation_rule",
             entity_id: &id,
             action: "created",
@@ -293,7 +303,7 @@ async fn create_rule(caller: &Caller, state: &BooksState, data: Map<String, Valu
     .await;
     let rule = Value::Object(rule);
     caller.publish(state, RECONCILIATION_RULE_CREATED, &id, rule.clone());
-    Ok(created(rule))
+    Ok(rule)
 }
 
 // ── PUT|PATCH /:id ──────────────────────────────────────────────────────────

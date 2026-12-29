@@ -122,6 +122,8 @@ import {
   Bug,
   ScrollText,
   ChartNoAxesCombined,
+  Sun,
+  CheckCheck,
 } from 'lucide-react';
 import type { MenuGroupProps, AppLogo } from '@/components/app-sidebar-layout';
 import { HR_DASHBOARD_PERMISSIONS, MY_HR_GROUP_KEY, MY_HR_PATHS } from '@/app/weldhr/access';
@@ -735,9 +737,13 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       const groups = t.navigation.moduleSidebar.groups;
       return [
         {
-          // No heading: Overview and To process head the menu.
+          // No heading: Today, Overview and To process head the menu.
           group: '',
           items: [
+            // Only where the edition has the assistant (`books-assistant`): the route guard, the menu hook and the palette hide them elsewhere.
+            { title: t.weldbooksAssistant.menu.today, href: '/weldbooks/today', icon: Sun },
+            { title: t.weldbooksAssistant.menu.questions, href: '/weldbooks/today/questions', icon: MessageCircleQuestion },
+            { title: t.weldbooksAssistant.menu.done, href: '/weldbooks/today/done', icon: CheckCheck },
             { title: nav.overview, href: '/weldbooks', icon: LayoutDashboard },
             // Only where the edition serves `/api/accounting-todo` (the route guard hides it elsewhere).
             { title: nav.toProcess, href: '/weldbooks/to-process', icon: ListChecks },

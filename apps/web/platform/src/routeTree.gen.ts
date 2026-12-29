@@ -323,6 +323,7 @@ import { Route as WeldbooksSalesTaxIndexRouteImport } from './routes/weldbooks/s
 import { Route as WeldbooksSuppliersIndexRouteImport } from './routes/weldbooks/suppliers/index'
 import { Route as WeldbooksTaxCalendarIndexRouteImport } from './routes/weldbooks/tax-calendar/index'
 import { Route as WeldbooksToProcessIndexRouteImport } from './routes/weldbooks/to-process/index'
+import { Route as WeldbooksTodayIndexRouteImport } from './routes/weldbooks/today/index'
 import { Route as WeldbooksVatIndexRouteImport } from './routes/weldbooks/vat/index'
 import { Route as WeldboundCampaignsIndexRouteImport } from './routes/weldbound/campaigns/index'
 import { Route as WeldboundCampaignsNewRouteImport } from './routes/weldbound/campaigns/new'
@@ -636,6 +637,8 @@ import { Route as WeldbooksSalesTaxNexusIndexRouteImport } from './routes/weldbo
 import { Route as WeldbooksSalesTaxReportsIndexRouteImport } from './routes/weldbooks/sales-tax/reports/index'
 import { Route as WeldbooksSalesTaxReturnsIndexRouteImport } from './routes/weldbooks/sales-tax/returns/index'
 import { Route as WeldbooksTimeUnbilledIndexRouteImport } from './routes/weldbooks/time/unbilled/index'
+import { Route as WeldbooksTodayDoneIndexRouteImport } from './routes/weldbooks/today/done/index'
+import { Route as WeldbooksTodayQuestionsIndexRouteImport } from './routes/weldbooks/today/questions/index'
 import { Route as WeldbooksVatIdIndexRouteImport } from './routes/weldbooks/vat/$id/index'
 import { Route as WeldbooksVatEuKorIndexRouteImport } from './routes/weldbooks/vat/eu-kor/index'
 import { Route as WeldbooksVatOssIndexRouteImport } from './routes/weldbooks/vat/oss/index'
@@ -2472,6 +2475,11 @@ const WeldbooksToProcessIndexRoute = WeldbooksToProcessIndexRouteImport.update({
   path: '/to-process/',
   getParentRoute: () => WeldbooksRouteRoute,
 } as any)
+const WeldbooksTodayIndexRoute = WeldbooksTodayIndexRouteImport.update({
+  id: '/today/',
+  path: '/today/',
+  getParentRoute: () => WeldbooksRouteRoute,
+} as any)
 const WeldbooksVatIndexRoute = WeldbooksVatIndexRouteImport.update({
   id: '/vat/',
   path: '/vat/',
@@ -4218,6 +4226,17 @@ const WeldbooksTimeUnbilledIndexRoute =
     path: '/time/unbilled/',
     getParentRoute: () => WeldbooksRouteRoute,
   } as any)
+const WeldbooksTodayDoneIndexRoute = WeldbooksTodayDoneIndexRouteImport.update({
+  id: '/today/done/',
+  path: '/today/done/',
+  getParentRoute: () => WeldbooksRouteRoute,
+} as any)
+const WeldbooksTodayQuestionsIndexRoute =
+  WeldbooksTodayQuestionsIndexRouteImport.update({
+    id: '/today/questions/',
+    path: '/today/questions/',
+    getParentRoute: () => WeldbooksRouteRoute,
+  } as any)
 const WeldbooksVatIdIndexRoute = WeldbooksVatIdIndexRouteImport.update({
   id: '/vat/$id/',
   path: '/vat/$id/',
@@ -5885,6 +5904,7 @@ export interface FileRoutesByFullPath {
   '/weldbooks/suppliers/': typeof WeldbooksSuppliersIndexRoute
   '/weldbooks/tax-calendar/': typeof WeldbooksTaxCalendarIndexRoute
   '/weldbooks/to-process/': typeof WeldbooksToProcessIndexRoute
+  '/weldbooks/today/': typeof WeldbooksTodayIndexRoute
   '/weldbooks/vat/': typeof WeldbooksVatIndexRoute
   '/weldbound/campaigns/': typeof WeldboundCampaignsIndexRoute
   '/weldbound/contacts/': typeof WeldboundContactsIndexRoute
@@ -6181,6 +6201,8 @@ export interface FileRoutesByFullPath {
   '/weldbooks/sales-tax/reports/': typeof WeldbooksSalesTaxReportsIndexRoute
   '/weldbooks/sales-tax/returns/': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled/': typeof WeldbooksTimeUnbilledIndexRoute
+  '/weldbooks/today/done/': typeof WeldbooksTodayDoneIndexRoute
+  '/weldbooks/today/questions/': typeof WeldbooksTodayQuestionsIndexRoute
   '/weldbooks/vat/$id/': typeof WeldbooksVatIdIndexRoute
   '/weldbooks/vat/eu-kor/': typeof WeldbooksVatEuKorIndexRoute
   '/weldbooks/vat/oss/': typeof WeldbooksVatOssIndexRoute
@@ -6659,6 +6681,7 @@ export interface FileRoutesByTo {
   '/weldbooks/suppliers': typeof WeldbooksSuppliersIndexRoute
   '/weldbooks/tax-calendar': typeof WeldbooksTaxCalendarIndexRoute
   '/weldbooks/to-process': typeof WeldbooksToProcessIndexRoute
+  '/weldbooks/today': typeof WeldbooksTodayIndexRoute
   '/weldbooks/vat': typeof WeldbooksVatIndexRoute
   '/weldbound/campaigns': typeof WeldboundCampaignsIndexRoute
   '/weldbound/contacts': typeof WeldboundContactsIndexRoute
@@ -6948,6 +6971,8 @@ export interface FileRoutesByTo {
   '/weldbooks/sales-tax/reports': typeof WeldbooksSalesTaxReportsIndexRoute
   '/weldbooks/sales-tax/returns': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled': typeof WeldbooksTimeUnbilledIndexRoute
+  '/weldbooks/today/done': typeof WeldbooksTodayDoneIndexRoute
+  '/weldbooks/today/questions': typeof WeldbooksTodayQuestionsIndexRoute
   '/weldbooks/vat/$id': typeof WeldbooksVatIdIndexRoute
   '/weldbooks/vat/eu-kor': typeof WeldbooksVatEuKorIndexRoute
   '/weldbooks/vat/oss': typeof WeldbooksVatOssIndexRoute
@@ -7504,6 +7529,7 @@ export interface FileRoutesById {
   '/weldbooks/suppliers/': typeof WeldbooksSuppliersIndexRoute
   '/weldbooks/tax-calendar/': typeof WeldbooksTaxCalendarIndexRoute
   '/weldbooks/to-process/': typeof WeldbooksToProcessIndexRoute
+  '/weldbooks/today/': typeof WeldbooksTodayIndexRoute
   '/weldbooks/vat/': typeof WeldbooksVatIndexRoute
   '/weldbound/campaigns/': typeof WeldboundCampaignsIndexRoute
   '/weldbound/contacts/': typeof WeldboundContactsIndexRoute
@@ -7800,6 +7826,8 @@ export interface FileRoutesById {
   '/weldbooks/sales-tax/reports/': typeof WeldbooksSalesTaxReportsIndexRoute
   '/weldbooks/sales-tax/returns/': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled/': typeof WeldbooksTimeUnbilledIndexRoute
+  '/weldbooks/today/done/': typeof WeldbooksTodayDoneIndexRoute
+  '/weldbooks/today/questions/': typeof WeldbooksTodayQuestionsIndexRoute
   '/weldbooks/vat/$id/': typeof WeldbooksVatIdIndexRoute
   '/weldbooks/vat/eu-kor/': typeof WeldbooksVatEuKorIndexRoute
   '/weldbooks/vat/oss/': typeof WeldbooksVatOssIndexRoute
@@ -8358,6 +8386,7 @@ export interface FileRouteTypes {
     | '/weldbooks/suppliers/'
     | '/weldbooks/tax-calendar/'
     | '/weldbooks/to-process/'
+    | '/weldbooks/today/'
     | '/weldbooks/vat/'
     | '/weldbound/campaigns/'
     | '/weldbound/contacts/'
@@ -8654,6 +8683,8 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/reports/'
     | '/weldbooks/sales-tax/returns/'
     | '/weldbooks/time/unbilled/'
+    | '/weldbooks/today/done/'
+    | '/weldbooks/today/questions/'
     | '/weldbooks/vat/$id/'
     | '/weldbooks/vat/eu-kor/'
     | '/weldbooks/vat/oss/'
@@ -9132,6 +9163,7 @@ export interface FileRouteTypes {
     | '/weldbooks/suppliers'
     | '/weldbooks/tax-calendar'
     | '/weldbooks/to-process'
+    | '/weldbooks/today'
     | '/weldbooks/vat'
     | '/weldbound/campaigns'
     | '/weldbound/contacts'
@@ -9421,6 +9453,8 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/reports'
     | '/weldbooks/sales-tax/returns'
     | '/weldbooks/time/unbilled'
+    | '/weldbooks/today/done'
+    | '/weldbooks/today/questions'
     | '/weldbooks/vat/$id'
     | '/weldbooks/vat/eu-kor'
     | '/weldbooks/vat/oss'
@@ -9976,6 +10010,7 @@ export interface FileRouteTypes {
     | '/weldbooks/suppliers/'
     | '/weldbooks/tax-calendar/'
     | '/weldbooks/to-process/'
+    | '/weldbooks/today/'
     | '/weldbooks/vat/'
     | '/weldbound/campaigns/'
     | '/weldbound/contacts/'
@@ -10272,6 +10307,8 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/reports/'
     | '/weldbooks/sales-tax/returns/'
     | '/weldbooks/time/unbilled/'
+    | '/weldbooks/today/done/'
+    | '/weldbooks/today/questions/'
     | '/weldbooks/vat/$id/'
     | '/weldbooks/vat/eu-kor/'
     | '/weldbooks/vat/oss/'
@@ -12780,6 +12817,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldbooksToProcessIndexRouteImport
       parentRoute: typeof WeldbooksRouteRoute
     }
+    '/weldbooks/today/': {
+      id: '/weldbooks/today/'
+      path: '/today'
+      fullPath: '/weldbooks/today/'
+      preLoaderRoute: typeof WeldbooksTodayIndexRouteImport
+      parentRoute: typeof WeldbooksRouteRoute
+    }
     '/weldbooks/vat/': {
       id: '/weldbooks/vat/'
       path: '/vat'
@@ -14971,6 +15015,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldbooksTimeUnbilledIndexRouteImport
       parentRoute: typeof WeldbooksRouteRoute
     }
+    '/weldbooks/today/done/': {
+      id: '/weldbooks/today/done/'
+      path: '/today/done'
+      fullPath: '/weldbooks/today/done/'
+      preLoaderRoute: typeof WeldbooksTodayDoneIndexRouteImport
+      parentRoute: typeof WeldbooksRouteRoute
+    }
+    '/weldbooks/today/questions/': {
+      id: '/weldbooks/today/questions/'
+      path: '/today/questions'
+      fullPath: '/weldbooks/today/questions/'
+      preLoaderRoute: typeof WeldbooksTodayQuestionsIndexRouteImport
+      parentRoute: typeof WeldbooksRouteRoute
+    }
     '/weldbooks/vat/$id/': {
       id: '/weldbooks/vat/$id/'
       path: '/vat/$id'
@@ -16928,6 +16986,7 @@ interface WeldbooksRouteRouteChildren {
   WeldbooksSuppliersIndexRoute: typeof WeldbooksSuppliersIndexRoute
   WeldbooksTaxCalendarIndexRoute: typeof WeldbooksTaxCalendarIndexRoute
   WeldbooksToProcessIndexRoute: typeof WeldbooksToProcessIndexRoute
+  WeldbooksTodayIndexRoute: typeof WeldbooksTodayIndexRoute
   WeldbooksVatIndexRoute: typeof WeldbooksVatIndexRoute
   WeldbooksAccountsIdIndexRoute: typeof WeldbooksAccountsIdIndexRoute
   WeldbooksAccountsAddIndexRoute: typeof WeldbooksAccountsAddIndexRoute
@@ -16982,6 +17041,8 @@ interface WeldbooksRouteRouteChildren {
   WeldbooksSalesTaxReportsIndexRoute: typeof WeldbooksSalesTaxReportsIndexRoute
   WeldbooksSalesTaxReturnsIndexRoute: typeof WeldbooksSalesTaxReturnsIndexRoute
   WeldbooksTimeUnbilledIndexRoute: typeof WeldbooksTimeUnbilledIndexRoute
+  WeldbooksTodayDoneIndexRoute: typeof WeldbooksTodayDoneIndexRoute
+  WeldbooksTodayQuestionsIndexRoute: typeof WeldbooksTodayQuestionsIndexRoute
   WeldbooksVatIdIndexRoute: typeof WeldbooksVatIdIndexRoute
   WeldbooksVatEuKorIndexRoute: typeof WeldbooksVatEuKorIndexRoute
   WeldbooksVatOssIndexRoute: typeof WeldbooksVatOssIndexRoute
@@ -17036,6 +17097,7 @@ const WeldbooksRouteRouteChildren: WeldbooksRouteRouteChildren = {
   WeldbooksSuppliersIndexRoute: WeldbooksSuppliersIndexRoute,
   WeldbooksTaxCalendarIndexRoute: WeldbooksTaxCalendarIndexRoute,
   WeldbooksToProcessIndexRoute: WeldbooksToProcessIndexRoute,
+  WeldbooksTodayIndexRoute: WeldbooksTodayIndexRoute,
   WeldbooksVatIndexRoute: WeldbooksVatIndexRoute,
   WeldbooksAccountsIdIndexRoute: WeldbooksAccountsIdIndexRoute,
   WeldbooksAccountsAddIndexRoute: WeldbooksAccountsAddIndexRoute,
@@ -17103,6 +17165,8 @@ const WeldbooksRouteRouteChildren: WeldbooksRouteRouteChildren = {
   WeldbooksSalesTaxReportsIndexRoute: WeldbooksSalesTaxReportsIndexRoute,
   WeldbooksSalesTaxReturnsIndexRoute: WeldbooksSalesTaxReturnsIndexRoute,
   WeldbooksTimeUnbilledIndexRoute: WeldbooksTimeUnbilledIndexRoute,
+  WeldbooksTodayDoneIndexRoute: WeldbooksTodayDoneIndexRoute,
+  WeldbooksTodayQuestionsIndexRoute: WeldbooksTodayQuestionsIndexRoute,
   WeldbooksVatIdIndexRoute: WeldbooksVatIdIndexRoute,
   WeldbooksVatEuKorIndexRoute: WeldbooksVatEuKorIndexRoute,
   WeldbooksVatOssIndexRoute: WeldbooksVatOssIndexRoute,

@@ -45,6 +45,7 @@ The WeldBooks sidebar starts with the entity you work in. Click its name to swit
 
 | Menu | What is in it |
 | --- | --- |
+| **Today**, **Questions for you**, **Done for you** | What needs you now, payments to answer, and what was booked without asking. See [Today and questions](/weldbooks/today). |
 | **Overview** | Today's figures, charts you can arrange, what is due this week |
 | **To process** | Everything that needs a person: bank lines, documents, bills, overdue invoices |
 | **Sales** | **Invoices** (credit notes are a filter here), **Quotes**, **Unbilled time**, **Recurring** |

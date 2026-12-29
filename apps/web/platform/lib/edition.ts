@@ -107,6 +107,8 @@ export const EDITION_FEATURES = [
   'payroll-digipoort',
   /** WeldBooks document OCR (`POST /api/accounting-documents/:id/process`, Workers AI). */
   'books-ocr',
+  /** WeldBooks' assistant reading a payment nobody knows and the person's own words (`POST /api/accounting-assistant/questions/:id/think`). */
+  'books-assistant-ai',
   /**
    * WeldCall recordings of calls on carrier numbers (LiveKit Egress into the
    * private bucket). Unavailable where the server has no recorder: a number on
@@ -422,6 +424,13 @@ export const EDITION_FEATURES = [
    * marks on bookings.
    */
   'books-questions',
+  /**
+   * WeldBooks "AI first" (`/api/accounting-assistant`,
+   * `/api/accounting-settings/assistant`): Today, the questions about bank
+   * lines answered one at a time, what was booked without asking, and what the
+   * assistant may do.
+   */
+  'books-assistant',
   /**
    * WeldForms on a workspace's own domains (`/api/forms/domains`): form links
    * on forms.acme.com, with a certificate from the install's cert-manager.

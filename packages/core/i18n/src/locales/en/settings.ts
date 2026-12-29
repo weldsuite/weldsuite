@@ -4793,6 +4793,7 @@ export const settings = {
           board: 'WeldBoard',
           connect: 'WeldConnect',
           'books-ocr': 'WeldBooks document reading',
+          books: 'WeldBooks questions and invoices in your own words',
           files: 'Files',
           data: 'WeldData',
           search: 'Search',

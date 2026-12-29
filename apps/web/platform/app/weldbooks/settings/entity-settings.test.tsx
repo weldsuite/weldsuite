@@ -30,6 +30,7 @@ vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => mocks.processing }))
 vi.mock('./components/entity-inbox-card', () => ({
   EntityInboxCard: ({ entityId }: { entityId: string }) => <div data-testid="entity-inbox-card">{entityId}</div>,
 }));
+vi.mock('./components/assistant-card', () => ({ AssistantCard: () => <div data-testid="assistant-settings-card" /> }));
 vi.mock('./components/differences-card', () => ({ DifferencesCard: () => <div data-testid="differences-card" /> }));
 vi.mock('./components/email-templates-card', () => ({ EmailTemplatesCard: () => <div data-testid="email-templates-card" /> }));
 vi.mock('./components/reminders-card', () => ({ RemindersCard: () => <div data-testid="reminders-settings-card" /> }));

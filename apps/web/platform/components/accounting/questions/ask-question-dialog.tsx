@@ -47,6 +47,8 @@ export interface AskQuestionDialogProps {
   recordId: string;
   /** The text the form starts with ("What was this payment?"). */
   defaultText?: string;
+  /** Start at "Choose people" instead of the accountants. */
+  choosePeople?: boolean;
   onAsked?: (question: AskedQuestion) => void;
 }
 
@@ -56,7 +58,7 @@ interface Member {
 }
 
 /** The members a question can be asked to, by name. */
-function useAskableMembers(enabled: boolean): Member[] {
+export function useAskableMembers(enabled: boolean): Member[] {
   const { data } = useWorkspaceMembers();
   return useMemo(() => {
     if (!enabled) return [];
@@ -78,6 +80,7 @@ export function AskQuestionDialog({
   recordType,
   recordId,
   defaultText = '',
+  choosePeople = false,
   onAsked,
 }: Readonly<AskQuestionDialogProps>) {
   const { t } = useI18n();
@@ -102,7 +105,10 @@ export function AskQuestionDialog({
     [ta],
   );
 
-  const defaults = useMemo<AskValues>(() => ({ text: defaultText, who: 'accountants', askedTo: [] }), [defaultText]);
+  const defaults = useMemo<AskValues>(
+    () => ({ text: defaultText, who: choosePeople ? 'choose' : 'accountants', askedTo: [] }),
+    [defaultText, choosePeople],
+  );
   const {
     control,
     register,

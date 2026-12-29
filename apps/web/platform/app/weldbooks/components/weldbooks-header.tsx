@@ -102,6 +102,8 @@ export function WeldbooksHeader({
     dimensions: nav.dimensions,
     'received-nfe': nav.receivedNfe,
     'to-process': t.weldbooksConnected.todo.title,
+    today: t.weldbooksAssistant.menu.today,
+    done: t.weldbooksAssistant.menu.done,
     process: t.weldbooksConnected.processing.tabs.toProcess,
     builder: th.builder,
     'invoice-templates': th.invoiceTemplates,
@@ -114,6 +116,12 @@ export function WeldbooksHeader({
     return segment
       .replace(/-/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  /** "Questions" under Today are the assistant's, not the accountant's list of the same address part. */
+  function pageLabel(parts: readonly string[], index: number, isId: boolean): string {
+    if (parts[index - 1] === 'today' && parts[index] === 'questions') return t.weldbooksAssistant.menu.questions;
+    return labelFor(isId ? (parts[index - 1] ?? parts[index]) : parts[index]);
   }
 
   // Build breadcrumbs from the URL — same pattern as CommerceHeader.
@@ -136,7 +144,7 @@ export function WeldbooksHeader({
     // human-readable segment names in the trail.
     if (isId && !isLast) continue;
 
-    const label = isId ? labelFor(parts[i - 1] ?? part) : labelFor(part);
+    const label = pageLabel(parts, i, isId);
 
     if (isLast || isId || PATHS_WITHOUT_PAGE.has(href)) {
       segments.push({ label: isId ? th.detail : label });

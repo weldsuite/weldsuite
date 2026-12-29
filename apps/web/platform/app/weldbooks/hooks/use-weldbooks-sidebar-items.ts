@@ -10,6 +10,9 @@ import { isWeldbooksHrefVisible, WELDBOOKS_TAX_HREF } from '@/lib/weldbooks/juri
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 
 const OVERVIEW_HREF = '/weldbooks';
+/** The figures: Overview leads here where `/weldbooks` itself opens Today (`books-assistant`). */
+const DASHBOARD_HREF = '/weldbooks/dashboard';
+const TODAY_HREF = '/weldbooks/today';
 const TAX_HREF = WELDBOOKS_TAX_HREF;
 const CONTACTS_HREF = '/weldbooks/contacts';
 const CUSTOMERS_HREF = '/weldbooks/customers';
@@ -109,6 +112,8 @@ function isContactsPath(pathname: string): boolean {
  *   entries (an owner of the business, not their bookkeeper) until they open it;
  *   the choice is remembered in the browser. A collapsed group keeps the item
  *   of the page they are on;
+ * - Today, Questions for you and Done for you are shown only where the edition has the assistant
+ *   (`books-assistant`); `/weldbooks` opens Today there, so Overview leads to the dashboard itself;
  * - Questions (under Accountant) is shown only where the edition has them (`books-questions`);
  * - where the edition has the processing view (`books-bank-processing`) the
  *   Transactions item opens it, and the separate reconciliation item goes;
@@ -136,6 +141,7 @@ export function useWeldbooksSidebarItems(enabled: boolean) {
   const bankLines = todo?.kinds.bank_lines?.count ?? 0;
   const processing = isFeatureAvailable('books-bank-processing');
   const questions = isFeatureAvailable('books-questions');
+  const assistant = isFeatureAvailable('books-assistant');
 
   const { can } = usePermissions();
   const accountant = can(ACCOUNTANT_PERMISSION);
@@ -162,9 +168,11 @@ export function useWeldbooksSidebarItems(enabled: boolean) {
               (item) =>
                 visible(item.href) &&
                 !(processing && item.href === RECONCILIATION_HREF) &&
-                !(item.href === QUESTIONS_HREF && !questions),
+                !(item.href === QUESTIONS_HREF && !questions) &&
+                !(isUnder(item.href, TODAY_HREF) && !assistant),
             )
             .map((item) => {
+              if (item.href === OVERVIEW_HREF && assistant) return { ...item, href: DASHBOARD_HREF };
               if (item.href === TAX_HREF) return { ...item, title: nav.taxNav[terminology.tax] };
               if (item.href === CONTACTS_HREF) return { ...item, isActive: contactsActive };
               if (item.href === TO_PROCESS_HREF) return { ...item, ...counted(total, menuCopy.toProcessBadge) };
@@ -207,6 +215,7 @@ export function useWeldbooksSidebarItems(enabled: boolean) {
       bankLines,
       processing,
       questions,
+      assistant,
       pathname,
       t,
       accountantCollapsed,

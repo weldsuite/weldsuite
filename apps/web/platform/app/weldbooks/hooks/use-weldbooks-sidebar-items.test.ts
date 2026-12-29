@@ -25,7 +25,7 @@ vi.mock('@/lib/router', () => ({
   useSearchParams: () => new URLSearchParams(route.search),
 }));
 
-const access = vi.hoisted(() => ({ accountant: true, processing: false, quotes: false, timeBilling: false, questions: false }));
+const access = vi.hoisted(() => ({ accountant: true, processing: false, quotes: false, timeBilling: false, questions: false, assistant: false }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => (permission === 'journal:create' ? access.accountant : true) }),
 }));
@@ -35,7 +35,8 @@ vi.mock('@/lib/edition', async (importOriginal) => ({
     (feature === 'books-bank-processing' && access.processing) ||
     (feature === 'books-quotes' && access.quotes) ||
     (feature === 'books-time-billing' && access.timeBilling) ||
-    (feature === 'books-questions' && access.questions),
+    (feature === 'books-questions' && access.questions) ||
+    (feature === 'books-assistant' && access.assistant),
 }));
 
 const todo = vi.hoisted(() => ({ summary: undefined as unknown, enabledSeen: [] as boolean[] }));
@@ -183,6 +184,22 @@ describe('the owner-first menu', () => {
       ['Overview', '/weldbooks'],
       ['To process', '/weldbooks/to-process'],
     ]);
+  });
+
+  it('starts with Today and the questions where the edition has the assistant; Overview is the dashboard', () => {
+    access.assistant = true;
+    try {
+      const [first] = adjust();
+      expect(first?.items.map((i) => [i.title, i.href])).toEqual([
+        ['Today', '/weldbooks/today'],
+        ['Questions for you', '/weldbooks/today/questions'],
+        ['Done for you', '/weldbooks/today/done'],
+        ['Overview', '/weldbooks/dashboard'],
+        ['To process', '/weldbooks/to-process'],
+      ]);
+    } finally {
+      access.assistant = false;
+    }
   });
 
   it('names the purchases and bank items in the owner words', () => {

@@ -134,6 +134,8 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   ['/weldbooks/time', { modules: ['books'], feature: 'books-time-billing' }],
   // WeldBooks' questions list (questions to the accountant, ADR BOOKS-015) is built only in Rust.
   ['/weldbooks/questions', { modules: ['books'], feature: 'books-questions' }],
+  // WeldBooks' Today, Questions for you and Done for you are built only in Rust.
+  ['/weldbooks/today', { modules: ['books'], feature: 'books-assistant' }],
   // WeldPass's settings (the offline copy and its devices) exist only on the Rust backend (ADR PASS-010).
   ['/settings/apps/weldpass', { modules: ['pass'], feature: 'weldpass-offline' }],
 ];

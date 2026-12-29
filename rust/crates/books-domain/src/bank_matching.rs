@@ -23,6 +23,7 @@ use weldsuite_schema::tenant::{
     payments,
 };
 
+use crate::assistant::{AssistantSettings, Task};
 use crate::bank_categorize::{Categorize, categorize};
 use crate::document_posting::{owned, text, update_with_entry};
 use crate::entity_context::resolve_entity_base_currency;
@@ -1899,16 +1900,28 @@ const AUTO_RECONCILE_LINES: u64 = 1000;
 /// match at 0.8 or more is recorded, one that can't be posted stays a
 /// suggestion; a line without one that a reconciliation rule matches is
 /// categorized to the rule's account, and the rule's match count goes up.
+///
+/// Lines that arrive (`user_id` is `None`) are only booked by the tasks the
+/// entity lets the assistant do alone (`crate::assistant`); the rest stay
+/// suggestions. A person who runs it has said yes to all of it.
 pub async fn auto_reconcile_batch(
     db: &PgPool,
     http: Option<&OutboundHttp>,
     bank_account_id: &str,
     user_id: Option<&str>,
 ) -> Result<(usize, Vec<AutoResult>), DbErr> {
+    // A line a person took back is theirs: only a person's run looks at it.
+    let theirs = match user_id {
+        Some(_) => Condition::all(),
+        None => Condition::any()
+            .add(bank_transactions::Column::ReconciliationType.is_null())
+            .add(bank_transactions::Column::ReconciliationType.ne(crate::bank_processing::UNDONE)),
+    };
     let lines = rows(
         db,
         bank_transactions::Entity::find()
             .filter(bank_transactions::Column::BankAccountId.eq(bank_account_id))
+            .filter(theirs)
             .filter(bank_transactions::Column::Status.eq("unreconciled"))
             .filter(bank_transactions::Column::DeletedAt.is_null())
             .order_by_desc(bank_transactions::Column::CreatedAt)
@@ -1942,9 +1955,18 @@ pub async fn auto_reconcile_batch(
                 crate::bank_processing::AutoContext::default()
             }
         };
+    let settings = match user_id {
+        Some(_) => AssistantSettings::default(),
+        None => AssistantSettings::of(
+            crate::entity_settings::load(db, text(first, "entityId").unwrap_or_default())
+                .await?
+                .as_ref(),
+        ),
+    };
     for txn in &lines {
-        if let Some(applied) =
-            crate::bank_processing::auto_transfer(db, txn, &context, user_id).await
+        if settings.does_alone(Task::Transfers)
+            && let Some(applied) =
+                crate::bank_processing::auto_transfer(db, txn, &context, user_id).await
         {
             count += 1;
             results.push(AutoResult {
@@ -1955,19 +1977,23 @@ pub async fn auto_reconcile_batch(
             continue;
         }
         let suggestions = find_matches(db, txn, Some(&pool)).await?;
-        let applied =
-            match auto_match_document(db, http, txn, suggestions.first(), &mut pool, user_id).await
-            {
-                Some(applied) => Some(applied),
-                None => {
-                    match crate::bank_processing::auto_tax_authority(db, txn, &context, user_id)
-                        .await
-                    {
-                        Some(applied) => Some(applied),
-                        None => auto_apply_rule(db, txn, &suggestions, &pool, user_id).await,
-                    }
-                }
-            };
+        let mut applied = None;
+        if settings.does_alone(Task::MatchDocuments) {
+            applied =
+                auto_match_document(db, http, txn, suggestions.first(), &mut pool, user_id).await;
+        }
+        if applied.is_none() && settings.does_alone(Task::TaxPayments) {
+            applied = crate::bank_processing::auto_tax_authority(db, txn, &context, user_id).await;
+        }
+        // A document that clearly fits but waits for a person's yes keeps the
+        // line: a rule must not book it another way meanwhile.
+        let waits_for_a_document = !settings.does_alone(Task::MatchDocuments)
+            && suggestions.first().is_some_and(|best| {
+                best.confidence >= 0.8 && matches!(best.kind, "invoice" | "bill" | "payment")
+            });
+        if applied.is_none() && !waits_for_a_document && settings.does_alone(Task::ApplyRules) {
+            applied = auto_apply_rule(db, txn, &suggestions, &pool, user_id).await;
+        }
         if applied.is_some() {
             count += 1;
         }
