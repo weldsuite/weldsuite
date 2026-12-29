@@ -2120,8 +2120,9 @@ export default function TimesheetPage() {
         const roundTo = Number.parseInt(timerRoundTo);
         const rounded = Math.max(roundTo, Math.round(durationMinutes / roundTo) * roundTo);
         if (rounded !== durationMinutes) {
-          durationMinutes = rounded;
-          await timeEntriesApi.update(projectId, entry.id, { durationMinutes: rounded });
+          const result = await timeEntriesApi.update(projectId, entry.id, { durationMinutes: rounded });
+          // Say what was logged: the time as it ran when the rounding was refused.
+          if (result.success) durationMinutes = rounded;
         }
       }
 
