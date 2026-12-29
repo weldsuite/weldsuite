@@ -1985,7 +1985,14 @@ export default function TimesheetPage() {
         endTime: combineDateAndTime(submitDate, newEntryEndTime, endsNextDay(entryTimes) ? 1 : 0),
       };
       const result = editingEntryId
-        ? await timeEntriesApi.update(projectId, editingEntryId, payload)
+        ? await timeEntriesApi.update(projectId, editingEntryId, {
+            ...payload,
+            // `null`, not `undefined`: JSON drops that, and the old value stayed.
+            taskId: payload.taskId ?? null,
+            description: payload.description ?? null,
+            startTime: payload.startTime ?? null,
+            endTime: payload.endTime ?? null,
+          })
         : await timeEntriesApi.create(projectId, payload);
 
       if (result.success) {

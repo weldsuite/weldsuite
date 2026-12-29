@@ -89,12 +89,14 @@ export function buildBankAccountPayload(
   values: BankAccountFormValues,
   options: { isUs: boolean; isEdit: boolean },
 ): SaveBankAccountInput {
+  // Editing: '' (not undefined, which JSON drops) is what clears an emptied field.
+  const blank = options.isEdit ? '' : undefined;
   const base: SaveBankAccountInput = {
     name: values.name.trim(),
-    iban: values.iban || undefined,
-    bic: values.bic || undefined,
-    bankName: values.bankName.trim() || undefined,
-    accountHolderName: values.accountHolderName.trim() || undefined,
+    iban: values.iban || blank,
+    bic: values.bic || blank,
+    bankName: values.bankName.trim() || blank,
+    accountHolderName: values.accountHolderName.trim() || blank,
     currency: values.currency,
     isDefault: values.isDefault,
     autoReconcile: values.autoReconcile,

@@ -109,9 +109,10 @@ export function SavedReplyEditor({ open, onOpenChange, editingItem }: Readonly<S
           name: data.name,
           content: data.content,
           subject: data.subject || undefined,
-          category: data.category || undefined,
+          // '' clears it; `undefined` is dropped by JSON and kept the old one.
+          category: data.category ?? '',
           scope: data.scope,
-          shortcut: data.shortcut || undefined,
+          shortcut: data.shortcut ?? '',
         });
         toast.success(t.helpdesk.ticketTypesSettings.savedReplyUpdated);
       } else {

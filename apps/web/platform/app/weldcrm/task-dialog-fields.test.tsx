@@ -81,6 +81,17 @@ describe('TaskDialog properties', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Write the launch post', status: 'doing', priority: 'high', duration: 25 }));
   });
 
+  it('sends a duration that an edit clears', async () => {
+    const user = userEvent.setup();
+    const editingTask = { id: 'task_1', title: 'Call Ada', status: 'todo', duration: 30 } as unknown as Props['editingTask'];
+    const { onUpdate } = renderDialog({ editingTask });
+
+    await pick(user, /^Duration/, 'None');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onUpdate).toHaveBeenCalledWith('task_1', expect.objectContaining({ duration: null }));
+  });
+
   it('closes the due date calendar once a day is picked, so Create is reachable', async () => {
     const user = userEvent.setup();
     const { onSave } = renderDialog();
