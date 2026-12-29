@@ -207,7 +207,7 @@ export default function AssistantQuestionsPage() {
 
   if (!isBooksAssistantAvailable()) return <EditionUnavailablePage />;
 
-  const others = data ? Math.max(0, data.total - data.mine) : 0;
+  const others = data?.others ?? 0;
   const steps: LeadSteps = {
     index,
     total: visit.open.length,

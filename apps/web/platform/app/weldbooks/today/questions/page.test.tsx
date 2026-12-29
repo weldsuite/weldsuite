@@ -37,7 +37,7 @@ vi.mock('@/hooks/queries/use-weldbooks-assistant-queries', () => ({
   isBooksAssistantAvailable: () => env.available,
   isBooksAssistantAiAvailable: () => true,
   useAssistantQuestions: () => ({
-    data: { questions: env.questions, total: env.questions.length + env.others, mine: env.questions.length, more: false },
+    data: { questions: env.questions, total: env.questions.length + env.others, mine: env.questions.length, others: env.others, more: false },
     isError: false,
     refetch: vi.fn(),
   }),

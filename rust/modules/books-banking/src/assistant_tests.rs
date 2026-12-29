@@ -241,6 +241,7 @@ async fn a_question_goes_to_who_it_is_for_and_then_to_who_keeps_the_books() {
 
     let mine = asked(&world.caller(&entity).with_query("mine=true")).await;
     assert_eq!(mine["mine"], 1);
+    assert_eq!(mine["others"], 1);
     assert_eq!(mine["questions"][0]["id"], json!(went_out));
     let keeper = || with(world.caller(&entity), &["accounts:update"]).with_query("mine=true");
     assert_eq!(asked(&keeper()).await["mine"], 1);

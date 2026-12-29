@@ -397,7 +397,7 @@ pub(crate) async fn questions(caller: &Caller) -> Reply {
     )?;
     if lines.is_empty() {
         return Ok(ok(
-            json!({ "questions": [], "total": 0, "mine": 0, "more": false }),
+            json!({ "questions": [], "total": 0, "mine": 0, "others": 0, "more": false }),
         ));
     }
     let settings = AssistantSettings::of(
@@ -529,6 +529,8 @@ pub(crate) async fn questions(caller: &Caller) -> Reply {
         "questions": out,
         "total": total,
         "mine": mine_count,
+        // Of the lines looked at: which of the older ones are the caller's is not known.
+        "others": lines.len() - mine_count,
         "more": total > LINES,
     })))
 }

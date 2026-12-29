@@ -79,8 +79,10 @@ export interface AssistantQuestions {
   questions: AssistantQuestion[];
   /** Every bank line still to book. */
   total: number;
-  /** How many of those the caller is asked about. */
+  /** How many of the lines looked at the caller is asked about. */
   mine: number;
+  /** How many of them only colleagues are asked about. */
+  others: number;
   /** More lines wait than one request looks at. */
   more: boolean;
 }
