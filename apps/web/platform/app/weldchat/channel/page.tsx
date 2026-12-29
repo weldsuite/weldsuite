@@ -74,6 +74,37 @@ function listedChannel(queryClient: QueryClient, channelId: string): ChannelWith
   return undefined;
 }
 
+/** The open conversation and, for a DM, whom it is with. */
+function useOpenConversation(channelId: string, currentUserId: string | null | undefined) {
+  const { data, isLoading, error, refetch } = useChannel(channelId);
+  const queryClient = useQueryClient();
+
+  // Deleted while open (here or by someone else): the query keeps its last good
+  // data, which would leave the header, list and composer up, polling and
+  // sending into a channel that no longer exists. Show it as not found instead.
+  const isGone = isChannelGoneError(error);
+  // Until it has loaded, the row the conversation list already has.
+  const loaded = data?.data ?? (isLoading ? listedChannel(queryClient, channelId) : undefined);
+  const channel = useMemo(
+    () => (loaded && !isGone ? withOtherMembers(loaded, currentUserId) : undefined),
+    [loaded, isGone, currentUserId],
+  );
+  const isDirect = channel?.type === 'dm' || channel?.type === 'group';
+  const others = channel?.otherMembers ?? [];
+  const isOneToOne = channel?.type === 'dm' && others.length <= 1;
+  // A DM with yourself has no other member.
+  const dmUserId = isOneToOne ? (others[0]?.userId ?? currentUserId) : null;
+
+  return { channel, wasDm: data?.data?.type === 'dm', isLoading, error, refetch, isDirect, isOneToOne, dmUserId };
+}
+
+/** Whether someone was invited to the workspace but hasn't accepted yet. */
+function useIsInvitee(userId: string | null | undefined): boolean {
+  const { data } = useWorkspaceMembers();
+  if (!userId) return false;
+  return isPendingInvitee({ userId, status: data?.data?.find((m) => m.userId === userId)?.status });
+}
+
 /**
  * The other person of a 1:1 DM: opens their member panel (the registered
  * `team-member` object panel), which never opens on its own, and closes it when
@@ -108,25 +139,10 @@ export default function ChannelPage() {
   const { channelId } = useParams<{ channelId: string }>();
   const { targetMessageId, clearTarget } = useMessageDeepLink();
   const { userId: currentUserId } = useAuth();
-  const { data, isLoading, error: channelError, refetch } = useChannel(channelId);
-  const { data: workspaceMembers } = useWorkspaceMembers();
+  const { channel, wasDm, isLoading, error: channelError, refetch, isDirect, isOneToOne, dmUserId } =
+    useOpenConversation(channelId, currentUserId);
+  const isInvitee = useIsInvitee(dmUserId);
   const queryClient = useQueryClient();
-
-  // Deleted while open (here or by someone else): the query keeps its last good
-  // data, which would leave the header, list and composer up, polling and
-  // sending into a channel that no longer exists. Show it as not found instead.
-  const isGone = isChannelGoneError(channelError);
-  // Until it has loaded, the row the conversation list already has.
-  const loaded = data?.data ?? (isLoading ? listedChannel(queryClient, channelId) : undefined);
-  const channel = useMemo(
-    () => (loaded && !isGone ? withOtherMembers(loaded, currentUserId) : undefined),
-    [loaded, isGone, currentUserId],
-  );
-  const isDirect = channel?.type === 'dm' || channel?.type === 'group';
-  const others = channel?.otherMembers ?? [];
-  const isOneToOne = channel?.type === 'dm' && others.length <= 1;
-  // A DM with yourself has no other member.
-  const dmUserId = isOneToOne ? (others[0]?.userId ?? currentUserId) : null;
   const openMemberPanel = useMemberPanel(isOneToOne, dmUserId);
   const { mutate: markAsRead } = useMarkChannelAsRead();
   const { setActiveChannelId } = useChatContext();
@@ -206,8 +222,7 @@ export default function ChannelPage() {
   if (isLoading && !channel) return <ChatPageSkeleton />;
 
   // A DM made with an invitee before the server refused them doesn't open.
-  const dmMember = workspaceMembers?.data?.find((m) => m.userId === dmUserId);
-  if (dmUserId && isPendingInvitee({ userId: dmUserId, status: dmMember?.status }))
+  if (isInvitee)
     return (
       <div className="flex items-center justify-center h-full px-6 text-center text-muted-foreground">
         {t.weldchat.dm.invitationPending}
@@ -225,7 +240,7 @@ export default function ChannelPage() {
   if (!channel)
     return (
       <div className="flex items-center justify-center h-full text-muted-foreground">
-        {data?.data?.type === 'dm' ? t.weldchat.dm.conversationNotFound : t.weldchat.dm.channelNotFound}
+        {wasDm ? t.weldchat.dm.conversationNotFound : t.weldchat.dm.channelNotFound}
       </div>
     );
 
