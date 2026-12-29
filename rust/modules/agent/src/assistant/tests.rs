@@ -456,7 +456,7 @@ async fn generate_answers_with_text_and_credits() {
     assert_eq!(body["data"]["creditsUsed"], 0);
     assert_eq!(body["meta"]["ai"]["provider"], "mistral");
     let call = &fake.calls()[0];
-    assert_eq!(call.body["max_tokens"], 50);
+    assert_eq!(call.body["max_tokens"], 8_050);
     assert_eq!(call.body["messages"][0]["role"], "system");
 }
 

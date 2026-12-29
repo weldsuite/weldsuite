@@ -1217,7 +1217,7 @@ mod tests {
         let body = &calls[0].body;
         assert!(calls[0].url.ends_with("/chat/completions"));
         assert_eq!(body["response_format"]["type"], "json_schema");
-        assert_eq!(body["max_tokens"], 8_000);
+        assert_eq!(body["max_tokens"], 16_000);
         let system = body["messages"][0]["content"].as_str().unwrap_or_default();
         assert!(system.contains("Then translate every message into English (en)."));
         let prompt: Value =
