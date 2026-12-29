@@ -19,6 +19,7 @@ describe('meter words', () => {
     expect(meterLabel(t, 'workflow_runs')).toBe('Workflow runs');
     expect(meterLabel(t, 'sign_requests')).toBe('Signature requests');
     expect(meterLabel(t, 'emails')).toBe('Emails sent');
+    expect(meterLabel(t, 'campaign_emails')).toBe('Campaign emails');
     expect(meterLabel(t, 'form_responses')).toBe('Form responses');
     expect(meterLabel(t, 'call_minutes')).toBe('Call minutes');
     expect(meterLabel(t, 'hosted_app_requests')).toBe('hosted_app_requests');

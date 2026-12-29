@@ -888,6 +888,7 @@ export const settings = {
           workflow_runs: 'Workflowuitvoeringen',
           sign_requests: 'Handtekeningverzoeken',
           emails: 'Verzonden e-mails',
+          campaign_emails: 'Campagne-e-mails',
           form_responses: 'Formulierreacties',
           transcription_minutes: 'Transcriptieminuten van vergaderingen',
           recording_minutes: 'Opnameminuten van vergaderingen',

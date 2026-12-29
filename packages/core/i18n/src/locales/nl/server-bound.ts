@@ -44,6 +44,8 @@ export const serverStrings = {
       'Verzenden is beperkt tot {limit} ontvangers zolang de werkruimte wordt beoordeeld',
     quotaLow: 'Je maandruimte heeft nog {left} e-mails over, minder dan de doelgroep',
     quotaUsedUp: 'Je maandruimte is op',
+    creditsLow:
+      'Je maandruimte en je credits zijn genoeg voor nog {left} e-mails, minder dan de doelgroep: koop credits bij om te verzenden',
     mergeSubject: 'Onderwerpregel: {problem}',
     mergePreheader: 'Voorbeeldtekst: {problem}',
     mergeBody: 'Inhoud: {problem}',
@@ -65,6 +67,8 @@ export const serverStrings = {
   pause: {
     manual: 'Gepauzeerd door een teamlid',
     quota: 'De verzendruimte van deze maand is op',
+    credits:
+      'De verzendruimte van deze maand is op en er zijn geen credits meer: koop credits bij en hervat de campagne',
     sender:
       'Het domein van de afzender is niet meer klaar voor campagnes: controleer het bij de verzendinstellingen en hervat daarna',
     autoHardBounce: 'Te veel harde bounces: {rate}% van de e-mails kwam definitief niet aan',

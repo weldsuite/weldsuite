@@ -9,7 +9,7 @@
 //! worker ([`run_workspace`]) then opens that tenant: it moves due campaigns
 //! to `sending`, freezes the audience into `bound_sends` once, and submits
 //! the queued sends in batches within the workspace's daily limit and monthly
-//! allowance.
+//! allowance (the `campaign_emails` meter, counted per batch before it goes).
 //!
 //! At most once per recipient: a send is claimed (`queued` to `submitting`)
 //! by one conditional update before the message is built, and marked
@@ -30,6 +30,7 @@ use sea_orm::{
 use serde_json::Value;
 use time::{Duration, OffsetDateTime};
 use weldsuite_catalogs::entity_events::{BOUND_CAMPAIGN_PAUSED, BOUND_CAMPAIGN_SENT};
+use weldsuite_core_domain::meters::LimitReason;
 use weldsuite_db::due_index;
 use weldsuite_db::{OrmConn, PgPool, orm, orm_error};
 use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event};
@@ -571,30 +572,26 @@ enum Flow {
     Done,
     /// Today's limit is used up.
     DayLimit,
-    /// The month's allowance is used up (the campaign paused).
-    QuotaOut,
+    /// The month's allowance is used up (the campaign paused with this
+    /// reason).
+    QuotaOut(&'static str),
     /// The MTA could not be reached: try again later.
     Unavailable,
     /// The tick's time is up: continue next tick.
     Budget,
 }
 
-struct Limits {
-    day: Option<i64>,
-    quota: Option<i64>,
-}
+/// What is left of today's limit; `None` is unlimited.
+struct DayRoom(Option<i64>);
 
-impl Limits {
-    fn cap(&self) -> Option<i64> {
-        match (self.day, self.quota) {
-            (Some(day), Some(quota)) => Some(Ord::min(day, quota)),
-            (day, quota) => day.or(quota),
-        }
+impl DayRoom {
+    /// The size of the next batch.
+    fn batch(&self) -> i64 {
+        self.0.map_or(BATCH, |left| Ord::min(left, BATCH))
     }
 
     fn spend(&mut self, count: i64) {
-        self.day = self.day.map(|left| Ord::max(left - count, 0));
-        self.quota = self.quota.map(|left| Ord::max(left - count, 0));
+        self.0 = self.0.map(|left| Ord::max(left - count, 0));
     }
 }
 
@@ -693,11 +690,10 @@ async fn run_locked(deps: &TickDeps<'_>) -> Result<Tick, DbErr> {
         deadline: Instant::now() + deps.budget,
     };
     let policy_row = policy::load(deps.master, deps.workspace_id).await?;
-    let quota = quota::quota(deps.master, deps.tenant, deps.workspace_id, now).await?;
-    let mut limits = Limits {
-        day: policy::remaining_today(&policy_row, now.to_offset(time::UtcOffset::UTC).date()),
-        quota: quota.remaining(),
-    };
+    let mut day = DayRoom(policy::remaining_today(
+        &policy_row,
+        now.to_offset(time::UtcOffset::UTC).date(),
+    ));
     let conn = orm(deps.tenant);
     let due = campaigns::Entity::find()
         .filter(campaigns::Column::DeletedAt.is_null())
@@ -717,20 +713,20 @@ async fn run_locked(deps: &TickDeps<'_>) -> Result<Tick, DbErr> {
     let mut wake: Option<OffsetDateTime> = None;
     let mut due = due.into_iter();
     while let Some(campaign) = due.next() {
-        let flow = send_campaign(&run, campaign, &mut limits, &mut tick).await?;
+        let flow = send_campaign(&run, campaign, &mut day, &mut tick).await?;
         match flow {
             Flow::Done => {}
             Flow::DayLimit => {
                 wake = Some(tomorrow(now));
                 break;
             }
-            Flow::QuotaOut => {
+            Flow::QuotaOut(reason) => {
                 // The allowance is the workspace's: every other campaign that
                 // is due waits for it too, paused with the same reason (a
                 // member resumes it next month), instead of hanging on in
                 // `scheduled` or `sending`.
                 for rest in due.by_ref() {
-                    pause_campaign(deps, &rest.id, policy::QUOTA_PAUSE).await?;
+                    pause_campaign(deps, &rest.id, reason).await?;
                 }
                 break;
             }
@@ -811,7 +807,7 @@ async fn ready_to_send(
 async fn send_campaign(
     run: &Run<'_>,
     campaign: campaigns::Model,
-    limits: &mut Limits,
+    day: &mut DayRoom,
     tick: &mut Tick,
 ) -> Result<Flow, DbErr> {
     let deps = run.deps;
@@ -853,9 +849,8 @@ async fn send_campaign(
         if status.as_deref() != Some("sending") {
             return Ok(Flow::Done);
         }
-        let cap = limits.cap();
-        let fetch = cap.map_or(BATCH, |cap| Ord::min(cap, BATCH));
-        let queued = sends::Entity::find()
+        let fetch = day.batch();
+        let mut queued = sends::Entity::find()
             .filter(sends::Column::CampaignId.eq(campaign.id.as_str()))
             .filter(sends::Column::Status.eq("queued"))
             .order_by_asc(sends::Column::Id)
@@ -868,15 +863,40 @@ async fn send_campaign(
             return Ok(Flow::Done);
         }
         if fetch == 0 {
-            if limits.quota == Some(0) {
-                pause_campaign(deps, &campaign.id, policy::QUOTA_PAUSE).await?;
-                return Ok(Flow::QuotaOut);
-            }
             return Ok(Flow::DayLimit);
         }
-        let batch =
-            process_batch(run, &campaign, &rendered, &personalizer, &sender, queued).await?;
-        limits.spend(i64::try_from(batch.submitted).unwrap_or(i64::MAX));
+        let wanted = i64::try_from(queued.len()).unwrap_or(i64::MAX);
+        let taken = match quota::take(deps.master, deps.workspace_id, &queued[0].id, wanted).await {
+            Ok(taken) => taken,
+            Err(limit) => {
+                let reason = match limit {
+                    LimitReason::PlanStops => policy::QUOTA_PAUSE,
+                    LimitReason::WalletEmpty => policy::CREDITS_PAUSE,
+                };
+                pause_campaign(deps, &campaign.id, reason).await?;
+                return Ok(Flow::QuotaOut(reason));
+            }
+        };
+        queued.truncate(usize::try_from(taken.count).unwrap_or(usize::MAX));
+        let mut batch = BatchResult::default();
+        let outcome = process_batch(
+            run,
+            &campaign,
+            &rendered,
+            &personalizer,
+            &sender,
+            queued,
+            &mut batch,
+        )
+        .await;
+        // Also when the batch broke off: what it sent stays counted, the rest
+        // is given back.
+        let submitted = i64::try_from(batch.submitted).unwrap_or(i64::MAX);
+        taken
+            .settle(deps.master, deps.workspace_id, submitted)
+            .await;
+        outcome?;
+        day.spend(submitted);
         tick.submitted += batch.submitted;
         if batch.unavailable {
             return Ok(Flow::Unavailable);
@@ -904,7 +924,8 @@ async fn process_batch(
     personalizer: &Personalizer,
     sender: &Sender,
     queued: Vec<sends::Model>,
-) -> Result<BatchResult, DbErr> {
+    result: &mut BatchResult,
+) -> Result<(), DbErr> {
     let deps = run.deps;
     let conn = orm(deps.tenant);
     let now = OffsetDateTime::now_utc();
@@ -945,7 +966,6 @@ async fn process_batch(
         .into_iter()
         .collect();
 
-    let mut result = BatchResult::default();
     let (mut failed, mut skipped) = (0_i32, 0_i32);
     let mut sent_subscriptions = Vec::new();
     for send in queued {
@@ -1099,7 +1119,7 @@ async fn process_batch(
         )
         .await?;
     }
-    Ok(result)
+    Ok(())
 }
 
 /// One send's new state.
@@ -1210,7 +1230,8 @@ async fn fail_campaign(deps: &TickDeps<'_>, campaign_id: &str, reason: &str) -> 
 }
 
 /// The worker's pause of a scheduled or sending campaign, with a stored
-/// reason code (`policy::QUOTA_PAUSE`, `policy::SENDER_PAUSE`).
+/// reason code (`policy::QUOTA_PAUSE`, `policy::CREDITS_PAUSE`,
+/// `policy::SENDER_PAUSE`).
 async fn pause_campaign(deps: &TickDeps<'_>, campaign_id: &str, reason: &str) -> Result<(), DbErr> {
     let now = OffsetDateTime::now_utc();
     let conn = orm(deps.tenant);
@@ -1335,25 +1356,14 @@ mod tests {
     }
 
     #[test]
-    fn the_tighter_limit_caps_a_batch() {
-        let mut limits = Limits {
-            day: Some(30),
-            quota: Some(10),
-        };
-        assert_eq!(limits.cap(), Some(10));
-        limits.spend(10);
-        assert_eq!(limits.cap(), Some(0));
-        assert_eq!(limits.day, Some(20));
-        let unlimited = Limits {
-            day: None,
-            quota: None,
-        };
-        assert_eq!(unlimited.cap(), None);
-        let day_only = Limits {
-            day: Some(7),
-            quota: None,
-        };
-        assert_eq!(day_only.cap(), Some(7));
+    fn what_is_left_of_the_day_caps_a_batch() {
+        let mut day = DayRoom(Some(BATCH + 7));
+        assert_eq!(day.batch(), BATCH);
+        day.spend(BATCH);
+        assert_eq!(day.batch(), 7);
+        day.spend(BATCH);
+        assert_eq!(day.batch(), 0);
+        assert_eq!(DayRoom(None).batch(), BATCH);
     }
 
     #[test]

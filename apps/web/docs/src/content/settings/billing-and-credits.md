@@ -99,6 +99,7 @@ Two things have a fixed price: a web search by an agent costs 3 credits, and tra
 | **Workflow runs** | A WeldConnect workflow that runs, or a contact added to a CRM sequence |
 | **Signature requests** | A document sent for signing |
 | **Emails sent** | A recipient of an email you send. WeldSuite's own notifications don't count |
+| **Campaign emails** | A person a WeldBound campaign is sent to |
 | **Form responses** | A completed form |
 | **Meeting transcription minutes** | A minute of a meeting that is transcribed |
 | **Meeting recording minutes** | A minute of a meeting that is recorded |

@@ -82,7 +82,8 @@ pub enum Meter {
     /// workspace: not WeldSuite's own notifications, and not mail sent from
     /// a mailbox's own server (WeldReach).
     Emails,
-    /// A recipient of a WeldMail campaign. Nothing sends campaigns yet.
+    /// A recipient of a WeldBound campaign handed to the MTA: not a test
+    /// send, and not a double opt-in mail.
     CampaignEmails,
     /// A completed WeldForms response.
     FormResponses,
@@ -140,17 +141,11 @@ impl Meter {
         Self::ALL.into_iter().find(|meter| meter.key() == key)
     }
 
-    /// Counted by something in this release: the meters the Usage page
-    /// lists.
-    pub const fn counted(self) -> bool {
-        !matches!(self, Self::CampaignEmails)
-    }
-
-    /// Refused at its allowance before the engine existed: WeldForms'
-    /// monthly response quota, which shadow mode doesn't lift (see
-    /// [`MeterMode::Stop`]).
+    /// Refused at its allowance before the engine existed: the monthly
+    /// quotas of WeldForms' responses and WeldBound's campaign emails, which
+    /// shadow mode doesn't lift (see [`MeterMode::Stop`]).
     const fn stopped_before_the_engine(self) -> bool {
-        matches!(self, Self::FormResponses)
+        matches!(self, Self::FormResponses | Self::CampaignEmails)
     }
 }
 
@@ -161,9 +156,9 @@ pub enum MeterMode {
     /// refusal, no warning.
     Shadow,
     /// A plan that stops (Free) is refused at the allowance and warned, as
-    /// WeldForms' quota was before it moved onto the engine; a plan that
-    /// spends runs in shadow. Kept until the meter is enforced, so the move
-    /// takes nothing away from anyone.
+    /// WeldForms' and WeldBound's quotas were before they moved onto the
+    /// engine; a plan that spends runs in shadow. Kept until the meter is
+    /// enforced, so the move takes nothing away from anyone.
     Stop,
     /// The plan's rules: blocks prepaid from the wallet past the allowance,
     /// or a stop.
@@ -1274,6 +1269,27 @@ pub struct MeterStatus {
     pub plan: Option<String>,
     /// What the next use would meet, when it would be refused.
     pub refusal: Option<LimitReached>,
+    /// The uses that may still happen: what is left of the allowance and of
+    /// the blocks already paid, and the blocks the wallet can pay now. `None`
+    /// when nothing holds the workspace to a limit, or the wallet can't be
+    /// read.
+    pub left: Option<i64>,
+}
+
+/// [`MeterStatus::left`] for a plan held to `limit`; `balance` is the
+/// wallet's on a plan that spends, `None` on one that stops.
+fn uses_left(limit: &PooledLimit, used: i64, blocks_charged: i64, balance: Option<i64>) -> i64 {
+    let blocks = match balance {
+        None => 0,
+        Some(balance) => {
+            blocks_charged.saturating_add(balance.max(0) / limit.tokens_per_block.max(1))
+        }
+    };
+    limit
+        .allowance
+        .saturating_add(blocks.saturating_mul(limit.block))
+        .saturating_sub(used)
+        .max(0)
 }
 
 /// The workspace's month of `meter`, and whether the next use would be
@@ -1306,6 +1322,7 @@ pub async fn meter_status_as(
         allowance: limit.map(|limit| limit.allowance),
         plan: plan.slug.clone(),
         refusal: None,
+        left: None,
     };
     let Some(limit) = limit else {
         return Ok(status);
@@ -1313,24 +1330,30 @@ pub async fn meter_status_as(
     if !mode.on_plan(plan.private).applies(plan.spends) {
         return Ok(status);
     }
-    let reason = match verdict(&limit, plan.spends, used + 1, blocks_charged) {
-        Verdict::Included => return Ok(status),
-        Verdict::Stop => LimitReason::PlanStops,
-        Verdict::Blocks {
-            from,
-            to,
-            tokens_per_block,
-        } => {
-            let cost = (to - from + 1).saturating_mul(tokens_per_block);
-            match check_credits(ctx.master, workspace_id, cost).await {
-                Ok(check) if check.available => return Ok(status),
-                Ok(_) => LimitReason::WalletEmpty,
-                Err(error) => {
-                    tracing::warn!(%error, workspace = workspace_id, meter = meter.key(), "[meters] wallet not read; not refused (fail open)");
-                    return Ok(status);
-                }
+    // A block that costs nothing never ends.
+    if plan.spends && limit.tokens_per_block <= 0 {
+        return Ok(status);
+    }
+    let balance = if plan.spends {
+        match check_credits(ctx.master, workspace_id, limit.tokens_per_block).await {
+            Ok(check) => Some(check.current_balance),
+            Err(error) => {
+                tracing::warn!(%error, workspace = workspace_id, meter = meter.key(), "[meters] wallet not read; not refused (fail open)");
+                return Ok(status);
             }
         }
+    } else {
+        None
+    };
+    let left = uses_left(&limit, used, blocks_charged, balance);
+    status.left = Some(left);
+    if left > 0 {
+        return Ok(status);
+    }
+    let reason = if plan.spends {
+        LimitReason::WalletEmpty
+    } else {
+        LimitReason::PlanStops
     };
     let (_, resets_at) = utc_month_range(now);
     status.refusal = Some(LimitReached {
@@ -1448,7 +1471,6 @@ mod tests {
             assert_eq!(Meter::parse(meter.key()), Some(meter));
         }
         assert_eq!(Meter::parse("analytics_events"), None);
-        assert!(!Meter::CampaignEmails.counted());
     }
 
     #[test]
@@ -1456,8 +1478,10 @@ mod tests {
         let none = MetersEnforce::parse(None).expect("unset");
         assert_eq!(none, MetersEnforce::parse(Some(" false ")).expect("false"));
         assert_eq!(none.mode(Meter::Emails), MeterMode::Shadow);
-        // WeldForms' quota keeps stopping until the meter is enforced.
+        // WeldForms' and WeldBound's quotas keep stopping until their meters
+        // are enforced.
         assert_eq!(none.mode(Meter::FormResponses), MeterMode::Stop);
+        assert_eq!(none.mode(Meter::CampaignEmails), MeterMode::Stop);
 
         let all = MetersEnforce::parse(Some("true")).expect("true");
         assert!(Meter::ALL.iter().all(|meter| all.enforces(*meter)));
@@ -1532,6 +1556,20 @@ mod tests {
             }
         );
         assert_eq!(verdict(&limit(0, 1, 5), false, 1, 0), Verdict::Stop);
+    }
+
+    #[test]
+    fn what_is_left_is_the_allowance_the_paid_blocks_and_the_wallet() {
+        let l = limit(100, 10, 50);
+        // A plan that stops.
+        assert_eq!(uses_left(&l, 30, 0, None), 70);
+        assert_eq!(uses_left(&l, 130, 0, None), 0);
+        // A plan that spends: two blocks fit in 149 tokens.
+        assert_eq!(uses_left(&l, 30, 0, Some(0)), 70);
+        assert_eq!(uses_left(&l, 100, 0, Some(149)), 20);
+        assert_eq!(uses_left(&l, 104, 1, Some(0)), 6);
+        assert_eq!(uses_left(&l, 110, 1, Some(49)), 0);
+        assert_eq!(uses_left(&l, 110, 1, Some(-5)), 0);
     }
 
     #[test]

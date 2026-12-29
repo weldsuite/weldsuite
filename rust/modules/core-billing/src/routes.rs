@@ -529,7 +529,6 @@ fn meter_usage_json(
     let spends = allowances.past_allowance == plan_catalogue::PastAllowance::Spend;
     meters::Meter::ALL
         .into_iter()
-        .filter(|meter| meter.counted())
         .map(|meter| {
             let row = usage.iter().find(|row| row.meter == meter.key());
             let mode = enforce

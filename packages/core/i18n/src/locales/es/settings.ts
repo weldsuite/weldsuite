@@ -866,6 +866,7 @@ export const settings = {
         workflow_runs: 'Ejecuciones de flujos de trabajo',
         sign_requests: 'Solicitudes de firma',
         emails: 'Correos enviados',
+        campaign_emails: 'Correos de campaña',
         form_responses: 'Respuestas de formularios',
         transcription_minutes: 'Minutos de transcripción de reuniones',
         recording_minutes: 'Minutos de grabación de reuniones',

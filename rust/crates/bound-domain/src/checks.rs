@@ -516,8 +516,16 @@ pub async fn run(ctx: &CheckContext<'_>, campaign: &campaigns::Model) -> Result<
     });
 
     // quota
-    let quota = quota::quota(ctx.master, ctx.tenant, ctx.workspace_id, ctx.now).await?;
-    checks.push(match quota.remaining() {
+    let quota = quota::quota(ctx.master, ctx.workspace_id, ctx.now).await?;
+    checks.push(match quota.left {
+        Some(left)
+            if quota.spends
+                && (left == 0
+                    || audience_size_known
+                        && i64::try_from(audience_size).unwrap_or(i64::MAX) > left) =>
+        {
+            fail("quota", Msg::new("checks.creditsLow").arg("left", &left))
+        }
         Some(left)
             if audience_size_known && i64::try_from(audience_size).unwrap_or(i64::MAX) > left =>
         {
