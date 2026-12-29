@@ -1223,7 +1223,9 @@ The image carries the platform SPA, in
 `/srv/spa`, and the server serves it for every path its routes don't answer
 (`bins/weldsuite/src/spa.rs`): `index.html` for client routes (revalidated),
 hashed `/assets/*` cached for a year and precompressed (`.br`, `.gz`), the
-build's `_headers` rules, a 404 for a missing asset. `/api`, `/public`,
+build's `_headers` rules, an earlier release's asset from the bucket for a tab
+still open on it (`bins/weldsuite/src/spa_archive.rs`), a 404 for a missing
+one. `/api`, `/public`,
 `/config.json` and the probes keep precedence, so the platform and its API
 share one origin and the app finds the API through `/config.json`
 (`"backend": "rust"`). The build context is the repo root, trimmed by
@@ -1398,7 +1400,7 @@ log none.
 | `IDENTITY_PROVIDER=oidc`, `OIDC_EMAIL_VERIFIED_CLAIM` | a customer's own OIDC provider that only authenticates (Keycloak, Microsoft Entra ID, Authentik; self-hosted plan E1, `crates/adapters-oss/src/oidc_identity.rs`): there is no API to call. Workspaces, memberships, roles and invitations live in WeldSuite's own master tables (the code WeldID's adapter shares, `memberships.rs`); invitations go out in WeldSuite's own email (`SYSTEM_EMAIL_FROM`) and bind on the first sign-in whose token carries the invited address with the verification claim true. `OIDC_EMAIL_VERIFIED_CLAIM` names that claim (default `email_verified`; Entra ID: `xms_edov`). A signed-in person's master `users` row is written from their token (email, names), once per server and change. No seat limit at the provider, and `identity-sync` has nothing to read. Needs `OIDC_SIGN_IN=provider` and header mode; `WELDID_ADMIN_URL` is refused, `ZITADEL_*` ignored. Operator guides: `apps/web/docs/src/content/self-hosting/` |
 | `TENANT_SHARDS`, `TENANT_REGION`, `FIELD_ENCRYPTION_AAD_WRITES` | new workspace databases on CloudNativePG shards (a JSON list, `crates/adapters-oss/src/cnpg.rs`), their region, and sealing their URLs as v3. With shards and Zitadel set the server serves `/api/onboarding` and runs `workspace.provision` (optional) |
 | `PARTNER_PORTAL_URL` | the reseller portal named in a territory request's email (default `https://partner.weldsuite.org`) |
-| `SPA_DIR` | serve the built SPA in this directory for every path the routes don't answer; the image sets `/srv/spa`, empty serves the API alone |
+| `SPA_DIR` | serve the built SPA in this directory for every path the routes don't answer; the image sets `/srv/spa`, empty serves the API alone. With `S3_BUCKET_PRIVATE` set, the server copies the build's `/assets/` files there (`platform-builds/`) and serves the ones of releases it replaced until a week after they last ran, so a tab open on one, in a call for example, can still open every screen |
 | `HELPDESK_WIDGET_DIR` | WeldDesk's helpdesk widget (`apps/web/helpdesk-widget`), built to call `/public/helpdesk-widget` on its own origin; the image sets `/srv/helpdesk-widget` |
 | `HELPDESK_WIDGET_HOSTS` | host names, comma-separated (`widget.<domain>`), served the widget's build in place of the SPA; empty (the default) serves it nowhere. Needs `HELPDESK_WIDGET_DIR` |
 | `EDITION`, `PUBLIC_ENV` | edition flags in `/config.json` (`bins/weldsuite/src/edition.rs`): `self-hosted` (default) or `eu`, and a JSON object of public platform settings by their `VITE_*` name (only the names in `PUBLIC_ENV_KEYS`; any other stops the start). The modules offered (`RUST_PORTED_MODULES`) and the features this backend lacks (`UNAVAILABLE_FEATURES`) follow the code |
