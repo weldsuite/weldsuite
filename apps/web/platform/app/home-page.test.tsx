@@ -18,6 +18,7 @@ vi.mock('@/hooks/queries/use-weldagent-queries', () => ({
   useAgentReady: mocks.ready,
   useMarkWorkSeen: () => ({ mutate: vi.fn() }),
 }));
+vi.mock('@/hooks/queries/use-draft-answer-queries', () => ({ useWaitingDraftAnswers: () => ({ data: undefined }) }));
 vi.mock('@/components/breadcrumb-header', () => ({ BreadcrumbHeader: () => null }));
 vi.mock('@/components/layout/module-content', () => ({
   ModuleContent: ({ children }: { children: React.ReactNode }) => <>{children}</>,

@@ -35,7 +35,7 @@ serde_json = { workspace = true }
 sha2 = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true, features = ["formatting", "parsing"] }
-tokio = { workspace = true, features = ["macros", "time"] }
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
 tracing = { workspace = true }
 unicode-normalization = { workspace = true }
 url = { workspace = true }
@@ -43,6 +43,7 @@ url = { workspace = true }
 [dev-dependencies]
 base64 = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "time"] }
+time = { workspace = true, features = ["macros"] }
 tokio-util = { workspace = true, features = ["rt"] }
 tower = { workspace = true, features = ["util"] }
 

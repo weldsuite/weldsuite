@@ -599,3 +599,93 @@ async fn a_conversation_is_summarised_once_until_it_grows() {
     assert_eq!(ask(true).await.data["summary"], Value::Null);
     assert_eq!(fake.calls().len(), 3);
 }
+
+/// On the real tenant schema when `WELDSUITE_TEST_TENANT_URL` is set.
+#[tokio::test]
+#[allow(
+    clippy::disallowed_methods,
+    reason = "test fixtures are written in SQL"
+)]
+async fn a_draft_answer_is_for_the_mailbox_and_goes_when_removed() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("tenant pool");
+    let nanos = time::OffsetDateTime::now_utc().unix_timestamp_nanos();
+    let tag = format!("da{nanos:x}");
+    let member = format!("user_{tag}");
+    sqlx::query(
+        "insert into mail_accounts (id, name, email, assigned_user_ids, ai_settings)
+         values ($1, 'Drafts', $1 || '@example.test', jsonb_build_array($2::text), '{\"draftAnswers\": true}')",
+    )
+    .bind(&tag)
+    .bind(&member)
+    .execute(&db)
+    .await
+    .expect("mailbox");
+    sqlx::query(
+        "insert into mail_messages (id, account_id, message_id, thread_id, \"from\", \"to\",
+           subject, sent_date, labels, custom_fields)
+         values ($1, $1, $1, $1, '{\"email\": \"ana@example.com\"}', '[]', 'Delivery?', now(), '[\"INBOX\"]',
+           '{\"kept\": true, \"draftAnswer\": {\"subject\": \"Re\", \"body\": \"Tuesday.\", \"ai\": {\"provider\": \"mistral\"}}}')",
+    )
+    .bind(&tag)
+    .execute(&db)
+    .await
+    .expect("message");
+    let cx = MailAi {
+        db: db.clone(),
+        user_id: member,
+        workspace_id: "ws_1".to_owned(),
+        master: None,
+        ai: None,
+    };
+    let stranger = MailAi {
+        user_id: "user_stranger".to_owned(),
+        ..cx.clone()
+    };
+
+    let kept = draft_answer(&cx, &tag).await.expect("answer");
+    assert_eq!(kept.data["draft"]["body"], "Tuesday.");
+    assert_eq!(kept.served.expect("served")["provider"], "mistral");
+    let waiting = waiting_draft_answers(&cx).await.expect("list");
+    assert_eq!(waiting[0]["messageId"], tag);
+    assert_eq!(waiting[0]["subject"], "Delivery?");
+
+    assert!(matches!(
+        draft_answer(&stranger, &tag).await,
+        Err(MailAiError::Forbidden(_))
+    ));
+    assert!(matches!(
+        remove_draft_answer(&stranger, &tag).await,
+        Err(MailAiError::Forbidden(_))
+    ));
+
+    // Switched off again, what was written stays away.
+    let switch = async |on: bool| {
+        sqlx::query(
+            "update mail_accounts set ai_settings = jsonb_build_object('draftAnswers', $2) where id = $1",
+        )
+        .bind(&tag)
+        .bind(on)
+        .execute(&db)
+        .await
+        .expect("setting");
+    };
+    switch(false).await;
+    let hidden = draft_answer(&cx, &tag).await.expect("answer");
+    assert_eq!(hidden.data["draft"], Value::Null);
+    assert_eq!(waiting_draft_answers(&cx).await.expect("list"), json!([]));
+    switch(true).await;
+
+    remove_draft_answer(&cx, &tag).await.expect("removed");
+    let gone = draft_answer(&cx, &tag).await.expect("answer");
+    assert_eq!(gone.data["draft"], Value::Null);
+    let custom: Value = sqlx::query_scalar("select custom_fields from mail_messages where id = $1")
+        .bind(&tag)
+        .fetch_one(&db)
+        .await
+        .expect("custom fields");
+    assert_eq!(custom, json!({ "kept": true }), "the other fields stay");
+}

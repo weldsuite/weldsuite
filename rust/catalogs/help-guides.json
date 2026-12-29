@@ -8254,13 +8254,18 @@
           "title": "Reply with Auto Draft"
         },
         {
+          "id": "get-a-draft-answer-ready",
+          "text": "WeldMail can write the answer before you open the email. When someone asks something in a new email, a **Draft answer** appears under it. Nothing is sent until you press **Send**.\n\n- **Send** sends the draft as it is, with your signature for replies.\n- **Change** opens it in the reply box, where you can edit it and add files.\n- **Remove draft** takes it away for everyone in the mailbox.\n\nWhere WeldMail doesn't know something, such as a date or a price, the draft has a part between square brackets. Fill that in with **Change** first.\n\nNewsletters, automatic messages, spam and emails that ask nothing get no draft. If **Ready for you** is on, emails with a draft answer also show on your Home page.\n\nDraft answers are off until you switch on **Write draft answers** in the mailbox's AI settings, see below. They use AI credits: a little to check each email a person sends you, and more for each draft.",
+          "title": "Get a draft answer ready"
+        },
+        {
           "id": "read-the-summary-of-a-long-conversation",
           "text": "When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: one sentence on what it is about, then a few points on what was agreed and what is still open. Click **Summary** to fold it down to one line, or the arrows on the right to **Summarize again**.\n\nThe summary is made the first time someone opens the conversation and kept for everyone in the mailbox. After a new message, the next person to open the conversation gets a new one. Drafts and mail in the trash or in spam are left out.\n\nSummaries are on for every mailbox. To stop them, switch off **Summarize long conversations** in the mailbox's AI settings, see below.",
           "title": "Read the summary of a long conversation"
         },
         {
           "id": "set-the-ai-defaults-of-a-mailbox",
-          "text": "Every mailbox has its own defaults for AI drafts. Members who may manage mailboxes, usually admins, set them in **Settings → Apps → WeldMail**:\n\n1. On the **Accounts** tab, open the mailbox's menu and choose **AI Settings**.\n2. Fill in what you want:\n\n| Setting | What it does |\n| --- | --- |\n| **Custom Instructions** | Rules for every draft, such as *Always reply in Dutch* or how to sign off |\n| **Default Tone** | **Professional**, **Friendly** or **Casual** |\n| **Default Length** | **Short**, **Medium** or **Long** |\n| **Model Preference** | **Use workspace default**, or one of the AI models your workspace allows |\n| **Summarize long conversations** | Whether conversations of four or more messages get a summary |\n\n3. Click **Save**.",
+          "text": "Every mailbox has its own defaults for AI drafts. Members who may manage mailboxes, usually admins, set them in **Settings → Apps → WeldMail**:\n\n1. On the **Accounts** tab, open the mailbox's menu and choose **AI Settings**.\n2. Fill in what you want:\n\n| Setting | What it does |\n| --- | --- |\n| **Custom Instructions** | Rules for every draft, such as *Always reply in Dutch* or how to sign off |\n| **Default Tone** | **Professional**, **Friendly** or **Casual** |\n| **Default Length** | **Short**, **Medium** or **Long** |\n| **Model Preference** | **Use workspace default**, or one of the AI models your workspace allows |\n| **Summarize long conversations** | Whether conversations of four or more messages get a summary |\n| **Write draft answers** | Whether new emails that ask something get a draft answer. Off by default |\n\n3. Click **Save**.",
           "title": "Set the AI defaults of a mailbox"
         },
         {

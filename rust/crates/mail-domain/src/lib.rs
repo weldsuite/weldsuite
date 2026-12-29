@@ -39,11 +39,13 @@
 pub mod access;
 pub mod accounts;
 pub mod ai_usage;
+pub mod ai_writing;
 pub mod analytics;
 pub mod attachments;
 pub mod contacts;
 pub mod dmarc_reports;
 pub mod domains;
+pub mod draft_answers;
 pub mod drafts;
 pub mod folders;
 pub mod follow_ups;

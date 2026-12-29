@@ -1,7 +1,7 @@
 export const weldsuiteHome = {
   settingsPage: {
     ready: 'Show “Ready for you”',
-    readyDescription: 'What your agents made for you and what waits for your yes, at the top of Home.',
+    readyDescription: 'What your agents made for you, mail with a draft answer and what waits for your yes, at the top of Home.',
     title: 'WeldSuite',
     description: 'Pick the two widgets that show on your home dashboard, and configure them.',
     slot1: 'Widget 1',
@@ -296,6 +296,10 @@ export const weldsuiteHome = {
     approvals: { one: '{count} action waits for your yes', other: '{count} actions wait for your yes' },
     dismiss: 'Take off the list: {title}',
     dismissShort: 'Take off the list',
+    mailTitle: '{name} is waiting for an answer',
+    mailSource: '{subject}, with a draft answer',
+    mailOpen: 'Open the email',
+    mailNoSubject: 'No subject',
   },
   page: {
     greetingMorning: 'Good morning',

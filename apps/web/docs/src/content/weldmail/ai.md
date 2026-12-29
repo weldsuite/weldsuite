@@ -46,6 +46,22 @@ You can also open a normal reply and use **Write with AI** in it, as for a new e
 
 ---
 
+## Get a draft answer ready
+
+WeldMail can write the answer before you open the email. When someone asks something in a new email, a **Draft answer** appears under it. Nothing is sent until you press **Send**.
+
+- **Send** sends the draft as it is, with your signature for replies.
+- **Change** opens it in the reply box, where you can edit it and add files.
+- **Remove draft** takes it away for everyone in the mailbox.
+
+Where WeldMail doesn't know something, such as a date or a price, the draft has a part between square brackets. Fill that in with **Change** first.
+
+Newsletters, automatic messages, spam and emails that ask nothing get no draft. If **Ready for you** is on, emails with a draft answer also show on your Home page.
+
+Draft answers are off until you switch on **Write draft answers** in the mailbox's AI settings, see below. They use AI credits: a little to check each email a person sends you, and more for each draft.
+
+---
+
 ## Read the summary of a long conversation
 
 When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: one sentence on what it is about, then a few points on what was agreed and what is still open. Click **Summary** to fold it down to one line, or the arrows on the right to **Summarize again**.
@@ -72,6 +88,7 @@ Every mailbox has its own defaults for AI drafts. Members who may manage mailbox
 | **Default Length** | **Short**, **Medium** or **Long** |
 | **Model Preference** | **Use workspace default**, or one of the AI models your workspace allows |
 | **Summarize long conversations** | Whether conversations of four or more messages get a summary |
+| **Write draft answers** | Whether new emails that ask something get a draft answer. Off by default |
 
 3. Click **Save**.
 

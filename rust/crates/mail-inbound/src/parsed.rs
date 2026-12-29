@@ -110,6 +110,33 @@ pub struct ParsedEmail {
 }
 
 impl ParsedEmail {
+    /// A copy without the raw bytes, which hold every attachment.
+    #[must_use]
+    pub fn without_raw(&self) -> Self {
+        Self {
+            email_id: self.email_id.clone(),
+            message_id: self.message_id.clone(),
+            from: self.from.clone(),
+            to: self.to.clone(),
+            cc: self.cc.clone(),
+            reply_to: self.reply_to.clone(),
+            envelope_to: self.envelope_to.clone(),
+            subject: self.subject.clone(),
+            text_body: self.text_body.clone(),
+            html_body: self.html_body.clone(),
+            headers: self.headers.clone(),
+            received_at: self.received_at,
+            has_attachments: self.has_attachments,
+            attachment_count: self.attachment_count,
+            in_reply_to: self.in_reply_to.clone(),
+            references: self.references.clone(),
+            spf_status: self.spf_status.clone(),
+            dkim_status: self.dkim_status.clone(),
+            dmarc_status: self.dmarc_status.clone(),
+            raw: Vec::new(),
+        }
+    }
+
     /// `isReply`: threading headers present.
     pub fn is_reply(&self) -> bool {
         self.in_reply_to.as_deref().is_some_and(|r| !r.is_empty())

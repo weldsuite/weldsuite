@@ -3518,6 +3518,9 @@ export const settings = {
       threadSummaries: 'Résumer les longues conversations',
       threadSummariesDescription:
         'WeldMail rédige un résumé par IA quand quelqu’un ouvre une conversation de quatre messages ou plus, puis un nouveau après chaque nouveau message. Tous les utilisateurs de la boîte voient le même résumé. Cela consomme des crédits IA.',
+      draftAnswers: 'Rédiger des brouillons de réponse',
+      draftAnswersDescription:
+        'Quand quelqu’un demande quelque chose dans un nouvel e-mail, WeldMail place un brouillon de réponse en dessous. Tous les utilisateurs de la boîte peuvent le modifier, l’envoyer ou le supprimer, et rien n’est envoyé tout seul. Cela consomme des crédits IA, un peu pour chaque e-mail qu’une personne vous envoie.',
       cancel: 'Annuler',
       save: 'Enregistrer',
       messages: {
