@@ -331,6 +331,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     };
 
     monitoring::sample_pools(&state.workspaces);
+    let provisioner = state.infra.provisioner.clone();
     let (stopping, stop) = tokio::sync::watch::channel(false);
     let jobs = serve_jobs(&config, &state, stop);
     let gateway = realtime::start(&config, &state).await?;
@@ -363,6 +364,9 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
             }
         });
     }
+    if let Some(provisioner) = provisioner {
+        tokio::spawn(prepare_databases(provisioner, stopping.subscribe()));
+    }
     tracing::info!(listen = %config.listen, version = env!("CARGO_PKG_VERSION"), "serving");
     // Served as `into_make_service()`, never as the bare router. Handed a
     // `Router`, axum runs `router.clone().with_state(())` for every
@@ -394,6 +398,33 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     }
     tracing::info!("stopped");
     Ok(())
+}
+
+/// How often [`prepare_databases`] looks again: a shard that couldn't be
+/// reached, or a template an older server's rollout dropped.
+const PREPARE_EVERY: std::time::Duration = std::time::Duration::from_secs(600);
+
+/// Keep the prepared tenant database that new workspaces are copied from at
+/// this binary's schema version, from start until `stop`. A failure only
+/// makes signups slower, so it is logged and tried again.
+async fn prepare_databases(
+    provisioner: Arc<dyn weldsuite_ports::DatabaseProvisioner>,
+    mut stop: tokio::sync::watch::Receiver<bool>,
+) {
+    loop {
+        match provisioner.prepare().await {
+            Ok(0) => {}
+            Ok(built) => tracing::info!(
+                built,
+                "prepared the tenant database signups are copied from"
+            ),
+            Err(error) => tracing::warn!(%error, "could not prepare a tenant database"),
+        }
+        tokio::select! {
+            () = tokio::time::sleep(PREPARE_EVERY) => {}
+            _ = stop.changed() => return,
+        }
+    }
 }
 
 /// The install's licence (ADR OPS-028): `WELDSUITE_LICENCE` if set, else

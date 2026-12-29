@@ -205,9 +205,7 @@ export function ProvisioningScreen({ skipRetry = false, workspaceName }: Readonl
       }
 
       // Hard redirect to ensure fresh cookies are sent to the server
-      setTimeout(() => {
-        window.location.href = orgId ? workspacePath(orgId, '/') : '/';
-      }, 1000);
+      window.location.href = orgId ? workspacePath(orgId, '/') : '/';
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbStatus?.provisioned, dbStatus?.migrated, orgId]);
