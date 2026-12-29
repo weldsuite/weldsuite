@@ -3,7 +3,7 @@
  * answers, and a field for the person's own words. It holds no booking logic:
  * it hands the answer to the page.
  */
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Autocomplete, type AutocompleteOption } from '@weldsuite/ui/components/autocomplete';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
@@ -36,7 +36,7 @@ export interface QuestionLeadProps {
   think?: (text: string) => Promise<Thought>;
   readOnly: boolean;
   pending: boolean;
-  /** Why the last answer was not booked. */
+  /** Why the last answer was not booked, or not taken back. */
   error: string | null;
   /** Whether this member may turn an answer into a rule. */
   canRemember: boolean;
@@ -122,7 +122,7 @@ function RememberAnswer({ name, checked, onChange }: Readonly<{ name: string; ch
 }
 
 /** The accounts worth a button: the AI's idea first, then what fits this kind of payment. */
-export function choicesOf(question: AssistantQuestion, idea: Thought | null): AssistantAccount[] {
+function choicesOf(question: AssistantQuestion, idea: Thought | null): AssistantAccount[] {
   const out: AssistantAccount[] = [];
   const add = (account: AssistantAccount | null) => {
     if (account && !out.some((known) => known.accountId === account.accountId)) out.push(account);
@@ -163,91 +163,128 @@ function useOwnWords(think: QuestionLeadProps['think']) {
   return { thinking, thought, failed, say, clear };
 }
 
+type Step = 'readOnly' | 'reading' | 'yesOrNo' | 'other';
+
+function stepFor(readOnly: boolean, reading: boolean, other: boolean): Step {
+  if (readOnly) return 'readOnly';
+  if (reading) return 'reading';
+  return other ? 'other' : 'yesOrNo';
+}
+
+/** The line under the question: what the agent understood, could not read, or guesses. */
+function useDetail(step: Step, props: Readonly<QuestionLeadProps>, words: ReturnType<typeof useOwnWords>, reading: string | null) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.questions;
+  if (step === 'readOnly') return copy.readOnly;
+  if (step === 'reading') return reading;
+  if (words.failed || words.thought) return copy.notUnderstood;
+  if (step === 'yesOrNo') return null;
+  return props.ideaPending ? copy.thinking : ideaText(props.idea, copy);
+}
+
+/** The detail, then what else to know before answering, a line each. */
+function Notes({ lines }: Readonly<{ lines: readonly string[] }>) {
+  return lines.map((line) => (
+    <span key={line} className="block">
+      {line}
+    </span>
+  ));
+}
+
 export function QuestionLead(props: Readonly<QuestionLeadProps>) {
-  const { question, idea, readOnly, error, onAnswer } = props;
+  const { question, onAnswer, think, waitedFor } = props;
   const { t } = useI18n();
   const copy = t.weldbooksAssistant.questions;
   const { formatMoney, formatDate } = useWeldbooksFormat();
-  const words = useOwnWords(props.think);
+  const words = useOwnWords(think);
   const [other, setOther] = useState(false);
   const [picking, setPicking] = useState(false);
   const [remember, setRemember] = useState(false);
   const yes = yesInput(question);
-  const open = other || !yes;
   const reading = words.thought ? understood(words.thought, question, copy) : null;
 
+  const step = stepFor(props.readOnly, reading !== null, other || !yes);
+  const detail = useDetail(step, props, words, reading?.text ?? null);
+  const lines = [
+    detail,
+    question.alsoLineIds.length > 0 ? plural(question.alsoLineIds.length, copy.also, getLocale()) : null,
+    waitedFor ? fill(copy.waitedFor, { name: waitedFor }) : null,
+  ].filter((line): line is string => Boolean(line));
+
   let actions: LeadAction[] = [];
-  let detail: ReactNode = null;
-  if (readOnly) {
-    detail = copy.readOnly;
-  } else if (reading) {
-    detail = reading.text;
+  if (step === 'reading' && reading) {
     actions = [
       { label: copy.confirm, onSelect: () => onAnswer(reading.input, words.thought?.answer?.name ?? null) },
       { label: copy.back, onSelect: words.clear },
     ];
-  } else if (words.failed || words.thought) {
-    detail = copy.notUnderstood;
-  } else if (open) {
-    detail = props.ideaPending ? copy.thinking : ideaText(idea, copy);
+  } else if (step === 'yesOrNo' && yes) {
+    actions = [
+      { label: yesLabel(question, copy), onSelect: () => onAnswer(withRemember(yes, remember), question.answer?.name ?? null) },
+      { label: copy.no, onSelect: () => setOther(true) },
+    ];
+  } else if (step === 'other') {
+    actions = otherAnswers({ props, copy, remember, picking, onPick: () => setPicking(true), onBack: yes ? () => setOther(false) : null });
   }
-
-  if (!readOnly && !reading) {
-    actions = open
-      ? otherAnswers({ props, copy, remember, picking, onPick: () => setPicking((now) => !now), onBack: yes ? () => setOther(false) : null })
-      : [
-          { label: yesLabel(question, copy), onSelect: () => onAnswer(withRemember(yes, remember), question.answer?.name ?? null) },
-          { label: copy.no, onSelect: () => setOther(true) },
-        ];
-  }
-
-  const canRemember = !readOnly && !reading && question.canRemember && props.canRemember && (open || yes.how === 'category');
-  const notes = [
-    question.alsoLineIds.length > 0 ? plural(question.alsoLineIds.length, copy.also, getLocale()) : null,
-    props.waitedFor ? fill(copy.waitedFor, { name: props.waitedFor }) : null,
-  ].filter(Boolean);
-  const askSomeone = props.onAskSomeone;
 
   return (
     <LeadIsland
       headline={questionText(question, copy, { money: (amount, currency) => formatMoney(amount, currency), date: formatDate })}
-      detail={
-        detail || notes.length > 0 ? (
-          <>
-            {detail ? <span className="block">{detail}</span> : null}
-            {notes.map((note) => (
-              <span key={note} className="block">
-                {note}
-              </span>
-            ))}
-          </>
-        ) : undefined
-      }
+      detail={lines.length > 0 ? <Notes lines={lines} /> : undefined}
       actions={actions}
       steps={props.steps}
       busy={props.pending || words.thinking}
-      onSay={!readOnly && props.think ? (text) => void words.say(text) : undefined}
+      onSay={think && !props.readOnly ? (text) => void words.say(text) : undefined}
       sayPlaceholder={copy.ownWordsPlaceholder}
     >
-      <div className="space-y-3.5">
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {copy.failed}: {error}
-          </p>
-        ) : null}
-        {!readOnly && !reading && open && picking ? (
-          <PickAccount question={question} accounts={props.accounts} taxRates={props.taxRates} remember={remember} onAnswer={onAnswer} />
-        ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          {canRemember ? <RememberAnswer name={counterparty(question, copy)} checked={remember} onChange={setRemember} /> : <span />}
-          {askSomeone ? (
-            <Button variant="link" size="sm" className="h-auto p-0 text-muted-foreground" onClick={askSomeone}>
-              {copy.someoneElse}
-            </Button>
-          ) : null}
-        </div>
-      </div>
+      <Extras
+        {...props}
+        picking={picking && step === 'other'}
+        // Only an answer that books to an account can become a rule.
+        rememberable={step === 'other' || (step === 'yesOrNo' && yes?.how === 'category')}
+        remember={remember}
+        onRemember={setRemember}
+      />
     </LeadIsland>
+  );
+}
+
+/** Under the answers: what went wrong, any other account, "Always do this for …" and "Ask someone else". */
+function Extras({
+  question,
+  accounts,
+  taxRates,
+  error,
+  canRemember,
+  onAnswer,
+  onAskSomeone,
+  picking,
+  rememberable,
+  remember,
+  onRemember,
+}: Readonly<QuestionLeadProps & { picking: boolean; rememberable: boolean; remember: boolean; onRemember: (next: boolean) => void }>) {
+  const { t } = useI18n();
+  const copy = t.weldbooksAssistant.questions;
+  return (
+    <div className="space-y-3.5">
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+      {picking ? <PickAccount question={question} accounts={accounts} taxRates={taxRates} remember={remember} onAnswer={onAnswer} /> : null}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {rememberable && canRemember && question.canRemember ? (
+          <RememberAnswer name={counterparty(question, copy)} checked={remember} onChange={onRemember} />
+        ) : (
+          <span />
+        )}
+        {onAskSomeone ? (
+          <Button variant="link" size="sm" className="h-auto p-0 text-muted-foreground" onClick={onAskSomeone}>
+            {copy.someoneElse}
+          </Button>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

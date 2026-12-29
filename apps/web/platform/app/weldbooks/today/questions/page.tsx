@@ -158,7 +158,7 @@ function useQuestionVisit(questions: readonly AssistantQuestion[]) {
           setSaid(text);
           setChosen(step.next);
         },
-        onError: (cause) => setError(messageOf(cause)),
+        onError: (cause) => setError(`${copy.failed}: ${messageOf(cause)}`),
       },
     );
   };
